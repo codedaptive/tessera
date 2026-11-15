@@ -61,7 +61,7 @@ fn fork_mcp_maps_every_supported_query_row() {
         ("suspects", "top5-json", json!({"limit":5,"format":"json"})),
     ];
     let rows = rows();
-    let supported: BTreeSet<_> = rows.iter().filter(|r| r[0] != "checkpoint" && !r[2..].iter().any(|x| x == "-j"))
+    let supported: BTreeSet<_> = rows.iter().filter(|r| !["checkpoint", "cli-explore", "context", "affected", "implementations", "cycles"].contains(&r[0].as_str()) && !r[2..].iter().any(|x| x == "-j"))
         .map(|r| (r[0].as_str(), r[1].as_str())).collect();
     assert_eq!(supported, cases.iter().map(|(t, id, _)| (*t, *id)).collect());
     let dir = fork_fixture();

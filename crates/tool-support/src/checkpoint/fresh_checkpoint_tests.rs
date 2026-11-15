@@ -19,7 +19,7 @@ mod integration {
     }
 
     #[test]
-    fn fresh_checkpoint_syncs_pending_root_and_remeasures() {
+    fn rit_fresh_checkpoint_syncs_pending_root_and_remeasures() {
         let project = TestProject::new("fresh-checkpoint-sync", &[], false);
         std::fs::write(project.root().join("pending.rs"), "fn pending() {}\n").unwrap();
         let sync = RecordingSync::default();
@@ -33,7 +33,7 @@ mod integration {
     }
 
     #[test]
-    fn fresh_checkpoint_without_sync_reports_read_only_pending() {
+    fn rit_fresh_checkpoint_without_sync_reports_read_only_pending() {
         let project = TestProject::new("fresh-checkpoint-read-only", &[], false);
         std::fs::write(project.root().join("pending.rs"), "fn pending() {}\n").unwrap();
 
@@ -45,7 +45,7 @@ mod integration {
     }
 
     #[test]
-    fn fresh_checkpoint_does_not_sync_when_nothing_is_pending() {
+    fn rit_fresh_checkpoint_does_not_sync_when_nothing_is_pending() {
         let project = TestProject::new("fresh-checkpoint-empty", &[], false);
         let sync = RecordingSync::default();
 

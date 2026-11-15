@@ -125,7 +125,7 @@ impl Svc {
 ];
 
 #[test]
-fn a_call_on_two_fields_keeps_its_receiver_on_one_line_after_let_and_split_by_rustfmt() {
+fn rit_a_call_on_two_fields_keeps_its_receiver_on_one_line_after_let_and_split_by_rustfmt() {
     // fork :146-150: `self.services.store.put("a")` (line 7), `let _ = …put("b")` (8), the split chain (10).
     let g = Graph::index(ISSUE);
     for line in [7, 8, 10] {
@@ -138,7 +138,7 @@ fn a_call_on_two_fields_keeps_its_receiver_on_one_line_after_let_and_split_by_ru
 }
 
 #[test]
-fn a_call_on_a_method_calls_value_keeps_the_path_up_to_that_call_and_reaches_what_it_returns() {
+fn rit_a_call_on_a_method_calls_value_keeps_the_path_up_to_that_call_and_reaches_what_it_returns() {
     // fork :152-157: `self.store().put("m")` (line 21): the `put` on the value `store()` returns, and `store()` itself.
     let g = Graph::index(ISSUE);
     assert_eq!(
@@ -151,7 +151,7 @@ fn a_call_on_a_method_calls_value_keeps_the_path_up_to_that_call_and_reaches_wha
 }
 
 #[test]
-fn a_call_on_one_field_keeps_what_it_had() {
+fn rit_a_call_on_one_field_keeps_what_it_had() {
     // fork :159-162: `self.store.put("d")` (15) and the split `self … .store … .put("e")` chain (17).
     let g = Graph::index(ISSUE);
     for line in [15, 17] {
@@ -164,7 +164,7 @@ fn a_call_on_one_field_keeps_what_it_had() {
 }
 
 #[test]
-fn leaves_no_call_unresolved() {
+fn rit_leaves_no_call_unresolved() {
     // fork :164-166: every `calls` reference the resolver was given in `app/src/lib.rs` resolved.
     let g = Graph::index(ISSUE);
     let parked: Vec<&str> = g
@@ -178,7 +178,7 @@ fn leaves_no_call_unresolved() {
 }
 
 #[test]
-fn a_later_link_calling_the_same_name_is_told_from_the_receiver_through_self_a_tuple_field_and_a_parameter(
+fn rit_a_later_link_calling_the_same_name_is_told_from_the_receiver_through_self_a_tuple_field_and_a_parameter(
 ) {
     // fork :169-183: each chain's first `get` is `Table::get` on the receiver; the second `get` is `Row::get` on its value.
     let g = Graph::index(CHAINS);
@@ -206,7 +206,7 @@ fn a_later_link_calling_the_same_name_is_told_from_the_receiver_through_self_a_t
 }
 
 #[test]
-fn a_call_on_a_method_calls_std_value_is_no_project_method() {
+fn rit_a_call_on_a_method_calls_std_value_is_no_project_method() {
     // fork :185-187: `self.table.names().len()` (line 26): `Counter::len` (the project namesake of std's `len`) is not
     // the target; the only call on the line is `Table::names`.
     let g = Graph::index(CHAINS);
@@ -217,7 +217,7 @@ fn a_call_on_a_method_calls_std_value_is_no_project_method() {
 }
 
 #[test]
-fn cold_index_parks_a_chain_under_its_full_receiver_name_until_a_sync_adds_the_method() {
+fn rit_cold_index_parks_a_chain_under_its_full_receiver_name_until_a_sync_adds_the_method() {
     // fork :253-271, the cold half only: `disk.rs` has no `flush`, so the `calls` reference stays unresolved under the
     // chain's name. The fork's sync half (the file edit, `cg.sync()`, 273-279) is the sync lane's.
     let g = Graph::index(COLD);

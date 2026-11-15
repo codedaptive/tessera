@@ -18,22 +18,22 @@ fn color_files(format: &str) -> String {
 }
 
 #[test]
-fn color_files_flat_header_and_metadata() {
+fn rit_color_files_flat_header_and_metadata() {
     assert_eq!(color_files("flat"), "\x1b[1m\nFiles (1):\n\x1b[0m\n  a.ts \x1b[2m(typescript, 2 symbols)\x1b[0m\n\n");
 }
 
 #[test]
-fn color_files_grouped_header_language_and_metadata() {
+fn rit_color_files_grouped_header_language_and_metadata() {
     assert_eq!(color_files("grouped"), "\x1b[1m\nFiles by Language (1 total):\n\x1b[0m\n\x1b[36mtypescript (1):\x1b[0m\n  a.ts \x1b[2m(2 symbols)\x1b[0m\n\n\n");
 }
 
 #[test]
-fn color_files_tree_heading_and_metadata() {
+fn rit_color_files_tree_heading_and_metadata() {
     assert_eq!(color_files("tree"), format!("\x1b[1m\nProject Structure (1 files):\n\x1b[0m\n{}a.ts\x1b[2m (typescript, 2 symbols)\x1b[0m\n\n", G.tree_last));
 }
 
 #[test]
-fn color_files_empty_index_info() {
+fn rit_color_files_empty_index_info() {
     let p = TestProject::with_rows("nav-files-empty-color", &[], &[], &[], false);
     let project = p.open();
     let args = NavArgs { options: Default::default(), positionals: Vec::new() };
@@ -73,13 +73,13 @@ fn flat(paths: &[&str]) -> String {
 }
 
 #[test]
-fn an_empty_index_says_to_index_first() {
+fn rit_an_empty_index_says_to_index_first() {
     assert_eq!(run(&[], &[]), (0, format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.\n", G.info)));
     assert_eq!(run(&[], &[("--json", "true")]).1, format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.\n", G.info));
 }
 
 #[test]
-fn the_filter_is_a_plain_path_prefix_and_an_empty_one_is_unset() {
+fn rit_the_filter_is_a_plain_path_prefix_and_an_empty_one_is_unset() {
     let flat_bare = [("--format", "flat"), ("--no-metadata", "true")];
     assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "src")]).1, flat(&["src/a.ts", "src/deep/b.ts"]));
     assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "src/de")]).1, flat(&["src/deep/b.ts"]));
@@ -87,7 +87,7 @@ fn the_filter_is_a_plain_path_prefix_and_an_empty_one_is_unset() {
 }
 
 #[test]
-fn the_pattern_is_an_unanchored_glob() {
+fn rit_the_pattern_is_an_unanchored_glob() {
     let opts = |pattern| [("--format", "flat"), ("--no-metadata", "true"), ("--pattern", pattern)];
     assert_eq!(run(&records(), &opts("*.ts")).1, flat(&["src/a.ts", "src/deep/b.ts"]));
     assert_eq!(run(&records(), &opts("src/*.ts")).1, flat(&["src/a.ts"]));
@@ -96,7 +96,7 @@ fn the_pattern_is_an_unanchored_glob() {
 }
 
 #[test]
-fn nothing_left_after_the_filters_is_an_info_answer() {
+fn rit_nothing_left_after_the_filters_is_an_info_answer() {
     assert_eq!(
         run(&records(), &[("--filter", "nope")]),
         (0, format!("{} No files found matching the criteria.\n", G.info))
@@ -104,7 +104,7 @@ fn nothing_left_after_the_filters_is_an_info_answer() {
 }
 
 #[test]
-fn json_is_every_matching_record_in_the_stores_order_whatever_the_format() {
+fn rit_json_is_every_matching_record_in_the_stores_order_whatever_the_format() {
     let (status, out) = run(&records(), &[("--json", "true"), ("--format", "flat"), ("--filter", "src")]);
     assert_eq!(status, 0);
     let list: serde_json::Value = serde_json::from_str(&out).unwrap();
@@ -113,7 +113,7 @@ fn json_is_every_matching_record_in_the_stores_order_whatever_the_format() {
 }
 
 #[test]
-fn the_tree_is_the_default_and_the_answer_for_an_unknown_format() {
+fn rit_the_tree_is_the_default_and_the_answer_for_an_unknown_format() {
     let (b, l, p) = (G.tree_branch, G.tree_last, G.tree_pipe);
     let tree = format!(
         "\nProject Structure (3 files):\n\n{b}lib\n{p}{l}c.py\n{l}src\n    {b}deep\n    {p}{l}b.ts\n    {l}a.ts\n\n"
@@ -124,7 +124,7 @@ fn the_tree_is_the_default_and_the_answer_for_an_unknown_format() {
 }
 
 #[test]
-fn max_depth_is_parse_int_and_an_empty_or_nan_one_limits_nothing() {
+fn rit_max_depth_is_parse_int_and_an_empty_or_nan_one_limits_nothing() {
     let (b, l) = (G.tree_branch, G.tree_last);
     let bare = ("--no-metadata", "true");
     assert_eq!(run(&records(), &[bare, ("--max-depth", "1")]).1, format!("\nProject Structure (3 files):\n\n{b}lib\n{l}src\n\n"));
@@ -137,7 +137,7 @@ fn max_depth_is_parse_int_and_an_empty_or_nan_one_limits_nothing() {
 }
 
 #[test]
-fn grouped_and_flat_end_with_a_blank_line() {
+fn rit_grouped_and_flat_end_with_a_blank_line() {
     let grouped = run(&records(), &[("--format", "grouped")]).1;
     assert_eq!(
         grouped,

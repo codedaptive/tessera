@@ -25,7 +25,7 @@ fn help_goes_to_stdout_without_index() {
 }
 
 #[test]
-fn uninitialized_path_reports_error_and_no_stdout() {
+fn rit_uninitialized_path_reports_error_and_no_stdout() {
     let tmp = TempDir::new("checkpoint-uninit");
     assert_eq!(invoke(&[], &tmp.path), (1, String::new(), format!("{} CodeGraph not initialized in {}\n", UNICODE_GLYPHS.err, tmp.path.display())));
 }

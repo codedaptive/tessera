@@ -3,7 +3,7 @@ use super::explore_render_fixture_tests::*;
 use super::*;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn a_final_section_cap_drops_source_without_claiming_its_ranges() {
+fn rit_a_final_section_cap_drops_source_without_claiming_its_ranges() {
     let fixture = TestProject::with_rows("cluster-cap", &[], &[], &[], false);
     let project = fixture.open();
     let g = gather();

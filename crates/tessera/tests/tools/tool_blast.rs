@@ -31,7 +31,7 @@ fn head(text: &str) -> Vec<&str> {
 }
 
 #[test]
-fn a_dirty_tree_is_blasted_against_head_and_reaches_both_callers() {
+fn rit_a_dirty_tree_is_blasted_against_head_and_reaches_both_callers() {
     let repo = committed("dirty");
     repo.write("src/lib.rs", LIB_V2);
     repo.index();
@@ -49,7 +49,7 @@ fn a_dirty_tree_is_blasted_against_head_and_reaches_both_callers() {
 }
 
 #[test]
-fn a_clean_tree_blasts_heads_own_commit() {
+fn rit_a_clean_tree_blasts_heads_own_commit() {
     let repo = committed("clean");
     repo.write("src/lib.rs", LIB_V2);
     repo.commit("two");
@@ -60,7 +60,7 @@ fn a_clean_tree_blasts_heads_own_commit() {
 }
 
 #[test]
-fn a_single_clean_commit_has_nothing_changed() {
+fn rit_a_single_clean_commit_has_nothing_changed() {
     let repo = committed("single");
     repo.index();
     assert_eq!(
@@ -71,7 +71,7 @@ fn a_single_clean_commit_has_nothing_changed() {
 }
 
 #[test]
-fn a_base_is_read_from_its_merge_base_not_its_tip() {
+fn rit_a_base_is_read_from_its_merge_base_not_its_tip() {
     let repo = committed("base");
     repo.git(&["checkout", "-q", "-b", "feature"]);
     repo.write("src/lib.rs", LIB_V2);
@@ -98,7 +98,7 @@ fn a_base_is_read_from_its_merge_base_not_its_tip() {
 }
 
 #[test]
-fn an_unknown_base_answers_its_guidance() {
+fn rit_an_unknown_base_answers_its_guidance() {
     let repo = committed("unknown-base");
     repo.index();
     assert_eq!(
@@ -109,7 +109,7 @@ fn an_unknown_base_answers_its_guidance() {
 }
 
 #[test]
-fn a_project_outside_git_cannot_read_a_diff() {
+fn rit_a_project_outside_git_cannot_read_a_diff() {
     let repo = BlastRepo::plain("not-a-repo");
     repo.write("src/lib.rs", LIB_V1);
     let inside_git = std::process::Command::new("git")
@@ -126,7 +126,7 @@ fn a_project_outside_git_cannot_read_a_diff() {
 }
 
 #[test]
-fn null_arguments_read_as_absent() {
+fn rit_null_arguments_read_as_absent() {
     let repo = committed("nulls");
     repo.write("src/lib.rs", LIB_V2);
     repo.index();
@@ -135,7 +135,7 @@ fn null_arguments_read_as_absent() {
 }
 
 #[test]
-fn wrong_type_arguments_answer_guidance_not_errors() {
+fn rit_wrong_type_arguments_answer_guidance_not_errors() {
     let repo = committed("wrong-types");
     repo.index();
     let cases = [

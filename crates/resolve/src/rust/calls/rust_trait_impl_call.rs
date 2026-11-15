@@ -1,6 +1,6 @@
 //! `rust_trait_impl_call`: trait scope and concrete trait arguments select an impl's method.
 
-use super::{rust_first_arg_is, rust_pick_method, rust_specialized, rust_trait_in_scope};
+use super::{is_rust_trait_callable, rust_first_arg_is, rust_pick_method, rust_specialized};
 use crate::rust::scope::rust_trait_impl_header;
 use crate::rust::RustCx;
 use ::resolve_base::types::ResolvedRef;
@@ -23,8 +23,10 @@ pub(crate) fn rust_trait_impl_call(
             groups.push((name, vec![m]));
         }
     }
+    // Impls of several traits: keep the traits callable here (outside, or a project trait in scope). Two left is
+    // ambiguous, as Rust asks which (fork name-matcher.ts:13572-13574).
     if groups.len() > 1 {
-        groups.retain(|(t, ms)| rust_trait_in_scope(t, r, &ms[0], cx));
+        groups.retain(|(t, ms)| is_rust_trait_callable(t, r, &ms[0], cx));
     }
     if groups.len() != 1 {
         return None;

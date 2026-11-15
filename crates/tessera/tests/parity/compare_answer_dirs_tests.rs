@@ -7,6 +7,52 @@ use crate::tally_tools::tally_tools;
 use crate::test_dir::TestDir;
 
 #[test]
+fn zit_compare_answer_dirs_uses_cli_for_unskipped_missing_left_answer() {
+    let left = TestDir::new("compare-cli-unskipped-left");
+    let right = TestDir::new("compare-cli-unskipped-right");
+    let cli = TestDir::new("compare-cli-unskipped-cli");
+    right.write("context/outbox.txt", "same answer\n");
+    cli.write("context/outbox.txt", "same answer\n");
+
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", Some(&cli.path)).unwrap();
+    assert_eq!(outcome.cli, vec![AnswerKey::new("context", "outbox")]);
+    assert!(outcome.differences.is_empty());
+    assert!(outcome.skipped.is_empty());
+}
+
+#[test]
+fn zit_compare_answer_dirs_reports_an_unlisted_tool_missing_from_the_left_as_a_difference() {
+    let left = TestDir::new("compare-cli-unlisted-left");
+    let right = TestDir::new("compare-cli-unlisted-right");
+    let cli = TestDir::new("compare-cli-unlisted-cli");
+    right.write("graph/q.txt", "right answer\n");
+    cli.write("graph/q.txt", "cli answer\n");
+
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", Some(&cli.path)).unwrap();
+    assert!(outcome.cli.is_empty());
+    assert_eq!(outcome.differences, vec![(Difference::MissingLeft {
+        key: AnswerKey::new("graph", "q"),
+    }, None)]);
+}
+
+#[test]
+fn zit_compare_answer_dirs_leaves_missing_answer_for_tool_left_answers_as_difference() {
+    let left = TestDir::new("compare-cli-known-tool-left");
+    let right = TestDir::new("compare-cli-known-tool-right");
+    let cli = TestDir::new("compare-cli-known-tool-cli");
+    left.write("search/a.txt", "same answer\n");
+    right.write("search/a.txt", "same answer\n");
+    right.write("search/b.txt", "right answer\n");
+    cli.write("search/b.txt", "cli answer\n");
+
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", Some(&cli.path)).unwrap();
+    assert!(outcome.cli.is_empty());
+    assert_eq!(outcome.differences, vec![(Difference::MissingLeft {
+        key: AnswerKey::new("search", "b"),
+    }, None)]);
+}
+
+#[test]
 fn compare_answer_dirs_both_skips_choose_left_reason_and_report_once() {
     let left = TestDir::new("compare-dirs-both-left");
     let right = TestDir::new("compare-dirs-both-right");

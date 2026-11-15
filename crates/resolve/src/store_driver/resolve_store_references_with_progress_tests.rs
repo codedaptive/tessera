@@ -41,7 +41,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn each_batch_reports_the_references_tried_so_far() {
+    fn rit_each_batch_reports_the_references_tried_so_far() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let mut reports = Vec::new();
@@ -53,7 +53,7 @@ mod integration {
     }
 
     #[test]
-    fn the_result_is_the_one_without_progress() {
+    fn rit_the_result_is_the_one_without_progress() {
         let (t, u) = (project(), project());
         let with = resolve_store_references_with_progress(&t.store, &StoreContext::new(&t.store, t.root()), None, 3, &mut |_| {});
         let without = resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);

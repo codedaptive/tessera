@@ -11,7 +11,7 @@ fn clean_fresh_json_matches_golden() {
 }
 
 #[test]
-fn clean_fresh_text_matches_golden() {
+fn rit_clean_fresh_text_matches_golden() {
     assert_eq!(format_checkpoint_text(&clean()), "Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes");
 }
 

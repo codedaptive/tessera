@@ -82,7 +82,7 @@ fn run(index: &SynthIndex, passes: &[SynthPass]) -> Vec<(String, String, String)
 
 // callback-synthesizer.ts:5541-5542 (`langs`, `has`) and 5602-5605: a pass whose gate is false is never run.
 #[test]
-fn a_pass_gated_on_an_absent_language_is_skipped() {
+fn rit_a_pass_gated_on_an_absent_language_is_skipped() {
     let index = project();
     let passes = [
         SynthPass {
@@ -115,7 +115,7 @@ fn second_pass(graph: &dyn SynthesisGraph) -> Vec<Edge> {
 
 // callback-synthesizer.ts:5699-5707: passEdges.flat() in REGISTRY order, keyed `source>target`, the first edge wins.
 #[test]
-fn the_first_edge_per_source_and_target_in_registry_order_wins() {
+fn rit_the_first_edge_per_source_and_target_in_registry_order_wins() {
     let index = project();
     let a = SynthPass {
         name: "a",
@@ -158,7 +158,7 @@ fn the_first_edge_per_source_and_target_in_registry_order_wins() {
 // callback-synthesizer.ts:5692-5707 and 5463-5470 (`manualMockNodeIds`): an edge into a node of a `__mocks__/` file is
 // dropped unless its source is test code, which a missing source counts as (`!source || isTestPath(...)`).
 #[test]
-fn an_edge_into_a_manual_mock_is_kept_only_from_test_code() {
+fn rit_an_edge_into_a_manual_mock_is_kept_only_from_test_code() {
     let index = project();
     let passes = [SynthPass {
         name: "mocks",
@@ -186,7 +186,7 @@ fn an_edge_into_a_manual_mock_is_kept_only_from_test_code() {
 // callback-synthesizer.ts:5712-5719: chunks of 2000 through insertEdges, and the count is `merged.length`, not what
 // was inserted; the store keeps one row per (source, target, kind, line, column).
 #[test]
-fn writing_returns_the_edge_count_and_stores_a_duplicate_once() {
+fn rit_writing_returns_the_edge_count_and_stores_a_duplicate_once() {
     let index = project();
     let graph = index.graph();
     let edge = tagged(&id_of(&graph, "prod"), &id_of(&graph, "helper"), "w");
@@ -197,7 +197,7 @@ fn writing_returns_the_edge_count_and_stores_a_duplicate_once() {
 }
 
 #[test]
-fn writing_more_than_one_chunk_stores_every_edge() {
+fn rit_writing_more_than_one_chunk_stores_every_edge() {
     let index = project();
     let graph = index.graph();
     let (prod, helper) = (id_of(&graph, "prod"), id_of(&graph, "helper"));
@@ -215,7 +215,7 @@ fn writing_more_than_one_chunk_stores_every_edge() {
 // The fork's QueryBuilder reads: getNodesByKind (file_path, start_line, id), getOutgoingEdges / getIncomingEdges
 // (kind, target or source, line, col), getNodeById, getNodesByName, and getDistinctFileLanguages (5541).
 #[test]
-fn the_store_graph_reads_in_the_forks_order() {
+fn rit_the_store_graph_reads_in_the_forks_order() {
     let index = SynthIndex::new(
         &[
             ("src/App.swift", APP),

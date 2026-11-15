@@ -48,13 +48,18 @@ The useful seams are deliberately smaller than the list of implementation files:
   (crates/shared/src/sensitive_path/), which cli-index's `run_init` and `run_index` call (#8476).
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
-- `daemon::{Daemon, ServerPaths, ClientHello}` and `control::request_project_release`: local shared
-  server lifecycle, session handshake and external project-release request.
+- `daemon::{Daemon, ServerPaths, ClientHello}`, `control::request_project_release` and
+  `control::request_project_sync`: local shared server lifecycle, session handshake, and the external
+  project-release and sync requests (a CLI's `codegraph/indexWrite`).
 - `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
   the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
   stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
   restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
+- `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
+  passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
+  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
@@ -118,13 +123,17 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
+| `tessera prompt-hook` (hidden; not yet dispatched, Orc wires it) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
 | `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. Not shown yet: `version`, build stamps, parsed counts per language, index state, reindex hint, framework changes, index health; "Index is up to date" does not yet check health. |
-| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs in process under the writer lock (S-131, S-135), so while a server's builder holds that lock with files pending it retries to the bound and exits 3, until the server sync route (server-cli-fresh-route). |
+| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` routes each sync to a running server's builder (`codegraph/indexWrite`), and syncs in process under the writer lock (S-131, S-135) when none answers or it does not route the sync, including a root the builder does not hold (S-139); while another writer holds that lock it retries to the bound and exits 3. |
+| `tessera explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` prints tools' `handle_explore` answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
+| `tessera context <task...> [-p] [-f markdown\|json] [-n <max-nodes>] [--no-code]` | The fork's `context` (fork `codegraph.ts:1631`, `ContextBuilder.buildContext` `context/index.ts:284`): `context_command` composes tools' `find_relevant_context`, `build_task_context` (code from `node_code`) and the markdown or JSON formatter, with the call-paths section and, on low confidence, the low-confidence note. |
+| `tessera affected [files...] [-p] [--stdin] [-d <depth>] [-f <glob>] [-j] [-q]` | The fork's `affected` (fork `codegraph.ts:3018`): `affected_command` (takes stdin for `--stdin`) normalizes the paths, walks graph's `get_file_dependents` breadth-first to `--depth` (default 5; NaN unbounded), and keeps `shared::is_test_path` files or the `--filter` glob's (globset, with picomatch's rewriting; extglobs and `!` negation are not supported). |
 
 `init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
 `index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
@@ -194,12 +203,18 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 | `CODEGRAPH_NO_WATCHDOG`, `CODEGRAPH_WATCHDOG_TIMEOUT_MS` | Liveness-watchdog disable and stall timeout. |
 | `CODEGRAPH_DAEMON_RETRY_MS`, `CODEGRAPH_DAEMON_RETRY_MAX_MS` | Proxy reconnection backoff; zero base disables retry. |
 | `CODEGRAPH_ASCII=1`, `CODEGRAPH_UNICODE=1` | Terminal glyph selection; ASCII takes precedence. |
+| `CODEGRAPH_NO_PROMPT_HOOK=1`, `CODEGRAPH_PROMPT_HOOK=0` | Turn `prompt-hook` into a no-op (read by the command itself, not `ServeEnv`). |
 
 ## Session, anchor, focus and handle lifecycle
 
 - `initialize` resolves no project and opens no database; client `rootUri` does not select a default.
   The protocol handles `tools/list`, `tools/call`, `ping`, empty resource/prompt probes and the
-  separate `codegraph/releaseProject` control method. Notifications receive no reply.
+  separate `codegraph/releaseProject` and `codegraph/indexWrite` control methods. Notifications receive no reply.
+  `codegraph/indexWrite` is a control request, CLI hello only: it is answered only on the codegraph CLI's control
+  connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
+  "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes only `op:"sync"` to the engine's builder and answers
+  `{routed:true, result:{filesChanged}}`; `{routed:false, reason}` (no builder, builder not running, the builder
+  does not hold the root, or another op); or an error whose `data.errorName` is `LockUnavailableError` for a held lock and `Error` for any other sync failure; invalid params and the control refusal carry no `data`.
 - Every tool call requires nonblank string `projectPath`. Missing/invalid paths and outside-anchor
   paths produce guidance as tool text rather than throwing an access-control exception.
   Unknown tool names are rejected before this guard, so the rule does not invent missing handlers.
@@ -221,6 +236,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
   invokes its release hook, even if the root was not in the table. Another call may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
+  `codegraph/indexWrite`, on the CLI's control connection, replies when the sync is done and its root is not checked against an anchor either.
 
 ### Trusted tool-session context
 
@@ -336,6 +352,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Project cache and idle close | `crates/server-core/src/projects/` with the tools lane's opener |
 | Lazy builder client and writer ownership | `crates/server-host/src/builder/`, `crates/host-lock/src/writer/`; builder implementation in `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src/` |
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
+| Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
 | CLI forms of grep, blast and suspects | `crates/cli-host/src/tool_forms/` |
 
@@ -349,7 +366,14 @@ These are responsibility mappings, not claims that every fork feature is registe
   retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
   stays as it is.
-- **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported.
+- **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported, nor
+  `prompt-hook`'s gate counters (`prompt-hook-gate-<outcome>`).
+- **`prompt-hook` middle tier (S-150):** with an index to front-load, a prompt that has neither a structural keyword
+  nor a verified code token gets nothing; the fork lists the symbols whose name segments match its prose words
+  (`getSegmentMatches`, `healSegmentVocabIfEmpty`). Restored by server-cli-prompt-hook-middle-tier once store's
+  `name_segment_vocab` and tools' segment matches land; its fork tests are ignored with that reason. A prose-only
+  prompt at a workspace root with several indexed sub-projects still gets the fork's nudge. `isStructuralPrompt` is
+  not ported (the hook never calls it). A panic the hook catches still prints Rust's panic message on stderr.
 - **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'
   (sync's `IndexPhase::Linking`) included; the TTY shimmer animation is not ported. Index, sync and uninit stay
   plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.

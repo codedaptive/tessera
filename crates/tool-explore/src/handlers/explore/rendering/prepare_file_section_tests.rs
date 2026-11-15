@@ -4,7 +4,7 @@ use super::*;
 use crate::explore::session::ExploreLineRange;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn only_matching_proven_disk_identity_suppresses_and_edits_reserve() {
+fn rit_only_matching_proven_disk_identity_suppresses_and_edits_reserve() {
     let fixture = TestProject::with_rows("prepare-prior", &[], &[], &[], false);
     let project = fixture.open();
     let text = "  alpha();\r\n".repeat(10);
@@ -35,7 +35,7 @@ fn only_matching_proven_disk_identity_suppresses_and_edits_reserve() {
     assert!(!unknown.body.is_empty());
 }
 #[test]
-fn a_two_line_proven_span_is_reserved_below_the_eight_line_floor() {
+fn rit_a_two_line_proven_span_is_reserved_below_the_eight_line_floor() {
     let fixture = TestProject::with_rows("prepare-short", &[], &[], &[], false);
     let project = fixture.open();
     let text = "  alpha();\r\n  beta();\r";

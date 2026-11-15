@@ -25,7 +25,7 @@ fn referencers(g: &Graph, file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn an_associated_const_or_function_read_through_a_type_is_not_a_variant_path_and_links_the_function(
+fn rit_an_associated_const_or_function_read_through_a_type_is_not_a_variant_path_and_links_the_function(
 ) {
     // fork :228-262: `Limits::MAX` (cap), `Mode::ALL` (all), `Limits::new()` and `Limits::new` (make). Only the variants
     // reference `Mode`; `Limits` is referenced by nothing; `make` links `Limits::new` (the function), and nothing else.

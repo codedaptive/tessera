@@ -5,7 +5,7 @@ use ::tool_support::handlers::test_graph::symbol;
 use super::stale_node_section::stale_node_section;
 
 #[test]
-fn a_small_file_is_served_whole_and_a_big_one_or_no_code_gets_the_notice() {
+fn rit_a_small_file_is_served_whole_and_a_big_one_or_no_code_gets_the_notice() {
     let node = symbol("a", NodeKind::Function, "area", "src/lib.rs", 3);
     let project = source_project(
         "stale-section",

@@ -60,7 +60,7 @@ fn files_in_session(repo: &IndexedRepo, fresh: Value, sync: &SyncingFreshSync) -
 }
 
 #[test]
-fn tools_fresh_in_a_session_syncs_the_root_once_before_answering_and_ends_fresh() {
+fn rit_tools_fresh_in_a_session_syncs_the_root_once_before_answering_and_ends_fresh() {
     let repo = repo_with_a_pending_file("fresh-session");
     let sync = SyncingFreshSync::default();
     let text = files_in_session(&repo, json!(true), &sync);
@@ -71,7 +71,7 @@ fn tools_fresh_in_a_session_syncs_the_root_once_before_answering_and_ends_fresh(
 }
 
 #[test]
-fn tools_fresh_false_in_a_session_neither_syncs_nor_adds_a_footer() {
+fn rit_tools_fresh_false_in_a_session_neither_syncs_nor_adds_a_footer() {
     let repo = repo_with_a_pending_file("fresh-false");
     let sync = SyncingFreshSync::default();
     let text = files_in_session(&repo, json!(false), &sync);

@@ -26,7 +26,7 @@ const BETA_RETURN: &str = "return input + 'beta' + ten;";
 const BETA_RETURN_LINE: u64 = 15;
 
 #[test]
-fn the_window_keeps_eight_calls_counts_all_of_them_and_the_view_keeps_four() {
+fn rit_the_window_keeps_eight_calls_counts_all_of_them_and_the_view_keeps_four() {
     let repo = IndexedRepo::new("explore-session-window", &[("src/alpha.ts", ALPHA)]);
     let root = repo.root();
     let s = session(&engine(), root);
@@ -58,7 +58,7 @@ fn the_window_keeps_eight_calls_counts_all_of_them_and_the_view_keeps_four() {
 }
 
 #[test]
-fn a_session_keeps_the_four_most_recent_projects_and_drops_the_oldest() {
+fn rit_a_session_keeps_the_four_most_recent_projects_and_drops_the_oldest() {
     let base = TempDir::new("explore-session-five");
     let roots: Vec<_> = (0..5).map(|i| base.path.join(format!("p{i}"))).collect();
     for root in &roots {
@@ -77,7 +77,7 @@ fn a_session_keeps_the_four_most_recent_projects_and_drops_the_oldest() {
 }
 
 #[test]
-fn a_trimmed_skeleton_answer_records_only_the_exact_lines_each_file_showed_in_its_own_section() {
+fn rit_a_trimmed_skeleton_answer_records_only_the_exact_lines_each_file_showed_in_its_own_section() {
     let repo = skeleton_repo("explore-session-skeleton");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -96,8 +96,8 @@ fn a_trimmed_skeleton_answer_records_only_the_exact_lines_each_file_showed_in_it
 }
 
 #[test]
-fn a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it() {
-    if opted_in("tool_explore_session_bounds::a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it") {
+fn rit_a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it() {
+    if opted_in("tool_explore_session_bounds::rit_a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it") {
         return;
     }
     let repo = IndexedRepo::new(

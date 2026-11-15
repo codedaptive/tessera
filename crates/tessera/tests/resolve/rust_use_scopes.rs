@@ -110,7 +110,7 @@ fn takes(file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn lets_a_blocks_own_use_win_where_it_is_and_no_further() {
+fn rit_lets_a_blocks_own_use_win_where_it_is_and_no_further() {
     assert_eq!(takes("src/blocks.rs", "outer"), ["src/a.rs"]);
     assert_eq!(takes("src/blocks.rs", "inner"), ["src/b.rs"]);
     assert_eq!(takes("src/blocks.rs", "sibling"), ["src/a.rs"]);
@@ -120,7 +120,7 @@ fn lets_a_blocks_own_use_win_where_it_is_and_no_further() {
 }
 
 #[test]
-fn calls_a_parameter_unless_a_use_in_the_body_or_a_block_in_it_is_nearer() {
+fn rit_calls_a_parameter_unless_a_use_in_the_body_or_a_block_in_it_is_nearer() {
     assert!(takes("src/params.rs", "root").is_empty());
     assert_eq!(takes("src/params.rs", "body"), ["src/other.rs"]);
     assert_eq!(takes("src/params.rs", "block"), ["src/other.rs"]);
@@ -130,7 +130,7 @@ fn calls_a_parameter_unless_a_use_in_the_body_or_a_block_in_it_is_nearer() {
 }
 
 #[test]
-fn calls_a_let_from_its_statement_on_in_its_own_block() {
+fn rit_calls_a_let_from_its_statement_on_in_its_own_block() {
     assert!(takes("src/lets.rs", "outer_let").is_empty());
     assert_eq!(takes("src/lets.rs", "initializer"), ["src/util.rs"]);
     assert_eq!(takes("src/lets.rs", "inner_use"), ["src/other.rs"]);
@@ -140,7 +140,7 @@ fn calls_a_let_from_its_statement_on_in_its_own_block() {
 }
 
 #[test]
-fn calls_the_function_a_let_holds_by_its_path() {
+fn rit_calls_the_function_a_let_holds_by_its_path() {
     // serde's tests: `let test = test::<i8>; test(…)`.
     assert_eq!(takes("src/lets.rs", "holds_fn"), ["src/util.rs"]);
     assert_eq!(takes("src/lets.rs", "holds_generic"), ["src/util.rs"]);
@@ -148,12 +148,12 @@ fn calls_the_function_a_let_holds_by_its_path() {
 }
 
 #[test]
-fn reads_no_use_in_a_comment_or_a_string() {
+fn rit_reads_no_use_in_a_comment_or_a_string() {
     assert_eq!(takes("src/literals.rs", "call"), ["src/real.rs"]);
 }
 
 #[test]
-fn counts_a_use_in_a_macros_braces_at_the_modules_level_for_the_module() {
+fn rit_counts_a_use_in_a_macros_braces_at_the_modules_level_for_the_module() {
     assert_eq!(takes("src/macros.rs", "call"), ["src/b.rs"]);
     assert_eq!(takes("src/macros.rs", "local"), ["src/c.rs"]);
     assert_eq!(takes("src/cfgs.rs", "call"), ["src/b.rs"]);

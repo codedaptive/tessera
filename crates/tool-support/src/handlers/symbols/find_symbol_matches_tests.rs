@@ -10,7 +10,7 @@ fn ids(nodes: &[Node]) -> Vec<&str> {
 }
 
 #[test]
-fn a_bare_name_gives_every_exact_definition_keepers_first() {
+fn rit_a_bare_name_gives_every_exact_definition_keepers_first() {
     let nodes = [
         symbol("g", NodeKind::Function, "poll", "gen/poll.pb.go", 1),
         symbol("a", NodeKind::Method, "poll", "src/a.rs", 9),
@@ -24,7 +24,7 @@ fn a_bare_name_gives_every_exact_definition_keepers_first() {
 }
 
 #[test]
-fn a_bare_name_with_no_exact_match_takes_the_top_search_hit() {
+fn rit_a_bare_name_with_no_exact_match_takes_the_top_search_hit() {
     let nodes = [symbol(
         "a",
         NodeKind::Function,
@@ -37,7 +37,7 @@ fn a_bare_name_with_no_exact_match_takes_the_top_search_hit() {
 }
 
 #[test]
-fn a_qualified_name_with_no_match_is_nothing() {
+fn rit_a_qualified_name_with_no_match_is_nothing() {
     let nodes = [symbol("a", NodeKind::Function, "poll", "src/a.rs", 9)];
     let project = graph_project("matches-qualified", &nodes, &[]);
     assert!(find_symbol_matches(&project.open(), "Harness::poll").is_empty());

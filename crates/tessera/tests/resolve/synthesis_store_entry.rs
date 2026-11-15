@@ -74,7 +74,7 @@ pub struct FileSource { pub n: usize }\nimpl Source for FileSource {\n    fn rea
 
 // 4fdda779 callback-synthesizer.ts:5699-5719: these Swift and Rust inputs enable only the interface pass.
 #[test]
-fn synthesize_store_writes_what_the_interface_pass_gives_and_returns_the_count() {
+fn rit_synthesize_store_writes_what_the_interface_pass_gives_and_returns_the_count() {
     let index = SynthIndex::new(&[SWIFT[0], SWIFT[1], RUST], false);
     let expected = index.run(interface_override_edges);
     assert_eq!(expected.len(), 2);
@@ -100,11 +100,11 @@ fn assert_stored_edges_are_interface_impl(index: &SynthIndex) {
 }
 
 #[test]
-fn every_stored_synthesized_edge_of_swift_input_is_a_plain_interface_impl_edge() {
+fn rit_every_stored_synthesized_edge_of_swift_input_is_a_plain_interface_impl_edge() {
     assert_stored_edges_are_interface_impl(&SynthIndex::new(&SWIFT, false));
 }
 
 #[test]
-fn every_stored_synthesized_edge_of_rust_input_is_a_plain_interface_impl_edge() {
+fn rit_every_stored_synthesized_edge_of_rust_input_is_a_plain_interface_impl_edge() {
     assert_stored_edges_are_interface_impl(&SynthIndex::new(&[RUST], false));
 }

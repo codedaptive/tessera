@@ -179,7 +179,7 @@ impl Pump {
 ];
 
 #[test]
-fn a_declared_pin_box_field_is_the_pointees_method() {
+fn rit_a_declared_pin_box_field_is_the_pointees_method() {
     // fork :211-214: `self.delay.as_mut().reset(at)` (12) and `self.delay.as_ref().deadline()` (16).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -193,7 +193,7 @@ fn a_declared_pin_box_field_is_the_pointees_method() {
 }
 
 #[test]
-fn a_declared_option_field_is_the_options_own_no_project_method() {
+fn rit_a_declared_option_field_is_the_options_own_no_project_method() {
     // fork :216-218: `self.timer.as_mut().map(..)` on `Option<Sleep>` is `Option::map`; `GuardMut::map` is not it.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -203,7 +203,7 @@ fn a_declared_option_field_is_the_options_own_no_project_method() {
 }
 
 #[test]
-fn a_declared_box_or_nonnull_field_lends_its_pointees_method() {
+fn rit_a_declared_box_or_nonnull_field_lends_its_pointees_method() {
     // fork :220-223: `Box<Sleep>` (line 11) and `NonNull<Sleep>` (line 22).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -217,7 +217,7 @@ fn a_declared_box_or_nonnull_field_lends_its_pointees_method() {
 }
 
 #[test]
-fn a_declared_option_through_question_mark_is_the_pointees_method() {
+fn rit_a_declared_option_through_question_mark_is_the_pointees_method() {
     // fork :225-227: `self.next.as_mut()?.deadline()` (26).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -227,7 +227,7 @@ fn a_declared_option_through_question_mark_is_the_pointees_method() {
 }
 
 #[test]
-fn a_pin_project_projected_field_is_the_fields_type_pinned_or_not() {
+fn rit_a_pin_project_projected_field_is_the_fields_type_pinned_or_not() {
     // fork :229-233: `#[pin] inner: W` (18, a type parameter: nothing), `#[pin] delay: Sleep` (19), `timer` (20).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -245,7 +245,7 @@ fn a_pin_project_projected_field_is_the_fields_type_pinned_or_not() {
 }
 
 #[test]
-fn a_value_declared_pin_mut_is_the_pointees_method_and_nothing_for_a_type_parameter() {
+fn rit_a_value_declared_pin_mut_is_the_pointees_method_and_nothing_for_a_type_parameter() {
     // fork :236-240: `reader: Pin<&mut R>` with `R: Unpin` (line 6, nothing); `deadline: Pin<&mut Sleep>` (line 7).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -259,7 +259,7 @@ fn a_value_declared_pin_mut_is_the_pointees_method_and_nothing_for_a_type_parame
 }
 
 #[test]
-fn a_self_as_mut_through_self_pin_mut_self_is_the_types_own_method_or_pins() {
+fn rit_a_self_as_mut_through_self_pin_mut_self_is_the_types_own_method_or_pins() {
     // fork :243-247: `self.as_mut().step()` (13) is `Pump::step`; `self.as_mut().get_mut()` (14) is nothing.
     let g = Graph::index(FILES);
     assert_eq!(

@@ -9,8 +9,8 @@ use super::tool_explore_session_fixture::{ask, engine, explore, index_at, sessio
 use super::tool_explore_session_read::{call_count, pointed_at, project_of};
 
 #[test]
-fn a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone() {
-    if opted_in("tool_explore_session_isolation::a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone") {
+fn rit_a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone() {
+    if opted_in("tool_explore_session_isolation::rit_a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone") {
         return;
     }
     let repo = IndexedRepo::new("explore-session-second", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
@@ -29,8 +29,8 @@ fn a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone()
 }
 
 #[test]
-fn aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_root() {
-    if opted_in("tool_explore_session_isolation::aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_root") {
+fn rit_aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_root() {
+    if opted_in("tool_explore_session_isolation::rit_aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_root") {
         return;
     }
     let repo = IndexedRepo::new("explore-session-alias", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
@@ -48,8 +48,8 @@ fn aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_ro
 }
 
 #[test]
-fn two_projects_under_one_anchor_keep_separate_histories() {
-    if opted_in("tool_explore_session_isolation::two_projects_under_one_anchor_keep_separate_histories") {
+fn rit_two_projects_under_one_anchor_keep_separate_histories() {
+    if opted_in("tool_explore_session_isolation::rit_two_projects_under_one_anchor_keep_separate_histories") {
         return;
     }
     let base = TempDir::new("explore-session-projects");

@@ -54,7 +54,7 @@ fn closes_its_clients_and_removes_its_lock_and_socket() {
 }
 
 #[test]
-fn daemon_stop_settles_live_measurement() {
+fn rit_daemon_stop_settles_live_measurement() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-stop-measurement");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();

@@ -22,15 +22,15 @@ fn missing_right(tool: &str, query: &str) -> Difference {
 #[test]
 fn split_skipped_turns_a_listed_missing_right_into_a_skip_with_its_reason() {
     let (diffs, skipped) = split_skipped(
-        vec![missing_right("orphans", "base")],
-        &listed(&[("orphans", "base", "not served: orphans")]),
+        vec![missing_right("context", "outbox-insert")],
+        &listed(&[("context", "outbox-insert", "not served: context")]),
     );
     assert!(diffs.is_empty(), "a listed skip stayed a difference: {diffs:?}");
     assert_eq!(
         skipped,
         vec![(
-            AnswerKey::new("orphans", "base"),
-            "not served: orphans".to_string()
+            AnswerKey::new("context", "outbox-insert"),
+            "not served: context".to_string()
         )]
     );
 }
@@ -39,7 +39,7 @@ fn split_skipped_turns_a_listed_missing_right_into_a_skip_with_its_reason() {
 fn split_skipped_keeps_an_unlisted_missing_right_as_a_difference() {
     let (diffs, skipped) = split_skipped(
         vec![missing_right("callers", "insert-entry")],
-        &listed(&[("orphans", "base", "not served: orphans")]),
+        &listed(&[("context", "outbox-insert", "not served: context")]),
     );
     assert_eq!(diffs, vec![missing_right("callers", "insert-entry")]);
     assert!(skipped.is_empty());

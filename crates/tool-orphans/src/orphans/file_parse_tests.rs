@@ -7,7 +7,7 @@ mod integration {
     use super::super::run_state::RunState;
 
     #[test]
-    fn zit_only_enabled_languages_parse_and_find_declarations() {
+    fn rit_only_enabled_languages_parse_and_find_declarations() {
         let store = FakeStore::default();
         let mut io = FakeIo::default();
         io.sources.insert("a.rs".into(), "#[test]\nfn smoke() {}\n".into());

@@ -6,7 +6,7 @@ use std::process::{Command, Output};
 const CHILD: &str = "writer::writer_pid_path_tests::writer_path_environment_child";
 
 #[test]
-fn is_in_the_projects_index_folder_by_its_real_path() {
+fn rit_is_in_the_projects_index_folder_by_its_real_path() {
     let (tmp, root) = project("writer-path", "p");
     let link = tmp.join("link");
     std::os::unix::fs::symlink(&root, &link).unwrap();
@@ -64,7 +64,7 @@ fn writer_path_environment_child() {
 }
 
 #[test]
-fn recovery_writer_pid_path_follows_the_owner_selected_data_directory() {
+fn rit_recovery_writer_pid_path_follows_the_owner_selected_data_directory() {
     let (_tmp, root) = project("writer-owner-dir", "p");
     let real = std::fs::canonicalize(&root).unwrap();
     environment_case(None, &root, &real.join(".codegraph").join(WRITER_LOCK_FILE));
@@ -72,7 +72,7 @@ fn recovery_writer_pid_path_follows_the_owner_selected_data_directory() {
 }
 
 #[test]
-fn recovery_writer_pid_path_resolves_symlink_spellings_into_the_owner_directory() {
+fn rit_recovery_writer_pid_path_resolves_symlink_spellings_into_the_owner_directory() {
     let (tmp, root) = project("writer-owner-link", "p");
     let link = tmp.join("link");
     std::os::unix::fs::symlink(&root, &link).unwrap();
@@ -85,7 +85,7 @@ fn recovery_writer_pid_path_resolves_symlink_spellings_into_the_owner_directory(
 }
 
 #[test]
-fn recovery_writer_pid_path_keeps_a_missing_root_as_written_under_the_owner_directory() {
+fn rit_recovery_writer_pid_path_keeps_a_missing_root_as_written_under_the_owner_directory() {
     let (tmp, _root) = project("writer-owner-missing", "p");
     let missing = tmp.join("missing");
     environment_case(

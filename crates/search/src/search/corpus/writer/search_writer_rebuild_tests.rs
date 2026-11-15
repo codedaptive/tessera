@@ -8,7 +8,7 @@ use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::search_meta::SearchMeta;
 
 #[test]
-fn a_rebuild_writes_a_base_the_tables_and_the_totals() {
+fn rit_a_rebuild_writes_a_base_the_tables_and_the_totals() {
     let dir = TempDir::new("writer-rebuild");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     let nodes = [node("n1", "getUser", "a.ts"), node("n2", "setUser", "b.ts")];
@@ -39,7 +39,7 @@ fn a_rebuild_writes_a_base_the_tables_and_the_totals() {
 }
 
 #[test]
-fn a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
+fn rit_a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
     let dir = TempDir::new("writer-rebuild-again");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
@@ -74,7 +74,7 @@ fn a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
 }
 
 #[test]
-fn a_rebuild_rolls_back_a_batch_left_open() {
+fn rit_a_rebuild_rolls_back_a_batch_left_open() {
     let dir = TempDir::new("writer-rebuild-open-batch");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.begin().unwrap();

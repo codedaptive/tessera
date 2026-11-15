@@ -14,12 +14,14 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 const RECHECK: Duration = Duration::from_secs(1);
 
 /// Drops the hold of `root` and returns after, so another process can take the slot: marks it closed (its queued jobs
-/// then refuse to run, and its watcher's waits end), waits out a job running on the root (an open that started finishes
-/// first, so what it took is what is let go; one still queued opens nothing), stops the watcher (`stop_watch`), closes
-/// the search sidecar's writer and the index, and frees `writer.pid` when it was this process's. The index is closed
-/// here when no other handle to it is left, which is the case once the watcher and the running job are done; a handle
-/// still alive is logged, and the index closes when it goes. The hold leaves the map last, so a new hold of the root
-/// waits for all of it. A root not held returns at once; one already being released is waited for.
+/// then refuse to run, and its watcher's waits end), waits out a job running on the root or naming it in its
+/// `also_roots` (an open that started finishes first, so what it took is what is let go; one still queued opens
+/// nothing; a seed reading the root's index as its source keeps the store it was given open until it ends), stops the
+/// watcher (`stop_watch`), closes the search sidecar's writer and the index, and frees `writer.pid` when it was this
+/// process's. The index is closed here when no other handle to it is left, which is the case once the watcher and the
+/// running job are done; a handle still alive is logged, and the index closes when it goes. The hold leaves the map
+/// last, so a new hold of the root waits for all of it. A root not held returns at once; one already being released
+/// is waited for.
 pub(super) fn release_root(shared: &ServiceShared, root: &str) {
     let key = root_key(Path::new(root));
     let mut state = shared.lock();
@@ -38,7 +40,7 @@ pub(super) fn release_root(shared: &ServiceShared, root: &str) {
         }
     };
     shared.notify();
-    while state.queue.state().running.is_some_and(|job| job.root == key) {
+    while state.queue.state().running.is_some_and(|job| job.root == key || job.also_roots.contains(&key)) {
         state = shared.wait(state, RECHECK);
     }
     let Some(hold) = state.hold_mut(&key, generation) else { return };

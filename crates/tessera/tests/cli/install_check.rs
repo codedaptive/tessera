@@ -71,7 +71,7 @@ impl Drop for Server {
 
 // slow: copies and starts a real server process under the hang guard.
 #[test]
-fn install_check_removed_executable_stops_server_and_cleans_up() {
+fn rit_install_check_removed_executable_stops_server_and_cleans_up() {
     let _slot = process_slot(true);
     let mut server = Server::start("install-removed-e2e");
     std::fs::remove_file(&server.exe).unwrap();
@@ -85,7 +85,7 @@ fn install_check_removed_executable_stops_server_and_cleans_up() {
 
 // slow: copies and starts a real server process under the hang guard.
 #[test]
-fn install_check_replaced_executable_stops_server_and_cleans_up() {
+fn rit_install_check_replaced_executable_stops_server_and_cleans_up() {
     let _slot = process_slot(true);
     let mut server = Server::start("install-replaced-e2e");
     let replacement = server.exe.with_extension("new");

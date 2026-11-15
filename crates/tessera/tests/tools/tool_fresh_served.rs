@@ -37,7 +37,7 @@ fn call_text(to_server: &mut std::io::PipeWriter, from_server: &mut impl BufRead
 }
 
 #[test]
-fn tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer() {
+fn rit_tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer() {
     let repo = indexed_git_repo("fresh-served");
     // The session runs in this process, and its shutdown (`serve_direct`'s `Engine::stop`) ends every status
     // measurement in it; holding the status lock keeps that shutdown from cutting a status test's count short.

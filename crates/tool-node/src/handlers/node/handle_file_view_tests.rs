@@ -57,7 +57,7 @@ mod integration {
     }
 
     #[test]
-    fn the_whole_file_is_numbered_like_read_under_its_blast_radius() {
+    fn rit_the_whole_file_is_numbered_like_read_under_its_blast_radius() {
         let project = project("view-whole");
         assert_eq!(
             view(&project, "commands/mod.rs", None, None, false),
@@ -67,7 +67,7 @@ mod integration {
     }
 
     #[test]
-    fn a_window_says_its_range_and_a_line_suffix_sets_it() {
+    fn rit_a_window_says_its_range_and_a_line_suffix_sets_it() {
         // The query of golden node/commands-mod-lines.txt (`node -f <file> --offset 20 --limit 40`), in small.
         let project = project("view-window");
         let expected = "**src/commands/mod.rs** — 6 lines, 1 symbol · used by 1 file: src/main.rs\n\n\
@@ -86,7 +86,7 @@ mod integration {
     }
 
     #[test]
-    fn symbols_only_is_the_symbol_map() {
+    fn rit_symbols_only_is_the_symbol_map() {
         // The query of golden node/commands-mod-symbols.txt (`node -f <file> --symbols-only`).
         let project = project("view-symbols");
         assert_eq!(
@@ -97,7 +97,7 @@ mod integration {
     }
 
     #[test]
-    fn several_or_no_matching_files_and_a_config_file_have_their_answers() {
+    fn rit_several_or_no_matching_files_and_a_config_file_have_their_answers() {
         let project = project("view-misses");
         assert_eq!(
             view(&project, ".rs", None, None, false),
@@ -121,7 +121,7 @@ mod integration {
     }
 
     #[test]
-    fn an_unreadable_file_gives_its_symbols_and_an_empty_index_says_to_index() {
+    fn rit_an_unreadable_file_gives_its_symbols_and_an_empty_index_says_to_index() {
         let project = project("view-gone");
         std::fs::remove_file(project.root().join("src/commands/mod.rs")).unwrap();
         let text = view(&project, "src/commands/mod.rs", None, None, false);
@@ -149,7 +149,7 @@ mod integration {
     }
 
     #[test]
-    fn a_test_file_symbol_map_header_carries_the_test_file_label() {
+    fn rit_a_test_file_symbol_map_header_carries_the_test_file_label() {
         let project = test_file_project("view-test-symbols");
         let text = view(&project, "tests/x.test.ts", None, None, true);
         assert_eq!(
@@ -160,7 +160,7 @@ mod integration {
     }
 
     #[test]
-    fn a_test_config_file_header_carries_the_test_file_label() {
+    fn rit_a_test_config_file_header_carries_the_test_file_label() {
         let config = file_record("tests/fixtures/app.yaml", Language::Yaml, 1);
         let key = Node {
             language: Language::Yaml,
@@ -177,7 +177,7 @@ mod integration {
     }
 
     #[test]
-    fn an_unreadable_test_file_header_carries_the_test_file_label() {
+    fn rit_an_unreadable_test_file_header_carries_the_test_file_label() {
         let project = test_file_project("view-test-gone");
         std::fs::remove_file(project.root().join("tests/x.test.ts")).unwrap();
         let text = view(&project, "tests/x.test.ts", None, None, false);

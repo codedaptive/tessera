@@ -15,7 +15,7 @@ fn maintenance(command: &str, args: &[&str], cwd: &Path, env: &ServeEnv) -> (i32
 }
 
 #[test]
-fn recovery_cli_index_refuses_the_native_home_when_no_home_is_injected() {
+fn rit_recovery_cli_index_refuses_the_native_home_when_no_home_is_injected() {
     let tmp = TempDir::new("cli-maintenance-native-home");
     let native = PathBuf::from(std::env::var_os("HOME").expect("the test account has a home folder"));
     // Abort before dispatch if home holds an index, so a broken refusal cannot rebuild real account data.
@@ -70,7 +70,7 @@ fn an_unknown_command_and_help_write_exact_text_to_their_own_stream() {
 }
 
 #[test]
-fn a_help_flag_after_the_end_marker_is_a_path_not_a_help_request() {
+fn rit_a_help_flag_after_the_end_marker_is_a_path_not_a_help_request() {
     let tmp = TempDir::new("cli-maintenance-marker");
     let (status, out, err) = maintenance("sync", &["--", "--help"], &tmp.path, &ServeEnv::default());
     assert_eq!(status, 1, "{err}");
@@ -79,7 +79,7 @@ fn a_help_flag_after_the_end_marker_is_a_path_not_a_help_request() {
 }
 
 #[test]
-fn a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
+fn rit_a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
     let tmp = TempDir::new("cli-maintenance-failure");
     let home = TempDir::new("cli-maintenance-failure-home");
     std::fs::write(tmp.join("a.py"), "def alpha():\n    return 1\n").unwrap();
@@ -97,7 +97,7 @@ fn a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
 }
 
 #[test]
-fn an_init_io_failure_prints_the_clack_error_line_on_the_rail() {
+fn rit_an_init_io_failure_prints_the_clack_error_line_on_the_rail() {
     // A project root that is a regular file: creating `<root>/.codegraph` fails with ENOTDIR after the intro.
     let tmp = TempDir::new("cli-maintenance-init-failure");
     let home = TempDir::new("cli-maintenance-init-failure-home");

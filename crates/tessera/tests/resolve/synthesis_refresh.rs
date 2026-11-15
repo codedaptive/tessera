@@ -59,7 +59,7 @@ fn drop_conformance(p: &SynthIndex) {
 }
 
 #[test]
-fn an_open_gate_synthesizes_and_closes() {
+fn rit_an_open_gate_synthesizes_and_closes() {
     let p = project();
     set_flag(&p, "1");
     assert_eq!(refresh_synthesis(p.store(), &p.ctx(), UPDATED_AT).expect("refresh"), Some(1));
@@ -69,7 +69,7 @@ fn an_open_gate_synthesizes_and_closes() {
 }
 
 #[test]
-fn a_closed_gate_writes_nothing() {
+fn rit_a_closed_gate_writes_nothing() {
     let p = project();
     assert_eq!(refresh_synthesis(p.store(), &p.ctx(), UPDATED_AT).expect("refresh"), None, "no key");
     set_flag(&p, "0");
@@ -80,7 +80,7 @@ fn a_closed_gate_writes_nothing() {
 }
 
 #[test]
-fn synthesis_is_due_on_the_key_or_a_pending_reference() {
+fn rit_synthesis_is_due_on_the_key_or_a_pending_reference() {
     let p = project();
     assert_eq!(p.store().counts().expect("counts").pending_references, 0, "every reference resolved or parked");
     assert!(!synthesis_due(p.store()).expect("due"), "no key, nothing pending");
@@ -104,7 +104,7 @@ fn synthesis_is_due_on_the_key_or_a_pending_reference() {
 }
 
 #[test]
-fn a_file_opens_synthesis_by_its_edges_its_last_read_or_its_new_content() {
+fn rit_a_file_opens_synthesis_by_its_edges_its_last_read_or_its_new_content() {
     let p = project();
     let opens = |path: &str, content: Option<&str>| file_opens_synthesis(p.store(), path, content).expect("opens");
     assert!(!opens("Helper.swift", None), "before any run, nothing was read");
@@ -119,7 +119,7 @@ fn a_file_opens_synthesis_by_its_edges_its_last_read_or_its_new_content() {
 }
 
 #[test]
-fn a_rerun_replaces_the_synthesized_set() {
+fn rit_a_rerun_replaces_the_synthesized_set() {
     let p = project();
     set_flag(&p, "1");
     refresh_synthesis(p.store(), &p.ctx(), UPDATED_AT).expect("refresh");
@@ -135,7 +135,7 @@ fn a_rerun_replaces_the_synthesized_set() {
 }
 
 #[test]
-fn a_read_error_leaves_the_set_and_the_key() {
+fn rit_a_read_error_leaves_the_set_and_the_key() {
     let p = project();
     set_flag(&p, "1");
     refresh_synthesis(p.store(), &p.ctx(), UPDATED_AT).expect("refresh");

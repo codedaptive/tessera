@@ -632,7 +632,7 @@ pub fn go() {
 ];
 
 #[test]
-fn match_arm_variant_holds_the_method_of_the_type_it_holds() {
+fn rit_match_arm_variant_holds_the_method_of_the_type_it_holds() {
     // slow: a cold index of the whole fork-wide FILES fixture, on purpose: its namesake and trait decoys in other modules
     // are what the match arm must tell apart, so the index is not shared or trimmed.
     // fork :626-630: `Commands::Build(opts)` holds an `Overrides<BuildArgs>`, whatever else has a `build`.
@@ -644,7 +644,7 @@ fn match_arm_variant_holds_the_method_of_the_type_it_holds() {
 }
 
 #[test]
-fn reaches_what_ref_box_rc_and_arc_hold() {
+fn rit_reaches_what_ref_box_rc_and_arc_hold() {
     // fork :632-637.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/start.rs", "shared"), ["src/server.rs@8"]);
@@ -654,7 +654,7 @@ fn reaches_what_ref_box_rc_and_arc_hold() {
 }
 
 #[test]
-fn reads_a_type_written_through_a_path_or_the_value_a_let_is_built_from() {
+fn rit_reads_a_type_written_through_a_path_or_the_value_a_let_is_built_from() {
     // fork :639-643.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/start.rs", "pathed"), ["src/work.rs@4"]);
@@ -669,7 +669,7 @@ fn reads_a_type_written_through_a_path_or_the_value_a_let_is_built_from() {
 }
 
 #[test]
-fn is_the_method_of_the_type_the_files_use_names_among_types_sharing_its_name() {
+fn rit_is_the_method_of_the_type_the_files_use_names_among_types_sharing_its_name() {
     // fork :645-648.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -683,7 +683,7 @@ fn is_the_method_of_the_type_the_files_use_names_among_types_sharing_its_name() 
 }
 
 #[test]
-fn is_the_impl_of_the_trait_in_scope_then_the_traits_provided_method() {
+fn rit_is_the_impl_of_the_trait_in_scope_then_the_traits_provided_method() {
     // fork :650-652.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -693,7 +693,7 @@ fn is_the_impl_of_the_trait_in_scope_then_the_traits_provided_method() {
 }
 
 #[test]
-fn is_the_traits_method_through_impl_trait_dyn_trait_and_box_dyn_trait() {
+fn rit_is_the_traits_method_through_impl_trait_dyn_trait_and_box_dyn_trait() {
     // fork :654-656.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -703,7 +703,7 @@ fn is_the_traits_method_through_impl_trait_dyn_trait_and_box_dyn_trait() {
 }
 
 #[test]
-fn is_the_impls_own_types_method_through_self() {
+fn rit_is_the_impls_own_types_method_through_self() {
     // fork :658-660.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -713,14 +713,14 @@ fn is_the_impls_own_types_method_through_self() {
 }
 
 #[test]
-fn is_no_project_method_for_a_type_from_outside_the_project() {
+fn rit_is_no_project_method_for_a_type_from_outside_the_project() {
     // fork :662-664: `std::fs::File` has no project method, whatever namesake the project declares.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/disk.rs", "persist"), Vec::<String>::new());
 }
 
 #[test]
-fn never_takes_the_type_of_a_declaration_an_inner_binding_shadows() {
+fn rit_never_takes_the_type_of_a_declaration_an_inner_binding_shadows() {
     // fork :666-668: `if let Some(srv) = spare()` shadows the parameter `srv: Server`.
     let g = Graph::index(FILES);
     let calls = g.calls_at("src/shadow.rs", "shadowed");
@@ -734,7 +734,7 @@ fn never_takes_the_type_of_a_declaration_an_inner_binding_shadows() {
 // Both assertion groups below check the targets written by the fork.
 
 #[test]
-fn u3_a_value_built_by_a_free_function_takes_the_method_its_name_strategy_finds() {
+fn rit_u3_a_value_built_by_a_free_function_takes_the_method_its_name_strategy_finds() {
     // fork :670-675, first group: `let e = engine(); e.ignite();`; no declaration writes the type.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -744,7 +744,7 @@ fn u3_a_value_built_by_a_free_function_takes_the_method_its_name_strategy_finds(
 }
 
 #[test]
-fn u3_a_value_known_only_by_an_outside_trait_takes_the_project_implementation() {
+fn rit_u3_a_value_known_only_by_an_outside_trait_takes_the_project_implementation() {
     // fork :670-675, second group: a `Box<dyn netlib::Runtime>` is any implementation's, the project's among them.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -754,14 +754,14 @@ fn u3_a_value_known_only_by_an_outside_trait_takes_the_project_implementation() 
 }
 
 #[test]
-fn is_the_enum_method_for_a_value_a_struct_variant_literal_builds() {
+fn rit_is_the_enum_method_for_a_value_a_struct_variant_literal_builds() {
     // fork :677-679: `result = Outcome::Ignore { note: None }` then `result.escalate(..)`.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/runner.rs", "decide"), ["src/runner.rs@7"]);
 }
 
 #[test]
-fn is_the_method_an_impl_of_a_type_alias_declares_by_the_aliases_name() {
+fn rit_is_the_method_an_impl_of_a_type_alias_declares_by_the_aliases_name() {
     // fork :681-686: `TypedStatement` is `Statement<u32>`; a generic enum's variant holds `Statement<T>`.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/ast.rs", "visit"), ["src/ast.rs@9"]);
@@ -769,7 +769,7 @@ fn is_the_method_an_impl_of_a_type_alias_declares_by_the_aliases_name() {
 }
 
 #[test]
-fn is_the_impls_method_not_the_declaration_of_a_trait_sharing_the_types_name() {
+fn rit_is_the_impls_method_not_the_declaration_of_a_trait_sharing_the_types_name() {
     // fork :688-690.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -779,7 +779,7 @@ fn is_the_impls_method_not_the_declaration_of_a_trait_sharing_the_types_name() {
 }
 
 #[test]
-fn is_the_method_of_the_one_type_among_those_the_path_may_name_that_has_it() {
+fn rit_is_the_method_of_the_one_type_among_those_the_path_may_name_that_has_it() {
     // fork :692-694: `Arc::new(Semaphore::new())` with `use crate::sync::Semaphore` (the `pub use` of semaphore.rs).
     let g = Graph::index(FILES);
     assert!(
@@ -791,14 +791,14 @@ fn is_the_method_of_the_one_type_among_those_the_path_may_name_that_has_it() {
 }
 
 #[test]
-fn is_no_project_traits_method_that_hands_the_call_on_to_the_outside_types_own() {
+fn rit_is_no_project_traits_method_that_hands_the_call_on_to_the_outside_types_own() {
     // fork :696-698: `listener: TcpListener` (external) has no project method.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/serve.rs", "addr"), Vec::<String>::new());
 }
 
 #[test]
-fn reaches_through_an_arc_a_method_only_pin_has_of_its_own() {
+fn rit_reaches_through_an_arc_a_method_only_pin_has_of_its_own() {
     // fork :700-702: `once.set` on `Arc<SetOnce>` and the `SetOnce::new` the `Arc::new` argument calls.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -808,7 +808,7 @@ fn reaches_through_an_arc_a_method_only_pin_has_of_its_own() {
 }
 
 #[test]
-fn is_a_project_impl_on_the_arc_itself_before_what_the_arc_holds() {
+fn rit_is_a_project_impl_on_the_arc_itself_before_what_the_arc_holds() {
     // fork :704-706: `impl Schedule for Arc<Handle>` (line 10) before `Handle::spawn` (line 14).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -818,14 +818,14 @@ fn is_a_project_impl_on_the_arc_itself_before_what_the_arc_holds() {
 }
 
 #[test]
-fn reaches_the_held_types_downcast_through_an_rc() {
+fn rit_reaches_the_held_types_downcast_through_an_rc() {
     // fork :708-710.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/form.rs", "get"), ["src/form.rs@5"]);
 }
 
 #[test]
-fn is_the_type_a_use_in_the_calling_block_names() {
+fn rit_is_the_type_a_use_in_the_calling_block_names() {
     // fork :712-715: each `use` sits inside its own function body.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/flags.rs", "context"), ["src/flags.rs@3"]);
@@ -833,7 +833,7 @@ fn is_the_type_a_use_in_the_calling_block_names() {
 }
 
 #[test]
-fn is_the_impl_for_a_reference_on_a_reference_and_for_a_value_on_a_value() {
+fn rit_is_the_impl_for_a_reference_on_a_reference_and_for_a_value_on_a_value() {
     // fork :717-720.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/doc_use.rs", "by_ref"), ["src/doc.rs@12"]);

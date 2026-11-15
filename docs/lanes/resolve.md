@@ -35,7 +35,8 @@ the fuzzy last resort for Swift and Objective-C
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution"); then Swift
 function values and the own-caller gate (`resolve-swift-function-ref-and-bare-method`, FO-3) and the Go target-kind
 gate (`resolve-go-type-position-gate`, FO-10).
-Every other language and the other framework resolvers are later features (the list is at the end). Callback
+Every other language, and every framework resolver outside the default registry ("Framework resolution" below), is a
+later feature (the list is at the end). Callback
 synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`). A sync's
 refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync` calls after the sweep, through
 `refresh_step` (`crates/index/src/engine/run_sync.rs:127-129`; S-91, sync-refresh-synthesis).
@@ -76,7 +77,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
 | `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
-| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the interface-impl pass (`interface`, `synthesize_callback_edges`, `synth_passes`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and its helpers |
+| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the six ported passes of `synth_passes` (`jsx`, `sveltekit` load, `interface`, `mybatis`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and their helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -153,10 +154,10 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 
 ## Framework resolution
 
-Framework resolution is implemented for SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`). The default
-registry holds four resolvers in the fork's order (index.ts:84-88): SwiftUI, UIKit, Vapor, swift-objc-bridge. The
-bridge is `resolve-frameworks-swift-objc`; the Rust and Cargo workspace resolvers are a separate feature
-(`resolve-frameworks-rust-cargo`). Framework
+The default registry (`framework_registry_default.rs`) holds seven resolvers in the fork's discovery order
+(frameworks/index.ts:59-61, 82, 86-90): Svelte, sveltekit-router (FO-17), Rust, SwiftUI, UIKit, Vapor and
+swift-objc-bridge. A project that declares `@sveltejs/kit` now reports `sveltekit-router` among its detected framework
+names. Framework
 candidates come before ordinary import and name competition. Authoritative entry paths and the existing outer gates
 (Go target kind, Swift visibility, generic parameters, Rust scope) still apply.
 
@@ -183,14 +184,16 @@ to both products, it brings its guards.
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
   scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
-  language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
-  `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards).
-  `match_reference` refuses a Swift answer that is the caller itself when the call is written on another receiver
-  (`BGTaskScheduler.shared.register()` inside `register()`); bare and `self.` recursion keep the caller (fork
-  name-matcher.ts:4423-4428, FO-3):
+  language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
+  `match_receiver`; every other language keeps `match_class_method` until its feature ports its guards).
+  `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
+  (`BGTaskScheduler.shared.register()` inside `register()`), in every language but the JS family, Rust's own answers
+  included; bare and `self.` recursion keep the caller (fork name-matcher.ts:4423-4427, FO-3; the JS-family
+  exception, `isCollapsedSelfRecursion` :4429-4445 and `isJsGlobalSelf`, is not ported yet: resolve-js-self-target,
+  S-157):
   - `bare_call_receiver` what a `calls` reference to a plain identifier is written on: `"self"` for `this.`, `self.`,
     `Self.`, `super.` or `super(…).`, the receiver's last 40 UTF-16 units otherwise, nothing for a bare call, read from
-    the reference's line and the 7 after it (fork name-matcher.ts:4325-4351).
+    the reference's line and the 7 after it (fork name-matcher.ts:4325-4357).
   - `method_on_type/` `resolve_method_on_type`: methods whose qualified name ends `Type::method`, else the walk through
     the type's supertypes by name, four levels (`supertype_names`: the supertype edges of every type node of the name,
     plus Swift's extended conformances, as the fork's context `getSupertypes`); call-site file first.
@@ -289,8 +292,9 @@ to both products, it brings its guards.
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
   `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
   does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
-- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); only the
-  interface-impl pass is ported. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
+- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); six passes are ported,
+  in the fork's merge order (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges,
+  svelteKitPageEdges and svelteKitLinkEdges (the three svelteKit passes are FO-17); the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
   stored synthesized edges and synthesis inputs in one `Store::replace_synthesized_edges` (a read error returns before
   any write). `refresh_synthesis` is the fork's `refreshSynthesis` (resolution/index.ts:3310-3325) with the fork caller's
   `synthesis_pending` gate folded in (src/index.ts:1939, :1949, `runDeferredSynthesis`), and no interval hold (`CODEGRAPH_SYNTH_MIN_INTERVAL_MS` unset is 0; a hold would be the caller's scheduling).
@@ -351,10 +355,10 @@ to both products, it brings its guards.
 | `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
-| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop` | `name_match/method_call/` |
+| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, and the Rust lowercase `module::fn` refusal (:25221-25223) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
-| `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4351, :4423-4428; Swift only) | `name_match/bare_call_receiver`, `name_match/match_reference` |
+| `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language but the JS family, whose `isCollapsedSelfRecursion` exception is not ported yet) | `name_match/bare_call_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
@@ -378,7 +382,7 @@ first; a call three or more names deep (`store.config.get()`) links nothing unle
 call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
 and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first is a later feature); `resolve_import_path` answers only for the
 ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
-the instance-method machinery the fork shares across languages is ported for Swift only (the Swift branches and the
+the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
 `declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`);
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
@@ -413,7 +417,7 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
-   (`resolve-frameworks-registry-swift` and `resolve-frameworks-swift-objc` done; `resolve-frameworks-rust-cargo`
+   (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)

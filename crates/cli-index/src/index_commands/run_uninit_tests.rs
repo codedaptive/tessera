@@ -5,7 +5,7 @@ use ::shared::test_support::TempDir;
 use std::io::Cursor;
 
 #[test]
-fn ansi_uninitialized_warning_colors_only_the_glyph() {
+fn rit_ansi_uninitialized_warning_colors_only_the_glyph() {
     let tmp = TempDir::new("cli-uninit-ansi");
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
     let mut out = Vec::new();
@@ -19,7 +19,7 @@ fn initialized(tmp: &TempDir) {
 }
 
 #[test]
-fn ansi_confirmation_colors_the_entire_prompt() {
+fn rit_ansi_confirmation_colors_the_entire_prompt() {
     let tmp = TempDir::new("cli-uninit-prompt-ansi");
     initialized(&tmp);
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
@@ -29,7 +29,7 @@ fn ansi_confirmation_colors_the_entire_prompt() {
 }
 
 #[test]
-fn ansi_cancelled_colors_info_glyph() {
+fn rit_ansi_cancelled_colors_info_glyph() {
     let tmp = TempDir::new("cli-uninit-cancel-ansi");
     initialized(&tmp);
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
@@ -39,7 +39,7 @@ fn ansi_cancelled_colors_info_glyph() {
 }
 
 #[test]
-fn ansi_removed_colors_success_glyph() {
+fn rit_ansi_removed_colors_success_glyph() {
     let tmp = TempDir::new("cli-uninit-removed-ansi");
     initialized(&tmp);
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
@@ -49,7 +49,7 @@ fn ansi_removed_colors_success_glyph() {
 }
 
 #[test]
-fn uninitialized_uninit_is_a_successful_no_op_without_reading_confirmation() {
+fn rit_uninitialized_uninit_is_a_successful_no_op_without_reading_confirmation() {
     let tmp = TempDir::new("cli-uninit-missing"); let mut out = Vec::new();
     assert_eq!(run_uninit(&tmp.path, &IndexOptions::default(), &ASCII_GLYPHS,
         &mut Cursor::new("y\n"), &mut out).unwrap(), 0);

@@ -15,6 +15,7 @@ mod process_slot_tests;
 mod stop_servers;
 mod stop_servers_tests;
 mod server_process;
+mod version_binary;
 mod worktree_hook;
 
 use crate::process_slot::process_slot;
@@ -32,7 +33,7 @@ use ::server_core::protocol::ToolResult;
 use ::shared::PROGRAM_NAME;
 
 #[test]
-fn executable_hints_use_program_name_in_top_level_usage() {
+fn rit_executable_hints_use_program_name_in_top_level_usage() {
     let _slot = process_slot(false);
     let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
         .stdin(Stdio::null())

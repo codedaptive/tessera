@@ -5,7 +5,7 @@ use ::resolve_base::test_support::TempStore;
 use ::shared::NodeKind;
 
 #[test]
-fn an_empty_store_can_be_read_through_the_trait_object() {
+fn rit_an_empty_store_can_be_read_through_the_trait_object() {
     let temp = TempStore::new("synthesis-graph");
     let view = StoreSynthesisGraph::new(&temp.store);
     let graph: &dyn SynthesisGraph = &view;

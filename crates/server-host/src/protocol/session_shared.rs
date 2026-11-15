@@ -12,11 +12,13 @@ impl Session {
     /// normalised, deduplicated, empty when one is `.`) served from `engine`, which other sessions may share.
     /// Its opaque tool-state slot starts empty and belongs only to this session, not the shared engine.
     /// Its allowlist is the default (none: the default surface is listed); `with_allowlist` sets another.
+    /// It is not a control session, so `codegraph/indexWrite` is refused; `with_control_client` makes it one.
     pub fn shared(anchor: Option<RepoAnchor>, focus: &[String], engine: Arc<Engine>) -> Session {
         Session {
             anchor,
             focus: session_focus_entries(focus),
             allowlist: ToolAllowlist::default(),
+            control_client: false,
             session_state: std::sync::Mutex::new(None),
             engine,
         }

@@ -9,7 +9,7 @@ use super::tool_explore_calls::explore;
 pub const ROUTER: &str = "const table: Record<string, (x: unknown) => unknown> = {};\nexport function routeSave(x: unknown) {\n  return table['save'](x);\n}\nexport function save(x: unknown) { return x; }\n";
 
 #[test]
-fn dynamic_sites_are_announced_without_inventing_a_static_call_edge() {
+fn rit_dynamic_sites_are_announced_without_inventing_a_static_call_edge() {
     let repo = IndexedRepo::new("explore-boundary", &[("src/router.ts", ROUTER)]);
     let t = explore(&repo, json!({"query":"routeSave save"}));
     assert!(
@@ -23,7 +23,7 @@ fn dynamic_sites_are_announced_without_inventing_a_static_call_edge() {
 }
 
 #[test]
-fn the_hint_names_only_codegraph_explore_whatever_a_forged_tool_list_says() {
+fn rit_the_hint_names_only_codegraph_explore_whatever_a_forged_tool_list_says() {
     let repo = IndexedRepo::new("explore-hint", &[("src/router.ts", ROUTER)]);
     let plain = explore(&repo, json!({"query":"routeSave save"}));
     let forged = explore(
@@ -41,7 +41,7 @@ fn the_hint_names_only_codegraph_explore_whatever_a_forged_tool_list_says() {
 }
 
 #[test]
-fn a_name_the_index_lacks_is_answered_with_the_checked_words_and_the_index_gap() {
+fn rit_a_name_the_index_lacks_is_answered_with_the_checked_words_and_the_index_gap() {
     let repo = IndexedRepo::new(
         "explore-missing",
         &[("src/a.ts", "export function alphaFlow() { return 1; }\n")],

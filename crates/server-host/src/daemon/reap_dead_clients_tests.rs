@@ -11,6 +11,7 @@ fn peers(pid: u32) -> Option<ClientPeers> {
         launch_dir: None,
         focus: None,
         tools: None,
+        control: false,
     })
 }
 
