@@ -8,7 +8,7 @@ use crate::search::corpus::corpus_test_support::meta_of;
 use crate::search::corpus::corpus_test_support::node;
 
 #[test]
-fn the_synced_nodes_move_into_a_new_base_and_the_delta_empties() {
+fn rit_the_synced_nodes_move_into_a_new_base_and_the_delta_empties() {
     let dir = TempDir::new("writer-compact");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();

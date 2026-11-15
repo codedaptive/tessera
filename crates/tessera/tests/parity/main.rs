@@ -25,6 +25,7 @@ mod answer_key_display;
 mod answer_key_new;
 mod answer_set;
 mod check_correct_answers;
+mod cli_only_tools;
 mod cli_reference;
 mod compare_answer_dirs;
 mod compare_answer_sets;
@@ -83,6 +84,8 @@ mod answer_key_new_tests;
 mod answer_key_tests;
 #[cfg(test)]
 mod check_correct_answers_tests;
+#[cfg(test)]
+mod cli_only_tools_tests;
 #[cfg(test)]
 mod cli_reference_tests;
 #[cfg(test)]

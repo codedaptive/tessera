@@ -1,6 +1,8 @@
 # The fixed query set (README: "The query set"). One query per line, tab-separated:
 # <tool>	<id>	<arg>...  The answer is golden/<tool-side>/<tool>/<id>.txt. <tool> is the tool-neutral
-# name (search is the fork's `query`); tool/<side>.sh maps it. An id ending .fresh or .checkpoint is that
+# name (search is the fork's `query`; cli-explore is the fork CLI's `explore`, named apart from the MCP
+# explore rows); tool/<side>.sh maps it. The last five rows (cli-explore, context, affected,
+# implementations, cycles) are CLI-only commands with no MCP tool. An id ending .fresh or .checkpoint is that
 # query's --fresh or --checkpoint variant. df3fc8295, 327bdf570 and c4374d046 are corpus commits
 # 9, 6 and 2 behind the pin (the JSON blast uses the near one: from df3fc8295 its answer is 0.6 MB).
 explore	codex-memory-file	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1
@@ -61,3 +63,8 @@ suspects	top5-json	-l	5	--json
 checkpoint	plain	.
 checkpoint	fresh	--fresh	.
 checkpoint	json	-j	.
+cli-explore	codex-memory-file	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1
+context	outbox-insert	how does the outbox store insert entries
+affected	outbox-store-depth1	packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift	-d	1
+implementations	embedding-provider	EmbeddingProvider
+cycles	repo

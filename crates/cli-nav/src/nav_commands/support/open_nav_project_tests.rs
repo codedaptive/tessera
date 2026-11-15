@@ -5,7 +5,7 @@ use super::open_nav_project;
 use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS};
 
 #[test]
-fn color_rebuild_warning_paints_only_warning_glyph() {
+fn rit_color_rebuild_warning_paints_only_warning_glyph() {
     let project = TestProject::new("nav-open-color", &[("a.ts", Language::Typescript, 2)], false);
     let lock = writer_pid_path(project.root(), REBUILD_LOCK_FILE);
     std::fs::write(lock, serde_json::json!({"pid": std::os::unix::process::parent_id(), "mode": "rebuild"}).to_string()).unwrap();
@@ -29,13 +29,13 @@ fn open(root: &Path) -> (bool, String) {
 }
 
 #[test]
-fn an_index_opens_with_nothing_said() {
+fn rit_an_index_opens_with_nothing_said() {
     let project = TestProject::new("nav-open", &[("a.ts", Language::Typescript, 2)], false);
     assert_eq!(open(project.root()), (true, String::new()));
 }
 
 #[test]
-fn a_rebuild_in_another_live_process_is_warned_about_on_stderr() {
+fn rit_a_rebuild_in_another_live_process_is_warned_about_on_stderr() {
     let project = TestProject::new("nav-open-rebuild", &[("a.ts", Language::Typescript, 2)], false);
     // The test runner's parent: alive, and not this process (a lock of its own is not "another process").
     let pid = std::os::unix::process::parent_id();
@@ -49,7 +49,7 @@ fn a_rebuild_in_another_live_process_is_warned_about_on_stderr() {
 }
 
 #[test]
-fn a_folder_without_an_index_is_an_error_and_says_nothing() {
+fn rit_a_folder_without_an_index_is_an_error_and_says_nothing() {
     let tmp = TempDir::new("nav-open-none");
     assert_eq!(open(&tmp.path), (false, String::new()));
 }

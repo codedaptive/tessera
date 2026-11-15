@@ -21,9 +21,29 @@ fn assert_row_skipped(root: &Path, tool: &str, id: &str, reason: &str) {
 }
 
 #[test]
-fn unserved_tools_skip_without_a_call() {
-    let dir = side_dir("skip-tools");
-    assert_row_skipped(&dir.path, "orphans", "base", "not served: orphans");
+fn zit_unserved_cli_only_rows_skip_without_a_call() {
+    let dir = side_dir("skip-cli-only");
+    for (tool, id) in [("cli-explore", "codex-memory-file"), ("context", "outbox-insert"),
+        ("affected", "outbox-store-depth1"), ("implementations", "embedding-provider"), ("cycles", "repo")] {
+        assert_row_skipped(&dir.path, tool, id, &format!("not served: {tool}"));
+    }
+}
+
+#[test]
+fn zit_orphans_base_is_served_with_a_botlink_call() {
+    let dir = side_dir("served-orphans");
+    let repo = side_path(&dir.path, "repo");
+    dir.write("fake/reply", &super::mcp_result("an answer", false));
+    let row = query_row("orphans", "base");
+    let mut args = vec!["query", repo.as_str(), "orphans"];
+    args.extend(row.iter().map(String::as_str));
+    let run = run_adapter(&dir.path, &args, &side_env(&dir.path));
+    assert_eq!(run.code, 0, "orphans/base: {run:?}");
+    let calls = fake_calls(&dir.path);
+    assert_eq!(calls.len(), 1, "orphans/base: {calls:?}");
+    assert_eq!(super::botlink_json(&calls[0], "orphans"), serde_json::json!({
+        "projectPath": repo, "base": "df3fc8295"
+    }));
 }
 
 /// With no builder.log and no server.pid in the state dir, `jobs` and `open-dbs` answer empty with exit 0, read

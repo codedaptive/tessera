@@ -56,7 +56,7 @@ fn serves_until_input_closes_with_the_processs_allowlist() {
 }
 
 #[test]
-fn serve_direct_settles_live_measurement() {
+fn rit_serve_direct_settles_live_measurement() {
     let _measurements = ::repo_state::measurement_test_lock();
     ::server_host::engine::shutdown_settles_measurement::shutdown_settles_measurement(|| {
         serve_direct(

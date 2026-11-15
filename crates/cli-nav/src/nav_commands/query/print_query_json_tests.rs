@@ -18,7 +18,7 @@ fn print(results: &[SearchResult], truncated: bool, limit: f64) -> (String, Stri
 }
 
 #[test]
-fn the_answer_is_a_pretty_printed_array_of_the_results_in_order() {
+fn rit_the_answer_is_a_pretty_printed_array_of_the_results_in_order() {
     let (out, err) = print(&[hit("one", 12.5), hit("two", 3.25)], false, 10.0);
     assert!(out.starts_with("[\n  {\n"), "{out}");
     assert!(out.ends_with("}\n]\n"), "{out}");
@@ -33,12 +33,12 @@ fn the_answer_is_a_pretty_printed_array_of_the_results_in_order() {
 }
 
 #[test]
-fn no_results_is_an_empty_array() {
+fn rit_no_results_is_an_empty_array() {
     assert_eq!(print(&[], false, 10.0), ("[]\n".to_string(), String::new()));
 }
 
 #[test]
-fn a_cut_is_reported_on_stderr_with_the_limit_as_javascript_prints_it() {
+fn rit_a_cut_is_reported_on_stderr_with_the_limit_as_javascript_prints_it() {
     let (out, err) = print(&[hit("one", 1.0)], true, 1.0);
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap().as_array().unwrap().len(), 1);
     assert_eq!(err, "Results truncated at 1; pass --limit to widen.\n");

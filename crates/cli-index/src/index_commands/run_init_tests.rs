@@ -64,7 +64,7 @@ fn home_refusal_has_the_complete_ascii_clack_frame() {
 }
 
 #[test]
-fn selected_target_init_through_a_symlinked_folder_gives_no_windows_notice() {
+fn rit_selected_target_init_through_a_symlinked_folder_gives_no_windows_notice() {
     // `.codegraph` links to `selected/` inside the project: that physical folder's different name is not
     // a WSL directory choice and must not trigger a Windows-drive notice.
     let tmp = TempDir::new("cli-init-symlink");

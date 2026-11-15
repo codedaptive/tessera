@@ -17,7 +17,7 @@ fn refused(text: &str) -> (Option<i32>, String, String) {
 }
 
 #[test]
-fn query_is_answered_and_needs_an_index() {
+fn rit_query_is_answered_and_needs_an_index() {
     let tmp = TempDir::new("nav-query-uninit");
     let path = tmp.path.to_str().unwrap();
     let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
@@ -26,7 +26,7 @@ fn query_is_answered_and_needs_an_index() {
 }
 
 #[test]
-fn callers_callees_and_impact_are_answered_and_need_an_index() {
+fn rit_callers_callees_and_impact_are_answered_and_need_an_index() {
     let tmp = TempDir::new("nav-graph-uninit");
     let path = tmp.path.to_str().unwrap();
     let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
@@ -131,7 +131,7 @@ fn excess_positional_arguments_are_commanders_error() {
 }
 
 #[test]
-fn files_in_a_folder_with_no_index_is_not_initialized() {
+fn rit_files_in_a_folder_with_no_index_is_not_initialized() {
     let tmp = TempDir::new("nav-files-uninit");
     let path = tmp.path.to_str().unwrap();
     let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
@@ -141,7 +141,7 @@ fn files_in_a_folder_with_no_index_is_not_initialized() {
 }
 
 #[test]
-fn node_in_a_folder_with_no_index_says_codegraph_is_not_available() {
+fn rit_node_in_a_folder_with_no_index_says_codegraph_is_not_available() {
     let tmp = TempDir::new("nav-node-uninit");
     let path = tmp.path.to_str().unwrap();
     let text = format!(

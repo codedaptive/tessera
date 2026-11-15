@@ -28,7 +28,7 @@ fn leftovers(dir: &Path) -> Vec<String> {
 }
 
 #[test]
-fn the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
+fn rit_the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
     let dir = TempDir::new("build-base");
     let path = dir.join("tessera-search-base-1.db");
     let docs = [
@@ -48,7 +48,7 @@ fn the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
 }
 
 #[test]
-fn the_base_holds_exactly_the_docs_with_no_padding() {
+fn rit_the_base_holds_exactly_the_docs_with_no_padding() {
     let dir = TempDir::new("build-base-count");
     let path = dir.join("tessera-search-base-1.db");
     let docs = [
@@ -61,7 +61,7 @@ fn the_base_holds_exactly_the_docs_with_no_padding() {
 }
 
 #[test]
-fn the_base_is_a_merged_kit_store_with_its_item_index_and_no_build_files_left() {
+fn rit_the_base_is_a_merged_kit_store_with_its_item_index_and_no_build_files_left() {
     let dir = TempDir::new("build-base-merged");
     let path = dir.join("tessera-search-base-1.db");
     build_base(&path, &[("n1", "a.ts", tokens("get user"))]).unwrap();
@@ -74,7 +74,7 @@ fn the_base_is_a_merged_kit_store_with_its_item_index_and_no_build_files_left() 
 }
 
 #[test]
-fn a_file_left_by_a_crashed_build_is_replaced() {
+fn rit_a_file_left_by_a_crashed_build_is_replaced() {
     let dir = TempDir::new("build-base-stale");
     let path = dir.join("tessera-search-base-1.db");
     std::fs::write(&path, b"stale").unwrap();
@@ -87,7 +87,7 @@ fn a_file_left_by_a_crashed_build_is_replaced() {
 }
 
 #[test]
-fn nonempty_building_wal_rejects_the_build_and_cleans_up() {
+fn rit_nonempty_building_wal_rejects_the_build_and_cleans_up() {
     let dir = TempDir::new("build-base-wal-guard");
     let path = dir.join("tessera-search-base-1.db");
     let building = dir.join("tessera-search-base-1.db.tmp");
@@ -105,7 +105,7 @@ fn nonempty_building_wal_rejects_the_build_and_cleans_up() {
 }
 
 #[test]
-fn checkpointed_building_wal_is_empty_and_all_postings_reach_the_base() {
+fn rit_checkpointed_building_wal_is_empty_and_all_postings_reach_the_base() {
     let dir = TempDir::new("build-base-wal-fold");
     let path = dir.join("tessera-search-base-1.db");
     let building = dir.join("tessera-search-base-1.db.tmp");

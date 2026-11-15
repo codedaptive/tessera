@@ -5,7 +5,7 @@ use ::store::location::database_path;
 use std::path::Path;
 
 #[test]
-fn a_schema_less_ancestor_is_not_an_initialized_index() {
+fn rit_a_schema_less_ancestor_is_not_an_initialized_index() {
     let tmp = TempDir::new("select-schema-less");
     let root = tmp.join("parent");
     let child = root.join("child");
@@ -27,7 +27,7 @@ pub(super) fn marker(root: &Path) {
 }
 
 #[test]
-fn both_contexts_require_an_index_file_not_just_a_directory_named_like_one() {
+fn rit_both_contexts_require_an_index_file_not_just_a_directory_named_like_one() {
     let tmp = TempDir::new("select-call-index-file");
     let root = tmp.join("plain");
     std::fs::create_dir_all(root.join("src")).unwrap();
@@ -57,7 +57,7 @@ fn both_contexts_require_an_index_file_not_just_a_directory_named_like_one() {
 }
 
 #[test]
-fn both_contexts_select_the_worktrees_own_index_for_root_and_missing_interior_paths() {
+fn rit_both_contexts_select_the_worktrees_own_index_for_root_and_missing_interior_paths() {
     let tmp = TempDir::new("select-call-own-index");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -74,7 +74,7 @@ fn both_contexts_select_the_worktrees_own_index_for_root_and_missing_interior_pa
 }
 
 #[test]
-fn both_contexts_skip_a_subproject_index_when_the_worktree_has_no_own_index() {
+fn rit_both_contexts_skip_a_subproject_index_when_the_worktree_has_no_own_index() {
     let tmp = TempDir::new("select-call-subproject-only");
     let root = init_repo(&tmp.join("repo"));
     let subproject = root.join("src");
@@ -89,7 +89,7 @@ fn both_contexts_skip_a_subproject_index_when_the_worktree_has_no_own_index() {
 }
 
 #[test]
-fn both_contexts_skip_a_subproject_index_in_favor_of_the_worktrees_own_index() {
+fn rit_both_contexts_skip_a_subproject_index_in_favor_of_the_worktrees_own_index() {
     let tmp = TempDir::new("select-call-subproject-and-root");
     let root = init_repo(&tmp.join("repo"));
     let subproject = root.join("src");
@@ -106,7 +106,7 @@ fn both_contexts_skip_a_subproject_index_in_favor_of_the_worktrees_own_index() {
 
 #[cfg(unix)]
 #[test]
-fn both_contexts_canonicalize_aliases_and_preserve_missing_tails_beneath_symlinks() {
+fn rit_both_contexts_canonicalize_aliases_and_preserve_missing_tails_beneath_symlinks() {
     let tmp = TempDir::new("select-call-symlink-tail");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -129,7 +129,7 @@ fn both_contexts_canonicalize_aliases_and_preserve_missing_tails_beneath_symlink
 }
 
 #[test]
-fn plain_directories_select_an_index_file_but_not_a_directory_named_like_one() {
+fn rit_plain_directories_select_an_index_file_but_not_a_directory_named_like_one() {
     let tmp = TempDir::new("select-own-plain");
     let root = tmp.join("plain");
     std::fs::create_dir_all(database_path(&root)).unwrap();
@@ -140,7 +140,7 @@ fn plain_directories_select_an_index_file_but_not_a_directory_named_like_one() {
 }
 
 #[test]
-fn a_subproject_index_cannot_replace_the_git_worktrees_own_index() {
+fn rit_a_subproject_index_cannot_replace_the_git_worktrees_own_index() {
     let tmp = TempDir::new("select-own-subproject");
     let root = init_repo(&tmp.join("repo"));
     let src = root.join("src");
@@ -152,7 +152,7 @@ fn a_subproject_index_cannot_replace_the_git_worktrees_own_index() {
 
 #[cfg(unix)]
 #[test]
-fn symlinked_locations_with_missing_tails_select_the_real_index() {
+fn rit_symlinked_locations_with_missing_tails_select_the_real_index() {
     let tmp = TempDir::new("select-own-symlink");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
