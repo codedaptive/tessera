@@ -11,7 +11,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
-const SRC: &str = "pub struct Inner;\npub struct Thing;\nimpl Thing {\n    pub fn new() -> Thing {\n        Thing\n    }\n    pub fn fresh() -> Inner {\n        Inner\n    }\n}\npub fn make() -> Inner {\n    Inner\n}\npub fn lone() -> Option<Inner> {\n    None\n}\nfn f() {\n    let _last = 0;\n}\n";
+const SRC: &str = "use std::fs::File;\npub struct Inner;\npub struct Thing;\nimpl Thing {\n    pub fn new() -> Thing {\n        Thing\n    }\n    pub fn fresh() -> Inner {\n        Inner\n    }\n}\npub fn make() -> Inner {\n    Inner\n}\npub fn lone() -> Option<Inner> {\n    None\n}\nfn f() {\n    let _last = 0;\n}\n";
 
 /// The value of the path call `callee` with `unwraps` `?`s, at the body's `let _last`.
 fn value_of(callee: &str, unwraps: usize) -> Option<String> {
@@ -63,4 +63,58 @@ fn a_try_on_a_free_function_returning_an_option_gives_its_payload() {
 #[test]
 fn a_path_the_project_does_not_declare_has_no_value() {
     assert_eq!(value_of("nothing", 0), None);
+}
+
+// Fork name-matcher.ts:12574-12601 (4fdda779): outside owners only survive constructors;
+// non-self return text from methods in different files is ambiguous.
+#[test]
+fn zut_assoc_outside_nonconstructing_function_has_no_value() {
+    assert_eq!(value_of("Arc::clone", 0), None);
+}
+
+#[test]
+fn zut_assoc_outside_constructor_names_return_the_owner() {
+    for (callee, expected) in [
+        ("Arc::new", "Arc"),
+        ("File::open", "File"),
+        ("Vec::with_capacity", "Vec"),
+        ("HashMap::new", "HashMap"),
+        ("Arc::default", "Arc"),
+        ("Arc::from", "Arc"),
+        ("Arc::create", "Arc"),
+        ("Arc::connect", "Arc"),
+        ("Arc::bind", "Arc"),
+        ("Arc::empty", "Arc"),
+        ("Arc::new_cyclic", "Arc"),
+        ("Arc::from_raw", "Arc"),
+    ] {
+        assert_eq!(value_of(callee, 0).as_deref(), Some(expected), "{callee}");
+    }
+}
+
+#[test]
+fn zut_assoc_outside_nonconstructor_prefix_is_not_a_constructor() {
+    assert_eq!(value_of("Arc::newly", 0), None);
+}
+
+#[test]
+fn zut_assoc_methods_in_different_files_have_no_shared_return_location() {
+    let site = "pub struct Thing;\nfn caller() { let _last = 0; }\n";
+    let ctx = rust_project(&[
+        ("src/lib.rs", site),
+        ("src/one.rs", "impl Thing { fn make() -> Other { Other } }"),
+        ("src/two.rs", "impl Thing { fn make() -> Other { Other } }"),
+    ]);
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let at = site.find("let _last").unwrap();
+    let r = source_ref(site, "let _last", "Thing::make", "from", "src/lib.rs", ReferenceKind::Edge(EdgeKind::Calls));
+    assert_eq!(rust_path_return("Thing::make", at, 0, &r, cx).map(|w| w.text), None);
+}
+
+/// Correct Rust typing, deliberately contrary to fork name-matcher.ts:12576-12580 (4fdda779).
+#[test]
+#[ignore = "fork bug, fix after parity: outside Arc::clone typing"]
+fn zut_assoc_arc_clone_should_return_arc_after_parity() {
+    assert_eq!(value_of("Arc::clone", 0).as_deref(), Some("Arc"));
 }

@@ -1,4 +1,4 @@
-//! `rust_path_return`: read call signatures, with written-owner fallbacks for outside types and new/default.
+//! `rust_path_return`: read call signatures; the written owner for outside constructors and an unread new/default.
 
 use super::{rust_signature_type, rust_unwrapped};
 use crate::rust::calls::rust_owned_methods;
@@ -33,31 +33,73 @@ pub(crate) fn rust_path_return(
         ..Default::default()
     };
     let functions = if owner {
-        let read = rust_read_type(&written, r, cx);
-        let RustTypeKind::Named { name, path, .. } = read.kind else {
-            return None;
-        };
-        let lookup = rust_type_lookup(&name, &path, &read.written.file, read.written.at, r, cx);
-        if lookup.1 {
-            return Some(written);
+        match owned_functions(&written, &method, unwraps, r, cx) {
+            Ok(methods) => methods,
+            Err(early) => return early,
         }
-        let methods = rust_owned_methods(&lookup.3, &method, &lookup.0, r, cx);
-        if methods.is_empty() {
-            return (matches!(method.as_str(), "new" | "default") && unwraps == 0)
-                .then_some(written);
-        }
-        methods
     } else {
         free_functions(&path, &method, at, r, cx)?
     };
     let value = rust_unwrapped(shared_signature(&functions, cx)?, unwraps)?;
-    if owner
-        && (value.text.trim() == "Self"
-            || rust_path_head(&value.text).is_some_and(|(_, n, _)| path.last() == Some(&n)))
+    if !owner {
+        return Some(value);
+    }
+    if value.text.trim() == "Self"
+        || rust_path_head(&value.text).is_some_and(|(_, n, _)| path.last() == Some(&n))
     {
         return Some(written);
     }
-    Some(value)
+    // Any other text means what it does where it is written, which methods in several files
+    // may read differently (fork name-matcher.ts:12597-12601, 4fdda779).
+    functions
+        .windows(2)
+        .all(|w| w[0].file_path == w[1].file_path)
+        .then_some(value)
+}
+
+/// The type's functions named `method`, or `Err` with the answer when the index holds none to read.
+fn owned_functions(
+    written: &RustWrittenType,
+    method: &str,
+    unwraps: usize,
+    r: &UnresolvedRef,
+    cx: RustCx,
+) -> Result<Vec<Node>, Option<RustWrittenType>> {
+    // An outside type's function the index can't read: one that constructs makes the type
+    // (`File::open(p)?`); another may hand out anything (fork name-matcher.ts:12577-12584, 4fdda779).
+    let outside = || Err(constructs(method).then(|| written.clone()));
+    let read = rust_read_type(written, r, cx);
+    let (name, path) = match read.kind {
+        RustTypeKind::Named { name, path, .. } => (name, path),
+        RustTypeKind::Outside(_) => return outside(),
+        _ => return Err(None),
+    };
+    let lookup = rust_type_lookup(&name, &path, &read.written.file, read.written.at, r, cx);
+    if lookup.1 {
+        return outside();
+    }
+    let methods = rust_owned_methods(&lookup.3, method, &lookup.0, r, cx);
+    if methods.is_empty() {
+        // A function the index doesn't hold (a derived `Default`) makes the type only as `new` or `default`.
+        return Err((matches!(method, "new" | "default") && unwraps == 0).then(|| written.clone()));
+    }
+    Ok(methods)
+}
+
+/// Whether `method` reads as a constructor: the fork's
+/// `^(?:new|default|from|open|create|connect|bind|empty|(?:new|with|from)_\w+)$` (name-matcher.ts:12580, 4fdda779).
+fn constructs(method: &str) -> bool {
+    if matches!(
+        method,
+        "new" | "default" | "from" | "open" | "create" | "connect" | "bind" | "empty"
+    ) {
+        return true;
+    }
+    ["new_", "with_", "from_"].iter().any(|p| {
+        method.strip_prefix(p).is_some_and(|rest| {
+            !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        })
+    })
 }
 
 /// The return type every candidate's signature writes; `None` when there is none or they differ.
