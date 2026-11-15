@@ -317,7 +317,7 @@ fn a_tracked_file_the_discovery_settings_exclude_is_counted_as_removed() {
 }
 
 #[test]
-fn a_file_lost_after_discovery_is_skipped_then_removed_once_gone() {
+fn rit_file_lost_after_discovery_is_removed_on_the_first_count() {
     let _probe = probe();
     let (project, _writer) = built("count-disappear", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -333,8 +333,8 @@ fn a_file_lost_after_discovery_is_skipped_then_removed_once_gone() {
         count_changes_since_index_with_phases(&root, &reader, &ScanConfig::default(), hook);
     assert_eq!(
         during.unwrap(),
-        counts(0, 0, 0),
-        "the discovered file's read fails and it is skipped"
+        counts(0, 0, 1),
+        "the discovered tracked file lost before its read is removed immediately"
     );
     let after = count_changes_since_index(&root, &reader, &ScanConfig::default());
     assert_eq!(

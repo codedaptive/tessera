@@ -25,18 +25,34 @@ fn discovered_text_is_compared_by_content_hash() {
 }
 
 #[test]
-fn discovery_absence_removes_but_a_failed_read_of_a_discovered_file_does_not() {
-    let root = temp_dir("classify-discovered-missing");
+fn rit_discovery_absence_removes_tracked_and_leaves_untracked_absent() {
+    let root = temp_dir("classify-discovery-absent");
     put(&root, "excluded.rs", "fn excluded() {}\n");
     std::fs::create_dir_all(root.join("directory.rs")).unwrap();
     for path in ["missing.rs", "directory.rs", "excluded.rs"] {
         assert_eq!(classify_discovered_path(&root, path, Some("old"), false), PathChange::Removed);
         assert_eq!(classify_discovered_path(&root, path, None, false), PathChange::Absent);
     }
-    for path in ["missing.rs", "directory.rs"] {
-        assert!(matches!(classify_discovered_path(&root, path, Some("old"), true), PathChange::Unreadable(_)));
-        assert!(matches!(classify_discovered_path(&root, path, None, true), PathChange::Unreadable(_)));
-    }
+}
+
+#[test]
+fn rit_discovered_missing_tracked_path_is_removed() {
+    let root = temp_dir("classify-discovered-missing-tracked");
+    assert_eq!(classify_discovered_path(&root, "missing.rs", Some("old"), true), PathChange::Removed);
+}
+
+#[test]
+fn rit_discovered_missing_untracked_path_is_absent() {
+    let root = temp_dir("classify-discovered-missing-untracked");
+    assert_eq!(classify_discovered_path(&root, "missing.rs", None, true), PathChange::Absent);
+}
+
+#[test]
+fn rit_discovered_directory_is_unreadable_whether_tracked_or_not() {
+    let root = temp_dir("classify-discovered-directory");
+    std::fs::create_dir_all(root.join("directory.rs")).unwrap();
+    assert!(matches!(classify_discovered_path(&root, "directory.rs", Some("old"), true), PathChange::Unreadable(_)));
+    assert!(matches!(classify_discovered_path(&root, "directory.rs", None, true), PathChange::Unreadable(_)));
 }
 
 #[test]

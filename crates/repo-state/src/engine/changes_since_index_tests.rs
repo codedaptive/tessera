@@ -229,7 +229,7 @@ fn a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_coun
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_it() {
+fn rit_discovered_file_gone_before_read_is_removed_on_the_first_count() {
     let _probe = probe();
     let (root, _writer) = built("changes-since-index-race", &RACE_FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -257,8 +257,8 @@ fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_
     );
     assert_eq!(
         first,
-        Some(counts(0, 0, 0)),
-        "a discovered file that cannot be read is skipped, not removed"
+        Some(counts(0, 0, 1)),
+        "a discovered tracked file lost before its read is removed immediately"
     );
     let next = changes_since_index(
         &root,
