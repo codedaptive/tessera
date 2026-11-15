@@ -75,6 +75,7 @@ mod rust_module_path_call;
 mod rust_path_same_file;
 mod rust_prelude_scope;
 mod rust_private_item_scope;
+mod rust_receiver_readers_fo5d;
 mod rust_receivers_u2_as_mut_chains;
 mod rust_receivers_u2_assoc_qualified_self;
 mod rust_receivers_u2_crate_path_calls;
