@@ -2,6 +2,7 @@
 
 use super::FreshSyncError;
 use std::path::Path;
+use std::time::Duration;
 
 /// A way to bring one root's index up to date on demand, lent to a tool for one call through `SessionCall`.
 pub trait FreshSync: Send + Sync {
@@ -9,4 +10,10 @@ pub trait FreshSync: Send + Sync {
     /// not proof the root is fresh: it also comes back, with nothing synced here, when another writer process
     /// holds the root (that process syncs it).
     fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError>;
+
+    /// Sync `root`, returning by `within` when the handle can race its sync against that bound; the answer is
+    /// `sync_now`'s. The default, for a handle that cannot race its sync, is `sync_now`, which waits for it.
+    fn sync_within(&self, root: &Path, _within: Duration) -> Result<usize, FreshSyncError> {
+        self.sync_now(root)
+    }
 }

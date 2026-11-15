@@ -4,18 +4,17 @@
 use super::{
     checkpoint_help::checkpoint_help, count_pending::count_pending, fresh_checkpoint::fresh_checkpoint,
     fresh_outcome::FreshOutcome, mark_in_process::mark_in_process, parse_checkpoint_args::parse_checkpoint_args,
-    print_checkpoint::print_checkpoint, race_sync::race_sync,
-    resolve_fresh_settle_timeout_ms::resolve_fresh_settle_timeout_ms,
-    resolve_fresh_timeout_ms::resolve_fresh_timeout_ms, route_sync::route_sync,
+    print_checkpoint::print_checkpoint, race_sync::race_sync, raced_fresh_wait::raced_fresh_wait,
+    resolve_fresh_settle_timeout_ms::resolve_fresh_settle_timeout_ms, route_sync::route_sync,
     server_sync_route::server_sync_route, settle_fresh_sync::settle_fresh_sync,
-    sync_in_process::sync_in_process, wait_for_fresh::wait_for_fresh,
+    sync_in_process::sync_in_process,
 };
 use crate::nav_commands::support::open_nav_project;
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::repo_state::GitVcs;
 use ::store::location::is_initialized;
-use ::tool_support::checkpoint::read_checkpoint;
+use ::tool_support::checkpoint::{read_checkpoint, resolve_fresh_timeout_ms};
 use std::io::Write;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -83,15 +82,16 @@ pub fn checkpoint_command(
     code
 }
 
-/// The `--fresh` wait on the real clock: each round routes one sync (`route_sync`) on its own thread, clearing
-/// `ran_in_process` first; the round's fallback to `sync_in_process` sets it.
+/// The `--fresh` wait (`raced_fresh_wait`) on the real clock, bounded by CODEGRAPH_FRESH_TIMEOUT_MS: each round
+/// routes one sync (`route_sync`) on its own thread, raced against the time left, clearing `ran_in_process`
+/// first; the round's fallback to `sync_in_process` sets it.
 fn fresh_outcome(
     root: &Path,
     ran_in_process: &Arc<AtomicBool>,
     measure: &mut dyn FnMut() -> Option<usize>,
 ) -> FreshOutcome {
     let started = Instant::now();
-    wait_for_fresh(
+    raced_fresh_wait(
         measure,
         &mut |remaining| {
             let root = root.to_path_buf();
