@@ -17,6 +17,7 @@ mod file_bundle;
 mod file_outcome;
 mod flush_bundles;
 mod framework_reference;
+mod frameworks_at_index_key;
 mod frameworks_named;
 mod index_options;
 mod index_phase;
@@ -29,6 +30,7 @@ mod index_repo_with;
 mod index_result;
 mod index_seams;
 mod index_seams_default;
+mod index_state_value;
 mod index_timings;
 mod kernel_error_entry;
 mod kernel_error_outcome;
@@ -47,6 +49,8 @@ mod result_outcome;
 mod run_extraction_pool;
 mod scan_index_paths;
 mod stamp_index_build;
+mod stamp_index_state;
+mod stamp_indexed_frameworks;
 mod summarize_scan_skips;
 mod synthesis_step;
 mod timed_out_bundle;
@@ -66,9 +70,11 @@ pub use {
 };
 pub(crate) use {
     count_bundle::count_bundle, detect_framework_names::detect_framework_names, detection_context::DetectionContext,
-    elapsed_ms::elapsed_ms, extract_one_with::extract_one_with, flush_bundles::flush_bundles, frameworks_named::frameworks_named, pool_shape::pool_shape,
-    index_repo_with::index_repo_with, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
+    elapsed_ms::elapsed_ms, extract_one_with::extract_one_with, flush_bundles::flush_bundles,
+    frameworks_at_index_key::FRAMEWORKS_AT_INDEX_KEY, frameworks_named::frameworks_named, pool_shape::pool_shape,
+    index_repo_with::index_repo_with, index_state_value::index_state_value, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
+    stamp_index_state::stamp_index_state, stamp_indexed_frameworks::stamp_indexed_frameworks,
     synthesis_step::synthesis_step,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
     with_cancel_mirror::with_cancel_mirror, with_cancel_mirror_waiting::with_cancel_mirror_waiting,
@@ -111,6 +117,12 @@ mod resolve_scoped_step_tests;
 mod resolve_step_tests;
 #[cfg(test)]
 mod stamp_index_build_tests;
+#[cfg(test)]
+mod stamp_index_state_tests;
+#[cfg(test)]
+mod stamp_indexed_frameworks_tests;
+#[cfg(test)]
+mod index_state_value_tests;
 #[cfg(test)]
 mod synthesis_step_tests;
 #[cfg(test)]

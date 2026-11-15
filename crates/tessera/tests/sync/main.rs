@@ -13,8 +13,9 @@
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
 //! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
-//! full index writes into a real store (and a cancelled build, an empty one and a sync do not), plus light build
-//! facts read from a store with an undecodable file row.
+//! full index writes into a real store (and a cancelled build, an empty one and a sync do not), light build facts
+//! read from a store with an undecodable file row, and the index status and framework metadata written by builds
+//! and syncs.
 
 mod build_stamp;
 mod builder_cold_build_delay;
@@ -36,6 +37,7 @@ mod index_discovery_summary;
 mod index_measurement;
 mod index_pipeline;
 mod index_resolution;
+mod index_status_writes;
 mod pascal_includes;
 mod support;
 mod support_tests;
