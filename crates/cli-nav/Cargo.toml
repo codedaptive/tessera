@@ -14,6 +14,7 @@ repo-state = { path = "../repo-state" }
 search = { path = "../search" }
 serde.workspace = true
 serde_json.workspace = true
+server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }

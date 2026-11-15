@@ -2,7 +2,7 @@ use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::server_core::protocol::FreshSync;
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 struct RecordingBuilder {
     roots: Mutex<Vec<PathBuf>>,
@@ -24,8 +24,8 @@ impl ProjectBuilder for RecordingBuilder {
 
 #[test]
 fn borrowed_handle_is_a_shareable_fresh_sync_trait_object() {
-    let builder = RecordingBuilder { roots: Mutex::new(Vec::new()) };
-    let handle = BuilderFreshSync { builder: &builder };
+    let builder = Arc::new(RecordingBuilder { roots: Mutex::new(Vec::new()) });
+    let handle = BuilderFreshSync { builder: builder.clone() };
     let sync: &dyn FreshSync = &handle;
 
     let answer = std::thread::scope(|scope| {
