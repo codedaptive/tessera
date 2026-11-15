@@ -1,6 +1,6 @@
-//! Tests of `unpin_project`: the record it unpins and whether it writes, without the disk.
+//! Tests of `unpinned_record`: the record it unpins and whether it must be written, without the disk.
 
-use super::unpin_project::unpinned_record;
+use super::unpinned_record::unpinned_record;
 use super::RegisteredProject;
 
 fn record(flags: u32) -> RegisteredProject {

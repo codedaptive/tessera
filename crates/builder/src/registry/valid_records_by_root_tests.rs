@@ -1,6 +1,6 @@
-//! Tests of `list_registered_projects`: which record texts it keeps, and their order, without the disk.
+//! Tests of `valid_records_by_root`: which record texts it keeps, and their order, without the disk.
 
-use super::list_registered_projects::valid_records_by_root;
+use super::valid_records_by_root::valid_records_by_root;
 use super::RegisteredProject;
 
 fn texts(items: &[&str]) -> Vec<String> {

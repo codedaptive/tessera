@@ -9,6 +9,7 @@ mod next_pause;
 mod now_iso;
 mod parse_record;
 mod pin_project;
+mod pinned_record;
 mod project_flag_pinned;
 mod project_flag_seeded;
 mod record_lock_wait;
@@ -18,8 +19,11 @@ mod register_project;
 mod registered_project;
 mod registered_project_of;
 mod registry_dir;
+mod removal_outcome;
 mod unpin_project;
+mod unpinned_record;
 mod unregister_project;
+mod valid_records_by_root;
 mod with_record_lock;
 mod write_record;
 pub use copy_in_applies::copy_in_applies;
@@ -71,14 +75,14 @@ mod registered_project_of_tests;
 #[cfg(test)]
 mod with_record_lock_tests;
 #[cfg(test)]
-mod list_registered_projects_tests;
-#[cfg(test)]
-mod pin_project_tests;
+mod pinned_record_tests;
 #[cfg(test)]
 mod record_lock_wait_tests;
 #[cfg(test)]
-mod unpin_project_tests;
+mod removal_outcome_tests;
 #[cfg(test)]
-mod unregister_project_tests;
+mod unpinned_record_tests;
+#[cfg(test)]
+mod valid_records_by_root_tests;
 #[cfg(test)]
 mod write_record_tests;

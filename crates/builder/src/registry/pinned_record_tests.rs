@@ -1,6 +1,6 @@
-//! Tests of `pin_project`: the record it pins and whether it writes, without the disk.
+//! Tests of `pinned_record`: the record it pins and whether it must be written, without the disk.
 
-use super::pin_project::pinned_record;
+use super::pinned_record::pinned_record;
 use super::RegisteredProject;
 
 fn seeded() -> RegisteredProject {

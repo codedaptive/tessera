@@ -1,6 +1,6 @@
-//! Tests of `unregister_project`: what a removal's result reports, without the disk.
+//! Tests of `removal_outcome`: what a removal's result reports, without the disk.
 
-use super::unregister_project::removal_outcome;
+use super::removal_outcome::removal_outcome;
 use std::io;
 
 #[test]

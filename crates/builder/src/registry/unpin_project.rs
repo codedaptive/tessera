@@ -1,8 +1,8 @@
 //! Unpinning a root (fork 4fdda779 project-registry.ts:325-340).
 
 use super::{
-    parse_record, record_lock_wait::LOCK_WAIT, record_path, with_record_lock,
-    write_record::write_record, RegisteredProject, PROJECT_FLAG_PINNED,
+    parse_record, record_lock_wait::LOCK_WAIT, record_path, unpinned_record::unpinned_record,
+    with_record_lock, write_record::write_record, RegisteredProject,
 };
 use shared::git::canonical_path;
 use std::io;
@@ -28,14 +28,4 @@ pub fn unpin_project(state_dir: &Path, root: &Path) -> io::Result<Option<Registe
         }
         Ok(Some(rec))
     })
-}
-
-/// `rec` with the pinned bit cleared, and whether it must be written: false when it was not pinned, which leaves it
-/// as it was.
-pub(super) fn unpinned_record(mut rec: RegisteredProject) -> (RegisteredProject, bool) {
-    if rec.flags & PROJECT_FLAG_PINNED == 0 {
-        return (rec, false);
-    }
-    rec.flags &= !PROJECT_FLAG_PINNED;
-    (rec, true)
 }
