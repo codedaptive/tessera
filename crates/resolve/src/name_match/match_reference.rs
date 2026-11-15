@@ -2,6 +2,7 @@
 
 use super::bare_call_receiver::bare_call_receiver;
 use super::exact_name_filters::is_js_family;
+use super::is_collapsed_self_recursion::is_collapsed_self_recursion;
 use super::exact_name_memo::ExactNameMemo;
 use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
@@ -53,14 +54,16 @@ fn has_fuzzy_match(language: Language) -> bool {
 }
 
 /// A match on the caller itself for a call recorded by its bare name but written on something other than the
-/// caller's own object (fork `isCollapsedNonRecursion`, `name-matcher.ts:4423-4427`, applied at :32275). The fork
-/// refuses JS-family self-targets too, except a `this`-chain field typed as the caller's class
-/// (`isCollapsedSelfRecursion` :4429-4445, gate :4426; `isJsGlobalSelf` :4352). Neither is ported yet, so the JS
-/// family is exempt as a whole; the port is work order resolve-js-self-target.
+/// caller's own object (fork `isCollapsedNonRecursion`, `name-matcher.ts:4423-4427`, applied at :32275). In the JS
+/// family a single `this.<field>` link whose field the caller's class declares with its own type is recursion and
+/// keeps the caller (`is_collapsed_self_recursion`, :4429-4445, gate :4426); a JS `self` the file uses only as the
+/// global object is another receiver (`globalThis.self`, :4352).
 fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     found.target_node_id == r.from_node_id
-        && !is_js_family(r.language)
-        && bare_call_receiver(r, ctx).is_some_and(|receiver| receiver != "self")
+        && bare_call_receiver(r, ctx).is_some_and(|written| {
+            written.receiver != "self"
+                && !(is_js_family(r.language) && is_collapsed_self_recursion(&written.links, r, ctx))
+        })
 }
 
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence
@@ -68,8 +71,8 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. All shared answers cross
 /// the language gate. After the gate, a call that matched its own caller is refused when it is written on another
 /// receiver (`BGTaskScheduler.shared.register()` inside `register()`, `self.cache.lock().unwrap().clear()` inside
-/// `clear()`), in every language but the JS family, Rust-exclusive answers included; bare and `self.` recursion keep
-/// the caller. On the shared path a self-inheritance match falls back to a unique eligible namesake, filtered by any
+/// `clear()`), Rust-exclusive answers included; bare and `self.` recursion keep the caller, and in the JS family so
+/// does `this.<field>.` where the field is typed as the caller's class. On the shared path a self-inheritance match falls back to a unique eligible namesake, filtered by any
 /// written qualifier and preferred by same file, then by conformance kind for implements; it scores 0.8 as
 /// qualified-name.
 /// The resolver memos retain scope, typed visibility and the files exact-name matching reads (`exact`).
