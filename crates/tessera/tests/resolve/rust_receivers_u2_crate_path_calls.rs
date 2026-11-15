@@ -561,7 +561,7 @@ fn rit_known_limit_fork_actual_a_path_in_order_kit_reaches_b_s_open_not_a_s() {
 #[ignore = "R-5 correct answer beside the fork's actual (known limit, fork it.fails at crate-path-calls.test.ts:628-642): \
             the root's `pub mod a` Cache::open at line 10 is what `a::Cache::open()` names; the fork's name-matcher.ts:8969 \
             walk takes the function-local `mod a` first. Unignore when the same-parent module walk is fixed."]
-fn known_limit_correct_a_path_in_order_kit_reaches_a_s_open() {
+fn rit_known_limit_correct_a_path_in_order_kit_reaches_a_s_open() {
     // fork :628-642, the correct answer the fork's `it.fails` asserts (a::Cache::open at line 10).
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at(ORK_LIB, "via_order"), [format!("{ORK_LIB}@10")]);

@@ -250,7 +250,7 @@ fn rit_a_local_that_shadows_a_project_type_fork_answer() {
 
 #[test]
 #[ignore = "fork wrong: `let Config = [1, 2]` shadows the type, so `Config.withUnsafeBufferPointer` references no project type"]
-fn a_local_that_shadows_a_project_type_correct_answer() {
+fn rit_a_local_that_shadows_a_project_type_correct_answer() {
     assert!(shadowed().edges_from("Use::run", "Config", R).is_empty());
 }
 
