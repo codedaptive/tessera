@@ -8,8 +8,8 @@ use ::cli_support::Glyphs;
 
 /// Runs `prompt-hook args` from `cwd`, the result of reading the working directory. With a directory, it is
 /// `prompt_hook_command`. Without one, the arguments still come first: help prints with 0, and an unknown option or
-/// a positional is refused with 1, as `prompt_hook_command` answers them before it uses the directory. Valid
-/// arguments and no directory end with no output, `input` unread, and 0: the fork's hook exits 0 on every failure
+/// a positional is refused with 1, as `prompt_hook_command` answers them before it uses the directory. No arguments
+/// and no directory end with no output, `input` unread, and 0: the fork's hook exits 0 on every failure
 /// (codegraph.ts:1682-1692, :1694-1749).
 pub(crate) fn prompt_hook_in(
     args: &[String],

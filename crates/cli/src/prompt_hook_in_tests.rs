@@ -1,5 +1,6 @@
 //! `prompt-hook` when the working directory cannot be read: the arguments are answered first (Kong
-//! cli-wire-nav-hook#2), and valid arguments end silently with 0.
+//! cli-wire-nav-hook#2): help prints with 0, an unknown option or a positional is refused with 1, and no arguments
+//! end silently with 0.
 
 use super::prompt_hook_in::prompt_hook_in;
 use ::cli_support::ASCII_GLYPHS;
