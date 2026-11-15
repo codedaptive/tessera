@@ -3,7 +3,7 @@ use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo, WRITER_LOCK_
 use ::shared::test_pids::dead_pid;
 
 #[test]
-fn takes_a_free_slot_and_retakes_its_own() {
+fn rit_takes_a_free_slot_and_retakes_its_own() {
     let (_tmp, root) = project("acquire-free", "p");
     let WriterAcquire::Acquired { pid_path, info } =
         try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap()
@@ -19,7 +19,7 @@ fn takes_a_free_slot_and_retakes_its_own() {
 }
 
 #[test]
-fn a_live_holder_keeps_it_and_a_dead_or_reused_one_loses_it() {
+fn rit_a_live_holder_keeps_it_and_a_dead_or_reused_one_loses_it() {
     let (_tmp, root) = project("acquire-held", "p");
     let pid_file = root.join(".codegraph/writer.pid");
     let held = WriterLockInfo {

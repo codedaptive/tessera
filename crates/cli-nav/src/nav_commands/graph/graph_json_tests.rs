@@ -140,7 +140,7 @@ fn several_definitions_are_a_union_with_every_target_listed() {
 }
 
 #[test]
-fn rows_show_uncapped_own_lines_and_union_recursion_without_edges() {
+fn rit_rows_show_uncapped_own_lines_and_union_recursion_without_edges() {
     let make_edge = |source: &str, target: &str, line: u32| -> Edge {
         serde_json::from_value(json!({"source": source, "target": target, "kind": "calls", "line": line})).unwrap()
     };

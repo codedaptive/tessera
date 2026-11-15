@@ -7,7 +7,7 @@ use ::store::location::database_path;
 use ::store::location::is_initialized;
 
 #[test]
-fn owner_build_is_supervised_and_verbose_reports_its_progress() {
+fn rit_owner_build_is_supervised_and_verbose_reports_its_progress() {
     let tmp = TempDir::new("cli-build-index");
     std::fs::write(tmp.join("a.py"), "def alpha():\n    return 1\n").unwrap();
     create_directory(&tmp.path).unwrap();

@@ -9,7 +9,7 @@ use ::store::location::database_path;
 use ::store::Store;
 
 #[test]
-fn ansi_uninitialized_index_colors_error_and_guidance() {
+fn rit_ansi_uninitialized_index_colors_error_and_guidance() {
     let tmp = TempDir::new("cli-index-ansi");
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
     let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -29,7 +29,7 @@ fn ansi_index_refusal_colors_the_error_glyph() {
 }
 
 #[test]
-fn quiet_still_names_an_uninitialized_explicit_path_and_how_to_initialize_it() {
+fn rit_quiet_still_names_an_uninitialized_explicit_path_and_how_to_initialize_it() {
     let tmp = TempDir::new("cli-run-index");
     let options = IndexOptions { path: Some(tmp.path.to_string_lossy().into_owned()), quiet: true, ..IndexOptions::default() };
     let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -49,7 +49,7 @@ fn names_in(db: &std::path::Path) -> Vec<String> {
 }
 
 #[test]
-fn selected_target_quiet_rebuild_of_an_initialized_root_succeeds() {
+fn rit_selected_target_quiet_rebuild_of_an_initialized_root_succeeds() {
     let tmp = TempDir::new("cli-run-index-rebuild");
     // The fake home is a sibling folder: a home inside the project root would be refused as a parent of home.
     let home = TempDir::new("cli-run-index-home");

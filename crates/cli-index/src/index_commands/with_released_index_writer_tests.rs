@@ -8,7 +8,7 @@ use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 
 #[test]
-fn invalid_state_is_rejected_before_locks_or_work() {
+fn zit_invalid_state_is_rejected_before_locks_or_work() {
     let tmp = TempDir::new("cli-release-invalid-state");
     let env = ServeEnv { state_dir: Some("relative".into()), ..ServeEnv::default() };
     let db_path = canonical_with_missing_tail(&database_path(&tmp.path));
@@ -20,7 +20,7 @@ fn invalid_state_is_rejected_before_locks_or_work() {
 }
 
 #[test]
-fn absent_server_runs_with_both_locks_and_work_errors_release_them() {
+fn zit_absent_server_runs_with_both_locks_and_work_errors_release_them() {
     let tmp = TempDir::new("cli-release-no-server");
     let env = ServeEnv { home: Some(tmp.join("home")), ..ServeEnv::default() };
     let db_path = canonical_with_missing_tail(&database_path(&tmp.path));
@@ -36,7 +36,7 @@ fn absent_server_runs_with_both_locks_and_work_errors_release_them() {
 }
 
 #[test]
-fn selected_target_failed_work_releases_fence_and_writer_where_taken() {
+fn zit_selected_target_failed_work_releases_fence_and_writer_where_taken() {
     // `.codegraph` is a symlink to the selected folder; the work relinks it to another folder, as a moved data
     // folder would be, and the cleanup must still remove both locks from the folder they were taken in.
     let tmp = TempDir::new("cli-release-retarget");

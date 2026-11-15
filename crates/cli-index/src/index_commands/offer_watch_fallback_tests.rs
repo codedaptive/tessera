@@ -57,7 +57,7 @@ fn probe(disabled: bool) -> WatchProbe {
     WatchProbe { env: Some(HashMap::from([("CODEGRAPH_NO_WATCH".into(), if disabled { "1" } else { "0" }.into())])), is_wsl: Some(false) }
 }
 #[test]
-fn disabled_watch_outside_a_working_copy_prints_framed_guidance() {
+fn rit_disabled_watch_outside_a_working_copy_prints_framed_guidance() {
     let vcs = FakeVcs { working_copy_root: Box::new(|_| Err(VcsError::NotAWorkingCopy)), ..FakeVcs::default() };
     let mut out = Vec::new();
     offer_watch_fallback(Path::new("/project"), false, &vcs, &|_| None, &probe(true),
@@ -73,7 +73,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn running_watcher_is_silent_and_a_plain_directory_gets_manual_guidance() {
+    fn rit_running_watcher_is_silent_and_a_plain_directory_gets_manual_guidance() {
         let tmp = TempDir::new("cli-watch-fallback");
         let mut out = Vec::new();
         offer_watch_fallback(&tmp.path, true, &disk_vcs(), &disk_hooks_dir, &probe(false), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
@@ -84,7 +84,7 @@ mod integration {
         assert!(text.contains(&format!("Run `{PROGRAM_NAME} sync` after changing files")));
     }
     #[test]
-    fn yes_installs_owned_hooks_and_an_existing_install_is_not_offered_again() {
+    fn rit_yes_installs_owned_hooks_and_an_existing_install_is_not_offered_again() {
         let tmp = TempDir::new("cli-watch-hooks"); let root = init_repo(&tmp.join("repo"));
         let mut out = Vec::new();
         offer_watch_fallback(&root, true, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
@@ -95,7 +95,7 @@ mod integration {
         assert!(String::from_utf8(out).unwrap().contains("Git sync hooks are already installed"));
     }
     #[test]
-    fn cancelling_or_selecting_manual_never_installs_a_hook() {
+    fn rit_cancelling_or_selecting_manual_never_installs_a_hook() {
         let tmp = TempDir::new("cli-watch-manual"); let root = init_repo(&tmp.join("repo"));
         for answer in ["", "2\n"] {
             let mut out = Vec::new();
@@ -105,12 +105,12 @@ mod integration {
         }
     }
     #[test]
-    fn the_prompt_lists_both_choices_and_answer_two_gives_manual_guidance() {
+    fn rit_the_prompt_lists_both_choices_and_answer_two_gives_manual_guidance() {
         let tmp = TempDir::new("cli-watch-prompt"); let root = init_repo(&tmp.join("repo"));
         assert_eq!(offer_text(&root, false, "2\n"), format!("{}{}{}", watch_notice(), prompt(), manual_guidance()));
     }
     #[test]
-    fn end_of_input_an_interrupt_and_an_escape_each_skip_the_offer() {
+    fn rit_end_of_input_an_interrupt_and_an_escape_each_skip_the_offer() {
         let tmp = TempDir::new("cli-watch-skip"); let root = init_repo(&tmp.join("repo"));
         let skipped = format!("|\n•  Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.\n");
         for answer in ["", "\u{3}\n", "\u{1b}[A\n"] {
@@ -119,18 +119,18 @@ mod integration {
         }
     }
     #[test]
-    fn answer_one_installs_the_default_hooks_after_the_prompt() {
+    fn rit_answer_one_installs_the_default_hooks_after_the_prompt() {
         let tmp = TempDir::new("cli-watch-answer-one"); let root = init_repo(&tmp.join("repo"));
         assert_eq!(offer_text(&root, false, "1\n"), format!("{}{}|\n*  Installed git post-commit, post-merge, post-checkout hooks — the index refreshes in the background after each.\n|\n•  Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n", watch_notice(), prompt()));
         assert!(sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
     }
     #[test]
-    fn a_plain_directory_gets_manual_guidance_without_a_prompt() {
+    fn rit_a_plain_directory_gets_manual_guidance_without_a_prompt() {
         let tmp = TempDir::new("cli-watch-plain-prompt");
         assert_eq!(offer_text(&tmp.path, false, "1\n"), format!("{}{}", watch_notice(), manual_guidance()));
     }
     #[test]
-    fn a_hooks_folder_that_cannot_be_created_is_a_warning_and_no_hook_is_written() {
+    fn rit_a_hooks_folder_that_cannot_be_created_is_a_warning_and_no_hook_is_written() {
         let tmp = TempDir::new("cli-watch-hooks-blocked"); let root = init_repo(&tmp.join("repo"));
         let hooks = root.join(".git").join("hooks");
         std::fs::remove_dir_all(&hooks).unwrap();
@@ -139,7 +139,7 @@ mod integration {
         assert_eq!(std::fs::read_to_string(&hooks).unwrap(), "not a folder");
     }
     #[test]
-    fn a_non_shell_hook_is_left_unchanged_and_named_after_the_others_install() {
+    fn rit_a_non_shell_hook_is_left_unchanged_and_named_after_the_others_install() {
         let tmp = TempDir::new("cli-watch-non-shell"); let root = init_repo(&tmp.join("repo"));
         let hook = root.join(".git").join("hooks").join("post-commit");
         let user = "#!/usr/bin/env python3\nprint('user')\n";

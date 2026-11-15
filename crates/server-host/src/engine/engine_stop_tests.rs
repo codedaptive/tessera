@@ -9,7 +9,7 @@ fn engine() -> Engine {
 }
 
 #[test]
-fn engine_stop_settles_live_measurement() {
+fn rit_engine_stop_settles_live_measurement() {
     let _measurements = ::repo_state::measurement_test_lock();
     let engine = engine();
     super::shutdown_settles_measurement::shutdown_settles_measurement(move || engine.stop());
