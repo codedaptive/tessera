@@ -667,7 +667,7 @@ fn an_explicitly_empty_resolve_languages_list_answers_no_language_even_when_lang
 }
 
 #[test]
-fn a_fake_framework_answer_persists_with_its_kind_and_metadata_through_a_store_batch() {
+fn rit_a_fake_framework_answer_persists_with_its_kind_and_metadata_through_a_store_batch() {
     // Custom-fake composition, labelled as such: the fake resolves in memory through the driver (`Project`), then
     // `persist` writes the nodes and the edges `create_edges` made with `StoreBatch` and reads them back.
     // The separate store-backed test composition (`store_run`) uses the default registry and cannot carry a fake.
@@ -929,7 +929,7 @@ fn part_a_a_framework_and_an_import_at_equal_point_eight_give_the_framework_the_
 }
 
 #[test]
-fn part_a_a4_a_configured_answer_keeps_its_override_kind_metadata_and_fan_out_through_create_edges_and_persist() {
+fn rit_part_a_a4_a_configured_answer_keeps_its_override_kind_metadata_and_fan_out_through_create_edges_and_persist() {
     // Custom composition, labelled as such: `build_with` runs the driver and `create_edges`, and `persist` writes the
     // nodes and edges with `StoreBatch` and reads them back. Unlike `store_run`, it does not resolve pending store references.
     let primary = hand_node(NodeKind::Function, "zz_fan_primary", "zz_fan_primary", "App/Primary.swift", Language::Swift, 1);

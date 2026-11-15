@@ -5,7 +5,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn a_use_walks_its_module_reexports_and_inline_modules_instead_of_ranking_namesakes() {
+fn rit_a_use_walks_its_module_reexports_and_inline_modules_instead_of_ranking_namesakes() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"tokio\", \"tokio-stream\"]\n"),
         ("tokio/Cargo.toml", "[package]\nname = \"tokio\"\n"),
@@ -61,7 +61,7 @@ fn a_use_walks_its_module_reexports_and_inline_modules_instead_of_ranking_namesa
 }
 
 #[test]
-fn macro_and_trait_namespaces_and_alternative_cfg_reexports_leave_the_project_type_reachable() {
+fn rit_macro_and_trait_namespaces_and_alternative_cfg_reexports_leave_the_project_type_reachable() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"app\", \"clap\", \"clap_builder\", \"clap_derive\"]\n"),
         ("clap/Cargo.toml", "[package]\nname = \"clap\"\n[dependencies]\nclap_builder = { path = \"../clap_builder\" }\nclap_derive = { path = \"../clap_derive\" }\n"),

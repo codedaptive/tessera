@@ -162,7 +162,7 @@ impl Listener for TcpListener {
 ];
 
 #[test]
-fn a_self_path_call_is_the_impl_types_own_function_whatever_else_shares_its_name() {
+fn rit_a_self_path_call_is_the_impl_types_own_function_whatever_else_shares_its_name() {
     // fork :184-189: `Self::new(1)` in `Error::io` (error.rs:6); `Self::current()` in `reload` (workspace.rs:4);
     // the recursion `Self::depth(n - 1)` in the type's own impl (workspace.rs:12).
     let g = Graph::index(FILES);
@@ -178,14 +178,14 @@ fn a_self_path_call_is_the_impl_types_own_function_whatever_else_shares_its_name
 }
 
 #[test]
-fn a_self_path_call_is_its_variant_for_a_tuple_variant_built_through_self() {
+fn rit_a_self_path_call_is_its_variant_for_a_tuple_variant_built_through_self() {
     // fork :191-193: `Self::Text(s.to_string())` in `Message::text` (message.rs:2).
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/message.rs", "text"), ["src/message.rs@2"]);
 }
 
 #[test]
-fn a_self_path_call_is_the_types_own_in_a_trait_impl_and_the_traits_in_the_traits_own_body() {
+fn rit_a_self_path_call_is_the_types_own_in_a_trait_impl_and_the_traits_in_the_traits_own_body() {
     // fork :195-198: `Self::new()` in `impl Store for Config` is `Config::new` (config.rs:6); `Self::open()` in the
     // trait's provided `open_default` is the trait's own `open` (store.rs:2).
     let g = Graph::index(FILES);
@@ -197,7 +197,7 @@ fn a_self_path_call_is_the_types_own_in_a_trait_impl_and_the_traits_in_the_trait
 }
 
 #[test]
-fn a_self_path_call_is_never_another_types_that_shares_the_traits_name() {
+fn rit_a_self_path_call_is_never_another_types_that_shares_the_traits_name() {
     // fork :200-202: `Self::new(T::parse())` on `Box<T>` names Box's `new`, not `parser.rs`'s `Parser::new`.
     let g = Graph::index(FILES);
     let in_parser: Vec<String> = g
@@ -209,7 +209,7 @@ fn a_self_path_call_is_never_another_types_that_shares_the_traits_name() {
 }
 
 #[test]
-fn a_self_path_call_is_the_types_own_function_first_never_the_trait_method_it_is_written_in() {
+fn rit_a_self_path_call_is_the_types_own_function_first_never_the_trait_method_it_is_written_in() {
     // fork :204-208: the trait impl's `local_addr` (listener.rs:14) calls the type's own `local_addr` (line 8), and
     // `bound.rs`'s impl (line 8) names std's, so nothing.
     let g = Graph::index(FILES);

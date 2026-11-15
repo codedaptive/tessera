@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 use ::shared::Visibility;
 
 #[test]
-fn private_items_stay_in_their_module_subtree_and_do_not_steal_a_reexported_alias() {
+fn rit_private_items_stay_in_their_module_subtree_and_do_not_steal_a_reexported_alias() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"cli\"\n"),
         ("src/main.rs", "mod error; mod codegen; mod serve; mod watch;\npub(crate) use error::*;\npub(crate) use codegen::*;\nfn main() {}\n"),
@@ -52,7 +52,7 @@ fn private_items_stay_in_their_module_subtree_and_do_not_steal_a_reexported_alia
 }
 
 #[test]
-fn a_workspace_use_reaches_only_its_dependency_or_that_dependencys_reexports() {
+fn rit_a_workspace_use_reaches_only_its_dependency_or_that_dependencys_reexports() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"app\", \"examples\", \"facade\", \"helper\"]\n[workspace.dependencies]\nhelper = { path = \"helper\" }\n"),
         ("app/Cargo.toml", "[package]\nname = \"app\"\n[dependencies]\nfacade = { path = \"../facade\" }\n[dev-dependencies]\nhelper.workspace = true\n"),

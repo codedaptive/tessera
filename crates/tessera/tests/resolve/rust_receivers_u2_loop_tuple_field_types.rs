@@ -137,14 +137,14 @@ pub fn run() {
 ];
 
 #[test]
-fn a_for_loop_variable_is_an_item_of_the_field_the_loop_iterates() {
+fn rit_a_for_loop_variable_is_an_item_of_the_field_the_loop_iterates() {
     // fork :170-172: `for item in &self.items` (`Vec<Item>`), `item.price()` (`Item::price`, model.rs:4).
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/model.rs", "total"), ["src/model.rs@4"]);
 }
 
 #[test]
-fn a_for_loop_tuple_pattern_is_a_maps_key_and_value() {
+fn rit_a_for_loop_tuple_pattern_is_a_maps_key_and_value() {
     // fork :174-176: `for (key, item) in &self.index`: `key.label()` (Key::label, 12), `item.price()` (4).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -154,21 +154,21 @@ fn a_for_loop_tuple_pattern_is_a_maps_key_and_value() {
 }
 
 #[test]
-fn a_for_loop_variable_is_numbered_by_enumerate() {
+fn rit_a_for_loop_variable_is_numbered_by_enumerate() {
     // fork :178-180: `for (i, item) in self.items.iter().enumerate()` gives `item: &Item`.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/model.rs", "numbered"), ["src/model.rs@4"]);
 }
 
 #[test]
-fn a_for_loop_variable_is_a_maps_key_through_keys() {
+fn rit_a_for_loop_variable_is_a_maps_key_through_keys() {
     // fork :182-184: `for key in self.index.keys()` gives `key: &Key`, so `key.label()` is `Key::label` (12).
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/model.rs", "keys"), ["src/model.rs@12"]);
 }
 
 #[test]
-fn a_for_loop_variable_is_the_item_a_methods_impl_iterator_hands_out() {
+fn rit_a_for_loop_variable_is_the_item_a_methods_impl_iterator_hands_out() {
     // fork :186-188: `for item in self.all()` where `all` returns `impl Iterator<Item = &Item>` (line 32).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -178,7 +178,7 @@ fn a_for_loop_variable_is_the_item_a_methods_impl_iterator_hands_out() {
 }
 
 #[test]
-fn a_for_loop_variable_hides_a_parameter_of_its_name_and_is_a_maps_value_through_values() {
+fn rit_a_for_loop_variable_hides_a_parameter_of_its_name_and_is_a_maps_value_through_values() {
     // fork :190-193: `item.label()` on the `Decoy` parameter (22), then `for item in store.index.values()` (`Item`, 4).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -188,7 +188,7 @@ fn a_for_loop_variable_hides_a_parameter_of_its_name_and_is_a_maps_value_through
 }
 
 #[test]
-fn a_name_a_tuple_pattern_binds_is_the_field_of_a_tuple_typed_field_at_its_place() {
+fn rit_a_name_a_tuple_pattern_binds_is_the_field_of_a_tuple_typed_field_at_its_place() {
     // fork :196-199: `let (key, item) = &self.pair;` with `pair: (Key, Item)`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -198,7 +198,7 @@ fn a_name_a_tuple_pattern_binds_is_the_field_of_a_tuple_typed_field_at_its_place
 }
 
 #[test]
-fn a_name_a_tuple_pattern_binds_is_the_field_of_the_tuple_a_use_as_alias_function_returns() {
+fn rit_a_name_a_tuple_pattern_binds_is_the_field_of_the_tuple_a_use_as_alias_function_returns() {
     // fork :201-210: `oneshot::channel()` under `use crate::loom_oneshot as oneshot` is loom_oneshot's, so
     // `tx.send()` (loom_oneshot.rs:4) and `rx.recv()` (10) are its types', never oneshot.rs's.
     let g = Graph::index(FILES);
@@ -222,7 +222,7 @@ fn a_name_a_tuple_pattern_binds_is_the_field_of_the_tuple_a_use_as_alias_functio
 }
 
 #[test]
-fn a_name_a_tuple_pattern_binds_is_the_field_of_a_functions_returned_tuple_at_its_place() {
+fn rit_a_name_a_tuple_pattern_binds_is_the_field_of_a_functions_returned_tuple_at_its_place() {
     // fork :212-214: `let (key, item) = make_pair();` (make_pair returns `(Key, Item)`, line 70).
     let g = Graph::index(FILES);
     assert_eq!(

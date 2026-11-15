@@ -5,7 +5,7 @@
 use crate::support::e2e::Graph;
 
 #[test]
-fn free_function_paths_walk_only_the_callers_crate_and_its_manifest_dependencies() {
+fn rit_free_function_paths_walk_only_the_callers_crate_and_its_manifest_dependencies() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"pk\", \"mrk\", \"lk\", \"other\"]\n"),
         ("pk/Cargo.toml", "[package]\nname = \"persistence-kit\"\n[lib]\nname = \"persistence_kit\"\npath = \"src/lib.rs\"\n"),

@@ -179,7 +179,7 @@ fn a_repository_suffixed_function_is_neither_a_service_nor_a_struct() {
 }
 
 #[test]
-fn a_rust_route_written_through_the_store_keeps_its_node_and_its_edge_to_the_handler() {
+fn rit_a_rust_route_written_through_the_store_keeps_its_node_and_its_edge_to_the_handler() {
     let stored = store_run(
         &[
             (

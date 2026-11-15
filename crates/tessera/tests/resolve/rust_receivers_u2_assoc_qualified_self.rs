@@ -71,7 +71,7 @@ pub fn zip(a: Vec<u8>) -> impl Iterator<Item = Item<u8>> {
 ];
 
 #[test]
-fn reads_self_as_trait_x_as_self_x_the_impls_own_in_its_impl_and_nothing_in_the_trait() {
+fn rit_reads_self_as_trait_x_as_self_x_the_impls_own_in_its_impl_and_nothing_in_the_trait() {
     // fork :104-107: `<Self as Handler>::Future` on the trait's own `call` (line 4) names nothing; on the impl's
     // `call` (line 12) it names the impl's `type Future = u8` (line 10).
     let g = Graph::index(FILES);
@@ -86,7 +86,7 @@ fn reads_self_as_trait_x_as_self_x_the_impls_own_in_its_impl_and_nothing_in_the_
 }
 
 #[test]
-fn links_nothing_through_a_generic_and_the_types_own_impl_through_a_concrete_type() {
+fn rit_links_nothing_through_a_generic_and_the_types_own_impl_through_a_concrete_type() {
     // fork :109-112: `<L as Listener>::Io` with `L: Listener` (serve.rs:11) names nothing; `<Ready as Listener>::Io`
     // (13) names the impl's `type Io = u16` (serve.rs:8).
     let g = Graph::index(FILES);
@@ -98,7 +98,7 @@ fn links_nothing_through_a_generic_and_the_types_own_impl_through_a_concrete_typ
 }
 
 #[test]
-fn links_nothing_from_a_binding_while_the_type_it_binds_to_still_links() {
+fn rit_links_nothing_from_a_binding_while_the_type_it_binds_to_still_links() {
     // fork :114-117: `Iterator<Item = &str>` (strip.rs:5) names nothing; `Iterator<Item = Item<u8>>` (9) names the
     // same-file `enum Item` (strip.rs:1).
     let g = Graph::index(FILES);

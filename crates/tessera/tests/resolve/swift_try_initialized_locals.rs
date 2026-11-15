@@ -102,7 +102,7 @@ fn methods(caller: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_try_or_await_initialized_local_has_the_type_constructed() {
+fn rit_a_try_or_await_initialized_local_has_the_type_constructed() {
     assert_eq!(methods("a"), ["Storage::store"]);
     assert_eq!(methods("b"), ["Storage::store"]);
     assert_eq!(methods("c"), ["Storage::store"]);
@@ -111,19 +111,19 @@ fn a_try_or_await_initialized_local_has_the_type_constructed() {
 }
 
 #[test]
-fn a_generic_constructor_gives_its_type() {
+fn rit_a_generic_constructor_gives_its_type() {
     assert_eq!(methods("f"), ["Disk::Backend::value"]);
     assert_eq!(methods("g"), ["Pool::value"]);
     assert_eq!(methods("h"), ["Archive::store"]);
 }
 
 #[test]
-fn an_assignment_going_on_into_a_chain_keeps_the_declared_type() {
+fn rit_an_assignment_going_on_into_a_chain_keeps_the_declared_type() {
     assert_eq!(methods("i"), ["Builder::connect", "Connection::send"]);
 }
 
 #[test]
-fn a_member_after_the_call_makes_the_local_what_that_member_returns() {
+fn rit_a_member_after_the_call_makes_the_local_what_that_member_returns() {
     let j = methods("j");
     assert!(j.contains(&"Vault::write".to_string()), "{j:?}");
     assert!(!j.contains(&"Vault::freeze".to_string()), "{j:?}");

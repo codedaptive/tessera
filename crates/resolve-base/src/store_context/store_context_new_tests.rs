@@ -5,7 +5,7 @@ use crate::context::ResolutionContext;
 use crate::test_support::TempStore;
 
 #[test]
-fn a_new_context_reads_under_its_root_and_holds_nothing() {
+fn rit_a_new_context_reads_under_its_root_and_holds_nothing() {
     let t = TempStore::new("new");
     t.write("a.txt", "x");
     let ctx = StoreContext::new(&t.store, t.root());
