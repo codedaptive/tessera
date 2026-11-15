@@ -1,6 +1,7 @@
 //! Integration tests of the tools over a real index: `StoreGraph` reads, in a temp folder, what the store's writer
 //! wrote, and every read and graph algorithm gives what `InMemoryGraph` gives for the same rows (`store_parity`);
-//! a callers traversal over a few thousand nodes is timed (`store_timing`). Search's FTS5 port is checked against a
+//! a callers traversal over a few thousand nodes is timed (`store_timing`). File import cycles are found over
+//! real indexes of the fork's cycle fixtures (`graph_file_cycles`). Search's FTS5 port is checked against a
 //! real FTS5 table built as the fork builds `nodes_fts` (`search_fts5_oracle`). The search sidecar is written and read
 //! over real files (`search_sidecar`). `search_nodes` runs over a real index and sidecar (`search_rank`), and its
 //! FTS and LIKE candidates are checked against SQLite's own (`search_rank_oracle`). `codegraph_status` and
@@ -26,6 +27,7 @@ mod deprioritize_config;
 mod deprioritize_fixture;
 mod fts5_oracle_corpus;
 mod fts5_oracle_table;
+mod graph_file_cycles;
 mod index;
 mod index_path;
 mod indexed_repo;
