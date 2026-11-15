@@ -1,4 +1,4 @@
-//! Unit tests for the callable-trait distinction between outside and project traits.
+//! Integration tests for the callable-trait distinction between outside and project traits.
 
 use super::is_rust_trait_callable;
 use crate::rust::{RustCx, RustMemo};
@@ -22,16 +22,16 @@ fn callable(name: &str, caller: &str) -> bool {
 }
 
 #[test]
-fn zut_outside_trait_is_callable_without_import() {
+fn zit_outside_trait_is_callable_without_import() {
     assert!(callable("External", "fn f(s: S) { s.m(); }\n"));
 }
 
 #[test]
-fn zut_project_trait_not_in_scope_is_not_callable() {
+fn zit_project_trait_not_in_scope_is_not_callable() {
     assert!(!callable("Project", "fn f(s: S) { s.m(); }\n"));
 }
 
 #[test]
-fn zut_imported_project_trait_is_callable() {
+fn zit_imported_project_trait_is_callable() {
     assert!(callable("Project", "use crate::traits::Project;\nfn f(s: S) { s.m(); }\n"));
 }

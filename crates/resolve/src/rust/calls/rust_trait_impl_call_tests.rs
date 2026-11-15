@@ -32,7 +32,7 @@ fn a_single_trait_impl_is_selected_at_the_typed_confidence() {
 }
 
 #[test]
-fn zut_outside_trait_wins_over_project_trait_not_in_scope() {
+fn zit_outside_trait_wins_over_project_trait_not_in_scope() {
     let owner = "pub struct S;\nimpl External for S {\n fn m(&self) {}\n}\nimpl crate::traits::Project for S {\n fn m(&self) {}\n}\n";
     let caller = "fn f(s: crate::owner::S) { s.m(); }\n";
     let ctx = rust_project(&[("src/owner.rs", owner), ("src/traits.rs", "pub trait Project { fn m(&self); }\n"), ("src/caller.rs", caller)]);

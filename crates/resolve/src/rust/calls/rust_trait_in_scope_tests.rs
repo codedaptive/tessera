@@ -1,4 +1,4 @@
-//! Sibling unit tests of `rust_trait_in_scope`: a project trait's impl is callable where the trait is imported (or in its
+//! Sibling tests of `rust_trait_in_scope`: a project trait's impl is callable where the trait is imported (or in its
 //! own file). With no qualifying glob, a trait the call's file neither imports nor declares is out of scope;
 //! an import under another name still makes the trait's methods callable. A `super` glob also covers trait files in
 //! the call file's directory and its parent, matching the fork's file-based approximation.
@@ -92,17 +92,17 @@ fn super_glob_sees(trait_file: &str) -> bool {
 }
 
 #[test]
-fn zut_super_glob_covers_a_trait_in_a_sibling_file() {
+fn zit_super_glob_covers_a_trait_in_a_sibling_file() {
     assert!(super_glob_sees("src/a/y.rs"));
 }
 
 #[test]
-fn zut_super_glob_covers_a_trait_in_the_parent_directory() {
+fn zit_super_glob_covers_a_trait_in_the_parent_directory() {
     assert!(super_glob_sees("src/t.rs"));
 }
 
 #[test]
-fn zut_super_glob_does_not_cover_an_unrelated_directory() {
+fn zit_super_glob_does_not_cover_an_unrelated_directory() {
     assert!(!super_glob_sees("src/other/t.rs"));
 }
 
@@ -110,6 +110,6 @@ fn zut_super_glob_does_not_cover_an_unrelated_directory() {
 /// name-matcher.ts:10819 and :11567-11578.
 #[test]
 #[ignore = "fork bug, fix after parity: use-super glob"]
-fn zut_super_glob_leaves_an_unimported_sibling_files_trait_out_of_scope() {
+fn zit_super_glob_leaves_an_unimported_sibling_files_trait_out_of_scope() {
     assert!(!super_glob_sees("src/a/y.rs"));
 }

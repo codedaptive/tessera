@@ -101,7 +101,7 @@ fn review_u2_of_two_owners_only_the_one_with_the_method_answers() {
 }
 
 #[test]
-fn zut_ambiguous_trait_impls_do_not_fall_back_to_default_method() {
+fn zit_ambiguous_trait_impls_do_not_fall_back_to_default_method() {
     let traits = "pub trait A { fn m(&self) -> u8 { 1 } }\npub trait B { fn m(&self) -> u8; }\n";
     let owner = "pub struct S;\nimpl crate::traits::A for S {\n fn m(&self) -> u8 { 2 }\n}\nimpl crate::traits::B for S {\n fn m(&self) -> u8 { 3 }\n}\n";
     let caller = "use crate::traits::{A, B};\nuse crate::owner::S;\nfn f(s: S) { s.m(); }\n";
