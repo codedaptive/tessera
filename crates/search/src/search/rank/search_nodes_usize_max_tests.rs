@@ -29,7 +29,7 @@ fn alphas() -> [Node; 4] {
 }
 
 #[test]
-fn a_like_answered_query_with_the_largest_limit_returns_every_like_hit() {
+fn rit_a_like_answered_query_with_the_largest_limit_returns_every_like_hit() {
     // No sidecar: no FTS; LIKE finds three, so no fuzzy.
     let mut index = RankIndex::new("search-usize-max", &alphas(), false);
     assert!(index.reader.is_none());
@@ -38,7 +38,7 @@ fn a_like_answered_query_with_the_largest_limit_returns_every_like_hit() {
 }
 
 #[test]
-fn a_text_with_no_fts_phrase_reaches_like_without_an_fts_page() {
+fn rit_a_text_with_no_fts_phrase_reaches_like_without_an_fts_page() {
     let nodes = [
         node("h", "handle", "src/a.rs"),
         node("t", "andThen", "src/a.rs"),
@@ -54,7 +54,7 @@ fn a_text_with_no_fts_phrase_reaches_like_without_an_fts_page() {
 }
 
 #[test]
-fn a_sidecar_read_that_fails_drops_the_reader_and_falls_back_to_like() {
+fn rit_a_sidecar_read_that_fails_drops_the_reader_and_falls_back_to_like() {
     let mut index = RankIndex::new("search-usize-max-discarded", &alphas(), true);
     let db = index.dir.join("tessera.db");
     index.writer.discard(&db).unwrap();

@@ -71,7 +71,7 @@ fn no_index() -> TestProject {
 }
 
 #[test]
-fn pinned_files_rank_in_pin_order_not_insertion_order() {
+fn rit_pinned_files_rank_in_pin_order_not_insertion_order() {
     let nodes = [
         func("a:alpha", "alpha", "src/a.ts"),
         func("b:beta", "beta", "src/b.ts"),
@@ -86,7 +86,7 @@ fn pinned_files_rank_in_pin_order_not_insertion_order() {
 }
 
 #[test]
-fn a_pinned_file_outranks_a_higher_scoring_unpinned_file() {
+fn rit_a_pinned_file_outranks_a_higher_scoring_unpinned_file() {
     let nodes = [
         func("p:pinned_fn", "pinned_fn", "src/p.ts"),
         func("n:named_fn", "named_fn", "src/n.ts"),
@@ -181,7 +181,7 @@ fn tied_rescue() -> (TestProject, ExploreGather, Vec<&'static str>) {
 }
 
 #[test]
-fn tied_rescued_type_files_keep_the_seed_order_not_the_tier_set_order() {
+fn rit_tied_rescued_type_files_keep_the_seed_order_not_the_tier_set_order() {
     let (project, mut g, expected) = tied_rescue();
     let ranked =
         rank_explore_files(&project.open(), &mut g, &ExploreFlow::default(), None).expect("rank");
@@ -195,7 +195,7 @@ fn tied_rescued_type_files_keep_the_seed_order_not_the_tier_set_order() {
 }
 
 #[test]
-fn max_files_admits_the_type_the_first_seed_names_and_cliffs_the_other() {
+fn rit_max_files_admits_the_type_the_first_seed_names_and_cliffs_the_other() {
     let (project, mut g, expected) = tied_rescue();
     let ranked =
         rank_explore_files(&project.open(), &mut g, &ExploreFlow::default(), None).expect("rank");

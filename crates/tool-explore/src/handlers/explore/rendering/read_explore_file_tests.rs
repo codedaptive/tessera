@@ -1,7 +1,7 @@
 use super::*;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn reading_source_preserves_cr_and_rejects_missing_or_outside_paths() {
+fn rit_reading_source_preserves_cr_and_rejects_missing_or_outside_paths() {
     let fixture = TestProject::with_rows("source-read", &[], &[], &[], false);
     let project = fixture.open();
     std::fs::write(fixture.root().join("a.ts"), "  a\r\n\tb\r\n").unwrap();

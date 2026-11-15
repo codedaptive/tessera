@@ -38,7 +38,7 @@ pub fn skeleton_repo(label: &str) -> IndexedRepo {
 }
 
 #[test]
-fn an_off_spine_sibling_collapses_to_trimmed_signatures_and_the_named_file_keeps_its_disk_bytes() {
+fn rit_an_off_spine_sibling_collapses_to_trimmed_signatures_and_the_named_file_keeps_its_disk_bytes() {
     let repo = skeleton_repo("explore-skeleton");
     // Admit the full five-file fixture rather than letting the default four-file cap cut a source section.
     let t = explore(&repo, json!({"query": SKELETON_QUERY, "maxFiles": 12}));

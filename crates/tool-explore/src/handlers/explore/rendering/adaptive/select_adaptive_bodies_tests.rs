@@ -5,7 +5,7 @@ use crate::explore::source::SourceView;
 use crate::handlers::explore::flow::ExploreFlow;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn protected_bodies_are_paid_before_incidental_bodies_and_the_first_body_is_never_empty() {
+fn rit_protected_bodies_are_paid_before_incidental_bodies_and_the_first_body_is_never_empty() {
     let fixture = TestProject::with_rows("adaptive-fund", &[], &[], &[], false);
     let project = fixture.open();
     let g = gather();
@@ -37,7 +37,7 @@ fn protected_bodies_are_paid_before_incidental_bodies_and_the_first_body_is_neve
     assert!(fallback.chars > 0);
 }
 #[test]
-fn a_deferred_spine_keeps_whole_line_windows_around_its_next_hop() {
+fn rit_a_deferred_spine_keeps_whole_line_windows_around_its_next_hop() {
     let fixture = TestProject::with_rows("adaptive-windows", &[], &[], &[], false);
     let project = fixture.open();
     let g = gather();

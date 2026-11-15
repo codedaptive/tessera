@@ -4,7 +4,7 @@ use ::tool_support::text_search::RawHit;
 use ::tool_support::project::test_project::TestProject;
 
 #[test]
-fn missing_rows_are_changed_and_line_only_languages_are_recorded() {
+fn rit_missing_rows_are_changed_and_line_only_languages_are_recorded() {
     let p = TestProject::new(
         "grep-check-paths",
         &[("component.vue", Language::Vue, 0)],

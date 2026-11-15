@@ -5,7 +5,7 @@ use ::store::location::database_path;
 use ::graph::graph::symbol_lookup::SymbolLookupHost;
 
 #[test]
-fn nav_rework_failed_symbol_search_keeps_the_error_for_the_callers_report() {
+fn rit_nav_rework_failed_symbol_search_keeps_the_error_for_the_callers_report() {
     let project = TestProject::with_rows(
         "lookup-failure",
         &[node("leaf", NodeKind::Function, "src/a.rs", Language::Rust)],

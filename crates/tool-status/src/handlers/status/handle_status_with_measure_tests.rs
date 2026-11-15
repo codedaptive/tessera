@@ -38,7 +38,7 @@ fn text(result: &ToolResult) -> &str {
 }
 
 #[test]
-fn tools_status_handler_renders_the_injected_counts_line_once() {
+fn rit_tools_status_handler_renders_the_injected_counts_line_once() {
     let project = TestProject::new(
         "status-handler-counts",
         &[("a.rs", Language::Rust, 1)],
@@ -59,7 +59,7 @@ fn tools_status_handler_renders_the_injected_counts_line_once() {
 }
 
 #[test]
-fn tools_status_handler_renders_the_unknown_line_for_no_answer_and_for_a_failed_measure() {
+fn rit_tools_status_handler_renders_the_unknown_line_for_no_answer_and_for_a_failed_measure() {
     let project = TestProject::new(
         "status-handler-unknown",
         &[("a.rs", Language::Rust, 1)],
@@ -80,7 +80,7 @@ fn tools_status_handler_renders_the_unknown_line_for_no_answer_and_for_a_failed_
 }
 
 #[test]
-fn tools_status_handler_names_a_borrowed_index_through_the_mismatch() {
+fn rit_tools_status_handler_names_a_borrowed_index_through_the_mismatch() {
     let project = TestProject::new(
         "status-handler-mismatch",
         &[("a.rs", Language::Rust, 1)],
@@ -105,7 +105,7 @@ fn tools_status_handler_names_a_borrowed_index_through_the_mismatch() {
 }
 
 #[test]
-fn tools_status_handler_ignores_the_call_arguments() {
+fn rit_tools_status_handler_ignores_the_call_arguments() {
     let project = TestProject::new("status-handler-args", &[("a.rs", Language::Rust, 1)], false);
     let mut args = Map::new();
     args.insert("projectPath".into(), json!("/elsewhere"));

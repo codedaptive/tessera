@@ -47,7 +47,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_route_session_syncs_index_root() {
+    fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
@@ -63,7 +63,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_route_bare_call_reports_read_only() {
+    fn rit_tool_fresh_route_bare_call_reports_read_only() {
         let (_tmp, _root, call, tool) = fresh_fixture();
 
         let result = tool.call(&call).unwrap();
@@ -85,7 +85,7 @@ fn the_adapter_keeps_the_registered_name_and_definition() {
 }
 
 #[test]
-fn tools_index_root_explore_answers_from_the_worktrees_own_index_in_every_form() {
+fn rit_tools_index_root_explore_answers_from_the_worktrees_own_index_in_every_form() {
     let tmp = TempDir::new("index-root-explore-own");
     let repo = init_repo(&tmp.join("repo"));
     index_at(&repo, &["root.rs"]);
@@ -103,7 +103,7 @@ fn tools_index_root_explore_answers_from_the_worktrees_own_index_in_every_form()
 }
 
 #[test]
-fn tools_index_root_explore_refuses_an_ancestor_above_a_nested_repository_only_for_a_trusted_builder() {
+fn rit_tools_index_root_explore_refuses_an_ancestor_above_a_nested_repository_only_for_a_trusted_builder() {
     let tmp = TempDir::new("index-root-explore-nested");
     let outer = init_repo(&tmp.join("outer"));
     index_at(&outer, &["outer.rs"]);
@@ -129,7 +129,7 @@ fn tools_index_root_explore_refuses_an_ancestor_above_a_nested_repository_only_f
 }
 
 #[test]
-fn tools_index_root_explore_wire_keys_named_like_the_trusted_flag_choose_nothing() {
+fn rit_tools_index_root_explore_wire_keys_named_like_the_trusted_flag_choose_nothing() {
     let tmp = TempDir::new("index-root-explore-forged");
     let outer = init_repo(&tmp.join("outer"));
     index_at(&outer, &["outer.rs"]);

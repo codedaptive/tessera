@@ -113,7 +113,7 @@ fn answer(
 }
 
 #[test]
-fn a_worktree_answers_from_its_own_index_not_a_subproject_index_in_every_form() {
+fn rit_a_worktree_answers_from_its_own_index_not_a_subproject_index_in_every_form() {
     let tmp = TempDir::new("tool-index-root-own");
     let repo = tmp.join("repo");
     git_init(&repo);
@@ -134,7 +134,7 @@ fn a_worktree_answers_from_its_own_index_not_a_subproject_index_in_every_form() 
 }
 
 #[test]
-fn a_trusted_builder_session_refuses_an_index_above_a_nested_repository_and_opens_nothing() {
+fn rit_a_trusted_builder_session_refuses_an_index_above_a_nested_repository_and_opens_nothing() {
     let tmp = TempDir::new("tool-index-root-nested");
     let outer = tmp.join("outer");
     git_init(&outer);

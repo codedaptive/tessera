@@ -13,7 +13,7 @@ fn named(name: &str, path: &str) -> Node {
 }
 
 #[test]
-fn camel_substrings_keep_longer_or_boundary_matches_shortest_first_and_at_most_three() {
+fn rit_camel_substrings_keep_longer_or_boundary_matches_shortest_first_and_at_most_three() {
     let nodes = [
         named("parseWork", "src/a.ts"),
         named("parseWorkItem", "src/a.ts"),
@@ -29,7 +29,7 @@ fn camel_substrings_keep_longer_or_boundary_matches_shortest_first_and_at_most_t
 }
 
 #[test]
-fn matches_outside_the_focus_are_left_out() {
+fn rit_matches_outside_the_focus_are_left_out() {
     let nodes = [named("otherParseWork", "lib/other.ts")];
     let fixture = TestProject::with_rows("seed-substrings-focus", &nodes, &[], &[], false);
     let project = fixture.open();

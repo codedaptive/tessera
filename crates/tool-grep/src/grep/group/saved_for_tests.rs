@@ -16,7 +16,7 @@ fn group(path: &str) -> GrepGroup {
 }
 
 #[test]
-fn saved_counts_each_existing_path_once_and_ignores_missing_rows() {
+fn rit_saved_counts_each_existing_path_once_and_ignores_missing_rows() {
     let mut a = file_record("a.ts", Language::Typescript, 0);
     let mut b = file_record("b.ts", Language::Typescript, 0);
     a.size = 23;

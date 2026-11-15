@@ -4,7 +4,7 @@ use super::*;
 use ::shared::EdgeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn exact_code_shaped_seeds_respect_focus_and_missing_names_stay_missing() {
+fn rit_exact_code_shaped_seeds_respect_focus_and_missing_names_stay_missing() {
     let fixture = TestProject::with_rows("seeds", &[sym("doWork", 1, 3)], &[], &[], false);
     let project = fixture.open();
     let mut g = gather();
@@ -18,7 +18,7 @@ fn exact_code_shaped_seeds_respect_focus_and_missing_names_stay_missing() {
     assert!(excluded.named_ids.is_empty());
 }
 #[test]
-fn tier_order_conserves_first_token_and_selected_pick_order_across_repeated_admission() {
+fn rit_tier_order_conserves_first_token_and_selected_pick_order_across_repeated_admission() {
     let mut primary = sym("handleWork", 1, 8);
     primary.id = "primary".into();
     let mut secondary = sym("handleWork", 10, 13);

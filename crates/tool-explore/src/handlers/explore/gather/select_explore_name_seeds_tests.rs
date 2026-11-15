@@ -29,7 +29,7 @@ fn ids(nodes: &[Node]) -> Vec<&str> {
 }
 
 #[test]
-fn up_to_three_candidates_keep_their_order_and_the_first_plus_well_called_ones_form_the_tier() {
+fn rit_up_to_three_candidates_keep_their_order_and_the_first_plus_well_called_ones_form_the_tier() {
     let (a, b, c) = (
         func("a", "src/a.ts"),
         func("b", "src/b.ts"),
@@ -49,7 +49,7 @@ fn up_to_three_candidates_keep_their_order_and_the_first_plus_well_called_ones_f
 }
 
 #[test]
-fn more_than_three_candidates_keep_those_a_named_type_locates_at_most_four() {
+fn rit_more_than_three_candidates_keep_those_a_named_type_locates_at_most_four() {
     let fixture = TestProject::with_rows("select-located", &[], &[], &[], false);
     let project = fixture.open();
     let types = vec!["widget".to_string()];
@@ -72,7 +72,7 @@ fn more_than_three_candidates_keep_those_a_named_type_locates_at_most_four() {
 }
 
 #[test]
-fn when_no_type_locates_a_candidate_the_first_one_alone_is_admitted() {
+fn rit_when_no_type_locates_a_candidate_the_first_one_alone_is_admitted() {
     let fixture = TestProject::with_rows("select-first", &[], &[], &[], false);
     let types = vec!["widget".to_string()];
     let others = vec![

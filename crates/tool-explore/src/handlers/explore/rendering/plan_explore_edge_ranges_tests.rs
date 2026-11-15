@@ -27,7 +27,7 @@ fn edge(target: &str, kind: EdgeKind, line: Option<u32>) -> Edge {
 }
 
 #[test]
-fn edge_sites_are_deduped_by_line_and_target_and_skip_containment_and_lines_outside_the_file() {
+fn rit_edge_sites_are_deduped_by_line_and_target_and_skip_containment_and_lines_outside_the_file() {
     let edges = [
         edge("t1", EdgeKind::Calls, Some(2)),
         edge("t1", EdgeKind::Calls, Some(2)),

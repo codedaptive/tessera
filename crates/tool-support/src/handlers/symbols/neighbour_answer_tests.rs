@@ -39,7 +39,7 @@ fn project(label: &str) -> TestProject {
 }
 
 #[test]
-fn one_definition_is_the_flat_list_with_labels() {
+fn rit_one_definition_is_the_flat_list_with_labels() {
     let project = project("neighbours-flat");
     let callers = answer(&project, NeighbourSide::Callers, json!({"symbol": "run"}));
     assert_eq!(
@@ -54,7 +54,7 @@ fn one_definition_is_the_flat_list_with_labels() {
 }
 
 #[test]
-fn the_limit_cut_is_said() {
+fn rit_the_limit_cut_is_said() {
     let project = project("neighbours-limit");
     let text = answer(
         &project,
@@ -68,7 +68,7 @@ fn the_limit_cut_is_said() {
 }
 
 #[test]
-fn none_found_and_not_found_have_the_forks_answers() {
+fn rit_none_found_and_not_found_have_the_forks_answers() {
     let project = project("neighbours-none");
     let none = answer(&project, NeighbourSide::Callers, json!({"symbol": "main"}));
     assert_eq!(none, "No callers found for \"main\"");
@@ -92,7 +92,7 @@ fn a_missing_symbol_argument_is_refused() {
 }
 
 #[test]
-fn several_definitions_get_a_section_each_and_file_narrows() {
+fn rit_several_definitions_get_a_section_each_and_file_narrows() {
     let nodes = [
         Node {
             qualified_name: "Outbox::insert".into(),
@@ -143,7 +143,7 @@ fn site(source: &str, target: &str, kind: EdgeKind, line: u32) -> ::shared::Edge
 }
 
 #[test]
-fn neighbour_callers_show_all_sites_once_per_caller() {
+fn rit_neighbour_callers_show_all_sites_once_per_caller() {
     let nodes = [
         symbol("log", NodeKind::Method, "log", "src/report.ts", 2),
         symbol("build", NodeKind::Method, "build", "src/report.ts", 8),
@@ -156,7 +156,7 @@ fn neighbour_callers_show_all_sites_once_per_caller() {
 }
 
 #[test]
-fn neighbour_callers_cap_a_busy_callers_sites_at_ten() {
+fn rit_neighbour_callers_cap_a_busy_callers_sites_at_ten() {
     let nodes = [
         symbol("log", NodeKind::Function, "log", "src/log.ts", 1),
         symbol("busy", NodeKind::Function, "busy", "src/busy.ts", 3),
@@ -168,7 +168,7 @@ fn neighbour_callers_cap_a_busy_callers_sites_at_ten() {
 }
 
 #[test]
-fn neighbour_callers_without_site_lines_keep_the_declaration() {
+fn rit_neighbour_callers_without_site_lines_keep_the_declaration() {
     let nodes = [
         symbol("log", NodeKind::Function, "log", "src/log.ts", 1),
         symbol("build", NodeKind::Function, "build", "src/report.ts", 8),
@@ -179,7 +179,7 @@ fn neighbour_callers_without_site_lines_keep_the_declaration() {
 }
 
 #[test]
-fn neighbour_recursive_caller_uses_call_site() {
+fn rit_neighbour_recursive_caller_uses_call_site() {
     let nodes = [symbol("f", NodeKind::Function, "factorial", "src/math.ts", 1)];
     let project = graph_project("neighbour-recursive-caller", &nodes, &[site("f", "f", EdgeKind::Calls, 2)]);
     let text = answer(&project, NeighbourSide::Callers, json!({"symbol":"factorial"}));
@@ -187,7 +187,7 @@ fn neighbour_recursive_caller_uses_call_site() {
 }
 
 #[test]
-fn neighbour_recursive_callee_uses_declaration() {
+fn rit_neighbour_recursive_callee_uses_declaration() {
     let nodes = [symbol("f", NodeKind::Function, "factorial", "src/math.ts", 1)];
     let project = graph_project("neighbour-recursive-callee", &nodes, &[site("f", "f", EdgeKind::Calls, 2)]);
     let text = answer(&project, NeighbourSide::Callees, json!({"symbol":"factorial"}));
@@ -195,7 +195,7 @@ fn neighbour_recursive_callee_uses_declaration() {
 }
 
 #[test]
-fn neighbour_recursive_label_precedes_calls_itself() {
+fn rit_neighbour_recursive_label_precedes_calls_itself() {
     let nodes = [symbol("f", NodeKind::Function, "factorial", "src/math.ts", 1)];
     let project = graph_project("neighbour-recursive-label", &nodes, &[site("f", "f", EdgeKind::Imports, 2)]);
     let text = answer(&project, NeighbourSide::Callers, json!({"symbol":"factorial"}));
@@ -203,7 +203,7 @@ fn neighbour_recursive_label_precedes_calls_itself() {
 }
 
 #[test]
-fn neighbour_multi_definition_sections_show_call_sites() {
+fn rit_neighbour_multi_definition_sections_show_call_sites() {
     let nodes = [
         symbol("a", NodeKind::Function, "target", "src/a.ts", 1),
         symbol("b", NodeKind::Function, "target", "src/b.ts", 2),

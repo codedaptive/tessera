@@ -21,7 +21,7 @@ fn indexed(label: &str) -> BlastRepo {
 }
 
 #[test]
-fn file_nodes_are_found_by_project_relative_path_and_missing_files_are_none() {
+fn rit_file_nodes_are_found_by_project_relative_path_and_missing_files_are_none() {
     let repo = indexed("store-file");
     let project = repo.project();
     let store = store_over(project.graph().store());
@@ -31,7 +31,7 @@ fn file_nodes_are_found_by_project_relative_path_and_missing_files_are_none() {
 }
 
 #[test]
-fn the_symbol_around_a_changed_line_is_its_seed() {
+fn rit_the_symbol_around_a_changed_line_is_its_seed() {
     let repo = indexed("store-overlap");
     let project = repo.project();
     let store = store_over(project.graph().store());
@@ -42,7 +42,7 @@ fn the_symbol_around_a_changed_line_is_its_seed() {
 }
 
 #[test]
-fn incoming_calls_come_from_both_callers_and_are_not_questionable() {
+fn rit_incoming_calls_come_from_both_callers_and_are_not_questionable() {
     let repo = indexed("store-incoming");
     let project = repo.project();
     let store = store_over(project.graph().store());
@@ -63,7 +63,7 @@ fn incoming_calls_come_from_both_callers_and_are_not_questionable() {
 }
 
 #[test]
-fn ids_with_no_node_are_left_out() {
+fn rit_ids_with_no_node_are_left_out() {
     let repo = indexed("store-ids");
     let project = repo.project();
     let store = store_over(project.graph().store());
@@ -73,7 +73,7 @@ fn ids_with_no_node_are_left_out() {
 }
 
 #[test]
-fn source_paths_and_in_degree_count_the_callers() {
+fn rit_source_paths_and_in_degree_count_the_callers() {
     let repo = indexed("store-signal");
     let project = repo.project();
     let store = store_over(project.graph().store());

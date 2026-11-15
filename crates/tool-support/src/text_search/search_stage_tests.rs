@@ -3,7 +3,7 @@ use crate::project::test_project::TestProject;
 use ::shared::Language;
 
 #[test]
-fn stage_returns_ranks_for_focused_files_even_when_none_are_readable() {
+fn rit_stage_returns_ranks_for_focused_files_even_when_none_are_readable() {
     let p = TestProject::new(
         "grep-stage",
         &[

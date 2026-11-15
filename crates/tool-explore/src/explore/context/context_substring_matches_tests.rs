@@ -1,7 +1,7 @@
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
 #[test]
-fn substring_batches_include_callable_humps_without_losing_type_matches() {
+fn rit_substring_batches_include_callable_humps_without_losing_type_matches() {
     let d = context_retrieval_fixture("ctx-substring-batches");
     let hits = context_substring_matches(&d.open(), "ProfileInfo", true).unwrap();
     assert_eq!(hits.len(), 1);

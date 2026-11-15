@@ -84,22 +84,22 @@ fn assert_link_refused(tool: &str) {
 }
 
 #[test]
-fn search_refuses_system_link() {
+fn rit_search_refuses_system_link() {
     assert_link_refused("codegraph_search");
 }
 
 #[test]
-fn explore_session_refuses_system_link() {
+fn rit_explore_session_refuses_system_link() {
     assert_link_refused("codegraph_explore");
 }
 
 #[test]
-fn grep_refuses_system_link_at_shared_admission() {
+fn rit_grep_refuses_system_link_at_shared_admission() {
     assert_link_refused("codegraph_grep");
 }
 
 #[test]
-fn file_under_system_link_gets_the_folders_refusal() {
+fn rit_file_under_system_link_gets_the_folders_refusal() {
     if !Path::new("/etc/hosts").is_file() {
         return;
     }
@@ -124,7 +124,7 @@ fn file_under_system_link_gets_the_folders_refusal() {
 }
 
 #[test]
-fn normal_project_answers_with_real_results() {
+fn rit_normal_project_answers_with_real_results() {
     let repo = repo();
     for tool in ["codegraph_search", "codegraph_explore", "codegraph_grep"] {
         for mode in ENTRY_MODES {
@@ -140,7 +140,7 @@ fn normal_project_answers_with_real_results() {
 }
 
 #[test]
-fn missing_project_path_walks_up_and_answers() {
+fn rit_missing_project_path_walks_up_and_answers() {
     let repo = repo();
     for tool in ["codegraph_search", "codegraph_explore", "codegraph_grep"] {
         for mode in ENTRY_MODES {

@@ -13,7 +13,7 @@ use crate::handlers::files::handle_files;
 use ::tool_support::registry::project_tool::ProjectTool;
 
 #[test]
-fn the_shared_path_preserves_typed_capture_and_overwrites_wire_focus() {
+fn rit_the_shared_path_preserves_typed_capture_and_overwrites_wire_focus() {
     let fixture = TestProject::new("captured-project-answer", &[("src/a.rs", Language::Rust, 1)], false);
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     let call = ToolCall {

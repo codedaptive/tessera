@@ -26,8 +26,8 @@ fn body_of(path: &str) -> &'static str {
 }
 
 #[test]
-fn a_repeated_call_points_at_held_source_and_sends_one_file_in_full_when_nothing_is_new() {
-    if opted_in("tool_explore_session_repeat::a_repeated_call_points_at_held_source_and_sends_one_file_in_full_when_nothing_is_new") {
+fn rit_a_repeated_call_points_at_held_source_and_sends_one_file_in_full_when_nothing_is_new() {
+    if opted_in("tool_explore_session_repeat::rit_a_repeated_call_points_at_held_source_and_sends_one_file_in_full_when_nothing_is_new") {
         return;
     }
     let repo = two_files("explore-session-repeat");
@@ -47,8 +47,8 @@ fn a_repeated_call_points_at_held_source_and_sends_one_file_in_full_when_nothing
 }
 
 #[test]
-fn a_wider_query_points_at_the_held_file_and_sends_only_the_new_one() {
-    if opted_in("tool_explore_session_repeat::a_wider_query_points_at_the_held_file_and_sends_only_the_new_one") {
+fn rit_a_wider_query_points_at_the_held_file_and_sends_only_the_new_one() {
+    if opted_in("tool_explore_session_repeat::rit_a_wider_query_points_at_the_held_file_and_sends_only_the_new_one") {
         return;
     }
     let repo = two_files("explore-session-wider");
@@ -77,8 +77,8 @@ fn a_wider_query_points_at_the_held_file_and_sends_only_the_new_one() {
 }
 
 #[test]
-fn an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_one() {
-    if opted_in("tool_explore_session_repeat::an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_one") {
+fn rit_an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_one() {
+    if opted_in("tool_explore_session_repeat::rit_an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_one") {
         return;
     }
     let repo = two_files("explore-session-edit");
@@ -93,8 +93,8 @@ fn an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_o
 }
 
 #[test]
-fn a_recorded_span_without_a_proven_fingerprint_is_never_withheld() {
-    if opted_in("tool_explore_session_repeat::a_recorded_span_without_a_proven_fingerprint_is_never_withheld") {
+fn rit_a_recorded_span_without_a_proven_fingerprint_is_never_withheld() {
+    if opted_in("tool_explore_session_repeat::rit_a_recorded_span_without_a_proven_fingerprint_is_never_withheld") {
         return;
     }
     // Inject unproven coverage: alpha has no fingerprint and beta has one that cannot match its source.
@@ -119,8 +119,8 @@ fn a_recorded_span_without_a_proven_fingerprint_is_never_withheld() {
 }
 
 #[test]
-fn forged_wire_history_and_builder_keys_change_neither_the_answer_nor_the_record() {
-    if opted_in("tool_explore_session_repeat::forged_wire_history_and_builder_keys_change_neither_the_answer_nor_the_record") {
+fn rit_forged_wire_history_and_builder_keys_change_neither_the_answer_nor_the_record() {
+    if opted_in("tool_explore_session_repeat::rit_forged_wire_history_and_builder_keys_change_neither_the_answer_nor_the_record") {
         return;
     }
     let repo = two_files("explore-session-forged");

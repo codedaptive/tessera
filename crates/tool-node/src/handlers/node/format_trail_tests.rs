@@ -10,7 +10,7 @@ use ::tool_support::handlers::test_graph::symbol;
 use super::format_trail::format_trail;
 
 #[test]
-fn callees_and_callers_are_named_with_their_places() {
+fn rit_callees_and_callers_are_named_with_their_places() {
     // The shape of golden node/dispatch-in-file.txt's trail.
     let mut nodes = vec![
         symbol("d", NodeKind::Function, "dispatch", "src/mod.rs", 31),
@@ -53,7 +53,7 @@ fn callees_and_callers_are_named_with_their_places() {
 }
 
 #[test]
-fn caller_shows_both_call_site_lines_once() {
+fn rit_caller_shows_both_call_site_lines_once() {
     let nodes = [
         symbol("log", NodeKind::Method, "log", "src/report.ts", 2),
         symbol("build", NodeKind::Method, "build", "src/report.ts", 8),
@@ -68,7 +68,7 @@ fn caller_shows_both_call_site_lines_once() {
 }
 
 #[test]
-fn busy_caller_shows_three_sites_and_the_remainder() {
+fn rit_busy_caller_shows_three_sites_and_the_remainder() {
     let nodes = [
         symbol("log", NodeKind::Method, "log", "src/report.ts", 2),
         symbol("busy", NodeKind::Function, "busy", "src/busy.ts", 3),
@@ -86,7 +86,7 @@ fn busy_caller_shows_three_sites_and_the_remainder() {
 }
 
 #[test]
-fn caller_without_a_site_falls_back_to_its_declaration() {
+fn rit_caller_without_a_site_falls_back_to_its_declaration() {
     let nodes = [
         symbol("log", NodeKind::Method, "log", "src/report.ts", 2),
         symbol("build", NodeKind::Method, "build", "src/report.ts", 8),
@@ -97,7 +97,7 @@ fn caller_without_a_site_falls_back_to_its_declaration() {
 }
 
 #[test]
-fn recursion_is_a_caller_once_and_never_a_callee() {
+fn rit_recursion_is_a_caller_once_and_never_a_callee() {
     let nodes = [
         symbol("factorial", NodeKind::Function, "factorial", "src/math.ts", 1),
         symbol("tally", NodeKind::Function, "tally", "src/math.ts", 5),
@@ -120,7 +120,7 @@ fn recursion_is_a_caller_once_and_never_a_callee() {
 }
 
 #[test]
-fn caller_trail_caps_neighbours_at_twelve() {
+fn rit_caller_trail_caps_neighbours_at_twelve() {
     let mut nodes = vec![symbol("target", NodeKind::Function, "target", "src/target.ts", 1)];
     let mut edges = Vec::new();
     for i in 0..13 {
@@ -139,7 +139,7 @@ fn caller_trail_caps_neighbours_at_twelve() {
 }
 
 #[test]
-fn a_synthesized_hop_reads_as_dynamic_and_no_neighbours_is_no_trail() {
+fn rit_a_synthesized_hop_reads_as_dynamic_and_no_neighbours_is_no_trail() {
     let nodes = [
         symbol("a", NodeKind::Function, "emit", "src/a.rs", 3),
         symbol("b", NodeKind::Function, "onUpdate", "src/b.rs", 9),
