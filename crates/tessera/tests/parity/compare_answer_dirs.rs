@@ -1,7 +1,7 @@
 //! Compare two answer directories with their skip lists and known differences.
 //!
-//! With `left_cli`, a third directory (the fork's CLI goldens) supplies the left answers for rows the left set skips
-//! but the right set answers (`cli_reference`); the outcome lists those keys in `cli`. Without it, `cli` is empty.
+//! With `left_cli`, a third directory (the fork's CLI goldens) supplies the left answers for rows the left set does
+//! not answer (skipped or not) but the right set answers (`cli_reference`); the outcome lists those keys in `cli`. Without it, `cli` is empty.
 use std::path::Path;
 
 use crate::build_parity_outcome::build_parity_outcome;
