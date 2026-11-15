@@ -208,7 +208,7 @@ impl Foo {
 "#;
 
 #[test]
-fn u3_a_chain_continued_on_the_next_line_reaches_its_method() {
+fn rit_u3_a_chain_continued_on_the_next_line_reaches_its_method() {
     // fork name-matcher.ts:5880-5891 (rustGoCallShape): a link on a following `.` line belongs to the chain's head.
     let src = r#"struct Foo { _x: i32 }
 impl Foo {
@@ -225,7 +225,7 @@ fn caller() {
 }
 
 #[test]
-fn u3_a_chain_after_multibyte_text_on_its_line_reaches_its_method() {
+fn rit_u3_a_chain_after_multibyte_text_on_its_line_reaches_its_method() {
     // fork rust-go-call-shape / kernel UTF-16 columns: the emoji and Cyrillic before the chain do not move it.
     let src = r#"struct Foo { _x: i32 }
 impl Foo {
