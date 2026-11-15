@@ -1,4 +1,4 @@
-//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399).
+//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5370,5377-5381,5396-5399,5438-5439).
 
 use std::collections::BTreeSet;
 use super::{synth_passes, synthesize_callback_edges, SynthPass, SynthesisGraph};
@@ -6,10 +6,34 @@ use ::resolve_base::context::MemoryContext;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 #[test]
-fn registry_has_three_passes_in_merge_order() {
-    // 4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399
-    assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["jsxEdges", "ifaceEdges", "mybatisEdges"]);
+fn zut_registry_has_six_passes_in_merge_order() {
+    // 4fdda779 callback-synthesizer.ts:5368,5370,5377-5381,5396-5399,5438-5439
+    assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["jsxEdges", "svelteKitEdges", "ifaceEdges", "mybatisEdges", "svelteKitPageEdges", "svelteKitLinkEdges"]);
     assert!(std::ptr::eq(synth_passes(), synth_passes()));
+}
+
+#[test]
+fn zut_sveltekit_gate_requires_svelte() {
+    // 4fdda779 callback-synthesizer.ts:5370
+    let gate = synth_passes().iter().find(|p| p.name == "svelteKitEdges").unwrap().gate;
+    assert!(gate(&BTreeSet::from([Language::Svelte])));
+    assert!(gate(&BTreeSet::from([Language::Svelte, Language::Typescript])));
+    assert!(!gate(&BTreeSet::from([Language::Typescript])));
+    assert!(!gate(&BTreeSet::new()));
+}
+
+#[test]
+fn zut_sveltekit_page_gate_requires_svelte() {
+    let gate = synth_passes().iter().find(|p| p.name == "svelteKitPageEdges").unwrap().gate;
+    assert!(gate(&BTreeSet::from([Language::Svelte])));
+    assert!(!gate(&BTreeSet::from([Language::Typescript])));
+}
+
+#[test]
+fn zut_sveltekit_link_gate_requires_svelte() {
+    let gate = synth_passes().iter().find(|p| p.name == "svelteKitLinkEdges").unwrap().gate;
+    assert!(gate(&BTreeSet::from([Language::Svelte])));
+    assert!(!gate(&BTreeSet::from([Language::Typescript])));
 }
 
 #[test]

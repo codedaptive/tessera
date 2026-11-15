@@ -8,6 +8,15 @@ fn xml_extension_matches_even_when_empty() {
 }
 
 #[test]
+fn zut_a_svelte_path_always_feeds_synthesis() {
+    // 4fdda779 callback-synthesizer.ts:5312
+    for content in ["", "{data.title}", "hello"] {
+        assert!(!has_synthesis_pattern("src/routes/+page.svelte.bak", content), "{content}");
+        assert!(has_synthesis_pattern("src/routes/+page.svelte", content), "{content}");
+    }
+}
+
+#[test]
 fn jsx_markup_opens_synthesis() {
     // 4fdda779 callback-synthesizer.ts:5322
     assert!(has_synthesis_pattern("a.jsx", "</div>"));

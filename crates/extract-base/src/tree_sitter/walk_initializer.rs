@@ -7,7 +7,7 @@ impl ExtractorContext<'_> {
     /// Records the root in the innermost hook frame, so that hook's fallback capture scan skips what was executed
     /// here, then always walks it: an explicit second walk records its calls again. Outside a hook frame the walk
     /// still runs but no root is recorded for the fallback scan.
-    pub(crate) fn walk_initializer(&mut self, node: Node, function_id: &str) {
+    pub fn walk_initializer(&mut self, node: Node, function_id: &str) {
         if let Some(frame) = self.hook_frames.last_mut() {
             frame.walked.insert(node.id());
         }

@@ -66,6 +66,14 @@ The useful seams are deliberately smaller than the list of implementation files:
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
   root. The CLI uses the crate-internal `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
   `writer.pid` and the identity check to the one selected database file (S-30).
+- `cli_host::{grep_command, blast_command, suspects_command}(args, cwd, glyphs, out, err) -> i32`: the CLI forms of
+  the grep, blast and suspects tools (`crates/cli-host/src/tool_forms/`). Blast and suspects answer through
+  `handle_blast` and `handle_suspects` on an `IndexedProject`; grep calls `grep_index` and the grep formatters,
+  since the CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Blast and suspects open the
+  nearest index at or above `--path` (default the working directory); blast drops a nested git repository its index
+  does not cover. Grep with `--path` opens that root only, with no upward walk; without it, the nearest index at or
+  above the working directory. Arguments are parsed commander-style; failures are one `✗` or `error:` line on
+  stderr and exit 1, except that a grep argument error also prints grep's two usage lines after it.
 
 ## Current serve wiring
 
@@ -336,12 +344,14 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
 | Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
+| CLI forms of grep, blast and suspects | `crates/cli-host/src/tool_forms/` |
 
 ## Known differences and open points
 
 - **No `codegraph.lock` around writes (S-73, known difference 17):** `writer.pid` and `rebuild.pid` are Tessera's
   fence. `codegraph unlock` still repairs `.codegraph/codegraph.lock` exactly as the fork's does; that, with
-  `repairLock`, is server-cli-unlock. The copied-index rule (R-18 C4, server-lock-fork-delta) is ported.
+  `repairLock` (`repair_lock`), is `crates/cli-index/src/small_commands/` (server-cli-small). The copied-index rule
+  (R-18 C4, server-lock-fork-delta) is ported.
 - **No query worker pool (S-66):** tool calls run in the server process, so the fork's pool, its idle
   retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)

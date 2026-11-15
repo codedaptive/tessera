@@ -8,7 +8,7 @@ use ::tree_sitter::Node;
 impl ExtractorContext<'_> {
     /// Nothing is visited once the context's cancel token is set. An error-recovered C++ file with a successful
     /// brace scan is walked in brace scopes; others dispatch directly.
-    pub(crate) fn visit_node(&mut self, node: Node) {
+    pub fn visit_node(&mut self, node: Node) {
         if self.cancel.is_set() {
             return;
         }

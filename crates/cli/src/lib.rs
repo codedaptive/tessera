@@ -3,6 +3,9 @@
 //! `botlink`, one MCP operation per process for agents that cannot hold an MCP connection,
 //! `worktree-hook`, the worktree PreToolUse hook, and `builder`, the index builder process the server starts.
 
+mod cwd_route;
+#[cfg(test)]
+mod cwd_route_tests;
 pub mod registry;
 
 pub mod run;

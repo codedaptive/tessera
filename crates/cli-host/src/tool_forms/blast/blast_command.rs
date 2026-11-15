@@ -1,0 +1,46 @@
+//! `tessera blast`: what depends on the lines changed since a base ref (fork blast/extension.ts
+//! `registerBlastCommand`).
+
+use super::blast_handler_args::blast_handler_args;
+use super::open_blast_project::open_blast_project;
+use super::parse_blast_argv::parse_blast_argv;
+use super::refuse_blast_args::refuse_blast_args;
+use super::write_blast_result::write_blast_result;
+use ::cli_support::Glyphs;
+use ::repo_state::GitVcs;
+use ::shared::git::resolve_path;
+use ::tool_blast::handlers::blast::handle_blast;
+use std::io::Write;
+use std::path::Path;
+
+/// Runs `blast` on `args` (the words after the command) from `cwd` and returns the exit code. What the fork's
+/// commander refuses (`refuse_blast_args`: an unknown option, a positional, a missing value) is reported first, as
+/// commander's `error:` line; then a flag parse error (`parse_blast_argv`'s `✗` line, e.g. `-b --format=json`);
+/// then the index for `--path` (default `cwd`) is opened (`open_blast_project`) and `handle_blast` answers, which
+/// checks `--format` and `--depth` itself, so a missing index is reported before a bad value. 0 with the report on
+/// `out`; 1 with the error line on `err`. `_glyphs` is unused: the `✗` lines carry a literal `✗`.
+pub fn blast_command(
+    args: &[String],
+    cwd: &Path,
+    _glyphs: &Glyphs,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    if let Some(line) = refuse_blast_args(args) {
+        let _ = writeln!(err, "{line}");
+        return 1;
+    }
+    let parsed = parse_blast_argv(args);
+    if let Some(error) = &parsed.error {
+        let _ = writeln!(err, "{error}");
+        return 1;
+    }
+    let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
+    match open_blast_project(&GitVcs::default(), &start) {
+        Ok(project) => write_blast_result(&handle_blast(&project, &blast_handler_args(&parsed), None), out, err),
+        Err(line) => {
+            let _ = writeln!(err, "{line}");
+            1
+        }
+    }
+}

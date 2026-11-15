@@ -52,7 +52,7 @@ impl LanguageHooks for CppExtractor {
         c_type_alias_kind(node)
     }
     /// Namespace macros (`NLOHMANN_JSON_NAMESPACE_BEGIN`) and `class MACRO Name : Base { … }` misparse to functions.
-    fn misparsed_function(&self, name: &str, node: Node) -> bool {
+    fn misparsed_function(&self, name: &str, node: Node, _source: &str) -> bool {
         name.starts_with("namespace") || CPP_KEYWORDS.contains(&name) || is_macro_misparsed_type_decl(node)
     }
     fn extract_import(&self, node: Node, source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
