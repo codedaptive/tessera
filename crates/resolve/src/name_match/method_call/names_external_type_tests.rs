@@ -4,7 +4,7 @@ use super::names_external_type::names_external_type;
 use ::shared::Language;
 
 #[test]
-fn a_capitalized_identifier_by_language() {
+fn zut_a_capitalized_identifier_by_language() {
     assert!(names_external_type("JSONDecoder", Language::Swift));
     assert!(!names_external_type("decoder", Language::Swift));
     assert!(!names_external_type("A.B", Language::Swift));

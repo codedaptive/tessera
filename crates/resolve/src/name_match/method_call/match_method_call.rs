@@ -17,8 +17,9 @@ use ::shared::Language;
 /// A `receiver.method` or `Class::method` call (fork `matchMethodCall`), in the fork's order: a dotted receiver typed
 /// by its declaration (`typed_receiver_call`) decides when it can; then a receiver naming a class
 /// (`class_receiver_strategy`); a receiver written as an outside type (`JSONDecoder.decode`, `Uuid::new_v4`) stops
-/// here with no edge unless a same-family node of that name is a type (`keeps_type_receiver_open`; for Rust, C# and
-/// Java only the fork's type kinds count, so an enum member or function named `Uuid` does not; fork :25211-25220);
+/// here with no edge unless a same-family node of that name passes `keeps_type_receiver_open` (for Rust, C# and Java
+/// only the fork's type kinds do, so an enum member or function named `Uuid` does not; for other languages any node
+/// does; fork :25211-25220);
 /// a Rust `module::function` path with a lowercase first segment (`fs::remove_file`, `task::spawn`) stops here too,
 /// since it names a function in a module, never a type's method (fork :25221-25225); then a receiver named after a
 /// class (`capitalized_receiver_strategy`); then a guess by the method's name (`method_name_strategy`).
