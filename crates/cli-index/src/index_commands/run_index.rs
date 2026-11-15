@@ -1,7 +1,7 @@
 //! Full rebuild of exactly the selected project, never an explicit path's ancestor.
 
 use super::build_index;
-use super::effective_home;
+use ::cli_support::effective_home;
 use ::cli_support::index_commands::resolve_project_path;
 use super::update_index_error_log;
 use super::with_released_index_writer;

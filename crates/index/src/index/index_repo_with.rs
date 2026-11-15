@@ -106,6 +106,7 @@ pub(crate) fn index_repo_with(
     result.resolution = resolve_step(store, root, options, &mut result, progress);
     synthesis_step(
         &mut result,
+        progress,
         || synthesize_store(store, &StoreContext::new(store, root)),
         || store.set_metadata(SYNTHESIS_PENDING_KEY, "0", indexed_at),
         || store.counts().map(|counts| counts.edges),

@@ -27,10 +27,10 @@ use ::store::StoreError;
 /// expected empty (a cold build deletes no row it did not write: resolution deletes only the reference rows it
 /// resolved). `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
 /// handed over, per file that finished while an earlier one is still awaited, once for a file past its budget, per
-/// batch written, and before and after resolution. `cancel` stops after the file being handed over, and the files
-/// being extracted stop at their next check point (one handed over after that is recorded `Failed` with a `kernel_cancelled`
-/// error; results not handed over are dropped): what was
-/// written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
+/// batch written, before and after resolution, before synthesis and, when it succeeded, after it (`Linking`).
+/// `cancel` stops after the file being handed over, and the files being extracted stop at their next check point
+/// (one handed over after that is recorded `Failed` with a `kernel_cancelled` error; results not handed over are
+/// dropped): what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
 /// zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,

@@ -23,21 +23,21 @@ macro_rules! health_test {
     };
 }
 
-health_test!(parser_error_with_nodes, file("a", Language::Rust, 3, Some(vec![error(Severity::Warning, "parser_error")])), vec!["a".into()], vec![]);
-health_test!(zero_nodes_no_errors, file("a", Language::Rust, 0, None), vec!["a".into()], vec![]);
-health_test!(zero_nodes_empty_errors, file("a", Language::Rust, 0, Some(vec![])), vec!["a".into()], vec![]);
-health_test!(zero_nodes_yaml, file("a", Language::Yaml, 0, None), vec![], vec![]);
-health_test!(zero_nodes_twig, file("a", Language::Twig, 0, None), vec![], vec![]);
-health_test!(zero_nodes_properties, file("a", Language::Properties, 0, None), vec![], vec![]);
-health_test!(zero_nodes_xml, file("a", Language::Xml, 0, None), vec!["a".into()], vec![]);
-health_test!(zero_nodes_error_severity, file("a", Language::Rust, 0, Some(vec![error(Severity::Error, "other")])), vec![], vec!["a".into()]);
-health_test!(zero_nodes_warning_only, file("a", Language::Rust, 0, Some(vec![error(Severity::Warning, "other")])), vec![], vec![]);
-health_test!(nodes_with_parse_error_warning, file("a", Language::Rust, 3, Some(vec![error(Severity::Warning, "parse_error")])), vec![], vec!["a".into()]);
-health_test!(nodes_with_other_error, file("a", Language::Rust, 3, Some(vec![error(Severity::Error, "other")])), vec![], vec![]);
-health_test!(healthy_file, file("a", Language::Rust, 3, None), vec![], vec![]);
+health_test!(zut_parser_error_with_nodes, file("a", Language::Rust, 3, Some(vec![error(Severity::Warning, "parser_error")])), vec!["a".into()], vec![]);
+health_test!(zut_zero_nodes_no_errors, file("a", Language::Rust, 0, None), vec!["a".into()], vec![]);
+health_test!(zut_zero_nodes_empty_errors, file("a", Language::Rust, 0, Some(vec![])), vec!["a".into()], vec![]);
+health_test!(zut_zero_nodes_yaml, file("a", Language::Yaml, 0, None), vec![], vec![]);
+health_test!(zut_zero_nodes_twig, file("a", Language::Twig, 0, None), vec![], vec![]);
+health_test!(zut_zero_nodes_properties, file("a", Language::Properties, 0, None), vec![], vec![]);
+health_test!(zut_zero_nodes_xml, file("a", Language::Xml, 0, None), vec!["a".into()], vec![]);
+health_test!(zut_zero_nodes_error_severity, file("a", Language::Rust, 0, Some(vec![error(Severity::Error, "other")])), vec![], vec!["a".into()]);
+health_test!(zut_zero_nodes_warning_only, file("a", Language::Rust, 0, Some(vec![error(Severity::Warning, "other")])), vec![], vec![]);
+health_test!(zut_nodes_with_parse_error_warning, file("a", Language::Rust, 3, Some(vec![error(Severity::Warning, "parse_error")])), vec![], vec!["a".into()]);
+health_test!(zut_nodes_with_other_error, file("a", Language::Rust, 3, Some(vec![error(Severity::Error, "other")])), vec![], vec![]);
+health_test!(zut_healthy_file, file("a", Language::Rust, 3, None), vec![], vec![]);
 
 #[test]
-fn zero_nodes_kernel_cancelled_is_a_parse_error() {
+fn zut_zero_nodes_kernel_cancelled_is_a_parse_error() {
     // S-142; fork 4fdda779 src/index.ts:3000-3006: a zero-node row with an error at Severity::Error or with the
     // parse_error code is a parse error.
     assert_eq!(index_health(&[file("a", Language::Rust, 0, Some(vec![error(Severity::Error, "kernel_cancelled")]))]),
@@ -45,7 +45,7 @@ fn zero_nodes_kernel_cancelled_is_a_parse_error() {
 }
 
 #[test]
-fn sorts_both_output_lists_by_path() {
+fn zut_sorts_both_output_lists_by_path() {
     // fork index.ts:2992-3013, queries.ts:4426
     let files = [
         file("z", Language::Rust, 0, None),

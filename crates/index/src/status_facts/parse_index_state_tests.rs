@@ -10,11 +10,11 @@ macro_rules! state_test {
     };
 }
 
-state_test!(indexing, Some("indexing"), Some(IndexState::Indexing));
-state_test!(complete, Some("complete"), Some(IndexState::Complete));
-state_test!(partial, Some("partial"), Some(IndexState::Partial));
-state_test!(failed, Some("failed"), Some(IndexState::Failed));
-state_test!(absent, None, None);
-state_test!(empty, Some(""), None);
-state_test!(uppercase, Some("Complete"), None);
-state_test!(unknown, Some("done"), None);
+state_test!(zut_indexing, Some("indexing"), Some(IndexState::Indexing));
+state_test!(zut_complete, Some("complete"), Some(IndexState::Complete));
+state_test!(zut_partial, Some("partial"), Some(IndexState::Partial));
+state_test!(zut_failed, Some("failed"), Some(IndexState::Failed));
+state_test!(zut_absent, None, None);
+state_test!(zut_empty, Some(""), None);
+state_test!(zut_uppercase, Some("Complete"), None);
+state_test!(zut_unknown, Some("done"), None);

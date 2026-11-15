@@ -21,8 +21,9 @@ The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned 
 Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
-the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`) but not yet called by
-ensure (`ensure_root.rs`); worktree cold build, teardown, the fresh check and the lifecycle CLI are not ported.
+the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`), and ensure seeds a
+worktree with no index from its nearest indexed sibling (`builder/seed_or_build.rs`, worktree-seed U3); worktree cold
+build, teardown and the lifecycle CLI are not ported (the fresh check is tools', in tool-support `checkpoint/`).
 Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03.
 
 ## Boundary
@@ -331,10 +332,10 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/service.ts`, `holder.ts`, `protocol.ts` | `builder/` | On main: the service, held roots and the JSON-line messages (`builder/mod.rs` header). |
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
-| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure does not call it yet (U3). |
+| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure calls it through `builder/seed_or_build.rs` (U3). |
 | `worktree-lifecycle/cold-build.ts`, `teardown.ts` | none | Not ported: items 8 and 9. `builder/cold_build_job.rs` is the builder's root job. |
 | `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed); housekeeping and the CLI are not (items 6 and 10). |
-| fresh check (`fresh/checkpoint.ts`) | none | Not ported; tools' `tools-fresh` (`docs/lanes/tools.md`, "Queue"). |
+| fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
 ## Settled points that bind sync
 
@@ -417,9 +418,15 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    or environment change (`issues.md`, "Disposition").
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
    Tessera's sync asks for the release and fails closed (S-26).
-5. **Not ported.** `fresh`, worktree-cold-build, worktree-teardown and the lifecycle CLI (breakdown items 5-10). The
-   worktree registry (`crates/builder/src/registry/`) and worktree-seed (`crates/builder/src/seed/`) are ported but not
-   yet wired into ensure (worktree-seed U3). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
+5. **Not ported.** Worktree-cold-build, worktree-teardown and the lifecycle CLI (breakdown items 5-10); `fresh` is
+   tools' (tool-support `checkpoint/`, tools-fresh). The worktree registry (`crates/builder/src/registry/`) and
+   worktree-seed (`crates/builder/src/seed/`) are ported and wired into ensure (worktree-seed U3,
+   `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1044-1107): on a worktree with no index and an
+   indexed sibling, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
+   done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
+   if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
+   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. With no sibling, or with
+   `CODEGRAPH_NO_AUTO_SEED=1` (read per call, `seedingDisabled`, seed.ts:150-153), the cold build runs as before. `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
@@ -468,6 +475,15 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
     waits. A builder stop ends the wait, and the build then runs to its end.
+13. **Linking progress and its denominator (S-137).** A cold build reports `IndexPhase::Linking` from `synthesis_step`
+    (`crates/index/src/index/synthesis_step.rs`): `{Linking, 0, N}` before callback synthesis, and `{Linking, N, N}`
+    after it succeeds; a failed synthesis sends no second report. N is `synth_passes().len()`, the ported registry rows
+    (3: jsxEdges, ifaceEdges, mybatisEdges). The fork's total is `SYNTH_PASSES.length + FIXED_SYNTH_STEPS` (4 fixed
+    steps: goMethodContains, goImplements, dedupe-merge, insertMergedEdges; 4fdda779
+    `src/resolution/callback-synthesizer.ts:5458-5460`). It also reports each pass, and fractions within a pass, in
+    between (`:5503-5518`, last step `:5718`). Tessera counts none of the fixed steps: it has no Go pre-passes, and its
+    dedupe and insert happen inside `synthesize` with no report of their own. With no per-pass hook from resolve, it
+    sends only the two reports. A sync reports no Linking; the fork's does (`src/index.ts:1831`).
 
 ## Validation commands
 
@@ -505,7 +521,8 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 sweep's pending-only case (the sweep
    itself is `sweep_step`, promoted 2339dc2e), with resolving
-   and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
+   progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. A sync reports no Linking: that
+   needs a progress hook in resolve's `refresh_synthesis`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
 3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). The S-91 parity items:
    the first resolution pass limited to the changed files is done (promoted 2339dc2e), as is cold-build synthesis
