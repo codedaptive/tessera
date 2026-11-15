@@ -13,7 +13,7 @@ use crate::database::segment_vocab::segmentable_kind_filter::segmentable_kind_fi
 
 impl Store {
     /// In one write transaction, delete every `name_segment_vocab` row whose name no node of a segmentable kind
-    /// carries (the fork's `pruneNameSegmentVocab`, queries.ts:1116, `name NOT IN (SELECT name FROM nodes WHERE
+    /// carries (the fork's `pruneNameSegmentVocab`, queries.ts:1115, `name NOT IN (SELECT name FROM nodes WHERE
     /// kind NOT IN ('file', 'import'))`): a name deleted or renamed since it was written, or one only an import
     /// carries. A full index over an existing graph calls it once everything is stored. The Kit has no subquery,
     /// so the vocabulary's names and the segmentable node names are read and compared here, and the missing names

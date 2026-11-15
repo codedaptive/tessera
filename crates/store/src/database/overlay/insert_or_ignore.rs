@@ -10,7 +10,8 @@ use crate::database::base::store_error::StoreError;
 /// kept and nothing is written. Returns whether a row was inserted. The overlay's `path_tombstones`,
 /// `edge_overrides` and `reference_overrides`, and `name_segment_vocab` (`insert_name_segments`), are keyed by their
 /// whole row, so writing one twice is a no-op, and the content revision moves only for a real insert
-/// (`ChangeCountingRows` notes only a write that succeeded).
+/// (`ChangeCountingRows` notes only a write that succeeded; `name_segment_vocab` is not a content table, so its
+/// rows never move it).
 pub(in crate::database) fn insert_or_ignore(
     rows: &dyn RowStore,
     table: &str,

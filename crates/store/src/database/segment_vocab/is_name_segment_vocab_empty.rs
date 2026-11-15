@@ -6,7 +6,7 @@ use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 
 impl Store {
-    /// True when `name_segment_vocab` has no row (the fork's `isNameSegmentVocabEmpty`, queries.ts:1123): an index
+    /// True when `name_segment_vocab` has no row (the fork's `isNameSegmentVocabEmpty`, queries.ts:1124): an index
     /// whose vocabulary was never filled, which `Store::heal_segment_vocab_if_empty` then fills. One row is read at
     /// most, and a reader may ask. A file without the table counts as empty, as in the fork: the Kit reports SQLite's
     /// "no such table" as `StorageError::BackendError`, and only that message is taken for it; any other error is
