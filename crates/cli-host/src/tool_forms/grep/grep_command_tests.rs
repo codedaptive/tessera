@@ -111,7 +111,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_missing_pattern_prints_usage() {
+    fn zit_missing_pattern_prints_usage() {
         let p = TempDir::new("grep-usage");
         assert_eq!(run(&[], &p.path), (1, String::new(), "✗ missing <pattern>\nusage: tessera grep <pattern> [--in <path>] [--fixed] [-i|--ignore-case] [--strict] [--json] [-p|--path <projectRoot>]\n  (put -- before a pattern that starts with \"-\"; --strict leaves name-matched calls out of the in-edge counts)\n".into()));
     }

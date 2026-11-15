@@ -58,20 +58,20 @@ mod integration {
     }
 
     #[test]
-    fn rit_missing_base_is_reported_before_root_lookup() {
+    fn zit_missing_base_is_reported_before_root_lookup() {
         let p = TempDir::new("blast-parse");
         assert_eq!(run(&["--base"], &p.path), (1, String::new(), "error: option '-b, --base <ref>' argument missing\n".into()));
     }
 
     #[test]
-    fn rit_unknown_option_is_refused_before_root_lookup() {
+    fn zit_unknown_option_is_refused_before_root_lookup() {
         let p = TempDir::new("blast-unknown");
         let dir = p.path.to_str().unwrap();
         assert_eq!(run(&["--formt", "json", "-p", dir], &p.path), (1, String::new(), "error: unknown option '--formt'\n".into()));
     }
 
     #[test]
-    fn rit_positional_is_refused_before_root_lookup() {
+    fn zit_positional_is_refused_before_root_lookup() {
         let p = TempDir::new("blast-positional");
         let dir = p.path.to_str().unwrap();
         assert_eq!(run(&["foo", "-p", dir], &p.path), (1, String::new(), "error: too many arguments for 'blast'. Expected 0 arguments but got 1.\n".into()));

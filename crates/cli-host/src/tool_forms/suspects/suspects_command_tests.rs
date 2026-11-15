@@ -121,13 +121,13 @@ mod integration {
     }
 
     #[test]
-    fn rit_positional_arguments_are_rejected() {
+    fn zit_positional_arguments_are_rejected() {
         let p = TempDir::new("suspects-positional");
         assert_eq!(run(&["unexpected"], &p.path), (1, String::new(), "error: too many arguments for 'suspects'. Expected 0 arguments but got 1.\n".into()));
     }
 
     #[test]
-    fn rit_unknown_option_is_rejected() {
+    fn zit_unknown_option_is_rejected() {
         let p = TempDir::new("suspects-unknown");
         assert_eq!(run(&["--bogus"], &p.path), (1, String::new(), "error: unknown option '--bogus'\n".into()));
     }
