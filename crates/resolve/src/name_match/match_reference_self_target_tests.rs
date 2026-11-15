@@ -135,8 +135,9 @@ fn swift_chained_call_with_another_candidate_never_returns_the_caller() {
     assert_ne!(target(&ctx, &r).as_deref(), Some(CALLER));
 }
 
-// The fork refuses this case (name-matcher.ts:4425-4445, gate :4426; `isJsGlobalSelf` :4352). Tessera exempts the
-// JS family until the port in work order resolve-js-self-target, so this test pins today's behaviour.
+// The fork refuses this case (name-matcher.ts:4429-4445, gate in `isCollapsedNonRecursion` :4426; `isJsGlobalSelf`
+// :4352). Tessera exempts the JS family until the port in work order resolve-js-self-target, so this test pins
+// today's behaviour.
 #[test]
 fn zut_typescript_chained_call_self_target_not_yet_ported_resolve_js_self_target() {
     let file = "service.ts";
