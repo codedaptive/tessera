@@ -32,7 +32,7 @@ fn ranked(answer: Result<Vec<SearchResult>, String>) -> Answer {
 }
 
 #[test]
-fn raw_kind_unknown_normal_limit_returns_no_rows() {
+fn rit_raw_kind_unknown_normal_limit_returns_no_rows() {
     let fixture = project("raw-kind-empty");
     let open = fixture.open();
     assert!(!open.search_nodes_js_limit("signIn", &[], 11.0).unwrap().is_empty());
@@ -40,7 +40,7 @@ fn raw_kind_unknown_normal_limit_returns_no_rows() {
 }
 
 #[test]
-fn raw_kind_unknown_nan_filter_only_reports_datatype_mismatch() {
+fn rit_raw_kind_unknown_nan_filter_only_reports_datatype_mismatch() {
     let fixture = project("raw-kind-filter-nan");
     let open = fixture.open();
     let actual = ranked(open.search_nodes_js_limit_raw_kind("", Some("bogus"), f64::NAN));
@@ -49,7 +49,7 @@ fn raw_kind_unknown_nan_filter_only_reports_datatype_mismatch() {
 }
 
 #[test]
-fn raw_kind_unknown_nan_existing_name_reaches_like_limit() {
+fn rit_raw_kind_unknown_nan_existing_name_reaches_like_limit() {
     let fixture = project("raw-kind-like-nan");
     let open = fixture.open();
     let actual = ranked(open.search_nodes_js_limit_raw_kind("signIn", Some("bogus"), f64::NAN));
@@ -58,7 +58,7 @@ fn raw_kind_unknown_nan_existing_name_reaches_like_limit() {
 }
 
 #[test]
-fn raw_kind_impossible_name_returns_before_nan_limit() {
+fn rit_raw_kind_impossible_name_returns_before_nan_limit() {
     let fixture = project("raw-kind-impossible-name");
     let open = fixture.open();
     let actual = ranked(open.search_nodes_js_limit_raw_kind("name:zzznothing foo", Some("bogus"), f64::NAN));
@@ -67,7 +67,7 @@ fn raw_kind_impossible_name_returns_before_nan_limit() {
 }
 
 #[test]
-fn raw_kind_unknown_matches_absent_kind_across_queries_and_limits() {
+fn rit_raw_kind_unknown_matches_absent_kind_across_queries_and_limits() {
     let fixture = project("raw-kind-sweep");
     let open = fixture.open();
     for query in ["", "signIn", "rendr", "lang:rust"] {
@@ -82,7 +82,7 @@ fn raw_kind_unknown_matches_absent_kind_across_queries_and_limits() {
 }
 
 #[test]
-fn raw_kind_unknown_unions_with_query_kind() {
+fn rit_raw_kind_unknown_unions_with_query_kind() {
     let fixture = project("raw-kind-union");
     let open = fixture.open();
     let expected = ranked(open.search_nodes_js_limit("kind:function signIn", &[], 11.0));
@@ -91,7 +91,7 @@ fn raw_kind_unknown_unions_with_query_kind() {
 }
 
 #[test]
-fn raw_kind_known_matches_typed_kind() {
+fn rit_raw_kind_known_matches_typed_kind() {
     let fixture = project("raw-kind-known");
     let open = fixture.open();
     for query in ["", "signIn", "render", "lang:rust"] {
@@ -106,7 +106,7 @@ fn raw_kind_known_matches_typed_kind() {
 }
 
 #[test]
-fn raw_kind_none_and_empty_match_unfiltered_search() {
+fn rit_raw_kind_none_and_empty_match_unfiltered_search() {
     let fixture = project("raw-kind-none");
     let open = fixture.open();
     for query in ["", "signIn", "rendr", "lang:rust"] {
@@ -121,7 +121,7 @@ fn raw_kind_none_and_empty_match_unfiltered_search() {
 }
 
 #[test]
-fn raw_kind_names_are_case_sensitive() {
+fn rit_raw_kind_names_are_case_sensitive() {
     let fixture = project("raw-kind-case");
     let open = fixture.open();
     let actual = ranked(open.search_nodes_js_limit_raw_kind("signIn", Some("Function"), 11.0));

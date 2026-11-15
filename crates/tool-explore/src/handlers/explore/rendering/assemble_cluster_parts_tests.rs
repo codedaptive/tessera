@@ -3,7 +3,7 @@ use super::explore_render_fixture_tests::*;
 use super::*;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn assembly_keeps_parts_and_proven_back_references_separate() {
+fn rit_assembly_keeps_parts_and_proven_back_references_separate() {
     let fixture = TestProject::with_rows("assemble", &[], &[], &[], false);
     let project = fixture.open();
     let g = gather();

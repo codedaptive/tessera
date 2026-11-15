@@ -4,7 +4,7 @@ use ::shared::NodeKind;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn retrieval_uses_real_store_exact_prefix_and_camel_infix_channels() {
+fn rit_retrieval_uses_real_store_exact_prefix_and_camel_infix_channels() {
     let nodes = [
         node(
             "PaymentService",
@@ -113,7 +113,7 @@ fn a_pending_graph_failure_is_reported_before_empty_or_zero_budget_success() {
 }
 
 #[test]
-fn malformed_live_rows_are_errors_even_when_the_query_would_miss() {
+fn rit_malformed_live_rows_are_errors_even_when_the_query_would_miss() {
     let dir = TestProject::with_rows(
         "explore-live-error",
         &[node("leaf", NodeKind::Function, "src/a.rs", Language::Rust)],
@@ -131,7 +131,7 @@ fn malformed_live_rows_are_errors_even_when_the_query_would_miss() {
 }
 
 #[test]
-fn an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
+fn rit_an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
     let dir = TestProject::with_rows(
         "context-sidecar-open-error",
         &[node(
@@ -153,7 +153,7 @@ fn an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
 }
 
 #[test]
-fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
+fn rit_a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
     let dir = TestProject::with_rows(
         "context-sidecar-refresh-error",
         &[node(
@@ -174,7 +174,7 @@ fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
 }
 
 #[test]
-fn a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
+fn rit_a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
     let dir = TestProject::with_rows(
         "context-sidecar-read-error",
         &[node(

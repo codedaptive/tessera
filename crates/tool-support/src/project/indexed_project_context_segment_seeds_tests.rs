@@ -8,7 +8,7 @@ fn function(name: &str) -> Node {
 }
 
 #[test]
-fn a_seed_is_a_live_name_sharing_two_query_words() {
+fn rit_a_seed_is_a_live_name_sharing_two_query_words() {
     let dir = TestProject::with_rows(
         "seeds-live",
         &[function("ParseConfig"), function("LoadConfig"), function("RenderView")],
@@ -23,7 +23,7 @@ fn a_seed_is_a_live_name_sharing_two_query_words() {
 }
 
 #[test]
-fn a_name_held_only_by_a_file_or_an_import_is_never_a_seed() {
+fn rit_a_name_held_only_by_a_file_or_an_import_is_never_a_seed() {
     let file = Node {
         kind: NodeKind::File,
         ..function("ParseConfig")
@@ -37,7 +37,7 @@ fn a_name_held_only_by_a_file_or_an_import_is_never_a_seed() {
 }
 
 #[test]
-fn one_shared_word_is_not_enough_for_a_seed() {
+fn rit_one_shared_word_is_not_enough_for_a_seed() {
     let dir = TestProject::with_rows(
         "seeds-one-word",
         &[function("LoadConfig")],

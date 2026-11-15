@@ -3,7 +3,7 @@ use super::*;
 use ::shared::NodeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn an_unreferenced_shape_only_file_is_ambient_but_an_implementation_is_not() {
+fn rit_an_unreferenced_shape_only_file_is_ambient_but_an_implementation_is_not() {
     let mut shape = sym("Shape", 1, 3);
     shape.kind = NodeKind::Interface;
     let mut body = sym("run", 1, 3);

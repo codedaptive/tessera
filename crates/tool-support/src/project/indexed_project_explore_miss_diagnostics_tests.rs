@@ -12,7 +12,7 @@ fn with_text(id: &str, name: &str, docstring: &str) -> Node {
 }
 
 #[test]
-fn words_are_lowercased_and_matched_by_a_live_segment_or_by_full_text() {
+fn rit_words_are_lowercased_and_matched_by_a_live_segment_or_by_full_text() {
     let dir = TestProject::with_rows(
         "miss-segments",
         &[
@@ -35,7 +35,7 @@ fn words_are_lowercased_and_matched_by_a_live_segment_or_by_full_text() {
 }
 
 #[test]
-fn without_a_sidecar_full_text_is_unavailable_and_segments_still_explain() {
+fn rit_without_a_sidecar_full_text_is_unavailable_and_segments_still_explain() {
     let dir = TestProject::with_rows(
         "miss-no-sidecar",
         &[with_text("f1", "ParseConfig", "")],
@@ -54,7 +54,7 @@ fn without_a_sidecar_full_text_is_unavailable_and_segments_still_explain() {
 }
 
 #[test]
-fn more_than_sixteen_words_are_checked_and_the_rest_are_flagged() {
+fn rit_more_than_sixteen_words_are_checked_and_the_rest_are_flagged() {
     let dir = TestProject::with_rows(
         "miss-limit",
         &[with_text("f1", "ParseConfig", "")],

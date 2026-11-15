@@ -19,7 +19,7 @@ fn answer(nodes: &[Node], edges: &[::shared::Edge], args: Value) -> String {
 }
 
 #[test]
-fn nav_rework_inside_and_outside_are_capped_independently_with_relationship_labels() {
+fn rit_nav_rework_inside_and_outside_are_capped_independently_with_relationship_labels() {
     let nodes = [
         symbol("target", NodeKind::Function, "target", "src/target.rs", 1),
         symbol("a", NodeKind::Function, "a", "src/a.rs", 2),
@@ -42,7 +42,7 @@ fn nav_rework_inside_and_outside_are_capped_independently_with_relationship_labe
 }
 
 #[test]
-fn nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_notes() {
+fn rit_nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_notes() {
     let nodes = [
         symbol("one", NodeKind::Function, "target", "src/a.rs", 1),
         symbol("two", NodeKind::Function, "target", "lib/b.rs", 2),
@@ -85,7 +85,7 @@ fn nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_note
 }
 
 #[test]
-fn neighbour_outside_focus_keeps_declarations_and_omits_recursion() {
+fn rit_neighbour_outside_focus_keeps_declarations_and_omits_recursion() {
     let nodes = [
         symbol("f", NodeKind::Function, "factorial", "lib/math.rs", 1),
         symbol("inside", NodeKind::Function, "inside", "src/main.rs", 3),
@@ -105,7 +105,7 @@ fn neighbour_outside_focus_keeps_declarations_and_omits_recursion() {
 }
 
 #[test]
-fn fractional_callee_notices_keep_the_number_without_applying_focus() {
+fn rit_fractional_callee_notices_keep_the_number_without_applying_focus() {
     let nodes = [
         symbol("a", NodeKind::Function, "a", "lib/a.rs", 1),
         symbol("b", NodeKind::Function, "b", "lib/b.rs", 2),

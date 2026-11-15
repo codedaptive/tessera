@@ -38,13 +38,13 @@ fn ids(nodes: &[Node]) -> Vec<&str> {
 }
 
 #[test]
-fn names_come_from_the_store() {
+fn rit_names_come_from_the_store() {
     let index = TestIndex::new("host-names", &nodes(), &[], &[]);
     assert_eq!(ids(&host(&index).nodes_by_name("signIn")), ["b"]);
 }
 
 #[test]
-fn the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
+fn rit_the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
     let index = TestIndex::new("host-search", &nodes(), &[], &[]);
     let host = host(&index);
     // No sidecar: LIKE finds both by substring, the exact name first after rescoring.
@@ -58,7 +58,7 @@ fn the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
 }
 
 #[test]
-fn a_file_flagged_generated_or_named_like_one_is_generated() {
+fn rit_a_file_flagged_generated_or_named_like_one_is_generated() {
     let flagged = FileRecord {
         generated: Some(true),
         ..file("src/payroll.go", Language::Go)

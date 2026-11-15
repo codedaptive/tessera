@@ -5,7 +5,7 @@ use crate::graph::test_support::file;
 use super::test_index::TestIndex;
 
 #[test]
-fn a_flagged_path_or_a_generator_name_is_generated() {
+fn rit_a_flagged_path_or_a_generator_name_is_generated() {
     let flagged = FileRecord {
         generated: Some(true),
         ..file("src/payroll.go", Language::Go)

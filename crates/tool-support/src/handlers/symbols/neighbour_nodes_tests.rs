@@ -7,7 +7,7 @@ use crate::handlers::test_graph::graph_project;
 use crate::handlers::test_graph::symbol;
 
 #[test]
-fn overloads_deduplicate_both_directions_and_keep_edge_labels() {
+fn rit_overloads_deduplicate_both_directions_and_keep_edge_labels() {
     let nodes = [
         symbol("a", NodeKind::Function, "target", "src/a.rs", 1),
         symbol("b", NodeKind::Function, "target", "src/a.rs", 4),

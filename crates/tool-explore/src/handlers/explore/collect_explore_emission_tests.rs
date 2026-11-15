@@ -7,7 +7,7 @@ fn text(s: &super::rendering::FileSection) -> String {
     format!("{}\n\n```{}\n{}\n```", s.header, s.language, s.body)
 }
 #[test]
-fn only_exact_source_in_a_surviving_fence_enters_history() {
+fn rit_only_exact_source_in_a_surviving_fence_enters_history() {
     let fixture = project();
     let project = fixture.open();
     let s = section();
@@ -28,7 +28,7 @@ fn only_exact_source_in_a_surviving_fence_enters_history() {
     assert_eq!(dropped.source_bytes, 0);
 }
 #[test]
-fn a_pointer_or_a_synthesized_signature_cannot_claim_source() {
+fn rit_a_pointer_or_a_synthesized_signature_cannot_claim_source() {
     let fixture = project();
     let project = fixture.open();
     let mut s = section();
@@ -40,7 +40,7 @@ fn a_pointer_or_a_synthesized_signature_cannot_claim_source() {
     assert_eq!(answer.source_bytes, 0);
 }
 #[test]
-fn a_fingerprint_that_no_longer_matches_is_not_evidence() {
+fn rit_a_fingerprint_that_no_longer_matches_is_not_evidence() {
     let fixture = project();
     let project = fixture.open();
     let s = section();

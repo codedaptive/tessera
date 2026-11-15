@@ -7,7 +7,7 @@ use serde_json::{json, Map};
 use std::sync::Mutex;
 
 #[test]
-fn completed_empty_calls_record_and_release_the_slot_before_returning() {
+fn rit_completed_empty_calls_record_and_release_the_slot_before_returning() {
     let fixture = TestProject::new("session-empty-answer", &[], true);
     let project = fixture.open();
     let slot = Mutex::new(None);

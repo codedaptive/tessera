@@ -10,7 +10,7 @@ use super::test_project::TestProject;
 use super::with_indexed_project::with_indexed_project;
 
 #[test]
-fn is_an_opener_the_servers_table_opens_projects_with() {
+fn rit_is_an_opener_the_servers_table_opens_projects_with() {
     let project = TestProject::new("opener", &[("a.rs", Language::Rust, 2)], false);
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     let table = OpenProjects::new(opener, None);
@@ -23,7 +23,7 @@ fn is_an_opener_the_servers_table_opens_projects_with() {
 }
 
 #[test]
-fn a_root_with_no_index_is_refused_with_the_open_failure() {
+fn rit_a_root_with_no_index_is_refused_with_the_open_failure() {
     let dir = TempDir::new("opener-none");
     let Err(err) = open_indexed_project(&dir.path) else {
         panic!("opened a root with no index");

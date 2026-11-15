@@ -29,7 +29,7 @@ fn project(label: &str) -> TestProject {
 }
 
 #[test]
-fn the_path_filter_is_a_directory_in_any_spelling() {
+fn rit_the_path_filter_is_a_directory_in_any_spelling() {
     let project = project("files-filter");
     for path in ["src", "./src/", "/src", "src\\"] {
         let result = call(&project, json!({"path": path, "format": "flat"}));
@@ -46,7 +46,7 @@ fn the_path_filter_is_a_directory_in_any_spelling() {
 }
 
 #[test]
-fn the_pattern_narrows_and_nothing_left_has_its_answer() {
+fn rit_the_pattern_narrows_and_nothing_left_has_its_answer() {
     let project = project("files-pattern");
     let tests = call(
         &project,
@@ -58,7 +58,7 @@ fn the_pattern_narrows_and_nothing_left_has_its_answer() {
 }
 
 #[test]
-fn the_default_is_the_tree_and_grouped_groups() {
+fn rit_the_default_is_the_tree_and_grouped_groups() {
     let project = project("files-formats");
     let tree = call(&project, json!({}));
     assert!(text(&tree).starts_with("**Project Structure (4 files)**\n\n├── src\n│   ├── lib\n"));
@@ -67,7 +67,7 @@ fn the_default_is_the_tree_and_grouped_groups() {
 }
 
 #[test]
-fn an_empty_index_says_to_index_first() {
+fn rit_an_empty_index_says_to_index_first() {
     let project = TestProject::new("files-empty", &[], false);
     let result = handle_files(&project.open(), &Map::new(), None);
     assert_eq!(

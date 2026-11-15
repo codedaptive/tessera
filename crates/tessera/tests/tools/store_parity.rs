@@ -28,7 +28,7 @@ fn both(label: &str) -> (TempDir, StoreGraph, InMemoryGraph, Vec<String>) {
 }
 
 #[test]
-fn every_read_matches_the_in_memory_graph() {
+fn rit_every_read_matches_the_in_memory_graph() {
     let (_dir, store, memory, ids) = both("parity-reads");
     let kind_sets = [
         &[][..],
@@ -118,7 +118,7 @@ fn every_read_matches_the_in_memory_graph() {
 }
 
 #[test]
-fn traversals_match_the_in_memory_graph() {
+fn rit_traversals_match_the_in_memory_graph() {
     let (_dir, store, memory, ids) = both("parity-traversal");
     let (on_store, in_memory) = (GraphTraverser::new(&store), GraphTraverser::new(&memory));
     for id in &ids {
@@ -188,7 +188,7 @@ fn traversals_match_the_in_memory_graph() {
 }
 
 #[test]
-fn queries_and_the_type_hierarchy_match_the_in_memory_graph() {
+fn rit_queries_and_the_type_hierarchy_match_the_in_memory_graph() {
     let (_dir, store, memory, ids) = both("parity-queries");
     let (on_store, in_memory) = (
         GraphQueryManager::new(&store),

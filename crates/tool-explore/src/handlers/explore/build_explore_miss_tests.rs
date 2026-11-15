@@ -3,7 +3,7 @@ use super::{
     explore_test_fixture::{gather, project},
 };
 #[test]
-fn a_miss_uses_checked_lowercase_words_and_proves_missing_code_names() {
+fn rit_a_miss_uses_checked_lowercase_words_and_proves_missing_code_names() {
     let fixture = project();
     let project = fixture.open();
     let mut g = gather();

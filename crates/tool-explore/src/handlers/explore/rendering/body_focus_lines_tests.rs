@@ -4,7 +4,7 @@ use super::*;
 use ::shared::EdgeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn call_sites_into_other_named_symbols_are_body_focus_not_self_calls() {
+fn rit_call_sites_into_other_named_symbols_are_body_focus_not_self_calls() {
     let a = sym("alpha", 1, 20);
     let b = sym("beta", 30, 40);
     let fixture = TestProject::with_rows(

@@ -8,7 +8,7 @@ use ::tool_support::handlers::test_graph::symbol;
 use super::container_outline::container_outline;
 
 #[test]
-fn members_are_listed_by_line_without_imports() {
+fn rit_members_are_listed_by_line_without_imports() {
     // The shape of golden node/mcp-client.txt.
     let nodes = [
         symbol("c", NodeKind::Struct, "McpClient", "src/clients.rs", 44),

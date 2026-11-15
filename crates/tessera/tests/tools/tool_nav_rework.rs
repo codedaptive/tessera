@@ -56,7 +56,7 @@ fn search_schema_advertises_only_the_public_scope_override() {
 }
 
 #[test]
-fn fractional_search_limit_overfetches_before_integer_slicing() {
+fn rit_fractional_search_limit_overfetches_before_integer_slicing() {
     // f2b04c92 handleSearch: 1.5 * 5 = 7.5 candidates, cut by searchNodes to seven, then focus and slice to one.
     let repo = IndexedRepo::new(
         "rework-fractional-search",
@@ -99,7 +99,7 @@ fn fractional_search_limit_overfetches_before_integer_slicing() {
 }
 
 #[test]
-fn search_obeys_each_calls_focus_and_repo_override_on_the_same_project() {
+fn rit_search_obeys_each_calls_focus_and_repo_override_on_the_same_project() {
     let repo = repo("rework-focus-search");
     let query = json!({"query": "leaf", "kind": "function", "limit": 1});
     let scoped = text(&repo, "codegraph_search", query.clone(), &["peripheral"]);
@@ -131,7 +131,7 @@ fn search_obeys_each_calls_focus_and_repo_override_on_the_same_project() {
 }
 
 #[test]
-fn search_distinguishes_outside_only_hits_from_no_hits_and_ignores_forged_focus() {
+fn rit_search_distinguishes_outside_only_hits_from_no_hits_and_ignores_forged_focus() {
     let repo = repo("rework-focus-empty");
     let outside = text(
         &repo,
@@ -169,7 +169,7 @@ fn search_distinguishes_outside_only_hits_from_no_hits_and_ignores_forged_focus(
 }
 
 #[test]
-fn callers_and_impact_keep_outside_results_while_node_and_callees_ignore_focus() {
+fn rit_callers_and_impact_keep_outside_results_while_node_and_callees_ignore_focus() {
     let repo = repo("rework-focus-impact");
     let callers = text(
         &repo,
@@ -245,7 +245,7 @@ fn callers_and_impact_keep_outside_results_while_node_and_callees_ignore_focus()
 }
 
 #[test]
-fn fractional_neighbour_limit_retains_the_number_in_the_notice() {
+fn rit_fractional_neighbour_limit_retains_the_number_in_the_notice() {
     let repo = repo("rework-fraction");
     let answer = repo.text("codegraph_callers", json!({"symbol":"leaf", "limit":1.5}));
     assert!(
@@ -261,7 +261,7 @@ fn fractional_neighbour_limit_retains_the_number_in_the_notice() {
 }
 
 #[test]
-fn lookup_failures_are_errors_on_the_same_call_and_do_not_leak_after_repair() {
+fn rit_lookup_failures_are_errors_on_the_same_call_and_do_not_leak_after_repair() {
     let repo = repo("rework-read-error");
     // Damage a row after index_repo, using an independent writer rather than tools' read-only handle.
     let connection = rusqlite::Connection::open(database_path(repo.root())).unwrap();

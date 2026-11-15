@@ -7,7 +7,7 @@ use ::tool_support::handlers::test_graph::symbol;
 use serde_json::json;
 
 #[test]
-fn nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_radius() {
+fn rit_nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_radius() {
     let nodes = [
         symbol("root", NodeKind::Function, "root", "src/root.rs", 1),
         symbol("middle", NodeKind::Function, "middle", "lib/middle.rs", 2),
@@ -31,7 +31,7 @@ fn nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_radiu
 }
 
 #[test]
-fn nav_rework_ambiguity_and_file_narrowing_partition_each_definition_separately() {
+fn rit_nav_rework_ambiguity_and_file_narrowing_partition_each_definition_separately() {
     let nodes = [
         symbol("a", NodeKind::Function, "shared", "src/a.rs", 1),
         symbol("b", NodeKind::Function, "shared", "lib/b.rs", 2),

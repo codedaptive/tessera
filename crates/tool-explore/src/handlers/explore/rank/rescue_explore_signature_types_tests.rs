@@ -51,7 +51,7 @@ fn paths(groups: &[ExploreFileGroup]) -> Vec<&str> {
 }
 
 #[test]
-fn a_type_with_no_graph_mass_is_admitted_and_its_file_joins_the_named_set() {
+fn rit_a_type_with_no_graph_mass_is_admitted_and_its_file_joins_the_named_set() {
     let (fixture, mut g) = project_with(&[("s1", "t1", "src/t1.ts")]);
     let project = fixture.open();
     let mut relevant = Vec::new();
@@ -74,7 +74,7 @@ fn a_type_with_no_graph_mass_is_admitted_and_its_file_joins_the_named_set() {
 }
 
 #[test]
-fn rescued_files_join_in_first_admission_order_and_a_type_is_admitted_once() {
+fn rit_rescued_files_join_in_first_admission_order_and_a_type_is_admitted_once() {
     let (fixture, mut g) = project_with(&[
         ("s1", "t1", "src/t1.ts"),
         ("s2", "t2", "src/t2.ts"),
@@ -97,7 +97,7 @@ fn rescued_files_join_in_first_admission_order_and_a_type_is_admitted_once() {
 }
 
 #[test]
-fn a_type_whose_file_has_graph_mass_at_six_percent_of_the_maximum_is_left_alone() {
+fn rit_a_type_whose_file_has_graph_mass_at_six_percent_of_the_maximum_is_left_alone() {
     let (fixture, mut g) = project_with(&[("s1", "t1", "src/t1.ts")]);
     let project = fixture.open();
     let mut relevant = Vec::new();
@@ -118,7 +118,7 @@ fn a_type_whose_file_has_graph_mass_at_six_percent_of_the_maximum_is_left_alone(
 }
 
 #[test]
-fn a_type_file_already_matching_two_terms_is_left_alone() {
+fn rit_a_type_file_already_matching_two_terms_is_left_alone() {
     let (fixture, mut g) = project_with(&[("s1", "t1", "src/t1.ts")]);
     let project = fixture.open();
     let mut relevant = vec![ExploreFileGroup {
@@ -145,7 +145,7 @@ fn a_type_file_already_matching_two_terms_is_left_alone() {
 }
 
 #[test]
-fn a_type_outside_the_focus_is_not_rescued() {
+fn rit_a_type_outside_the_focus_is_not_rescued() {
     let (fixture, mut g) = project_with(&[("s1", "t1", "src/t1.ts")]);
     let project = fixture.open();
     let mut relevant = Vec::new();

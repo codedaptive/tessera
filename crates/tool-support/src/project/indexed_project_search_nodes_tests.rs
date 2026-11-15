@@ -34,7 +34,7 @@ fn ids(project: &TestProject, query: &str, kinds: &[NodeKind]) -> Vec<String> {
 }
 
 #[test]
-fn the_search_ranks_the_exact_name_first_and_filters_by_kind() {
+fn rit_the_search_ranks_the_exact_name_first_and_filters_by_kind() {
     let files = [file_record("src/a.rs", Language::Rust, 3)];
     let project = TestProject::with_rows("search-nodes", &rows(), &[], &files, true);
     assert_eq!(ids(&project, "signIn", &[]), ["b", "a"]);
@@ -44,7 +44,7 @@ fn the_search_ranks_the_exact_name_first_and_filters_by_kind() {
 }
 
 #[test]
-fn without_a_readable_sidecar_the_search_still_answers_by_name() {
+fn rit_without_a_readable_sidecar_the_search_still_answers_by_name() {
     let files = [file_record("src/a.rs", Language::Rust, 3)];
     let project = TestProject::with_rows("search-nodes-bad", &rows(), &[], &files, false);
     std::fs::write(
@@ -97,7 +97,7 @@ fn score_of(hits: &[SearchResult], id: &str) -> f64 {
 }
 
 #[test]
-fn deprioritize_config_search_nodes_damps_the_name_bonus_and_takes_the_path_penalty_once() {
+fn rit_deprioritize_config_search_nodes_damps_the_name_bonus_and_takes_the_path_penalty_once() {
     let project = usage_project("search-nodes-deprioritize");
     let open = project.open();
     let before = open.search_nodes("usage", &[], 10).unwrap();
@@ -113,7 +113,7 @@ fn deprioritize_config_search_nodes_damps_the_name_bonus_and_takes_the_path_pena
 }
 
 #[test]
-fn deprioritize_config_search_nodes_keeps_the_kind_filter_and_the_limit_over_the_damped_order() {
+fn rit_deprioritize_config_search_nodes_keeps_the_kind_filter_and_the_limit_over_the_damped_order() {
     let project = usage_project("search-nodes-deprioritize-kind");
     let open = project.open();
     assert!(open
