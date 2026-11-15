@@ -44,67 +44,71 @@ fn call_text(callee: &str, args: &str, unwraps: usize) -> Option<String> {
     rust_call_value_type((callee, args), (unwraps, 0), at, &scopes, &r, cx, 0).map(|t| t.text)
 }
 
-#[test]
-fn zit_clone_bare_local_keeps_its_declared_type() {
-    assert_eq!(call_text("x.clone", "", 0).as_deref(), Some("Item"));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn zit_clone_self_field_is_not_typed_as_the_field() {
-    assert_eq!(call_text("self.inner.clone", "", 0), None);
-}
+    #[test]
+    fn zit_clone_bare_local_keeps_its_declared_type() {
+        assert_eq!(call_text("x.clone", "", 0).as_deref(), Some("Item"));
+    }
 
-#[test]
-fn zit_clone_local_field_is_not_typed_as_the_field() {
-    assert_eq!(call_text("a.inner.clone", "", 0), None);
-}
+    #[test]
+    fn zit_clone_self_field_is_not_typed_as_the_field() {
+        assert_eq!(call_text("self.inner.clone", "", 0), None);
+    }
 
-#[test]
-fn zit_clone_parenthesized_local_is_not_a_bare_local() {
-    assert_eq!(call_text("(x).clone", "", 0), None);
-}
+    #[test]
+    fn zit_clone_local_field_is_not_typed_as_the_field() {
+        assert_eq!(call_text("a.inner.clone", "", 0), None);
+    }
 
-#[test]
-fn zit_clone_call_receiver_is_not_a_bare_local() {
-    assert_eq!(call_text("foo().clone", "", 0), None);
-}
+    #[test]
+    fn zit_clone_parenthesized_local_is_not_a_bare_local() {
+        assert_eq!(call_text("(x).clone", "", 0), None);
+    }
 
-#[test]
-fn zit_callee_some_is_option() {
-    assert_eq!(call_text("Some", "x", 0).as_deref(), Some("Option<_>"));
-}
+    #[test]
+    fn zit_clone_call_receiver_is_not_a_bare_local() {
+        assert_eq!(call_text("foo().clone", "", 0), None);
+    }
 
-#[test]
-fn zit_callee_some_unwraps_to_the_placeholder() {
-    assert_eq!(call_text("Some", "x", 1).as_deref(), Some("_"));
-}
+    #[test]
+    fn zit_callee_some_is_option() {
+        assert_eq!(call_text("Some", "x", 0).as_deref(), Some("Option<_>"));
+    }
 
-#[test]
-fn zit_callee_ok_is_result() {
-    assert_eq!(call_text("Ok", "x", 0).as_deref(), Some("Result<_, _>"));
-}
+    #[test]
+    fn zit_callee_some_unwraps_to_the_placeholder() {
+        assert_eq!(call_text("Some", "x", 1).as_deref(), Some("_"));
+    }
 
-#[test]
-fn zit_callee_err_is_result() {
-    assert_eq!(call_text("Err", "x", 0).as_deref(), Some("Result<_, _>"));
-}
+    #[test]
+    fn zit_callee_ok_is_result() {
+        assert_eq!(call_text("Ok", "x", 0).as_deref(), Some("Result<_, _>"));
+    }
 
-#[test]
-fn zit_callee_screaming_case_has_no_type() {
-    assert_eq!(call_text("FOO", "x", 0), None);
-}
+    #[test]
+    fn zit_callee_err_is_result() {
+        assert_eq!(call_text("Err", "x", 0).as_deref(), Some("Result<_, _>"));
+    }
 
-#[test]
-fn zit_callee_qualified_screaming_case_has_no_type() {
-    assert_eq!(call_text("m::MAKE", "x", 0), None);
-}
+    #[test]
+    fn zit_callee_screaming_case_has_no_type() {
+        assert_eq!(call_text("FOO", "x", 0), None);
+    }
 
-#[test]
-fn zit_callee_tuple_struct_keeps_its_type() {
-    assert_eq!(call_text("Wrapper", "x", 0).as_deref(), Some("Wrapper"));
-}
+    #[test]
+    fn zit_callee_qualified_screaming_case_has_no_type() {
+        assert_eq!(call_text("m::MAKE", "x", 0), None);
+    }
 
-#[test]
-fn zit_callee_variant_has_its_enum_type() {
-    assert_eq!(call_text("Message::Text", "x", 0).as_deref(), Some("Message"));
+    #[test]
+    fn zit_callee_tuple_struct_keeps_its_type() {
+        assert_eq!(call_text("Wrapper", "x", 0).as_deref(), Some("Wrapper"));
+    }
+
+    #[test]
+    fn zit_callee_variant_has_its_enum_type() {
+        assert_eq!(call_text("Message::Text", "x", 0).as_deref(), Some("Message"));
+    }
 }
