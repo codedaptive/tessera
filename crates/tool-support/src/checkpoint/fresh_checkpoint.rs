@@ -18,12 +18,12 @@ const POLL_MS: u64 = 250;
 pub fn fresh_checkpoint(project: &IndexedProject, fresh_sync: Option<&dyn FreshSync>) -> AnswerCheckpoint {
     let root = ProjectHandle::root(project);
     let started = Instant::now();
-    let mut sync_root = fresh_sync.map(|handle| move || handle.sync_now(root));
+    let mut sync_root = fresh_sync.map(|handle| move |_: Duration| handle.sync_now(root));
     let wait = wait_for_fresh(
         &mut || measure_pending(project),
         sync_root
             .as_mut()
-            .map(|sync| sync as &mut dyn FnMut() -> Result<usize, FreshSyncError>),
+            .map(|sync| sync as &mut dyn FnMut(Duration) -> Result<usize, FreshSyncError>),
         resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref()),
         POLL_MS,
         &|| u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
