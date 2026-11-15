@@ -5,6 +5,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
 use ::cli_support::Glyphs;
+use ::search::search::segments::extract_prose_candidates;
 use ::shared::PROGRAM_NAME;
 use serde_json::Value;
 use ::tool_support::text::trim_js_whitespace;
@@ -95,8 +96,8 @@ fn hook(
 }
 
 /// The prompt the hook acts on, or `None` for one it leaves alone: empty, an envelope the host or another agent
-/// wrote, or neither a structural keyword nor a code-shaped token. Prose that only the fork's segment-match tier
-/// (not ported, S-150) could verify ends here too, since nothing else could make it inject.
+/// wrote, or one with no structural keyword, no code-shaped token and no prose word worth a symbol lookup. A
+/// prose-only prompt passes, as in the fork: at a workspace root it still earns the sub-project nudge.
 fn gate(prompt: String) -> Option<Gate> {
     if prompt.is_empty()
         || is_task_notification(&prompt)
@@ -107,7 +108,8 @@ fn gate(prompt: String) -> Option<Gate> {
     }
     let keyworded = has_structural_keyword(&prompt);
     let code_tokens = if keyworded { Vec::new() } else { extract_code_tokens(&prompt) };
-    (keyworded || !code_tokens.is_empty()).then_some(Gate { prompt, keyworded, code_tokens })
+    (keyworded || !code_tokens.is_empty() || !extract_prose_candidates(&prompt).is_empty())
+        .then_some(Gate { prompt, keyworded, code_tokens })
 }
 
 /// The explore answer for `root`, wrapped for injection, or `None`. A rebuild in another process holds only part
@@ -134,7 +136,8 @@ fn front_load(
             c.paint(c.yellow, glyphs.warn)
         );
     }
-    // A keyword is signal enough; a code-shaped token must name something in this index.
+    // A keyword is signal enough; a code-shaped token must name something in this index. A prose-only prompt is
+    // the fork's segment-match tier here (not ported, S-150), so it answers nothing.
     let verified = gate.keyworded || gate.code_tokens.iter().any(|t| index.has_symbol(t));
     let answer = verified.then(|| index.explore(&gate.prompt, cwd));
     index.close();

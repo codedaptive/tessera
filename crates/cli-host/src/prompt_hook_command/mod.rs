@@ -4,8 +4,9 @@
 //!
 //! Not ported from the fork's hook:
 //! - the MEDIUM tier (S-150): prose words matched to indexed symbol-name segments (`getSegmentMatches`, with
-//!   `healSegmentVocabIfEmpty`), restored by `server-cli-prompt-hook-middle-tier`; until then such a prompt is
-//!   silent;
+//!   `healSegmentVocabIfEmpty`), restored by `server-cli-prompt-hook-middle-tier`; until then a prose-only prompt
+//!   that reaches an index to explore is silent (at a workspace root with several indexed sub-projects and none
+//!   named, it still gets the sub-project nudge);
 //! - the gate telemetry counters (`recordUsage('cli_command', 'prompt-hook-gate-…')`);
 //! - `isStructuralPrompt`, which the hook does not call.
 //!

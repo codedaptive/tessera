@@ -9,9 +9,9 @@ use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-struct Probes { initialized: Vec<PathBuf>, subs: Vec<PathBuf> }
+struct Probes { initialized: Vec<PathBuf>, subs: Vec<PathBuf>, asked: RefCell<Vec<PathBuf>> }
 impl FrontloadProbes for Probes {
-    fn is_initialized(&self, dir: &Path) -> bool { self.initialized.iter().any(|p| p == dir) }
+    fn is_initialized(&self, dir: &Path) -> bool { self.asked.borrow_mut().push(dir.into()); self.initialized.iter().any(|p| p == dir) }
     fn looks_like_project_root(&self, _: &Path) -> bool { !self.subs.is_empty() }
     fn find_indexed_subproject_roots(&self, _: &Path) -> Vec<PathBuf> { self.subs.clone() }
 }
@@ -39,7 +39,7 @@ impl HookIndex for Index {
     fn close(self: Box<Self>) { self.state.closes.set(self.state.closes.get() + 1); }
 }
 fn setup() -> (Probes, Engine) {
-    (Probes { initialized: vec![PathBuf::from("/work")], subs: vec![] }, Engine {
+    (Probes { initialized: vec![PathBuf::from("/work")], subs: vec![], asked: RefCell::default() }, Engine {
         state: Rc::new(State::default()), open: true, verified: false, error: false, text: "result".into(),
     })
 }
@@ -189,5 +189,42 @@ fn zut_both_kill_switches_prevent_reading_input() {
         let (p, e) = setup(); let (mut out, mut err) = (Vec::new(), Vec::new());
         assert_eq!(run_prompt_hook(Path::new("/work"), &mut PanicReader, &|name| (name == key).then(|| value.into()), &p, &e, &ASCII_GLYPHS, &mut out, &mut err), 0);
         assert!(out.is_empty() && err.is_empty()); assert_eq!(e.state.opens.get(), 0);
+    }
+}
+
+#[test]
+fn zut_prose_only_prompt_at_an_ambiguous_workspace_outputs_the_nudge() {
+    let (mut p, e) = setup(); p.initialized.clear(); p.subs = vec!["/work/api".into(), "/work/web".into()];
+    assert_eq!(run(r#"{"prompt":"refresh the inventory totals nightly"}"#, &p, &e, &no_env), (0, "<codegraph_context note=\"CodeGraph is available for this workspace's indexed sub-projects — query one by passing projectPath to codegraph_explore.\">\nThis workspace's CodeGraph indexes live in sub-projects. To use CodeGraph, call codegraph_explore with the projectPath of the relevant one:\n  - projectPath: \"/work/api\"\n  - projectPath: \"/work/web\"\n</codegraph_context>\n".into(), String::new()));
+    assert_eq!(e.state.opens.get(), 0);
+}
+
+#[test]
+fn zut_prose_only_prompt_with_one_subproject_opens_and_closes_the_index_silently() {
+    let (mut p, e) = setup(); p.initialized.clear(); p.subs = vec!["/work/api".into()];
+    assert_eq!(run(r#"{"prompt":"refresh the inventory totals nightly"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+    assert_eq!((e.state.opens.get(), e.state.closes.get()), (1, 1));
+    assert!(e.state.names.borrow().is_empty() && e.state.queries.borrow().is_empty());
+}
+
+#[test]
+fn zut_prompt_without_keyword_token_or_prose_word_never_consults_probes() {
+    // Empty of prose candidates in search's own `extract_prose_candidates` tests.
+    let (p, e) = setup();
+    assert_eq!(run(r#"{"prompt":"fix the bug in v2 at 1234"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+    assert!(p.asked.borrow().is_empty());
+    assert_eq!(e.state.opens.get(), 0);
+}
+
+#[test]
+fn zut_payload_cwd_absent_relative_and_absolute_set_where_the_plan_starts() {
+    for (raw, start) in [
+        (r#"{"prompt":"how does login work?"}"#, "/work"),
+        (r#"{"prompt":"how does login work?","cwd":"pkg/api"}"#, "/work/pkg/api"),
+        (r#"{"prompt":"how does login work?","cwd":"/elsewhere/app"}"#, "/elsewhere/app"),
+    ] {
+        let (mut p, e) = setup(); p.initialized.clear();
+        run(raw, &p, &e, &no_env);
+        assert_eq!(p.asked.borrow().first(), Some(&PathBuf::from(start)), "{raw}");
     }
 }
