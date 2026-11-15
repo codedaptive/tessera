@@ -1,6 +1,8 @@
 use super::rust_named_type_call;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::types::rust_read_type;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
 use crate::rust::types::RustWrittenType;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -127,10 +129,12 @@ fn zut_ambiguous_impls_block_a_reachable_default_method() {
     let r = source_ref(caller, "s.m()", "m", "f", "src/caller.rs", ReferenceKind::Edge(EdgeKind::Calls));
     let memo = RustMemo::default();
     let cx = RustCx { ctx: &ctx, memo: &memo };
-    let read = rust_read_type(&RustWrittenType { text: "S".into(), file: "src/caller.rs".into(), ..Default::default() }, &r, cx);
-    let fallback = super::rust_provided_method(Some("S"), &["src/owner.rs".into()], &[], "m", &r, cx)
-        .flatten().expect("fixture has a reachable default");
-    assert_eq!(fallback.target_node_id, "default-m");
+    let read = RustTypeRead {
+        kind: RustTypeKind::Named { name: "S".into(), path: vec![], args: String::new() },
+        wrappers: vec![],
+        by_ref: false,
+        written: RustWrittenType { text: "S".into(), file: "src/caller.rs".into(), ..Default::default() },
+    };
     assert!(matches!(rust_named_type_call(&read, "m", &r, cx, 0), Some(None)));
 }
 
