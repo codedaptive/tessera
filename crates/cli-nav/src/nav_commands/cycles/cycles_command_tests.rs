@@ -29,8 +29,8 @@ fn zut_two_positionals_are_rejected_before_index_lookup() {
     assert_eq!(run(&["first", "second"]), (1, String::new(), "error: too many arguments for 'cycles'. Expected 1 argument but got 2.\n".to_string()));
 }
 
-/// The fork's end-to-end cases (fork 4fdda779 __tests__/cli-cycles.test.ts), each on a fresh temp folder: rit_ cases
-/// build a real index with the index lane's cold build and read it through the store and graph crates.
+/// The fork's end-to-end cases (fork 4fdda779 __tests__/cli-cycles.test.ts), each on a fresh temp folder: the rit_ cases
+/// but the last build a real index with the index lane's cold build and read it through the store and graph crates.
 mod integration {
     use super::*;
     use ::index::{build_project_index, IndexOptions};
@@ -135,7 +135,7 @@ mod integration {
 
     #[test]
     fn rit_an_unreadable_index_is_a_cycles_failure_not_an_empty_report() {
-        // The order's "cycles failed" (fork 4fdda779 src/bin/codegraph.ts:3197): page one's b-tree type set to 0.
+        // The "cycles failed" error (fork 4fdda779 src/bin/codegraph.ts:3197): page one's b-tree type set to 0.
         let project = TestProject::new("cycles-corrupt", &[("src/a.ts", Language::Typescript, 2)], false);
         let db = database_path(project.root());
         let wal = std::fs::metadata(format!("{}-wal", db.display())).map_or(0, |meta| meta.len());

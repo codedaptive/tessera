@@ -9,7 +9,8 @@ use std::io::Write;
 use std::path::Path;
 
 /// Runs `cycles` with the arguments after the command name. A parse error goes to stderr unpainted, `--help`
-/// prints the help, and a project without an index, a failed open or a failed read is a red error on stderr.
+/// prints the help, and a project without an index, a failed open or a failed read is an error line on stderr
+/// with a red glyph.
 /// Returns the exit status: 1 when there are cycles or on any error, else 0.
 pub fn cycles_command(
     args: &[String],
