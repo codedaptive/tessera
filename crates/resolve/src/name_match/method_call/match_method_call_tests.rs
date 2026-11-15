@@ -125,7 +125,8 @@ mod integration {
         assert_eq!(shard_target(Language::Swift, "fs::remove_file").as_deref(), Some("remove"));
     }
 
-    // Fork `matchMethodCall` takes only `receiver.method` and `Class::method` names (see `split_method_ref`).
+    // This port takes only `receiver.method` and `Class::method` names (`split_method_ref`); the fork takes more
+    // (Objective-C selector keywords, C++ operator names, JS `$` names, Ruby `!` and `?` names): name-matcher.ts:24374-24400.
     #[test]
     fn zit_a_name_that_is_no_member_call() {
         assert_eq!(reached("contains", 2), None);
