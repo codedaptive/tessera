@@ -1,6 +1,11 @@
-//! `DartMemo::clear` forgets the Dart library model, so libraries are worked out again from the files as they are now.
+//! `DartMemo::clear` forgets the Dart library model and each file's local scopes, so both are worked out again from
+//! the files as they are now.
 
+use std::sync::Arc;
+
+use super::dart_memo::DartMemo;
 use super::library::in_same_dart_library;
+use super::local_scope::DartFileScopes;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;
 
@@ -25,4 +30,16 @@ fn dart_memo_keeps_libraries_until_cleared() {
     memo.files.lock().unwrap().clear();
     memo.dart.clear();
     assert!(!in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
+}
+
+// Fork 4fdda779 dart-local-scope.ts:46-48 (`clearDartLocalScopeMemos`): clearing drops every file's local scopes.
+#[test]
+fn zut_dart_memo_clear_drops_local_scopes() {
+    let memo = DartMemo::default();
+    let mut scopes = memo.local_scopes.lock().unwrap();
+    scopes.insert("lib/a.dart".to_owned(), Some(Arc::new(DartFileScopes::default())));
+    scopes.insert("lib/missing.dart".to_owned(), None);
+    drop(scopes);
+    memo.clear();
+    assert!(memo.local_scopes.lock().unwrap().is_empty());
 }

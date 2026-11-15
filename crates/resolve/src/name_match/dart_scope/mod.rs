@@ -1,7 +1,9 @@
 //! Dart's exact-name candidate filter and ranking (fork `name-matcher.ts:14596-14604`, `14688-14689`): a
 //! receiver-less bare call reaches only the members and type values of the hierarchy around it, the nearest first; no
 //! reference reaches a named constructor by its name alone, nor another library's `_name`; a bare call or a plain
-//! type name reaches only the top-level declarations its library sees (`library`), its own library's first.
+//! type name reaches only the top-level declarations its library sees (`library`), its own library's first. Beside the
+//! filter: the chain-link check (`is_dart_chain_link`) and the parameter-and-local gate (`gate_dart_local`, in
+//! `local_scope`) the driver applies.
 
 mod dart_exact_name_filter;
 mod dart_head;
@@ -14,6 +16,7 @@ mod dart_member_depth;
 mod dart_rank;
 mod dart_supertypes_of;
 mod dart_type_kinds;
+mod is_dart_chain_link;
 mod is_dart_constructor;
 mod is_dart_library_decl;
 mod is_dart_member;
@@ -24,11 +27,14 @@ mod is_dart_type_value;
 mod is_plain_dart_call;
 mod is_receiver_less_dart_call;
 mod library;
+mod local_scope;
 mod nearest_dart_members;
 mod prefer_own_dart_library;
 pub(crate) use dart_exact_name_filter::dart_exact_name_filter;
 pub(crate) use dart_memo::DartMemo;
 pub(crate) use dart_rank::dart_rank;
+pub(crate) use is_dart_chain_link::is_dart_chain_link;
+pub(crate) use local_scope::gate_dart_local;
 #[cfg(test)]
 mod dart_exact_name_filter_tests;
 #[cfg(test)]
@@ -47,6 +53,8 @@ mod dart_memo_clear_tests;
 mod dart_rank_tests;
 #[cfg(test)]
 mod dart_supertypes_of_tests;
+#[cfg(test)]
+mod is_dart_chain_link_tests;
 #[cfg(test)]
 mod is_dart_constructor_tests;
 #[cfg(test)]
