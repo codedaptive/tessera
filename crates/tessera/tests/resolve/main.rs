@@ -97,6 +97,7 @@ mod rust_receivers_u2_wrapped_self_calls;
 mod rust_receivers_u2_written_receivers;
 mod rust_review_regressions;
 mod rust_shared_u3;
+mod rust_trait_scope_glob;
 mod rust_type_scope;
 mod rust_unicode_scope;
 mod rust_use_call;
