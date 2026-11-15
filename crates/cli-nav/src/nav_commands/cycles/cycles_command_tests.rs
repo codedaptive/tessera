@@ -29,8 +29,9 @@ fn zut_two_positionals_are_rejected_before_index_lookup() {
     assert_eq!(run(&["first", "second"]), (1, String::new(), "error: too many arguments for 'cycles'. Expected 1 argument but got 2.\n".to_string()));
 }
 
-/// The fork's end-to-end cases (fork 4fdda779 __tests__/cli-cycles.test.ts), each on a fresh temp folder: the rit_ cases
-/// but the last build a real index with the index lane's cold build and read it through the store and graph crates.
+/// The fork's end-to-end cases (fork 4fdda779 __tests__/cli-cycles.test.ts), each on a fresh temp folder: every rit_
+/// case except the unreadable-index one builds a real index with the index lane's cold build and reads it through the
+/// store and graph crates.
 mod integration {
     use super::*;
     use ::index::{build_project_index, IndexOptions};

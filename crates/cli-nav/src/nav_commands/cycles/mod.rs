@@ -19,6 +19,8 @@ mod cycles_command_tests;
 #[cfg(test)]
 mod cycles_help_tests;
 #[cfg(test)]
+mod cycles_options_tests;
+#[cfg(test)]
 mod print_cycles_json_tests;
 #[cfg(test)]
 mod print_cycles_text_tests;
