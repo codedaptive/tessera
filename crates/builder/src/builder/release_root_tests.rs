@@ -21,7 +21,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
+    fn zit_a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
         let source = temp_dir("release-root-seed-source");
         let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
         let (shared, _) = idle_shared("release-root-seed-source");

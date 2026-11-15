@@ -1,4 +1,4 @@
-//! `seed_job`: the body of a `seed` job (4fdda779 seed-host.ts:114-148 `runSeed`; seed.ts:1145-1168 for the
+//! `seed_job`: the body of a `seed` job (4fdda779 seed-host.ts:96-125 `runSeed`; seed.ts:1073 for the
 //! registration that follows the copy).
 
 use std::path::{Path, PathBuf};
@@ -26,7 +26,9 @@ use ::watch_sync::WatchSyncError;
 /// Refuses before copying when the job names no source, or the source or the target is fenced for removal. Every
 /// failure (a refusal, the seed's error, the registration's) is logged once, as "Could not seed {target} from
 /// {source}: {message}" (with no source, the target and the message only), except a target that already has an
-/// index (`SeedError::TargetTaken`), as the fork's caller does (seed.ts:1156-1158); the job's waiter logs nothing.
+/// index (`SeedError::TargetTaken`), which the fork's caller does not log either (seed.ts:1080). That caller also
+/// stays silent when the worktree has an index by the time the copy fails; this job logs that case. The job's
+/// waiter logs nothing.
 /// A failed seed is not remembered as a failed build. Whatever the outcome, the target stops counting as building.
 pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), WatchSyncError> {
     run(

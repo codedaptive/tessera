@@ -1,5 +1,5 @@
 //! `seed_or_build`: whether an `ensure` of a worktree with no index seeds it from a sibling (the fork's
-//! `seedOrBuild`, worktree-lifecycle/seed.ts:1120-1183, its seed half).
+//! `seedOrBuild`, worktree-lifecycle/seed.ts:1044-1107, its seed half).
 
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -21,11 +21,11 @@ use ::store::location::is_initialized;
 /// it; `None` when seeding does not apply (switched off, no sibling to copy, the copy-in path refused), so the
 /// caller goes on to the cold build. The seed is waited for at most the open wait. One that finishes within it
 /// answers `ready` once the worktree is held (there is no `seeded` kind: the fork's server reads `seeded` as `ready`,
-/// client.ts:568), or `building` when a rebuild holds it; one still queued or running when the wait ends answers
+/// client.ts:471), or `building` when a rebuild holds it; one still queued or running when the wait ends answers
 /// `building`, as does a worktree whose seed or cold build is already under way. A seed that failed answers `none`,
-/// naming the worktree unless another process gave it an index meanwhile (seed.ts:1156); the seed job logs the
-/// failure, not this wait. With a sibling to copy, a cold build is never queued (seed.ts:1167), and no failed build
-/// is recorded, so the next call tries the copy again.
+/// naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, 1091); the seed job logs
+/// the failure, not this wait. With a sibling to copy, a cold build is never queued (seed.ts:1084-1090), and no
+/// failed build is recorded, so the next call tries the copy again.
 pub(super) fn seed_or_build(shared: &ServiceShared, path: &Path) -> Option<EnsureOutcome> {
     seed_or_build_from(shared, path, &process_env, &|path| nearest_source(shared, path))
 }
@@ -47,7 +47,8 @@ fn seed_or_build_from(
     env: &dyn Fn(&str) -> Option<String>,
     find: &dyn Fn(&Path) -> Option<(PathBuf, PathBuf)>,
 ) -> Option<EnsureOutcome> {
-    // The fork's kill switch (seed.ts:161-163), read per call so an operator can flip it live; only `1` disables.
+    // The fork's kill switch (`seedingDisabled`, seed.ts:150-153), read per call so an operator can flip it live;
+    // only `1` disables.
     if env("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1") {
         return None;
     }
@@ -72,7 +73,7 @@ fn nearest_source(shared: &ServiceShared, path: &Path) -> Option<(PathBuf, PathB
 }
 
 /// Queues `worktree`'s seed from `source` (also a job of `source`, so its removal waits for the copy) and waits for
-/// it until the open wait, counted from the queueing, has passed: the fork's `runSeed` (builder/seed-host.ts:114-148).
+/// it until the open wait, counted from the queueing, has passed: the fork's `runSeed` (builder/seed-host.ts:96-125).
 fn run_seed(shared: &ServiceShared, worktree: &Path, source: &Path) -> EnsureOutcome {
     let key = root_key(worktree);
     let mut state = shared.lock();
