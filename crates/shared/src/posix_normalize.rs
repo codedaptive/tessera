@@ -1,5 +1,6 @@
-//! `posix_normalize`: Node's `path.posix.normalize(p)`. Shared because resolve's Dart library paths and the CLI's
-//! `affected` file arguments both normalize paths this way. Their own copies are to be replaced by this one (S-154).
+//! `posix_normalize`: Node's `path.posix.normalize(p)`. Shared because resolve's Dart library paths normalize paths
+//! this way and the CLI's `affected` file arguments will once server's explore set lands. Resolve's own copy is to be
+//! replaced by this one (S-154).
 
 /// Node's `path.posix.normalize` (fork `dart-libraries.ts:506`, `537`, `540`; `codegraph.ts:2106-2114`): repeated
 /// `/` and `.` segments drop, `..` takes back the segment before it (kept when there is none, dropped at an
