@@ -1,4 +1,5 @@
-//! Integration tests for the callable-trait distinction between outside and project traits.
+//! Unit tests (zut_) and integration tests (the `integration` module) for the callable-trait distinction between
+//! outside and project traits.
 
 use super::is_rust_trait_callable;
 use crate::rust::{RustCx, RustMemo};
