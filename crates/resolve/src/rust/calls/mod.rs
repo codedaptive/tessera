@@ -35,6 +35,7 @@ mod rust_trait_impl_call_tests;
 mod rust_wrapper_method;
 pub(crate) use rust_wrapper_method::rust_wrapper_method;
 mod is_rust_foreign_impl_callable;
+mod is_rust_trait_callable;
 mod match_rust_call;
 mod rust_first_arg_is;
 mod rust_methods_named;
@@ -53,6 +54,7 @@ mod rust_typed_method_call;
 #[cfg(test)]
 mod rust_wrapper_method_tests;
 pub(crate) use is_rust_foreign_impl_callable::is_rust_foreign_impl_callable;
+pub(crate) use is_rust_trait_callable::is_rust_trait_callable;
 pub(crate) use match_rust_call::match_rust_call;
 pub(crate) use rust_first_arg_is::rust_first_arg_is;
 pub(crate) use rust_methods_named::rust_methods_named;
@@ -70,6 +72,8 @@ pub(crate) use rust_traits_method_call::rust_traits_method_call;
 pub(crate) use rust_typed_method_call::rust_typed_method_call;
 #[cfg(test)]
 mod is_rust_foreign_impl_callable_tests;
+#[cfg(test)]
+mod is_rust_trait_callable_tests;
 #[cfg(test)]
 mod match_rust_call_tests;
 #[cfg(test)]

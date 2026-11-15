@@ -17,7 +17,8 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 use ::shared::NodeKind;
 
-/// Outer `None` leaves the call unread; `Some(None)` is an authoritative no-target. Each stage's answer is final.
+/// Outer `None` leaves the call unread; `Some(None)` is an authoritative no-target. The first stage that applies
+/// answers; within a project type, the fallback stages run only after its methods of the name decide nothing.
 pub(crate) fn rust_named_type_call(
     read: &RustTypeRead,
     method: &str,
@@ -83,8 +84,10 @@ fn alias_call(
     )
 }
 
-/// A project type: its inherent methods, then its trait impls, then the fallback stages, all for the owners its
-/// lookup selected under the declared name `real`. Unread cross-file ownership stops here.
+/// A project type, for the owners its lookup selected under the declared name `real`: its inherent methods, else its
+/// trait impls' methods, whose answer is final even when it is no target (two callable traits: Rust asks which; fork
+/// name-matcher.ts:13566-13592). The fallback stages run when it has no method of the name, or its inherent methods
+/// pick none. Unread cross-file ownership stops here.
 fn owned_call(
     real: &str,
     args: &str,
@@ -102,13 +105,13 @@ fn owned_call(
         .filter(|m| !is_rust_trait_impl_method(m, cx))
         .cloned()
         .collect();
-    let result = if inherent.is_empty() {
-        rust_trait_impl_call(own, args, &files, r, cx)
-    } else {
-        rust_pick_method(&rust_specialized(inherent, args, cx), &files, r, 0.9, cx)
-    };
-    if result.is_some() {
-        return Some(result);
+    if !inherent.is_empty() {
+        let result = rust_pick_method(&rust_specialized(inherent, args, cx), &files, r, 0.9, cx);
+        if result.is_some() {
+            return Some(result);
+        }
+    } else if !own.is_empty() {
+        return Some(rust_trait_impl_call(own, args, &files, r, cx));
     }
     super::rust_type_method_fallback(real, &files, method, r, cx, depth)
 }

@@ -30,3 +30,22 @@ fn a_single_trait_impl_is_selected_at_the_typed_confidence() {
     assert_eq!(found.target_node_id, own[0].id);
     assert_eq!(found.confidence, 0.9);
 }
+
+#[test]
+fn zut_outside_trait_wins_over_project_trait_not_in_scope() {
+    let owner = "pub struct S;\nimpl External for S {\n fn m(&self) {}\n}\nimpl crate::traits::Project for S {\n fn m(&self) {}\n}\n";
+    let caller = "fn f(s: crate::owner::S) { s.m(); }\n";
+    let ctx = rust_project(&[("src/owner.rs", owner), ("src/traits.rs", "pub trait Project { fn m(&self); }\n"), ("src/caller.rs", caller)]);
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let from = declared(&ctx, "src/caller.rs", "f");
+    let r = source_ref(caller, "s.m()", "m", &from.id, "src/caller.rs", ReferenceKind::Edge(EdgeKind::Calls));
+    let own = rust_methods_named("S", "m", cx);
+    let found = rust_trait_impl_call(own, "", &["src/owner.rs".into()], &r, cx);
+    assert!(found.is_some(), "outside trait method must be callable");
+    let found = found.unwrap();
+    use ::resolve_base::context::ResolutionContext;
+    let target = ctx.get_nodes_in_file("src/owner.rs").into_iter().find(|n| n.name == "m" && n.start_line == 3).unwrap();
+    assert_eq!(found.target_node_id, target.id);
+    assert_eq!(found.confidence, 0.9);
+}

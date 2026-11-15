@@ -99,3 +99,17 @@ fn review_u2_of_two_owners_only_the_one_with_the_method_answers() {
     let found = answer.flatten().expect("the owner that has open answers");
     assert_eq!(found.target_node_id, declared(&ctx, "src/a.rs", "open").id);
 }
+
+#[test]
+fn zut_ambiguous_trait_impls_do_not_fall_back_to_default_method() {
+    let traits = "pub trait A { fn m(&self) -> u8 { 1 } }\npub trait B { fn m(&self) -> u8; }\n";
+    let owner = "pub struct S;\nimpl crate::traits::A for S {\n fn m(&self) -> u8 { 2 }\n}\nimpl crate::traits::B for S {\n fn m(&self) -> u8 { 3 }\n}\n";
+    let caller = "use crate::traits::{A, B};\nuse crate::owner::S;\nfn f(s: S) { s.m(); }\n";
+    let ctx = rust_project(&[("src/traits.rs", traits), ("src/owner.rs", owner), ("src/caller.rs", caller)]);
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let from = declared(&ctx, "src/caller.rs", "f");
+    let r = source_ref(caller, "s.m()", "m", &from.id, "src/caller.rs", ReferenceKind::Edge(EdgeKind::Calls));
+    let read = rust_read_type(&RustWrittenType { text: "S".into(), file: "src/caller.rs".into(), ..Default::default() }, &r, cx);
+    assert!(matches!(rust_named_type_call(&read, "m", &r, cx, 0), Some(None)), "ambiguous impls are an authoritative absence");
+}
