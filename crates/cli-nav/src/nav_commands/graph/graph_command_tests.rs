@@ -47,14 +47,14 @@ fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {
 }
 
 #[test]
-fn an_unknown_symbol_is_an_info_answer_that_succeeds() {
+fn rit_an_unknown_symbol_is_an_info_answer_that_succeeds() {
     for command in ["callers", "callees", "impact"] {
         assert_eq!(run(command, "zzzq", &[]), (0, format!("{} Symbol \"zzzq\" not found\n", G.info)), "{command}");
     }
 }
 
 #[test]
-fn a_near_miss_suggests_the_searchs_names() {
+fn rit_a_near_miss_suggests_the_searchs_names() {
     assert_eq!(
         run("callers", "parseTok", &[]),
         (0, format!("{} Symbol \"parseTok\" not found — did you mean: parseToken?\n", G.info))
@@ -62,7 +62,7 @@ fn a_near_miss_suggests_the_searchs_names() {
 }
 
 #[test]
-fn the_limit_defaults_to_twenty_when_absent_or_empty() {
+fn rit_the_limit_defaults_to_twenty_when_absent_or_empty() {
     for options in [vec![], vec![("--limit", "")]] {
         let out = json_answer("callers", "parseToken", &options);
         assert_eq!((&out["limit"], &out["definitions"][0]["limit"]), (&json!(20), &json!(20)), "{options:?}");
@@ -73,7 +73,7 @@ fn the_limit_defaults_to_twenty_when_absent_or_empty() {
 }
 
 #[test]
-fn the_depth_defaults_to_two_when_absent_or_empty() {
+fn rit_the_depth_defaults_to_two_when_absent_or_empty() {
     for options in [vec![], vec![("--depth", "")]] {
         assert_eq!(json_answer("impact", "parseToken", &options)["depth"], 2, "{options:?}");
     }
@@ -82,7 +82,7 @@ fn the_depth_defaults_to_two_when_absent_or_empty() {
 }
 
 #[test]
-fn a_file_no_definition_matches_shows_all_with_the_note() {
+fn rit_a_file_no_definition_matches_shows_all_with_the_note() {
     let note = "no definition of \"parseToken\" matches file \"nope.ts\" — showing all definitions instead.";
     let out = json_answer("callers", "parseToken", &[("--file", "nope.ts")]);
     assert_eq!((&out["file"], &out["filteredOut"], &out["note"]), (&json!("nope.ts"), &json!(true), &json!(note)));

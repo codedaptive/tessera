@@ -52,7 +52,7 @@ fn keys(edges: &[Edge]) -> Vec<String> {
 }
 
 #[test]
-fn callers_are_collected_per_definition_over_its_overloads_and_in_a_union() {
+fn rit_callers_are_collected_per_definition_over_its_overloads_and_in_a_union() {
     let p = project();
     let project = p.open();
     let groups = vec![vec![node("t1", "t.ts"), node("t2", "t.ts")], vec![node("u", "u.ts")]];
@@ -70,7 +70,7 @@ fn callers_are_collected_per_definition_over_its_overloads_and_in_a_union() {
 }
 
 #[test]
-fn call_sites_on_same_line_with_distinct_columns_are_kept() {
+fn rit_call_sites_on_same_line_with_distinct_columns_are_kept() {
     let nodes = vec![node("t", "t.ts"), node("a", "a.ts")];
     let mut first = edge("a", "t", "calls", 9);
     first.column = Some(1);
@@ -87,7 +87,7 @@ fn call_sites_on_same_line_with_distinct_columns_are_kept() {
 }
 
 #[test]
-fn self_calls_are_rows_and_recursion_is_unioned_for_both_directions() {
+fn rit_self_calls_are_rows_and_recursion_is_unioned_for_both_directions() {
     let nodes = vec![node("t", "t.ts"), node("u", "u.ts")];
     let edges = vec![edge("t", "t", "calls", 7), edge("u", "t", "calls", 9)];
     let p = TestProject::with_rows("nav-recursive", &nodes, &edges, &[], false);
@@ -103,7 +103,7 @@ fn self_calls_are_rows_and_recursion_is_unioned_for_both_directions() {
 }
 
 #[test]
-fn callees_are_collected_at_depth_one_whatever_the_limit() {
+fn rit_callees_are_collected_at_depth_one_whatever_the_limit() {
     let p = project();
     let project = p.open();
     for limit in [20.0, 0.0, -1.0, f64::NAN] {
@@ -116,7 +116,7 @@ fn callees_are_collected_at_depth_one_whatever_the_limit() {
 }
 
 #[test]
-fn impact_walks_to_the_depth_and_nan_has_no_limit() {
+fn rit_impact_walks_to_the_depth_and_nan_has_no_limit() {
     let p = project();
     let project = p.open();
     for (depth, expected) in [(1.0, vec!["c0", "c1"]), (2.0, vec!["c0", "c1", "c2"]), (f64::NAN, vec!["c0", "c1", "c2", "c3"])] {
@@ -129,7 +129,7 @@ fn impact_walks_to_the_depth_and_nan_has_no_limit() {
 }
 
 #[test]
-fn parallel_edges_of_one_kind_are_one_entry_holding_the_last_seen() {
+fn rit_parallel_edges_of_one_kind_are_one_entry_holding_the_last_seen() {
     let p = project();
     let project = p.open();
     let (collected, _) = collect_graph_definitions(&project, vec![vec![node("t1", "t.ts"), node("t2", "t.ts")]], "impact", 1.0);
