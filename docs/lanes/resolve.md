@@ -184,11 +184,13 @@ to both products, it brings its guards.
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
   scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
-  language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
-  `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards).
-  `match_reference` refuses a Swift answer that is the caller itself when the call is written on another receiver
-  (`BGTaskScheduler.shared.register()` inside `register()`); bare and `self.` recursion keep the caller (fork
-  name-matcher.ts:4423-4428, FO-3):
+  language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
+  `match_receiver`; every other language keeps `match_class_method` until its feature ports its guards).
+  `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
+  (`BGTaskScheduler.shared.register()` inside `register()`), in every language but the JS family, Rust's own answers
+  included; bare and `self.` recursion keep the caller (fork name-matcher.ts:4423-4427, FO-3; the JS-family
+  exception, `isCollapsedSelfRecursion` :4429-4445 and `isJsGlobalSelf`, is not ported yet: resolve-js-self-target,
+  S-157):
   - `bare_call_receiver` what a `calls` reference to a plain identifier is written on: `"self"` for `this.`, `self.`,
     `Self.`, `super.` or `super(…).`, the receiver's last 40 UTF-16 units otherwise, nothing for a bare call, read from
     the reference's line and the 7 after it (fork name-matcher.ts:4325-4351).
@@ -353,10 +355,10 @@ to both products, it brings its guards.
 | `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
-| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop` | `name_match/method_call/` |
+| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, and the Rust lowercase `module::fn` refusal (:25221-25223) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
-| `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4351, :4423-4428; Swift only) | `name_match/bare_call_receiver`, `name_match/match_reference` |
+| `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4351, :4423-4427; every language but the JS family, whose `isCollapsedSelfRecursion` exception is not ported yet) | `name_match/bare_call_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
@@ -380,7 +382,7 @@ first; a call three or more names deep (`store.config.get()`) links nothing unle
 call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
 and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first is a later feature); `resolve_import_path` answers only for the
 ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
-the instance-method machinery the fork shares across languages is ported for Swift only (the Swift branches and the
+the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
 `declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`);
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
