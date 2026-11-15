@@ -88,11 +88,23 @@ fn skipped_a_run_with_nothing_skipped_removes_an_old_skipped_tsv() {
 fn skipped_lang_harness_rejects_tessera_mcp_with_exit_2_and_runs_tessera_without_a_refusal() {
     let root = TestDir::new("skipped-lang");
     let commit = build_sandbox(&root.path, &[]);
+    // lang-harness tessera requires a release TESSERA_BIN (bin/lib.sh require_release_bin: `nm -U` lists no local
+    // symbol). /usr/bin/true is a stripped Mach-O that exits 0 for any arguments, so a copy of it passes the gate.
     let bin = root.path.join("tessera-bin");
-    fs::write(&bin, "#!/bin/sh\nexit 0\n").unwrap();
-    let mut perms = fs::metadata(&bin).unwrap().permissions();
-    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
-    fs::set_permissions(&bin, perms).unwrap();
+    fs::copy("/usr/bin/true", &bin).unwrap();
+    let nm = std::process::Command::new("nm").arg("-U").arg(&bin).output().expect("nm runs");
+    let syms = String::from_utf8_lossy(&nm.stdout);
+    let local = syms.lines().find(|l| {
+        let mut f = l.split_whitespace();
+        let addr = f.next().is_some_and(|a| a.chars().all(|c| c.is_ascii_hexdigit()));
+        addr && f.next().is_some_and(|t| t.len() == 1 && t.chars().all(|c| c.is_ascii_lowercase()))
+    });
+    assert!(
+        nm.status.success() && local.is_none(),
+        "precondition: a copy of /usr/bin/true must be stripped (nm -U readable, no local symbol) to stand in for a \
+         release TESSERA_BIN; nm exit {:?}, first local symbol {local:?}",
+        nm.status.code()
+    );
     let mut env = base_env(&root.path, &commit);
     set_var(&mut env, "TESSERA_BIN", &bin.display().to_string());
     let script = root.path.join("crates/tessera/tests/parity/bin/lang-harness.sh");

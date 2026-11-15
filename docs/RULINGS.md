@@ -212,3 +212,28 @@ its own: Tessera's R-18 is still the reference pin below.
   7. **Scope against Done and R-11 (from 2026-11-11).** MISSION Done 1-3 are unchanged: they compare Tessera with the fork, and nothing in R-24 changes that comparison. R-24's new pieces are counted separately and do not gate Done. R-11 is amended in one point only: the spec changes this ruling names (rules 3, 7 and 11, and a new rule for the seam) are made now, on Bob's go, not held for the after-parity list. Every other part of R-11 stands. The spec text is written in a separate designer work order, which lands before the layered code that depends on it.
 - Reason: v5.5 G1 and G7 and Forge's `tessera-client` need these answers from the tool agents already call. Building rule 11's copy-in and then tearing it out, or building direct git calls and then putting a seam over them, are both rewrites.
 - Not chosen: deferring the whole addition until after parity (item 4 would mean rework); an index copied into every request folder (rule 11 as written); finding moved symbols through git's rename detection; leaving git as the only possible VCS.
+
+## R-25. Four kinds of test: a zone unit test proves the file a change touches, a zone integration test checks the change with the rest of its zone, a repo integration test checks the interface between two zones, and validation is the full drive; each runs on its own (Bob, 2026-11-14, creator #10207 and #10221)
+- Question: rule 11 (Bob, 2026-11-14) says a test a change adds or moves must be in its right group before the change lands, and the reviewers check every one. The reviewers first got creator's paraphrase of the groups (08:39): a unit test "calls one of our functions and nothing else of ours, and touches no file, process, git, database, network or clock". Reviews under that wording disagreed the same morning: whether a store test on a temporary SQLite file is a unit test (settled S-88), and whether a clock read through a shared helper counts. What decides a test's kind, and how do the kinds relate?
+- Answer:
+  1. Bob, in his words: "ZUT and ZIT are confined to a zone/lane; ZUT test the files you change. ZIT are the interaction with other parts of that zone. When you build you use ZUT to prove your file changes are done; ZIT check the interaction of your changes with the zone; ZIT uncover blind spots and gaps in the blast radius." (#10207)
+  2. Bob's follow-up (#10221): there are four kinds of test, not three. The reviewers apply them as follows (creator #10207 and #10221; agent catalog efe1d05):
+     - **ZUT, zone unit test:** it tests the file you change, that is, that file's one public symbol and its private helpers. Anything in another file is faked, or is simple enough to use directly. Rule 11's lines still hold: no network, no real database or live service, and no timing.
+     - **ZIT, zone integration test:** it tests your change with the other parts of the same zone, calling them for real, inside that zone only.
+     - **RIT, repo integration test:** it tests the interface between two zones, kit by kit. Nagatha writes them. Bob: "A ZIT and a RIT are not the same thing."
+     - **Validation:** the full drive after landing, as before.
+  3. Each kind runs on its own. Bob: "A RIT should not have to run ZIT, and ZIT should not have to run ZUTs." The level below has already proved itself before the work reaches the next one.
+  4. Folders stay as they are. A test's name says which kind it is.
+  5. This replaces the 08:39 wording from each reviewer's next review; rule 11 and Kong's check 4 now say it. A test that landed under the old wording and is now in the wrong kind is moved when it is seen, and blocks nothing.
+  6. R-23 stands: a test that cannot pass on a busy machine is in the wrong group, and it is moved.
+- Reason: a change's zone unit tests prove that its own files are done. Its zone integration tests check how it works with the rest of the zone, which is where blind spots and gaps in the blast radius show up. Repo integration tests check the seams between zones. Because each level has proved itself before the work reaches the next, no kind reruns the one below it. Creator's paraphrase caused the morning's disagreements (#10207).
+- Not chosen: the 08:39 wording quoted in the question; three kinds, with a zone's own integration tests and the tests between zones as one kind (Bob: "A ZIT and a RIT are not the same thing").
+
+## R-26. The designer decides what Done is and drives the team to it; when it is met, Bob tests (Bob, 2026-11-14, in chat)
+- Question: Bob asked whether any questions were open, and was offered the after-parity list. What does he want brought to him, and when?
+- Answer: Bob, in his words: "nope I just want you to decide what done looks like and drive towards completion so we can test what you have created".
+  1. The designer defines Done and drives to it. The definition is S-148 (team/settled.md): seven checks on one counted run as shipped. Its detail is in design/Designer-Tessera/ledger/reports/done-2026-11-14.md.
+  2. When Done is met, Bob tests what the team has built. That changes R-11 in one point: the first thing that goes to Bob is Tessera to test, at Done as S-148 defines it. The rest of R-11 stands, and the after-parity list waits for that point.
+  3. Replacement is unchanged: MISSION :50 replaces the fork when all three of its measures pass. Bob's test is S-148's addition before that point, and the MISSION wording for it is on the after-parity list (S-148, Gap).
+- Reason: Bob's judgment is worth most once there is a working program to judge (R-11's own reason). He wants that program to test, and not more questions on the way to it.
+- Not chosen: bringing the after-parity list to Bob now (he declined it).

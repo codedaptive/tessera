@@ -1,6 +1,7 @@
 //! A project indexed into a real store in a temp folder: files on disk under a root, each file's extraction written
 //! as one batch (as the builder does), the pending references resolved by `resolve_store_references` over a
-//! `StoreContext`, and every stored edge read back.
+//! `StoreContext`, and every stored edge read back. A C# project file (`.csproj`, `.props`) is on disk only: the
+//! fork's index holds no node for it, and the C# rules list it from the root.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -17,9 +18,10 @@ use ::shared::FileRecord;
 use ::store::Store;
 use ::store::StoreBatch;
 
-/// What a store run left: every stored edge, and the run's counts.
+/// What a store run left: every stored edge, the nodes extraction made, and the run's counts.
 pub struct StoreIndex {
     pub edges: Vec<Edge>,
+    pub nodes: Vec<::shared::Node>,
     pub outcome: StoreResolution,
 }
 
@@ -63,10 +65,14 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
     let store =
         Store::open_writer(&dir.0.join("index").join("tessera.db")).expect("open the store");
     let mut ids: Vec<String> = Vec::new();
+    let mut nodes = Vec::new();
     for (path, content) in files {
         let full = root.join(path);
         std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");
         std::fs::write(&full, content).expect("write the file");
+        if path.ends_with(".csproj") || path.ends_with(".props") {
+            continue;
+        }
         let language = detect_language(path, Some(content), None, None);
         let mut found = extract_file(path, content, language)
             .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
@@ -77,6 +83,7 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
             r.language.get_or_insert(language);
         }
         ids.extend(found.nodes.iter().map(|n| n.id.clone()));
+        nodes.extend(found.nodes.iter().cloned());
         let files = [record(path, content, &found)];
         store
             .write_batch(&StoreBatch {
@@ -99,5 +106,5 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
         .into_iter()
         .collect();
     let edges = store.edges_out_of(&ids, &[]).expect("read the edges");
-    StoreIndex { edges, outcome }
+    StoreIndex { edges, nodes, outcome }
 }

@@ -92,7 +92,7 @@ fn tools_status_facts_leave_the_count_unknown_when_the_measure_fails() {
 }
 
 #[test]
-fn tools_status_facts_hand_the_measure_the_trusted_root_reader_and_defaults_once() {
+fn tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config_defaults_once() {
     let project = TestProject::new("status-facts-seam-inputs", &[], false);
     let opened = project.open();
     let open = &opened;

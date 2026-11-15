@@ -1,4 +1,4 @@
-//! `in_id_order`: the order `InMemoryGraph` gives a batched edge read, applied to the store's unordered result.
+//! `in_id_order`: the order `InMemoryGraph` gives a batched edge read, applied to the store's batch order.
 
 use std::collections::HashMap;
 
@@ -7,8 +7,9 @@ use ::shared::Edge;
 /// Sort `edges`, read for the ids `asked` (repeats allowed), as `InMemoryGraph` lists them: grouped by the first
 /// position of their near end in `asked`, each group in the single-id read's order: kind text, far end, line, column
 /// (a missing line or column first, as SQLite sorts NULL). The near end is the source when `outgoing`, else the
-/// target. The store promises no order for a batch (neither did the fork's SQL); sorting here keeps the algorithms'
-/// results the same on every reader, at the cost of one sort of rows already read.
+/// target. The store orders a batch by endpoint id byte-wise, then kind, then `edges.id`: neither the asked order
+/// nor the single-id read's order, so this regroups by asked position and re-sorts each group to match
+/// `InMemoryGraph`, at the cost of one sort of rows already read.
 pub(super) fn in_id_order(edges: &mut [Edge], asked: &[&str], outgoing: bool) {
     let mut rank: HashMap<&str, usize> = HashMap::with_capacity(asked.len());
     for (position, id) in asked.iter().enumerate() {
