@@ -20,6 +20,6 @@ pub struct ExactNameMemo {
     pub(super) package_objects: Mutex<Option<Arc<HashMap<String, Vec<String>>>>>,
     /// C#'s exact-name scope evidence.
     pub(crate) csharp: CsharpMemo,
-    /// Dart's exact-name scope evidence.
+    /// Dart's scope evidence.
     pub(crate) dart: DartMemo,
 }
