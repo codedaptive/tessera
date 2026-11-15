@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::index_repo_with::index_repo_with;
 use super::index_seams::IndexSeams;
-use super::{now_ms, stamp_index_build, IndexOptions, IndexProgress, IndexResult};
+use super::{now_ms, stamp_index_build, stamp_index_state, IndexOptions, IndexProgress, IndexResult};
 use ::search::SearchSink;
 use ::store::Store;
 use ::store::StoreError;
@@ -34,10 +34,13 @@ use ::store::StoreError;
 /// zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
-/// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). After them, cancelled or not,
+/// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). `INDEX_STATE_KEY` is set to
+/// "indexing" right after the git state is begun. After them, cancelled or not,
 /// `search` is rebuilt from every node the store then holds; a sidecar failure is a warning in the result. A build
+/// that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`). A build
 /// that succeeded with at least one file indexed then stamps `INDEXED_WITH_VERSION_KEY` and
-/// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got.
+/// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got. Last,
+/// `INDEX_STATE_KEY` gets how the build ended (`stamp_index_state`); a build that returns an error leaves "indexing".
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
 /// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
@@ -57,6 +60,10 @@ pub fn index_repo(
     let result = index_repo_with(root, store, &options, search, progress, cancel, IndexSeams::default())?;
     // The fork treats the stamp as advisory and never fails an index over it, so a failed write is dropped.
     stamp_index_build(&result, &mut |key, value| {
+        let _ = store.set_metadata(key, value, indexed_at);
+    });
+    // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
+    stamp_index_state(&result, &mut |key, value| {
         let _ = store.set_metadata(key, value, indexed_at);
     });
     Ok(result)
