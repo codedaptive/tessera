@@ -22,7 +22,7 @@ fn targets(g: &Graph, file: &str, caller: &str, method: &str) -> Vec<String> {
 }
 
 #[test]
-fn zit_super_glob_makes_both_storage_traits_ambiguous() {
+fn rit_super_glob_makes_both_storage_traits_ambiguous() {
     let g = Graph::index(STORAGE);
     assert_eq!(targets(&g, "src/repl.rs", "t", "row_store"), Vec::<String>::new());
 }
@@ -31,13 +31,13 @@ fn zit_super_glob_makes_both_storage_traits_ambiguous() {
 /// name-matcher.ts:10819 and :11567-11578.
 #[test]
 #[ignore = "fork bug, fix after parity: use-super glob"]
-fn zit_super_glob_only_brings_in_the_imported_storage_trait() {
+fn rit_super_glob_only_brings_in_the_imported_storage_trait() {
     let g = Graph::index(STORAGE);
     assert_eq!(targets(&g, "src/repl.rs", "t", "row_store"), ["src/mem.rs@4"]);
 }
 
 #[test]
-fn zit_outside_trait_impl_beats_unimported_project_trait() {
+fn rit_outside_trait_impl_beats_unimported_project_trait() {
     let g = Graph::index(&[
         ("Cargo.toml", MANIFEST),
         ("src/lib.rs", "mod owner;\nmod traits;\nmod caller;\n"),
@@ -49,7 +49,7 @@ fn zit_outside_trait_impl_beats_unimported_project_trait() {
 }
 
 #[test]
-fn zit_ambiguous_impls_do_not_call_a_trait_default() {
+fn rit_ambiguous_impls_do_not_call_a_trait_default() {
     let g = Graph::index(&[
         ("Cargo.toml", MANIFEST),
         ("src/lib.rs", "mod owner;\nmod traits;\nmod caller;\n"),
