@@ -450,7 +450,12 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`).
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
    `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
-   failed write is ignored, and a sync never stamps. The
+   failed write is ignored, and a sync never stamps. The same build sets `index_state` to "indexing" before it
+   extracts and to how it ended after (`stamp_index_state`; a build that returns an error first leaves "indexing"),
+   and a successful one stamps the three framework keys (`stamp_indexed_frameworks`). A sync follows the frameworks
+   (`follow_sync_frameworks`), and a successful full sync that finds the stored state still "indexing", the marker a
+   killed full index leaves, sets it to "complete" (`close_index_state`, `run_sync.rs`; the fork closes it after any
+   full reconcile, `src/index.ts`:1863-1868). The
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
