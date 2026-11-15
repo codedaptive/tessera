@@ -27,7 +27,8 @@ use std::io::IsTerminal;
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
-/// its lock file; each accepts `-h` or `--help` for command help. `version` prints the version; `-v` and `-version`
+/// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast` and `suspects` are the CLI forms of
+/// those tools. `version` prints the version; `-v` and `-version`
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
 /// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
@@ -41,7 +42,7 @@ pub fn run(args: Vec<String>) -> i32 {
         eprintln!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
 botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path] \
-| {PROGRAM_NAME} node|files|callers|callees|impact [args]"
+| {PROGRAM_NAME} node|files|callers|callees|impact|grep|blast|suspects [args]"
         );
         return 1;
     };
