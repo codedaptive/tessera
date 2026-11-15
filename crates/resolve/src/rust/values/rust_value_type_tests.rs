@@ -2,8 +2,8 @@
 //! constructor call, a binding in scope, a reference, a `Box::new` (which records its wrapper), and an unwrap of a
 //! `Result` or `Option` value. A path value is a binding (one segment), `None`, a unit variant's enum or the path itself; a
 //! lowercase last segment or a SCREAMING_CASE constant has no type. A name nothing declares, and a value past the depth
-//! bound, have no type. A literal, a closure, an array, a `vec!` or `format!` is typed only when it spans the whole
-//! value, and a parenthesized value only when its first `(` closes at the end: `(f)(a, b)` has no type.
+//! bound, have no type. A literal, an array, a `vec!` or `format!` is typed only when it spans the whole
+//! value (a closure only has to start it), and a parenthesized value only when its first `(` closes at the end: `(f)(a, b)` has no type.
 
 use super::rust_value_type::rust_value_type;
 use crate::rust::scope::rust_scopes_of;
