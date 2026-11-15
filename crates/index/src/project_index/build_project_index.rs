@@ -23,10 +23,11 @@ use ::search::search::corpus::SearchWriter;
 /// this function neither takes nor releases them.
 ///
 /// `options` controls extraction, resolution and transaction size. A `files_per_batch` of 0 (as in
-/// `IndexOptions::default()`) means `COLD_BUILD_FILES_PER_BATCH` here; an explicit value is kept. An absent scan override loads `root`'s config once for this build; an
-/// explicit scan replaces it, even when empty. Progress and cancellation are forwarded unchanged. The writer uses
-/// `store_busy_timeout` and is closed on every engine outcome. A search failure degrades to warnings, not a failed
-/// build; discarding a lagging sidecar is attempted, with a warning on failure. Cancellation alone is not lag.
+/// `IndexOptions::default()`) means `COLD_BUILD_FILES_PER_BATCH` here; an explicit value is kept. An absent scan
+/// override loads `root`'s config once for this build; an explicit scan replaces it, even when empty. Progress and
+/// cancellation are forwarded unchanged. The writer uses `store_busy_timeout` and is closed on every engine outcome.
+/// A search failure degrades to warnings, not a failed build; discarding a lagging sidecar is attempted, with a
+/// warning on failure. Cancellation alone is not lag.
 /// An engine error takes precedence over a close error, with failed-discard diagnostics in the returned error.
 pub fn build_project_index(
     root: &Path,

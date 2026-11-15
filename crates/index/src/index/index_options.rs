@@ -3,10 +3,10 @@
 use ::source_files::ScanConfig;
 use ::repo_state::Vcs;
 
-/// The settings of one cold build. Defaults use every core but one for extraction (at least one), one file per
-/// transaction (`build_project_index`: `COLD_BUILD_FILES_PER_BATCH`), the clock read once at the start, stored
-/// references resolved over the store, and no git state recorded. A sync (`sync_repo`, `sync_paths`) takes the same
-/// settings.
+/// The settings of one cold build. Defaults use every core but one for extraction (at least one), a
+/// `files_per_batch` of 0 (one file per transaction in `index_repo` and syncs, `COLD_BUILD_FILES_PER_BATCH` in
+/// `build_project_index`), the clock read once at the start, stored references resolved over the store, and no git
+/// state recorded. A sync (`sync_repo`, `sync_paths`) takes the same settings.
 #[derive(Clone)]
 pub struct IndexOptions<'a> {
     /// Explicit discovery settings, authoritative even when empty. `None` loads `codegraph.json` at the project
@@ -17,8 +17,8 @@ pub struct IndexOptions<'a> {
     /// How many files may be extracted ahead of the writer; 0 is four per thread. Results wait in discovery order
     /// for the writer, so this bounds what a build holds in memory however slow one file is.
     pub window: usize,
-    /// File bundles per store transaction; 0 is 1 to keep write transactions short for concurrent readers
-    /// (`build_project_index` takes 0 as `COLD_BUILD_FILES_PER_BATCH`).
+    /// File bundles per store transaction. In `index_repo` and syncs 0 is 1, to keep write transactions short for
+    /// concurrent readers; `build_project_index` takes 0 as `COLD_BUILD_FILES_PER_BATCH`.
     /// `Store::write_batch` accepts several files in one transaction; a larger value trades transaction size
     /// and lock duration for fewer commits.
     pub files_per_batch: usize,
