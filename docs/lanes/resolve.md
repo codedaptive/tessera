@@ -35,7 +35,8 @@ the fuzzy last resort for Swift and Objective-C
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution"); then Swift
 function values and the own-caller gate (`resolve-swift-function-ref-and-bare-method`, FO-3) and the Go target-kind
 gate (`resolve-go-type-position-gate`, FO-10).
-Every other language and the other framework resolvers are later features (the list is at the end). Callback
+Every other language, and every framework resolver outside the default registry ("Framework resolution" below), is a
+later feature (the list is at the end). Callback
 synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`). A sync's
 refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync` calls after the sweep, through
 `refresh_step` (`crates/index/src/engine/run_sync.rs:127-129`; S-91, sync-refresh-synthesis).
@@ -76,7 +77,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
 | `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
-| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the interface-impl pass (`interface`, `synthesize_callback_edges`, `synth_passes`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and its helpers |
+| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the six ported passes of `synth_passes` (`jsx`, `sveltekit` load, `interface`, `mybatis`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and their helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -153,10 +154,10 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 
 ## Framework resolution
 
-Framework resolution is implemented for SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`). The default
-registry holds four resolvers in the fork's order (index.ts:84-88): SwiftUI, UIKit, Vapor, swift-objc-bridge. The
-bridge is `resolve-frameworks-swift-objc`; the Rust and Cargo workspace resolvers are a separate feature
-(`resolve-frameworks-rust-cargo`). Framework
+The default registry (`framework_registry_default.rs`) holds seven resolvers in the fork's discovery order
+(frameworks/index.ts:59-61, 82, 86-90): Svelte, sveltekit-router (FO-17), Rust, SwiftUI, UIKit, Vapor and
+swift-objc-bridge. A project that declares `@sveltejs/kit` now reports `sveltekit-router` among its detected framework
+names. Framework
 candidates come before ordinary import and name competition. Authoritative entry paths and the existing outer gates
 (Go target kind, Swift visibility, generic parameters, Rust scope) still apply.
 
@@ -289,8 +290,9 @@ to both products, it brings its guards.
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
   `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
   does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
-- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); only the
-  interface-impl pass is ported. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
+- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); six passes are ported,
+  in the fork's merge order (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges,
+  svelteKitPageEdges and svelteKitLinkEdges (the three svelteKit passes are FO-17); the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
   stored synthesized edges and synthesis inputs in one `Store::replace_synthesized_edges` (a read error returns before
   any write). `refresh_synthesis` is the fork's `refreshSynthesis` (resolution/index.ts:3310-3325) with the fork caller's
   `synthesis_pending` gate folded in (src/index.ts:1939, :1949, `runDeferredSynthesis`), and no interval hold (`CODEGRAPH_SYNTH_MIN_INTERVAL_MS` unset is 0; a hold would be the caller's scheduling).
@@ -413,7 +415,7 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
-   (`resolve-frameworks-registry-swift` and `resolve-frameworks-swift-objc` done; `resolve-frameworks-rust-cargo`
+   (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
