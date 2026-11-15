@@ -35,7 +35,7 @@ fn a_delta_past_two_percent_but_under_the_floor_needs_none() {
 }
 
 #[test]
-fn a_delta_past_the_floor_and_two_percent_needs_one_until_compacted() {
+fn rit_a_delta_past_the_floor_and_two_percent_needs_one_until_compacted() {
     let dir = TempDir::new("needs-compact-due");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     let base = nodes("base.ts", 10);

@@ -13,7 +13,7 @@ fn requirements(source: &str) -> BTreeSet<String> {
 }
 
 #[test]
-fn every_requirement_kind_is_named() {
+fn rit_every_requirement_kind_is_named() {
     let found = requirements(
         "protocol P {\n    func run(x: Int)\n    init(seed: Int)\n    var count: Int { get set }\n    subscript(i: Int) -> Int { get }\n}\n",
     );
@@ -22,12 +22,12 @@ fn every_requirement_kind_is_named() {
 }
 
 #[test]
-fn an_empty_protocol_has_no_requirements() {
+fn rit_an_empty_protocol_has_no_requirements() {
     assert!(requirements("protocol Empty {}\n").is_empty());
 }
 
 #[test]
-fn associated_types_are_not_requirements() {
+fn rit_associated_types_are_not_requirements() {
     let found = requirements("protocol Box {\n    associatedtype Item\n    func open()\n}\n");
     assert_eq!(found, BTreeSet::from(["open".to_string()]));
 }

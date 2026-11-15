@@ -48,6 +48,55 @@ fn assert_cli_maps(tool: &str, id: &str, expected: &[&str]) {
 }
 
 #[test]
+fn zit_cli_only_list_contains_exactly_the_contract_routes() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/parity/cli_only.tsv");
+    let contents = std::fs::read_to_string(path).unwrap();
+    let mut rows: Vec<_> = contents.lines()
+        .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with('#'))
+        .collect();
+    rows.sort_unstable();
+    assert_eq!(rows, vec![
+        "affected\taffected",
+        "cli-explore\texplore",
+        "context\tcontext",
+        "cycles\tcycles",
+        "implementations\timplementations",
+    ]);
+}
+
+#[test]
+fn zit_cli_only_route_maps_query_rows_and_rejects_other_tools() {
+    let module = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/parity/tool/tessera_args.mjs");
+    let rows = json!([
+        ["cli-explore", query_row("cli-explore", "codex-memory-file")],
+        ["context", query_row("context", "outbox-insert")],
+        ["affected", query_row("affected", "outbox-store-depth1")],
+        ["implementations", query_row("implementations", "embedding-provider")],
+        ["cycles", query_row("cycles", "repo")],
+        ["search", query_row("search", "memory-store")],
+    ]);
+    let script = format!(
+        "import {{ cliOnlyRoute }} from {}; console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([tool, tokens]) => cliOnlyRoute(tool, tokens))));",
+        serde_json::to_string(module.to_str().unwrap()).unwrap(),
+    );
+    let output = std::process::Command::new("node")
+        .args(["--input-type=module", "-e", &script, &rows.to_string()])
+        .output().unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let actual: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(actual, json!([
+        {"cli": ["explore", "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift", "--max-files", "1"]},
+        {"cli": ["context", "how does the outbox store insert entries"]},
+        {"cli": ["affected", "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift", "-d", "1"]},
+        {"cli": ["implementations", "EmbeddingProvider"]},
+        {"cli": ["cycles"]},
+        null,
+    ]));
+}
+
+#[test]
 fn search_json_row_maps_to_raw_query_cli() {
     assert_cli_maps("search", "memory-store-json", &["query", "MemoryStore", "-l", "5", "-j"]);
 }
@@ -191,6 +240,13 @@ fn blast_rows_map_to_fork_mcp_arguments() {
     assert_maps("blast", "near-base-json", json!({"base": "c4374d046", "format": "json"}));
     assert_maps("blast", "base-markdown", json!({"base": "df3fc8295", "format": "markdown"}));
     assert_maps("blast", "last-commit", json!({}));
+}
+
+#[test]
+fn zit_orphans_rows_map_to_fork_mcp_arguments() {
+    assert_maps("orphans", "base", json!({"base": "df3fc8295"}));
+    assert_maps("orphans", "base-json", json!({"base": "df3fc8295", "format": "json"}));
+    assert_maps("orphans", "older-base", json!({"base": "327bdf570"}));
 }
 
 /// Each `--fresh` row reaches MCP as its plain row's arguments with `fresh: true` (parity-route-served-2, contract 1).

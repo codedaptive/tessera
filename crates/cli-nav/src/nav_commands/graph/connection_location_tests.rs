@@ -12,13 +12,13 @@ fn edge(line: u32) -> Edge {
 }
 
 #[test]
-fn callers_use_sorted_sites_and_cap_at_ten() {
+fn rit_callers_use_sorted_sites_and_cap_at_ten() {
     let edges: Vec<Edge> = (1..=12).rev().map(edge).collect();
     assert_eq!(connection_location("callers", &edges, &node(99)), ":1, 2, 3, 4, 5, 6, 7, 8, 9, 10, +2 more");
 }
 
 #[test]
-fn callers_fall_back_to_nonzero_declaration() {
+fn rit_callers_fall_back_to_nonzero_declaration() {
     assert_eq!(connection_location("callers", &[edge(0)], &node(7)), ":7");
     assert_eq!(connection_location("callers", &[], &node(0)), "");
 }

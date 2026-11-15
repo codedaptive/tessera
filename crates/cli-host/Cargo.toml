@@ -7,20 +7,25 @@ publish.workspace = true
 [dependencies]
 builder-process = { path = "../builder-process" }
 cli-support = { path = "../cli-support" }
+graph = { path = "../graph" }
 host-lock = { path = "../host-lock" }
+regex.workspace = true
 repo-state = { path = "../repo-state" }
+search = { path = "../search" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
+tool-explore = { path = "../tool-explore" }
 tool-grep = { path = "../tool-grep" }
 tool-suspects = { path = "../tool-suspects" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 cli-support = { path = "../cli-support", features = ["test-support"] }
+index = { path = "../index" }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 server-host = { path = "../server-host", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

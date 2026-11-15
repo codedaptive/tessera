@@ -93,7 +93,7 @@ impl Session {
 
 // slow: under machine load, waiting for the exiting builder to remove builder.pid can exceed 5 s.
 #[test]
-fn a_direct_session_answers_status_and_files_from_the_index_with_the_builder_running() {
+fn rit_a_direct_session_answers_status_and_files_from_the_index_with_the_builder_running() {
     // Hang guard under machine load, not a shutdown-time bound under test.
     const BUILDER_EXIT_HANG_GUARD: Duration = Duration::from_secs(60);
 
@@ -139,7 +139,7 @@ fn a_direct_session_answers_status_and_files_from_the_index_with_the_builder_run
 }
 
 #[test]
-fn maintenance_record_is_absent_from_real_tool_answers() {
+fn rit_maintenance_record_is_absent_from_real_tool_answers() {
     // A hang guard only: the session should answer without waiting for a timer.
     let (done, completed) = std::sync::mpsc::channel();
     let worker = std::thread::spawn(move || {
@@ -194,7 +194,7 @@ fn maintenance_record_is_absent_from_real_tool_answers() {
 }
 
 #[test]
-fn without_a_builder_a_direct_session_still_answers_from_the_index() {
+fn rit_without_a_builder_a_direct_session_still_answers_from_the_index() {
     let tmp = TempDir::new("serve-real-nobuilder");
     let repo = indexed_repo(&tmp.path.join("repo"));
     let env = ServeEnv {

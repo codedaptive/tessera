@@ -2,7 +2,7 @@ use super::test_project::project;
 use super::{release_writer_lock, try_acquire_writer_lock, WRITER_LOCK_FILE};
 
 #[test]
-fn releases_only_its_own_lock() {
+fn rit_releases_only_its_own_lock() {
     let (_tmp, root) = project("release", "p");
     let pid_file = root.join(".codegraph/writer.pid");
     std::fs::write(&pid_file, "{\"pid\": 1, \"mode\": \"builder\"}").unwrap();

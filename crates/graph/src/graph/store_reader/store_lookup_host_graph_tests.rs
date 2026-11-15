@@ -9,7 +9,7 @@ use super::store_lookup_host::StoreLookupHost;
 use super::test_index::TestIndex;
 
 #[test]
-fn reads_the_same_index() {
+fn rit_reads_the_same_index() {
     let index = TestIndex::new("host-graph", &[t_node("A", NodeKind::Function)], &[], &[]);
     let host = StoreLookupHost::open(&index.folder().join("tessera.db"), SearchOptions::default())
         .unwrap();

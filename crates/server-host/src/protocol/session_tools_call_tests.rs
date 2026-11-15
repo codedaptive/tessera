@@ -232,7 +232,7 @@ fn builder_session(
 }
 
 #[test]
-fn the_builder_is_asked_to_ensure_the_resolved_path_before_a_tool_runs_and_only_then() {
+fn rit_the_builder_is_asked_to_ensure_the_resolved_path_before_a_tool_runs_and_only_then() {
     let tmp = TempDir::new("call-builder");
     let repo = init_repo(&tmp.join("repo"));
     let builder = Arc::new(RecordingBuilder::default());
@@ -303,7 +303,7 @@ fn fresh_sync_session(root: &std::path::Path, builder: Option<Arc<FreshSyncBuild
 }
 
 #[test]
-fn fresh_sync_dispatched_tool_can_sync_through_the_engines_builder() {
+fn zit_fresh_sync_dispatched_tool_can_sync_through_the_engines_builder() {
     let tmp = TempDir::new("fresh-sync-dispatch");
     let root = std::fs::canonicalize(&tmp.path).unwrap();
     let builder = Arc::new(FreshSyncBuilder { roots: std::sync::Mutex::new(Vec::new()) });

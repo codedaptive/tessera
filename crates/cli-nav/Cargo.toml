@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 cli-support = { path = "../cli-support" }
+globset = "0.4"
 graph = { path = "../graph" }
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
@@ -17,6 +18,7 @@ server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
+tool-explore = { path = "../tool-explore" }
 tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
 tool-support = { path = "../tool-support" }

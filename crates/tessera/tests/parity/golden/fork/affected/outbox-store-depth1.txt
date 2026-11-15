@@ -1,0 +1,21 @@
+
+Affected test files (16):
+
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/CVK_ICLOUD_P4M5_PerfTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/ColumnHLCCoalescingTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/CrashRecoveryTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/EncryptedValuesPushWiringTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/FieldLevelLWWFullWidthOrderingMoneyTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/Harness/SlotFencingScenarios.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/Harness/TwoEstateFixture.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/LocalWriteColumnHLCGateTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/OutboxStoreTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/PushResultsTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/RowKeyDeterminismOrderingMoneyTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/SkewIntegrationTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/SlotRegistryTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/TombstonePayloadRetentionTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/TwoDeviceKillRestoreTests.swift
+  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationTombstoneRetentionTests.swift
+
+--- exit 0 ---

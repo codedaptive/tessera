@@ -10,7 +10,7 @@ use super::test_project::TestProject;
 use super::with_indexed_project::with_indexed_project;
 
 #[test]
-fn finds_each_opened_project_from_its_own_handle() {
+fn rit_finds_each_opened_project_from_its_own_handle() {
     let first = TestProject::new("seam-a", &[("a.rs", Language::Rust, 1)], false);
     let second = TestProject::new("seam-b", &[("b.rs", Language::Rust, 3)], false);
     let a = open_indexed_project(first.root()).unwrap();
@@ -41,7 +41,7 @@ fn another_openers_handle_is_not_an_indexed_project() {
 }
 
 #[test]
-fn the_seam_keeps_no_reference_to_a_project() {
+fn rit_the_seam_keeps_no_reference_to_a_project() {
     let project = TestProject::new("seam-drop", &[("a.rs", Language::Rust, 1)], false);
     let handle = open_indexed_project(project.root()).unwrap();
     let weak = Arc::downgrade(&handle);
