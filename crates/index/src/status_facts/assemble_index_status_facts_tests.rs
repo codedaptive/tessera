@@ -14,7 +14,7 @@ fn empty_inputs<'a>(files: &'a [FileRecord]) -> StatusFactsInputs<'a> {
 }
 
 #[test]
-fn empty_store_has_no_facts_or_reindex_recommendation() {
+fn zut_empty_store_has_no_facts_or_reindex_recommendation() {
     // fork index.ts:1097-1117, 2184-2215, 2992-3013; codegraph.ts:1253,1322
     let facts = assemble_index_status_facts(&empty_inputs(&[]), 28, || panic!("not detected"));
     assert_eq!(facts.state, None);
@@ -27,7 +27,7 @@ fn empty_store_has_no_facts_or_reindex_recommendation() {
 }
 
 #[test]
-fn build_stamps_read_back() {
+fn zut_build_stamps_read_back() {
     // fork index.ts:2197-2202
     let mut inputs = empty_inputs(&[]);
     inputs.indexed_with_version = Some(" 1.2.3-custom ");
@@ -38,7 +38,7 @@ fn build_stamps_read_back() {
 }
 
 #[test]
-fn stale_index_recommends_reindex_without_framework_changes() {
+fn zut_stale_index_recommends_reindex_without_framework_changes() {
     // fork index.ts:2211-2215; codegraph.ts:1253,1322
     let mut inputs = empty_inputs(&[]);
     inputs.last_indexed_at = Some(1);
@@ -50,7 +50,7 @@ fn stale_index_recommends_reindex_without_framework_changes() {
 }
 
 #[test]
-fn framework_change_recommends_reindex_when_stamp_is_current() {
+fn zut_framework_change_recommends_reindex_when_stamp_is_current() {
     // fork index.ts:1097-1117, 2211-2215; codegraph.ts:1253,1322
     let mut inputs = empty_inputs(&[]);
     inputs.last_indexed_at = Some(1);
@@ -65,7 +65,7 @@ fn framework_change_recommends_reindex_when_stamp_is_current() {
 }
 
 #[test]
-fn state_is_parsed() {
+fn zut_state_is_parsed() {
     // fork index.ts:2184-2189
     let mut inputs = empty_inputs(&[]);
     inputs.index_state = Some("partial");
@@ -74,7 +74,7 @@ fn state_is_parsed() {
 }
 
 #[test]
-fn health_is_filled_from_files() {
+fn zut_health_is_filled_from_files() {
     // fork index.ts:2992-3013, queries.ts:4426
     let files = [FileRecord {
         path: "missing.rs".into(), content_hash: "hash".into(), language: Language::Rust,
