@@ -3,9 +3,10 @@
 //! `indexed_repo`), opens it as the tools do and asks the graph for its groups of mutually importing files. Each is
 //! a `rit_` (rule 11, S-155): it runs the sync, extract, resolve and store lanes' code for real under the tools' query.
 //! The cases and their fixtures are the fork's (4fdda779 `__tests__/file-cycles.test.ts`, `__tests__/cli-cycles.test.ts`).
-//! Where the fork expects no group although the files reach each other, the test first shows the edges that join the
-//! two files both ways, so an answer that counted any edge but `imports` would fail it (the test fake; not the Next
-//! pages, which this index does not join yet).
+//! For the test fake, where the fork expects no group although the files reach each other, the test first shows the
+//! edges that join the two files both ways, so an answer that counted any edge but `imports` would fail it. The Next
+//! pages (this index does not join them yet) and the Go package (the fork shows no edges either,
+//! file-cycles.test.ts:138-144) check the answer only.
 
 use std::collections::BTreeSet;
 
@@ -95,10 +96,11 @@ fn rit_an_interface_call_reaching_a_test_fake_is_not_an_import() {
     assert_eq!(found, Vec::<Vec<String>>::new());
 }
 
-// The fork also shows the pages' `<Link href>` edges both ways first. Resolve has no Next.js router yet
-// (crates/resolve/src/frameworks has none), so this index joins the two pages by no edge and only the answer is checked.
+// The fork also shows the pages' `<Link href>` edges both ways first (file-cycles.test.ts:118-137). Resolve has no
+// Next.js router yet (crates/resolve/src/frameworks has none), so this index joins the two pages by no edge and only the
+// answer is checked: this test cannot yet tell a link counted as an import from no link at all.
 #[test]
-fn rit_two_next_pages_linking_to_each_other_are_not_an_import() {
+fn rit_two_next_pages_linking_to_each_other_give_no_group() {
     let found = cycles(
         "cycles-next",
         &[
