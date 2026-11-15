@@ -1,0 +1,16 @@
+//! Luau's symbol metadata, fork 4fdda779 languages/luau.ts:22-35.
+
+use super::luau_is_exported::luau_is_exported;
+use super::luau_signature::luau_signature;
+use super::LuauExtractor;
+use crate::tree_sitter::MetadataHooks;
+use ::tree_sitter::Node;
+
+impl MetadataHooks for LuauExtractor {
+    fn signature(&self, node: Node, source: &str) -> Option<String> {
+        luau_signature(node, source)
+    }
+    fn is_exported(&self, node: Node, source: &str) -> Option<bool> {
+        Some(luau_is_exported(node, source))
+    }
+}

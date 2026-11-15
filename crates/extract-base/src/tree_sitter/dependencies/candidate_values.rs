@@ -29,11 +29,13 @@ pub(crate) fn candidate_values<'t>(
                         .then(|| node.named_child(0))
                         .flatten()
                 });
+            // The lhs's trailing `[\w$]+` (ASCII `\w`, as JavaScript reads it) equal to the rhs is a self-alias.
             if lhs.is_some_and(|lhs| {
                 let text = source[lhs.byte_range()].trim_end();
                 let start = text
-                    .rfind(|c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '$')
-                    .map_or(0, |i| i + 1);
+                    .char_indices()
+                    .rfind(|&(_, c)| !c.is_ascii_alphanumeric() && c != '_' && c != '$')
+                    .map_or(0, |(i, c)| i + c.len_utf8());
                 !text[start..].is_empty() && text[start..] == *source[rhs.byte_range()].trim()
             }) {
                 return vec![];
