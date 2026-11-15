@@ -1,6 +1,7 @@
 //! Sibling unit tests of `rust_receiver_text`: the receiver text of a call is the source text before the referenced method,
 //! read at the reference's own position. A chain whose root is an untyped lowercase name has no receiver text, and so does a
-//! chain whose method is not the referenced one.
+//! chain whose method is not the referenced one. A parenthesized receiver is read only when it holds a field chain or a struct literal: a range,
+//! a tuple or a bare local in parentheses has none.
 
 use super::rust_receiver_text::rust_receiver_text;
 use crate::rust::RustCx;

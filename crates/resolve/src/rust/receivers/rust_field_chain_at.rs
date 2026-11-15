@@ -11,7 +11,7 @@ use crate::rust::scopes::RustScopes;
 /// many fields it reads (`.inner`, `.0`), and whether its root writes its type. A typed root is a struct literal
 /// (`X { .. }`, `A::B { .. }`, `X::<T> { .. }`) or a parenthesised field chain (`(&self.inner)`); a bare root is one
 /// lowercase or `_` segment (a local, a parameter or `self`). None for anything else: a path's value, a call, a macro,
-/// a range, a tuple (name-matcher.ts:29716).
+/// a range, a tuple (name-matcher.ts:29708-29715).
 pub(crate) fn rust_field_chain_at(
     s: &RustScopes,
     from: usize,

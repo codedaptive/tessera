@@ -30,7 +30,7 @@ pub(super) fn args_end(s: &RustScopes, from: usize) -> Option<usize> {
 
 fn field_root(s: &RustScopes, from: usize) -> Option<(usize, bool)> {
     let b = s.code.as_bytes();
-    if b.get(from) == Some(&b'(') { // a whole field chain only (name-matcher.ts:29719-29731)
+    if b.get(from) == Some(&b'(') { // a whole field chain only (name-matcher.ts:29720-29731)
         return rust_field_chain_at(s, from, s.close.get(&from)? + 1).map(|(e, _, t)| (e, t));
     }
     let mut p = from;

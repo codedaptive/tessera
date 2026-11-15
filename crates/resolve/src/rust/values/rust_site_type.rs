@@ -74,7 +74,8 @@ pub(crate) fn rust_site_type(
 }
 
 /// The owner and declaration a variant or struct pattern's path names (fork `rustPatternDeclaration`,
-/// name-matcher.ts:12998-13018). A variant reads its owner path as a type, so `Self` is the enclosing impl's enum.
+/// name-matcher.ts:12998-13018). A variant reads its owner path as a type, so `Self` is the enclosing impl's enum, and
+/// the owner must be an enum; a one-segment path names a struct only, so a bare enum name has no type.
 fn pattern_declaration(
     path: &[String],
     at: usize,

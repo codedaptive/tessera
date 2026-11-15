@@ -1,4 +1,4 @@
-//! Hand-built inputs for rustFieldChainAt (fork name-matcher.ts:29716-29768).
+//! Hand-built inputs for `rust_field_chain_at` (fork rustFieldChainAt, name-matcher.ts:29716-29768).
 
 use super::rust_field_chain_at::rust_field_chain_at;
 use crate::rust::scopes::RustScopes;

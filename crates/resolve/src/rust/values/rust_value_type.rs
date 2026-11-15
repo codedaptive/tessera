@@ -122,7 +122,7 @@ fn constructed_type(path: &str) -> String {
 
 /// The type of a whole literal value (fork 4fdda779 name-matcher.ts:12481-12483): a string, char or byte literal,
 /// a number, a boolean, a closure or an array is `()`, nothing the project declares; a `vec!` is `Vec<_>` and a
-/// `format!` is `String`. Each must span the whole value, so `"a".to_string()` or `[1].len()` is not one. The
+/// `format!` is `String`. Each but a closure must span the whole value, so `"a".to_string()` or `[1].len()` is not one. The
 /// number class is ASCII, as the fork's JavaScript `\d` and `\w` are.
 fn literal_type(v: &str) -> Option<&'static str> {
     if rust_captures(

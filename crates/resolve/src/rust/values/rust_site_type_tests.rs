@@ -1,6 +1,8 @@
 //! Sibling unit tests of `rust_site_type`: a pattern name takes the type its pattern site declares. `Some` and `Ok` read the
 //! first argument of an `Option` or `Result`, `Err` the second of a `Result`, a tuple position its element, a struct field
-//! the declared field. An enum variant needs an enum owner, and a field the struct does not declare has no type.
+//! the declared field. An enum variant needs an enum owner, and a field the struct does not declare has no type. `Self::Variant` reads
+//! through the impl's enum, a variant's owner must be an enum even when a struct shares its name, and a one-segment
+//! pattern naming an enum has no type.
 
 use super::rust_site_type::rust_site_type;
 use crate::rust::scope::rust_scopes_of;
