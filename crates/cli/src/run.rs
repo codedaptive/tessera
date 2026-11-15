@@ -117,14 +117,11 @@ fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
 }
 
 /// Runs the hidden `prompt-hook` on stdin, or on nothing when stdin is a terminal (the fork's `isTTY` check,
-/// codegraph.ts:1701), from the working directory; one it cannot read is the error line and exit 1.
+/// codegraph.ts:1701), from the working directory. A working directory it cannot read ends it with no output and
+/// exit 0: the fork's hook exits 0 on every failure (codegraph.ts:1682-1692, :1694-1749).
 fn run_prompt_hook(args: &[String]) -> i32 {
-    let cwd = match std::env::current_dir() {
-        Ok(cwd) => cwd,
-        Err(error) => {
-            eprintln!("{} cannot read the working directory: {error}", glyphs_for_terminal().err);
-            return 1;
-        }
+    let Ok(cwd) = std::env::current_dir() else {
+        return 0;
     };
     let stdin = std::io::stdin();
     let mut input: Box<dyn std::io::Read> =
