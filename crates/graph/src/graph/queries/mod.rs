@@ -51,3 +51,9 @@ mod get_node_metrics_tests;
 mod graph_query_manager_new_tests;
 #[cfg(test)]
 mod graph_query_manager_traverser_tests;
+#[cfg(test)]
+mod tarjan_enter_tests;
+#[cfg(test)]
+mod tarjan_finish_tests;
+#[cfg(test)]
+mod tarjan_step_tests;
