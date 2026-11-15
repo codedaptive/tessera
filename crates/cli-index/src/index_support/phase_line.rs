@@ -3,7 +3,8 @@
 use ::index::{IndexPhase, IndexProgress};
 use std::io::{self, Write};
 
-/// Prints the phase's line (`Scanning files...`, `Parsing code...`, `Resolving refs...`), as the fork's plain
+/// Prints the phase's line (`Scanning files...`, `Parsing code...`, `Resolving refs...`,
+/// `Linking dynamic dispatch...`), as the fork's plain
 /// progress does, when `p` reports a phase other than `last`, and records that phase in `last`.
 pub(crate) fn phase_line(last: &mut Option<IndexPhase>, p: &IndexProgress, out: &mut dyn Write) -> io::Result<()> {
     // Tessera reports Storing on each batch flush, between Parsing reports; the fork's cold build reports no
