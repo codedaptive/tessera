@@ -48,7 +48,7 @@ fn only_project_members() -> &'static Graph {
 }
 
 #[test]
-fn a_std_value_s_sorted_is_never_a_project_types() {
+fn rit_a_std_value_s_sorted_is_never_a_project_types() {
     let g = only_project_members();
     for caller in [
         "localTyped",
@@ -68,7 +68,7 @@ fn a_std_value_s_sorted_is_never_a_project_types() {
 }
 
 #[test]
-fn an_arrays_map_filter_and_contains_are_not_a_project_types() {
+fn rit_an_arrays_map_filter_and_contains_are_not_a_project_types() {
     let g = only_project_members();
     for caller in ["arrayMap", "arrayFilter", "arrayContains"] {
         let targets = g.call_targets(CALLERS, caller);
@@ -80,7 +80,7 @@ fn an_arrays_map_filter_and_contains_are_not_a_project_types() {
 }
 
 #[test]
-fn a_project_typed_locals_std_named_call_still_reaches_its_member() {
+fn rit_a_project_typed_locals_std_named_call_still_reaches_its_member() {
     let g = only_project_members();
     assert!(g
         .call_targets(DEFS, "useHeapLocal")
@@ -117,7 +117,7 @@ fn with_free_and_project_sorted() -> &'static Graph {
 }
 
 #[test]
-fn a_bare_sorted_still_reaches_the_free_function_and_a_std_values_reaches_none() {
+fn rit_a_bare_sorted_still_reaches_the_free_function_and_a_std_values_reaches_none() {
     let g = with_free_and_project_sorted();
     assert!(g
         .call_targets(CALLERS, "genuineFree")
@@ -133,7 +133,7 @@ fn a_bare_sorted_still_reaches_the_free_function_and_a_std_values_reaches_none()
 }
 
 #[test]
-fn a_project_typed_parameters_sorted_still_reaches_its_member() {
+fn rit_a_project_typed_parameters_sorted_still_reaches_its_member() {
     let g = with_free_and_project_sorted();
     assert!(g
         .call_targets(CALLERS, "genuineProject")

@@ -28,7 +28,7 @@ fn list_lines(text: &str) -> Vec<&str> {
 }
 
 #[test]
-fn search_lists_the_hits_in_the_node_searchs_order() {
+fn rit_search_lists_the_hits_in_the_node_searchs_order() {
     // The query of golden search/memory-store.txt (`query MemoryStore -l 10`).
     let repo = repo("nav-search");
     let text = repo.text("codegraph_search", json!({"query": "area", "limit": 10}));
@@ -52,7 +52,7 @@ fn search_lists_the_hits_in_the_node_searchs_order() {
 }
 
 #[test]
-fn search_by_kind_keeps_that_kind() {
+fn rit_search_by_kind_keeps_that_kind() {
     // The query of golden search/insert-entry-methods.txt (`query insertEntry -k method`).
     let repo = repo("nav-search-kind");
     let text = repo.text(
@@ -68,7 +68,7 @@ fn search_by_kind_keeps_that_kind() {
 }
 
 #[test]
-fn callers_list_the_calling_functions() {
+fn rit_callers_list_the_calling_functions() {
     // The query of golden callers/insert-entry.txt (`callers insertEntry -l 10`).
     let repo = repo("nav-callers");
     let text = repo.text(
@@ -96,7 +96,7 @@ fn callers_list_the_calling_functions() {
 }
 
 #[test]
-fn callers_of_a_shared_name_are_per_definition_and_file_narrows() {
+fn rit_callers_of_a_shared_name_are_per_definition_and_file_narrows() {
     // The query of golden callers/dispatch.txt (`callers dispatch -f <file>`).
     let repo = repo("nav-callers-file");
     let both = repo.text("codegraph_callers", json!({"symbol": "area"}));
@@ -117,7 +117,7 @@ fn callers_of_a_shared_name_are_per_definition_and_file_narrows() {
 }
 
 #[test]
-fn callees_list_what_the_symbol_calls() {
+fn rit_callees_list_what_the_symbol_calls() {
     // The query of golden callees/insert-entry.txt (`callees insertEntry -l 10`).
     let repo = repo("nav-callees");
     let text = repo.text(
@@ -133,7 +133,7 @@ fn callees_list_what_the_symbol_calls() {
 }
 
 #[test]
-fn impact_groups_the_affected_symbols_by_file() {
+fn rit_impact_groups_the_affected_symbols_by_file() {
     // The query of golden impact/dispatch-depth1.txt (`impact dispatch -f <file> -d 1`).
     let repo = repo("nav-impact");
     let text = repo.text("codegraph_impact", json!({"symbol": "helper", "depth": 1}));
@@ -148,7 +148,7 @@ fn impact_groups_the_affected_symbols_by_file() {
 }
 
 #[test]
-fn a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
+fn rit_a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
     // No golden runs this query: the fork's findAllSymbols note (named-symbol-flow.ts), not in queries.tsv.
     let repo = repo("nav-did-you-mean");
     let text = repo.text("codegraph_callers", json!({"symbol": "helpr"}));
@@ -160,7 +160,7 @@ fn a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
 }
 
 #[test]
-fn a_missing_symbol_argument_is_the_forks_error() {
+fn rit_a_missing_symbol_argument_is_the_forks_error() {
     // No golden runs this query: the fork's validateString answer, which the CLI cannot send.
     let repo = repo("nav-refused");
     let result = repo.call("codegraph_impact", json!({}));

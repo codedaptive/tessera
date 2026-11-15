@@ -51,7 +51,7 @@ fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResu
 }
 
 #[test]
-fn tools_status_changes_render_the_added_modified_and_removed_counts_of_a_real_repo() {
+fn rit_tools_status_changes_render_the_added_modified_and_removed_counts_of_a_real_repo() {
     let repo = IndexedRepo::new(
         "status-changes-counts",
         &[
@@ -74,7 +74,7 @@ fn tools_status_changes_render_the_added_modified_and_removed_counts_of_a_real_r
 }
 
 #[test]
-fn tools_status_changes_an_unchanged_indexed_repo_renders_zero_counts() {
+fn rit_tools_status_changes_an_unchanged_indexed_repo_renders_zero_counts() {
     let repo = IndexedRepo::new(
         "status-changes-unchanged",
         &[("src/keep.rs", "pub fn keep() {}\n"), ("src/other.rs", "pub fn other() {}\n")],
@@ -85,7 +85,7 @@ fn tools_status_changes_an_unchanged_indexed_repo_renders_zero_counts() {
 }
 
 #[test]
-fn tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
+fn rit_tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
     let repo = IndexedRepo::new("status-changes-empty", &[]);
     let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
@@ -94,7 +94,7 @@ fn tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
 }
 
 #[test]
-fn tools_status_changes_a_nested_project_path_measures_the_whole_index_root() {
+fn rit_tools_status_changes_a_nested_project_path_measures_the_whole_index_root() {
     let repo = IndexedRepo::new(
         "status-changes-nested",
         &[
@@ -116,7 +116,7 @@ fn tools_status_changes_a_nested_project_path_measures_the_whole_index_root() {
 }
 
 #[test]
-fn tools_status_changes_forged_arguments_cannot_redirect_the_measurement() {
+fn rit_tools_status_changes_forged_arguments_cannot_redirect_the_measurement() {
     let repo = IndexedRepo::new("status-changes-forged", &[("src/lib.rs", "pub fn lib() {}\n")]);
     let decoy = TempDir::new("status-changes-decoy");
     write(repo.root(), "src/extra.rs", "pub fn extra() {}\n");
@@ -134,7 +134,7 @@ fn tools_status_changes_forged_arguments_cannot_redirect_the_measurement() {
 }
 
 #[test]
-fn tools_status_changes_an_undecodable_file_hash_answers_the_status_with_unknown_changes() {
+fn rit_tools_status_changes_an_undecodable_file_hash_answers_the_status_with_unknown_changes() {
     let repo = IndexedRepo::new(
         "status-changes-undecodable",
         &[("src/a.rs", "pub fn a() {}\n"), ("src/b.rs", "pub fn b() {}\n")],
@@ -150,7 +150,7 @@ fn tools_status_changes_an_undecodable_file_hash_answers_the_status_with_unknown
 }
 
 #[test]
-fn tools_status_changes_an_unrelated_indexed_at_error_is_still_a_tool_failure() {
+fn rit_tools_status_changes_an_unrelated_indexed_at_error_is_still_a_tool_failure() {
     let repo = IndexedRepo::new("status-changes-indexed-at", &[("src/a.rs", "pub fn a() {}\n")]);
     let conn = Connection::open(database_path(repo.root())).unwrap();
     conn.execute("UPDATE files SET indexed_at = 'later'", []).unwrap();

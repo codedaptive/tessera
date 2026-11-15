@@ -19,3 +19,8 @@ fn storing_has_no_label() {
 fn resolving_label_is_resolving_refs() {
     assert_eq!(IndexPhase::Resolving.label(), Some("Resolving refs..."));
 }
+
+#[test]
+fn zut_linking_label_is_linking_dynamic_dispatch() {
+    assert_eq!(IndexPhase::Linking.label(), Some("Linking dynamic dispatch..."));
+}

@@ -15,7 +15,7 @@ fn repo(label: &str) -> IndexedRepo {
 }
 
 #[test]
-fn indexed_graph_keeps_recursive_and_multiple_call_sites() {
+fn rit_indexed_graph_keeps_recursive_and_multiple_call_sites() {
     let repo = repo("call-sites-evidence");
     let project = repo.project();
     let graph = project.graph();
@@ -31,7 +31,7 @@ fn indexed_graph_keeps_recursive_and_multiple_call_sites() {
 }
 
 #[test]
-fn callers_show_both_call_sites() {
+fn rit_callers_show_both_call_sites() {
     let repo = repo("call-sites-both");
     let text = repo.text("codegraph_callers", json!({"symbol":"target"}));
     assert!(text.contains("- build (function) - src/lib.rs:3, 4"), "{text}");
@@ -39,14 +39,14 @@ fn callers_show_both_call_sites() {
 }
 
 #[test]
-fn callers_cap_busy_sites_at_ten() {
+fn rit_callers_cap_busy_sites_at_ten() {
     let repo = repo("call-sites-busy");
     let text = repo.text("codegraph_callers", json!({"symbol":"target"}));
     assert!(text.contains("- busy (function) - src/lib.rs:7, 8, 9, 10, 11, 12, 13, 14, 15, 16, +20 more"), "{text}");
 }
 
 #[test]
-fn callers_include_the_recursive_call_and_two_tally_sites() {
+fn rit_callers_include_the_recursive_call_and_two_tally_sites() {
     let repo = repo("call-sites-recursive-callers");
     let text = repo.text("codegraph_callers", json!({"symbol":"factorial"}));
     assert!(text.contains("- factorial (function) - src/math.rs:2 — calls itself"), "{text}");
@@ -54,14 +54,14 @@ fn callers_include_the_recursive_call_and_two_tally_sites() {
 }
 
 #[test]
-fn callees_include_recursion_at_the_declaration() {
+fn rit_callees_include_recursion_at_the_declaration() {
     let repo = repo("call-sites-recursive-callees");
     let text = repo.text("codegraph_callees", json!({"symbol":"factorial"}));
     assert!(text.contains("- factorial (function) - src/math.rs:1 — calls itself"), "{text}");
 }
 
 #[test]
-fn node_trail_shows_callers_at_sites_with_a_three_site_cap() {
+fn rit_node_trail_shows_callers_at_sites_with_a_three_site_cap() {
     let repo = repo("call-sites-trail");
     let text = repo.text("codegraph_node", json!({"symbol":"target"}));
     let called_by = text.lines().find(|line| line.starts_with("**Called by ←**")).unwrap_or("");
@@ -70,7 +70,7 @@ fn node_trail_shows_callers_at_sites_with_a_three_site_cap() {
 }
 
 #[test]
-fn node_trail_includes_recursive_caller_but_not_recursive_callee() {
+fn rit_node_trail_includes_recursive_caller_but_not_recursive_callee() {
     let repo = repo("call-sites-trail-recursive");
     let text = repo.text("codegraph_node", json!({"symbol":"factorial"}));
     let called_by = text.lines().find(|line| line.starts_with("**Called by ←**")).unwrap_or("");

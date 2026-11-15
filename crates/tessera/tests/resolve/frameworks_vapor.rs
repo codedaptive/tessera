@@ -48,7 +48,7 @@ fn a_vapor_extraction_of_a_non_swift_file_is_empty_while_the_same_text_as_swift_
 }
 
 #[test]
-fn a_vapor_route_written_through_the_store_reads_back_its_node_reference_and_edge() {
+fn rit_a_vapor_route_written_through_the_store_reads_back_its_node_reference_and_edge() {
     // The store path as composed in `store_run`: the kernel's and the framework's batches are written, the handler
     // reference is pending before resolution, the route's one `references` edge is read back, and the reference is no
     // longer pending afterwards.

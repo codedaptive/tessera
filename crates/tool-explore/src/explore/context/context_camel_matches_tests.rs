@@ -9,7 +9,7 @@ use ::search::search::rank::SearchResult;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 #[test]
-fn camel_infix_uses_the_announced_substring_read() {
+fn rit_camel_infix_uses_the_announced_substring_read() {
     let d = context_retrieval_fixture("ctx-camel-channel");
     let mut hits = Vec::new();
     context_camel_matches(
@@ -67,7 +67,7 @@ fn score_of(hits: &[SearchResult], id: &str) -> f64 {
 }
 
 #[test]
-fn deprioritize_config_camel_infix_score_takes_the_path_penalty_before_the_multiplier() {
+fn rit_deprioritize_config_camel_infix_score_takes_the_path_penalty_before_the_multiplier() {
     let project = twin_project("camel-deprioritize", "getProfileInfoV2");
     let open = project.open();
     let symbols = ["profileInfo".to_string()];
@@ -83,7 +83,7 @@ fn deprioritize_config_camel_infix_score_takes_the_path_penalty_before_the_multi
 }
 
 #[test]
-fn deprioritize_config_compound_score_takes_the_path_penalty_once() {
+fn rit_deprioritize_config_compound_score_takes_the_path_penalty_once() {
     let project = twin_project("compound-deprioritize", "profileInfoV2");
     let open = project.open();
     let symbols = ["profile".to_string(), "profileInfo".to_string()];

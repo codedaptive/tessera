@@ -366,21 +366,21 @@ fn main() {
 ];
 
 #[test]
-fn a_hashmap_fields_get_is_no_project_method() {
+fn rit_a_hashmap_fields_get_is_no_project_method() {
     // fork :407-409 (the issue's line 72, `vis.map.get("a")`).
     let g = Graph::index(ISSUE);
     assert_eq!(g.calls_on_line("src/main.rs", 72), Vec::<String>::new());
 }
 
 #[test]
-fn j_from_i_under_use_serde_json_value_as_j_is_no_project_method() {
+fn rit_j_from_i_under_use_serde_json_value_as_j_is_no_project_method() {
     // fork :411-413 (line 77, `J::from(i)`).
     let g = Graph::index(ISSUE);
     assert_eq!(g.calls_on_line("src/main.rs", 77), Vec::<String>::new());
 }
 
 #[test]
-fn a_struct_literal_calls_its_own_types_method() {
+fn rit_a_struct_literal_calls_its_own_types_method() {
     // fork :415-418 (line 82 `Xyz { x: 1.0 }.to_val()`, line 89 `Stat { n: 0.0 }.to_val()`).
     let g = Graph::index(ISSUE);
     assert_eq!(
@@ -394,7 +394,7 @@ fn a_struct_literal_calls_its_own_types_method() {
 }
 
 #[test]
-fn keeps_what_was_already_right() {
+fn rit_keeps_what_was_already_right() {
     // fork :420-424: `names.contains` is a slice's; `o.contains` is Obj's; `Ext::get` is a qualified path.
     let g = Graph::index(ISSUE);
     assert_eq!(g.calls_on_line("src/main.rs", 63), Vec::<String>::new());
@@ -409,7 +409,7 @@ fn keeps_what_was_already_right() {
 }
 
 #[test]
-fn a_std_field_chain_is_no_project_method() {
+fn rit_a_std_field_chain_is_no_project_method() {
     // fork :427-431: `self.inner.map.get("a")` (line 56) and the std chain at line 79.
     let g = Graph::index(VARIANTS);
     assert_eq!(g.calls_on_line("src/chains.rs", 56), Vec::<String>::new());
@@ -422,7 +422,7 @@ fn a_std_field_chain_is_no_project_method() {
 }
 
 #[test]
-fn a_project_field_chain_is_that_types_method_not_a_namesake_beside_the_call() {
+fn rit_a_project_field_chain_is_that_types_method_not_a_namesake_beside_the_call() {
     // fork :433-439: `Config::port` on each chain that ends at a `Config` field.
     let g = Graph::index(VARIANTS);
     for line in [60, 64, 70, 75, 88] {
@@ -435,7 +435,7 @@ fn a_project_field_chain_is_that_types_method_not_a_namesake_beside_the_call() {
 }
 
 #[test]
-fn a_struct_literal_is_its_own_types_method_in_parentheses_too() {
+fn rit_a_struct_literal_is_its_own_types_method_in_parentheses_too() {
     // fork :442-446: `Config { port: 2 }.port()` (line 92) and `(&Config { port: 3 }).port()` (line 96).
     let g = Graph::index(VARIANTS);
     assert_eq!(
@@ -449,7 +449,7 @@ fn a_struct_literal_is_its_own_types_method_in_parentheses_too() {
 }
 
 #[test]
-fn an_enum_variant_literal_is_the_enums_method_and_self_literal_the_impl_types() {
+fn rit_an_enum_variant_literal_is_the_enums_method_and_self_literal_the_impl_types() {
     // fork :448-451: `Shape::Circle { r: 1.0 }.area()` (line 100); `Self { w: 2.0 }.area()` (line 50).
     let g = Graph::index(VARIANTS);
     assert_eq!(
@@ -463,7 +463,7 @@ fn an_enum_variant_literal_is_the_enums_method_and_self_literal_the_impl_types()
 }
 
 #[test]
-fn a_struct_literal_reaches_the_method_a_trait_it_derives_provides() {
+fn rit_a_struct_literal_reaches_the_method_a_trait_it_derives_provides() {
     // fork :453-455: `#[derive(TypedPath)]` implements the trait; its provided method is the target.
     let g = Graph::index(VARIANTS);
     assert_eq!(
@@ -473,7 +473,7 @@ fn a_struct_literal_reaches_the_method_a_trait_it_derives_provides() {
 }
 
 #[test]
-fn a_path_written_out_or_through_a_crates_alias_is_no_project_types_function() {
+fn rit_a_path_written_out_or_through_a_crates_alias_is_no_project_types_function() {
     // fork :459-462: `serde_json::Value::from` (line 5) and `json::Value::from` (line 9).
     let g = Graph::index(VARIANTS);
     assert_eq!(g.calls_on_line("src/paths.rs", 5), Vec::<String>::new());
@@ -481,7 +481,7 @@ fn a_path_written_out_or_through_a_crates_alias_is_no_project_types_function() {
 }
 
 #[test]
-fn a_use_names_or_the_path_writes_is_not_a_project_namesakes() {
+fn rit_a_use_names_or_the_path_writes_is_not_a_project_namesakes() {
     // fork :464-467: `Value::default()` through `use serde_json::Value` (13), `serde_json::Value::default()` (17).
     let g = Graph::index(VARIANTS);
     assert_eq!(g.calls_on_line("src/paths.rs", 13), Vec::<String>::new());
@@ -489,7 +489,7 @@ fn a_use_names_or_the_path_writes_is_not_a_project_namesakes() {
 }
 
 #[test]
-fn still_reaches_the_projects_own_impls_for_that_type_or_of_that_trait() {
+fn rit_still_reaches_the_projects_own_impls_for_that_type_or_of_that_trait() {
     // fork :469-473: `impl From<Fail> for PathBuf` (37), `impl Blank for serde_json::Value` (41), `impl Write for Sink` (45).
     let g = Graph::index(KEEPS);
     assert_eq!(

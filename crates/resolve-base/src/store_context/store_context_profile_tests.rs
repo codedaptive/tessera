@@ -12,7 +12,7 @@ fn a_fresh_context_has_counted_nothing() {
 }
 
 #[test]
-fn each_call_counts_the_method_and_its_reads() {
+fn rit_each_call_counts_the_method_and_its_reads() {
     let t = TempStore::new("profile-calls");
     let ctx = StoreContext::new(&t.store, t.root());
     ctx.get_nodes_by_name("a");

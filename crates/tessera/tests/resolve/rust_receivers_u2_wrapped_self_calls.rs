@@ -403,7 +403,7 @@ pub struct Path;
 ];
 
 #[test]
-fn a_call_through_self_pin_mut_self_is_the_types_own_method_taking_self_that_way() {
+fn rit_a_call_through_self_pin_mut_self_is_the_types_own_method_taking_self_that_way() {
     // fork :430-432: `self.poll_flush(cx)` (file.rs:32) is File's `poll_flush` (25), not the blanket `impl AsyncWrite for Pin<P>`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -413,7 +413,7 @@ fn a_call_through_self_pin_mut_self_is_the_types_own_method_taking_self_that_way
 }
 
 #[test]
-fn a_call_through_self_pin_mut_self_in_a_trait_body_is_the_traits_method() {
+fn rit_a_call_through_self_pin_mut_self_in_a_trait_body_is_the_traits_method() {
     // fork :434-436: `self.poll_write(cx, buf)` in the trait's own provided body (io.rs:8).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -423,7 +423,7 @@ fn a_call_through_self_pin_mut_self_in_a_trait_body_is_the_traits_method() {
 }
 
 #[test]
-fn a_call_through_self_pin_mut_self_is_the_impl_blocks_own_method_when_one_type_has_several_impls()
+fn rit_a_call_through_self_pin_mut_self_is_the_impl_blocks_own_method_when_one_type_has_several_impls()
 {
     // fork :438-441: `Cursor<Vec<u8>>`'s impl (cursor.rs:9 -> 13) and `Cursor<Box<[u8]>>`'s (20 -> 24).
     let g = Graph::index(FILES);
@@ -438,7 +438,7 @@ fn a_call_through_self_pin_mut_self_is_the_impl_blocks_own_method_when_one_type_
 }
 
 #[test]
-fn a_call_through_self_pin_mut_self_is_pins_own_method_before_the_types_namesake() {
+fn rit_a_call_through_self_pin_mut_self_is_pins_own_method_before_the_types_namesake() {
     // fork :443-445: `self.get_mut()` (file.rs:27) is `Pin::get_mut`, not File's inherent `get_mut` (line 11).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -448,7 +448,7 @@ fn a_call_through_self_pin_mut_self_is_pins_own_method_before_the_types_namesake
 }
 
 #[test]
-fn a_call_through_self_pin_mut_self_reaches_the_types_other_methods_through_it() {
+fn rit_a_call_through_self_pin_mut_self_reaches_the_types_other_methods_through_it() {
     // fork :447-449: `self.complete()` (file.rs:26) reaches File's own private `complete` (15).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -458,7 +458,7 @@ fn a_call_through_self_pin_mut_self_reaches_the_types_other_methods_through_it()
 }
 
 #[test]
-fn a_call_on_a_value_declared_pin_mut_t_is_the_bounds_method_never_a_blanket_impls_self_pin_mut() {
+fn rit_a_call_on_a_value_declared_pin_mut_t_is_the_bounds_method_never_a_blanket_impls_self_pin_mut() {
     // fork :452-455: `read.poll_read(cx, buf)` (copy.rs:8) is `AsyncRead::poll_read` (io.rs:16).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -468,7 +468,7 @@ fn a_call_on_a_value_declared_pin_mut_t_is_the_bounds_method_never_a_blanket_imp
 }
 
 #[test]
-fn a_call_on_a_pinned_value_keeps_a_blanket_impls_ref_method_which_pin_answers_first() {
+fn rit_a_call_on_a_pinned_value_keeps_a_blanket_impls_ref_method_which_pin_answers_first() {
     // fork :457-459: `io.is_write_vectored()` (copy.rs:12) is `Pin`'s blanket `&self` method (io.rs:32).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -478,7 +478,7 @@ fn a_call_on_a_pinned_value_keeps_a_blanket_impls_ref_method_which_pin_answers_f
 }
 
 #[test]
-fn a_call_on_a_pinned_value_is_the_pinned_types_own_method() {
+fn rit_a_call_on_a_pinned_value_is_the_pinned_types_own_method() {
     // fork :461-465: `file.poll_flush(cx)` (copy.rs:16), `sleep.deadline()` (sleep.rs:14), `sleep.reset()` (15).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -496,7 +496,7 @@ fn a_call_on_a_pinned_value_is_the_pinned_types_own_method() {
 }
 
 #[test]
-fn a_call_through_self_rc_self_or_self_box_self_is_the_types_own_method() {
+fn rit_a_call_through_self_rc_self_or_self_box_self_is_the_types_own_method() {
     // fork :469-472: `self.in_scope()` (runtime.rs:17) and `self.into_route()` through `Box<Self>` (29).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -510,7 +510,7 @@ fn a_call_through_self_rc_self_or_self_box_self_is_the_types_own_method() {
 }
 
 #[test]
-fn a_call_through_self_rc_self_is_the_wrappers_own_clone_not_the_types() {
+fn rit_a_call_through_self_rc_self_is_the_wrappers_own_clone_not_the_types() {
     // fork :474-476: `self.clone()` on `Rc<Self>` (runtime.rs:16) is `Rc`'s clone, not `Runtime`'s `impl Clone`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -520,7 +520,7 @@ fn a_call_through_self_rc_self_is_the_wrappers_own_clone_not_the_types() {
 }
 
 #[test]
-fn a_call_of_what_a_field_holds_is_no_method_and_a_call_of_the_method_is_its_type_s() {
+fn rit_a_call_of_what_a_field_holds_is_no_method_and_a_call_of_the_method_is_its_type_s() {
     // fork :478-481: `(self.into_route)(state)` (erased.rs:7) is a field's call, no method; `self.into_route(state)` (11).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -534,7 +534,7 @@ fn a_call_of_what_a_field_holds_is_no_method_and_a_call_of_the_method_is_its_typ
 }
 
 #[test]
-fn a_trait_impl_calling_its_own_name_on_self_hands_the_call_to_the_types_inherent_method() {
+fn rit_a_trait_impl_calling_its_own_name_on_self_hands_the_call_to_the_types_inherent_method() {
     // fork :484-487: `self.len()` in `impl Measure for Grid` (measure.rs:9) reaches Grid's inherent `len` (grid.rs:6).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -544,7 +544,7 @@ fn a_trait_impl_calling_its_own_name_on_self_hands_the_call_to_the_types_inheren
 }
 
 #[test]
-fn a_trait_impl_calling_its_own_name_links_nothing_for_a_type_from_outside_the_project() {
+fn rit_a_trait_impl_calling_its_own_name_links_nothing_for_a_type_from_outside_the_project() {
     // fork :489-491: `self.wake()` in `impl WakerRef for Waker` (waker.rs:9): std's `Waker` has no project method.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -554,7 +554,7 @@ fn a_trait_impl_calling_its_own_name_links_nothing_for_a_type_from_outside_the_p
 }
 
 #[test]
-fn a_trait_impl_calling_its_own_name_calls_itself_again_where_the_type_has_no_such_method() {
+fn rit_a_trait_impl_calling_its_own_name_calls_itself_again_where_the_type_has_no_such_method() {
     // fork :493-495: `self.poll(cx)` in `impl Future for Tester` (tester.rs:17) is `Tester::poll` (12) again.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -564,7 +564,7 @@ fn a_trait_impl_calling_its_own_name_calls_itself_again_where_the_type_has_no_su
 }
 
 #[test]
-fn std_inherent_arc_from_raw_stays_with_std_with_a_project_trait_in_scope() {
+fn rit_std_inherent_arc_from_raw_stays_with_std_with_a_project_trait_in_scope() {
     // fork :499-502: `Arc::from_raw` (net.rs:12, wake.rs:8) is std's inherent function, not `impl Link for Arc<..>`'s.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -578,7 +578,7 @@ fn std_inherent_arc_from_raw_stays_with_std_with_a_project_trait_in_scope() {
 }
 
 #[test]
-fn a_project_types_inherent_method_is_taken_over_its_trait_impls() {
+fn rit_a_project_types_inherent_method_is_taken_over_its_trait_impls() {
     // fork :504-507: `self.len()` in `Shape::area` for Grid (shape.rs:14) and `grid.len()` (19) are Grid's inherent `len`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -592,7 +592,7 @@ fn a_project_types_inherent_method_is_taken_over_its_trait_impls() {
 }
 
 #[test]
-fn a_rust_method_called_on_a_tuple_is_no_named_types() {
+fn rit_a_rust_method_called_on_a_tuple_is_no_named_types() {
     // fork :510-513: `(self.ip, self.port).serialize(out)` (ser.rs:18) is a tuple's, not `impl Serialize for Path`.
     let g = Graph::index(FILES);
     assert_eq!(

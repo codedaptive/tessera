@@ -1,9 +1,11 @@
 //! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call`, `codegraph/releaseProject` and the probes), and the tool registry tool implementations plug into through `Tool`.
+//! `tools/call`, `codegraph/releaseProject`, `codegraph/indexWrite` and the probes), and the tool registry tool
+//! implementations plug into through `Tool`.
 
 pub mod building_note;
 mod error_code;
 pub mod error_reply;
+mod error_reply_named;
 mod fresh_sync;
 mod fresh_sync_error;
 pub mod insert_bounded;
@@ -39,6 +41,7 @@ pub use tool_content::ToolContent;
 pub use tool_registry::ToolRegistry;
 pub use tool_result::ToolResult;
 pub use error_reply::error_reply;
+pub use error_reply_named::error_reply_named;
 pub use result_reply::result_reply;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake_tool;
@@ -56,6 +59,8 @@ mod fresh_sync_error_tests;
 mod fresh_sync_tests;
 #[cfg(test)]
 mod error_reply_tests;
+#[cfg(test)]
+mod error_reply_named_tests;
 #[cfg(test)]
 mod protocol_version_tests;
 #[cfg(test)]

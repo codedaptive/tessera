@@ -66,7 +66,7 @@ fn both(label: &str) -> (TestIndex, InMemoryGraph) {
 }
 
 #[test]
-fn single_node_and_edge_reads_match_the_in_memory_reader() {
+fn rit_single_node_and_edge_reads_match_the_in_memory_reader() {
     let (index, memory) = both("single");
     let store = &index.graph;
     for id in [
@@ -94,7 +94,7 @@ fn single_node_and_edge_reads_match_the_in_memory_reader() {
 }
 
 #[test]
-fn batch_edges_come_in_the_in_memory_order() {
+fn rit_batch_edges_come_in_the_in_memory_order() {
     let (index, memory) = both("batch");
     let store = &index.graph;
     let ids: Vec<String> = [
@@ -120,7 +120,7 @@ fn batch_edges_come_in_the_in_memory_order() {
 }
 
 #[test]
-fn node_lists_files_and_counts_match_the_in_memory_reader() {
+fn rit_node_lists_files_and_counts_match_the_in_memory_reader() {
     let (index, memory) = both("lists");
     let store = &index.graph;
     for path in ["src/main.ts", "src/derived.ts", "a.cbl", "none.ts"] {
@@ -169,7 +169,7 @@ fn node_lists_files_and_counts_match_the_in_memory_reader() {
 }
 
 #[test]
-fn cobol_includes_ignore_ascii_case_in_file_order_up_to_the_limit() {
+fn rit_cobol_includes_ignore_ascii_case_in_file_order_up_to_the_limit() {
     let (index, memory) = both("cobol-includes");
     let store = &index.graph;
     for limit in [0, 2, 200] {
@@ -189,7 +189,7 @@ fn cobol_includes_ignore_ascii_case_in_file_order_up_to_the_limit() {
 }
 
 #[test]
-fn nodes_by_kind_is_every_node_of_the_kind_by_file_line_id() {
+fn rit_nodes_by_kind_is_every_node_of_the_kind_by_file_line_id() {
     let (index, memory) = both("by-kind");
     for kind in [K::Function, K::Method, K::Import, K::File, K::Enum] {
         assert_eq!(
@@ -203,7 +203,7 @@ fn nodes_by_kind_is_every_node_of_the_kind_by_file_line_id() {
 }
 
 #[test]
-fn cobol_files_by_stem_is_the_cobol_file_nodes_whose_lowered_name_starts_stem_dot() {
+fn rit_cobol_files_by_stem_is_the_cobol_file_nodes_whose_lowered_name_starts_stem_dot() {
     let (index, memory) = both("by-stem");
     for stem in ["custrec", "CUSTREC", "cust", "none"] {
         assert_eq!(

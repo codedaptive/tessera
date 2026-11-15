@@ -38,7 +38,7 @@ fn incoming(source: &str, target: &str) -> Edge {
 }
 
 #[test]
-fn grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
+fn rit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
     let rg = rg();
     let files = [
         ("a.ts", "needle a1\nneedle a2\nneedle a3\n"),

@@ -68,7 +68,7 @@ fn setup(label: &str) -> (SearchIndex, OracleTable, Vec<String>) {
 }
 
 #[test]
-fn fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
+fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
     // slow: about 9 s in the test profile: 136 queries at two pages each, and every run reads its candidates from the
     // store and tokenizes their five columns again (unoptimized), as `fts_candidates` must for exact bm25.
     let (mut index, table, queries) = setup("oracle-fts");

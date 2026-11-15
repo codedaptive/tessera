@@ -252,7 +252,7 @@ pub fn show(w: crate::widget::Widget) {
 ];
 
 #[test]
-fn a_local_has_the_type_a_builder_chains_last_method_returns() {
+fn rit_a_local_has_the_type_a_builder_chains_last_method_returns() {
     // fork :290-297: `server.run()` is `Server::run` (net.rs:20), not `Decoy::run` (app.rs:29) or `Other::run` (other.rs:4).
     let g = Graph::index(FILES);
     let calls = g.calls_at("src/app.rs", "start");
@@ -262,7 +262,7 @@ fn a_local_has_the_type_a_builder_chains_last_method_returns() {
 }
 
 #[test]
-fn a_local_has_the_type_that_takes_out_of_a_returned_result() {
+fn rit_a_local_has_the_type_that_takes_out_of_a_returned_result() {
     // fork :299-301: `let s = cfg.load()?;` gives `Settings`, so `s.apply()` is `Settings::apply` (net.rs:47).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -272,7 +272,7 @@ fn a_local_has_the_type_that_takes_out_of_a_returned_result() {
 }
 
 #[test]
-fn a_local_has_the_type_an_awaited_async_fn_returns() {
+fn rit_a_local_has_the_type_an_awaited_async_fn_returns() {
     // fork :303-305: `c.connect().await` is `Conn`, so `conn.send()` is `Conn::send` (net.rs:64).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -282,7 +282,7 @@ fn a_local_has_the_type_an_awaited_async_fn_returns() {
 }
 
 #[test]
-fn a_local_has_the_output_of_an_awaited_impl_future() {
+fn rit_a_local_has_the_output_of_an_awaited_impl_future() {
     // fork :307-309: `c.fetch().await` on `impl Future<Output = Conn>` is `Conn`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -292,7 +292,7 @@ fn a_local_has_the_output_of_an_awaited_impl_future() {
 }
 
 #[test]
-fn a_local_has_the_type_a_self_method_returns() {
+fn rit_a_local_has_the_type_a_self_method_returns() {
     // fork :311-313: `let st = self.state();` (`fn state(&self) -> State`), so `st.advance()` is `State::advance`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -302,7 +302,7 @@ fn a_local_has_the_type_a_self_method_returns() {
 }
 
 #[test]
-fn a_local_has_the_type_the_calls_turbofish_gives_the_methods_own_type_parameter() {
+fn rit_a_local_has_the_type_the_calls_turbofish_gives_the_methods_own_type_parameter() {
     // fork :315-322: `arg.get::<Completer>()` gives `Option<&Completer>`, so `completer.complete_at()` is
     // `Completer::complete_at` (ext.rs:8), not `Decoy::complete_at` (app.rs:32). The extractor writes the turbofish
     // call's `refName` as `arg.get::<crate::ext::Completer>`, which the strategy reads.
@@ -313,7 +313,7 @@ fn a_local_has_the_type_the_calls_turbofish_gives_the_methods_own_type_parameter
 }
 
 #[test]
-fn a_local_has_the_type_the_return_types_head_names_whatever_generic_it_carries() {
+fn rit_a_local_has_the_type_the_return_types_head_names_whatever_generic_it_carries() {
     // fork :324-327: `build<W: WriteColor>(..) -> Standard<W>`, so `printer.sink()` is `Standard::sink` (printer.rs:8).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -323,7 +323,7 @@ fn a_local_has_the_type_the_return_types_head_names_whatever_generic_it_carries(
 }
 
 #[test]
-fn a_local_has_the_receivers_own_type_where_a_trait_provided_method_returns_self() {
+fn rit_a_local_has_the_receivers_own_type_where_a_trait_provided_method_returns_self() {
     // fork :329-331: `w.configured()` (a provided `-> Self` method of `Configure`) is a `Widget`, so `w2.draw()` is
     // `Widget::draw` (widget.rs:15).
     let g = Graph::index(FILES);
@@ -334,7 +334,7 @@ fn a_local_has_the_receivers_own_type_where_a_trait_provided_method_returns_self
 }
 
 #[test]
-fn a_call_on_a_type_with_two_impls_of_one_trait_is_the_impl_whose_trait_argument_is_the_arguments_type(
+fn rit_a_call_on_a_type_with_two_impls_of_one_trait_is_the_impl_whose_trait_argument_is_the_arguments_type(
 ) {
     // fork :334-337: `codec.encode(Frame)` is the `Encoder<Frame>` impl (codec.rs:9); `encode(String::new())` the
     // `Encoder<String>` one (codec.rs:13).

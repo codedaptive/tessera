@@ -22,7 +22,7 @@ fn edge(source: &str, target: &str, tag: &str) -> Edge {
 }
 
 #[test]
-fn only_passes_enabled_by_the_indexed_file_languages_run() {
+fn rit_only_passes_enabled_by_the_indexed_file_languages_run() {
     let temp = TempStore::new("synthesis-gates");
     temp.store
         .write_batch(&StoreBatch {
@@ -63,7 +63,7 @@ fn only_passes_enabled_by_the_indexed_file_languages_run() {
 }
 
 #[test]
-fn the_first_edge_wins_within_and_between_passes_regardless_of_kind_or_line() {
+fn rit_the_first_edge_wins_within_and_between_passes_regardless_of_kind_or_line() {
     let temp = TempStore::new("synthesis-merge");
     let mut passes = [
         SynthPass {
@@ -119,7 +119,7 @@ fn the_first_edge_wins_within_and_between_passes_regardless_of_kind_or_line() {
 }
 
 #[test]
-fn the_deduplication_key_is_the_forks_literal_endpoint_join() {
+fn rit_the_deduplication_key_is_the_forks_literal_endpoint_join() {
     let temp = TempStore::new("synthesis-joined-key");
     let passes = [SynthPass {
         name: "joined",
@@ -137,7 +137,7 @@ fn the_deduplication_key_is_the_forks_literal_endpoint_join() {
 }
 
 #[test]
-fn mock_targets_accept_test_sources_and_missing_sources_but_not_production() {
+fn rit_mock_targets_accept_test_sources_and_missing_sources_but_not_production() {
     let temp = TempStore::new("synthesis-mocks");
     let mut ctx = MemoryContext::default();
     ctx.add_file("__mocks__/api.swift", "");
@@ -191,7 +191,7 @@ fn mock_targets_accept_test_sources_and_missing_sources_but_not_production() {
 }
 
 #[test]
-fn no_passes_produce_no_edges() {
+fn rit_no_passes_produce_no_edges() {
     let temp = TempStore::new("synthesis-no-passes");
     assert!(synthesize_callback_edges(
         &StoreSynthesisGraph::new(&temp.store),

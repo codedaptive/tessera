@@ -12,7 +12,7 @@ fn with_text(id: &str, name: &str, docstring: &str) -> Node {
 }
 
 #[test]
-fn a_name_the_catalog_holds_in_any_case_is_never_unseen() {
+fn rit_a_name_the_catalog_holds_in_any_case_is_never_unseen() {
     let dir = TestProject::with_rows(
         "unseen-exact",
         &[node("ParseConfig", NodeKind::Function, "src/a.rs", Language::Rust)],
@@ -25,7 +25,7 @@ fn a_name_the_catalog_holds_in_any_case_is_never_unseen() {
 }
 
 #[test]
-fn a_word_in_a_docstring_is_evidence_against_absence() {
+fn rit_a_word_in_a_docstring_is_evidence_against_absence() {
     let dir = TestProject::with_rows(
         "unseen-docstring",
         &[with_text("f1", "render", "frobnicate the widget")],
@@ -38,7 +38,7 @@ fn a_word_in_a_docstring_is_evidence_against_absence() {
 }
 
 #[test]
-fn a_member_with_no_name_or_word_evidence_is_unseen_under_its_input_form() {
+fn rit_a_member_with_no_name_or_word_evidence_is_unseen_under_its_input_form() {
     let dir = TestProject::with_rows(
         "unseen-absent",
         &[with_text("f1", "render", "loads the file")],
@@ -51,7 +51,7 @@ fn a_member_with_no_name_or_word_evidence_is_unseen_under_its_input_form() {
 }
 
 #[test]
-fn without_a_sidecar_nothing_is_claimed_absent() {
+fn rit_without_a_sidecar_nothing_is_claimed_absent() {
     let dir = TestProject::with_rows(
         "unseen-no-sidecar",
         &[with_text("f1", "render", "")],
@@ -64,7 +64,7 @@ fn without_a_sidecar_nothing_is_claimed_absent() {
 }
 
 #[test]
-fn only_sixteen_distinct_names_of_at_most_128_units_are_checked() {
+fn rit_only_sixteen_distinct_names_of_at_most_128_units_are_checked() {
     let dir = TestProject::with_rows(
         "unseen-bounds",
         &[with_text("f1", "render", "")],

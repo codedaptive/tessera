@@ -43,7 +43,7 @@ fn measured(
 }
 
 #[test]
-fn reads_the_counts_by_name_the_size_and_the_latest_indexing() {
+fn rit_reads_the_counts_by_name_the_size_and_the_latest_indexing() {
     let files = [
         ("src/a.rs", Language::Rust, 3),
         ("src/b.rs", Language::Rust, 2),
@@ -76,7 +76,7 @@ fn reads_the_counts_by_name_the_size_and_the_latest_indexing() {
 }
 
 #[test]
-fn an_empty_index_has_no_latest_time_and_no_sidecar_says_so() {
+fn rit_an_empty_index_has_no_latest_time_and_no_sidecar_says_so() {
     let project = TestProject::new("status-facts-empty", &[], false);
     let facts = read_status_facts_with_measure(&project.open(), |_, _, _| Ok(None)).unwrap();
     assert_eq!((facts.files, facts.last_indexed_ms), (0, None));
@@ -85,7 +85,7 @@ fn an_empty_index_has_no_latest_time_and_no_sidecar_says_so() {
 }
 
 #[test]
-fn tools_index_status_latest_time_is_the_largest_indexed_at_in_any_order() {
+fn rit_tools_index_status_latest_time_is_the_largest_indexed_at_in_any_order() {
     let records = three_files_indexed_at_different_times();
     let project = TestProject::with_rows("status-latest-max", &[], &[], &records, false);
     let facts = read_status_facts_with_measure(&project.open(), |_, _, _| Ok(None)).unwrap();
@@ -93,7 +93,7 @@ fn tools_index_status_latest_time_is_the_largest_indexed_at_in_any_order() {
 }
 
 #[test]
-fn tools_index_status_latest_time_is_read_when_file_records_do_not_decode() {
+fn rit_tools_index_status_latest_time_is_read_when_file_records_do_not_decode() {
     let records = three_files_indexed_at_different_times();
     let project = TestProject::with_rows("status-latest-undecodable", &[], &[], &records, false);
     let conn = Connection::open(database_path(project.root())).unwrap();
@@ -115,7 +115,7 @@ fn tools_index_status_latest_time_is_read_when_file_records_do_not_decode() {
 }
 
 #[test]
-fn tools_index_status_a_store_read_failure_is_the_store_error_text() {
+fn rit_tools_index_status_a_store_read_failure_is_the_store_error_text() {
     let record = FileRecord {
         indexed_at: 9_000,
         ..file_record("src/a.rs", Language::Rust, 1)
@@ -138,7 +138,7 @@ fn tools_index_status_a_store_read_failure_is_the_store_error_text() {
 /// On an empty index, injected `measured(0, 0, 0)` reaches `StatusFacts::changes` as counts, not unknown.
 /// The owner-backed empty-index test is in `crates/tessera/tests/tools/tool_status_changes.rs`.
 #[test]
-fn tools_status_changes_an_empty_index_keeps_an_injected_zero_measurement_in_the_facts() {
+fn rit_tools_status_changes_an_empty_index_keeps_an_injected_zero_measurement_in_the_facts() {
     let project = TestProject::new("status-changes-empty", &[], false);
     let facts =
         read_status_facts_with_measure(&project.open(), |_, _, _| measured(0, 0, 0)).unwrap();
@@ -146,7 +146,7 @@ fn tools_status_changes_an_empty_index_keeps_an_injected_zero_measurement_in_the
 }
 
 #[test]
-fn tools_status_changes_an_undecodable_file_hash_leaves_the_count_unknown_and_keeps_the_latest_time(
+fn rit_tools_status_changes_an_undecodable_file_hash_leaves_the_count_unknown_and_keeps_the_latest_time(
 ) {
     let records = three_files_indexed_at_different_times();
     let project =

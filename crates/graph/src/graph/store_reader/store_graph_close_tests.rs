@@ -5,7 +5,7 @@ use super::store_graph::StoreGraph;
 use super::test_index::TestIndex;
 
 #[test]
-fn closes_and_the_index_opens_again() {
+fn rit_closes_and_the_index_opens_again() {
     let index = TestIndex::new("close", &[t_node("A", NodeKind::Function)], &[], &[]);
     let path = index.folder().join("tessera.db");
     let second = StoreGraph::open(&path).unwrap();

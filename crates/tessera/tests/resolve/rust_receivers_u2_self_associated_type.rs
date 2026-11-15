@@ -35,7 +35,7 @@ impl<E> Deserializer for ContentDeserializer<E> {
 ];
 
 #[test]
-fn self_error_and_v_value_name_the_impls_associated_type_never_a_struct_of_that_name() {
+fn rit_self_error_and_v_value_name_the_impls_associated_type_never_a_struct_of_that_name() {
     // fork :57-64: the `references` edges made on line 14 (`fn deserialize_any`) from de.rs reach the impl's own
     // `type Error = E` (line 12) and nothing in `src/de/value.rs`.
     let g = Graph::index(FILES);

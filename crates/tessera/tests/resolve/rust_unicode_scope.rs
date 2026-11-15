@@ -5,7 +5,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn utf16_columns_reach_scoped_aliases_and_preserve_the_emitted_edge_position() {
+fn rit_utf16_columns_reach_scoped_aliases_and_preserve_the_emitted_edge_position() {
     for literal in ["Я", "🦀", "🦀Я"] {
         let caller = format!("pub fn caller() {{ let text = \"{literal}\"; {{ use crate::util::take as consume; consume(); }} }}\n");
         let g = Graph::index(&[
@@ -40,7 +40,7 @@ fn inline_graph() -> Graph {
 }
 
 #[test]
-fn utf16_node_columns_keep_inline_items_in_their_declaring_module() {
+fn rit_utf16_node_columns_keep_inline_items_in_their_declaring_module() {
     let g = inline_graph();
     let found = g.out_of(|n| n.name == "local", &[EdgeKind::References]);
     assert_eq!(found.len(), 1);
@@ -49,7 +49,7 @@ fn utf16_node_columns_keep_inline_items_in_their_declaring_module() {
 
 /// Fork f2b04c92 name-matcher.ts:9418 admits `seg === 'crate'` without checking that the root declares the item.
 #[test]
-fn fork_a_missing_crate_root_path_still_reaches_the_inline_item() {
+fn rit_fork_a_missing_crate_root_path_still_reaches_the_inline_item() {
     let g = inline_graph();
     let found = g.out_of(|n| n.name == "missing", &[EdgeKind::References]);
     assert_eq!(found.len(), 1);
@@ -58,7 +58,7 @@ fn fork_a_missing_crate_root_path_still_reaches_the_inline_item() {
 
 #[test]
 #[ignore = "fork-wrong (R-5): f2b04c92:9418 accepts crate:: without verifying the root module's item"]
-fn correct_a_missing_crate_root_path_does_not_reach_an_inline_item() {
+fn rit_correct_a_missing_crate_root_path_does_not_reach_an_inline_item() {
     let g = inline_graph();
     let targets = |name: &str| {
         g.out_of(|n| n.name == name, &[EdgeKind::References])
@@ -70,7 +70,7 @@ fn correct_a_missing_crate_root_path_does_not_reach_an_inline_item() {
 }
 
 #[test]
-fn utf16_text_before_a_call_does_not_move_local_binding_or_std_path_boundaries() {
+fn rit_utf16_text_before_a_call_does_not_move_local_binding_or_std_path_boundaries() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
         ("src/lib.rs", "pub mod util; pub mod caller; pub mod errors;\n"),

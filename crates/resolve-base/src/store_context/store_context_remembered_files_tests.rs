@@ -22,7 +22,7 @@ fn record(path: &str) -> FileRecord {
 }
 
 #[test]
-fn the_files_are_read_once_then_remembered() {
+fn rit_the_files_are_read_once_then_remembered() {
     let t = TempStore::new("remembered-files");
     let files = [record("b.ts"), record("a.ts")];
     let batch = StoreBatch { files: &files, ..StoreBatch::default() };

@@ -9,7 +9,7 @@ const INSIDE: &str = "export function targetFlow() { return 1; }\n";
 const OUTSIDE: &str = "export function targetFlow() { return 2; }\n";
 
 #[test]
-fn a_focus_that_leaves_nothing_is_the_success_sentence_that_names_the_focus() {
+fn rit_a_focus_that_leaves_nothing_is_the_success_sentence_that_names_the_focus() {
     let repo = IndexedRepo::new("explore-focus-empty", &[("src/inside/a.ts", INSIDE)]);
     let result = focused_call(&repo, &["src/none"], json!({"query":"targetFlow"}));
     assert!(!result.is_error, "{}", result.content[0].text);
@@ -26,7 +26,7 @@ fn a_focus_that_leaves_nothing_is_the_success_sentence_that_names_the_focus() {
 }
 
 #[test]
-fn scope_focus_keeps_the_session_focus() {
+fn rit_scope_focus_keeps_the_session_focus() {
     let repo = IndexedRepo::new(
         "explore-scope-focus",
         &[("src/inside/a.ts", INSIDE), ("src/outside/b.ts", OUTSIDE)],

@@ -7,7 +7,7 @@ use crate::explore::source::prove_emitted_ranges;
 use crate::explore::source::SourceView;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn name_lines_at_offsets_two_and_three_are_selected_trimmed_and_not_proven() {
+fn rit_name_lines_at_offsets_two_and_three_are_selected_trimmed_and_not_proven() {
     let mut child = sym("Child", 1, 10);
     child.kind = NodeKind::Class;
     let mut base = sym("Base", 1, 2);

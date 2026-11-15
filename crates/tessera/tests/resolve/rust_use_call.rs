@@ -108,12 +108,12 @@ fn calls(file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn u3_chooses_the_imported_free_function_among_same_name_methods_and_functions() {
+fn rit_u3_chooses_the_imported_free_function_among_same_name_methods_and_functions() {
     assert_eq!(calls("src/caller.rs", "imported"), [TAKE]);
 }
 
 #[test]
-fn follows_an_alias_even_when_no_declaration_carries_its_local_name() {
+fn rit_follows_an_alias_even_when_no_declaration_carries_its_local_name() {
     assert_eq!(calls("src/alias.rs", "aliased"), [TAKE]);
     assert_eq!(calls("src/group.rs", "grouped"), [TAKE]);
     assert_eq!(
@@ -123,7 +123,7 @@ fn follows_an_alias_even_when_no_declaration_carries_its_local_name() {
 }
 
 #[test]
-fn u3_anchors_self_and_super_imports_on_the_current_module() {
+fn rit_u3_anchors_self_and_super_imports_on_the_current_module() {
     assert_eq!(calls("src/child/mod.rs", "parent"), [TAKE]);
     assert_eq!(
         calls("src/child/mod.rs", "child"),
@@ -132,7 +132,7 @@ fn u3_anchors_self_and_super_imports_on_the_current_module() {
 }
 
 #[test]
-fn u3_keeps_block_local_imports_in_their_own_scopes() {
+fn rit_u3_keeps_block_local_imports_in_their_own_scopes() {
     assert_eq!(calls("src/scoped.rs", "first"), [TAKE]);
     assert_eq!(
         calls("src/scoped.rs", "second"),
@@ -141,7 +141,7 @@ fn u3_keeps_block_local_imports_in_their_own_scopes() {
 }
 
 #[test]
-fn does_not_replace_a_local_function_or_parameter_with_an_imported_function() {
+fn rit_does_not_replace_a_local_function_or_parameter_with_an_imported_function() {
     assert_eq!(
         calls("src/caller.rs", "shadowed"),
         ["function shadowed::take src/caller.rs:4"]
@@ -151,27 +151,27 @@ fn does_not_replace_a_local_function_or_parameter_with_an_imported_function() {
 }
 
 #[test]
-fn u3_non_shadowing_type_labels_generics_and_later_bindings_still_choose_a_free_function() {
+fn rit_u3_non_shadowing_type_labels_generics_and_later_bindings_still_choose_a_free_function() {
     assert_eq!(calls("src/caller.rs", "type_label"), [TAKE]);
     assert_eq!(calls("src/caller.rs", "generic"), [TAKE]);
     assert_eq!(calls("src/caller.rs", "after_binding"), [TAKE]);
 }
 
 #[test]
-fn u3_lets_a_closer_use_shadow_an_outer_declaration_and_ignores_later_let_bindings() {
+fn rit_u3_lets_a_closer_use_shadow_an_outer_declaration_and_ignores_later_let_bindings() {
     assert_eq!(calls("src/outer_shadow.rs", "imported_in_block"), [TAKE]);
     assert_eq!(calls("src/outer_shadow.rs", "inner_import"), [TAKE]);
     assert_eq!(calls("src/outer_shadow.rs", "before_binding"), [TAKE]);
 }
 
 #[test]
-fn does_not_guess_a_target_for_an_alias_or_an_enum_variant_it_cannot_follow() {
+fn rit_does_not_guess_a_target_for_an_alias_or_an_enum_variant_it_cannot_follow() {
     assert!(calls("src/external.rs", "external_call").is_empty());
     assert!(calls("src/model_decoy_call.rs", "model_decoy").is_empty());
 }
 
 #[test]
-fn leaves_an_import_it_cannot_follow_to_the_general_resolution() {
+fn rit_leaves_an_import_it_cannot_follow_to_the_general_resolution() {
     // Another crate of the workspace, named by its package.
     assert_eq!(
         calls("crates/two/src/caller.rs", "cross_crate"),
@@ -189,7 +189,7 @@ fn leaves_an_import_it_cannot_follow_to_the_general_resolution() {
 }
 
 #[test]
-fn reaches_an_inline_modules_function_through_the_modules_re_export() {
+fn rit_reaches_an_inline_modules_function_through_the_modules_re_export() {
     assert_eq!(
         calls("src/inline_reexport.rs", "via_alias"),
         ["function lone src/inline_reexport.rs:2"]
@@ -201,7 +201,7 @@ fn reaches_an_inline_modules_function_through_the_modules_re_export() {
 }
 
 #[test]
-fn u3_takes_the_first_of_two_cfg_variants_of_the_imported_function() {
+fn rit_u3_takes_the_first_of_two_cfg_variants_of_the_imported_function() {
     assert_eq!(
         calls("src/duplicate_call.rs", "duplicate_call"),
         ["function take src/duplicate.rs:2"]
@@ -209,7 +209,7 @@ fn u3_takes_the_first_of_two_cfg_variants_of_the_imported_function() {
 }
 
 #[test]
-fn keeps_a_variant_attached_to_its_imported_enum_including_a_renamed_variant() {
+fn rit_keeps_a_variant_attached_to_its_imported_enum_including_a_renamed_variant() {
     assert_eq!(
         calls("src/variant.rs", "variant"),
         ["enum_member E::Good src/models.rs:1"]
@@ -225,7 +225,7 @@ fn keeps_a_variant_attached_to_its_imported_enum_including_a_renamed_variant() {
 }
 
 #[test]
-fn binds_crate_root_functions_and_same_file_aliases() {
+fn rit_binds_crate_root_functions_and_same_file_aliases() {
     assert_eq!(
         calls("src/root_call.rs", "root_call"),
         ["function root_take src/lib.rs:6"]
@@ -238,17 +238,17 @@ fn binds_crate_root_functions_and_same_file_aliases() {
 
 /// The kernel, like the fork, emits UTF-16 columns, even after multibyte text.
 #[test]
-fn u3_reads_the_call_column_after_cyrillic_and_emoji_on_the_call_line() {
+fn rit_u3_reads_the_call_column_after_cyrillic_and_emoji_on_the_call_line() {
     assert_eq!(calls("src/unicode.rs", "unicode"), [TAKE]);
 }
 
 #[test]
-fn reads_a_scoped_alias_after_cyrillic_and_emoji_on_the_call_line() {
+fn rit_reads_a_scoped_alias_after_cyrillic_and_emoji_on_the_call_line() {
     assert_eq!(calls("src/unicode_scoped.rs", "unicode_scoped"), [TAKE]);
 }
 
 #[test]
-fn resolves_crate_relative_to_the_caller_rather_than_another_package() {
+fn rit_resolves_crate_relative_to_the_caller_rather_than_another_package() {
     assert_eq!(
         calls("crates/two/src/caller.rs", "workspace_call"),
         ["function take crates/two/src/util.rs:1"]
@@ -256,6 +256,6 @@ fn resolves_crate_relative_to_the_caller_rather_than_another_package() {
 }
 
 #[test]
-fn binds_the_use_in_scope_before_any_edit() {
+fn rit_binds_the_use_in_scope_before_any_edit() {
     assert_eq!(calls("src/sync.rs", "synced"), ["function take src/a.rs:1"]);
 }

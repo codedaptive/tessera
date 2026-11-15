@@ -33,7 +33,7 @@ fn files(paths: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn only_the_named_files_references_are_tried() {
+fn rit_only_the_named_files_references_are_tried() {
     let p = typescript();
     let b_before = p.pending_in("src/b.ts");
     let ctx = StoreContext::new(&p.store, p.root.clone());
@@ -75,7 +75,7 @@ fn resolve_swift(p: &PendingIndex) -> StoreResolution {
 }
 
 #[test]
-fn without_an_extends_the_extensions_calls_do_not_bind() {
+fn rit_without_an_extends_the_extensions_calls_do_not_bind() {
     let p = swift("class Child {}\n");
     let out = resolve_swift(&p);
     assert_eq!((out.stats.total, out.stats.unresolved), (2, 2));
@@ -83,7 +83,7 @@ fn without_an_extends_the_extensions_calls_do_not_bind() {
 }
 
 #[test]
-fn a_call_stored_before_its_extends_binds_through_it_in_the_same_run() {
+fn rit_a_call_stored_before_its_extends_binds_through_it_in_the_same_run() {
     let p = swift("class Child: Base {}\n");
     let calls: Vec<i64> = p.pending_in("Sources/A.swift").iter().filter_map(|r| r.row_id).collect();
     let extends: Vec<i64> = p.pending_in("Sources/Child.swift").iter().filter_map(|r| r.row_id).collect();
@@ -99,7 +99,7 @@ fn a_call_stored_before_its_extends_binds_through_it_in_the_same_run() {
 }
 
 #[test]
-fn progress_reports_the_references_tried_so_far_after_each_batch() {
+fn rit_progress_reports_the_references_tried_so_far_after_each_batch() {
     let p = typescript();
     let ctx = StoreContext::new(&p.store, p.root.clone());
     let imports = JsImportResolver::new();
@@ -119,7 +119,7 @@ fn progress_reports_the_references_tried_so_far_after_each_batch() {
 }
 
 #[test]
-fn empty_files_tries_nothing_and_writes_nothing() {
+fn rit_empty_files_tries_nothing_and_writes_nothing() {
     let p = typescript();
     let before = p.store.counts().expect("counts");
     let a_before = p.pending_in("src/a.ts");
@@ -138,7 +138,7 @@ fn empty_files_tries_nothing_and_writes_nothing() {
 }
 
 #[test]
-fn a_store_error_stops_the_run_after_the_batches_before_it_were_persisted() {
+fn rit_a_store_error_stops_the_run_after_the_batches_before_it_were_persisted() {
     let p = typescript();
     let ctx = StoreContext::new(&p.store, p.root.clone());
     let imports = JsImportResolver::new();

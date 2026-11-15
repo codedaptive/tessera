@@ -25,14 +25,14 @@ fn on_project_type() -> &'static Graph {
 }
 
 #[test]
-fn a_call_on_a_lowercase_receiver_goes_through_the_variables_type() {
+fn rit_a_call_on_a_lowercase_receiver_goes_through_the_variables_type() {
     // `box` is useBox's parameter of type `Box`, so the call resolves through that type (the fork's 0.9 floor).
     let call = on_project_type().only_call("useBox", "Sources/App/Box.swift:Box::open");
     assert!(call.confidence.is_some_and(|c| c >= 0.9), "{call:?}");
 }
 
 #[test]
-fn a_call_on_a_project_type_lands_on_its_own_or_supplied_member() {
+fn rit_a_call_on_a_project_type_lands_on_its_own_or_supplied_member() {
     let g = on_project_type();
     g.only_call("useMake", "Sources/App/TestHelpers.swift:TestHelpers::make")
         .expect_qualified();
@@ -54,7 +54,7 @@ fn a_call_on_a_project_type_lands_on_its_own_or_supplied_member() {
 }
 
 #[test]
-fn a_type_several_modules_declare() {
+fn rit_a_type_several_modules_declare() {
     let decl = "enum DeterministicTestID { static func make() -> String { \"\" } }\n";
     let g = Graph::index(&[
         ("Tests/ATests/DeterministicTestID.swift", decl),
@@ -97,7 +97,7 @@ fn a_type_several_modules_declare() {
 }
 
 #[test]
-fn a_class_override_chain_gives_the_nearest_override() {
+fn rit_a_class_override_chain_gives_the_nearest_override() {
     let g = Graph::index(&[
         ("Sources/App/Chain.swift", "class Base { class func make() -> Int { 1 } }\nclass Middle: Base { override class func make() -> Int { 2 } }\nclass Leaf: Middle {}\nfunc useLeaf() { _ = Leaf.make() }\nfunc useMiddle() { _ = Middle.make() }\n"),
         ("Sources/App/Siblings.swift", "protocol Left {}\nextension Left { static func pick() {} }\nprotocol Right {}\nextension Right { static func pick() {} }\nstruct Both: Left, Right {}\nfunc useBoth() { Both.pick() }\n"),
@@ -111,7 +111,7 @@ fn a_class_override_chain_gives_the_nearest_override() {
 }
 
 #[test]
-fn a_project_type_that_lacks_the_member_gives_no_call_to_another_types_member() {
+fn rit_a_project_type_that_lacks_the_member_gives_no_call_to_another_types_member() {
     let g = Graph::index(&[
         ("Sources/Tool/MyTool.swift", "struct MyTool {}\n"),
         (
@@ -124,7 +124,7 @@ fn a_project_type_that_lacks_the_member_gives_no_call_to_another_types_member() 
 }
 
 #[test]
-fn overloads_in_a_type_and_its_extensions() {
+fn rit_overloads_in_a_type_and_its_extensions() {
     let g = Graph::index(&[
         ("Sources/Kit/Cache.swift", "public enum Cache {\n    public static func entryNames(inPackage package: Int) -> [String] { [] }\n}\npublic enum Store {\n    public static func load(path: Int) {}\n}\n"),
         ("Sources/App/Cache+Descriptor.swift", "import Kit\nextension Cache {\n    static func entryNames(descriptor: Int) -> [String] { [] }\n}\n"),
@@ -148,7 +148,7 @@ fn overloads_in_a_type_and_its_extensions() {
 }
 
 #[test]
-fn a_type_member_that_is_not_a_method() {
+fn rit_a_type_member_that_is_not_a_method() {
     let g = Graph::index(&[
         ("Sources/Store/Predicate.swift", "indirect enum Pred {\n    case isTrue\n    case literal(Pred)\n}\n"),
         ("Sources/Store/Schema.swift", "extension Pred {\n    func sql() -> String { Self.render(self) }\n    private static func render(_ p: Pred) -> String {\n        func literal(_ v: Int) -> String { String(v) }\n        return literal(1)\n    }\n}\n"),
@@ -187,7 +187,7 @@ fn through_supertypes() -> &'static Graph {
 }
 
 #[test]
-fn a_call_through_a_types_supertypes() {
+fn rit_a_call_through_a_types_supertypes() {
     let g = through_supertypes();
     // `String` is CodingKeys' raw type, not a supertype of User.
     assert!(g
@@ -207,7 +207,7 @@ fn a_call_through_a_types_supertypes() {
 
 #[test]
 #[ignore = "kernel: swift.rs extractInheritance keeps the first type_identifier of a qualified entry (`Kit` for `Kit.Runner`), so `Q` never conforms to the nested `Runner`; the fork extracts the dotted path"]
-fn a_call_through_a_module_qualified_conformances_extension() {
+fn rit_a_call_through_a_module_qualified_conformances_extension() {
     let g = through_supertypes();
     g.only_call("c7", "Sources/App/Kit+Run.swift:Runner::run")
         .expect_qualified();
@@ -230,7 +230,7 @@ fn qualified_conformance() -> &'static Graph {
 }
 
 #[test]
-fn a_call_through_a_qualified_conformance_never_reaches_the_qualifiers_namespace() {
+fn rit_a_call_through_a_qualified_conformance_never_reaches_the_qualifiers_namespace() {
     let g = qualified_conformance();
     assert!(g
         .calls_into("classNsCaller", "Sources/App/ClassKit.swift:")
@@ -239,7 +239,7 @@ fn a_call_through_a_qualified_conformance_never_reaches_the_qualifiers_namespace
 
 #[test]
 #[ignore = "kernel: swift.rs extractInheritance keeps the first type_identifier of a qualified entry (`Kit` for `Kit.Runner`), so the class `Kit` (or the extended-only `Ext`) becomes the supertype; the fork extracts the dotted path"]
-fn a_call_through_a_qualified_entry_never_reaches_the_qualifiers_class_or_extension() {
+fn rit_a_call_through_a_qualified_entry_never_reaches_the_qualifiers_class_or_extension() {
     let g = qualified_conformance();
     assert!(g
         .calls_into("extNsCaller", "Sources/App/Ext+Runner.swift:")
@@ -253,7 +253,7 @@ fn a_call_through_a_qualified_entry_never_reaches_the_qualifiers_class_or_extens
 }
 
 #[test]
-fn a_call_through_a_superclass_entry_or_a_raw_type() {
+fn rit_a_call_through_a_superclass_entry_or_a_raw_type() {
     let g = qualified_conformance();
     g.only_call(
         "classConstraintCaller",
@@ -274,7 +274,7 @@ fn a_call_through_a_superclass_entry_or_a_raw_type() {
 }
 
 #[test]
-fn a_call_sees_only_the_modules_its_file_can_see() {
+fn rit_a_call_sees_only_the_modules_its_file_can_see() {
     let g = Graph::index(&[
         ("Sources/A/SHA256.swift", "import Foundation\npublic enum SHA256 { public static func hash(data: Data) -> Int { 0 } }\n"),
         ("Sources/B/UseCrypto.swift", "import Foundation\nimport CryptoKit\nfunc digest(d: Data) { _ = SHA256.hash(data: d) }\n"),
@@ -299,7 +299,7 @@ fn a_call_sees_only_the_modules_its_file_can_see() {
 }
 
 #[test]
-fn a_call_sees_the_modules_an_import_re_exports() {
+fn rit_a_call_sees_the_modules_an_import_re_exports() {
     let g = Graph::index(&[
         (
             "Sources/Core/CoreType.swift",
@@ -334,7 +334,7 @@ fn a_call_sees_the_modules_an_import_re_exports() {
 }
 
 #[test]
-fn a_copy_in_no_module_wins_only_where_it_wins_with_every_copy_kept() {
+fn rit_a_copy_in_no_module_wins_only_where_it_wins_with_every_copy_kept() {
     let trap = Graph::index(&[
         (
             "Sources/Kit/Thing.swift",
@@ -387,7 +387,7 @@ fn module_qualified() -> Graph {
 /// Fork wrong (its `it.fails`): the type-path resolver does not apply the module rule, so the SDK call reaches A's
 /// SHA256. This pins the fork's answer.
 #[test]
-fn a_module_qualified_call_reaches_a_project_type_fork_answer() {
+fn rit_a_module_qualified_call_reaches_a_project_type_fork_answer() {
     assert_eq!(
         module_qualified().calls_into("digestQualified", "Sources/A/"),
         ["Sources/A/SHA256.swift:SHA256::hash"]
@@ -396,7 +396,7 @@ fn a_module_qualified_call_reaches_a_project_type_fork_answer() {
 
 #[test]
 #[ignore = "fork wrong: `CryptoKit.SHA256.hash` names the SDK's type (the file imports CryptoKit, not A), so no edge"]
-fn a_module_qualified_call_reaches_a_project_type_correct_answer() {
+fn rit_a_module_qualified_call_reaches_a_project_type_correct_answer() {
     assert!(module_qualified()
         .calls_into("digestQualified", "Sources/A/")
         .is_empty());

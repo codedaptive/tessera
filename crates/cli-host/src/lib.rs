@@ -1,5 +1,7 @@
-//! Command-line server and builder startup, supervision and worktree hooks.
+//! Command-line server and builder startup, supervision, worktree hooks, and the CLI forms of the grep, blast
+//! and suspects tools.
 
+pub mod tool_forms;
 pub mod builder_command;
 pub mod daemon_command;
 mod install_liveness_watchdog;
@@ -27,6 +29,7 @@ pub use serve_command::serve_command;
 pub use serve_direct::serve_direct;
 pub use serve_options::ServeOptions;
 pub use serve_through_server::serve_through_server;
+pub use tool_forms::{grep_command, blast_command, suspects_command};
 pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
 use serve_builder::serve_builder;

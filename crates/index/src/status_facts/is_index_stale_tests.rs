@@ -10,9 +10,9 @@ macro_rules! stale_test {
     };
 }
 
-stale_test!(no_index_old_version, None, Some(27), false);
-stale_test!(no_index_absent_version, None, None, false);
-stale_test!(absent_version, Some(1), None, true);
-stale_test!(older_version, Some(1), Some(27), true);
-stale_test!(equal_version, Some(1), Some(28), false);
-stale_test!(newer_version, Some(1), Some(29), false);
+stale_test!(zut_no_index_old_version, None, Some(27), false);
+stale_test!(zut_no_index_absent_version, None, None, false);
+stale_test!(zut_absent_version, Some(1), None, true);
+stale_test!(zut_older_version, Some(1), Some(27), true);
+stale_test!(zut_equal_version, Some(1), Some(28), false);
+stale_test!(zut_newer_version, Some(1), Some(29), false);

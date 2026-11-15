@@ -30,7 +30,7 @@ fn repo(label: &str) -> IndexedRepo {
 }
 
 #[test]
-fn a_symbol_in_a_file_is_its_place_source_and_trail() {
+fn rit_a_symbol_in_a_file_is_its_place_source_and_trail() {
     // The query of golden node/dispatch-in-file.txt (`node dispatch -f <file>`), with includeCode.
     let repo = repo("node-symbol");
     let text = repo.text(
@@ -63,7 +63,7 @@ fn a_symbol_in_a_file_is_its_place_source_and_trail() {
 }
 
 #[test]
-fn a_file_alone_is_read_with_its_blast_radius() {
+fn rit_a_file_alone_is_read_with_its_blast_radius() {
     // The query of golden node/commands-mod-lines.txt (`node -f <file> --offset 20 --limit 40`), in small.
     let repo = repo("node-file");
     let text = repo.text(
@@ -97,7 +97,7 @@ fn a_file_alone_is_read_with_its_blast_radius() {
 }
 
 #[test]
-fn symbols_only_is_the_files_symbol_map() {
+fn rit_symbols_only_is_the_files_symbol_map() {
     // The query of golden node/commands-mod-symbols.txt (`node -f <file> --symbols-only`).
     let repo = repo("node-symbols");
     let text = repo.text(
@@ -114,7 +114,7 @@ fn symbols_only_is_the_files_symbol_map() {
 }
 
 #[test]
-fn a_changed_file_is_served_whole_not_sliced() {
+fn rit_a_changed_file_is_served_whole_not_sliced() {
     // The staleness rule of the fork's renderNodeSection (#1474), over golden node/codex-memory-store's query shape.
     let repo = repo("node-stale");
     std::fs::write(
@@ -137,7 +137,7 @@ fn a_changed_file_is_served_whole_not_sliced() {
 }
 
 #[test]
-fn a_missing_symbol_is_not_found() {
+fn rit_a_missing_symbol_is_not_found() {
     // No golden runs this query: the fork's not-found sentence, not in queries.tsv.
     let repo = repo("node-missing");
     let text = repo.text("codegraph_node", json!({"symbol": "zzzqqq"}));
@@ -145,7 +145,7 @@ fn a_missing_symbol_is_not_found() {
 }
 
 #[test]
-fn an_ambiguous_name_returns_every_definition() {
+fn rit_an_ambiguous_name_returns_every_definition() {
     // The ambiguous-name rule of the fork's handleNode (no golden: golden node/codex-memory-store.txt's name is
     // unique); both `start`s come whole with includeCode, and `file` pins one.
     let repo = repo("node-ambiguous");

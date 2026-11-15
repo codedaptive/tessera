@@ -5,7 +5,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn associated_items_do_not_capture_bare_calls_types_imports_or_external_paths() {
+fn rit_associated_items_do_not_capture_bare_calls_types_imports_or_external_paths() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"web\"\n"),
         ("src/lib.rs", "pub mod de; pub mod value; pub mod response; pub mod routing; pub mod hint; pub mod parts; pub mod error;\n"),
