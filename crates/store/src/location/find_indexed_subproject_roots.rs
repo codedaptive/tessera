@@ -1,0 +1,61 @@
+//! `find_indexed_subproject_roots`: indexed sub-project roots beneath a workspace root (the fork's
+//! `findIndexedSubprojectRoots` and `SUBPROJECT_SCAN_SKIP` in `src/directory.ts`).
+
+use std::path::{Path, PathBuf};
+
+use super::is_initialized;
+use super::SubprojectScanOptions;
+
+/// Heavy or irrelevant directory names the scan never descends into, in the fork's order.
+const SUBPROJECT_SCAN_SKIP: [&str; 24] = [
+    "node_modules", ".git", ".svn", ".hg", "dist", "build", "out", "target",
+    "vendor", "bin", "obj", ".next", ".nuxt", ".svelte-kit", ".cache", "coverage",
+    ".venv", "venv", "__pycache__", ".turbo", ".idea", ".vscode", "tmp", "temp",
+];
+
+/// Indexed sub-project roots beneath `root`, for a monorepo whose index lives in a child
+/// (`packages/x/.codegraph/`) rather than at the workspace root. Descent stops at the first indexed directory
+/// on a branch, skips hidden and `SUBPROJECT_SCAN_SKIP` names, does not follow symlinks, and is bounded by
+/// `options`. Results are in `read_dir` order; unreadable directories and entries are skipped.
+///
+/// A root the index gate refuses (`shared::sensitive_path::unsafe_index_root_reason`) yields nothing, so a
+/// stray workspace manifest cannot enable scanning home or broader roots (#1454). `home` is the caller's home
+/// directory, as the gate takes it; `None` skips the home and parent-of-home refusals and leaves only the
+/// filesystem-root one, so a caller should pass `Some(home)`.
+pub fn find_indexed_subproject_roots(
+    root: &Path,
+    home: Option<&Path>,
+    options: SubprojectScanOptions,
+) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if shared::sensitive_path::unsafe_index_root_reason(root, home).is_none() {
+        walk(root, 1, options, &mut out);
+    }
+    out
+}
+
+fn walk(dir: &Path, depth: usize, options: SubprojectScanOptions, out: &mut Vec<PathBuf>) {
+    if out.len() >= options.max || depth > options.max_depth {
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    for entry in entries.flatten() {
+        if out.len() >= options.max {
+            return;
+        }
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let name = entry.file_name();
+        let text = name.to_string_lossy();
+        if text.starts_with('.') || SUBPROJECT_SCAN_SKIP.contains(&text.as_ref()) {
+            continue;
+        }
+        let child = dir.join(&name);
+        if is_initialized(&child) {
+            out.push(child);
+        } else {
+            walk(&child, depth + 1, options, out);
+        }
+    }
+}

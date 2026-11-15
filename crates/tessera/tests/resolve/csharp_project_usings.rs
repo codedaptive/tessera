@@ -4,6 +4,9 @@
 //! share a name in two namespaces; which one a bare name in `App` lands on is decided by the project files alone:
 //! a project `<Using Include>`, `<ImplicitUsings>`, a `global using` kept to its own project, and a project
 //! `<Using … Static="true">` for a bare static call.
+//!
+//! Each test is a `rit_` (S-151, Orc #10545): it runs three lane zones' code for real: extract's `extract_file`,
+//! the store lane's real database, and resolve's `resolve_store_references` over it.
 
 use crate::support::store_index::store_index;
 
@@ -42,7 +45,7 @@ fn with(extra: &[(&'static str, &'static str)]) -> Vec<(&'static str, &'static s
 }
 
 #[test]
-fn a_project_using_decides_which_namespace_a_bare_type_name_sees() {
+fn rit_a_project_using_decides_which_namespace_a_bare_type_name_sees() {
     let core = with(&[
         ("App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n    <Using Include=\"Lib.Core\" />\n  </ItemGroup>\n</Project>\n"),
         program("App/Program.cs"),
@@ -56,7 +59,7 @@ fn a_project_using_decides_which_namespace_a_bare_type_name_sees() {
 }
 
 #[test]
-fn a_props_file_above_the_project_adds_its_using() {
+fn rit_a_props_file_above_the_project_adds_its_using() {
     let files = with(&[
         ("Directory.Build.props", "<Project>\n  <ItemGroup>\n    <Using Include=\"Lib.Other\" />\n  </ItemGroup>\n</Project>\n"),
         ("App/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />\n"),
@@ -68,7 +71,7 @@ fn a_props_file_above_the_project_adds_its_using() {
 }
 
 #[test]
-fn implicit_usings_import_the_sdk_namespaces() {
+fn rit_implicit_usings_import_the_sdk_namespaces() {
     let files = [
         ("Sys/Widget.cs", "namespace System.IO\n{\n    public class Widget\n    {\n    }\n}\n"),
         WIDGETS[1],
@@ -81,7 +84,7 @@ fn implicit_usings_import_the_sdk_namespaces() {
 }
 
 #[test]
-fn a_global_using_reaches_only_its_own_project() {
+fn rit_a_global_using_reaches_only_its_own_project() {
     let files = with(&[
         ("A/A.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />\n"),
         ("A/Usings.cs", "global using Lib.Core;\n"),
@@ -110,7 +113,7 @@ fn format_targets(files: &[(&str, &str)]) -> Vec<String> {
 }
 
 #[test]
-fn a_project_static_using_brings_a_types_members_into_scope() {
+fn rit_a_project_static_using_brings_a_types_members_into_scope() {
     let helpers = [
         ("Lib/Core/Text.cs", "namespace Lib.Core\n{\n    public static class Text\n    {\n        public static string Format() { return \"\"; }\n    }\n}\n"),
         ("Lib/Other/Words.cs", "namespace Lib.Other\n{\n    public static class Words\n    {\n        public static string Format() { return \"\"; }\n    }\n}\n"),

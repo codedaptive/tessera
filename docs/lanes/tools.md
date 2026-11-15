@@ -14,7 +14,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast and suspects are on main; orphans is not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. "Tools served" has the table.
 
 ## Boundary
 
@@ -155,8 +155,8 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_status` | `handlers/status/handle_status.rs` | On main. |
 | `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `codegraph_files`. |
 | `codegraph_blast` | `crates/tool-blast`: `handlers/blast/handle_blast.rs`, `blast_tool.rs`; `blast/`, `focus/`, `render/` | On main (tools-blast). Registered after `codegraph_grep`, as the fork registers its blast extension after the core tools; listed only when `CODEGRAPH_MCP_TOOLS` names it. |
-| `codegraph_orphans` | none | Not yet ported. |
-| `codegraph_suspects` | `crates/tool-suspects`: `handlers/suspects/handle_suspects.rs`, `suspects_tool.rs`; `suspects/` | On main (tools-suspects). Registered after `codegraph_blast`: the fork loads its extension folders in name order, and suspects is the `resolution` extension's, after `queries`' grep and blast. |
+| `codegraph_orphans` | `crates/tool-orphans`: `handlers/orphans/handle_orphans.rs`, `orphans_tool.rs`; `orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/` | On main (tools-orphans). Registered after `codegraph_blast` and before `codegraph_suspects`, as the third of the `queries` extension's tools. |
+| `codegraph_suspects` | `crates/tool-suspects`: `handlers/suspects/handle_suspects.rs`, `suspects_tool.rs`; `suspects/` | On main (tools-suspects). Registered after `codegraph_blast`: the fork loads its extension folders in name order, and suspects is the `resolution` extension's, after `queries`' grep, blast and orphans. |
 
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
@@ -264,7 +264,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | grep's text stage (indexed files in scope, ripgrep, hit cap, JS pattern check) | tool-support `text_search/` | On main: moved down from tool-grep for grep and orphans (S-129). |
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
 | `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
-| `orphans` | none | Not ported. |
+| `orphans` | `crates/tool-orphans` (`orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/orphans/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
 | `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) and the bounded fresh wait (tools-fresh). The dirty hash is not ported (`dirty=unknown`). |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
@@ -300,7 +300,7 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
-9. **Not ported.** `orphans`, the dirty hash (`dirty=unknown`, S-112), and dead-code. The fresh wait's bound is soft
+9. **Not ported.** The dirty hash (`dirty=unknown`, S-112), and dead-code. The fresh wait's bound is soft
    ("Tools served"): a running sync is not cut off at the deadline, where the fork races it. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
@@ -364,4 +364,4 @@ tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-te
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (on main, 2026-11-13: blast, diff,
-   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans`, and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::content_ids`).
+   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans` (on main, 2026-11-14), and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::content_ids`).
