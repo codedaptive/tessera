@@ -48,7 +48,8 @@ MCP output. The `-j` rows of search, callers, impact, files and status instead r
 `callers`, `impact`, `files`, `status`) with the row's flags, and every checkpoint row runs its `checkpoint`
 command (its `--fresh` syncs in process, S-135); grep's `--json` row and the status text row stay MCP. The five
 CLI-only rows (cli-explore, context, affected, implementations, cycles) are routed to Tessera's CLI command of the
-same name (cli-explore to `explore`), but none is served yet, so each is skipped as `not served: <tool>`; serving
+same name (cli-explore to `explore`). The list is `cli_only.tsv` (row tool, Tessera CLI command), read by both
+`tool/tessera_args.mjs` (the routing) and the comparer (`cli_only_tools.rs`). None is served yet, so each is skipped as `not served: <tool>`; serving
 one takes only adding its name to the served list in `tool/tessera_args.mjs`. CLI output
 and exit code pass through unchanged. The index step runs `init -y .`, then polls status
 until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
@@ -68,8 +69,8 @@ list names that neither set answers is also SKIPPED once, with the left reason t
 rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
 listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row Tessera
 answers and the left set does not, that `golden/fork` has, is compared with the fork's CLI answer (CLI to CLI) when
-it is a row the left set skips, or any row of a tool the left set neither answers nor skips (a CLI-only tool). Any
-other missing left answer stays a difference.
+it is a row the left set skips or a row of a CLI-only tool (`cli_only.tsv`). Any other missing left answer stays a
+difference, so MCP rows are compared MCP to MCP (S-60).
 `--only-queries` runs no scenarios; Tessera's run takes them too, so neither side needs it.
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
@@ -159,11 +160,12 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `samples.tsv`, `lang-symbols.tsv`, `lang-queries.tsv` | the samples, their symbols, their query set (data) |
 | `correct/<language>.tsv` | hand-checked correct answers (Swift, Rust, Objective-C) |
 | `known-differences.tsv` | the R-1 list the normaliser and comparer read |
+| `cli_only.tsv` | the CLI-only rows and their Tessera CLI commands, read by `tool/tessera_args.mjs` and the comparer |
 | `golden/lang/` | the fork's CLI language goldens that fit; `outside.tsv` hashes the rest; `outside-mcp.tsv` hashes the fork's MCP language sets |
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
 | `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | fork CLI/stdio and Tessera botlink and CLI adapters |
 | `tool/mcp_args.mjs`, `tool/fork_mcp_query.mjs` | neutral query mapping and fork MCP query dispatch |
-| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | Tessera's mapping gates, `-j` and checkpoint CLI routing and bounded calls |
+| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | Tessera's mapping gates, `-j`, checkpoint and CLI-only (`cli_only.tsv`) CLI routing and bounded calls |
 | `tool/stop_owned.mjs`, `tool/process_identity.mjs`, `tool/process_snapshot.mjs`, `tool/stop_budget.mjs` | observed fork termination, process ownership and shared stop budget |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
@@ -248,8 +250,8 @@ JSON blast query uses the near base.)
 
 The comparison uses the fork's MCP answers against Tessera's MCP answers, except the rows Tessera answers through
 its CLI (the `-j` rows of search, callers, impact, files and status, the checkpoint rows, `index/build`, and the
-five CLI-only rows once served), which are compared with `golden/fork` when the MCP set skips the row or neither
-answers nor skips any row of its tool (a CLI-only tool). The separate set in
+five CLI-only rows once served), which are compared with `golden/fork` when the MCP set skips the row or the row's
+tool is listed in `cli_only.tsv`. The separate set in
 `golden/fork-mcp/` contains 50 answers, 332 KB on disk, largest 25,192 bytes, within the same 2 MB / 256 KB rule.
 `golden/fork/` contains CLI and scenario answers. The explore queries pin the codex memory file path because the fork
 breaks equal-score ties by rowid. Regenerate the MCP set from the repo root with (no `CARGO_TARGET_DIR` export is

@@ -3,8 +3,8 @@
 //! PARITY_LEFT and PARITY_RIGHT name the reference and candidate answer sets. PARITY_LANGUAGE defaults to corpus
 //! for the R-1 list. Each side's skipped.tsv can explain a missing answer; an absent skip file means an empty list.
 //! Optional PARITY_LEFT_CLI (unset or empty means none) names the fork's CLI goldens: a row the right set answers and
-//! the left set does not, that is a row the left set skips or any row of a tool the left set neither answers nor
-//! skips (a CLI-only tool), is compared with that set's answer instead (CLI to CLI).
+//! the left set does not, that is a row the left set skips or a row of a CLI-only tool (`cli_only.tsv`), is compared
+//! with that set's answer instead (CLI to CLI). Any other missing left answer stays a difference (MCP to MCP).
 //! `compare_answer_dirs` loads the sets and skips, classifies R-1 differences, and tags eligible remaining differences with K-28.
 //! Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
 //! Ignored in ordinary tests because it needs real answer sets; any unlisted difference still fails the step.

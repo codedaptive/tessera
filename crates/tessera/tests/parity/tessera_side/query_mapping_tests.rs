@@ -48,6 +48,24 @@ fn assert_cli_maps(tool: &str, id: &str, expected: &[&str]) {
 }
 
 #[test]
+fn zit_cli_only_list_contains_exactly_the_contract_routes() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/parity/cli_only.tsv");
+    let contents = std::fs::read_to_string(path).unwrap();
+    let mut rows: Vec<_> = contents.lines()
+        .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with('#'))
+        .collect();
+    rows.sort_unstable();
+    assert_eq!(rows, vec![
+        "affected\taffected",
+        "cli-explore\texplore",
+        "context\tcontext",
+        "cycles\tcycles",
+        "implementations\timplementations",
+    ]);
+}
+
+#[test]
 fn zit_cli_only_route_maps_query_rows_and_rejects_other_tools() {
     let module = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/parity/tool/tessera_args.mjs");

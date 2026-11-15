@@ -57,7 +57,7 @@ fn zut_cli_reference_fills_unskipped_missing_answers_in_key_order() {
     let mut left = set(&[("existing", "left")]);
     let skips = set(&[("skipped", "unavailable")]);
     let a = AnswerKey::new("context", "a");
-    let z = AnswerKey::new("context", "z");
+    let z = AnswerKey::new("cycles", "z");
     let right = [(z.clone(), "right z".into()), (a.clone(), "right a".into())].into_iter().collect();
     let cli = [(z.clone(), "cli z".into()), (a.clone(), "cli a".into())].into_iter().collect();
 
@@ -65,6 +65,17 @@ fn zut_cli_reference_fills_unskipped_missing_answers_in_key_order() {
     assert_eq!(left.get(&a).map(String::as_str), Some("cli a"));
     assert_eq!(left.get(&z).map(String::as_str), Some("cli z"));
     assert_eq!(left.get(&key("existing")).map(String::as_str), Some("left"));
+}
+
+#[test]
+fn zut_cli_reference_does_not_fill_a_tool_absent_from_the_left_and_not_cli_only() {
+    let mut left = AnswerSet::new();
+    let graph = AnswerKey::new("graph", "q");
+    let right = [(graph.clone(), "right".into())].into_iter().collect();
+    let cli = [(graph, "cli".into())].into_iter().collect();
+
+    assert!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli).is_empty());
+    assert!(left.is_empty());
 }
 
 #[test]

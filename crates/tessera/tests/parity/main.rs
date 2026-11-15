@@ -25,6 +25,7 @@ mod answer_key_display;
 mod answer_key_new;
 mod answer_set;
 mod check_correct_answers;
+mod cli_only_tools;
 mod cli_reference;
 mod compare_answer_dirs;
 mod compare_answer_sets;

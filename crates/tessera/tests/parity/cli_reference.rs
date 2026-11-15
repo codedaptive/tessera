@@ -1,15 +1,15 @@
 //! Fill the reference's CLI-only gaps from the fork's CLI goldens, so rows the fork answers only through its CLI are
-//! still compared with Tessera's answers.
+//! still compared with Tessera's answers, CLI to CLI (S-60).
 //!
-//! A key the right set answers, the left set (the fork's MCP goldens) lacks and the CLI set has is filled when it is a
-//! row the left set skips, or any row of a tool the left set neither answers nor skips (a CLI-only tool). Which tools
-//! the left set answers is decided from the left set as given, before any fill. Any other missing left answer stays
-//! missing, so the comparison still reports a fork MCP answer that should exist; an existing left answer is never
-//! replaced.
-use std::collections::{BTreeMap, BTreeSet};
+//! A key the right set answers, the left set (the fork's MCP goldens) lacks and the CLI set has is filled only when
+//! the left set skips that key, or its tool is a CLI-only tool (`cli_only_tools`, from `cli_only.tsv`). Any other
+//! missing left answer stays missing, so the comparison still reports a fork MCP answer that should exist, MCP to MCP;
+//! an existing left answer is never replaced. The added keys are returned sorted.
+use std::collections::BTreeMap;
 
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
+use crate::cli_only_tools::cli_only_tools;
 
 pub fn cli_reference(
     left: &mut AnswerSet,
@@ -17,10 +17,10 @@ pub fn cli_reference(
     right: &AnswerSet,
     cli: &AnswerSet,
 ) -> Vec<AnswerKey> {
-    let left_tools: BTreeSet<String> = left.keys().chain(left_skips.keys()).map(|key| key.tool.clone()).collect();
+    let cli_only = cli_only_tools();
     let mut added = Vec::new();
     for key in right.keys() {
-        let eligible = left_skips.contains_key(key) || !left_tools.contains(&key.tool);
+        let eligible = left_skips.contains_key(key) || cli_only.contains(&key.tool);
         if left.contains_key(key) || !eligible {
             continue;
         }
