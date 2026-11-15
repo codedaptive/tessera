@@ -15,27 +15,27 @@ mod integration {
     }
 
     #[test]
-    fn zit_ignored_uncovered_nested_repo_reports_start() {
+    fn rit_ignored_uncovered_nested_repo_reports_start() {
         let p = nested(false);
         let child = p.root().join("vendor/child");
         assert_eq!(open_blast_project(&GitVcs::default(), &child).err().unwrap(), format!("✗ no CodeGraph index at {} — run `tessera init` first", child.display()));
     }
 
     #[test]
-    fn zit_covered_nested_repo_uses_parent_index() {
+    fn rit_covered_nested_repo_uses_parent_index() {
         let p = nested(true);
         let child = p.root().join("vendor/child");
         assert_eq!(open_blast_project(&GitVcs::default(), &child).unwrap().root(), p.root());
     }
 
     #[test]
-    fn zit_ordinary_subdirectory_uses_parent_index() {
+    fn rit_ordinary_subdirectory_uses_parent_index() {
         let p = nested(false);
         assert_eq!(open_blast_project(&GitVcs::default(), &p.root().join("src")).unwrap().root(), p.root());
     }
 
     #[test]
-    fn zit_no_index_reports_start() {
+    fn rit_no_index_reports_start() {
         let p = TempDir::new("open-blast-no-index");
         assert_eq!(open_blast_project(&GitVcs::default(), &p.path).err().unwrap(), format!("✗ no CodeGraph index at {} — run `tessera init` first", p.path.display()));
     }

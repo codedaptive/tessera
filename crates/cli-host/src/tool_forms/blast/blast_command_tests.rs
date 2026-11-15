@@ -29,7 +29,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_base_ref_text_report_succeeds() {
+    fn rit_base_ref_text_report_succeeds() {
         let p = tagged_fixture();
         let (code, out, err) = run(&["--base", "C1"], p.root());
         assert_eq!((code, err.as_str()), (0, ""));
@@ -37,7 +37,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_base_ref_json_report_has_expected_depth_and_basis() {
+    fn rit_base_ref_json_report_has_expected_depth_and_basis() {
         let p = tagged_fixture();
         let (code, out, err) = run(&["--base=C1", "--format=json"], p.root());
         assert_eq!((code, err.as_str()), (0, ""));
@@ -47,7 +47,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_ignored_nested_repository_without_index_reports_child() {
+    fn rit_ignored_nested_repository_without_index_reports_child() {
         let p = fixture();
         std::fs::write(p.root().join(".gitignore"), "vendor/\n").unwrap();
         let child = p.root().join("vendor/child");
@@ -58,33 +58,33 @@ mod integration {
     }
 
     #[test]
-    fn zit_missing_base_is_reported_before_root_lookup() {
+    fn rit_missing_base_is_reported_before_root_lookup() {
         let p = TempDir::new("blast-parse");
         assert_eq!(run(&["--base"], &p.path), (1, String::new(), "error: option '-b, --base <ref>' argument missing\n".into()));
     }
 
     #[test]
-    fn zit_unknown_option_is_refused_before_root_lookup() {
+    fn rit_unknown_option_is_refused_before_root_lookup() {
         let p = TempDir::new("blast-unknown");
         let dir = p.path.to_str().unwrap();
         assert_eq!(run(&["--formt", "json", "-p", dir], &p.path), (1, String::new(), "error: unknown option '--formt'\n".into()));
     }
 
     #[test]
-    fn zit_positional_is_refused_before_root_lookup() {
+    fn rit_positional_is_refused_before_root_lookup() {
         let p = TempDir::new("blast-positional");
         let dir = p.path.to_str().unwrap();
         assert_eq!(run(&["foo", "-p", dir], &p.path), (1, String::new(), "error: too many arguments for 'blast'. Expected 0 arguments but got 1.\n".into()));
     }
 
     #[test]
-    fn zit_missing_index_reports_start_path() {
+    fn rit_missing_index_reports_start_path() {
         let p = TempDir::new("blast-no-index");
         assert_eq!(run(&[], &p.path), (1, String::new(), format!("✗ no CodeGraph index at {} — run `tessera init` first\n", p.path.display())));
     }
 
     #[test]
-    fn zit_unknown_base_is_stderr_and_failure() {
+    fn rit_unknown_base_is_stderr_and_failure() {
         let p = fixture();
         let (code, out, err) = run(&["--base", "nope"], p.root());
         assert_eq!((code, out.as_str()), (1, ""));
@@ -92,28 +92,28 @@ mod integration {
     }
 
     #[test]
-    fn zit_zero_depth_is_rejected() {
+    fn rit_zero_depth_is_rejected() {
         let p = fixture();
         let (code, out, err) = run(&["--depth", "0"], p.root());
         assert_eq!((code, out.as_str(), err.as_str()), (1, "", "✗ --depth must be a positive number or \"all\", got \"0\"\n"));
     }
 
     #[test]
-    fn zit_nonnumeric_depth_is_rejected() {
+    fn rit_nonnumeric_depth_is_rejected() {
         let p = fixture();
         let (code, out, err) = run(&["--depth", "abc"], p.root());
         assert_eq!((code, out.as_str(), err.as_str()), (1, "", "✗ --depth must be a positive number or \"all\", got \"abc\"\n"));
     }
 
     #[test]
-    fn zit_unsupported_format_is_rejected() {
+    fn rit_unsupported_format_is_rejected() {
         let p = fixture();
         let (code, out, err) = run(&["--format", "xml"], p.root());
         assert_eq!((code, out.as_str(), err.as_str()), (1, "", "✗ --format must be text, markdown or json, got \"xml\"\n"));
     }
 
     #[test]
-    fn zit_json_defaults_to_depth_two() {
+    fn rit_json_defaults_to_depth_two() {
         let p = fixture();
         let (code, out, err) = run(&["--format=json"], p.root());
         assert_eq!((code, err.as_str()), (0, ""));
@@ -123,7 +123,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_ordinary_subdirectory_resolves_to_parent_index() {
+    fn rit_ordinary_subdirectory_resolves_to_parent_index() {
         let p = fixture();
         let (code, out, err) = run(&[], &p.root().join("src"));
         assert_eq!((code, err.as_str()), (0, ""));

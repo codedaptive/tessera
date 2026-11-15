@@ -22,7 +22,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_text_hits_match_formatter_with_scope() {
+    fn rit_text_hits_match_formatter_with_scope() {
         let p = fixture();
         let options = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };
         let result = grep_index(&p.open(), "TOKEN", &options).unwrap();
@@ -31,7 +31,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_nested_cwd_and_explicit_path_select_index() {
+    fn rit_nested_cwd_and_explicit_path_select_index() {
         let p = fixture();
         let other = TempDir::new("grep-other");
         let expected = format_grep_result(&grep_index(&p.open(), "TOKEN", &GrepOptions::default()).unwrap());
@@ -42,7 +42,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_fixed_option_reaches_search() {
+    fn rit_fixed_option_reaches_search() {
         let p = fixture();
         let opts = GrepOptions { fixed: true, ..Default::default() };
         let result = grep_index(&p.open(), "remap(verb:", &opts).unwrap();
@@ -51,7 +51,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_case_insensitive_options_reach_search() {
+    fn rit_case_insensitive_options_reach_search() {
         let p = fixture();
         let opts = GrepOptions { ignore_case: true, ..Default::default() };
         let result = grep_index(&p.open(), "mixedcase", &opts).unwrap();
@@ -62,7 +62,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_zero_hits_print_note_on_stderr() {
+    fn rit_zero_hits_print_note_on_stderr() {
         let p = fixture();
         let result = grep_index(&p.open(), "zzzNoSuchThing", &GrepOptions::default()).unwrap();
         assert_eq!(result.total_hits, 0);
@@ -70,7 +70,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_json_hits_print_formatted_json_and_newline() {
+    fn rit_json_hits_print_formatted_json_and_newline() {
         let p = fixture();
         let opts = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };
         let result = grep_index(&p.open(), "TOKEN", &opts).unwrap();
@@ -79,7 +79,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_json_zero_hits_remains_successful() {
+    fn rit_json_zero_hits_remains_successful() {
         let p = fixture();
         let (code, out, err) = run(&["zzzNoSuchThing", "--json"], p.root());
         let json: serde_json::Value = serde_json::from_str(&out).unwrap();
@@ -90,7 +90,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_invalid_pattern_is_an_error() {
+    fn rit_invalid_pattern_is_an_error() {
         let p = fixture();
         let (code, out, err) = run(&["remap(verb:"], p.root());
         assert_eq!((code, out.as_str()), (1, ""));
@@ -99,25 +99,25 @@ mod integration {
     }
 
     #[test]
-    fn zit_unknown_scope_is_an_error() {
+    fn rit_unknown_scope_is_an_error() {
         let p = fixture();
         assert_eq!(run(&["TOKEN", "--in", "src/nope"], p.root()), (1, String::new(), "✗ nothing indexed under \"src/nope/\" (or any path prefix)\n".into()));
     }
 
     #[test]
-    fn zit_explicit_unindexed_project_is_an_error() {
+    fn rit_explicit_unindexed_project_is_an_error() {
         let p = TempDir::new("grep-no-index");
         assert_eq!(run(&["TOKEN", "--path", p.path.to_str().unwrap()], &p.path), (1, String::new(), format!("✗ no codegraph index at {} — run tessera init there first\n", p.path.display())));
     }
 
     #[test]
-    fn zit_missing_pattern_prints_usage() {
+    fn rit_missing_pattern_prints_usage() {
         let p = TempDir::new("grep-usage");
         assert_eq!(run(&[], &p.path), (1, String::new(), "✗ missing <pattern>\nusage: tessera grep <pattern> [--in <path>] [--fixed] [-i|--ignore-case] [--strict] [--json] [-p|--path <projectRoot>]\n  (put -- before a pattern that starts with \"-\"; --strict leaves name-matched calls out of the in-edge counts)\n".into()));
     }
 
     #[test]
-    fn zit_command_passes_pattern_and_multiple_options() {
+    fn rit_command_passes_pattern_and_multiple_options() {
         let p = fixture();
         let opts = GrepOptions { in_prefix: Some("src".into()), ignore_case: true, ..Default::default() };
         let result = grep_index(&p.open(), "token", &opts).unwrap();
@@ -126,7 +126,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_dash_pattern_after_separator_reaches_search() {
+    fn rit_dash_pattern_after_separator_reaches_search() {
         let p = fixture();
         let opts = GrepOptions { fixed: true, ..Default::default() };
         let result = grep_index(&p.open(), "-dash", &opts).unwrap();

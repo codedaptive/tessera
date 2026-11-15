@@ -29,7 +29,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_text_report_matches_handler_cli_defaults() {
+    fn rit_text_report_matches_handler_cli_defaults() {
         let p = fixture();
         let args = serde_json::json!({"limit": 50, "maxEdgesPerTarget": 5, "format": "text"});
         let result = handle_suspects(&p.open(), args.as_object().unwrap(), None);
@@ -39,7 +39,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_json_limit_one_and_zero_edges() {
+    fn rit_json_limit_one_and_zero_edges() {
         let p = fixture();
         let (code, out, err) = run(&["--json", "-l", "1", "-e", "0"], p.root());
         assert_eq!((code, err.as_str()), (0, ""));
@@ -51,7 +51,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_all_limit_lists_every_target() {
+    fn rit_all_limit_lists_every_target() {
         let p = fixture();
         let (code, out, err) = run(&["--json", "-l", "all"], p.root());
         assert_eq!((code, err.as_str()), (0, ""));
@@ -60,7 +60,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_cli_and_mcp_agree_on_first_target() {
+    fn rit_cli_and_mcp_agree_on_first_target() {
         let p = fixture();
         let (code, out, err) = run(&["--json", "-l", "1"], p.root());
         assert_eq!((code, err.as_str()), (0, ""));
@@ -74,32 +74,32 @@ mod integration {
     }
 
     #[test]
-    fn zit_empty_index_prints_text_report() {
+    fn rit_empty_index_prints_text_report() {
         let p = TestProject::with_rows("cli-suspects-empty", &[], &[], &[], false);
         assert_eq!(run(&[], p.root()), (0, "No suspect call edges.\n".into(), String::new()));
     }
 
     #[test]
-    fn zit_empty_index_prints_json_report() {
+    fn rit_empty_index_prints_json_report() {
         let p = TestProject::with_rows("cli-suspects-json", &[], &[], &[], false);
         assert_eq!(run(&["--json"], p.root()), (0, "{\n  \"version\": 1,\n  \"suspects\": []\n}\n".into(), String::new()));
     }
 
     #[test]
-    fn zit_subdirectory_resolves_to_parent_index() {
+    fn rit_subdirectory_resolves_to_parent_index() {
         let p = TestProject::with_rows("cli-suspects-sub", &[], &[], &[], false);
         std::fs::create_dir(p.root().join("src")).unwrap();
         assert_eq!(run(&[], &p.root().join("src")), (0, "No suspect call edges.\n".into(), String::new()));
     }
 
     #[test]
-    fn zit_no_index_reports_resolved_start() {
+    fn rit_no_index_reports_resolved_start() {
         let p = TempDir::new("suspects-unindexed");
         assert_eq!(run(&["-p", p.path.to_str().unwrap()], &p.path), (1, String::new(), format!("✗ No CodeGraph index at or above {}. Run `tessera init` in the project first.\n", p.path.display())));
     }
 
     #[test]
-    fn zit_invalid_limit_is_reported_before_root_lookup() {
+    fn rit_invalid_limit_is_reported_before_root_lookup() {
         let p = TempDir::new("suspects-limit");
         for value in ["0", "x"] {
             assert_eq!(run(&["-l", value], &p.path), (1, String::new(), format!("✗ --limit must be a positive integer or \"all\", got \"{value}\".\n")));
@@ -107,7 +107,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_invalid_edges_is_reported_before_root_lookup() {
+    fn rit_invalid_edges_is_reported_before_root_lookup() {
         let p = TempDir::new("suspects-edges");
         for value in ["-1", "x"] {
             assert_eq!(run(&["-e", value], &p.path), (1, String::new(), format!("✗ --edges must be a non-negative integer, got \"{value}\".\n")));
@@ -115,19 +115,19 @@ mod integration {
     }
 
     #[test]
-    fn zit_limit_is_validated_before_edges() {
+    fn rit_limit_is_validated_before_edges() {
         let p = TempDir::new("suspects-order");
         assert_eq!(run(&["-l", "0", "-e", "x"], &p.path), (1, String::new(), "✗ --limit must be a positive integer or \"all\", got \"0\".\n".into()));
     }
 
     #[test]
-    fn zit_positional_arguments_are_rejected() {
+    fn rit_positional_arguments_are_rejected() {
         let p = TempDir::new("suspects-positional");
         assert_eq!(run(&["unexpected"], &p.path), (1, String::new(), "error: too many arguments for 'suspects'. Expected 0 arguments but got 1.\n".into()));
     }
 
     #[test]
-    fn zit_unknown_option_is_rejected() {
+    fn rit_unknown_option_is_rejected() {
         let p = TempDir::new("suspects-unknown");
         assert_eq!(run(&["--bogus"], &p.path), (1, String::new(), "error: unknown option '--bogus'\n".into()));
     }
