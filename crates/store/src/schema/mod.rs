@@ -9,6 +9,7 @@ mod files_table;
 mod layer_kind_index;
 mod layer_kind_key;
 mod layer_kind_overlay;
+mod name_segment_vocab_table;
 mod nodes_table;
 mod overlay_migration;
 mod path_tombstones_table;
@@ -17,6 +18,7 @@ mod reference_overrides_table;
 mod search_counts_migration;
 mod search_lengths_table;
 mod search_terms_table;
+mod segment_vocab_migration;
 mod store_indices;
 mod store_kit_id;
 pub mod store_schema;
@@ -34,6 +36,8 @@ pub use store_schema_version::STORE_SCHEMA_VERSION;
 mod edge_overrides_table_tests;
 #[cfg(test)]
 mod overlay_migration_tests;
+#[cfg(test)]
+mod segment_vocab_migration_tests;
 #[cfg(test)]
 mod path_tombstones_table_tests;
 #[cfg(test)]

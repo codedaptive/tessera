@@ -8,11 +8,12 @@ use crate::database::query::text_eq::text_eq;
 use crate::schema::BASE_CONTENT_REVISION_KEY;
 
 /// Every table an overlay holds rows of. `synthesis_inputs` goes before `files`, whose delete would cascade to it.
-const OVERLAY_TABLES: [&str; 10] = [
+const OVERLAY_TABLES: [&str; 11] = [
     "synthesis_inputs",
     "path_tombstones",
     "edge_overrides",
     "reference_overrides",
+    "name_segment_vocab",
     "unresolved_refs",
     "edges",
     "search_terms",
@@ -23,7 +24,7 @@ const OVERLAY_TABLES: [&str; 10] = [
 
 impl LayeredStore {
     /// Delete every row of the overlay's nodes, edges, references, files, BM25 counts, synthesis inputs, path
-    /// tombstones and edge and reference overrides, and its pin, in one overlay write transaction: all of it or
+    /// tombstones, edge and reference overrides and segment vocabulary, and its pin, in one overlay write transaction: all of it or
     /// none. The layer kind stays, so the file is still an overlay, now unpinned, and reads are
     /// `StoreError::StaleLayer` until `LayeredStore::pin_base`. The base is not touched.
     pub fn clear_overlay(&self) -> Result<(), StoreError> {

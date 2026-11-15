@@ -4,5 +4,6 @@
 /// `Migration` to the declaration; the Kit replays pending migrations on the writer's `open`. Version 2 adds
 /// `synthesis_inputs` (`synthesis_inputs_migration`); version 3 adds the BM25 count tables `search_lengths` and
 /// `search_terms` (`search_counts_migration`); version 4 adds the overlay tables `path_tombstones`,
-/// `edge_overrides`, `reference_overrides` (`overlay_migration`).
-pub const STORE_SCHEMA_VERSION: i32 = 4;
+/// `edge_overrides`, `reference_overrides` (`overlay_migration`); version 5 adds the segment vocabulary
+/// `name_segment_vocab` (`segment_vocab_migration`).
+pub const STORE_SCHEMA_VERSION: i32 = 5;

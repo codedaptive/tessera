@@ -11,7 +11,8 @@ use crate::database::writes::store_batch::StoreBatch;
 use crate::row::file_record_to_columns;
 use crate::row::storage_values;
 
-/// Write `batch` on `rows` (the caller's transaction): nodes replace a stored id; edges keep a stored duplicate;
+/// Write `batch` on `rows` (the caller's transaction): nodes replace a stored id, and a node of a segmentable kind
+/// adds its name's segment vocabulary rows (`insert_nodes`); edges keep a stored duplicate;
 /// references are stored pending; file records replace a stored path. `Store::write_batch` and
 /// `Store::replace_file_rows` run it.
 pub(in crate::database) fn write_rows(

@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 fts-tokens = { path = "../fts-tokens" }
+name-segments = { path = "../name-segments" }
 persistence-kit.workspace = true
 regex.workspace = true
 serde.workspace = true

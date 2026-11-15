@@ -21,7 +21,7 @@ mod hidden_rows;
 mod hide_base_edge;
 mod hide_base_reference;
 mod in_place_references;
-mod insert_or_ignore;
+pub(in crate::database) mod insert_or_ignore;
 pub(in crate::database) mod layer_depth;
 mod layered_catalog_reads;
 mod layered_count_reads;
