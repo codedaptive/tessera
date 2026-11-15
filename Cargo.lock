@@ -285,12 +285,18 @@ version = "0.1.0"
 dependencies = [
  "builder-process",
  "cli-support",
+ "graph",
  "host-lock",
+ "index",
+ "regex",
  "repo-state",
+ "search",
  "serde_json",
  "server-core",
  "server-host",
  "shared",
+ "store",
+ "tool-explore",
  "tool-support",
 ]
 
