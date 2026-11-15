@@ -38,8 +38,8 @@ fn follows_typeof(before: &str) -> bool {
             .is_some_and(|rest| !rest.chars().next_back().is_some_and(is_word))
 }
 
-/// Whether the occurrence of a name ending at `end` is written as a receiver: `.` not followed by `.`, `[`, or
-/// `?.` after any whitespace (`:4399-4401`).
+/// Whether the occurrence of a name ending at `end` is written as a receiver: after any whitespace, a `.` not
+/// followed by another `.`, a `[`, or a `?.` (`:4399-4401`).
 fn is_receiver_at(code: &str, end: usize) -> bool {
     let mut rest = code[end..].trim_start_matches(is_js_space).chars();
     match (rest.next(), rest.next()) {

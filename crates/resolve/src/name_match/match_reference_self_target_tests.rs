@@ -1,4 +1,4 @@
-//! Self-target calls: fork `name-matcher.ts:4325-4356,4423-4427,32270-32275`.
+//! Self-target calls: fork `name-matcher.ts:4325-4357,4423-4427,32270-32275`.
 
 use crate::name_match::ExactNameMemo;
 use super::match_reference;
