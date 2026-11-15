@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use super::{settle_search, ProjectIndexError};
+use super::{settle_search, ProjectIndexError, COLD_BUILD_FILES_PER_BATCH};
 use ::store::Store;
 use crate::index_repo;
 use crate::is_sink_warning;
@@ -22,8 +22,8 @@ use ::search::search::corpus::SearchWriter;
 /// the project scan root, independent of the database's parent. The caller owns `rebuild.pid` and writer locks;
 /// this function neither takes nor releases them.
 ///
-/// `options` controls extraction, resolution and transaction size. Builder cold builds use 200 files per batch;
-/// `IndexOptions::default()` uses one. An absent scan override loads `root`'s config once for this build; an
+/// `options` controls extraction, resolution and transaction size. A `files_per_batch` of 0 (as in
+/// `IndexOptions::default()`) means `COLD_BUILD_FILES_PER_BATCH` here; an explicit value is kept. An absent scan override loads `root`'s config once for this build; an
 /// explicit scan replaces it, even when empty. Progress and cancellation are forwarded unchanged. The writer uses
 /// `store_busy_timeout` and is closed on every engine outcome. A search failure degrades to warnings, not a failed
 /// build; discarding a lagging sidecar is attempted, with a warning on failure. Cancellation alone is not lag.
@@ -54,6 +54,10 @@ pub fn build_project_index(
     };
     let options = IndexOptions {
         scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
+        files_per_batch: match options.files_per_batch {
+            0 => COLD_BUILD_FILES_PER_BATCH,
+            explicit => explicit,
+        },
         ..options.clone()
     };
     let indexed = index_repo(root, &store, &options, sink, progress, cancel);

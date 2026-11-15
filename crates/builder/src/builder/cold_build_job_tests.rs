@@ -3,7 +3,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
-use super::cold_build_job::{cold_build_job, job_with, COLD_BUILD_FILES_PER_BATCH};
+use super::cold_build_job::{cold_build_job, job_with};
+use ::index::COLD_BUILD_FILES_PER_BATCH;
 use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
