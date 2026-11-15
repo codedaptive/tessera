@@ -192,18 +192,6 @@ fn zut_typescript_two_field_links_refuse_caller() {
     assert_eq!(target(&ctx, &r), None);
 }
 
-#[test]
-fn zut_javascript_global_self_refuses_caller() {
-    let (ctx, r) = js_fixture(Language::Javascript, "", "self.register();");
-    assert_eq!(target(&ctx, &r), None);
-}
-
-#[test]
-fn zut_javascript_bound_self_keeps_caller() {
-    let (ctx, r) = js_fixture(Language::Javascript, "var self = this;", "self.register();");
-    assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
-}
-
 mod integration {
     use super::*;
 
@@ -211,6 +199,12 @@ mod integration {
     fn zit_global_self_is_not_the_caller() {
         let (ctx, r) = js_fixture(Language::Javascript, "", "self.register();");
         assert_eq!(target(&ctx, &r), None);
+    }
+
+    #[test]
+    fn zit_javascript_bound_self_keeps_caller() {
+        let (ctx, r) = js_fixture(Language::Javascript, "var self = this;", "self.register();");
+        assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
     }
 
     #[test]
