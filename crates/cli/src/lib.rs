@@ -6,6 +6,9 @@
 mod cwd_route;
 #[cfg(test)]
 mod cwd_route_tests;
+mod prompt_hook_in;
+#[cfg(test)]
+mod prompt_hook_in_tests;
 pub mod registry;
 
 pub mod run;
