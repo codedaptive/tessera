@@ -172,7 +172,7 @@ fn dropping_the_session_drops_its_value_while_the_engine_and_tool_stay_alive() {
 }
 
 #[test]
-fn the_session_context_reports_whether_its_engine_has_a_builder() {
+fn rit_the_session_context_reports_whether_its_engine_has_a_builder() {
     let tmp = TempDir::new("session-builder-context");
     let repo = init_repo(&tmp.join("repo"));
     for has_builder in [false, true] {

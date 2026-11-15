@@ -11,7 +11,7 @@ use ::store::location::database_path;
 use serde_json::{json, Value};
 
 #[test]
-fn ensures_before_the_first_open_then_another_session_reads_without_a_round_trip() {
+fn rit_ensures_before_the_first_open_then_another_session_reads_without_a_round_trip() {
     let tmp = TempDir::new("ensure-first-open");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -33,7 +33,7 @@ fn ensures_before_the_first_open_then_another_session_reads_without_a_round_trip
 }
 
 #[test]
-fn losing_the_builders_hold_or_releasing_the_open_handle_requires_ensure_again() {
+fn rit_losing_the_builders_hold_or_releasing_the_open_handle_requires_ensure_again() {
     let tmp = TempDir::new("ensure-lost-hold");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -68,7 +68,7 @@ fn losing_the_builders_hold_or_releasing_the_open_handle_requires_ensure_again()
 }
 
 #[test]
-fn degraded_and_recovering_freshness_still_mean_held_not_another_ensure() {
+fn rit_degraded_and_recovering_freshness_still_mean_held_not_another_ensure() {
     let tmp = TempDir::new("ensure-held-not-healthy");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -92,7 +92,7 @@ fn degraded_and_recovering_freshness_still_mean_held_not_another_ensure() {
 }
 
 #[test]
-fn a_cached_handle_and_freshness_do_not_replace_an_actual_database_file() {
+fn rit_a_cached_handle_and_freshness_do_not_replace_an_actual_database_file() {
     let tmp = TempDir::new("ensure-needs-index-file");
     let root = tmp.join("plain");
     std::fs::create_dir_all(&root).unwrap();
@@ -109,7 +109,7 @@ fn a_cached_handle_and_freshness_do_not_replace_an_actual_database_file() {
 }
 
 #[test]
-fn a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold() {
+fn rit_a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold() {
     let tmp = TempDir::new("ensure-rebuild-stat");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -129,7 +129,7 @@ fn a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold()
 }
 
 #[test]
-fn a_git_entry_between_the_path_and_a_held_parent_index_still_asks_the_builder() {
+fn rit_a_git_entry_between_the_path_and_a_held_parent_index_still_asks_the_builder() {
     let tmp = TempDir::new("ensure-nested-git");
     let outer = init_repo(&tmp.join("outer"));
     marker(&outer);
@@ -157,7 +157,7 @@ fn a_git_entry_between_the_path_and_a_held_parent_index_still_asks_the_builder()
 }
 
 #[test]
-fn a_git_file_below_a_held_parent_index_requires_the_linked_worktrees_own_build() {
+fn rit_a_git_file_below_a_held_parent_index_requires_the_linked_worktrees_own_build() {
     let tmp = TempDir::new("ensure-linked-below-index");
     let root = init_repo(&tmp.join("main"));
     marker(&root);
@@ -180,7 +180,7 @@ fn a_git_file_below_a_held_parent_index_requires_the_linked_worktrees_own_build(
 }
 
 #[test]
-fn a_subproject_index_does_not_shadow_the_worktrees_open_held_index() {
+fn rit_a_subproject_index_does_not_shadow_the_worktrees_open_held_index() {
     let tmp = TempDir::new("ensure-subproject-selection");
     let root = init_repo(&tmp.join("repo"));
     marker(&root);
@@ -196,7 +196,7 @@ fn a_subproject_index_does_not_shadow_the_worktrees_open_held_index() {
 }
 
 #[test]
-fn a_subproject_index_is_not_the_missing_worktree_roots_own_index() {
+fn rit_a_subproject_index_is_not_the_missing_worktree_roots_own_index() {
     let tmp = TempDir::new("ensure-subproject-only");
     let root = init_repo(&tmp.join("repo"));
     let subproject = root.join("src");
@@ -215,7 +215,7 @@ fn a_subproject_index_is_not_the_missing_worktree_roots_own_index() {
 
 #[cfg(unix)]
 #[test]
-fn real_and_symlink_spellings_with_a_missing_tail_share_the_held_index() {
+fn rit_real_and_symlink_spellings_with_a_missing_tail_share_the_held_index() {
     use std::os::unix::fs::symlink;
 
     let tmp = TempDir::new("ensure-symlink-tail");
@@ -237,7 +237,7 @@ fn real_and_symlink_spellings_with_a_missing_tail_share_the_held_index() {
 }
 
 #[test]
-fn admission_gate_refused_outer_index_does_not_ensure() {
+fn rit_admission_gate_refused_outer_index_does_not_ensure() {
     let tmp = TempDir::new("admission-gate-refused");
     let outer = tmp.join("outer");
     let workspace = outer.join("workspace");
@@ -252,7 +252,7 @@ fn admission_gate_refused_outer_index_does_not_ensure() {
 }
 
 #[test]
-fn admission_gate_admitted_index_is_ensured() {
+fn rit_admission_gate_admitted_index_is_ensured() {
     let tmp = TempDir::new("admission-gate-admitted");
     let workspace = tmp.join("outer/workspace");
     std::fs::create_dir_all(workspace.join("svc")).unwrap();

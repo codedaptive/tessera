@@ -23,7 +23,7 @@ fn no_builder_leaves_dispatch_unchanged_without_recording_guidance() {
 }
 
 #[test]
-fn building_does_not_clear_notes_and_explicit_rebuild_bypasses_only_the_building_note() {
+fn rit_building_does_not_clear_notes_and_explicit_rebuild_bypasses_only_the_building_note() {
     let tmp = TempDir::new("seed-gate-building-memory");
     let path = tmp.join("path");
     let h = Harness::new(&tmp.path, None);
@@ -44,7 +44,7 @@ fn building_does_not_clear_notes_and_explicit_rebuild_bypasses_only_the_building
 }
 
 #[test]
-fn fieldless_none_clears_plain_directory_guidance_in_the_shared_engine() {
+fn rit_fieldless_none_clears_plain_directory_guidance_in_the_shared_engine() {
     let tmp = TempDir::new("seed-gate-clear");
     let path = tmp.join("missing");
     let h = Harness::new(&tmp.path, None);

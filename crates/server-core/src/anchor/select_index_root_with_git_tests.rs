@@ -11,7 +11,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn only_the_builder_context_rejects_an_index_above_a_foreign_nested_repository() {
+    fn rit_only_the_builder_context_rejects_an_index_above_a_foreign_nested_repository() {
         let tmp = TempDir::new("select-call-foreign-ancestor");
         let outer = init_repo(&tmp.join("outer"));
         marker(&outer);
@@ -33,7 +33,7 @@ mod integration {
     }
 
     #[test]
-    fn an_unknown_nested_repository_verdict_fails_closed_only_with_a_builder() {
+    fn rit_an_unknown_nested_repository_verdict_fails_closed_only_with_a_builder() {
         let tmp = TempDir::new("select-call-unknown-nested");
         let outer = init_repo(&tmp.join("outer"));
         marker(&outer);
@@ -52,7 +52,7 @@ mod integration {
     }
 
     #[test]
-    fn both_contexts_allow_a_linked_worktree_to_borrow_a_same_repository_ancestor_index() {
+    fn rit_both_contexts_allow_a_linked_worktree_to_borrow_a_same_repository_ancestor_index() {
         let tmp = TempDir::new("select-call-linked-borrow");
         let root = init_repo(&tmp.join("main"));
         let linked = root.join("linked");
@@ -74,7 +74,7 @@ mod integration {
     }
 
     #[test]
-    fn an_outer_index_is_not_a_nested_repositories_own_index() {
+    fn rit_an_outer_index_is_not_a_nested_repositories_own_index() {
         let tmp = TempDir::new("select-own-nested");
         let outer = init_repo(&tmp.join("outer"));
         marker(&outer);
@@ -85,7 +85,7 @@ mod integration {
     }
 
     #[test]
-    fn a_linked_worktree_can_still_resolve_to_its_own_repositories_borrowed_index() {
+    fn rit_a_linked_worktree_can_still_resolve_to_its_own_repositories_borrowed_index() {
         let tmp = TempDir::new("select-own-borrowed");
         let root = init_repo(&tmp.join("main"));
         let linked = root.join("linked");

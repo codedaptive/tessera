@@ -72,21 +72,21 @@ fn bounded_guidance(unbuilt: bool, replacement: bool) {
 }
 
 #[test]
-fn the_worktree_map_clears_at_256_before_a_new_key() {
+fn rit_the_worktree_map_clears_at_256_before_a_new_key() {
     bounded_guidance(false, false);
 }
 
 #[test]
-fn the_worktree_map_clears_at_256_even_before_replacing_an_existing_key() {
+fn rit_the_worktree_map_clears_at_256_even_before_replacing_an_existing_key() {
     bounded_guidance(false, true);
 }
 
 #[test]
-fn the_unbuilt_map_clears_at_256_before_a_new_key() {
+fn rit_the_unbuilt_map_clears_at_256_before_a_new_key() {
     bounded_guidance(true, false);
 }
 
 #[test]
-fn the_unbuilt_map_clears_at_256_even_before_replacing_an_existing_key() {
+fn rit_the_unbuilt_map_clears_at_256_even_before_replacing_an_existing_key() {
     bounded_guidance(true, true);
 }
