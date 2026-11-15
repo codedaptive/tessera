@@ -29,7 +29,8 @@ pub(crate) fn candidate_values<'t>(
                         .then(|| node.named_child(0))
                         .flatten()
                 });
-            // The lhs's trailing `[\w$]+` (ASCII `\w`, as JavaScript reads it) equal to the rhs is a self-alias.
+            // The lhs tail equal to the rhs is a self-alias. The fork's tail is `([A-Za-z_$][A-Za-z0-9_$]*)\s*$` (function-ref.ts:467), which starts with a letter, `_` or `$`; this one also keeps leading digits.
+            // No identifier starts with a digit, so the two differ only when the lhs ends in a tuple index or numeric literal (`self.0 = 0` is skipped here, captured in the fork) or in error-recovered text; a numeric rhs names no function.
             if lhs.is_some_and(|lhs| {
                 let text = source[lhs.byte_range()].trim_end();
                 let start = text

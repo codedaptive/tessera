@@ -33,7 +33,7 @@ fn lua_rhs_texts(source: &str) -> Vec<String> {
     })
 }
 
-// The fork's tail match is JavaScript's ASCII `\w`: `é` separates, so the tail of `t.préfixe` is `fixe`.
+// A non-ASCII char like `é` separates the tail in the fork and here, so the tail of `t.préfixe` is `fixe`.
 #[test]
 fn zut_rhs_tail_after_multibyte_separator_equal_to_the_rhs_captures_nothing() {
     assert!(lua_rhs_texts("t.préfixe = fixe").is_empty());
