@@ -208,6 +208,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
   the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
   without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
+  And (store-subproject-roots, ordered in S-150 item 2) `find_indexed_subproject_roots(root, home, SubprojectScanOptions) -> Vec<PathBuf>`,
+  the fork's `findIndexedSubprojectRoots`: the indexed sub-project roots beneath a workspace root. It returns nothing
+  when `shared::sensitive_path::unsafe_index_root_reason(root, home)` refuses the root. Otherwise it walks depth-first
+  in `read_dir` order, bounded by `max_depth` (the root's children are level 1; default 4) and `max` (default 64). It
+  skips hidden names and the fork's `SUBPROJECT_SCAN_SKIP` names, does not follow symlinks, and stops descending at
+  the first indexed directory. `looks_like_project_root(dir) -> bool`: whether any of the fork's workspace manifests
+  exists in `dir`. It is the caller's gate, as in the fork's planFrontload; the scan does not apply it.
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
   `import_path_keys(path)` takes the last two raw slash-separated segments (folder then file), raw name then stem,
