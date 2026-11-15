@@ -24,7 +24,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_every_version_spelling_prints_exactly_the_version() {
+    fn rit_every_version_spelling_prints_exactly_the_version() {
         // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V.
         let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
         for spelling in ["version", "-v", "-version", "--version", "-V"] {
@@ -33,7 +33,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_the_version_flags_ignore_what_follows_but_the_subcommand_does_not() {
+    fn rit_the_version_flags_ignore_what_follows_but_the_subcommand_does_not() {
         // The fork intercepts -v and -version before parsing (codegraph.ts:170-173); `version` takes no arguments.
         let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
         assert_eq!(routed("-v", &["extra"]), (0, version.clone(), String::new()));
@@ -44,14 +44,14 @@ mod integration {
     }
 
     #[test]
-    fn zit_unlock_reaches_the_unlock_command() {
+    fn rit_unlock_reaches_the_unlock_command() {
         let (code, out, err) = routed("unlock", &["--help"]);
         assert_eq!((code, err.as_str()), (0, ""));
         assert!(out.starts_with("Usage: tessera unlock [options] [path]\n"), "{out}");
     }
 
     #[test]
-    fn zit_status_and_checkpoint_keep_their_own_commands() {
+    fn rit_status_and_checkpoint_keep_their_own_commands() {
         let (_, status_help, _) = routed("status", &["--help"]);
         let (_, checkpoint_help, _) = routed("checkpoint", &["--help"]);
         assert!(status_help.starts_with("Usage: tessera status"), "{status_help}");
