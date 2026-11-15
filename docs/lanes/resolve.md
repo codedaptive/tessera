@@ -15,8 +15,8 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
-A Dart chain link (a member call whose receiver the extractor drops, such as `this.relative(`) returns nothing before
-the pre-filter, the function-ref path and the frameworks: the fork binds it through its typed `matchDartChainLink`,
+A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) returns nothing
+before the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`): the fork binds it through its typed `matchDartChainLink`,
 which is not ported (FO-9c; FO-9d ports it).
 
 Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
