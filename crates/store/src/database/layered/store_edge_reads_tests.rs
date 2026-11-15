@@ -13,35 +13,35 @@ mod integration {
     use super::*;
 
     #[test]
-    fn edges_out_selects_source_and_kind() {
+    fn zit_edges_out_selects_source_and_kind() {
         let (_dir, store) = seeded("layer-edges-out");
         assert_eq!(endpoints(<Store as EdgeReads>::edges_out(&store, "a2", &[EdgeKind::References]).unwrap()), [("a2".into(), "a1".into())]);
         assert!(<Store as EdgeReads>::edges_out(&store, "missing", &[EdgeKind::Calls]).unwrap().is_empty());
     }
 
     #[test]
-    fn edges_in_selects_target_and_kind() {
+    fn zit_edges_in_selects_target_and_kind() {
         let (_dir, store) = seeded("layer-edges-in");
         assert_eq!(endpoints(<Store as EdgeReads>::edges_in(&store, "b1", &[EdgeKind::Calls]).unwrap()), [("a1".into(), "b1".into()), ("a2".into(), "b1".into())]);
         assert!(<Store as EdgeReads>::edges_in(&store, "missing", &[EdgeKind::Calls]).unwrap().is_empty());
     }
 
     #[test]
-    fn edges_out_of_selects_multiple_sources_and_kind() {
+    fn zit_edges_out_of_selects_multiple_sources_and_kind() {
         let (_dir, store) = seeded("layer-edges-out-of");
         assert_eq!(endpoints(<Store as EdgeReads>::edges_out_of(&store, &["a1", "a2"], &[EdgeKind::Calls]).unwrap()), [("a1".into(), "b1".into()), ("a2".into(), "b1".into())]);
         assert!(<Store as EdgeReads>::edges_out_of(&store, &[], &[EdgeKind::Calls]).unwrap().is_empty());
     }
 
     #[test]
-    fn edges_into_selects_multiple_targets_and_kind() {
+    fn zit_edges_into_selects_multiple_targets_and_kind() {
         let (_dir, store) = seeded("layer-edges-into");
         assert_eq!(endpoints(<Store as EdgeReads>::edges_into(&store, &["a1", "b1"], &[EdgeKind::References]).unwrap()), [("a2".into(), "a1".into())]);
         assert!(<Store as EdgeReads>::edges_into(&store, &[], &[EdgeKind::Calls]).unwrap().is_empty());
     }
 
     #[test]
-    fn edges_of_kind_trait_selects_and_orders_like_the_inherent_read() {
+    fn zit_edges_of_kind_trait_selects_and_orders_like_the_inherent_read() {
         let (_dir, store) = writer("layer-edges-of-kind");
         let nodes = [node("z", "z", "z.ts", 1), node("a", "a", "a.ts", 1)];
         let edges = [
