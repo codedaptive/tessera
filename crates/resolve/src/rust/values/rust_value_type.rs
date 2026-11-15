@@ -1,7 +1,8 @@
 //! `rust_value_type`: only written construction, binding and return-type evidence types a value.
 
 use super::{
-    rust_call_value_type, rust_field_value, rust_local_type, rust_trailing_call, rust_unwrapped,
+    rust_call_value_type, rust_field_value, rust_group_is_whole, rust_local_type, rust_trailing_call,
+    rust_unwrapped,
 };
 use crate::rust::scopes::split_rust_top_level;
 use crate::rust::scopes::RustScopes;
@@ -37,7 +38,13 @@ pub(crate) fn rust_value_type(
     if let Some(text) = literal_type(v) {
         return Some(local(text.to_string()));
     }
-    if let Some(inner) = v.strip_prefix('(').and_then(|s| s.strip_suffix(')')) {
+    // A parenthesized value is a group or a tuple only when its first `(` closes at the end (fork 4fdda779
+    // name-matcher.ts:12484-12488); `(f)(a, b)` has no type.
+    if v.starts_with('(') {
+        if !rust_group_is_whole(v) {
+            return None;
+        }
+        let inner = &v[1..v.len() - 1];
         if split_rust_top_level(inner, b',').len() == 1 && !inner.trim_end().ends_with(',') {
             return rust_unwrapped(
                 rust_value_type(inner, at, scopes, r, cx, depth + 1)?,
@@ -113,21 +120,23 @@ fn constructed_type(path: &str) -> String {
     parts.join("::")
 }
 
+/// The type of a whole literal value (fork 4fdda779 name-matcher.ts:12481-12483): a string, char or byte literal,
+/// a number, a boolean, a closure or an array is `()`, nothing the project declares; a `vec!` is `Vec<_>` and a
+/// `format!` is `String`. Each must span the whole value, so `"a".to_string()` or `[1].len()` is not one. The
+/// number class is ASCII, as the fork's JavaScript `\d` and `\w` are.
 fn literal_type(v: &str) -> Option<&'static str> {
-    if v.starts_with(['"', '\'', '[', '|'])
-        || v.starts_with("move |")
-        || v.starts_with("r#")
-        || v.starts_with("b\"")
-        || v.bytes().next().is_some_and(|c| c.is_ascii_digit())
-        || matches!(v, "true" | "false")
+    if rust_captures(
+        r##"^(?:[bc]?r#*)?"[^"]*"#*$|^b?'[^']*'$|^-?[0-9][0-9A-Za-z_.]*$|^(?:true|false)$|^(?:move\s+)?\|"##,
+        v,
+    )
+    .is_some()
+        || (v.starts_with('[') && rust_group_is_whole(v))
     {
         return Some("()");
     }
-    if v.starts_with("vec!") {
-        return Some("Vec<_>");
+    rust_captures(r"^(?:vec|format)\s*!\s*[\[({]", v)?;
+    if !rust_group_is_whole(&v[v.find(['[', '(', '{'])?..]) {
+        return None;
     }
-    if v.starts_with("format!") {
-        return Some("String");
-    }
-    None
+    Some(if v.starts_with("vec") { "Vec<_>" } else { "String" })
 }
