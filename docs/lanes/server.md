@@ -56,6 +56,10 @@ The useful seams are deliberately smaller than the list of implementation files:
   stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
   restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
+- `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
+  passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
+  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
@@ -119,6 +123,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
+| `tessera prompt-hook` (hidden; not yet dispatched, Orc wires it) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
@@ -195,6 +200,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 | `CODEGRAPH_NO_WATCHDOG`, `CODEGRAPH_WATCHDOG_TIMEOUT_MS` | Liveness-watchdog disable and stall timeout. |
 | `CODEGRAPH_DAEMON_RETRY_MS`, `CODEGRAPH_DAEMON_RETRY_MAX_MS` | Proxy reconnection backoff; zero base disables retry. |
 | `CODEGRAPH_ASCII=1`, `CODEGRAPH_UNICODE=1` | Terminal glyph selection; ASCII takes precedence. |
+| `CODEGRAPH_NO_PROMPT_HOOK=1`, `CODEGRAPH_PROMPT_HOOK=0` | Turn `prompt-hook` into a no-op (read by the command itself, not `ServeEnv`). |
 
 ## Session, anchor, focus and handle lifecycle
 
@@ -343,6 +349,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Project cache and idle close | `crates/server-core/src/projects/` with the tools lane's opener |
 | Lazy builder client and writer ownership | `crates/server-host/src/builder/`, `crates/host-lock/src/writer/`; builder implementation in `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src/` |
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
+| Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
 | CLI forms of grep, blast and suspects | `crates/cli-host/src/tool_forms/` |
 
@@ -356,7 +363,14 @@ These are responsibility mappings, not claims that every fork feature is registe
   retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
   stays as it is.
-- **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported.
+- **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported, nor
+  `prompt-hook`'s gate counters (`prompt-hook-gate-<outcome>`).
+- **`prompt-hook` middle tier (S-150):** with an index to front-load, a prompt that has neither a structural keyword
+  nor a verified code token gets nothing; the fork lists the symbols whose name segments match its prose words
+  (`getSegmentMatches`, `healSegmentVocabIfEmpty`). Restored by server-cli-prompt-hook-middle-tier once store's
+  `name_segment_vocab` and tools' segment matches land; its fork tests are ignored with that reason. A prose-only
+  prompt at a workspace root with several indexed sub-projects still gets the fork's nudge. `isStructuralPrompt` is
+  not ported (the hook never calls it). A panic the hook catches still prints Rust's panic message on stderr.
 - **CLI decoration, init only:** init prints in clack's frame with its phase lines, except 'Linking dynamic
   dispatch...', which waits on sync's `IndexPhase::Linking`; the TTY shimmer animation is not ported. Index, sync
   and uninit stay plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
