@@ -70,6 +70,8 @@ mod check_synthesis_tests;
 #[cfg(test)]
 mod classify_path_tests;
 #[cfg(test)]
+mod close_index_state_tests;
+#[cfg(test)]
 mod definition_delta_tests;
 #[cfg(test)]
 mod definition_pairs_tests;
@@ -77,6 +79,8 @@ mod definition_pairs_tests;
 mod distinct_files_tests;
 #[cfg(test)]
 mod follow_detected_frameworks_tests;
+#[cfg(test)]
+mod follow_sync_frameworks_tests;
 #[cfg(test)]
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
