@@ -1,4 +1,4 @@
-//! Pinning a root (fork 4fdda779 project-registry.ts:303).
+//! Pinning a root (fork 4fdda779 project-registry.ts:307-323).
 
 use super::{
     merge_record, now_iso::now_iso, parse_record, record_lock_wait::LOCK_WAIT, record_path,

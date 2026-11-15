@@ -1,4 +1,4 @@
-//! Unpinning a root (fork 4fdda779 project-registry.ts:320).
+//! Unpinning a root (fork 4fdda779 project-registry.ts:325-340).
 
 use super::{
     parse_record, record_lock_wait::LOCK_WAIT, record_path, with_record_lock,

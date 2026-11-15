@@ -1,4 +1,4 @@
-//! Listing every registered root (fork 4fdda779 project-registry.ts:283).
+//! Listing every registered root (fork 4fdda779 project-registry.ts:291-305).
 
 use super::{parse_record, registry_dir, RegisteredProject};
 use serde_json::Value;

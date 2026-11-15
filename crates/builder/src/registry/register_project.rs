@@ -1,4 +1,4 @@
-//! Registering a root (fork 4fdda779 project-registry.ts:247-274).
+//! Registering a root (fork 4fdda779 project-registry.ts:261-283).
 
 use super::{
     merge_record, now_iso::now_iso, parse_record, record_lock_wait::LOCK_WAIT, record_path,

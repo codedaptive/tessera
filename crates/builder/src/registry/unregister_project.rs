@@ -1,4 +1,4 @@
-//! Unregistering a root (fork 4fdda779 project-registry.ts:348).
+//! Unregistering a root (fork 4fdda779 project-registry.ts:353-360).
 
 use super::{record_lock_wait::LOCK_WAIT, record_path, with_record_lock};
 use shared::git::canonical_path;
