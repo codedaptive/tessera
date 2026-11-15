@@ -34,7 +34,7 @@ fn ids(project: &TestProject, query: &str, kinds: &[NodeKind], limit: SearchLimi
 }
 
 #[test]
-fn a_count_answers_as_search_nodes() {
+fn rit_a_count_answers_as_search_nodes() {
     let project = project();
     let opened = project.open();
     for (query, kinds) in [("signIn", &[][..]), ("signIn", &[NodeKind::Function][..]), ("kind:function", &[][..]), ("", &[][..])] {
@@ -51,7 +51,7 @@ fn a_count_answers_as_search_nodes() {
 }
 
 #[test]
-fn a_js_limit_gives_the_fork_answer() {
+fn rit_a_js_limit_gives_the_fork_answer() {
     let project = project();
     assert_eq!(
         ids(&project, "signIn", &[], SearchLimit::Js(f64::NAN)),

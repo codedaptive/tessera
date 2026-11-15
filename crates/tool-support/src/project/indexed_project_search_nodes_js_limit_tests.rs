@@ -57,7 +57,7 @@ fn check(project: &TestProject, query: &str, kinds: &[NodeKind], cases: &[(f64, 
 }
 
 #[test]
-fn a_text_query_reads_the_fts_page_its_caught_error_and_the_like_limit() {
+fn rit_a_text_query_reads_the_fts_page_its_caught_error_and_the_like_limit() {
     let project = project("js-limit-text");
     // FTS `"signIn"*` hits a and b; rescored b (exact +80, method +10) then a (prefix +21, function +10). FTS page
     // max(L * 5, 100) (queries.ts:2169); NaN and +Inf make it throw, caught, and LIKE binds L (:2291), uncaught.
@@ -78,7 +78,7 @@ fn a_text_query_reads_the_fts_page_its_caught_error_and_the_like_limit() {
 }
 
 #[test]
-fn a_filter_only_query_reads_l_times_5_as_a_sqlite_limit() {
+fn rit_a_filter_only_query_reads_l_times_5_as_a_sqlite_limit() {
     let project = project("js-limit-filter");
     // searchAllByFilters' `LIMIT ?` with L * 5 (queries.ts:1815, :1973): the functions by name, c (`render`) then a,
     // tied after rescoring; then the cut (:1909).
@@ -99,7 +99,7 @@ fn a_filter_only_query_reads_l_times_5_as_a_sqlite_limit() {
 }
 
 #[test]
-fn kinds_still_filter() {
+fn rit_kinds_still_filter() {
     let project = project("js-limit-kinds");
     // Only the function `a` among the FTS hits; NaN still reaches LIKE's bound NaN.
     check(
@@ -144,7 +144,7 @@ fn wide(label: &str, sidecar: bool) -> TestProject {
 }
 
 #[test]
-fn the_raw_empty_query_is_paged_by_sqlite_and_never_cut() {
+fn rit_the_raw_empty_query_is_paged_by_sqlite_and_never_cut() {
     let project = wide("js-limit-empty", true);
     // searchAllByFilters with L * 5 under `LIMIT ?` (queries.ts:1815, :1973); an empty raw query is neither
     // rescored nor cut (:1885).
@@ -169,7 +169,7 @@ fn the_raw_empty_query_is_paged_by_sqlite_and_never_cut() {
 }
 
 #[test]
-fn a_filter_only_query_with_a_path_filter_reads_a_filtered_page() {
+fn rit_a_filter_only_query_with_a_path_filter_reads_a_filtered_page() {
     let project = wide("js-limit-filter-path", true);
     // readFilteredPage with L * 5 (queries.ts:1815, :1934, :1943): 0 none, a positive integer that many, else every
     // row. The functions in `src/` by name, c r a, tie after rescoring; then the cut (:1909).
@@ -194,7 +194,7 @@ fn a_filter_only_query_with_a_path_filter_reads_a_filtered_page() {
 }
 
 #[test]
-fn a_text_hit_without_a_readable_sidecar_reads_l_as_the_like_sqlite_limit() {
+fn rit_a_text_hit_without_a_readable_sidecar_reads_l_as_the_like_sqlite_limit() {
     let project = wide("js-limit-like", false);
     // LIKE `%signIn%` with L under `LIMIT ?` (queries.ts:2291), uncaught: b (1.0), g (0.9, 11 long), a (0.9, 16
     // long); rescored b (+80), g (+26), a (+21).
@@ -217,7 +217,7 @@ fn a_text_hit_without_a_readable_sidecar_reads_l_as_the_like_sqlite_limit() {
 }
 
 #[test]
-fn a_fuzzy_only_typo_follows_the_js_cap_and_stop_rules() {
+fn rit_a_fuzzy_only_typo_follows_the_js_cap_and_stop_rules() {
     let project = wide("js-limit-fuzzy", true);
     // `xeta`: no FTS hit, and LIKE's gate (queries.ts:2234-2240) answers [] with no SQL. Fuzzy at distance 1: beta,
     // meta, zeta (e m z), tied after rescoring. Cap slice(0, max(L * 2, 50)) (:2020-2021); stop `length >= L`
@@ -243,7 +243,7 @@ fn a_fuzzy_only_typo_follows_the_js_cap_and_stop_rules() {
 }
 
 #[test]
-fn a_text_query_with_a_path_filter_reads_filtered_pages_and_never_errs() {
+fn rit_a_text_query_with_a_path_filter_reads_filtered_pages_and_never_errs() {
     let project = wide("js-limit-text-path", true);
     // FTS `"signIn"*` hits a b g; `path:src` keeps a b through readFilteredPage (queries.ts:2204) with max(L * 5,
     // 100); rescored b then a; then the cut (:1909).
@@ -310,7 +310,7 @@ fn score_of(hits: &[SearchResult], id: &str) -> f64 {
 }
 
 #[test]
-fn deprioritize_config_js_limit_ranks_the_deprioritized_symbol_below_the_product_one_as_search_nodes_does() {
+fn rit_deprioritize_config_js_limit_ranks_the_deprioritized_symbol_below_the_product_one_as_search_nodes_does() {
     let plain = usage_project("js-limit-deprioritize-plain");
     let configured = usage_project("js-limit-deprioritize-configured");
     write_config(configured.root(), r#"{"deprioritize": ["optional-skills/"]}"#, 1_900_000_200);
@@ -329,7 +329,7 @@ fn deprioritize_config_js_limit_ranks_the_deprioritized_symbol_below_the_product
 
 /// Passes before and after the change by design: the guard that the predicate acts only when a config names a path.
 #[test]
-fn deprioritize_config_js_limit_without_a_config_keeps_the_order_and_scores() {
+fn rit_deprioritize_config_js_limit_without_a_config_keeps_the_order_and_scores() {
     let project = usage_project("js-limit-deprioritize-none");
     let open = project.open();
     let hits = open.search_nodes_js_limit("usage", &[], 10.0).unwrap();
@@ -339,7 +339,7 @@ fn deprioritize_config_js_limit_without_a_config_keeps_the_order_and_scores() {
 }
 
 #[test]
-fn deprioritize_config_js_limit_rereads_the_config_on_each_call_of_one_open_project() {
+fn rit_deprioritize_config_js_limit_rereads_the_config_on_each_call_of_one_open_project() {
     let project = usage_project("js-limit-deprioritize-reread");
     let open = project.open();
     let first = ranked(&open.search_nodes_js_limit("usage", &[], 10.0).unwrap());

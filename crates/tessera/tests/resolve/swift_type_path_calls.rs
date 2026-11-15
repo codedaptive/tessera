@@ -71,7 +71,7 @@ enum Health {
 ";
 
 #[test]
-fn a_call_through_a_type_path_lands_on_the_type_the_path_names_or_nowhere() {
+fn rit_a_call_through_a_type_path_lands_on_the_type_the_path_names_or_nowhere() {
     let g = Graph::index(&[
         ("Sources/App/API.swift", API),
         ("Sources/App/Other.swift", OTHER),

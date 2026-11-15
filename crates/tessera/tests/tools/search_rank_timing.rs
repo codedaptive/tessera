@@ -36,7 +36,7 @@ fn nodes() -> Vec<Node> {
 
 #[test]
 #[ignore = "measurement: run in release with --ignored --nocapture"]
-fn search_nodes_at_twenty_thousand_nodes() {
+fn rit_search_nodes_at_twenty_thousand_nodes() {
     let mut index = SearchIndex::new("rank-timing", &nodes(), true);
     let options = SearchOptions::default();
     // Each source in turn: a rare FTS prefix, a common one (6,667 docstring hits), LIKE (a camelCase part FTS

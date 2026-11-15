@@ -21,7 +21,7 @@ fn no_allocated_files_does_not_hide_a_pending_graph_error() {
     .is_err());
 }
 #[test]
-fn a_retained_section_carries_only_the_source_that_was_rendered() {
+fn rit_a_retained_section_carries_only_the_source_that_was_rendered() {
     let fixture = TestProject::with_rows("render-delivery", &[], &[], &[], false);
     let project = fixture.open();
     let g = gather();

@@ -11,7 +11,7 @@ fn ids(nodes: &[Node]) -> Vec<&str> {
 }
 
 #[test]
-fn one_exact_match_has_no_note() {
+fn rit_one_exact_match_has_no_note() {
     let project = graph_project(
         "all-one",
         &[symbol("a", NodeKind::Function, "render", "src/a.rs", 3)],
@@ -23,7 +23,7 @@ fn one_exact_match_has_no_note() {
 }
 
 #[test]
-fn several_matches_put_keepers_first_and_list_each_in_the_note() {
+fn rit_several_matches_put_keepers_first_and_list_each_in_the_note() {
     let nodes = [
         symbol("g", NodeKind::Function, "Send", "api/rpc.pb.go", 7),
         symbol("k", NodeKind::Method, "Send", "src/send.go", 12),
@@ -38,7 +38,7 @@ fn several_matches_put_keepers_first_and_list_each_in_the_note() {
 }
 
 #[test]
-fn a_missing_name_is_no_match_with_the_near_names_suggested() {
+fn rit_a_missing_name_is_no_match_with_the_near_names_suggested() {
     let nodes = [
         symbol("a", NodeKind::Function, "renderPage", "src/a.rs", 3),
         symbol("b", NodeKind::Function, "renderPanel", "src/b.rs", 3),
@@ -63,7 +63,7 @@ fn a_missing_name_is_no_match_with_the_near_names_suggested() {
 }
 
 #[test]
-fn a_qualified_name_matches_its_owner_only() {
+fn rit_a_qualified_name_matches_its_owner_only() {
     let nodes = [
         Node {
             qualified_name: "Store::insert".into(),
@@ -82,7 +82,7 @@ fn a_qualified_name_matches_its_owner_only() {
 }
 
 #[test]
-fn a_nix_option_path_resolves_to_its_declaration_and_writes() {
+fn rit_a_nix_option_path_resolves_to_its_declaration_and_writes() {
     let nix = |id: &str, name: &str| Node {
         language: Language::Nix,
         ..symbol(id, NodeKind::Variable, name, "home.nix", 1)

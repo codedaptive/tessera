@@ -71,7 +71,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_kept_store_error_writes_nothing() {
+    fn rit_a_kept_store_error_writes_nothing() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let resolver = ReferenceResolver::new(&ctx);
@@ -85,7 +85,7 @@ mod integration {
     }
 
     #[test]
-    fn a_type_member_edge_that_repeats_a_resolved_edge_loses_to_it() {
+    fn rit_a_type_member_edge_that_repeats_a_resolved_edge_loses_to_it() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let call = pending(&t)
@@ -125,7 +125,7 @@ mod integration {
     }
 
     #[test]
-    fn resolved_rows_go_and_failed_rows_stay_as_the_unresolved_supertypes() {
+    fn rit_resolved_rows_go_and_failed_rows_stay_as_the_unresolved_supertypes() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let tool = id_of(&ctx, "MyTool");
@@ -151,7 +151,7 @@ mod integration {
     }
 
     #[test]
-    fn a_supertype_answer_remembered_before_the_batch_is_read_again_after_it() {
+    fn rit_a_supertype_answer_remembered_before_the_batch_is_read_again_after_it() {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let tool = id_of(&ctx, "MyTool");

@@ -126,7 +126,7 @@ impl<S: Store> Worker<S> {
 ];
 
 #[test]
-fn a_call_on_a_field_of_self_is_the_method_of_the_type_the_struct_declares_for_it() {
+fn rit_a_call_on_a_field_of_self_is_the_method_of_the_type_the_struct_declares_for_it() {
     // fork :154-160: `S: Store` -> `Store::save` (model.rs:2); `Arc<State>`'s `clone` is the Arc's, not State's;
     // `Config` is config_b's, the one the file uses (config_b.rs:4); `Box<dyn Render>` -> `Render::render` (model.rs:6).
     let g = Graph::index(FILES);
@@ -137,7 +137,7 @@ fn a_call_on_a_field_of_self_is_the_method_of_the_type_the_struct_declares_for_i
 }
 
 #[test]
-fn a_project_type_sharing_a_std_types_name_is_no_self_loop_for_the_std_call() {
+fn rit_a_project_type_sharing_a_std_types_name_is_no_self_loop_for_the_std_call() {
     // fork :162-168: `self.child.kill()` (line 12) is std's `Child::kill`; the impl's own `kill` (line 11) has no
     // outgoing call edge, so the std call is not a self-loop on the project's `Child`.
     let g = Graph::index(FILES);
@@ -149,7 +149,7 @@ fn a_project_type_sharing_a_std_types_name_is_no_self_loop_for_the_std_call() {
 }
 
 #[test]
-fn a_call_on_a_dependencys_type_is_a_project_traits_impl_for_it_read_by_the_path_the_impl_writes() {
+fn rit_a_call_on_a_dependencys_type_is_a_project_traits_impl_for_it_read_by_the_path_the_impl_writes() {
     // fork :171-175: `impl Lowest for semverlib::Range` (ver.rs:6), though the project has a `Range` of its own.
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/use_range.rs", "check"), ["src/ver.rs@6"]);

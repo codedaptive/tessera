@@ -23,7 +23,7 @@ mod integration {
     }
 
     #[test]
-    fn empty_project_answers_no_suspects() {
+    fn rit_empty_project_answers_no_suspects() {
         let root = empty_project("suspects-empty-text");
         let result = answer(&root, json!({}));
         assert_eq!(result.content[0].text, "No suspect call edges.");
@@ -39,7 +39,7 @@ mod integration {
     }
 
     #[test]
-    fn empty_project_json_lists_no_suspects() {
+    fn rit_empty_project_json_lists_no_suspects() {
         let root = empty_project("suspects-empty-json");
         let result = answer(&root, json!({"format": "json"}));
         assert_eq!(result.content[0].text, "{\n  \"version\": 1,\n  \"suspects\": []\n}");
@@ -47,7 +47,7 @@ mod integration {
     }
 
     #[test]
-    fn one_fuzzy_low_confidence_edge_is_one_suspect() {
+    fn rit_one_fuzzy_low_confidence_edge_is_one_suspect() {
         let root = TempDir::new("suspects-one-edge");
         let store = Store::open_writer(&database_path(&root.path)).unwrap();
         let nodes = [

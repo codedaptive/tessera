@@ -4,7 +4,7 @@ use super::{
     flow::ExploreFlow,
 };
 #[test]
-fn the_source_guarantee_is_the_pinned_mcp_text() {
+fn rit_the_source_guarantee_is_the_pinned_mcp_text() {
     let fixture = project();
     let project = fixture.open();
     let g = gather();
@@ -22,7 +22,7 @@ fn the_source_guarantee_is_the_pinned_mcp_text() {
     ));
 }
 #[test]
-fn a_nonempty_flow_precedes_the_heading_and_moves_the_summary_slot() {
+fn rit_a_nonempty_flow_precedes_the_heading_and_moves_the_summary_slot() {
     let fixture = project();
     let project = fixture.open();
     let g = gather();

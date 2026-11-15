@@ -8,7 +8,7 @@ use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 use ::search::search::rank::SearchResult;
 #[test]
-fn common_single_word_noise_loses_to_two_term_corroboration() {
+fn rit_common_single_word_noise_loses_to_two_term_corroboration() {
     let d = context_retrieval_fixture("ctx-rerank");
     let exact = vec![SearchResult {
         node: node("FLAT", NodeKind::Constant, "src/noise.rs", Language::Rust),
@@ -65,7 +65,7 @@ fn hit(path: &str) -> SearchResult {
 }
 
 #[test]
-fn a_three_to_one_core_boosts_only_its_directory_not_a_similar_prefix() {
+fn rit_a_three_to_one_core_boosts_only_its_directory_not_a_similar_prefix() {
     let dir = dominant_project("ctx-core-directory", "lib/core/base.rs", 21, 7);
     let ranked = context_rerank(
         &dir.open(),
@@ -81,7 +81,7 @@ fn a_three_to_one_core_boosts_only_its_directory_not_a_similar_prefix() {
 }
 
 #[test]
-fn a_core_below_three_times_the_runner_up_does_not_boost() {
+fn rit_a_core_below_three_times_the_runner_up_does_not_boost() {
     let dir = dominant_project("ctx-core-ratio", "lib/core/base.rs", 20, 7);
     let ranked = context_rerank(
         &dir.open(),
@@ -95,7 +95,7 @@ fn a_core_below_three_times_the_runner_up_does_not_boost() {
 }
 
 #[test]
-fn a_root_level_dominant_file_has_no_directory_to_boost() {
+fn rit_a_root_level_dominant_file_has_no_directory_to_boost() {
     for path in ["base.rs", "/base.rs"] {
         let dir = dominant_project("ctx-core-root", path, 21, 7);
         let ranked =
@@ -105,7 +105,7 @@ fn a_root_level_dominant_file_has_no_directory_to_boost() {
 }
 
 #[test]
-fn a_dominant_file_read_error_is_not_an_unboosted_success() {
+fn rit_a_dominant_file_read_error_is_not_an_unboosted_success() {
     let dir = context_retrieval_fixture("ctx-core-error");
     let project = dir.open();
     let connection =

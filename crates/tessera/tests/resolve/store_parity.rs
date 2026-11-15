@@ -102,12 +102,12 @@ const TYPESCRIPT: [(&str, &str); 4] = [
 ];
 
 #[test]
-fn swift_edges_match_the_memory_context() {
+fn rit_swift_edges_match_the_memory_context() {
     same_edges(&SWIFT, false);
 }
 
 #[test]
-fn typescript_edges_match_the_memory_context_with_imports() {
+fn rit_typescript_edges_match_the_memory_context_with_imports() {
     same_edges(&TYPESCRIPT, true);
 }
 
@@ -115,14 +115,14 @@ fn typescript_edges_match_the_memory_context_with_imports() {
 /// The store's order is the fork's (`file_path`, `start_line`, `id`); a `MemoryContext` keeps the order nodes were
 /// added in. Fed in path order, the two orders agree.
 #[test]
-fn typescript_edges_match_the_memory_context_by_name() {
+fn rit_typescript_edges_match_the_memory_context_by_name() {
     let mut by_path = TYPESCRIPT;
     by_path.sort_by_key(|(path, _)| *path);
     same_edges(&by_path, false);
 }
 
 #[test]
-fn a_tie_by_name_takes_the_first_node_in_the_stores_order() {
+fn rit_a_tie_by_name_takes_the_first_node_in_the_stores_order() {
     let stored = store_index(&TYPESCRIPT, false, 10);
     let calls: Vec<&Edge> = stored
         .edges

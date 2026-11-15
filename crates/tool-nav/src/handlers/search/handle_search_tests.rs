@@ -16,7 +16,7 @@ fn call(project: &TestProject, args: Value) -> ToolResult {
 }
 
 #[test]
-fn hits_are_listed_and_no_hit_has_the_forks_sentence() {
+fn rit_hits_are_listed_and_no_hit_has_the_forks_sentence() {
     let nodes = [symbol("a", NodeKind::Function, "renderPage", "src/a.rs", 3)];
     let project = graph_project("search-answer", &nodes, &[]);
     let found = call(&project, json!({"query": "renderPage"}));

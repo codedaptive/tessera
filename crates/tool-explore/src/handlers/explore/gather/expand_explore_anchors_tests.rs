@@ -30,7 +30,7 @@ fn project_with_f(label: &str) -> TestProject {
 }
 
 #[test]
-fn a_point_inside_a_function_seeds_it_exactly_and_a_point_outside_gets_a_window() {
+fn rit_a_point_inside_a_function_seeds_it_exactly_and_a_point_outside_gets_a_window() {
     let fixture = project_with_f("anchors-point");
     let project = fixture.open();
     let mut g = gather();
@@ -46,7 +46,7 @@ fn a_point_inside_a_function_seeds_it_exactly_and_a_point_outside_gets_a_window(
 }
 
 #[test]
-fn a_range_keeps_its_own_lines_and_is_not_an_exact_seed() {
+fn rit_a_range_keeps_its_own_lines_and_is_not_an_exact_seed() {
     let fixture = project_with_f("anchors-range");
     let project = fixture.open();
     let mut g = gather();

@@ -42,7 +42,7 @@ fn main() {}
 "#;
 
 #[test]
-fn a_struct_literal_field_named_like_the_value_is_no_declaration_of_it() {
+fn rit_a_struct_literal_field_named_like_the_value_is_no_declaration_of_it() {
     // fork :38-44: `reader.as_mut().poll_read()` reaches `Reader::poll_read`, not the `Other::poll_read` the literal's
     // `reader: Box::pin(Other)` field would name.
     let g = Graph::index(&[
@@ -64,7 +64,7 @@ fn a_struct_literal_field_named_like_the_value_is_no_declaration_of_it() {
 }
 
 #[test]
-fn a_let_in_a_block_the_call_is_outside_of_does_not_shadow_it() {
+fn rit_a_let_in_a_block_the_call_is_outside_of_does_not_shadow_it() {
     // fork :46-51: the `let reader: Pin<&mut Other>` in the inner block does not reach the call after the block.
     let g = Graph::index(&[
         (

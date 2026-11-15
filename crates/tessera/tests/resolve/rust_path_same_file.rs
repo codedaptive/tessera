@@ -17,7 +17,7 @@ fn targets_on(g: &Graph, file: &str, line: u32, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn paths_do_not_mean_every_namesake_in_the_callers_file() {
+fn rit_paths_do_not_mean_every_namesake_in_the_callers_file() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"rt\"\n[dependencies]\nmio = \"1\"\n"),
         ("src/lib.rs", "pub mod ast; pub mod error; pub mod exhaustiveness; pub mod interest; pub mod os_str; pub mod position;\n"),
@@ -60,7 +60,7 @@ fn paths_do_not_mean_every_namesake_in_the_callers_file() {
 }
 
 #[test]
-fn a_use_bound_module_path_reaches_its_crate_not_another_crates_same_named_module() {
+fn rit_a_use_bound_module_path_reaches_its_crate_not_another_crates_same_named_module() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"rt\", \"rt-test\"]\n"),
         ("rt/Cargo.toml", "[package]\nname = \"rt\"\n[dev-dependencies]\nrt-test = { path = \"../rt-test\" }\n"),

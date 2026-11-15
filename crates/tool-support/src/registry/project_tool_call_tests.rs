@@ -45,7 +45,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
+    fn rit_tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
         let project = pending_project("tool-fresh-session");
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
@@ -64,7 +64,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_bare_call_reports_read_only() {
+    fn rit_tool_fresh_bare_call_reports_read_only() {
         let project = pending_project("tool-fresh-bare");
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
         let call = wire_call(project.root(), project.root(), json!({"fresh": true}), &open_table());
@@ -76,7 +76,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_absent_in_session_does_not_sync_or_append_checkpoint() {
+    fn rit_tool_fresh_absent_in_session_does_not_sync_or_append_checkpoint() {
         let project = pending_project("tool-fresh-absent");
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };

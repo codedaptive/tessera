@@ -75,20 +75,20 @@ const STATIC_EXPECTED: &[&str] = &[
 ];
 
 #[test]
-fn typescript_static_and_instance_overrides() {
+fn rit_typescript_static_and_instance_overrides() {
     let index = static_index();
     assert_overrides(&index, "src/classes.ts", &["src/classes.ts"], STATIC_EXPECTED);
 }
 
 #[test]
-fn javascript_static_and_instance_overrides() {
+fn rit_javascript_static_and_instance_overrides() {
     let index = static_index();
     assert_overrides(&index, "src/classes.js", &["src/classes.js"], STATIC_EXPECTED);
 }
 
 // js-static-override-dispatch.test.ts:161-164, 184: a static implementation does not match an instance requirement.
 #[test]
-fn typescript_interface_implementation_excludes_static() {
+fn rit_typescript_interface_implementation_excludes_static() {
     let index = static_index();
     assert_overrides(&index, "src/shapes.ts", &["src/shapes.ts"], &["Shape::area -> Circle::area"]);
 }
@@ -97,14 +97,14 @@ fn typescript_interface_implementation_excludes_static() {
 const WIDGET_EXPECTED: &[&str] = &["Widget::render -> Button::render", "static Widget::create -> static Button::create"];
 
 #[test]
-fn tsx_widget_overrides() {
+fn rit_tsx_widget_overrides() {
     let index = SynthIndex::new(&[("src/widgets.tsx", WIDGETS)], false);
     index.synthesize();
     assert_overrides(&index, "src/widgets.tsx", &["src/widgets.tsx"], WIDGET_EXPECTED);
 }
 
 #[test]
-fn jsx_widget_overrides() {
+fn rit_jsx_widget_overrides() {
     let index = SynthIndex::new(&[("src/widgets.jsx", WIDGETS)], false);
     index.synthesize();
     assert_overrides(&index, "src/widgets.jsx", &["src/widgets.jsx"], WIDGET_EXPECTED);
@@ -112,7 +112,7 @@ fn jsx_widget_overrides() {
 
 // jsx-override-dispatch.test.ts:34-45, 87-91: both base declarations dispatch across files.
 #[test]
-fn ts_interface_and_abstract_base_dispatch_to_tsx() {
+fn rit_ts_interface_and_abstract_base_dispatch_to_tsx() {
     let index = SynthIndex::new(&[
         ("src/shape.ts", "export interface Shape { area(): number }\nexport abstract class Figure { abstract draw(): string; describe(): string { return this.draw(); } }\n"),
         ("src/Circle.tsx", "import { Shape, Figure } from './shape';\nexport class Circle extends Figure implements Shape {\n  area(): number { return 3; }\n  draw(): string { return \"o\"; }\n  view() { return <div />; }\n}\n"),
@@ -125,7 +125,7 @@ fn ts_interface_and_abstract_base_dispatch_to_tsx() {
 
 // jsx-override-dispatch.test.ts:47-50, 94-95: the reverse cross-language direction.
 #[test]
-fn tsx_base_dispatches_to_ts_subclass() {
+fn rit_tsx_base_dispatches_to_ts_subclass() {
     let index = SynthIndex::new(&[
         ("src/BaseEmail.tsx", "export class BaseEmail { subject() { return \"\"; } render() { return <p />; } }\n"),
         ("src/WelcomeEmail.ts", "import { BaseEmail } from './BaseEmail';\nexport class WelcomeEmail extends BaseEmail { subject() { return \"Welcome\"; } }\n"),
@@ -137,7 +137,7 @@ fn tsx_base_dispatches_to_ts_subclass() {
 // callback-synthesizer.ts:1872-1878: line is the base method's start line; registeredAt is the override's file:line.
 // The base is on line 1 and the override on line 2, so the two are told apart.
 #[test]
-fn javascript_interface_edge_tags_are_persisted() {
+fn rit_javascript_interface_edge_tags_are_persisted() {
     let index = SynthIndex::new(&[("src/tags.js", "class IB { go() {} }\nclass ID extends IB { go() {} }\n")], false);
     index.synthesize();
     let edges: Vec<_> = index.synthesized().into_iter().filter(|e| e.metadata.as_ref().and_then(|m| m.get("synthesizedBy")).and_then(|v| v.as_str()) == Some("interface-impl")).collect();
@@ -154,7 +154,7 @@ fn javascript_interface_edge_tags_are_persisted() {
 // Fork 4fdda779 census: 350 interface-impl edges.
 #[test]
 #[ignore]
-fn three_min_js_interface_impl_census() {
+fn rit_three_min_js_interface_impl_census() {
     let Ok(path) = std::env::var("TESSERA_THREE_MIN_JS") else {
         eprintln!("TESSERA_THREE_MIN_JS unset; skipping census");
         return;

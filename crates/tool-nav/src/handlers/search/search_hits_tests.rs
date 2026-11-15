@@ -20,7 +20,7 @@ fn ids(project: &TestProject, kind: Option<&str>, limit: usize) -> Vec<String> {
 }
 
 #[test]
-fn generated_files_go_last_and_the_search_order_holds_otherwise() {
+fn rit_generated_files_go_last_and_the_search_order_holds_otherwise() {
     let project = project("hits-order");
     let opened = project.open();
     let raw: Vec<String> = opened
@@ -35,7 +35,7 @@ fn generated_files_go_last_and_the_search_order_holds_otherwise() {
 }
 
 #[test]
-fn kind_type_is_the_type_alias_kind_and_an_unknown_kind_finds_nothing() {
+fn rit_kind_type_is_the_type_alias_kind_and_an_unknown_kind_finds_nothing() {
     let project = project("hits-kind");
     assert_eq!(ids(&project, Some("type"), 10), ["t"]);
     assert_eq!(ids(&project, Some("method"), 10), ["k"]);

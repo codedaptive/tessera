@@ -15,6 +15,7 @@ mod process_slot_tests;
 mod stop_servers;
 mod stop_servers_tests;
 mod server_process;
+mod version_binary;
 mod worktree_hook;
 
 use crate::process_slot::process_slot;

@@ -17,7 +17,7 @@ fn described(g: &Graph, file: &str, kind: EdgeKind, name: Option<&str>) -> Vec<S
 }
 
 #[test]
-fn is_the_binary_a_manifest_places_with_a_path_of_its_own() {
+fn rit_is_the_binary_a_manifest_places_with_a_path_of_its_own() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"ripgrep\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[[bin]]\nbench = false\npath = \"crates/core/main.rs\"\nname = \"rg\"\n"),
         ("crates/core/main.rs", "mod flags;\nmod messages;\n\nfn main() {\n    let _ = messages::errored();\n}\n"),
@@ -43,7 +43,7 @@ fn is_the_binary_a_manifest_places_with_a_path_of_its_own() {
 }
 
 #[test]
-fn is_a_package_whose_manifest_writes_its_name_after_an_array() {
+fn rit_is_a_package_whose_manifest_writes_its_name_after_an_array() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"core-lib\"]\n"),
         ("core-lib/Cargo.toml", "[package]\ncategories = [\"asynchronous\", \"network-programming\"]\ndescription = \"Core types\"\nedition = \"2021\"\nname = \"core-lib\"\nversion = \"0.1.0\"\n"),

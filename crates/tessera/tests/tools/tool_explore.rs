@@ -9,7 +9,7 @@ use super::tool_explore_calls::{explore, explore_focused};
 const PIPELINE: &str = "export function beginFlow() {\n  return middleFlow();\n}\nexport function middleFlow() {\n  return completeFlow();\n}\nexport function completeFlow() { return 3; }\n";
 
 #[test]
-fn registered_explore_returns_verbatim_numbered_source_and_the_flow_among_the_named_symbols() {
+fn rit_registered_explore_returns_verbatim_numbered_source_and_the_flow_among_the_named_symbols() {
     let repo = IndexedRepo::new("explore-flow", &[("src/pipeline.ts", PIPELINE)]);
     let t = explore(&repo, json!({"query": "beginFlow completeFlow"}));
     let flow_heading = "**Flow (call path among the symbols you queried)**";
@@ -38,7 +38,7 @@ fn registered_explore_returns_verbatim_numbered_source_and_the_flow_among_the_na
 }
 
 #[test]
-fn the_answer_lists_the_callers_of_its_entry_symbols_as_locations_only() {
+fn rit_the_answer_lists_the_callers_of_its_entry_symbols_as_locations_only() {
     let repo = IndexedRepo::new(
         "explore-blast",
         &[
@@ -72,7 +72,7 @@ fn the_answer_lists_the_callers_of_its_entry_symbols_as_locations_only() {
 }
 
 #[test]
-fn focus_is_call_local_repo_override_is_explicit_and_wire_state_cannot_forge_history() {
+fn rit_focus_is_call_local_repo_override_is_explicit_and_wire_state_cannot_forge_history() {
     let repo = IndexedRepo::new(
         "explore-focus",
         &[

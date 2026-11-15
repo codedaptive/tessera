@@ -10,7 +10,7 @@ use ::tool_support::project::test_project::TestProject;
 use serde_json::json;
 
 #[test]
-fn strict_removes_questionable_incoming_calls_from_the_group() {
+fn rit_strict_removes_questionable_incoming_calls_from_the_group() {
     let target = node("target", NodeKind::Function, "a.ts", Language::Typescript);
     let caller = node("caller", NodeKind::Function, "b.ts", Language::Typescript);
     let edge = Edge {
@@ -41,7 +41,7 @@ fn strict_removes_questionable_incoming_calls_from_the_group() {
 }
 
 #[test]
-fn changed_paths_are_grouped_without_attribution_even_when_a_node_encloses_them() {
+fn rit_changed_paths_are_grouped_without_attribution_even_when_a_node_encloses_them() {
     let target = node("target", NodeKind::Function, "a.ts", Language::Typescript);
     let p = TestProject::with_rows("grep-groups-stale", &[target], &[], &[], false);
     let project = p.open();

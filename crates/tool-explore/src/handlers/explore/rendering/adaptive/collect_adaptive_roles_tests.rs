@@ -6,7 +6,7 @@ use crate::handlers::explore::flow::ExploreFlow;
 use crate::handlers::explore::flow::FlowStep;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn indexed_family_facts_and_flow_identities_remain_distinct() {
+fn rit_indexed_family_facts_and_flow_identities_remain_distinct() {
     let mut base = sym("Base", 1, 10);
     base.kind = NodeKind::Interface;
     let mut child = sym("Child", 1, 10);

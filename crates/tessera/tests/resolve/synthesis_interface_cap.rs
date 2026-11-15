@@ -40,7 +40,7 @@ fn run(nodes: &[Node], edges: &[Edge]) -> Vec<Edge> {
 }
 
 #[test]
-fn forty_is_counted_across_base_methods_and_resets_for_each_supertype_and_concrete() {
+fn rit_forty_is_counted_across_base_methods_and_resets_for_each_supertype_and_concrete() {
     let mut nodes = vec![
         n("a", NodeKind::Class, "A", 1),
         n("b", NodeKind::Class, "B", 1),
@@ -73,7 +73,7 @@ fn forty_is_counted_across_base_methods_and_resets_for_each_supertype_and_concre
 }
 
 #[test]
-fn duplicate_supertypes_and_shared_base_methods_emit_each_pair_once() {
+fn rit_duplicate_supertypes_and_shared_base_methods_emit_each_pair_once() {
     let nodes = [
         n("a", NodeKind::Class, "A", 1),
         n("b", NodeKind::Class, "B", 1),
@@ -98,7 +98,7 @@ fn duplicate_supertypes_and_shared_base_methods_emit_each_pair_once() {
 }
 
 #[test]
-fn only_allowed_base_languages_and_contained_allowed_methods_participate() {
+fn rit_only_allowed_base_languages_and_contained_allowed_methods_participate() {
     for language in [
         Language::Swift,
         Language::Rust,
@@ -143,7 +143,7 @@ fn only_allowed_base_languages_and_contained_allowed_methods_participate() {
 }
 
 #[test]
-fn an_impl_method_without_a_contains_edge_is_not_discovered() {
+fn rit_an_impl_method_without_a_contains_edge_is_not_discovered() {
     let nodes = [
         n("a", NodeKind::Interface, "A", 1),
         n("b", NodeKind::Struct, "B", 1),

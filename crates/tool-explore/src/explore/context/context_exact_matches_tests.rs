@@ -1,7 +1,7 @@
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
 #[test]
-fn exact_channel_preserves_rare_name_scores() {
+fn rit_exact_channel_preserves_rare_name_scores() {
     let d = context_retrieval_fixture("ctx-exact-channel");
     let hits =
         context_exact_matches(&d.open(), &["AlphaService".into()], &Default::default()).unwrap();

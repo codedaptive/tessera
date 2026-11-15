@@ -26,7 +26,7 @@ fn repo(label: &str) -> IndexedRepo {
 }
 
 #[test]
-fn two_named_callables_unfocused_print_the_interface_dispatch_section() {
+fn rit_two_named_callables_unfocused_print_the_interface_dispatch_section() {
     let repo = repo("explore-dispatch-two");
     let t = explore(&repo, json!({"query":"insert Store0 Store1"}));
     assert!(t.contains(HEADING), "{t}");
@@ -37,7 +37,7 @@ fn two_named_callables_unfocused_print_the_interface_dispatch_section() {
 }
 
 #[test]
-fn one_named_callable_prints_no_interface_dispatch_section() {
+fn rit_one_named_callable_prints_no_interface_dispatch_section() {
     let repo = repo("explore-dispatch-one");
     let t = explore(&repo, json!({"query":"insert Store0"}));
     assert!(t.contains("**`src/stores/row_store.ts`**"), "{t}");
@@ -45,7 +45,7 @@ fn one_named_callable_prints_no_interface_dispatch_section() {
 }
 
 #[test]
-fn a_focused_query_prints_no_interface_dispatch_section() {
+fn rit_a_focused_query_prints_no_interface_dispatch_section() {
     let repo = repo("explore-dispatch-focused");
     let t = explore_focused(&repo, &["src/stores"], json!({"query":"insert Store0 Store1"}));
     assert!(t.contains("**`src/stores/row_store.ts`**"), "{t}");

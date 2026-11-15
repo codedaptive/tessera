@@ -4,7 +4,7 @@
 use crate::support::e2e::Graph;
 
 #[test]
-fn a_nested_function_is_not_a_bare_name_candidate_outside_its_body_scope() {
+fn rit_a_nested_function_is_not_a_bare_name_candidate_outside_its_body_scope() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
         ("src/lib.rs", "fn outer() {\nfn take() {}\ntake();\n}\npub fn take() {}\npub fn caller() { take(); }\n"),
@@ -20,7 +20,7 @@ fn a_nested_function_is_not_a_bare_name_candidate_outside_its_body_scope() {
 }
 
 #[test]
-fn an_unreachable_nested_function_cannot_be_the_only_candidate() {
+fn rit_an_unreachable_nested_function_cannot_be_the_only_candidate() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
         (
@@ -32,7 +32,7 @@ fn an_unreachable_nested_function_cannot_be_the_only_candidate() {
 }
 
 #[test]
-fn type_labels_generics_and_later_lets_do_not_shadow_a_call_without_a_method_namesake() {
+fn rit_type_labels_generics_and_later_lets_do_not_shadow_a_call_without_a_method_namesake() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
         ("src/lib.rs", "pub fn take() {}\npub fn type_label(callback: fn(take: i32)) { take(); }\npub fn generic<T: Fn(i32)>(callback: T) { take(); }\npub fn after_binding() { take(); let take = || {}; take(); }\n"),

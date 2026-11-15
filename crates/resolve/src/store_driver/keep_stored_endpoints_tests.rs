@@ -25,7 +25,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn drops_edges_with_a_missing_end() {
+    fn rit_drops_edges_with_a_missing_end() {
         let t = TempStore::new("stored-endpoints");
         let f = |id: &str| {
             node(

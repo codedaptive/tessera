@@ -67,7 +67,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_route_session_syncs_index_root() {
+    fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
@@ -86,7 +86,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_route_bare_call_reports_read_only() {
+    fn rit_tool_fresh_route_bare_call_reports_read_only() {
         let (_tmp, _root, call, tool) = fresh_fixture();
 
         let result = tool.call(&call).unwrap();

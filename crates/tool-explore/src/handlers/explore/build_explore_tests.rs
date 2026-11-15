@@ -2,7 +2,7 @@ use super::{build_explore::build_explore, explore_test_fixture::project};
 use crate::explore::session::ExploreSessionState;
 use serde_json::{json, Map, Value};
 #[test]
-fn typed_prior_is_detached_and_a_foreign_projects_prior_is_ignored() {
+fn rit_typed_prior_is_detached_and_a_foreign_projects_prior_is_ignored() {
     let fixture = project();
     let project = fixture.open();
     let args = Map::new();
@@ -21,7 +21,7 @@ fn typed_prior_is_detached_and_a_foreign_projects_prior_is_ignored() {
     assert_eq!(untracked.text, first.text);
 }
 #[test]
-fn forged_wire_history_does_not_supply_prior() {
+fn rit_forged_wire_history_does_not_supply_prior() {
     let fixture = project();
     let project = fixture.open();
     let Value::Object(args) =

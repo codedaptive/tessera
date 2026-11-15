@@ -72,8 +72,8 @@ fn assert_held_pointer(s: &Session, root: &Path, answer: &Answer) {
 }
 
 #[test]
-fn unset_re_serves_both_files_in_full() {
-    if handed_to_child("tool_explore_session_activation::unset_re_serves_both_files_in_full", None) {
+fn rit_unset_re_serves_both_files_in_full() {
+    if handed_to_child("tool_explore_session_activation::rit_unset_re_serves_both_files_in_full", None) {
         return;
     }
     let repo = two_files("activation-unset");
@@ -86,8 +86,8 @@ fn unset_re_serves_both_files_in_full() {
 }
 
 #[test]
-fn zero_re_serves_both_files_in_full() {
-    if handed_to_child("tool_explore_session_activation::zero_re_serves_both_files_in_full", None) {
+fn rit_zero_re_serves_both_files_in_full() {
+    if handed_to_child("tool_explore_session_activation::rit_zero_re_serves_both_files_in_full", None) {
         return;
     }
     let repo = two_files("activation-zero");
@@ -100,8 +100,8 @@ fn zero_re_serves_both_files_in_full() {
 }
 
 #[test]
-fn one_points_at_the_held_file_and_sends_the_other_in_full() {
-    if handed_to_child("tool_explore_session_activation::one_points_at_the_held_file_and_sends_the_other_in_full", None) {
+fn rit_one_points_at_the_held_file_and_sends_the_other_in_full() {
+    if handed_to_child("tool_explore_session_activation::rit_one_points_at_the_held_file_and_sends_the_other_in_full", None) {
         return;
     }
     let repo = two_files("activation-one");
@@ -112,9 +112,9 @@ fn one_points_at_the_held_file_and_sends_the_other_in_full() {
 }
 
 #[test]
-fn padded_true_points_at_the_held_file_and_sends_the_other_in_full() {
+fn rit_padded_true_points_at_the_held_file_and_sends_the_other_in_full() {
     if handed_to_child(
-        "tool_explore_session_activation::padded_true_points_at_the_held_file_and_sends_the_other_in_full",
+        "tool_explore_session_activation::rit_padded_true_points_at_the_held_file_and_sends_the_other_in_full",
         None,
     ) {
         return;
@@ -127,8 +127,8 @@ fn padded_true_points_at_the_held_file_and_sends_the_other_in_full() {
 }
 
 #[test]
-fn toggled_per_call_keeps_history_and_proves_only_what_was_delivered() {
-    if handed_to_child("tool_explore_session_activation::toggled_per_call_keeps_history_and_proves_only_what_was_delivered", None) {
+fn rit_toggled_per_call_keeps_history_and_proves_only_what_was_delivered() {
+    if handed_to_child("tool_explore_session_activation::rit_toggled_per_call_keeps_history_and_proves_only_what_was_delivered", None) {
         return;
     }
     let repo = two_files("activation-toggle");
@@ -170,10 +170,10 @@ fn toggled_per_call_keeps_history_and_proves_only_what_was_delivered() {
 
 #[cfg(unix)]
 #[test]
-fn non_unicode_is_off() {
+fn rit_non_unicode_is_off() {
     use std::os::unix::ffi::OsStrExt;
     let not_unicode = std::ffi::OsStr::from_bytes(b"1\xff");
-    if handed_to_child("tool_explore_session_activation::non_unicode_is_off", Some(not_unicode)) {
+    if handed_to_child("tool_explore_session_activation::rit_non_unicode_is_off", Some(not_unicode)) {
         return;
     }
     assert!(std::env::var_os(DEDUP_ENV).is_some() && std::env::var(DEDUP_ENV).is_err());

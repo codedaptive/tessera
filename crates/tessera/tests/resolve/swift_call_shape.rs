@@ -27,7 +27,7 @@ extension KingfisherWrapper where Base == Data {
 ";
 
 #[test]
-fn a_call_reached_by_name_alone_keeps_to_its_shape() {
+fn rit_a_call_reached_by_name_alone_keeps_to_its_shape() {
     let g = Graph::index(&[
         ("Sources/Charts/Utils/Sequence+KeyPath.swift", SEQUENCE),
         ("Sources/Charts/Renderers/Renderer.swift", RENDERER),
@@ -80,7 +80,7 @@ const TABLE: &str = "class TableController {
 ";
 
 #[test]
-fn an_overload_is_reached_by_the_labels_the_call_spells() {
+fn rit_an_overload_is_reached_by_the_labels_the_call_spells() {
     let g = Graph::index(&[("Sources/TableController.swift", TABLE)]);
     assert_eq!(g.call_targets_at("Sources/TableController.swift", 7), [2]);
     assert_eq!(g.call_targets_at("Sources/TableController.swift", 12), [15]);
@@ -95,14 +95,14 @@ fn typed_property() -> Graph {
 }
 
 #[test]
-fn a_call_on_a_typed_property_reaches_the_declared_types_method() {
+fn rit_a_call_on_a_typed_property_reaches_the_declared_types_method() {
     let mut targets = typed_property().calls_out_of("Tests/KingfisherTests/ImageCacheTests.swift");
     targets.dedup();
     assert_eq!(targets, ["ImageCache::imageCachedType"]);
 }
 
 #[test]
-fn a_call_on_a_constructed_value_reaches_the_constructed_types_member_only() {
+fn rit_a_call_on_a_constructed_value_reaches_the_constructed_types_member_only() {
     let g = Graph::index(&[
         ("Sources/App/URLQueryDecoder.swift", "struct URLQueryDecoder {\n    func decode<D>(_ type: D.Type) -> Int {\n        return 0\n    }\n}\n"),
         ("Sources/App/Request.swift", "struct Request {\n    struct _Container {\n        func decode<D>(_ type: D.Type) -> Int {\n            return 1\n        }\n    }\n}\n"),

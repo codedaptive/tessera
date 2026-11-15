@@ -9,7 +9,7 @@ use ::tool_support::handlers::test_graph::symbol;
 use super::handle_callers::handle_callers;
 
 #[test]
-fn answers_the_callers_of_the_symbol() {
+fn rit_answers_the_callers_of_the_symbol() {
     let nodes = [
         symbol("run", NodeKind::Function, "run", "src/cli.rs", 10),
         symbol("main", NodeKind::Function, "main", "src/main.rs", 3),

@@ -7,7 +7,7 @@ use ::store::StoreBatch;
 use ::tool_support::project::test_project::file_record;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn real_native_grammar_labels_only_unchanged_indexed_source_and_errors_do_not_become_unconditional()
+fn rit_real_native_grammar_labels_only_unchanged_indexed_source_and_errors_do_not_become_unconditional()
 {
     let caller = sym("alpha", 1, 4);
     let fixture = TestProject::with_rows("branch-adapter", &[caller.clone()], &[], &[], false);

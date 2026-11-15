@@ -24,7 +24,7 @@ fn nodes() -> Vec<Node> {
 }
 
 #[test]
-fn a_leaf_shows_its_numbered_source_and_its_trail() {
+fn rit_a_leaf_shows_its_numbered_source_and_its_trail() {
     let nodes = nodes();
     let edges = [
         edge("c", "a", EdgeKind::Contains),
@@ -46,7 +46,7 @@ fn a_leaf_shows_its_numbered_source_and_its_trail() {
 }
 
 #[test]
-fn a_container_shows_its_members() {
+fn rit_a_container_shows_its_members() {
     let nodes = nodes();
     let edges = [edge("c", "a", EdgeKind::Contains)];
     let project = source_project("section-container", &[("src/lib.rs", LIB)], &nodes, &edges);
@@ -58,7 +58,7 @@ fn a_container_shows_its_members() {
 }
 
 #[test]
-fn a_changed_file_is_never_sliced() {
+fn rit_a_changed_file_is_never_sliced() {
     let nodes = nodes();
     let project = source_project("section-stale", &[("src/lib.rs", LIB)], &nodes, &[]);
     std::fs::write(

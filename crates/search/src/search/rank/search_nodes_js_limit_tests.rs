@@ -57,7 +57,7 @@ fn check(index: &mut RankIndex, query: &str, cases: &[(f64, Answer)]) {
 }
 
 #[test]
-fn a_filter_only_query_without_field_filters_reads_l_times_5_as_a_sqlite_limit() {
+fn rit_a_filter_only_query_without_field_filters_reads_l_times_5_as_a_sqlite_limit() {
     let mut index = RankIndex::new("js-filter-only", &nodes(), true);
     // searchAllByFilters' `LIMIT ? OFFSET ?` (queries.ts:1973) with L * 5 (:1815). The functions by name: a1 a2 a3
     // b m z, all rescored with the raw query to 1 + 10 (no name or path bonus for `kind:function`), so a tie in name
@@ -82,7 +82,7 @@ fn a_filter_only_query_without_field_filters_reads_l_times_5_as_a_sqlite_limit()
 }
 
 #[test]
-fn a_filter_only_query_with_a_path_filter_reads_l_times_5_as_a_filtered_page() {
+fn rit_a_filter_only_query_with_a_path_filter_reads_l_times_5_as_a_filtered_page() {
     let mut index = RankIndex::new("js-filter-path", &nodes(), true);
     // readFilteredPage (queries.ts:1934, :1943) with L * 5: 0 gives none, a positive integer that many, anything
     // else every row; never an error. The functions in `src/`: a1 a2 z, tied after rescoring (the `path:src` word
@@ -109,7 +109,7 @@ fn a_filter_only_query_with_a_path_filter_reads_l_times_5_as_a_filtered_page() {
 }
 
 #[test]
-fn the_raw_empty_query_is_paged_by_sqlite_and_never_cut() {
+fn rit_the_raw_empty_query_is_paged_by_sqlite_and_never_cut() {
     let mut index = RankIndex::new("js-empty", &nodes(), true);
     // An empty query: searchAllByFilters with L * 5 under `LIMIT ?` (queries.ts:1973); not rescored or cut, since
     // the raw query is empty (:1885). Every node by name: a1 a2 a3 b d m z.
@@ -133,7 +133,7 @@ fn the_raw_empty_query_is_paged_by_sqlite_and_never_cut() {
 }
 
 #[test]
-fn a_text_hit_in_the_sidecar_reads_the_fts_page_and_its_caught_error() {
+fn rit_a_text_hit_in_the_sidecar_reads_the_fts_page_and_its_caught_error() {
     let mut index = RankIndex::new("js-fts", &nodes(), true);
     // FTS `"alpha"*` hits a1 a2 a3 (equal bm25: same token counts); rescored with `alpha`: a1 +80 (exact), a2 +27,
     // a3 +21 (prefix bonus), so a1 a2 a3. The FTS page is max(L * 5, 100) (queries.ts:2169) under `LIMIT ?`
@@ -160,7 +160,7 @@ fn a_text_hit_in_the_sidecar_reads_the_fts_page_and_its_caught_error() {
 }
 
 #[test]
-fn a_caught_fts_error_keeps_the_sidecar_reader() {
+fn rit_a_caught_fts_error_keeps_the_sidecar_reader() {
     let mut index = RankIndex::new("js-fts-reader", &nodes(), true);
     // The FTS error under NaN is the statement's (queries.ts:2214), not a sidecar failure: the reader stays.
     assert_eq!(
@@ -176,7 +176,7 @@ fn a_caught_fts_error_keeps_the_sidecar_reader() {
 }
 
 #[test]
-fn a_text_hit_without_a_sidecar_reads_l_as_the_like_sqlite_limit() {
+fn rit_a_text_hit_without_a_sidecar_reads_l_as_the_like_sqlite_limit() {
     let mut index = RankIndex::new("js-like", &nodes(), false);
     assert!(index.reader.is_none());
     // LIKE `%alpha%` (queries.ts:2224-2300) with L under `LIMIT ?` (:2291): a1 (1.0), a2 (0.9, 9 long), a3 (0.9, 14
@@ -200,7 +200,7 @@ fn a_text_hit_without_a_sidecar_reads_l_as_the_like_sqlite_limit() {
 }
 
 #[test]
-fn an_ascii_word_in_no_name_passes_no_limit_to_sqlite() {
+fn rit_an_ascii_word_in_no_name_passes_no_limit_to_sqlite() {
     let mut index = RankIndex::new("js-like-gate", &nodes(), false);
     // `qqqq` is ASCII alphanumeric and in no lowered name or qualified run: LIKE answers [] before any SQL
     // (queries.ts:2234-2240), so NaN is never bound. Fuzzy under NaN looks up slice(0, NaN) = no names (:2021).
@@ -212,7 +212,7 @@ fn an_ascii_word_in_no_name_passes_no_limit_to_sqlite() {
 }
 
 #[test]
-fn a_fuzzy_only_typo_follows_the_js_cap_and_stop_rules() {
+fn rit_a_fuzzy_only_typo_follows_the_js_cap_and_stop_rules() {
     let mut index = RankIndex::new("js-fuzzy", &nodes(), true);
     // `xeta`: no FTS token starts with it, and it is in no name or qualified run (LIKE's gate: [] with no SQL).
     // Fuzzy (queries.ts:1985-2050), distance 1 for 4 units: beta, meta, zeta, in byte order, one node each; all tie
@@ -241,7 +241,7 @@ fn a_fuzzy_only_typo_follows_the_js_cap_and_stop_rules() {
 }
 
 #[test]
-fn a_text_query_with_a_path_filter_reads_filtered_pages_and_never_errs() {
+fn rit_a_text_query_with_a_path_filter_reads_filtered_pages_and_never_errs() {
     // `alpha path:src`: FTS (with a sidecar) or LIKE (without) through readFilteredPage (queries.ts:2204, :2289): the
     // hits in `src/` are a1 a2, rescored a1 a2.
     let mut fts = RankIndex::new("js-text-path-fts", &nodes(), true);
@@ -279,7 +279,7 @@ fn a_text_query_with_a_path_filter_reads_filtered_pages_and_never_errs() {
 }
 
 #[test]
-fn the_options_limit_is_not_read() {
+fn rit_the_options_limit_is_not_read() {
     let mut index = RankIndex::new("js-options-limit", &nodes(), true);
     let options = SearchOptions {
         limit: 1,

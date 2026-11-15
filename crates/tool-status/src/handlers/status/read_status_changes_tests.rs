@@ -42,7 +42,7 @@ fn status_text(changes: Option<ChangeCounts>) -> String {
 }
 
 #[test]
-fn tools_status_changes_seam_hands_the_measurement_the_trusted_root_reader_and_no_config_defaults() {
+fn rit_tools_status_changes_seam_hands_the_measurement_the_trusted_root_reader_and_no_config_defaults() {
     let project = TestProject::new("status-changes-seam-inputs", &[], false);
     let opened = project.open();
     let changes = read_status_changes(&opened, |root, store, options| {
@@ -73,7 +73,7 @@ fn tools_status_changes_seam_hands_the_measurement_the_trusted_root_reader_and_n
 }
 
 #[test]
-fn tools_status_changes_seam_maps_each_measured_count_to_its_own_field() {
+fn rit_tools_status_changes_seam_maps_each_measured_count_to_its_own_field() {
     let project = TestProject::new("status-changes-seam-fields", &[], false);
     let changes = read_status_changes(&project.open(), |_, _, _| Ok(Some(measured(2, 1, 3))));
     assert_eq!(
@@ -87,28 +87,28 @@ fn tools_status_changes_seam_maps_each_measured_count_to_its_own_field() {
 }
 
 #[test]
-fn tools_status_changes_seam_keeps_a_measured_zero_as_counts_not_unknown() {
+fn rit_tools_status_changes_seam_keeps_a_measured_zero_as_counts_not_unknown() {
     let project = TestProject::new("status-changes-seam-zero", &[], false);
     let changes = read_status_changes(&project.open(), |_, _, _| Ok(Some(measured(0, 0, 0))));
     assert_eq!(changes, Some(ChangeCounts::default()));
 }
 
 #[test]
-fn tools_status_changes_seam_maps_no_answer_to_unknown() {
+fn rit_tools_status_changes_seam_maps_no_answer_to_unknown() {
     let project = TestProject::new("status-changes-seam-none", &[], false);
     let changes = read_status_changes(&project.open(), |_, _, _| Ok(None));
     assert_eq!(changes, None);
 }
 
 #[test]
-fn tools_status_changes_seam_maps_a_failed_measurement_to_unknown() {
+fn rit_tools_status_changes_seam_maps_a_failed_measurement_to_unknown() {
     let project = TestProject::new("status-changes-seam-err", &[], false);
     let changes = read_status_changes(&project.open(), |_, _, _| Err(unreadable()));
     assert_eq!(changes, None);
 }
 
 #[test]
-fn tools_status_changes_seam_renders_the_counts_or_the_unknown_line() {
+fn rit_tools_status_changes_seam_renders_the_counts_or_the_unknown_line() {
     let project = TestProject::new("status-changes-seam-render", &[], false);
     let opened = project.open();
     let counted = read_status_changes(&opened, |_, _, _| Ok(Some(measured(2, 1, 3))));
@@ -125,7 +125,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn tools_status_changes_excludes_configured_folder_from_added_count() {
+    fn rit_tools_status_changes_excludes_configured_folder_from_added_count() {
         let project = TestProject::new("status-changes-scan-config", &[], false);
         std::fs::write(project.root().join("codegraph.json"), r#"{"exclude":["generated/"]}"#)
             .unwrap();

@@ -28,7 +28,7 @@ fn all() -> CandidateFilters {
 }
 
 #[test]
-fn terms_are_prefixes_ranked_by_bm25_with_the_name_weighted_highest() {
+fn rit_terms_are_prefixes_ranked_by_bm25_with_the_name_weighted_highest() {
     let mut doc = node("d", "other", "c.rs");
     doc.docstring = Some("parse the user input".into());
     let nodes = [
@@ -47,7 +47,7 @@ fn terms_are_prefixes_ranked_by_bm25_with_the_name_weighted_highest() {
 }
 
 #[test]
-fn a_multi_token_phrase_needs_its_tokens_adjacent_in_one_column() {
+fn rit_a_multi_token_phrase_needs_its_tokens_adjacent_in_one_column() {
     let mut apart = node("apart", "foo", "a.rs");
     apart.signature = Some("foo x bar".into());
     let nodes = [
@@ -67,7 +67,7 @@ fn a_multi_token_phrase_needs_its_tokens_adjacent_in_one_column() {
 }
 
 #[test]
-fn equal_scores_keep_row_order_and_filters_come_before_offset_and_limit() {
+fn rit_equal_scores_keep_row_order_and_filters_come_before_offset_and_limit() {
     // Same name, same token counts: equal bm25. Ids sort against row order on purpose.
     let nodes: Vec<Node> = ["z", "y", "x", "w"]
         .iter()
@@ -94,7 +94,7 @@ fn equal_scores_keep_row_order_and_filters_come_before_offset_and_limit() {
 }
 
 #[test]
-fn a_term_without_tokens_adds_nothing_and_alone_matches_nothing() {
+fn rit_a_term_without_tokens_adds_nothing_and_alone_matches_nothing() {
     let nodes = [node("a", "alpha", "a.rs"), node("b", "beta", "b.rs")];
     let mut index = RankIndex::new("fts-r4", &nodes, true);
     assert!(fts(&mut index, "->", &all(), 10, 0).is_empty());
@@ -105,7 +105,7 @@ fn a_term_without_tokens_adds_nothing_and_alone_matches_nothing() {
 }
 
 #[test]
-fn ids_the_store_no_longer_holds_are_dropped() {
+fn rit_ids_the_store_no_longer_holds_are_dropped() {
     let nodes = [node("kept", "widget", "a.rs")];
     let mut index = RankIndex::new("fts-stale", &nodes, true);
     let gone = node("gone", "widget", "b.rs");

@@ -27,8 +27,8 @@ fn excerpt(text: &str) -> String {
 }
 
 #[test]
-fn the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver() {
-    if opted_in("tool_explore_session_ceiling::the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver") {
+fn rit_the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver() {
+    if opted_in("tool_explore_session_ceiling::rit_the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver") {
         return;
     }
     let held = held_name();

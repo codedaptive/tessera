@@ -30,7 +30,7 @@ mod integration {
     }
 
     #[test]
-    fn a_changed_file_hashing_differently_from_its_record_is_listed() {
+    fn rit_a_changed_file_hashing_differently_from_its_record_is_listed() {
         let root = TempDir::new("orphans-currency-stale");
         std::fs::write(root.join("a.rs"), "fn a() {}\n").unwrap();
         let got = unsynced(&root, &[record("a.rs", "stale-hash")], &[changed("a.rs", ChangeStatus::Modified)]);
@@ -38,7 +38,7 @@ mod integration {
     }
 
     #[test]
-    fn a_file_matching_its_record_is_not_listed() {
+    fn rit_a_file_matching_its_record_is_not_listed() {
         let root = TempDir::new("orphans-currency-equal");
         std::fs::write(root.join("a.rs"), "fn a() {}\n").unwrap();
         let got = unsynced(&root, &[record("a.rs", FN_A_HASH)], &[changed("a.rs", ChangeStatus::Modified)]);
@@ -46,7 +46,7 @@ mod integration {
     }
 
     #[test]
-    fn deleted_outside_unrecorded_and_missing_files_are_skipped() {
+    fn rit_deleted_outside_unrecorded_and_missing_files_are_skipped() {
         let root = TempDir::new("orphans-currency-skipped");
         for path in ["deleted.rs", "unindexed.rs"] {
             std::fs::write(root.join(path), "fn a() {}\n").unwrap();
@@ -62,7 +62,7 @@ mod integration {
     }
 
     #[test]
-    fn a_symlink_leading_outside_compares_its_target_and_diff_order_is_kept() {
+    fn rit_a_symlink_leading_outside_compares_its_target_and_diff_order_is_kept() {
         let root = TempDir::new("orphans-currency-link");
         let outside = TempDir::new("orphans-currency-outside");
         std::fs::write(outside.join("target.rs"), "fn a() {}\n").unwrap();

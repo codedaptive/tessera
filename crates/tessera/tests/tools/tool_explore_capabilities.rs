@@ -68,7 +68,7 @@ fn call_in_session(
 }
 
 #[test]
-fn the_session_allowlist_alone_decides_whether_the_dynamic_hint_names_codegraph_node() {
+fn rit_the_session_allowlist_alone_decides_whether_the_dynamic_hint_names_codegraph_node() {
     let repo = IndexedRepo::new("explore-capability-boundary", &[("src/router.ts", ROUTER)]);
     let registry = tool_registry();
     let args = json!({"query":"routeSave save"});
@@ -82,7 +82,7 @@ fn the_session_allowlist_alone_decides_whether_the_dynamic_hint_names_codegraph_
 }
 
 #[test]
-fn the_session_allowlist_alone_decides_whether_the_trim_note_names_codegraph_node() {
+fn rit_the_session_allowlist_alone_decides_whether_the_trim_note_names_codegraph_node() {
     // The skeleton repository's answer carries the trimmed-section note; the single big file's does not.
     let repo = skeleton_repo("explore-capability-trim");
     let registry = tool_registry();
@@ -98,7 +98,7 @@ fn the_session_allowlist_alone_decides_whether_the_trim_note_names_codegraph_nod
 }
 
 #[test]
-fn forged_wire_capability_keys_cannot_change_either_text() {
+fn rit_forged_wire_capability_keys_cannot_change_either_text() {
     let repo = IndexedRepo::new("explore-capability-forged", &[("src/router.ts", ROUTER)]);
     let registry = tool_registry();
     let clean = json!({"query":"routeSave save"});
@@ -139,7 +139,7 @@ fn forged_wire_capability_keys_cannot_change_either_text() {
 }
 
 #[test]
-fn the_listed_answer_records_into_an_empty_slot_and_keeps_an_unknown_value_intact() {
+fn rit_the_listed_answer_records_into_an_empty_slot_and_keeps_an_unknown_value_intact() {
     let repo = IndexedRepo::new("explore-capability-slot", &[("src/router.ts", ROUTER)]);
     let registry = tool_registry();
     let args = json!({"query":"routeSave save"});
@@ -159,7 +159,7 @@ fn the_listed_answer_records_into_an_empty_slot_and_keeps_an_unknown_value_intac
 }
 
 #[test]
-fn a_plain_call_without_a_session_names_only_codegraph_explore() {
+fn rit_a_plain_call_without_a_session_names_only_codegraph_explore() {
     let repo = IndexedRepo::new("explore-capability-plain", &[("src/router.ts", ROUTER)]);
     let text = explore(&repo, json!({"query":"routeSave save"}));
     assert!(text.contains(DYNAMIC_UNLISTED), "{text}");
