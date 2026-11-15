@@ -15,14 +15,19 @@ fn check(head: &str, language: Language, source: &str) -> bool {
 }
 
 #[test]
-fn zut_self_head_is_global() { assert!(check("self", Language::Javascript, "self.m()")); }
-#[test]
-fn zut_non_identifier_prefix_is_accepted() { assert!(check("(self", Language::Typescript, "self.m()")); }
-#[test]
 fn zut_property_self_is_not_global_head() { assert!(!check("x.self", Language::Javascript, "self.m()")); }
 #[test]
 fn zut_identifier_ending_in_self_is_not_global_head() { assert!(!check("myself", Language::Javascript, "self.m()")); }
 #[test]
-fn zut_bound_self_is_not_global() { assert!(!check("self", Language::Javascript, "var self = this; self.m()")); }
-#[test]
 fn zut_swift_self_is_not_javascript_global() { assert!(!check("self", Language::Swift, "self.m()")); }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_self_head_is_global() { assert!(check("self", Language::Javascript, "self.m()")); }
+    #[test]
+    fn zit_non_identifier_prefix_is_accepted() { assert!(check("(self", Language::Typescript, "self.m()")); }
+    #[test]
+    fn zit_bound_self_is_not_global() { assert!(!check("self", Language::Javascript, "var self = this; self.m()")); }
+}

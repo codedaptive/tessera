@@ -135,16 +135,20 @@ fn zut_other_receiver_has_no_links() {
 }
 
 #[test]
-fn zut_javascript_global_self_receiver() {
-    assert_eq!(written("self.register()", Language::Javascript).unwrap().receiver, "globalThis.self");
-}
-
-#[test]
-fn zut_javascript_bound_self_receiver() {
-    assert_eq!(written("self.register(); var self = this;", Language::Javascript).unwrap().receiver, "self");
-}
-
-#[test]
 fn zut_swift_self_receiver() {
     assert_eq!(written("self.register()", Language::Swift).unwrap().receiver, "self");
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_javascript_global_self_receiver() {
+        assert_eq!(written("self.register()", Language::Javascript).unwrap().receiver, "globalThis.self");
+    }
+
+    #[test]
+    fn zit_javascript_bound_self_receiver() {
+        assert_eq!(written("self.register(); var self = this;", Language::Javascript).unwrap().receiver, "self");
+    }
 }

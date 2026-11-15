@@ -8,7 +8,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::NodeKind;
 
 /// The class that owns the reference's caller and spans its line, by the last `::` segment before the caller's own
-/// name (`:4432-4437`), with that class's source lines joined by `\n` (`:4438-4439`).
+/// name (`:4432-4437`), with that class's source lines joined by `\n` (`:4439-4440`).
 fn owner_class_body(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<(String, String)> {
     let caller = ctx.get_node_by_id(&r.from_node_id)?;
     let cut = caller.qualified_name.rfind("::").filter(|&cut| cut > 0)?;
@@ -29,7 +29,7 @@ fn owner_class_body(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<(S
 }
 
 /// The type the class body declares `field` with: an annotation `field: T` (also `#field`, `field?:`, `field!:`),
-/// else a construction `this.field = new T` (`:4440-4443`). JS `\w` and `\b` are ASCII, written as ASCII classes.
+/// else a construction `this.field = new T` (`:4441-4443`). JS `\w` and `\b` are ASCII, written as ASCII classes.
 fn declared_type(body: &str, field: &str) -> Option<String> {
     let f = regex::escape(field);
     let annotated = Regex::new(&format!(r"(?m)(?:^|[\s(,])#?{f}\s*[?!]?\s*:\s*([A-Za-z_$][0-9A-Za-z_$]*)")).ok()?;

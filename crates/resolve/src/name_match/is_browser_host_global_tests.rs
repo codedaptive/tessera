@@ -15,16 +15,23 @@ fn check(name: &str, language: Language, source: &str) -> bool {
 }
 
 #[test]
-fn zut_all_browser_host_names() {
-    for name in ["window", "self", "globalThis", "document", "localStorage", "sessionStorage", "location", "history", "navigator", "screen", "performance"] {
-        assert!(check(name, Language::Javascript, ""), "{name}");
-    }
-}
-#[test]
-fn zut_typescript_browser_global() { assert!(check("self", Language::Typescript, "self.m()")); }
-#[test]
 fn zut_non_js_not_global() { assert!(!check("self", Language::Swift, "self.m()")); }
 #[test]
 fn zut_unknown_name_not_global() { assert!(!check("service", Language::Javascript, "service.m()")); }
-#[test]
-fn zut_bound_name_not_global() { assert!(!check("self", Language::Javascript, "var self = this; self.m()")); }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_all_browser_host_names() {
+        for name in ["window", "self", "globalThis", "document", "localStorage", "sessionStorage", "location", "history", "navigator", "screen", "performance"] {
+            assert!(check(name, Language::Javascript, ""), "{name}");
+        }
+    }
+
+    #[test]
+    fn zit_typescript_browser_global() { assert!(check("self", Language::Typescript, "self.m()")); }
+
+    #[test]
+    fn zit_bound_name_not_global() { assert!(!check("self", Language::Javascript, "var self = this; self.m()")); }
+}

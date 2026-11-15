@@ -18,7 +18,8 @@ fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_' || c == '$'
 }
 
-/// The fork's `/\btypeof\s+$/` on the 16 UTF-16 units before an occurrence (`:4402`).
+/// The fork's `/\btypeof\s+$/` on the 16 UTF-16 units before an occurrence (`:4402`). Its `\b` is against ASCII
+/// `\w`, which has no `$`, so `$typeof self` counts.
 fn follows_typeof(before: &str) -> bool {
     let mut units = 0;
     let start = before
@@ -35,7 +36,7 @@ fn follows_typeof(before: &str) -> bool {
     trimmed.len() < window.len()
         && trimmed
             .strip_suffix("typeof")
-            .is_some_and(|rest| !rest.chars().next_back().is_some_and(is_word))
+            .is_some_and(|rest| !rest.chars().next_back().is_some_and(|c| c.is_ascii_alphanumeric() || c == '_'))
 }
 
 /// Whether the occurrence of a name ending at `end` is written as a receiver: after any whitespace, a `.` not

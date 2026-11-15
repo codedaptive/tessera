@@ -37,3 +37,5 @@ fn zut_no_occurrence() { assert!(check("other()")); }
 fn zut_missing_file() {
     assert!(uses_name_only_as_receiver("self", "missing.js", &MemoryContext::default()));
 }
+#[test]
+fn zut_dollar_before_typeof_still_counts_as_typeof() { assert!(check("$typeof self")); }
