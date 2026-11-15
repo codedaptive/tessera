@@ -21,7 +21,7 @@ fn extension_project() -> Graph {
 }
 
 #[test]
-fn a_type_the_project_only_extends_stays_unresolved() {
+fn rit_a_type_the_project_only_extends_stays_unresolved() {
     let all = extension_project().callees();
     let hits: Vec<_> = all
         .iter()
@@ -31,7 +31,7 @@ fn a_type_the_project_only_extends_stays_unresolved() {
 }
 
 #[test]
-fn a_reference_moves_from_a_types_extension_to_its_declaration() {
+fn rit_a_reference_moves_from_a_types_extension_to_its_declaration() {
     let all = extension_project().callees();
     assert_eq!(
         matching(&all, " -> Account ("),
@@ -40,7 +40,7 @@ fn a_reference_moves_from_a_types_extension_to_its_declaration() {
 }
 
 #[test]
-fn a_nested_type_stays_in_its_parents_scope() {
+fn rit_a_nested_type_stays_in_its_parents_scope() {
     let all = extension_project().callees();
     let hits: Vec<String> = all
         .iter()
@@ -57,7 +57,7 @@ fn a_nested_type_stays_in_its_parents_scope() {
 }
 
 #[test]
-fn an_sdk_types_extension_members_still_resolve_on_a_conforming_type() {
+fn rit_an_sdk_types_extension_members_still_resolve_on_a_conforming_type() {
     let all = extension_project().callees();
     assert!(
         all.contains(&"calls makeHome -> View::cardStyle (Card.swift:3)".to_string()),
@@ -69,7 +69,7 @@ fn an_sdk_types_extension_members_still_resolve_on_a_conforming_type() {
 }
 
 #[test]
-fn the_scopes_that_can_name_a_nested_type_bare() {
+fn rit_the_scopes_that_can_name_a_nested_type_bare() {
     let all = Graph::index(&[
         ("Sources/Core/Channel.swift", "class BaseChannel {\n    enum ReadResult { case some, none }\n}\nfinal class StreamChannel: BaseChannel {\n    var last: ReadResult?\n}\n"),
         ("Sources/Core/Future.swift", "struct Future<Value> {\n    struct Isolated { let id: Int }\n}\nstruct Waiter {\n    var isolated: Future<Int>.Isolated?\n}\n"),
@@ -90,7 +90,7 @@ fn the_scopes_that_can_name_a_nested_type_bare() {
 }
 
 #[test]
-fn a_qualified_type_name_lands_on_the_type_on_that_path() {
+fn rit_a_qualified_type_name_lands_on_the_type_on_that_path() {
     let all = Graph::index(&[
         ("Sources/App/Models/Build.swift", "import Foundation\nfinal class Build {\n    typealias Id = UUID\n}\n"),
         ("Sources/App/Models/Package.swift", "import Foundation\nfinal class Package {\n    typealias Id = UUID\n}\n"),

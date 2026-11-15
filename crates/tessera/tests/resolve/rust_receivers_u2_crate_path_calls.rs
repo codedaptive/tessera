@@ -436,7 +436,7 @@ fn calls_from(g: &Graph, file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_path_to_a_type_s_method_behind_a_glob_reexported_private_module_reaches_it() {
+fn rit_a_path_to_a_type_s_method_behind_a_glob_reexported_private_module_reaches_it() {
     // fork :510-513 (case 4): `model_runtime_kit::InstalledModelPackage::read(1)`; also case 7's type-method row (:525-528):
     // no target lies in OtherKit, the workspace crate LocusKit does not depend on.
     let g = Graph::index(FILES);
@@ -452,7 +452,7 @@ fn a_path_to_a_type_s_method_behind_a_glob_reexported_private_module_reaches_it(
 }
 
 #[test]
-fn a_crate_module_path_to_a_type_whose_impl_lives_in_another_file_reaches_that_impl() {
+fn rit_a_crate_module_path_to_a_type_whose_impl_lives_in_another_file_reaches_that_impl() {
     // fork :515-518 (case 5): `crate::fact_enumeration::FactCanonicalValueStore::delete_for_source(2)`, impl in
     // fact_canonical_deletion.rs.
     let g = Graph::index(FILES);
@@ -465,7 +465,7 @@ fn a_crate_module_path_to_a_type_whose_impl_lives_in_another_file_reaches_that_i
 }
 
 #[test]
-fn std_s_default_default_and_string_from_link_nothing_in_the_project() {
+fn rit_std_s_default_default_and_string_from_link_nothing_in_the_project() {
     // fork :535-537 (case 9): `Default::default()` and `String::from("x")` in callers.rs.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -475,7 +475,7 @@ fn std_s_default_default_and_string_from_link_nothing_in_the_project() {
 }
 
 #[test]
-fn a_path_to_a_trait_s_function_reaches_the_trait_s_own_declaration_never_a_namesake_struct_s_method() {
+fn rit_a_path_to_a_trait_s_function_reaches_the_trait_s_own_declaration_never_a_namesake_struct_s_method() {
     // fork :539-542 at 4fdda779 (case 10): `crate::m::SomeTrait::get()` reaches the trait's own declared `get` in m.rs,
     // never the inherent `get` of `shapes.rs`'s namesake struct `SomeTrait`.
     let g = Graph::index(FILES);
@@ -486,7 +486,7 @@ fn a_path_to_a_trait_s_function_reaches_the_trait_s_own_declaration_never_a_name
 }
 
 #[test]
-fn a_path_through_a_module_that_does_not_exist_stays_unlinked() {
+fn rit_a_path_through_a_module_that_does_not_exist_stays_unlinked() {
     // fork :543-545 (case 11): `crate::nowhere::InstalledModelPackage::read(1)`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -496,7 +496,7 @@ fn a_path_through_a_module_that_does_not_exist_stays_unlinked() {
 }
 
 #[test]
-fn a_path_to_a_type_in_one_inline_module_never_reaches_a_namesake_method_in_another() {
+fn rit_a_path_to_a_type_in_one_inline_module_never_reaches_a_namesake_method_in_another() {
     // fork :547-564 (case 12): `crate::a::Cache::open()` (line 23) reaches nothing or a's trait's provided `open` (line 4),
     // never `b`'s `open` (line 14); `crate::b::Cache::open()` (control, line 27) reaches b's.
     let g = Graph::index(FILES);
@@ -510,7 +510,7 @@ fn a_path_to_a_type_in_one_inline_module_never_reaches_a_namesake_method_in_anot
 }
 
 #[test]
-fn a_path_never_reaches_the_method_of_a_namesake_type_a_function_declares_in_its_own_body() {
+fn rit_a_path_never_reaches_the_method_of_a_namesake_type_a_function_declares_in_its_own_body() {
     // fork :566-581 (case 13): `crate::Cache::open()` (line 20) reaches nothing or the trait's provided `open` (line 3),
     // never `build_local`'s own `Cache::open` (line 12).
     let g = Graph::index(FILES);
@@ -523,7 +523,7 @@ fn a_path_never_reaches_the_method_of_a_namesake_type_a_function_declares_in_its
 }
 
 #[test]
-fn a_use_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_method() {
+fn rit_a_use_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_method() {
     // fork :584-604 at 4fdda779 (case 14): `use crate::b as a; a::Cache::open()` in `caller` reaches module b's `open`
     // (line 13), never module a's (its `a` is crate::b); `control_a` (no `use`) reaches module a's `open` (line 4).
     let g = Graph::index(FILES);
@@ -532,7 +532,7 @@ fn a_use_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_met
 }
 
 #[test]
-fn a_mod_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_method() {
+fn rit_a_mod_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_method() {
     // fork :606-626 (case 15): `mod a { pub use crate::b::Cache; }` in `caller_mod`'s body makes `a::Cache::open()` b's
     // `open` (line 13) or nothing, never module a's (line 4); `control_a` still reaches module a's.
     let g = Graph::index(FILES);
@@ -546,7 +546,7 @@ fn a_mod_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_met
 }
 
 #[test]
-fn known_limit_fork_actual_a_path_in_order_kit_reaches_b_s_open_not_a_s() {
+fn rit_known_limit_fork_actual_a_path_in_order_kit_reaches_b_s_open_not_a_s() {
     // fork :628-642 (case 16, `it.fails`). The fork's actual answer, pinned active (R-5): `via_order`'s `a::Cache::open()`
     // reaches b's `open` (line 19). Source: name-matcher.ts rustModBlocks (8758-8773) sets a block's `parent` to the
     // innermost enclosing `mod` block, so the function-local `mod a` in `decoy` has the root's (null) parent, as the
@@ -568,7 +568,7 @@ fn known_limit_correct_a_path_in_order_kit_reaches_a_s_open() {
 }
 
 #[test]
-fn an_impl_for_a_reference_to_the_type_is_never_the_types_method() {
+fn rit_an_impl_for_a_reference_to_the_type_is_never_the_types_method() {
     // fork :644-662 (case 17): `crate::Cache::open()` links nothing: `Cache` takes the trait's provided `open` (line 4), and
     // the `impl Open for &Cache` (line 12) is the reference type's, never a target.
     let g = Graph::index(FILES);
@@ -578,7 +578,7 @@ fn an_impl_for_a_reference_to_the_type_is_never_the_types_method() {
 }
 
 #[test]
-fn a_leading_colon_path_names_the_external_crate_and_never_the_local_mod_a() {
+fn rit_a_leading_colon_path_names_the_external_crate_and_never_the_local_mod_a() {
     // fork :664-683 (case 18): `::a::Cache::open()` in edition 2021 names the external crate `a` (ExternA, line 4); the
     // local `mod a`'s `open` (ERK lib.rs line 4) is not reached, and no edge is made.
     let g = Graph::index(FILES);
@@ -588,7 +588,7 @@ fn a_leading_colon_path_names_the_external_crate_and_never_the_local_mod_a() {
 }
 
 #[test]
-fn a_std_path_to_a_type_links_nothing_and_the_projects_own_path_still_reaches_its_method() {
+fn rit_a_std_path_to_a_type_links_nothing_and_the_projects_own_path_still_reaches_its_method() {
     // fork :685-690 (case 19): `core::cell::RefCell::new` and `std::cell::RefCell::new` in user.rs link nothing (a crate
     // declares `core`, but user.rs does not); the project's `crate::core::cell::RefCell::new` (control) reaches its own
     // `new` in core/cell.rs.

@@ -32,7 +32,7 @@ fn pair(source: &str, target: &str) -> (String, String) {
 
 // resolution.test.ts:1145-1189 (#1515): concreteKinds includes `union` (callback-synthesizer.ts:1805).
 #[test]
-fn a_rust_trait_method_bridges_to_a_union_implementor() {
+fn rit_a_rust_trait_method_bridges_to_a_union_implementor() {
     let index = SynthIndex::new(
         &[(
             "lib.rs",
@@ -75,7 +75,7 @@ pub struct BufSource<T> { pub inner: T }\nimpl<T> Source for BufSource<T> {\n   
 // resolution.test.ts:1191-1242 (#1588): fan-out from the declaration to both impls, each edge at the declaration's
 // line (`line: bm.startLine`, callback-synthesizer.ts:1876), and no edge out of either impl body.
 #[test]
-fn a_generic_impl_is_reached_from_the_declaration_and_no_edge_starts_in_an_impl_body() {
+fn rit_a_generic_impl_is_reached_from_the_declaration_and_no_edge_starts_in_an_impl_body() {
     let index = SynthIndex::new(&[("lib.rs", GENERIC_IMPL)], false);
     index.synthesize();
     let trait_method = index.node("Source::read", NodeKind::Method);
@@ -103,7 +103,7 @@ fn a_generic_impl_is_reached_from_the_declaration_and_no_edge_starts_in_an_impl_
 
 // resolution.test.ts:1398-1419, the fan-out half: dispatch continues from the trait declaration to both impls.
 #[test]
-fn a_trait_declaration_reached_through_a_trait_object_fans_out_to_both_impls() {
+fn rit_a_trait_declaration_reached_through_a_trait_object_fans_out_to_both_impls() {
     let lib = format!(
         "{GENERIC_IMPL}\n\
          pub struct UsesFile {{ pub src: FileSource }}\nimpl UsesFile {{\n    pub fn go(&mut self) -> usize {{ self.src.read() }}\n}}\n\n\
@@ -131,7 +131,7 @@ fn a_trait_declaration_reached_through_a_trait_object_fans_out_to_both_impls() {
 // callback-synthesizer.ts:1758-1776: a Swift protocol's base methods are its own plus those of every Swift class-kind
 // node with its name (its extensions); concreteKinds class then struct (1805), so the class edge comes first.
 #[test]
-fn a_swift_protocol_extension_default_links_to_a_conforming_class_and_struct() {
+fn rit_a_swift_protocol_extension_default_links_to_a_conforming_class_and_struct() {
     let index = SynthIndex::new(
         &[
             (
@@ -164,7 +164,7 @@ const VIEWS: &str = "class BaseView {\n    func layout() {}\n}\n\nclass CardView
 // callback-synthesizer.ts:1816-1881: a class's supertype edge to a base class bridges each base method to the
 // same-named method of the class.
 #[test]
-fn a_swift_base_class_method_links_to_its_override() {
+fn rit_a_swift_base_class_method_links_to_its_override() {
     let index = SynthIndex::new(&[("Views.swift", VIEWS)], false);
     let edges = index.run(interface_override_edges);
     assert_eq!(
@@ -176,7 +176,7 @@ fn a_swift_base_class_method_links_to_its_override() {
 // callback-synthesizer.ts:1872-1879: kind calls, line bm.startLine, provenance heuristic, metadata
 // { synthesizedBy, via: m.name, registeredAt: `${m.filePath}:${m.startLine}` } in that order; no column.
 #[test]
-fn an_interface_edge_carries_the_forks_metadata() {
+fn rit_an_interface_edge_carries_the_forks_metadata() {
     let index = SynthIndex::new(&[("Views.swift", VIEWS)], false);
     let edges = index.run(interface_override_edges);
     assert_eq!(edges.len(), 1);
@@ -196,7 +196,7 @@ fn an_interface_edge_carries_the_forks_metadata() {
 // which returns every impl for a language outside PARAMETER_OVERRIDE_LANGUAGES (Swift), so each base overload links
 // both same-named methods.
 #[test]
-fn a_swift_overloaded_name_links_every_overload() {
+fn rit_a_swift_overloaded_name_links_every_overload() {
     let index = SynthIndex::new(
         &[
             (
@@ -228,7 +228,7 @@ fn a_swift_overloaded_name_links_every_overload() {
 // MAX_CALLBACKS_PER_CHANNEL (40). Which 40 depends on the contains-edge order (by target id), so only the count and
 // the endpoints' files are pinned.
 #[test]
-fn one_class_and_supertype_link_at_most_forty_methods() {
+fn rit_one_class_and_supertype_link_at_most_forty_methods() {
     let mut base = String::from("class Base {\n");
     let mut derived = String::from("class Derived: Base {\n");
     for i in 0..41 {
@@ -250,7 +250,7 @@ fn one_class_and_supertype_link_at_most_forty_methods() {
 // (callback-synthesizer.ts:1818) and the impl's method gets no interface-impl edge. `Early`, declared above its impl,
 // is the control that the pass ran for this trait.
 #[test]
-fn a_rust_impl_written_above_its_struct_gets_no_interface_edge() {
+fn rit_a_rust_impl_written_above_its_struct_gets_no_interface_edge() {
     let index = SynthIndex::new(
         &[(
             "lib.rs",

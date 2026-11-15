@@ -4,7 +4,7 @@ use super::interface_fixture_tests::{e, n, run};
 use ::shared::{EdgeKind, Language, NodeKind, Provenance};
 
 #[test]
-fn class_struct_and_union_walk_in_that_order_and_use_base_to_impl_edges() {
+fn rit_class_struct_and_union_walk_in_that_order_and_use_base_to_impl_edges() {
     let mut nodes = vec![
         n("base", NodeKind::Interface, "Base", 1),
         n("bm", NodeKind::Method, "go", 3),
@@ -43,7 +43,7 @@ fn class_struct_and_union_walk_in_that_order_and_use_base_to_impl_edges() {
 }
 
 #[test]
-fn swift_protocol_extensions_link_to_class_and_struct_implementors() {
+fn rit_swift_protocol_extensions_link_to_class_and_struct_implementors() {
     let nodes = [
         n("p", NodeKind::Interface, "Drawable", 1),
         n("ext", NodeKind::Class, "Drawable", 4),

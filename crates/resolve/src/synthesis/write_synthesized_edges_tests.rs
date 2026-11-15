@@ -20,14 +20,14 @@ mod integration {
     use super::*;
 
     #[test]
-    fn writing_empty_edges_returns_zero_and_stores_nothing() {
+    fn rit_writing_empty_edges_returns_zero_and_stores_nothing() {
         let temp = TempStore::new("synthesis-write-empty");
         assert_eq!(write_synthesized_edges(&temp.store, &[], &[]).unwrap(), 0);
         assert!(temp.store.edges_out("dispatch", &[]).unwrap().is_empty());
     }
 
     #[test]
-    fn duplicate_edges_count_twice_but_are_stored_once() {
+    fn rit_duplicate_edges_count_twice_but_are_stored_once() {
         let temp = TempStore::new("synthesis-write-duplicates");
         assert_eq!(
             write_synthesized_edges(&temp.store, &[edge(1), edge(1)], &[]).unwrap(),
@@ -40,7 +40,7 @@ mod integration {
     }
 
     #[test]
-    fn a_second_chunk_is_written_and_its_duplicate_still_counts() {
+    fn rit_a_second_chunk_is_written_and_its_duplicate_still_counts() {
         let temp = TempStore::new("synthesis-write-chunks");
         let mut edges: Vec<Edge> = (1..=2001).map(edge).collect();
         edges.push(edge(1));

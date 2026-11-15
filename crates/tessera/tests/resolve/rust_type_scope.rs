@@ -5,7 +5,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn external_imports_and_paths_do_not_capture_project_types_but_local_uses_still_resolve() {
+fn rit_external_imports_and_paths_do_not_capture_project_types_but_local_uses_still_resolve() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n[dependencies]\nfutures = \"0.3\"\n"),
         ("src/lib.rs", "pub mod runtime; pub mod io; pub mod net;\n"),

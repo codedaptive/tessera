@@ -5,7 +5,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn module_paths_choose_free_items_and_walk_reexports_without_guessing_missing_modules() {
+fn rit_module_paths_choose_free_items_and_walk_reexports_without_guessing_missing_modules() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
         ("src/lib.rs", "mod util; mod only; mod a; mod caller; mod importer; mod handle; mod worker; mod twice; mod inline_reexport; mod fs; mod types; mod type_; mod plat; mod walks; mod x; mod b;\npub struct Config;\npub fn root_fn() {}\npub fn via_self() { self::util::take(); }\n"),

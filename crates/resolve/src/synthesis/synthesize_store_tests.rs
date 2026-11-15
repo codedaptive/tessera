@@ -84,7 +84,7 @@ fn project() -> TempStore {
 }
 
 #[test]
-fn an_empty_store_synthesizes_zero_edges() {
+fn rit_an_empty_store_synthesizes_zero_edges() {
     let temp = TempStore::new("synthesize-store-empty");
     assert_eq!(
         synthesize_store(&temp.store, &StoreContext::new(&temp.store, temp.root())).unwrap(),
@@ -93,7 +93,7 @@ fn an_empty_store_synthesizes_zero_edges() {
 }
 
 #[test]
-fn store_entry_writes_the_registry_output_and_counts_store_ignored_duplicates() {
+fn rit_store_entry_writes_the_registry_output_and_counts_store_ignored_duplicates() {
     let temp = project();
     let ctx = StoreContext::new(&temp.store, temp.root());
     let expected =
@@ -121,7 +121,7 @@ fn store_entry_writes_the_registry_output_and_counts_store_ignored_duplicates() 
 }
 
 #[test]
-fn a_context_read_error_prevents_an_otherwise_nonempty_write() {
+fn rit_a_context_read_error_prevents_an_otherwise_nonempty_write() {
     let temp = project();
     let ctx = StoreContext::new(&temp.store, temp.root());
     assert!(ctx
@@ -145,7 +145,7 @@ fn a_context_read_error_prevents_an_otherwise_nonempty_write() {
 }
 
 #[test]
-fn a_graph_read_error_prevents_an_otherwise_nonempty_write() {
+fn rit_a_graph_read_error_prevents_an_otherwise_nonempty_write() {
     let temp = project();
     let graph = StoreSynthesisGraph::new(&temp.store);
     let ctx = StoreContext::new(&temp.store, temp.root());
@@ -168,7 +168,7 @@ fn a_graph_read_error_prevents_an_otherwise_nonempty_write() {
 }
 
 #[test]
-fn a_graph_error_wins_over_a_context_error_and_neither_writes_edges() {
+fn rit_a_graph_error_wins_over_a_context_error_and_neither_writes_edges() {
     let temp = project();
     let graph = StoreSynthesisGraph::new(&temp.store);
     let ctx = StoreContext::new(&temp.store, temp.root());

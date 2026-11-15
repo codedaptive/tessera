@@ -6,7 +6,7 @@ use ::shared::EdgeKind;
 use ::shared::NodeKind;
 
 #[test]
-fn a_non_ascii_impl_header_does_not_panic_associated_type_resolution() {
+fn rit_a_non_ascii_impl_header_does_not_panic_associated_type_resolution() {
     let indexed = std::panic::catch_unwind(|| {
         Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
@@ -28,7 +28,7 @@ fn a_non_ascii_impl_header_does_not_panic_associated_type_resolution() {
 }
 
 #[test]
-fn an_aliased_cfg_duplicate_chooses_the_first_declaration_even_when_its_id_sorts_last() {
+fn rit_an_aliased_cfg_duplicate_chooses_the_first_declaration_even_when_its_id_sorts_last() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\n"),
         ("src/lib.rs", "pub mod duplicate; pub mod caller;\n"),
