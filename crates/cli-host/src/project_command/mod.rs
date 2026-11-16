@@ -1,7 +1,8 @@
 //! The `project` command: lists, pins, unpins and unregisters the roots in the project registry (fork
 //! `src/extensions/host/extension.ts:35-72` for the registration and `src/extensions/host/worktree-lifecycle/cli.ts:1-129`
-//! for the actions, at `4fdda779`). A pinned root is never idle-released from a server's project cache; `remove` only
-//! unregisters a root and deletes no file.
+//! for the actions, at `4fdda779`). `pin` sets the record's pinned bit, which the fork's server honours by never
+//! idle-releasing the root from its project cache; nothing in this tree reads the bit yet. `remove` only unregisters a
+//! root and deletes no file.
 //!
 //! Not ported: Commander's "(Did you mean ...?)" line after an unknown command or option.
 

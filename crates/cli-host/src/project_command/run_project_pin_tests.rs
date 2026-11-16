@@ -55,8 +55,9 @@ mod integration {
     }
 
     /// Fork worktree-lifecycle-races.gate.test.ts:625-639 at 4fdda779: on a case-insensitive temp folder, pinning
-    /// through a wrong-case spelling registers the root with its real case, pinned. Skipped where the temp folder is
-    /// case-sensitive (the wrong-case spelling then names nothing), as the fork's `runIf` does.
+    /// through a wrong-case spelling registers the root with its real case, pinned. Where the temp folder is
+    /// case-sensitive the wrong-case spelling names nothing, so pin refuses it and registers nothing (the fork's
+    /// `runIf` skips that case; here it still asserts).
     #[test]
     fn rit_a_wrong_case_spelling_pins_the_real_case_root() {
         let state = TempDir::new("project-pin-case-state");
@@ -64,6 +65,9 @@ mod integration {
         std::fs::create_dir(workspace.join("CaseRepo")).unwrap();
         let wrong_case = workspace.join("caserepo");
         if !wrong_case.exists() {
+            let expected = format!("[ERR] No such directory: {}\n", wrong_case.display());
+            assert_eq!(pin(&state, &state.path, &wrong_case.display().to_string()), (1, String::new(), expected));
+            assert!(list_registered_projects(&state.path).is_empty());
             return;
         }
         let real = format!("{}/CaseRepo", workspace.path.display());

@@ -102,7 +102,7 @@ mod integration {
         assert_eq!(listed[0]["flags"].as_u64().unwrap() & 1, 0);
     }
 
-    /// Fork project-cli.test.ts:88-96 at 4fdda779.
+    /// Fork project-cli.test.ts:88-95 at 4fdda779.
     #[test]
     fn rit_remove_unregisters_the_root_and_deletes_nothing() {
         let f = fixture("remove");
