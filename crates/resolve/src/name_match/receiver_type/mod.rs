@@ -18,6 +18,7 @@ mod is_member_typed_language;
 mod js_receiver_matcher;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
+mod python_receiver_matcher;
 mod rust_receiver_matcher;
 mod swift_receiver_matcher;
 mod type_parameter_bound;
@@ -60,6 +61,8 @@ mod is_member_typed_language_tests;
 mod member_type_through_hierarchy_tests;
 #[cfg(test)]
 mod normalize_inferred_type_name_tests;
+#[cfg(test)]
+mod python_receiver_matcher_tests;
 #[cfg(test)]
 mod rust_receiver_matcher_tests;
 #[cfg(test)]

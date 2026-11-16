@@ -118,6 +118,8 @@ mod match_by_qualified_name_tests;
 #[cfg(test)]
 mod match_class_method_tests;
 #[cfg(test)]
+mod match_receiver_tests;
+#[cfg(test)]
 mod match_reference_fuzzy_tests;
 #[cfg(test)]
 mod match_reference_inheritance_tests;

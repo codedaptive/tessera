@@ -88,6 +88,74 @@ fn u3_rust_shared_line_bound_counts_original_utf16_units_not_utf8_bytes() {
     }
 }
 
+fn python_evidence(source: &str, receiver: &str, line: u32, scope_start: u32) -> Option<(String, usize)> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("use.py", source);
+    let mut function = node("caller", NodeKind::Function, "run", "run", "use.py", Language::Python, scope_start);
+    function.end_line = line;
+    ctx.add_node(function);
+    let r = uref("caller", &format!("{receiver}.go"), EdgeKind::Calls.into(), "use.py", Language::Python, line);
+    infer_local_receiver_evidence(receiver, &r, &ctx)
+}
+
+// Fork name-matcher.ts:22790: indented constructor statements are bindings.
+#[test]
+fn zut_python_evidence_indented_with_constructor() {
+    assert_eq!(python_evidence("def run():\n    with lock:\n        kit = QueueKit(tmp)\n        kit.send()", "kit", 4, 1), Some(("QueueKit".into(), 3)));
+}
+
+// Fork name-matcher.ts:22797: annotations match a parameter line ending in a comma.
+#[test]
+fn zut_python_evidence_parameter_trailing_comma() {
+    assert_eq!(python_evidence("    def reply(self, job_id: str, status: ObservationStatus,\n        status.is_terminal()", "status", 2, 1), Some(("ObservationStatus".into(), 1)));
+}
+
+// Fork name-matcher.ts:22787,22790: Django manager's model precedes the constructor pattern.
+#[test]
+fn zut_python_evidence_django_manager_before_constructor() {
+    assert_eq!(python_evidence("def run():\n    g = Group.objects.create(name=x)\n    g.save()", "g", 3, 1), Some(("Group".into(), 2)));
+}
+
+// Fork name-matcher.ts:22795-22796: its comment promises `pkg.Logger`, but the regex cannot read a lowercase prefix.
+#[test]
+fn zut_python_evidence_quoted_annotations() {
+    for source in ["def run():\n    lg: \"Logger\"\n    lg.info()", "def run():\n    lg: 'Pkg.Logger'\n    lg.info()"] {
+        assert_eq!(python_evidence(source, "lg", 3, 1), Some(("Logger".into(), 2)), "{source}");
+    }
+    assert_eq!(python_evidence("def run():\n    lg: 'pkg.Logger'\n    lg.info()", "lg", 3, 1), None);
+}
+
+// Fork name-matcher.ts:22790: keyword arguments ending in comma are not assignments.
+#[test]
+fn zut_python_evidence_rejects_keyword_argument() {
+    assert_eq!(python_evidence("def run():\n    f(prefix=IPNetwork(x),\n    prefix.go()", "prefix", 3, 1), None);
+}
+
+// Fork name-matcher.ts:22790: equality and lowercase callees are not constructor bindings.
+#[test]
+fn zut_python_evidence_rejects_equality_and_lowercase_callee() {
+    assert_eq!(python_evidence("def run():\n    x == Foo(1)\n    x.go()", "x", 3, 1), None);
+    assert_eq!(python_evidence("def run():\n    conn = sqlite3.connect(p)\n    conn.go()", "conn", 3, 1), None);
+}
+
+// Fork name-matcher.ts:22740-22748,22790: a semicolon begins another statement.
+#[test]
+fn zut_python_evidence_semicolon_statement() {
+    assert_eq!(python_evidence("def run():\n    a = 1; kit = QueueKit(tmp)\n    kit.send()", "kit", 3, 1), Some(("QueueKit".into(), 2)));
+}
+
+// Fork name-matcher.ts:23591-23594: scan stops at the enclosing function.
+#[test]
+fn zut_python_evidence_does_not_cross_function() {
+    assert_eq!(python_evidence("kit = QueueKit(tmp)\ndef run():\n    kit.send()", "kit", 3, 2), None);
+}
+
+// Fork name-matcher.ts:23645-23646,23659-23661: the nearest declaration wins inside the scan window.
+#[test]
+fn zut_python_evidence_nearest_declaration_wins() {
+    assert_eq!(python_evidence("def run():\n    kit = Old()\n    kit = QueueKit(tmp)\n    kit.send()", "kit", 4, 1), Some(("QueueKit".into(), 3)));
+}
+
 // Fork name-matcher.ts:23453,23592: nearest declaration within the enclosing function.
 #[test]
 fn zut_js_evidence_scans_each_js_language_from_the_nearest_line() {

@@ -15,7 +15,10 @@ use ::shared::ReferenceKind;
 /// receiver-name guesses. TypeScript, JavaScript, TSX and JSX take only its typed-receiver step (fork
 /// `matchMethodCall`): a dotted call on a browser host object the file neither binds nor imports takes no receiver
 /// match (:24479); a dotted receiver typed by its declaration decides when it can (`typed_receiver_call`), a no-target
-/// included; otherwise `match_class_method`. Other languages take `match_class_method`.
+/// included; otherwise `match_class_method`. Python takes the same typed-receiver step for a dotted call whose
+/// receiver is one name (`kit.send`), then `match_class_method`; a receiver with a `.` of its own is not inferred
+/// locally (fork `pythonAttrReceiver`, :24507). Python attribute calls (`self.h.execute`, fork :28781) are not ported;
+/// they keep `match_class_method`. Other languages take `match_class_method`.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -30,6 +33,10 @@ pub(super) fn match_receiver(
                 None => match_class_method(r, ctx),
             }
         }
+        Language::Python => match python_typed_receiver(r, ctx, swift) {
+            Some(answer) => answer,
+            None => match_class_method(r, ctx),
+        },
         _ => match_class_method(r, ctx),
     }
 }
@@ -47,6 +54,20 @@ fn js_typed_receiver(
     }
     if r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && is_browser_host_global(receiver, r, ctx) {
         return Some(None);
+    }
+    typed_receiver_call(receiver, method, r, ctx, swift, None)
+}
+
+/// A Python dotted call's decided answer from `typed_receiver_call`, for a receiver that is one name; `None` leaves
+/// the call open.
+fn python_typed_receiver(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+) -> Option<Option<ResolvedRef>> {
+    let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
+    if !dotted || receiver.contains('.') {
+        return None;
     }
     typed_receiver_call(receiver, method, r, ctx, swift, None)
 }
