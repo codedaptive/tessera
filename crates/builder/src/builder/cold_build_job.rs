@@ -16,16 +16,12 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
 use ::index::build_project_index;
+use ::index::COLD_BUILD_FILES_PER_BATCH;
 use ::index::IndexOptions;
 use ::index::IndexProgress;
 use ::index::IndexResult;
 use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
-
-/// File bundles per store transaction in a cold build: the store's advised bound for a bulk load
-/// (`docs/lanes/store.md`, "Bulk load": 166 s down to 40 s at 200k nodes). Syncs keep one file per transaction, so
-/// a reader never waits long behind an edit.
-pub(super) const COLD_BUILD_FILES_PER_BATCH: usize = 200;
 
 /// Matches `Store::open_writer`'s 30 s (`WRITER_BUSY_TIMEOUT_SECS` is store-private).
 /// Failed cold builds are expensive and `failed_builds` permits retry only after restart.
