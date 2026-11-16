@@ -75,18 +75,10 @@ mod store_synthesis_graph_keep_tests;
 #[cfg(test)]
 mod store_synthesis_graph_new_tests;
 #[cfg(test)]
-mod store_synthesis_graph_reads_tests;
-#[cfg(test)]
 mod store_synthesis_graph_take_error_tests;
 #[cfg(test)]
 mod synth_pass_tests;
 #[cfg(test)]
 mod synth_passes_tests;
 #[cfg(test)]
-mod synthesis_graph_tests;
-#[cfg(test)]
-mod synthesize_callback_edges_tests;
-#[cfg(test)]
 mod synthesize_store_tests;
-#[cfg(test)]
-mod write_synthesized_edges_tests;

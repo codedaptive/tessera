@@ -1,8 +1,8 @@
 //! `StoreContext::new`: a fresh context reads files under the root it is given and holds no error and no names.
 
-use super::StoreContext;
-use crate::context::ResolutionContext;
-use crate::test_support::TempStore;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::test_support::TempStore;
 
 #[test]
 fn rit_a_new_context_reads_under_its_root_and_holds_nothing() {

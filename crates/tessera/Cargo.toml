@@ -23,7 +23,7 @@ libc.workspace = true
 regex.workspace = true
 repo-state = { path = "../repo-state" }
 resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
 rusqlite.workspace = true
 search = { path = "../search" }
 serde_json.workspace = true

@@ -10,8 +10,6 @@ mod interface_method_edges;
 mod interface_method_edges_tests;
 mod interface_override_edges;
 #[cfg(test)]
-mod interface_override_edges_tests;
-#[cfg(test)]
 mod mod_tests;
 
 pub use interface_override_edges::interface_override_edges;
