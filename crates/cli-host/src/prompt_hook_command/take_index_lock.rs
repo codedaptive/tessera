@@ -18,8 +18,8 @@ impl Drop for HeldIndexLock {
 }
 
 /// Takes `writer.pid` beside the index at `db_path` in mode `vocab-heal`, the lock every index and sync takes while
-/// it writes: `Some(guard)` when taken (dropping it releases the lock), `None` when another live writer holds it,
-/// and the lock file's error otherwise.
+/// it writes: `Some(guard)` when taken (dropping it releases the lock), `None` when another live writer holds it
+/// (or its record cannot be read), and the lock file's error otherwise.
 pub(super) fn take_index_lock(root: &Path, db_path: &Path) -> std::io::Result<Option<impl Drop>> {
     let db = canonical_with_missing_tail(db_path);
     let acquired = try_acquire_writer_lock_at_path(root, &db.with_file_name(WRITER_LOCK_FILE), "vocab-heal", || {

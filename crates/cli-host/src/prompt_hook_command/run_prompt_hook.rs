@@ -137,7 +137,7 @@ fn front_load(
         );
     }
     // A keyword is signal enough; a code-shaped token must name something in this index. Else the MEDIUM tier heals
-    // the vocab (false: `noop-vocab-empty`); its segment matching is not ported (S-150), so it answers nothing.
+    // the vocab (false is the fork's `noop-vocab-empty`); segment matching is not ported (S-150): nothing answers.
     let verified = gate.keyworded || gate.code_tokens.iter().any(|t| index.has_symbol(t));
     let answer = verified.then(|| index.explore(&gate.prompt, cwd));
     if !verified {

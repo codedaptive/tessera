@@ -1,4 +1,4 @@
-//! `HookIndex`: an index the hook opened, for the reads it makes.
+//! `HookIndex`: an index the hook opened, for the reads it makes and one vocab heal.
 
 use std::path::Path;
 
