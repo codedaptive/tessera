@@ -1,6 +1,7 @@
-//! A hand-made reader over a few nodes, edges, failed references and files, implementing every read trait of the
-//! store, so the engine helpers can be tested against a reader that is not a `Store`. Reads the tests do not make
-//! panic. Test support past 150 lines: one fake must implement every read trait, so it cannot be split per symbol.
+//! A hand-made reader over a few nodes, edges, failed references and files, implementing every part trait of
+//! `IndexRead`, so the engine helpers can be tested against a reader that is not a `Store`. Reads the tests do not
+//! make panic. Test support past 150 lines: one fake must implement every `IndexRead` part trait, so it cannot be
+//! split per symbol.
 
 use std::collections::BTreeMap;
 
