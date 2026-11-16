@@ -129,5 +129,6 @@ mod synthesis_interface_cap;
 mod synthesis_interface_js;
 mod synthesis_refresh;
 mod synthesis_store_entry;
+mod type_receiver_kinds_fo5a;
 mod workspace_entries;
 mod workspace_nested;
