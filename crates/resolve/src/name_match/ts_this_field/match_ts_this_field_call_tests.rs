@@ -23,9 +23,16 @@ fn zut_dotted_field_is_declined() {
 // Fork :24448-24459 takes these shapes exclusively; their field lookup is not ported.
 #[test]
 fn zut_private_and_element_fields_are_declined() {
-    let ctx = MemoryContext::default();
-    let private = uref("caller", "this.#next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-    let element = uref("caller", "this.next[].register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
+    let mut ctx = MemoryContext::default();
+    ctx.add_file(FILE, "class Service {\n #next: Service;\n next: Service[];\n register() {\n this.#next.register(); this.next[0].register();\n }\n}\n");
+    let mut cls = node("service", NodeKind::Class, "Service", "Service", FILE, Language::Typescript, 1);
+    cls.end_line = 7;
+    ctx.add_node(cls);
+    let mut caller = node("caller", NodeKind::Method, "register", "Service::register", FILE, Language::Typescript, 4);
+    caller.end_line = 6;
+    ctx.add_node(caller);
+    let private = uref("caller", "this.#next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
+    let element = uref("caller", "this.next[].register", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
     assert!(match_ts_this_field_call("#next", "register", &private, &ctx).is_none());
     assert!(match_ts_this_field_call("next[]", "register", &element, &ctx).is_none());
 }
