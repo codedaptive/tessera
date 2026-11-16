@@ -1,4 +1,4 @@
-//! VB keywords are case-insensitive, so a member's modifiers are matched in any case (languages/vbnet.ts:17-23).
+//! VB keywords are case-insensitive, so a member's modifiers are matched in any case (languages/vbnet.ts:16-23).
 
 use ::tree_sitter::Node;
 

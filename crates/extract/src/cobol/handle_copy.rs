@@ -1,4 +1,4 @@
-//! cobol.ts:100-112 `handleCopy`: `COPY <book> [IN/OF lib]` as an import node and an `imports` reference.
+//! cobol.ts:103-115 `handleCopy`: `COPY <book> [IN/OF lib]` as an import node and an `imports` reference.
 
 use super::{cobol_ref, collapse, current_scope, js_trimmed, strip_quotes};
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};

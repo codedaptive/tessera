@@ -1,4 +1,4 @@
-//! cobol.ts:429-437 `programName`: a program's PROGRAM-ID.
+//! cobol.ts:424-432 `programName`: a program's PROGRAM-ID.
 
 use super::{js_trimmed, named_children, strip_quotes};
 use ::tree_sitter::Node;

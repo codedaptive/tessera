@@ -1,4 +1,4 @@
-//! cobol.ts:248-297: `references` for the data items a statement writes.
+//! cobol.ts:272-296: `references` for the data items a statement writes.
 
 use super::{cobol_ref, js_trimmed, js_view_of, named_children};
 use ::extract_base::tree_sitter::ExtractorContext;

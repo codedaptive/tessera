@@ -1,4 +1,4 @@
-//! cobol.ts:185-191: a run of DATA DIVISION entries read as data items.
+//! cobol.ts:183-190: a run of DATA DIVISION entries read as data items.
 
 use super::{is_js_space_char, js_trimmed, named_children, DataItem};
 use ::tree_sitter::Node;

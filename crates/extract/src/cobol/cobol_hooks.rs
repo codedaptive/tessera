@@ -1,4 +1,4 @@
-//! cobol.ts:439-526: COBOL's flat, column-oriented tree does not fit the walker's type lists, so every symbol
+//! cobol.ts:435-526: COBOL's flat, column-oriented tree does not fit the walker's type lists, so every symbol
 //! comes from `visit_node`.
 
 use super::{

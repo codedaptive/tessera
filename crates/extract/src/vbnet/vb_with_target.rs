@@ -1,4 +1,4 @@
-//! What a VB.NET `.Member` is read through (4fdda779 tree-sitter.ts:7051-7072, vbWithTarget).
+//! What a VB.NET `.Member` is read through (4fdda779 tree-sitter.ts:7051-7069, vbWithTarget).
 
 use ::tree_sitter::Node;
 

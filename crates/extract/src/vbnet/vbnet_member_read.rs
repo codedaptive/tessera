@@ -1,4 +1,4 @@
-//! A VB.NET value read or write through a receiver is a use of the member (4fdda779 tree-sitter.ts:6945-6988,
+//! A VB.NET value read or write through a receiver is a use of the member (4fdda779 tree-sitter.ts:6946-6988,
 //! extractVbMemberRead).
 
 use super::{is_vb_non_type_receiver, is_vb_split_new, vb_receiver_path, vb_with_target, VbnetExtractor};

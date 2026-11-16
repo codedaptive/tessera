@@ -1,4 +1,4 @@
-//! cobol.ts:196-207 `groupEnd`: a group item's last line.
+//! cobol.ts:195-206 `groupEnd`: a group item's last line.
 
 use super::{end_line_of, is_top_level, DataItem};
 

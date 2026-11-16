@@ -1,4 +1,4 @@
-//! The parts of a property declaration that run code, for the body walker (4fdda779 tree-sitter.ts:3229-3250).
+//! The parts of a property declaration that run code, for the body walker (4fdda779 tree-sitter.ts:3230-3250).
 
 use super::super::ExtractorContext;
 use ::shared::Language;

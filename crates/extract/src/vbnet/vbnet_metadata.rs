@@ -1,5 +1,5 @@
 //! VB.NET's visibility, Shared, Const, Async and return type, from case-insensitive member modifiers
-//! (languages/vbnet.ts:25-43, 82-101).
+//! (languages/vbnet.ts:25-44, 89-101).
 
 use super::{has_modifier, vbnet_return_type, VbnetExtractor};
 use ::extract_base::tree_sitter::MetadataHooks;

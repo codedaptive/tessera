@@ -1,4 +1,4 @@
-//! cobol.ts:375-427 `walkProcedureChildren`: sections and paragraphs from a flat PROCEDURE DIVISION.
+//! cobol.ts:371-422 `walkProcedureChildren`: sections and paragraphs from a flat PROCEDURE DIVISION.
 
 use super::{collect_refs, current_scope, header_name};
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};

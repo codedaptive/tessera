@@ -1,4 +1,4 @@
-//! cobol.ts:56-60 `collapse`: a multi-line clause as a one-line signature.
+//! cobol.ts:55-59 `collapse`: a multi-line clause as a one-line signature.
 
 use ::source_files::js::{is_js_space, js_view};
 

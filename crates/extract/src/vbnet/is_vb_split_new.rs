@@ -1,5 +1,5 @@
 //! The grammar reads a qualified type after `New` as members read through a `New` of its first name
-//! (4fdda779 tree-sitter.ts:7039-7049, isVbSplitNew).
+//! (4fdda779 tree-sitter.ts:7040-7049, isVbSplitNew).
 
 use ::tree_sitter::Node;
 

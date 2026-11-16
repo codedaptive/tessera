@@ -1,4 +1,4 @@
-//! cobol.ts:173-246 `walkDataEntries`: DATA DIVISION entries nested by level number.
+//! cobol.ts:171-252 `walkDataEntries`: DATA DIVISION entries nested by level number.
 
 use super::{
     collapse, current_scope, end_line_of, group_end, handle_copy, handle_exec, is_top_level, read_data_items,

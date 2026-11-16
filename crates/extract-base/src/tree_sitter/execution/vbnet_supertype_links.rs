@@ -1,4 +1,4 @@
-//! VB.NET supertypes are statements in the type's body, not header clauses (4fdda779 tree-sitter.ts:8236-8265).
+//! VB.NET supertypes are statements in the type's body, not header clauses (4fdda779 tree-sitter.ts:8237-8262).
 
 use super::strip_vb_type_args;
 use crate::is_js_whitespace;

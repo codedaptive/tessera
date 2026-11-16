@@ -1,4 +1,4 @@
-//! The vendored VB.NET grammar and VB.NET's declaration mappings (languages/vbnet.ts:45-84).
+//! The vendored VB.NET grammar and VB.NET's declaration mappings (languages/vbnet.ts:46-84).
 //! Holds an `unsafe` block: `grammar()` calls the vendored C entry point `kernel_grammars::tree_sitter_vbnet`
 //! through FFI (`LanguageFn::from_raw`), which Rust cannot check.
 

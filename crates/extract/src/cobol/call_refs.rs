@@ -1,4 +1,4 @@
-//! cobol.ts:327-357: the `calls` references of PERFORM, CALL and GO TO.
+//! cobol.ts:323-351: the `calls` references of PERFORM, CALL and GO TO.
 
 use super::{cobol_ref, js_trimmed, named_children, strip_quotes};
 use ::extract_base::tree_sitter::ExtractorContext;

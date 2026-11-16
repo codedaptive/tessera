@@ -1,4 +1,4 @@
-//! The VB.NET members the declaration ladder does not name (languages/vbnet.ts:118-148): events and constructors.
+//! The VB.NET members the declaration ladder does not name (languages/vbnet.ts:117-144): events and constructors.
 
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
 use ::shared::NodeKind;

@@ -1,4 +1,4 @@
-//! cobol.ts:458-492 `preParse`: a free-format file shifted into the grammar's fixed-format code area.
+//! cobol.ts:451-484 `preParse`: a free-format file shifted into the grammar's fixed-format code area.
 
 use super::{js_view_of, terminate_sql_includes};
 use ::regex::bytes::Regex;

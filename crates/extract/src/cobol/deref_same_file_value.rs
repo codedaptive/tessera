@@ -1,4 +1,4 @@
-//! cobol.ts:114-133 `derefSameFileValue`: a CICS option's data name read back to the literal its item holds.
+//! cobol.ts:117-135 `derefSameFileValue`: a CICS option's data name read back to the literal its item holds.
 
 use super::js_view_of;
 use ::extract_base::tree_sitter::ExtractorContext;

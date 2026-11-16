@@ -123,7 +123,7 @@ fn reads_a_theme_json_template_as_liquid_only_inside_a_theme() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
-/// Fork __tests__/extraction.test.ts:12063-12066: COBOL sources and copybooks, in either case.
+/// Fork __tests__/extraction.test.ts:12063-12067: COBOL sources and copybooks, in either case.
 #[test]
 fn zut_detects_cobol_sources_and_copybooks() {
     for path in ["app/cbl/CBACT01C.cbl", "app/cbl/CBSTM03A.CBL", "prog.cob", "app/cpy/CVACT01Y.cpy"] {
@@ -131,7 +131,7 @@ fn zut_detects_cobol_sources_and_copybooks() {
     }
 }
 
-/// Fork __tests__/extraction.test.ts:12277-12278.
+/// Fork __tests__/extraction.test.ts:12277-12279.
 #[test]
 fn zut_detects_vb_as_vbnet() {
     for path in ["Service.vb", "app/Forms/MainForm.vb"] {

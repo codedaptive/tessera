@@ -1,4 +1,4 @@
-//! cobol.ts:369-373 `headerName`: a section or paragraph header's name.
+//! cobol.ts:365-369 `headerName`: a section or paragraph header's name.
 
 use super::{is_js_space_char, js_trimmed};
 use ::tree_sitter::Node;

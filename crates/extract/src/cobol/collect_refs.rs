@@ -1,4 +1,4 @@
-//! cobol.ts:299-367 `collectRefs`: the references of one PROCEDURE DIVISION statement subtree.
+//! cobol.ts:298-363 `collectRefs`: the references of one PROCEDURE DIVISION statement subtree.
 
 use super::{call_refs, emit_write_refs, handle_copy, handle_exec, named_children};
 use ::extract_base::tree_sitter::ExtractorContext;

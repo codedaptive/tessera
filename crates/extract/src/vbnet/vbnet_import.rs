@@ -1,5 +1,5 @@
 //! `Imports System.Collections.Generic`, `Imports Alias = Some.Namespace` and `Imports Global.Company.Product`
-//! (languages/vbnet.ts:102-117).
+//! (languages/vbnet.ts:102-116).
 
 use ::extract_base::tree_sitter::ImportInfo;
 use ::source_files::js::js_trim_units;

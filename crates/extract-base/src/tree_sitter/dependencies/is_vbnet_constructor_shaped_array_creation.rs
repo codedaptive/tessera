@@ -1,5 +1,5 @@
 //! VB.NET `New Foo(1)` is a constructor call the grammar parses as an array creation (4fdda779
-//! tree-sitter.ts:6634-6655).
+//! tree-sitter.ts:6637-6653).
 
 use ::shared::Language;
 use ::tree_sitter::Node;

@@ -1,4 +1,4 @@
-//! Test-only COBOL extraction and syntax access. The two programs' expected answers are the fork's
+//! Test-only COBOL extraction and syntax access. The three programs' expected answers are the fork's
 //! (4fdda779 `extractFromSource`), quoted in the tests that use them.
 
 use super::CobolExtractor;

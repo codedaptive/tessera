@@ -1,5 +1,5 @@
 //! A VB.NET method's declared return type, as the bare class name a chained `Foo.Create().Bar()` is called on
-//! (languages/vbnet.ts:25-43, extractVbnetReturnType).
+//! (languages/vbnet.ts:25-44, extractVbnetReturnType).
 
 use ::extract_base::tree_sitter::strip_vb_type_args;
 use ::extract_base::is_js_whitespace;

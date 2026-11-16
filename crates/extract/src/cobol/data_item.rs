@@ -1,4 +1,4 @@
-//! cobol.ts:180-184: one DATA DIVISION entry as the data walk reads it.
+//! cobol.ts:178-182: one DATA DIVISION entry as the data walk reads it.
 
 use ::tree_sitter::Node;
 

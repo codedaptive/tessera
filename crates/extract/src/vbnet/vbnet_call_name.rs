@@ -1,4 +1,4 @@
-//! The callee a VB.NET call site names (4fdda779 tree-sitter.ts:5432-5487). `foo(args)` is ambiguous between a call
+//! The callee a VB.NET call site names (4fdda779 tree-sitter.ts:5433-5485). `foo(args)` is ambiguous between a call
 //! and an index read, so the grammar parses non-empty parentheses as `array_access_expression` (field `array`);
 //! all three call shapes are call sites, and an index read on a collection simply never resolves to a callable.
 

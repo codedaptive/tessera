@@ -1,5 +1,5 @@
 //! VB.NET's parsing, declaration, call, member-read and import hooks (languages/vbnet.ts; the walker's VB.NET call
-//! and member-read branches, 4fdda779 tree-sitter.ts:5432-5487 and 6897-6988).
+//! and member-read branches, 4fdda779 tree-sitter.ts:5433-5485 and 6897-6988).
 
 use super::{vbnet_call_name, vbnet_import, vbnet_member_read, visit_vbnet_member, VbnetExtractor};
 use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};

@@ -1,5 +1,5 @@
 //! VB.NET's generic arguments removed from a written type name: `List(Of Foo)` is `List`, `IBar(Of T)` is `IBar`
-//! (4fdda779 tree-sitter.ts:8253 and languages/vbnet.ts:40, the replace `/\(\s*Of\b[^)]*\)/gi`; `\s` is
+//! (4fdda779 tree-sitter.ts:8249 and languages/vbnet.ts:40, the replace `/\(\s*Of\b[^)]*\)/gi`; `\s` is
 //! JavaScript's whitespace set and `\b` its ASCII word boundary).
 
 use crate::is_js_whitespace;

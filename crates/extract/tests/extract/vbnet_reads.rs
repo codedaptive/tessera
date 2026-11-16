@@ -1,4 +1,4 @@
-//! VB member-read paths, pinned against the fork's tree-sitter.ts:6945-7080.
+//! VB member-read paths, pinned against the fork's tree-sitter.ts:6946-7069.
 use ::shared::{ExtractionResult, NodeKind};
 use super::vbnet_support::{extract, node};
 
@@ -22,7 +22,7 @@ fn read_at(result: &ExtractionResult, name: &str, line: u32) {
     assert!(result.unresolved_references.iter().any(|r| r.from_node_id == run.id && r.reference_kind.as_str() == "references" && r.reference_name == name && r.line == line), "missing read {name} on {line}: {:?}", result.unresolved_references);
 }
 
-// Fork extractVbMemberRead: tree-sitter.ts:6945-7080; fork-extract Reads.vb.
+// Fork extractVbMemberRead: tree-sitter.ts:6946-7069; fork-extract Reads.vb.
 #[test]
 fn zit_vbnet_read_receiver_path() {
     let r = extract(READS);

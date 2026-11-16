@@ -4,7 +4,7 @@ use super::super::{
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
-// 4fdda779 tree-sitter.ts:8236-8265: VB.NET's `Inherits` / `Implements` statements in the class body.
+// 4fdda779 tree-sitter.ts:8237-8262: VB.NET's `Inherits` / `Implements` statements in the class body.
 #[test]
 fn zut_vbnet_inherits_and_implements_statements_link_the_class() {
     let source = "Class C\n    Inherits Ns.Base\n    Implements IFoo, IBar(Of T)\nEnd Class\n";

@@ -1,4 +1,4 @@
-//! cobol.ts:62-64 `currentScope`: the innermost open scope's node ID.
+//! cobol.ts:61-63 `currentScope`: the innermost open scope's node ID.
 
 use ::extract_base::tree_sitter::ExtractorContext;
 

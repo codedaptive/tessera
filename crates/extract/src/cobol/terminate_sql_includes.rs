@@ -1,4 +1,4 @@
-//! cobol.ts:66-81 `terminateSqlIncludes`: a period after a one-line `EXEC SQL INCLUDE member END-EXEC`.
+//! cobol.ts:65-84 `terminateSqlIncludes`: a period after a one-line `EXEC SQL INCLUDE member END-EXEC`.
 
 use super::js_view_of;
 use ::regex::bytes::Regex;

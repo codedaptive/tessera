@@ -1,4 +1,4 @@
-//! cobol.ts:52-54 `endLineOf`: a syntax node's one-based last line.
+//! cobol.ts:51-53 `endLineOf`: a syntax node's one-based last line.
 
 use ::tree_sitter::Node;
 
