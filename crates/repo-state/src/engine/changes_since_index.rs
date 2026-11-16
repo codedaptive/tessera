@@ -13,8 +13,9 @@ use ::store::StoreError;
 pub(super) static ACTIVE_MEASUREMENTS: MeasurementRegistry = MeasurementRegistry::new();
 
 /// The fork's status count (`measurePendingChanges` over `getChangedFiles`): added, modified and removed files
-/// against the index, using discovery settings and full content hashes. A discovered file whose read fails is
-/// skipped, even if lost after discovery; an indexed file absent from discovery is removed.
+/// against the index, using discovery settings and full content hashes. A discovered file lost before its read
+/// is removed when indexed (and not counted otherwise); one whose read fails otherwise is skipped; an indexed file
+/// absent from discovery is removed.
 ///
 /// Overlapping calls on the same lexically resolved root share the first pending call's scan, index path, deadline
 /// and answer, even if later options specify zero. Completed answers are not cached. One caller receives an original
