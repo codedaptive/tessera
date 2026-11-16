@@ -40,8 +40,10 @@ mod integration {
     use ::store::location::database_path;
     use tool_support::project::test_project::TestProject;
 
-    /// The fork's project-cli.test.ts fixture (4fdda779 :53-59): an indexed root holding `app.ts`, a state dir in a
-    /// temp folder, and that temp folder as the working directory.
+    /// An indexed root holding `app.ts`, as the fork's project-cli.test.ts fixture makes it (4fdda779 :53-59). The
+    /// state dir in a temp folder of its own, used as the working directory too, is this fixture's choice: the fork
+    /// keeps the default state dir under the home directory and runs in the temp folder that holds the root. Every
+    /// test passes the root as an absolute path, so the working directory does not change the answer.
     struct Fixture {
         state: TempDir,
         project: TestProject,
