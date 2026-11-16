@@ -29,7 +29,7 @@ use std::io::IsTerminal;
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
 /// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast` and `suspects` are the CLI forms of
-/// those tools; `implementations` and `cycles` navigate an existing index. The hidden `prompt-hook` is Claude Code's
+/// those tools; `implementations` and `cycles` navigate an existing index. `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's
 /// `UserPromptSubmit` hook, reading its payload from stdin. `version` prints the version; `-v` and `-version`
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
@@ -77,6 +77,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
         "prompt-hook" => run_prompt_hook(args),
+        "project" => crate::run_project::run_project(args, env),
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         _ => {
             if command.starts_with('-') {

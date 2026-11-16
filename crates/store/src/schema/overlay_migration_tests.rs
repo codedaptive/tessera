@@ -16,9 +16,9 @@ fn overlay_migration_steps_from_three_to_four_and_creates_three_tables() {
     names.sort_unstable();
     assert_eq!(names, ["edge_overrides", "path_tombstones", "reference_overrides"]);
     let schema = store_schema();
-    let last = schema.migrations.last().unwrap();
-    assert_eq!((last.from_version, last.to_version), (3, 4));
-    assert_eq!(format!("{:?}", last.operations), format!("{:?}", migration.operations));
+    let step = schema.migrations.iter().find(|step| step.to_version == 4).unwrap();
+    assert_eq!((step.from_version, step.to_version), (3, 4));
+    assert_eq!(format!("{:?}", step.operations), format!("{:?}", migration.operations));
     for operation in &migration.operations {
         let SchemaOperation::CreateTable(table) = operation else { panic!("expected CreateTable") };
         let declared = schema.tables.iter().find(|candidate| candidate.name == table.name).unwrap();
@@ -27,7 +27,7 @@ fn overlay_migration_steps_from_three_to_four_and_creates_three_tables() {
 }
 
 #[test]
-fn overlay_upgrade_from_v3_preserves_rows_and_records_v4() {
+fn overlay_upgrade_from_v3_preserves_rows_and_records_v5() {
     let dir = TestDir::new("overlay-upgrade-v3");
     let path = dir.join("index.db");
     let kit = SqliteStorage::new(EstateConfiguration::new(
@@ -36,7 +36,7 @@ fn overlay_upgrade_from_v3_preserves_rows_and_records_v4() {
     )).unwrap();
     let mut schema = store_schema();
     schema.version = 3;
-    schema.tables.retain(|table| !["path_tombstones", "edge_overrides", "reference_overrides"].contains(&table.name.as_str()));
+    schema.tables.retain(|table| !["path_tombstones", "edge_overrides", "reference_overrides", "name_segment_vocab"].contains(&table.name.as_str()));
     schema.migrations.retain(|migration| migration.to_version <= 3);
     kit.open(&schema).unwrap();
     drop(kit);
@@ -49,7 +49,7 @@ fn overlay_upgrade_from_v3_preserves_rows_and_records_v4() {
     drop(raw);
     // The Kit creates declared tables before replaying migrations, so this proves the stamp and preserved rows, not that the step's creates ran.
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 4);
+    assert_eq!(store.schema_version().unwrap(), 5);
     let raw = Connection::open(&path).unwrap();
     for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
         let exists: i64 = raw.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0)).unwrap();

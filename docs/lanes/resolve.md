@@ -60,7 +60,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `context` | `trait ResolutionContext` (13 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo` and `RustMemo`), `match_by_exact_name` (with `RustMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust or Swift; every other language answers false; public so tool-suspects can call it, #8528; no caller outside resolve yet) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo` and `RustMemo`), `match_by_exact_name` (with `RustMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust or Swift; every other language answers false; public so tool-suspects can call it, #8528; no caller outside resolve yet) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -185,7 +185,13 @@ to both products, it brings its guards.
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
   scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
-  `match_receiver`; every other language keeps `match_class_method` until its feature ports its guards).
+  `match_receiver`; every other language keeps `match_class_method` until its feature ports its guards), except that a
+  TypeScript, JavaScript, TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or
+  `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
+  :24961-24974): the method that the type of a field the caller's own class declares (`next: Service`,
+  `child = new Service()`, `this.child = new Service()`; a type declared in the call's file) declares itself, as
+  instance-method at 0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
+  and element shapes, which the port does not read, have no edge.
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
   (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included; bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
@@ -363,6 +369,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, and the Rust lowercase `module::fn` refusal (:25221-25225) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
+| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
@@ -389,7 +396,7 @@ and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first 
 ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
 the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
-`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`);
+`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above);
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
 are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`) and `matchDottedCallChain`'s

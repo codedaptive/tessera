@@ -64,6 +64,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
     transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
   - `set_metadata(key, value, updated_at)`.
+  - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
+    `heal_segment_vocab_if_empty() -> bool` (S-162: the caller holds the index lock; `true` when the table has rows or
+    was empty and is rebuilt here, in pages of 2000 node rows; `false` when the graph has no nodes; on a reader it opens its own writer at `path()`,
+    fork index.ts:2835-2840; an overlay heals through a writable store). Every node write also fills
+    `name_segment_vocab` (`insert_nodes`; file and import nodes skipped). Clear and prune move `revision`, and heal
+    moves it only when it rebuilds; none moves `content_revision`.
   - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
     inserted_edges, duplicate_edges, inputs }`: the fork's synthesis publish (`src/db/synthesis-stage.ts`) in one
     transaction: deletes every edge with a top-level `synthesizedBy`, inserts the new set in chunks of 2,000 (stored
@@ -110,6 +116,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
   - `metadata(key)`;
+  - `is_name_segment_vocab_empty() -> bool`: a reader may ask; a missing table is empty;
+  - `name_segment_vocab_after(after, limit) -> Vec<(segment, name)>` (S-167): at most `limit` vocab rows after the
+    `(segment, name)` pair `after` (`None` starts), in `(segment, name)` order, paged by key (`segment > a OR (segment
+    = a AND name > b)`; an empty page is the end). No join to nodes, so stale rows are kept, as the fork counts them; a
+    reader may ask; a missing table is empty. Also the trait `SegmentVocabReads` (below);
   - `node_catalog_after(after_row_id, limit)`: at most `limit` nodes with a row id above `after_row_id`, in row id
     order (the order nodes were first stored), each as a `CatalogNode` (row id, id, name, qualified name, kind,
     language, file path; no other column read). A keyset seek on SQLite's `rowid`: start at 0, pass each page's last
@@ -145,7 +156,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     nodes by name, the edges into them, their source nodes.
 - The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
   (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the seven part traits `NodeReads`, `EdgeReads`,
-  `FileReads`, `ReferenceReads`, `CountReads`, `CatalogReads` and `StatsReads`; and `LayerId` (a layer named by its database file). Each method
+  `FileReads`, `ReferenceReads`, `CountReads`, `CatalogReads` and `StatsReads`; and `LayerId` (a layer named by its database file). `SegmentVocabReads`
+  (`name_segment_vocab_after`) is a read trait of its own, outside `IndexRead`, on `Store` and `LayeredStore`: generic
+  code over a single or layered store that reads the vocab bounds `IndexRead + SegmentVocabReads`. Each method
   has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
   are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
   inherent methods still win method lookup, so existing calls are unchanged.
@@ -162,9 +175,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   inherent on `Store` only.
 - The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
   OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
-  `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase`, sealed, implemented
-  by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
-  layers and hide what the overlay shadows, writes go to the overlay by key. `create` pins the base's content revision
+  `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase` (`IndexRead + SegmentVocabReads`), sealed,
+  implemented by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
+  layers and hide what the overlay shadows, writes go to the overlay by key. The segment vocab is the union of base and overlay rows, each pair once, in
+  `(segment, name)` order, with nothing shadowed (S-167: it has no file key); the pin is checked first, as for every
+  layered read. `create` pins the base's content revision
   and refuses an existing path (`LayerExists`); a read before `pin_base` on a moved base is `StaleLayer`. Layered row ids
   are `depth << 40 | rowid`. Where it answers differently from one full store (S-138, named limits): a reference
   deleted by key and re-added with the same key answers at the base row's position; a synthetic node id written at two
@@ -197,7 +212,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (4), and the overlay's
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (5), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
@@ -249,7 +264,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
   (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
-  `edge_overrides` and `reference_overrides` tables).
+  `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
+  `name_segment_vocab` table, `name_segment_vocab_table.rs`).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -271,7 +287,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `delete_references_by_key`, `park_references_by_key` and `replace_edges_by_key_with_references` (helpers
     `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
     `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
-    `delete_edge_rows`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`;
+    `delete_edge_rows`, `insert_nodes` (with the search counts and segment vocabulary of each node), `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
     `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
     (`resolution_edge.rs`), `imports_into` (`import_into.rs`) and `resolution_edges_through`;
@@ -287,12 +303,17 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
     and deleted with its file (`delete_rows_of_file`) or a rewritten id; the writer open's one-time backfill
     (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
+  - `segment_vocab/`: the `name_segment_vocab` rows, written with each segmentable node (`insert_name_segments`, from
+    `insert_nodes`, with `name-segments`' `split_identifier_segments`; `is_segmentable_kind`); `clear_name_segment_vocab`,
+    `prune_name_segment_vocab`, `is_name_segment_vocab_empty`, `name_segment_vocab_after` and `heal_segment_vocab_if_empty`
+    (`segmentable_names_after` pages its rebuild);
   - `layered/`: the read and write APIs' traits (one file each, `index_read.rs` and `index_write.rs` for the two
     composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
-    `store_index_layer.rs`), `LayerId`;
+    `store_index_layer.rs`), `LayerId`, and `SegmentVocabReads` (`segment_vocab_reads.rs`,
+    `store_segment_vocab_reads.rs`);
   - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `base_pin`, `pin_base`,
     `clear_overlay`), `OverlayBase`, `ShadowedReads` (what the overlay hides), the merged reads and writes
-    (`layered_*_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
+    (`layered_*_reads.rs`, among them `layered_segment_vocab_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
     `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;
@@ -504,8 +525,9 @@ Tried and not kept, because the numbers did not move:
 ## Open
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
   a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
-- Name search, the synthesis metadata columns and `name_segment_vocab` come as Kit migrations when a lane asks for
-  them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
+  Auto-checkpoint and temp store are not settable either (store-cold-build-io stopped at the Kit check, 2026-11-16;
+  S-166): when a release has `Storage::with_bulk_writes`, the store wraps it as a writer-only cold-build bracket.
+- Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
   id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; the next writer open
   builds every node's counts and clears the flag in one write transaction, before the WAL heal, moving both
@@ -515,7 +537,10 @@ Tried and not kept, because the numbers did not move:
   has opened it once. Version 4 (store-overlay-schema, R-24) adds the overlay tables `path_tombstones` (path),
   `edge_overrides` (source, target, kind, line, col) and `reference_overrides` (from_node_id, reference_name,
   reference_kind, line, col), each keyed by those columns with no rowid; existing rows are untouched, and a reader
-  refuses a version 3 file until a writer has opened it once. Not ported: the Go `contains` retag and
+  refuses a version 3 file until a writer has opened it once. Version 5 (store-segment-vocab, S-162) adds the
+  `name_segment_vocab` table (a normal table, same columns and key as the fork's: the Kit has no WITHOUT ROWID);
+  a writer open adds it empty with no backfill (`heal_segment_vocab_if_empty` fills it), and a reader refuses a
+  version 4 file until a writer has opened it once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

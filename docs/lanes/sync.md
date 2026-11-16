@@ -101,9 +101,11 @@ Test-only items are not listed.
   `reindex_recommended` (`stale` or frameworks changed, the JSON field; codegraph.ts:1322) and `health`
   (`shared::IndexHealth`); `IndexState` (`index_state.rs`: `Indexing`, `Complete`, `Partial`, `Failed`);
   `FrameworkChanges { added, removed }` (`framework_changes.rs`, sorted, each name once); the metadata keys
-  `INDEX_STATE_KEY`, `FRAMEWORKS_SINCE_INDEX_KEY`, `RESOLVER_FRAMEWORKS_AT_INDEX_KEY` (the fork's names). Nothing in
-  Tessera writes those three keys yet, so `state` and `frameworks_changed` read `None` and callers omit their lines
-  (S-134). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
+  `INDEX_STATE_KEY`, `FRAMEWORKS_SINCE_INDEX_KEY`, `RESOLVER_FRAMEWORKS_AT_INDEX_KEY` and `FRAMEWORKS_AT_INDEX_KEY`
+  (the fork's names; the last is also exported at the crate root). A full index sets `INDEX_STATE_KEY` to "indexing",
+  then to how the build ended (`stamp_index_state`; a build that returns an error first leaves "indexing",
+  `index_repo`), and a successful one stamps the three framework keys (`stamp_indexed_frameworks`); a sync follows the
+  frameworks (`follow_sync_frameworks`). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
   a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
   No caller yet: tool-status and cli-index wire it (S-134).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
@@ -193,7 +195,7 @@ pub fn changes_since_index(
 ) -> Result<Option<PendingChangeCounts>, StoreError>
 ```
 
-`count_changes_since_index` (`count_changes_since_index.rs:14-18`) is the same count, as the CLI's `status` calls
+`count_changes_since_index` (`count_changes_since_index.rs:16-20`) is the same count, as the CLI's `status` calls
 `getChangedFiles`. It runs on the caller's thread and connection, with no worker, bound or slot. Both share one
 core (`count_change_core.rs`).
 
@@ -448,7 +450,12 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`).
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
    `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
-   failed write is ignored, and a sync never stamps. The
+   failed write is ignored, and a sync never stamps. The same build sets `index_state` to "indexing" before it
+   extracts and to how it ended after (`stamp_index_state`; a build that returns an error first leaves "indexing"),
+   and a successful one stamps the three framework keys (`stamp_indexed_frameworks`). A sync follows the frameworks
+   (`follow_sync_frameworks`), and a successful full sync that finds the stored state still "indexing", the marker a
+   killed full index leaves, sets it to "complete" (`close_index_state`, `run_sync.rs`; the fork closes it after any
+   full reconcile, `src/index.ts`:1863-1868). The
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and

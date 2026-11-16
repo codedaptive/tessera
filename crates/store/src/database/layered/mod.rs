@@ -15,6 +15,7 @@ mod metadata_writes;
 mod node_reads;
 mod reference_reads;
 mod reference_writes;
+mod segment_vocab_reads;
 mod stats_reads;
 mod store_catalog_reads;
 mod store_count_reads;
@@ -27,6 +28,7 @@ mod store_metadata_writes;
 mod store_node_reads;
 mod store_reference_reads;
 mod store_reference_writes;
+mod store_segment_vocab_reads;
 mod store_stats_reads;
 mod store_synthesis_writes;
 mod synthesis_writes;
@@ -44,6 +46,7 @@ pub use metadata_writes::MetadataWrites;
 pub use node_reads::NodeReads;
 pub use reference_reads::ReferenceReads;
 pub use reference_writes::ReferenceWrites;
+pub use segment_vocab_reads::SegmentVocabReads;
 pub use stats_reads::StatsReads;
 pub use synthesis_writes::SynthesisWrites;
 
@@ -75,6 +78,8 @@ mod store_node_reads_tests;
 mod store_reference_reads_tests;
 #[cfg(test)]
 mod store_reference_writes_tests;
+#[cfg(test)]
+mod store_segment_vocab_reads_tests;
 #[cfg(test)]
 mod store_stats_reads_tests;
 #[cfg(test)]

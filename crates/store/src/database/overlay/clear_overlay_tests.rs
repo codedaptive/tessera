@@ -1,6 +1,20 @@
 use crate::database::test_store::seeded;
 use crate::LayeredStore;
 
+mod integration {
+    #[test]
+    fn zit_segment_vocab_overlay_clear_removes_vocabulary() {
+        let (dir, base) = crate::database::test_store::writer("segment-overlay-clear");
+        let path = dir.join("overlay.db");
+        let layer = crate::LayeredStore::create(&path, Box::new(base)).unwrap();
+        let raw = rusqlite::Connection::open(&path).unwrap();
+        raw.execute("INSERT INTO name_segment_vocab VALUES ('alpha', 'alpha')", []).unwrap();
+        layer.clear_overlay().unwrap();
+        let count: i64 = raw.query_row("SELECT count(*) FROM name_segment_vocab", [], |r| r.get(0)).unwrap();
+        assert_eq!(count, 0);
+    }
+}
+
 #[test]
 fn clear_removes_overlay_rows_and_the_pin() {
     let (dir, base) = seeded("overlay-clear");

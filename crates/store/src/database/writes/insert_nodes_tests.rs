@@ -30,3 +30,47 @@ fn inserting_an_existing_id_replaces_it() {
         Some("two".into())
     );
 }
+
+mod integration {
+    use crate::database::segment_vocab::test_vocab::{expected, rows, sample_nodes};
+    use crate::database::test_store::{node, writer};
+    use crate::database::{FileWrites, LayeredStore, StoreBatch};
+
+    #[test]
+    fn zit_segment_vocab_batch_excludes_files_imports_empty_and_deduplicates() {
+        let (_dir, store) = writer("segment-batch");
+        let mut nodes = sample_nodes();
+        nodes.push(node("duplicate", "userId", "b.ts", 1));
+        nodes.push(node("empty", "", "b.ts", 2));
+        let batch = StoreBatch { nodes: &nodes, ..StoreBatch::default() };
+        store.write_batch(&batch).unwrap();
+        store.write_batch(&batch).unwrap();
+        assert_eq!(rows(store.path()), expected());
+    }
+
+    #[test]
+    fn zit_segment_vocab_replace_retains_orphan_and_adds_new_name() {
+        let (_dir, store) = writer("segment-replace");
+        store.write_batch(&StoreBatch { nodes: &[node("n", "userId", "a.ts", 1)], ..StoreBatch::default() }).unwrap();
+        store.replace_file_rows(&["a.ts"], &StoreBatch { nodes: &[node("n2", "OrderStateMachine", "a.ts", 1)], ..StoreBatch::default() }).unwrap();
+        assert_eq!(rows(store.path()), expected());
+    }
+
+    #[test]
+    fn zit_segment_vocab_layered_batch_writes_overlay() {
+        let (dir, base) = writer("segment-overlay");
+        let path = dir.join("overlay.db");
+        let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
+        layer.write_batch(&StoreBatch { nodes: &sample_nodes(), ..StoreBatch::default() }).unwrap();
+        assert_eq!(rows(&path), expected());
+    }
+
+    #[test]
+    fn zit_segment_vocab_layered_replace_writes_overlay() {
+        let (dir, base) = writer("segment-overlay-replace");
+        let path = dir.join("overlay.db");
+        let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
+        layer.replace_file_rows(&["a.ts"], &StoreBatch { nodes: &sample_nodes(), ..StoreBatch::default() }).unwrap();
+        assert_eq!(rows(&path), expected());
+    }
+}

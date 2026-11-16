@@ -283,6 +283,7 @@ dependencies = [
 name = "cli-host"
 version = "0.1.0"
 dependencies = [
+ "builder",
  "builder-process",
  "cli-support",
  "graph",
@@ -2006,6 +2007,7 @@ version = "0.1.0"
 dependencies = [
  "fts-tokens",
  "libc",
+ "name-segments",
  "persistence-kit",
  "regex",
  "rusqlite",
@@ -2138,6 +2140,7 @@ dependencies = [
  "cli-nav",
  "cli-support",
  "extract",
+ "extract-base",
  "fts-tokens",
  "graph",
  "host-lock",

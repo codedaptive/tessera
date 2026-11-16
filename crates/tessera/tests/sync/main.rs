@@ -13,49 +13,49 @@
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
 //! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
-//! full index writes into a real store (and a cancelled build, an empty one and a sync do not), plus light build
-//! facts read from a store with an undecodable file row, and registry project listing, pinning, unpinning and
-//! removal over real record files.
+//! full index writes into a real store (and a cancelled build, an empty one and a sync do not), light build facts
+//! read from a store with an undecodable file row, the index status and framework metadata written by builds and
+//! syncs, and registry project listing, pinning, unpinning and removal over real record files.
 
 mod build_stamp;
 mod builder_cold_build_delay;
 mod builder_fences;
 mod builder_process;
 mod builder_process_support;
-mod builder_signal;
 mod builder_queue;
+mod builder_register_project;
 mod builder_registry;
 mod builder_search;
+mod builder_seed_from_sibling;
 mod builder_service;
 mod builder_service_support;
+mod builder_sibling_indexes;
+mod builder_signal;
 mod changes_since_index;
 mod cold_build_synthesis;
 mod frameworks_wiring;
 mod git_hooks_real;
 mod index_build_facts;
+mod index_build_project_index;
+mod index_compact_search;
 mod index_determinism;
+mod index_discard_index;
+mod index_discard_project_index;
 mod index_discovery_summary;
 mod index_measurement;
+mod index_open_hold_search;
 mod index_pipeline;
+mod index_read_index_build_facts;
+mod index_read_index_status_facts;
 mod index_resolution;
+mod index_settle_search;
+mod index_status_writes;
+mod index_sync_project_index;
+mod index_sync_project_with_store;
 mod pascal_includes;
+mod repo_state_whole_tree_candidates;
 mod support;
 mod support_tests;
-mod test_child;
-mod test_child_drop;
-mod test_child_drop_tests;
-mod test_client;
-mod test_client_drop;
-mod test_client_start;
-mod test_client_drop_tests;
-mod test_client_start_tests;
-mod test_service_thread;
-mod test_service_thread_drop;
-mod test_service_thread_finish;
-mod test_service_thread_join;
-mod test_service_thread_drop_tests;
-mod test_service_thread_finish_tests;
-mod test_service_thread_join_tests;
 mod sync_engine;
 mod sync_heal;
 mod sync_measurement;
@@ -64,6 +64,21 @@ mod sync_rebind_sequence;
 mod sync_rebind_support;
 mod sync_synthesis;
 mod sync_synthesis_flag;
+mod test_child;
+mod test_child_drop;
+mod test_child_drop_tests;
+mod test_client;
+mod test_client_drop;
+mod test_client_drop_tests;
+mod test_client_start;
+mod test_client_start_tests;
+mod test_service_thread;
+mod test_service_thread_drop;
+mod test_service_thread_drop_tests;
+mod test_service_thread_finish;
+mod test_service_thread_finish_tests;
+mod test_service_thread_join;
+mod test_service_thread_join_tests;
 mod watch_sync_measurement;
 mod watch_sync_support;
 mod worktree_real;

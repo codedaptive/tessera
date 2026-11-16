@@ -1,4 +1,13 @@
-use super::{FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+use super::{
+    FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
+    RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
+};
+
+#[test]
+fn zut_frameworks_at_index_key() {
+    // fork index.ts:151-152
+    assert_eq!(FRAMEWORKS_AT_INDEX_KEY, "frameworks_at_index");
+}
 
 #[test]
 fn zut_index_state_key() {
