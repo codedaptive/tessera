@@ -11,9 +11,9 @@ fn owner_segment(qualified_name: &str) -> &str {
 }
 
 /// The first method named `name` among the nodes of `cls`'s file that lie within `cls`'s lines and whose owner
-/// segment is `cls`'s name (fork `tsMethodUpChain`'s own-member step, `name-matcher.ts:30599-30604`). None when
+/// segment is `cls`'s name (fork `tsMethodUpChain`'s own-member step, `name-matcher.ts:30600-30604`). None when
 /// there is none, also when only a property or field of that name is declared; the fork's walk up the supertypes
-/// (:30605-30625) is not ported.
+/// (:30610-30625) is not ported.
 pub(crate) fn ts_own_method(cls: &Node, name: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
     ctx.get_nodes_in_file(&cls.file_path).into_iter().find(|n| {
         n.kind == NodeKind::Method

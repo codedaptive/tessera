@@ -11,7 +11,7 @@ enum Reads {
     Unhandled,
 }
 
-// Fork `TS_FIELD_PATTERNS_AT`, `name-matcher.ts:30131-30140`, in order: the field spelled `[\w$#]+` and tried
+// Fork `TS_FIELD_PATTERNS_AT`, `name-matcher.ts:30129-30141`, in order: the field spelled `[\w$#]+` and tried
 // anchored at a whole-token occurrence of it, where it consumes exactly the field (every pattern needs `\s`, `?`,
 // `!`, `:` or `=` next). JavaScript's ASCII `\w` is written out and its `\b` is `(?-u:\b)` (Rust's are Unicode); the
 // regex crate has no lookbehind or sticky flag, so `ts_field_on_line` finds the positions itself and each pattern
@@ -53,7 +53,7 @@ fn token_positions(line: &str, field: &str) -> Vec<usize> {
 }
 
 /// The first declaration of `field` on `line`, each pattern in order tried at every whole-token position of the
-/// field before the next pattern (fork `tsFieldOnLine`, `name-matcher.ts:30221-30239`, reading the match as
+/// field before the next pattern (fork `tsFieldOnLine`, `name-matcher.ts:30221-30238`, reading the match as
 /// `tsFieldMatch` :30145-30165 does): a typed field `next: Service` (also `?:`, `!:`, `readonly`) or a construction
 /// `child = new Service()` gives its type; a `typeof` value type, a wrapper or an injector is `Unhandled`. None when
 /// no pattern matches.

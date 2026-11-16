@@ -7,7 +7,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
 /// The type `cls`'s body gives `field`: the first of its lines that holds the field and declares it decides (fork
-/// `tsFieldDeclaration`, `name-matcher.ts:30312-30357`, the whole-token branch, every line containing the field
+/// `tsFieldDeclaration`, `name-matcher.ts:30312-30343`, the whole-token branch, every line containing the field
 /// read with `tsFieldOnLine`). A typed field or a `new` initializer gives its type, a constructor's
 /// `this.child = new Service()` included. A declaration this port does not read (`TsFieldRead::Unhandled`) ends the
 /// search with None: the fork either reads a type there that the port cannot (a `typeof` value, a wrapper or an

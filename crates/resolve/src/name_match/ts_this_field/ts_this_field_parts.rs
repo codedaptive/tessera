@@ -10,7 +10,7 @@ static DOT_MATCH: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"^([0-9A-Za-z_.]+)\.([0-9A-Za-z_$]+)$"));
 
 /// `(field, method)` of a TypeScript, JavaScript, TSX or JSX reference named `this.<field>.<method>` (fork
-/// `name-matcher.ts:24401` splits the name, the `this.` branch :24966-24971 takes these four languages, not Vue,
+/// `name-matcher.ts:24401` splits the name, the `this.` branch :24968-24974 takes these four languages, not Vue,
 /// Svelte or Astro). The field is the receiver after `this.`: it may be empty or hold further `.` links, which
 /// `match_ts_this_field_call` declines. None for any other language or name.
 pub(crate) fn ts_this_field_parts(name: &str, language: Language) -> Option<(&str, &str)> {

@@ -51,14 +51,14 @@ mod integration {
         match_ts_this_field_call("next", "register", &r, ctx)
     }
 
-    // Fork :30821-30872,30699-30718,31029; probe c2a.
+    // Fork :30821-30872,30699-30718,31041; probe c2a.
     #[test] fn zit_typed_self_method() {
         let found = answer(&setup("next: Service;", FILE)).unwrap();
         assert_eq!(found.target_node_id, "caller");
         assert_eq!(found.confidence, 0.85);
         assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
     }
-    // Fork :30821-30872,30699-30718,31029; probe c2b.
+    // Fork :30821-30872,30699-30718,31041; probe c2b.
     #[test] fn zit_typed_other_method() {
         let found = answer(&setup("next: Other;", FILE)).unwrap();
         assert_eq!(found.target_node_id, "other-method");
@@ -82,7 +82,7 @@ mod integration {
     #[test] fn zit_type_only_in_another_file_is_declined() {
         assert!(answer(&setup("next: Other;", "src/other.ts")).is_none());
     }
-    // Fork :30605-30625 walks supertypes; that walk is outside this port.
+    // Fork :30610-30625 walks supertypes; that walk is outside this port.
     #[test] fn zit_inherited_method_is_not_walked() {
         let mut ownless = MemoryContext::default();
         ownless.add_file(FILE, "class Service {\n next: Other;\n register() { this.next.register(); }\n}\nclass Other extends Base {}\nclass Base { register() {} }\n");
@@ -94,7 +94,7 @@ mod integration {
         ownless.record_supertype("other", "base");
         assert!(answer(&ownless).is_none());
     }
-    // Fork :30860-30870 namesake lookup is outside this port.
+    // Fork :30867-30880 namesake lookup is outside this port.
     #[test] fn zit_owner_only_in_another_file_is_declined() {
         let mut ctx = MemoryContext::default();
         ctx.add_file("src/other.ts", "class Service {\n next: Service;\n register() {}\n}\n");

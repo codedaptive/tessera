@@ -9,7 +9,7 @@ fn class() -> ::shared::Node {
     cls
 }
 
-// Fork name-matcher.ts:30599-30604 finds the class's own method.
+// Fork name-matcher.ts:30600-30604 finds the class's own method.
 #[test]
 fn zut_own_method_found() {
     let mut ctx = MemoryContext::default();
@@ -18,7 +18,7 @@ fn zut_own_method_found() {
     ctx.add_node(method);
     assert_eq!(ts_own_method(&class(), "register", &ctx).map(|n| n.id).as_deref(), Some("method"));
 }
-// Fork :30599-30604 requires the owner, not only its span.
+// Fork :30600-30604 requires the owner, not only its span.
 #[test]
 fn zut_nested_other_owner_is_not_own_method() {
     let mut ctx = MemoryContext::default();
@@ -27,7 +27,7 @@ fn zut_nested_other_owner_is_not_own_method() {
     ctx.add_node(method);
     assert!(ts_own_method(&class(), "register", &ctx).is_none());
 }
-// Fork :30599-30604 accepts methods, not properties.
+// Fork :30600-30604 accepts methods, not properties.
 #[test]
 fn zut_property_is_not_a_method() {
     let mut ctx = MemoryContext::default();
@@ -36,7 +36,7 @@ fn zut_property_is_not_a_method() {
     ctx.add_node(property);
     assert!(ts_own_method(&class(), "register", &ctx).is_none());
 }
-// Fork :30599-30604 requires a member inside the class span.
+// Fork :30600-30604 requires a member inside the class span.
 #[test]
 fn zut_method_outside_class_span_is_not_own() {
     let mut ctx = MemoryContext::default();
