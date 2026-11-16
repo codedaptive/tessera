@@ -2,7 +2,9 @@
 
 mod builder_guidance;
 mod engine;
+mod engine_is_pinned_open;
 mod engine_new;
+mod engine_open_pinned;
 mod engine_stop;
 mod engine_with_builder;
 pub(crate) use builder_guidance::BuilderGuidance;
@@ -10,7 +12,11 @@ pub use engine::Engine;
 #[cfg(any(test, feature = "test-support"))]
 pub mod shutdown_settles_measurement;
 #[cfg(test)]
+mod engine_is_pinned_open_tests;
+#[cfg(test)]
 mod engine_new_tests;
+#[cfg(test)]
+mod engine_open_pinned_tests;
 #[cfg(test)]
 mod engine_tests;
 #[cfg(test)]

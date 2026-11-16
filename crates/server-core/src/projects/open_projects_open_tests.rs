@@ -2,6 +2,7 @@ use super::test_opener::{counting_opener, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 #[test]
 fn opens_a_root_once_and_keeps_the_tables_last_use_order() {
@@ -28,6 +29,26 @@ fn a_refused_open_is_the_openers_message_and_holds_nothing() {
     let refused = table.open(&tmp.join("refused")).err().unwrap();
     assert!(refused.starts_with("cannot open "), "{refused}");
     assert!(table.roots().is_empty());
+}
+
+#[test]
+fn zut_project_pin_a_use_clears_the_recorded_pin() {
+    let tmp = TempDir::new("pin-open-clears");
+    let table = OpenProjects::new(
+        counting_opener(Arc::new(Counts::default())),
+        Some(Duration::from_secs(60)),
+    );
+    assert!(table.set_pin_check(Arc::new(|_| true)));
+    drop(table.open(&tmp.path).unwrap());
+    assert!(table.close_idle(Instant::now() + Duration::from_secs(60)).is_empty());
+    assert_eq!(table.next_due(&table.table.lock().unwrap()), None);
+    drop(table.open(&tmp.path).unwrap());
+    let used = Instant::now();
+    table.table.lock().unwrap().rows[0].used_at = used;
+    assert_eq!(
+        table.next_due(&table.table.lock().unwrap()),
+        Some(used + Duration::from_secs(60))
+    );
 }
 
 #[test]

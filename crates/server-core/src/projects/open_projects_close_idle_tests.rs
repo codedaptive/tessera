@@ -1,7 +1,8 @@
 use super::test_opener::{counting_opener, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 #[test]
@@ -41,4 +42,109 @@ fn a_project_in_use_or_a_table_with_no_timeout_closes_nothing() {
     drop(never.open(&tmp.path).unwrap());
     let far = Instant::now() + Duration::from_secs(1_000_000);
     assert!(never.close_idle(far).is_empty());
+}
+
+#[test]
+fn zut_project_pin_idle_keeps_pinned_and_releases_unpinned_peer() {
+    let tmp = TempDir::new("pin-idle");
+    let (pinned, peer) = (tmp.join("pinned"), tmp.join("peer"));
+    std::fs::create_dir_all(&pinned).unwrap();
+    std::fs::create_dir_all(&peer).unwrap();
+    let pinned_root = std::fs::canonicalize(&pinned).unwrap();
+    let peer_root = std::fs::canonicalize(&peer).unwrap();
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(60)));
+    let checked = Arc::new(Mutex::new(Vec::new()));
+    let checked_by_check = checked.clone();
+    let expected = pinned_root.clone();
+    assert!(table.set_pin_check(Arc::new(move |root| {
+        checked_by_check.lock().unwrap().push(root.to_path_buf());
+        root == expected
+    })));
+    drop(table.open(&pinned).unwrap());
+    drop(table.open(&peer).unwrap());
+    assert_eq!(table.close_idle(Instant::now() + Duration::from_secs(60)), vec![peer_root.clone()]);
+    assert_eq!(table.roots(), vec![pinned_root.clone()]);
+    assert_eq!(counts.get(), (2, 1));
+    let mut checked = checked.lock().unwrap().clone();
+    checked.sort();
+    let mut expected_roots = vec![pinned_root, peer_root];
+    expected_roots.sort();
+    assert_eq!(checked, expected_roots);
+}
+
+#[test]
+fn zut_project_pin_check_can_read_roots_without_locking_the_table() {
+    let tmp = TempDir::new("pin-reentrant");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let table = Arc::new(OpenProjects::new(
+        counting_opener(Arc::new(Counts::default())),
+        Some(Duration::from_secs(60)),
+    ));
+    let weak = Arc::downgrade(&table);
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let seen_by_check = seen.clone();
+    assert!(table.set_pin_check(Arc::new(move |_| {
+        *seen_by_check.lock().unwrap() = weak.upgrade().unwrap().roots();
+        true
+    })));
+    drop(table.open(&tmp.path).unwrap());
+    assert!(table.close_idle(Instant::now() + Duration::from_secs(60)).is_empty());
+    assert_eq!(*seen.lock().unwrap(), vec![root]);
+}
+
+#[test]
+fn zut_project_pin_unpinned_later_closes_on_the_next_idle_pass() {
+    let tmp = TempDir::new("pin-changes");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(60)));
+    let pinned = Arc::new(AtomicBool::new(true));
+    let pin_check = pinned.clone();
+    assert!(table.set_pin_check(Arc::new(move |_| pin_check.load(Ordering::SeqCst))));
+    drop(table.open(&tmp.path).unwrap());
+    let now = Instant::now() + Duration::from_secs(60);
+    assert!(table.close_idle(now).is_empty());
+    pinned.store(false, Ordering::SeqCst);
+    assert_eq!(table.close_idle(now), vec![root]);
+    assert!(table.roots().is_empty());
+    assert_eq!(counts.get(), (1, 1));
+}
+
+#[test]
+fn zut_project_pin_release_closes_a_recorded_pinned_row() {
+    let tmp = TempDir::new("pin-release");
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(60)));
+    assert!(table.set_pin_check(Arc::new(|_| true)));
+    drop(table.open(&tmp.path).unwrap());
+    assert!(table.close_idle(Instant::now() + Duration::from_secs(60)).is_empty());
+    assert!(table.release(&tmp.path));
+    assert!(table.roots().is_empty());
+    assert_eq!(counts.get(), (1, 1));
+}
+
+#[test]
+fn zut_project_pin_close_all_closes_a_recorded_pinned_row() {
+    let tmp = TempDir::new("pin-close-all");
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(60)));
+    assert!(table.set_pin_check(Arc::new(|_| true)));
+    drop(table.open(&tmp.path).unwrap());
+    assert!(table.close_idle(Instant::now() + Duration::from_secs(60)).is_empty());
+    table.close_all();
+    assert!(table.roots().is_empty());
+    assert_eq!(counts.get(), (1, 1));
+}
+
+#[test]
+fn zut_project_pin_no_check_still_closes_an_idle_row() {
+    let tmp = TempDir::new("pin-default");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(60)));
+    drop(table.open(&tmp.path).unwrap());
+    assert_eq!(table.close_idle(Instant::now() + Duration::from_secs(60)), vec![root]);
+    assert!(table.roots().is_empty());
+    assert_eq!(counts.get(), (1, 1));
 }

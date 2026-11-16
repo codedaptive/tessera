@@ -56,8 +56,9 @@ pub fn serve_through_server(
     let tools = env.tools.clone().unwrap_or_default();
     let idle = project_idle_timeout(env.project_idle.as_deref());
     // The fallback opens projects from their indexes but runs no builder: the machine server's builder is
-    // the one builder of this state dir, so a session served here answers from the indexes that exist.
-    let engine = Arc::new(serve_engine(registry, idle, None));
+    // the one builder of this state dir, so a session served here answers from the indexes that exist. Its idle
+    // close keeps the roots pinned in this state dir's registry, as every engine's does.
+    let engine = Arc::new(serve_engine(registry, idle, None, Some(&state)));
     spawn_idle_closer(engine.projects.clone());
     let fallback = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, engine)
         .with_allowlist(ToolAllowlist::told(&tools));

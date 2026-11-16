@@ -5,7 +5,9 @@ use super::{
     remove_own_server_lock, Accepting, Daemon, DaemonStartError, LockAcquire, ServerHello,
     ServerLock, ServerPaths,
 };
+use super::daemon_housekeeping::DaemonHousekeeping;
 use crate::engine::Engine;
+use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
 use std::collections::HashMap;
@@ -21,9 +23,10 @@ impl Daemon {
     /// it listens. In order, as the fork's `tryAcquireDaemonLock` and `Daemon.start`: take the lock
     /// (`LockHeld`, with the holder's record, when another candidate has it), bind the first usable socket,
     /// rewrite the lock to name the socket bound (only while it still holds this process's record), then
-    /// start maintenance when there is a builder, the idle closer and the accept loop. A failure after the
-    /// lock was taken removes it and any socket, so the next launcher does not wait on a lock naming a
-    /// server that never listened.
+    /// start maintenance when there is a builder; set the table's pin check, start the pinned opener's first
+    /// pass when there is a builder (not waited for) and the housekeeping timer (`DaemonHousekeeping::start`);
+    /// then the idle closer and the accept loop. A failure after the lock was taken removes it and any socket,
+    /// so the next launcher does not wait on a lock naming a server that never listened.
     /// `process_tools` is this process's `CODEGRAPH_MCP_TOOLS`, the allowlist of a client whose hello names
     /// none.
     pub fn start(
@@ -84,6 +87,10 @@ impl Daemon {
                 LONGEST_WAIT,
             )
         });
+        // Read here from the process env, once per server, not from a `ServeEnv` field as the server's other
+        // settings are: `ServeEnv::from_process` (cli-support) does not read it.
+        let every = housekeeping_interval(std::env::var(HOUSEKEEPING_INTERVAL_ENV).ok().as_deref());
+        let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
         let stopping = Arc::new(AtomicBool::new(false));
         let clients = Arc::new(Mutex::new(HashMap::new()));
         let shared = Accepting {
@@ -105,6 +112,7 @@ impl Daemon {
             stopping,
             install_change: Arc::new(Mutex::new(None)),
             maintenance,
+            housekeeping,
             clients,
             threads: Mutex::new(threads),
         })

@@ -11,8 +11,9 @@ use std::time::{Duration, Instant};
 const FLOOR: Duration = Duration::from_secs(1);
 
 /// Starts the thread that closes `projects`' idle ones when they fall due (`close_idle`). It sleeps until the
-/// least recently used project's deadline, wakes early on any change to the table, and ends once the table is
-/// closed (`close_all`); join the handle after that to wait for it.
+/// deadline of the least recently used project not recorded pinned (`next_due`; an hour when every one is),
+/// wakes early on any change to the table, and ends once the table is closed (`close_all`); join the handle
+/// after that to wait for it.
 pub fn spawn_idle_closer(projects: Arc<OpenProjects>) -> JoinHandle<()> {
     std::thread::spawn(move || {
         let floor = projects.idle.map_or(FLOOR, |idle| idle.min(FLOOR));
