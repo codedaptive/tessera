@@ -4,6 +4,7 @@ pub mod driver;
 pub mod frameworks;
 pub mod name_match;
 pub mod objc;
+pub(crate) mod python;
 pub mod rust;
 pub mod store_driver;
 pub mod swift;
