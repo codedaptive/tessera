@@ -3,6 +3,7 @@
 
 pub mod applicable_frameworks;
 pub mod extract_frameworks;
+mod express;
 mod framework_attempt;
 mod framework_extraction_result;
 mod framework_registry;
@@ -13,6 +14,7 @@ mod framework_registry_get;
 mod framework_registry_register;
 mod framework_resolver;
 mod framework_result;
+mod go;
 mod href;
 mod is_name_pick_eligible;
 mod package_deps;
