@@ -21,7 +21,7 @@ impl SegmentVocabReads for Fake {
 
 #[test]
 fn zut_loads_all_pages_and_advances_after_last_pair() {
-    // Fork queries.ts:1175-1233: all reads use the vocabulary.
+    // Fork queries.ts:1174-1233: all reads use the vocabulary.
     let mut pairs: Vec<_> = (0..5_000).map(|i| ("alpha".into(), format!("Name{i:04}"))).collect();
     pairs.push(("beta".into(), "FinalName".into()));
     let fake = Fake { pairs, calls: RefCell::new(Vec::new()), fail: false };
@@ -37,7 +37,7 @@ fn zut_loads_all_pages_and_advances_after_last_pair() {
 
 #[test]
 fn zut_empty_vocab_loads_as_empty_map() {
-    // Fork queries.ts:1175-1233: no vocabulary rows yield no names.
+    // Fork queries.ts:1174-1233: no vocabulary rows yield no names.
     let fake = Fake { pairs: vec![], calls: RefCell::new(Vec::new()), fail: false };
     assert_eq!(load_segment_vocab(&fake).unwrap(), BTreeMap::new());
     assert_eq!(*fake.calls.borrow(), vec![(None, 5_000)]);
@@ -45,7 +45,7 @@ fn zut_empty_vocab_loads_as_empty_map() {
 
 #[test]
 fn zut_store_error_is_returned_with_its_message() {
-    // Fork queries.ts:1175-1233: a failed vocabulary read is not an empty vocabulary.
+    // Fork queries.ts:1174-1233: a failed vocabulary read is not an empty vocabulary.
     let fake = Fake { pairs: vec![], calls: RefCell::new(Vec::new()), fail: true };
     assert!(load_segment_vocab(&fake).unwrap_err().contains("vocab read failed"));
 }

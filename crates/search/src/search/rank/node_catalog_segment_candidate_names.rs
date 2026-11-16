@@ -1,4 +1,4 @@
-//! `NodeCatalog::segment_candidate_names`: the vocabulary names a miss diagnostic proposes (queries.ts:2251-2300).
+//! `NodeCatalog::segment_candidate_names`: the vocabulary names a miss diagnostic proposes (queries.ts:2250-2300).
 
 use ::shared::NodeKind;
 
@@ -6,7 +6,7 @@ use super::NodeCatalog;
 
 impl NodeCatalog {
     /// The names of every vocabulary segment equal to one of `words`, in segment order and each segment's name order,
-    /// duplicates kept, keeping only names a node other than a file or an import carries (queries.ts:2281, 2298), and
+    /// duplicates kept, keeping only names a node other than a file or an import carries (queries.ts:2297-2298), and
     /// then at most `limit` of them.
     pub fn segment_candidate_names(&self, words: &[String], limit: usize) -> Vec<String> {
         self.segment_vocab

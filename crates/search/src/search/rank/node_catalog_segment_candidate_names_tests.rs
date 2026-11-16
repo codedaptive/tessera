@@ -31,21 +31,21 @@ fn a_word_no_live_segment_carries_proposes_nothing() {
 
 #[test]
 fn zut_segment_vocab_stale_candidate_does_not_consume_limit() {
-    // Fork queries.ts:2298-2299.
+    // Fork queries.ts:2297-2298.
     let cat = catalog_with_vocab(&[node("1", "ParseLive", "a.rs")], &[("parse", "ParseGone"), ("parse", "ParseLive")]);
     assert_eq!(cat.segment_candidate_names(&words(&["parse"]), 1), vec!["ParseLive"]);
 }
 
 #[test]
 fn zut_segment_vocab_import_only_candidate_is_skipped() {
-    // Fork queries.ts:2281,2298-2299.
+    // Fork queries.ts:2297.
     let cat = catalog_with_vocab(&[of_kind(NodeKind::Import, node("1", "ParseImport", "a.rs"))], &[("parse", "ParseImport")]);
     assert!(cat.segment_candidate_names(&words(&["parse"]), 1).is_empty());
 }
 
 #[test]
 fn zut_segment_vocab_empty_vocab_does_not_derive_candidates_from_nodes() {
-    // Fork queries.ts:2251-2300.
+    // Fork queries.ts:2250-2300.
     let cat = catalog_with_vocab(&[node("1", "ParseConfig", "a.rs")], &[]);
     assert!(cat.segment_candidate_names(&words(&["parse"]), 10).is_empty());
 }

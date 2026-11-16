@@ -36,7 +36,7 @@ fn rit_loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
 
 #[test]
 fn rit_segment_vocab_follows_each_add_and_keeps_deleted_names() {
-    // Fork queries.ts:1175-1233: vocabulary survives node deletion until pruning.
+    // Fork queries.ts:1174-1233: vocabulary survives node deletion until pruning.
     let index = RankIndex::new(
         "catalog-live-segments",
         &[node("p", "ParseConfig", "a.rs")],
