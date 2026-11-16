@@ -27,9 +27,8 @@ fn rit_missing_copybook_explore_renders_exec_sql_include_and_honest_source_note(
         "{text}"
     );
     assert!(
-        text.lines()
-            .any(|line| line.contains("6\t")
-                && line.contains("EXEC SQL INCLUDE MYCOPYBOOK END-EXEC.")),
+        text.lines().any(|line| line.trim_start().starts_with("6\t")
+            && line.contains("EXEC SQL INCLUDE MYCOPYBOOK END-EXEC.")),
         "{text}"
     );
     assert!(text.contains("no indexed source"), "{text}");
@@ -79,7 +78,7 @@ fn context(repo: &IndexedRepo, query: &str) -> String {
     String::from_utf8(out).unwrap()
 }
 
-// Fork :135-143: use the shipped context command, not the uncalled build_task_context helper.
+// Fork :135-143: use the shipped context command, the path the fork reaches through buildContext.
 #[test]
 fn rit_cli_context_uses_the_same_missing_and_indexed_copybook_entry_points() {
     let mut files = COPYBOOK_PROJECT.to_vec();
