@@ -1,15 +1,17 @@
 //! `RustMemo`: Rust scope and receiver evidence and decisions, kept for one resolver.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use super::cargo::RustCrateGraph;
+use super::modules::RustPathDecl;
 use super::scopes::RustScopes;
 use super::uses::RustUses;
 use ::resolve_base::memo::Memo;
 
 /// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
-/// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_SCOPED_REFS`),
+/// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_PATH_DECLS`,
+/// `RUST_PATH_LOADS`, `RUST_PATH_LOADERS`, `RUST_FILES_BY_DIR`, `RUST_SCOPED_REFS`),
 /// plus typed-reference marks and receiver chains, one per resolver (fork at 4fdda779): `clear` drops them when
 /// the graph changes.
 /// A memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
@@ -32,6 +34,14 @@ pub struct RustMemo {
     pub(crate) item_ids: Memo<Option<Arc<Vec<String>>>>,
     /// Per file, module and path: the id of the item a path names.
     pub(crate) path_targets: Memo<Option<String>>,
+    /// Per file: its own `#[path = "…"] mod name;` declarations.
+    pub(crate) path_decls: Memo<Arc<Vec<RustPathDecl>>>,
+    /// Each file a project `#[path]` loads → the declarations that load it, under the key `""`.
+    pub(crate) path_loads: Memo<Arc<HashMap<String, Vec<RustPathDecl>>>>,
+    /// Per file: the `#[path]` declarations that load it (none for a file the regular rules place).
+    pub(crate) path_loaders: Memo<Arc<Vec<RustPathDecl>>>,
+    /// Each directory → the project's Rust files directly in it, under the key `""`.
+    pub(crate) files_by_dir: Memo<Arc<HashMap<String, Arc<Vec<String>>>>>,
     /// The references `match_rust_use_bound_name` answered from the scope around them, by `scoped_key`.
     pub(crate) scoped: Mutex<HashSet<String>>,
     /// Successful decisions requiring typed visibility, keyed by the normalized reference's identity.

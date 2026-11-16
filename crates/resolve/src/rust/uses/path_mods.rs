@@ -5,7 +5,9 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-fn path_mod_re() -> &'static Regex {
+/// A module declaration under a `#[path]` or `#[cfg_attr(…, path …)]`, its name in group 1 (fork 4fdda779
+/// name-matcher.ts:9849); `plain_mods` reads it too, to know which `mod` keywords it covers.
+pub(super) fn path_mod_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(concat!(

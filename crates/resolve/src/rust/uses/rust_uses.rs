@@ -28,6 +28,10 @@ pub(crate) struct RustUses {
     pub blocks: Vec<RustModBlock>,
     /// Modules it declares with a `#[path = "…"]` of their own (often one per cfg), whose file its name cannot tell.
     pub path_mods: BTreeSet<String>,
+    /// Modules it declares out of line with no `#[path]` (`mod name;`): the files the regular rules name (fork `mods`).
+    pub plain_mods: BTreeSet<String>,
+    /// Whether it starts a binary of its own: a top-level `fn main` or `#![no_main]` (a trybuild case, a fuzz target).
+    pub main: bool,
     /// Whether every brace closes, so `blocks` can be trusted to say what is inside them.
     pub balanced: bool,
     /// The byte offset each line starts at.
