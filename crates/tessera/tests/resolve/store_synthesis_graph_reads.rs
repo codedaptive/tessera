@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use super::{StoreSynthesisGraph, SynthesisGraph};
+use ::resolve::synthesis::{StoreSynthesisGraph, SynthesisGraph};
 use ::resolve_base::test_support::{node, TempStore};
 use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use ::store::StoreBatch;

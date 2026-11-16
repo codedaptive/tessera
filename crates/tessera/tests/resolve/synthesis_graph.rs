@@ -1,6 +1,6 @@
 //! Object-safe synthesis graph reads (fork 4fdda779, callback-synthesizer.ts's QueryBuilder reads).
 
-use super::{StoreSynthesisGraph, SynthesisGraph};
+use ::resolve::synthesis::{StoreSynthesisGraph, SynthesisGraph};
 use ::resolve_base::test_support::TempStore;
 use ::shared::NodeKind;
 
