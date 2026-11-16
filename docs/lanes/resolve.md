@@ -389,8 +389,8 @@ pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-langu
 Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
-`function_ref` members and `this.` members return nothing; a Python dotted member resolves only for a `self.`/`cls.`
-receiver (`python/`), and the fork's import and typed-receiver branches are not ported; an ambient module declaration, an object-literal member and
+`function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9), and the fork's import and typed-receiver branches are not ported; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
