@@ -15,8 +15,22 @@ use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
+/// The fork's `JS_BUILT_INS` (js-builtins.ts:2-8): runtime globals a receiver can be constructed from.
+const JS_BUILT_INS: [&str; 30] = [
+    "console", "window", "document", "global", "process", "Promise", "Array", "Object", "String", "Number",
+    "Boolean", "Date", "Math", "JSON", "RegExp", "Error", "Map", "Set", "WeakMap", "WeakSet", "setTimeout",
+    "setInterval", "clearTimeout", "clearInterval", "fetch", "require", "module", "exports", "__dirname",
+    "__filename",
+];
+
+/// The fork's `TS_PRIMITIVE_TYPES` (js-builtins.ts:70-73): types only an annotation writes.
+const TS_PRIMITIVE_TYPES: [&str; 12] = [
+    "string", "number", "boolean", "bigint", "symbol", "void", "undefined", "null", "never", "unknown", "any",
+    "object",
+];
+
 /// A local type, else a member type and its generic bound. Outer `None` means no evidence; `Some(None)` is a built-in
-/// member or an unbounded type parameter, which cannot name a project method.
+/// member or an unbounded type parameter, which cannot name a project method. The JS family reads locals only.
 fn inferred_receiver(
     receiver: &str,
     r: &UnresolvedRef,
@@ -51,6 +65,10 @@ fn inferred_receiver(
 /// inference block): a local or parameter, else (member-typed languages) a field/property or its type-parameter bound.
 /// Rust pairs the shared declaration with the binding line the exclusive reader could not type. `Some(answer)`
 /// decides the call, including an outside type's no-target; `None` leaves the remaining shared strategies open.
+/// In the JS family (TypeScript, JavaScript, TSX, JSX) a JS built-in or TS primitive type without the method is also
+/// a no-target (fork :24868-24873); a type written with brackets (`Item[]`, `Element["ids"]`) is no evidence, since
+/// the fork's array and indexed-property readings (:24736-24749) are not ported. The fork pins a TS/JS type to the
+/// class the file imports (:24793-24817); here any project class of that name answers.
 pub(crate) fn typed_receiver_call(
     receiver: &str,
     method: &str,
@@ -65,6 +83,13 @@ pub(crate) fn typed_receiver_call(
     let Some(type_name) = inferred_receiver(receiver, r, ctx)? else {
         return Some(None);
     };
+    let js = matches!(
+        r.language,
+        Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx
+    );
+    if js && type_name.ends_with(']') {
+        return None;
+    }
     if let Some(found) = resolve_method_on_type(
         &type_name,
         method,
@@ -75,6 +100,9 @@ pub(crate) fn typed_receiver_call(
         ResolvedBy::InstanceMethod,
     ) {
         return Some(Some(found));
+    }
+    if js && (JS_BUILT_INS.contains(&type_name.as_str()) || TS_PRIMITIVE_TYPES.contains(&type_name.as_str())) {
+        return Some(None);
     }
     let simple = type_name.rsplit('.').next().unwrap_or(&type_name);
     is_undeclared_type_name(simple, r, ctx).then_some(None)

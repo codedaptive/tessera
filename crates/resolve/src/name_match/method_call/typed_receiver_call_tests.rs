@@ -7,6 +7,8 @@ use crate::swift::type_visibility::SwiftMemo;
 use crate::test_support::rust_project;
 use crate::test_support::swift_project;
 use ::resolve_base::test_support::uref;
+use ::resolve_base::test_support::node;
+use ::shared::NodeKind;
 use ::resolve_base::types::ResolvedBy;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -118,4 +120,51 @@ fn u3_rust_a_local_built_by_a_constructor_reaches_its_types_method() {
         .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
         .map(|n| n.qualified_name);
     assert_eq!(target, Some("TopKHeap::len".to_string()));
+}
+
+fn js_typed(source: &str, method: &str, nodes: Vec<::shared::Node>) -> Option<Option<(String, f64, ResolvedBy)>> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("use.ts", source);
+    for n in nodes { ctx.add_node(n); }
+    let r = uref("caller", &format!("x.{method}"), EdgeKind::Calls.into(), "use.ts", Language::Typescript, 2);
+    typed_receiver_call("x", method, &r, &ctx, &SwiftMemo::default(), None)
+        .map(|answer| answer.map(|m| (m.target_node_id, m.confidence, m.resolved_by)))
+}
+
+// Fork name-matcher.ts:24834: the declared receiver's method is an instance edge at 0.9.
+#[test]
+fn zut_js_typed_receiver_resolves_the_declared_type_method() {
+    let member = node("intent", NodeKind::Method, "intent", "SemanticExpansionController::intent", "defs.js", Language::Javascript, 2);
+    assert_eq!(js_typed("const x = new SemanticExpansionController();\nx.intent();", "intent", vec![member]),
+        Some(Some(("intent".into(), 0.9, ResolvedBy::InstanceMethod))));
+}
+
+// Fork name-matcher.ts:24868-24873 and js-builtins.ts:2-8: builtin types stop fallback even if declared locally.
+#[test]
+fn zut_js_builtin_type_without_method_is_authoritative() {
+    let class = node("array", NodeKind::Class, "Array", "Array", "defs.ts", Language::Typescript, 1);
+    assert_eq!(js_typed("let x: Array;\nx.missing();", "missing", vec![class]), Some(None));
+}
+
+// Fork name-matcher.ts:24868-24873 and js-builtins.ts:70-73: primitive types stop fallback.
+#[test]
+fn zut_js_primitive_type_without_method_is_authoritative() {
+    let class = node("text", NodeKind::Class, "string", "string", "defs.ts", Language::Typescript, 1);
+    assert_eq!(js_typed("const x = new string();\nx.missing();", "missing", vec![class]), Some(None));
+}
+
+// Fork name-matcher.ts:24896: an undeclared capitalized type is an authoritative no-target.
+#[test]
+fn zut_js_undeclared_capitalized_type_is_authoritative() {
+    assert_eq!(js_typed("let x: ExternalService;\nx.missing();", "missing", vec![]), Some(None));
+}
+
+// Fork name-matcher.ts:24834,24868-24896: array evidence is ignored, while a declared missing type stays open.
+#[test]
+fn zut_js_array_and_declared_missing_type_leave_fallback_open() {
+    let member = node("go", NodeKind::Method, "go", "Item::go", "defs.ts", Language::Typescript, 2);
+    let class = node("item", NodeKind::Class, "Item", "Item", "defs.ts", Language::Typescript, 1);
+    assert_eq!(js_typed("let x: Item;\nx.go();", "go", vec![member.clone()]), Some(Some(("go".into(), 0.9, ResolvedBy::InstanceMethod))));
+    assert_eq!(js_typed("let x: Item[];\nx.go();", "go", vec![member]), None);
+    assert_eq!(js_typed("let x: Item;\nx.missing();", "missing", vec![class]), None);
 }
