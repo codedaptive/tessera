@@ -12,6 +12,7 @@ use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_class_method::match_class_method;
 use super::method_call::match_method_call;
 use super::other_supertype_named::other_supertype_named;
+use super::ts_this_field::{match_ts_this_field_call, ts_this_field_parts};
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::calls::match_rust_call;
 use crate::rust::types::RustCallResult;
@@ -68,8 +69,12 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence
 /// for shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver, exact name, and (Swift,
-/// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. All shared answers cross
-/// the language gate. After the gate, a call that matched its own caller is refused when it is written on another
+/// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript,
+/// TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after
+/// qualified name, only the method on the type the caller's class declares the field with (`match_ts_this_field_call`,
+/// fork `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy match follows, so a field call
+/// the port cannot read (the private and element shapes among them) has no edge. All shared answers
+/// cross the language gate. After the gate, a call that matched its own caller is refused when it is written on another
 /// receiver (`BGTaskScheduler.shared.register()` inside `register()`, `self.cache.lock().unwrap().clear()` inside
 /// `clear()`), Rust-exclusive answers included; bare and `self.` recursion keep the caller, and in the JS family so
 /// does `this.<field>.` where the field is typed as the caller's class. On the shared path a self-inheritance match
@@ -90,15 +95,19 @@ pub fn match_reference(
         RustCallResult::Unread(line) => Some(line),
         RustCallResult::NotApplicable => None,
     };
-    let found = match_by_qualified_name(r, ctx)
-        .or_else(|| match_chain(r, ctx, swift))
-        .or_else(|| match_receiver(r, ctx, swift, rust_binding_line))
-        .or_else(|| match_by_exact_name(r, ctx, rust, exact))
-        .or_else(|| {
-            has_fuzzy_match(r.language)
-                .then(|| match_fuzzy(r, ctx, rust))
-                .flatten()
-        });
+    let found = match_by_qualified_name(r, ctx).or_else(|| match_chain(r, ctx, swift));
+    // Fork `name-matcher.ts:24448-24459,24961-24974`: a JS-family `this` field call has the field's type or nothing.
+    let found = match ts_this_field_parts(&r.reference_name, r.language) {
+        Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx)),
+        None => found
+            .or_else(|| match_receiver(r, ctx, swift, rust_binding_line))
+            .or_else(|| match_by_exact_name(r, ctx, rust, exact))
+            .or_else(|| {
+                has_fuzzy_match(r.language)
+                    .then(|| match_fuzzy(r, ctx, rust))
+                    .flatten()
+            }),
+    };
     // Fork `name-matcher.ts:32270-32275`: the language gate, then the collapsed non-recursion refusal.
     let found = gate_language_match(found, r, ctx).filter(|f| !is_collapsed_self_target(f, r, ctx))?;
     if found.target_node_id == r.from_node_id && is_inheritance_ref(r) {
