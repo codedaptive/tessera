@@ -8,15 +8,21 @@
 //! workers may still hold (housekeeping.ts:29-37, :92-111); Tessera has no query pool, so it has no counterpart.
 
 mod housekeeping_interval;
+mod housekeeping_interval_env;
 mod housekeeping_timer;
 mod housekeeping_timer_start;
 mod housekeeping_timer_stop;
 mod run_housekeeping_pass;
-pub use housekeeping_interval::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
+pub use housekeeping_interval::housekeeping_interval;
+pub use housekeeping_interval_env::HOUSEKEEPING_INTERVAL_ENV;
 pub use housekeeping_timer::HousekeepingTimer;
 pub use run_housekeeping_pass::run_housekeeping_pass;
 #[cfg(test)]
 mod housekeeping_interval_tests;
+#[cfg(test)]
+mod housekeeping_interval_env_tests;
+#[cfg(test)]
+mod housekeeping_timer_tests;
 #[cfg(test)]
 mod housekeeping_timer_start_tests;
 #[cfg(test)]

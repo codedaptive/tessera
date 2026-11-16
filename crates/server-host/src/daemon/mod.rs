@@ -116,6 +116,12 @@ mod client_sweep_interval_tests;
 #[cfg(test)]
 mod daemon_client_count_tests;
 #[cfg(test)]
+mod daemon_housekeeping_tests;
+#[cfg(test)]
+mod daemon_housekeeping_start_tests;
+#[cfg(test)]
+mod daemon_housekeeping_tick_tests;
+#[cfg(test)]
 mod daemon_pinned_pass_tests;
 #[cfg(test)]
 mod daemon_reap_dead_clients_tests;
@@ -145,6 +151,10 @@ mod max_hello_line_bytes_tests;
 mod parse_client_hello_line_tests;
 #[cfg(test)]
 mod peer_is_dead_tests;
+#[cfg(test)]
+mod pinned_engine_tests;
+#[cfg(test)]
+mod pinned_engine_deps_tests;
 #[cfg(test)]
 mod read_client_hello_tests;
 #[cfg(test)]

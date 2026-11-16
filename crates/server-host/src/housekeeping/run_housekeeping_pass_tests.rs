@@ -77,3 +77,16 @@ fn zut_after_pass_runs_once_after_all_releases() {
     expected.sort();
     assert_eq!(before_hook, expected);
 }
+
+#[test]
+fn zut_a_panicking_after_pass_does_not_unwind_out_of_the_pass() {
+    let tmp = TempDir::new("housekeeping-panicking-hook");
+    let (projects, released) = table();
+    projects.open(&tmp.path).unwrap();
+    let ended = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        run_housekeeping_pass(&projects, Some(&|| panic!("after_pass failed")));
+    }));
+    assert!(ended.is_ok());
+    assert!(projects.roots().is_empty());
+    assert_eq!(*released.lock().unwrap(), vec![tmp.path.clone()]);
+}

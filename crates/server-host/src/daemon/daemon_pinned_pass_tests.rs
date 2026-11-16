@@ -74,15 +74,21 @@ mod integration {
     }
 
     #[test]
-    fn zit_open_without_a_hold_is_retried_on_the_next_pass() {
+    fn rit_open_without_a_hold_is_retried_on_the_next_pass() {
         let (_tmp, root, paths) = fixture("pinned-a1");
         let builder = Arc::new(fake(true));
         let daemon = start(&paths, builder.clone(), None);
         while !daemon.engine.projects.roots().contains(&root) { std::thread::yield_now(); }
         assert!(!builder.held.lock().unwrap().contains(&root));
-        // The first call can join the startup pass if it is still finishing.
+        // The tick's opener pass is not waited for; `pinned_pass` waits for it, or runs the pass itself when the
+        // tick's has not begun. Both can instead join the startup pass if it is still finishing; it has surely
+        // ended by the second round.
+        daemon.housekeeping_tick();
         daemon.pinned_pass();
-        if builder.ensures.load(Ordering::SeqCst) < 2 { daemon.pinned_pass(); }
+        if builder.ensures.load(Ordering::SeqCst) < 2 {
+            daemon.housekeeping_tick();
+            daemon.pinned_pass();
+        }
         assert!(builder.ensures.load(Ordering::SeqCst) >= 2);
         assert!(builder.held.lock().unwrap().contains(&root));
         assert!(daemon.engine.projects.roots().contains(&root));
@@ -90,7 +96,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_stop_while_ensure_blocks_releases_a_late_hold() {
+    fn rit_stop_while_ensure_blocks_releases_a_late_hold() {
         let (_tmp, root, paths) = fixture("pinned-a4");
         let (entered, waiting) = mpsc::channel();
         let (answer, blocked) = mpsc::channel();
@@ -111,7 +117,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_idle_close_keeps_registry_pin_and_closes_unpinned_peer() {
+    fn rit_idle_close_keeps_registry_pin_and_closes_unpinned_peer() {
         let (tmp, root, paths) = fixture("pinned-idle");
         let builder = Arc::new(fake(false));
         let idle = Duration::from_secs(1);

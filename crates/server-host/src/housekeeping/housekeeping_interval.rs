@@ -1,11 +1,6 @@
-//! The housekeeping interval and the environment variable that sets it (fork 4fdda779 teardown.ts:131, :154,
-//! :162-168).
+//! The housekeeping interval (fork 4fdda779 teardown.ts:131, :154, :162-168).
 
 use std::time::Duration;
-
-/// `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS`: milliseconds between the machine server's housekeeping passes; `0` runs
-/// none. The fork's name, so a configuration that tunes CodeGraph tunes Tessera the same way.
-pub const HOUSEKEEPING_INTERVAL_ENV: &str = "CODEGRAPH_HOUSEKEEPING_INTERVAL_MS";
 
 /// Once a minute: often enough that an index removed under the server is let go of within about a minute.
 const DEFAULT_INTERVAL: Duration = Duration::from_secs(60);
