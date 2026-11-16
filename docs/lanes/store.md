@@ -67,9 +67,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
     `heal_segment_vocab_if_empty() -> bool` (S-162: the caller holds the index lock; `true` when the table has rows or
     was empty and is rebuilt here, in pages of 2000 node rows; `false` when the graph has no nodes; on a reader it opens its own writer at `path()`,
-    fork index.ts:2843-2850; an overlay heals through a writable store). Every node write also fills
-    `name_segment_vocab` (`insert_nodes`; file and import nodes skipped). Clear, prune and heal move `revision`, not
-    `content_revision`.
+    fork index.ts:2835-2840; an overlay heals through a writable store). Every node write also fills
+    `name_segment_vocab` (`insert_nodes`; file and import nodes skipped). Clear and prune move `revision`, and heal
+    moves it only when it rebuilds; none moves `content_revision`.
   - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
     inserted_edges, duplicate_edges, inputs }`: the fork's synthesis publish (`src/db/synthesis-stage.ts`) in one
     transaction: deletes every edge with a top-level `synthesizedBy`, inserts the new set in chunks of 2,000 (stored
