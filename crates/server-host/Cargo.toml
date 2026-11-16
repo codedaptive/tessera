@@ -29,4 +29,4 @@ shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
 
 [features]
-test-support = ["dep:index","repo-state/test-support", "server-core/test-support", "shared/test-support"]
+test-support = ["dep:index", "repo-state/test-support", "server-core/test-support", "shared/test-support"]

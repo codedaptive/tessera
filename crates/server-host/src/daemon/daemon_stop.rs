@@ -10,7 +10,10 @@ impl Daemon {
     /// closed (each client's proxy then serves in-process), the open projects are let go and every status
     /// change-count measurement is ended, and the lock (if it is still this process's) and the socket are
     /// removed. Maintenance stops first: its timer is joined or abandoned mid-window, with no record written
-    /// after stop; an abandoned builder RPC ends when the builder's owner stops the builder. The first call
+    /// after stop; an abandoned builder RPC ends when the builder's owner stops the builder. Then the pinned
+    /// opener stops (no new pass, no new open) and the housekeeping timer is joined, before the clients and the
+    /// engine; an opener pass already waiting on the builder's `ensure` is not waited for, and the open it then
+    /// tries finds the table closed and lets the builder go of the root (`Engine::open_pinned`). The first call
     /// returns once the accept loop and idle closer have ended. Idempotent; a concurrent second call returns
     /// at once without waiting for the first.
     /// The stop transition locks the install-change slot so no change is recorded after stop begins.
@@ -23,6 +26,12 @@ impl Daemon {
         }
         if let Some(maintenance) = &self.maintenance {
             maintenance.stop();
+        }
+        if let Some(opener) = &self.housekeeping.opener {
+            opener.stop();
+        }
+        if let Some(timer) = &self.housekeeping.timer {
+            timer.stop();
         }
         let clients: Vec<UnixStream> = {
             let mut map = self.clients.lock().unwrap_or_else(|e| e.into_inner());

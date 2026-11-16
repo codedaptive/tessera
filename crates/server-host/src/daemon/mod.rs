@@ -18,7 +18,11 @@ pub mod client_sweep_interval;
 mod daemon;
 mod daemon_check_install_every;
 mod daemon_client_count;
+mod daemon_housekeeping;
+mod daemon_housekeeping_start;
+mod daemon_housekeeping_tick;
 mod daemon_install_change;
+mod daemon_pinned_pass;
 mod daemon_reap_dead_clients;
 mod daemon_start;
 mod daemon_start_error;
@@ -37,6 +41,8 @@ mod lock_acquire;
 mod max_hello_line_bytes;
 mod parse_client_hello_line;
 mod peer_is_dead;
+mod pinned_engine;
+mod pinned_engine_deps;
 mod read_client_hello;
 mod reap_dead_clients;
 mod refresh_server_lock;
@@ -109,6 +115,8 @@ mod client_peers_tests;
 mod client_sweep_interval_tests;
 #[cfg(test)]
 mod daemon_client_count_tests;
+#[cfg(test)]
+mod daemon_pinned_pass_tests;
 #[cfg(test)]
 mod daemon_reap_dead_clients_tests;
 #[cfg(test)]
