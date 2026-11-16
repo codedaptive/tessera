@@ -10,7 +10,7 @@ const MANAGER_CALLS: &str = "create|get|first|last|latest|earliest|get_by_natura
 /// `receiver = Type(…)` (:22790), `receiver: "Type"` (:22796) and `receiver: Type` (:22797). The two assignments are
 /// statements of their own: they start the line or follow a `;` (the fork's `(?:^|`, read as line start by
 /// `anyReceiverPatterns`, :22740-22748). JavaScript's `\w` and `\b` are ASCII. `None` when the receiver cannot form a
-/// pattern. Each capture is the written type (`pkg.Logger`), not yet normalized.
+/// pattern. Each capture is the written type (`Pkg.Logger`), not yet normalized.
 pub(crate) fn python_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> Vec<String>> {
     let r = regex::escape(receiver);
     let b = r"(?-u:\b)";

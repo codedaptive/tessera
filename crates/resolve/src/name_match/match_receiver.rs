@@ -17,8 +17,9 @@ use ::shared::ReferenceKind;
 /// match (:24479); a dotted receiver typed by its declaration decides when it can (`typed_receiver_call`), a no-target
 /// included; otherwise `match_class_method`. Python takes the same typed-receiver step for a dotted call whose
 /// receiver is one name (`kit.send`), then `match_class_method`; a receiver with a `.` of its own is not inferred
-/// locally (fork `pythonAttrReceiver`, :24507). Python attribute calls (`self.h.execute`, fork :28781) are not ported;
-/// they keep `match_class_method`. Other languages take `match_class_method`.
+/// locally (fork `pythonAttrReceiver`, :24503). Until FO-6e-2 lands, Python attribute calls (`self.h.execute`, fork
+/// `matchPythonAttrCall` :28781) are not ported; they keep `match_class_method`. Other languages take
+/// `match_class_method`.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

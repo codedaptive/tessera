@@ -31,7 +31,8 @@ const TS_PRIMITIVE_TYPES: [&str; 12] = [
 ];
 
 /// A local type, else a member type and its generic bound. Outer `None` means no evidence; `Some(None)` is a built-in
-/// member or an unbounded type parameter, which cannot name a project method. The JS family reads locals only.
+/// member or an unbounded type parameter, which cannot name a project method. The JS family and Python read locals
+/// only.
 fn inferred_receiver(
     receiver: &str,
     r: &UnresolvedRef,
@@ -85,8 +86,8 @@ fn imported_from_package(type_name: &str, r: &UnresolvedRef, ctx: &dyn Resolutio
 /// the fork's array and indexed-property readings (:24736-24749) are not ported; so is a type the file imports from a
 /// package (`imported_from_package`). The fork also pins a TS/JS type to the class the file imports (:24793-24817);
 /// that pin is not ported, so any project class of that name answers. Python reads locals only and takes the generic
-/// path; the fork's Python checks reached when no local type is read, pytest fixtures (:24639), a receiver naming an
-/// outside module (:24648) and a module-global instance (:24653), are not ported.
+/// path; until FO-6e-2 lands, the fork's Python checks reached when no local type is read, pytest fixtures (:24639), a
+/// receiver naming an outside module (:24648) and a module-global instance (:24653), are not ported.
 pub(crate) fn typed_receiver_call(
     receiver: &str,
     method: &str,
