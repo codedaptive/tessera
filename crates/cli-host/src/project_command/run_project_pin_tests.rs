@@ -54,7 +54,7 @@ mod integration {
         assert_eq!((rec.common_dir.as_deref(), rec.flags & 1), (Some("/recorded/.git"), 1));
     }
 
-    /// Fork worktree-lifecycle-races.gate.test.ts:625-636 at 4fdda779: on a case-insensitive temp folder, pinning
+    /// Fork worktree-lifecycle-races.gate.test.ts:625-639 at 4fdda779: on a case-insensitive temp folder, pinning
     /// through a wrong-case spelling registers the root with its real case, pinned. Skipped where the temp folder is
     /// case-sensitive (the wrong-case spelling then names nothing), as the fork's `runIf` does.
     #[test]
