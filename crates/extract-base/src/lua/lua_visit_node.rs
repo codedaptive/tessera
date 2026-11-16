@@ -4,6 +4,7 @@ use super::lua_require_module::lua_require_module;
 use crate::is_js_whitespace;
 use crate::tree_sitter::{ExtractorContext, NodeExtra};
 use ::shared::{EdgeKind, NodeKind};
+use ::source_files::utf16_prefix_lossy;
 use ::tree_sitter::Node;
 
 /// A `require(...)` call is claimed (true) as an import, so it is not also counted as a call. A
@@ -38,7 +39,7 @@ pub(crate) fn lua_visit_node(node: Node, ctx: &mut ExtractorContext) -> bool {
 /// `.trim().slice(0, 100)`), and when it was created, an `imports` reference from the current scope at the call.
 fn emit_require(ctx: &mut ExtractorContext, module: &str, call: Node) {
     let trimmed = ctx.source[call.byte_range()].trim_matches(is_js_whitespace);
-    let signature = String::from_utf16_lossy(&trimmed.encode_utf16().take(100).collect::<Vec<_>>());
+    let signature = utf16_prefix_lossy(trimmed, 100);
     let extra = NodeExtra { signature: Some(signature), ..NodeExtra::default() };
     if ctx.create_node(NodeKind::Import, module, call, extra).is_some() {
         ctx.add_ref(module.to_string(), EdgeKind::Imports, call);
