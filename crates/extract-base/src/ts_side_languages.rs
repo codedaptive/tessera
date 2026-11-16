@@ -6,8 +6,8 @@ use ::shared::Language;
 /// The fork handles these on its TypeScript side (`src/extraction/languages/`, the per-format extractors beside it
 /// such as svelte, vue, razor, liquid, astro and cfml, and file-level tracking only for some, such as yaml and
 /// twig), so each needs Rust-side handling of its own; `extract_file` reports them as `KernelError::Unsupported`.
-/// `extract_markup_file` extracts fourteen of them: razor, svelte, vue, astro, liquid, Pascal, Nix, yaml, twig, xml,
-/// properties, Erlang, Solidity and Terraform.
+/// `extract_markup_file` extracts eighteen of them: razor, svelte, vue, astro, liquid, Pascal, Objective-C, Nix, yaml, twig, xml,
+/// properties, cfml, cfscript, cfquery, Erlang, Solidity and Terraform.
 pub const TS_SIDE_LANGUAGES: [Language; 21] = [
     Language::Arkts,
     Language::Razor,

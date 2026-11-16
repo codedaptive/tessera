@@ -19,13 +19,14 @@ use ::shared::{ExtractionResult, Language};
 /// sections they render, their schema blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
 /// MyBatis extractor (a file node, and for a mapper file its statements, includes and `contains` edges); yaml, twig
 /// and properties (`FILE_LEVEL_LANGUAGES`) as an empty result with `duration_ms` 0, as the fork's file-level branch
-/// returns. Erlang, Nix, Pascal, Solidity and Terraform use the native grammar-driven walker with their language
+/// returns. Erlang, Nix, Objective-C, Pascal, Solidity, Terraform and CFQuery use the native grammar-driven walker with their language
 /// hooks, except a Delphi form (a `.dfm` or `.fmx` extension in any case, `is_form_path`), which goes through the
-/// form extractor (`extract_dfm`: its components, their nesting and event handlers). This sits beside `extract_file`,
+/// form extractor (`extract_dfm`: its components, their nesting and event handlers). CFML and CFScript go through
+/// the CFML extractor (`extract_cfml`). This sits beside `extract_file`,
 /// which keeps the kernel's languages. The fork's framework extractors that run after either route are not applied here.
 ///
-/// Only the grammar-walker arms (Erlang, Nix, Pascal, Solidity and Terraform) honour `cancel`: once it is set that
-/// walk returns `KernelError::Cancelled`. The Delphi form route does not check it.
+/// Only the grammar-walker arms (Erlang, Nix, Objective-C, Pascal, Solidity, Terraform and CFQuery) honour `cancel`: once it is set that
+/// walk returns `KernelError::Cancelled`. The Delphi form route and the CFML route do not check it.
 ///
 /// Errors: any other language, the kernel's included, is `KernelError::NotMarkup`.
 pub(crate) fn extract_markup_file_with(
@@ -47,6 +48,9 @@ pub(crate) fn extract_markup_file_with(
         Language::Pascal => extract_tree_sitter_with(file_path, content, &::extract_pascal::pascal::PascalExtractor, cancel),
         Language::Solidity => extract_tree_sitter_with(file_path, content, &::extract_solidity::solidity::SolidityExtractor::default(), cancel),
         Language::Terraform => extract_tree_sitter_with(file_path, content, &::extract_terraform::terraform::TerraformExtractor::default(), cancel),
+        Language::Objc => extract_tree_sitter_with(file_path, content, &::extract_objc::objc::ObjcExtractor::default(), cancel),
+        Language::Cfquery => extract_tree_sitter_with(file_path, content, &::extract_cfml::cfquery::CfqueryExtractor::default(), cancel),
+        Language::Cfml | Language::Cfscript => Ok(::extract_cfml::cfml::extract_cfml(file_path, content, language)),
         _ if FILE_LEVEL_LANGUAGES.contains(&language) => Ok(ExtractionResult::default()),
         _ => Err(KernelError::NotMarkup(language)),
     }
