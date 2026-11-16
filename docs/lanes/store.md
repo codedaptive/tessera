@@ -516,6 +516,8 @@ Tried and not kept, because the numbers did not move:
 ## Open
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
   a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
+  Auto-checkpoint and temp store are not settable either (store-cold-build-io stopped at the Kit check, 2026-11-16;
+  S-166): when a release has `Storage::with_bulk_writes`, the store wraps it as a writer-only cold-build bracket.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
   id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; the next writer open
