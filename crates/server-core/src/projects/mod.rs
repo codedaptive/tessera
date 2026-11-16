@@ -1,5 +1,6 @@
 //! Projects on demand (spec item 2): the table of open projects a server holds, each opened when a call needs it
-//! and closed after it has gone unused for the idle timeout (10 minutes), or when a client asks for its release.
+//! and closed after it has gone unused for the idle timeout (10 minutes) unless its root is pinned
+//! (`set_pin_check`), or when a client asks for its release, pinned or not.
 //! The project handle is a trait: the server serves `::tool_support::project::IndexedProject` (opened by
 //! `::tool_support::project::open_indexed_project`, given by the CLI), and the stand-in `FakeProject` serves the tests.
 //! A table may tell a hook each root it lets go of (`with_release_hook`): the server's releases it from the
@@ -18,6 +19,7 @@ mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_release;
 mod open_projects_roots;
+mod open_projects_set_pin_check;
 mod open_projects_tell_released;
 mod open_projects_with_release_hook;
 pub mod project_as_any;
@@ -62,6 +64,8 @@ mod open_projects_next_due_tests;
 mod open_projects_open_tests;
 #[cfg(test)]
 mod open_projects_release_tests;
+#[cfg(test)]
+mod open_projects_set_pin_check_tests;
 #[cfg(test)]
 mod open_projects_roots_tests;
 #[cfg(test)]
