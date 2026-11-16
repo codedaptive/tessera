@@ -15,7 +15,7 @@ fn reference(file: &str, name: &str, line: u32, column: u32) -> UnresolvedRef {
 
 #[test]
 fn zut_from_import_detection_and_continuation() {
-    // name-matcher.ts:26035-26049; columns are UTF-16, lines are 1-based.
+    // name-matcher.ts:26035-26048; columns are UTF-16, lines are 1-based.
     let ctx = project(&[("a.py", "from pkg import X\nfrom pkg \\\n  import Y\nimport pkg\nif x == \"é\": from pkg import Z\nfrom pkg_extra import Z\n")], vec![]);
     assert!(is_python_from_import_module(&reference("a.py", "pkg", 1, 0), &ctx));
     assert!(is_python_from_import_module(&reference("a.py", "pkg", 2, 0), &ctx));
@@ -51,7 +51,7 @@ mod integration {
 
     #[test]
     fn zit_c8_twelve_module_imports_target_file_nodes() {
-        // import-resolver.ts:3971-3985; name-matcher.ts:26035-26049.
+        // import-resolver.ts:3971-3985; name-matcher.ts:26035-26048.
         let q = "packages/kits/QueueKit/python";
         let m = "apps/moot-memory-adapter";
         let files = [

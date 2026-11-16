@@ -1,5 +1,5 @@
 //! `is_python_from_import_module`: whether a Python `imports` reference is the module of a `from X import`
-//! (name-matcher.ts:26030-26049).
+//! (name-matcher.ts:26030-26048).
 
 use crate::context::ResolutionContext;
 use crate::types::UnresolvedRef;

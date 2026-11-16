@@ -114,7 +114,7 @@ fn zut_package_enclosure_limits_service_reach() {
 
 #[test]
 fn zut_service_that_is_a_package_reaches_only_itself() {
-    // import-resolver.ts:698
+    // import-resolver.ts:704
     let i = index(&["svc/__init__.py", "svc/mod.py", "svc/use.py", "app/use.py"], &["svc/pyproject.toml"]);
     assert_eq!(resolve_python_module("mod", "app/use.py", &i), None);
     assert_eq!(resolve_python_module("mod", "svc/use.py", &i).as_deref(), Some("svc/mod.py"));

@@ -27,7 +27,7 @@ const PYTHON_EXTERNAL_HEADS: &[&str] = &[
 /// (`^\.*[\w.]*$`, non-empty), an absolute one headed by a standard-library name above, a module the index does not
 /// hold, a relative import that climbs out of its top-level package, or two roots outside the importer that both
 /// provide it. Not ported: the fork's last fall-back, a module only a script's own folder provides
-/// (`pythonModuleOfScript`, import-resolver.ts:965-985).
+/// (`pythonModuleOfScript`, import-resolver.ts:964-985).
 pub fn resolve_python_module(specifier: &str, from_file: &str, index: &PythonModuleIndex) -> Option<String> {
     let well_formed = specifier
         .bytes()
@@ -115,7 +115,7 @@ fn absolute_module(rel_path: &str, head: &str, importer_dir: &str, index: &Pytho
     found
 }
 
-/// The importer's directory and each directory above it, nearest first, that is a root (import-resolver.ts:906-913):
+/// The importer's directory and each directory above it, nearest first, that is a root (import-resolver.ts:906-914):
 /// a project or local root, or a directory that is not a package and is the importer's own or holds the importer under
 /// `head`.
 fn containing_roots<'a>(head: &str, importer_dir: &'a str, index: &PythonModuleIndex) -> Vec<&'a str> {

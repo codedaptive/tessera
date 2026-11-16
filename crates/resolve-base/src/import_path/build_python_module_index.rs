@@ -9,7 +9,7 @@ use crate::context::ResolutionContext;
 use crate::paths::dir_of;
 use crate::paths::join_path;
 
-/// Directory names that by convention hold code that is not the project's importable API (import-resolver.ts:621-623).
+/// Directory names that by convention hold code that is not the project's importable API (import-resolver.ts:609-626).
 /// A service nested under one answers only importers inside that directory, never the whole project.
 const PYTHON_NON_PROJECT_DIRS: &[&str] = &[
     "tests",
@@ -87,7 +87,7 @@ fn has_python_config(service: &str, index: &PythonModuleIndex, ctx: &dyn Resolut
         || ctx.file_exists(&join_path(service, "setup.cfg"))
 }
 
-/// Where a service's roots may answer from (import-resolver.ts:697-705): everywhere (`None`) for the project root or
+/// Where a service's roots may answer from (import-resolver.ts:700-711): everywhere (`None`) for the project root or
 /// a service under neither a package nor a non-project directory; only itself when it is a package or a package
 /// encloses it; else the nearest enclosing directory named in `PYTHON_NON_PROJECT_DIRS`.
 fn service_reach<'a>(service: &'a str, package_dirs: &BTreeSet<String>) -> Option<&'a str> {
@@ -111,7 +111,7 @@ fn service_reach<'a>(service: &'a str, package_dirs: &BTreeSet<String>) -> Optio
     None
 }
 
-/// Records `root` as local with `reach`; a root claimed twice keeps the wider reach (import-resolver.ts:709-718).
+/// Records `root` as local with `reach`; a root claimed twice keeps the wider reach (import-resolver.ts:714-718).
 fn add_local(local_roots: &mut BTreeMap<String, String>, root: &str, reach: &str) {
     if local_roots
         .get(root)
