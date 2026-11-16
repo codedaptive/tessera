@@ -37,6 +37,7 @@ mod java_scope;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
 mod match_class_method;
+mod match_receiver;
 pub mod match_reference;
 mod method_call;
 mod method_on_type;
