@@ -62,7 +62,9 @@ fn zut_assignment_shadowed_method_is_not_a_function_ref() {
     assert_eq!(answer(&fixture(), "self.shadow", 3), None);
 }
 
-// Fork name-matcher.ts:297-298, :349-354 only handle the exact receiver self or cls.
+// The port handles only the exact receiver self or cls (fork name-matcher.ts:353-355); the fork's other branches,
+// self.field through pythonFieldType (:358), other receivers through pythonLocalType (:360) and the name-unique
+// fallback (:390), are not ported.
 #[test]
 fn zut_chained_and_other_receivers_are_not_resolved() {
     let ctx = fixture();

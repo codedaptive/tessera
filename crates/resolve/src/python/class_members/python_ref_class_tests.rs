@@ -5,7 +5,7 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 
-// Fork name-matcher.ts:413-432, same-file branch.
+// Fork name-matcher.ts:411-412, same-file branch.
 #[test]
 fn zut_unique_same_file_class_is_selected() {
     let mut ctx = MemoryContext::default();
@@ -18,7 +18,7 @@ fn zut_unique_same_file_class_is_selected() {
     assert_eq!(python_ref_class("Base", "a.py", &ctx).map(|n| n.id), Some("own".into()));
 }
 
-// Fork name-matcher.ts:413-432 requires one same-file class, not an ambiguous or foreign one.
+// Fork name-matcher.ts:411-412 requires one same-file class, not an ambiguous or foreign one.
 #[test]
 fn zut_ambiguous_and_other_file_classes_are_not_selected() {
     let mut ctx = MemoryContext::default();
