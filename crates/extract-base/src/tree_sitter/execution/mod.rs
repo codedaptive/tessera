@@ -163,6 +163,9 @@ mod scala_base_type_name_tests;
 mod strip_rust_turbofish;
 #[cfg(test)]
 mod strip_rust_turbofish_tests;
+mod strip_vb_type_args;
+#[cfg(test)]
+mod strip_vb_type_args_tests;
 mod supertype_name;
 #[cfg(test)]
 mod supertype_name_tests;
@@ -181,6 +184,9 @@ mod ts_js_receiver_name_tests;
 mod ts_this_subscript_receiver;
 #[cfg(test)]
 mod ts_this_subscript_receiver_tests;
+mod vbnet_supertype_links;
+#[cfg(test)]
+mod vbnet_supertype_links_tests;
 mod visit_body_node;
 #[cfg(test)]
 mod visit_body_node_tests;
@@ -217,12 +223,14 @@ pub(crate) use rust_impl_type_name::rust_impl_type_name;
 pub(crate) use rust_receiver_chain::rust_receiver_chain;
 pub(crate) use scala_base_type_name::scala_base_type_name;
 pub(crate) use strip_rust_turbofish::strip_rust_turbofish;
+pub use strip_vb_type_args::strip_vb_type_args;
 pub(crate) use supertype_name::supertype_name;
 pub(crate) use swift_unwrapped_text::swift_unwrapped_text;
 pub(crate) use swift_wrapped_operand::swift_wrapped_operand;
 pub(crate) use ts_js_callee_name::ts_js_callee_name;
 pub(crate) use ts_js_receiver_name::ts_js_receiver_name;
 pub(crate) use ts_this_subscript_receiver::ts_this_subscript_receiver;
+pub(crate) use vbnet_supertype_links::vbnet_supertype_links;
 #[cfg(test)]
 mod find_type_in_scope_tests;
 #[cfg(test)]

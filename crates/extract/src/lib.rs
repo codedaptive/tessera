@@ -1,5 +1,6 @@
 //! File and markup extraction, including Liquid, MyBatis and single-file components.
 
+mod cobol;
 pub mod extract_file;
 pub mod extract_language_source;
 pub mod extract_language_source_with;
@@ -9,6 +10,7 @@ mod kernel_message_error;
 mod liquid;
 mod mybatis;
 mod sfc;
+mod vbnet;
 mod walker_fallback;
 pub use extract_file::extract_file;
 pub use extract_language_source::extract_language_source;

@@ -91,3 +91,12 @@ fn bare_call_hook_names_a_call() {
     let result = extract_tree_sitter("src/probe.rs", "fn f() {\n    log!(1);\n}\n", &native);
     assert_eq!(owned(&result, "f", EdgeKind::Calls), ["log"]);
 }
+
+// 4fdda779 tree-sitter.ts:7669: a VB.NET `New Foo(1)` in a body instantiates Foo; `New Byte(3)` and a
+// brace-initialized `New Bar(2) {}` are arrays.
+#[test]
+fn zut_vbnet_constructor_shaped_array_creation_instantiates() {
+    let source = "Class D\n    Sub M()\n        Dim a = New Foo(1)\n        Dim b = New Byte(3)\n        Dim c = New Bar(2) {}\n    End Sub\nEnd Class\n";
+    let result = crate::tree_sitter::vbnet_test_support::extract_vbnet(source);
+    assert_eq!(owned(&result, "M", EdgeKind::Instantiates), ["Foo"]);
+}

@@ -1,6 +1,7 @@
 //! Calls, constructions, Kotlin infix calls and hook-named bare calls in a body (f2b04c92 tree-sitter.ts:7499-7529).
 
-use super::super::{dependencies::is_instantiation, ExtractorContext};
+use super::super::dependencies::{is_instantiation, is_vbnet_constructor_shaped_array_creation};
+use super::super::ExtractorContext;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::tree_sitter::Node;
@@ -13,7 +14,9 @@ impl ExtractorContext<'_> {
         let kind = node.kind();
         if extractor.call_types().contains(&kind) {
             self.extract_call(node);
-        } else if is_instantiation(kind, extractor) {
+        } else if is_instantiation(kind, extractor)
+            || is_vbnet_constructor_shaped_array_creation(node, extractor.language())
+        {
             self.extract_instantiation(node);
             return self.extract_anonymous_class(node);
         } else if extractor.language() == Language::Kotlin && kind == "infix_expression" {

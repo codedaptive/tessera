@@ -255,7 +255,7 @@ fn recovery_u1_typescript_property_decorator_and_type_are_references_of_the_prop
     assert_eq!(refs_from(&result, "svc", EdgeKind::References), ["Foo"]);
 }
 
-/// Pinned `propertyBodies` (tree-sitter.ts:3157-3166) pushes each accessor body and then the initializer `value`,
+/// Pinned `propertyBodies` (4fdda779 tree-sitter.ts:3243-3249) pushes each accessor body and then the initializer `value`,
 /// so the calls are recorded in that order.
 #[test]
 fn recovery_u1_csharp_property_accessor_bodies_precede_the_initializer_in_call_order() {
@@ -359,7 +359,7 @@ fn recovery_u1_csharp_property_signature_skips_modifiers_and_takes_the_type_befo
     assert_eq!(nodes_named(&result, "V"), vec![(NodeKind::Property, Some("int V"))]);
 }
 
-/// Pinned `propertyBodies` returns no bodies outside C# (tree-sitter.ts:3159), and the property branch of
+/// Pinned `propertyBodies` returns no bodies outside C# and VB.NET (4fdda779 tree-sitter.ts:3241), and the property branch of
 /// `visitNode` (tree-sitter.ts:1778-1796) walks only those bodies, then skips the children. A TypeScript property
 /// configured as a property therefore records no call from its initializer, from the property or anyone else.
 #[test]
