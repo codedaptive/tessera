@@ -8,7 +8,8 @@ use crate::paths::join_path;
 /// The first of `base`, `base.json` and `base/tsconfig.json` that can be read. The fork's `resolveExtendsTarget`
 /// (path-aliases.ts:150-165) probes with `fs.statSync` and no containment, so an `extends` outside the root is
 /// followed; `read_file` is not held to the root, where `file_exists` is. A config that is not UTF-8 counts as
-/// missing here, where `statSync` would find it; it could not be parsed anyway.
+/// missing here, so the next candidate is taken; the fork's `statSync` selects it, and its lossy `utf-8` read
+/// (path-aliases.ts:237) may still parse it.
 fn first_file(ctx: &dyn ResolutionContext, base: &str) -> Option<String> {
     let json = format!("{base}.json");
     let index = join_path(base, "tsconfig.json");
