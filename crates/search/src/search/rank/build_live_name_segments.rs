@@ -1,4 +1,4 @@
-//! Live segment proposals derive from the same revision-aware catalog as exact and fuzzy search.
+//! Test-only: the segment vocabulary the store's node write fills, derived from catalog rows for the rank fixtures.
 
 use std::collections::{BTreeMap, BTreeSet};
 
