@@ -122,3 +122,19 @@ fn reads_a_theme_json_template_as_liquid_only_inside_a_theme() {
     assert_eq!(detect_language("templates/product.json", None, None, None), Language::Unknown);
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+/// Fork __tests__/extraction.test.ts:12063-12066: COBOL sources and copybooks, in either case.
+#[test]
+fn zut_detects_cobol_sources_and_copybooks() {
+    for path in ["app/cbl/CBACT01C.cbl", "app/cbl/CBSTM03A.CBL", "prog.cob", "app/cpy/CVACT01Y.cpy"] {
+        assert_eq!(path_only(path), Language::Cobol, "{path}");
+    }
+}
+
+/// Fork __tests__/extraction.test.ts:12277-12278.
+#[test]
+fn zut_detects_vb_as_vbnet() {
+    for path in ["Service.vb", "app/Forms/MainForm.vb"] {
+        assert_eq!(path_only(path), Language::Vbnet, "{path}");
+    }
+}

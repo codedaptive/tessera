@@ -1,0 +1,14 @@
+use super::program_name;
+use super::test_support::{with_first, PROGRAM, WRITES};
+
+#[test]
+fn zut_the_program_id_unquoted() {
+    assert_eq!(with_first(PROGRAM, "program_definition", |p| program_name(p, PROGRAM)), Some("TESTPROG"));
+    assert_eq!(with_first(WRITES, "program_definition", |p| program_name(p, WRITES)), Some("QPROG"));
+}
+
+#[test]
+fn zut_none_without_an_identification_division() {
+    let copybook = "       EDIT-DATE.\n           CONTINUE.\n";
+    assert_eq!(with_first(copybook, "copybook_fragment", |f| program_name(f, copybook)), None);
+}

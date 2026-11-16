@@ -1,9 +1,9 @@
-//! The vendored COBOL grammar and the COBOL language; every other setting is the trait's default.
+//! The vendored COBOL grammar, the COBOL language and the COBOL hooks; every other setting is the trait's default.
 //! Holds an `unsafe` block: `grammar()` calls the vendored C entry point `kernel_grammars::tree_sitter_cobol`
 //! through FFI (`LanguageFn::from_raw`), which Rust cannot check.
 
 use super::CobolExtractor;
-use ::extract_base::tree_sitter::LanguageExtractor;
+use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks};
 use ::shared::Language;
 
 impl LanguageExtractor for CobolExtractor {
@@ -14,5 +14,8 @@ impl LanguageExtractor for CobolExtractor {
     }
     fn language(&self) -> Language {
         Language::Cobol
+    }
+    fn hooks(&self) -> &dyn LanguageHooks {
+        self
     }
 }
