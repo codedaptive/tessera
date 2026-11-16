@@ -20,6 +20,15 @@ fn zut_dotted_field_is_declined() {
     let r = uref("caller", "this.a.b.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
     assert!(match_ts_this_field_call("a.b", "register", &r, &ctx).is_none());
 }
+// Fork :24448-24459 takes these shapes exclusively; their field lookup is not ported.
+#[test]
+fn zut_private_and_element_fields_are_declined() {
+    let ctx = MemoryContext::default();
+    let private = uref("caller", "this.#next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
+    let element = uref("caller", "this.next[].register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
+    assert!(match_ts_this_field_call("#next", "register", &private, &ctx).is_none());
+    assert!(match_ts_this_field_call("next[]", "register", &element, &ctx).is_none());
+}
 // Fork :30821-30872 needs a caller.
 #[test]
 fn zut_missing_caller_is_declined() {

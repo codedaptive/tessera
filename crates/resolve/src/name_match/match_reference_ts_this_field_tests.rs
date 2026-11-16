@@ -93,6 +93,46 @@ mod integration {
     #[test] fn zit_multiple_fields_do_not_fall_through() {
         assert_eq!(hand(Language::Typescript, "a: Service;", "this.a.b.register"), None);
     }
+    // Fork :24448-24454 makes the private-field shape exclusive.
+    #[test] fn zit_private_field_does_not_fall_through() {
+        assert_eq!(hand(Language::Typescript, "#next: Service;", "this.#next.register"), None);
+    }
+    // Fork :24455-24459 makes the element-field shape exclusive.
+    #[test] fn zit_element_field_does_not_fall_through() {
+        assert_eq!(hand(Language::Typescript, "next: Service[];", "this.next[].register"), None);
+    }
+
+    fn array_field_answer() -> Option<::resolve_base::types::ResolvedRef> {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file(FILE, "class Item {\n register() {}\n}\nclass Service {\n items: Item[];\n run() { this.items.register(); }\n}\n");
+        for (id, kind, name, qualified, start, end) in [
+            ("item", NodeKind::Class, "Item", "Item", 1, 3),
+            ("item-register", NodeKind::Method, "register", "Item::register", 2, 2),
+            ("service", NodeKind::Class, "Service", "Service", 4, 7),
+            ("caller", NodeKind::Method, "run", "Service::run", 6, 6),
+        ] {
+            let mut n = node(id, kind, name, qualified, FILE, Language::Typescript, start);
+            n.end_line = end;
+            ctx.add_node(n);
+        }
+        let r = uref("caller", "this.items.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 6);
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+    }
+
+    // Fork :30382 records array but :30993-31069 ignores it for an ordinary field call.
+    #[test] fn zit_array_field_call_follows_fork_element_type() {
+        let found = array_field_answer().unwrap();
+        assert_eq!(found.target_node_id, "item-register");
+        assert_eq!(found.confidence, 0.85);
+        assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
+    }
+    // Fork :30382,30993-31069: the array, not its element, receives this call.
+    #[test]
+    #[ignore = "fork bug, fix after parity: an array field's call is the array's, not its element type's (name-matcher.ts:30993-31069 ignores array, :30382)"]
+    fn zit_array_field_call_is_not_an_element_method() {
+        assert!(array_field_answer().is_none());
+    }
+
     // Fork :24974,30513 and :30821-30872: a type missing from the caller file has no fallback.
     #[test] fn zit_missing_type_does_not_fall_through_to_namesake() {
         let mut ctx = MemoryContext::default();

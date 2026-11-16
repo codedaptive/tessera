@@ -29,16 +29,17 @@ fn field_type(field: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Op
 /// method. The type is the one the field's declaration names (`ts_field_declaration`): it must be a plain name
 /// starting with an uppercase letter (fork `tsFieldCall` :31014-31015) and a class or interface the call's file
 /// declares (`tsKnownTypeCall` :30699-30718 through `tsTypeDeclaredIn` :30513), and the method must be that type's
-/// own (`ts_own_method`). Every other path is None, never a fallback: an empty or dotted field, a caller outside a
-/// class, an owner declared only in another file, a field this port cannot read, a qualified or lowercase type, a
-/// type declared elsewhere, or a method only a supertype declares.
+/// own (`ts_own_method`). Every other path is None, never a fallback: an empty or dotted field, a private `#f` or
+/// element `f[]` field (the shapes fork `name-matcher.ts:24448-24459` sends here, which this port does not read),
+/// a caller outside a class, an owner declared only in another file, a field this port cannot read, a qualified or
+/// lowercase type, a type declared elsewhere, or a method only a supertype declares.
 pub(crate) fn match_ts_this_field_call(
     field: &str,
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> Option<ResolvedRef> {
-    if field.is_empty() || field.contains('.') {
+    if field.is_empty() || field.contains(['.', '#', '[']) {
         return None;
     }
     let type_name = field_type(field, r, ctx)?;

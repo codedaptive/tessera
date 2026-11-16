@@ -70,9 +70,10 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence
 /// for shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver, exact name, and (Swift,
 /// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript,
-/// TSX or JSX call named `this.<field>.<method>` takes, after qualified name, only the method on the type the
-/// caller's class declares the field with (`match_ts_this_field_call`, fork `name-matcher.ts:24961-24974`): no
-/// receiver, exact-name or fuzzy match follows, so a field call the port cannot read has no edge. All shared answers
+/// TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after
+/// qualified name, only the method on the type the caller's class declares the field with (`match_ts_this_field_call`,
+/// fork `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy match follows, so a field call
+/// the port cannot read (the private and element shapes among them) has no edge. All shared answers
 /// cross the language gate. After the gate, a call that matched its own caller is refused when it is written on another
 /// receiver (`BGTaskScheduler.shared.register()` inside `register()`, `self.cache.lock().unwrap().clear()` inside
 /// `clear()`), Rust-exclusive answers included; bare and `self.` recursion keep the caller, and in the JS family so
@@ -95,7 +96,7 @@ pub fn match_reference(
         RustCallResult::NotApplicable => None,
     };
     let found = match_by_qualified_name(r, ctx).or_else(|| match_chain(r, ctx, swift));
-    // Fork `name-matcher.ts:24961-24974`: a JS-family `this.<field>.<method>` call has the field's type or nothing.
+    // Fork `name-matcher.ts:24448-24459,24961-24974`: a JS-family `this` field call has the field's type or nothing.
     let found = match ts_this_field_parts(&r.reference_name, r.language) {
         Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx)),
         None => found
