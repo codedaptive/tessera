@@ -65,6 +65,7 @@ mod member_chains;
 mod named_re_exports;
 mod objc_messages;
 mod path_spelling;
+mod promoted_rits;
 mod re_export_chains;
 mod resolve_store_references;
 mod resolve_store_references_with_progress;
