@@ -39,7 +39,8 @@ use crate::SyncResult;
 /// names (the fork captures emptiness before its writes and backfills after, src/index.ts:1205-1212, :1852-1860).
 /// The heal is advisory: its error is dropped and never fails the sync. Names this sync deletes keep their rows
 /// until the next full index's prune, as the fork's incremental syncs leave them. A heal moves `Store::revision`
-/// without a search batch, so the sidecar is rebuilt on its next open, as for `run_sync`'s stat-only refreshes.
+/// without a search batch, so a sync that then sends no batch leaves the sidecar's stamp behind and it is rebuilt on
+/// its next open, as for `run_sync`'s stat-only refreshes; a batch stamps the revision it finds.
 ///
 /// A supplied `scope` judges named paths without another `build_scope_ignore` and its `git ls-files` pass.
 /// `FileWatcher::scope` supplies the watcher's current matcher; the caller must keep it coherent with the effective

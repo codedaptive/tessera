@@ -26,8 +26,8 @@ use ::store::StoreError;
 /// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. A build
 /// deletes no graph row it did not write (resolution deletes only the reference rows it resolved). The segment
 /// vocabulary depends on what the store held at the start (fork `src/index.ts`:681, 715-722, 858-865): a store with
-/// no nodes (or whose counts cannot be read) is fresh, and its vocabulary is cleared and refilled by the node writes;
-/// over an existing graph the vocabulary is kept, and a build that succeeded prunes the names no node carries any
+/// no nodes is fresh, and its vocabulary is cleared and refilled by the node writes; over an existing graph (or one
+/// whose counts cannot be read) the vocabulary is kept, and a build that succeeded prunes the names no node carries any
 /// more. `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
 /// handed over, per file that finished while an earlier one is still awaited, once for a file past its budget, per
 /// batch written, before and after resolution, before synthesis and, when it succeeded, after it (`Linking`).
