@@ -1,13 +1,18 @@
 //! `NodeCatalog::from_rows`.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::node_catalog::NodeCatalog;
 use ::store::CatalogNode;
 
 impl NodeCatalog {
-    /// The catalog of `rows`, which are in row order, read at `revision`, with every lookup built.
-    pub(super) fn from_rows(rows: Vec<CatalogNode>, revision: Option<u64>) -> NodeCatalog {
+    /// The catalog of `rows`, which are in row order, and the segment vocabulary `segment_vocab`, both read at
+    /// `revision`, with every lookup built.
+    pub(super) fn from_rows(
+        rows: Vec<CatalogNode>,
+        segment_vocab: BTreeMap<String, Vec<String>>,
+        revision: Option<u64>,
+    ) -> NodeCatalog {
         let mut by_id = HashMap::with_capacity(rows.len());
         let mut by_name: HashMap<String, Vec<usize>> = HashMap::new();
         let mut by_lower_name: HashMap<String, Vec<usize>> = HashMap::new();
@@ -40,9 +45,8 @@ impl NodeCatalog {
             })
             .collect();
         let qualified_runs_joined = joined(runs.iter().map(String::as_str));
-        let live_segments = super::build_live_name_segments::build_live_name_segments(&rows);
         NodeCatalog {
-            live_segments,
+            segment_vocab,
             revision,
             rows,
             by_id,

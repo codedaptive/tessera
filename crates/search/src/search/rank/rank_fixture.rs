@@ -47,7 +47,24 @@ pub(super) fn of_kind(kind: NodeKind, node: Node) -> Node {
 
 /// A catalog of `nodes`, row ids 1, 2, ... in list order.
 pub(super) fn catalog(nodes: &[Node]) -> NodeCatalog {
-    let rows = nodes
+    let rows = catalog_rows(nodes);
+    let vocab = super::build_live_name_segments::build_live_name_segments(&rows);
+    NodeCatalog::from_rows(rows, vocab, Some(1))
+}
+
+/// A catalog with precisely the supplied vocabulary, including stale names.
+pub(super) fn catalog_with_vocab(nodes: &[Node], vocab: &[(&str, &str)]) -> NodeCatalog {
+    let mut pairs = vocab.to_vec();
+    pairs.sort_unstable();
+    let mut segments: std::collections::BTreeMap<String, Vec<String>> = std::collections::BTreeMap::new();
+    for (segment, name) in pairs {
+        segments.entry(segment.into()).or_default().push(name.into());
+    }
+    NodeCatalog::from_rows(catalog_rows(nodes), segments, Some(1))
+}
+
+fn catalog_rows(nodes: &[Node]) -> Vec<CatalogNode> {
+    nodes
         .iter()
         .enumerate()
         .map(|(i, n)| CatalogNode {
@@ -59,8 +76,7 @@ pub(super) fn catalog(nodes: &[Node]) -> NodeCatalog {
             language: n.language,
             file_path: n.file_path.clone(),
         })
-        .collect();
-    NodeCatalog::from_rows(rows, Some(1))
+        .collect()
 }
 
 /// The ids of `items`, in order.

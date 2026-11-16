@@ -9,6 +9,9 @@ use ::store::CatalogNode;
 /// names in byte order (what `SELECT DISTINCT name` reads off `idx_nodes_name`), and the lowercased, newline-joined
 /// lists the fork's gates search with `includes` (`fuzzyNames`, `loweredNodePaths`, `readQualifiedNameRuns`).
 ///
+/// It also holds the store's segment vocabulary (`segment_vocab`), read at the same revision, which the segment seeds
+/// and the miss diagnostics read.
+///
 /// LIKE, fuzzy, filter-only and the exact-name supplement read it, and FTS hits take their row order from it (their
 /// columns come from the store's nodes). `Default` is empty and never loaded; `refresh` loads it and reloads it
 /// whenever `Store::revision` has moved.
@@ -34,6 +37,7 @@ pub struct NodeCatalog {
     pub(super) lowered_paths_joined: String,
     /// The distinct runs of `[a-z0-9]` in the lowercased qualified names, newline-joined.
     pub(super) qualified_runs_joined: String,
-    /// Live identifier segments, in vocabulary primary-key order, replaced with the catalog's revision.
-    pub(super) live_segments: BTreeMap<String, Vec<String>>,
+    /// The store's `name_segment_vocab` rows as of `revision`: segment to its names, both in byte order. Names whose
+    /// nodes are gone stay until the store prunes them, so a name here may have no row in `rows`.
+    pub(super) segment_vocab: BTreeMap<String, Vec<String>>,
 }

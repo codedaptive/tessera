@@ -1,4 +1,5 @@
-//! Names, exact live segments and FTS prefixes explain a miss independently of ranking/focus filters.
+//! Explore's miss diagnostics: vocabulary segments checked against live nodes, and FTS prefixes, explain a miss
+//! independently of ranking and focus filters.
 
 use std::sync::PoisonError;
 
