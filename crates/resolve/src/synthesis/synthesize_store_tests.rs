@@ -1,7 +1,8 @@
-//! Store synthesis, duplicate counts and the read-error write gate (fork 4fdda779:5471-5719).
+//! The read-error write gate of store synthesis (fork 4fdda779:5471-5719). Synthesis and duplicate counts over a
+//! real store are repo integration tests in crates/tessera/tests/resolve/synthesize_store.rs.
 
 use super::synthesize_store::synthesize_with;
-use super::{synth_passes, synthesize_callback_edges, synthesize_store, StoreSynthesisGraph};
+use super::{synth_passes, synthesize_callback_edges, StoreSynthesisGraph};
 use ::resolve_base::store_context::StoreContext;
 use ::resolve_base::test_support::{node, TempStore};
 use ::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind};
@@ -81,67 +82,6 @@ fn project() -> TempStore {
         })
         .unwrap();
     temp
-}
-
-#[test]
-fn rit_an_empty_store_synthesizes_zero_edges() {
-    let temp = TempStore::new("synthesize-store-empty");
-    assert_eq!(
-        synthesize_store(&temp.store, &StoreContext::new(&temp.store, temp.root())).unwrap(),
-        0
-    );
-}
-
-#[test]
-fn rit_store_entry_writes_the_registry_output_and_counts_store_ignored_duplicates() {
-    let temp = project();
-    let ctx = StoreContext::new(&temp.store, temp.root());
-    let expected =
-        synthesize_callback_edges(&StoreSynthesisGraph::new(&temp.store), &ctx, synth_passes());
-    assert_eq!(expected.len(), 1);
-    assert_eq!(
-        (&expected[0].source[..], &expected[0].target[..]),
-        ("bm", "cm")
-    );
-    assert!(temp
-        .store
-        .edges_out("bm", &[EdgeKind::Calls])
-        .unwrap()
-        .is_empty());
-    assert_eq!(synthesize_store(&temp.store, &ctx).unwrap(), 1);
-    assert_eq!(
-        temp.store.edges_out("bm", &[EdgeKind::Calls]).unwrap(),
-        expected
-    );
-    assert_eq!(synthesize_store(&temp.store, &ctx).unwrap(), 1);
-    assert_eq!(
-        temp.store.edges_out("bm", &[EdgeKind::Calls]).unwrap(),
-        expected
-    );
-}
-
-#[test]
-fn rit_a_context_read_error_prevents_an_otherwise_nonempty_write() {
-    let temp = project();
-    let ctx = StoreContext::new(&temp.store, temp.root());
-    assert!(ctx
-        .keep::<Option<String>>(Err(StoreError::InvalidPath {
-            path: "first".into()
-        }))
-        .is_none());
-    assert!(ctx
-        .keep::<Option<String>>(Err(StoreError::ReadOnly))
-        .is_none());
-    assert!(
-        matches!(synthesize_store(&temp.store, &ctx), Err(StoreError::InvalidPath { path }) if path == std::path::PathBuf::from("first"))
-    );
-    assert!(temp
-        .store
-        .edges_out("bm", &[EdgeKind::Calls])
-        .unwrap()
-        .is_empty());
-    assert!(ctx.take_error().is_none());
-    assert_eq!(synthesize_store(&temp.store, &ctx).unwrap(), 1);
 }
 
 #[test]

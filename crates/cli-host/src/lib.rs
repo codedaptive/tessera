@@ -1,5 +1,5 @@
-//! Command-line server and builder startup, supervision, worktree hooks, and the CLI forms of the grep, blast
-//! and suspects tools.
+//! Command-line server and builder startup, supervision, worktree hooks, the project registry command, and the CLI
+//! forms of the grep, blast and suspects tools.
 
 pub mod tool_forms;
 pub mod builder_command;
@@ -8,6 +8,7 @@ mod install_liveness_watchdog;
 mod install_ppid_watchdog;
 mod parse_serve_args;
 pub mod prompt_hook_command;
+pub mod project_command;
 mod run_server_process;
 pub mod serve_command;
 pub mod serve_direct;
@@ -26,6 +27,7 @@ pub use install_liveness_watchdog::install_liveness_watchdog;
 pub use install_ppid_watchdog::install_ppid_watchdog;
 pub use parse_serve_args::parse_serve_args;
 pub use prompt_hook_command::prompt_hook_command;
+pub use project_command::project_command;
 pub use run_server_process::run_server_process;
 pub use serve_command::serve_command;
 pub use serve_direct::serve_direct;

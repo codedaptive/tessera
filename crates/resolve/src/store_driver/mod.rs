@@ -22,7 +22,3 @@ mod drive_phases_tests;
 mod keep_stored_endpoints_tests;
 #[cfg(test)]
 mod persist_batch_tests;
-#[cfg(test)]
-mod resolve_store_references_tests;
-#[cfg(test)]
-mod resolve_store_references_with_progress_tests;
