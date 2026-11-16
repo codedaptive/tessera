@@ -1,4 +1,4 @@
-use super::settle_search;
+use ::index::project_index::settle_search;
 use ::shared::test_support::TempDir;
 use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
