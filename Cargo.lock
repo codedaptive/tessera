@@ -283,6 +283,7 @@ dependencies = [
 name = "cli-host"
 version = "0.1.0"
 dependencies = [
+ "builder",
  "builder-process",
  "cli-support",
  "graph",
