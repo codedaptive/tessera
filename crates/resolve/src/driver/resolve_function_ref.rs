@@ -66,17 +66,20 @@ fn qualified_member(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Re
 /// first by position); across files only an unambiguous name resolves (0.8), and an unreachable namesake still makes
 /// the name ambiguous. In Swift a bare name reaches a method only through implicit `self`: methods outside the type
 /// around the reference are dropped (all of them in top-level code), and `None` if nothing is left; a same-file pool of
-/// several methods and nothing else is an overload family and gives `None` too. `this.` members and Python/Go dotted
-/// members are per-language work and give `None`. A `A::b` member pointer resolves on that scope, unique or same-file.
+/// several methods and nothing else is an overload family and gives `None` too. `this.` members and Go dotted members
+/// give `None`; a Python dotted member goes to `match_python_member_function_ref` (fork name-matcher.ts:1529-1531),
+/// which takes `self.`/`cls.` members of the enclosing class. A `A::b` member pointer resolves on that scope, unique
+/// or same-file.
 pub(super) fn resolve_function_ref(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> Option<ResolvedRef> {
     let name = r.reference_name.as_str();
-    if name.starts_with("this.")
-        || (matches!(r.language, Language::Python | Language::Go) && name.contains('.'))
-    {
+    if name.starts_with("this.") || (r.language == Language::Go && name.contains('.')) {
         return None;
+    }
+    if r.language == Language::Python && name.contains('.') {
+        return crate::python::match_python_member_function_ref(r, ctx);
     }
     if name.contains("::") {
         return qualified_member(r, ctx);

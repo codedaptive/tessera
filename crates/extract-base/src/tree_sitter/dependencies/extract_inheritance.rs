@@ -1,7 +1,7 @@
 //! Extends and implements references from a declaration's supertype clauses (f2b04c92 tree-sitter.ts
 //! extractInheritance 7750-8170).
 
-use super::super::execution::{inheritance_links, is_dart_type_name};
+use super::super::execution::{inheritance_links, is_dart_type_name, vbnet_supertype_links};
 use super::super::ExtractorContext;
 use crate::markup::bare_ref;
 use ::shared::EdgeKind;
@@ -26,6 +26,11 @@ impl ExtractorContext<'_> {
         for child in node.named_children(&mut cursor) {
             for (name, kind, at) in inheritance_links(node.kind(), child, self.source, language) {
                 self.link_from(owner_id, name, kind, at);
+            }
+            if language == Language::Vbnet {
+                for (name, kind, at) in vbnet_supertype_links(child, self.source) {
+                    self.link_from(owner_id, name, kind, at);
+                }
             }
             if matches!(child.kind(), "field_declaration_list" | "class_heritage") {
                 self.extract_inheritance_for(child, owner_id);

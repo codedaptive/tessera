@@ -13,7 +13,9 @@ source-files = { path = "../source-files" }
 tree-sitter.workspace = true
 
 [dev-dependencies]
+kernel-grammars.workspace = true
 tree-sitter-erlang.workspace = true
+tree-sitter-language.workspace = true
 tree-sitter-pascal.workspace = true
 tree-sitter-rust.workspace = true
 tree-sitter-typescript.workspace = true
