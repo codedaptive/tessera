@@ -115,8 +115,8 @@ The useful seams are deliberately smaller than the list of implementation files:
    - A concurrent second `Daemon::stop` returns at once without waiting for the first.
    - Every lib unit test that stops a daemon or engine holds `crate::sync::measurement_test_lock()` as
      its first statement, never inside a helper; the lock is not reentrant.
-   - As the fork's stop (engine.ts:291, :294), `Daemon::stop` stops the pinned opener and joins the housekeeping
-     timer before the clients and the engine. An opener pass still waiting on the builder's `ensure` is never
+   - `Daemon::stop` stops the pinned opener, then joins the housekeeping timer, before the clients and the engine.
+     The fork stops both too, in the other order (engine.ts:291 the timer, :294 the opener). An opener pass still waiting on the builder's `ensure` is never
      joined; its open then finds the table closed and `Engine::open_pinned` releases the builder's hold
      (server-project-pinned; the order is Orc #11707, which moved this from sync-pinned-open to the server lane).
 
