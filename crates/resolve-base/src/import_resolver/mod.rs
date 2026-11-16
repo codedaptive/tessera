@@ -84,6 +84,8 @@ mod is_js_family_file_tests;
 #[cfg(test)]
 mod is_js_path_specifier_tests;
 #[cfg(test)]
+mod is_python_from_import_module_tests;
+#[cfg(test)]
 mod local_export_aliases_tests;
 #[cfg(test)]
 mod module_refs_tests;

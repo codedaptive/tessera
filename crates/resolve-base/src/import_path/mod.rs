@@ -35,9 +35,9 @@ pub use python_module_index::PythonModuleIndex;
 pub use resolve_import_path::resolve_import_path;
 pub use resolve_python_module::resolve_python_module;
 #[cfg(test)]
-mod python_module_contract_tests;
-#[cfg(test)]
 mod cpp_contract_tests;
+#[cfg(test)]
+mod build_python_module_index_tests;
 #[cfg(test)]
 mod built_sources_of_tests;
 #[cfg(test)]
@@ -53,7 +53,15 @@ mod indexed_target_tests;
 #[cfg(test)]
 mod is_external_import_tests;
 #[cfg(test)]
+mod is_within_dir_tests;
+#[cfg(test)]
 mod own_config_candidates_tests;
+#[cfg(test)]
+mod python_module_at_tests;
+#[cfg(test)]
+mod python_module_under_tests;
+#[cfg(test)]
+mod python_root_heads_tests;
 #[cfg(test)]
 mod resolve_aliased_import_tests;
 #[cfg(test)]
@@ -62,6 +70,8 @@ mod resolve_cpp_include_path_tests;
 mod resolve_from_own_config_tests;
 #[cfg(test)]
 mod resolve_import_path_tests;
+#[cfg(test)]
+mod resolve_python_module_tests;
 #[cfg(test)]
 mod resolve_relative_import_tests;
 #[cfg(test)]

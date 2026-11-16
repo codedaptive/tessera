@@ -35,3 +35,9 @@ fn c_and_cpp_try_a_header_first() {
     assert_eq!(extensions_for(Language::C)[0], ".h");
     assert_eq!(extensions_for(Language::Cpp)[0], ".h");
 }
+
+#[test]
+fn zut_python_extensions() {
+    // import-resolver.ts:73
+    assert_eq!(extensions_for(Language::Python), &[".py", "/__init__.py"]);
+}
