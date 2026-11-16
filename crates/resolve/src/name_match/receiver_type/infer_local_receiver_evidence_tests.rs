@@ -125,7 +125,7 @@ fn zut_js_evidence_stops_at_the_enclosing_function() {
     assert_eq!(infer_local_receiver_evidence("x", &r, &ctx), None);
 }
 
-// Fork name-matcher.ts:23592: JavaScript line.length counts UTF-16 units, not UTF-8 bytes.
+// Fork name-matcher.ts:23621: JavaScript line.length counts UTF-16 units, not UTF-8 bytes.
 #[test]
 fn zut_js_evidence_reads_long_utf8_lines_under_the_utf16_limit() {
     let mut ctx = MemoryContext::default();
@@ -134,7 +134,7 @@ fn zut_js_evidence_reads_long_utf8_lines_under_the_utf16_limit() {
     assert_eq!(infer_local_receiver_evidence("x", &r, &ctx), Some(("Pool".into(), 1)));
 }
 
-// Fork name-matcher.ts:23592: a line over 10,000 UTF-16 units is skipped.
+// Fork name-matcher.ts:23621: a line over 10,000 UTF-16 units is skipped.
 #[test]
 fn zut_js_evidence_skips_long_utf16_lines() {
     let mut ctx = MemoryContext::default();

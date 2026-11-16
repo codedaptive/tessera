@@ -11,7 +11,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
 /// Skip lines over 10,000 units to bound regex work on generated statements. Rust and the JS family count UTF-16
-/// units, matching the fork's source strings (`line.length`, name-matcher.ts:23592); Swift counts bytes.
+/// units, matching the fork's source strings (`line.length`, name-matcher.ts:23621); Swift counts bytes.
 const MAX_LINE: usize = 10_000;
 
 /// Swift, Rust, TypeScript, JavaScript, TSX and JSX (fork `inferLocalReceiverType`); other languages answer `None`.
