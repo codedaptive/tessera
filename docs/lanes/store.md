@@ -117,6 +117,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `file_by_path`, `all_files`, `file_hashes`;
   - `metadata(key)`;
   - `is_name_segment_vocab_empty() -> bool`: a reader may ask; a missing table is empty;
+  - `name_segment_vocab_after(after, limit) -> Vec<(segment, name)>` (S-167): at most `limit` vocab rows after the
+    `(segment, name)` pair `after` (`None` starts), in `(segment, name)` order, paged by key (`segment > a OR (segment
+    = a AND name > b)`; an empty page is the end). No join to nodes, so stale rows are kept, as the fork counts them; a
+    reader may ask; a missing table is empty. Also the trait `SegmentVocabReads` (below);
   - `node_catalog_after(after_row_id, limit)`: at most `limit` nodes with a row id above `after_row_id`, in row id
     order (the order nodes were first stored), each as a `CatalogNode` (row id, id, name, qualified name, kind,
     language, file path; no other column read). A keyset seek on SQLite's `rowid`: start at 0, pass each page's last
@@ -152,7 +156,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     nodes by name, the edges into them, their source nodes.
 - The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
   (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the seven part traits `NodeReads`, `EdgeReads`,
-  `FileReads`, `ReferenceReads`, `CountReads`, `CatalogReads` and `StatsReads`; and `LayerId` (a layer named by its database file). Each method
+  `FileReads`, `ReferenceReads`, `CountReads`, `CatalogReads` and `StatsReads`; and `LayerId` (a layer named by its database file). `SegmentVocabReads`
+  (`name_segment_vocab_after`) is a read trait of its own, outside `IndexRead`, on `Store` and `LayeredStore`: generic
+  code over a single or layered store that reads the vocab bounds `IndexRead + SegmentVocabReads`. Each method
   has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
   are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
   inherent methods still win method lookup, so existing calls are unchanged.
@@ -169,9 +175,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   inherent on `Store` only.
 - The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
   OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
-  `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase`, sealed, implemented
-  by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
-  layers and hide what the overlay shadows, writes go to the overlay by key. `create` pins the base's content revision
+  `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase` (`IndexRead + SegmentVocabReads`), sealed,
+  implemented by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
+  layers and hide what the overlay shadows, writes go to the overlay by key. The segment vocab is the union of base and overlay rows, each pair once, in
+  `(segment, name)` order, with nothing shadowed (S-167: it has no file key); the pin is checked first, as for every
+  layered read. `create` pins the base's content revision
   and refuses an existing path (`LayerExists`); a read before `pin_base` on a moved base is `StaleLayer`. Layered row ids
   are `depth << 40 | rowid`. Where it answers differently from one full store (S-138, named limits): a reference
   deleted by key and re-added with the same key answers at the base row's position; a synthetic node id written at two
@@ -297,14 +305,15 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
   - `segment_vocab/`: the `name_segment_vocab` rows, written with each segmentable node (`insert_name_segments`, from
     `insert_nodes`, with `name-segments`' `split_identifier_segments`; `is_segmentable_kind`); `clear_name_segment_vocab`,
-    `prune_name_segment_vocab`, `is_name_segment_vocab_empty` and `heal_segment_vocab_if_empty`
+    `prune_name_segment_vocab`, `is_name_segment_vocab_empty`, `name_segment_vocab_after` and `heal_segment_vocab_if_empty`
     (`segmentable_names_after` pages its rebuild);
   - `layered/`: the read and write APIs' traits (one file each, `index_read.rs` and `index_write.rs` for the two
     composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
-    `store_index_layer.rs`), `LayerId`;
+    `store_index_layer.rs`), `LayerId`, and `SegmentVocabReads` (`segment_vocab_reads.rs`,
+    `store_segment_vocab_reads.rs`);
   - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `base_pin`, `pin_base`,
     `clear_overlay`), `OverlayBase`, `ShadowedReads` (what the overlay hides), the merged reads and writes
-    (`layered_*_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
+    (`layered_*_reads.rs`, among them `layered_segment_vocab_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
     `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;

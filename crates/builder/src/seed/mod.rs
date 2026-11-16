@@ -101,10 +101,6 @@ mod remove_staged_tests;
 #[cfg(test)]
 mod seed_error_display_tests;
 #[cfg(test)]
-mod seed_from_sibling_tests;
-#[cfg(test)]
-mod sibling_indexes_tests;
-#[cfg(test)]
 mod stamp_seed_nonce_tests;
 #[cfg(test)]
 mod take_writer_lock_tests;

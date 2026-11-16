@@ -3,7 +3,7 @@
 use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use repo_state::{git::temp_dir, GitWorktreeEntry, SiblingIndex};
 use store::{location::database_path, Store};
-use super::sibling_indexes;
+use ::builder::seed::sibling_indexes;
 
 #[test]
 fn rit_s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexed() {
