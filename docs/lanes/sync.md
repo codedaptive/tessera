@@ -379,7 +379,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 ## Framework wiring (sync-frameworks-wiring, S-62, S-77)
 
 - **Per file.** `extract_one_with` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's
-  `extract_language_source_with` (kernel or markup route, Swift/Rust/C/C++ walker fallback, stopped by the run's
+  `extract_language_source_with` (kernel or markup route, Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau walker fallback, stopped by the run's
   `ExtractCancel`), then `append_frameworks`, which
   runs resolve's `extract_frameworks` for the detected frameworks in registry order and appends their nodes and
   references (`framework_reference`). A language error returns before any framework runs (fork `4fdda779`,
