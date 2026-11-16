@@ -61,6 +61,7 @@ mod fuzzy_matching;
 mod interface_fixture;
 mod interface_override_edges;
 mod js_self_target;
+mod js_typed_receivers_fo6d;
 mod member_chains;
 mod named_re_exports;
 mod objc_messages;
