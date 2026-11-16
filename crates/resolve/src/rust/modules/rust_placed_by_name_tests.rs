@@ -33,6 +33,12 @@ fn zut_inline_parent_modules_place_their_child() {
     assert!(placed(&[("src/main.rs", "mod components { pub mod home; }"), ("src/components/home.rs", "")], "src/components/home.rs"));
 }
 
+// fork 4fdda779 name-matcher.ts:10228-10240
+#[test]
+fn zut_a_top_level_mod_does_not_place_a_file_under_an_inline_modules_directory() {
+    assert!(!placed(&[("src/lib.rs", "mod home;"), ("src/components/home.rs", "")], "src/components/home.rs"));
+}
+
 // fork 4fdda779 name-matcher.ts:10219-10240,9853-9855
 #[test]
 fn zut_undeclared_and_path_only_files_are_not_placed_by_name() {

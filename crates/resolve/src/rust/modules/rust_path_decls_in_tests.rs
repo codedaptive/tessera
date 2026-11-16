@@ -5,8 +5,8 @@ use crate::rust::{RustCx, RustMemo};
 
 fn decls(file: &str, text: &str) -> Vec<RustPathDecl> {
     let mut ctx = MemoryContext::default();
-    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n");
-    ctx.add_disk_file(file, text);
+    ctx.add_file("Cargo.toml", "[package]\nname = \"app\"\n");
+    ctx.add_file(file, text);
     let memo = RustMemo::default();
     rust_path_decls_in(file, RustCx { ctx: &ctx, memo: &memo }).as_ref().clone()
 }
@@ -35,6 +35,28 @@ fn zut_cfg_attr_is_unknown_but_plain_path_wins() {
     let both = decls("src/lib.rs", "#[cfg_attr(a, path = \"a.rs\")]\n#[path = \"b.rs\"]\nmod m;");
     assert_eq!(both.len(), 1);
     assert_eq!(both[0].target.as_deref(), Some("src/b.rs"));
+}
+
+// fork 4fdda779 name-matcher.ts:10133-10140
+#[test]
+fn zut_farthest_plain_path_wins_over_cfg_attr_and_nearer_plain() {
+    for text in [
+        "#[path = \"a.rs\"]\n#[cfg_attr(x, path = \"c.rs\")]\nmod m;",
+        "#[path = \"a.rs\"]\n#[path = \"b.rs\"]\nmod m;",
+    ] {
+        let found = decls("src/lib.rs", text);
+        assert_eq!(found.len(), 1, "{text}");
+        assert_eq!(found[0].target.as_deref(), Some("src/a.rs"), "{text}");
+    }
+}
+
+// fork 4fdda779 name-matcher.ts:10131
+#[test]
+fn zut_a_mod_inside_a_comment_is_no_declaration() {
+    let found = decls("src/lib.rs", "#[path = \"x.rs\"] /* mod y; */ mod x;");
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].name, "x");
+    assert_eq!(found[0].target.as_deref(), Some("src/x.rs"));
 }
 
 // fork 4fdda779 name-matcher.ts:10154-10158

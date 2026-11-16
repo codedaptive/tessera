@@ -4,7 +4,7 @@ use crate::rust::RustCx;
 use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
-// fork 4fdda779 name-matcher.ts:10404-10420,10431-10434
+// fork 4fdda779 name-matcher.ts:10404-10420,10436-10438
 #[test]
 fn zut_r18_path_submodule_requires_one_existing_unconditional_target() {
     let mut ctx = ::resolve_base::context::MemoryContext::default();

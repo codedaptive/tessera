@@ -19,7 +19,8 @@ const MAX_DEPTH: usize = 8;
 /// is the file it names when `m`'s declarations of it all name that one existing file, whatever else loads the file
 /// too (a helper several tests load is each test's); else inline (`mod name { … }`), else `<name>.rs` or
 /// `<name>/mod.rs` in its directory, else one it passes on under that name (dioxus's `pub use dioxus_hooks as
-/// hooks;`). `None` for a `#[path]` one a `cfg_attr` sets or whose file is missing, as for one with no file.
+/// hooks;`). `None` for a `#[path]` one a `cfg_attr` sets, whose file is missing or that names several files, as for
+/// one with no file.
 pub(crate) fn rust_submodule(m: &RustModule, name: &str, cx: RustCx, depth: usize) -> Option<RustModule> {
     let dir = rust_join(&m.dir, name);
     let layout = rust_uses_of(&m.file, cx);
@@ -49,7 +50,7 @@ pub(crate) fn rust_submodule(m: &RustModule, name: &str, cx: RustCx, depth: usiz
 
 /// The file the `#[path]` declarations of `name` in `m`'s own block load, when they load exactly one existing file.
 /// Several distinct files (tokio's `process::imp` is `unix/mod.rs` or `windows.rs` by cfg) give `None`: the fork's
-/// cfg choices that keep each alternative (rustCfgChoice :10431-10434, rustCfgChoiceItems) are not ported.
+/// cfg choices that keep each alternative (rustCfgChoice :10436-10438, rustCfgChoiceItems :10565) are not ported.
 fn path_submodule(m: &RustModule, name: &str, cx: RustCx) -> Option<RustModule> {
     let blocks = &rust_uses_of(&m.file, cx).blocks;
     let mut files = BTreeSet::new();

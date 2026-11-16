@@ -7,7 +7,8 @@ use super::rust_parent_dir::rust_parent_dir;
 use crate::rust::uses::{rust_uses_of, RustModBlock};
 use crate::rust::RustCx;
 
-/// How many directories above a file's own the walk looks for an owner whose inline modules lead down to it.
+/// How many directories the walk tries for an owner whose inline modules lead down to the file: the file's own (a
+/// `mod.rs`'s parent), then each one above.
 const OWNER_LEVELS: usize = 4;
 
 /// The last segment of a `/`-separated path.
