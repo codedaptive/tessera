@@ -64,6 +64,9 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `open_indexed_project()`: `project/open_indexed_project.rs`. The opener the server's table is given.
 - `with_indexed_project()`: `project/with_indexed_project.rs`. Reaches the concrete `IndexedProject` from a handle.
 - `IndexStat`, `stat_index()`: `project/index_stat.rs`, `project/stat_index.rs`. Stat of the index files.
+- `SegmentMatch`, `IndexedProject::segment_matches()`: `project/segment_match.rs`,
+  `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
+  store with its representative definition, up to a limit.
 
 **Graph** (`graph/`)
 
@@ -237,7 +240,7 @@ come with tools-explore.
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
 | `handlers/status/` | `codegraph_status`: facts, the changes since the index (measured by sync), rendering. |
 | `handlers/symbols/` | `find_all_symbols` and the did-you-mean and aggregation notes; shared neighbour and node-list text. |
-| `project/` | `IndexedProject`, its opener, the handle downcast, and index stat. |
+| `project/` | `IndexedProject`, its opener, the handle downcast, index stat, and verified segment matches (`SegmentMatch`). |
 | `registry/` | `tool_registry`, `ProjectTool`, `ExploreTool`, index-root and refusal text. |
 | `search/corpus/` | The search sidecar: `SearchReader` and `SearchWriter`. |
 | `search/paths/`, `query/`, `scoring/`, `segments/` | Path, query, node-scoring and identifier-segment functions. |
