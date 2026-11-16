@@ -23,6 +23,7 @@
 mod blast_changed_files;
 mod blast_repo;
 mod blast_store_over;
+mod copybook_rits;
 mod deprioritize_config;
 mod deprioritize_fixture;
 mod fts5_oracle_corpus;
