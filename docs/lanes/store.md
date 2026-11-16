@@ -441,7 +441,7 @@ moves, with CPU time as a check.
 
 | Write of the whole graph | instructions | CPU | wall |
 |---|---|---|---|
-| 1 file per batch (a sync; cold builds before 2026-11-15) | 479 G | 79.0 s | 113 s |
+| 1 file per batch (a sync; init and index before 2026-11-15) | 479 G | 79.0 s | 113 s |
 | 10 files per batch | 447 G | 76.1 s | 99 s |
 | 50 files per batch | 323 G | 51.9 s | 61 s |
 | 200 files per batch | 241 G | 37.9 s | 40 s |
