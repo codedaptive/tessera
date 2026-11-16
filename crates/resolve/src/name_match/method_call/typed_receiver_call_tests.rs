@@ -159,7 +159,8 @@ fn zut_js_undeclared_capitalized_type_is_authoritative() {
     assert_eq!(js_typed("let x: ExternalService;\nx.missing();", "missing", vec![]), Some(None));
 }
 
-// Fork name-matcher.ts:24834,24868-24896: array evidence is ignored, while a declared missing type stays open.
+// Fork name-matcher.ts:24736-24749,24834: the port treats a bracketed type as no evidence (the fork reads it as its
+// element or indexed type), and a declared type without the method stays open.
 #[test]
 fn zut_js_array_and_declared_missing_type_leave_fallback_open() {
     let member = node("go", NodeKind::Method, "go", "Item::go", "defs.ts", Language::Typescript, 2);
@@ -167,4 +168,29 @@ fn zut_js_array_and_declared_missing_type_leave_fallback_open() {
     assert_eq!(js_typed("let x: Item;\nx.go();", "go", vec![member.clone()]), Some(Some(("go".into(), 0.9, ResolvedBy::InstanceMethod))));
     assert_eq!(js_typed("let x: Item[];\nx.go();", "go", vec![member]), None);
     assert_eq!(js_typed("let x: Item;\nx.missing();", "missing", vec![class]), None);
+}
+
+fn js_imported(import: &str) -> Option<Option<(String, f64, ResolvedBy)>> {
+    let member = node("info", NodeKind::Method, "info", "Logger::info", "logger.ts", Language::Typescript, 2);
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("use.ts", &format!("import {{ Logger }} from '{import}';\nconst x = new Logger();\nx.info();"));
+    ctx.add_node(member);
+    let r = uref("caller", "x.info", EdgeKind::Calls.into(), "use.ts", Language::Typescript, 3);
+    typed_receiver_call("x", "info", &r, &ctx, &SwiftMemo::default(), None)
+        .map(|answer| answer.map(|m| (m.target_node_id, m.confidence, m.resolved_by)))
+}
+
+// Fork name-matcher.ts:24793-24817 (tsOutsideTypeDeclaration :30952): a type imported from a package is not the
+// project's namesake, so the typed step gives no evidence.
+#[test]
+fn zut_js_type_imported_from_a_package_is_no_evidence() {
+    assert_eq!(js_imported("pino"), None);
+}
+
+// Fork name-matcher.ts:24793-24817 (tsImportedTypeFile :21300): a relative or rooted import is a project file.
+#[test]
+fn zut_js_type_imported_from_a_project_path_is_typed() {
+    for import in ["./logger", "/OrbitControls.js"] {
+        assert_eq!(js_imported(import), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))), "{import}");
+    }
 }

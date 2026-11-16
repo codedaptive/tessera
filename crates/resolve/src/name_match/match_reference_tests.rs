@@ -355,7 +355,7 @@ fn zut_js_match_receiver_routes_typed_calls_to_instance_methods() {
 // Fork name-matcher.ts:24479,24834: a browser host global the file uses only as a receiver calls the browser's
 // object, never a project class of the same name, while a typed local in the same file reaches its type's method.
 #[test]
-fn zut_js_host_global_does_not_take_a_stray_annotation() {
+fn zut_js_host_global_called_only_as_receiver_takes_no_project_class() {
     use ::resolve_base::context::MemoryContext;
     let mut ctx = MemoryContext::default();
     ctx.add_file("use.ts", "let router: Router;\nrouter.back();\nhistory.back();");
@@ -367,4 +367,18 @@ fn zut_js_host_global_does_not_take_a_stray_annotation() {
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
     assert_eq!(run("router.back", 2), Some(("back".into(), ResolvedBy::InstanceMethod, 0.9)));
     assert_eq!(run("history.back", 3), None);
+}
+
+// Fork name-matcher.ts:4387-4406 counts `history:` as binding the name, so :24479 does not fire; the annotation types
+// it (:22781) and its type's method answers (:24834).
+#[test]
+fn zut_js_host_global_name_the_file_declares_is_typed() {
+    use ::resolve_base::context::MemoryContext;
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("use.ts", "let router: Router;\nhistory: Router;\nhistory.back();");
+    ctx.add_node(method("back", "back", "Router::back", "router.ts", Language::Typescript, 2));
+    let got = match_reference(&call("history.back", "use.ts", Language::Typescript, 3), &ctx,
+        &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+        .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
+    assert_eq!(got, Some(("back".into(), ResolvedBy::InstanceMethod, 0.9)));
 }
