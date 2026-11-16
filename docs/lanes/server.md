@@ -58,8 +58,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
-  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
-  passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `tessera prompt-hook` to it
+  (`run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
   `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
   vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
 - `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project list|pin|unpin|remove`
