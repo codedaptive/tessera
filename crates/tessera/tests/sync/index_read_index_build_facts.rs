@@ -1,6 +1,6 @@
 mod integration {
-    use super::super::{read_index_build_facts, IndexBuildFacts, IndexState, INDEX_STATE_KEY};
-    use crate::git_state::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
+    use ::index::{read_index_build_facts, IndexBuildFacts, IndexState, INDEX_STATE_KEY};
+    use ::index::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
     use ::repo_state::git::temp_dir;
     use ::shared::{FileRecord, Language};
     use ::store::{Store, StoreBatch};

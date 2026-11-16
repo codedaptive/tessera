@@ -4,10 +4,10 @@ use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
-use crate::build_project_index;
-use crate::discard_project_index;
-use crate::sync_project_index;
-use crate::IndexOptions;
+use ::index::build_project_index;
+use ::index::discard_project_index;
+use ::index::sync_project_index;
+use ::index::IndexOptions;
 use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
