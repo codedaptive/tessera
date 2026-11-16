@@ -1,0 +1,11 @@
+file	init.luau	modules/typed-remote/init.luau	1	194
+type_alias	Signal<T...>	Signal<T...>	3	8
+type_alias	PlayerSignal<T...>	PlayerSignal<T...>	10	15
+type_alias	Event<T... = ()>	Event<T... = ()>	26	32
+type_alias	UnreliableEvent<T... = ()>	UnreliableEvent<T... = ()>	43	43
+type_alias	Function<T... = (), R... = ()>	Function<T... = (), R... = ()>	51	54
+type_alias	CreatorFn<T>	CreatorFn<T>	56	56
+method	parent	TypedRemote::parent	120	132
+method	func	TypedRemote::func	140	151
+method	event	TypedRemote::event	159	170
+method	unreliableEvent	TypedRemote::unreliableEvent	178	189

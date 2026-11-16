@@ -1,0 +1,17 @@
+file	init.luau	modules/silo/init.luau	1	339
+type_alias	State<S>	State<S>	10	10
+type_alias	Modifier<S>	Modifier<S>	17	17
+type_alias	Action<A>	Action<A>	28	31
+type_alias	Silo<S, A>	Silo<S, A>	33	41
+import	TableWatcher	TableWatcher	43	43
+variable	TableWatcher	TableWatcher	43	43
+import	Util	Util	44	44
+variable	Util	Util	44	44
+variable	Silo	Silo	51	51
+method	new	Silo::new	86	119
+method	combine	Silo::combine	126	168
+method	GetState	Silo::GetState	177	182
+method	Dispatch	Silo::Dispatch	191	218
+method	Subscribe	Silo::Subscribe	235	256
+method	Watch	Silo::Watch	276	292
+method	ResetToDefaultState	Silo::ResetToDefaultState	315	333
