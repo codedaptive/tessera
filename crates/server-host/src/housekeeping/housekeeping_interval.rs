@@ -1,5 +1,5 @@
 //! The housekeeping interval and the environment variable that sets it (fork 4fdda779 teardown.ts:131, :154,
-//! :157-168).
+//! :162-168).
 
 use std::time::Duration;
 

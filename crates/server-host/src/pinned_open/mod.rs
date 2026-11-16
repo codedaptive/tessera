@@ -1,11 +1,11 @@
 //! The machine server's opener of pinned projects: a pinned database stays open and current (fork 4fdda779
 //! pinned-open.ts:1-174).
 //!
-//! `codegraph project pin` only writes the project registry (`builder::registry`, flag `PROJECT_FLAG_PINNED`);
+//! `tessera project pin` only writes the project registry (`builder::registry`, flag `PROJECT_FLAG_PINNED`);
 //! nothing tells the server. The idle release honours the pin (a pinned project is never idle-released, through
 //! `root_is_pinned`), but a project nobody has called yet is not open in the server, so after a restart a pinned
 //! standing worktree would be neither open nor watched until its first tool call. The opener closes that gap by
-//! reading the registry: once at the machine server's start (`Daemon::start`), and again after every housekeeping
+//! reading the registry: once at the machine server's start (`Daemon::start`, with a builder), and again after every housekeeping
 //! pass, so a pin made while the server runs needs no control request: it is picked up by the first pass that
 //! starts after the pass in flight, if any, has finished, which is at a housekeeping tick after that. A pass has no
 //! time bound (each open waits on the builder), and a call to `pass` while one runs waits for that pass instead of

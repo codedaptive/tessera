@@ -88,7 +88,7 @@ impl Daemon {
             )
         });
         // Read here from the process env, once per server, not from a `ServeEnv` field as the server's other
-        // settings are: the process launcher that fills `ServeEnv` (cli-host) is outside this change.
+        // settings are: `ServeEnv::from_process` (cli-support) does not read it.
         let every = housekeeping_interval(std::env::var(HOUSEKEEPING_INTERVAL_ENV).ok().as_deref());
         let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
         let stopping = Arc::new(AtomicBool::new(false));
