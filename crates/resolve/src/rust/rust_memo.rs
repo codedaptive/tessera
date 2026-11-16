@@ -34,7 +34,8 @@ pub struct RustMemo {
     pub(crate) item_ids: Memo<Option<Arc<Vec<String>>>>,
     /// Per file, module and path: the id of the item a path names.
     pub(crate) path_targets: Memo<Option<String>>,
-    /// Per file: its own `#[path = "…"] mod name;` declarations.
+    /// Per file: its own `#[path = "…"] mod name;` declarations. This and the next three fields are the fork's
+    /// `RUST_PATH_DECLS`, `RUST_PATH_LOADS`, `RUST_PATH_LOADERS` and `RUST_FILES_BY_DIR` (name-matcher.ts:10100-10103).
     pub(crate) path_decls: Memo<Arc<Vec<RustPathDecl>>>,
     /// Each file a project `#[path]` loads → the declarations that load it, under the key `""`.
     pub(crate) path_loads: Memo<Arc<HashMap<String, Vec<RustPathDecl>>>>,

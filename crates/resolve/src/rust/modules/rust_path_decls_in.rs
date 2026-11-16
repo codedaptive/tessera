@@ -35,7 +35,7 @@ fn patterns() -> &'static Patterns {
     })
 }
 
-/// How many braces are open at `at` in blanked `code`.
+/// How many braces are open at `at` in blanked `code` (fork 4fdda779 `rustBraceDepth`, name-matcher.ts:10164-10173).
 fn rust_brace_depth(code: &str, at: usize) -> usize {
     code.as_bytes()[..at].iter().fold(0, |depth, &c| match c {
         b'{' => depth + 1,
