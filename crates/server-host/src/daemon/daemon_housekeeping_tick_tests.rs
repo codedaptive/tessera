@@ -1,35 +1,31 @@
-use super::daemon_start_tests::engine;
-use super::{Daemon, ServerPaths};
-use ::shared::test_repo::TempDir;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
-
-#[test]
-fn zut_a_tick_runs_the_housekeeping_pass_until_stop_begins() {
-    let _measurements = ::repo_state::measurement_test_lock();
-    let tmp = TempDir::new("housekeeping-tick");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
-    let mut daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
-    let passes = Arc::new(AtomicUsize::new(0));
-    let counted = passes.clone();
-    daemon.housekeeping.pass = Arc::new(move || {
-        counted.fetch_add(1, Ordering::SeqCst);
-    });
-    daemon.housekeeping_tick();
-    assert_eq!(passes.load(Ordering::SeqCst), 1);
-    daemon.stop();
-    daemon.housekeeping_tick();
-    assert_eq!(passes.load(Ordering::SeqCst), 1);
-}
-
 mod integration {
+    use super::super::daemon_start_tests::engine;
     use super::super::{Daemon, ServerPaths};
     use crate::engine::Engine;
     use ::server_core::projects::{open_fake_project, OpenProjects};
     use ::server_core::protocol::ToolRegistry;
     use ::shared::test_repo::TempDir;
     use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
+
+    #[test]
+    fn zit_a_tick_runs_the_housekeeping_pass_until_stop_begins() {
+        let _measurements = ::repo_state::measurement_test_lock();
+        let tmp = TempDir::new("housekeeping-tick");
+        let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+        let mut daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
+        let passes = Arc::new(AtomicUsize::new(0));
+        let counted = passes.clone();
+        daemon.housekeeping.pass = Arc::new(move || {
+            counted.fetch_add(1, Ordering::SeqCst);
+        });
+        daemon.housekeeping_tick();
+        assert_eq!(passes.load(Ordering::SeqCst), 1);
+        daemon.stop();
+        daemon.housekeeping_tick();
+        assert_eq!(passes.load(Ordering::SeqCst), 1);
+    }
 
     #[test]
     fn zit_a_tick_releases_each_held_root_whose_directory_or_index_is_gone() {
