@@ -5,7 +5,7 @@ use std::io::Read;
 
 use crate::disk::path_within_root;
 
-use super::go_package_clause::go_package_clause;
+use shared::go_package_clause;
 use super::go_package_reader::GoPackageReader;
 
 /// Enough of a file to get past any license header and build tags.

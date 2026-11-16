@@ -35,7 +35,8 @@ fn rit_loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
 }
 
 #[test]
-fn rit_live_segments_follow_each_committed_add_and_delete() {
+fn rit_segment_vocab_follows_each_add_and_keeps_deleted_names() {
+    // Fork queries.ts:1174-1233: vocabulary survives node deletion until pruning.
     let index = RankIndex::new(
         "catalog-live-segments",
         &[node("p", "ParseConfig", "a.rs")],
@@ -43,20 +44,20 @@ fn rit_live_segments_follow_each_committed_add_and_delete() {
     );
     let mut catalog = NodeCatalog::default();
     catalog.refresh(&index.store).unwrap();
-    assert!(catalog.live_segments.contains_key("parse"));
+    assert!(catalog.segment_vocab.contains_key("parse"));
     index.write_more(&[node("w", "WidgetFactory", "b.rs")]);
     catalog.refresh(&index.store).unwrap();
     assert_eq!(
-        catalog.live_segments["factory"],
+        catalog.segment_vocab["factory"],
         vec!["WidgetFactory".to_string()]
     );
     let writer = Store::open_writer(&index.dir.join("tessera.db")).unwrap();
     assert_eq!(writer.delete_file_rows("a.rs").unwrap(), 1);
     writer.close().unwrap();
     catalog.refresh(&index.store).unwrap();
-    assert!(!catalog.live_segments.contains_key("parse"));
+    assert_eq!(catalog.segment_vocab["parse"], vec!["ParseConfig".to_string()]);
     assert_eq!(
-        catalog.live_segments["widget"],
+        catalog.segment_vocab["widget"],
         vec!["WidgetFactory".to_string()]
     );
 }

@@ -23,7 +23,9 @@ pub mod fts_candidates;
 mod fuzzy_candidates;
 pub mod like_candidates;
 mod node_catalog;
+#[cfg(test)]
 mod build_live_name_segments;
+mod load_segment_vocab;
 mod node_catalog_segment_seed_names;
 mod node_catalog_segment_candidate_names;
 mod node_catalog_has_lower_name;
@@ -114,6 +116,8 @@ mod search_options_default_tests;
 mod search_results_json_tests;
 #[cfg(test)]
 mod build_live_name_segments_tests;
+#[cfg(test)]
+mod load_segment_vocab_tests;
 #[cfg(test)]
 mod node_catalog_has_lower_name_tests;
 #[cfg(test)]

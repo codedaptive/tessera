@@ -1,6 +1,6 @@
 //! `go_package_clause`: symbol-lookup-go-packages.test.ts `goPackageClause`.
 
-use crate::graph::go_package::go_package_clause;
+use crate::go_package_clause;
 
 #[test]
 fn reads_the_clause_past_comments_and_build_constraints() {
