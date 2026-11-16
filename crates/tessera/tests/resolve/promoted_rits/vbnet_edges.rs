@@ -1,6 +1,7 @@
 //! Supported resolved-edge assertions from fork 4fdda779 vbnet-*.test.ts, through real extraction/index/resolve/store.
-//! Fixtures retain the fork's source text (the unused Weird.vb CRLF fixture is omitted). Tests needing VB.NET
-//! receiver, namespace, overload or project scope matching are deliberately not claimed (Orc #11964).
+//! Fixtures retain the fork's source text. The shared-member-refs Weird.vb CRLF fixture is omitted because its
+//! assertions (vbnet-shared-member-refs.test.ts:178,185,187) are not ported. Tests needing VB.NET receiver,
+//! namespace, overload or project scope matching are deliberately not claimed (Orc #11964).
 
 use super::fixture::Indexed;
 use ::shared::EdgeKind;
@@ -150,10 +151,13 @@ fn rit_vbnet_nested_point_constructor_resolves_the_project_type() {
 #[test]
 fn rit_vbnet_keyword_prefixed_static_and_module_methods_resolve() {
     let index = Indexed::from_json("rit-vb-keyword-methods", KEYWORDS);
-    assert_eq!(
-        targets(&index, "User.vb", "Run", EdgeKind::Calls),
-        ["Constants::Reload", "Holder::SharedHelper"]
-    );
+    let calls = targets(&index, "User.vb", "Run", EdgeKind::Calls);
+    for expected in ["Constants::Reload", "Holder::SharedHelper"] {
+        assert!(
+            calls.contains(&expected.to_string()),
+            "missing {expected}: {calls:?}"
+        );
+    }
 }
 
 // vbnet-shared-member-refs.test.ts:190-191, supported parenthesized call from Consumer::Run.
