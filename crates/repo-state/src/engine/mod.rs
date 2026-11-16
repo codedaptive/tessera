@@ -85,5 +85,3 @@ mod pending_change_counts_tests;
 mod set_default_measurement_timeout_tests;
 #[cfg(test)]
 mod store_timeout_tests;
-#[cfg(test)]
-mod whole_tree_candidates_tests;

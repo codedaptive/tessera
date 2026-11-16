@@ -8,6 +8,7 @@ mod fake_tool;
 mod fixture;
 mod machine_server;
 mod serve_real_tools;
+mod server_core_nearest_index_root;
 
 use fake_tool::EchoTool;
 use fixture::{git, init_repo, TempDir};

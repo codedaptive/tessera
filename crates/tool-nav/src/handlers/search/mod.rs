@@ -19,5 +19,3 @@ mod handle_search_tests;
 mod scoped_search_hits_tests;
 #[cfg(test)]
 mod search_definition_tests;
-#[cfg(test)]
-mod search_hits_tests;

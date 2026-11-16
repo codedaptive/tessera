@@ -58,9 +58,10 @@ The useful seams are deliberately smaller than the list of implementation files:
   restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
-  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
-  passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
-  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`.
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `tessera prompt-hook` to it
+  (`run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
+  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
+  vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
 - `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project list|pin|unpin|remove`
   on the project registry of the state dir (fork `extension.ts` :35-72 and `worktree-lifecycle/cli.ts` at 4fdda779).
   `cli::run` dispatches `tessera project` to it (`run_project.rs`, with an empty directory when the working directory
@@ -378,8 +379,10 @@ These are responsibility mappings, not claims that every fork feature is registe
   `prompt-hook`'s gate counters (`prompt-hook-gate-<outcome>`).
 - **`prompt-hook` middle tier (S-150):** with an index to front-load, a prompt that has neither a structural keyword
   nor a verified code token gets nothing; the fork lists the symbols whose name segments match its prose words
-  (`getSegmentMatches`, `healSegmentVocabIfEmpty`). Restored by server-cli-prompt-hook-middle-tier once store's
-  `name_segment_vocab` and tools' segment matches land; its fork tests are ignored with that reason. A prose-only
+  (`getSegmentMatches`). The fork's `healSegmentVocabIfEmpty` is ported: the hook runs it for such a prompt under
+  `writer.pid` (mode `vocab-heal`), and answers false without waiting when another writer holds the lock. Restored
+  by server-cli-prompt-hook-middle-tier once tools' segment matches land; its fork tests are ignored with that
+  reason. A prose-only
   prompt at a workspace root with several indexed sub-projects still gets the fork's nudge. `isStructuralPrompt` is
   not ported (the hook never calls it). A panic the hook catches still prints Rust's panic message on stderr.
 - **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'

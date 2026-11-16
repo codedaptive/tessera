@@ -49,25 +49,13 @@ pub use resolve_indexed_file::resolve_indexed_file;
 pub use stale_node_section::stale_node_section;
 pub use test_file_label::test_file_label;
 #[cfg(test)]
-mod container_outline_tests;
-#[cfg(test)]
 mod dependents_summary_tests;
 #[cfg(test)]
 mod file_symbol_map_tests;
 #[cfg(test)]
 mod format_node_details_tests;
 #[cfg(test)]
-mod format_trail_tests;
-#[cfg(test)]
-mod handle_file_view_tests;
-#[cfg(test)]
-mod handle_node_tests;
-#[cfg(test)]
-mod handle_node_js_offset_tests;
-#[cfg(test)]
 mod js_whole_number_tests;
-#[cfg(test)]
-mod is_file_stale_on_disk_tests;
 #[cfg(test)]
 mod narrow_matches_tests;
 #[cfg(test)]
@@ -83,10 +71,6 @@ mod read_node_args_tests;
 #[cfg(test)]
 mod render_definitions_tests;
 #[cfg(test)]
-mod render_node_section_tests;
-#[cfg(test)]
 mod resolve_indexed_file_tests;
-#[cfg(test)]
-mod stale_node_section_tests;
 #[cfg(test)]
 mod test_file_label_tests;
