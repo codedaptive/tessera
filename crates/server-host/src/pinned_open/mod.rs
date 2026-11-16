@@ -21,10 +21,13 @@
 //! release closes it once it has been idle past CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS (re-run after each housekeeping
 //! pass, because no call arms it).
 
+mod flight;
 mod pinned_opener;
 mod pinned_opener_deps;
 mod pinned_opener_new;
+mod pinned_opener_note;
 mod pinned_opener_pass;
+mod pinned_opener_run;
 mod pinned_opener_stop;
 #[cfg(test)]
 mod pinned_opener_waiting;
@@ -37,9 +40,23 @@ pub use pinned_opener_deps::PinnedOpenerDeps;
 pub use pinned_roots_from_registry::pinned_roots_from_registry;
 pub use root_is_pinned::root_is_pinned;
 #[cfg(test)]
+mod flight_tests;
+#[cfg(test)]
+mod pinned_opener_deps_tests;
+#[cfg(test)]
+mod pinned_opener_new_tests;
+#[cfg(test)]
+mod pinned_opener_note_tests;
+#[cfg(test)]
 mod pinned_opener_pass_tests;
 #[cfg(test)]
+mod pinned_opener_run_tests;
+#[cfg(test)]
 mod pinned_opener_stop_tests;
+#[cfg(test)]
+mod pinned_opener_tests;
+#[cfg(test)]
+mod pinned_opener_waiting_tests;
 #[cfg(test)]
 mod pinned_roots_from_registry_tests;
 #[cfg(test)]

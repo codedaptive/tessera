@@ -1,10 +1,6 @@
-//! `PinnedOpener::pass` (fork 4fdda779 pinned-open.ts:103-157).
+//! `PinnedOpener::pass` (fork 4fdda779 pinned-open.ts:103-113).
 
-use super::reason_of::reason_of;
-use super::unopenable_reason::unopenable_reason;
 use super::PinnedOpener;
-use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::PoisonError;
 
@@ -30,43 +26,6 @@ impl PinnedOpener {
         drop(flight);
         let _end = PassEnd(self);
         self.run();
-    }
-
-    fn run(&self) {
-        let roots = self.deps.list_pinned().unwrap_or_default();
-        let pinned: HashSet<&PathBuf> = roots.iter().collect();
-        let mut last_logged = self.last_logged.lock().unwrap_or_else(PoisonError::into_inner);
-        last_logged.retain(|root, _| pinned.contains(root));
-        // One root at a time: after a restart every pinned root is opened, and each open queues a hold and a
-        // catch-up on the builder, which must not be flooded at once.
-        for root in &roots {
-            if self.stopped.load(Ordering::SeqCst) {
-                return;
-            }
-            if self.deps.is_open(root) {
-                last_logged.remove(root);
-                continue;
-            }
-            if let Some(skip) = unopenable_reason(root) {
-                self.note(&mut last_logged, root, format!("skipped: {skip}"));
-                continue;
-            }
-            match self.deps.open(root) {
-                Ok(()) => {
-                    last_logged.remove(root);
-                }
-                Err(err) => self.note(&mut last_logged, root, format!("not opened: {}", reason_of(&err))),
-            }
-        }
-    }
-
-    /// Logs `[CodeGraph MCP] Pinned project <root> <what>` unless that exact `what` was the root's last.
-    fn note(&self, last_logged: &mut HashMap<PathBuf, String>, root: &Path, what: String) {
-        if last_logged.get(root) == Some(&what) {
-            return;
-        }
-        self.deps.log(&format!("[CodeGraph MCP] Pinned project {} {what}", root.display()));
-        last_logged.insert(root.to_path_buf(), what);
     }
 }
 

@@ -1,5 +1,6 @@
 //! The pinned opener's state (fork 4fdda779 pinned-open.ts:79-91).
 
+use super::flight::Flight;
 use super::PinnedOpenerDeps;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -20,13 +21,4 @@ pub struct PinnedOpener {
     // reason logs at once. The entry is dropped when the root opens or stops being pinned, so a later failure of
     // the same root logs again. Only the running pass touches it.
     pub(super) last_logged: Mutex<HashMap<PathBuf, String>>,
-}
-
-/// Whether a pass runs, which pass it is, and how many callers wait for it.
-#[derive(Default)]
-pub(super) struct Flight {
-    pub(super) running: bool,
-    // Counts finished passes, so a waiter returns when the pass it waited for ends even if another starts at once.
-    pub(super) generation: u64,
-    pub(super) waiting: usize,
 }
