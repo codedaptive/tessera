@@ -2,6 +2,31 @@
 
 use super::resolve_extends_target::resolve_extends_target;
 use crate::test_support::disk_context;
+use crate::context::{MemoryContext, ResolutionContext};
+use ::shared::Node;
+
+struct RefusingExists(MemoryContext);
+
+impl ResolutionContext for RefusingExists {
+    fn get_nodes_in_file(&self, path: &str) -> Vec<Node> { self.0.get_nodes_in_file(path) }
+    fn get_nodes_by_name(&self, name: &str) -> Vec<Node> { self.0.get_nodes_by_name(name) }
+    fn get_nodes_by_qualified_name(&self, name: &str) -> Vec<Node> { self.0.get_nodes_by_qualified_name(name) }
+    fn get_node_by_id(&self, id: &str) -> Option<Node> { self.0.get_node_by_id(id) }
+    fn get_all_files(&self) -> Vec<String> { self.0.get_all_files() }
+    fn is_indexed_file(&self, path: &str) -> bool { self.0.is_indexed_file(path) }
+    fn read_file(&self, path: &str) -> Option<String> { self.0.read_file(path) }
+    fn file_exists(&self, _: &str) -> bool { false }
+    fn is_directory(&self, path: &str) -> bool { self.0.is_directory(path) }
+    fn list_directories(&self, path: &str) -> Vec<String> { self.0.list_directories(path) }
+    fn get_supertype_nodes(&self, id: &str) -> Vec<Node> { self.0.get_supertype_nodes(id) }
+    fn get_unresolved_supertype_names(&self, id: &str) -> Vec<String> { self.0.get_unresolved_supertype_names(id) }
+}
+
+#[test]
+fn zut_lexical_root_extends_uses_readable_target_when_exists_refuses() {
+    let c = RefusingExists(disk_context(&[("../base.json", "{}".into())]));
+    assert_eq!(resolve_extends_target(&c, "../base.json", "").as_deref(), Some("../base.json"));
+}
 
 fn ctx() -> crate::context::MemoryContext {
     disk_context(&[
