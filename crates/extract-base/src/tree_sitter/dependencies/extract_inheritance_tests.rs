@@ -3,6 +3,20 @@ use super::super::{
 };
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
+
+// 4fdda779 tree-sitter.ts:8236-8265: VB.NET's `Inherits` / `Implements` statements in the class body.
+#[test]
+fn zut_vbnet_inherits_and_implements_statements_link_the_class() {
+    let source = "Class C\n    Inherits Ns.Base\n    Implements IFoo, IBar(Of T)\nEnd Class\n";
+    let result = super::super::vbnet_test_support::extract_vbnet(source);
+    let refs: Vec<_> = result
+        .unresolved_references
+        .iter()
+        .map(|r| (r.reference_kind.as_str(), r.reference_name.as_str(), r.line))
+        .collect();
+    assert_eq!(refs, [("extends", "Base", 2), ("implements", "IFoo", 3), ("implements", "IBar", 3)]);
+}
+
 #[test]
 fn interface_generic_bases_preserve_paths_order_and_type_start_positions() {
     let result = extract_tree_sitter(

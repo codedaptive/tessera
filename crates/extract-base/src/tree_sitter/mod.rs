@@ -85,6 +85,7 @@ pub(crate) use declarations::swift_property_info;
 pub(crate) use docstring_for::docstring_for;
 pub(crate) use execution::rust_impl_type_name;
 pub(crate) use execution::{dart_misparsed_generic_call, dart_prev_named, dart_receiver_of, is_dart_type_name};
+pub use execution::strip_vb_type_args;
 pub(crate) use members_types::dart_type_alias_name;
 pub use members_types::C_CLASS_LIKE_SPECIFIERS;
 pub(crate) use extract_name::extract_name;
@@ -174,3 +175,5 @@ mod visit_node_tests;
 mod visit_parameter_defaults_tests;
 #[cfg(test)]
 mod walk_initializer_tests;
+#[cfg(test)]
+mod vbnet_test_support;

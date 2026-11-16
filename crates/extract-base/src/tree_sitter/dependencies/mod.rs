@@ -21,6 +21,7 @@ mod go_local_binding;
 mod go_ref_scope;
 mod instantiation_target;
 mod is_instantiation;
+mod is_vbnet_constructor_shaped_array_creation;
 mod normalize_fn_value;
 mod normalize_member_ref;
 mod normalize_php_ref;
@@ -42,6 +43,7 @@ pub(crate) use go_local_binding::go_local_binding;
 pub(crate) use go_ref_scope::go_ref_scope;
 pub(crate) use instantiation_target::instantiation_target;
 pub(crate) use is_instantiation::is_instantiation;
+pub(crate) use is_vbnet_constructor_shaped_array_creation::is_vbnet_constructor_shaped_array_creation;
 #[cfg(test)]
 mod extract_anonymous_class_tests;
 #[cfg(test)]
@@ -84,6 +86,8 @@ mod go_local_binding_tests;
 mod go_ref_scope_tests;
 #[cfg(test)]
 mod is_instantiation_tests;
+#[cfg(test)]
+mod is_vbnet_constructor_shaped_array_creation_tests;
 #[cfg(test)]
 mod normalize_fn_value_tests;
 #[cfg(test)]
