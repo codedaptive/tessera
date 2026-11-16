@@ -10,7 +10,9 @@ mod fake_project;
 mod fake_project_handle;
 pub mod open_fake_project;
 mod open_project;
+mod open_project_is_idle_and_unused;
 mod open_projects;
+mod open_projects_ask_pin_check;
 mod open_projects_close_all;
 mod open_projects_close_idle;
 mod open_projects_idle_timeout;
@@ -50,6 +52,10 @@ mod fake_project_tests;
 mod open_fake_project_tests;
 #[cfg(test)]
 mod open_project_tests;
+#[cfg(test)]
+mod open_project_is_idle_and_unused_tests;
+#[cfg(test)]
+mod open_projects_ask_pin_check_tests;
 #[cfg(test)]
 mod open_projects_close_all_tests;
 #[cfg(test)]

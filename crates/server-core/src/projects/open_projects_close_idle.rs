@@ -1,10 +1,8 @@
 //! `OpenProjects::close_idle`.
 
-use super::{OpenProject, OpenProjects};
-use std::collections::HashMap;
+use super::OpenProjects;
 use std::path::PathBuf;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 impl OpenProjects {
     /// Closes every project unused for the idle timeout as of `now` whose root the pin check does not call
@@ -28,7 +26,7 @@ impl OpenProjects {
         }
         let (closing, kept): (Vec<_>, Vec<_>) =
             std::mem::take(&mut table.rows).into_iter().partition(|r| {
-                closes_idle(r, now, idle)
+                r.is_idle_and_unused(now, idle)
                     && !r.pinned
                     && answers.as_ref().is_none_or(|a| a.contains_key(&r.root))
             });
@@ -38,33 +36,4 @@ impl OpenProjects {
         self.tell_released(&roots);
         roots
     }
-
-    /// The pin check's answer for each root idle and unused as of `now`, asked outside the table's lock; None
-    /// when no check is set.
-    fn ask_pin_check(&self, now: Instant, idle: Duration) -> Option<HashMap<PathBuf, bool>> {
-        let check = self.pin_check.get()?;
-        let candidates: Vec<PathBuf> = {
-            let table = self.table.lock().unwrap_or_else(|e| e.into_inner());
-            table
-                .rows
-                .iter()
-                .filter(|r| closes_idle(r, now, idle))
-                .map(|r| r.root.clone())
-                .collect()
-        };
-        Some(
-            candidates
-                .into_iter()
-                .map(|root| {
-                    let pinned = check(&root);
-                    (root, pinned)
-                })
-                .collect(),
-        )
-    }
-}
-
-/// Whether `row` has gone unused for `idle` as of `now` and no call holds its handle beyond the table.
-fn closes_idle(row: &OpenProject, now: Instant, idle: Duration) -> bool {
-    now.saturating_duration_since(row.used_at) >= idle && Arc::strong_count(&row.handle) == 1
 }
