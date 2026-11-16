@@ -34,7 +34,8 @@ the fuzzy last resort for Swift and Objective-C
 (`resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`; "Rust resolution"); then the framework
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution"); then Swift
 function values and the own-caller gate (`resolve-swift-function-ref-and-bare-method`, FO-3) and the Go target-kind
-gate (`resolve-go-type-position-gate`, FO-10).
+gate (`resolve-go-type-position-gate`, FO-10); then Express and Go route extraction (FO-18,
+`resolve-express-chi-routes`).
 Every other language, and every framework resolver outside the default registry ("Framework resolution" below), is a
 later feature (the list is at the end). Callback
 synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`). A sync's
@@ -154,9 +155,11 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 
 ## Framework resolution
 
-The default registry (`framework_registry_default.rs`) holds seven resolvers in the fork's discovery order
-(frameworks/index.ts:59-61, 82, 86-90): Svelte, sveltekit-router (FO-17), Rust, SwiftUI, UIKit, Vapor and
-swift-objc-bridge. A project that declares `@sveltejs/kit` now reports `sveltekit-router` among its detected framework
+The default registry (`framework_registry_default.rs`) holds nine resolvers in the fork's discovery order
+(frameworks/index.ts:50, 59, 61, 79, 82, 86-90): Express, Svelte, sveltekit-router (FO-17), Go, Rust, SwiftUI, UIKit,
+Vapor and swift-objc-bridge. Express and Go detect and extract routes; their `resolve` returns nothing. Express's
+mount-prefix pass (`postExtract`, express.ts:292-361) is not ported. Go detects on a non-empty root `go.mod` or any
+indexed `.go` file. A project that declares `@sveltejs/kit` now reports `sveltekit-router` among its detected framework
 names. Framework
 candidates come before ordinary import and name competition. Authoritative entry paths and the existing outer gates
 (Go target kind, Swift visibility, generic parameters, Rust scope) still apply.
@@ -429,7 +432,8 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
-   (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; `resolve-frameworks-rust-cargo`
+   (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; Express and Go route extraction, FO-18, done, their `resolve` and Express's
+   `postExtract` not ported yet; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
