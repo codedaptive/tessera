@@ -253,7 +253,8 @@ to both products, it brings its guards.
   declaration, written through a qualifier none of the file's imports binds is dropped, and a bare embedding moves to
   the dot-imported package's type (`go_dot_imported_supertype`)), the `function_ref` path (`resolve_function_ref`; in Swift a
   bare name reaches a method only through implicit `self`, `swift_implicit_self_methods`, and a same-file pool of
-  several methods alone is an overload family that gives nothing, fork name-matcher.ts:1623-1667, FO-3), `resolve_all`
+  several methods alone is an overload family that gives nothing, fork name-matcher.ts:1623-1667, FO-3; a Python
+  `self.m`/`cls.m` goes to `match_python_member_function_ref`, `python/`, fork name-matcher.ts:296-354, :1529-1531), `resolve_all`
   stats, `create_edges`
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
@@ -389,6 +390,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
+| `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
 
@@ -403,8 +405,9 @@ make a compilation database's include directories project-relative); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
 Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
-and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Python/Go dotted
-`function_ref` members and `this.` members return nothing; an ambient module declaration, an object-literal member and
+and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
+`function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9), and the fork's import and typed-receiver branches are not ported; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
@@ -443,7 +446,8 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
-3. `resolve-python` (with `matchMemberFunctionRef`'s Python half), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
+3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c; import and
+   typed-receiver parts remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
