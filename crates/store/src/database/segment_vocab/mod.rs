@@ -1,6 +1,6 @@
 //! The segment vocabulary (`name_segment_vocab`, S-162): the gate on which node kinds give their name to it, the
-//! rows one name writes, which every node write calls; and the `Store` methods sync and the prompt hook call to
-//! clear it, prune it, ask whether it is empty and heal an empty one.
+//! rows one name writes, which writing a node of a segmentable kind fills; and the `Store` methods sync and the prompt
+//! hook will call to clear it, prune it, ask whether it is empty and heal an empty one.
 
 mod clear_name_segment_vocab;
 mod heal_segment_vocab_if_empty;
