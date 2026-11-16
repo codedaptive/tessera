@@ -27,7 +27,7 @@ fn arkts_has_the_ohpm_entry_and_components_their_own_file_type() {
 
 #[test]
 fn a_language_not_read_here_has_none() {
-    assert!(extensions_for(Language::Python).is_empty());
+    assert!(extensions_for(Language::Go).is_empty());
 }
 
 #[test]
