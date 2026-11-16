@@ -14,8 +14,10 @@ use super::python_ref_class;
 /// `Pair[str, Dict[str, int]]` name `Base` and `Pair`; then each comma-separated entry is looked up by
 /// `python_ref_class`, and entries that name no such class (`metaclass=Meta`, a base from elsewhere) are left out.
 pub(crate) fn python_bases(cls: &Node, ctx: &dyn ResolutionContext) -> Vec<Node> {
-    static BRACKETS: OnceLock<Regex> = OnceLock::new();
-    let brackets = BRACKETS.get_or_init(|| Regex::new(r"\[[^\[\]]*\]").expect("valid regex"));
+    static BRACKETS: OnceLock<Option<Regex>> = OnceLock::new();
+    let Some(brackets) = BRACKETS.get_or_init(|| Regex::new(r"\[[^\[\]]*\]").ok()).as_ref() else {
+        return Vec::new();
+    };
     let Some(mut bases) = python_base_list(cls, ctx) else {
         return Vec::new();
     };
@@ -35,8 +37,8 @@ pub(crate) fn python_bases(cls: &Node, ctx: &dyn ResolutionContext) -> Vec<Node>
 /// when anything else comes before a `(` (such as the `:` of a class without bases) or the list never closes.
 fn python_base_list(cls: &Node, ctx: &dyn ResolutionContext) -> Option<String> {
     // The fork's `\w` is ASCII; the class name is matched the same way.
-    static HEAD: OnceLock<Regex> = OnceLock::new();
-    let head = HEAD.get_or_init(|| Regex::new(r"^\s*class\s+[A-Za-z0-9_]+").expect("valid regex"));
+    static HEAD: OnceLock<Option<Regex>> = OnceLock::new();
+    let head = HEAD.get_or_init(|| Regex::new(r"^\s*class\s+[A-Za-z0-9_]+").ok()).as_ref()?;
     let lines = file_lines(ctx, &cls.file_path).unwrap_or_default();
     let first = cls.start_line.checked_sub(1)? as usize;
     let head_end = head.find(lines.get(first)?)?.end();
