@@ -8,6 +8,7 @@ pub mod daemon;
 pub mod engine;
 pub mod hook;
 pub mod maintenance;
+pub mod pinned_open;
 pub mod protocol;
 pub mod proxy;
 pub mod supervise;

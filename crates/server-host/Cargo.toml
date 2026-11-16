@@ -15,7 +15,7 @@ serde_json.workspace = true
 server-core = { path = "../server-core" }
 sha2.workspace = true
 shared = { path = "../shared" }
-store = { path = "../store", optional = true }
+store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 
 [target.'cfg(unix)'.dependencies]
@@ -29,4 +29,4 @@ shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
 
 [features]
-test-support = ["dep:index", "dep:store", "repo-state/test-support", "server-core/test-support", "shared/test-support"]
+test-support = ["dep:index","repo-state/test-support", "server-core/test-support", "shared/test-support"]
