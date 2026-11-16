@@ -1,6 +1,7 @@
 //! Receiver dispatch and Python local type evidence.
 
 use super::match_receiver::match_receiver;
+use super::match_class_method;
 use super::match_reference;
 use super::ExactNameMemo;
 use crate::rust::RustMemo;
@@ -41,37 +42,6 @@ fn zut_python_match_receiver_constructor_method() {
     assert_eq!(answer(&ctx, &r), Some(("QueueKit::send".into(), ResolvedBy::InstanceMethod, 0.9)));
 }
 
-// Fork name-matcher.ts:24896: an undeclared inferred type stops the receiver fallback.
-#[test]
-fn zut_python_match_receiver_undeclared_type_stops_fallback() {
-    let (mut ctx, r) = fixture("def run():\n    p = Path(x)\n    p.exists()", "p.exists", Language::Python, 3);
-    class(&mut ctx, "p", Language::Python);
-    method(&mut ctx, "p", "exists", Language::Python);
-    assert_eq!(super::match_class_method(&r, &ctx).map(|m| m.target_node_id), Some("p::exists".into()));
-    assert_eq!(answer(&ctx, &r), None);
-}
-
-// Fork name-matcher.ts:24834,24896: a project type lacking the method leaves class fallback open.
-#[test]
-fn zut_python_match_receiver_declared_type_without_method_falls_back() {
-    let (mut ctx, r) = fixture("def run():\n    kit = QueueKit(tmp)\n    kit.missing()", "kit.missing", Language::Python, 3);
-    class(&mut ctx, "QueueKit", Language::Python);
-    class(&mut ctx, "kit", Language::Python);
-    method(&mut ctx, "kit", "missing", Language::Python);
-    assert_eq!(answer(&ctx, &r), Some(("kit::missing".into(), ResolvedBy::QualifiedName, 0.9)));
-}
-
-// Fork name-matcher.ts:24503,24985: dotted Python attribute receivers are not the local typed step.
-#[test]
-fn zut_python_match_receiver_dotted_attribute_stays_open() {
-    let (mut ctx, r) = fixture("def run():\n        self.h = Handler()\n        self.h.execute()", "self.h.execute", Language::Python, 3);
-    class(&mut ctx, "Handler", Language::Python);
-    method(&mut ctx, "Handler", "execute", Language::Python);
-    let got = answer(&ctx, &r);
-    assert_ne!(got, Some(("Handler::execute".into(), ResolvedBy::InstanceMethod, 0.9)));
-    assert_eq!(got, None);
-}
-
 // Fork name-matcher.ts:24834: JS typed receiver dispatch is unchanged.
 #[test]
 fn zut_python_match_receiver_preserves_js_dispatch() {
@@ -83,6 +53,37 @@ fn zut_python_match_receiver_preserves_js_dispatch() {
 
 mod integration {
     use super::*;
+
+    // Fork name-matcher.ts:24896: an undeclared inferred type stops the receiver fallback.
+    #[test]
+    fn zit_python_match_receiver_undeclared_type_stops_fallback() {
+        let (mut ctx, r) = fixture("def run():\n    p = Path(x)\n    p.exists()", "p.exists", Language::Python, 3);
+        class(&mut ctx, "p", Language::Python);
+        method(&mut ctx, "p", "exists", Language::Python);
+        assert_eq!(super::match_class_method(&r, &ctx).map(|m| m.target_node_id), Some("p::exists".into()));
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:24834,24896: a project type lacking the method leaves class fallback open.
+    #[test]
+    fn zit_python_match_receiver_declared_type_without_method_falls_back() {
+        let (mut ctx, r) = fixture("def run():\n    kit = QueueKit(tmp)\n    kit.missing()", "kit.missing", Language::Python, 3);
+        class(&mut ctx, "QueueKit", Language::Python);
+        class(&mut ctx, "kit", Language::Python);
+        method(&mut ctx, "kit", "missing", Language::Python);
+        assert_eq!(answer(&ctx, &r), Some(("kit::missing".into(), ResolvedBy::QualifiedName, 0.9)));
+    }
+
+    // Fork name-matcher.ts:24503,24985: dotted Python attribute receivers are not the local typed step.
+    #[test]
+    fn zit_python_match_receiver_dotted_attribute_stays_open() {
+        let (mut ctx, r) = fixture("def run():\n        self.h = Handler()\n        self.h.execute()", "self.h.execute", Language::Python, 3);
+        class(&mut ctx, "Handler", Language::Python);
+        method(&mut ctx, "Handler", "execute", Language::Python);
+        let got = answer(&ctx, &r);
+        assert_ne!(got, Some(("Handler::execute".into(), ResolvedBy::InstanceMethod, 0.9)));
+        assert_eq!(got, None);
+    }
 
     // Fork name-matcher.ts:24834,32270-32275: typed dispatch crosses language and self-target gates.
     #[test]
