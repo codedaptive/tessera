@@ -27,6 +27,16 @@ fn zut_property_with_another_decorator_in_stack_is_recognized() {
     assert!(is_python_property(&method, &ctx));
 }
 
+// Fork name-matcher.ts:513-520 stops at the first non-decorator line.
+#[test]
+fn zut_fo6c_pyguard_earlier_property_does_not_decorate_plain_method() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a.py", "class C:\n    @property\n    def value(self):\n        return 1\n    def plain(self):\n        pass\n");
+    let mut plain = node("plain", NodeKind::Method, "plain", "C::plain", "a.py", Language::Python, 5);
+    plain.end_line = 6;
+    assert!(!is_python_property(&plain, &ctx));
+}
+
 // Fork name-matcher.ts:513-520 rejects other decorators and non-method nodes.
 #[test]
 fn zut_other_decorators_and_non_methods_are_not_properties() {

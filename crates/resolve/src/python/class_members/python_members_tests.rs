@@ -53,6 +53,52 @@ fn zut_member_is_found_in_base() {
     assert_eq!(ids(python_members(&child, "run", &ctx)), vec!["run"]);
 }
 
+// Fork name-matcher.ts:502-511 visits a common ancestor once in a diamond.
+#[test]
+fn zut_fo6c_pyguard_diamond_inheritance_returns_common_member_once() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a.py", "class A:\n    def m(self): pass\nclass B(A):\n    pass\nclass C(A):\n    pass\nclass D(B, C):\n    pass\n");
+    let d = py("d", NodeKind::Class, "D", "D", 7, 8);
+    for n in [py("a", NodeKind::Class, "A", "A", 1, 2), py("m", NodeKind::Method, "m", "A::m", 2, 2), py("b", NodeKind::Class, "B", "B", 3, 4), py("c", NodeKind::Class, "C", "C", 5, 6), d.clone()] { ctx.add_node(n); }
+    assert_eq!(ids(python_members(&d, "m", &ctx)), vec!["m"]);
+}
+
+// Fork name-matcher.ts:510 deduplicates inherited results by id.
+#[test]
+fn zut_fo6c_pyguard_inherited_duplicate_node_ids_are_deduplicated() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a.py", "class A:\n    def m(self): pass\nclass D(A):\n    pass\n");
+    let d = py("d", NodeKind::Class, "D", "D", 3, 4);
+    let method = py("m", NodeKind::Method, "m", "A::m", 2, 2);
+    for n in [py("a", NodeKind::Class, "A", "A", 1, 2), method.clone(), method, d.clone()] { ctx.add_node(n); }
+    assert_eq!(ids(python_members(&d, "m", &ctx)), vec!["m"]);
+}
+
+// Fork name-matcher.ts:502-504 permits 16 classes, but not a 17th.
+#[test]
+fn zut_fo6c_pyguard_sixteen_class_visit_limit_has_an_inclusive_boundary() {
+    let mut ctx = MemoryContext::default();
+    let mut source = String::new();
+    for i in 0u32..=16 {
+        let name = format!("C{i}");
+        let line = i * 3 + 1;
+        if i < 16 {
+            source.push_str(&format!("class {name}(C{}):\n", i + 1));
+        } else {
+            source.push_str(&format!("class {name}:\n"));
+        }
+        let body = match i { 15 => "    def near(self): pass\n\n", 16 => "    def far(self): pass\n\n", _ => "    pass\n\n" };
+        source.push_str(body);
+        ctx.add_node(py(&name, NodeKind::Class, &name, &name, line, line + 1));
+    }
+    ctx.add_file("a.py", &source);
+    ctx.add_node(py("near", NodeKind::Method, "near", "C15::near", 47, 47));
+    ctx.add_node(py("far", NodeKind::Method, "far", "C16::far", 50, 50));
+    let root = py("C0", NodeKind::Class, "C0", "C0", 1, 2);
+    assert_eq!(ids(python_members(&root, "near", &ctx)), vec!["near"]);
+    assert_eq!(ids(python_members(&root, "far", &ctx)), Vec::<String>::new());
+}
+
 // Fork name-matcher.ts:502-504 prevents cycles in inheritance.
 #[test]
 fn zut_base_cycle_terminates_without_a_member() {

@@ -94,6 +94,26 @@ fn zut_two_base_members_are_ambiguous() {
     assert_eq!(answer(&ctx, "self.run", 7), None);
 }
 
+// Fork name-matcher.ts:300-304 filters the member pool to the reference's language family.
+#[test]
+fn zut_fo6c_pyguard_foreign_language_member_is_not_a_function_ref() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a.py", "class C:\n    def execute(self):\n        return self.m\n    def m(self): pass\n");
+    let mut foreign = py("m", NodeKind::Method, "m", "C::m", 4, 4);
+    foreign.language = Language::Javascript;
+    for n in [py("class", NodeKind::Class, "C", "C", 1, 4), py("caller", NodeKind::Method, "execute", "C::execute", 2, 3), foreign] { ctx.add_node(n); }
+    assert_eq!(answer(&ctx, "self.m", 3), None);
+}
+
+// Fork name-matcher.ts:300-304, :502-511: one inherited target through a diamond is unambiguous.
+#[test]
+fn zut_fo6c_pyguard_diamond_common_member_resolves_once() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a.py", "class A:\n    def m(self): pass\nclass B(A):\n    pass\nclass C(A):\n    pass\nclass D(B, C):\n    def execute(self):\n        return self.m\n");
+    for n in [py("a", NodeKind::Class, "A", "A", 1, 2), py("m", NodeKind::Method, "m", "A::m", 2, 2), py("b", NodeKind::Class, "B", "B", 3, 4), py("c", NodeKind::Class, "C", "C", 5, 6), py("d", NodeKind::Class, "D", "D", 7, 9), py("caller", NodeKind::Method, "execute", "D::execute", 8, 9)] { ctx.add_node(n); }
+    assert_eq!(answer(&ctx, "self.m", 9), Some(("m".into(), 0.9, ResolvedBy::FunctionRef)));
+}
+
 mod integration {
     use super::*;
 

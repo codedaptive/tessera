@@ -425,6 +425,13 @@ fn zut_this_and_go_dotted_references_stay_unresolved() {
     assert_eq!(pick(&fref("obj.run", "a.go", Language::Go), vec![go_method]), None);
 }
 
+// Fork name-matcher.ts:1529-1531: Go dotted function references go to a different strategy.
+#[test]
+fn zut_fo6c_goguard_dotted_function_name_is_not_a_bare_name_match() {
+    let function = at("f", NodeKind::Function, "obj.run", "obj.run", "a.go", Language::Go, 1);
+    assert_eq!(pick(&fref("obj.run", "a.go", Language::Go), vec![function]), None);
+}
+
 #[test]
 fn a_member_pointer_resolves_on_its_scope() {
     let nodes = vec![
