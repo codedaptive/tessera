@@ -1,8 +1,8 @@
 //! Route nodes for `<receiver>.METHOD("/path", handler)` registrations in Go: Gin and Echo verbs, Chi's
 //! `Get`/`Post`, and net/http's `Handle`/`HandleFunc` (fork 4fdda779 src/resolution/frameworks/go.ts:101-165).
 
-use super::extract_go_tail_ident::extract_go_tail_ident;
 use super::match_go122_method_pattern::match_go122_method_pattern;
+use crate::frameworks::extract_tail_ident::extract_tail_ident;
 use crate::frameworks::route_node::route_node;
 use crate::frameworks::source_site::source_site;
 use crate::frameworks::FrameworkExtractionResult;
@@ -47,7 +47,7 @@ pub(super) fn go_routes(file: &str, content: &str) -> FrameworkExtractionResult 
         };
         let mut node = route_node(file, content, whole.range(), &method, path);
         node.language = Language::Go;
-        if let Some(name) = extract_go_tail_ident(handler.as_str()) {
+        if let Some(name) = extract_tail_ident(handler.as_str()) {
             result.references.push(source_site(&node, name, EdgeKind::References));
         }
         result.nodes.push(node);

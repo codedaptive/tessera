@@ -1,10 +1,11 @@
-//! The last identifier of a handler expression such as `controller.list` (fork 4fdda779
-//! src/resolution/frameworks/express.ts:13-17).
+//! The last identifier of a handler expression such as `pkg.Sub.handler` or `controller.list`, shared by the Go
+//! and Express route extractors (fork 4fdda779 src/resolution/frameworks/go.ts:179-183 and express.ts:13-17, the
+//! same function in both).
 
 /// `expr` without whitespace and one trailing `()`, then its identifier after the last `.` (or the whole text).
 /// This is the fork's `(?:\.|^)([A-Za-z_][A-Za-z0-9_]*)$`: the identifier holds no `.`, so it is exactly that
 /// last segment.
-pub(in crate::frameworks::express) fn extract_tail_ident(expr: &str) -> Option<String> {
+pub(super) fn extract_tail_ident(expr: &str) -> Option<String> {
     let cleaned: String = expr.chars().filter(|c| !c.is_whitespace()).collect();
     let cleaned = cleaned.strip_suffix("()").unwrap_or(&cleaned);
     let tail = cleaned.rsplit('.').next()?;
