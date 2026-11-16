@@ -61,6 +61,10 @@ The useful seams are deliberately smaller than the list of implementation files:
   `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
   passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
   `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`.
+- `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project list|pin|unpin|remove`
+  on the project registry of the state dir (fork `extension.ts` :35-72 and `worktree-lifecycle/cli.ts` at 4fdda779).
+  `cli::run` dispatches `tessera project` to it (`run_project.rs`, with an empty directory when the working directory
+  cannot be read). Help goes to `out` with 0, a parse failure to `err` with 1, both before the state dir is read.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
@@ -125,6 +129,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
 | `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
+| `tessera project list\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
 cli-support = { path = "../cli-support" }
 graph = { path = "../graph" }
