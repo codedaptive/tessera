@@ -2,9 +2,13 @@
 
 use crate::context::MemoryContext;
 use crate::test_support::node;
+use crate::test_support::uref;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// A node of a TypeScript file, exported or not.
 pub(super) fn decl(kind: NodeKind, name: &str, path: &str, line: u32, exported: bool) -> Node {
@@ -32,4 +36,11 @@ pub(super) fn project(files: &[(&str, &str)], nodes: Vec<Node>) -> MemoryContext
         ctx.add_node(n);
     }
     ctx
+}
+
+/// A Python `imports` reference from `file` to `name` at a 1-based line and a UTF-16 column.
+pub(super) fn python_ref(file: &str, name: &str, line: u32, column: u32) -> UnresolvedRef {
+    let mut r = uref("source", name, ReferenceKind::Edge(EdgeKind::Imports), file, Language::Python, line);
+    r.column = column;
+    r
 }

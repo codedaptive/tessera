@@ -3,8 +3,8 @@
 use ::shared::Language;
 
 /// The suffixes a specifier written in `language` may be missing, in the order they are tried: file extensions, then
-/// `/index.*` files; for C and C++, header then source extensions. Empty for a language this resolver does not read
-/// (its own feature).
+/// `/index.*` files; for C and C++, header then source extensions; for Python, a module then a package. Empty for a
+/// language this resolver does not read (its own feature).
 pub fn extensions_for(language: Language) -> &'static [&'static str] {
     match language {
         // `/index.jsx` last, as tsc probes a directory.
@@ -98,6 +98,9 @@ pub fn extensions_for(language: Language) -> &'static [&'static str] {
         ],
         Language::C => &[".h", ".c"],
         Language::Cpp => &[".h", ".hpp", ".hxx", ".cpp", ".cc", ".cxx"],
+        // The fork's row (import-resolver.ts:73). Python specifiers resolve through `resolve_python_module`, which
+        // never reads this list.
+        Language::Python => &[".py", "/__init__.py"],
         _ => &[],
     }
 }

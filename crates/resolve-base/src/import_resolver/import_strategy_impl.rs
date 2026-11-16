@@ -10,7 +10,7 @@ use crate::types::UnresolvedRef;
 
 impl ImportStrategy for JsImportResolver {
     /// A Java or Kotlin import by its qualified name first (fork `index.ts:1952` tries `resolveJvmImport` ahead of the
-    /// general `resolveViaImport` at `:2052`), then the ES-module resolution.
+    /// general `resolveViaImport` at `:2052`), then the ES-module, C, C++ and Python resolution.
     fn resolve_via_import(
         &self,
         r: &UnresolvedRef,

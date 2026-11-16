@@ -1,11 +1,12 @@
 //! The import resolver of the ES-module family (fork `import-resolver.ts`: `resolveViaImport`, `findExportedSymbol`,
 //! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
 //! chains, default exports (ES and CommonJS) and namespace members. A C or C++ `#include` links to the file it
-//! includes. `JsImportResolver` implements the driver's `ImportStrategy`, which answers a Java or Kotlin import first, by
-//! its qualified name (`jvm`).
+//! includes, and a Python module import (`import a.b`, `from .a import x`, `from pkg import x`) to the module's file.
+//! `JsImportResolver` implements the driver's `ImportStrategy`, which answers a Java or Kotlin import first, by its
+//! qualified name (`jvm`).
 //!
-//! Left to later features: ambient module declarations, object-literal members, imported instance members, and the
-//! imports of every other language but Java, Kotlin, C and C++.
+//! Left to later features: ambient module declarations, object-literal members, imported instance members, Python
+//! module members, and the imports of every other language but Java, Kotlin, C, C++ and Python.
 
 mod binding_kinds;
 mod blank_js_comments;
@@ -30,6 +31,7 @@ mod is_js_bare_module_ref;
 mod is_js_family_file;
 mod is_js_path_import_ref;
 mod is_js_path_specifier;
+mod is_python_from_import_module;
 mod js_import_resolver;
 mod js_import_resolver_new;
 mod js_module_file;
@@ -42,6 +44,7 @@ mod reexport_max_depth;
 mod resolve_c_include;
 mod resolve_module_import_to_file;
 mod resolve_path;
+mod resolve_python_module_import;
 mod resolve_static_member;
 mod resolve_via_import;
 mod stated_default;
@@ -50,9 +53,12 @@ mod unstated_default_guess;
 pub use default_export_binding::default_export_binding;
 pub use export_want::ExportWant;
 pub use is_js_path_import_ref::is_js_path_import_ref;
+pub use is_python_from_import_module::is_python_from_import_module;
 pub use js_import_resolver::JsImportResolver;
 pub use local_export_aliases::local_export_aliases;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
+#[cfg(test)]
+mod resolve_python_module_import_tests;
 #[cfg(test)]
 mod cpp_contract_tests;
 #[cfg(test)]
@@ -77,6 +83,8 @@ mod import_strategy_impl_tests;
 mod is_js_family_file_tests;
 #[cfg(test)]
 mod is_js_path_specifier_tests;
+#[cfg(test)]
+mod is_python_from_import_module_tests;
 #[cfg(test)]
 mod local_export_aliases_tests;
 #[cfg(test)]

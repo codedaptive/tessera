@@ -27,11 +27,17 @@ fn arkts_has_the_ohpm_entry_and_components_their_own_file_type() {
 
 #[test]
 fn a_language_not_read_here_has_none() {
-    assert!(extensions_for(Language::Python).is_empty());
+    assert!(extensions_for(Language::Go).is_empty());
 }
 
 #[test]
 fn c_and_cpp_try_a_header_first() {
     assert_eq!(extensions_for(Language::C)[0], ".h");
     assert_eq!(extensions_for(Language::Cpp)[0], ".h");
+}
+
+#[test]
+fn zut_python_extensions() {
+    // import-resolver.ts:73
+    assert_eq!(extensions_for(Language::Python), &[".py", "/__init__.py"]);
 }
