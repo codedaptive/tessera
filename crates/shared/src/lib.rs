@@ -30,6 +30,7 @@ pub mod node_kind;
 pub mod posix_basename;
 pub mod posix_normalize;
 mod program_name;
+mod unattended_program_name;
 mod provenance;
 mod reference_kind;
 pub mod sensitive_path;
@@ -65,6 +66,7 @@ pub use node_kind::NodeKind;
 pub use posix_basename::posix_basename;
 pub use posix_normalize::posix_normalize;
 pub use program_name::PROGRAM_NAME;
+pub use unattended_program_name::UNATTENDED_PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
 pub use sensitive_path::{
@@ -124,6 +126,8 @@ mod posix_basename_tests;
 mod posix_normalize_tests;
 #[cfg(test)]
 mod program_name_tests;
+#[cfg(test)]
+mod unattended_program_name_tests;
 #[cfg(test)]
 mod provenance_tests;
 #[cfg(test)]
