@@ -55,6 +55,8 @@ mod cf_start_tag_tests;
 #[cfg(test)]
 mod cf_tag_name_tests;
 #[cfg(test)]
+mod cfml_extractor_tests;
+#[cfg(test)]
 mod cfml_grammar_tests;
 #[cfg(test)]
 mod component_name_from_path_tests;
