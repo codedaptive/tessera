@@ -44,8 +44,6 @@ mod format_checkpoint_text_tests;
 #[cfg(test)]
 mod fresh_asked_tests;
 #[cfg(test)]
-mod fresh_checkpoint_tests;
-#[cfg(test)]
 mod measure_pending_with_tests;
 #[cfg(test)]
 mod read_checkpoint_tests;

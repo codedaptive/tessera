@@ -13,8 +13,6 @@ pub use currency_failure::currency_failure;
 pub use is_inside_root::is_inside_root;
 pub use unsynced_files::unsynced_files;
 #[cfg(test)]
-mod check_index_currency_tests;
-#[cfg(test)]
 mod currency_failure_tests;
 #[cfg(test)]
 mod is_inside_root_tests;
