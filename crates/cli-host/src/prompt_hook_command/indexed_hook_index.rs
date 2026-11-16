@@ -9,8 +9,10 @@ use ::tool_explore::handlers::explore::handle_explore;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
+use super::heal_segment_vocab_under_lock::heal_segment_vocab_under_lock;
 use super::hook_answer::HookAnswer;
 use super::hook_index::HookIndex;
+use super::take_index_lock::take_index_lock;
 
 /// An open project. Its explore answer carries the worktree notice the server's tool call adds (the fork's
 /// `withWorktreeNotice`), which `handle_explore` itself does not write.
@@ -34,6 +36,15 @@ impl HookIndex for IndexedHookIndex {
             (None, _) => String::new(),
         };
         HookAnswer { is_error, text }
+    }
+
+    fn heal_segment_vocab(&self) -> bool {
+        let store = self.project.graph().store();
+        heal_segment_vocab_under_lock(
+            || store.is_name_segment_vocab_empty(),
+            || take_index_lock(self.project.root(), self.project.db_path()),
+            || store.heal_segment_vocab_if_empty(),
+        )
     }
 
     fn close(self: Box<Self>) {

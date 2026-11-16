@@ -1,6 +1,6 @@
 //! Gating, merge order and mock filtering (fork 4fdda779, callback-synthesizer.ts:5471-5707).
 
-use super::{synthesize_callback_edges, StoreSynthesisGraph, SynthPass};
+use ::resolve::synthesis::{synthesize_callback_edges, StoreSynthesisGraph, SynthPass};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, TempStore};
 use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind, Provenance};

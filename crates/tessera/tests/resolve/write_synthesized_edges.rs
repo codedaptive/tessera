@@ -1,6 +1,6 @@
 //! Chunked writes and duplicate counts (fork 4fdda779, callback-synthesizer.ts:5712-5719).
 
-use super::write_synthesized_edges;
+use ::resolve::synthesis::write_synthesized_edges;
 use ::resolve_base::test_support::TempStore;
 use ::shared::{Edge, EdgeKind, Provenance};
 
@@ -44,7 +44,10 @@ mod integration {
         let temp = TempStore::new("synthesis-write-chunks");
         let mut edges: Vec<Edge> = (1..=2001).map(edge).collect();
         edges.push(edge(1));
-        assert_eq!(write_synthesized_edges(&temp.store, &edges, &[]).unwrap(), 2002);
+        assert_eq!(
+            write_synthesized_edges(&temp.store, &edges, &[]).unwrap(),
+            2002
+        );
         assert_eq!(
             temp.store.edges_out("dispatch", &[]).unwrap(),
             edges[..2001]

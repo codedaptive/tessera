@@ -16,7 +16,7 @@ impl FrontloadProbes for Probes {
     fn find_indexed_subproject_roots(&self, _: &Path) -> Vec<PathBuf> { self.subs.clone() }
 }
 #[derive(Default)]
-struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>> }
+struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, heal_result: Cell<bool>, events: RefCell<Vec<&'static str>> }
 struct Engine { state: Rc<State>, open: bool, verified: bool, error: bool, text: String }
 struct Index { state: Rc<State>, verified: bool, error: bool, text: String }
 impl HookEngine for Engine {
@@ -36,7 +36,8 @@ impl HookIndex for Index {
         self.state.queries.borrow_mut().push(query.into());
         HookAnswer { is_error: self.error, text: self.text.clone() }
     }
-    fn close(self: Box<Self>) { self.state.closes.set(self.state.closes.get() + 1); }
+    fn heal_segment_vocab(&self) -> bool { self.state.events.borrow_mut().push("heal"); self.state.heal_result.get() }
+    fn close(self: Box<Self>) { self.state.events.borrow_mut().push("close"); self.state.closes.set(self.state.closes.get() + 1); }
 }
 fn setup() -> (Probes, Engine) {
     (Probes { initialized: vec![PathBuf::from("/work")], subs: vec![], asked: RefCell::default() }, Engine {
@@ -94,6 +95,47 @@ fn zut_verified_token_explores_unverified_token_is_silent_and_both_close() {
         assert!(!e.state.names.borrow().is_empty());
         assert_eq!(e.state.closes.get(), 1);
     }
+}
+
+#[test]
+fn zut_unverified_token_heals_once_and_closes_silently_for_either_result() {
+    for heal in [true, false] {
+        let (p, e) = setup(); e.state.heal_result.set(heal);
+        assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+        assert!(!e.state.names.borrow().is_empty());
+        assert!(e.state.queries.borrow().is_empty());
+        assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+        assert_eq!(e.state.closes.get(), 1);
+    }
+}
+
+#[test]
+fn zut_prose_only_heals_once_and_closes_silently_for_either_result() {
+    for heal in [true, false] {
+        let (p, e) = setup(); e.state.heal_result.set(heal);
+        assert_eq!(run(r#"{"prompt":"refresh the inventory totals nightly"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+        assert!(e.state.names.borrow().is_empty());
+        assert!(e.state.queries.borrow().is_empty());
+        assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+        assert_eq!(e.state.closes.get(), 1);
+    }
+}
+
+#[test]
+fn zut_keyword_high_never_heals() {
+    let (p, e) = setup();
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert_eq!(*e.state.events.borrow(), ["close"]);
+    assert_eq!(e.state.closes.get(), 1);
+}
+
+#[test]
+fn zut_verified_token_high_never_heals() {
+    let (p, mut e) = setup(); e.verified = true;
+    assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert!(!e.state.names.borrow().is_empty());
+    assert_eq!(*e.state.events.borrow(), ["close"]);
+    assert_eq!(e.state.closes.get(), 1);
 }
 
 #[test]
