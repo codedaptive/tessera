@@ -664,11 +664,14 @@ dependencies = [
  "extract-terraform",
  "jsonc-parser",
  "kernel",
+ "kernel-grammars",
  "regex",
  "serde",
  "serde_json",
  "shared",
  "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
 ]
 
 [[package]]
@@ -676,12 +679,14 @@ name = "extract-base"
 version = "0.1.0"
 dependencies = [
  "kernel",
+ "kernel-grammars",
  "regex",
  "serde_json",
  "shared",
  "source-files",
  "tree-sitter",
  "tree-sitter-erlang",
+ "tree-sitter-language",
  "tree-sitter-pascal",
  "tree-sitter-rust",
  "tree-sitter-typescript",
