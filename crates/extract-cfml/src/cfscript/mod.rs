@@ -13,7 +13,6 @@ mod created_component;
 mod is_cf_include_call;
 mod is_component_path;
 mod literal_string;
-mod strip_quotes;
 mod template_argument;
 use cf_include_call_template::cf_include_call_template;
 use cfscript_call::cfscript_call;
@@ -24,7 +23,6 @@ use created_component::created_component;
 use is_cf_include_call::is_cf_include_call;
 use is_component_path::is_component_path;
 use literal_string::literal_string;
-use strip_quotes::strip_quotes;
 use template_argument::template_argument;
 #[cfg(test)]
 mod cf_include_call_template_tests;
@@ -48,8 +46,6 @@ mod is_cf_include_call_tests;
 mod is_component_path_tests;
 #[cfg(test)]
 mod literal_string_tests;
-#[cfg(test)]
-mod strip_quotes_tests;
 #[cfg(test)]
 mod template_argument_tests;
 #[cfg(test)]

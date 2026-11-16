@@ -2,7 +2,7 @@
 //! extractInheritance 7750-8170; the Objective-C and CFML branches at 4fdda779).
 
 use super::super::execution::{inheritance_links, is_dart_type_name};
-use super::super::ExtractorContext;
+use super::super::{named_children, strip_quotes, ExtractorContext};
 use crate::is_js_whitespace;
 use crate::markup::bare_ref;
 use ::shared::EdgeKind;
@@ -120,9 +120,7 @@ fn component_attribute_links<'tree>(
         "implements" => EdgeKind::Implements,
         _ => return Vec::new(),
     };
-    let written = &source[value.byte_range()];
-    let written = written.strip_prefix(['"', '\'']).unwrap_or(written);
-    let written = written.strip_suffix(['"', '\'']).unwrap_or(written);
+    let written = strip_quotes(&source[value.byte_range()]);
     let names: Vec<&str> = match kind {
         EdgeKind::Implements => written.split(',').collect(),
         _ => vec![written],
@@ -133,8 +131,4 @@ fn component_attribute_links<'tree>(
         .filter(|name| !name.is_empty())
         .map(|name| (name.to_string(), kind, value))
         .collect()
-}
-
-fn named_children(node: Node) -> Vec<Node> {
-    node.named_children(&mut node.walk()).collect()
 }

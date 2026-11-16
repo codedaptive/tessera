@@ -1,6 +1,7 @@
 //! The fork's `tagAttrValueNode` (cfml-extractor.ts).
 
 use super::CfmlExtractor;
+use ::extract_base::tree_sitter::named_children;
 use ::tree_sitter::Node;
 
 impl CfmlExtractor<'_> {
@@ -33,9 +34,4 @@ impl CfmlExtractor<'_> {
         }
         Some(wrapper.and_then(|w| named_children(w).into_iter().find(|c| c.kind() == "attribute_value")))
     }
-}
-
-fn named_children(node: Node) -> Vec<Node> {
-    let mut cursor = node.walk();
-    node.named_children(&mut cursor).collect()
 }

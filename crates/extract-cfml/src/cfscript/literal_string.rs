@@ -1,6 +1,6 @@
 //! The fork's `literalString` (cfscript.ts): a string written out in full.
 
-use super::strip_quotes;
+use ::extract_base::tree_sitter::strip_quotes;
 use ::tree_sitter::Node;
 
 /// The text of a `string` node whose every named child is a `string_fragment`, quotes off and trimmed; `None` for

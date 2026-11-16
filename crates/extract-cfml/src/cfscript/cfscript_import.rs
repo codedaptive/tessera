@@ -1,7 +1,7 @@
 //! The fork's cfscript `extractImport` (cfscript.ts).
 
-use super::{cf_include_call_template, is_cf_include_call, literal_string, strip_quotes, template_argument};
-use ::extract_base::tree_sitter::ImportInfo;
+use super::{cf_include_call_template, is_cf_include_call, literal_string, template_argument};
+use ::extract_base::tree_sitter::{strip_quotes, ImportInfo};
 use ::tree_sitter::Node;
 
 /// The module an import-like statement names, with the statement's trimmed text as its signature:
