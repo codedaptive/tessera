@@ -392,6 +392,13 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
   which sets one `ExtractCancel` per run once the run's stop flag is set (checked before the pool, every 50 ms while
   it runs, and after it). A file being extracted stops at its next check point and is recorded `Failed` with
   `kernel_cancelled`; the next sync re-extracts it (`never_parsed`).
+- **Segment vocabulary (S-162).** A cold build into a store with no nodes clears the name-segment vocabulary first
+  (`Store::clear_name_segment_vocab`); one over a store that already has nodes prunes it once after a successful run
+  (`Store::prune_name_segment_vocab`), before the search rebuild, so the search stamp is the revision the prune leaves
+  (`index_repo_with.rs`; fork index.ts:681, :715-722, :858-865). `sync_paths` heals an empty vocabulary first, before
+  any write (`Store::heal_segment_vocab_if_empty`, under the index lock every caller holds; fork index.ts:1205-1212,
+  :1852-1860): while a server runs its builder holds that lock, so this is where an empty vocabulary gets filled. Names
+  a sync deletes keep their vocabulary rows until the next prune, as in the fork. Errors from all three are ignored.
 - **Cold build.** `index_repo` detects once over the sorted discovery paths before extraction (`detect_framework_names`,
   fork `index.ts:2302-2309, 2505-2515`); workers rebuild the resolvers from those names (`frameworks_named`).
 - **Sync.** `sync_framework_names` (`crates/index/src/engine/`) detects nothing for a cancelled sync or one that extracts

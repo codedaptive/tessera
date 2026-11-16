@@ -1,5 +1,6 @@
 //! A running machine server.
 
+use super::daemon_housekeeping::DaemonHousekeeping;
 use super::{ClientEntry, ServerLock};
 use crate::engine::Engine;
 use crate::maintenance::MaintenanceTimer;
@@ -27,9 +28,12 @@ pub struct Daemon {
     pub(super) install_change: Arc<Mutex<Option<String>>>,
     /// Present only with a builder; stopped before clients and the engine.
     pub(super) maintenance: Option<MaintenanceTimer>,
+    /// The housekeeping timer and, with a builder, the pinned opener; both stopped before clients and the engine.
+    pub(super) housekeeping: DaemonHousekeeping,
     /// The connections being served, by number, with each client's hello once read, so `stop` and the
     /// dead-client sweep can close them.
     pub(super) clients: Arc<Mutex<HashMap<u64, ClientEntry>>>,
-    /// The accept loop and the idle closer, joined by `stop`.
+    /// The accept loop and the idle closer, joined by `stop`. The pinned opener's pass threads are not kept: a
+    /// pass can wait on the builder's `ensure`, so `stop` never joins one.
     pub(super) threads: Mutex<Vec<JoinHandle<()>>>,
 }

@@ -36,8 +36,9 @@ use ::search::SearchSink;
 /// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
 /// on `seams.clock`; `index_repo` passes `IndexSeams::default()`. Every file gets the run's one cancel token, set
 /// from `cancel` while the pool runs (`with_cancel_mirror`). Sets `INDEX_STATE_KEY` to "indexing" before discovery
-/// and, when the run succeeded, stamps the frameworks (`stamp_indexed_frameworks`) before finishing the git state;
-/// both writes are advisory.
+/// (on a store with no nodes, clearing the segment vocabulary beside it) and, when the run succeeded, prunes an
+/// existing store's vocabulary before the search rebuild and stamps the frameworks (`stamp_indexed_frameworks`)
+/// before finishing the git state; all of these writes are advisory.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
@@ -50,6 +51,8 @@ pub(crate) fn index_repo_with(
     let started = Instant::now();
     let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
+    // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
+    let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
     let git_state = match options.git {
         Some(git) => Some((
             git,
@@ -58,8 +61,9 @@ pub(crate) fn index_repo_with(
         None => None,
     };
     // Marked in flight before the extraction writes, so a run killed mid-way leaves "indexing" behind; advisory, so a
-    // failed write is dropped (fork `src/index.ts`:709-713).
+    // failed write is dropped (fork `src/index.ts`:709-713). A fresh store starts its vocabulary empty (:715-722).
     let _ = store.set_metadata(INDEX_STATE_KEY, index_state_value(IndexState::Indexing), indexed_at);
+    let _ = fresh.then(|| store.clear_name_segment_vocab());
     let scan = options.scan.clone().unwrap_or_default();
     let mut stats = ScanSkipStats::default();
     let mut paths = scan_index_paths(root, &scan, progress, &mut stats);
@@ -118,6 +122,8 @@ pub(crate) fn index_repo_with(
         || store.counts().map(|counts| counts.edges),
     );
     result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
+    // Pruned before the rebuild so the sidecar's stamp is the revision the prune leaves (fork :858-865).
+    let _ = (!fresh && result.success).then(|| store.prune_name_segment_vocab());
     result.warnings.extend(rebuild_search(store, search));
     if result.success {
         stamp_frameworks(store, root, &frameworks, indexed_at);
