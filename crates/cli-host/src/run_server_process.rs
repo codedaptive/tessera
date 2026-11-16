@@ -65,7 +65,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 0;
         }
         attempts += 1;
-        let engine = serve_engine(registry.clone(), idle, builder.clone());
+        let engine = serve_engine(registry.clone(), idle, builder.clone(), Some(&paths.state_dir));
         let (existing, contents) = match Daemon::start(&paths, engine, version, env.tools.clone()) {
             Ok(daemon) => break daemon,
             Err(DaemonStartError::LockHeld { existing, contents }) => (existing, contents),

@@ -11,7 +11,8 @@ use std::time::{Duration, Instant};
 
 impl DaemonHousekeeping {
     /// Wires the machine server's engine to the registry under `state_dir` and starts its housekeeping:
-    /// - the table's pin check, `root_is_pinned`, so the idle release never closes a pinned root;
+    /// - the table's pin check, `root_is_pinned`, so the idle release never closes a pinned root (set once: an
+    ///   engine whose check is already set, as the machine server's engine from `serve` is, keeps that one);
     /// - with a builder, the pinned opener, its first pass on a thread of its own (not waited for, so the server
     ///   listens without waiting on a registry read or a builder hold);
     /// - the housekeeping timer, one pass `every` (None: no timer): release the held roots whose index is gone,
@@ -20,6 +21,8 @@ impl DaemonHousekeeping {
     ///   delays the next tick.
     pub(super) fn start(state_dir: &Path, engine: &Arc<Engine>, every: Option<Duration>) -> DaemonHousekeeping {
         let registry = state_dir.to_path_buf();
+        // On the machine server `serve_engine` has usually set this same predicate already, so this set returns
+        // false and changes nothing; an engine built without one gets it here.
         engine.projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&registry, root)));
         let opener = engine.builder.as_ref().map(|_| {
             let deps = PinnedEngine { engine: engine.clone(), state_dir: state_dir.to_path_buf() };
