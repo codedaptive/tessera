@@ -13,7 +13,7 @@ fn zut_segment_vocab_a_name_must_carry_two_of_the_query_words() {
 
 #[test]
 fn zut_segment_vocab_equal_coverage_is_ordered_by_length_then_name() {
-    // Fork queries.ts:1196 and index.ts:2763.
+    // Fork queries.ts:1193 and index.ts:2762.
     let cat = catalog(&[node("1", "ParseConfig", "a.rs"), node("2", "ConfigParse", "a.rs"), node("3", "ParseOrConfig", "a.rs")]);
     assert_eq!(cat.segment_seed_names(&words(&["parse", "config"])), vec!["ConfigParse", "ParseConfig", "ParseOrConfig"]);
 }
@@ -34,7 +34,7 @@ fn zut_segment_vocab_a_rare_word_held_by_one_name_seeds_nothing() {
 
 #[test]
 fn zut_segment_vocab_a_rare_word_skips_single_segment_names() {
-    // Fork index.ts:2749-2754.
+    // Fork index.ts:2746.
     let cat = catalog(&[node("1", "Widget", "a.rs"), node("2", "WidgetCache", "a.rs")]);
     assert_eq!(cat.segment_seed_names(&words(&["widget"])), vec!["WidgetCache"]);
 }
@@ -70,7 +70,7 @@ fn zut_segment_vocab_rarity_ceiling_accepts_25_and_rejects_26() {
 
 #[test]
 fn zut_segment_vocab_tier_a_cuts_to_24() {
-    // Fork queries.ts:1196.
+    // Fork queries.ts:1193-1194.
     let pairs: Vec<_> = NAMES.iter().flat_map(|name| [("widget", *name), ("config", *name)]).collect();
     let cat = catalog_with_vocab(&[], &pairs);
     assert_eq!(cat.segment_seed_names(&words(&["widget", "config"])), vec!["WidgetAa", "WidgetAb", "WidgetAc", "WidgetAd", "WidgetAe", "WidgetAf", "WidgetAg", "WidgetAh", "WidgetAi", "WidgetAj", "WidgetAk", "WidgetAl", "WidgetAm", "WidgetAn", "WidgetAo", "WidgetAp", "WidgetAq", "WidgetAr", "WidgetAs", "WidgetAt", "WidgetAu", "WidgetAv", "WidgetAw", "WidgetAx"]);

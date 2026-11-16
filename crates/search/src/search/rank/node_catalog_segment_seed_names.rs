@@ -13,8 +13,9 @@ impl NodeCatalog {
     /// Names that carry two or more of `words` (each word's lookup variants folded to it), most words first, then
     /// shortest, then by name, cut to 24 (queries.ts:1175). Only when none does: for the two rarest words of five or
     /// more characters whose segment holds 2 to 25 names (queries.ts:1211), the 12 shortest of those names
-    /// (queries.ts:1228) that have two or more segments. Every vocabulary name counts, including names whose nodes
-    /// are gone; the caller checks each against the nodes before its own cap. Deduplicated, uncapped.
+    /// (queries.ts:1228), of which those with two or more segments (index.ts:2746) count. Every vocabulary name counts,
+    /// including names whose nodes are gone; the caller checks each against the nodes before its own cap.
+    /// Deduplicated, uncapped.
     pub fn segment_seed_names(&self, words: &[String]) -> Vec<String> {
         let mut variants: Vec<(String, String)> = Vec::new();
         for word in words {
