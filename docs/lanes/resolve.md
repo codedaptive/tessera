@@ -118,6 +118,9 @@ integration text", and `resolve-rust-shared.md`, "Exact guide paragraphs" (2026-
 Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/dependency readers, lexical bindings, scoped
 uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
 by import.
+A file a `#[path = "…"] mod name;` loads belongs to the module and crate of the declaring file, so module walks,
+`super::`, `crate::` and private-item visibility see it there (`resolve-r18-rust-path-claim`); `cfg_attr` paths and
+`#[path]` modules with several cfg alternatives are not followed.
 
 Rust receiver/type-method path resolution (`resolve-rust-receivers`) is implemented and independently reviewed. It adds
 Rust-specific typed, self, wrapped, pinned, lending, projected-field, written and chained receiver resolution;
