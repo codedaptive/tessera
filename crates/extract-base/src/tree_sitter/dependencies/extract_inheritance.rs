@@ -1,8 +1,9 @@
 //! Extends and implements references from a declaration's supertype clauses (f2b04c92 tree-sitter.ts
-//! extractInheritance 7750-8170).
+//! extractInheritance 7750-8170; the Objective-C and CFML branches at 4fdda779).
 
 use super::super::execution::{inheritance_links, is_dart_type_name};
 use super::super::ExtractorContext;
+use crate::is_js_whitespace;
 use crate::markup::bare_ref;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -11,9 +12,17 @@ use ::tree_sitter::Node;
 impl ExtractorContext<'_> {
     /// Every supertype `node` writes, as references from `owner_id` in source order, positioned on each supertype.
     /// The owner is the caller's choice; this pushes no scope. A Dart extension's `on` type is a dependency, not a
-    /// supertype (#2327). Containers (Go's `field_declaration_list`, TS's `class_heritage`) are read through.
+    /// supertype (#2327). Containers (Go's `field_declaration_list`, TS's `class_heritage`) are read through. An
+    /// Objective-C `@interface` reads only its superclass and protocols; a CFML `component` (or `interface`) also its
+    /// `extends` and `implements` attributes.
     pub(crate) fn extract_inheritance_for(&mut self, node: Node, owner_id: &str) {
         stack_guard!();
+        if node.kind() == "class_interface" {
+            for (name, kind, at) in class_interface_links(node, self.source) {
+                self.link_from(owner_id, name, kind, at);
+            }
+            return;
+        }
         let language = self.extractor.language();
         if language == Language::Dart && node.kind() == "extension_declaration" {
             let mut cursor = node.walk();
@@ -29,6 +38,9 @@ impl ExtractorContext<'_> {
             }
             if matches!(child.kind(), "field_declaration_list" | "class_heritage") {
                 self.extract_inheritance_for(child, owner_id);
+            }
+            for (name, kind, at) in component_attribute_links(node.kind(), child, self.source) {
+                self.link_from(owner_id, name, kind, at);
             }
         }
     }
@@ -66,4 +78,63 @@ impl ExtractorContext<'_> {
             .unresolved_references
             .push(bare_ref(owner_id, name, kind, line, column));
     }
+}
+
+/// Objective-C `@interface MyClass : NSObject <ProtoA, ProtoB>` (4fdda779 tree-sitter.ts:7928-7960): the `superclass`
+/// field extends, and each protocol in a `parameterized_arguments` list, by its first type identifier or identifier,
+/// is implemented.
+fn class_interface_links<'tree>(node: Node<'tree>, source: &str) -> Vec<(String, EdgeKind, Node<'tree>)> {
+    let text = |n: Node| source[n.byte_range()].to_string();
+    let superclass = node.child_by_field_name("superclass").map(|s| (text(s), EdgeKind::Extends, s));
+    let protocols = named_children(node)
+        .into_iter()
+        .filter(|list| list.kind() == "parameterized_arguments")
+        .flat_map(named_children)
+        .filter_map(|type_name| {
+            named_children(type_name).into_iter().find(|c| matches!(c.kind(), "type_identifier" | "identifier"))
+        })
+        .map(|protocol| (text(protocol), EdgeKind::Implements, protocol));
+    superclass.into_iter().chain(protocols).collect()
+}
+
+/// CFML `component extends="Base" implements="IFoo,IBar" { … }`, and `interface extends="IBase" { … }`, which the
+/// grammar also reads as a `component` (4fdda779 tree-sitter.ts:8354-8380). Attributes are generic `label=value`
+/// pairs, told apart by the label in any case. The value loses one quote at each end; `extends` names one supertype,
+/// `implements` a comma-separated list; each name is trimmed, an empty one dropped, and positioned at the value.
+fn component_attribute_links<'tree>(
+    parent_kind: &str,
+    child: Node<'tree>,
+    source: &str,
+) -> Vec<(String, EdgeKind, Node<'tree>)> {
+    if parent_kind != "component" || child.kind() != "component_attribute" {
+        return Vec::new();
+    }
+    let parts = named_children(child);
+    let label = parts.iter().find(|c| c.kind() == "identifier");
+    let value = parts.iter().find(|c| c.kind() != "identifier");
+    let (Some(label), Some(&value)) = (label, value) else {
+        return Vec::new();
+    };
+    let kind = match source[label.byte_range()].to_lowercase().as_str() {
+        "extends" => EdgeKind::Extends,
+        "implements" => EdgeKind::Implements,
+        _ => return Vec::new(),
+    };
+    let written = &source[value.byte_range()];
+    let written = written.strip_prefix(['"', '\'']).unwrap_or(written);
+    let written = written.strip_suffix(['"', '\'']).unwrap_or(written);
+    let names: Vec<&str> = match kind {
+        EdgeKind::Implements => written.split(',').collect(),
+        _ => vec![written],
+    };
+    names
+        .into_iter()
+        .map(|name| name.trim_matches(is_js_whitespace))
+        .filter(|name| !name.is_empty())
+        .map(|name| (name.to_string(), kind, value))
+        .collect()
+}
+
+fn named_children(node: Node) -> Vec<Node> {
+    node.named_children(&mut node.walk()).collect()
 }

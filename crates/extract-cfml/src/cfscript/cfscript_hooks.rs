@@ -1,7 +1,7 @@
-//! CFScript's walker hooks: interface classification, imports and includes, the calls it names its own way, and
-//! component supertypes.
+//! CFScript's walker hooks: interface classification, imports and includes, and the calls it names its own way. A
+//! component's `extends` and `implements` attributes are read by the walker's inheritance pass.
 
-use super::{cfscript_call, cfscript_import, component_inheritance, CfscriptExtractor};
+use super::{cfscript_call, cfscript_import, CfscriptExtractor};
 use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
@@ -20,10 +20,5 @@ impl LanguageHooks for CfscriptExtractor {
     }
     fn extract_call(&self, node: Node, ctx: &mut ExtractorContext) -> bool {
         cfscript_call(node, ctx)
-    }
-    /// The walker runs this on class-like nodes with the component's scope open, so supertype references come from
-    /// the component.
-    fn synthesize_members(&self, node: Node, ctx: &mut ExtractorContext) {
-        component_inheritance(node, ctx);
     }
 }

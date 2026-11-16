@@ -4,7 +4,7 @@
 use ::extract_base::tree_sitter::C_CLASS_LIKE_SPECIFIERS;
 use ::tree_sitter::Node;
 
-pub(super) fn defining_declaration(node: Node) -> Option<Node> {
+pub fn defining_declaration(node: Node) -> Option<Node> {
     if !C_CLASS_LIKE_SPECIFIERS.contains(&node.kind()) || node.child_by_field_name("body").is_none() {
         return None;
     }

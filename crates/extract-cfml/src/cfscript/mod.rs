@@ -8,7 +8,6 @@ mod cfscript_hooks;
 mod cfscript_import;
 mod cfscript_language;
 mod cfscript_metadata;
-mod component_inheritance;
 mod constructed_component;
 mod created_component;
 mod is_cf_include_call;
@@ -20,7 +19,6 @@ use cf_include_call_template::cf_include_call_template;
 use cfscript_call::cfscript_call;
 pub use cfscript_extractor::CfscriptExtractor;
 use cfscript_import::cfscript_import;
-use component_inheritance::component_inheritance;
 use constructed_component::constructed_component;
 use created_component::created_component;
 use is_cf_include_call::is_cf_include_call;
@@ -40,8 +38,6 @@ mod cfscript_import_tests;
 mod cfscript_language_tests;
 #[cfg(test)]
 mod cfscript_metadata_tests;
-#[cfg(test)]
-mod component_inheritance_tests;
 #[cfg(test)]
 mod constructed_component_tests;
 #[cfg(test)]
