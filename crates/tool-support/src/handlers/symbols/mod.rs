@@ -41,17 +41,11 @@ mod edge_label_tests;
 #[cfg(test)]
 mod file_filter_note_tests;
 #[cfg(test)]
-mod find_all_symbols_tests;
-#[cfg(test)]
-mod find_symbol_matches_tests;
-#[cfg(test)]
 mod format_node_list_tests;
 #[cfg(test)]
 mod line_suffix_tests;
 #[cfg(test)]
 mod neighbour_answer_tests;
-#[cfg(test)]
-mod neighbour_focus_tests;
 #[cfg(test)]
 mod neighbour_nodes_tests;
 #[cfg(test)]

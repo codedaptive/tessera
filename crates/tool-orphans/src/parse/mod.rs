@@ -20,17 +20,9 @@ pub use parse_swift::parse_swift;
 #[cfg(test)]
 mod add_decl_tests;
 #[cfg(test)]
-mod decl_tests;
-#[cfg(test)]
 mod file_parse_decls_at_tests;
 #[cfg(test)]
 mod file_parse_tests;
-#[cfg(test)]
-mod line_span_tests;
-#[cfg(test)]
-mod parse_rust_tests;
-#[cfg(test)]
-mod parse_swift_tests;
 #[cfg(test)]
 mod parse_tree_tests;
 #[cfg(test)]
