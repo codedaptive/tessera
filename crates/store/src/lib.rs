@@ -6,7 +6,8 @@
 //! The read API is `IndexRead` and its parts (`IndexLayer`, `NodeReads`, `EdgeReads`, `FileReads`, `ReferenceReads`,
 //! `CountReads`, `CatalogReads`, `StatsReads`): the reads a reader can make of the index, with `Store` as a single
 //! layer. `StatsReads` answers BM25 counts in `SearchTotals` and per-term maps, over the tokens
-//! `node_search_tokens` gives a node.
+//! `node_search_tokens` gives a node. `SegmentVocabReads` reads the segment vocabulary page by page: a read outside
+//! `IndexRead`, so implementers of `IndexRead` need not answer it.
 //! The write API is `IndexWrite` and its parts (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`,
 //! `SynthesisWrites`): the writes a writer makes, naming rows by key, path or name, never by rowid, with `Store` as a
 //! single layer.
@@ -49,6 +50,7 @@ pub use database::ReferenceKey;
 pub use database::ReferenceReads;
 pub use database::ReferenceWrites;
 pub use database::ReplaceReport;
+pub use database::SegmentVocabReads;
 pub use database::ResolutionEdge;
 pub use database::SearchTotals;
 pub use database::Store;

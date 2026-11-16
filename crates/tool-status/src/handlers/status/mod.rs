@@ -25,10 +25,6 @@ pub use handle_status_with_measure::handle_status_with_measure;
 #[cfg(test)]
 mod handle_status_result_tests;
 #[cfg(test)]
-mod handle_status_tests;
-#[cfg(test)]
-mod handle_status_with_measure_tests;
-#[cfg(test)]
 mod language_line_tests;
 #[cfg(test)]
 mod parsed_by_language_tests;

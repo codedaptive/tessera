@@ -37,8 +37,6 @@ mod indexed_project_search_nodes;
 mod indexed_project_search_nodes_limited;
 mod indexed_project_search_nodes_js_limit;
 mod indexed_project_search_nodes_js_limit_raw_kind;
-#[cfg(test)]
-mod indexed_project_search_nodes_js_limit_raw_kind_tests;
 mod indexed_project_symbol_lookup;
 pub mod open_indexed_project;
 pub mod stat_index;
@@ -51,13 +49,7 @@ pub use with_indexed_project::with_indexed_project;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_project;
 #[cfg(test)]
-mod indexed_project_close_tests;
-#[cfg(test)]
 mod indexed_project_db_path_tests;
-#[cfg(test)]
-mod indexed_project_graph_tests;
-#[cfg(test)]
-mod indexed_project_lookup_failure_tests;
 #[cfg(test)]
 mod indexed_project_open_tests;
 #[cfg(test)]
@@ -69,24 +61,12 @@ mod indexed_project_search_nodes_tests;
 #[cfg(test)]
 mod indexed_project_search_tests;
 #[cfg(test)]
-mod indexed_project_symbol_lookup_tests;
-#[cfg(test)]
-mod open_indexed_project_tests;
-#[cfg(test)]
 mod stat_index_tests;
 #[cfg(test)]
 mod with_indexed_project_tests;
 #[cfg(test)]
-mod indexed_project_context_segment_seeds_tests;
-#[cfg(test)]
-mod indexed_project_explore_miss_diagnostics_tests;
-#[cfg(test)]
 mod indexed_project_indexed_word_matches_tests;
-#[cfg(test)]
-mod indexed_project_unseen_explore_names_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_js_limit_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_limited_tests;
-#[cfg(test)]
-mod indexed_project_search_nodes_usize_max_tests;

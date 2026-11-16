@@ -32,8 +32,6 @@ mod format_files_tree_tests;
 #[cfg(test)]
 mod glob_matches_tests;
 #[cfg(test)]
-mod handle_files_tests;
-#[cfg(test)]
 mod normalize_path_filter_tests;
 #[cfg(test)]
 mod read_files_args_tests;

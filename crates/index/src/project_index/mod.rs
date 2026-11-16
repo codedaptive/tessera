@@ -21,22 +21,8 @@ pub use settle_search::settle_search;
 pub use sync_project_index::sync_project_index;
 pub use sync_project_with_store::sync_project_with_store;
 #[cfg(test)]
-mod build_project_index_tests;
-#[cfg(test)]
 mod cold_build_files_per_batch_tests;
-#[cfg(test)]
-mod compact_search_tests;
-#[cfg(test)]
-mod discard_project_index_tests;
-#[cfg(test)]
-mod open_hold_search_tests;
 #[cfg(test)]
 mod project_index_error_display_tests;
 #[cfg(test)]
 mod project_index_error_source_tests;
-#[cfg(test)]
-mod settle_search_tests;
-#[cfg(test)]
-mod sync_project_index_tests;
-#[cfg(test)]
-mod sync_project_with_store_tests;

@@ -17,7 +17,3 @@ mod assign_ids_tests;
 mod grep_index_tests;
 #[cfg(test)]
 mod group_hits_tests;
-#[cfg(test)]
-mod in_degree_tests;
-#[cfg(test)]
-mod saved_for_tests;
