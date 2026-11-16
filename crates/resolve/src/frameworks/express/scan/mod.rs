@@ -5,6 +5,7 @@ mod function_body_end;
 mod match_delim;
 mod regex_literal_end_at;
 mod scan_call;
+mod scanned_call;
 mod top_level_args;
 
 pub(super) use function_body_end::function_body_end;

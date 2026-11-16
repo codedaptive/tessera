@@ -43,55 +43,55 @@ fn zut_use_requires_absolute_path() {
     assert_eq!(result.nodes.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["route:app.js:1:USE:/api"]);
 }
 
-// Fork express.ts:207-269.
-#[test]
-fn zut_head_nodes_precede_chain_nodes_and_chain_stops_at_non_link() {
-    let result = express_routes("app.js", "router.route('/x')\n  .get(a)\n  .put(b).other(c).post(d);\napp.post('/last', z)");
-    assert_eq!(result.nodes.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["route:app.js:4:POST:/last", "route:app.js:2:GET:/x", "route:app.js:3:PUT:/x"]);
-    assert_eq!((result.nodes[1].start_line, result.nodes[1].end_column), (2, 8));
-}
-
-// Fork express.ts:527-541,571-575.
-#[test]
-fn zut_handler_options_arrays_and_named_tail() {
-    let result = express_routes("app.js", "app.get('/a', auth, ctrl.list, {cache: true});\napp.get('/b', [auth, ctrl.save]);\napp.get('/c', []);");
-    assert_eq!(result.references.iter().map(|r| (r.reference_name.as_str(), r.reference_kind, r.line, r.column)).collect::<Vec<_>>(), [
-        ("list", ReferenceKind::Edge(EdgeKind::References), 1, 0),
-        ("save", ReferenceKind::Edge(EdgeKind::References), 2, 0),
-    ]);
-}
-
-// Fork express.ts:543-604.
-#[test]
-fn zut_wrapper_callback_does_not_hide_later_arrow() {
-    let result = express_routes("app.js", "app.get('/a', withErrors(function onErr(e) { ignored(); }, (req, res) => { chosen(); }));");
-    assert_eq!(result.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["chosen"]);
-}
-
-// Fork express.ts:543-569,578-603.
-#[test]
-fn zut_wrapped_function_body_wins_over_its_nested_arrow() {
-    let result = express_routes("app.js", "app.get('/a', wrap(function(req, res) { items.map((i) => transform(i)); done(); }));");
-    assert_eq!(result.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["transform", "done"]);
-}
-
-// Fork express.ts:578-603.
-#[test]
-fn zut_expression_arrow_body_contributes_calls() {
-    let result = express_routes("app.js", "app.get('/a', (req, res) => service.load(req));");
-    assert_eq!(result.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["service.load"]);
-}
-
-// Fork express.ts:92-111,596-603.
-#[test]
-fn zut_reply_reference_uses_last_chained_method_and_utf16_column() {
-    let result = express_routes("app.js", "app.get('/x', (req, res) => { '🙂'; res.status(404).json({}); });");
-    let refs = result.references.iter().map(|r| (r.reference_name.as_str(), r.reference_kind, r.line, r.column)).collect::<Vec<_>>();
-    assert_eq!(refs, [("res.json", ReferenceKind::Edge(EdgeKind::Calls), 1, 36)]);
-}
-
 mod integration {
     use super::*;
+
+    // Fork express.ts:207-269.
+    #[test]
+    fn zit_head_nodes_precede_chain_nodes_and_chain_stops_at_non_link() {
+        let result = express_routes("app.js", "router.route('/x')\n  .get(a)\n  .put(b).other(c).post(d);\napp.post('/last', z)");
+        assert_eq!(result.nodes.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["route:app.js:4:POST:/last", "route:app.js:2:GET:/x", "route:app.js:3:PUT:/x"]);
+        assert_eq!((result.nodes[1].start_line, result.nodes[1].end_column), (2, 8));
+    }
+
+    // Fork express.ts:527-541,571-575.
+    #[test]
+    fn zit_handler_options_arrays_and_named_tail() {
+        let result = express_routes("app.js", "app.get('/a', auth, ctrl.list, {cache: true});\napp.get('/b', [auth, ctrl.save]);\napp.get('/c', []);");
+        assert_eq!(result.references.iter().map(|r| (r.reference_name.as_str(), r.reference_kind, r.line, r.column)).collect::<Vec<_>>(), [
+            ("list", ReferenceKind::Edge(EdgeKind::References), 1, 0),
+            ("save", ReferenceKind::Edge(EdgeKind::References), 2, 0),
+        ]);
+    }
+
+    // Fork express.ts:543-604.
+    #[test]
+    fn zit_wrapper_callback_does_not_hide_later_arrow() {
+        let result = express_routes("app.js", "app.get('/a', withErrors(function onErr(e) { ignored(); }, (req, res) => { chosen(); }));");
+        assert_eq!(result.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["chosen"]);
+    }
+
+    // Fork express.ts:543-569,578-603.
+    #[test]
+    fn zit_wrapped_function_body_wins_over_its_nested_arrow() {
+        let result = express_routes("app.js", "app.get('/a', wrap(function(req, res) { items.map((i) => transform(i)); done(); }));");
+        assert_eq!(result.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["transform", "done"]);
+    }
+
+    // Fork express.ts:578-603.
+    #[test]
+    fn zit_expression_arrow_body_contributes_calls() {
+        let result = express_routes("app.js", "app.get('/a', (req, res) => service.load(req));");
+        assert_eq!(result.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["service.load"]);
+    }
+
+    // Fork express.ts:92-111,596-603.
+    #[test]
+    fn zit_reply_reference_uses_last_chained_method_and_utf16_column() {
+        let result = express_routes("app.js", "app.get('/x', (req, res) => { '🙂'; res.status(404).json({}); });");
+        let refs = result.references.iter().map(|r| (r.reference_name.as_str(), r.reference_kind, r.line, r.column)).collect::<Vec<_>>();
+        assert_eq!(refs, [("res.json", ReferenceKind::Edge(EdgeKind::Calls), 1, 36)]);
+    }
 
     // Fork express.ts:92-111,193-271,518-604.
     #[test]

@@ -2,8 +2,8 @@ use super::express_framework::ExpressFramework;
 use crate::frameworks::FrameworkResolver;
 use crate::rust::RustMemo;
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::uref;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::test_support::{node, uref};
+use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 // Fork express.ts:113-115.
 #[test]
@@ -38,11 +38,14 @@ fn zut_detect_requires_candidate_path_and_content() {
     assert_eq!(ExpressFramework.detect(&ctx), Ok(false));
 }
 
-// Fork express.ts:139-191; resolution is not ported.
+// Fork express.ts:139-191; resolution is not ported. The fork's Pattern 2 (express.ts:160-172, 694-706) would
+// resolve `userController.list` to the same file's `function list`, whose path contains "user".
 #[test]
 fn zut_resolution_is_not_ported() {
-    let ctx = MemoryContext::default();
-    let r = uref("caller", "UserController.list", ReferenceKind::Edge(EdgeKind::Calls), "app.js", Language::Javascript, 1);
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/user.js", "function list() {}\napp.get('/users', userController.list);");
+    ctx.add_node(node("list", NodeKind::Function, "list", "list", "src/user.js", Language::Javascript, 1));
+    let r = uref("caller", "userController.list", ReferenceKind::Edge(EdgeKind::Calls), "src/user.js", Language::Javascript, 2);
     assert!(ExpressFramework.resolve(&r, &ctx, &RustMemo::default()).is_none());
 }
 

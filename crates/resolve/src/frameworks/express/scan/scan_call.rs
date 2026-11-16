@@ -3,20 +3,14 @@
 
 use super::closes_on_line::closes_on_line;
 use super::regex_literal_end_at::regex_literal_end_at;
-
-/// A call scanned from its `(`: the byte offset of its matching `)`, and `safe[open..=close]` with every byte of a
-/// string's contents and a regex literal's body replaced by a space (a `\n` kept), so offsets into it are offsets
-/// into `safe`.
-pub(in crate::frameworks::express) struct ScanCall {
-    pub(in crate::frameworks::express) close: usize,
-    pub(in crate::frameworks::express) structure: String,
-}
+use super::scanned_call::ScannedCall;
 
 /// The call whose `(` is at `open`, scanned to its matching `)`, or `None` when it never closes. Blanking means
 /// `/[^]]/`, `/}/`, `'a, b)'` or a backtick inside a regex cannot end an argument or a body early. A `'` or `"` with
-/// no closing quote on its line is JSX text (`<p>Don't</p>`), kept as is; a `'` or `"` string stops at a newline,
-/// a template literal does not. Scanned from the call's own paren, so nothing earlier in the file can throw it off.
-pub(in crate::frameworks::express) fn scan_call(safe: &str, open: usize) -> Option<ScanCall> {
+/// no closing quote on its line is JSX text (`<p>Don't</p>`), kept as is, so a `'` or `"` string never spans a
+/// newline; a template literal may. Scanned from the call's own paren, so nothing earlier in the file can throw it
+/// off.
+pub(in crate::frameworks::express) fn scan_call(safe: &str, open: usize) -> Option<ScannedCall> {
     let b = safe.as_bytes();
     let mut out = Vec::new();
     let mut depth = 0isize;
@@ -40,7 +34,7 @@ pub(in crate::frameworks::express) fn scan_call(safe: &str, open: usize) -> Opti
                 _ => 0,
             };
             if c == b')' && depth == 0 {
-                return Some(ScanCall { close: i, structure: String::from_utf8(out).ok()? });
+                return Some(ScannedCall { close: i, structure: String::from_utf8(out).ok()? });
             }
         }
         i += 1;
@@ -49,15 +43,13 @@ pub(in crate::frameworks::express) fn scan_call(safe: &str, open: usize) -> Opti
 }
 
 /// Copies the string opened by the quote at `i` into `out` with its contents blanked byte for byte, and returns the
-/// offset of its closing quote (or of the `\n` that ends a `'`/`"` string, or the end of the text) (express.ts:390-401).
+/// offset of its closing quote, or the end of the text for a template literal that never closes (express.ts:390-401).
 fn blank_string(b: &[u8], mut i: usize, out: &mut Vec<u8>) -> usize {
     let q = b[i];
     out.push(q);
     i += 1;
+    // A `'` or `"` comes here only when `closes_on_line` found its closing quote on the line, so no `\n` precedes it.
     while i < b.len() && b[i] != q {
-        if q != b'`' && b[i] == b'\n' {
-            break;
-        }
         if b[i] == b'\\' && i + 1 < b.len() {
             out.push(b' ');
             i += 1;

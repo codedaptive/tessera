@@ -32,4 +32,6 @@ mod handler_refs_tests;
 #[cfg(test)]
 mod line_at_tests;
 #[cfg(test)]
+mod reply_refs_tests;
+#[cfg(test)]
 mod utf16_width_tests;
