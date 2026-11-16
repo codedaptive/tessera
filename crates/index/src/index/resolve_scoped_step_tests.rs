@@ -41,7 +41,7 @@ mod integration {
     }
 
     #[test]
-    fn some_files_resolves_only_those_files_pending_references() {
+    fn rit_some_files_resolves_only_those_files_pending_references() {
         let (root, store, mut result) = pending("scoped-step-some");
         let edges_before = result.edges_created;
         assert_eq!(tried(&store, &root, &mut result, Some(&["a.ts".to_string()])), 3);
@@ -50,7 +50,7 @@ mod integration {
     }
 
     #[test]
-    fn no_files_tries_nothing_and_still_runs() {
+    fn rit_no_files_tries_nothing_and_still_runs() {
         let (root, store, mut result) = pending("scoped-step-empty");
         let edges_before = result.edges_created;
         assert_eq!(tried(&store, &root, &mut result, Some(&[])), 0);
@@ -59,7 +59,7 @@ mod integration {
     }
 
     #[test]
-    fn none_resolves_every_pending_reference() {
+    fn rit_none_resolves_every_pending_reference() {
         let (root, store, mut result) = pending("scoped-step-none");
         let edges_before = result.edges_created;
         assert_eq!(tried(&store, &root, &mut result, None), 6);

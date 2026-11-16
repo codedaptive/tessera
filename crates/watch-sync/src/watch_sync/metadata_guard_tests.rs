@@ -23,7 +23,7 @@ fn record_of(path: &std::path::Path) -> FileRecord {
 }
 
 #[test]
-fn a_file_as_indexed_is_unchanged_and_an_edit_or_a_removal_is_not() {
+fn rit_a_file_as_indexed_is_unchanged_and_an_edit_or_a_removal_is_not() {
     let root = temp_dir("metadata-guard");
     std::fs::write(root.join("a.rs"), "fn a() {}\n").unwrap();
     let record = record_of(&root.join("a.rs"));

@@ -32,7 +32,7 @@ fn an_explicit_snapshot_replaces_every_project_setting_even_when_empty() {
 }
 
 #[test]
-fn absent_settings_load_the_given_root_again_for_each_operation() {
+fn rit_absent_settings_load_the_given_root_again_for_each_operation() {
     let parent = temp_dir("scan-policy-root");
     let root = parent.join("project");
     fs::create_dir(&root).unwrap();

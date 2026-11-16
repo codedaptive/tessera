@@ -33,7 +33,7 @@ fn paths(store: &Store) -> Vec<String> {
 }
 
 #[test]
-fn only_error_free_zero_node_rows_of_symbol_languages_are_deleted() {
+fn rit_only_error_free_zero_node_rows_of_symbol_languages_are_deleted() {
     let (_dir, store) = hand_store("heal-zero-node-rows", &[node("full", "full.rs", "full", 1)], &[]);
     let records = [
         record("wiped.py", Language::Python, 0, None),
@@ -52,7 +52,7 @@ fn only_error_free_zero_node_rows_of_symbol_languages_are_deleted() {
 }
 
 #[test]
-fn a_store_with_nothing_to_heal_deletes_nothing() {
+fn rit_a_store_with_nothing_to_heal_deletes_nothing() {
     let (_dir, store) = hand_store("heal-zero-node-rows-none", &[], &[]);
     let records = [record("full.rs", Language::Rust, 3, None), record("config.yaml", Language::Yaml, 0, None)];
     store.write_batch(&StoreBatch { files: &records, ..StoreBatch::default() }).unwrap();
@@ -63,7 +63,7 @@ fn a_store_with_nothing_to_heal_deletes_nothing() {
 }
 
 #[test]
-fn a_store_that_cannot_write_returns_its_error() {
+fn rit_a_store_that_cannot_write_returns_its_error() {
     let (dir, writer) = hand_store("heal-zero-node-rows-reader", &[], &[]);
     let wiped = [record("wiped.py", Language::Python, 0, None)];
     writer.write_batch(&StoreBatch { files: &wiped, ..StoreBatch::default() }).unwrap();

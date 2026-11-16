@@ -91,7 +91,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_closed_pipe_after_ready_exits_zero_and_lets_the_folder_go() {
+    fn rit_a_closed_pipe_after_ready_exits_zero_and_lets_the_folder_go() {
         let dir = temp_dir("run-builder-closed");
         let out = Captured::default();
         let code = run_builder(Cursor::new(Vec::new()), out.clone(), options(&dir));
@@ -102,7 +102,7 @@ mod integration {
 
     // Only the builder thread sees the signal, forcing the close's source read to select zero before the watcher can.
     #[test]
-    fn a_signal_recorded_before_the_close_is_handled_selects_zero_grace() {
+    fn rit_a_signal_recorded_before_the_close_is_handled_selects_zero_grace() {
         use ::builder::builder::take_stop_graces;
         let me = std::thread::current().id();
         let dir = temp_dir("run-builder-signal-before-close");
@@ -118,7 +118,7 @@ mod integration {
 
     // The close's source read returns false and makes later reads true, without letting the watcher signal first.
     #[test]
-    fn a_signal_after_the_close_is_ignored_and_keeps_the_exit_grace() {
+    fn rit_a_signal_after_the_close_is_ignored_and_keeps_the_exit_grace() {
         use std::sync::atomic::{AtomicBool, Ordering};
         use ::builder::builder::take_stop_graces;
         let me = std::thread::current().id();
@@ -142,7 +142,7 @@ mod integration {
     }
 
     #[test]
-    fn every_request_read_before_the_close_is_answered() {
+    fn rit_every_request_read_before_the_close_is_answered() {
         let dir = temp_dir("run-builder-requests");
         let out = Captured::default();
         let input = "{\"id\":1,\"op\":\"caughtUp\",\"root\":\"/nowhere\"}\n{\"id\":2,\"op\":\"nonsense\"}\nnot json\n";
@@ -159,7 +159,7 @@ mod integration {
 
     // slow: maintenance runs real queue jobs before reaching its blocked Kit release.
     #[test]
-    fn closing_with_a_request_past_grace_removes_builder_pid() {
+    fn rit_closing_with_a_request_past_grace_removes_builder_pid() {
         const LONG: Duration = Duration::from_secs(60);
         // Hang guard for the Kit-release and return waits, far above load: 60 s can be missed at load 80–100;
         // no timing assertion depends on it.
@@ -200,7 +200,7 @@ mod integration {
 
     // slow: a real maintenance window must reach the blocked Kit release before the signal.
     #[test]
-    fn injected_stop_signal_uses_zero_grace_and_removes_builder_pid() {
+    fn rit_injected_stop_signal_uses_zero_grace_and_removes_builder_pid() {
         use std::sync::atomic::{AtomicBool, Ordering};
         const LONG: Duration = Duration::from_secs(60);
         let dir = Arc::new(temp_dir("run-builder-signal-busy"));
@@ -241,7 +241,7 @@ mod integration {
 
     // slow: the first builder runs real maintenance jobs before its Kit release is blocked.
     #[test]
-    fn a_running_job_keeps_the_queue_after_its_runner_returns() {
+    fn rit_a_running_job_keeps_the_queue_after_its_runner_returns() {
         const LONG: Duration = Duration::from_secs(60);
         // Hang guard for the Kit-release and return waits, far above load: 60 s can be missed at load 80–100;
         // no timing assertion depends on it.
@@ -286,7 +286,7 @@ mod integration {
 
     // slow: the first maintenance window reaches a blocked real job before the second is queued.
     #[test]
-    fn closing_rejects_a_queued_request_without_starting_its_job() {
+    fn rit_closing_rejects_a_queued_request_without_starting_its_job() {
         use std::sync::atomic::{AtomicBool, Ordering};
         use ::builder::QueueClock;
         use ::builder::SystemClock;
@@ -355,7 +355,7 @@ mod integration {
 
     // slow: the queue remains busy until the signal is observed or the 60 s hang guard expires.
     #[test]
-    fn signal_interrupts_the_startup_queue_wait() {
+    fn rit_signal_interrupts_the_startup_queue_wait() {
         use std::sync::atomic::{AtomicBool, Ordering};
         use ::builder::BuilderQueue;
         use ::builder::SystemClock;
@@ -393,7 +393,7 @@ mod integration {
 
     // slow: the 1 s grace is the behavior under test, after a real maintenance job starts.
     #[test]
-    fn pipe_close_grants_the_running_job_its_grace() {
+    fn rit_pipe_close_grants_the_running_job_its_grace() {
         use std::sync::atomic::{AtomicBool, Ordering};
         const LONG: Duration = Duration::from_secs(60);
         let grace = Duration::from_secs(1);
@@ -494,7 +494,7 @@ mod integration {
 
     // slow: real queue startup and shutdown are guarded for load.
     #[test]
-    fn injected_signal_passes_zero_grace_to_service_stop() {
+    fn rit_injected_signal_passes_zero_grace_to_service_stop() {
         use ::builder::builder::take_stop_graces;
         const LONG: Duration = Duration::from_secs(60);
         let dir = temp_dir("run-builder-observed-signal-grace");
@@ -522,7 +522,7 @@ mod integration {
 
     // slow: real queue startup and shutdown are guarded for load.
     #[test]
-    fn pipe_close_passes_exit_grace_to_service_stop() {
+    fn rit_pipe_close_passes_exit_grace_to_service_stop() {
         use ::builder::builder::take_stop_graces;
         let dir = temp_dir("run-builder-observed-close-grace");
         let mut opts = options(&dir);
@@ -537,7 +537,7 @@ mod integration {
     }
 
     #[test]
-    fn a_folder_another_live_builder_holds_is_exit_two_with_nothing_written() {
+    fn rit_a_folder_another_live_builder_holds_is_exit_two_with_nothing_written() {
         let dir = temp_dir("run-builder-busy");
         let other = Other(Command::new("sleep").arg("30").spawn().unwrap());
         let pid = other.0.id();

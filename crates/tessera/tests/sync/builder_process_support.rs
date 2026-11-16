@@ -1,5 +1,5 @@
 //! The builder process for the builder-process tests: this test binary run again on
-//! `builder_process::builder_child`, which calls `run_builder` on its stdin and stdout, and the client options that
+//! `builder_process::rit_builder_child`, which calls `run_builder` on its stdin and stdout, and the client options that
 //! start it that way.
 
 use std::ffi::OsString;
@@ -26,10 +26,10 @@ pub const BUILDER_STATE_DIR: &str = "TESSERA_BUILDER_PROCESS_TEST_STATE";
 /// Hang guard for fixture polling and the client stop wait, allowing the child time to exit under load.
 pub const LIMIT: Duration = Duration::from_secs(60);
 
-/// The arguments that run `builder_process::builder_child` alone, its harness output kept to a few lines that are not
+/// The arguments that run `builder_process::rit_builder_child` alone, its harness output kept to a few lines that are not
 /// JSON (the client skips them).
 fn child_args() -> Vec<OsString> {
-    ["--exact", "builder_process::builder_child", "--ignored", "--nocapture", "-q", "--test-threads=1"]
+    ["--exact", "builder_process::rit_builder_child", "--ignored", "--nocapture", "-q", "--test-threads=1"]
         .into_iter()
         .map(OsString::from)
         .collect()

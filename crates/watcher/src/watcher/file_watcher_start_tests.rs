@@ -26,7 +26,7 @@ fn a_missing_root_is_a_failed_start() {
 }
 
 #[test]
-fn a_real_root_starts_active() {
+fn rit_a_real_root_starts_active() {
     let root = temp_dir("start-real");
     let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
     let watcher = FileWatcher::start(&root, WatchOptions { probe, ..WatchOptions::default() }, |_| {}).unwrap();

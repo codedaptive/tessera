@@ -15,7 +15,7 @@ use crate::support::{copy_crate_sources, temp_tree};
 
 #[test]
 #[ignore = "a measurement: two full cold builds of each crate's src/, run by hand in release"]
-fn cold_build_of_src() {
+fn rit_cold_build_of_src() {
     let tree = temp_tree("index-measurement");
     let src = tree.root.join("src");
     copy_crate_sources(&src);

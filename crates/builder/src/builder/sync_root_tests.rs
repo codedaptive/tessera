@@ -9,7 +9,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_held_root_syncs_as_a_job_and_answers_the_files_changed() {
+    fn rit_a_held_root_syncs_as_a_job_and_answers_the_files_changed() {
         let root = indexed_repo("sync-root-repo");
         let (service, recorded) = service("sync-root");
         let key = root.to_string_lossy().into_owned();
@@ -22,7 +22,7 @@ mod integration {
     }
 
     #[test]
-    fn a_root_not_held_is_an_error_and_one_another_process_writes_answers_zero() {
+    fn rit_a_root_not_held_is_an_error_and_one_another_process_writes_answers_zero() {
         let root = indexed_repo("sync-root-foreign-repo");
         let (service, recorded) = service("sync-root-unheld");
         // S-139 distinguishes a root that is not held.

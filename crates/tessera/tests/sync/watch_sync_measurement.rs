@@ -15,7 +15,7 @@ const EDITED: &str = "store/src/database/writes/write_batch.rs";
 
 #[test]
 #[ignore = "a measurement: a cold build of each crate's src/ and five watched edits, run by hand in release"]
-fn edit_to_store_latency_on_src() {
+fn rit_edit_to_store_latency_on_src() {
     let tree = temp_tree("watch-sync-measurement");
     let src = tree.root.join("src");
     copy_crate_sources(&src);

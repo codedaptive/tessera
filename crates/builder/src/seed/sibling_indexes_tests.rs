@@ -6,7 +6,7 @@ use store::{location::database_path, Store};
 use super::sibling_indexes;
 
 #[test]
-fn s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexed() {
+fn rit_s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexed() {
     let root = temp_dir("siblings");
     let indexed = root.join("indexed");
     let missing = root.join("missing");
@@ -38,7 +38,7 @@ fn s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexed() 
 }
 
 #[test]
-fn s124_a_complete_store_the_rebuild_closure_holds_is_not_indexed() {
+fn rit_s124_a_complete_store_the_rebuild_closure_holds_is_not_indexed() {
     let root = temp_dir("siblings-held");
     let free = root.join("free");
     let held = root.join("held");

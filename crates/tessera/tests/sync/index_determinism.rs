@@ -68,7 +68,7 @@ fn build(root: &Path, db: &Path) -> Store {
 }
 
 #[test]
-fn the_same_tree_built_twice_gives_the_same_store() {
+fn rit_the_same_tree_built_twice_gives_the_same_store() {
     let tree = temp_tree("index-determinism");
     let shared = Path::new(env!("CARGO_MANIFEST_DIR")).join("../shared/src");
     let first = snapshot(&build(&shared, &tree.root.join("first.db")));

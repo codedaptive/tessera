@@ -94,7 +94,7 @@ fn parked_calls(store: &Store, from: &str) -> Vec<(String, Option<String>, Optio
 }
 
 #[test]
-fn a_cold_build_resolves_calls_and_type_references_and_parks_only_the_failures() {
+fn rit_a_cold_build_resolves_calls_and_type_references_and_parks_only_the_failures() {
     let tree = temp_tree("index-resolution");
     let root = tree.root.join("repo");
     repository(&root);
@@ -113,7 +113,7 @@ fn a_cold_build_resolves_calls_and_type_references_and_parks_only_the_failures()
 }
 
 #[test]
-fn an_edit_one_file_sync_stores_what_a_cold_build_of_the_final_tree_does() {
+fn rit_an_edit_one_file_sync_stores_what_a_cold_build_of_the_final_tree_does() {
     let tree = temp_tree("index-resolution-sync");
     let root = tree.root.join("repo");
     repository(&root);
@@ -136,7 +136,7 @@ fn an_edit_one_file_sync_stores_what_a_cold_build_of_the_final_tree_does() {
 }
 
 #[test]
-fn a_cold_build_reports_its_resolution_batch_by_batch() {
+fn rit_a_cold_build_reports_its_resolution_batch_by_batch() {
     let tree = temp_tree("index-resolution-progress");
     let root = tree.root.join("repo");
     repository(&root);
@@ -170,7 +170,7 @@ fn many_calls(root: &Path, files: usize, calls: usize) {
 }
 
 #[test]
-fn a_default_cold_build_reports_resolution_at_least_every_100_references() {
+fn rit_a_default_cold_build_reports_resolution_at_least_every_100_references() {
     const MAX_GAP: usize = 100;
     let tree = temp_tree("index-resolution-default-batch");
     let root = tree.root.join("repo");
@@ -253,7 +253,7 @@ fn build_swift(root: &Path, db: &Path, resolve_batch: usize) -> (Store, usize, V
 }
 
 #[test]
-fn a_default_cold_build_of_swift_resolves_the_same_graph_as_one_batch() {
+fn rit_a_default_cold_build_of_swift_resolves_the_same_graph_as_one_batch() {
     let tree = temp_tree("index-resolution-swift-batches");
     let root = tree.root.join("repo");
     swift_hierarchy(&root, 60);

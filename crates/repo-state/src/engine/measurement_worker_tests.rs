@@ -33,7 +33,7 @@ fn a_stop_requested_before_work_opens_no_reader_and_emits_no_phase() {
 }
 
 #[test]
-fn a_completion_observation_adds_no_cancellation_or_progress_boundary() {
+fn rit_a_completion_observation_adds_no_cancellation_or_progress_boundary() {
     let (root, _writer) = built("worker-completion-boundary", &[("a.rs", "pub fn a() {}\n")]);
     put(&root, "a.rs", "pub fn changed() {}\n");
     let stop = MeasurementStop::default();
@@ -73,7 +73,7 @@ fn a_completion_observation_adds_no_cancellation_or_progress_boundary() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
+fn rit_real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
     let _probe = probe();
     let (project, _writer) = built("shared-pinned", &[("a.rs", "pub fn a() {}\n")]);
     let (other, _other_writer) = built(

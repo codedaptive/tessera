@@ -31,7 +31,7 @@ use crate::support::{temp_tree, write};
 const LONG: Duration = Duration::from_secs(60);
 
 #[test]
-fn a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it_once_released() {
+fn rit_a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it_once_released() {
     let tree = temp_tree("builder-service-two");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -69,8 +69,8 @@ fn a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it_onc
 /// The first builder of the test above, in its own process: serves the request lines on stdin and writes its
 /// messages to stdout until stdin closes. Does nothing when run without the state dir that test gives it.
 #[test]
-#[ignore = "the second process of a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it_once_released"]
-fn second_process() {
+#[ignore = "the second process of rit_a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it_once_released"]
+fn rit_second_process() {
     let Ok(state_dir) = std::env::var(CHILD_STATE_DIR) else { return };
     let (to_stdout, out) = mpsc::channel::<String>();
     let writer = std::thread::spawn(move || {
@@ -139,7 +139,7 @@ fn reply_to(messages: &Receiver<String>, seen: &mut Vec<Value>, id: u64) -> Valu
 }
 
 #[test]
-fn a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answers_every_step() {
+fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answers_every_step() {
     let tree = temp_tree("builder-service-maintenance");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");

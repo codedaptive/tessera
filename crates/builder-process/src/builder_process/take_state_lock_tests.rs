@@ -33,7 +33,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn an_empty_folder_is_taken_and_the_lock_names_this_process() {
+    fn rit_an_empty_folder_is_taken_and_the_lock_names_this_process() {
         let dir = temp_dir("state-lock-empty");
         let lock = take_state_lock(&dir).unwrap();
         let body: serde_json::Value = serde_json::from_str(&fs::read_to_string(dir.join(BUILDER_LOCK_FILE)).unwrap()).unwrap();
@@ -45,7 +45,7 @@ mod integration {
     }
 
     #[test]
-    fn a_live_builder_keeps_the_folder() {
+    fn rit_a_live_builder_keeps_the_folder() {
         let dir = temp_dir("state-lock-live");
         let other = Other::start();
         let body = record(other.pid(), process_start_time(other.pid()));
@@ -56,7 +56,7 @@ mod integration {
     }
 
     #[test]
-    fn a_dead_builders_lock_is_taken_over() {
+    fn rit_a_dead_builders_lock_is_taken_over() {
         let dir = temp_dir("state-lock-dead");
         let mut gone = Command::new("true").spawn().unwrap();
         gone.wait().unwrap();
@@ -67,7 +67,7 @@ mod integration {
     }
 
     #[test]
-    fn a_reused_pid_a_leftover_of_this_pid_and_a_malformed_lock_are_stale() {
+    fn rit_a_reused_pid_a_leftover_of_this_pid_and_a_malformed_lock_are_stale() {
         let other = Other::start();
         for (name, body) in [
             ("reused", record(other.pid(), Some("1999-01-01T00:00:00Z".into()))),
@@ -81,7 +81,7 @@ mod integration {
     }
 
     #[test]
-    fn a_lock_replaced_by_another_builder_is_not_removed_on_drop() {
+    fn rit_a_lock_replaced_by_another_builder_is_not_removed_on_drop() {
         let dir = temp_dir("state-lock-replaced");
         let lock = take_state_lock(&dir).unwrap();
         fs::remove_file(dir.join(BUILDER_LOCK_FILE)).unwrap();
@@ -91,7 +91,7 @@ mod integration {
     }
 
     #[test]
-    fn a_folder_that_does_not_exist_is_an_error() {
+    fn rit_a_folder_that_does_not_exist_is_an_error() {
         let base = temp_dir("state-lock-missing");
         let dir = base.join("missing");
         assert!(take_state_lock(&dir).unwrap_err().contains("cannot take"));

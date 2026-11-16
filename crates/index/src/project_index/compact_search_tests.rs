@@ -4,7 +4,7 @@ use ::store::Store;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
-fn a_small_delta_needs_no_compaction_or_stamp_change() {
+fn rit_a_small_delta_needs_no_compaction_or_stamp_change() {
     let root = TempDir::new("sync-entry-compact-search");
     let db = root.join("index.db");
     let store = Store::open_writer(&db).unwrap();

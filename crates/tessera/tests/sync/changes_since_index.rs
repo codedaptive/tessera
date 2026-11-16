@@ -21,7 +21,7 @@ use crate::support::{git, temp_tree, write};
 static MEASUREMENTS: Mutex<()> = Mutex::new(());
 
 #[test]
-fn a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_at_the_bound() {
+fn rit_a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_at_the_bound() {
     let _measurements = MEASUREMENTS.lock().unwrap_or_else(PoisonError::into_inner);
     let tree = temp_tree("changes-since-index");
     let root = tree.root.join("repo");
@@ -116,7 +116,7 @@ fn a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_a
 }
 
 #[test]
-fn the_set_default_bound_reaches_later_default_options_and_earlier_ones_keep_theirs() {
+fn rit_the_set_default_bound_reaches_later_default_options_and_earlier_ones_keep_theirs() {
     let _measurements = MEASUREMENTS.lock().unwrap_or_else(PoisonError::into_inner);
     let tree = temp_tree("changes-since-index-default-bound");
     let root = tree.root.join("repo");

@@ -13,7 +13,7 @@ fn s124_stamp_missing_file_errors_without_creating_it() {
 }
 
 #[test]
-fn s124_stamp_writes_lowercase_hex_nonce_and_replaces_it() {
+fn rit_s124_stamp_writes_lowercase_hex_nonce_and_replaces_it() {
     let root = temp_dir("nonce-stamp");
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();

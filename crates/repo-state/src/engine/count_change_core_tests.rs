@@ -15,7 +15,7 @@ use ::store::StoreBatch;
 use ::store::StoreError;
 
 #[test]
-fn classified_observes_applied_results_before_the_next_candidate() {
+fn rit_classified_observes_applied_results_before_the_next_candidate() {
     let (root, _writer) = built(
         "count-completed-observation",
         &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")],
@@ -55,7 +55,7 @@ fn classified_observes_applied_results_before_the_next_candidate() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn inline_and_worker_load_tracked_hashes_before_discovery() {
+fn rit_inline_and_worker_load_tracked_hashes_before_discovery() {
     let _probe = probe();
     for inline in [true, false] {
         let (root, writer) = built("count-tracked-first", &[("a.rs", "pub fn a() {}\n")]);

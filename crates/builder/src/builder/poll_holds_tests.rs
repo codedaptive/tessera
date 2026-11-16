@@ -18,7 +18,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn the_thread_pushes_a_held_roots_state_and_takes_over_once_another_writer_is_gone() {
+    fn rit_the_thread_pushes_a_held_roots_state_and_takes_over_once_another_writer_is_gone() {
         let root = indexed_repo("poll-holds-repo");
         let (service, recorded) = service("poll-holds");
         let key = root.to_string_lossy().into_owned();

@@ -30,7 +30,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn the_watcher_starts_on_the_root_with_the_services_options() {
+    fn rit_the_watcher_starts_on_the_root_with_the_services_options() {
         let root = indexed_repo("start-hold-watch-repo");
         let (shared, recorded) = idle_shared("start-hold-watch");
         let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());

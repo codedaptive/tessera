@@ -38,7 +38,7 @@ fn synced(name: &str, ghost_count: usize) -> (TestDir, Store, SearchWriter) {
 }
 
 #[test]
-fn a_delta_past_its_bound_is_folded_into_a_base_rebuilt_from_the_store() {
+fn rit_a_delta_past_its_bound_is_folded_into_a_base_rebuilt_from_the_store() {
     let (root, store, mut writer) = synced("compact-search-due", 1_001);
     assert!(writer.needs_compact().unwrap());
     assert_eq!(compact_search(&store, &mut writer), None);
@@ -50,7 +50,7 @@ fn a_delta_past_its_bound_is_folded_into_a_base_rebuilt_from_the_store() {
 }
 
 #[test]
-fn a_delta_within_its_bound_is_left_as_it_is() {
+fn rit_a_delta_within_its_bound_is_left_as_it_is() {
     let (root, store, mut writer) = synced("compact-search-within", 10);
     assert!(!writer.needs_compact().unwrap());
     assert_eq!(compact_search(&store, &mut writer), None);
@@ -58,7 +58,7 @@ fn a_delta_within_its_bound_is_left_as_it_is() {
 }
 
 #[test]
-fn a_refused_compaction_is_a_sidecar_warning() {
+fn rit_a_refused_compaction_is_a_sidecar_warning() {
     let (_root, store, mut writer) = synced("compact-search-refused", 1_001);
     // Inside an open batch the writer refuses to compact.
     writer.begin().unwrap();

@@ -1,6 +1,7 @@
 // Build script: compiles the five grammars the kernel vendors as C (../kernel/grammars/<name>/parser.c and
 // scanner.c), and the grammars of the languages the kernel lacks, vendored in this crate (grammars/<name>/, or
-// grammars/cfml/<name>/src/ for the cfml family, kept in upstream's layout; S-113 and S-163).
+// grammars/cfml/<name>/src/ for the cfml family, kept in upstream's layout; S-113 and S-163). Those for cobol and vbnet
+// are generated from upstream with the fork's patch applied (grammars/<name>/).
 // For the kernel's five it is kernel/build.rs without its napi line (the Node layer), with the paths moved to this
 // crate beside kernel/; the flags per grammar are upstream's, and why each is vendored, with the sha of each source,
 // is in kernel/build.rs. The others' sources, pins and shas are in grammars/SOURCES. Cargo runs this script from this
@@ -12,13 +13,14 @@ struct Grammar {
     name: &'static str,
     dir: &'static str,
     scanner: bool,
-    /// Compile as C11 (swift's and tree-sitter-cfml's own bindings do).
+    /// Compile as C11 (swift's and tree-sitter-cfml's own bindings do, and the binding tree-sitter-cli 0.25 generates
+    /// for vbnet).
     c11: bool,
     /// Silence unused-function warnings (dart's scanner has some).
     quiet_unused_function: bool,
 }
 
-const GRAMMARS: [Grammar; 11] = [
+const GRAMMARS: [Grammar; 13] = [
     // The kernel's five (R-20).
     Grammar { name: "kotlin", dir: "../kernel/grammars/kotlin", scanner: true, c11: false, quiet_unused_function: false },
     Grammar { name: "lua", dir: "../kernel/grammars/lua", scanner: true, c11: false, quiet_unused_function: false },
@@ -26,13 +28,17 @@ const GRAMMARS: [Grammar; 11] = [
     Grammar { name: "dart", dir: "../kernel/grammars/dart", scanner: true, c11: false, quiet_unused_function: true },
     Grammar { name: "swift", dir: "../kernel/grammars/swift", scanner: true, c11: true, quiet_unused_function: false },
     // The languages the kernel lacks (S-113 and S-163; pins in grammars/SOURCES). Solidity and objc have no scanner at
-    // their pins; the cfml family is compiled as C11, as upstream does.
+    // their pins; the cfml family is compiled as C11, as upstream does, and vbnet as C11, as the binding
+    // tree-sitter-cli 0.25 generates does. Cobol and vbnet are built from upstream with the fork's patch applied and
+    // parser.c generated.
     Grammar { name: "terraform", dir: "grammars/terraform", scanner: true, c11: false, quiet_unused_function: false },
     Grammar { name: "solidity", dir: "grammars/solidity", scanner: false, c11: false, quiet_unused_function: false },
     Grammar { name: "objc", dir: "grammars/objc", scanner: false, c11: false, quiet_unused_function: false },
     Grammar { name: "cfml", dir: "grammars/cfml/cfml/src", scanner: true, c11: true, quiet_unused_function: false },
     Grammar { name: "cfscript", dir: "grammars/cfml/cfscript/src", scanner: true, c11: true, quiet_unused_function: false },
     Grammar { name: "cfquery", dir: "grammars/cfml/cfquery/src", scanner: true, c11: true, quiet_unused_function: false },
+    Grammar { name: "cobol", dir: "grammars/cobol", scanner: true, c11: false, quiet_unused_function: false },
+    Grammar { name: "vbnet", dir: "grammars/vbnet", scanner: true, c11: true, quiet_unused_function: false },
 ];
 
 fn compile(grammar: &Grammar) {

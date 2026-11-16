@@ -5,7 +5,7 @@ use ::source_files::ScanConfig;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn picks_up_an_edited_gitignore_and_new_settings() {
+fn rit_picks_up_an_edited_gitignore_and_new_settings() {
     let root = temp_dir("filter-rebuild");
     let exclude = Arc::new(Mutex::new(Vec::<String>::new()));
     let current = exclude.clone();

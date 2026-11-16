@@ -9,7 +9,7 @@ mod integration {
     use super::super::FileOutcome;
 
     #[test]
-    fn a_timed_out_file_is_recorded_with_its_text_no_nodes_and_the_timeout() {
+    fn rit_a_timed_out_file_is_recorded_with_its_text_no_nodes_and_the_timeout() {
         let dir = temp_dir("timed-out-bundle");
         write(&dir, "src/t.rs", "pub fn t() {}\n");
         let bundle = timed_out_bundle(&dir, "src/t.rs", &HashMap::new(), 7, Duration::from_secs(30));
@@ -21,7 +21,7 @@ mod integration {
     }
 
     #[test]
-    fn a_timed_out_file_that_is_gone_is_a_read_error_with_no_record() {
+    fn rit_a_timed_out_file_that_is_gone_is_a_read_error_with_no_record() {
         let dir = temp_dir("timed-out-bundle-gone");
         let bundle = timed_out_bundle(&dir, "src/gone.rs", &HashMap::new(), 7, Duration::from_secs(30));
         assert_eq!(bundle.outcome, FileOutcome::ReadError);

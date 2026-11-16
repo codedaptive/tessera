@@ -5,7 +5,7 @@ use super::replace_bundles::replace_bundles;
 use crate::extract_one;
 
 #[test]
-fn every_bundles_old_rows_go_and_its_new_ones_are_written_together() {
+fn rit_every_bundles_old_rows_go_and_its_new_ones_are_written_together() {
     let (root, store) = built("replace-bundles", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
     let before = store.counts().unwrap().nodes;
     let a_before = store.nodes_by_file("a.rs").unwrap().len();
@@ -22,7 +22,7 @@ fn every_bundles_old_rows_go_and_its_new_ones_are_written_together() {
 }
 
 #[test]
-fn a_bundle_without_a_record_still_clears_its_file() {
+fn rit_a_bundle_without_a_record_still_clears_its_file() {
     let (root, store) = built("replace-bundles-gone", &[("a.rs", "pub fn a() {}\n")]);
     put(&root, "a.rs", "");
     let gone = extract_one(&root, "a.rs", &HashMap::new(), 2, &[]);
