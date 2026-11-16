@@ -1,7 +1,7 @@
 //! The declaration ladder of the main visitor, in source priority (f2b04c92 tree-sitter.ts:1579-2034).
 
 use super::is_cpp_constructor_declaration;
-use crate::tree_sitter::dependencies::is_instantiation;
+use crate::tree_sitter::dependencies::{is_instantiation, is_vbnet_constructor_shaped_array_creation};
 use crate::tree_sitter::DispatchOutcome;
 use crate::tree_sitter::ExtractorContext;
 use crate::tree_sitter::MemberForm;
@@ -90,7 +90,7 @@ impl ExtractorContext<'_> {
             self.extract_call(node);
         } else if e.language() == Language::Kotlin && kind == "infix_expression" {
             self.extract_kotlin_infix_call(node);
-        } else if is_instantiation(kind, e) {
+        } else if is_instantiation(kind, e) || is_vbnet_constructor_shaped_array_creation(node, e.language()) {
             self.extract_instantiation(node);
             if self.extract_anonymous_class(node) {
                 return DispatchOutcome::Stop;

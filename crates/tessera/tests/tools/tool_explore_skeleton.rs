@@ -1,6 +1,6 @@
 //! Explore's adaptive skeleton (S-21). An off-spine polymorphic sibling collapses to its signatures, each trimmed as the
 //! fork trims it, while the spans that stay in the answer keep the bytes on disk, indentation included. The named
-//! sibling (a qualified method, `AlphaStep.run`) keeps its full body. The spine is a three-callable chain, so the flow
+//! sibling (a qualified method, `AlphaStep.run`) keeps its full body. The spine is a four-callable chain, so the flow
 //! must exist before any skeleton can engage.
 use serde_json::json;
 
@@ -43,14 +43,27 @@ fn rit_an_off_spine_sibling_collapses_to_trimmed_signatures_and_the_named_file_k
     // Admit the full five-file fixture rather than letting the default four-file cap cut a source section.
     let t = explore(&repo, json!({"query": SKELETON_QUERY, "maxFiles": 12}));
     let flow_at = t.find("**Flow (call path among the symbols you queried)**");
-    let pipeline_at = t.find("runPipeline (src/steps/pipeline.ts:3)");
-    let stage_at = t.find("runStage (src/steps/pipeline.ts:7)");
-    let finish_at = t.find("finishStage (src/steps/pipeline.ts:11)");
     assert!(flow_at.is_some(), "{t}");
-    assert!(
-        pipeline_at.is_some() && pipeline_at < stage_at && stage_at < finish_at,
-        "{t}"
-    );
+    let flow_at = flow_at.unwrap();
+    let flow_end = t[flow_at..].find("\n> Full source");
+    assert!(flow_end.is_some(), "{t}");
+    let flow_end = flow_at + flow_end.unwrap();
+    let flow = &t[flow_at..flow_end];
+    let mut cursor = 0;
+    for needle in [
+        "runPipeline (src/steps/pipeline.ts:3)",
+        "runStage (src/steps/pipeline.ts:7)",
+        "run (src/steps/base.ts:2)",
+        "interface → impl @src/steps/alpha.ts:4",
+        "run (src/steps/alpha.ts:4)",
+    ] {
+        let position = flow[cursor..].find(needle);
+        assert!(position.is_some(), "{t}");
+        cursor += position.unwrap() + needle.len();
+    }
+    assert!(!flow.contains("finishStage"), "{t}");
+    let finish_at = t.find("- `finishStage` (src/steps/pipeline.ts:11)");
+    assert!(finish_at.is_some_and(|at| at > flow_end), "{t}");
     assert!(t.contains("skeleton (signatures only"), "{t}");
     assert!(t.contains("4\t    return runStage(step, input);"), "{t}");
     assert!(t.contains("        return input + 'a';"), "{t}");

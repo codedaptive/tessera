@@ -58,9 +58,14 @@ The useful seams are deliberately smaller than the list of implementation files:
   restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
-  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
-  passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
-  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`.
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `tessera prompt-hook` to it
+  (`run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
+  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
+  vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
+- `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project list|pin|unpin|remove`
+  on the project registry of the state dir (fork `extension.ts` :35-72 and `worktree-lifecycle/cli.ts` at 4fdda779).
+  `cli::run` dispatches `tessera project` to it (`run_project.rs`, with an empty directory when the working directory
+  cannot be read). Help goes to `out` with 0, a parse failure to `err` with 1, both before the state dir is read.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
@@ -82,7 +87,12 @@ The useful seams are deliberately smaller than the list of implementation files:
 1. `crates/cli/src/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
    `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
    lane has served so far (the list is `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
-2. `crates/cli-host/src/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
+2. `crates/cli-host/src/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project` and,
+   given a state dir, sets the table's pin check (`server_host::pinned_open::root_is_pinned` on that state dir's
+   registry), so the idle close keeps a pinned root in every engine: the machine server's, the in-process
+   fallback's and a direct session's (fork tools.ts:3059 has no mode gate). A direct session whose state dir
+   cannot be named (a relative `CODEGRAPH_STATE_DIR`) has no pin check. Only the machine server opens pinned
+   projects ahead of a call.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `crates/cli-host/src/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
    directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
@@ -105,7 +115,10 @@ The useful seams are deliberately smaller than the list of implementation files:
    - A concurrent second `Daemon::stop` returns at once without waiting for the first.
    - Every lib unit test that stops a daemon or engine holds `crate::sync::measurement_test_lock()` as
      its first statement, never inside a helper; the lock is not reentrant.
-   - At 4fdda779 the fork's stop also stops its pinned opener. Tessera has none until sync-pinned-open (R-18 B7).
+   - `Daemon::stop` stops the pinned opener, then joins the housekeeping timer, before the clients and the engine.
+     The fork stops both too, in the other order (engine.ts:291 the timer, :294 the opener). An opener pass still waiting on the builder's `ensure` is never
+     joined; its open then finds the table closed and `Engine::open_pinned` releases the builder's hold
+     (server-project-pinned; the order is Orc #11707, which moved this from sync-pinned-open to the server lane).
 
 Direct mode and the detached machine server use this builder wiring. The proxy's ordinary
 in-process fallback uses indexed projects **without** starting another builder. A state-directory
@@ -125,6 +138,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
 | `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
+| `tessera project list\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
@@ -198,7 +212,8 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 |---|---|
 | `CODEGRAPH_STATE_DIR`, `HOME` | Explicit state directory, otherwise the user's `.codegraph` directory. |
 | `CODEGRAPH_MCP_TOOLS` | Launcher's tool allowlist, carried in the client hello. |
-| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. |
+| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. No engine idle-closes a pinned root (`tessera project pin`): the machine server, the proxy's in-process fallback and a direct session alike (a direct session whose state dir cannot be named has no pin check). |
+| `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS` | Machine server's housekeeping pass; default 60 s, zero runs no timer pass (fork `resolveHousekeepingIntervalMs`, teardown.ts:162-168). Read from the process env in `Daemon::start`, not through `ServeEnv`. With a builder, the start-up pinned-open pass still runs; a later pin waits for the next start. |
 | `CODEGRAPH_HOST_PPID`, `CODEGRAPH_PPID_POLL_MS` | Host identity and parent-watch interval; zero interval disables it. |
 | `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS` | Dead-client sweep interval; zero disables it. |
 | `CODEGRAPH_DAEMON_INSTALL_CHECK_MS` | Install check interval; default 30 s, zero disables it (fork `resolveInstallCheckMs`, `daemon.ts:992-997`). |
@@ -235,7 +250,9 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   An explicit allowlist replaces the listing and restricts calls to named short tool names.
   A proxy sends its own launcher's value, not the environment of whichever client started the server.
 - `OpenProjects::open` keys canonical roots and serializes first opens. Calls share handles across
-  sessions. Idle close skips handles still used by calls; no fixed open-project count cap is applied.
+  sessions. Idle close skips handles still used by calls and, once `set_pin_check` is set (`serve_engine`
+  sets it in every engine with a state dir), pinned roots; the check runs outside the table lock and its answer is recorded on the
+  row for `next_due`. No fixed open-project count cap is applied.
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
   invokes its release hook, even if the root was not in the table. Another call may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
@@ -296,6 +313,20 @@ S-2 requires. It does not install hook settings or change the user's permission 
 - **Activity:** `Engine::last_call` holds the latest client activity. `serve_connection` stamps it once at connect if the client sent a hello or bytes, then on each client line (read on its own thread); replies are never stamped.
 - **Lifecycle:** `Daemon::start` starts the `MaintenanceTimer` only when the engine has a builder. `Daemon::stop` stops it first: it joins an idle timer, or abandons a running builder call without writing a record.
 
+## Housekeeping and pinned projects (server-project-pinned)
+
+- **Pass:** release-only (fork teardown.ts:533-537 with `releaseOnly`): each held root whose directory or
+  `store::location::database_path` is gone is released; then, with a builder, the idle release runs and a
+  pinned-opener pass starts on its own thread (fork engine.ts:197-201). The registry sweep that tears down
+  removed worktrees is sync's and is not run here.
+- **Timer:** `HousekeepingTimer`, every `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS`; a panic in the after-pass hook
+  does not end it (teardown.ts:536). `Daemon::housekeeping_tick` runs one pass on demand.
+- **Opener:** `pinned_open::PinnedOpener` (fork pinned-open.ts) opens each registry-pinned root that has an
+  index, one at a time, the way a call does (`Engine::open_pinned`: builder `ensure`, then a read-only open),
+  at start and after each pass; a root counts as open only when it is open and held
+  (`Engine::is_pinned_open`). It never cold-builds. Pins are read only through `builder::registry`.
+  `Daemon::pinned_pass` runs one pass and waits for it.
+
 ## Install check (S-83)
 
 The machine server exits when its own binary is removed or replaced, as the fork's `checkInstall` does (fork
@@ -331,7 +362,7 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 | `hook/` | Fail-open PreToolUse payload decision and git-environment cleanup. |
 | `instructions/` | MCP instructions supplied by initialization. |
 | `lockfile/` | Exclusive creation, process identity and unchanged-snapshot stale takeover. |
-| `projects/` | Shared handles, open/release/idle/shutdown and release-hook notifications. |
+| `projects/` | Shared handles, open/release/idle/shutdown, the injected pin check and release-hook notifications. |
 | `protocol/` | JSON-RPC envelopes, MCP methods, tool contracts and registry dispatch. |
 | `proxy/` | Find/start server, handshake, forwarding, offline fallback and reconnection. |
 | `supervise/` | Startup-input alarm and liveness-watchdog backstops. |
@@ -353,6 +384,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Session focus and tool-surface policy | `crates/server-core/src/focus/`, `crates/server-core/src/allowlist/` |
 | Machine daemon, client proxy and external control | `crates/server-host/src/daemon/`, `crates/server-host/src/proxy/`, `crates/{host-lock,server-host}/src/control/` |
 | Project cache and idle close | `crates/server-core/src/projects/` with the tools lane's opener |
+| Housekeeping pass and pinned projects | `crates/server-host/src/housekeeping/`, `crates/server-host/src/pinned_open/`, wired in `crates/server-host/src/daemon/` |
 | Lazy builder client and writer ownership | `crates/server-host/src/builder/`, `crates/host-lock/src/writer/`; builder implementation in `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src/` |
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
 | Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
@@ -368,13 +400,15 @@ These are responsibility mappings, not claims that every fork feature is registe
 - **No query worker pool (S-66):** tool calls run in the server process, so the fork's pool, its idle
   retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
-  stays as it is.
+  stays as it is, except that no engine idle-closes a pinned root.
 - **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported, nor
   `prompt-hook`'s gate counters (`prompt-hook-gate-<outcome>`).
 - **`prompt-hook` middle tier (S-150):** with an index to front-load, a prompt that has neither a structural keyword
   nor a verified code token gets nothing; the fork lists the symbols whose name segments match its prose words
-  (`getSegmentMatches`, `healSegmentVocabIfEmpty`). Restored by server-cli-prompt-hook-middle-tier once store's
-  `name_segment_vocab` and tools' segment matches land; its fork tests are ignored with that reason. A prose-only
+  (`getSegmentMatches`). The fork's `healSegmentVocabIfEmpty` is ported: the hook runs it for such a prompt under
+  `writer.pid` (mode `vocab-heal`), and answers false without waiting when another writer holds the lock. Restored
+  by server-cli-prompt-hook-middle-tier once tools' segment matches land; its fork tests are ignored with that
+  reason. A prose-only
   prompt at a workspace root with several indexed sub-projects still gets the fork's nudge. `isStructuralPrompt` is
   not ported (the hook never calls it). A panic the hook catches still prints Rust's panic message on stderr.
 - **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'

@@ -30,8 +30,17 @@ use crate::SyncResult;
 /// keep it (the effective scan's overrides and the scope matcher), so a path the project has just excluded leaves
 /// the index as a whole-tree sync would remove it. A regular file whose size and nonzero whole-ms mtime match its
 /// record skips reading; otherwise a matching hash refreshes a changed stat. Grammar-load failures bypass both
-/// shortcuts and are re-extracted even when their bytes match. Named-path sync never heals wiped zero-node rows.
-/// An absent scan uses zero-config settings here, never a config file load.
+/// shortcuts and are re-extracted even when their bytes match. Named-path sync never heals wiped zero-node file
+/// rows. An absent scan uses zero-config settings here, never a config file load.
+///
+/// Every sync, named or full, first fills an empty segment vocabulary from the graph's names
+/// (`Store::heal_segment_vocab_if_empty`, which needs the index lock every caller holds), before any write: the
+/// sync's own node writes add vocabulary rows, so a heal after them would find it non-empty and skip the unchanged
+/// names (the fork captures emptiness before its writes and backfills after, src/index.ts:1205-1212, :1852-1860).
+/// The heal is advisory: its error is dropped and never fails the sync. Names this sync deletes keep their rows
+/// until the next full index's prune, as the fork's incremental syncs leave them. A heal moves `Store::revision`
+/// without a search batch, so a sync that then sends no batch leaves the sidecar's stamp behind and it is rebuilt on
+/// its next open, as for `run_sync`'s stat-only refreshes; a batch stamps the revision it finds.
 ///
 /// A supplied `scope` judges named paths without another `build_scope_ignore` and its `git ls-files` pass.
 /// `FileWatcher::scope` supplies the watcher's current matcher; the caller must keep it coherent with the effective
@@ -52,6 +61,7 @@ pub fn sync_paths(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
+    let _ = store.heal_segment_vocab_if_empty();
     if changes.full_rescan {
         return sync_repo(root, store, options, search, progress, cancel);
     }

@@ -390,27 +390,46 @@ fn the_registering_node_is_not_its_own_target() {
 }
 
 #[test]
-fn this_members_and_python_dotted_members_are_not_resolved_here() {
-    let nodes = vec![at(
-        "m",
-        NodeKind::Method,
-        "run",
-        "C::run",
-        "a.py",
-        Language::Python,
-        1,
-    )];
-    assert_eq!(
-        pick(
-            &fref("this.run", "a.ts", Language::Typescript),
-            nodes.clone()
-        ),
-        None
-    );
-    assert_eq!(
-        pick(&fref("self.run", "a.py", Language::Python), nodes),
-        None
-    );
+fn zut_python_self_function_ref_resolves_enclosing_method() {
+    // Fork name-matcher.ts:296-307, :349-354, :1529-1531.
+    let mut class = at("c", NodeKind::Class, "C", "C", "a.py", Language::Python, 1);
+    class.end_line = 8;
+    let mut caller = at("registrar", NodeKind::Method, "execute", "C::execute", "a.py", Language::Python, 2);
+    caller.end_line = 4;
+    let mut method = at("view", NodeKind::Method, "_view", "C::_view", "a.py", Language::Python, 5);
+    method.end_line = 6;
+    let mut ctx = context_of(vec![class, caller, method]);
+    ctx.add_file("a.py", "class C:\n    def execute(self):\n        return self._view\n\n    def _view(self):\n        pass\n");
+    let r = lexical_ref("self._view", "a.py", Language::Python, 3);
+    let result = resolve_function_ref(&r, &ctx);
+    assert_eq!(result.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by)),
+        Some(("view", 0.9, ::resolve_base::types::ResolvedBy::FunctionRef)));
+}
+
+#[test]
+fn zut_non_self_python_dotted_reference_stays_unresolved() {
+    // Only a `self`/`cls` receiver resolves (fork name-matcher.ts:353-355); other receivers are not ported.
+    let mut class = at("c", NodeKind::Class, "C", "C", "a.py", Language::Python, 1);
+    class.end_line = 20;
+    let mut method = at("m", NodeKind::Method, "run", "C::run", "a.py", Language::Python, 10);
+    method.end_line = 11;
+    assert_eq!(pick(&fref("obj.run", "a.py", Language::Python), vec![class, method]), None);
+}
+
+#[test]
+fn zut_this_and_go_dotted_references_stay_unresolved() {
+    // Fork name-matcher.ts:1529-1531 sends Go dotted names to its member matcher, not ported here.
+    let ts_method = at("m", NodeKind::Method, "run", "C::run", "a.ts", Language::Typescript, 1);
+    let go_method = at("m", NodeKind::Method, "run", "C::run", "a.go", Language::Go, 1);
+    assert_eq!(pick(&fref("this.run", "a.ts", Language::Typescript), vec![ts_method]), None);
+    assert_eq!(pick(&fref("obj.run", "a.go", Language::Go), vec![go_method]), None);
+}
+
+// Fork name-matcher.ts:1529-1531: a Go dotted name goes to the fork's member matcher, never to a bare-name match.
+#[test]
+fn zut_fo6c_goguard_dotted_function_name_is_not_a_bare_name_match() {
+    let function = at("f", NodeKind::Function, "obj.run", "obj.run", "a.go", Language::Go, 1);
+    assert_eq!(pick(&fref("obj.run", "a.go", Language::Go), vec![function]), None);
 }
 
 #[test]

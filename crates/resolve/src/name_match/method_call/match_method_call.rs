@@ -26,7 +26,8 @@ use ::shared::Language;
 ///
 /// Rust-exclusive self, typed-receiver and path decisions run before this strategy; an unread binding's line is
 /// retained for the shared inference. The caller enables this for Swift and Rust only, so the C# and Java arm of the
-/// type-kind rule applies once they are routed here; other languages' exclusive guards come with their features.
+/// type-kind rule applies once they are routed here; other languages' exclusive guards come with their features. The
+/// JS family reaches `typed_receiver_call` directly, without the guesses that follow it here.
 pub(crate) fn match_method_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

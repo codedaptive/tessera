@@ -13,9 +13,12 @@ extract-preparse = { path = "../extract-preparse" }
 extract-solidity = { path = "../extract-solidity" }
 extract-terraform = { path = "../extract-terraform" }
 kernel = { path = "../kernel" }
+kernel-grammars.workspace = true
 regex.workspace = true
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
+tree-sitter.workspace = true
+tree-sitter-language.workspace = true
 
 [dev-dependencies]
 jsonc-parser.workspace = true

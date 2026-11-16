@@ -12,12 +12,19 @@
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
 //! Nix tests exercise its grammar-driven extraction, routing, and extraction preconditions for resolution.
 //! Solidity tests cover fork extraction cases and the extraction preconditions for resolution.
+//! COBOL tests cover program structure, copybooks, references, and source formats.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
 //! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens;
 //! the Swift `try await` case also has a live test against Tessera's own answer.
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
+//! VB.NET tests exercise grammar-driven extraction and scanner-backed syntax.
 
 mod c_statement_macro_names;
+mod cobol_copybooks;
+mod cobol_format;
+mod cobol_program;
+mod cobol_refs;
+mod cobol_support;
 mod defer_corpus;
 mod defer_fallback;
 mod defer_fallback_ccpp;
@@ -68,3 +75,12 @@ mod solidity_extraction;
 mod solidity_golden;
 mod solidity_resolution_preconditions;
 mod solidity_support;
+mod vbnet_bodies;
+mod vbnet_creation;
+mod vbnet_extraction;
+mod vbnet_metadata;
+mod vbnet_preconditions;
+mod vbnet_reads;
+mod vbnet_keywords;
+mod vbnet_scanner;
+mod vbnet_support;

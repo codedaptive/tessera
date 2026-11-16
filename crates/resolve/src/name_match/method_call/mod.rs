@@ -34,6 +34,8 @@ pub use is_std_method_name::is_std_method_name;
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
+pub(crate) use split_method_ref::split_method_ref;
+pub(crate) use typed_receiver_call::typed_receiver_call;
 #[cfg(test)]
 mod capitalized_receiver_strategy_tests;
 #[cfg(test)]

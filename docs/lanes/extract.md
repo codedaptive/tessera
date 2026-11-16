@@ -96,7 +96,12 @@ resolve's Terraform framework resolver. A grammar crate's goldens come from runn
 and its parse comparison from the fork's wasm grammar (`.sexp`). Pascal: `PascalExtractor` (the fork's pascal.ts) runs on
 the generic walker with the offset-keeping `pre_parse_pascal`; the walker's Pascal-only paths (tree-sitter.ts:8949-10230)
 live in extract-base's `tree_sitter/pascal/`, reached by the guard in `dispatch_node` and flushed by
-`flush_pascal_reads`; a `.dfm`/`.fmx` path goes to `extract_dfm`.
+`flush_pascal_reads`; a `.dfm`/`.fmx` path goes to `extract_dfm`. COBOL and VB.NET are not crates:
+`crates/extract/src/cobol/` (`CobolExtractor`) and `crates/extract/src/vbnet/` (`VbnetExtractor`), grammars from
+`kernel-grammars` (`tree_sitter_cobol`, `tree_sitter_vbnet`), dispatched by an arm each in `extract_markup_file_with`.
+The walker's VB.NET-only paths (array creation as instantiation, whole-declaration property bodies, Inherits/Implements
+statements) sit in extract-base `tree_sitter/`, gated on `Language::Vbnet`; calls and member reads are `VbnetExtractor`
+hooks. extract-base's `tree_sitter::strip_vb_type_args` serves the walker's Inherits links and the extractor's return type.
 
 ### How a caller runs it (the shape of `crates/index/src/index/extract_one_with.rs`, simplified)
 
@@ -125,12 +130,12 @@ Top-level files:
 - `extract_file.rs` the kernel entry: `pre_parse`, the kernel walk under `crate::stack::run_guarded` with upstream's
   per-language dispatch, `decode_tables`, CommonJS `require` references, and for C++ the macro methods.
 - `extract_markup_file.rs` the entry for the hand-written extractors (Svelte, Vue, Astro, Razor, Liquid, XML), the
-  file-level languages, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform and CFQuery through the generic walker
-  (`tree_sitter/`), and CFML and CFScript through `extract_cfml`; any other language is `NotMarkup`.
+  file-level languages, COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and CFQuery through the
+  generic walker (`tree_sitter/`), and CFML and CFScript through `extract_cfml`; any other language is `NotMarkup`.
 - `tree_sitter/` the generic grammar-driven walker, the fork's `TreeSitterExtractor` (`src/extraction/tree-sitter.ts` at
   f2b04c92), for every bound grammar. C++ brace-scope recovery comes through cppmacro's `pub(crate)` re-exports of
-  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Erlang, Nix, Objective-C, Pascal, Solidity, Terraform and CFQuery use it directly, CFScript through
-  `extract_cfml`; `extract_language_source` also
+  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform,
+  VB.NET and CFQuery use it directly, CFScript through `extract_cfml`; `extract_language_source` also
   routes supported kernel deferrals through it.
   Positions: new walker code reads them through `tree_sitter::PositionLayer` (`byte_range`, `start_byte`, `end_byte`,
   `start_position`, `end_position`, `text`), built with its tree by `parse_source`, and not off `tree_sitter::Node`. The
@@ -242,21 +247,23 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 | terraform | extracted through the generic walker with the Terraform hooks (`TerraformExtractor`) | `extract_markup_file.rs` (`Language::Terraform` arm), `tree_sitter/`, `crates/extract-terraform` |
 | solidity | extracted through the generic walker with the Solidity hooks (`SolidityExtractor`) | `extract_markup_file.rs` (`Language::Solidity` arm), `tree_sitter/`, `crates/extract-solidity` |
 | pascal | extracted through the generic walker with the Pascal hooks (`PascalExtractor`); a `.dfm`/`.fmx` form through `extract_dfm` | `extract_markup_file.rs` (`Language::Pascal` arm), `tree_sitter/pascal/`, `crates/extract-pascal` |
+| cobol | extracted through the generic walker with the COBOL hooks (`CobolExtractor`) | `extract_markup_file_with.rs` (`Language::Cobol` arm), `tree_sitter/`, `cobol/` |
+| vbnet | extracted through the generic walker with the VB.NET hooks (`VbnetExtractor`) | `extract_markup_file_with.rs` (`Language::Vbnet` arm), `tree_sitter/`, `vbnet/` |
 | objc | extracted through the generic walker with the Objective-C hooks (`ObjcExtractor`) | `extract_markup_file_with.rs` (`Language::Objc` arm), `tree_sitter/`, `crates/extract-objc` |
 | cfml, cfscript | extracted by `extract_cfml`: a bare-script file goes to the cfscript walker; a tag file is walked tag by tag, and its `<cfscript>` and `<cfquery>` bodies and tag expressions go through their own grammars | `extract_markup_file_with.rs` (`Language::Cfml \| Language::Cfscript` arm), `crates/extract-cfml` |
 | cfquery | extracted through the generic walker with `CfqueryExtractor` (calls in `#hash#` expressions only) | `extract_markup_file_with.rs` (`Language::Cfquery` arm), `crates/extract-cfml` |
-| arkts, cobol, vbnet | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
+| arkts | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
 
 In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
 erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
 `TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
-as `tree_sitter/` (grammar-walker, S-36): Erlang, Nix, Objective-C, Pascal, Solidity, Terraform and CFQuery use it
-directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the twelve walker-fallback languages (Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau) use it on supported
+as `tree_sitter/` (grammar-walker, S-36): COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and
+CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the twelve walker-fallback languages (Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau) use it on supported
 kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
 (`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`). Until then, the walker branches that only
-ArkTS, VB.NET or COBOL reach are unproved. Erlang is not done until parity's R-5 sample run
+ArkTS reaches are unproved. Erlang is not done until parity's R-5 sample run
 passes. Detection already names them (`EXTENSION_MAP`:
 `.ets`, `.pas`, `.m`, `.sol`, `.nix`, `.cfc`, `.cobol`, `.vb`, `.erl`, `.tf` and the rest); `cfquery` has no extension of
 its own (the fork reaches it through the CFML dialect switch). Ruling R-5 (`docs/RULINGS.md`) asks for all of them before

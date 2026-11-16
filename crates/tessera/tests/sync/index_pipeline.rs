@@ -23,7 +23,7 @@ const MAPPER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select * from users</select>\n</mapper>\n";
 
 /// Rust (a module root, two modules with a call across them, and one file recovered by the walker), Swift,
-/// TypeScript, yaml, a MyBatis mapper and a COBOL file, which no extractor serves.
+/// TypeScript, yaml, a MyBatis mapper and an ArkTS file, which no extractor serves.
 fn repository(root: &std::path::Path) {
     write(root, "src/greet.rs", "use crate::helper::helper;\npub fn greet() {\n    helper();\n}\n");
     write(root, "src/lib.rs", "mod greet;\nmod helper;\n");
@@ -43,8 +43,8 @@ fn repository(root: &std::path::Path) {
     write(root, "res/UserMapper.xml", MAPPER);
     write(
         root,
-        "batch/PAYROLL.cbl",
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PAYROLL.\n       PROCEDURE DIVISION.\n           STOP RUN.\n",
+        "app/Index.ets",
+        "@Entry\n@Component\nstruct Index {\n  build() {\n    Text('hello')\n  }\n}\n",
     );
 }
 
@@ -90,16 +90,16 @@ fn rit_a_multi_language_repository_reads_back_through_the_store() {
         ("web/app.ts", Language::Typescript),
         ("config/settings.yaml", Language::Yaml),
         ("res/UserMapper.xml", Language::Xml),
-        ("batch/PAYROLL.cbl", Language::Cobol),
+        ("app/Index.ets", Language::Arkts),
     ] {
         assert!(languages.contains(&expected), "{expected:?} in {languages:?}");
     }
     let record = |path: &str| store.file_by_path(path).unwrap().unwrap();
     let code = |path: &str| record(path).errors.unwrap()[0].code.clone();
-    assert_eq!(code("batch/PAYROLL.cbl").as_deref(), Some("no_extractor"));
+    assert_eq!(code("app/Index.ets").as_deref(), Some("no_extractor"));
     assert_eq!(code("src/broken.rs").as_deref(), Some("parse_error"));
     assert_eq!(
-        (record("src/broken.rs").node_count, record("batch/PAYROLL.cbl").node_count),
+        (record("src/broken.rs").node_count, record("app/Index.ets").node_count),
         (1, 0)
     );
     assert!(files.iter().all(|f| f.indexed_at == 1_000));

@@ -23,11 +23,15 @@ impl OpenProjects {
                 handle: (self.opener)(&root)?,
                 root,
                 used_at: Instant::now(),
+                pinned: false,
             },
         };
         let handle = row.handle.clone();
+        // A use clears the recorded pin rather than keeping it: the row's next deadline then wakes the idle
+        // closer, which asks the check again, so a root unpinned since it was last asked still closes on time.
         table.rows.push(OpenProject {
             used_at: Instant::now(),
+            pinned: false,
             ..row
         });
         self.changed.notify_all();

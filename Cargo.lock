@@ -283,6 +283,7 @@ dependencies = [
 name = "cli-host"
 version = "0.1.0"
 dependencies = [
+ "builder",
  "builder-process",
  "cli-support",
  "graph",
@@ -666,11 +667,14 @@ dependencies = [
  "extract-terraform",
  "jsonc-parser",
  "kernel",
+ "kernel-grammars",
  "regex",
  "serde",
  "serde_json",
  "shared",
  "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
 ]
 
 [[package]]
@@ -678,12 +682,14 @@ name = "extract-base"
 version = "0.1.0"
 dependencies = [
  "kernel",
+ "kernel-grammars",
  "regex",
  "serde_json",
  "shared",
  "source-files",
  "tree-sitter",
  "tree-sitter-erlang",
+ "tree-sitter-language",
  "tree-sitter-pascal",
  "tree-sitter-rust",
  "tree-sitter-typescript",
@@ -2166,6 +2172,7 @@ dependencies = [
  "cli-nav",
  "cli-support",
  "extract",
+ "extract-base",
  "fts-tokens",
  "graph",
  "host-lock",
@@ -2186,7 +2193,11 @@ dependencies = [
  "store",
  "tool-blast",
  "tool-explore",
+ "tool-grep",
+ "tool-nav",
  "tool-node",
+ "tool-orphans",
+ "tool-status",
  "tool-support",
  "vcs",
  "watch-sync",

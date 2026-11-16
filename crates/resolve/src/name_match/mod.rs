@@ -1,7 +1,8 @@
 //! Name matching (fork `name-matcher.ts`, the language-neutral core): qualified name, `Receiver.method`, exact name,
 //! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
-//! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
-//! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
+//! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`, which
+//! Rust and the JS family also read), member calls through their receiver (`method_call`, which they also take in
+//! part) and lexical reach (`visibility`); whether another file can name a
 //! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
 //! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
 //! with the `java_scope`, `scala_scope`, `dart_scope` (which also holds the Dart chain-link check and local-scope gate

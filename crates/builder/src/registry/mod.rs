@@ -73,8 +73,6 @@ mod record_path_tests;
 #[cfg(test)]
 mod register_options_tests;
 #[cfg(test)]
-mod register_project_tests;
-#[cfg(test)]
 mod registered_project_of_tests;
 #[cfg(test)]
 mod registered_project_tests;

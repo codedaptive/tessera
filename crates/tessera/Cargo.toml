@@ -8,37 +8,42 @@ publish.workspace = true
 cli = { path = "../cli" }
 
 [dev-dependencies]
-builder = { path = "../builder" }
-builder-process = { path = "../builder-process" }
+builder = { path = "../builder", features = ["test-support"] }
+builder-process = { path = "../builder-process", features = ["test-support"] }
 cli-host = { path = "../cli-host" }
 cli-nav = { path = "../cli-nav" }
 cli-support = { path = "../cli-support" }
 extract = { path = "../extract" }
+extract-base = { path = "../extract-base" }
 fts-tokens = { path = "../fts-tokens" }
-graph = { path = "../graph" }
+graph = { path = "../graph", features = ["test-support"] }
 host-lock = { path = "../host-lock" }
-index = { path = "../index" }
+index = { path = "../index", features = ["test-support"] }
 kernel = { path = "../kernel" }
 libc.workspace = true
 regex.workspace = true
-repo-state = { path = "../repo-state" }
+repo-state = { path = "../repo-state", features = ["test-support"] }
 resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
 rusqlite.workspace = true
-search = { path = "../search" }
+search = { path = "../search", features = ["test-support"] }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
-shared = { path = "../shared" }
+shared = { path = "../shared", features = ["test-support"] }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
-tool-explore = { path = "../tool-explore" }
-tool-node = { path = "../tool-node" }
-tool-support = { path = "../tool-support" }
+tool-explore = { path = "../tool-explore", features = ["test-support"] }
+tool-grep = { path = "../tool-grep", features = ["test-support"] }
+tool-nav = { path = "../tool-nav", features = ["test-support"] }
+tool-node = { path = "../tool-node", features = ["test-support"] }
+tool-orphans = { path = "../tool-orphans" }
+tool-status = { path = "../tool-status", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }
 vcs = { path = "../vcs" }
-watch-sync = { path = "../watch-sync" }
-watcher = { path = "../watcher" }
+watch-sync = { path = "../watch-sync", features = ["test-support"] }
+watcher = { path = "../watcher", features = ["test-support"] }
 
 [features]
 test-support = []

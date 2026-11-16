@@ -8,6 +8,7 @@ fn a_row_holds_its_root_and_handle() {
         root: "/r".into(),
         handle: Arc::new(FakeProject { root: "/r".into() }),
         used_at: Instant::now(),
+        pinned: false,
     };
     assert_eq!(row.handle.root(), row.root.as_path());
 }

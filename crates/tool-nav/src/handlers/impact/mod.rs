@@ -13,8 +13,4 @@ mod format_focused_impact_tests;
 #[cfg(test)]
 mod format_impact_tests;
 #[cfg(test)]
-mod handle_impact_tests;
-#[cfg(test)]
 mod impact_definition_tests;
-#[cfg(test)]
-mod impact_focus_tests;

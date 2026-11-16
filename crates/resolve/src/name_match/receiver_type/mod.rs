@@ -15,6 +15,7 @@ mod infer_local_receiver_type;
 mod infer_member_receiver_type;
 mod is_member_class_kind;
 mod is_member_typed_language;
+mod js_receiver_matcher;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
 mod rust_receiver_matcher;
@@ -47,6 +48,8 @@ mod head_type_arguments_tests;
 mod infer_local_receiver_evidence_tests;
 #[cfg(test)]
 mod infer_local_receiver_type_tests;
+#[cfg(test)]
+mod js_receiver_matcher_tests;
 #[cfg(test)]
 mod infer_member_receiver_type_tests;
 #[cfg(test)]
