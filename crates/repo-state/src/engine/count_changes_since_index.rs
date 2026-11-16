@@ -8,9 +8,10 @@ use ::source_files::ScanConfig;
 use ::store::Store;
 use ::store::StoreError;
 
-/// Count added, modified and removed files using discovery settings and full content hashes. Discovered files
-/// whose reads fail are skipped; indexed files absent from discovery are removed. Reads the caller's connection
-/// directly: no database reopen, worker, deadline, registry or concurrency slot, and Store errors are unchanged.
+/// Count added, modified and removed files using discovery settings and full content hashes. A discovered file lost
+/// before its read is removed when indexed; one whose read fails otherwise is skipped; indexed files absent from
+/// discovery are removed. Reads the caller's connection directly: no database reopen, worker, deadline, registry or
+/// concurrency slot, and Store errors are unchanged.
 /// No index records are written or healed; SQLite may still create WAL/shared-memory files.
 pub fn count_changes_since_index(
     root: &Path,
