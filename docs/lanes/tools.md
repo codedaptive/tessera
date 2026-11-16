@@ -164,8 +164,10 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 prints `dirty=unknown` until tools hashes it with `vcs::Vcs::content_ids`. `fresh: true` is served (tools-fresh): before
 the answer, `checkpoint/fresh_checkpoint.rs` waits until nothing is pending, bounded by `CODEGRAPH_FRESH_TIMEOUT_MS`
 (default 30000, cap 600000; `resolve_fresh_timeout_ms.rs`), syncing through the session's `SessionCall` fresh-sync
-handle and polling every 250 ms (`wait_for_fresh.rs`, fork checkpoint.ts:320-376). The bound is soft: a sync that is
-running finishes before the wait ends. A bare `call` has no handle and only measures; with files pending it reports
+handle and polling every 250 ms (`wait_for_fresh.rs`, fork checkpoint.ts:320-376). Each sync is passed the time left
+(`FreshSync::sync_within`); a handle that races its sync (the server's builder) answers by then, and a sync that
+answers at or after the deadline ends the wait timed out. A handle on the trait's default `sync_within` (`sync_now`)
+still runs its sync to the end. A bare `call` has no handle and only measures; with files pending it reports
 "this session holds the index read-only" (`read_only_sync_error.rs`). A `fresh: true` answer ends with the
 Checkpoint footer even without `checkpoint: true` (`append_checkpoint_footer.rs`).
 
@@ -305,8 +307,9 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
-9. **Not ported.** The dirty hash (`dirty=unknown`, S-112), and dead-code. The fresh wait's bound is soft
-   ("Tools served"): a running sync is not cut off at the deadline, where the fork races it. See "Tools served".
+9. **Not ported.** The dirty hash (`dirty=unknown`, S-112), and dead-code. The fresh wait is bounded only for
+   a handle that races its sync against the time left, as the fork does (checkpoint.ts:355-366); a handle on the
+   trait's default `sync_within` is not cut off. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
 

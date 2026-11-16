@@ -23,7 +23,6 @@ mod nix_hooks;
 mod nix_language;
 mod static_import_path;
 mod unwrap_variable_expression;
-mod utf16_prefix;
 use callee_name::callee_name;
 use curried_params_and_body::curried_params_and_body;
 use direct_callee_name::direct_callee_name;
@@ -44,7 +43,6 @@ use js_trimmed::js_trimmed;
 pub use nix_extractor::NixExtractor;
 use static_import_path::static_import_path;
 use unwrap_variable_expression::unwrap_variable_expression;
-use utf16_prefix::utf16_prefix;
 #[cfg(test)]
 mod callee_name_tests;
 #[cfg(test)]
@@ -89,5 +87,3 @@ mod static_import_path_tests;
 mod test_support;
 #[cfg(test)]
 mod unwrap_variable_expression_tests;
-#[cfg(test)]
-mod utf16_prefix_tests;

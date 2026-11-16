@@ -2,10 +2,11 @@
 
 use super::{
     curried_params_and_body, emit_module_list_imports, format_function_signature, is_returned_attrset_member,
-    js_trimmed, utf16_prefix,
+    js_trimmed,
 };
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
 use ::shared::NodeKind;
+use ::source_files::utf16_prefix_lossy;
 use ::tree_sitter::Node;
 
 /// Declines (false) a binding without an attribute path, a name or a value. A lambda value makes a function named
@@ -45,7 +46,7 @@ pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
         return true;
     }
     let text = &source[value.byte_range()];
-    let init = utf16_prefix(text, 100);
+    let init = utf16_prefix_lossy(text, 100);
     let cut = if text.encode_utf16().count() >= 100 { "..." } else { "" };
     let signature = (!init.is_empty()).then(|| format!("= {init}{cut}"));
     let extra = NodeExtra { signature, is_exported, ..NodeExtra::default() };
