@@ -10,7 +10,7 @@ use ::shared::Node;
 use super::python_ref_class;
 
 /// The base classes of the Python class `cls` that are classes declared in its own file, in the order written (fork
-/// `pythonBases`, name-matcher.ts:488-495). Generic arguments go first, innermost brackets out, so `Base[str]` and
+/// `pythonBases`, name-matcher.ts:486-494). Generic arguments go first, innermost brackets out, so `Base[str]` and
 /// `Pair[str, Dict[str, int]]` name `Base` and `Pair`; then each comma-separated entry is looked up by
 /// `python_ref_class`, and entries that name no such class (`metaclass=Meta`, a base from elsewhere) are left out.
 pub(crate) fn python_bases(cls: &Node, ctx: &dyn ResolutionContext) -> Vec<Node> {

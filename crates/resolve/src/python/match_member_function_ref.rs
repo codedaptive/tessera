@@ -38,7 +38,7 @@ pub(crate) fn match_python_member_function_ref(
 }
 
 /// The class in the reference's file spanning its line with the latest start line, the first such on a tie (fork
-/// name-matcher.ts:344-346).
+/// name-matcher.ts:349-351).
 fn enclosing_class(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Node> {
     ctx.get_nodes_in_file(&r.file_path)
         .into_iter()

@@ -1,4 +1,4 @@
-//! A Python class's members and bases, read the fork's way; shared with the typed-receiver work (FO-6e).
+//! A Python class's members and bases, read the fork's way.
 
 mod is_python_property;
 mod python_bases;

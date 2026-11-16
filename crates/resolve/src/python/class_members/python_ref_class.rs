@@ -5,7 +5,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 
 /// The one class named `name` declared in `file_path`, or `None` when there is none or more than one (fork
-/// `pythonRefClass`, name-matcher.ts:430-431). The fork's import branch (:414-428) is not ported: Python import
+/// `pythonRefClass`, name-matcher.ts:411-412). The fork's import branch (:396-410) is not ported: Python import
 /// mappings are not extracted yet, so a name bound by an import is looked up in the file like any other.
 pub(crate) fn python_ref_class(name: &str, file_path: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
     let mut classes = ctx

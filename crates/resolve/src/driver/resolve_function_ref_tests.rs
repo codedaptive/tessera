@@ -391,7 +391,7 @@ fn the_registering_node_is_not_its_own_target() {
 
 #[test]
 fn zut_python_self_function_ref_resolves_enclosing_method() {
-    // Fork name-matcher.ts:296-307, :344-354, :1529-1531.
+    // Fork name-matcher.ts:296-307, :349-354, :1529-1531.
     let mut class = at("c", NodeKind::Class, "C", "C", "a.py", Language::Python, 1);
     class.end_line = 8;
     let mut caller = at("registrar", NodeKind::Method, "execute", "C::execute", "a.py", Language::Python, 2);
@@ -408,7 +408,7 @@ fn zut_python_self_function_ref_resolves_enclosing_method() {
 
 #[test]
 fn zut_non_self_python_dotted_reference_stays_unresolved() {
-    // Fork name-matcher.ts:344-354 rejects a receiver other than self or cls.
+    // Only a `self`/`cls` receiver resolves (fork name-matcher.ts:353-355); other receivers are not ported.
     let mut class = at("c", NodeKind::Class, "C", "C", "a.py", Language::Python, 1);
     class.end_line = 20;
     let mut method = at("m", NodeKind::Method, "run", "C::run", "a.py", Language::Python, 10);
@@ -418,14 +418,14 @@ fn zut_non_self_python_dotted_reference_stays_unresolved() {
 
 #[test]
 fn zut_this_and_go_dotted_references_stay_unresolved() {
-    // Fork name-matcher.ts:1529-1531 leaves Go dotted references to other strategies.
+    // Fork name-matcher.ts:1529-1531 sends Go dotted names to its member matcher, not ported here.
     let ts_method = at("m", NodeKind::Method, "run", "C::run", "a.ts", Language::Typescript, 1);
     let go_method = at("m", NodeKind::Method, "run", "C::run", "a.go", Language::Go, 1);
     assert_eq!(pick(&fref("this.run", "a.ts", Language::Typescript), vec![ts_method]), None);
     assert_eq!(pick(&fref("obj.run", "a.go", Language::Go), vec![go_method]), None);
 }
 
-// Fork name-matcher.ts:1529-1531: Go dotted function references go to a different strategy.
+// Fork name-matcher.ts:1529-1531: a Go dotted name goes to the fork's member matcher, never to a bare-name match.
 #[test]
 fn zut_fo6c_goguard_dotted_function_name_is_not_a_bare_name_match() {
     let function = at("f", NodeKind::Function, "obj.run", "obj.run", "a.go", Language::Go, 1);
