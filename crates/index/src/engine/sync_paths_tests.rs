@@ -1,4 +1,4 @@
-use super::engine_test_support::{built, put, wipe, with_hash};
+use super::engine_test_support::{built, hand_store, put, wipe, with_hash};
 use super::sync_repo_tests::mark_extraction_error;
 use crate::sync_paths;
 use ::watcher::ChangeSet;
@@ -153,4 +153,64 @@ fn rit_a_named_file_whose_size_and_mtime_match_its_record_is_not_read() {
     assert!(result.modified.is_empty(), "{result:?}");
     assert_eq!(result.unchanged, 1);
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().content_hash, "not-the-content-hash");
+}
+
+#[test]
+fn rit_sync_segment_vocab_full_rescan_heals_unchanged_tree() {
+    let (root, store) = built("segment-vocab-rescan", &[("a.rs", "pub fn alpha_one() {}\n")]);
+    assert!(!store.nodes_by_name("alpha_one").unwrap().is_empty());
+    store.clear_name_segment_vocab().unwrap();
+    assert!(store.is_name_segment_vocab_empty().unwrap());
+    let changes = ChangeSet { full_rescan: true, ..ChangeSet::default() };
+    let result = sync_paths(&root, &store, &changes, &IndexOptions::default(), None, &mut RecordingSearchSink::default(), &mut |_| {}, None).unwrap();
+    assert_eq!(result.unchanged, 1);
+    assert!(!store.is_name_segment_vocab_empty().unwrap(), "full rescan must heal vocabulary from unchanged nodes");
+}
+
+#[test]
+fn rit_sync_segment_vocab_named_path_heals_unchanged_tree() {
+    let (root, store) = built("segment-vocab-named", &[("a.rs", "pub fn alpha_one() {}\n")]);
+    assert!(!store.nodes_by_name("alpha_one").unwrap().is_empty());
+    store.clear_name_segment_vocab().unwrap();
+    assert!(store.is_name_segment_vocab_empty().unwrap());
+    let changes = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
+    let result = sync_paths(&root, &store, &changes, &IndexOptions::default(), None, &mut RecordingSearchSink::default(), &mut |_| {}, None).unwrap();
+    assert_eq!(result.unchanged, 1);
+    assert!(!store.is_name_segment_vocab_empty().unwrap(), "named sync must heal vocabulary from unchanged nodes");
+}
+
+#[test]
+fn rit_sync_segment_vocab_heals_before_writing_changed_file() {
+    let (root, store) = built("segment-vocab-before-writes", &[
+        ("a.rs", "pub fn alpha_one() {}\n"),
+        ("b.rs", "pub fn beta_one() {}\n"),
+    ]);
+    assert!(!store.nodes_by_name("alpha_one").unwrap().is_empty());
+    assert!(!store.nodes_by_name("beta_one").unwrap().is_empty());
+    store.clear_name_segment_vocab().unwrap();
+    assert!(store.is_name_segment_vocab_empty().unwrap());
+    put(&root, "b.rs", "pub fn gamma_two() {}\n");
+    let changes = ChangeSet { changed: vec!["b.rs".into()], ..ChangeSet::default() };
+    let result = sync_paths(&root, &store, &changes, &IndexOptions::default(), None, &mut RecordingSearchSink::default(), &mut |_| {}, None).unwrap();
+    assert_eq!(result.modified, ["b.rs"]);
+    assert!(!store.nodes_by_name("gamma_two").unwrap().is_empty());
+    assert!(!store.is_name_segment_vocab_empty().unwrap(), "changed node writes must populate the vocabulary");
+    assert!(store.delete_file_rows("b.rs").unwrap() > 0);
+    assert!(store.nodes_by_name("gamma_two").unwrap().is_empty());
+    assert!(!store.nodes_by_name("alpha_one").unwrap().is_empty());
+    store.prune_name_segment_vocab().unwrap();
+    assert!(!store.is_name_segment_vocab_empty().unwrap(), "unchanged alpha_one must have been healed before gamma_two was written");
+}
+
+#[test]
+fn rit_sync_segment_vocab_empty_tree_succeeds() {
+    let (root, store) = hand_store("segment-vocab-empty", &[], &[]);
+    let project = root.join("project");
+    std::fs::create_dir_all(&project).unwrap();
+    assert!(store.all_files().unwrap().is_empty());
+    assert!(store.is_name_segment_vocab_empty().unwrap());
+    let result = sync_paths(&project, &store, &ChangeSet::default(), &IndexOptions::default(), None, &mut RecordingSearchSink::default(), &mut |_| {}, None).unwrap();
+    assert!(result.success);
+    assert_eq!(result.files_checked, 0);
+    assert!(store.is_name_segment_vocab_empty().unwrap());
 }
