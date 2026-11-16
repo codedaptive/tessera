@@ -4,9 +4,9 @@
 //! workcrews/resolve/ledger/reports/js-self-target-for-orc.md, "RIT cases for Nagatha". A `rit_` (rule 11, S-155):
 //! extract's JavaScript extractor makes the nodes and references, and resolve binds them.
 //!
-//! Cases 1 and 4 (TypeScript receivers that are not the caller) are below. Cases 2 and 3 (`this.<field>` kept) are held
-//! (Orc #11321): a real index leaves `this.next.register` unresolved, so the rule is never reached for them
-//! (integration/Nagatha/ledger/reports/js-self-target-rit-blocked.md); they come with resolve-ts-this-field-call.
+//! Cases 1 and 4 (TypeScript receivers that are not the caller) are below, and cases 2 and 3 (`this.<field>` calls),
+//! which a real index binds since resolve-ts-this-field-call (fork `matchTsThisFieldCall`, name-matcher.ts:30821-30853,
+//! instance-method at 0.85; workcrews/resolve/ledger/reports/ts-this-field-call-handback.md, Orc #11597).
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
@@ -60,4 +60,60 @@ fn rit_typescript_two_links_from_this_are_not_a_self_call() {
     let g = Graph::index(&[("src/service.ts", src)]);
     assert!(!register_calls_itself(&g, "src/service.ts"));
     assert_eq!(unresolved_named(&g, "register"), 1, "the call is refused, not missing: {:?}", g.failed());
+}
+
+/// The `calls` edges out of `Service::register` in `file`, as (target qualified name, confidence, resolvedBy), sorted.
+fn calls_out_of_register(g: &Graph, file: &str) -> Vec<(String, Option<f64>, Option<String>)> {
+    let from: Vec<_> = g
+        .nodes()
+        .iter()
+        .filter(|n| n.file_path == file && n.name == "register" && n.qualified_name.starts_with("Service"))
+        .collect();
+    assert_eq!(from.len(), 1, "one Service register in {file}: {:?}", g.named("register"));
+    let mut out: Vec<_> = g
+        .all_edges()
+        .iter()
+        .filter(|e| e.source == from[0].id && e.kind == EdgeKind::Calls)
+        .filter_map(|e| {
+            let target = g.nodes().iter().find(|n| n.id == e.target)?;
+            let meta = e.metadata.as_ref();
+            Some((
+                target.qualified_name.clone(),
+                meta.and_then(|m| m.get("confidence")?.as_f64()),
+                meta.and_then(|m| Some(m.get("resolvedBy")?.as_str()?.to_string())),
+            ))
+        })
+        .collect();
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
+}
+
+fn instance_method(target: &str) -> (String, Option<f64>, Option<String>) {
+    (target.to_string(), Some(0.85), Some("instance-method".to_string()))
+}
+
+/// Case 2a: in TypeScript, `this.next.register()` where the class declares `next: Service` is a call on the caller's
+/// own kind of object, so the self edge stays, bound through the field's declared type.
+#[test]
+fn rit_typescript_this_field_of_the_callers_own_type_keeps_the_self_edge() {
+    let src = "class Service {\n    next: Service;\n    register() {\n        this.next.register();\n    }\n}\n";
+    let g = Graph::index(&[("src/service.ts", src)]);
+    assert_eq!(calls_out_of_register(&g, "src/service.ts"), [instance_method("Service::register")], "unresolved {:?}", g.failed());
+}
+
+/// Case 2b: the same call with `next: Other` binds to `Other::register`, never to the caller.
+#[test]
+fn rit_typescript_this_field_of_another_type_binds_that_types_method() {
+    let src = "class Other {\n    register() {}\n}\nclass Service {\n    next: Other;\n    register() {\n        this.next.register();\n    }\n}\n";
+    let g = Graph::index(&[("src/service.ts", src)]);
+    assert_eq!(calls_out_of_register(&g, "src/service.ts"), [instance_method("Other::register")], "unresolved {:?}", g.failed());
+}
+
+/// Case 3: a field typed by `this.child = new Service()` in the constructor is the caller's own type, so
+/// `this.child.register()` keeps the self edge.
+#[test]
+fn rit_typescript_this_field_assigned_in_the_constructor_keeps_the_self_edge() {
+    let src = "class Service {\n    constructor() {\n        this.child = new Service();\n    }\n    register() {\n        this.child.register();\n    }\n}\n";
+    let g = Graph::index(&[("src/service.ts", src)]);
+    assert_eq!(calls_out_of_register(&g, "src/service.ts"), [instance_method("Service::register")], "unresolved {:?}", g.failed());
 }
