@@ -23,9 +23,12 @@ use ::store::StoreError;
 /// and `recordParseFailure`, `src/extraction/parse-pool.ts`:507-520, `index.ts`:2725-2738). The fork's retry pass
 /// for timed-out files is not run. Then, unless `options.resolve` is off, resolves the stored references over the store
 /// (`resolve_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
-/// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. `store` is
-/// expected empty (a cold build deletes no row it did not write: resolution deletes only the reference rows it
-/// resolved). `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
+/// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. A build
+/// deletes no graph row it did not write (resolution deletes only the reference rows it resolved). The segment
+/// vocabulary depends on what the store held at the start (fork `src/index.ts`:681, 715-722, 858-865): a store with
+/// no nodes (or whose counts cannot be read) is fresh, and its vocabulary is cleared and refilled by the node writes;
+/// over an existing graph the vocabulary is kept, and a build that succeeded prunes the names no node carries any
+/// more. `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
 /// handed over, per file that finished while an earlier one is still awaited, once for a file past its budget, per
 /// batch written, before and after resolution, before synthesis and, when it succeeded, after it (`Linking`).
 /// `cancel` stops after the file being handed over, and the files being extracted stop at their next check point
@@ -34,10 +37,12 @@ use ::store::StoreError;
 /// zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
-/// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). `INDEX_STATE_KEY` is set to
-/// "indexing" right after the git state is begun. After them, cancelled or not,
-/// `search` is rebuilt from every node the store then holds; a sidecar failure is a warning in the result. A build
-/// that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`). A build
+/// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write); whether the store is fresh is read
+/// before the git state is begun. `INDEX_STATE_KEY` is set to "indexing" right after the git state is begun, and a
+/// fresh store's vocabulary is cleared after it. After resolution and synthesis, a successful build over an existing
+/// graph prunes the vocabulary (`Store::prune_name_segment_vocab`), so the search stamp is the revision it leaves;
+/// then, cancelled or not, `search` is rebuilt from every node the store then holds; a sidecar failure is a warning
+/// in the result. A build that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`). A build
 /// that succeeded with at least one file indexed then stamps `INDEXED_WITH_VERSION_KEY` and
 /// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got. Last,
 /// `INDEX_STATE_KEY` gets how the build ended (`stamp_index_state`); a build that returns an error before then
@@ -46,8 +51,8 @@ use ::store::StoreError;
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
 /// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
 /// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure, or a failure to clear the pending flag
-/// after it, is a warning in the result, never an error or `success = false`. A failed stamp write is ignored: it
-/// is neither an error nor a warning, and `success` stays as it was.
+/// after it, is a warning in the result, never an error or `success = false`. A failed stamp write, vocabulary clear
+/// or prune is ignored: it is neither an error nor a warning, and `success` stays as it was.
 pub fn index_repo(
     root: &Path,
     store: &Store,

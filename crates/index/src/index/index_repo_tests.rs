@@ -209,8 +209,89 @@ mod integration {
     use super::super::index_test_support::write;
     use super::super::{index_repo, IndexOptions};
     use ::repo_state::git::temp_dir;
-    use ::store::Store;
-    use crate::NoSearchSink;
+    use ::shared::NodeKind;
+    use ::store::{Store, StoreBatch};
+    use crate::{NoSearchSink, RecordingSearchSink, SinkCall};
+
+    fn segment_vocab_fixture(name: &str, existing_graph: bool) -> (::repo_state::git::test_dir::TestDir, Store) {
+        let dir = temp_dir(name);
+        let root = dir.join("project");
+        write(&root, "alpha.rs", "pub fn alpha_one() {}\n");
+        let store = Store::open_writer(&dir.join("index.db")).unwrap();
+        let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(result.success);
+        let mut keep = store.nodes_by_name("alpha_one").unwrap().into_iter().next().unwrap();
+        assert!(!store.is_name_segment_vocab_empty().unwrap());
+        store.delete_file_rows("alpha.rs").unwrap();
+        std::fs::remove_file(root.join("alpha.rs")).unwrap();
+        assert_eq!(store.counts().unwrap().nodes, 0);
+        assert!(store.nodes_by_name("alpha_one").unwrap().is_empty());
+        assert!(!store.is_name_segment_vocab_empty().unwrap(), "file deletion leaves vocabulary rows behind");
+        if existing_graph {
+            keep.id = "keep-file".into();
+            keep.name = "keep.rs".into();
+            keep.qualified_name = "keep.rs".into();
+            keep.file_path = "keep.rs".into();
+            keep.kind = NodeKind::File;
+            store.write_batch(&StoreBatch { nodes: &[keep], ..StoreBatch::default() }).unwrap();
+            let nodes = store.nodes_by_file("keep.rs").unwrap();
+            assert_eq!(nodes.len(), 1);
+            assert_eq!(nodes[0].kind, NodeKind::File);
+            assert_eq!(store.counts().unwrap().nodes, 1);
+            assert!(!store.is_name_segment_vocab_empty().unwrap());
+        }
+        (dir.subdir("project"), store)
+    }
+
+    #[test]
+    fn rit_segment_vocab_fresh_build_clears_stale_rows() {
+        let (root, store) = segment_vocab_fixture("segment-vocab-fresh", false);
+        let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(result.success);
+        assert_eq!(result.files_discovered, 0);
+        assert!(store.is_name_segment_vocab_empty().unwrap(), "fresh build must clear stale segment vocabulary");
+    }
+
+    #[test]
+    fn rit_segment_vocab_existing_success_prunes_stale_rows() {
+        let (root, store) = segment_vocab_fixture("segment-vocab-prune", true);
+        let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(result.success);
+        assert_eq!(result.files_discovered, 0);
+        assert!(store.is_name_segment_vocab_empty().unwrap(), "successful existing build must prune stale segment vocabulary");
+    }
+
+    #[test]
+    fn rit_segment_vocab_existing_cancelled_build_does_not_prune() {
+        let (root, store) = segment_vocab_fixture("segment-vocab-cancel", true);
+        let cancel = AtomicBool::new(true);
+        let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+        assert!(result.cancelled && !result.success);
+        assert!(!store.is_name_segment_vocab_empty().unwrap(), "cancelled build must retain stale segment vocabulary");
+    }
+
+    #[test]
+    fn rit_segment_vocab_existing_build_stamps_current_revision() {
+        let (root, store) = segment_vocab_fixture("segment-vocab-stamp", true);
+        let mut sink = RecordingSearchSink::default();
+        let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
+        assert!(result.success);
+        let stamps: Vec<_> = sink.calls.iter().filter_map(|call| match call {
+            SinkCall::Stamp { revision } => Some(*revision),
+            _ => None,
+        }).collect();
+        assert_eq!(stamps, vec![store.revision().unwrap()]);
+    }
+
+    #[test]
+    fn rit_segment_vocab_fresh_build_refills_from_extracted_names() {
+        let (root, store) = segment_vocab_fixture("segment-vocab-refill", false);
+        write(&root, "beta.rs", "pub fn beta_two() {}\n");
+        let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(result.success);
+        assert!(!store.nodes_by_name("beta_two").unwrap().is_empty());
+        assert!(!store.is_name_segment_vocab_empty().unwrap(), "extraction must refill the cleared vocabulary");
+    }
 
     #[test]
     fn rit_a_flag_set_before_the_build_records_the_handed_over_file_kernel_cancelled() {
