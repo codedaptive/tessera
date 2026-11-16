@@ -1,5 +1,5 @@
 //! The variable-declaration rung of the declaration ladder (f2b04c92 tree-sitter.ts:1808-1848; the Objective-C
-//! `@implementation` case 4fdda779 tree-sitter.ts:1852-1861).
+//! `@implementation` case 4fdda779 tree-sitter.ts:1854-1861).
 
 use crate::tree_sitter::{C_CLASS_LIKE_SPECIFIERS, DispatchOutcome, ExtractorContext, WalkedSyntaxIds};
 use ::shared::Language;

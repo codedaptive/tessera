@@ -30,7 +30,7 @@ mod integration {
         assert_eq!(refs, [(REFERENCES, "SDImageCache".into(), 3), (CALLS, "SDImageCache.sharedCache".into(), 3)]);
     }
 
-    // tree-sitter.ts:6065-6085: a unary message to a class message is a factory chain; the inner message is its own call.
+    // tree-sitter.ts:6065-6088: a unary message to a class message is a factory chain; the inner message is its own call.
     #[test]
     fn zit_a_class_factory_chain_encodes_the_inner_selector() {
         let refs = method_refs("  [[Foo create] doIt];\n");
@@ -38,7 +38,7 @@ mod integration {
         assert!(refs.contains(&(CALLS, "Foo.create".into(), 3)), "{refs:?}");
     }
 
-    // tree-sitter.ts:6078-6084: an instance chain, or an outer selector with arguments, stays the bare selector.
+    // tree-sitter.ts:6089-6093: an instance chain, or an outer selector with arguments, stays the bare selector.
     #[test]
     fn zit_other_chains_stay_bare() {
         let refs = method_refs("  [[obj foo] bar];\n  [[Foo create] setX:1];\n");

@@ -80,7 +80,7 @@ impl ExtractorContext<'_> {
     }
 }
 
-/// Objective-C `@interface MyClass : NSObject <ProtoA, ProtoB>` (4fdda779 tree-sitter.ts:7928-7960): the `superclass`
+/// Objective-C `@interface MyClass : NSObject <ProtoA, ProtoB>` (4fdda779 tree-sitter.ts:7928-7962): the `superclass`
 /// field extends, and each protocol in a `parameterized_arguments` list, by its first type identifier or identifier,
 /// is implemented.
 fn class_interface_links<'tree>(node: Node<'tree>, source: &str) -> Vec<(String, EdgeKind, Node<'tree>)> {

@@ -1,4 +1,4 @@
-//! The cfscript branches of the fork's `extractCall` (tree-sitter.ts:5408-5430, 6355-6378).
+//! The cfscript branches of the fork's `extractCall` (tree-sitter.ts:5408-5431, 6355-6377).
 
 use super::{constructed_component, created_component, is_cf_include_call};
 use ::extract_base::tree_sitter::ExtractorContext;

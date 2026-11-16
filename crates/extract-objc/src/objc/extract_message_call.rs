@@ -1,5 +1,5 @@
 //! A message send is a call of its selector (tree-sitter.ts `extractCall`'s `message_expression` branch,
-//! 6010-6085 at 4fdda779). Every other call node is left to the default call extraction.
+//! 6010-6095 at 4fdda779). Every other call node is left to the default call extraction.
 
 use super::objc_message_selector;
 use ::extract_base::tree_sitter::ExtractorContext;

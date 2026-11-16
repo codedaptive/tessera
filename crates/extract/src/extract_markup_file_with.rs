@@ -1,5 +1,5 @@
-//! `extract_markup_file_with`: markup/file-level routes and grammar-driven Erlang, Nix, Pascal, Solidity and
-//! Terraform extraction beside the kernel, stopped by a cancel token.
+//! `extract_markup_file_with`: markup/file-level routes, CFML and grammar-driven Erlang, Nix, Objective-C, Pascal,
+//! Solidity, Terraform and CFQuery extraction beside the kernel, stopped by a cancel token.
 
 use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;
