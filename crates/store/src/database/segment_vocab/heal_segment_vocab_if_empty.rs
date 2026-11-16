@@ -5,8 +5,10 @@ use crate::database::base::store_error::StoreError;
 use crate::database::segment_vocab::insert_name_segments::insert_name_segments;
 use crate::database::segment_vocab::segmentable_names_after::segmentable_names_after;
 
-/// Names per rebuild page, each page's rows written in one transaction: the fork's `BATCH` in `rebuildNameSegmentVocab` (index.ts), which
-/// keeps each hold on SQLite's write lock short for readers.
+/// Node rows per rebuild page (at most this many distinct names; fewer when names repeat), each page's names written
+/// in one transaction, which keeps each hold on SQLite's write lock short for readers. The fork pages 2000 distinct
+/// names (`BATCH` in `rebuildNameSegmentVocab`, index.ts), which the Kit cannot express without DISTINCT; the rows
+/// written are the same.
 const REBUILD_PAGE: usize = 2000;
 
 impl Store {
@@ -19,7 +21,8 @@ impl Store {
     ///
     /// The rebuild writes through a writer: this store when it is one; on a reader, a writer this opens at the same
     /// path (`Store::open_writer`) and closes after, as the fork opens a connection of its own. It reads the distinct
-    /// names of segmentable nodes in pages of `REBUILD_PAGE` (`segmentable_names_after`) and writes each page's
+    /// names of segmentable nodes in pages of up to `REBUILD_PAGE` node rows (`segmentable_names_after`; a page holds
+    /// fewer names when names repeat) and writes each page's
     /// segments (`insert_name_segments`) in one write transaction, the fork's `insertNameSegmentsBatch`.
     pub fn heal_segment_vocab_if_empty(&self) -> Result<bool, StoreError> {
         if !self.is_name_segment_vocab_empty().unwrap_or(false) {

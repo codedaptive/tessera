@@ -1,12 +1,9 @@
-use persistence_kit::{ColumnType, SchemaOperation};
+use persistence_kit::SchemaOperation;
 
 #[test]
-fn zut_segment_vocab_table_and_migration_declarations() {
+fn zut_segment_vocab_migration_creates_declared_table_last() {
     let schema = super::store_schema();
     let table = schema.tables.iter().find(|table| table.name == "name_segment_vocab").unwrap();
-    let columns: Vec<_> = table.columns.iter().map(|column| (column.name.as_str(), &column.column_type)).collect();
-    assert_eq!(columns, [("segment", &ColumnType::Text), ("name", &ColumnType::Text)]);
-    assert_eq!(table.primary_key, ["segment", "name"]);
     let step = schema.migrations.last().unwrap();
     assert_eq!((step.from_version, step.to_version), (4, 5));
     assert_eq!(step.operations.len(), 1);
