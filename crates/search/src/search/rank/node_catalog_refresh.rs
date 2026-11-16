@@ -1,5 +1,6 @@
 //! `NodeCatalog::refresh`.
 
+use super::load_segment_vocab::load_segment_vocab;
 use super::node_catalog::NodeCatalog;
 use ::store::CatalogNode;
 use ::store::Store;
@@ -13,9 +14,10 @@ const ATTEMPTS: usize = 3;
 
 impl NodeCatalog {
     /// Bring the catalog up to the store: one `Store::revision` read when nothing was committed since the last load,
-    /// else the whole catalog again, page by page in row order. The store's pages are separate reads, so the revision
-    /// is read before the first page and after the last, and the read is repeated while it moved (at most three
-    /// times; then an error, and the catalog keeps its old rows).
+    /// else the whole catalog again, page by page in row order, and the whole segment vocabulary
+    /// (`load_segment_vocab`). The store's pages are separate reads, so the revision is read before the first page
+    /// and after the vocabulary's last, and the read is repeated while it moved (at most three times; then an error,
+    /// and the catalog keeps its old rows and vocabulary).
     pub fn refresh(&mut self, store: &Store) -> Result<(), String> {
         let current = revision(store)?;
         if self.revision == Some(current) {
@@ -24,9 +26,10 @@ impl NodeCatalog {
         let mut before = current;
         for _ in 0..ATTEMPTS {
             let rows = all_pages(store)?;
+            let vocab = load_segment_vocab(store)?;
             let after = revision(store)?;
             if after == before {
-                *self = NodeCatalog::from_rows(rows, Some(after));
+                *self = NodeCatalog::from_rows(rows, vocab, Some(after));
                 return Ok(());
             }
             before = after;
