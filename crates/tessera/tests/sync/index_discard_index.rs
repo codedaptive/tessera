@@ -1,4 +1,4 @@
-use super::{discard_index, RecordingSearchSink, SinkCall};
+use ::index::{discard_index, RecordingSearchSink, SinkCall};
 use ::repo_state::git::temp_dir;
 
 #[test]

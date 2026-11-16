@@ -1,14 +1,14 @@
 use std::time::Duration;
 
-use super::{open_hold_search, sync_project_with_store};
+use ::index::project_index::{open_hold_search, sync_project_with_store};
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 use ::store::StoreError;
-use crate::build_project_index;
+use ::index::build_project_index;
 use ::watcher::ChangeSet;
-use crate::IndexOptions;
+use ::index::IndexOptions;
 use ::search::search::corpus::search_sidecar_path;
 
 #[test]
@@ -120,7 +120,7 @@ fn rit_scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_a
     assert_eq!(next.modified, ["page.tmpl"]);
     assert!(!store.nodes_by_name("edited").unwrap().is_empty());
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 77);
-    assert!(matches!(next.extraction.resolution, crate::ResolutionOutcome::NotRun { .. }));
+    assert!(matches!(next.extraction.resolution, ::index::ResolutionOutcome::NotRun { .. }));
     let empty = IndexOptions { scan: Some(::source_files::ScanConfig::default()), ..options.clone() };
     let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &empty, &mut |_| {}, None).unwrap();
     assert_eq!(explicit.removed, ["page.tmpl"], "an empty override discards the root's extension map");

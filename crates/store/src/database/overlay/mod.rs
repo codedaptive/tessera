@@ -2,7 +2,8 @@
 //! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
 //! `LayerDepth`, a supertrait code outside the crate cannot name. Its
 //! lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads: the whole
-//! read API answered over the stack, base rows the overlay hides (`ShadowedReads`) left out; and its writes, the whole
+//! read API answered over the stack, base rows the overlay hides (`ShadowedReads`) left out, and the segment
+//! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
 //! write API, which write only the overlay and answer what a single index answers after the same writes.
 //! Past the 150-line limit by permission: it is the folder's bridge, one declaration per file.
 
@@ -39,6 +40,7 @@ mod layered_page;
 mod layered_parsed_file_counts;
 mod layered_reference_reads;
 mod layered_reference_writes;
+mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
 mod layered_store;
@@ -144,6 +146,8 @@ mod layered_reference_reads_tests;
 mod layered_reference_writes_tests;
 #[cfg(test)]
 mod layered_shadowed_reads_tests;
+#[cfg(test)]
+mod layered_segment_vocab_reads_tests;
 #[cfg(test)]
 mod layered_stale_reads_tests;
 #[cfg(test)]
