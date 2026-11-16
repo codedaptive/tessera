@@ -2,8 +2,10 @@
 
 use std::collections::HashSet;
 
+use super::close_index_state::close_index_state;
 use super::definition_delta::definition_delta;
 use super::definition_pairs::definition_pairs;
+use super::follow_sync_frameworks::follow_sync_frameworks;
 use super::open_synthesis::open_synthesis;
 use super::rebind_step::rebind_step;
 use super::reconcile::reconcile;
@@ -40,7 +42,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// (`refresh_stats`) before removed files leave the index (`remove_files`). Unless cancelled, with files to
 /// extract, framework detection uses discovery's paths or the remaining stored paths plus additions
 /// (`sync_framework_names`; fork `4fdda779`, `src/extraction/index.ts`:2424,4054-4058). Added and modified files
-/// are extracted again (`reextract`), each write one transaction that deletes the old rows and writes the new ones.
+/// are extracted again (`reextract`), each write one transaction that deletes the old rows and writes the new ones;
+/// then a sync that detected records its frameworks against the last full index's (`follow_sync_frameworks`).
 /// Edges into a removed or replaced file from another file this sync removes or extracts again are dropped, not
 /// moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not reach keeps its old rows
 /// without those edges, and its unchanged record makes the next sync covering it extract it again).
@@ -63,7 +66,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// returned and leaves the flag set, for a later sync to retry.
 ///
 /// Then, after every store commit, `search` gets the batch: a replace for each file written, a remove for each file
-/// removed (`notify_search`). The git state is finished only when the sync succeeded, with the failed paths as
+/// removed (`notify_search`). A successful whole-tree sync closes a killed full index's `indexing` state
+/// (`close_index_state`). The git state is finished only when the sync succeeded, with the failed paths as
 /// retries. Stat-only refreshes advance `Store::revision` without entering either search list; a refresh-only sync
 /// sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on startup, as
 /// documented by `notify_search`.
@@ -111,8 +115,10 @@ pub(super) fn run_sync(
     let written = if run.cancelled() {
         Vec::new()
     } else {
-        reextract(run, &changed, &rewritten, &mut result, progress, &frameworks, &mut pending)?
+        let names = frameworks.as_deref().unwrap_or_default();
+        reextract(run, &changed, &rewritten, &mut result, progress, names, &mut pending)?
     };
+    follow_sync_frameworks(run.store, frameworks.as_deref(), run.indexed_at); // fork `src/index.ts`:1250
     let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
@@ -131,6 +137,11 @@ pub(super) fn run_sync(
     result.extraction.success = result.success;
     result.failed.sort();
     result.warnings.extend(notify_search(run.store, search, &written, &result.removed));
+    // A Tessera decision: the fork's :1866 repairs after any full reconcile, but Tessera's sync can be cancelled or
+    // fail resolution and still return, so only a successful one does (fork :1863-1865, "a successful recovery").
+    if scope.full && result.success {
+        close_index_state(run.store, run.indexed_at);
+    }
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {
         finish_git_index_state(run.store, *git, run.root, snapshot, scope.full, &result.failed, run.indexed_at)?;
     }
