@@ -18,8 +18,20 @@ test-group:
 	  CARGO="$(CARGO)" CARGO_TEST_ARGS="$(CARGO_TEST_ARGS)" sh "$(CURDIR)/scripts/test_one.sh" "$${d%/}" "$(GROUP)" || rc=1; \
 	done; exit $$rc
 
+# The type-check zone-tool runs before a test (DIR comes through the environment, zone/docs/INTERFACE.md:359-371).
+# No DIR, or DIR=.: the whole workspace. DIR=crates/<crate>[/...]: that crate with its targets, so a lead can check
+# its own crates while another zone's caller still uses an old signature (Orc-Codeteam #11325). Any crates/<name>
+# that does not exist is clean with nothing to check, a typo included: the recipe cannot tell a crate a lane owns but
+# has not made yet from a wrong name, and zone-tool treats owned paths that match nothing as clean.
 check:
-	$(CARGO) check --workspace --all-targets
+	@d="$(DIR)"; case "$$d" in \
+	  ""|.|./) $(CARGO) check --workspace --all-targets ;; \
+	  crates/?*) c=$${d#crates/}; c=$${c%%/*}; \
+	    test -e "crates/$$c" || { echo "check: crates/$$c does not exist; nothing to check"; exit 0; }; \
+	    test -f "crates/$$c/Cargo.toml" || { echo "check: no crate at crates/$$c"; exit 2; }; \
+	    $(CARGO) check -p "$$c" --all-targets ;; \
+	  *) echo "check: DIR must be . or a path under crates/"; exit 2 ;; \
+	esac
 
 # One shipped binary, built from this workspace's command crates.
 bin:

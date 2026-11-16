@@ -64,6 +64,16 @@ mod integration {
     }
 
     #[test]
+    fn rit_implementations_and_cycles_reach_their_commands() {
+        let (code, out, err) = routed("implementations", &["--help"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        assert!(out.starts_with("Usage: tessera implementations [options] <symbol>\n"), "{out}");
+        let (code, out, err) = routed("cycles", &["--help"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        assert!(out.starts_with("Usage: tessera cycles [options] [path]\n"), "{out}");
+    }
+
+    #[test]
     fn rit_status_and_checkpoint_keep_their_own_commands() {
         let (_, status_help, _) = routed("status", &["--help"]);
         let (_, checkpoint_help, _) = routed("checkpoint", &["--help"]);

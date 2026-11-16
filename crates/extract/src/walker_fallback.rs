@@ -6,6 +6,8 @@ use ::extract_preparse::kotlin::KotlinExtractor;
 use ::extract_preparse::preparse::pre_parse;
 use ::extract_base::dart::DartExtractor;
 use ::extract_base::javascript::JavaScriptExtractor;
+use ::extract_base::lua::LuaExtractor;
+use ::extract_base::luau::LuauExtractor;
 use ::extract_base::swift::SwiftExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter_with, LanguageExtractor};
 use ::extract_base::typescript::TypeScriptExtractor;
@@ -54,6 +56,8 @@ fn walker_extractor(language: Language) -> Option<Box<dyn LanguageExtractor>> {
         Language::Javascript | Language::Jsx => Some(Box::new(JavaScriptExtractor { language })),
         Language::Kotlin => Some(Box::new(KotlinExtractor)),
         Language::Dart => Some(Box::new(DartExtractor)),
+        Language::Lua => Some(Box::new(LuaExtractor)),
+        Language::Luau => Some(Box::new(LuauExtractor)),
         _ => None,
     }
 }

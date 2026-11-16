@@ -1,6 +1,8 @@
 //! `wait_for_fresh`: the bounded wait until the index matches the working tree (fork 4fdda779
 //! checkpoint.ts:320-376).
 
+use std::time::Duration;
+
 use ::server_core::protocol::FreshSyncError;
 
 use super::{FreshWait, READ_ONLY_SYNC_ERROR};
@@ -10,11 +12,13 @@ use super::{FreshWait, READ_ONLY_SYNC_ERROR};
 /// nothing either: timed out unless nothing is pending. Lock contention, or a sync that leaves files pending, sleeps
 /// one poll (never past the deadline) and tries again; a failed sync stops with its message, and a handle with no
 /// builder stops as no handle does. An unmeasured count (`None`) counts as pending. Time comes only from `clock_ms`
-/// and passes only through `sleep_ms`. The bound is soft: a sync blocks until it returns, so a sync that ends at or
-/// after the deadline ends the wait timed out, with no sync error, however long it overran.
+/// and passes only through `sleep_ms`. Each sync is passed the time left before the deadline; a sync that answers
+/// at or after the deadline ends the wait timed out, its error dropped. The bound holds only as well as the sync
+/// honours the time it is passed: a `FreshSync` handle that races its sync answers by then, while the trait's
+/// default `sync_within` calls `sync_now`, which blocks until the sync ends.
 pub fn wait_for_fresh(
     measure: &mut dyn FnMut() -> Option<usize>,
-    sync: Option<&mut dyn FnMut() -> Result<usize, FreshSyncError>>,
+    sync: Option<&mut dyn FnMut(Duration) -> Result<usize, FreshSyncError>>,
     timeout_ms: u64,
     poll_ms: u64,
     clock_ms: &dyn Fn() -> u64,
@@ -39,10 +43,11 @@ pub fn wait_for_fresh(
         if pending == Some(0) {
             return done(pending, false, None);
         }
-        if clock_ms() >= deadline {
+        let now = clock_ms();
+        if now >= deadline {
             return done(pending, true, None);
         }
-        let outcome = sync();
+        let outcome = sync(Duration::from_millis(deadline - now));
         if clock_ms() >= deadline {
             return done(measure(), true, None);
         }

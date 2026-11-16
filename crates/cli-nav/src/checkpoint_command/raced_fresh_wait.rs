@@ -4,16 +4,15 @@
 use super::{fresh_outcome::FreshOutcome, fresh_sync_failure::FreshSyncFailure, sync_race::SyncRace};
 use ::server_core::protocol::FreshSyncError;
 use ::tool_support::checkpoint::wait_for_fresh;
-use std::cell::Cell;
 use std::time::Duration;
 
-/// Runs `::tool_support::checkpoint::wait_for_fresh` with each sync raced against the time left before the wait's
-/// own deadline (its first clock reading plus `timeout_ms`). A contended lock, or a sync that leaves files pending,
-/// sleeps `poll_ms` and goes again; a failed sync ends the wait with its error ("sync failed" when it has no text);
-/// a sync still running at the bound ends it timed out, with its receiver in `settled`. A `timeout_ms` of 0
-/// measures once and runs no sync. Time comes only from `clock_ms` and passes only through `sleep_ms`.
+/// Runs `::tool_support::checkpoint::wait_for_fresh` with each sync raced against the time left that the wait passes
+/// it (its deadline, its first clock reading plus `timeout_ms`, less the clock now). A contended lock, or a sync that
+/// leaves files pending, sleeps `poll_ms` and goes again; a failed sync ends the wait with its error ("sync failed"
+/// when it has no text); a sync still running at the bound ends it timed out, with its receiver in `settled`. A
+/// `timeout_ms` of 0 measures once and runs no sync. Time comes only from `clock_ms` and passes only through `sleep_ms`.
 /// The one behaviour that differs from waitForFreshTracked: a sync whose answer comes at or after the deadline ends
-/// the wait timed out, its error dropped (tool-support wait_for_fresh.rs:46-48).
+/// the wait timed out, its error dropped (tool-support `wait_for_fresh`, its deadline check after the sync).
 pub(crate) fn raced_fresh_wait(
     measure: &mut dyn FnMut() -> Option<usize>,
     race: &mut dyn FnMut(Duration) -> SyncRace,
@@ -22,13 +21,11 @@ pub(crate) fn raced_fresh_wait(
     clock_ms: &dyn Fn() -> u64,
     sleep_ms: &mut dyn FnMut(u64),
 ) -> FreshOutcome {
-    let deadline = Cell::new(None);
     let mut settled = None;
     let wait = wait_for_fresh(
         measure,
-        Some(&mut || {
-            let left = deadline.get().map_or(0, |deadline: u64| deadline.saturating_sub(clock_ms()));
-            match race(Duration::from_millis(left)) {
+        Some(&mut |left: Duration| {
+            match race(left) {
                 SyncRace::Done(Ok(())) => Ok(0),
                 SyncRace::Done(Err(FreshSyncFailure::LockContended)) => {
                     Err(FreshSyncError::LockContended(String::new()))
@@ -43,13 +40,7 @@ pub(crate) fn raced_fresh_wait(
         }),
         timeout_ms,
         poll_ms,
-        &|| {
-            let now = clock_ms();
-            if deadline.get().is_none() {
-                deadline.set(Some(now.saturating_add(timeout_ms)));
-            }
-            now
-        },
+        clock_ms,
         sleep_ms,
     );
     FreshOutcome {
