@@ -9,7 +9,7 @@
 //! (`tool_status_files`), and so do `codegraph_search`, `codegraph_callers`, `codegraph_callees` and
 //! `codegraph_impact` (`tool_nav`) and `codegraph_node` (`tool_node`), over `indexed_repo`. Call-site answers and
 //! trails are checked in `tool_call_sites`. A requested `checkpoint` footer ends answers measured on disk
-//! (`tool_checkpoint`). A `fresh: true` call
+//! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
 //! syncs before it answers, through a session's `FreshSync` (`tool_fresh`) and through the real builder of a served
 //! session (`tool_fresh_served`). `codegraph_explore` is
 //! answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings).
@@ -44,6 +44,7 @@ mod tool_blast;
 mod tool_blast_focus;
 mod tool_call_sites;
 mod tool_checkpoint;
+mod tool_context_segment_seeds;
 mod tool_fresh;
 mod tool_fresh_served;
 mod tool_explore;
