@@ -195,7 +195,7 @@ pub fn changes_since_index(
 ) -> Result<Option<PendingChangeCounts>, StoreError>
 ```
 
-`count_changes_since_index` (`count_changes_since_index.rs:14-18`) is the same count, as the CLI's `status` calls
+`count_changes_since_index` (`count_changes_since_index.rs:16-20`) is the same count, as the CLI's `status` calls
 `getChangedFiles`. It runs on the caller's thread and connection, with no worker, bound or slot. Both share one
 core (`count_change_core.rs`).
 
