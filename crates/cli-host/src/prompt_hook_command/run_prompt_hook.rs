@@ -136,10 +136,13 @@ fn front_load(
             c.paint(c.yellow, glyphs.warn)
         );
     }
-    // A keyword is signal enough; a code-shaped token must name something in this index. A prose-only prompt is
-    // the fork's segment-match tier here (not ported, S-150), so it answers nothing.
+    // A keyword is signal enough; a code-shaped token must name something in this index. Else the MEDIUM tier heals
+    // the vocab (false: `noop-vocab-empty`); its segment matching is not ported (S-150), so it answers nothing.
     let verified = gate.keyworded || gate.code_tokens.iter().any(|t| index.has_symbol(t));
     let answer = verified.then(|| index.explore(&gate.prompt, cwd));
+    if !verified {
+        index.heal_segment_vocab();
+    }
     index.close();
     // Blank as JavaScript's `trim` sees it.
     let answer = answer.filter(|a| !a.is_error && !trim_js_whitespace(&a.text).is_empty())?;

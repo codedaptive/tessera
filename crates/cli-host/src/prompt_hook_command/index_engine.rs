@@ -10,7 +10,8 @@ use super::hook_index::HookIndex;
 use super::indexed_hook_index::IndexedHookIndex;
 
 /// Answers from `rebuild.pid` (`is_rebuild_in_progress`) and opens with `IndexedProject::open`, which reads the
-/// store without taking the builder's lock, so the hook never repairs or blocks an index another process writes.
+/// store without taking the builder's lock, so the open never repairs or blocks an index another process writes;
+/// the one write the hook makes, the vocab heal, runs only under the index lock and never waits for it.
 pub(super) struct IndexEngine;
 
 impl HookEngine for IndexEngine {
