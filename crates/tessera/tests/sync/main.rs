@@ -14,7 +14,8 @@
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
 //! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
 //! full index writes into a real store (and a cancelled build, an empty one and a sync do not), plus light build
-//! facts read from a store with an undecodable file row.
+//! facts read from a store with an undecodable file row, and registry project listing, pinning, unpinning and
+//! removal over real record files.
 
 mod build_stamp;
 mod builder_cold_build_delay;
@@ -23,6 +24,7 @@ mod builder_process;
 mod builder_process_support;
 mod builder_signal;
 mod builder_queue;
+mod builder_registry;
 mod builder_search;
 mod builder_service;
 mod builder_service_support;

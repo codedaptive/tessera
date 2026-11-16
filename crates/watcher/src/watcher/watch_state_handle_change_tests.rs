@@ -39,7 +39,7 @@ fn a_gone_non_source_path_may_have_been_a_folder_so_it_asks_for_a_rescan() {
 }
 
 #[test]
-fn a_scope_file_rebuilds_the_scope_and_asks_for_a_rescan() {
+fn rit_a_scope_file_rebuilds_the_scope_and_asks_for_a_rescan() {
     let root = temp_dir("change-scope");
     let (mut state, _) = state_for(&root, Duration::from_millis(2000));
     let now = Instant::now();

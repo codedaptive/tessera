@@ -54,7 +54,7 @@ fn report(label: &str, wall: f64, r: &SyncResult) {
 
 #[test]
 #[ignore = "a measurement: a cold build of each crate's src/ and two one-file syncs, run by hand in release"]
-fn one_file_sync_of_src() {
+fn rit_one_file_sync_of_src() {
     let tree = temp_tree("sync-measurement");
     let src = tree.root.join("src");
     copy_crate_sources(&src);

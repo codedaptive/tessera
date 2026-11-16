@@ -6,7 +6,7 @@ use ::source_files::ScanConfig;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn loads_the_settings_once_and_applies_the_root_gitignore() {
+fn rit_loads_the_settings_once_and_applies_the_root_gitignore() {
     let root = temp_dir("filter-build");
     std::fs::write(root.join(".gitignore"), "gen/\n").unwrap();
     let loads = Arc::new(AtomicUsize::new(0));

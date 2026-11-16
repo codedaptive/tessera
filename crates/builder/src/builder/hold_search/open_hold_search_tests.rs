@@ -6,7 +6,7 @@ use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
-fn a_root_with_no_sidecar_gets_one_rebuilt_from_its_index() {
+fn rit_a_root_with_no_sidecar_gets_one_rebuilt_from_its_index() {
     let root = indexed_repo("open-hold-search");
     let db = database_path(&root);
     assert_eq!(search_ids(&root, "a"), None, "the index was built with no sidecar");
@@ -19,7 +19,7 @@ fn a_root_with_no_sidecar_gets_one_rebuilt_from_its_index() {
 }
 
 #[test]
-fn a_sidecar_already_there_is_opened_and_checked() {
+fn rit_a_sidecar_already_there_is_opened_and_checked() {
     let root = indexed_repo("open-hold-search-there");
     let db = database_path(&root);
     SearchWriter::open(&db).unwrap().rebuild(&[]).unwrap();
@@ -31,7 +31,7 @@ fn a_sidecar_already_there_is_opened_and_checked() {
 }
 
 #[test]
-fn a_sidecar_stamped_with_another_revision_is_rebuilt_from_its_index() {
+fn rit_a_sidecar_stamped_with_another_revision_is_rebuilt_from_its_index() {
     let root = indexed_repo("open-hold-search-stale");
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();
@@ -45,7 +45,7 @@ fn a_sidecar_stamped_with_another_revision_is_rebuilt_from_its_index() {
 }
 
 #[test]
-fn a_sidecar_stamped_with_the_index_revision_is_kept() {
+fn rit_a_sidecar_stamped_with_the_index_revision_is_kept() {
     let root = indexed_repo("open-hold-search-current");
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();
@@ -59,7 +59,7 @@ fn a_sidecar_stamped_with_the_index_revision_is_kept() {
 }
 
 #[test]
-fn a_sidecar_that_cannot_open_is_a_warning_and_no_writer() {
+fn rit_a_sidecar_that_cannot_open_is_a_warning_and_no_writer() {
     let root = indexed_repo("open-hold-search-blocked");
     let db = database_path(&root);
     // A folder where the sidecar file should be: SQLite cannot open it.

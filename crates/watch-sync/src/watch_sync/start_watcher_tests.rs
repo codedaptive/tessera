@@ -3,7 +3,7 @@ use super::start_watcher::start_watcher;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn starts_a_second_watcher_on_the_drivers_root() {
+fn rit_starts_a_second_watcher_on_the_drivers_root() {
     let root = temp_dir("start-watcher");
     let (runner, _, _) = scripted(vec![], None);
     let (sync, _) = started(&root, runner);

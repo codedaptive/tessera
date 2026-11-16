@@ -5,7 +5,8 @@
 //! to be linked, which `crates/kernel/src/lib.rs` ensures with `extern crate kernel_grammars`. The others are for the
 //! extract crate of their language (S-113): `extract-terraform` calls `tree_sitter_terraform` and `extract-solidity`
 //! calls `tree_sitter_solidity`; `tree_sitter_objc` is for `extract-objc`, and `tree_sitter_cfml`,
-//! `tree_sitter_cfscript` and `tree_sitter_cfquery` are for `extract-cfml` (S-163). Each returns the grammar's
+//! `tree_sitter_cfscript` and `tree_sitter_cfquery` are for `extract-cfml` (S-163), and `tree_sitter_cobol` and
+//! `tree_sitter_vbnet` are for the extract crate's cobol and vbnet extractors (S-163). Each returns the grammar's
 //! `TSLanguage` pointer.
 
 extern "C" {
@@ -31,4 +32,10 @@ extern "C" {
     pub fn tree_sitter_cfscript() -> *const ();
     /// The CFQuery grammar (tree-sitter-cfml v0.26.29, ABI 15; S-163).
     pub fn tree_sitter_cfquery() -> *const ();
+    /// The COBOL grammar (tree-sitter-cobol e99dbdc3 with the fork's patch, ABI 14; S-163). Its C symbol is
+    /// `tree_sitter_COBOL`, the name upstream's grammar declares.
+    #[link_name = "tree_sitter_COBOL"]
+    pub fn tree_sitter_cobol() -> *const ();
+    /// The VB.NET grammar (tree-sitter-vbnet 538b7087 with the fork's patch, ABI 15; S-163).
+    pub fn tree_sitter_vbnet() -> *const ();
 }

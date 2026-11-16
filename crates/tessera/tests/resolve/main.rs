@@ -58,6 +58,7 @@ mod frameworks_support;
 mod frameworks_swift;
 mod frameworks_vapor;
 mod fuzzy_matching;
+mod js_self_target;
 mod member_chains;
 mod named_re_exports;
 mod objc_messages;

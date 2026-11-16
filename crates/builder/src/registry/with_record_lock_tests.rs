@@ -40,22 +40,22 @@ fn stale_lock_is_taken(body: &str, old_mtime: bool) {
 }
 
 #[test]
-fn s124_dead_pid_lock_is_taken_over() {
+fn rit_s124_dead_pid_lock_is_taken_over() {
     stale_lock_is_taken("4000000000\n", false);
 }
 
 #[test]
-fn s124_own_pid_lock_is_taken_over() {
+fn rit_s124_own_pid_lock_is_taken_over() {
     stale_lock_is_taken(&format!("{}\n", std::process::id()), false);
 }
 
 #[test]
-fn s124_old_unparseable_pid_lock_is_taken_over() {
+fn rit_s124_old_unparseable_pid_lock_is_taken_over() {
     stale_lock_is_taken("not a pid\n", true);
 }
 
 #[test]
-fn s124_fresh_unparseable_pid_lock_is_not_taken() {
+fn rit_s124_fresh_unparseable_pid_lock_is_not_taken() {
     let state = temp_dir("record-lock-fresh");
     let lock = lock_path(&state);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
@@ -72,7 +72,7 @@ fn s124_fresh_unparseable_pid_lock_is_not_taken() {
 }
 
 #[test]
-fn s124_replaced_lock_is_not_removed() {
+fn rit_s124_replaced_lock_is_not_removed() {
     let state = temp_dir("record-lock-replaced");
     let lock = lock_path(&state);
     let value = with_record_lock(&state, ROOT, Duration::from_secs(1), || {
@@ -94,7 +94,7 @@ mod integration {
     use crate::seed::live_holder::LiveHolder;
 
     #[test]
-    fn a_lock_a_live_other_process_holds_is_an_error_and_is_left_byte_for_byte() {
+    fn rit_a_lock_a_live_other_process_holds_is_an_error_and_is_left_byte_for_byte() {
         let dir = temp_dir("record-lock-live-other");
         let root = "/x/worktree";
         let holder = LiveHolder::start();

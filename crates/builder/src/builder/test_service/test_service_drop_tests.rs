@@ -10,7 +10,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn teardown_waits_for_a_running_jobs_end_before_removing_its_tree_on_success_and_unwind() {
+    fn rit_teardown_waits_for_a_running_jobs_end_before_removing_its_tree_on_success_and_unwind() {
         // Residual limit: a job running 60 s after stop returns (Drop's own stop grants grace first) fails and may outlive its
         // tree. This job waits on the stop condition itself, so its end is deterministic, with no sleep or timeout delay.
         for panics in [false, true] {

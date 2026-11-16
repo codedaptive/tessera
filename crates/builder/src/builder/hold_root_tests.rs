@@ -12,7 +12,7 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 
 // Fork holder.ts:216-224.
 #[test]
-fn fenced_hold_answers_rebuilding_without_queuing_open() {
+fn rit_fenced_hold_answers_rebuilding_without_queuing_open() {
     let root = indexed_repo("fenced-hold-repo");
     let (shared, _) = idle_shared_with("fenced-hold", |options| options.timing.open_wait = Duration::ZERO);
     let key = root.to_string_lossy().into_owned();
@@ -28,7 +28,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn an_indexed_root_is_held_once_however_often_it_is_asked() {
+    fn rit_an_indexed_root_is_held_once_however_often_it_is_asked() {
         let root = indexed_repo("hold-twice-repo");
         let recorded = recorded("hold-twice", Duration::ZERO);
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
@@ -42,7 +42,7 @@ mod integration {
     }
 
     #[test]
-    fn an_open_that_outlasts_the_wait_answers_opening_and_carries_on() {
+    fn rit_an_open_that_outlasts_the_wait_answers_opening_and_carries_on() {
         let root = indexed_repo("hold-opening-repo");
         let recorded = recorded("hold-opening", Duration::ZERO);
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
@@ -53,7 +53,7 @@ mod integration {
     }
 
     #[test]
-    fn a_root_with_no_index_fails_and_the_next_hold_tries_again() {
+    fn rit_a_root_with_no_index_fails_and_the_next_hold_tries_again() {
         let root = repo("hold-no-index-repo");
         let recorded = recorded("hold-no-index", LONG);
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());

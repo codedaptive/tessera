@@ -113,7 +113,7 @@ fn wait_for_watch_edit(wire: &mut Wire, jobs: &JobLines, log: &JobLines, root: &
     }), "pendingFiles ends empty: {}", diagnosis(wire, jobs, log, root));
     let states = wire.freshness(root);
     // Both live-edit tests share this conditional because OS history can request a rescan without named paths.
-    // Deterministic proofs: builder's a_named_watch_change_pushes_pending_then_cleared_after_commit and
+    // Deterministic proofs: builder's rit_a_named_watch_change_pushes_pending_then_cleared_after_commit and
     // watch-sync's push_changes_keeps_named_paths_pending_until_the_covering_sync_commits.
     for (at, state) in states.iter().enumerate() {
         if state["pendingFiles"].as_array().is_some_and(|files| files.contains(&json!("src/a.rs"))) {

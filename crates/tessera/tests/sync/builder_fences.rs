@@ -44,7 +44,7 @@ fn outcome(reply: &Value) -> (Value, Value, Value) {
 
 // Fork fences.ts:128-145, 155-210; service.ts:121-126.
 #[test]
-fn fence_drain_and_unfence_round_trip_takes_and_releases_rebuild_pid() {
+fn rit_fence_drain_and_unfence_round_trip_takes_and_releases_rebuild_pid() {
     let tree = temp_tree("builder-fences-round-trip");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -63,7 +63,7 @@ fn fence_drain_and_unfence_round_trip_takes_and_releases_rebuild_pid() {
 
 // Fork fences.ts:137.
 #[test]
-fn fence_is_refused_while_another_live_process_holds_rebuild_pid() {
+fn rit_fence_is_refused_while_another_live_process_holds_rebuild_pid() {
     let tree = temp_tree("builder-fences-foreign");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -116,7 +116,7 @@ fn fence_drain_and_unfence_refuse_a_relative_root() {
 
 // Fork holder.ts:216-224; worktree-lifecycle/seed.ts:1033.
 #[test]
-fn fenced_indexed_ensure_answers_building_without_opening() {
+fn rit_fenced_indexed_ensure_answers_building_without_opening() {
     let tree = temp_tree("builder-fences-indexed-ensure");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");

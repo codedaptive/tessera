@@ -55,14 +55,14 @@ fn synced_after_editing_circle(name: &str, circle: &str, expected: &[&str]) -> V
 }
 
 #[test]
-fn a_sync_that_adds_an_implementation_synthesizes_its_edge() {
+fn rit_a_sync_that_adds_an_implementation_synthesizes_its_edge() {
     let square = "class Circle: Drawable {\n    func draw() {}\n}\n\nclass Square: Drawable {\n    func draw() {}\n}\n";
     let expected = ["Drawable.swift:6 -> Circle.swift:2", "Drawable.swift:6 -> Circle.swift:6"];
     assert_eq!(synced_after_editing_circle("sync-synth-added", square, &expected), expected);
 }
 
 #[test]
-fn a_sync_that_drops_a_conformance_drops_its_synthesized_edge() {
+fn rit_a_sync_that_drops_a_conformance_drops_its_synthesized_edge() {
     let dropped = "class Circle {\n    func draw() {}\n}\n";
     assert!(synced_after_editing_circle("sync-synth-dropped", dropped, &[]).is_empty());
 }

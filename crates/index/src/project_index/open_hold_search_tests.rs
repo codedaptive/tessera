@@ -3,7 +3,7 @@ use ::shared::test_support::TempDir;
 use ::store::Store;
 
 #[test]
-fn a_new_writer_is_rebuilt_and_stamped_from_its_store() {
+fn rit_a_new_writer_is_rebuilt_and_stamped_from_its_store() {
     let root = TempDir::new("sync-entry-open-search");
     let db = root.join("index.db");
     let store = Store::open_writer(&db).unwrap();

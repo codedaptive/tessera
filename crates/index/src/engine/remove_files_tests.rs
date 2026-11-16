@@ -15,7 +15,7 @@ fn store_with_callers(name: &str) -> (::repo_state::git::test_dir::TestDir, Stor
 }
 
 #[test]
-fn a_removed_file_goes_with_its_resurrected_references_and_rewritten_callers_are_left_out() {
+fn rit_a_removed_file_goes_with_its_resurrected_references_and_rewritten_callers_are_left_out() {
     let (dir, store) = store_with_callers("remove-files");
     let options = IndexOptions::default();
     let run =

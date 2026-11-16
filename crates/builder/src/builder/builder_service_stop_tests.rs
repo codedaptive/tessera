@@ -20,7 +20,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn stop_releases_every_hold_and_refuses_what_comes_after() {
+    fn rit_stop_releases_every_hold_and_refuses_what_comes_after() {
         let root = indexed_repo("service-stop-repo");
         let (service, _) = service("service-stop");
         let key = root.to_string_lossy().into_owned();
@@ -36,7 +36,7 @@ mod integration {
     }
 
     #[test]
-    fn stopping_twice_and_dropping_logs_a_busy_root_only_once() {
+    fn rit_stopping_twice_and_dropping_logs_a_busy_root_only_once() {
         let root = indexed_repo("service-stop-once-repo");
         let mut recorded = recorded("service-stop-once", LONG);
         let original = recorded.options.watch_options.clone();
@@ -74,7 +74,7 @@ mod integration {
     }
 
     #[test]
-    fn ensure_after_stop_does_not_write_a_cold_build() {
+    fn rit_ensure_after_stop_does_not_write_a_cold_build() {
         use super::builder_test_support::repo;
         use super::ensure_root::ensure_root;
         use crate::BuilderQueue;
@@ -98,7 +98,7 @@ mod integration {
     }
 
     #[test]
-    fn blocked_watcher_teardown_returns_on_its_deadline_then_releases_the_hold() {
+    fn rit_blocked_watcher_teardown_returns_on_its_deadline_then_releases_the_hold() {
         use super::builder_service_stop::HOLD_TEARDOWN;
         // How often a wait rechecks its condition between notifications; never a deadline the test fails on.
         const RECHECK_PERIOD: Duration = Duration::from_millis(100);
@@ -149,7 +149,7 @@ mod integration {
     }
 
     #[test]
-    fn a_dropped_service_lets_its_roots_go() {
+    fn rit_a_dropped_service_lets_its_roots_go() {
         let root = indexed_repo("service-drop-repo");
         let recorded = recorded("service-drop", LONG);
         // Native Drop is the behavior under test: the held roots are left for it to release.
@@ -190,7 +190,7 @@ mod integration {
     // Fork service.ts:195-206; fences.ts:173-182: whatever the teardown did, stop leaves no rebuild fence, and a
     // second stop releases nothing again.
     #[test]
-    fn stop_releases_every_rebuild_fence() {
+    fn rit_stop_releases_every_rebuild_fence() {
         let root = super::builder_test_support::repo("service-stop-fence-repo");
         let name = root.to_string_lossy().into_owned();
         let (service, _) = service("service-stop-fence");

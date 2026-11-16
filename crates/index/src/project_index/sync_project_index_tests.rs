@@ -13,7 +13,7 @@ use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
-fn syncs_an_edit_add_and_removal_and_keeps_a_current_search_stamp() {
+fn rit_syncs_an_edit_add_and_removal_and_keeps_a_current_search_stamp() {
     let root = TempDir::new("sync-entry-sync");
     let db = database_path(&root.path);
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
@@ -66,7 +66,7 @@ fn syncs_an_edit_add_and_removal_and_keeps_a_current_search_stamp() {
 }
 
 #[test]
-fn cancellation_and_sidecar_open_warnings_reach_the_caller() {
+fn rit_cancellation_and_sidecar_open_warnings_reach_the_caller() {
     let root = TempDir::new("sync-entry-sync-cancel");
     let db = database_path(&root.path);
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
@@ -108,7 +108,7 @@ fn cancellation_and_sidecar_open_warnings_reach_the_caller() {
 }
 
 #[test]
-fn pinned_target_sync_reconciles_the_supplied_database_and_its_sidecar() {
+fn rit_pinned_target_sync_reconciles_the_supplied_database_and_its_sidecar() {
     let root = TempDir::new("sync-pinned-sync");
     let home = TempDir::new("sync-pinned-sync-home");
     let db = home.join(DATABASE_FILENAME);
@@ -131,7 +131,7 @@ fn pinned_target_sync_reconciles_the_supplied_database_and_its_sidecar() {
 }
 
 #[test]
-fn pinned_target_sidecar_failure_warns_at_the_supplied_database() {
+fn rit_pinned_target_sidecar_failure_warns_at_the_supplied_database() {
     let root = TempDir::new("sync-pinned-warning");
     let home = TempDir::new("sync-pinned-warning-home");
     let db = home.join(DATABASE_FILENAME);

@@ -37,7 +37,7 @@ fn seeded(name: &str) -> (::repo_state::git::test_dir::TestDir, Store) {
 }
 
 #[test]
-fn only_size_and_mtime_change_in_one_write_and_a_missing_record_is_skipped() {
+fn rit_only_size_and_mtime_change_in_one_write_and_a_missing_record_is_skipped() {
     let (_dir, store) = seeded("refresh-stats");
     let revision = store.revision().unwrap();
     let stats = [
@@ -63,7 +63,7 @@ fn an_empty_list_writes_nothing() {
 }
 
 #[test]
-fn only_missing_records_refresh_nothing() {
+fn rit_only_missing_records_refresh_nothing() {
     let (_dir, store) = seeded("refresh-stats-missing");
     let stats = [("missing.rs".to_string(), SourceStat { size: 1, modified_at: 1 })];
     assert_eq!(refresh_stats(&store, &stats).unwrap(), 0);

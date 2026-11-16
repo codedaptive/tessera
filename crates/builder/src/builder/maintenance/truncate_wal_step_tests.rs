@@ -16,7 +16,7 @@ mod integration {
     }
 
     #[test]
-    fn a_held_owned_caught_up_root_is_checkpointed() {
+    fn rit_a_held_owned_caught_up_root_is_checkpointed() {
         let repo = indexed_repo("truncate-held-repo");
         let (service, _) = service_with("truncate-held", |_| {});
         let key = root_key(&repo);

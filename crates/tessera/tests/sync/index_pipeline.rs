@@ -49,7 +49,7 @@ fn repository(root: &std::path::Path) {
 }
 
 #[test]
-fn a_multi_language_repository_reads_back_through_the_store() {
+fn rit_a_multi_language_repository_reads_back_through_the_store() {
     let tree = temp_tree("index-pipeline");
     let root = tree.root.join("repo");
     repository(&root);
@@ -129,7 +129,7 @@ fn indexed(db: &Path, rel: &str) -> bool {
 }
 
 #[test]
-fn scan_config_build_follows_the_root_config_not_the_database_parent() {
+fn rit_scan_config_build_follows_the_root_config_not_the_database_parent() {
     let tree = temp_tree("scan-config-build");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
@@ -144,7 +144,7 @@ fn scan_config_build_follows_the_root_config_not_the_database_parent() {
 }
 
 #[test]
-fn scan_config_sync_removes_a_file_the_root_config_now_excludes() {
+fn rit_scan_config_sync_removes_a_file_the_root_config_now_excludes() {
     let tree = temp_tree("scan-config-sync");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
@@ -161,7 +161,7 @@ fn scan_config_sync_removes_a_file_the_root_config_now_excludes() {
 }
 
 #[test]
-fn scan_config_explicit_settings_replace_the_root_config() {
+fn rit_scan_config_explicit_settings_replace_the_root_config() {
     let tree = temp_tree("scan-config-explicit");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
@@ -181,7 +181,7 @@ fn scan_config_explicit_settings_replace_the_root_config() {
 }
 
 #[test]
-fn scan_config_explicit_empty_settings_index_what_the_root_config_excludes() {
+fn rit_scan_config_explicit_empty_settings_index_what_the_root_config_excludes() {
     let tree = temp_tree("scan-config-explicit-empty");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
@@ -196,7 +196,7 @@ fn scan_config_explicit_empty_settings_index_what_the_root_config_excludes() {
 }
 
 #[test]
-fn scan_config_explicit_settings_keep_the_other_build_options() {
+fn rit_scan_config_explicit_settings_keep_the_other_build_options() {
     let tree = temp_tree("scan-config-options");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
@@ -223,7 +223,7 @@ fn scan_config_explicit_settings_keep_the_other_build_options() {
 }
 
 #[test]
-fn scan_config_build_indexes_the_root_extension_mappings() {
+fn rit_scan_config_build_indexes_the_root_extension_mappings() {
     let tree = temp_tree("scan-config-extensions");
     let root = tree.root.join("repo");
     write(&root, "views/page.tmpl", "export function page(): void {}\n");
@@ -236,7 +236,7 @@ fn scan_config_build_indexes_the_root_extension_mappings() {
 }
 
 #[test]
-fn scan_config_build_indexes_the_root_include_over_gitignore() {
+fn rit_scan_config_build_indexes_the_root_include_over_gitignore() {
     let tree = temp_tree("scan-config-include");
     let root = tree.root.join("repo");
     write(&root, ".gitignore", "gen/\n");
@@ -250,7 +250,7 @@ fn scan_config_build_indexes_the_root_include_over_gitignore() {
 }
 
 #[test]
-fn scan_config_include_ignored_wires_embedded_repos_into_build_sync_and_watch_scope() {
+fn rit_scan_config_include_ignored_wires_embedded_repos_into_build_sync_and_watch_scope() {
     let tree = temp_tree("scan-config-include-ignored");
     let root = tree.root.join("repo");
     let embedded = root.join("packages/lib");

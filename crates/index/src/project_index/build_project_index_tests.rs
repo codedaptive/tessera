@@ -13,7 +13,7 @@ use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
-fn builds_with_the_callers_batch_progress_and_resolution_settings() {
+fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
     let root = TempDir::new("sync-entry-build");
     let db = database_path(&root.path);
     for name in ["a", "b", "c"] {
@@ -60,7 +60,7 @@ fn builds_with_the_callers_batch_progress_and_resolution_settings() {
 }
 
 #[test]
-fn scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
+fn rit_scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
     use std::fs::{self, FileTimes};
 
     let root = TempDir::new("scan-config-build-snapshot");
@@ -95,7 +95,7 @@ fn scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
 }
 
 #[test]
-fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
+fn rit_forwards_cancellation_without_taking_or_releasing_caller_locks() {
     let root = TempDir::new("sync-entry-build-cancel");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let db = database_path(&root.path);
@@ -121,7 +121,7 @@ fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
 }
 
 #[test]
-fn a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
+fn rit_a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
     let root = TempDir::new("sync-entry-build-warning");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let db = database_path(&root.path);
@@ -146,7 +146,7 @@ fn a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
 }
 
 #[test]
-fn a_store_open_failure_does_not_open_a_search_writer() {
+fn rit_a_store_open_failure_does_not_open_a_search_writer() {
     let root = TempDir::new("sync-entry-build-store-error");
     let db = database_path(&root.path);
     std::fs::create_dir_all(&db).unwrap();
@@ -164,7 +164,7 @@ fn a_store_open_failure_does_not_open_a_search_writer() {
 }
 
 #[test]
-fn pinned_target_build_scans_the_project_root_into_the_supplied_database() {
+fn rit_pinned_target_build_scans_the_project_root_into_the_supplied_database() {
     let root = TempDir::new("sync-pinned-build");
     let home = TempDir::new("sync-pinned-build-home");
     let db = home.join(DATABASE_FILENAME);
@@ -189,4 +189,69 @@ fn pinned_target_build_scans_the_project_root_into_the_supplied_database() {
         "no database is created where a fresh selection would point"
     );
     assert!(!search_sidecar_path(&database_path(&root.path)).exists());
+}
+
+mod integration {
+    use super::*;
+    use crate::sync_project_index;
+
+    /// Writes `count` one-function Rust files into `root`.
+    fn write_files(root: &TempDir, count: usize) {
+        for i in 0..count {
+            std::fs::write(root.join(&format!("f{i:03}.rs")), format!("pub fn f{i}() {{}}\n")).unwrap();
+        }
+    }
+
+    /// The `current` of every `Storing` report: the files written so far, once per store transaction.
+    fn storing(reports: &[crate::IndexProgress]) -> Vec<usize> {
+        reports.iter().filter(|p| p.phase == IndexPhase::Storing).map(|p| p.current).collect()
+    }
+
+    #[test]
+    fn rit_a_default_cold_build_writes_two_hundred_files_per_transaction() {
+        let root = TempDir::new("sync-cold-build-default-batch");
+        write_files(&root, 205);
+        let options = IndexOptions { threads: 1, resolve: false, ..IndexOptions::default() };
+        let mut reports = Vec::new();
+        let db = database_path(&root.path);
+        let result =
+            build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None)
+                .unwrap();
+        assert!(result.success, "{result:?}");
+        assert_eq!(result.files_indexed, 205);
+        assert_eq!(storing(&reports), [200, 205]);
+    }
+
+    #[test]
+    fn rit_an_explicit_files_per_batch_is_kept_over_the_cold_build_default() {
+        let root = TempDir::new("sync-cold-build-explicit-batch");
+        write_files(&root, 3);
+        let options = IndexOptions { files_per_batch: 1, threads: 1, resolve: false, ..IndexOptions::default() };
+        let mut reports = Vec::new();
+        let db = database_path(&root.path);
+        let result =
+            build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None)
+                .unwrap();
+        assert!(result.success, "{result:?}");
+        assert_eq!(storing(&reports), [1, 2, 3]);
+    }
+
+    #[test]
+    fn rit_a_sync_with_default_options_stays_one_file_per_transaction() {
+        let root = TempDir::new("sync-cold-build-sync-batch");
+        write_files(&root, 3);
+        let options = IndexOptions { threads: 1, resolve: false, ..IndexOptions::default() };
+        let db = database_path(&root.path);
+        build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
+        for i in 0..3 {
+            std::fs::write(root.join(&format!("f{i:03}.rs")), format!("pub fn g{i}() {{}}\n")).unwrap();
+        }
+        let mut reports = Vec::new();
+        let result =
+            sync_project_index(&root.path, &db, &options, Duration::ZERO, &mut |p| reports.push(p.clone()), None)
+                .unwrap();
+        assert!(result.success, "{result:?}");
+        assert_eq!(result.modified.len(), 3);
+        assert_eq!(storing(&reports), [1, 2, 3]);
+    }
 }

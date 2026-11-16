@@ -25,7 +25,7 @@ fn churn_under_an_ignored_folder_is_dropped_before_anything_else() {
 }
 
 #[test]
-fn info_exclude_gets_through_as_a_scope_change() {
+fn rit_info_exclude_gets_through_as_a_scope_change() {
     let root = temp_dir("path-exclude");
     let (mut state, _) = state_for(&root, Duration::from_millis(500));
     state.handle_path(&root.join(".git/info/exclude"), false, Instant::now());

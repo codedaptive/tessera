@@ -1,5 +1,5 @@
 //! The builder as a process, through `BuilderClient`, on temp repositories: the client spawns the builder (this test
-//! binary run on `builder_child`, which calls `run_builder`) and an `ensure` of a fresh repository goes `building`, then
+//! binary run on `rit_builder_child`, which calls `run_builder`) and an `ensure` of a fresh repository goes `building`, then
 //! `ready`, the locks naming the builder's pid; a builder killed with SIGKILL is restarted after the backoff, a request
 //! made while it is down waits for the new one and is answered, and the held roots are taken up again with no
 //! further call; closing the pipe while a cold build is held at its start waits for that job: a request queued
@@ -44,7 +44,7 @@ use crate::test_client::TestClient;
 const COLD_BUILD_GATE: &str = "TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
 
 #[test]
-fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
+fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
     let tree = temp_tree("builder-process");
     let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
     write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -70,7 +70,7 @@ fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
 }
 
 #[test]
-fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again() {
+fn rit_a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again() {
     let tree = temp_tree("builder-process-kill");
     let (a, b, state) = (tree.root.join("a"), tree.root.join("b"), tree.root.join("state"));
     write(&a, "src/a.rs", "pub fn a() {}\n");
@@ -161,7 +161,7 @@ fn a_cancelled_watchdog_leaves_the_child_alone() {
 }
 
 #[test]
-fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
+fn rit_closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     // Hang guard only: stop wakes on the runner's completion, so the job does not race the production grace.
     const EXIT_GRACE_MS: &str = "600000";
     let tree = temp_tree("builder-process-close");
@@ -197,7 +197,7 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
 }
 
 #[test]
-fn a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builder_pid() {
+fn rit_a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builder_pid() {
     let tree = temp_tree("builder-process-grace");
     let (big, small, state) = (tree.root.join("big"), tree.root.join("small"), tree.root.join("state"));
     for n in 0..400 {
@@ -224,7 +224,7 @@ fn a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builde
 }
 
 #[test]
-fn a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue() {
+fn rit_a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue() {
     let tree = temp_tree("builder-process-clean-up");
     let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
     write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -272,7 +272,7 @@ fn client_fence_with_real_builder(check: impl FnOnce(&BuilderClient, &Path) + Se
 }
 
 #[test]
-fn client_fence_real_builder_refuses_a_second_lease_with_verbatim_message() {
+fn rit_client_fence_real_builder_refuses_a_second_lease_with_verbatim_message() {
     // Fork client.ts:174-182.
     client_fence_with_real_builder(|client, repo| {
         let root = repo.to_str().unwrap();
@@ -286,7 +286,7 @@ fn client_fence_real_builder_refuses_a_second_lease_with_verbatim_message() {
 }
 
 #[test]
-fn client_fence_unfence_removes_rebuild_pid_and_allows_another_lease() {
+fn rit_client_fence_unfence_removes_rebuild_pid_and_allows_another_lease() {
     // Fork client.ts:202-214.
     client_fence_with_real_builder(|client, repo| {
         let root = repo.to_str().unwrap();
@@ -305,7 +305,7 @@ fn client_fence_unfence_removes_rebuild_pid_and_allows_another_lease() {
 /// it writes each cold build's start line to `builder.log`, then holds that job until the gate file exists.
 #[test]
 #[ignore = "the builder process the builder_process tests start"]
-fn builder_child() {
+fn rit_builder_child() {
     let Ok(state_dir) = std::env::var(BUILDER_STATE_DIR) else { return };
     let mut options = process_options(Path::new(&state_dir));
     if let Some(gate) = std::env::var_os(COLD_BUILD_GATE) {

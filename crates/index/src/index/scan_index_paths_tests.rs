@@ -7,7 +7,7 @@ use ::source_files::ScanSkipStats;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn unsupported_summary_scan_reports_each_accepted_file_as_it_is_found() {
+fn rit_unsupported_summary_scan_reports_each_accepted_file_as_it_is_found() {
     let dir = temp_dir("unsupported-summary-scan-paths");
     let root = dir.join("project");
     write(&root, "src/a.rs", "pub fn a() {}\n");

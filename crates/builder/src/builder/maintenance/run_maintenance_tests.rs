@@ -66,7 +66,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn the_window_reports_each_step_in_order_with_one_truncate_per_held_root() {
+    fn rit_the_window_reports_each_step_in_order_with_one_truncate_per_held_root() {
         let (first, second) = (indexed_repo("maintenance-held-a"), indexed_repo("maintenance-held-b"));
         let (service, recorded) = service_with("maintenance-held", |options| {
             options.kit_releases = Arc::new(|| Ok("kit fine".into()));
@@ -219,7 +219,7 @@ mod integration {
     }
 
     #[test]
-    fn a_sync_requested_after_a_windows_jobs_runs_before_them() {
+    fn rit_a_sync_requested_after_a_windows_jobs_runs_before_them() {
         let root = indexed_repo("maintenance-priority-repo");
         let (kit, entered, release) = blocking_kit();
         let (service, recorded) = service_with("maintenance-priority", |options| options.kit_releases = kit);

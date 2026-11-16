@@ -3,7 +3,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
-use super::cold_build_job::{cold_build_job, job_with, COLD_BUILD_FILES_PER_BATCH};
+use super::cold_build_job::{cold_build_job, job_with};
+use ::index::COLD_BUILD_FILES_PER_BATCH;
 use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
@@ -15,7 +16,7 @@ use ::watch_sync::WatchSyncError;
 use ::search::search::corpus::search_sidecar_path;
 
 #[test]
-fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
+fn rit_a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
     let root = repo("cold-build-repo");
     let (shared, _) = idle_shared("cold-build");
     let key = root.to_string_lossy().into_owned();
@@ -28,7 +29,7 @@ fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
 }
 
 #[test]
-fn a_failed_build_is_remembered_so_ensure_answers_none() {
+fn rit_a_failed_build_is_remembered_so_ensure_answers_none() {
     let root = repo("cold-build-failed-repo");
     let (shared, _) = idle_shared("cold-build-failed");
     // A folder where the index file should be: the store cannot open it, so the build fails.
@@ -42,7 +43,7 @@ fn a_failed_build_is_remembered_so_ensure_answers_none() {
 }
 
 #[test]
-fn a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
+fn rit_a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
     let root = repo("cold-build-search-repo");
     let (shared, recorded) = idle_shared("cold-build-search");
     let key = root.to_string_lossy().into_owned();
@@ -53,7 +54,7 @@ fn a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
 }
 
 #[test]
-fn a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
+fn rit_a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
     let root = repo("cold-build-search-blocked-repo");
     let (shared, recorded) = idle_shared("cold-build-search-blocked");
     // A folder where the sidecar file should be: SQLite cannot open it.
@@ -74,7 +75,7 @@ fn cold_builds_write_the_stores_bulk_bound_per_transaction() {
 }
 
 #[test]
-fn scan_config_cold_build_skips_what_the_root_config_excludes() {
+fn rit_scan_config_cold_build_skips_what_the_root_config_excludes() {
     let root = repo("cold-build-scan-config-repo");
     write(&root, "src/skip.rs", "pub fn skip() {}\n");
     write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
@@ -87,7 +88,7 @@ fn scan_config_cold_build_skips_what_the_root_config_excludes() {
 }
 
 #[test]
-fn a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_sync_one() {
+fn rit_a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_sync_one() {
     let root = repo("cold-build-busy-timeout-repo");
     let (shared, _) = idle_shared_with("cold-build-busy-timeout", |options| {
         options.timing.store_busy_timeout = Duration::from_millis(250);
@@ -109,7 +110,7 @@ fn a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_sync_
 }
 
 #[test]
-fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
+fn rit_the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     let root = repo("cold-build-seam-failed-repo");
     let (shared, recorded) = idle_shared("cold-build-seam-failed");
     let key = root.to_string_lossy().into_owned();
@@ -136,7 +137,7 @@ fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
 
 // Fork cold-build.ts:107-117 (4fdda779): the delay comes after `rebuild.pid` is taken and before the database is created.
 #[test]
-fn the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_built() {
+fn rit_the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_built() {
     let root = repo("cold-build-delay-order-repo");
     let (shared, _) = idle_shared("cold-build-delay-order");
     let key = root.to_string_lossy().into_owned();
@@ -173,7 +174,7 @@ fn the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_built()
 }
 
 #[test]
-fn an_unset_knob_never_sleeps_and_the_build_still_runs() {
+fn rit_an_unset_knob_never_sleeps_and_the_build_still_runs() {
     let root = repo("cold-build-delay-unset-repo");
     let (shared, _) = idle_shared("cold-build-delay-unset");
     let key = root.to_string_lossy().into_owned();
@@ -251,7 +252,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
+    fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
         let root = repo("cold-build-busy-repo");
         let other = OtherProcess::start();
         let (shared, _) = idle_shared("cold-build-busy");

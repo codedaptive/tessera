@@ -6,7 +6,7 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::watch_sync::WatchSyncError;
 
 #[test]
-fn a_free_root_or_one_this_process_writes_is_available() {
+fn rit_a_free_root_or_one_this_process_writes_is_available() {
     let root = repo("lock-free");
     assert_eq!(lock_unavailable(&root), None);
     let own = format!("{{\"pid\":{},\"mode\":\"builder\",\"startedAt\":1}}\n", std::process::id());
@@ -20,7 +20,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn another_live_writer_or_a_rebuild_is_contention() {
+    fn rit_another_live_writer_or_a_rebuild_is_contention() {
         let other = OtherProcess::start();
         let root = repo("lock-writer");
         other.holds(&root, WRITER_LOCK_FILE);
@@ -38,7 +38,7 @@ mod integration {
     }
 
     #[test]
-    fn a_dead_writers_lock_is_no_contention() {
+    fn rit_a_dead_writers_lock_is_no_contention() {
         let root = repo("lock-dead");
         let mut other = OtherProcess::start();
         other.holds(&root, WRITER_LOCK_FILE);

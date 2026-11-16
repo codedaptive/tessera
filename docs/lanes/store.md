@@ -435,7 +435,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Bulk load
 - **No new API.** `StoreBatch` takes any number of files' rows, and the builder's `write_bundles` already gathers
-  several bundles into one batch; how many is sync's `IndexOptions::files_per_batch` (0, so 1, by default).
+  several bundles into one batch; how many is sync's `IndexOptions::files_per_batch`. Its default, 0, means 200 for a cold build through
+  `build_project_index` (`init`, `index` and the builder) and 1 for a sync.
 - **Advised bound, not enforced: at most 200 files (about 40,000 rows) per batch,** for sync's `files_per_batch`;
   `write_batch` checks no size. At 200 files a full build does half the work of
   one file per batch (table below), and a batch holds SQLite's write lock for about 2 s. Readers are not blocked
@@ -452,7 +453,7 @@ moves, with CPU time as a check.
 
 | Write of the whole graph | instructions | CPU | wall |
 |---|---|---|---|
-| 1 file per batch (the builder's default) | 479 G | 79.0 s | 113 s |
+| 1 file per batch (a sync; init and index before 2026-11-15) | 479 G | 79.0 s | 113 s |
 | 10 files per batch | 447 G | 76.1 s | 99 s |
 | 50 files per batch | 323 G | 51.9 s | 61 s |
 | 200 files per batch | 241 G | 37.9 s | 40 s |

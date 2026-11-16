@@ -37,7 +37,7 @@ fn assert_routes(store: &Store) {
 }
 
 #[test]
-fn cold_build_stores_vapor_routes_and_pending_references() {
+fn rit_cold_build_stores_vapor_routes_and_pending_references() {
     let tree = temp_tree("frameworks-cold");
     let root = tree.root.join("repo");
     project(&root);
@@ -48,7 +48,7 @@ fn cold_build_stores_vapor_routes_and_pending_references() {
 }
 
 #[test]
-fn no_vapor_project_does_not_create_vapor_routes_or_references() {
+fn rit_no_vapor_project_does_not_create_vapor_routes_or_references() {
     let tree = temp_tree("frameworks-negative");
     let root = tree.root.join("repo");
     write(&root, FILE, &ROUTES.replace("import Vapor\n", ""));
@@ -59,7 +59,7 @@ fn no_vapor_project_does_not_create_vapor_routes_or_references() {
 }
 
 #[test]
-fn whole_tree_sync_detects_vapor_for_added_file() {
+fn rit_whole_tree_sync_detects_vapor_for_added_file() {
     let tree = temp_tree("frameworks-sync-add");
     let root = tree.root.join("repo");
     project(&root);
@@ -71,7 +71,7 @@ fn whole_tree_sync_detects_vapor_for_added_file() {
 }
 
 #[test]
-fn whole_tree_sync_detects_vapor_for_modified_file() {
+fn rit_whole_tree_sync_detects_vapor_for_modified_file() {
     let tree = temp_tree("frameworks-sync-edit");
     let root = tree.root.join("repo");
     project(&root);
@@ -84,7 +84,7 @@ fn whole_tree_sync_detects_vapor_for_modified_file() {
 }
 
 #[test]
-fn named_sync_detects_vapor_from_indexed_files_and_added_file() {
+fn rit_named_sync_detects_vapor_from_indexed_files_and_added_file() {
     let tree = temp_tree("frameworks-sync-paths");
     let root = tree.root.join("repo");
     write(&root, "Sources/App/main.swift", "import Vapor\nfunc main() {}\n");
@@ -97,7 +97,7 @@ fn named_sync_detects_vapor_from_indexed_files_and_added_file() {
 }
 
 #[test]
-fn cold_build_keeps_the_post_scan_framework_detection_for_later_files() {
+fn rit_cold_build_keeps_the_post_scan_framework_detection_for_later_files() {
     let tree = temp_tree("frameworks-detect-once");
     let root = tree.root.join("repo");
     project(&root);

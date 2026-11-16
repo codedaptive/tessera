@@ -21,7 +21,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn zit_a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
+    fn rit_a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
         let source = temp_dir("release-root-seed-source");
         let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
         let (shared, _) = idle_shared("release-root-seed-source");
@@ -55,7 +55,7 @@ mod integration {
     }
 
     #[test]
-    fn release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() {
+    fn rit_release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() {
         let root = indexed_repo("release-root-repo");
         let (service, _) = service("release-root");
         let key = root.to_string_lossy().into_owned();
@@ -70,7 +70,7 @@ mod integration {
     }
 
     #[test]
-    fn a_release_waits_out_the_job_running_on_the_root_and_then_frees_writer_pid_and_hold() {
+    fn rit_a_release_waits_out_the_job_running_on_the_root_and_then_frees_writer_pid_and_hold() {
         let root = indexed_repo("release-root-running-repo");
         let (shared, _) = idle_shared("release-root-running");
         let key = root.to_string_lossy().into_owned();
@@ -107,7 +107,7 @@ mod integration {
     }
 
     #[test]
-    fn a_release_frees_writer_pid_while_the_hold_is_still_in_the_map() {
+    fn rit_a_release_frees_writer_pid_while_the_hold_is_still_in_the_map() {
         use std::sync::{mpsc, Mutex};
         use std::time::Instant;
         use super::super::builder_test_support::{idle_shared_with, LONG};

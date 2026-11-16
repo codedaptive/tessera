@@ -28,7 +28,7 @@ fn scope_of(root: &Path) -> SyncScope {
 }
 
 #[test]
-fn a_sync_cancelled_before_it_starts_writes_nothing_and_tells_the_sidecar_nothing() {
+fn rit_a_sync_cancelled_before_it_starts_writes_nothing_and_tells_the_sidecar_nothing() {
     let (root, store) = built("run-sync-cancelled", &[("a.rs", A)]);
     let before = snapshot(&store);
     let options = IndexOptions::default();
@@ -45,7 +45,7 @@ fn a_sync_cancelled_before_it_starts_writes_nothing_and_tells_the_sidecar_nothin
 }
 
 #[test]
-fn a_failing_sidecar_is_a_warning_and_the_sync_still_succeeds() {
+fn rit_a_failing_sidecar_is_a_warning_and_the_sync_still_succeeds() {
     let (root, store) = built("run-sync-sink-fails", &[("a.rs", A)]);
     let options = IndexOptions::default();
     let run =
@@ -59,7 +59,7 @@ fn a_failing_sidecar_is_a_warning_and_the_sync_still_succeeds() {
 }
 
 #[test]
-fn with_git_a_partial_sync_keeps_the_stamp_and_records_its_paths_and_failures() {
+fn rit_with_git_a_partial_sync_keeps_the_stamp_and_records_its_paths_and_failures() {
     let (root, store) = built("run-sync-git", &[("a.rs", A)]);
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
     store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"c1","paths":[]}"#, 1).unwrap();

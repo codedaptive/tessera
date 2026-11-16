@@ -2,10 +2,11 @@
 
 use std::collections::{HashMap, HashSet};
 
+use name_segments::split_identifier_segments;
+
 use super::NodeCatalog;
 use crate::search::js_length;
 use crate::search::segments::segment_lookup_variants;
-use crate::search::segments::split_identifier_segments;
 
 impl NodeCatalog {
     pub fn segment_seed_names(&self, words: &[String], limit: usize) -> Vec<String> {

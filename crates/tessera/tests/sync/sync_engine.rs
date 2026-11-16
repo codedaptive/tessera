@@ -119,7 +119,7 @@ impl SearchSink for CommittedView {
 }
 
 #[test]
-fn an_edit_an_add_and_a_delete_sync_to_what_a_cold_build_of_the_final_tree_stores() {
+fn rit_an_edit_an_add_and_a_delete_sync_to_what_a_cold_build_of_the_final_tree_stores() {
     let tree = temp_tree("sync-engine");
     let root = tree.root.join("repo");
     repository(&root);
@@ -153,7 +153,7 @@ fn an_edit_an_add_and_a_delete_sync_to_what_a_cold_build_of_the_final_tree_store
 }
 
 #[test]
-fn a_reader_never_sees_a_replaced_file_absent() {
+fn rit_a_reader_never_sees_a_replaced_file_absent() {
     let tree = temp_tree("sync-engine-committed");
     let root = tree.root.join("repo");
     repository(&root);
@@ -176,7 +176,7 @@ fn a_reader_never_sees_a_replaced_file_absent() {
 }
 
 #[test]
-fn named_paths_sync_only_what_changed_and_an_unchanged_one_costs_no_work() {
+fn rit_named_paths_sync_only_what_changed_and_an_unchanged_one_costs_no_work() {
     let tree = temp_tree("sync-engine-paths");
     let root = tree.root.join("repo");
     repository(&root);
@@ -204,7 +204,7 @@ fn named_paths_sync_only_what_changed_and_an_unchanged_one_costs_no_work() {
 }
 
 #[test]
-fn in_a_git_repository_a_whole_tree_sync_stamps_head_and_keeps_the_uncommitted_paths() {
+fn rit_in_a_git_repository_a_whole_tree_sync_stamps_head_and_keeps_the_uncommitted_paths() {
     let tree = temp_tree("sync-engine-git");
     let root = tree.root.join("repo");
     repository(&root);

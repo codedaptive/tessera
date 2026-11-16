@@ -8,7 +8,7 @@ use super::SinkCall;
 use ::shared::Node;
 
 #[test]
-fn a_batch_replaces_with_the_stored_nodes_then_removes_then_stamps_the_stores_revision_then_commits() {
+fn rit_a_batch_replaces_with_the_stored_nodes_then_removes_then_stamps_the_stores_revision_then_commits() {
     let (_dir, store) = store_with("notify-batch", &[("a.rs", "pub fn a() {}\n")]);
     let ids: Vec<String> = store.nodes_by_file("a.rs").unwrap().into_iter().map(|n| n.id).collect();
     let mut sink = RecordingSearchSink::default();
@@ -44,7 +44,7 @@ fn the_first_failure_ends_the_batch_without_commit() {
 }
 
 #[test]
-fn a_refused_stamp_ends_the_batch_without_commit() {
+fn rit_a_refused_stamp_ends_the_batch_without_commit() {
     let (_dir, store) = store_with("notify-stamp-refused", &[("a.rs", "pub fn a() {}\n")]);
     let mut sink = StampRefused::default();
     let warning = notify_search(&store, &mut sink, &[], &["a.rs".into()]).unwrap();

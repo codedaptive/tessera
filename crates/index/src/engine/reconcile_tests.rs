@@ -10,7 +10,7 @@ fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate 
 }
 
 #[test]
-fn verdicts_are_gathered_in_candidate_order_on_several_threads() {
+fn rit_verdicts_are_gathered_in_candidate_order_on_several_threads() {
     let root = temp_dir("reconcile");
     for name in ["a.rs", "b.rs", "c.rs", "d.rs"] {
         put(&root, name, &format!("fn {}() {{}}\n", &name[..1]));
@@ -40,7 +40,7 @@ fn verdicts_are_gathered_in_candidate_order_on_several_threads() {
 }
 
 #[test]
-fn same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh() {
+fn rit_same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh() {
     let root = temp_dir("reconcile-restat");
     put(&root, "a.rs", "fn a() {}\n");
     put(&root, "b.rs", "fn b() {}\n");

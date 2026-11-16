@@ -59,7 +59,7 @@ fn a_cancelled_build_does_not_resolve() {
 }
 
 #[test]
-fn it_resolves_over_the_store_writes_the_edges_and_leaves_only_the_failures_parked() {
+fn rit_it_resolves_over_the_store_writes_the_edges_and_leaves_only_the_failures_parked() {
     let (root, store, mut result) = unresolved("resolve-step-ran");
     let edges_before = result.edges_created;
     let options = IndexOptions { resolve_batch: 1, ..IndexOptions::default() };
@@ -84,7 +84,7 @@ fn it_resolves_over_the_store_writes_the_edges_and_leaves_only_the_failures_park
 }
 
 #[test]
-fn a_store_error_is_a_failed_resolution_not_an_empty_one() {
+fn rit_a_store_error_is_a_failed_resolution_not_an_empty_one() {
     let (root, writer, mut result) = unresolved("resolve-step-fails");
     let pending = writer.counts().unwrap().pending_references;
     let reader = Store::open_reader(writer.path()).unwrap();

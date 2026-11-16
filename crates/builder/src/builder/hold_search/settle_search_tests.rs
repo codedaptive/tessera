@@ -16,7 +16,7 @@ fn a_writer_whose_sidecar_kept_up_is_kept() {
 }
 
 #[test]
-fn a_sidecar_that_fell_behind_is_discarded_and_its_writer_dropped() {
+fn rit_a_sidecar_that_fell_behind_is_discarded_and_its_writer_dropped() {
     let root = repo("settle-search-discarded");
     let db = database_path(&root);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();

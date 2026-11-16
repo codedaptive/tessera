@@ -13,7 +13,7 @@ use crate::test_child::TestChild;
 
 // slow: a large real cold-build fixture must start before the signal.
 #[test]
-fn sigterm_exits_before_the_running_cold_build_and_long_grace() {
+fn rit_sigterm_exits_before_the_running_cold_build_and_long_grace() {
     let tree = temp_tree("builder-sigterm-cold");
     let state = tree.root.join("state");
     let repo = tree.root.join("repo");
@@ -54,7 +54,7 @@ fn sigterm_exits_before_the_running_cold_build_and_long_grace() {
 
 // slow: starting and stopping the real builder may take time under load.
 #[test]
-fn sigterm_exits_zero_and_removes_builder_pid() {
+fn rit_sigterm_exits_zero_and_removes_builder_pid() {
     let tree = temp_tree("builder-sigterm");
     let state = tree.root.join("state");
     let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_tessera"))
