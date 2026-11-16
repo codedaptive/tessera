@@ -1,7 +1,7 @@
 mod integration {
-    use super::super::{read_index_status_facts, FrameworkChanges, IndexState, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
+    use ::index::{read_index_status_facts, FrameworkChanges, IndexState, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
         RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
-    use crate::git_state::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
+    use ::index::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
     use ::repo_state::git::temp_dir;
     use ::shared::{ExtractionError, FileRecord, IndexHealth, Language, Severity};
     use ::store::{Store, StoreBatch};

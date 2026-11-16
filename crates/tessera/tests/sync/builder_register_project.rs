@@ -1,6 +1,6 @@
 //! Tests of `register_project`: unit cases.
 
-use super::{record_path, register_project, RegisterOptions};
+use ::builder::registry::{record_path, register_project, RegisterOptions};
 use repo_state::git::temp_dir;
 use std::path::Path;
 
@@ -12,7 +12,7 @@ fn seeded_options() -> RegisterOptions {
     }
 }
 
-fn first_registration(state: &Path, root: &Path) -> super::RegisteredProject {
+fn first_registration(state: &Path, root: &Path) -> ::builder::registry::RegisteredProject {
     register_project(state, root, &seeded_options()).unwrap()
 }
 
