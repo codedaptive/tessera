@@ -1,0 +1,36 @@
+//! `ts_class_lines`: a TS/JS class's source lines with their comments removed.
+
+use regex::Regex;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
+use std::sync::LazyLock;
+
+// Fork `name-matcher.ts:30115`: `//.*$` then `/\*.*?\*/` (global). JavaScript's `.` stops at `\r`, U+2028 and U+2029
+// (Rust's stops only at `\n`, which a split line never holds), so those are written out; a compile error removes
+// nothing.
+static LINE_COMMENT: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new("//[^\r\u{2028}\u{2029}]*$"));
+static BLOCK_COMMENT: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new("/\\*[^\r\u{2028}\u{2029}]*?\\*/"));
+
+/// The lines `start_line..=end_line` of `cls`'s file, split at `\n` and kept with any `\r`, each with a `//` comment
+/// to the line's end, then every `/* ... */` closed on the line, removed (fork `tsClassDecl`, `name-matcher.ts:
+/// 30101-30123`). Empty when the file cannot be read. The crate's other class-body readers do not fit:
+/// `receiver_type`'s `class_member_lines` drops lines below the class's top level and blanks strings,
+/// `class_member_type` reads Java-style `Type name`, and `is_collapsed_self_recursion` keeps its own reader.
+pub(crate) fn ts_class_lines(cls: &Node, ctx: &dyn ResolutionContext) -> Vec<String> {
+    let Some(source) = ctx.read_file(&cls.file_path) else {
+        return Vec::new();
+    };
+    let first = usize::try_from(cls.start_line).unwrap_or(0).saturating_sub(1);
+    let last = usize::try_from(cls.end_line).unwrap_or(0);
+    source
+        .split('\n')
+        .take(last)
+        .skip(first)
+        .map(|line| {
+            let line = LINE_COMMENT.as_ref().map_or(line.into(), |re| re.replace(line, ""));
+            BLOCK_COMMENT.as_ref().map_or(line.to_string(), |re| re.replace_all(&line, "").into_owned())
+        })
+        .collect()
+}

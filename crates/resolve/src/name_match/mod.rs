@@ -6,7 +6,8 @@
 //! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
 //! with the `java_scope`, `scala_scope`, `dart_scope` (which also holds the Dart chain-link check and local-scope gate
 //! the driver applies) and `csharp_scope` folders it draws on, and the files they read
-//! kept per resolver in `ExactNameMemo`); and the fuzzy last resort (`fuzzy`).
+//! kept per resolver in `ExactNameMemo`); TypeScript and JavaScript calls on a field of the caller's class
+//! (`ts_this_field`); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
 mod bare_call_receiver;
@@ -45,6 +46,7 @@ mod prefer_call_site_file;
 mod receiver_type;
 mod scala_scope;
 mod shared_dir_depth;
+mod ts_this_field;
 mod uses_name_only_as_receiver;
 mod visibility;
 mod written_receiver;
@@ -119,6 +121,8 @@ mod match_reference_fuzzy_tests;
 mod match_reference_inheritance_tests;
 #[cfg(test)]
 mod match_reference_self_target_tests;
+#[cfg(test)]
+mod match_reference_ts_this_field_tests;
 #[cfg(test)]
 mod match_reference_tests;
 #[cfg(test)]
