@@ -29,22 +29,27 @@ fn zut_no_arguments_and_no_directory_end_silently_with_0() {
     assert_eq!(without_cwd(&[]), (0, String::new(), String::new()));
 }
 
-#[test]
-fn zut_help_still_prints_with_0_without_a_directory() {
-    for help in ["--help", "-h"] {
-        let (code, out, err) = without_cwd(&[help]);
-        assert_eq!((code, err.as_str()), (0, ""), "{help}");
-        assert!(out.starts_with("Usage: tessera prompt-hook [options]\n"), "{help}: {out}");
+/// The argument checks run in cli-host's `prompt_hook_command`, server's zone (S-160): repo integration tests.
+mod integration {
+    use super::without_cwd;
+
+    #[test]
+    fn rit_help_still_prints_with_0_without_a_directory() {
+        for help in ["--help", "-h"] {
+            let (code, out, err) = without_cwd(&[help]);
+            assert_eq!((code, err.as_str()), (0, ""), "{help}");
+            assert!(out.starts_with("Usage: tessera prompt-hook [options]\n"), "{help}: {out}");
+        }
     }
-}
 
-#[test]
-fn zut_an_unknown_option_is_still_refused_with_1_without_a_directory() {
-    assert_eq!(without_cwd(&["--bogus"]), (1, String::new(), "error: unknown option '--bogus'\n".to_string()));
-}
+    #[test]
+    fn rit_an_unknown_option_is_still_refused_with_1_without_a_directory() {
+        assert_eq!(without_cwd(&["--bogus"]), (1, String::new(), "error: unknown option '--bogus'\n".to_string()));
+    }
 
-#[test]
-fn zut_a_positional_is_still_refused_with_1_without_a_directory() {
-    let expected = "error: too many arguments for 'prompt-hook'. Expected 0 arguments but got 1.\n";
-    assert_eq!(without_cwd(&["extra"]), (1, String::new(), expected.to_string()));
+    #[test]
+    fn rit_a_positional_is_still_refused_with_1_without_a_directory() {
+        let expected = "error: too many arguments for 'prompt-hook'. Expected 0 arguments but got 1.\n";
+        assert_eq!(without_cwd(&["extra"]), (1, String::new(), expected.to_string()));
+    }
 }
