@@ -272,8 +272,11 @@ to both products, it brings its guards.
   `require` bindings.
 - `import_path/` the file an import specifier names: relative (suffixes and index files), emitted extensions
   (`./x.js` to `x.ts`), aliases (nearest config first, then the root's), workspace entries and build output read as its
-  source, conventional aliases, own-config bare specifiers (`baseUrl`, catch-all `*`), path spelling.
-- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order (module file, whole-module link,
+  source, conventional aliases, own-config bare specifiers (`baseUrl`, catch-all `*`), path spelling; Python module specifiers
+  (`resolve_python_module`: relative dots, package beats module, project, local and service roots with their reach, the
+  ten stdlib heads; not ported: declared roots, script folders).
+- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order (a Python `imports` ref: the module's file node,
+  `resolve_python_module_import`; module file, whole-module link,
   import loop with `find_exported_symbol`, static member, barrel `export { A } from`), re-export chains to depth 8,
   default exports (the file's own statement, then the component or first exported function/class, then CommonJS
   `module.exports`), local export clauses and CommonJS member assignments.
@@ -369,7 +372,7 @@ to both products, it brings its guards.
 | `name-matcher.ts` (core) | `name_match/` |
 | `index.ts` (core) | `driver/` |
 | `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
-| `import-resolver.ts` (ES family) | `import_text/`, `import_path/`, `import_resolver/` |
+| `import-resolver.ts` (ES family, Python module paths) | `import_text/`, `import_path/`, `import_resolver/` |
 | `strip-comments.ts`, `type-parameters.ts`, `resurrect-ref.ts` | `strip_comments/`, `type_parameters/`, `resurrect_ref/` |
 | `swift-module.ts`, `swift-builtins.ts`, `swift-type-visibility.ts` | `swift/module/`, `swift/builtins/`, `swift/type_visibility/` |
 | `name-matcher.ts` Swift: `swiftCallShape` to `isSwiftCallTarget`, `swiftArgumentLabels`/`swiftLabelsFit`/`swiftCallFitsLabels`, `retargetSelfOverload` (Swift branch) | `swift/call_shape/`, `swift/labels/` |
