@@ -22,7 +22,10 @@ pub trait ResolutionContext {
     fn is_indexed_file(&self, path: &str) -> bool;
     /// A file's text, indexed or not (a tsconfig, a package.json).
     fn read_file(&self, path: &str) -> Option<String>;
-    /// Whether a FILE exists on disk, indexed or not (`node_modules` too). A directory is not a file.
+    /// Whether a FILE exists on disk, indexed or not (`node_modules` too). A directory is not a file. `StoreContext`
+    /// also answers false for a path that leaves the project root lexically (`../` past the root, or an absolute path
+    /// outside it), as the fork's `fileExists` (`src/resolution/index.ts`) does, and does not resolve symlinks, so an
+    /// in-root link to an outside file counts; `MemoryContext` answers from its map with no root check.
     fn file_exists(&self, path: &str) -> bool;
     /// Whether a directory exists on disk (`""` is the root).
     fn is_directory(&self, path: &str) -> bool;
