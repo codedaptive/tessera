@@ -29,7 +29,7 @@ search = { path = "../search" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
-shared = { path = "../shared" }
+shared = { path = "../shared", features = ["test-support"] }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
