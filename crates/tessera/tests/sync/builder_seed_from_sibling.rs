@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, path::Path};
 use repo_state::git::temp_dir;
 use store::{location::{code_graph_dir, database_path}, Store};
-use super::{seed_from_sibling, SeedError};
+use ::builder::seed::{seed_from_sibling, SeedError};
 
 fn snapshot(dir: &Path) -> BTreeMap<std::ffi::OsString, Vec<u8>> {
     std::fs::read_dir(dir).unwrap().map(|entry| {

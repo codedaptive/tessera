@@ -1,6 +1,6 @@
 //! Store-backed pass coverage (4fdda779, callback-synthesizer.ts:1805-1881).
 
-use super::interface_fixture_tests::{e, n, run};
+use crate::interface_fixture::{e, n, run};
 use ::shared::{EdgeKind, Language, NodeKind, Provenance};
 
 #[test]

@@ -6,15 +6,16 @@
 //! `stop_servers` cleans up discoverable detached servers.
 
 mod botlink;
+mod cli_support_resolve_project_path;
 mod hold_slot;
 mod index_commands;
 mod install_check;
 mod nav;
 mod process_slot;
 mod process_slot_tests;
+mod server_process;
 mod stop_servers;
 mod stop_servers_tests;
-mod server_process;
 mod version_binary;
 mod worktree_hook;
 

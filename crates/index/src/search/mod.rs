@@ -32,8 +32,6 @@ mod search_test_support;
 #[cfg(test)]
 mod check_search_tests;
 #[cfg(test)]
-mod discard_index_tests;
-#[cfg(test)]
 mod is_sink_warning_tests;
 #[cfg(test)]
 mod no_search_sink_tests;

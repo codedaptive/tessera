@@ -3,10 +3,11 @@
 //! the fork.
 //!
 //! Not ported from the fork's hook:
-//! - the MEDIUM tier (S-150): prose words matched to indexed symbol-name segments (`getSegmentMatches`, with
-//!   `healSegmentVocabIfEmpty`), restored by `server-cli-prompt-hook-middle-tier`; until then a prose-only prompt
-//!   that reaches an index to explore is silent (at a workspace root with several indexed sub-projects and none
-//!   named, it still gets the sub-project nudge);
+//! - the MEDIUM tier's segment matching (S-150): prose words matched to indexed symbol-name segments
+//!   (`getSegmentMatches`), restored by `server-cli-prompt-hook-middle-tier`. Its vocab heal
+//!   (`healSegmentVocabIfEmpty`) is ported and runs under the index lock; after it, a prose-only prompt that reaches
+//!   an index to explore is silent (at a workspace root with several indexed sub-projects and none named, it still
+//!   gets the sub-project nudge);
 //! - the gate telemetry counters (`recordUsage('cli_command', 'prompt-hook-gate-…')`);
 //! - `isStructuralPrompt`, which the hook does not call.
 //!
@@ -15,6 +16,7 @@
 
 mod context_nudge;
 mod frontload;
+mod heal_segment_vocab_under_lock;
 mod hook_answer;
 mod hook_engine;
 mod hook_index;
@@ -26,10 +28,15 @@ mod prompt_hook_help;
 mod prompt_text;
 mod run_prompt_hook;
 mod structural_context;
+mod take_index_lock;
 pub use prompt_hook_command::prompt_hook_command;
 
 #[cfg(test)]
 mod context_nudge_tests;
+#[cfg(test)]
+mod heal_segment_vocab_under_lock_tests;
+#[cfg(test)]
+mod take_index_lock_tests;
 #[cfg(test)]
 mod index_engine_tests;
 #[cfg(test)]

@@ -5,10 +5,10 @@ use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
-use crate::build_project_index;
-use crate::IndexOptions;
-use crate::IndexPhase;
-use crate::ResolutionOutcome;
+use ::index::build_project_index;
+use ::index::IndexOptions;
+use ::index::IndexPhase;
+use ::index::ResolutionOutcome;
 use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
@@ -71,7 +71,7 @@ fn rit_scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build()
     let previous = fs::metadata(&config).unwrap().modified().unwrap();
     let options = IndexOptions { threads: 1, window: 1, indexed_at: Some(41), ..IndexOptions::default() };
     let first_db = root.join("first.db");
-    let mut edit_after_snapshot = |progress: &crate::IndexProgress| {
+    let mut edit_after_snapshot = |progress: &::index::IndexProgress| {
         if progress.phase == IndexPhase::Scanning {
             fs::write(&config, r#"{"exclude":["b.tmpl"],"extensions":{".tmpl":"typescript"}}"#).unwrap();
             // Advance by an hour so the next build invalidates the mtime cache without waiting.
@@ -193,7 +193,7 @@ fn rit_pinned_target_build_scans_the_project_root_into_the_supplied_database() {
 
 mod integration {
     use super::*;
-    use crate::sync_project_index;
+    use ::index::sync_project_index;
 
     /// Writes `count` one-function Rust files into `root`.
     fn write_files(root: &TempDir, count: usize) {
@@ -203,7 +203,7 @@ mod integration {
     }
 
     /// The `current` of every `Storing` report: the files written so far, once per store transaction.
-    fn storing(reports: &[crate::IndexProgress]) -> Vec<usize> {
+    fn storing(reports: &[::index::IndexProgress]) -> Vec<usize> {
         reports.iter().filter(|p| p.phase == IndexPhase::Storing).map(|p| p.current).collect()
     }
 

@@ -1,7 +1,7 @@
 //! `resolve_store_references_with_progress`: one report per persisted batch, the references tried so far, both
 //! phases counted together; the run's result is `resolve_store_references`'s.
 
-use super::{resolve_store_references, resolve_store_references_with_progress};
+use ::resolve::store_driver::{resolve_store_references, resolve_store_references_with_progress};
 use ::resolve_base::store_context::StoreContext;
 use ::resolve_base::test_support::TempStore;
 use ::shared::EdgeKind;
@@ -32,7 +32,10 @@ fn project() -> TempStore {
         reference("b", EdgeKind::Calls),
         reference("c", EdgeKind::Calls),
     ];
-    let batch = StoreBatch { references: &references, ..StoreBatch::default() };
+    let batch = StoreBatch {
+        references: &references,
+        ..StoreBatch::default()
+    };
     t.store.write_batch(&batch).expect("write");
     t
 }
@@ -45,8 +48,10 @@ mod integration {
         let t = project();
         let ctx = StoreContext::new(&t.store, t.root());
         let mut reports = Vec::new();
-        let run = resolve_store_references_with_progress(&t.store, &ctx, None, 2, &mut |n| reports.push(n))
-            .expect("resolve");
+        let run = resolve_store_references_with_progress(&t.store, &ctx, None, 2, &mut |n| {
+            reports.push(n)
+        })
+        .expect("resolve");
         // The prerequisite phase is one batch of one; the rest two batches of two and one.
         assert_eq!(reports, [1, 3, 4]);
         assert_eq!(run.stats.total, 4);
@@ -55,8 +60,15 @@ mod integration {
     #[test]
     fn rit_the_result_is_the_one_without_progress() {
         let (t, u) = (project(), project());
-        let with = resolve_store_references_with_progress(&t.store, &StoreContext::new(&t.store, t.root()), None, 3, &mut |_| {});
-        let without = resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);
+        let with = resolve_store_references_with_progress(
+            &t.store,
+            &StoreContext::new(&t.store, t.root()),
+            None,
+            3,
+            &mut |_| {},
+        );
+        let without =
+            resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);
         assert_eq!(with.expect("with"), without.expect("without"));
     }
 }

@@ -1,4 +1,4 @@
-use super::compact_search;
+use ::index::project_index::compact_search;
 use ::shared::test_support::TempDir;
 use ::store::Store;
 use ::search::search::corpus::SearchWriter;

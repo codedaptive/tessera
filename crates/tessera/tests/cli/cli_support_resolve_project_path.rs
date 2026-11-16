@@ -1,4 +1,4 @@
-use super::resolve_project_path;
+use ::cli_support::index_commands::resolve_project_path;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::Store;

@@ -1,4 +1,4 @@
-use super::open_hold_search;
+use ::index::project_index::open_hold_search;
 use ::shared::test_support::TempDir;
 use ::store::Store;
 

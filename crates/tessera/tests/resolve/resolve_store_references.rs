@@ -1,7 +1,7 @@
 //! `resolve_store_references`: the store's pending references resolved batch by batch, the edges written (first
 //! edge wins, an edge whose end the store does not hold dropped), the failures parked and the counts.
 
-use super::{resolve_store_references, StoreResolution};
+use ::resolve::store_driver::{resolve_store_references, StoreResolution};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::StoreContext;
 use ::resolve_base::test_support::node;

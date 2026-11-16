@@ -1,4 +1,4 @@
-use super::nearest_index_root;
+use ::server_core::anchor::nearest_index_root;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::Store;
