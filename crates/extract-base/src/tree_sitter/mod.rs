@@ -33,6 +33,7 @@ mod language_extractor;
 mod language_hooks;
 mod members_types;
 mod metadata_hooks;
+mod named_children;
 mod node_extra;
 mod owned_member;
 mod owned_object;
@@ -43,6 +44,7 @@ mod pop_scope;
 mod position;
 mod position_layer;
 mod push_scope;
+mod strip_quotes;
 mod symbol_metadata;
 mod visit_from_hook;
 mod visit_function_body;
@@ -99,8 +101,14 @@ pub use metadata_hooks::MetadataHooks;
 pub use node_extra::NodeExtra;
 pub use position_layer::{parse_source, OffsetMap, ParseEncoding, PositionLayer};
 pub(crate) use parser_error_result::parser_error_result;
+pub use named_children::named_children;
+pub use strip_quotes::strip_quotes;
 pub(crate) use symbol_metadata::symbol_metadata;
 pub use walker_options::WalkerOptions;
+#[cfg(test)]
+mod named_children_tests;
+#[cfg(test)]
+mod strip_quotes_tests;
 #[cfg(test)]
 mod add_ref_tests;
 #[cfg(test)]
