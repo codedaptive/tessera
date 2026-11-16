@@ -7,9 +7,11 @@ use ::strip_comments::blank_rust_code;
 
 use super::is_pub_use::is_pub_use;
 use super::path_mods::path_mods;
+use super::plain_mods::plain_mods;
 use super::record_use::record_use;
 use super::rust_code_braces::rust_code_braces;
 use super::rust_mod_blocks::rust_mod_blocks;
+use super::rust_starts_binary::rust_starts_binary;
 use super::rust_use_scopes::rust_use_scopes;
 use super::rust_uses::RustUses;
 use super::use_statements::use_statements;
@@ -50,6 +52,8 @@ pub(crate) fn rust_uses_of(file_path: &str, cx: RustCx) -> Arc<RustUses> {
         record_use(&mut uses, tree, at, is_pub_use(&text, kw), scope, &dependencies);
     }
     uses.path_mods = path_mods(&text);
+    uses.plain_mods = plain_mods(&text);
+    uses.main = rust_starts_binary(&text);
     uses.line_starts = std::iter::once(0).chain(text.match_indices('\n').map(|(i, _)| i + 1)).collect();
     cx.memo.uses.put(file_path.to_string(), Arc::new(uses))
 }

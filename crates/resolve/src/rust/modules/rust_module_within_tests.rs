@@ -6,6 +6,21 @@ use crate::rust::RustCx;
 use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
+// fork 4fdda779 name-matcher.ts:10609-10620
+#[test]
+fn zut_r18_claimed_file_is_within_its_declaring_module() {
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_file("Cargo.toml", "[package]\nname = \"app\"\n");
+    ctx.add_file("src/lib.rs", "mod scaling;");
+    ctx.add_file("src/scaling.rs", "#[cfg(test)]\n#[path = \"../tests/unit/scaling_tests.rs\"]\nmod tests;");
+    ctx.add_file("tests/unit/scaling_tests.rs", "");
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let inner = rust_file_module("tests/unit/scaling_tests.rs", cx);
+    let outer = rust_file_module("src/scaling.rs", cx);
+    assert!(rust_module_within(&inner, &outer, cx));
+}
+
 #[test]
 fn a_module_is_within_itself_its_parents_block_and_its_crate_root() {
     let ctx = sample_rust_project();
