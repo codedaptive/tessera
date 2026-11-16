@@ -89,7 +89,8 @@ Every path but `project_root`'s is project-relative, `/`-separated, with no lead
 
 `get_nodes_in_file`, `get_nodes_by_name`, `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted),
 `is_indexed_file`, `read_file` (indexed or not), `file_exists` (a FILE, indexed or not, `node_modules` too; a directory is
-not a file), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
+not a file; in `StoreContext`, a path that leaves the project root lexically, by `../` past the root or as an absolute
+path outside it, is not one, and symlinks are not resolved: fork #1631, #935), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
 `extends`/`implements` edges, in edge order) and `get_unresolved_supertype_names` (the names of its `extends`/`implements`
 references that resolved to nothing, sorted), and `project_root` (the root as an absolute path on disk, default `None`:
 the one answer outside project-relative paths, so a C/C++ compilation database's absolute include directories can be
@@ -267,7 +268,8 @@ to both products, it brings its guards.
   One `GoMemo` on the resolver holds all of it; `clear_caches` empties it.
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
 - `path_aliases/` tsconfig and jsconfig `paths` and `baseUrl`, `extends` chains (also through `node_modules`), most
-  specific pattern first, an empty capture rejected as tsc does.
+  specific pattern first, an empty capture rejected as tsc does. An `extends` target is probed with `read_file`,
+  unguarded, as the fork's `statSync`.
 - `workspace_packages/` npm, yarn, bun and pnpm workspaces (globs, negations), ohpm and `file:`/`link:`/`portal:`
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
 - `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
@@ -315,7 +317,8 @@ to both products, it brings its guards.
 - `store_context/` `StoreContext`: the 13 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
   `nodes_by_qualified_name`, `node_by_id`, `all_files`, `file_by_path`, `edges_out` for supertypes, `references_from` for
   unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads, which `project_root` answers as `new` was given it; a failed store read
-  answers empty and the first error is kept for `take_error`.
+  answers empty and the first error is kept for `take_error`. `file_exists` is held lexically to the root
+  (`lexical_path_within_root`); `read_file`, `is_directory` and `list_directories` are unguarded, as the fork's are.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
