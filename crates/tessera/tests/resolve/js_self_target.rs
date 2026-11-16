@@ -5,7 +5,7 @@
 //! extract's JavaScript extractor makes the nodes and references, and resolve binds them.
 //!
 //! Cases 1 and 4 (TypeScript receivers that are not the caller) are below, and cases 2 and 3 (`this.<field>` calls),
-//! which a real index binds since resolve-ts-this-field-call (fork `matchTsThisFieldCall`, name-matcher.ts:30821-30853,
+//! which a real index binds since resolve-ts-this-field-call (fork `matchTsThisFieldCall`, name-matcher.ts:30821-30881,
 //! instance-method at 0.85; workcrews/resolve/ledger/reports/ts-this-field-call-handback.md, Orc #11597).
 
 use crate::support::e2e::Graph;
