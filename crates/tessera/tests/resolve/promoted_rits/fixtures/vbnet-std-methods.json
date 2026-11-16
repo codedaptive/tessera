@@ -1,0 +1,4 @@
+{
+  "Video/VideoScript.vb": "Public Class VideoScript\n    Public Function Contains(ByVal value As String) As Boolean\n        Return False\n    End Function\nEnd Class\n",
+  "Audio/AudioProfile.vb": "Public Class AudioProfile\n    Public Function IsInputSupported(ByVal inputs As Object, ByVal ext As String) As Boolean\n        For Each supported In inputs\n            If supported.Contains(ext) Then Return True\n        Next\n        Return False\n    End Function\n\n    Public Function HasScript(ByVal scripts As Object, ByVal name As String) As Boolean\n        For Each script In scripts\n            If script.Contains(name) Then Return True\n        Next\n        Return False\n    End Function\nEnd Class\n"
+}
