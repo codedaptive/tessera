@@ -60,7 +60,7 @@ fn zut_handler_resolution_is_not_ported() {
     assert!(GoFramework.resolve(&r, &ctx, &RustMemo::default()).is_none());
 }
 
-// Fork go.ts:103-165.
+// Fork go.ts:103-167.
 #[test]
 fn zut_extract_exposes_go_routes() {
     let result = GoFramework.extract("main.go", "r.Get(\"/hello\", handler)");

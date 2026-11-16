@@ -1,6 +1,6 @@
-//! The Go framework resolver (fork 4fdda779 src/resolution/frameworks/go.ts:13-166): detects a Go project and
+//! The Go framework resolver (fork 4fdda779 src/resolution/frameworks/go.ts:13-168): detects a Go project and
 //! extracts Gin, Echo, Fiber, Chi and net/http routes. Its handler, service, middleware and model name patterns
-//! (go.ts:29-99) are not ported, so `resolve` finds nothing.
+//! (go.ts:29-101) are not ported, so `resolve` finds nothing.
 
 use super::go_routes::go_routes;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};

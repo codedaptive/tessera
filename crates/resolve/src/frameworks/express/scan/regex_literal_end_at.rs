@@ -14,7 +14,7 @@ static REGEX_END_AFTER: LazyLock<Option<Regex>> = LazyLock::new(|| {
     .ok()
 });
 
-// express.ts:444, :455: the fork tests the 32 UTF-16 units before the `/` and the 23 after its close
+// express.ts:445, :455: the fork tests the 32 UTF-16 units before the `/` and the 23 after its close
 // (`slice(end + 1, end + 24)`).
 const BEFORE_UNITS: usize = 32;
 const AFTER_UNITS: usize = 23;
@@ -34,7 +34,7 @@ pub(in crate::frameworks::express) fn regex_literal_end_at(safe: &str, i: usize)
 }
 
 /// Whether the text before the `/`, past spaces and tabs, ends an operand: a closing bracket, a postfix `!` after a
-/// word character, `$`, `)` or `]` (`done! / total`), or `++`/`--` (express.ts:440-443).
+/// word character, `$`, `)` or `]` (`done! / total`), or `++`/`--` (express.ts:440-444).
 fn follows_operand(before: &[u8]) -> bool {
     let Some(p) = before.iter().rposition(|&c| c != b' ' && c != b'\t') else {
         return false;
@@ -48,7 +48,7 @@ fn follows_operand(before: &[u8]) -> bool {
     }
 }
 
-/// The closing `/` on the same line, skipping escaped bytes and slashes inside a `[...]` class (express.ts:445-454).
+/// The closing `/` on the same line, skipping escaped bytes and slashes inside a `[...]` class (express.ts:446-454).
 fn body_close(b: &[u8], i: usize) -> Option<usize> {
     let mut end = i + 1;
     let mut in_class = false;

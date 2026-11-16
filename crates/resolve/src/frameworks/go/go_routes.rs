@@ -1,5 +1,5 @@
 //! Route nodes for `<receiver>.METHOD("/path", handler)` registrations in Go: Gin and Echo verbs, Chi's
-//! `Get`/`Post`, and net/http's `Handle`/`HandleFunc` (fork 4fdda779 src/resolution/frameworks/go.ts:101-165).
+//! `Get`/`Post`, and net/http's `Handle`/`HandleFunc` (fork 4fdda779 src/resolution/frameworks/go.ts:103-167).
 
 use super::match_go122_method_pattern::match_go122_method_pattern;
 use crate::frameworks::extract_tail_ident::extract_tail_ident;

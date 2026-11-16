@@ -71,7 +71,7 @@ fn blank_string(b: &[u8], mut i: usize, out: &mut Vec<u8>) -> usize {
     i
 }
 
-/// The close of the regex literal a `/` at `i` opens; a `//` or `/*` opens none (express.ts:402-409).
+/// The close of the regex literal a `/` at `i` opens; a `//` or `/*` opens none (express.ts:403-410).
 fn regex_end(safe: &str, i: usize) -> Option<usize> {
     let b = safe.as_bytes();
     if b[i] != b'/' || matches!(b.get(i + 1), Some(b'/' | b'*')) {

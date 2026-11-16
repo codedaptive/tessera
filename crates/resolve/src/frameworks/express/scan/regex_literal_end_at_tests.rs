@@ -26,7 +26,7 @@ fn zut_rejects_postfix_bang_but_accepts_prefix_bang() {
     assert_eq!(regex_literal_end_at("! /a/;", 2), Some(4));
 }
 
-// Fork express.ts:439-443.
+// Fork express.ts:439-444.
 #[test]
 fn zut_rejects_postfix_increment_and_decrement() {
     assert_eq!(regex_literal_end_at("x++ /a/;", 4), None);
@@ -34,7 +34,7 @@ fn zut_rejects_postfix_increment_and_decrement() {
     assert_eq!(regex_literal_end_at("x+ /a/;", 3), Some(5));
 }
 
-// Fork express.ts:444-454.
+// Fork express.ts:446-454.
 #[test]
 fn zut_class_and_escape_hide_slashes_and_offsets_are_bytes() {
     assert_eq!(regex_literal_end_at("/[a/b]/;", 0), Some(6));
@@ -58,7 +58,7 @@ fn zut_checks_flags_and_following_expression() {
     assert_eq!(regex_literal_end_at("/a/ + b", 0), None);
 }
 
-// Fork express.ts:444.
+// Fork express.ts:445.
 #[test]
 fn zut_prefix_window_uses_utf16_units_and_safe_character_boundary() {
     assert_eq!(regex_literal_end_at("x                                /a/;", 33), Some(35));

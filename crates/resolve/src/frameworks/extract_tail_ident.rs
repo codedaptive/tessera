@@ -1,5 +1,5 @@
 //! The last identifier of a handler expression such as `pkg.Sub.handler` or `controller.list`, shared by the Go
-//! and Express route extractors (fork 4fdda779 src/resolution/frameworks/go.ts:179-183 and express.ts:13-17, the
+//! and Express route extractors (fork 4fdda779 src/resolution/frameworks/go.ts:181-186 and express.ts:13-17, the
 //! same function in both).
 
 /// `expr` without whitespace and one trailing `()`, then its identifier after the last `.` (or the whole text).

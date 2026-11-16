@@ -1,6 +1,7 @@
 //! The Express framework resolver (fork 4fdda779 src/resolution/frameworks/express.ts:113-271): detects an
 //! Express-style Node project and extracts its route registrations. Its middleware, controller and service name
-//! patterns (express.ts:139-191) are not ported, so `resolve` finds nothing.
+//! patterns (express.ts:139-191) are not ported, so `resolve` finds nothing; nor is its mount-prefix pass
+//! (`postExtract`, express.ts:292-361), so route names keep the path written in their own file.
 
 use super::express_routes::express_routes;
 use crate::frameworks::package_deps::depends_on;

@@ -1,5 +1,5 @@
 //! Go 1.22 net/http mux patterns such as `mux.HandleFunc("GET /users/{id}", h)` (fork 4fdda779
-//! src/resolution/frameworks/go.ts:167-177).
+//! src/resolution/frameworks/go.ts:170-179).
 
 use regex::Regex;
 use std::sync::LazyLock;

@@ -63,7 +63,7 @@ fn zut_arbitrary_receiver_and_ascii_word_boundary() {
     assert_eq!(result.nodes[2].end_column, 27);
 }
 
-// Fork go.ts:128-161.
+// Fork go.ts:128-163.
 #[test]
 fn zut_node_and_reference_keep_route_identity_and_source_site() {
     let result = go_routes("api/routes.go", "package api\n\nr.Get(\"/users\", pkg.Sub.handler)");
@@ -86,7 +86,7 @@ fn zut_node_and_reference_keep_route_identity_and_source_site() {
     assert_eq!(r.language, Language::Go);
 }
 
-// Fork go.ts:152-163,181-185.
+// Fork go.ts:152-163,181-186.
 #[test]
 fn zut_no_reference_when_handler_tail_has_no_identifier() {
     let result = go_routes("main.go", "r.Get(\"/x\", 123)");
@@ -105,7 +105,7 @@ fn zut_end_column_counts_utf16_units_not_utf8_bytes() {
 mod integration {
     use super::*;
 
-    // Fork go.ts:103-165,175-185.
+    // Fork go.ts:103-167,175-186.
     #[test]
     fn zit_chi_routes_and_go122_mux_in_one_file() {
         let source = "package api\nfunc routes(r chi.Router) {\n    r.Get(\"/health\", health)\n    v1 := r.Route(\"/v1\", nil)\n    v1.Post(\"/users\", handlers.Create)\n    // r.Delete(\"/ignored\", ignored)\n    mux.HandleFunc(\"GET /users/{id}\", handlers.Show)\n    cache.Put(\"key\", value)\n    v1.Delete(\"/users/{id}\", handlers.Delete)\n}";

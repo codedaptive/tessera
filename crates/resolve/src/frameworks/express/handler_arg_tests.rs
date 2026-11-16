@@ -14,7 +14,7 @@ fn zut_blank_arguments_are_skipped() {
     assert_eq!(handler_arg("  "), None);
 }
 
-// Fork express.ts:532-538: a trailing array stands for its last element, offset into the argument text.
+// Fork express.ts:533-539: a trailing array stands for its last element, offset into the argument text.
 #[test]
 fn zut_array_stands_for_its_last_element() {
     assert_eq!(handler_arg(" auth, [validate, ctrl.create, ]"), Some((17, " ctrl.create")));

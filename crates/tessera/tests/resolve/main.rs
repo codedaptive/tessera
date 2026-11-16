@@ -30,7 +30,7 @@
 //! SwiftUI and UIKit (`frameworks_swift`), Vapor (`frameworks_vapor`), the Swift–Objective-C bridge
 //! (`frameworks_bridge`), the Rust framework (`frameworks_rust`, `frameworks_rust_routes`, and its answers through the
 //! Rust gates in `frameworks_rust_scope`), its Cargo workspace crate map (`frameworks_cargo_patterns`,
-//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`), the seven-resolver default registry
+//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`), the nine-resolver default registry
 //! (`frameworks_global_registry`) and the default detectors on the parity pin (`frameworks_detection`), using
 //! `frameworks_support` fixtures. `sveltekit_navigation` runs SvelteKit's router and its three synthesis rows through
 //! a store index with framework extraction (`support::synth_index`). Self-inheritance namesakes are covered by the name-match unit tests, including
