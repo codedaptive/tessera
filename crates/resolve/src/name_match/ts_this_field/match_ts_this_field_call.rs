@@ -39,6 +39,8 @@ pub(crate) fn match_ts_this_field_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> Option<ResolvedRef> {
+    // Fork :30828 declines an empty or dotted field. `ts_field_on_line` matches neither, nor `next[]`, so of these
+    // declines only `#` changes an answer; the rest keep the fork's early exit.
     if field.is_empty() || field.contains(['.', '#', '[']) {
         return None;
     }

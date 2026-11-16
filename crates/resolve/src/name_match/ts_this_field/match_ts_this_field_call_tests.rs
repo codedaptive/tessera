@@ -6,20 +6,6 @@ use ::shared::{EdgeKind, Language, NodeKind};
 
 const FILE: &str = "src/service.ts";
 
-// Fork name-matcher.ts:30821-30872 declines an empty field.
-#[test]
-fn zut_empty_field_is_declined() {
-    let ctx = MemoryContext::default();
-    let r = uref("caller", "this..register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-    assert!(match_ts_this_field_call("", "register", &r, &ctx).is_none());
-}
-// Fork :30821-30872 declines a field chain.
-#[test]
-fn zut_dotted_field_is_declined() {
-    let ctx = MemoryContext::default();
-    let r = uref("caller", "this.a.b.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-    assert!(match_ts_this_field_call("a.b", "register", &r, &ctx).is_none());
-}
 // Fork :24448-24459 takes these shapes exclusively; their field lookup is not ported.
 #[test]
 fn zut_private_and_element_fields_are_declined() {
@@ -88,13 +74,21 @@ mod integration {
     }
     // Fork :30513,30699-30718: lowercase names are not type targets.
     #[test] fn zit_lowercase_type_is_declined() {
-        assert!(answer(&setup("next: service;", FILE)).is_none());
+        let mut ctx = setup("next: service;", FILE);
+        ctx.add_file(FILE, "class Service {\n next: service;\n register() {\n this.next.register();\n }\n}\nclass service {\n register() {}\n}\n");
+        let mut cls = node("lowercase", NodeKind::Class, "service", "service", FILE, Language::Typescript, 7);
+        cls.end_line = 9;
+        ctx.add_node(cls);
+        let mut method = node("lowercase-method", NodeKind::Method, "register", "service::register", FILE, Language::Typescript, 8);
+        method.end_line = 8;
+        ctx.add_node(method);
+        assert!(answer(&ctx).is_none());
     }
     // Fork :30513,30699-30718: the port declines qualified type names.
     #[test] fn zit_dotted_type_is_declined() {
         assert!(answer(&setup("next: ns.Service;", FILE)).is_none());
     }
-    // Fork :30513,30699-30718: the type must be declared in the caller's file.
+    // Fork :31031,21300,31041 follows imports; this port declines a type not declared in the caller's file.
     #[test] fn zit_type_only_in_another_file_is_declined() {
         assert!(answer(&setup("next: Other;", "src/other.ts")).is_none());
     }
