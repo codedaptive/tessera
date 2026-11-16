@@ -43,8 +43,9 @@ impl ExtractorContext<'_> {
         ) else {
             return false;
         };
-        // A C or C++ alias references what it names, so a change to a struct reaches what holds the alias.
-        if matches!(self.extractor.language(), Language::C | Language::Cpp) {
+        // A C, C++ or Objective-C alias references what it names, so a change to a struct reaches what holds the
+        // alias.
+        if matches!(self.extractor.language(), Language::C | Language::Cpp | Language::Objc) {
             let owner = self.result.nodes[index].id.clone();
             self.push_c_type_refs(c_alias_type_names(node, &name, self.source), &owner);
         }

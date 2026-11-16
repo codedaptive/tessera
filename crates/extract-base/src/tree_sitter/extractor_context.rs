@@ -31,7 +31,7 @@ pub struct ExtractorContext<'a> {
     /// Import nodes minted by re-exports: they are not symbols for the parse-error warning.
     pub re_export_imports: usize,
     /// Visit a class, struct, union or enum defined in a variable declaration's type before the variables:
-    /// enabled for C, and for C++ on a clean tree or one walked in brace scopes.
+    /// enabled for C and Objective-C, and for C++ on a clean tree or one walked in brace scopes.
     pub walk_declared_types: bool,
     /// Set only for a C++ tree with errors whose source braces balance: the walk then takes namespaces and
     /// enclosing classes from the braces (tree-sitter.ts:1015-1017, 1498-1556).
