@@ -1,4 +1,4 @@
-//! The lock every change to one record runs under (fork 4fdda779 project-registry.ts:133-245).
+//! The lock every change to one record runs under (fork 4fdda779 project-registry.ts:133-254).
 
 use super::{is_stale_record_lock, next_pause, now_iso::now_iso, record_path, registry_dir};
 use host_lock::lockfile::{create_lock_file, is_process_alive, remove_lock_if_unchanged, snapshot_lock};
@@ -12,7 +12,7 @@ use std::time::{Duration, Instant, SystemTime};
 const FIRST_PAUSE: Duration = Duration::from_millis(1);
 
 /// One caller per process between taking a record lock and releasing it. The fork runs registry calls on one
-/// thread (project-registry.ts:179-188); the builder serves each request on its own thread, and two threads of one
+/// thread (project-registry.ts:191-194); the builder serves each request on its own thread, and two threads of one
 /// process would each read the other's live lock as this pid's leftover and both enter. Held, a lock file naming
 /// this pid can only be a leftover, which is what `is_stale_record_lock` assumes.
 static IN_PROCESS: Mutex<()> = Mutex::new(());
