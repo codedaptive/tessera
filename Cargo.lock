@@ -2006,6 +2006,7 @@ version = "0.1.0"
 dependencies = [
  "fts-tokens",
  "libc",
+ "name-segments",
  "persistence-kit",
  "regex",
  "rusqlite",
