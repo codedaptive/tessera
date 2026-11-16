@@ -72,7 +72,7 @@ mod integration {
         let found = answer(&setup("this.next = new Service();", FILE)).unwrap();
         assert_eq!(found.target_node_id, "caller");
     }
-    // Fork :30513,30699-30718: lowercase names are not type targets.
+    // Fork :31014-31015: a type name not starting with an uppercase letter is not a type target, even one the file declares.
     #[test] fn zit_lowercase_type_is_declined() {
         let mut ctx = setup("next: service;", FILE);
         ctx.add_file(FILE, "class Service {\n next: service;\n register() {\n this.next.register();\n }\n}\nclass service {\n register() {}\n}\n");
@@ -84,7 +84,7 @@ mod integration {
         ctx.add_node(method);
         assert!(answer(&ctx).is_none());
     }
-    // Fork :30513,30699-30718: the port declines qualified type names.
+    // Fork :31014 reads `ns.Service` as `Service`; this port declines qualified type names.
     #[test] fn zit_dotted_type_is_declined() {
         assert!(answer(&setup("next: ns.Service;", FILE)).is_none());
     }
