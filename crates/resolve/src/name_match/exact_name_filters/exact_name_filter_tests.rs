@@ -130,7 +130,56 @@ fn csharp_bare_call_keeps_only_members_in_scope() {
 /// Fork name-matcher.ts:14621-14629: other languages keep every kind.
 #[test]
 fn other_languages_keep_every_kind() {
-    for language in [Language::Python, Language::Ruby, Language::Arkts] {
+    for language in [Language::Ruby, Language::Arkts] {
         assert_eq!(kept(language, EdgeKind::Calls, "it", Some("it('x')"), &[]), KINDS, "{language:?}");
+    }
+}
+
+/// Fork name-matcher.ts:4663-4669: a bare Python call keeps every kind except a method when unbound.
+#[test]
+fn zut_python_bare_call_keeps_non_method_kinds() {
+    assert_eq!(
+        kept(Language::Python, EdgeKind::Calls, "it", Some("it('x')"), &[]),
+        [NodeKind::Function, NodeKind::Property, NodeKind::Field, NodeKind::EnumMember,
+         NodeKind::Struct, NodeKind::Class, NodeKind::Constant],
+    );
+}
+
+mod integration {
+    use super::*;
+
+    /// Fork name-matcher.ts:4644-4655,4661-4663: receiver calls and non-Python or non-call refs keep methods.
+    #[test]
+    fn zit_python_filter_only_applies_to_bare_python_calls() {
+        for (text, language, kind) in [
+            ("obj.red()", Language::Python, EdgeKind::Calls),
+            ("self.red()", Language::Python, EdgeKind::Calls),
+            ("cls.red()", Language::Python, EdgeKind::Calls),
+            ("red()", Language::Python, EdgeKind::References),
+            ("red()", Language::Ruby, EdgeKind::Calls),
+        ] {
+            let mut ctx = MemoryContext::default();
+            ctx.add_file("a.py", text);
+            let mut r = uref("caller", "red", kind.into(), "a.py", language, 1);
+            r.column = 0;
+            let method = node("red", NodeKind::Method, "red", "C::red", "b.py", language, 1);
+            assert!(exact_name_filter(&r, &ctx, &[], &ExactNameMemo::default())(&method), "{text} {language:?} {kind:?}");
+        }
+    }
+
+    /// Fork name-matcher.ts:4669,4879: a module tuple binding blocks another file's variable (C7).
+    #[test]
+    fn zit_python_c7_module_tuple_binding() {
+        let candidate = node("red", NodeKind::Variable, "red", "red", "b.py", Language::Python, 1);
+        for (source, line, expected) in [
+            ("red, green, yellow, dim = (lambda s: s, lambda s: s,\n    lambda s: s, lambda s: s)\nprint(red(\"x\"))", 3, false),
+            ("print(red(\"x\"))", 1, true),
+        ] {
+            let mut ctx = MemoryContext::default();
+            ctx.add_file("a.py", source);
+            let mut r = uref("caller", "red", EdgeKind::Calls.into(), "a.py", Language::Python, line);
+            r.column = 6;
+            assert_eq!(exact_name_filter(&r, &ctx, &[], &ExactNameMemo::default())(&candidate), expected);
+        }
     }
 }

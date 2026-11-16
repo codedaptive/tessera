@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use super::csharp_scope::CsharpMemo;
 use super::dart_scope::DartMemo;
+use super::exact_name_filters::PythonMemo;
 use super::file_text::FileText;
 
 /// What the exact-name candidate filters read, one per resolver beside `RustMemo` (the fork's per-context memos of
@@ -22,4 +23,6 @@ pub struct ExactNameMemo {
     pub(crate) csharp: CsharpMemo,
     /// Dart's scope evidence.
     pub(crate) dart: DartMemo,
+    /// Python's bare-call evidence: the module index, built once, and per-file code lines, imports and bindings.
+    pub(crate) python: PythonMemo,
 }

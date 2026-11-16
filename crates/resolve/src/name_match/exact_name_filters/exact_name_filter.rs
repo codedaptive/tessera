@@ -5,7 +5,9 @@ use super::super::dart_scope::dart_exact_name_filter;
 use super::super::java_scope::java_exact_name_filter;
 use super::super::scala_scope::scala_exact_name_filter;
 use super::super::ExactNameMemo;
+use super::fits_bare_python_call;
 use super::is_bare_php_call::is_bare_php_call;
+use super::is_bare_python_call;
 use super::is_bare_r_call::is_bare_r_call;
 use super::is_define_constant::is_define_constant;
 use super::is_js_family::is_js_family;
@@ -75,10 +77,13 @@ fn is_lua_name(name: &str) -> bool {
 }
 
 /// The candidates `r` may keep in exact-name matching by its language's rules: the call-shape kind rules above, and
-/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters. Every per-reference fact (the define namesake,
-/// the source line) is read here, once; the returned predicate judges each candidate on those facts. Files are read
-/// through `memo`, the resolver's, so each is read once per resolver. `same_name` is `ctx.get_nodes_by_name` of `r`'s
-/// name, before any filter, as the fork's `sameName` (`name-matcher.ts:14536-14538`).
+/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters, and Python's bare-call filter
+/// (`fits_bare_python_call`, fork `name-matcher.ts:14549`, `14606`). Every per-reference fact (the define namesake,
+/// the source line, whether a Python call is bare) is read here, once; the returned predicate judges each candidate on
+/// those facts. Files are read through `memo`, the resolver's, so each is read once per resolver. `same_name` is
+/// `ctx.get_nodes_by_name` of `r`'s name, before any filter, as the fork's `sameName` (`name-matcher.ts:14536-14538`).
+/// Python's filter covers bare calls only: a call through a receiver chain (`a.b.name(`, the fork's chained branch,
+/// `4671-4683`) and `self.name(` / `cls.name(` get no Python filter.
 pub(crate) fn exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,
@@ -86,6 +91,7 @@ pub(crate) fn exact_name_filter<'a>(
     memo: &'a ExactNameMemo,
 ) -> impl Fn(&Node) -> bool + 'a {
     let kinds = KindRule::of(r, ctx, same_name, memo);
+    let bare_python = is_bare_python_call(r, ctx, memo);
     let by_language: Vec<_> = [
         java_exact_name_filter(r, ctx, memo),
         scala_exact_name_filter(r, ctx, memo),
@@ -95,5 +101,9 @@ pub(crate) fn exact_name_filter<'a>(
     .into_iter()
     .flatten()
     .collect();
-    move |n: &Node| kinds.admits(n.kind) && by_language.iter().all(|admits| admits(n))
+    move |n: &Node| {
+        kinds.admits(n.kind)
+            && by_language.iter().all(|admits| admits(n))
+            && (!bare_python || fits_bare_python_call(n, r, ctx, memo))
+    }
 }

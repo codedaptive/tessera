@@ -86,11 +86,12 @@ fn zut_python_self_clear_keeps_its_caller() {
     assert_eq!(target(&ctx, &r).as_deref(), Some("clear"));
 }
 
-// Fork name-matcher.ts:32275, :4423-4427 preserves a bare Python call.
+// Fork name-matcher.ts:4663 (from :14606) and :32140: a bare Python call names no method (Python has no implicit
+// self, :4632), so neither exact nor fuzzy matching finds `Cache::clear`; :32275 and :4423-4427 do not refuse it.
 #[test]
-fn zut_python_bare_clear_keeps_its_caller() {
+fn zut_python_bare_clear_does_not_target_its_caller() {
     let (ctx, r) = clear_fixture(Language::Python, "clear()");
-    assert_eq!(target(&ctx, &r).as_deref(), Some("clear"));
+    assert_eq!(target(&ctx, &r), None);
 }
 
 // Fork name-matcher.ts:32831-32834 types the written receiver before :32275 and :4423-4427 refuse the self-target.
