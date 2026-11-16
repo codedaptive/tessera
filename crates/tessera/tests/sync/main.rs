@@ -45,6 +45,8 @@ mod index_discovery_summary;
 mod index_measurement;
 mod index_open_hold_search;
 mod index_pipeline;
+mod index_read_index_build_facts;
+mod index_read_index_status_facts;
 mod index_resolution;
 mod index_settle_search;
 mod index_status_writes;

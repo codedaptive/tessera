@@ -2140,6 +2140,7 @@ dependencies = [
  "cli-nav",
  "cli-support",
  "extract",
+ "extract-base",
  "fts-tokens",
  "graph",
  "host-lock",
