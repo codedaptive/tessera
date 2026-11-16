@@ -1,5 +1,7 @@
-//! Seven framework resolvers in fork discovery order (fork frameworks/index.ts:59-61,82,86-90).
+//! Nine framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,79,82,86-90).
 
+use super::express::ExpressFramework;
+use super::go::GoFramework;
 use super::rust::RustFramework;
 use super::svelte::SvelteFramework;
 use super::sveltekit_router::SveltekitRouterFramework;
@@ -14,8 +16,10 @@ impl Default for FrameworkRegistry {
     fn default() -> Self {
         Self {
             resolvers: vec![
+                Arc::new(ExpressFramework),
                 Arc::new(SvelteFramework),
                 Arc::new(SveltekitRouterFramework::default()),
+                Arc::new(GoFramework),
                 Arc::new(RustFramework),
                 Arc::new(SwiftuiFramework),
                 Arc::new(UikitFramework),

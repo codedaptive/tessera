@@ -1,8 +1,10 @@
-//! Framework registry, scoped resolution and extraction for Svelte, SvelteKit navigation, Rust, Swift and the
-//! Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and synthesizers share.
+//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Go, Rust, Swift
+//! and the Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and synthesizers share.
 
 pub mod applicable_frameworks;
 pub mod extract_frameworks;
+mod express;
+mod extract_tail_ident;
 mod framework_attempt;
 mod framework_extraction_result;
 mod framework_registry;
@@ -13,6 +15,7 @@ mod framework_registry_get;
 mod framework_registry_register;
 mod framework_resolver;
 mod framework_result;
+mod go;
 mod href;
 mod is_name_pick_eligible;
 mod package_deps;
@@ -40,6 +43,8 @@ pub(crate) use sveltekit_router::sveltekit_table;
 mod applicable_frameworks_tests;
 #[cfg(test)]
 mod extract_frameworks_tests;
+#[cfg(test)]
+mod extract_tail_ident_tests;
 #[cfg(test)]
 mod framework_registry_all_tests;
 #[cfg(test)]
