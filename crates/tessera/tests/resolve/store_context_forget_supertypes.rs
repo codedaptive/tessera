@@ -1,10 +1,10 @@
 //! `StoreContext::forget_supertypes`: a remembered supertype answer outlives a store write until it is forgotten,
 //! and only the named nodes' answers go.
 
-use super::StoreContext;
-use crate::context::ResolutionContext;
-use crate::test_support::node;
-use crate::test_support::TempStore;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::TempStore;
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -51,7 +51,10 @@ fn ids(nodes: Vec<Node>) -> Vec<String> {
 fn rit_a_supertype_answer_is_read_again_once_forgotten() {
     let t = TempStore::new("forget-supertypes");
     let nodes = [class("A"), class("B"), class("C")];
-    let batch = StoreBatch { nodes: &nodes, ..StoreBatch::default() };
+    let batch = StoreBatch {
+        nodes: &nodes,
+        ..StoreBatch::default()
+    };
     t.store.write_batch(&batch).expect("write the nodes");
     let ctx = StoreContext::new(&t.store, t.root());
     assert!(ctx.get_supertype_nodes("A").is_empty());
@@ -59,12 +62,25 @@ fn rit_a_supertype_answer_is_read_again_once_forgotten() {
     assert!(ctx.get_unresolved_supertype_names("A").is_empty());
     let edges = [extends("A", "B"), extends("C", "B")];
     let refs = [supertype_reference("A", "Missing")];
-    let batch = StoreBatch { edges: &edges, references: &refs, ..StoreBatch::default() };
+    let batch = StoreBatch {
+        edges: &edges,
+        references: &refs,
+        ..StoreBatch::default()
+    };
     t.store.write_batch(&batch).expect("write the edges");
-    assert!(ctx.get_supertype_nodes("A").is_empty(), "the remembered answer");
-    assert!(ctx.get_unresolved_supertype_names("A").is_empty(), "the remembered answer");
+    assert!(
+        ctx.get_supertype_nodes("A").is_empty(),
+        "the remembered answer"
+    );
+    assert!(
+        ctx.get_unresolved_supertype_names("A").is_empty(),
+        "the remembered answer"
+    );
     ctx.forget_supertypes(["A"]);
     assert_eq!(ids(ctx.get_supertype_nodes("A")), ["B"]);
     assert_eq!(ctx.get_unresolved_supertype_names("A"), ["Missing"]);
-    assert!(ctx.get_supertype_nodes("C").is_empty(), "C was not forgotten");
+    assert!(
+        ctx.get_supertype_nodes("C").is_empty(),
+        "C was not forgotten"
+    );
 }
