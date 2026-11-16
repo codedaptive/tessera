@@ -10,6 +10,7 @@ mod extraction_error;
 mod extraction_result;
 mod file_record;
 mod gitignore_rules;
+mod go_package_clause;
 mod gitignore_rules_ancestor_ignored;
 mod gitignore_rules_from_lines;
 mod gitignore_rules_ignores;
@@ -48,6 +49,7 @@ pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
 pub use file_record::FileRecord;
 pub use gitignore_rules::GitignoreRules;
+pub use go_package_clause::go_package_clause;
 pub use implicit_record_accessor_doc::IMPLICIT_RECORD_ACCESSOR_DOC;
 pub use index_health::IndexHealth;
 pub use is_generated_file::is_generated_file;
@@ -80,6 +82,8 @@ mod edge_tests;
 mod extraction_error_tests;
 #[cfg(test)]
 mod extraction_result_tests;
+#[cfg(test)]
+mod go_package_clause_tests;
 #[cfg(test)]
 mod file_record_tests;
 #[cfg(test)]
