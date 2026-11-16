@@ -79,6 +79,7 @@ mod rust_glob_use_items;
 mod rust_lexical_scope;
 mod rust_lowercase_module_path;
 mod rust_module_path_call;
+mod rust_path_claim_rits;
 mod rust_path_same_file;
 mod rust_prelude_scope;
 mod rust_private_item_scope;
