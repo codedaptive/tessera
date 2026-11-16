@@ -51,7 +51,8 @@ pub(crate) fn index_repo_with(
     let started = Instant::now();
     let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0); // a failed read is not fresh (fork :681)
+    // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
+    let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
     let git_state = match options.git {
         Some(git) => Some((
             git,
