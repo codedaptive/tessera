@@ -11,6 +11,7 @@ mod rust_crate_root_module;
 mod rust_declared_items;
 mod rust_enum_variants;
 mod rust_file_module;
+mod rust_file_under;
 mod rust_files_in;
 mod rust_glob_covers;
 mod rust_glob_items;
@@ -75,6 +76,8 @@ mod rust_declared_items_tests;
 mod rust_enum_variants_tests;
 #[cfg(test)]
 mod rust_file_module_tests;
+#[cfg(test)]
+mod rust_file_under_tests;
 #[cfg(test)]
 mod rust_glob_covers_tests;
 #[cfg(test)]
