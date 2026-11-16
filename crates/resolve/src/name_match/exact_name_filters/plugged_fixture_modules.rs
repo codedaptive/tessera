@@ -14,7 +14,7 @@ static PLUGIN: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| Regex::n
 
 /// The module files (`tests/fixtures/cli.py`) that the `conftest.py` of `file_path`'s directory and of each directory
 /// above it, nearest first, star-import (`from tests.fixtures.cli import *`) or list in `pytest_plugins` (fork
-/// `pluggedFixtureModules`, `name-matcher.ts:4714-4731`); per `conftest.py`, its star imports, then its plugins. Not
+/// `pluggedFixtureModules`, `name-matcher.ts:4714-4732`); per `conftest.py`, its star imports, then its plugins. Not
 /// kept between calls: the fork keeps it per directory (`PY_PLUGGED_MODULES`, `:4711`), and here it is asked only for
 /// a fixture outside every `conftest.py` and outside the calling file.
 pub(crate) fn plugged_fixture_modules(file_path: &str, ctx: &dyn ResolutionContext) -> Vec<String> {

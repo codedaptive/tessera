@@ -1,7 +1,7 @@
 //! `python_statement_starts`: which lines of a Python file start a statement.
 
 /// Per line: whether it starts a statement, at bracket depth 0 and not continued by a trailing `\` (fork
-/// `pythonStatementStarts`, `name-matcher.ts:567-587`). Brackets inside a quoted string do not count; a `\` in one
+/// `pythonStatementStarts`, `name-matcher.ts:567-589`). Brackets inside a quoted string do not count; a `\` in one
 /// skips the next character. The caller passes comment-stripped lines.
 pub(crate) fn python_statement_starts(lines: &[String]) -> Vec<bool> {
     let mut starts = Vec::with_capacity(lines.len());

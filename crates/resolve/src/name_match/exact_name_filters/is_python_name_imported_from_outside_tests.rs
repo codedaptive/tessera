@@ -7,7 +7,7 @@ use ::shared::{EdgeKind, Language};
 mod integration {
     use super::*;
 
-    /// Fork name-matcher.ts:4911-4914: relative and project modules are not outside; a missing project module is.
+    /// Fork name-matcher.ts:4911-4941: relative and project modules are not outside; a missing project module is.
     #[test]
     fn zit_python_outside_import_relative_project_and_external() {
         for (text, expected) in [

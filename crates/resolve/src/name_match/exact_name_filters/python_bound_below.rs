@@ -10,7 +10,7 @@ use regex::Regex;
 static SIGNATURE_END: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"\)\s*(?:->[^:]*)?:\s*(?:#.*)?$"));
 
-/// The fork's binding patterns for one name (`name-matcher.ts:4852-4854`, `4880`), JavaScript's ASCII `\w` and `\b`
+/// The fork's binding patterns for one name (`name-matcher.ts:4852-4854`, `4879`), JavaScript's ASCII `\w` and `\b`
 /// written out and its `=(?!=)` as `=(?:[^=]|$)`, the same test for a match anywhere on a line.
 struct Patterns {
     assigns: Regex,
@@ -40,7 +40,7 @@ impl Patterns {
 }
 
 /// The 0-based line below which `name` is bound in `func`, or in the module when no function holds the reference
-/// (fork `pythonBoundBelow`, `name-matcher.ts:4843-4886`): `Some(-1)` for everywhere, `None` for nowhere (the fork's
+/// (fork `pythonBoundBelow`, `name-matcher.ts:4841-4884`): `Some(-1)` for everywhere, `None` for nowhere (the fork's
 /// `Infinity`). A name `from_imports` holds is the import's, bound nowhere. In `func`: a parameter (its signature
 /// read up to the line ending in `):`, at most 21 lines) binds everywhere; else the first body line that assigns it
 /// at a statement start (`starts`; a line inside a call's arguments is not an assignment), or binds it as a `for` or

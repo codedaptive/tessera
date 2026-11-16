@@ -9,7 +9,7 @@ use ::resolve_base::import_path::{build_python_module_index, resolve_python_modu
 use ::resolve_base::types::UnresolvedRef;
 
 /// Whether `r`'s file binds `r`'s name with `from X import name`, `X` absolute and not a project module (fork
-/// `isPythonNameImportedFromOutside`/`isPythonProjectModule`, `name-matcher.ts:4911-4943`): `from django.shortcuts
+/// `isPythonNameImportedFromOutside`/`isPythonProjectModule`, `name-matcher.ts:4911-4941`): `from django.shortcuts
 /// import render` makes `render()` the package's. A relative `X` is the project's. A project module is one
 /// `resolve_python_module` finds for `r`'s file, over the project's module index, which `memo.python` builds once and
 /// keeps until `clear`; the file's imports and each (file, module) answer are kept there too. The file is read through

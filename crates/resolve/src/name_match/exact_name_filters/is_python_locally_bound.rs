@@ -13,7 +13,7 @@ use ::shared::NodeKind;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
 /// Whether the function around `r`, or its module at top level, binds `r`'s name above `r`'s line (fork
-/// `isPythonLocallyBound`/`pythonLocalBinding`, `name-matcher.ts:4809-4837`): an assignment, a parameter, a `for` or
+/// `isPythonLocallyBound`/`pythonLocalBinding`, `name-matcher.ts:4809-4835`): an assignment, a parameter, a `for` or
 /// `as` target (`python_bound_below`). The function is the innermost function or method of `r`'s file spanning its
 /// line (the first of the smallest span). Where the binding starts is kept per file, function and name in
 /// `memo.python`, so the same answer serves a call above the binding and one below it.
