@@ -29,7 +29,7 @@ fn overlay_fresh_store_has_empty_tables() {
 }
 
 #[test]
-fn overlay_schema_declares_ten_tables() {
+fn zut_segment_vocab_schema_declares_eleven_tables() {
     let schema = store_schema();
     assert_eq!(schema.kit_id, STORE_KIT_ID);
     assert_eq!(schema.version, STORE_SCHEMA_VERSION);
@@ -46,15 +46,16 @@ fn overlay_schema_declares_ten_tables() {
             "search_terms",
             "path_tombstones",
             "edge_overrides",
-            "reference_overrides"
+            "reference_overrides",
+            "name_segment_vocab"
         ]
     );
 }
 
 #[test]
-fn overlay_schema_version_is_four() {
-    assert_eq!(STORE_SCHEMA_VERSION, 4);
-    assert_eq!(store_schema().version, 4);
+fn zut_segment_vocab_schema_version_is_five() {
+    assert_eq!(STORE_SCHEMA_VERSION, 5);
+    assert_eq!(store_schema().version, 5);
 }
 
 #[test]
