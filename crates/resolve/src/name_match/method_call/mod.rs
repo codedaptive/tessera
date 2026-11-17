@@ -19,6 +19,7 @@ mod method_name_candidates;
 mod method_name_strategy;
 mod names_external_type;
 mod names_owner_type;
+mod objc_receiver_call;
 mod owner_name;
 mod reachable_classes;
 mod receiver_link;
@@ -36,6 +37,7 @@ mod typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;
+pub(crate) use objc_receiver_call::objc_receiver_call;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_method_ref::split_method_ref;
@@ -76,6 +78,8 @@ mod method_name_strategy_tests;
 mod names_external_type_tests;
 #[cfg(test)]
 mod names_owner_type_tests;
+#[cfg(test)]
+mod objc_receiver_call_tests;
 #[cfg(test)]
 mod owner_name_tests;
 #[cfg(test)]

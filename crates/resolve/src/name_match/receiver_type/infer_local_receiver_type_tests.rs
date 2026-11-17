@@ -6,6 +6,9 @@ use crate::test_support::swift_project;
 use ::resolve_base::test_support::uref;
 use ::shared::EdgeKind;
 use ::shared::Language;
+use ::shared::NodeKind;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
 
 const FILE: &str = "struct Holder {
     let store = Store()
@@ -163,4 +166,38 @@ fn u3_rust_a_typed_parameter_gives_its_type() {
 fn u3_rust_a_declaration_in_another_function_is_not_read() {
     // Control: a local of `built` cannot type `heap` in `elsewhere`; the scan is bounded to the enclosing function.
     assert_eq!(rust_infer("heap", 18), None);
+}
+
+fn objc_infer(source: &str, receiver: &str, line: u32, start: u32) -> Option<String> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("A.m", source);
+    ctx.add_node(node("method", NodeKind::Method, "read", "A::read", "A.m", Language::Objc, start));
+    let r = uref("method", "x.y", EdgeKind::Calls.into(), "A.m", Language::Objc, line);
+    infer_local_receiver_type(receiver, &r, &ctx)
+}
+
+// fork src/resolution/name-matcher.ts:22823,22825: Objective-C declaration and parameter patterns.
+macro_rules! objc_case {
+    ($name:ident, $source:expr, $receiver:expr, $expected:expr) => {
+        #[test]
+        fn $name() {
+            assert_eq!(objc_infer($source, $receiver, 3, 1).as_deref(), $expected);
+        }
+    };
+}
+
+objc_case!(zut_objc_local, "- (void)read {\nFMResultSet *rs = [self query];\n[rs next];\n}", "rs", Some("FMResultSet"));
+objc_case!(zut_objc_nullable_local, "- (void)read {\nNSString * _Nullable name;\n[name length];\n}", "name", Some("NSString"));
+objc_case!(zut_objc_block_parameter, "- (void)read {\n^(FMResultSet *rs) {\n[rs next];\n};\n}", "rs", Some("FMResultSet"));
+objc_case!(zut_objc_macro_generic_local, "- (void)read {\nOFArray OF_GENERIC(OFString *) *names;\n[names mutableCopy];\n}", "names", Some("OFArray"));
+objc_case!(zut_objc_angle_generic_local, "- (void)read {\nNSArray<NSString *> *items;\n[items count];\n}", "items", Some("NSArray"));
+objc_case!(zut_objc_nullable_parameter, "- (void)read:(nullable FMResultSet *)rs {\n\n[rs next];\n}", "rs", Some("FMResultSet"));
+objc_case!(zut_objc_macro_generic_parameter, "- (void)read:(OFArray OF_GENERIC(OFNumber *) *)arcs {\n\n[arcs mutableCopy];\n}", "arcs", Some("OFArray"));
+objc_case!(zut_objc_id_parameter, "- (void)read:(id)arcs {\n\n[arcs mutableCopy];\n}", "arcs", None);
+objc_case!(zut_objc_function_declaration_is_not_local, "- (void)read {\nFoo *rs(void);\n[rs next];\n}", "rs", None);
+objc_case!(zut_objc_nearest_declaration, "- (void)read {\nFoo *rs;\nBar *rs; [rs next];\n}", "rs", Some("Bar"));
+
+#[test]
+fn zut_objc_declaration_outside_enclosing_method_is_not_read() {
+    assert_eq!(objc_infer("- (void)first {\nFoo *rs;\n}\n- (void)second {\n[rs next];\n}", "rs", 5, 4), None);
 }
