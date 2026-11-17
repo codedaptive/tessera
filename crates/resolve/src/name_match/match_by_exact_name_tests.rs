@@ -3,6 +3,7 @@
 use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
@@ -31,7 +32,7 @@ fn func(id: &str, name: &str, file: &str, language: Language, line: u32) -> Node
 }
 
 fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    match_by_exact_name(r, &context_of(nodes), &RustMemo::default(), &ExactNameMemo::default()).map(|m| {
+    match_by_exact_name(r, &context_of(nodes), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| {
         assert_eq!(m.resolved_by, ResolvedBy::ExactMatch);
         (m.target_node_id, m.confidence)
     })
@@ -114,6 +115,16 @@ fn lexical_reach_keeps_c_nested_function_from_outside() {
         target(&r, lexical_reach_nodes("a.c", Language::C)).map(|(id, _)| id),
         Some("nested".into())
     );
+}
+
+/// Fork name-matcher.ts:14667-14670 and :4141 keep an exported Go name from another directory.
+#[test]
+fn zut_go_exported_foreign_node_remains_visible() {
+    let r = uref("caller", "Node", EdgeKind::References.into(), "mux.go", Language::Go, 3);
+    let foreign = node(
+        "foreign", NodeKind::Struct, "Node", "main::Node", "_examples/custom-handler/main.go", Language::Go, 3,
+    );
+    assert_eq!(target(&r, vec![foreign]).map(|(id, _)| id), Some("foreign".into()));
 }
 
 #[test]
@@ -344,7 +355,7 @@ fn chained_len(expr: &str) -> (::resolve_base::context::MemoryContext, Unresolve
 
 fn chained_len_target(expr: &str) -> Option<String> {
     let (ctx, r) = chained_len(expr);
-    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id)
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 #[test]
@@ -362,4 +373,26 @@ fn u3_review_whitespace_exact_keeps_the_unspaced_chain_as_its_control() {
         chained_len_target("pool()?.len()"),
         Some("len-method".to_string())
     );
+}
+
+mod integration {
+    use super::*;
+
+    /// Fork name-matcher.ts:14667-14670 and :4141 drop an unexported Go name in another directory before ranking.
+    #[test]
+    fn zit_go_unexported_foreign_node_yields_to_same_package_node() {
+        let mut ctx = ::resolve_base::context::MemoryContext::default();
+        ctx.add_file("mux.go", "package chi\n\nfunc route() { var n node; _ = n }\n");
+        ctx.add_file("tree.go", "package chi\n\ntype node struct{}\n");
+        ctx.add_file("_examples/custom-handler/main.go", "package main\n\ntype node struct{}\n");
+        ctx.add_node(node(
+            "foreign", NodeKind::Struct, "node", "main::node", "_examples/custom-handler/main.go", Language::Go, 3,
+        ));
+        ctx.add_node(node("own", NodeKind::Struct, "node", "chi::node", "tree.go", Language::Go, 3));
+        let r = uref("caller", "node", EdgeKind::References.into(), "mux.go", Language::Go, 3);
+        assert_eq!(
+            match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id),
+            Some("own".into())
+        );
+    }
 }

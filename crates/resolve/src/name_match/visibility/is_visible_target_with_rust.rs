@@ -1,10 +1,11 @@
 //! `is_visible_target_with_rust`: cross-file gates observe the resolver's typed-reference marks.
 
 use super::{
-    is_minified_script::is_minified_script, is_test_suite_path::is_test_suite_path,
-    private_is_file_local::private_is_file_local,
+    is_go_name_visible::is_go_name_visible, is_minified_script::is_minified_script,
+    is_test_suite_path::is_test_suite_path, private_is_file_local::private_is_file_local,
 };
 use ::resolve_base::context::ResolutionContext;
+use crate::driver::go::GoMemo;
 use crate::objc::is_objc_file_local_elsewhere;
 use crate::rust::modules::rust_module_dir;
 use crate::rust::scope::is_rust_trait_impl_method;
@@ -39,13 +40,15 @@ fn rust_visible(
 }
 
 /// Same-file targets pass. Across files, test-suite targets require test callers; minified scripts and
-/// language-specific file-local declarations are rejected. Rust admits items not marked private, trait-impl
-/// methods, typed-marked targets and private items under their module directory.
+/// language-specific file-local declarations are rejected. Go answers by export and package (`is_go_name_visible`,
+/// fork `src/resolution/name-matcher.ts:4251`). Rust admits items not marked private, trait-impl methods,
+/// typed-marked targets and private items under their module directory.
 pub(crate) fn is_visible_target_with_rust(
     candidate: &Node,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     memo: &RustMemo,
+    go: &GoMemo,
 ) -> bool {
     if candidate.file_path == r.file_path {
         return true;
@@ -58,6 +61,9 @@ pub(crate) fn is_visible_target_with_rust(
     }
     if is_objc_file_local_elsewhere(candidate, r) {
         return false;
+    }
+    if candidate.language == Language::Go {
+        return is_go_name_visible(candidate, r, ctx, go);
     }
     if candidate.language == Language::Rust {
         return rust_visible(candidate, r, ctx, memo);

@@ -4,7 +4,9 @@
 //! rule for Kotlin's `private fun`).
 //!
 //! Not ported: prod-to-test-suite's Java `@Override` half (an annotation reference, a Java feature), and every case of
-//! cross-file-visibility.test.ts, which are C, Kotlin, Go and Rust clauses, ported with those languages.
+//! cross-file-visibility.test.ts, which are C, Kotlin, Go and Rust clauses. Go's export and package check itself is
+//! ported (`is_go_name_visible`, fork name-matcher.ts:4139-4147 and :14667-14670); the other clauses come with their
+//! languages.
 
 use crate::support::e2e::Graph;
 
