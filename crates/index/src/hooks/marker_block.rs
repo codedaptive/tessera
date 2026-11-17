@@ -5,10 +5,9 @@ use ::shared::{PROGRAM_NAME, UNATTENDED_PROGRAM_NAME};
 
 /// The fork's `markerBlock`, word for word except for the program it names: the commands git runs later name
 /// `UNATTENDED_PROGRAM_NAME` and the uninit hint a person reads names `PROGRAM_NAME`. Runs `<program> sync <root>` in
-/// the background so it never blocks git, guarded by `command -v` so it does nothing when
-/// the CLI is not on `PATH`. Git runs hooks from the top of the work tree, so the block names its root: a
-/// sub-project's index would otherwise never be found. The begin and end markers keep the fork's text, so a block the
-/// fork installed is still found and replaced.
+/// the background so it never blocks git, guarded by `command -v` so it does nothing when the CLI is not on `PATH`. Git
+/// runs hooks from the top of the work tree, so the block names its root: a sub-project's index would otherwise never
+/// be found. The begin and end markers keep the fork's text, so a block the fork installed is still found and replaced.
 pub(super) fn marker_block(root: &str) -> String {
     [
         MARKER_BEGIN.to_string(),
