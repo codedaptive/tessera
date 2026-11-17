@@ -65,10 +65,11 @@ mod integration {
 
     #[test]
     fn rit_orphans_reaches_its_tool_form() {
-        // Before the route, orphans was an unknown command; its tool form answers its own commander help.
-        let (code, out, err) = routed("orphans", &["--help"]);
-        assert_eq!((code, err.as_str()), (0, ""));
-        assert!(out.starts_with("Usage: tessera orphans [options]"), "{out}");
+        // Before the route, orphans was an unknown command. Only orphans takes `--base` (suspects, grep and blast
+        // refuse it as an unknown option), so reaching the index lookup on a folder with no index proves the route.
+        let (code, out, err) = routed("orphans", &["--base", "main"]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.starts_with("✗ No CodeGraph index at or above /tessera-cli-route-tests-no-index."), "{err}");
     }
 
     #[test]
