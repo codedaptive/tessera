@@ -40,6 +40,8 @@ pub(crate) fn ts_imported_type_file(
     let name = leading_name(written.trim())?;
     let binding = name.split('.').next()?;
     let content = ctx.read_file(&r.file_path)?;
+    // The fork's pre-check (:21317). The resolver answers a `references` probe only through a local binding, so this
+    // decides nothing it would not; it spares building and running the resolver for every typed call.
     if !extract_import_mappings(&r.file_path, &content, r.language)
         .iter()
         .any(|m| m.local_name == binding)
