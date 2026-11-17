@@ -1,6 +1,6 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::{context, gather, group};
-use super::plan_explore_edge_ranges::plan_explore_edge_ranges;
+use super::plan_explore_edge_ranges::{plan_edge_ranges_over, plan_explore_edge_ranges};
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -59,4 +59,38 @@ fn rit_edge_sites_are_deduped_by_line_and_target_and_skip_containment_and_lines_
     assert!(ranges
         .iter()
         .all(|r| r.importance == 2.0 && !r.definition && !r.spine));
+}
+
+fn class_edge_sites(language: Language) -> Vec<(u32, u32, String, String)> {
+    let source = node("n", NodeKind::Class, "source", language);
+    let mut g = gather();
+    g.subgraph.insert(node("member", NodeKind::Struct, "target", language));
+    g.subgraph.insert(node("callee", NodeKind::Function, "target", language));
+    let edges = vec![
+        edge("member", EdgeKind::References, Some(2)),
+        edge("callee", EdgeKind::Calls, Some(3)),
+    ];
+    plan_edge_ranges_over(&[source], &g.subgraph, 4, |_| edges.clone())
+        .into_iter()
+        .map(|r| (r.start, r.end, r.name, r.kind))
+        .collect()
+}
+
+#[test]
+fn zut_cfamily_edge_ranges_objc_class_skips_member_reference_but_keeps_call() {
+    assert_eq!(
+        class_edge_sites(Language::Objc),
+        [(3, 3, "callee".into(), "calls".into())]
+    );
+}
+
+#[test]
+fn zut_cfamily_edge_ranges_typescript_class_keeps_reference_and_call() {
+    assert_eq!(
+        class_edge_sites(Language::Typescript),
+        [
+            (2, 2, "member".into(), "references".into()),
+            (3, 3, "callee".into(), "calls".into()),
+        ]
+    );
 }

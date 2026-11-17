@@ -12,6 +12,10 @@ mod explore_query_tokens;
 pub(crate) use explore_query_tokens::explore_query_tokens;
 mod gather_explore;
 pub(crate) use gather_explore::gather_explore;
+mod is_c_member_type_edge;
+pub(crate) use is_c_member_type_edge::is_c_member_type_edge;
+#[cfg(test)]
+mod is_c_member_type_edge_tests;
 mod is_identifier_shaped_token;
 pub(crate) use is_identifier_shaped_token::is_identifier_shaped_token;
 mod is_interface_owned_member;
