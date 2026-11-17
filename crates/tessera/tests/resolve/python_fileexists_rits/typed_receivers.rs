@@ -1,6 +1,6 @@
 //! FO-6e-1 handback:58-64 and S-172 rework:94-103, through real extraction/index/store.
 
-use super::{assert_method, assert_unresolved, indexed, node};
+use super::{assert_call, assert_method, assert_unresolved, calls_at, indexed, node};
 
 #[test]
 fn rit_resolve_python_typed_receiver_constructor_in_with_block_targets_send_at_point_nine() {
@@ -83,7 +83,7 @@ fn rit_resolve_python_typed_receiver_external_module_does_not_target_project_run
 }
 
 #[test]
-fn rit_resolve_python_typed_receiver_self_attribute_does_not_infer_handler_before_fo6e2() {
+fn rit_resolve_python_attr_receiver_self_attribute_targets_handler_execute_at_point_eight_five() {
     let (_repo, store) = indexed("py-self-handler", &[("app.py",
         "class Handler:\n    def execute(self):\n        pass\nclass Client:\n    def __init__(self):\n        self.h = Handler()\n    def dispatch(self):\n        self.h.execute()\n",
     )]);
@@ -91,7 +91,13 @@ fn rit_resolve_python_typed_receiver_self_attribute_does_not_infer_handler_befor
         node(&store, "app.py", "execute").qualified_name,
         "Handler::execute"
     );
-    assert_unresolved(&store, "app.py", 8, "self.h.execute");
+    assert_call(&store, "app.py", 8, "app.py", "Handler::execute");
+    let calls = calls_at(&store, "app.py", 8);
+    assert_eq!(
+        calls[0].0.metadata.as_ref().and_then(|m| m.get("confidence")).and_then(|v| v.as_f64()),
+        Some(0.85),
+        "{calls:?}"
+    );
 }
 
 const BACKEND_FILES: [(&str, &str); 3] = [

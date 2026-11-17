@@ -1,10 +1,13 @@
-//! The type a Python class attribute holds, read from the project's text the fork's way: what the class body (or a
-//! base's) assigns or annotates, what a factory it calls returns, and the project class a type name means in a file.
+//! A Python call through one attribute of a class (`self.h.execute()`), resolved by the type the attribute holds;
+//! and that type, read from the project's text the fork's way: what the class body (or a base's) assigns or
+//! annotates, what a factory it calls returns, and the project class a type name means in a file.
 
+mod match_python_attr_call;
 mod python_agree;
 mod python_annotation_evidence;
 mod python_assign_targets;
 mod python_attr_answer;
+mod python_attr_call_on;
 mod python_attr_class;
 mod python_attr_statements;
 mod python_blank_string_contents;
@@ -24,18 +27,23 @@ mod python_expr_shape;
 mod python_factory_type;
 mod python_find_method;
 mod python_has_outside_base;
+mod python_hierarchy_known;
 mod python_joined_value;
 mod python_lines;
+mod python_method_on_class;
 mod python_module_class;
 mod python_runtime_types;
+mod python_subclass_method;
 mod python_target_binds;
 mod python_type_answer;
 mod python_value_callees;
 mod python_value_evidence;
+pub(crate) use match_python_attr_call::match_python_attr_call;
 pub(crate) use python_agree::python_agree;
 pub(crate) use python_annotation_evidence::python_annotation_evidence;
 pub(crate) use python_assign_targets::python_assign_targets;
 pub(crate) use python_attr_answer::PythonAttrAnswer;
+pub(crate) use python_attr_call_on::python_attr_call_on;
 pub(crate) use python_attr_class::python_attr_class;
 pub(crate) use python_attr_statements::python_attr_statements;
 pub(crate) use python_blank_string_contents::python_blank_string_contents;
@@ -55,10 +63,13 @@ pub(crate) use python_expr_shape::python_expr_shape;
 pub(crate) use python_factory_type::python_factory_type;
 pub(crate) use python_find_method::python_find_method;
 pub(crate) use python_has_outside_base::python_has_outside_base;
+pub(crate) use python_hierarchy_known::python_hierarchy_known;
 pub(crate) use python_joined_value::python_joined_value;
 pub(crate) use python_lines::python_lines;
+pub(crate) use python_method_on_class::python_method_on_class;
 pub(crate) use python_module_class::python_module_class;
 pub(crate) use python_runtime_types::PYTHON_RUNTIME_TYPES;
+pub(crate) use python_subclass_method::python_subclass_method;
 pub(crate) use python_target_binds::python_target_binds;
 pub(crate) use python_type_answer::PythonTypeAnswer;
 pub(crate) use python_value_callees::python_value_callees;
@@ -113,3 +124,13 @@ mod python_factory_type_tests;
 mod python_attr_class_tests;
 #[cfg(test)]
 mod python_has_outside_base_tests;
+#[cfg(test)]
+mod match_python_attr_call_tests;
+#[cfg(test)]
+mod python_attr_call_on_tests;
+#[cfg(test)]
+mod python_method_on_class_tests;
+#[cfg(test)]
+mod python_subclass_method_tests;
+#[cfg(test)]
+mod python_hierarchy_known_tests;
