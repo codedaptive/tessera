@@ -5,7 +5,7 @@
 # Tab-separated: id, handling, where it shows, difference, reason, source. handling (known_difference.rs):
 #   normalise:<from>=><to>   the normaliser maps Tessera's spelling <from> to the fork's <to> in Tessera's answers
 #                            before any comparison (\s is a space; a <from> starting \< is mapped only at a word
-#                            start: the start of the text or after a blank, backtick, quote or opening bracket);
+#                            start: the start of the text or after a blank, backtick, quote or `(`);
 #   answers:<pattern>,...    the comparer reports a difference in an answer matching tool/query@language (each
 #                            part may be *) as KNOWN with this row's reason; answers:- names a known cause that
 #                            excuses nothing until a lane says which answers it shows in.
