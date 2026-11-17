@@ -59,6 +59,66 @@ fn zut_python_match_receiver_preserves_js_dispatch() {
 mod integration {
     use super::*;
 
+    fn new_receiver_fixture(language: Language) -> (MemoryContext, UnresolvedRef) {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("src/app.js", "import * as m from './m';\nnew m.Logger().info();\n");
+        ctx.add_file("src/m.js", "export class Logger { info() {} }\n");
+        ctx.add_file("src/decoy.js", "export class Logger { info() {} }\n");
+        ctx.add_node(node("caller", NodeKind::Function, "run", "run", "src/app.js", language, 1));
+        for (path, cls_id, method_id) in [
+            ("src/decoy.js", "decoy-class", "decoy-info"),
+            ("src/m.js", "imported-class", "imported-info"),
+        ] {
+            let mut cls = node(cls_id, NodeKind::Class, "Logger", "Logger", path, language, 1);
+            cls.is_exported = Some(true);
+            ctx.add_node(cls);
+            ctx.add_node(node(method_id, NodeKind::Method, "info", "Logger::info", path, language, 1));
+        }
+        let r = uref("caller", "new m.Logger().info", EdgeKind::Calls.into(), "src/app.js", language, 2);
+        (ctx, r)
+    }
+
+    macro_rules! new_receiver_language_test {
+        ($name:ident, $language:expr) => {
+            // Fork name-matcher.ts:31200-31210,32915-32926: a new receiver uses the imported class.
+            #[test]
+            fn $name() {
+                let (ctx, r) = new_receiver_fixture($language);
+                assert_eq!(answer(&ctx, &r), Some(("imported-info".into(), ResolvedBy::InstanceMethod, 0.9)));
+            }
+        };
+    }
+
+    new_receiver_language_test!(zit_new_receiver_javascript_imported_class, Language::Javascript);
+    new_receiver_language_test!(zit_new_receiver_typescript_imported_class, Language::Typescript);
+    new_receiver_language_test!(zit_new_receiver_tsx_imported_class, Language::Tsx);
+    new_receiver_language_test!(zit_new_receiver_jsx_imported_class, Language::Jsx);
+
+    // Fork name-matcher.ts:32915-32924: Python has its own factory-chain path; the port's new-receiver wiring is JS-only.
+    #[test]
+    fn zit_new_receiver_python_is_not_dispatched_as_javascript() {
+        let (ctx, r) = new_receiver_fixture(Language::Python);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:31165,31200-31203,32925-32926: a gate hit with an invalid shape returns no receiver.
+    #[test]
+    fn zit_new_receiver_invalid_shape_stops_class_fallback() {
+        let (mut ctx, r) = fixture("new a(b)().c();", "new a(b)().c", Language::Javascript, 1);
+        class(&mut ctx, "a", Language::Javascript);
+        method(&mut ctx, "a", "c", Language::Javascript);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:31200-31210,32925-32926: another class's method cannot satisfy a missing receiver class.
+    #[test]
+    fn zit_new_receiver_missing_class_does_not_bind_other_method() {
+        let (mut ctx, r) = fixture("new Missing().info();", "new Missing().info", Language::Javascript, 1);
+        class(&mut ctx, "Other", Language::Javascript);
+        method(&mut ctx, "Other", "info", Language::Javascript);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
     // Fork name-matcher.ts:24896: an undeclared inferred type stops the receiver fallback.
     #[test]
     fn zit_python_match_receiver_undeclared_type_stops_fallback() {
