@@ -1,5 +1,5 @@
 //! `IndexedProject::segment_matches`: the names the segment vocabulary proposes for prompt words, each verified
-//! against the store's nodes, up to a limit (the fork's `getSegmentMatches`, index.ts:2693-2781, with no path
+//! against the store's nodes, up to a limit (the fork's `getSegmentMatches`, index.ts:2693-2782, with no path
 //! focus). The verify loop is `verify_segment_names` (index.ts:2763-2780).
 
 use std::collections::HashSet;
