@@ -1,4 +1,5 @@
 use super::match_python_attr_call;
+use crate::driver::go::GoMemo;
 use crate::name_match::match_reference::match_reference;
 use crate::name_match::ExactNameMemo;
 use crate::rust::RustMemo;
@@ -22,7 +23,7 @@ mod integration {
     }
 
     fn resolve(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+        match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
     }
 
     fn edge(got: Option<ResolvedRef>, target: &str, confidence: f64) -> ResolvedRef {
