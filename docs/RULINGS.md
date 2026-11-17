@@ -237,3 +237,9 @@ its own: Tessera's R-18 is still the reference pin below.
   3. Replacement is unchanged: MISSION :50 replaces the fork when all three of its measures pass. Bob's test is S-148's addition before that point, and the MISSION wording for it is on the after-parity list (S-148, Gap).
 - Reason: Bob's judgment is worth most once there is a working program to judge (R-11's own reason). He wants that program to test, and not more questions on the way to it.
 - Not chosen: bringing the after-parity list to Bob now (he declined it).
+
+## R-27. Tessera's command is `ts` (Bob, 2026-11-16, NOTE #12045 from his chat session; recorded under "Names" in ~/dev_docs/forge-design/12-OBJECTIVE-tatertot.md)
+- Question: what command does Tessera's binary answer to? S-6 had settled on `tessera`.
+- Answer: Bob, in his words: "follow unix the commands: ts, tm, mr". Tessera's command is `ts`, Temperare's is `tm` and Mortar's is `mr`. The product keeps its name, and the MCP tool names (`codegraph_*`) do not change. Bob left two calls to the designer: whether `tessera` also stays as a second command, and when the change is made, measured against Done. Both are settled in S-171 (team/settled.md). At install, moreutils' own `ts` command can clash; it is not on Bob's Mac.
+- Reason: the team's tools follow Unix's two-letter commands.
+- Not chosen: `tessera` as the only command (S-6's first clause, which this replaces).

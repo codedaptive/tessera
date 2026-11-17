@@ -1,0 +1,5 @@
+{
+  "Constants.vb": "Public Module Constants\n    Public Sub Reload()\n    End Sub\nEnd Module\n",
+  "User.vb": "Public Class User\n    Public Sub Run(x As Holder)\n        Dim a As Integer = Holder.Dimension\n        Holder.SharedCache = 2\n        Dim c As Integer = Holder.Shared1 + Holder.SharedHelper()\n        Dim h As New Holder()\n        h.NewItem()\n        Constants.Reload()\n    End Sub\nEnd Class\n",
+  "Holder.vb": "Public Class Holder\n    Public Shared Shared1 As Integer\n    Public Shared SharedCache As Integer\n    Public Dimension As Integer\n    Public Endpoint As String\n    Public PublicKey As String\n    Private Property1 As Integer\n    Public Shared Function SharedHelper() As Integer\n        Return 1\n    End Function\n    Public Sub EndSession()\n    End Sub\n    Public Normal As Integer\n    Public Sub NewItem()\n    End Sub\nEnd Class\n"
+}
