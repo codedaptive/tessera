@@ -15,7 +15,7 @@ const OPTIONS: [(&str, &str); 4] = [
 /// The commands Tessera ships, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
 /// resolution extensions); commander's own `help [command]` comes last.
-const COMMANDS: [(&str, &str); 23] = [
+const COMMANDS: [(&str, &str); 26] = [
     (
         "init [options] [path]",
         "Initialize CodeGraph in a project directory and build the initial index",
@@ -25,6 +25,15 @@ const COMMANDS: [(&str, &str); 23] = [
     ("sync [options] [path]", "Sync changes since last index"),
     ("status [options] [path]", "Show index status and statistics"),
     ("query [options] <search>", "Search for symbols in the codebase"),
+    (
+        "explore [options] <query...>",
+        "Explore an area: relevant symbols' source + call paths in one shot (same output as the \
+         codegraph_explore MCP tool)",
+    ),
+    (
+        "context [options] <task...>",
+        "Build context for a task: relevant symbols, relationships, and code blocks",
+    ),
     (
         "node [options] [name]",
         "One symbol's source + caller/callee trail, or read a file with line numbers + dependents \
@@ -43,6 +52,7 @@ const COMMANDS: [(&str, &str); 23] = [
         "implementations [options] <symbol>",
         "List the types that implement or extend a trait, interface or class",
     ),
+    ("affected [options] [files...]", "Find test files affected by changed source files"),
     ("cycles [options] [path]", "List circular imports between files (exits 1 when there are any)"),
     ("version", "Print the installed CodeGraph version (also: -v, --version)"),
     (
@@ -75,10 +85,9 @@ const COMMANDS: [(&str, &str); 23] = [
 
 /// The program help as commander prints it to a stdout that is not a TTY (help width 80): the usage line, the
 /// description, then the options and the commands, every term padded to the longest term of both sections. It
-/// lists the commands Tessera ships: the fork's explore, context, affected, install, uninstall, telemetry and
-/// upgrade rows are left out, and its serve and prompt-hook commands are hidden there, as is ui unless
-/// `CODEGRAPH_UI=1` is set. The text ends in one
-/// "\n"; the caller prints it with no added newline.
+/// lists the commands Tessera ships: the fork's install, uninstall, telemetry and upgrade rows are left out, and
+/// its serve and prompt-hook commands are hidden there, as is ui unless `CODEGRAPH_UI=1` is set. The text ends in
+/// one "\n"; the caller prints it with no added newline.
 pub fn program_help() -> String {
     let term_width = OPTIONS
         .iter()

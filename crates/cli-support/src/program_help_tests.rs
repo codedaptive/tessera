@@ -25,6 +25,11 @@ Commands:
   sync [options] [path]               Sync changes since last index
   status [options] [path]             Show index status and statistics
   query [options] <search>            Search for symbols in the codebase
+  explore [options] <query...>        Explore an area: relevant symbols' source
+                                      + call paths in one shot (same output as
+                                      the codegraph_explore MCP tool)
+  context [options] <task...>         Build context for a task: relevant
+                                      symbols, relationships, and code blocks
   node [options] [name]               One symbol's source + caller/callee trail,
                                       or read a file with line numbers +
                                       dependents (same output as the
@@ -42,6 +47,8 @@ Commands:
                                       a symbol
   implementations [options] <symbol>  List the types that implement or extend a
                                       trait, interface or class
+  affected [options] [files...]       Find test files affected by changed source
+                                      files
   cycles [options] [path]             List circular imports between files (exits
                                       1 when there are any)
   version                             Print the installed CodeGraph version
