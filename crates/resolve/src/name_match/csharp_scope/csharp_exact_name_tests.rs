@@ -2,6 +2,7 @@
 
 use crate::name_match::{match_by_exact_name, ExactNameMemo};
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, Node, NodeKind};
 
@@ -21,7 +22,7 @@ fn target(
     }
     let mut r = uref("caller", name, kind.into(), "main.cs", lang, line);
     r.column = source.lines().nth((line - 1) as usize).unwrap().find(name).unwrap() as u32;
-    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default())
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| m.target_node_id)
 }
 

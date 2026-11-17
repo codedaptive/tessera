@@ -3,6 +3,7 @@
 use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, Node, NodeKind};
 
@@ -17,7 +18,7 @@ fn target(lang: Language, name: &str, source: Option<&str>, column: u32, nodes: 
     }
     let mut r = uref("caller-id", name, EdgeKind::Calls.into(), "caller", lang, 1);
     r.column = column;
-    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id)
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 fn define(lang: Language) -> Node {

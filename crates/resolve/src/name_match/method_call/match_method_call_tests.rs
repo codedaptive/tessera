@@ -190,7 +190,7 @@ fn load() { let _ = Uuid::parse_str("x"); }
         let caller = ctx.get_nodes_by_name("load").into_iter().next().unwrap();
         let target = ctx.get_nodes_by_name("parse_str").into_iter().next().unwrap();
         let r = uref(&caller.id, "Uuid::parse_str", EdgeKind::Calls.into(), file, Language::Rust, 5);
-        let result = crate::name_match::match_reference(&r, &ctx, &SwiftMemo::default(), &crate::rust::RustMemo::default(), &crate::name_match::ExactNameMemo::default());
+        let result = crate::name_match::match_reference(&r, &ctx, &SwiftMemo::default(), &crate::rust::RustMemo::default(), &crate::name_match::ExactNameMemo::default(), &crate::driver::go::GoMemo::default());
         assert_ne!(result.map(|m| m.target_node_id), Some(target.id));
     }
 }

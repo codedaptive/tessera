@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use crate::name_match::{match_by_exact_name, ExactNameMemo};
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, Node, NodeKind};
@@ -75,7 +76,7 @@ fn target(
 ) -> Option<String> {
     let mut r = uref("caller", name, kind.into(), file, language, line);
     r.column = column;
-    match_by_exact_name(&r, ctx, &RustMemo::default(), memo).map(|m| m.target_node_id)
+    match_by_exact_name(&r, ctx, &RustMemo::default(), memo, &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 fn js_context() -> CountingContext {

@@ -270,6 +270,7 @@ fn run() {
             &crate::swift::type_visibility::SwiftMemo::default(),
             &RustMemo::default(),
             &crate::name_match::ExactNameMemo::default(),
+            &crate::driver::go::GoMemo::default(),
         )?;
         let target = ctx.get_node_by_id(&matched.target_node_id)?;
         Some((target.qualified_name, matched.confidence, matched.resolved_by, matched.by_name))
