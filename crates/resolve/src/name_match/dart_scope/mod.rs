@@ -5,6 +5,7 @@
 //! filter: the chain-link check (`is_dart_chain_link`) and the parameter-and-local gate (`gate_dart_local`, in
 //! `local_scope`) the driver applies.
 
+mod chain_text;
 mod dart_exact_name_filter;
 mod dart_head;
 mod dart_head_of;

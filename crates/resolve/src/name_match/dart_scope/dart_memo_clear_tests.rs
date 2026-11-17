@@ -1,5 +1,5 @@
-//! `DartMemo::clear` forgets the Dart library model and each file's local scopes, so both are worked out again from
-//! the files as they are now.
+//! `DartMemo::clear` forgets the Dart library model, each file's local scopes and the chain-link typing's memos, so
+//! all are worked out again from the files as they are now.
 
 use std::sync::Arc;
 
@@ -30,6 +30,22 @@ fn dart_memo_keeps_libraries_until_cleared() {
     memo.files.lock().unwrap().clear();
     memo.dart.clear();
     assert!(!in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
+}
+
+// Fork 4fdda779 name-matcher.ts:22572-22579.
+#[test]
+fn zit_dart_memo_clear_forgets_cached_chain_code() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("lib/a.dart", "first();\n");
+    let memo = ExactNameMemo::default();
+    assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "first();\n");
+
+    ctx.add_file("lib/a.dart", "second();\n");
+    memo.files.lock().unwrap().clear();
+    assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "first();\n");
+
+    memo.dart.clear();
+    assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "second();\n");
 }
 
 // Fork 4fdda779 dart-local-scope.ts:46-48 (`clearDartLocalScopeMemos`): clearing drops every file's local scopes.

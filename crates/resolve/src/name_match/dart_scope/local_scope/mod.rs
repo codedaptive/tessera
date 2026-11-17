@@ -52,6 +52,7 @@ mod trim_space;
 mod type_arguments_end;
 pub(super) use dart_file_scopes::DartFileScopes;
 pub(crate) use gate_dart_local::gate_dart_local;
+pub(in crate::name_match::dart_scope) use is_word_char::is_word_char;
 #[cfg(test)]
 mod bind_locals_tests;
 #[cfg(test)]
