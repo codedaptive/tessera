@@ -28,6 +28,12 @@ fn zut_import_pin_written_receiver_rejects_mismatched_type() {
     assert_eq!(written("import * as pino from 'pino';\nconst x = new pino.Logger();\nx.info();", "x", "Other"), None);
 }
 
+// Fork name-matcher.ts:24800-24807: only the evidence's inferred type may supply a written name.
+#[test]
+fn zut_import_pin_written_receiver_rejects_later_matching_capture() {
+    assert_eq!(written("// declarations on one line\n{ const x = new Other(); } { let x: Logger; }\nx.info();", "x", "Logger"), None);
+}
+
 // Fork name-matcher.ts:24800-24807: no declaration evidence means no written receiver type.
 #[test]
 fn zut_import_pin_written_receiver_requires_declaration() {

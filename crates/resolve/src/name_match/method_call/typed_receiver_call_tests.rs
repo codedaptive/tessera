@@ -205,89 +205,6 @@ fn import_pin_call(ctx: &MemoryContext) -> Option<Option<(String, f64, ResolvedB
         .map(|answer| answer.map(|m| (m.target_node_id, m.confidence, m.resolved_by)))
 }
 
-// Fork name-matcher.ts:24793-24809,30952-30977: a declared external package with no ambient declaration stops the call.
-#[test]
-fn zut_import_pin_declared_package_blocks_namesake() {
-    let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", true);
-    import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(None));
-}
-
-// Fork name-matcher.ts:24793-24817,30952-30956: an undeclared package falls through to the project namesake.
-#[test]
-fn zut_import_pin_undeclared_package_binds_namesake() {
-    let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", false);
-    import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
-// Fork name-matcher.ts:24793-24817,30952-30956: the namespace binding preserves the package distinction.
-#[test]
-fn zut_import_pin_namespace_declared_package_blocks_namesake() {
-    let mut ctx = import_pin_context("import * as pino from 'pino';\nconst x = new pino.Logger();\nx.info();", true);
-    import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(None));
-}
-
-// Fork name-matcher.ts:24793-24817,30952-30956: an undeclared namespace falls through to the namesake.
-#[test]
-fn zut_import_pin_namespace_undeclared_package_binds_namesake() {
-    let mut ctx = import_pin_context("import * as pino from 'pino';\nconst x = new pino.Logger();\nx.info();", false);
-    import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
-// Fork name-matcher.ts:24793-24817,30965-30974: the ambient module's declaration wins over an earlier namesake.
-#[test]
-fn zut_import_pin_ambient_module_wins() {
-    let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", true);
-    import_pin_add_class(&mut ctx, "src/a.ts", "a-class", "a-info", "export class Logger { info() {} }");
-    import_pin_add_class(&mut ctx, "src/pino.d.ts", "b-class", "b-info", "declare module 'pino' { export class Logger { info(): void } }");
-    assert_eq!(import_pin_call(&ctx), Some(Some(("b-info".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
-// Fork name-matcher.ts:21300-21318,24793-24817: the imported class beats an earlier same-named class.
-#[test]
-fn zut_import_pin_relative_class_wins() {
-    let mut ctx = import_pin_context("import { Logger } from './b/logger';\nconst x = new Logger();\nx.info();", false);
-    import_pin_add_class(&mut ctx, "src/a/logger.ts", "a-class", "a-info", "export class Logger { info() {} }");
-    import_pin_add_class(&mut ctx, "src/b/logger.ts", "b-class", "b-info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(Some(("b-info".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
-// Fork name-matcher.ts:21300-21318,24793-24817: a namespace member pins the file exporting that member.
-#[test]
-fn zut_import_pin_project_namespace_class_wins() {
-    let mut ctx = import_pin_context("import * as m from './m';\nconst x = new m.Logger();\nx.info();", false);
-    import_pin_add_class(&mut ctx, "src/a.ts", "a-class", "a-info", "export class Logger { info() {} }");
-    import_pin_add_class(&mut ctx, "src/m.ts", "m-class", "m-info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(Some(("m-info".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
-// Fork name-matcher.ts:21300-21318,24793-24817: relative imports retain typed binding.
-#[test]
-fn zut_import_pin_relative_import_remains_typed() {
-    let mut ctx = import_pin_context("import { Logger } from './logger';\nconst x = new Logger();\nx.info();", false);
-    import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
-    assert_eq!(import_pin_call(&ctx), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
-// Fork name-matcher.ts:21300-21318,24793-24817: a rooted import retains the typed method edge.
-#[test]
-fn zut_import_pin_rooted_import_remains_typed() {
-    let mut ctx = MemoryContext::default();
-    ctx.add_file("use.ts", "import { OrbitControls } from '/OrbitControls.js';\nconst x = new OrbitControls();\nx.update();");
-    ctx.add_file("OrbitControls.js", "export class OrbitControls { update() {} }");
-    let mut orbit = node("orbit", NodeKind::Class, "OrbitControls", "OrbitControls", "OrbitControls.js", Language::Javascript, 1);
-    orbit.is_exported = Some(true);
-    ctx.add_node(orbit);
-    ctx.add_node(node("update", NodeKind::Method, "update", "OrbitControls::update", "OrbitControls.js", Language::Javascript, 1));
-    let r = uref("caller", "x.update", EdgeKind::Calls.into(), "use.ts", Language::Javascript, 3);
-    let answer = typed_receiver_call("x", "update", &r, &ctx, &SwiftMemo::default(), None)
-        .map(|a| a.map(|m| (m.target_node_id, m.confidence, m.resolved_by)));
-    assert_eq!(answer, Some(Some(("update".into(), 0.9, ResolvedBy::InstanceMethod))));
-}
-
 // Fork name-matcher.ts:24793-24817 (tsImportedTypeFile :21300): a relative or rooted import is a project file.
 #[test]
 fn zut_js_type_imported_from_a_project_path_is_typed() {
@@ -298,6 +215,89 @@ fn zut_js_type_imported_from_a_project_path_is_typed() {
 
 mod integration {
     use super::*;
+
+    // Fork name-matcher.ts:24793-24809,30952-30977: a declared external package with no ambient declaration stops the call.
+    #[test]
+    fn zit_import_pin_declared_package_blocks_namesake() {
+        let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", true);
+        import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(None));
+    }
+
+    // Fork name-matcher.ts:24793-24817,30952-30956: an undeclared package falls through to the project namesake.
+    #[test]
+    fn zit_import_pin_undeclared_package_binds_namesake() {
+        let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", false);
+        import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
+
+    // Fork name-matcher.ts:24793-24817,30952-30956: the namespace binding preserves the package distinction.
+    #[test]
+    fn zit_import_pin_namespace_declared_package_blocks_namesake() {
+        let mut ctx = import_pin_context("import * as pino from 'pino';\nconst x = new pino.Logger();\nx.info();", true);
+        import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(None));
+    }
+
+    // Fork name-matcher.ts:24793-24817,30952-30956: an undeclared namespace falls through to the namesake.
+    #[test]
+    fn zit_import_pin_namespace_undeclared_package_binds_namesake() {
+        let mut ctx = import_pin_context("import * as pino from 'pino';\nconst x = new pino.Logger();\nx.info();", false);
+        import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
+
+    // Fork name-matcher.ts:24793-24817,30965-30974: the ambient module's declaration wins over an earlier namesake.
+    #[test]
+    fn zit_import_pin_ambient_module_wins() {
+        let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", true);
+        import_pin_add_class(&mut ctx, "src/a.ts", "a-class", "a-info", "export class Logger { info() {} }");
+        import_pin_add_class(&mut ctx, "src/pino.d.ts", "b-class", "b-info", "declare module 'pino' { export class Logger { info(): void } }");
+        assert_eq!(import_pin_call(&ctx), Some(Some(("b-info".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
+
+    // Fork name-matcher.ts:21300-21318,24793-24817: the imported class beats an earlier same-named class.
+    #[test]
+    fn zit_import_pin_relative_class_wins() {
+        let mut ctx = import_pin_context("import { Logger } from './b/logger';\nconst x = new Logger();\nx.info();", false);
+        import_pin_add_class(&mut ctx, "src/a/logger.ts", "a-class", "a-info", "export class Logger { info() {} }");
+        import_pin_add_class(&mut ctx, "src/b/logger.ts", "b-class", "b-info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(Some(("b-info".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
+
+    // Fork name-matcher.ts:21300-21318,24793-24817: a namespace member pins the file exporting that member.
+    #[test]
+    fn zit_import_pin_project_namespace_class_wins() {
+        let mut ctx = import_pin_context("import * as m from './m';\nconst x = new m.Logger();\nx.info();", false);
+        import_pin_add_class(&mut ctx, "src/a.ts", "a-class", "a-info", "export class Logger { info() {} }");
+        import_pin_add_class(&mut ctx, "src/m.ts", "m-class", "m-info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(Some(("m-info".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
+
+    // Fork name-matcher.ts:21300-21318,24793-24817: relative imports retain typed binding.
+    #[test]
+    fn zit_import_pin_relative_import_remains_typed() {
+        let mut ctx = import_pin_context("import { Logger } from './logger';\nconst x = new Logger();\nx.info();", false);
+        import_pin_add_class(&mut ctx, "src/logger.ts", "class", "info", "export class Logger { info() {} }");
+        assert_eq!(import_pin_call(&ctx), Some(Some(("info".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
+
+    // Fork name-matcher.ts:21300-21318,24793-24817: a rooted import retains the typed method edge.
+    #[test]
+    fn zit_import_pin_rooted_import_remains_typed() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("use.ts", "import { OrbitControls } from '/OrbitControls.js';\nconst x = new OrbitControls();\nx.update();");
+        ctx.add_file("OrbitControls.js", "export class OrbitControls { update() {} }");
+        let mut orbit = node("orbit", NodeKind::Class, "OrbitControls", "OrbitControls", "OrbitControls.js", Language::Javascript, 1);
+        orbit.is_exported = Some(true);
+        ctx.add_node(orbit);
+        ctx.add_node(node("update", NodeKind::Method, "update", "OrbitControls::update", "OrbitControls.js", Language::Javascript, 1));
+        let r = uref("caller", "x.update", EdgeKind::Calls.into(), "use.ts", Language::Javascript, 3);
+        let answer = typed_receiver_call("x", "update", &r, &ctx, &SwiftMemo::default(), None)
+            .map(|a| a.map(|m| (m.target_node_id, m.confidence, m.resolved_by)));
+        assert_eq!(answer, Some(Some(("update".into(), 0.9, ResolvedBy::InstanceMethod))));
+    }
 
     // Fork name-matcher.ts:21300-21318,24793-24817,30952-30977: real import and package classification cooperate.
     #[test]

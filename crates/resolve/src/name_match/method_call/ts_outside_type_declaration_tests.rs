@@ -41,6 +41,17 @@ fn zut_import_pin_outside_finds_matching_ambient_module() {
     assert_eq!(ts_outside_type_declaration("pino.Logger", "Logger", &r, &ctx), Some(Some("src/pino.d.ts".into())));
 }
 
+// Fork name-matcher.ts:30965-30970: metacharacters in the package name match literally.
+#[test]
+fn zut_import_pin_outside_package_name_is_regex_escaped() {
+    let mut ctx = fixture("import { X } from 'socket.io';", false);
+    ctx.add_disk_file("package.json", r#"{"dependencies":{"socket.io":"1.0.0"}}"#);
+    ctx.add_file("src/ambient.d.ts", "declare module 'socketXio' { export class X {} }");
+    ctx.add_node(node("x", NodeKind::Class, "X", "X", "src/ambient.d.ts", Language::Typescript, 1));
+    let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
+    assert_eq!(ts_outside_type_declaration("X", "X", &r, &ctx), Some(None));
+}
+
 // Fork name-matcher.ts:30968-30970: a declaration in another language family cannot supply the pin.
 #[test]
 fn zut_import_pin_outside_ignores_foreign_language() {

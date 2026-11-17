@@ -12,6 +12,7 @@ mod is_method_owner_kind;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
+mod js_leading_identifier;
 mod keeps_type_receiver_open;
 mod match_method_call;
 mod method_name_candidates;
@@ -61,6 +62,8 @@ mod is_std_method_name_tests;
 mod is_undeclared_type_name_tests;
 #[cfg(test)]
 mod is_unnamed_test_double_tests;
+#[cfg(test)]
+mod js_leading_identifier_tests;
 #[cfg(test)]
 mod keeps_type_receiver_open_tests;
 #[cfg(test)]

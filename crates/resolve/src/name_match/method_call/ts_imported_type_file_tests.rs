@@ -38,6 +38,19 @@ fn zut_import_pin_imported_type_file_requires_a_binding() {
     assert_eq!(ts_imported_type_file("[]Logger", &r, &ctx), None);
 }
 
+// Fork name-matcher.ts:21315-21318: an import resolving to a file node is not a type pin.
+#[test]
+fn zut_import_pin_imported_type_file_rejects_file_node() {
+    let mut ctx = fixture("import * as m from './logger';\n");
+    let mut module = node("module", NodeKind::File, "m", "m", "src/logger.ts", Language::Typescript, 1);
+    module.is_exported = Some(true);
+    ctx.add_node(module);
+    let r = uref("caller", "m", EdgeKind::References.into(), "src/use.ts", Language::Typescript, 2);
+    let imported = ::resolve_base::import_resolver::JsImportResolver::new().resolve_via_import(&r, &ctx);
+    assert_eq!(imported.map(|m| m.target_node_id), Some("module".into()));
+    assert_eq!(ts_imported_type_file("m", &r, &ctx), None);
+}
+
 // Fork name-matcher.ts:21315-21318: the caller's own file cannot be a pin.
 #[test]
 fn zut_import_pin_imported_type_file_rejects_caller_file() {

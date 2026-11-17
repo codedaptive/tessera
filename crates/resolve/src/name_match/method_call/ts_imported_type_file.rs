@@ -1,5 +1,6 @@
 //! `ts_imported_type_file`: the file declaring a type the call's TS/JS file imports under the name it writes.
 
+use super::js_leading_identifier::js_leading_identifier;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -12,15 +13,13 @@ use ::shared::ReferenceKind;
 /// The leading dotted name of a written type (the fork's `/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/`, its `\w`
 /// ASCII-only): `Logger<string>` gives `Logger`, `pino.Logger[]` gives `pino.Logger`.
 fn leading_name(written: &str) -> Option<&str> {
-    let ident = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$';
     let mut end = 0;
     for segment in written.split('.') {
-        let len = segment.find(|c: char| !ident(c)).unwrap_or(segment.len());
-        if len == 0 || segment.starts_with(|c: char| c.is_ascii_digit()) {
+        let Some(id) = js_leading_identifier(segment) else {
             break;
-        }
-        end += if end == 0 { len } else { len + 1 };
-        if len < segment.len() {
+        };
+        end += if end == 0 { id.len() } else { id.len() + 1 };
+        if id.len() < segment.len() {
             break;
         }
     }

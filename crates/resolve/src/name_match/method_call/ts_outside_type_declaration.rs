@@ -1,5 +1,6 @@
 //! `ts_outside_type_declaration`: the project file declaring a package's module, for a type imported from it.
 
+use super::js_leading_identifier::js_leading_identifier;
 use crate::import_scope::is_out_of_repo_import;
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
@@ -20,13 +21,7 @@ pub(crate) fn ts_outside_type_declaration(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> Option<Option<String>> {
-    let written = written.trim();
-    let head = &written[..written
-        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$'))
-        .unwrap_or(written.len())];
-    if head.is_empty() || head.starts_with(|c: char| c.is_ascii_digit()) {
-        return None;
-    }
+    let head = js_leading_identifier(written.trim())?;
     let content = ctx.read_file(&r.file_path)?;
     let mappings = extract_import_mappings(&r.file_path, &content, r.language);
     let binding = mappings.iter().find(|m| m.local_name == head)?;
