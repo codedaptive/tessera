@@ -6,6 +6,7 @@ pub(crate) mod import_scope;
 pub mod name_match;
 pub mod objc;
 pub(crate) mod python;
+pub(crate) mod vbnet;
 pub mod rust;
 pub mod store_driver;
 pub mod swift;

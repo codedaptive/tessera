@@ -63,3 +63,80 @@ fn low_imports_compete_after_frameworks_and_equal_confidence_keeps_the_framework
         );
     }
 }
+
+mod integration {
+    use super::ReferenceResolver;
+    use ::resolve_base::context::MemoryContext;
+    use ::resolve_base::test_support::{node, uref};
+    use ::resolve_base::types::UnresolvedRef;
+    use ::shared::{EdgeKind, Language, Node, NodeKind};
+
+    fn vb(id: &str, kind: NodeKind, name: &str, qn: &str, file: &str, start: u32, end: u32) -> Node {
+        let mut n = node(id, kind, name, qn, file, Language::Vbnet, start);
+        n.end_line = end;
+        n
+    }
+
+    fn fixture() -> MemoryContext {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("Win32.vb", "Public Class Win32\n    Public Const SWP_NOSIZE As UInteger = &H1\n    Public Shared Sub Reload()\n    End Sub\n    Public Function Flags() As UInteger\n        Return Win32.SWP_NOSIZE\n    End Function\nEnd Class\n");
+        ctx.add_file("Caller.vb", "Public Class Caller\n    Public Sub Move()\n        Dim f = Win32.SWP_NOSIZE\n    End Sub\n    Public Sub Shadow(Win32 As Object)\n        Dim g = Win32.SWP_NOSIZE\n    End Sub\nEnd Class\n");
+        let mut field = vb("field", NodeKind::Field, "SWP_NOSIZE", "Win32::SWP_NOSIZE", "Win32.vb", 2, 2);
+        field.is_static = Some(true);
+        for n in [
+            vb("win32", NodeKind::Class, "Win32", "Win32", "Win32.vb", 1, 8),
+            field,
+            vb("reload", NodeKind::Method, "Reload", "Win32::Reload", "Win32.vb", 3, 4),
+            vb("flags", NodeKind::Method, "Flags", "Win32::Flags", "Win32.vb", 5, 7),
+            vb("caller", NodeKind::Class, "Caller", "Caller", "Caller.vb", 1, 8),
+            vb("move", NodeKind::Method, "Move", "Caller::Move", "Caller.vb", 2, 4),
+            vb("shadow", NodeKind::Method, "Shadow", "Caller::Shadow", "Caller.vb", 5, 7),
+        ] { ctx.add_node(n); }
+        ctx
+    }
+
+    fn reference(from: &str, name: &str, file: &str, line: u32) -> UnresolvedRef {
+        uref(from, name, EdgeKind::References.into(), file, Language::Vbnet, line)
+    }
+
+    fn edges(ctx: &MemoryContext, r: &UnresolvedRef) -> Vec<(String, String, EdgeKind)> {
+        let resolver = ReferenceResolver::new(ctx);
+        let resolved: Vec<_> = resolver.resolve_one(r).into_iter().collect();
+        resolver.create_edges(&resolved).into_iter().map(|e| (e.source, e.target, e.kind)).collect()
+    }
+
+    // Fork vbnet-receivers.ts:1563-1588, :1728-1806.
+    #[test]
+    fn zit_vb_type_member_read_creates_member_and_owner_edges() {
+        assert_eq!(edges(&fixture(), &reference("move", "Win32.SWP_NOSIZE", "Caller.vb", 3)), vec![
+            ("move".into(), "field".into(), EdgeKind::References),
+            ("move".into(), "win32".into(), EdgeKind::References),
+        ]);
+    }
+
+    // Fork vbnet-receivers.ts:1568-1588 suppresses the owner edge inside the owner.
+    #[test]
+    fn zit_vb_type_member_read_inside_owner_creates_only_member_edge() {
+        assert_eq!(edges(&fixture(), &reference("flags", "Win32.SWP_NOSIZE", "Win32.vb", 6)), vec![
+            ("flags".into(), "field".into(), EdgeKind::References),
+        ]);
+    }
+
+    // Fork vbnet-receivers.ts:406, :1185, :1728-1806 declines a bound receiver.
+    #[test]
+    fn zit_vb_shadowed_receiver_has_no_owner_edge() {
+        assert!(!edges(&fixture(), &reference("shadow", "Win32.SWP_NOSIZE", "Caller.vb", 6)).iter().any(|e| e.1 == "win32"));
+    }
+
+    // Fork vbnet-receivers.ts:1796-1803 leaves method references to their own route.
+    #[test]
+    fn zit_vb_method_read_has_no_owner_edge() {
+        assert!(!edges(&fixture(), &reference("move", "Win32.Reload", "Caller.vb", 3)).iter().any(|e| e.1 == "win32"));
+    }
+
+    // Fork vbnet-receivers.ts:1445 excludes a braced cast receiver.
+    #[test]
+    fn zit_vb_cast_receiver_has_no_owner_edge() {
+        assert!(!edges(&fixture(), &reference("move", "{Win32}.SWP_NOSIZE", "Caller.vb", 3)).iter().any(|e| e.1 == "win32"));
+    }
+}
