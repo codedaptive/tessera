@@ -1,10 +1,13 @@
 //! CFML fork resolution cases over hand-made nodes and references in a MemoryContext. Component nodes are qualified
-//! by file and methods by component, as in the fork's CFML extractor. Ports the negative inheritance and include
-//! cases, a method include, a negative inferred call, and tag calls and implements.
+//! by file and methods by component, as in the fork's CFML extractor. Include cases cover a method's same-directory
+//! include, a relative namesake, file versus import targets, a template's missing mapped path and self-inclusion. Other
+//! ports cover negative inheritance, a negative inferred call, tag calls and implements.
 //!
-//! Dotted and relative component paths, construction, inferred receivers, component-scope call filtering and several
-//! include paths need resolver code not yet ported. Runtime-built paths and extraction-only node, reference and warning
-//! assertions belong to extract; index health belongs to sync. Extraction and a real store cross zone boundaries.
+//! Dotted and relative component paths, construction, inferred receivers, component-scope call filtering and include
+//! paths beyond the cases above need resolver code not yet ported; in particular a method's missing mapped include
+//! can target another file's import. Runtime-built paths and extraction-only node,
+//! reference and warning assertions belong to extract; index health belongs to sync. Extraction and a real store cross
+//! zone boundaries.
 
 use ::resolve::driver::ReferenceResolver;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
@@ -102,7 +105,7 @@ fn zit_dotted_call_is_not_component_path() {
 
 fn include_target(file: &str, text: &str, from_name: &str, start: u32, end: u32, reference: &str, line: u32, targets: &[(&str, &str)]) -> Option<String> {
     let kind = if from_name == file { NodeKind::File } else if from_name.contains("::") { NodeKind::Method } else { NodeKind::Class };
-    let name = from_name.rsplit("::").next().unwrap();
+    let name = if kind == NodeKind::File { file.rsplit('/').next().unwrap() } else { from_name.rsplit("::").next().unwrap() };
     let qualified = if kind == NodeKind::Class { format!("{file}::{name}") } else { from_name.to_string() };
     let from = node(kind, name, &qualified, file, start, end);
     let mut nodes = vec![from.clone()];
@@ -133,26 +136,44 @@ fn zit_relative_include_not_namesake() {
 
 // cfml-include.test.ts:157
 #[test]
-fn zit_include_not_self_or_import() {
+fn zit_include_not_self() {
     let text = "<cfinclude template=\"../../wheels/public/wheels.cfm\">\n";
     assert_eq!(include_target("app/views/wheels/wheels.cfm", text, "app/views/wheels/wheels.cfm", 1, 1, "../../wheels/public/wheels.cfm", 1, &[]), None);
 }
 
-fn inferred_call(file: &str, text: &str, method: &str, start: u32, end: u32, reference: &str, line: u32) -> Option<String> {
-    let user = "component {\n  function save(any u) { return u; }\n}\n";
-    let order = "component {\n  function save(any o) { return o; }\n}\n";
-    let owner = file.rsplit('/').next().unwrap().strip_suffix(".cfc").unwrap();
-    let from = node(NodeKind::Method, method, &format!("{owner}::{method}"), file, start, end);
-    let nodes = [component("svc/UserService.cfc", NodeKind::Class, 3), component("svc/OrderService.cfc", NodeKind::Class, 3), component(file, NodeKind::Class, text.lines().count() as u32), node(NodeKind::Method, "save", "UserService::save", "svc/UserService.cfc", 2, 2), node(NodeKind::Method, "save", "OrderService::save", "svc/OrderService.cfc", 2, 2), from.clone()];
-    let ctx = project(&[("svc/UserService.cfc", user), ("svc/OrderService.cfc", order), (file, text)], &nodes);
-    resolved_node(&ctx, &from, reference, EdgeKind::Calls, line).map(|n| n.qualified_name)
+// cfml-include.test.ts:157-158
+#[test]
+fn zit_include_targets_file_not_import_node() {
+    let text = "<cfcomponent>\n\t<cffunction name=\"render\">\n\t\t<cfif arguments.full>\n\t\t\t<cfinclude template=\"formlistshared.cfm\" />\n\t\t</cfif>\n\t\t<cfinclude template=\"#variables.view#\">\n\t\t<cfinclude template=\"#variables.dir#/helpers.cfm\">\n\t\t<cfmodule template=\"formlistshared.cfm\">\n\t</cffunction>\n</cfcomponent>\n";
+    let from = node(NodeKind::Method, "render", "report::render", "app/core/report.cfc", 2, 9);
+    let import = node(NodeKind::Import, "formlistshared.cfm", "report::render::formlistshared.cfm", "app/core/report.cfc", 4, 4);
+    let template = node(NodeKind::File, "formlistshared.cfm", "app/core/formlistshared.cfm", "app/core/formlistshared.cfm", 1, 1);
+    let ctx = project(&[("app/core/report.cfc", text), ("app/core/formlistshared.cfm", "<cffunction name=\"checkRightsPartPrepare\"></cffunction>\n")], &[component("app/core/report.cfc", NodeKind::Class, 10), from.clone(), import, template]);
+    assert_eq!(resolved_node(&ctx, &from, "formlistshared.cfm", EdgeKind::Imports, 4).map(|n| (n.kind, n.file_path)), Some((NodeKind::File, "app/core/formlistshared.cfm".into())));
+}
+
+// cfml-include.test.ts:157-159
+#[test]
+fn zit_template_mapped_include_does_not_target_import() {
+    let one = node(NodeKind::File, "one.cfm", "app/one.cfm", "app/one.cfm", 1, 1);
+    let run = node(NodeKind::Method, "run", "runtests::run", "app/core/runtests.cfc", 2, 4);
+    let nodes = [one.clone(), component("app/core/runtests.cfc", NodeKind::Class, 5), run, node(NodeKind::Import, "/mapped/runner.cfm", "/mapped/runner.cfm", "app/one.cfm", 1, 1), node(NodeKind::Import, "/mapped/runner.cfm", "runtests::run::/mapped/runner.cfm", "app/core/runtests.cfc", 3, 3)];
+    let files = [("app/one.cfm", "<cfinclude template=\"/mapped/runner.cfm\">\n"), ("app/core/runtests.cfc", "component {\n\tfunction run() {\n\t\tinclude \"/mapped/runner.cfm\";\n\t}\n}\n")];
+    let ctx = project(&files, &nodes);
+    assert_eq!(resolved_node(&ctx, &one, "/mapped/runner.cfm", EdgeKind::Imports, 1).map(|n| n.qualified_name), None);
 }
 
 // cfml-receiver-inference.test.ts:173
 #[test]
 fn zit_no_call_when_inferred_type_lacks_method() {
-    let text = "component {\n  function go() {\n    var svc = new UserService();\n    return svc.destroyEverything();\n  }\n}\n";
-    assert_eq!(inferred_call("handlers/Wrong.cfc", text, "go", 2, 5, "svc.destroyEverything", 4), None);
+    // The fork's destroyEverything fixture names a method no component declares; the competing method makes this fail on a bad guess.
+    let user = "component {\n  function save(any u) { return u; }\n}\n";
+    let order = "component {\n  function cancel() { return 1; }\n}\n";
+    let text = "component {\n  function go() {\n    var svc = new UserService();\n    return svc.cancel();\n  }\n}\n";
+    let from = node(NodeKind::Method, "go", "Wrong::go", "handlers/Wrong.cfc", 2, 5);
+    let nodes = [component("svc/UserService.cfc", NodeKind::Class, 3), component("svc/OrderService.cfc", NodeKind::Class, 3), component("handlers/Wrong.cfc", NodeKind::Class, 6), node(NodeKind::Method, "save", "UserService::save", "svc/UserService.cfc", 2, 2), node(NodeKind::Method, "cancel", "OrderService::cancel", "svc/OrderService.cfc", 2, 2), from.clone()];
+    let ctx = project(&[("svc/UserService.cfc", user), ("svc/OrderService.cfc", order), ("handlers/Wrong.cfc", text)], &nodes);
+    assert_eq!(resolved_node(&ctx, &from, "svc.cancel", EdgeKind::Calls, 4).map(|n| n.qualified_name), None);
 }
 
 // cfml-tag-calls.test.ts:72

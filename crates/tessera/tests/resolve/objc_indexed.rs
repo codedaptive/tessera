@@ -3,8 +3,10 @@
 //! super and protocol cases add extraction-fed coverage to the hand-made-node resolver tests.
 //!
 //! Not ported: Objective-C typed receiver resolution (the fork's `objcMemberReceiverType` and `objcReceiverReaches`),
-//! which is a resolver gap documented in docs/lanes/resolve.md:432. Extraction-only checks belong to extract;
-//! forward Swift selector builders have no resolver caller. Explore output and incremental sync cross lanes.
+//! which is a resolver gap documented in docs/lanes/resolve.md:432. Member-type resolver gaps remain in
+//! objc-member-type-refs.test.ts:101 (type-only candidate filter), :123 (header over another source's class), and
+//! :186 (own header over categories). Extraction-only checks belong to extract; forward Swift selector builders have
+//! no resolver caller. Explore output and incremental sync cross lanes.
 
 use ::shared::{EdgeKind, NodeKind};
 use crate::support::synth_index::SynthIndex;
@@ -28,6 +30,27 @@ fn zit_member_types_and_alias_reach_their_declarations() {
     let alias = index.node("Server", NodeKind::TypeAlias);
     let edges = index.store().edges_out(&alias.id, &[EdgeKind::References]).unwrap();
     assert_eq!(index.pairs(&edges), [("Server.h:13".into(), "Server.h:2".into())]);
+}
+
+// objc-member-type-refs.test.ts:123-142. The NSString target at :141 is left out: ranking the header over the
+// other source's implementation is a resolver gap.
+#[test]
+fn zit_member_type_defined_in_a_source_file_stays_in_that_file() {
+    let index = SynthIndex::new(&[
+        ("Types.h", TYPES),
+        ("One.m", "#import \"Types.h\"\nstruct local { int a; };\nstruct mine { struct local *l; };\n@implementation NSString\n@end\n"),
+        ("Two.m", "#import \"Types.h\"\nstruct other { struct local *l; NSString *s; };\n"),
+    ], false);
+    let mine = index.node("mine", NodeKind::Struct);
+    let other = index.node("other", NodeKind::Struct);
+    let mine_edges = index.store().edges_out(&mine.id, &[EdgeKind::References]).unwrap();
+    assert_eq!(index.pairs(&mine_edges), [("One.m:3".into(), "One.m:2".into())]);
+    let other_edges = index.store().edges_out(&other.id, &[EdgeKind::References]).unwrap();
+    let local_targets: Vec<String> = other_edges.iter().filter_map(|edge| {
+        let node = index.store().node_by_id(&edge.target).unwrap().unwrap();
+        (node.name == "local").then_some(node.file_path)
+    }).collect();
+    assert_eq!(local_targets, Vec::<String>::new());
 }
 
 // objc-super-send.test.ts:79-83; unlike the modelled test this indexes the actual source.
