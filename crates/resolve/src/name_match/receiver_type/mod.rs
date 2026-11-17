@@ -65,6 +65,8 @@ mod member_type_through_hierarchy_tests;
 #[cfg(test)]
 mod normalize_inferred_type_name_tests;
 #[cfg(test)]
+mod python_receiver_call_tests;
+#[cfg(test)]
 mod python_receiver_matcher_tests;
 #[cfg(test)]
 mod rust_receiver_matcher_tests;
