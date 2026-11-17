@@ -14,9 +14,10 @@ use crate::database::base::upsert_changes_content::upsert_changes_content;
 /// Every row method, including those the Kit gives defaults for, calls the inner rows' own, so the SQLite store's
 /// versions of them run. The three `*_as_of` reads keep the Kit's defaults: their `AsOfCoordinate` parameter comes
 /// from `substrate-types`, which the store does not depend on, and those defaults call `query`, `query_projected`
-/// and `query_skip_corrupt` here, which go to the inner rows. The row-level transaction methods keep the Kit's
-/// no-op defaults: the store's writes run inside `Storage::transaction` (`in_transaction`), never a transaction
-/// opened through these rows. A write is noted (`ChangeCountingRows::note`) only after the inner write succeeded.
+/// and `query_skip_corrupt` here, which go to the inner rows. This impl has no row-level transaction methods of its
+/// own (a Kit may have none, or give them no-op defaults): the store's writes run inside `Storage::transaction`
+/// (`in_transaction`), never a transaction opened through these rows. A write is noted (`ChangeCountingRows::note`)
+/// only after the inner write succeeded.
 impl RowStore for ChangeCountingRows<'_> {
     fn insert(&self, table: &str, values: BTreeMap<String, TypedValue>) -> StorageResult<RowHandle> {
         let handle = self.inner.insert(table, values)?;

@@ -18,10 +18,10 @@ impl Store {
     /// when the work changed index content, the content revision moves on too (`bump_counter` on
     /// `CONTENT_REVISION_KEY`, read by `Store::content_revision`). An error from `work` or either bump rolls all of
     /// it back, and a failed `COMMIT` leaves both counters where they were. After a failed `COMMIT` the connection
-    /// is replaced (`Store::reconnect`), which closes the transaction PersistenceKit leaves open, so the next write
+    /// is replaced (`Store::reconnect`), which closes a transaction PersistenceKit v1.1.0 leaves open, so the next write
     /// starts clean; the commit's error is returned either way. A reconnect that fails is not reported here. If the
-    /// new connection could not be made, the store keeps the old one with its transaction open: the next write
-    /// fails, and reads through the writer see that transaction's rows.
+    /// new connection could not be made, the store keeps the old one, and where the Kit left its transaction
+    /// open (v1.1.0) the next write fails and reads through the writer see that transaction's rows.
     pub(in crate::database) fn write_transaction<T>(
         &self,
         work: impl FnOnce(&dyn RowStore) -> Result<T, StoreError>,

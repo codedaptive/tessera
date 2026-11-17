@@ -9,8 +9,9 @@ use crate::database::base::store_error::StoreError;
 /// write inside the transaction. `work`'s value is returned once the transaction commits. An error from `work`
 /// rolls everything back and is returned unchanged. A transaction that fails before `work` runs is returned as
 /// `StoreError::Kit`. A failed `COMMIT` calls `on_failed_commit` and is returned as `StoreError::Kit`: PersistenceKit
-/// can leave SQLite's transaction open after a failed `COMMIT` with nothing in the Kit able to roll it back (issue 4
-/// in `docs/MOOT-KIT-ISSUES.md`), so the caller closes the connection (`Store::write_transaction`).
+/// v1.1.0 leaves SQLite's transaction open after a failed `COMMIT` with nothing in the Kit able to roll it back
+/// (issue 4 in `docs/MOOT-KIT-ISSUES.md`; a later Kit rolls it back itself), so the caller closes the connection
+/// either way (`Store::write_transaction`).
 pub(in crate::database) fn in_transaction<T>(
     storage: &dyn Storage,
     work: impl FnOnce() -> Result<T, StoreError>,

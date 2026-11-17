@@ -14,12 +14,12 @@ use crate::schema::store_schema;
 impl Store {
     /// Open a new connection to the file, with the same busy timeout, put it in place of the current one and close
     /// the current one. Closing a SQLite connection rolls back any transaction still open on it and frees the write
-    /// lock. This is how the store gets out of a transaction PersistenceKit left open after a failed `COMMIT`
-    /// (issue 4 in `docs/MOOT-KIT-ISSUES.md`): the Kit's own rollback does nothing once its depth is 0.
+    /// lock. This is how the store gets out of a transaction PersistenceKit v1.1.0 left open after a failed `COMMIT`
+    /// (issue 4 in `docs/MOOT-KIT-ISSUES.md`): that Kit's own rollback does nothing once its depth is 0.
     ///
     /// The old connection closes only when every handle from `Store::storage` and `Store::rows` is dropped, so the
-    /// caller drops its own first. The Kit's `open` runs on the new connection after the old one is gone: it writes, and would otherwise
-    /// wait for the lock the old connection's transaction holds.
+    /// caller drops its own first. The Kit's `open` runs on the new connection after the old one is gone: it writes, and
+    /// would otherwise wait for the lock an open transaction on the old connection holds.
     pub(in crate::database) fn reconnect(&self) -> Result<(), StoreError> {
         // S-16: memo ownership follows this Store's current connection, never a replacement.
         *self
