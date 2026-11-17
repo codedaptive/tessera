@@ -1,0 +1,6 @@
+{
+  "API/Base/UserDataBase.vb": "Namespace API.Base\n    Friend MustInherit Class UserDataBase\n        Public Overrides Function ToString() As String\n            Return \"user\"\n        End Function\n        Protected Sub Refresh()\n        End Sub\n    End Class\nEnd Namespace\n",
+  "API/Instagram/MediaItem.vb": "Namespace API.Instagram\n    Friend Class MediaItem\n        Public Overrides Function ToString() As String\n            Return \"media\"\n        End Function\n        Friend Sub Refresh()\n        End Sub\n    End Class\nEnd Namespace\n",
+  "API/Instagram/UserData.vb": "Namespace API.Instagram\n    Friend Class UserData : Inherits API.Base.UserDataBase\n        Friend Sub SetTagsLimit()\n            Dim aStr$ = $\"Enter the number of posts from user {ToString()}\"\n            Me.Refresh()\n            Log(aStr)\n        End Sub\n        Private Class Counter\n            Friend Sub Tick()\n                Report()\n            End Sub\n        End Class\n        Private Shared Sub Report()\n        End Sub\n    End Class\nEnd Namespace\n",
+  "Tools/Logger.vb": "Public Module Logger\n    Public Sub Log(ByVal Text As String)\n    End Sub\nEnd Module\n"
+}

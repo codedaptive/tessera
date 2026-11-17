@@ -7,6 +7,7 @@ use regex::Regex;
 use super::rust_module::RustModule;
 use super::rust_nearest_root_module::rust_nearest_root_module;
 use super::rust_parent_dir::rust_parent_dir;
+use super::rust_path_claim::rust_path_claim;
 use crate::rust::cargo::{rust_crate_dir_of, rust_crate_graph_of};
 use crate::rust::RustCx;
 
@@ -24,10 +25,25 @@ fn root(file: &str) -> RustModule {
 /// for a file outside `src/`, the nearest existing lib or bin root its manifest places there (ripgrep's `[[bin]] path =
 /// "crates/core/main.rs"`); else `src/main.rs` for that file or when there is no `src/lib.rs`, and `src/lib.rs`
 /// otherwise, with the other root as `alt` when both exist; in no crate the manifests name, the nearest `lib.rs` or
-/// `main.rs` above it. `None` when no single root is
-/// the file's: a `tests/support/` module serves every test that declares it. Unlike the fork, this does not check
-/// `#[path]` claims when choosing a crate root.
+/// `main.rs` above it. `None` when no single root is the file's: a `tests/support/` module serves every test that
+/// declares it. A file one `#[path]` loads is in the crate of the file that declares it (name-matcher.ts:10331-10341).
 pub(crate) fn rust_crate_root_module(file_path: &str, cx: RustCx) -> Option<RustModule> {
+    claimed_root(file_path, cx, 0)
+}
+
+/// How many `#[path]` claims the walk to a crate root follows, as the fork does.
+const MAX_CLAIMS: usize = 8;
+
+/// The crate root of the file that claims `file_path`, `depth` claims into the walk; its own when none does.
+fn claimed_root(file_path: &str, cx: RustCx, depth: usize) -> Option<RustModule> {
+    match rust_path_claim(file_path, cx).filter(|_| depth < MAX_CLAIMS) {
+        Some(claim) => claimed_root(&claim.file, cx, depth + 1),
+        None => own_root(file_path, cx),
+    }
+}
+
+/// The crate root the manifests and the file layout give `file_path`.
+fn own_root(file_path: &str, cx: RustCx) -> Option<RustModule> {
     let graph = rust_crate_graph_of(cx);
     let Some(dir) = rust_crate_dir_of(file_path, &graph) else {
         return rust_nearest_root_module(file_path, cx);

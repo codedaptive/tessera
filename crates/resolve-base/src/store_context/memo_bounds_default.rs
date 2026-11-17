@@ -8,8 +8,9 @@ const LIMIT: usize = 5_000;
 impl Default for MemoBounds {
     /// The fork's `ReferenceResolver` cache sizes: 5,000 per key cache; the file text a fifth of that (at least 64),
     /// being heavier; ids four times that (at least 20,000), since every resolved reference re-reads its target a
-    /// few times; the supertype memos 50,000, the size at which the fork clears its own. The fork's existence-probe
-    /// memo has no bound; here it is a key cache like the others.
+    /// few times; the supertype memos 50,000, the size at which the fork clears its own. The fork clears its
+    /// existence-probe memo at 200,000 entries (`src/resolution/index.ts`:1046); here it is a key cache like the
+    /// others.
     fn default() -> Self {
         MemoBounds {
             nodes_by_name: LIMIT,

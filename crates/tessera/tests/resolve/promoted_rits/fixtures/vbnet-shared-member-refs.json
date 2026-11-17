@@ -1,0 +1,15 @@
+{
+  "AppSession.vb": "Public Class AppSession\n    Public Shared SessionId As Guid = Guid.NewGuid()\n    Public Shared Property CurrentUser As String\n    Public Shared Items As New List(Of String)\n    Public Shared Function GetGreeting() As String\n        Return \"Hello \" & CurrentUser\n    End Function\n    Public Shared Sub OnTick(ByVal sender As Object, ByVal e As EventArgs)\n    End Sub\n    Public Shared Function Describe() As String\n        Return AppSession.CurrentUser\n    End Function\nEnd Class\n",
+  "Consumer.vb": "Public Class Consumer\n    Public Sub Run()\n        Dim id As Guid = AppSession.SessionId\n        AppSession.CurrentUser = \"demo\"\n        Console.WriteLine(AppSession.GetGreeting())\n    End Sub\nEnd Class\n",
+  "Consumer2.vb": "Public Class Consumer2\n    Public Function Describe() As String\n        Return AppSession.CurrentUser & AppSession.SessionId.ToString()\n    End Function\nEnd Class\n",
+  "OtherSession.vb": "Public Class OtherSession\n    Public Shared SessionId As Guid = Guid.NewGuid()\n    Public Property Size As Integer\nEnd Class\n",
+  "Size.vb": "Public Class Size\nEnd Class\n",
+  "Logger.vb": "Public Module Logger\n    Public Level As Integer\nEnd Module\n",
+  "Mode.vb": "Public Enum Mode\n    Fast\n    Slow\nEnd Enum\n",
+  "Form1.vb": "Public Class Form1\n    Private Panel1 As Panel\n    Public Sub Setup()\n        Logger.Level = 3\n        Dim a = Panel1.Size\n        Me.Panel1.Size = New System.Drawing.Size(1, 2)\n        Dim speed = Mode.Fast\n        Dim greeting = AppSession.GetGreeting\n        AddHandler Timer1.Tick, AddressOf AppSession.OnTick\n        Dim first = AppSession.Items(0)\n        Dim empty = String.Empty\n    End Sub\n    Public Sub Shadowed(ByVal appSession As OtherSession)\n        Dim id = AppSession.SessionId\n    End Sub\nEnd Class\n",
+  "Sites/Reddit/SiteSettings.vb": "Namespace API.Reddit\n    Friend Class SiteSettings\n        Friend Const Header As String = \"r\"\n    End Class\n    Friend Class UserData\n        Friend Function Key() As String\n            Return SiteSettings.Header\n        End Function\n    End Class\nEnd Namespace\n",
+  "Sites/Twitter/SiteSettings.vb": "Namespace API.Twitter\n    Friend Class SiteSettings\n        Friend Const Header As String = \"t\"\n    End Class\n    Friend Class UserData\n        Friend Function Key() As String\n            Return SiteSettings.Header\n        End Function\n    End Class\nEnd Namespace\n",
+  "Sites/Facebook/UserData.vb": "Imports RS = API.Reddit.SiteSettings\nNamespace API.Facebook\n    Friend Class UserData\n        Friend Function Key() As String\n            Return RS.Header\n        End Function\n    End Class\nEnd Namespace\n",
+  "Settings.vb": "Public Class Settings\n    Public Property Theme As String\nEnd Class\n",
+  "Window.vb": "Public Class Window\n    Public Property Settings As Settings\n    Public Property Title As String = AppSession.CurrentUser\n    Public Function CurrentTheme() As String\n        Return Settings.Theme\n    End Function\nEnd Class\n"
+}

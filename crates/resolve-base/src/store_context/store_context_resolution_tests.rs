@@ -100,6 +100,63 @@ fn file_reads_come_from_the_root_on_disk() {
     assert!(ctx.list_directories("nowhere").is_empty());
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_lexical_root_rejects_existing_parent_file() {
+        let t = TempStore::new("lexical-parent");
+        std::fs::write(t.root().parent().unwrap().join("outside.ts"), "outside").unwrap();
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(!ctx.file_exists("../outside.ts"));
+    }
+
+    #[test]
+    fn zit_lexical_root_collapses_missing_intermediate_directory() {
+        let t = TempStore::new("lexical-collapse");
+        t.write("src/a.ts", "a");
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(ctx.file_exists("missing/../src/a.ts"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn zit_lexical_root_follows_in_root_symlink_outside() {
+        let t = TempStore::new("lexical-symlink");
+        let outside = t.root().parent().unwrap().join("outside.ts");
+        std::fs::write(&outside, "outside").unwrap();
+        std::os::unix::fs::symlink(outside, t.root().join("link.ts")).unwrap();
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(ctx.file_exists("link.ts"));
+    }
+
+    #[test]
+    fn zit_lexical_root_rejects_absolute_sibling_prefix() {
+        let t = TempStore::new("lexical-sibling");
+        let sibling = t.root().parent().unwrap().join("root2");
+        std::fs::create_dir(&sibling).unwrap();
+        std::fs::write(sibling.join("x.ts"), "outside").unwrap();
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(!ctx.file_exists(sibling.join("x.ts").to_str().unwrap()));
+    }
+
+    #[test]
+    fn zit_lexical_root_directory_is_not_a_file() {
+        let t = TempStore::new("lexical-directory");
+        std::fs::create_dir(t.root().join("src")).unwrap();
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(!ctx.file_exists("src"));
+    }
+
+    #[test]
+    fn zit_lexical_root_read_file_remains_unguarded() {
+        let t = TempStore::new("lexical-read");
+        std::fs::write(t.root().parent().unwrap().join("outside.ts"), "outside content").unwrap();
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert_eq!(ctx.read_file("../outside.ts").as_deref(), Some("outside content"));
+    }
+}
+
 #[test]
 fn project_root_is_the_root_the_context_was_given() {
     let t = TempStore::new("store-context-root");
