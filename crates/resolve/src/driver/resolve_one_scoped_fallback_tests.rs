@@ -17,6 +17,7 @@ use ::resolve_base::context::ResolutionContext;
 use crate::name_match::gate_language_match;
 use crate::name_match::match_reference;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::test_support::declared;
 use ::resolve_base::test_support::node;
@@ -239,7 +240,7 @@ fn u3_a_script_chain_keeps_the_answer_of_its_own_matcher() {
         2,
     );
     let direct = gate_language_match(
-        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default()),
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()),
         &r,
         &ctx,
     );

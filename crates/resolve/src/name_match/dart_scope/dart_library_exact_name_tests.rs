@@ -2,6 +2,7 @@
 
 use crate::name_match::{match_by_exact_name, ExactNameMemo};
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, Node, NodeKind, Visibility};
@@ -26,7 +27,7 @@ fn target(
     let source = files.iter().find(|(path, _)| *path == file).unwrap().1;
     let mut r = uref("caller", name, kind.into(), file, language, line);
     r.column = u32::try_from(source.lines().nth(usize::try_from(line - 1).unwrap()).unwrap().find(name).unwrap()).unwrap();
-    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default())
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| m.target_node_id)
 }
 

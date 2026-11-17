@@ -3,6 +3,7 @@
 use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, Node, NodeKind};
@@ -20,7 +21,7 @@ fn method(owner: &str, name: &str) -> Node {
 
 fn target(ctx: &MemoryContext, name: &str, kind: EdgeKind, language: Language) -> Option<String> {
     let r = uref("caller", name, kind.into(), "FooTest.java", language, 5);
-    match_by_exact_name(&r, ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id)
+    match_by_exact_name(&r, ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 fn project(source: &str, nodes: Vec<Node>) -> MemoryContext {

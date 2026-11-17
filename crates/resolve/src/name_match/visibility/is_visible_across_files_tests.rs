@@ -20,6 +20,43 @@ fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
     uref("caller", name, EdgeKind::Calls.into(), file, language, 3)
 }
 
+#[test]
+fn zut_go_route_package_gate_rejects_unexported_function_in_another_directory() {
+    // Fork name-matcher.ts:4141.
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("mux_test.go", "package chi\nfunc testHandler() {}\n");
+    ctx.add_file("middleware/value_test.go", "package middleware\nfunc use() { testHandler() }\n");
+    let target = decl(NodeKind::Function, "testHandler", "mux_test.go", Language::Go);
+    assert!(!is_visible_across_files(
+        &target, &call("testHandler", "middleware/value_test.go", Language::Go), &ctx
+    ));
+}
+
+mod integration {
+    use super::*;
+    use crate::driver::ReferenceResolver;
+
+    #[test]
+    fn zit_go_route_package_gate_resolver_rejects_unexported_but_keeps_exported() {
+        // Fork name-matcher.ts:4141, reached through the resolver.
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("mux_test.go", "package chi\nfunc testHandler() {}\nfunc TestHandler() {}\n");
+        ctx.add_file("middleware/value_test.go", "package middleware\nfunc use() { testHandler(); TestHandler() }\n");
+        ctx.add_node(decl(NodeKind::Function, "testHandler", "mux_test.go", Language::Go));
+        ctx.add_node(decl(NodeKind::Function, "TestHandler", "mux_test.go", Language::Go));
+        ctx.add_node(decl(NodeKind::Function, "caller", "middleware/value_test.go", Language::Go));
+        let resolver = ReferenceResolver::new(&ctx);
+        let mut lower = call("testHandler", "middleware/value_test.go", Language::Go);
+        lower.line = 2;
+        lower.column = 13;
+        let mut upper = call("TestHandler", "middleware/value_test.go", Language::Go);
+        upper.line = 2;
+        upper.column = 28;
+        assert_eq!(resolver.resolve_one(&lower).map(|r| r.target_node_id), None);
+        assert_eq!(resolver.resolve_one(&upper).map(|r| r.target_node_id).as_deref(), Some("TestHandler"));
+    }
+}
+
 fn private(mut n: Node) -> Node {
     n.visibility = Some(Visibility::Private);
     n
