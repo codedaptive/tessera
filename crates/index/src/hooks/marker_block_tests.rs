@@ -1,4 +1,5 @@
-use super::marker_block::{marker_block, marker_block_with};
+use super::marker_block::marker_block;
+use super::marker_block_with::marker_block_with;
 use ::shared::{PROGRAM_NAME, UNATTENDED_PROGRAM_NAME};
 
 #[test]
@@ -21,17 +22,6 @@ fn run_later_commands_name_the_unattended_program_and_the_hint_names_the_program
     assert!(block.contains(&format!("remove with `{PROGRAM_NAME} uninit`")), "{block}");
     let commands: Vec<&str> = block.lines().filter(|line| !line.starts_with("# >>>") && !line.starts_with("# <<<")).collect();
     assert!(commands.iter().all(|line| !line.contains("codegraph sync") && !line.contains("codegraph uninit")), "{block}");
-}
-
-#[test]
-fn marker_block_contract_custom_run_later_name_is_used_only_in_both_commands() {
-    let block = marker_block_with("/r", "unattended-x");
-    let lines: Vec<&str> = block.lines().collect();
-    assert!(lines.contains(&"if command -v unattended-x >/dev/null 2>&1; then"));
-    assert!(lines.contains(&"  ( unattended-x sync '/r' >/dev/null 2>&1 & ) >/dev/null 2>&1"));
-    assert!(lines.iter().any(|line| line.contains(&format!("remove with `{PROGRAM_NAME} uninit`"))));
-    assert_eq!(lines.iter().filter(|line| line.contains("unattended-x")).count(), 2);
-    assert_eq!(lines.len(), 9);
 }
 
 #[test]
