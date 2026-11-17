@@ -445,8 +445,10 @@ to both products, it brings its guards.
 Deliberate divergences: path handling is project-relative strings (no `path` module; the one absolute path is `project_root`, read only to
 make a compilation database's include directories project-relative); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; Go's export and package check is ported
-(`is_go_name_visible`, on the settled target, fork :4251, and in the exact-name candidate pick, fork :14667-14670); the other
-per-language scope rules (`isVisibleAcrossFiles`' Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
+(`is_go_name_visible`, on the settled target, fork :4251, and in the exact-name candidate pick, fork :14667-14670); Rust's private-item
+clause is ported (`is_visible_target_with_rust`, fork :4252-4260; `rust_file_under` follows `#[path]` claims, :4259),
+except that its trait-method typed-receiver condition (:4256-4258) is answered by Tessera's own typed-mark check; the
+other per-language scope rules (`isVisibleAcrossFiles`' Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
 `function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
