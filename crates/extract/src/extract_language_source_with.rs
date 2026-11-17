@@ -13,7 +13,8 @@ use ::shared::{ExtractionResult, Language};
 ///
 /// Cancel: a set `cancel` gives `Err(KernelError::Cancelled)`. It is checked before anything runs, after the kernel
 /// returns (whatever it returned, so no walker fallback runs after a cancel), and inside the grammar walker
-/// (`extract_tree_sitter_with`) for the fallback, COBOL, Erlang, Nix, Pascal source, Solidity, Terraform and VB.NET.
+/// (`extract_tree_sitter_with`) for the fallback, COBOL, Erlang, Nix, Objective-C, Pascal source, Solidity, Terraform,
+/// VB.NET and CFQuery.
 /// The kernel's own parse is not stoppable, so a kernel-language file stops at the next of these points.
 ///
 /// This entry does not append framework contributions. Sync's `extract_from_source` owns that step;
