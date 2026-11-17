@@ -386,9 +386,13 @@ to both products, it brings its guards.
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
   `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
   does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
-- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); six passes are ported,
-  in the fork's merge order (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges,
-  svelteKitPageEdges and svelteKitLinkEdges (the three svelteKit passes are FO-17); the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
+- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts). The Go pre-pass
+  goMethodContains (:1506, wired :5557) runs first and its edges are staged into `StagedSynthesisGraph` (the fork's
+  `SynthesisStage`, db/synthesis-stage.ts:20-41), so the passes after it read them; the view hides stored synthesized
+  edges, so a rerun sees what a cold build sees. Six registry passes follow, in the fork's merge order
+  (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges, svelteKitPageEdges and
+  svelteKitLinkEdges (the three svelteKit passes are FO-17); the pre-pass's edges sit outside their dedup and mock
+  filter (:5692-5708). goImplementsEdges (:1132) and the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
   stored synthesized edges and synthesis inputs in one `Store::replace_synthesized_edges` (a read error returns before
   any write). `refresh_synthesis` is the fork's `refreshSynthesis` (resolution/index.ts:3310-3325) with the fork caller's
   `synthesis_pending` gate folded in (src/index.ts:1939, :1949, `runDeferredSynthesis`), and no interval hold (`CODEGRAPH_SYNTH_MIN_INTERVAL_MS` unset is 0; a hold would be the caller's scheduling).
