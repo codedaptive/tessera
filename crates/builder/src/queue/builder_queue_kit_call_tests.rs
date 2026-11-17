@@ -1,3 +1,6 @@
+use std::sync::Arc;
+
+use persistence_kit::{IsolationLevel, StorageError};
 use queuekit::{PersistenceKitBackend, QueueError, QueueKit};
 
 use super::connect_queue_file::connect_queue_file;
@@ -5,23 +8,24 @@ use super::queue_test_support::open_queue;
 use super::{BuilderQueueError, JobKind, BUILDER_QUEUE_FILENAME};
 
 #[test]
-fn a_failed_call_replaces_a_connection_left_inside_a_transaction() {
+fn a_failed_call_lets_go_of_a_connection_inside_a_transaction() {
     let (dir, _clock, mut queue) = open_queue("kit-call");
     let path = dir.join(BUILDER_QUEUE_FILENAME);
-    // The state PersistenceKit leaves after a failed COMMIT: a transaction open on the queue's connection.
+    // The queue's connection is in an open transaction, as PersistenceKit can leave it after a failed COMMIT.
     let stuck = connect_queue_file(&path).unwrap();
     queue.kit = QueueKit::new(PersistenceKitBackend::new(stuck.clone()));
-    stuck.row_store().begin_transaction().unwrap();
+    let mut call_error = None;
+    let result = stuck.transaction(IsolationLevel::Serializable, &mut |_| {
+        call_error = Some(queue.kit_call(|_| Err::<(), _>(QueueError::WriteFailed("commit".into()))).unwrap_err());
+        assert_eq!(Arc::strong_count(&stuck), 1);
+        Err(StorageError::TransactionConflict { detail: "rollback sentinel".into() })
+    });
+    assert_eq!(result, Err(StorageError::TransactionConflict { detail: "rollback sentinel".into() }));
+    assert_eq!(call_error, Some(BuilderQueueError::Kit("WriteFailed(\"commit\")".into())));
     drop(stuck);
 
-    let err = queue.kit_call(|_| Err::<(), _>(QueueError::WriteFailed("commit".into()))).unwrap_err();
-    assert_eq!(err, BuilderQueueError::Kit("WriteFailed(\"commit\")".into()));
-
-    // The stuck connection is closed, so its transaction and the write lock are gone.
-    let other = connect_queue_file(&path).unwrap();
-    other.row_store().begin_transaction().unwrap();
-    other.row_store().commit_transaction().unwrap();
-    drop(other);
+    // The Kit promises to release the write lock when the connection closes (MOOT-KIT-ISSUES item 4).
+    // This closure API cannot test that promise: the transaction ends when the block returns.
     let id = queue.enqueue(JobKind::Sync, "/r", &[]).unwrap();
     assert_eq!(queue.lease().map(|job| job.id), Some(id));
 }
