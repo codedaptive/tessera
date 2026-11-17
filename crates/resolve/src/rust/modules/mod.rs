@@ -6,10 +6,13 @@
 mod is_rust_item_visible_from;
 mod is_rust_module_item_kind;
 mod is_rust_target_root;
+mod rust_attributes_before;
 mod rust_crate_root_module;
 mod rust_declared_items;
 mod rust_enum_variants;
 mod rust_file_module;
+mod rust_file_under;
+mod rust_files_in;
 mod rust_glob_covers;
 mod rust_glob_items;
 mod rust_glob_scope;
@@ -25,7 +28,13 @@ mod rust_module_within;
 mod rust_nearest_root_module;
 mod rust_node_offset;
 mod rust_parent_dir;
+mod rust_path_claim;
+mod rust_path_decl;
+mod rust_path_decls_in;
+mod rust_path_loaders;
+mod rust_path_loads;
 mod rust_paths_items;
+mod rust_placed_by_name;
 mod rust_ref_offset;
 mod rust_submodule;
 mod rust_super_module;
@@ -46,6 +55,7 @@ pub(crate) use rust_module_at::rust_module_at;
 pub(crate) use rust_module_dir::rust_module_dir;
 pub(crate) use rust_module_name::rust_module_name;
 pub(crate) use rust_node_offset::rust_node_offset;
+pub(crate) use rust_path_decl::RustPathDecl;
 pub(crate) use rust_ref_offset::rust_ref_offset;
 pub(crate) use rust_submodule::rust_submodule;
 pub(crate) use rust_use_items_at::rust_use_items_at;
@@ -66,6 +76,8 @@ mod rust_declared_items_tests;
 mod rust_enum_variants_tests;
 #[cfg(test)]
 mod rust_file_module_tests;
+#[cfg(test)]
+mod rust_file_under_tests;
 #[cfg(test)]
 mod rust_glob_covers_tests;
 #[cfg(test)]
@@ -94,6 +106,22 @@ mod rust_nearest_root_module_tests;
 mod rust_node_offset_tests;
 #[cfg(test)]
 mod rust_parent_dir_tests;
+#[cfg(test)]
+mod rust_path_decl_tests;
+#[cfg(test)]
+mod rust_path_decls_in_tests;
+#[cfg(test)]
+mod rust_attributes_before_tests;
+#[cfg(test)]
+mod rust_files_in_tests;
+#[cfg(test)]
+mod rust_placed_by_name_tests;
+#[cfg(test)]
+mod rust_path_loads_tests;
+#[cfg(test)]
+mod rust_path_loaders_tests;
+#[cfg(test)]
+mod rust_path_claim_tests;
 #[cfg(test)]
 mod rust_paths_items_tests;
 #[cfg(test)]

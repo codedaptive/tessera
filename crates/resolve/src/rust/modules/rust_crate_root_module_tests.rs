@@ -4,6 +4,22 @@ use ::resolve_base::context::MemoryContext;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
 
+// fork 4fdda779 name-matcher.ts:10331-10341
+#[test]
+fn zut_r18_claims_choose_the_declaring_targets_crate_root_recursively() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Cargo.toml", "[package]\nname = \"app\"\n");
+    ctx.add_file("src/lib.rs", "");
+    ctx.add_file("tests/t.rs", "#[path = \"../src/helper_impl.rs\"] mod helper;");
+    ctx.add_file("src/helper_impl.rs", "#[path = \"nested/leaf.rs\"] mod leaf;");
+    ctx.add_file("src/nested/leaf.rs", "");
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let root = Some(RustModule { file: "tests/t.rs".into(), dir: "tests".into(), block: None, root: true, alt: None });
+    assert_eq!(rust_crate_root_module("src/helper_impl.rs", cx), root);
+    assert_eq!(rust_crate_root_module("src/nested/leaf.rs", cx), root);
+}
+
 fn project() -> MemoryContext {
     let mut ctx = MemoryContext::default();
     for path in ["src/lib.rs", "src/main.rs", "src/a.rs", "tests/t.rs", "tests/support/mod.rs", "src/bin/tool/main.rs", "src/bin/tool/x.rs"] {
