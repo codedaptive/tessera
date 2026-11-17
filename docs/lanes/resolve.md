@@ -429,7 +429,9 @@ indexed-property readings (:24736-24749) and the import pin (:24793-24817), so a
 answers, except that a type imported from a bare package specifier is no evidence);
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
-are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`) and `matchDottedCallChain`'s
+are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`; resolve-objc-typed-receivers), its
+member-type filter and ranking (name-matcher.ts:2738-2759, 14584, 14693; resolve-objc-member-type-filter) and
+`matchDottedCallChain`'s
 Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain reader `matchDartChainLink`
 (name-matcher.ts:5382-6352) and `isDartLocallyBound` (dart-local-scope.ts:85-88) are not ported (FO-9d); the Swift and Objective-C site readers keep no per-context memo
 (the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
@@ -458,7 +460,9 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    typed-receiver parts remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
-   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
+   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
+inferred call, and the tag calls and implements; dotted and relative component paths, createObject, several include
+paths, receiver inference and call-scope filtering are not ported: resolve-cfml-components, resolve-cfml-includes-receivers), Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
    (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; Express and Go route extraction, FO-18, done, their `resolve` and Express's
    `postExtract` not ported yet; `resolve-frameworks-rust-cargo`
