@@ -1,7 +1,8 @@
 //! Python-specific resolution: class members, `self`/`cls` member function references, pytest fixtures, a file read
 //! at module scope (module globals and the modules it imports from outside the project), and the driver's built-in
-//! filter for dotted calls.
+//! filter for dotted calls, and the type an attribute of a class holds for a call through it (`self.h.execute()`).
 
+pub(crate) mod attr_call;
 pub(crate) mod builtins;
 pub(crate) mod class_members;
 pub(crate) mod fixtures;

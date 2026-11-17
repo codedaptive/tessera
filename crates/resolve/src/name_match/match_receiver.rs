@@ -3,7 +3,7 @@
 use super::is_browser_host_global::is_browser_host_global;
 use super::match_class_method::match_class_method;
 use super::method_call::{match_method_call, split_method_ref, typed_receiver_call};
-use super::receiver_type::python_receiver_call;
+use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ResolvedRef;
@@ -23,9 +23,10 @@ use ::shared::ReferenceKind;
 /// decides as the typed-receiver step does; else a pytest fixture's class (:24639), a receiver naming an outside
 /// module (no edge, :24648) and a module-level instance of the file
 /// (:24653-24656, an edge only when it reaches one node); otherwise `match_class_method`. A receiver with a `.` of
-/// its own is not inferred locally (fork `pythonAttrReceiver`, :24503). Until FO-6e-2 lands, Python attribute calls
-/// (`self.h.execute`, fork `matchPythonAttrCall` :28781) are not ported; they keep `match_class_method`. Other
-/// languages take `match_class_method`.
+/// its own is not inferred locally (fork `pythonAttrReceiver`, :24503-24504): a call the driver drops as built-in
+/// (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to `match_class_method`; else the
+/// attribute's type decides (`match_python_attr_call`, the fork's branch :24985-25001), an edge or no edge, and a
+/// call it leaves open goes on to `match_class_method`. Other languages take `match_class_method`.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -65,16 +66,25 @@ fn js_typed_receiver(
     typed_receiver_call(receiver, method, r, ctx, swift, None)
 }
 
-/// A Python dotted call's decided answer from `python_receiver_call`, for a receiver that is one name; `None` leaves
-/// the call open.
+/// A Python dotted call's decided answer: from `python_receiver_call` for a receiver that is one name; for one with a
+/// `.` of its own, none when the driver drops the call as built-in (`is_python_built_in_dropped_call`), else what
+/// `match_python_attr_call` decides. `None` leaves the call open.
 fn python_typed_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
 ) -> Option<Option<ResolvedRef>> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
-    if !dotted || receiver.contains('.') {
+    if !dotted {
         return None;
     }
-    python_receiver_call(receiver, method, r, ctx, swift)
+    if !receiver.contains('.') {
+        return python_receiver_call(receiver, method, r, ctx, swift);
+    }
+    if crate::python::builtins::is_python_built_in_dropped_call(r, ctx) {
+        return None;
+    }
+    crate::python::attr_call::match_python_attr_call(receiver, method, r, ctx, &|head| {
+        infer_local_receiver_type(head, r, ctx)
+    })
 }
