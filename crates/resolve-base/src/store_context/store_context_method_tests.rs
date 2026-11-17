@@ -1,4 +1,4 @@
-//! `StoreContext::method`: no unit tests here. Its tests built a `StoreContext` over a real store, which S-174 (1)
-//! makes a repo integration test; their cases are with Nagatha (resolve-base-store-tests-s174: case N1 and
-//! crates/tessera/tests/resolve/store_context_resolution.rs `rit_graph_reads_come_from_the_store`). The file is kept
-//! empty because files are not deleted.
+//! `StoreContext::method`: no unit tests here. Its tests built a `StoreContext` over a real store, which is a repo
+//! integration test's job under S-174 (1); Nagatha writes them (resolve-base-store-tests-s174: case N1). Covered
+//! meanwhile by crates/tessera/tests/resolve/store_context_resolution.rs `rit_graph_reads_come_from_the_store`. The
+//! file stays without tests because files are not deleted.
