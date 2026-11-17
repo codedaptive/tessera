@@ -1,6 +1,8 @@
-//! `HookIndex`: an index the hook opened, for the reads it makes and one vocab heal.
+//! `HookIndex`: an index the hook opened, for the reads it makes (symbols, explore, segment matches) and one vocab heal.
 
 use std::path::Path;
+
+use ::tool_support::project::SegmentMatch;
 
 use super::hook_answer::HookAnswer;
 
@@ -16,6 +18,9 @@ pub(super) trait HookIndex {
     /// `noop-vocab-empty`, for an empty graph, an index lock another writer holds, or a failure to take the lock or
     /// to heal.
     fn heal_segment_vocab(&self) -> bool;
+    /// The index's verified segment matches for the prose `words` (the fork's `getSegmentMatches`): at most 6, the
+    /// fork's default limit; empty when the lookup fails.
+    fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch>;
     /// Close the index; a failure to close changes nothing the hook does.
     fn close(self: Box<Self>);
 }

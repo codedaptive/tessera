@@ -3,7 +3,8 @@ use crate::known_difference::KnownDifference;
 
 /// The rows in `text`: one per line, tab-separated `id`, `handling`, `where`, `difference`, `reason`, `source`.
 /// `handling` is `normalise:<from>=><to>` (`\s` in either literal stands for a space, so a trailing one survives
-/// editors) or `answers:<pattern>,<pattern>...` (`answers:-` for none). Blank lines and `#` comments are skipped.
+/// editors; a leading `\<`, the word-start mark normalise_text reads, is passed through unchanged) or
+/// `answers:<pattern>,<pattern>...` (`answers:-` for none). Blank lines and `#` comments are skipped.
 /// A malformed row is an error naming its line number: a half-written row must never excuse a difference.
 pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String> {
     let mut known = Vec::new();

@@ -1,4 +1,4 @@
-use super::super::gather::ExploreGather;
+use super::super::gather::{is_c_member_type_edge, ExploreGather};
 use super::{compute_graph_relevance, ExploreFileGroup};
 use std::collections::{HashMap, HashSet};
 
@@ -33,9 +33,20 @@ pub(crate) fn compute_explore_file_mass(
         .iter()
         .map(|n| n.id.clone())
         .collect::<Vec<_>>();
+    let flow_edges = g
+        .subgraph
+        .edges
+        .iter()
+        .filter(|e| {
+            !g.subgraph
+                .get(&e.source)
+                .is_some_and(|n| is_c_member_type_edge(n, e.kind))
+        })
+        .cloned()
+        .collect::<Vec<_>>();
     let node_mass = compute_graph_relevance(
         &ids,
-        &g.subgraph.edges,
+        &flow_edges,
         if filtered_seeds.is_empty() {
             &entries
         } else {
