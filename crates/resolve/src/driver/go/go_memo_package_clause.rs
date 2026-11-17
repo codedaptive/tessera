@@ -8,8 +8,9 @@ use super::GoMemo;
 
 impl GoMemo {
     /// The name `file`'s `package` clause gives its package (`::shared::go_package_clause`); `None` for a file that
-    /// cannot be read or has no clause. Read once per file, a `None` included (fork
-    /// `src/resolution/name-matcher.ts:26366-26390`, `goPackageClause`).
+    /// cannot be read or has no clause. Memoised per file, a `None` included, as the fork's `goPackageClause` is
+    /// (`src/resolution/name-matcher.ts:26367-26393`); the clause itself is read by `::shared::go_package_clause`,
+    /// which strips every comment before the clause (the fork's reader skips only whole block-comment lines).
     pub(crate) fn package_clause(&self, ctx: &dyn ResolutionContext, file: &str) -> Option<Rc<str>> {
         if let Some(hit) = self.package_clauses.borrow().get(file) {
             return hit.clone();

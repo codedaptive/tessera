@@ -29,7 +29,7 @@ impl ResolutionContext for CountingContext {
     fn get_unresolved_supertype_names(&self, id: &str) -> Vec<String> { self.memory.get_unresolved_supertype_names(id) }
 }
 
-/// Fork name-matcher.ts:26373-26389: skip build constraints and block comments.
+/// Fork name-matcher.ts:26373-26390: skip build constraints and block comments.
 #[test]
 fn zut_go_route_package_gate_clause_after_comments() {
     let mut ctx = MemoryContext::default();
@@ -37,13 +37,13 @@ fn zut_go_route_package_gate_clause_after_comments() {
     assert_eq!(GoMemo::default().package_clause(&ctx, "a.go").as_deref(), Some("foo"));
 }
 
-/// Fork name-matcher.ts:26373-26389: missing files have no package clause.
+/// Fork name-matcher.ts:26373-26390: missing files have no package clause.
 #[test]
 fn zut_go_route_package_gate_clause_unreadable() {
     assert_eq!(GoMemo::default().package_clause(&MemoryContext::default(), "missing.go"), None);
 }
 
-/// Fork name-matcher.ts:26373-26389: a readable file without a clause has no package name.
+/// Fork name-matcher.ts:26373-26390: a readable file without a clause has no package name.
 #[test]
 fn zut_go_route_package_gate_clause_absent() {
     let mut ctx = MemoryContext::default();

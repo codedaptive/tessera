@@ -1,5 +1,5 @@
-//! Go package and type lookup, what the Go target-kind gate reads from a reference's line and scope, and the Go
-//! qualifier visibility check.
+//! Go package, package-clause and type lookup, what the Go target-kind gate reads from a reference's line and scope,
+//! and the Go qualifier visibility check.
 
 mod find_go_module_for_import;
 mod go_dir_of;
