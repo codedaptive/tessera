@@ -73,12 +73,14 @@ The useful seams are deliberately smaller than the list of implementation files:
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
   root. The CLI uses the crate-internal `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
   `writer.pid` and the identity check to the one selected database file (S-30).
-- `cli_host::{grep_command, blast_command, suspects_command}(args, cwd, glyphs, out, err) -> i32`: the CLI forms of
-  the grep, blast and suspects tools (`crates/cli-host/src/tool_forms/`). Blast and suspects answer through
-  `handle_blast` and `handle_suspects` on an `IndexedProject`; grep calls `grep_index` and the grep formatters,
-  since the CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Blast and suspects open the
-  nearest index at or above `--path` (default the working directory); blast drops a nested git repository its index
-  does not cover. Grep with `--path` opens that root only, with no upward walk; without it, the nearest index at or
+- `cli_host::{grep_command, blast_command, suspects_command}` and `cli_host::tool_forms::orphans_command`, each
+  `(args, cwd, glyphs, out, err) -> i32`: the CLI forms of the grep, blast, suspects and orphans tools
+  (`crates/cli-host/src/tool_forms/`). Blast, suspects and orphans answer through `handle_blast`, `handle_suspects`
+  and `handle_orphans` on an `IndexedProject`; grep calls `grep_index` and the grep formatters, since the CLI's exit
+  codes must tell a bad pattern, a bad scope and zero hits apart. Blast, suspects and orphans open the nearest index
+  at or above `--path` (default the working directory); blast and orphans drop a nested git repository its index
+  does not cover (`open_tool_form_project`). Orphans does not yet refuse a missing `--base` before the index lookup
+  (waits for tools #12646). Grep with `--path` opens that root only, with no upward walk; without it, the nearest index at or
   above the working directory. Arguments are parsed commander-style; failures are one `✗` or `error:` line on
   stderr and exit 1, except that a grep argument error also prints grep's two usage lines after it.
 
@@ -389,7 +391,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
 | Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
-| CLI forms of grep, blast and suspects | `crates/cli-host/src/tool_forms/` |
+| CLI forms of grep, blast, suspects and orphans | `crates/cli-host/src/tool_forms/` |
 
 ## Known differences and open points
 

@@ -64,6 +64,14 @@ mod integration {
     }
 
     #[test]
+    fn rit_orphans_reaches_its_tool_form() {
+        // Before the route, orphans was an unknown command; its tool form answers its own commander help.
+        let (code, out, err) = routed("orphans", &["--help"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        assert!(out.starts_with("Usage: tessera orphans [options]"), "{out}");
+    }
+
+    #[test]
     fn rit_implementations_and_cycles_reach_their_commands() {
         let (code, out, err) = routed("implementations", &["--help"]);
         assert_eq!((code, err.as_str()), (0, ""));
