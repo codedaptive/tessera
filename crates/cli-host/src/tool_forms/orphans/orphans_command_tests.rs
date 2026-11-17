@@ -26,7 +26,7 @@ mod integration {
         std::fs::write(path, text).unwrap();
     }
 
-    /// Fork __tests__/extensions/queries/orphans-extension.test.ts:57-74 at 4fdda779: C1 (tagged) holds `helper` in
+    /// Fork __tests__/extensions/queries/orphans-extension.test.ts:53-73 at 4fdda779: C1 (tagged) holds `helper` in
     /// src/util.ts, called from src/a.ts; C2 appends the uncalled `lonelyNew` to src/util.ts; then a real index.
     fn fixture(label: &str) -> TempDir {
         let tmp = TempDir::new(label);
