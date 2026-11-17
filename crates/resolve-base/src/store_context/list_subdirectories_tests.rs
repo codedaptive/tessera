@@ -1,5 +1,5 @@
 //! `list_subdirectories`: directories only; nothing for a missing folder or a file. The sort is not proved here: a
-//! filesystem may list names in order already (APFS does), so the expected `["a", "b"]` passes without it.
+//! filesystem may list names in order already, and on an APFS run the expected `["a", "b"]` passed without it.
 
 use super::list_subdirectories::list_subdirectories;
 use ::shared::test_support::TempDir;
