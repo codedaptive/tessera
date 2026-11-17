@@ -20,8 +20,8 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 
 Other forms:
 
-    TESSERA_BIN=/absolute/path/to/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
-    PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=/path/to/release/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
+    TESSERA_BIN=<repo>/target/release/ts crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
+    PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=<repo>/target/release/ts crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
     crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
     crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
@@ -33,8 +33,8 @@ For every verb except `db-name`, `TESSERA_BIN` must name an executable regular f
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
 
-A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN` (`cargo build --release -p tessera --bin
-tessera`): `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
+A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN`: `make bin-release` builds it and leaves the
+`ts` link beside it, `<repo>/target/release/ts` (`$CARGO_TARGET_DIR/release/ts` when `CARGO_TARGET_DIR` is set). `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
 before any run folder or comparison. A release build is recognised by its symbols: the workspace's `[profile.release]` sets
 `strip = "symbols"`, so the check wants `nm -U` to read the binary and list no symbol with a lowercase type letter (a
 local symbol); a binary that lists one is refused as a debug build. The check holds for a copy of the binary. The driver of a
@@ -237,6 +237,9 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 8. Other temp dirs (`/var/folders/...`, `/tmp/...`) become `<TMP>`.
 9. Trailing blanks go; the text ends in exactly one newline.
 
+On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a literal
+replace; a `<from>` beginning `\<` matches only at a word start ("Known differences (R-1)").
+
 Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
 distinct `PARITY_WORK` folders and separate `--out` directories, then compare those answer sets with `diff -r`.
 Reusing a retained run root is refused, even after its disposable resources have been removed.
@@ -284,8 +287,8 @@ The two fresh runs used for this set had empty diffs against each other and the 
 (docs/RULINGS.md R-1), as data. Each row is handled one of two ways (`known_difference.rs`):
 
 - `normalise:<from>=><to>`: the normaliser maps Tessera's spelling to the fork's in Tessera's answers only
-  (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (`tessera ` to
-  `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
+  (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (two lines, `tessera ` and
+  `\<ts `, both to `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
   `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31; two
   more rows with id 10 map the CLI `status` text line `Backend:   PersistenceKit (SQLite) — full WAL + search sidecar`
@@ -294,8 +297,12 @@ The two fresh runs used for this set had empty diffs against each other and the 
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
   `read_known_differences_tests` checks; Tessera prints these two lines only once tools-status-fork-lines lands, so
-  until then row 18 maps nothing). An answer that differs only there compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
-  answer; other spellings stay differences until Tessera's real output shows what the row must cover.
+  until then row 18 maps nothing). An answer that differs only there compares equal. Row 1 maps only `tessera` or
+  `ts` followed by a space (every command hint's form); other spellings stay differences until Tessera's real output
+  shows what the row must cover.
+- A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
+  or `(`. The `\<` itself is not part of the text matched. Row 1's `\<ts ` therefore maps `ts ` in a command hint and
+  never touches a `.ts` file name or a word ending in `ts`.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
