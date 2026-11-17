@@ -441,7 +441,7 @@ to both products, it brings its guards.
 Deliberate divergences: path handling is project-relative strings (no `path` module; the one absolute path is `project_root`, read only to
 make a compilation database's include directories project-relative); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; Go's export and package check is ported
-(`is_go_name_visible`, on the settled target and in the exact-name candidate pick, fork :14667-14670); the other
+(`is_go_name_visible`, on the settled target, fork :4251, and in the exact-name candidate pick, fork :14667-14670); the other
 per-language scope rules (`isVisibleAcrossFiles`' Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
