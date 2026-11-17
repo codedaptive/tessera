@@ -9,14 +9,14 @@ use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 use super::{PYTHON_BUILT_IN_METHODS, PYTHON_BUILT_IN_TYPES};
 
-/// Fork `^=\s*(?:[\[{]|(?:dict|list|set|tuple|frozenset)\s*\(|\(\s*\)|\([^()]*,)` (index.ts:3803): a signature
+/// Fork `^=\s*(?:[\[{]|(?:dict|list|set|tuple|frozenset)\s*\(|\(\s*\)|\([^()]*,)` (index.ts:3804): a signature
 /// that binds a collection literal or constructor.
 static COLLECTION: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"^=\s*(?:[\[{]|(?:dict|list|set|tuple|frozenset)\s*\(|\(\s*\)|\([^()]*,)").ok()
 });
 
 /// Whether the fork's driver drops the Python call `r` as built-in (`isBuiltInOrExternal`'s Python dotted arm,
-/// index.ts:3780-3812, asked at :1774-1777). The name splits at its first `.`, the receiver before it. Dropped: a
+/// index.ts:3780-3818, asked at :1774-1777). The name splits at its first `.`, the receiver before it. Dropped: a
 /// receiver that is a built-in type (`PYTHON_BUILT_IN_TYPES`); or a built-in method name (`PYTHON_BUILT_IN_METHODS`,
 /// the whole rest after the dot) on a receiver the file binds as a module-scope collection (a Python variable or
 /// constant of that qualified name in the file whose signature reads as a collection), or on one whose capitalized
@@ -40,7 +40,7 @@ pub(crate) fn is_python_built_in_dropped_call(r: &UnresolvedRef, ctx: &dyn Resol
     is_module_collection(receiver, r, ctx) || !names_project_class(receiver, ctx)
 }
 
-/// Fork index.ts:3799-3805: only this file's binding counts, since another module may reuse the name.
+/// Fork index.ts:3797-3806: only this file's binding counts, since another module may reuse the name.
 fn is_module_collection(receiver: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     ctx.get_nodes_by_name(receiver).iter().any(|n| {
         n.language == Language::Python
@@ -53,7 +53,7 @@ fn is_module_collection(receiver: &str, r: &UnresolvedRef, ctx: &dyn ResolutionC
     })
 }
 
-/// Fork index.ts:3807-3811: a Python class, struct or interface named like the receiver with its first character
+/// Fork index.ts:3808-3812: a Python class, struct or interface named like the receiver with its first character
 /// upper-cased.
 fn names_project_class(receiver: &str, ctx: &dyn ResolutionContext) -> bool {
     let mut chars = receiver.chars();

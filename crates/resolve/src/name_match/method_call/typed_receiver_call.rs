@@ -88,7 +88,7 @@ fn imported_from_package(type_name: &str, r: &UnresolvedRef, ctx: &dyn Resolutio
 /// that pin is not ported, so any project class of that name answers. Python reads locals only and takes the generic
 /// path; the fork's Python checks reached when no local type is read, pytest fixtures (:24639), a receiver naming an
 /// outside module (:24648) and a module-global instance (:24653), run in `python_receiver_call`, which calls this
-/// only when a local type is read.
+/// only when the driver's built-in gate (`is_python_built_in_dropped_call`) drops nothing and a local type is read.
 pub(crate) fn typed_receiver_call(
     receiver: &str,
     method: &str,
