@@ -6,8 +6,10 @@ publish.workspace = true
 
 [dependencies]
 extract-base = { path = "../extract-base" }
+extract-cfml = { path = "../extract-cfml" }
 extract-erlang = { path = "../extract-erlang" }
 extract-nix = { path = "../extract-nix" }
+extract-objc = { path = "../extract-objc" }
 extract-pascal = { path = "../extract-pascal" }
 extract-preparse = { path = "../extract-preparse" }
 extract-solidity = { path = "../extract-solidity" }

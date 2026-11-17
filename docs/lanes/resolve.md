@@ -11,7 +11,7 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
 
 1. the import strategy (what the file imports, re-export chains, default exports, static members), returning at once from 0.9;
 2. name matching (qualified name; for Swift a chained call and a member call through its receiver, for Rust the same
-   member call, for TypeScript, JavaScript, TSX and JSX only the typed-receiver step of it, for the other languages
+   member call, for TypeScript, JavaScript, TSX, JSX and Python only the typed-receiver step of it, for the other languages
    class-method; exact name; with a language gate). A Swift call written on another receiver never binds
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
@@ -29,7 +29,7 @@ Built so far (feature `resolve-core`): the framework, the ES-module family's imp
 TSX, JSX, ArkTS, Svelte, Vue, Astro), tsconfig/jsconfig aliases, workspace packages and exact/qualified-name matching;
 then Swift and Objective-C name matching (`resolve-swift-objc`), the store-backed context and driver
 (`resolve-store-context`), for Swift the shared instance-method machinery (`resolve-method-matching-swift-receivers`; its typed-receiver step
-also serves the JS family), and
+also serves the JS family and Python), and
 the cross-file visibility check on the name match the driver settles on (not on the TS/JS/Python chain-call path) and
 the fuzzy last resort for Swift and Objective-C
 (`resolve-method-matching-visibility-fuzzy`); then Rust: scope, receivers and shared method matching
@@ -88,8 +88,11 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 Every path but `project_root`'s is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
 
 `get_nodes_in_file`, `get_nodes_by_name`, `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted),
-`is_indexed_file`, `read_file` (indexed or not), `file_exists` (a FILE, indexed or not, `node_modules` too; a directory is
-not a file), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
+`is_indexed_file`, `read_file` (indexed or not), `file_exists` (whether a file exists, indexed or not, `node_modules` too; `StoreContext` answers true first for an
+indexed file when it remembers the file list, and on disk also counts a directory, as the fork's `existsSync` does,
+index.ts:1017-1019, 1041; `MemoryContext` counts files only; on disk `StoreContext` answers false for a path that
+leaves the project root lexically, by `../` past the root or as an absolute path outside it, and does not resolve
+symlinks: fork #1631, #935), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
 `extends`/`implements` edges, in edge order) and `get_unresolved_supertype_names` (the names of its `extends`/`implements`
 references that resolved to nothing, sorted), and `project_root` (the root as an absolute path on disk, default `None`:
 the one answer outside project-relative paths, so a C/C++ compilation database's absolute include directories can be
@@ -118,6 +121,11 @@ integration text", and `resolve-rust-shared.md`, "Exact guide paragraphs" (2026-
 Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/dependency readers, lexical bindings, scoped
 uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
 by import.
+A file the regular module rules don't place, and that exactly one `#[path = "…"] mod name;` loads, belongs to the
+module and crate of that declaring file, so module walks, `super::`, `crate::` and private-item visibility see it there
+(`resolve-r18-rust-path-claim`, `rust_path_claim.rs`). A file the regular rules place keeps that placement whatever
+else loads it (`rust_placed_by_name.rs`), and a file several declarations load (a shared test helper) has no claim
+either. `cfg_attr` paths and `#[path]` modules with several cfg alternatives are not followed.
 
 Rust receiver/type-method path resolution (`resolve-rust-receivers`) is implemented and independently reviewed. It adds
 Rust-specific typed, self, wrapped, pinned, lending, projected-field, written and chained receiver resolution;
@@ -135,8 +143,8 @@ Rust shared method matching (`resolve-rust-shared`) is implemented and independe
 `match_scoped_call_chain` for `Cls::factory().method`, validating the factory’s declared return type or `self`
 marker and resolving its method or a supertype’s at 0.85. Rust does not use Swift’s dotted-chain strategy.
 
-Shared receiver routing (`match_method_call`) is enabled for Swift and Rust; TypeScript, JavaScript, TSX and JSX take
-only its typed-receiver step (`typed_receiver_call`); fuzzy matching is enabled for Swift, Objective-C and Rust.
+Shared receiver routing (`match_method_call`) is enabled for Swift and Rust; TypeScript, JavaScript, TSX, JSX and Python take
+only its typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`); fuzzy matching is enabled for Swift, Objective-C and Rust.
 Rust scope and original-source call-shape filters run before exact ranking and fuzzy unique-survivor selection.
 Rust’s broad shared standard-method list remains separate from typed-owner tables.
 
@@ -188,10 +196,10 @@ to both products, it brings its guards.
   `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
   ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
-  bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
+  bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; a bare Python call no method, and no other file's node when the calling file imports the name from outside the project, nor when it binds the name itself (in the calling function or at module level) unless that node is a pytest fixture in reach; the fixture exemption is for the binding clause only (fork `fitsPythonCallShape` bare branch, :4661-4669, FO-6b; not ported: the receiver-chain branch :4671-4683; `self.`/`cls.` calls get no filter, as in the fork); Dart and Scala
   scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
-  `match_receiver`), and for TypeScript, JavaScript, TSX and JSX in its typed-receiver step only; every other language
+  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in its typed-receiver step only; every other language
   keeps `match_class_method` until its feature ports its guards, except that a
   TypeScript, JavaScript, TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
@@ -205,6 +213,24 @@ to both products, it brings its guards.
   undeclared capitalized type, :24896); a bracketed type or one imported from a bare package specifier is no evidence;
   otherwise `match_class_method`, and a no-target still lets exact name run. Not yet refused: a namespace import's
   member type (`import * as pino`, `new pino.Logger()`), which can bind a project class of that name (S-168).
+  A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
+  driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
+  method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
+  module-level collection. A dropped call keeps `match_class_method`. The fork's way back for it
+  (`matchPythonTypedLocalCall` :28892) and its project-module keep (index.ts:3698-3719) are not ported, so
+  `backend.write` on a class a package re-exports has no edge, as in the fork (S-172, fork-bug row 12). Otherwise,
+  in this order:
+  (1) a type its declaration in the enclosing function gives (`python_receiver_matcher`: `x = M.objects.create(…)`,
+  `x = T(…)` as its own statement, `x: "T"`, `x: T`; :22783-22798) takes `typed_receiver_call`; the quoted form reads
+  only what the fork's regex (:22796) reads, so `x: 'pkg.Logger'` gives no type (fork-bug row 13); (2) otherwise, a pytest
+  fixture's class for a test parameter (`python/fixtures/`, :24639): its method at 0.9, or no edge for an undeclared
+  class (:24896); (3) otherwise, a receiver the file binds only by importing an outside module has no receiver edge
+  (:24648); (4) otherwise, a module-level instance of the file (`_svc = SceneService()`, :24653) gives the one method
+  its classes share at 0.9; (5) otherwise `match_class_method`. A no-target still lets exact name run. Not ported:
+  Python import mappings, so any production write to the global from another file makes its type unknown, and a
+  global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
+  fallback branch, :4933-4937, is used); and until FO-6e-2 lands, Python attribute calls (`self.h.execute`,
+  `matchPythonAttrCall` :28781), which keep `match_class_method`.
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
   (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included; bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
@@ -221,7 +247,7 @@ to both products, it brings its guards.
   - `call_chain/` `match_dotted_call_chain`: `Foo().m` on the constructed type, `Foo.make().m` on the factory's declared
     `return_type` (`lookup_callee_return_type`), 0.85.
   - `receiver_type/` a receiver's type: from a local or parameter in the enclosing function (`infer_local_receiver_type`,
-    the fork's Swift, Rust and JS-family patterns, `js_receiver_matcher`), or a field or property of the class around the call and its supertypes
+    the fork's Swift, Rust, JS-family and Python patterns, `js_receiver_matcher`, `python_receiver_matcher`), or a field or property of the class around the call and its supertypes
     (`infer_member_receiver_type`, with type arguments carried down), and type-parameter bounds.
   - `method_call/` `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly): a typed
     receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type),
@@ -267,7 +293,10 @@ to both products, it brings its guards.
   One `GoMemo` on the resolver holds all of it; `clear_caches` empties it.
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
 - `path_aliases/` tsconfig and jsconfig `paths` and `baseUrl`, `extends` chains (also through `node_modules`), most
-  specific pattern first, an empty capture rejected as tsc does.
+  specific pattern first, an empty capture rejected as tsc does. An `extends` target is probed with `read_file`,
+  unguarded, as the fork's `statSync`. A package `extends` is looked for in `node_modules` from the config's
+  directory up to the file system root, and an absolute `extends` is resolved as written; both are made root-relative
+  (`../…`) (path-aliases.ts:159, 167-175).
 - `workspace_packages/` npm, yarn, bun and pnpm workspaces (globs, negations), ohpm and `file:`/`link:`/`portal:`
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
 - `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
@@ -315,7 +344,9 @@ to both products, it brings its guards.
 - `store_context/` `StoreContext`: the 13 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
   `nodes_by_qualified_name`, `node_by_id`, `all_files`, `file_by_path`, `edges_out` for supertypes, `references_from` for
   unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads, which `project_root` answers as `new` was given it; a failed store read
-  answers empty and the first error is kept for `take_error`.
+  answers empty and the first error is kept for `take_error`. `file_exists` answers true first for an indexed file
+  when the file list is remembered (`known_file`), then on disk held lexically to the root (`disk_entry_exists`,
+  `lexical_path_within_root`), a directory counting; `read_file`, `is_directory` and `list_directories` are unguarded, as the fork's are.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
@@ -383,14 +414,17 @@ to both products, it brings its guards.
 | `name-matcher.ts` Objective-C: `objcCallShape`, `objcHierarchyAt`, `isObjcSelfSendTarget`, `objcSupertypesOf`, `OBJC_SYSTEM_SUPERS`, `isObjcFileLocalElsewhere` | `objc/` |
 | `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
-| `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust and JS-family patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
+| `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
+| `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports`, `pythonStatementStarts`, `isFixtureInReach`, `isPytestFixture`, `isDecoratedFixture`, `pluggedFixtureModules` | `name_match/exact_name_filters/` |
 | `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
+| `name-matcher.ts`: Python module scope (:486-1476), the outside-module check (:4918-4985) | `python/module_scope/` |
+| `name-matcher.ts`: pytest fixtures (:4690-4789) | `python/fixtures/` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
 
@@ -416,12 +450,14 @@ and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first 
 ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
 the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
-`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above and the JS family's typed-receiver step. Not ported there: array and
+`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above and the JS family's and Python's typed-receiver step. Not ported there: array and
 indexed-property readings (:24736-24749) and the import pin (:24793-24817), so any project class of the type's name
 answers, except that a type imported from a bare package specifier is no evidence);
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
-are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`) and `matchDottedCallChain`'s
+are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`; resolve-objc-typed-receivers), its
+member-type filter and ranking (name-matcher.ts:2738-2759, 14584, 14693; resolve-objc-member-type-filter) and
+`matchDottedCallChain`'s
 Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain reader `matchDartChainLink`
 (name-matcher.ts:5382-6352) and `isDartLocallyBound` (dart-local-scope.ts:85-88) are not ported (FO-9d); the Swift and Objective-C site readers keep no per-context memo
 (the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
@@ -450,7 +486,9 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    typed-receiver parts remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
-   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
+   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
+inferred call, and the tag calls and implements; dotted and relative component paths, createObject, several include
+paths, receiver inference and call-scope filtering are not ported: resolve-cfml-components, resolve-cfml-includes-receivers), Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
    (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; Express and Go route extraction, FO-18, done, their `resolve` and Express's
    `postExtract` not ported yet; `resolve-frameworks-rust-cargo`

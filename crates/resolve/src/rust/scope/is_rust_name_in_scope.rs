@@ -58,7 +58,7 @@ pub(crate) fn is_rust_name_in_scope(candidate: &Node, r: &UnresolvedRef, cx: Rus
     {
         return true;
     }
-    if !is_rust_item_visible_from(candidate, r) {
+    if !is_rust_item_visible_from(candidate, r, cx) {
         return false;
     }
     let name = r.reference_name.as_str();

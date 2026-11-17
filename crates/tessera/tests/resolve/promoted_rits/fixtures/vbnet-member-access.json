@@ -1,0 +1,9 @@
+{
+  "Editors/UsersInfoForm.vb": "Namespace Editors\n    Friend Class UsersInfoForm\n        Private Enum EComparers\n            Name\n            Size\n        End Enum\n    End Class\nEnd Namespace\n",
+  "Collections/DataColorCollection.vb": "Friend Class DataColorCollection\n    Friend Sub Add(ByVal Item As Object)\n    End Sub\nEnd Class\n",
+  "Services/Notifier.vb": "Public Class Notifier\n    Public Sub Notify(ByVal Text As String)\n    End Sub\nEnd Class\n",
+  "Logger.vb": "Public Module Logger\n    Public Sub Log(ByVal Text As String)\n    End Sub\nEnd Module\n",
+  "MainForm.vb": "Public Class MainForm\n    Private Sub InitializeComponent()\n        Me.Panel.Controls.Add(Me.Button1)\n        Me.Panel.Size = New System.Drawing.Size(184, 25)\n        Logger.Log(\"ready\")\n        Application.GetService(Of Notifier).Notify(\"ready\")\n        Me.Refresh()\n    End Sub\n\n    Private Sub Refresh()\n    End Sub\nEnd Class\n",
+  "UI/ButtonEx.vb": "Public Class ButtonEx\n    Public Class SymbolDrawer\n        Public Class Point\n        End Class\n        Public Sub Draw()\n            Dim p As New Point()\n        End Sub\n    End Class\nEnd Class\n",
+  "Forms/AppsForm.vb": "Public Class AppsForm\n    Private Sub InitializeComponent()\n        Me.Size = New System.Drawing.Size(315, 205)\n        Me.ToolStrip.Location = New System.Drawing.Point(473, 10)\n        Me.lDescription.Location = New Point(4, 285)\n    End Sub\nEnd Class\n"
+}

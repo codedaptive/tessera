@@ -5,6 +5,9 @@
 mod context_memo;
 mod context_memo_new;
 mod context_profile;
+mod disk_entry_exists;
+mod is_known_path;
+mod lexical_path_within_root;
 mod list_subdirectories;
 mod lru_memo;
 mod lru_memo_get;
@@ -20,6 +23,7 @@ mod store_context_add_counts;
 mod store_context_disk_path;
 mod store_context_forget_supertypes;
 mod store_context_keep;
+mod store_context_known_file;
 mod store_context_memo_hit;
 mod store_context_memoized;
 mod store_context_method;
@@ -36,6 +40,12 @@ pub use read_counts::ReadCounts;
 pub use store_context::StoreContext;
 #[cfg(test)]
 mod context_memo_new_tests;
+#[cfg(test)]
+mod disk_entry_exists_tests;
+#[cfg(test)]
+mod is_known_path_tests;
+#[cfg(test)]
+mod lexical_path_within_root_tests;
 #[cfg(test)]
 mod list_subdirectories_tests;
 #[cfg(test)]
@@ -56,6 +66,8 @@ mod store_context_add_counts_tests;
 mod store_context_disk_path_tests;
 #[cfg(test)]
 mod store_context_keep_tests;
+#[cfg(test)]
+mod store_context_known_file_tests;
 #[cfg(test)]
 mod store_context_memo_hit_tests;
 #[cfg(test)]

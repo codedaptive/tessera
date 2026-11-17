@@ -10,7 +10,11 @@ use ::store::StoreError;
 
 /// The `ResolutionContext` a build resolves against (the fork's store-backed context): the graph reads go to the
 /// index database, the file reads (`read_file`, `file_exists`, `is_directory`, `list_directories`) to the project
-/// root on disk, indexed or not. Build it with `StoreContext::new` (or `with_memo_bounds`), one per resolution run.
+/// root on disk, indexed or not. `file_exists` answers true first for an indexed file, when it remembers them
+/// (the fork's `knownFiles`, `src/resolution/index.ts`:1017-1019); on disk it answers false for a path that
+/// leaves the root lexically, without resolving symlinks, and a directory counts. The other file reads are unguarded,
+/// as in the fork. Build it with
+/// `StoreContext::new` (or `with_memo_bounds`), one per resolution run.
 ///
 /// Each method remembers its answers in a bounded per-run memo (`MemoBounds`), as the fork's resolver caches its
 /// context's reads. The memos hold while only the store driver writes: it writes edges and reference rows, never

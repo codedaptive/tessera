@@ -1,40 +1,57 @@
 //! `resolve_extends_target`: find the config an `extends` value names.
 
+use std::path::Path;
+
+use super::lexical_root_relative::lexical_root_relative;
+use super::walk_up_steps::walk_up_steps;
 use crate::context::ResolutionContext;
 use crate::paths::dir_of;
 use crate::paths::escapes_root;
 use crate::paths::join_path;
 
+/// The first of `base`, `base.json` and `base/tsconfig.json` that can be read. The fork's `resolveExtendsTarget`
+/// (path-aliases.ts:150-176) probes with `fs.statSync` and no containment, so an `extends` outside the root is
+/// followed; `read_file` is not held to the root, where `file_exists` is. A config that is not UTF-8 counts as
+/// missing here, so the next candidate is taken; the fork's `statSync` selects it, and its lossy `utf-8` read
+/// (path-aliases.ts:237) may still parse it.
 fn first_file(ctx: &dyn ResolutionContext, base: &str) -> Option<String> {
     let json = format!("{base}.json");
     let index = join_path(base, "tsconfig.json");
     [base.to_string(), json, index]
         .into_iter()
-        .find(|c| ctx.file_exists(c))
+        .find(|c| ctx.read_file(c).is_some())
 }
 
-/// Locates an `extends` target the way tsc does: `./x`-style values are relative to the referencing config, anything
-/// else is a node_modules package specifier found by walking up from that config. A missing `.json` is implied and a
-/// bare package name means its `tsconfig.json`.
+/// Locates an `extends` target the way the fork's `resolveExtendsTarget` does (path-aliases.ts:150-176). A missing
+/// `.json` is implied and a directory means its `tsconfig.json`.
+/// - An absolute value (`path.isAbsolute`, :159) is taken as written, made project-relative lexically against
+///   `ctx.project_root()`; with no project root it is not followed.
+/// - A `./` or `../` value is relative to the referencing config's directory `from_dir`.
+/// - Anything else is a package: `node_modules/<spec>` is probed in `from_dir` and then in each parent up to and
+///   including the file-system root, where the fork's `path.dirname(dir) === dir` ends the walk (:167-175). Each step
+///   goes up by `join_path(dir, "..")`, so the walk climbs past the project root into `../` paths. With no project
+///   root the file-system root is unknown, and the walk ends at the project root (`""`).
 pub(super) fn resolve_extends_target(
     ctx: &dyn ResolutionContext,
     spec: &str,
     from_dir: &str,
 ) -> Option<String> {
-    if spec.starts_with('/') {
-        return None;
+    let root = ctx.project_root();
+    if Path::new(spec).is_absolute() {
+        return first_file(ctx, &lexical_root_relative(&root?, Path::new(spec))?);
     }
     if spec.starts_with("./") || spec.starts_with("../") {
         return first_file(ctx, &join_path(from_dir, spec));
     }
-    let mut dir = from_dir.to_string();
-    loop {
-        if let Some(found) = first_file(ctx, &join_path(&dir, &format!("node_modules/{spec}"))) {
-            return Some(found);
-        }
-        if dir.is_empty() || escapes_root(&dir) {
-            return None;
-        }
-        dir = dir_of(&dir).to_string();
+    let package = format!("node_modules/{spec}");
+    let probe = |dir: String| first_file(ctx, &join_path(&dir, &package));
+    match root {
+        Some(root) => std::iter::successors(Some(from_dir.to_string()), |dir| Some(join_path(dir, "..")))
+            .take(walk_up_steps(&root, from_dir)? + 1)
+            .find_map(probe),
+        None => std::iter::successors(Some(from_dir.to_string()), |dir| {
+            (!dir.is_empty() && !escapes_root(dir)).then(|| dir_of(dir).to_string())
+        })
+        .find_map(probe),
     }
 }

@@ -30,3 +30,69 @@ fn unset_token_preserves_vue_result() {
 fn unset_token_returns_not_markup_for_unserved_language() {
     assert_eq!(extract_markup_file_with("a.x", "x", Language::Unknown, &ExtractCancel::new()), Err(KernelError::NotMarkup(Language::Unknown)));
 }
+
+mod integration {
+    use super::{extract_markup_file_with, ExtractCancel, KernelError, Language, NodeKind};
+    use ::shared::{EdgeKind, ReferenceKind};
+
+    #[test]
+    fn zit_objc_dispatch_extracts_class_and_method() {
+        let source = "@interface Foo : NSObject\n@end\n@implementation Foo\n- (void)greet {}\n@end\n";
+        let result = extract_markup_file_with("Foo.m", source, Language::Objc, &ExtractCancel::new()).unwrap();
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Class && n.name == "Foo"));
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Method && n.name == "greet" && n.qualified_name == "Foo::greet"));
+    }
+
+    #[test]
+    fn zit_cfml_dispatch_extracts_tag_component_and_method() {
+        let source = "<cfcomponent><cffunction name=\"save\"></cffunction></cfcomponent>";
+        let result = extract_markup_file_with("Service.cfc", source, Language::Cfml, &ExtractCancel::new()).unwrap();
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Class && n.name == "Service" && n.language == Language::Cfml));
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Method && n.name == "save" && n.qualified_name == "Service::save"));
+    }
+
+    #[test]
+    fn zit_cfscript_dispatch_extracts_script_component_and_method() {
+        let source = "component { function save() {} }";
+        let result = extract_markup_file_with("Service.cfs", source, Language::Cfscript, &ExtractCancel::new()).unwrap();
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Class && n.name == "Service" && n.language == Language::Cfscript));
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Method && n.name == "save" && n.qualified_name == "Service::save"));
+    }
+
+    #[test]
+    fn zit_cfquery_dispatch_extracts_hash_expression_call() {
+        let source = "SELECT * FROM t WHERE id = #getId()#";
+        let result = extract_markup_file_with("query.sql", source, Language::Cfquery, &ExtractCancel::new()).unwrap();
+        assert!(result.unresolved_references.iter().any(|r| r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && r.reference_name == "getId"));
+    }
+
+    #[test]
+    fn zit_objc_dispatch_honours_cancellation() {
+        let cancel = ExtractCancel::new();
+        cancel.set();
+        assert_eq!(extract_markup_file_with("Foo.m", "@implementation Foo\n@end", Language::Objc, &cancel), Err(KernelError::Cancelled));
+    }
+
+    #[test]
+    fn zit_cfquery_dispatch_honours_cancellation() {
+        let cancel = ExtractCancel::new();
+        cancel.set();
+        assert_eq!(extract_markup_file_with("query.sql", "SELECT #getId()#", Language::Cfquery, &cancel), Err(KernelError::Cancelled));
+    }
+
+    #[test]
+    fn zit_cfml_dispatch_ignores_cancellation() {
+        let cancel = ExtractCancel::new();
+        cancel.set();
+        let result = extract_markup_file_with("Service.cfc", "<cfcomponent><cffunction name=\"save\"></cffunction></cfcomponent>", Language::Cfml, &cancel).unwrap();
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Method && n.name == "save"));
+    }
+
+    #[test]
+    fn zit_cfscript_dispatch_ignores_cancellation() {
+        let cancel = ExtractCancel::new();
+        cancel.set();
+        let result = extract_markup_file_with("Service.cfs", "component { function save() {} }", Language::Cfscript, &cancel).unwrap();
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Method && n.name == "save"));
+    }
+}

@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use super::disk_entry_exists::disk_entry_exists;
 use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
 use crate::context::ResolutionContext;
@@ -62,15 +63,22 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
+    /// The file's text, or `None` when it cannot be read as UTF-8. Not held to the root, as the fork's `readFile`
+    /// (resolution/index.ts:1051) is not: a `tsconfig` `extends` outside the root is read through it.
     fn read_file(&self, path: &str) -> Option<String> {
         self.memoized("read_file", path, |m| &mut m.file_text, || {
             Ok(self.read("disk:read_file", || std::fs::read_to_string(self.disk_path(path)).ok()))
         })
     }
 
+    /// The fork's resolver `fileExists` (resolution/index.ts:1015-1048): true at once for an indexed file, when the
+    /// context remembers the indexed files (`knownFiles`, :1017-1019); otherwise whether a file or a directory is
+    /// on disk under the root, held there lexically (`disk_entry_exists`, :1037-1041, #1631, symlinks not
+    /// resolved, #935).
     fn file_exists(&self, path: &str) -> bool {
         self.memoized("file_exists", path, |m| &mut m.file_exists, || {
-            Ok(self.read("disk:is_file", || self.disk_path(path).is_file()))
+            Ok(self.known_file(path) == Some(true)
+                || self.read("disk:is_file", || disk_entry_exists(&self.root, path)))
         })
     }
 
@@ -80,6 +88,8 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
+    /// The names of the directories in `path`. Not held to the root, as the fork's `listDirectories`
+    /// (resolution/index.ts:1070) is not.
     fn list_directories(&self, path: &str) -> Vec<String> {
         self.memoized("list_directories", path, |m| &mut m.list_directories, || {
             Ok(self.read("disk:read_dir", || list_subdirectories(&self.disk_path(path))))

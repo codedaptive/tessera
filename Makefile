@@ -33,13 +33,16 @@ check:
 	  *) echo "check: DIR must be . or a path under crates/"; exit 2 ;; \
 	esac
 
-# One shipped binary, built from this workspace's command crates.
+# One shipped binary, built from this workspace's command crates, under two names (S-171): `tessera`, and `ts` as a
+# link to it in the same folder.
 bin:
 	$(CARGO) build -p tessera --bin tessera
+	ln -sf tessera "$${CARGO_TARGET_DIR:-target}/debug/ts"
 
 # The same binary in the release profile (stripped, Cargo.toml [profile.release]), as parity's counted runs require.
 bin-release:
 	$(CARGO) build --release -p tessera --bin tessera
+	ln -sf tessera "$${CARGO_TARGET_DIR:-target}/release/ts"
 
 # Kernel mounts carry rustfmt::skip so the upstream subtree stays unchanged. No --all: it also formats path
 # dependencies, and the kernel-grammars pin is one and stays read-only (R-20). The root is a virtual workspace, so

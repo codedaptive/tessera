@@ -30,6 +30,9 @@ impl ExtractorContext<'_> {
             "macro_invocation" => self.extract_rust_route_macro(node),
             // The walk below still descends into the impl for its methods.
             "impl_item" => self.extract_rust_impl_item(node),
+            // A CFML `include "x.cfm";` in a function body includes the template there, as it does at component
+            // scope (#2651).
+            "include_statement" if language == Language::Cfscript => self.extract_import(node),
             _ => {}
         }
         if self.extract_body_calls(node) {
