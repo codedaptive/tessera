@@ -210,9 +210,12 @@ to both products, it brings its guards.
   browser host global the file uses only as a receiver, no receiver match (fork :24479); a receiver typed by its
   declaration (`js_receiver_matcher`: `new T`, `inject`/`createInstance`, `x: T`) takes `typed_receiver_call`
   (instance-method 0.9, or no edge for a JS built-in or TS primitive type without the method, :24868-24873, or an
-  undeclared capitalized type, :24896); a bracketed type or one imported from a bare package specifier is no evidence;
-  otherwise `match_class_method`, and a no-target still lets exact name run. Not yet refused: a namespace import's
-  member type (`import * as pino`, `new pino.Logger()`), which can bind a project class of that name (S-168).
+  undeclared capitalized type, :24896); a bracketed type is no evidence; a type the file imports is
+  pinned to the file its import resolves to, whose class's method answers first (`tsImportedTypeFile` :21300,
+  :24793-24817), a namespace member (`new pino.Logger()`) by its namespace binding; a type imported from a package the
+  project's manifest declares, with no project `declare module` for it, has no edge (`tsOutsideTypeDeclaration`
+  :30952), and from an undeclared package it takes the namesake's method (S-168, amended); otherwise
+  `match_class_method`, and a no-target still lets exact name run.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
@@ -250,8 +253,9 @@ to both products, it brings its guards.
     the fork's Swift, Rust, JS-family and Python patterns, `js_receiver_matcher`, `python_receiver_matcher`), or a field or property of the class around the call and its supertypes
     (`infer_member_receiver_type`, with type arguments carried down), and type-parameter bounds.
   - `method_call/` `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly): a typed
-    receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type),
-    a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
+    receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
+    family a type the file imports answers first from the class in the file its import resolves to,
+    `method_on_type/resolve_method_on_pinned_type`), a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
     keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
     module, trait or type alias, `keeps_type_receiver_open`; C# and Java calls reach `match_class_method` instead,
     which has no such gate yet), a receiver named after a class (0.8), the one method of
@@ -451,8 +455,8 @@ ES family. `JsImportResolver` caches by file and language where the fork keys by
 the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
 `declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above and the JS family's and Python's typed-receiver step. Not ported there: array and
-indexed-property readings (:24736-24749) and the import pin (:24793-24817), so any project class of the type's name
-answers, except that a type imported from a bare package specifier is no evidence);
+indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
+the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30718));
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
 are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`; resolve-objc-typed-receivers), its
