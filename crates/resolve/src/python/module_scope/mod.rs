@@ -6,6 +6,7 @@ mod blank_python_strings;
 mod external_writes;
 mod global_target;
 mod is_python_module_global;
+mod is_python_outside_module_name;
 mod is_python_outside_module_receiver;
 mod is_python_project_module;
 mod is_python_project_module_any_root;
@@ -37,6 +38,7 @@ pub(crate) use blank_python_strings::blank_python_strings;
 pub(crate) use external_writes::ExternalWrites;
 pub(crate) use global_target::GlobalTarget;
 pub(crate) use is_python_module_global::is_python_module_global;
+pub(crate) use is_python_outside_module_name::is_python_outside_module_name;
 pub(crate) use is_python_outside_module_receiver::is_python_outside_module_receiver;
 pub(crate) use is_python_project_module::is_python_project_module;
 pub(crate) use is_python_project_module_any_root::is_python_project_module_any_root;
@@ -68,6 +70,8 @@ pub(crate) use python_statement_text::python_statement_text;
 mod blank_python_strings_tests;
 #[cfg(test)]
 mod is_python_module_global_tests;
+#[cfg(test)]
+mod is_python_outside_module_name_tests;
 #[cfg(test)]
 mod is_python_outside_module_receiver_tests;
 #[cfg(test)]

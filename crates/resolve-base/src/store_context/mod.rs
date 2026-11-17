@@ -18,6 +18,7 @@ mod memo_bounds;
 mod memo_bounds_default;
 mod memo_bounds_none;
 mod read_counts;
+mod sorted_utf8_names;
 mod store_context;
 mod store_context_add_counts;
 mod store_context_disk_path;
@@ -60,6 +61,8 @@ mod lru_memo_remove_tests;
 mod memo_bounds_default_tests;
 #[cfg(test)]
 mod memo_bounds_none_tests;
+#[cfg(test)]
+mod sorted_utf8_names_tests;
 #[cfg(test)]
 mod store_context_add_counts_tests;
 #[cfg(test)]
