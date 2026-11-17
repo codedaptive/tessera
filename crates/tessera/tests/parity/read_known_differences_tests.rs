@@ -58,7 +58,7 @@ fn malformed_rows_are_errors_naming_their_line() {
 }
 
 #[test]
-fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
+fn zut_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -67,19 +67,23 @@ fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18"]
+        ["1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18"]
     );
     assert_eq!(
         rows[0].normalise,
         Some(("tessera ".into(), "codegraph ".into()))
     );
     assert_eq!(
-        rows[4].normalise,
+        rows[1].normalise,
+        Some(("\\<ts ".into(), "codegraph ".into()))
+    );
+    assert_eq!(
+        rows[5].normalise,
         Some(("tessera.db".into(), "codegraph.db".into()))
     );
-    assert_eq!(rows[2].normalise, None);
+    assert_eq!(rows[3].normalise, None);
     assert_eq!(
-        rows[2].answers,
+        rows[3].answers,
         [
             "files/queuekit-flat@corpus",
             "files/queuekit-grouped@corpus",
@@ -87,35 +91,35 @@ fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
         ]
     );
     assert_eq!(
-        rows[6].normalise,
+        rows[7].normalise,
         Some((
             "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".into(),
             "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".into(),
-        ))
-    );
-    assert!(rows[6].answers.is_empty());
-    assert_eq!(
-        rows[7].normalise,
-        Some((
-            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
-            "Backend:   node:sqlite — built-in (full WAL)".into(),
         ))
     );
     assert!(rows[7].answers.is_empty());
     assert_eq!(
         rows[8].normalise,
         Some((
-            "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
-            "\"backend\":\"node-sqlite\"".into(),
+            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
+            "Backend:   node:sqlite — built-in (full WAL)".into(),
         ))
     );
     assert!(rows[8].answers.is_empty());
     assert_eq!(
-        rows[11].normalise,
+        rows[9].normalise,
+        Some((
+            "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
+            "\"backend\":\"node-sqlite\"".into(),
+        ))
+    );
+    assert!(rows[9].answers.is_empty());
+    assert_eq!(
+        rows[12].normalise,
         Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
     );
-    assert!(rows[11].answers.is_empty());
-    let listed = [&rows[1], &rows[3], &rows[5], &rows[9], &rows[10]];
+    assert!(rows[12].answers.is_empty());
+    let listed = [&rows[2], &rows[4], &rows[6], &rows[10], &rows[11]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));

@@ -16,6 +16,38 @@ fn literal_paths_become_their_tokens_longest_first() {
 }
 
 #[test]
+fn zut_boundary_literal_replaces_only_at_original_command_boundaries() {
+    let subs = [("\\<ts ".to_string(), "codegraph ".to_string())];
+    for (input, expected) in [
+        ("ts sync", "codegraph sync\n"),
+        ("Run ts sync", "Run codegraph sync\n"),
+        ("Run `ts init -i`", "Run `codegraph init -i`\n"),
+        ("Run \"ts init -i\"", "Run \"codegraph init -i\"\n"),
+        ("Run 'ts sync'", "Run 'codegraph sync'\n"),
+        ("(ts sync)", "(codegraph sync)\n"),
+        ("Run\nts sync", "Run\ncodegraph sync\n"),
+        ("Run\tts sync", "Run\tcodegraph sync\n"),
+        ("ts ts sync", "codegraph codegraph sync\n"),
+        ("src/app.ts x", "src/app.ts x\n"),
+        ("foo.ts", "foo.ts\n"),
+        ("hints ", "hints\n"),
+        ("imports ", "imports\n"),
+        ("counts here", "counts here\n"),
+        ("codegraph_ts x", "codegraph_ts x\n"),
+        ("/ts x", "/ts x\n"),
+        ("a.ts sync", "a.ts sync\n"),
+    ] {
+        let output = normalise_text(input, &subs);
+        assert_eq!(output, expected, "input: {input:?}");
+        assert_eq!(normalise_text(&output, &subs), expected, "input: {input:?}");
+    }
+    assert_eq!(
+        normalise_text("hints here", &[("ts ".into(), "codegraph ".into())]),
+        "hincodegraph here\n"
+    );
+}
+
+#[test]
 fn iso_timestamps_become_time() {
     assert_eq!(norm("at 2026-10-31T11:29:03.123Z ok\n"), "at <TIME> ok\n");
     assert_eq!(norm("at 2026-10-31T11:29:03+01:00\n"), "at <TIME>\n");
