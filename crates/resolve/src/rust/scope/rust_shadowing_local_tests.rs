@@ -10,6 +10,35 @@ use ::shared::ReferenceKind;
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+fn regex_once_shadowing_word_neighbours_and_line_limits() {
+    use ::resolve_base::context::MemoryContext;
+    use ::resolve_base::test_support::{node, uref};
+    use ::shared::{Language, NodeKind};
+
+    for (written, expected) in [
+        ("foo", true),
+        ("(foo)", true),
+        ("éfoo", false),
+        ("fooé", false),
+        ("$foo", false),
+        ("foo$", false),
+        ("_foo", false),
+        ("foo_", false),
+        ("x\nfoo", true),
+    ] {
+        let src = format!("fn f(foo: fn()) {{\n{written}\n    foo();\n}}\n");
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("src/lib.rs", &src);
+        ctx.add_node(node("f", NodeKind::Function, "f", "f", "src/lib.rs", Language::Rust, 2));
+        let mut r = uref("f", "foo", CALLS, "src/lib.rs", Language::Rust, if written.contains('\n') { 4 } else { 3 });
+        r.column = 4;
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        assert_eq!(rust_shadowing_local("foo", &r, rust_ref_offset(&r, cx), None, cx).is_some(), expected, "{written:?}");
+    }
+}
+
+#[test]
 fn a_parameter_shadows_but_a_name_no_local_binds_does_not() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

@@ -56,6 +56,26 @@ fn a_methods_parameter_is_no_member_but_a_headers_is() {
 }
 
 #[test]
+fn regex_once_class_member_boundaries_literal_unicode_and_lines() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a/K.kt", "class K {\n val myfoo: Wrong\n val foo2: Wrong\n val aXb: Wrong\n val a.b: Dot\n val xcafé: Wrong\n val cafée: Wrong\n val café: Accent\n val split:\n Split\n}\n");
+    let mut k = node("k", NodeKind::Class, "K", "K", "a/K.kt", Language::Kotlin, 1);
+    k.end_line = 11;
+    assert_eq!(class_member_type(&k, "foo", &ctx), None);
+    assert_eq!(class_member_type(&k, "a.b", &ctx).as_deref(), Some("Dot"));
+    assert_eq!(class_member_type(&k, "café", &ctx).as_deref(), Some("Accent"));
+    assert_eq!(class_member_type(&k, "split", &ctx), None);
+
+    ctx.add_file("a/J.java", "class J {\n Type myfoo;\n Type foo2;\n Wrong aXb;\n Dot a.b;\n Accent café;\n Split\n split;\n}\n");
+    let mut j = node("j", NodeKind::Class, "J", "J", "a/J.java", Language::Java, 1);
+    j.end_line = 9;
+    assert_eq!(class_member_type(&j, "foo", &ctx), None);
+    assert_eq!(class_member_type(&j, "a.b", &ctx).as_deref(), Some("Dot"));
+    assert_eq!(class_member_type(&j, "café", &ctx).as_deref(), Some("Accent"));
+    assert_eq!(class_member_type(&j, "split", &ctx), None);
+}
+
+#[test]
 fn a_java_field_and_a_word_that_is_no_type() {
     let mut ctx = MemoryContext::default();
     ctx.add_file(
