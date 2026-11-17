@@ -7,6 +7,7 @@ use super::{
 use ::resolve_base::context::ResolutionContext;
 use crate::driver::go::GoMemo;
 use crate::objc::is_objc_file_local_elsewhere;
+use crate::rust::modules::rust_file_under;
 use crate::rust::modules::rust_module_dir;
 use crate::rust::scope::is_rust_trait_impl_method;
 use crate::rust::scope::rust_scoped_key;
@@ -35,14 +36,20 @@ fn rust_visible(
     {
         return true;
     }
-    r.file_path
-        .starts_with(&format!("{}/", rust_module_dir(&candidate.file_path)))
+    // A file a `#[path]` claim loads into the module counts as under it (fork 4fdda779 name-matcher.ts:4259).
+    rust_file_under(
+        &r.file_path,
+        &rust_module_dir(&candidate.file_path),
+        &candidate.file_path,
+        RustCx { ctx, memo },
+    )
 }
 
 /// Same-file targets pass. Across files, test-suite targets require test callers; minified scripts and
 /// language-specific file-local declarations are rejected. Go answers by export and package (`is_go_name_visible`,
 /// fork `src/resolution/name-matcher.ts:4251`). Rust admits items not marked private, trait-impl methods,
-/// typed-marked targets and private items under their module directory.
+/// typed-marked targets and private items in a file under their module: below its directory or loaded into it by a
+/// `#[path]` claim (`rust_file_under`, fork name-matcher.ts:4259).
 pub(crate) fn is_visible_target_with_rust(
     candidate: &Node,
     r: &UnresolvedRef,
