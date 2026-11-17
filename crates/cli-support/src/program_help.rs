@@ -12,7 +12,7 @@ const OPTIONS: [(&str, &str); 4] = [
     ("-h, --help", "display help for command"),
 ];
 
-/// The commands Tessera ships, as (term, description), in the order the fork registers them and with its
+/// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
 /// resolution extensions); commander's own `help [command]` comes last.
 const COMMANDS: [(&str, &str); 26] = [
@@ -85,7 +85,7 @@ const COMMANDS: [(&str, &str); 26] = [
 
 /// The program help as commander prints it to a stdout that is not a TTY (help width 80): the usage line, the
 /// description, then the options and the commands, every term padded to the longest term of both sections. It
-/// lists the commands Tessera ships: the fork's install, uninstall, telemetry and upgrade rows are left out, and
+/// lists the commands Tessera builds: the fork's install, uninstall, telemetry and upgrade rows are left out, and
 /// its serve and prompt-hook commands are hidden there, as is ui unless `CODEGRAPH_UI=1` is set. The text ends in
 /// one "\n"; the caller prints it with no added newline.
 pub fn program_help() -> String {
