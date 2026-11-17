@@ -13,7 +13,7 @@ static IMPORT: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"(?-u:\b)import(?-u:\b)").ok());
 
 /// The distinct sources `file_path` imports `name` from, at any scope (fork `pythonImportKeys` and
-/// `scanPythonImportKeys`, name-matcher.ts:1067-1090): `from a import name` gives `a:name`, `import a.b as name`
+/// `scanPythonImportKeys`, name-matcher.ts:1067-1089): `from a import name` gives `a:name`, `import a.b as name`
 /// gives `a.b:*`. Only lines that start a statement and spell the word `import` are read, each with its
 /// continuation lines.
 pub(crate) fn python_import_keys(

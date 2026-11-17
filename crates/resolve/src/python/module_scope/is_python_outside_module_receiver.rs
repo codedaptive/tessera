@@ -11,7 +11,7 @@ use super::{
 
 /// Whether `name`, read at `r`, is a module the file imports from outside the project (`import subprocess`, `import
 /// numpy as np`) and rebinds neither at module scope nor in the calling function (fork
-/// `isPythonOutsideModuleReceiver`, name-matcher.ts:4951-4954, and `isPythonOutsideModuleName`, :4961-4976, without
+/// `isPythonOutsideModuleReceiver`, name-matcher.ts:4951-4954, and `isPythonOutsideModuleName`, :4961-4975, without
 /// its memo). The name is ASCII word characters; the file imports it at least once (`python_import_keys`); every
 /// module-scope binding of it (`python_global_bindings`) is an import, and no class or function of the file has that
 /// name; every import is absolute and no project file is its module from any root

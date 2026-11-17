@@ -44,7 +44,7 @@ fn zut_import_bindings_other_names_bind_nothing() {
     assert_eq!(keys("import a.x", "x"), Some(Vec::new()));
 }
 
-// Fork name-matcher.ts:648-649: parentheses, continuation backslashes and line breaks around names are ignored.
+// Fork name-matcher.ts:649: parentheses, continuation backslashes and line breaks around names are ignored.
 #[test]
 fn zut_import_bindings_parenthesized_continuation() {
     assert_eq!(

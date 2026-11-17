@@ -15,7 +15,7 @@ use super::{
 static GLOBAL: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*global(?-u:\b)").ok());
 
 /// Every binding of module global `name` in `file_path` (fork `pythonGlobalBindings` and
-/// `scanPythonGlobalBindings`, name-matcher.ts:1092-1106): those on the module's own lines, then those on the own
+/// `scanPythonGlobalBindings`, name-matcher.ts:1092-1109): those on the module's own lines, then those on the own
 /// lines of each function or method that declares it `global` (the innermost function, method or class around the
 /// `global` line; a class body's declaration adds nothing), in line order within each region. Lines of a top-level
 /// `if __name__ == "__main__":` block are script code and left out; the `global` declarations themselves are

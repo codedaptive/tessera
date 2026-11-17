@@ -36,7 +36,7 @@ fn zut_global_receiver_target_distinguishes_open_and_no_target() {
     assert!(matches!(python_global_receiver_target("x", "m", &r, &ctx, true), GlobalTarget::NoTarget));
 }
 
-// Fork name-matcher.ts:1394-1403: a `def x` written directly in the calling function binds `x` there.
+// Fork name-matcher.ts:1393-1401: a `def x` written directly in the calling function binds `x` there.
 #[test]
 fn zut_global_receiver_target_nested_def_shadows_global() {
     let mut ctx = MemoryContext::default();

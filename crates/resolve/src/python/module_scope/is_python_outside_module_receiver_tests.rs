@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:4951-4976: an external import is outside unless rebound or indexed as a project module.
+// Fork name-matcher.ts:4951-4975: an external import is outside unless rebound or indexed as a project module.
 #[test]
 fn zut_outside_module_import_and_project_file() {
     let mut ctx = MemoryContext::default();

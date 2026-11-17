@@ -12,11 +12,12 @@ use crate::python::class_members::{python_bases, python_members};
 /// Declarations read up the hierarchy before giving up, the fork's bound.
 const MAX_DECLARATIONS: usize = 32;
 
-/// What `member` names through module global `global` at `r` (fork `pythonGlobalMembers`, name-matcher.ts:1421-1446):
+/// What `member` names through module global `global` at `r` (fork `pythonGlobalMembers`, name-matcher.ts:1421-1447):
 /// `python_members` of every class the global can hold (`python_global_classes`), each node once. Several targets
 /// bind to the nearest declaration every class inherits, whether or not a class overrides it; with no single nearest
 /// one, all of them. Nothing when its own module leaves the type unknown, when `r`'s file is a test writer of it (it
-/// sees its own double), or when the classes are unknown.
+/// sees its own double), or when the classes are unknown. The test-writer check is kept for parity: writers exclude
+/// the global's own file, and `r` is in that file for the receiver step, so it cannot hold there.
 pub(crate) fn python_global_members(
     global: &Node,
     member: &str,

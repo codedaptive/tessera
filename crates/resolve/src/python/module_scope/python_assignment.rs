@@ -8,7 +8,7 @@ const AUGMENTED: [&str; 13] = [
     "//", "**", ">>", "<<", "-", "+", "*", "/", "%", "&", "|", "^", "@",
 ];
 
-/// `text` split at its top-level `=` operators (fork `pythonAssignment`, name-matcher.ts:608-632); `None` when it
+/// `text` split at its top-level `=` operators (fork `pythonAssignment`, name-matcher.ts:608-631); `None` when it
 /// assigns nothing. An `=` inside brackets or a quoted string is no operator, nor is one of `==`, `!=`, `:=`
 /// (the walrus), `<=` or `>=`; `<<=` and `>>=` are augmented assignments. An augmented operator is cut off its
 /// target and marks the whole statement augmented.

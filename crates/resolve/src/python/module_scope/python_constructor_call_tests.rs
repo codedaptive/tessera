@@ -1,6 +1,6 @@
 use super::python_constructor_call;
 
-// Fork name-matcher.ts:1450-1474: a complete constructor expression names its class.
+// Fork name-matcher.ts:1450-1476: a complete constructor expression names its class.
 #[test]
 fn zut_constructor_accepts_complete_calls() {
     for (text, expected) in [("Cls()", "Cls"), ("(Cls())", "Cls"), ("pkg.Cls(a, b)", "pkg.Cls")] {

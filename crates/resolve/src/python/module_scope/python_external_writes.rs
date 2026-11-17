@@ -15,13 +15,13 @@ use super::{
 static CONFTEST: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)conftest\.py$").ok());
 
 /// The writes to module global `global` from other Python files (fork `pythonExternalWrites`,
-/// name-matcher.ts:1266-1318). Candidates are the indexed `.py`/`.pyi` files whose text spells the name after a `.`
-/// or a quote, or spells `__dict__` (fork `pythonWriteCandidates`, :1318-1346), in path order. A statement there
+/// name-matcher.ts:1266-1306). Candidates are the indexed `.py`/`.pyi` files whose text spells the name after a `.`
+/// or a quote, or spells `__dict__` (fork `pythonWriteCandidates`, :1317-1341), in path order. A statement there
 /// (outside a `__main__` block, continuation lines joined) writes it when an assignment target is `<recv>.<name>`
 /// not read further (`attribute_target`), or it calls `setattr`/`patch.object` with `<recv>, '<name>'`, or writes
 /// `<recv>.__dict__` (`[` or `.update(`); `<recv>` is any dotted name, as the fork reads a test file. A test file
 /// (`is_test_path`, or a `conftest.py`) that writes it is a writer. Tessera extracts no Python import mappings, so
-/// which module a production file's receiver names cannot be read (the fork's `pythonModuleAliases`, :1180-1214):
+/// which module a production file's receiver names cannot be read (the fork's `pythonModuleAliases`, :1198-1212):
 /// any production write makes the type unknown, toward no edge where the fork might type it.
 pub(crate) fn python_external_writes(global: &Node, ctx: &dyn ResolutionContext) -> ExternalWrites {
     let mut out = ExternalWrites::default();
@@ -79,7 +79,7 @@ fn write_candidates(name: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
 }
 
 /// Whether the assignment target `target` matches the fork's `(?<![\w.])[\w.]+\.<name>\b(?!\s*[.\[(])`
-/// (name-matcher.ts:1283), `\w` ASCII. The look-behind only asks the dotted run to start where a run starts, so a
+/// (name-matcher.ts:1279), `\w` ASCII. The look-behind only asks the dotted run to start where a run starts, so a
 /// match is a `.<name>` right after a word character or `.`, ending at a word boundary and not followed, after any
 /// whitespace, by `.`, `[` or `(` (an attribute read further, not written). Rust's regex has no look-around, so each
 /// `.<name>` is checked by hand.

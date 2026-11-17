@@ -10,15 +10,15 @@ use super::{
     python_own_lines, python_statement_starts, python_statement_text,
 };
 
-/// Fork `\bglobals\(\s*\)|\bvars\(\s*\)|\bsys\.modules\s*\[\s*__name__\s*\]` (name-matcher.ts:1367), `\b` ASCII.
+/// Fork `\bglobals\(\s*\)|\bvars\(\s*\)|\bsys\.modules\s*\[\s*__name__\s*\]` (name-matcher.ts:1361), `\b` ASCII.
 static MODULE_NAMESPACE: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?-u:\b)globals\(\s*\)|(?-u:\b)vars\(\s*\)|(?-u:\b)sys\.modules\s*\[\s*__name__\s*\]").ok()
 });
-/// The same without `vars()`, which inside a function is its locals (name-matcher.ts:1368).
+/// The same without `vars()`, which inside a function is its locals (name-matcher.ts:1362).
 static FUNCTION_NAMESPACE: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?-u:\b)globals\(\s*\)|(?-u:\b)sys\.modules\s*\[\s*__name__\s*\]").ok()
 });
-/// Fork `\bglobals\(\s*\)\s*(?:\[\s*(['"])(\w+)\1\s*\]|\.\s*get\s*\()` (name-matcher.ts:1373): a literal-key use
+/// Fork `\bglobals\(\s*\)\s*(?:\[\s*(['"])(\w+)\1\s*\]|\.\s*get\s*\()` (name-matcher.ts:1367): a literal-key use
 /// or `.get`. Rust's regex has no backreference, so each quote form is written out with its own key group.
 static LITERAL_USE: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r#"(?-u:\b)globals\(\s*\)\s*(?:\[\s*(?:'([A-Za-z0-9_]+)'|"([A-Za-z0-9_]+)")\s*\]|\.\s*get\s*\()"#).ok()

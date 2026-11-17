@@ -11,7 +11,7 @@ static CALLEE: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^((?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Z][A-Za-z0-9_]*)\s*\(").ok());
 
 /// The class `text` constructs when the whole (possibly multi-line) value is one call `Cls(…)` or `pkg.mod.Cls(…)`
-/// (fork `pythonConstructorCall`, name-matcher.ts:1450-1474): the callee's last name starts upper-case, and after
+/// (fork `pythonConstructorCall`, name-matcher.ts:1450-1476): the callee's last name starts upper-case, and after
 /// its closing bracket only whitespace or `\` continuations follow. Parentheses wrapping the whole value are peeled
 /// first (`(Cls())`). `None` for anything else: `Cls() if x else y`, `Cls() + Other()`, `make()`, an unclosed call.
 pub(crate) fn python_constructor_call(text: &str) -> Option<String> {

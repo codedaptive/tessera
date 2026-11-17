@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 
-// Fork name-matcher.ts:1266-1304 and plan-v3:6-14: any production attribute write makes the type unknown.
+// Fork name-matcher.ts:1266-1306; the port reads no import aliases, so any production attribute write makes the type unknown.
 #[test]
 fn zut_external_production_attribute_write_is_unknown() {
     let mut ctx = MemoryContext::default();
@@ -29,7 +29,7 @@ fn zut_external_test_writer_is_recorded() {
     assert!(result.writers.contains("tests/test_svc.py"));
 }
 
-// Fork name-matcher.ts:1279-1294 and plan-v3:10-12: dynamic production writes are unknown too.
+// Fork name-matcher.ts:1279-1294: dynamic production writes are unknown too.
 #[test]
 fn zut_external_production_dynamic_write_is_unknown() {
     for text in ["setattr(svc, 'x', C())", "patch.object(svc, \"x\", C())", "svc.__dict__['x'] = C()"] {

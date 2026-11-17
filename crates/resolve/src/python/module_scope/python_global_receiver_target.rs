@@ -11,14 +11,15 @@ use super::{
 use crate::python::class_members::{is_python_property, python_members};
 
 /// What `receiver.member` at `r` reaches through a module-level instance of `r`'s file, `_svc = SceneService()` then
-/// `_svc.delete(obj)` (fork `pythonGlobalReceiverTarget`, name-matcher.ts:1387-1419, without its memo).
+/// `_svc.delete(obj)` (fork `pythonGlobalReceiverTarget`, name-matcher.ts:1387-1414, without its memo).
 /// `NotGlobal` when the file has no module global of that name (`is_python_module_global`), or where `r` is a
 /// parameter, a local or an import binds it (`python_binds_locally`), or a `def`/`class` of that name written
 /// directly in a function around `r` does. Otherwise `NoTarget` unless every class the global can hold
 /// (`python_global_classes`) has or inherits the member and `python_global_members` gives one node of `r`'s language
 /// family: a function or method, not a property, and not the referring node itself unless `call` (a call through
 /// the global may be recursion). Its own module leaving the type unknown, or `r`'s file being a test writer of it,
-/// is `NoTarget` too.
+/// is `NoTarget` too; the writer check is kept for parity and cannot hold here, as `r`'s file is the global's own and
+/// writers are other files.
 pub(crate) fn python_global_receiver_target(
     receiver: &str,
     member: &str,
@@ -65,7 +66,7 @@ pub(crate) fn python_global_receiver_target(
 
 /// Whether a `def receiver` or `class receiver` sits directly in a function or method around `r`'s line: its
 /// innermost enclosing function, method or class (the latest-starting one that starts before it and spans its first
-/// line) is one of those (fork name-matcher.ts:1395-1403).
+/// line) is one of those (fork name-matcher.ts:1393-1401).
 fn nested_definition_shadows(receiver: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     let nodes = ctx.get_nodes_in_file(&r.file_path);
     let scope_kind = |n: &Node| matches!(n.kind, NodeKind::Function | NodeKind::Method | NodeKind::Class);

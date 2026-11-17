@@ -12,7 +12,7 @@ fn zut_main_guard_lines() {
     assert!(lines.contains(&3));
 }
 
-// Fork name-matcher.ts:1243: the block runs over blank lines and ends at the next line starting in column one; a
+// Fork name-matcher.ts:1242: the block runs over blank lines and ends at the next line starting in column one; a
 // guard with more after `__main__` than `:` is no guard.
 #[test]
 fn zut_main_block_ends_at_dedent() {

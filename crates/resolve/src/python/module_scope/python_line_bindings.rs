@@ -18,7 +18,7 @@ static LAMBDA: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"(?-u:\b)lambda(?-u:\b)([^:]*):").ok());
 
 /// Every way the statement starting at line `index` binds `name` (fork `pythonLineBindings`,
-/// name-matcher.ts:638-689), a statement line read with its continuation lines joined by `\n`. An import gives
+/// name-matcher.ts:638-687), a statement line read with its continuation lines joined by `\n`. An import gives
 /// what `python_import_bindings` reads. Otherwise only a line spelling `name` as a word (`names_python_word`)
 /// binds it: `global` gives `Global`, `nonlocal` `Other`; on a statement line a `case` pattern gives `Other`,
 /// `name = value` or `name: T [= value]` `Assign`, any other target naming it (chained, augmented, compound)

@@ -24,7 +24,7 @@ fn zut_own_global_writes_opaque_assignment_is_unknown() {
     assert!(python_own_global_writes(&global, &ctx).is_none());
 }
 
-// Fork name-matcher.ts:1150: a write through `globals()` other than a literal-key read leaves the type unknown.
+// Fork name-matcher.ts:1148: a write through `globals()` other than a literal-key read leaves the type unknown.
 #[test]
 fn zut_own_global_writes_namespace_write_is_unknown() {
     let mut ctx = MemoryContext::default();

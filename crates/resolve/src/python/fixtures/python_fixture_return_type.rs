@@ -13,10 +13,10 @@ use super::is_fixture_in_reach;
 /// Fork `^[a-z_]\w*$` (name-matcher.ts:4744), `\w` ASCII as in JavaScript.
 static RECEIVER: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^[a-z_][A-Za-z0-9_]*$").ok());
-/// Fork `\)\s*(?:->[^:]*)?:` (name-matcher.ts:4754): where a `def` header ends.
+/// Fork `\)\s*(?:->[^:]*)?:` (name-matcher.ts:4755): where a `def` header ends.
 static HEADER_END: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"\)\s*(?:->[^:]*)?:").ok());
-/// Fork `^\s*(?:return|yield)\s+([A-Za-z_][\w.]*)\s*(\()?` with the `m` flag (name-matcher.ts:4761), `\w` ASCII.
+/// Fork `^\s*(?:return|yield)\s+([A-Za-z_][\w.]*)\s*(\()?` with the `m` flag (name-matcher.ts:4764), `\w` ASCII.
 static RETURNED: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?m)^\s*(?:return|yield)\s+([A-Za-z_][A-Za-z0-9_.]*)\s*(\()?").ok()
 });
@@ -67,7 +67,7 @@ pub(crate) fn python_fixture_return_type(
     returned_class(fixtures.first()?, ctx)
 }
 
-/// The class the fixture's body returns or yields (fork name-matcher.ts:4758-4768). The body is the lines after the
+/// The class the fixture's body returns or yields (fork name-matcher.ts:4762-4768). The body is the lines after the
 /// `def` line through the node's end line; its first `return`/`yield` of a name decides: `Cls(…)` directly, or a local
 /// that the body assigns `Cls(…)`. The last dotted name must start upper-case, so `return make()` gives `None`.
 fn returned_class(fixture: &Node, ctx: &dyn ResolutionContext) -> Option<String> {

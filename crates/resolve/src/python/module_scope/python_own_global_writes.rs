@@ -8,7 +8,7 @@ use super::{
     PythonGlobalWrite,
 };
 
-/// The types `global`'s own module writes to it (fork `pythonOwnGlobalWrites`, name-matcher.ts:1145-1166), or `None`
+/// The types `global`'s own module writes to it (fork `pythonOwnGlobalWrites`, name-matcher.ts:1145-1165), or `None`
 /// when a binding there leaves its type unknown, whatever other modules write. Unknown: a write through the module's
 /// namespace dict (`python_dynamic_global_write`), any binding other than a plain assignment or annotation, a value
 /// that is neither `None` nor one constructor call, or an annotation a constructor contradicts (`conn: A = B()`, last

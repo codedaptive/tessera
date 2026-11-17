@@ -10,13 +10,13 @@ fn zut_code_bytes_skip_quoted_contents() {
     assert_eq!(code("f('(', \"[\") + g"), "f(, ) + g");
 }
 
-// Fork name-matcher.ts:582: a backslash inside a string hides the next byte, so an escaped quote does not close it.
+// Fork name-matcher.ts:580: a backslash inside a string hides the next byte, so an escaped quote does not close it.
 #[test]
 fn zut_code_bytes_escaped_quote_stays_inside() {
     assert_eq!(code(r#"x = "a\")" + y"#), "x =  + y");
 }
 
-// Fork name-matcher.ts:581-583: the other quote kind inside a string is content; a backslash outside is code.
+// Fork name-matcher.ts:580-581: the other quote kind inside a string is content; a backslash outside is code.
 #[test]
 fn zut_code_bytes_other_quote_is_content_and_bare_backslash_is_code() {
     assert_eq!(code(r#"'"(' + \"#), " + \\");

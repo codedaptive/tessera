@@ -26,7 +26,7 @@ fn zut_fixture_reach_own_module_needs_fixture() {
     assert!(!is_fixture_in_reach(&plain, "tests/test_x.py", &ctx));
 }
 
-// Fork name-matcher.ts:4708-4711: a fixture in a module an ancestor conftest star-imports is in reach; the same
+// Fork name-matcher.ts:4705-4708: a fixture in a module an ancestor conftest star-imports is in reach; the same
 // fixture in a module nothing plugs in, or a plain function in the plugged module, is not.
 #[test]
 fn zut_fixture_reach_plugged_module() {

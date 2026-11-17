@@ -53,7 +53,7 @@ fn add_caller(ctx: &mut MemoryContext, start: u32) -> ::resolve_base::types::Unr
     uref("caller", "runner.invoke", EdgeKind::Calls.into(), "tests/test_x.py", Language::Python, start + 1)
 }
 
-// Fork name-matcher.ts:4753: of the fixtures in reach, the nearest conftest.py (the longer path) wins.
+// Fork name-matcher.ts:4759: of the fixtures in reach, the nearest conftest.py (the longer path) wins.
 #[test]
 fn zut_fixture_return_type_prefers_nearest_conftest() {
     let mut ctx = MemoryContext::default();
@@ -66,7 +66,7 @@ fn zut_fixture_return_type_prefers_nearest_conftest() {
     assert_eq!(python_fixture_return_type("runner", &r, &ctx), Some("Near".into()));
 }
 
-// Fork name-matcher.ts:4753: a fixture in the test's own module wins over any conftest.py fixture.
+// Fork name-matcher.ts:4759: a fixture in the test's own module wins over any conftest.py fixture.
 #[test]
 fn zut_fixture_return_type_prefers_own_module() {
     let mut ctx = MemoryContext::default();

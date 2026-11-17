@@ -6,7 +6,7 @@ use ::shared::{Node, NodeKind};
 use super::python_member_lines;
 
 /// The 0-based line indexes, in order, that belong to `scope` itself (`None`: the module), not to a function,
-/// method or class nested in it (fork `pythonOwnLines`, name-matcher.ts:592-606). The scope runs from its start
+/// method or class nested in it (fork `pythonOwnLines`, name-matcher.ts:592-605). The scope runs from its start
 /// line to its end line, cut at the file's last line. A nested node counts only when it lies wholly inside the
 /// scope and starts after the scope's own first line; its lines, start to end, are left out. A scope that starts
 /// past the file's end owns nothing.

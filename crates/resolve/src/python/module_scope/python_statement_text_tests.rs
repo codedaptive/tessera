@@ -4,7 +4,7 @@ fn lines(text: &str) -> Vec<String> {
     text.split('\n').map(String::from).collect()
 }
 
-// Fork name-matcher.ts:1300: a statement takes the lines up to the next statement start, joined by newlines.
+// Fork name-matcher.ts:1289: a statement takes the lines up to the next statement start, joined by newlines.
 #[test]
 fn zut_statement_text_joins_continuation_lines() {
     let lines = lines("x = f(\n    1)\ny = 2");

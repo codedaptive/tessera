@@ -13,7 +13,7 @@ static CONFTEST: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^(.*?)(?:^|/)conftest\.py$").ok());
 
 /// Whether a test at `file_path` can take the function `n` as a fixture by name (fork `isFixtureInReach`,
-/// name-matcher.ts:4701-4712): a fixture its own module defines; anything the `conftest.py` of its directory or of a
+/// name-matcher.ts:4701-4709): a fixture its own module defines; anything the `conftest.py` of its directory or of a
 /// directory above it defines; or a fixture in a module those `conftest.py` files pull in
 /// (`plugged_fixture_modules`). Another test module's fixture is that module's alone.
 pub(crate) fn is_fixture_in_reach(n: &Node, file_path: &str, ctx: &dyn ResolutionContext) -> bool {

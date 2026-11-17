@@ -113,7 +113,7 @@ mod integration {
         assert_eq!(answer(&ctx, &r), Some(("SceneService::delete".into(), ResolvedBy::InstanceMethod, 0.9)));
     }
 
-    // Fork name-matcher.ts:1266-1318; plan-v3:6-14: a production attribute write makes the type unknown.
+    // Fork name-matcher.ts:1266-1306; the port reads no import aliases, so a production attribute write makes the type unknown.
     #[test]
     fn zit_python_global_external_production_write_leaves_class_fallback() {
         let (mut ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef run():\n    _svc.delete(x)\n", 4, 5);
@@ -124,7 +124,7 @@ mod integration {
         assert_eq!(answer(&ctx, &r), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
     }
 
-    // Fork name-matcher.ts:1092-1106,1145-1166: explicit global writes supply the type.
+    // Fork name-matcher.ts:1092-1109,1145-1165: explicit global writes supply the type.
     #[test]
     fn zit_python_global_function_assignment_resolves_method() {
         let (mut ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = None\ndef setup():\n    global _svc\n    _svc = SceneService()\ndef run():\n    _svc.delete(x)\n", 7, 8);
@@ -134,7 +134,7 @@ mod integration {
         assert_eq!(answer(&ctx, &r), Some(("SceneService::delete".into(), ResolvedBy::InstanceMethod, 0.9)));
     }
 
-    // Fork name-matcher.ts:695,24617-24639: a local constructor wins over the global.
+    // Fork name-matcher.ts:695-712,24588-24639: a local constructor wins over the global.
     #[test]
     fn zit_python_local_constructor_wins_over_global() {
         let (mut ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef run():\n    _svc = Other()\n    _svc.delete(x)\n", 4, 6);
@@ -192,7 +192,7 @@ mod integration {
         (ctx, r)
     }
 
-    // Fork name-matcher.ts:24648,4951-4976: external module imports suppress receiver fallback.
+    // Fork name-matcher.ts:24648,4951-4975: external module imports suppress receiver fallback.
     #[test]
     fn zit_python_outside_module_stops_class_fallback() {
         let (mut ctx, r) = outside_case();
@@ -202,7 +202,7 @@ mod integration {
         assert_eq!(answer(&ctx, &r), None);
     }
 
-    // Fork name-matcher.ts:4918-4937,4961-4976: a project module does not trigger the outside refusal.
+    // Fork name-matcher.ts:4918-4941,4961-4975: a project module does not trigger the outside refusal.
     #[test]
     fn zit_python_project_module_keeps_class_fallback() {
         let (mut ctx, r) = outside_case();
@@ -292,7 +292,7 @@ mod integration {
         assert_eq!(answer(&ctx, &r), None);
     }
 
-    // Fork name-matcher.ts:24617-24639: local receiver inference runs before fixture inference.
+    // Fork name-matcher.ts:24588-24639: local receiver inference runs before fixture inference.
     #[test]
     fn zit_python_local_type_wins_over_fixture() {
         let (mut ctx, r) = fixture_case("conftest.py", "CliRunner", "def test_x(runner):\n    runner = Other()\n    runner.invoke(a)\n", 3);
