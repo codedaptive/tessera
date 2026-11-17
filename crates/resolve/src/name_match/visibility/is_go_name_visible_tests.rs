@@ -52,17 +52,21 @@ fn zut_go_route_package_gate_equal_unknown_and_different_clauses() {
     assert!(is_go_name_visible(&missing, &r, &ctx, &GoMemo::default()));
 }
 
-/// Fork name-matcher.ts:4146: different clauses require an exported name and an own-directory dot import.
-#[test]
-fn zut_go_route_package_gate_different_clauses_own_dot_import() {
-    let mut ctx = MemoryContext::default();
-    ctx.add_disk_file("go.mod", "module example.com/app\n");
-    ctx.add_file("a/decl.go", "package a\n");
-    ctx.add_file("a/dot_test.go", "package a_test\nimport . \"example.com/app/a\"\n");
-    ctx.add_file("a/plain_test.go", "package a_test\n");
-    for (name, file, expected) in [("Foo", "a/dot_test.go", true), ("Foo", "a/plain_test.go", false), ("foo", "a/dot_test.go", false)] {
-        let n = node(name, NodeKind::Function, name, name, "a/decl.go", Language::Go, 1);
-        let r = uref("caller", name, EdgeKind::Calls.into(), file, Language::Go, 1);
-        assert_eq!(is_go_name_visible(&n, &r, &ctx, &GoMemo::default()), expected, "{name} {file}");
+mod integration {
+    use super::*;
+
+    /// Fork name-matcher.ts:4146: different clauses require an exported name and an own-directory dot import.
+    #[test]
+    fn zit_go_route_package_gate_different_clauses_own_dot_import() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_disk_file("go.mod", "module example.com/app\n");
+        ctx.add_file("a/decl.go", "package a\n");
+        ctx.add_file("a/dot_test.go", "package a_test\nimport . \"example.com/app/a\"\n");
+        ctx.add_file("a/plain_test.go", "package a_test\n");
+        for (name, file, expected) in [("Foo", "a/dot_test.go", true), ("Foo", "a/plain_test.go", false), ("foo", "a/dot_test.go", false)] {
+            let n = node(name, NodeKind::Function, name, name, "a/decl.go", Language::Go, 1);
+            let r = uref("caller", name, EdgeKind::Calls.into(), file, Language::Go, 1);
+            assert_eq!(is_go_name_visible(&n, &r, &ctx, &GoMemo::default()), expected, "{name} {file}");
+        }
     }
 }
