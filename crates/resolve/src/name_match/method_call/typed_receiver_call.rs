@@ -3,12 +3,14 @@
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::is_undeclared_type_name::is_undeclared_type_name;
 use super::rust_shared_receiver_call::rust_shared_receiver_call;
+use super::ts_imported_type_file::ts_imported_type_file;
+use super::ts_outside_type_declaration::ts_outside_type_declaration;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_text::extract_import_mappings;
-use crate::name_match::method_on_type::resolve_method_on_type;
+use crate::name_match::method_on_type::resolve_method_on_pinned_type;
 use crate::name_match::receiver_type::infer_local_receiver_type;
 use crate::name_match::receiver_type::infer_member_receiver_type;
 use crate::name_match::receiver_type::is_member_typed_language;
+use crate::name_match::receiver_type::js_written_receiver_type;
 use crate::name_match::receiver_type::type_parameter_bound;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::types::ResolvedBy;
@@ -63,18 +65,19 @@ fn inferred_receiver(
     Some(Some(type_name))
 }
 
-/// Whether the call's file imports `type_name` from a bare specifier (`import { Logger } from 'pino'`), not a relative
-/// or rooted path. The fork gives a type imported from a package outside the project no edge unless a project file
-/// declares that package (:24793-24817, `tsOutsideTypeDeclaration` :30952, `tsImportedTypeFile` :21300). A bare
-/// specifier may also be a tsconfig alias or a workspace package the fork resolves, so the port refuses only the
-/// typed step (no evidence) and leaves the call to the remaining strategies; which namesake the import pins is not
-/// ported.
-fn imported_from_package(type_name: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
-    ctx.read_file(&r.file_path).is_some_and(|content| {
-        extract_import_mappings(&r.file_path, &content, r.language)
-            .iter()
-            .any(|m| m.local_name == type_name && !m.source.starts_with(['.', '/']))
-    })
+/// The file a TS/JS type is pinned to (fork name-matcher.ts:24793-24809): the file declaring what the call's file
+/// imports under the type's written name (`new pino.Logger()` writes `pino.Logger`), else the project file declaring
+/// the outside package the type is imported from. `None` when the type is imported from a package outside the
+/// project that no project file declares: it has no project method. `Some(None)` leaves the type unpinned.
+fn js_pin(receiver: &str, type_name: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Option<String>> {
+    let written = js_written_receiver_type(receiver, type_name, r, ctx).unwrap_or_else(|| type_name.to_string());
+    if let Some(file) = ts_imported_type_file(&written, r, ctx) {
+        return Some(Some(file));
+    }
+    match ts_outside_type_declaration(&written, type_name, r, ctx) {
+        Some(None) => None,
+        outside => Some(outside.flatten()),
+    }
 }
 
 /// A dotted call's receiver typed by its declaration, and the method looked up on that type (fork `matchMethodCall`'s
@@ -83,9 +86,9 @@ fn imported_from_package(type_name: &str, r: &UnresolvedRef, ctx: &dyn Resolutio
 /// decides the call, including an outside type's no-target; `None` leaves the remaining shared strategies open.
 /// In the JS family (TypeScript, JavaScript, TSX, JSX) a JS built-in or TS primitive type without the method is also
 /// a no-target (fork :24868-24873); a type written with brackets (`Item[]`, `Element["ids"]`) is no evidence, since
-/// the fork's array and indexed-property readings (:24736-24749) are not ported; so is a type the file imports from a
-/// package (`imported_from_package`). The fork also pins a TS/JS type to the class the file imports (:24793-24817);
-/// that pin is not ported, so any project class of that name answers. Python reads locals only and takes the generic
+/// the fork's array and indexed-property readings (:24736-24749) are not ported. A JS-family type is pinned to the
+/// file `js_pin` names, whose class's method answers before a namesake's; a type imported from a declared outside
+/// package that no project file declares is a no-target. Python reads locals only and takes the generic
 /// path; the fork's Python checks reached when no local type is read, pytest fixtures (:24639), a receiver naming an
 /// outside module (:24648) and a module-global instance (:24653), run in `python_receiver_call`, which calls this
 /// only when the driver's built-in gate (`is_python_built_in_dropped_call`) drops nothing and a local type is read.
@@ -107,10 +110,13 @@ pub(crate) fn typed_receiver_call(
         r.language,
         Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx
     );
-    if js && (type_name.ends_with(']') || imported_from_package(&type_name, r, ctx)) {
+    if js && type_name.ends_with(']') {
         return None;
     }
-    if let Some(found) = resolve_method_on_type(
+    let Some(pinned) = (if js { js_pin(receiver, &type_name, r, ctx) } else { Some(None) }) else {
+        return Some(None);
+    };
+    if let Some(found) = resolve_method_on_pinned_type(
         &type_name,
         method,
         r,
@@ -118,6 +124,7 @@ pub(crate) fn typed_receiver_call(
         swift,
         0.9,
         ResolvedBy::InstanceMethod,
+        pinned.as_deref(),
     ) {
         return Some(Some(found));
     }

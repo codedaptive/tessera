@@ -1,0 +1,52 @@
+use super::ts_outside_type_declaration::ts_outside_type_declaration;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::{node, uref};
+use ::shared::{EdgeKind, Language, NodeKind};
+
+fn fixture(source: &str, declared: bool) -> MemoryContext {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/use.ts", source);
+    if declared {
+        ctx.add_disk_file("package.json", r#"{"dependencies":{"pino":"1.0.0"}}"#);
+    }
+    ctx
+}
+
+// Fork name-matcher.ts:30952-30977: an external binding without an ambient type is an authoritative no-target.
+#[test]
+fn zut_import_pin_outside_without_declaration_is_some_none() {
+    let ctx = fixture("import { Logger } from 'pino';", true);
+    let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
+    assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx), Some(None));
+}
+
+// Fork name-matcher.ts:30953-30956: an undeclared package or absent binding is not an outside classification.
+#[test]
+fn zut_import_pin_outside_requires_external_binding() {
+    let ctx = fixture("import { Logger } from 'pino';", false);
+    let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
+    assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx), None);
+    assert_eq!(ts_outside_type_declaration("Other", "Logger", &r, &ctx), None);
+}
+
+// Fork name-matcher.ts:30965-30974: node: and either quote style name the same ambient module.
+#[test]
+fn zut_import_pin_outside_finds_matching_ambient_module() {
+    let mut ctx = fixture("import * as pino from 'pino';", true);
+    ctx.add_file("src/other.ts", "declare module 'different' { export class Logger {} }");
+    ctx.add_node(node("other", NodeKind::Class, "Logger", "Logger", "src/other.ts", Language::Typescript, 1));
+    ctx.add_file("src/pino.d.ts", "declare module \"node:pino\" { export class Logger {} }");
+    ctx.add_node(node("ambient", NodeKind::Class, "Logger", "Logger", "src/pino.d.ts", Language::Typescript, 1));
+    let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
+    assert_eq!(ts_outside_type_declaration("pino.Logger", "Logger", &r, &ctx), Some(Some("src/pino.d.ts".into())));
+}
+
+// Fork name-matcher.ts:30968-30970: a declaration in another language family cannot supply the pin.
+#[test]
+fn zut_import_pin_outside_ignores_foreign_language() {
+    let mut ctx = fixture("import { Logger } from 'pino';", true);
+    ctx.add_file("src/logger.py", "declare module 'pino'");
+    ctx.add_node(node("foreign", NodeKind::Class, "Logger", "Logger", "src/logger.py", Language::Python, 1));
+    let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
+    assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx), Some(None));
+}
