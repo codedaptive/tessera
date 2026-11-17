@@ -34,15 +34,15 @@ notify = "6"
 # Used by kernel.
 kernel-grammars = { path = "/Users/bob/devlop/team-tessera/kernel/current/kernel-grammars" }
 # Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
-# CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. PROPOSED, not landed:
-# Q-1 asks Bob to amend R-3 so the four Kits come from mootx01-ee develop at 457c54020b (Storage::with_bulk_writes)
-# until v1.1.5 is published (Orc-Moot #12747); the local bare repo keeps every worktree on one commit.
+# CorpusKit in moot-memory, used as they are. S-177 (Bob, 2026-11-17) overrides that until Moot publishes: the four
+# Kits come from mootx01-ee develop/1.1.x pinned at rev 457c54020b, which carries Storage::with_bulk_writes. A rev,
+# never a branch; pin again when Moot lands the cache / temp_store setting.
 # Used by builder, search, shared, store, tool-support, watch-sync.
-persistence-kit = { git = "file:///Users/bob/devlop/.repos/mootx01-ee.git", rev = "457c54020b" }
+persistence-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "457c54020b" }
 # Used by builder.
-queuekit = { git = "file:///Users/bob/devlop/.repos/mootx01-ee.git", rev = "457c54020b", features = ["persistencekit"] }
+queuekit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "457c54020b", features = ["persistencekit"] }
 # Used by search.
-corpus-kit = { git = "file:///Users/bob/devlop/.repos/mootx01-ee.git", rev = "457c54020b" }
+corpus-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "457c54020b" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, though it is declared in store's
 # [dependencies]; production database access goes through PersistenceKit (S-49). Tests also use it as the FTS5
@@ -113,9 +113,9 @@ jsonc-parser = "0.34"
 # corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as
 # the direct dependencies above, so each Kit is one crate and its types are the same types everywhere.
 [patch."https://github.com/codedaptive/moot-system"]
-persistence-kit = { git = "file:///Users/bob/devlop/.repos/mootx01-ee.git", rev = "457c54020b" }
-queuekit = { git = "file:///Users/bob/devlop/.repos/mootx01-ee.git", rev = "457c54020b" }
-convergence-kit = { git = "file:///Users/bob/devlop/.repos/mootx01-ee.git", rev = "457c54020b" }
+persistence-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "457c54020b" }
+queuekit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "457c54020b" }
+convergence-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "457c54020b" }
 
 [profile.release]
 lto = true
