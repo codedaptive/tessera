@@ -1,12 +1,22 @@
 //! `rust_module_within`: is a module another, or one declared inside it?
 
 use super::rust_module::RustModule;
+use super::rust_module_at::rust_module_at;
+use super::rust_path_claim::rust_path_claim;
 use crate::rust::uses::rust_uses_of;
 use crate::rust::RustCx;
 
-/// Whether module `inner` is `outer` or one declared inside it, inline or in a file below its directory (the fork's
-/// `rustModuleWithin`).
+/// How many `#[path]` claims the check follows up from `inner`, as the fork does.
+const MAX_CLAIMS: usize = 8;
+
+/// Whether module `inner` is `outer` or one declared inside it, inline or in a file below its directory, or in a file
+/// a `#[path]` declared inside it loads (fork 4fdda779 name-matcher.ts:10609-10620).
 pub(crate) fn rust_module_within(inner: &RustModule, outer: &RustModule, cx: RustCx) -> bool {
+    within(inner, outer, cx, 0)
+}
+
+/// `rust_module_within`, `depth` claims into the walk up.
+fn within(inner: &RustModule, outer: &RustModule, cx: RustCx, depth: usize) -> bool {
     if inner.file == outer.file {
         let blocks = &rust_uses_of(&inner.file, cx).blocks;
         let mut b = inner.block;
@@ -21,5 +31,12 @@ pub(crate) fn rust_module_within(inner: &RustModule, outer: &RustModule, cx: Rus
         }
     }
     let prefix = if outer.dir.is_empty() { String::new() } else { format!("{}/", outer.dir) };
-    inner.file.starts_with(&prefix) && !(outer.dir.is_empty() && outer.block.is_some())
+    if inner.file.starts_with(&prefix) && !(outer.dir.is_empty() && outer.block.is_some()) {
+        return true;
+    }
+    if inner.block.is_some() || depth >= MAX_CLAIMS {
+        return false;
+    }
+    rust_path_claim(&inner.file, cx)
+        .is_some_and(|claim| within(&rust_module_at(&claim.file, claim.at, cx), outer, cx, depth + 1))
 }

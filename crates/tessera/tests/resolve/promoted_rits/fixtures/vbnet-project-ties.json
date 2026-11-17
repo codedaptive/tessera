@@ -1,0 +1,16 @@
+{
+  "Source/General/ThemeManager.vb": "Public Class ThemeManager\n    Public Sub Apply(ByVal palette As Object)\n        Dim _backColor As ColorHSL = New ColorHSL(0, 0.01, 0.1, 1)\n        Dim _controlBackColor As ColorHSL = _backColor.AddLuminance(0.025)\n        For Each backgroundColor In palette\n            backgroundColor.AddLuminance(-0.1)\n        Next\n        Dim server = FrameServerFactory.Create(\"video.mkv\")\n    End Sub\nEnd Class\n",
+  "Source/UI/TipProvider.vb": "Public Class TipProvider\n    Public Sub SetTip(ByVal text As String)\n    End Sub\n    Public Sub SetTip(ByVal text As String, ByVal title As String)\n    End Sub\nEnd Class\n",
+  "Source/General/Tips.vb": "Public Class Tips\n    Public Sub Apply(ByVal providers As Object)\n        For Each tipProvider In providers\n            tipProvider.SetTip(\"x\")\n        Next\n    End Sub\nEnd Class\n",
+  "App/Main.vb": "Public Class Main\n    Public Sub Start(ByVal helpers As Object)\n        For Each runHelper In helpers\n            runHelper.Run()\n        Next\n    End Sub\nEnd Class\n",
+  "Source/StaxRip.vbproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>WinExe</OutputType>\n  </PropertyGroup>\n</Project>\n",
+  "Source/Tools/AutoCrop/AutoCrop.vbproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>WinExe</OutputType>\n  </PropertyGroup>\n</Project>\n",
+  "Source/Tools/AutoCrop/Main.vb": "Public Class ColorHSL\n    Public Sub New(ByVal h As Double, ByVal s As Double, ByVal l As Double, ByVal a As Double)\n    End Sub\n    Public Function AddLuminance(ByVal offset As Single) As ColorHSL\n        Return Me\n    End Function\nEnd Class\nPublic Class FrameServerFactory\n    Public Shared Function Create(ByVal path As String) As Object\n        Return Nothing\n    End Function\nEnd Class\n",
+  "Source/UI/ColorHSL.vb": "Public Class ColorHSL\n    Public Sub New(ByVal h As Double, ByVal s As Double, ByVal l As Double, ByVal a As Double)\n    End Sub\n    Public Function AddLuminance(ByVal offset As Single) As ColorHSL\n        Return Me\n    End Function\nEnd Class\n",
+  "Source/Video/FrameServer.vb": "Public Class FrameServerFactory\n    Public Shared Function Create(ByVal path As String) As Object\n        Return Nothing\n    End Function\nEnd Class\n",
+  "Plugins/A/A.vbproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>WinExe</OutputType>\n  </PropertyGroup>\n</Project>\n",
+  "Plugins/A/Helper.vb": "Public Class Helper\n    Public Sub Run()\n    End Sub\nEnd Class\n",
+  "Plugins/B/B.vbproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>WinExe</OutputType>\n  </PropertyGroup>\n</Project>\n",
+  "Plugins/B/Helper.vb": "Public Class Helper\n    Public Sub Run()\n    End Sub\nEnd Class\n",
+  "App/App.vbproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>WinExe</OutputType>\n  </PropertyGroup>\n</Project>\n"
+}

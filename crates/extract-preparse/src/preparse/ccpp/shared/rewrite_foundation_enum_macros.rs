@@ -19,7 +19,7 @@ const MACROS: [&[u8]; 7] =
 /// `        enum               Kind  {`. The parser reads the macro as a broken typedef, so the enum and its values
 /// were missing. The `typedef`, the rest of the macro's name, its parentheses and its first argument become spaces
 /// (line endings kept), so every offset stays. Matched on `mask_cpp_code`, so the macro's own `#define` is left
-/// alone. Shared by C and C++.
+/// alone. Shared by C, C++ and Objective-C.
 pub(crate) fn rewrite_foundation_enum_macros(units: &[u16]) -> Vec<u16> {
     // The fork's quick test, on the source as written.
     static QUICK: LazyLock<Option<Regex>> =

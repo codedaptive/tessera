@@ -55,7 +55,7 @@ pub(crate) fn rust_type_lookup(
     site.file_path = file.to_string();
     let mut nodes: Vec<_> = all
         .into_iter()
-        .filter(|n| is_rust_item_visible_from(n, &site))
+        .filter(|n| is_rust_item_visible_from(n, &site, cx))
         .collect();
     if !segments.is_empty() {
         nodes = rust_path_type_candidates(nodes, &segments, &real, file, at, cx);

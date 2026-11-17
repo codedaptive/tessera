@@ -5,6 +5,7 @@
 mod context_memo;
 mod context_memo_new;
 mod context_profile;
+mod lexical_path_within_root;
 mod list_subdirectories;
 mod lru_memo;
 mod lru_memo_get;
@@ -36,6 +37,8 @@ pub use read_counts::ReadCounts;
 pub use store_context::StoreContext;
 #[cfg(test)]
 mod context_memo_new_tests;
+#[cfg(test)]
+mod lexical_path_within_root_tests;
 #[cfg(test)]
 mod list_subdirectories_tests;
 #[cfg(test)]

@@ -1,6 +1,7 @@
-//! `blank_lone_macro_lines`: the fork's `blankLoneMacroLines` with C's rules (`C_LONE_MACROS`).
+//! `blank_lone_macro_lines`: the fork's `blankLoneMacroLines`, under a language's `LoneMacroRules`.
 
 use super::first_code_char_after;
+use super::LoneMacroRules;
 use ::source_files::js::js_trim;
 use ::source_files::js::js_view;
 use ::source_files::js::line_ranges;
@@ -9,8 +10,9 @@ use ::source_files::js::line_ranges;
 /// identifier is no statement or declaration, so tree-sitter errors at each one. All of: the line is one ALL-CAPS
 /// token of at least four units with a `_`, a same-line comment allowed after it; the previous code line does not
 /// end in a continuation (`=`, an operator, `,`, `(`, `?`, `:`, `\`), a directive, a comment or a template head
-/// aside; and the next code starts like a declaration (a letter, `_`, `#`, `{`, `}`, `~`) or the file ends.
-pub(crate) fn blank_lone_macro_lines(units: &[u16]) -> Vec<u16> {
+/// aside; and the next code starts with a letter or one of `rules.next_code` (C's: `_`, `#`, `{`, `}`, `~`), or the
+/// file ends. Under `rules.keeps_sole_statement`, a macro below a line ending `{` and above code starting `}` stays.
+pub(crate) fn blank_lone_macro_lines(units: &[u16], rules: &LoneMacroRules) -> Vec<u16> {
     // The view is blanked along with the output: a blanked line reads as empty to the lines after it, as the
     // fork's `lines` array does.
     let mut view = js_view(units);
@@ -43,10 +45,8 @@ pub(crate) fn blank_lone_macro_lines(units: &[u16]) -> Vec<u16> {
             continue;
         }
         let lines: Vec<&[u8]> = ranges[i + 1..].iter().map(|&(s, e)| &view[s..e]).collect();
-        if let Some(first) = first_code_char_after(&lines) {
-            if !(first.is_ascii_alphabetic() || b"_#{}~".contains(&first)) {
-                continue;
-            }
+        if !next_code_allows_blank(rules, &prev_code, first_code_char_after(&lines)) {
+            continue;
         }
         for k in line_start + start..line_start + end {
             out[k] = u16::from(b' ');
@@ -54,6 +54,15 @@ pub(crate) fn blank_lone_macro_lines(units: &[u16]) -> Vec<u16> {
         }
     }
     out
+}
+
+/// The code after the macro (`first`, None at the end of the file) reads like what follows a lone macro in this
+/// language, and the macro is not a body's sole statement the rules keep.
+fn next_code_allows_blank(rules: &LoneMacroRules, prev_code: &[u8], first: Option<u8>) -> bool {
+    if first.is_some_and(|first| !(first.is_ascii_alphabetic() || rules.next_code.contains(&first))) {
+        return false;
+    }
+    !(rules.keeps_sole_statement && prev_code.ends_with(b"{") && first == Some(b'}'))
 }
 
 /// `^[ \t]*[A-Z][A-Z0-9_]{3,}[ \t]*\r?$`, the fork's quick test, on one line.
