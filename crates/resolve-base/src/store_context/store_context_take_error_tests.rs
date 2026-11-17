@@ -1,15 +1,4 @@
-//! `StoreContext::take_error`: nothing until a read fails; then the kept error, once.
-
-use super::StoreContext;
-use crate::test_support::TempStore;
-use ::store::StoreError;
-
-#[test]
-fn the_kept_error_is_taken_once() {
-    let t = TempStore::new("take-error");
-    let ctx = StoreContext::new(&t.store, t.root());
-    assert!(ctx.take_error().is_none());
-    let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
-    assert!(matches!(ctx.take_error(), Some(StoreError::ReadOnly)));
-    assert!(ctx.take_error().is_none());
-}
+//! `StoreContext::take_error`: no unit tests here. Its tests built a `StoreContext` over a real store, which is a repo
+//! integration test's job under S-174 (1); Nagatha writes them (resolve-base-store-tests-s174: the first store error
+//! kept and later ones dropped, the read answering empty; `take_error` hands it over once). The file stays without
+//! tests because files are not deleted.

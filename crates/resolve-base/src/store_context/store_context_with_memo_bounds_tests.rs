@@ -1,18 +1,5 @@
-//! `StoreContext::with_memo_bounds`: the bounds size the memos; `new` takes the default ones.
-
-use super::{MemoBounds, StoreContext};
-use crate::test_support::TempStore;
-
-#[test]
-fn the_bounds_size_the_memos() {
-    let t = TempStore::new("memo-bounds");
-    let ctx = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());
-    let memo = ctx.memo.lock().expect("the memo");
-    assert_eq!(memo.nodes_by_name.capacity, 0);
-    assert!(!memo.keep_files);
-    drop(memo);
-    let ctx = StoreContext::new(&t.store, t.root());
-    let memo = ctx.memo.lock().expect("the memo");
-    assert_eq!(memo.nodes_by_name.capacity, MemoBounds::default().nodes_by_name);
-    assert!(memo.keep_files);
-}
+//! `StoreContext::with_memo_bounds`: no unit tests here. Its tests built a `StoreContext` over a real store, which is
+//! a repo integration test's job under S-174 (1) (resolve-base-store-tests-s174). Their cases are covered by
+//! crates/tessera/tests/resolve/store_context_resolution.rs `rit_with_the_memos_off_every_call_reads` and
+//! `rit_a_second_call_is_a_memo_hit_and_reads_nothing`; the sizing is tested in context_memo_new_tests.rs and
+//! memo_bounds_default_tests.rs. The file stays without tests because files are not deleted.

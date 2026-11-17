@@ -2,20 +2,19 @@
 
 use std::path::{Component, Path};
 
-/// The segments of an absolute path with `.` and `..` worked out on the text alone, as `path.resolve` does: no link is
-/// followed and `..` at the filesystem root stays there.
+use crate::paths::lexical_normalize;
+
+/// The names of a path with `.` and `..` worked out on the text alone by `lexical_normalize`, as `path.resolve` does:
+/// no link is followed and `..` at the filesystem root stays there. The root, any prefix and a leading `..` that
+/// pops nothing are left out.
 fn segments(path: &Path) -> Vec<String> {
-    let mut parts = Vec::new();
-    for component in path.components() {
-        match component {
-            Component::Normal(name) => parts.push(name.to_string_lossy().into_owned()),
-            Component::ParentDir => {
-                parts.pop();
-            }
-            Component::CurDir | Component::RootDir | Component::Prefix(_) => {}
-        }
-    }
-    parts
+    lexical_normalize(path)
+        .components()
+        .filter_map(|c| match c {
+            Component::Normal(name) => Some(name.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect()
 }
 
 /// `dir` relative to `root`, both absolute: `""` for the root itself, leading `..` segments for a directory outside it

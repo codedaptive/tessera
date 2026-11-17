@@ -2,6 +2,7 @@
 
 use super::resolve_relative_import::resolve_relative_import;
 use super::test_fixture::project;
+use crate::test_support::DiskFake;
 use ::shared::Language;
 
 #[test]
@@ -44,26 +45,33 @@ fn a_specifier_that_climbs_out_of_the_project_or_names_nothing_is_none() {
     );
 }
 
-mod integration {
-    use super::*;
+#[test]
+fn zut_relative_import_escaping_the_root_resolves_to_nothing() {
+    let fake = DiskFake::new(
+        "/work/app",
+        &[
+            ("src/a.ts", "import '../../outside.ts';".to_string()),
+            ("../outside.ts", "outside".to_string()),
+        ],
+        &[],
+    );
+    assert_eq!(
+        resolve_relative_import("../../outside.ts", "src/a.ts", Language::Typescript, &fake),
+        None
+    );
+}
 
-    mod lexical_root_flow {
-        use super::*;
-        use crate::store_context::StoreContext;
-        use crate::test_support::TempStore;
-
-        #[test]
-        fn zit_lexical_root_relative_import_escaping_the_root_resolves_to_nothing() {
-            let t = TempStore::new("lexical-relative-import");
-            t.write("src/a.ts", "import '../../outside.ts';");
-            std::fs::write(t.root().parent().unwrap().join("outside.ts"), "outside").unwrap();
-            let ctx = StoreContext::new(&t.store, t.root());
-            assert_eq!(
-                resolve_relative_import("../../outside.ts", "src/a.ts", Language::Typescript, &ctx),
-                None
-            );
-        }
-    }
+#[test]
+fn zut_relative_import_climbing_inside_the_root_resolves() {
+    let fake = DiskFake::new(
+        "/work/app",
+        &[("src/b.ts", "export {};".to_string())],
+        &[],
+    );
+    assert_eq!(
+        resolve_relative_import("../b.ts", "src/a/x.ts", Language::Typescript, &fake).as_deref(),
+        Some("src/b.ts")
+    );
 }
 
 #[test]
