@@ -11,7 +11,8 @@ use super::{BuilderQueueError, JobKind, BUILDER_QUEUE_FILENAME};
 fn a_failed_call_lets_go_of_a_connection_inside_a_transaction() {
     let (dir, _clock, mut queue) = open_queue("kit-call");
     let path = dir.join(BUILDER_QUEUE_FILENAME);
-    // The queue's connection is in an open transaction, as PersistenceKit can leave it after a failed COMMIT.
+    // `kit_call` fails while the queue's connection is held inside the `transaction` block below; the closure API
+    // rolls that transaction back when the block returns.
     let stuck = connect_queue_file(&path).unwrap();
     queue.kit = QueueKit::new(PersistenceKitBackend::new(stuck.clone()));
     let mut call_error = None;
