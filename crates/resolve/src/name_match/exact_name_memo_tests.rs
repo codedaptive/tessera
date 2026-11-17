@@ -181,3 +181,25 @@ fn exact_name_memo_clear_rereads_bare_call_source() {
     assert_eq!(target(&ctx, &memo, Language::Javascript, "main.js", "it", EdgeKind::Calls, 1, 0).as_deref(), Some("it-function"));
     assert_eq!(ctx.reads("main.js"), 2);
 }
+
+mod integration {
+    use super::*;
+
+    /// Fork name-matcher.ts:4911-4940: two imported bare calls share one module index; clearing rebuilds it.
+    #[test]
+    fn zit_python_module_index_once_until_memo_clear() {
+        let mut ctx = CountingContext::default();
+        ctx.memory.add_file("main.py", "from external.one import red\nfrom external.two import blue\nred()\nblue()\n");
+        for name in ["red", "blue"] {
+            ctx.memory.add_node(node(name, NodeKind::Function, name, name, "other.py", Language::Python, 1));
+        }
+        let memo = ExactNameMemo::default();
+        for (name, line) in [("red", 3), ("blue", 4)] {
+            assert_eq!(target(&ctx, &memo, Language::Python, "main.py", name, EdgeKind::Calls, line, 0), None);
+        }
+        assert_eq!(ctx.scans.get(), 1);
+        memo.clear();
+        assert_eq!(target(&ctx, &memo, Language::Python, "main.py", "red", EdgeKind::Calls, 3, 0), None);
+        assert_eq!(ctx.scans.get(), 2);
+    }
+}

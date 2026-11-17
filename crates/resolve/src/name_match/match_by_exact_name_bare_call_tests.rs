@@ -1,4 +1,4 @@
-//! Exact-name matching: the C/C++ macro-call, JS/Go receiver-less, PHP bare and Lua bare call filters.
+//! Exact-name matching: the C/C++ macro-call, JS/Go receiver-less, PHP, Lua and Python bare call filters.
 
 use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
@@ -135,9 +135,13 @@ fn luau_bare_tostring_rejects_method() {
     assert_eq!(target(Language::Luau, "tostring", Some("tostring(x)"), 0, vec![method]), None);
 }
 
-/// Fork name-matcher.ts:14505,14621-14629: these language-specific filters do not apply to Python.
-#[test]
-fn python_bare_call_keeps_lone_method() {
-    let method = candidate("method", NodeKind::Method, "tostring", "Buffer::tostring", "other.py", Language::Python);
-    assert_eq!(target(Language::Python, "tostring", Some("tostring(x)"), 0, vec![method]).as_deref(), Some("method"));
+mod integration {
+    use super::*;
+
+    /// Fork name-matcher.ts:4663 (R-5): a Python bare call rejects a lone method.
+    #[test]
+    fn zit_python_bare_call_rejects_lone_method() {
+        let method = candidate("method", NodeKind::Method, "tostring", "Buffer::tostring", "other.py", Language::Python);
+        assert_eq!(target(Language::Python, "tostring", Some("tostring(x)"), 0, vec![method]), None);
+    }
 }
