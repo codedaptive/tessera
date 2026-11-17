@@ -1,4 +1,4 @@
-//! `IndexedHookIndex`: the real `HookIndex`, an `IndexedProject` read by the explore tool.
+//! `IndexedHookIndex`: the real `HookIndex`, an `IndexedProject` read by its symbol lookup, its segment matches and the explore tool.
 
 use std::path::Path;
 
@@ -6,13 +6,17 @@ use ::graph::graph::symbol_lookup::SymbolLookupHost;
 use ::repo_state::{detect_worktree_index_mismatch, worktree_mismatch_notice, GitVcs};
 use ::server_core::projects::ProjectHandle;
 use ::tool_explore::handlers::explore::handle_explore;
-use ::tool_support::project::IndexedProject;
+use ::tool_support::project::{IndexedProject, SegmentMatch};
 use serde_json::{Map, Value};
 
 use super::heal_segment_vocab_under_lock::heal_segment_vocab_under_lock;
 use super::hook_answer::HookAnswer;
 use super::hook_index::HookIndex;
 use super::take_index_lock::take_index_lock;
+
+/// The most segment matches the hook lists: the fork's `getSegmentMatches` default (`index.ts` :2693 at
+/// `4fdda779`), which its hook relies on, so a prose prompt injects a short list rather than every related name.
+const SEGMENT_MATCH_LIMIT: usize = 6;
 
 /// An open project. Its explore answer carries the worktree notice the server's tool call adds (the fork's
 /// `withWorktreeNotice`), which `handle_explore` itself does not write.
@@ -45,6 +49,11 @@ impl HookIndex for IndexedHookIndex {
             || take_index_lock(self.project.root(), self.project.db_path()),
             || store.heal_segment_vocab_if_empty(),
         )
+    }
+
+    fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
+        // The hook stays silent rather than report a lookup failure.
+        self.project.segment_matches(words, SEGMENT_MATCH_LIMIT).unwrap_or_default()
     }
 
     fn close(self: Box<Self>) {

@@ -142,7 +142,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "S-150: restored by server-cli-prompt-hook-middle-tier"]
     fn rit_indexed_prose_segments_without_keyword_or_token_get_medium() {
         let tmp = indexed("hook-ambiguous-medium", ORDERS_AMBIGUOUS);
         for prompt in ["como state machine?", "wie state machine?"] {
@@ -178,7 +177,6 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "S-150: restored by server-cli-prompt-hook-middle-tier"]
     fn rit_prose_naming_indexed_symbols_after_reminders_gets_medium() {
         let tmp = indexed("hook-reminders-medium", ORDERS_REMINDERS);
         let output = hook(&tmp.path, &format!("{LINKED}\n\nstate machine"));
