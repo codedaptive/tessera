@@ -8,6 +8,7 @@ use crate::rust::modules::rust_use_items_at;
 use crate::rust::uses::rust_uses_of;
 use crate::rust::rust_byte_column;
 use crate::rust::RustCx;
+use crate::type_member_kinds::TYPE_MEMBER_KINDS;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::Node;
@@ -67,10 +68,7 @@ pub(crate) fn rust_bound_in_scope(
     if is_rust_prelude_name(name) {
         return uses.names.contains(name) || rust_glob_scope(name, candidate, &uses, r, cx);
     }
-    let member = matches!(
-        candidate.kind,
-        NodeKind::Method | NodeKind::Property | NodeKind::Field | NodeKind::EnumMember
-    );
+    let member = TYPE_MEMBER_KINDS.contains(&candidate.kind);
     let unscoped = matches!(
         candidate.kind,
         NodeKind::File | NodeKind::Module | NodeKind::Namespace

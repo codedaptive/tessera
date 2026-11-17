@@ -11,6 +11,7 @@ use super::is_define_constant::is_define_constant;
 use super::is_js_family::is_js_family;
 use super::is_receiver_less_call::is_receiver_less_call;
 use super::python_exact_name_filter;
+use crate::type_member_kinds::TYPE_MEMBER_KINDS;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
@@ -60,9 +61,7 @@ impl KindRule {
             Self::Any => true,
             Self::FunctionOrMethod => matches!(kind, NodeKind::Function | NodeKind::Method),
             // Fork `TYPE_MEMBER_KINDS` (`name-matcher.ts:13672`).
-            Self::NoTypeMember => {
-                !matches!(kind, NodeKind::Method | NodeKind::Property | NodeKind::Field | NodeKind::EnumMember)
-            }
+            Self::NoTypeMember => !TYPE_MEMBER_KINDS.contains(&kind),
             Self::Function => kind == NodeKind::Function,
             Self::NoMethod => kind != NodeKind::Method,
         }

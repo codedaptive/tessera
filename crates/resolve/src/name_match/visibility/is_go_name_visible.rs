@@ -1,10 +1,10 @@
 //! `is_go_name_visible`: whether a Go declaration can be named bare from a reference's file.
 
 use crate::driver::go::{go_package_dir, GoMemo};
+use crate::type_member_kinds::TYPE_MEMBER_KINDS;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
-use ::shared::NodeKind;
 
 /// Go exports a name by its first letter being an ASCII capital (the fork's `/^[A-Z]/`).
 fn is_exported(name: &str) -> bool {
@@ -27,10 +27,7 @@ pub(crate) fn is_go_name_visible(
         return is_exported(&candidate.name);
     }
     if candidate.file_path == r.file_path
-        || matches!(
-            candidate.kind,
-            NodeKind::Method | NodeKind::Property | NodeKind::Field | NodeKind::EnumMember
-        )
+        || TYPE_MEMBER_KINDS.contains(&candidate.kind)
         || r.reference_name.contains('.')
     {
         return true;
