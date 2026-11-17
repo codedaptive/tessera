@@ -11,7 +11,7 @@ use crate::paths::join_path;
 use crate::paths::lexical_normalize;
 
 /// The fork's `${path.resolve(...)}.json` (path-aliases.ts:159-161) as a project-relative path. When `base` ends in
-/// a name that is `{base}.json`. When it ends in the root or `..` (`""`, `..`, `../..`), the fork's resolved path has
+/// a name, it is `{base}.json`. When it ends in the root or `..` (`""`, `..`, `../..`), the fork's resolved path has
 /// no trailing name, so ".json" goes on the absolute lexical form of `root/base`: root `/a/b` gives `../b.json` for
 /// `""` and `../../.json` (the fork's `/.json`) for `../..`. With no project root, or a root that cannot be made
 /// absolute, it is `{base}.json`.
