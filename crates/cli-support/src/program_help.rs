@@ -1,0 +1,101 @@
+//! The program's top-level help text.
+
+use crate::commander_help_item::commander_help_item;
+use shared::PROGRAM_NAME;
+
+/// The global options, as (term, description), in the fork's order (codegraph-ours 4fdda779,
+/// src/bin/codegraph.ts: `.version`, the two `--color` options, then commander's own help option).
+const OPTIONS: [(&str, &str); 4] = [
+    ("-V, --version", "output the version number"),
+    ("--color", "force ANSI colors even when stdout is not a TTY"),
+    ("--no-color", "disable ANSI colors (NO_COLOR env is also honored)"),
+    ("-h, --help", "display help for command"),
+];
+
+/// The commands Tessera ships, as (term, description), in the order the fork registers them and with its
+/// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
+/// resolution extensions); commander's own `help [command]` comes last.
+const COMMANDS: [(&str, &str); 23] = [
+    (
+        "init [options] [path]",
+        "Initialize CodeGraph in a project directory and build the initial index",
+    ),
+    ("uninit [options] [path]", "Remove CodeGraph from a project (deletes .codegraph/ directory)"),
+    ("index [options] [path]", "Rebuild the full index from scratch (same result as a fresh init)"),
+    ("sync [options] [path]", "Sync changes since last index"),
+    ("status [options] [path]", "Show index status and statistics"),
+    ("query [options] <search>", "Search for symbols in the codebase"),
+    (
+        "node [options] [name]",
+        "One symbol's source + caller/callee trail, or read a file with line numbers + dependents \
+         (same output as the codegraph_node MCP tool)",
+    ),
+    ("files [options]", "Show project file structure from the index"),
+    (
+        "daemon|daemons [options]",
+        "Show the running CodeGraph MCP server (one per machine) and optionally stop it",
+    ),
+    ("unlock [path]", "Remove a stale lock file that is blocking indexing"),
+    ("callers [options] <symbol>", "Find all functions/methods that call a specific symbol"),
+    ("callees [options] <symbol>", "Find all functions/methods called by a specific symbol"),
+    ("impact [options] <symbol>", "Analyze what code is affected by changing a symbol"),
+    (
+        "implementations [options] <symbol>",
+        "List the types that implement or extend a trait, interface or class",
+    ),
+    ("cycles [options] [path]", "List circular imports between files (exits 1 when there are any)"),
+    ("version", "Print the installed CodeGraph version (also: -v, --version)"),
+    (
+        "checkpoint [options] [path]",
+        "Show the workspace state the index reflects (git HEAD, uncommitted-change hash, files \
+         pending); exit 0 fresh, 3 not fresh",
+    ),
+    ("project", "List, pin, unpin or unregister the projects CodeGraph manages"),
+    (
+        "grep [options] <pattern>",
+        "Search every indexed file, with each hit grouped under its enclosing symbol and the \
+         groups ranked by incoming edges",
+    ),
+    (
+        "blast [options]",
+        "List the symbols and files that depend on the lines changed since a base ref, grouped by \
+         directory",
+    ),
+    (
+        "orphans [options]",
+        "List the symbols added since the merge base of a base ref and HEAD that nothing uses",
+    ),
+    (
+        "suspects [options]",
+        "List call edges the resolver bound by name only, ranked by how likely each is wrong \
+         (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence)",
+    ),
+    ("help [command]", "display help for command"),
+];
+
+/// The program help as commander prints it to a stdout that is not a TTY (help width 80): the usage line, the
+/// description, then the options and the commands, every term padded to the longest term of both sections. It
+/// lists the commands Tessera ships: the fork's explore, context, affected, install, uninstall, telemetry and
+/// upgrade rows are left out, and its serve, prompt-hook and ui commands are hidden there. The text ends in one
+/// "\n"; the caller prints it with no added newline.
+pub fn program_help() -> String {
+    let term_width = OPTIONS
+        .iter()
+        .chain(COMMANDS.iter())
+        .map(|(term, _)| term.chars().count())
+        .max()
+        .unwrap_or(0);
+    let rows = |table: &[(&str, &str)]| -> String {
+        table
+            .iter()
+            .map(|(term, description)| commander_help_item(term, term_width, description))
+            .collect()
+    };
+    format!(
+        "Usage: {PROGRAM_NAME} [options] [command]\n\n\
+         Code intelligence and knowledge graph for any codebase\n\n\
+         Options:\n{}\nCommands:\n{}",
+        rows(&OPTIONS),
+        rows(&COMMANDS),
+    )
+}
