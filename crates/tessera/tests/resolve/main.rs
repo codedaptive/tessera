@@ -47,6 +47,7 @@ mod cfml_indexed;
 mod commonjs;
 mod cross_file_visibility;
 mod csharp_project_usings;
+mod dart_chain_link_fo9d;
 mod default_imports;
 mod export_bindings;
 mod frameworks_bridge;
