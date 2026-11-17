@@ -48,6 +48,14 @@ fn zut_boundary_literal_replaces_only_at_original_command_boundaries() {
 }
 
 #[test]
+fn zut_a_bare_word_start_marker_replaces_nothing() {
+    assert_eq!(
+        normalise_text("ts sync", &[("\\<".into(), "codegraph ".into())]),
+        "ts sync\n"
+    );
+}
+
+#[test]
 fn iso_timestamps_become_time() {
     assert_eq!(norm("at 2026-10-31T11:29:03.123Z ok\n"), "at <TIME> ok\n");
     assert_eq!(norm("at 2026-10-31T11:29:03+01:00\n"), "at <TIME>\n");
