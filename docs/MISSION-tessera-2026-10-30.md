@@ -35,12 +35,12 @@ All new code follows `CHARTER-small-code-files-2026-10-30.md`.
    - Its grammar version pins stay as upstream has them.
    - A fix to a parser goes upstream as a pull request, not into our copy.
 2. **Moot:**
-   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release (Bob, 2026-10-31, R-3). Until Moot publishes what Tessera uses, they come from one pinned mootx01-ee develop/1.1.x commit instead (Bob, 2026-11-17, R-29).
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release (Bob, 2026-10-31, R-3). Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead (Bob, 2026-11-17, R-29). They move together because they share PersistenceKit's types (S-181).
    - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
 
 ## Beyond the fork
 
-- **Shallow kits** (Bob, 2026-11-17; `~/dev_docs/forge-design/13-TO-TOOLS-deep-modules.md`, section "Tessera"). A kit is a crate or a package. Tessera reports, per kit, each exported symbol and the other kits that use it, and names one that no other kit uses. It also reports each kit's count of exported symbols beside the count used by another kit, so a kit's interface can be watched over time. Tessera reports; it judges nothing and refuses nothing. This does not change Done.
+- **Shallow kits** (Bob, 2026-11-17; `~/dev_docs/forge-design/13-TO-TOOLS-deep-modules.md`, section "Tessera"). A kit is a crate or a package. Tessera reports, per kit, each exported symbol and the other kits that use it, and names one that no other kit uses. It also reports each kit's count of exported symbols beside the count used by another kit, so a kit's interface can be watched over time. Tessera reports; it judges nothing and refuses nothing. It stays outside Done: that is the note's default (`:53`), which the designer keeps (S-178).
 
 ## Left out
 
