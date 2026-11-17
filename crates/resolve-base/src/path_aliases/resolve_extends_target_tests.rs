@@ -28,6 +28,71 @@ fn zut_lexical_root_extends_uses_readable_target_when_exists_refuses() {
     assert_eq!(resolve_extends_target(&c, "../base.json", "").as_deref(), Some("../base.json"));
 }
 
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_absolute_root_finds_sibling_json() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[("../b.json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "/a/b", "").as_deref(), Some("../b.json"));
+}
+
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_absolute_root_does_not_find_dot_json() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[(".json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "/a/b", ""), None);
+}
+
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_absolute_root_keeps_third_candidate() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[("tsconfig.json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "/a/b", "").as_deref(), Some("tsconfig.json"));
+}
+
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_absolute_root_precedes_third_candidate() {
+    let c = crate::test_support::DiskFake::new(
+        "/a/b", &[("../b.json", "{}".into()), ("tsconfig.json", "{}".into())], &[],
+    );
+    assert_eq!(resolve_extends_target(&c, "/a/b", "").as_deref(), Some("../b.json"));
+}
+
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_relative_root_finds_sibling_json() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[("../b.json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "./", "").as_deref(), Some("../b.json"));
+}
+
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_absolute_ancestor_finds_sibling_json() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[("../../a.json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "/a", "").as_deref(), Some("../../a.json"));
+}
+
+// Fork: path-aliases.ts:159-161.
+#[test]
+fn zut_extends_middle_probe_named_base_keeps_json_candidate() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[("cfg.json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "/a/b/cfg", "").as_deref(), Some("cfg.json"));
+}
+
+// Fork: path-aliases.ts:167-175.
+#[test]
+fn zut_extends_middle_probe_package_parent_finds_sibling_json() {
+    let c = crate::test_support::DiskFake::new("/a/b", &[("../b.json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "..", "").as_deref(), Some("../b.json"));
+}
+
+// Fork: path-aliases.ts:159-161; an empty root keeps the local fallback.
+#[test]
+fn zut_extends_middle_probe_empty_root_keeps_dot_json_fallback() {
+    let c = crate::test_support::DiskFake::new("", &[(".json", "{}".into())], &[]);
+    assert_eq!(resolve_extends_target(&c, "./", "").as_deref(), Some(".json"));
+}
+
 mod integration {
     use super::*;
     use std::path::PathBuf;

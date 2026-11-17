@@ -1,28 +1,16 @@
 //! `lexical_root_relative`: an absolute path as a project-relative one, worked out without the file system.
 
 use std::ffi::OsString;
-use std::path::{Component, Path};
+use std::path::Path;
 
-/// The path's components after `.` and `..` are collapsed by text alone: `..` drops the last name and stays put at
-/// the file-system root, as `path.resolve` does. The root and any prefix stay leading components.
+use crate::paths::lexical_normalize;
+
+/// The path's components, made absolute and with `.` and `..` collapsed by text alone (`lexical_normalize`): `..`
+/// drops the last name and stays put at the file-system root, as `path.resolve` does. The root and any prefix stay
+/// leading components.
 fn lexical_components(path: &Path) -> Option<Vec<OsString>> {
-    let mut parts: Vec<OsString> = Vec::new();
-    let mut anchors = 0;
-    for component in std::path::absolute(path).ok()?.components() {
-        match component {
-            Component::Prefix(_) | Component::RootDir => {
-                parts.push(component.as_os_str().to_os_string());
-                anchors += 1;
-            }
-            Component::CurDir => {}
-            Component::ParentDir if parts.len() > anchors => {
-                parts.pop();
-            }
-            Component::ParentDir => {}
-            Component::Normal(name) => parts.push(name.to_os_string()),
-        }
-    }
-    Some(parts)
+    let normal = lexical_normalize(&std::path::absolute(path).ok()?);
+    Some(normal.components().map(|c| c.as_os_str().to_os_string()).collect())
 }
 
 /// `target` relative to `root`, `/`-separated, as the fork's `path.relative(root, path.resolve(target))` gives it:

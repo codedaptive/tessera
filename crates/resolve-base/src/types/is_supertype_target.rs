@@ -2,7 +2,6 @@
 
 use ::shared::Language;
 use ::shared::Node;
-use ::shared::NodeKind;
 
 /// Node kinds an inheritance edge may target, kept wide on purpose: `type_alias` (TS `implements Alias`), `component`
 /// (a framework component stands in for a class), `module`/`namespace` (Ruby `include`, Erlang behaviours).
