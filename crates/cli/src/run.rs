@@ -14,6 +14,7 @@ use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
 use crate::cwd_route::{cwd_route, CwdCommand};
 use crate::help_route::{help_route, HelpRoute};
+use crate::write_program_help::write_program_help;
 use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
 use std::io::IsTerminal;
@@ -60,11 +61,7 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
 
 fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
     match help_route(command, args) {
-        Some(HelpRoute::Program) => {
-            // The text already ends in its newline.
-            print!("{}", ::cli_support::program_help());
-            return 0;
-        },
+        Some(HelpRoute::Program) => return write_program_help(&mut std::io::stdout().lock()),
         Some(HelpRoute::Command(name)) => return dispatch_command(name, &["--help".to_string()], env),
         None => {},
     }

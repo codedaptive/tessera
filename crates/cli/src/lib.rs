@@ -21,3 +21,6 @@ pub mod run;
 pub use run::run;
 #[cfg(test)]
 mod run_tests;
+mod write_program_help;
+#[cfg(test)]
+mod write_program_help_tests;
