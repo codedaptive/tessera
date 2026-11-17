@@ -9,7 +9,7 @@ use ::shared::ExtractionResult;
 /// otherwise. Row counts are not touched: they come from what the store reports it wrote.
 pub(crate) fn count_bundle(result: &mut IndexResult, bundle: &FileBundle) {
     match counted_outcome(bundle) {
-        FileOutcome::Indexed | FileOutcome::Oversize => result.files_indexed += 1,
+        FileOutcome::Indexed | FileOutcome::Oversize => result.files_indexed += 1, // `counted_outcome` never yields Oversize
         FileOutcome::Unsupported => result.files_unsupported += 1,
         FileOutcome::Skipped | FileOutcome::Empty => result.files_skipped += 1,
         FileOutcome::Deferred | FileOutcome::Failed | FileOutcome::ReadError | FileOutcome::Errored => result.files_errored += 1,

@@ -7,7 +7,8 @@ use ::shared::Severity;
 
 /// The fork's result precedence (`4fdda779`, `src/extraction/index.ts:2702-2720`), using its file-level language and
 /// grammar-load-failure tests (`src/extraction/grammars.ts:841-843, 911-913`). Classification does not change the result
-/// stored for the file; unlike the fork's grammar-unavailable path, a `parser_error` result is recorded.
+/// stored for the file; unlike the fork's grammar-unavailable path, a `parser_error` result is recorded. It classifies
+/// a returned result; `count_bundle` also applies it to an oversize file's nodeless result.
 pub(super) fn result_outcome(language: Language, result: &ExtractionResult) -> FileOutcome {
     if result.errors.iter().any(|error| error.code.as_deref() == Some("parser_error")) {
         return FileOutcome::Errored;
