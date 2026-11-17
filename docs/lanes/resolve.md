@@ -234,8 +234,19 @@ to both products, it brings its guards.
   its classes share at 0.9; (5) otherwise `match_class_method`. A no-target still lets exact name run. Not ported:
   Python import mappings, so any production write to the global from another file makes its type unknown, and a
   global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
-  fallback branch, :4933-4937, is used); and until FO-6e-2 lands, Python attribute calls (`self.h.execute`,
-  `matchPythonAttrCall` :28781), which keep `match_class_method`.
+  fallback branch, :4933-4937, is used); and the fork's memos for the attribute-type readers, and its namespace import
+  mappings (`:*` keys of `python_import_keys` stand in).
+  A Python dotted call whose receiver has a `.` of its own (`self.h.execute`) stays open for `match_class_method` when
+  the driver's built-in filter drops it (receiver's first segment, index.ts:1774-1777, :3780-3818). Otherwise
+  `python/attr_call/match_python_attr_call` (fork `matchPythonAttrCall`, :28781-28822, branch :24985-25001) decides: a
+  chain rooted at an outside or namespace-imported module has no edge; a chain deeper than `head.attr` stays open; the
+  owner class is the innermost class holding the line for `self`/`cls`, the class a capitalized head names, or the
+  class the head's local type names. The attribute's type (from the owner's body, its bases, or a factory's return)
+  gives the method at 0.85, or 0.8 when inherited or found on the one subclass that has it; a built-in or outside type
+  gives no edge; an unknown type, an attribute no class mentions, or a hierarchy with a base the reader cannot find
+  leaves the call to `match_class_method`. An edge read from other files carries them, sorted, as
+  `metadata.typeFrom`; nothing in Tessera reads it yet. A class a package `__init__.py` only re-exports is not found
+  (fork-bug row 15).
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
   (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included; bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
@@ -433,6 +444,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
 | `name-matcher.ts`: Python module scope (:486-1476), the outside-module check (:4918-4985) | `python/module_scope/` |
 | `name-matcher.ts`: pytest fixtures (:4690-4789): `isPytestFixture`, `isFixtureInReach`, `pluggedFixtureModules`, `pythonFixtureReturnType`, `isDecoratedFixture` | `python/fixtures/` |
+| `name-matcher.ts`: Python attribute calls (:27839-28876): `matchPythonAttrCall` and its attribute-type readers | `python/attr_call/` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
 
