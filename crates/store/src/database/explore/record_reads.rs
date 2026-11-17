@@ -77,13 +77,4 @@ impl RowStore for RecordingRows {
             .push((t.into(), c.iter().map(|c| c.to_string()).collect()));
         self.inner.query_projected(t, c, p, o, l, f)
     }
-    fn begin_transaction(&self) -> StorageResult<()> {
-        self.inner.begin_transaction()
-    }
-    fn commit_transaction(&self) -> StorageResult<()> {
-        self.inner.commit_transaction()
-    }
-    fn rollback_transaction(&self) -> StorageResult<()> {
-        self.inner.rollback_transaction()
-    }
 }
