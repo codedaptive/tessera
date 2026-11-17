@@ -1,6 +1,6 @@
 //! `run_orphans`: one orphans call from its arguments to the answer text (fork index.ts `runOrphans`).
 
-use super::{find_orphans, OrphansError, OrphansIo, OrphansStore};
+use super::{base_required, find_orphans, OrphansError, OrphansIo, OrphansStore};
 use crate::freshness::{check_index_currency, currency_failure};
 use crate::handlers::orphans::OrphansArgs;
 use crate::render::{json_report, text_report};
@@ -24,8 +24,10 @@ pub fn run_orphans<'a>(
     root: &Path,
     args: &OrphansArgs,
 ) -> Result<String, StoreError> {
-    let Some(base) = args.base.as_deref().filter(|base| !base.is_empty()) else {
-        return Ok("✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD".into());
+    // `base_required` answers `None` only for a present, non-empty base, so the default is never taken.
+    let base = match base_required(args.base.as_deref()) {
+        Some(line) => return Ok(line.into()),
+        None => args.base.as_deref().unwrap_or_default(),
     };
     let format = args.format.as_deref().unwrap_or("text");
     if format != "text" && format != "json" {
