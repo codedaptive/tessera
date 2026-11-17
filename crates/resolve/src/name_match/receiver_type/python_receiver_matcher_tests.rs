@@ -33,7 +33,7 @@ fn zut_python_matcher_refuses_equality_and_lowercase_callee() {
     assert_eq!(python_receiver_matcher("conn").unwrap()("conn = sqlite3.connect(p)"), Vec::<String>::new());
 }
 
-// Fork name-matcher.ts:22791,22796: its comment promises `pkg.Logger`, but the regex cannot read a lowercase prefix.
+// Fork bug row 13, name-matcher.ts:22791,22796: its comment promises `pkg.Logger`, but the regex cannot read a lowercase prefix.
 #[test]
 fn zut_python_matcher_quoted_annotations() {
     let read = python_receiver_matcher("lg").unwrap();

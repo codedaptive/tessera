@@ -45,6 +45,57 @@ fn answer(receiver: &str, method: &str, r: &UnresolvedRef, ctx: &MemoryContext) 
 mod integration {
     use super::*;
 
+    fn reexported_backend(member: &str) -> (MemoryContext, UnresolvedRef) {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("pkg/filesystem_backend.py", "class FilesystemBackend:\n    def write(self, job): pass\n    def complete(self, job): pass\n");
+        ctx.add_file("pkg/__init__.py", "from .filesystem_backend import FilesystemBackend\n");
+        ctx.add_file("tests/test_fb.py", &format!("from pkg import (\n    FilesystemBackend,\n)\ndef test_x(tmp):\n    backend = FilesystemBackend(tmp)\n    backend.{member}(job)\n"));
+        let mut class = node("FilesystemBackend", NodeKind::Class, "FilesystemBackend", "FilesystemBackend", "pkg/filesystem_backend.py", Language::Python, 1);
+        class.end_line = 3;
+        ctx.add_node(class);
+        for (name, line) in [("write", 2), ("complete", 3)] {
+            let qualified = format!("FilesystemBackend::{name}");
+            let mut method = node(&qualified, NodeKind::Method, name, &qualified, "pkg/filesystem_backend.py", Language::Python, line);
+            method.end_line = line;
+            ctx.add_node(method);
+        }
+        let mut caller = node("caller", NodeKind::Function, "test_x", "test_x", "tests/test_fb.py", Language::Python, 4);
+        caller.end_line = 6;
+        ctx.add_node(caller);
+        let r = uref("caller", &format!("backend.{member}"), EdgeKind::Calls.into(), "tests/test_fb.py", Language::Python, 6);
+        (ctx, r)
+    }
+
+    // Fork index.ts:1774-1777,3780-3817 and name-matcher.ts:28365: the dropped call's way back misses the re-export.
+    #[test]
+    fn zit_python_receiver_call_built_in_method_on_reexported_class_has_no_edge() {
+        let (ctx, r) = reexported_backend("write");
+        assert_eq!(answer("backend", "write", &r, &ctx), None);
+    }
+
+    // Fork bug row 12: the re-exported class really owns the called method.
+    #[test]
+    #[ignore = "fork bug row 12: the fork's way back (name-matcher.ts:28365) does not follow a package __init__ re-export; correct is FilesystemBackend::write"]
+    fn zit_correct_built_in_method_on_reexported_class_reaches_the_method() {
+        let (ctx, r) = reexported_backend("write");
+        assert_eq!(answer("backend", "write", &r, &ctx), Some(Some(("FilesystemBackend::write".into(), ResolvedBy::InstanceMethod, 0.9))));
+    }
+
+    // Fork index.ts:3796-3817: a method outside the built-in set remains eligible for typed dispatch.
+    #[test]
+    fn zit_python_receiver_call_non_builtin_method_on_reexported_class() {
+        let (ctx, r) = reexported_backend("complete");
+        assert_eq!(answer("backend", "complete", &r, &ctx), Some(Some(("FilesystemBackend::complete".into(), ResolvedBy::InstanceMethod, 0.9))));
+    }
+
+    // Fork index.ts:3808-3816: a project class named as the capitalized receiver keeps the call.
+    #[test]
+    fn zit_python_receiver_call_builtin_method_with_capitalized_class() {
+        let (mut ctx, r) = reexported_backend("write");
+        add_class(&mut ctx, "Backend", "unrelated");
+        assert_eq!(answer("backend", "write", &r, &ctx), Some(Some(("FilesystemBackend::write".into(), ResolvedBy::InstanceMethod, 0.9))));
+    }
+
     // Fork name-matcher.ts:24588-24591,24639: local inference precedes fixture inference.
     #[test]
     fn zit_python_receiver_call_local_type_precedes_fixture() {

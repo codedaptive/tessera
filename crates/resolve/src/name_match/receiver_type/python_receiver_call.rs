@@ -9,6 +9,7 @@ use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use super::infer_local_receiver_type;
 use crate::name_match::method_call::{is_undeclared_type_name, typed_receiver_call};
 use crate::name_match::method_on_type::resolve_method_on_type;
+use crate::python::builtins::is_python_built_in_dropped_call;
 use crate::python::fixtures::python_fixture_return_type;
 use crate::python::module_scope::{is_python_outside_module_receiver, python_global_receiver_target, GlobalTarget};
 use crate::swift::type_visibility::SwiftMemo;
@@ -17,7 +18,10 @@ use crate::swift::type_visibility::SwiftMemo;
 /// word characters and dots, and this receiver has no dot, so the test never fails here.
 static WORD: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[A-Za-z0-9_]+$").ok());
 
-/// `receiver.method` at `r` for a Python receiver with no `.` of its own, in the fork's order (`matchMethodCall`,
+/// `receiver.method` at `r` for a Python receiver with no `.` of its own, in the fork's order. First the driver's
+/// built-in filter (`is_python_built_in_dropped_call`, index.ts:1774-1777): the fork drops such a call whole, and its
+/// one way back (`matchPythonTypedLocalCall`, name-matcher.ts:28892) is not ported, so a dropped call is left open
+/// here and goes on to the remaining strategies, without any of the steps below. Then (`matchMethodCall`,
 /// name-matcher.ts:24588-24656): a local or parameter type read in the calling function (:24588-24591) decides
 /// through `typed_receiver_call`; else the class the pytest fixture of that name returns
 /// (`python_fixture_return_type`, :24639) gives its method at 0.9 by instance method, or no edge when no project class
@@ -34,6 +38,9 @@ pub(crate) fn python_receiver_call(
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
 ) -> Option<Option<ResolvedRef>> {
+    if is_python_built_in_dropped_call(r, ctx) {
+        return None;
+    }
     if infer_local_receiver_type(receiver, r, ctx).is_some() {
         return typed_receiver_call(receiver, method, r, ctx, swift, None);
     }
