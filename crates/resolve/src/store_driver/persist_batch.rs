@@ -27,9 +27,9 @@ use ::store::StoreError;
 /// the same. Edges land before their rows go, so a run stopped part way resolves the rest again on the next run. A
 /// store error any read met while resolving is returned before anything is written.
 ///
-/// `progress` is called from inside the batch while it resolves, at least every 100 references tried, with the
-/// run's cumulative count (`out.stats.total` before the batch plus the references tried in it), before the batch's
-/// writes; reporting the batch's end is the caller's, after this returns.
+/// `progress` is called from inside the batch while it resolves, at every 100th reference tried and strictly below
+/// the batch's end, with the run's cumulative count (`out.stats.total` before the batch plus the references tried
+/// in it), before the batch's writes; reporting the batch's end is the caller's, after this returns.
 pub(super) fn persist_batch(
     store: &Store,
     ctx: &StoreContext<'_>,

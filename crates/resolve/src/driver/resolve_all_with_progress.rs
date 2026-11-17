@@ -8,8 +8,9 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::UnresolvedReference;
 
 /// How many references are tried between two progress reports. The CLI's watchdog (its `pulse()` in cli-index
-/// `index_commands/build_index.rs:37`) needs a pulse from inside a batch once sync raises the batch to 5,000 references (S-182); 100 references is the
-/// batch size that kept a debug build well under the 60 s watchdog (K-28).
+/// `index_commands/build_index.rs:37`) needs a pulse from inside a batch once sync raises the batch to 5,000
+/// references (S-182); 100 references is the batch size that kept a debug build well under the 60 s watchdog
+/// (K-28).
 const PROGRESS_EVERY: usize = 100;
 
 impl ReferenceResolver<'_> {
@@ -18,10 +19,10 @@ impl ReferenceResolver<'_> {
     /// the total, the resolved and the unresolved, and the resolved per `ResolvedBy` text.
     ///
     /// `progress` is called with the number of references tried so far in this call, after every 100th, and never
-    /// for the last one: the end is the caller's to report, after it has written the result. The fork yields after
-    /// each reference instead (`resolveBatchYielding`'s `maybeYield()`, `src/resolution/index.ts:2561-2563` at
-    /// 4fdda779, time-based at 250 ms in `cooperative-yield.ts:39-51`); counting references gives the same reports
-    /// on any machine.
+    /// when that count is all of `refs`: the end is the caller's to report, after it has written the result. The
+    /// fork yields after each reference instead (`resolveBatchYielding`'s `maybeYield()`,
+    /// `src/resolution/index.ts:2561-2564` at 4fdda779, time-based at 250 ms in `cooperative-yield.ts:40-53`);
+    /// counting references gives the same reports on any machine.
     pub fn resolve_all_with_progress(
         &self,
         refs: &[UnresolvedReference],
