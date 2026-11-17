@@ -377,7 +377,7 @@ checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
 [[package]]
 name = "context-distill-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "moot-product-identity",
  "serde",
@@ -388,6 +388,7 @@ dependencies = [
 [[package]]
 name = "convergence-kit"
 version = "0.1.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "ed25519-dalek",
  "persistence-kit",
@@ -417,6 +418,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "corpus-kit"
 version = "0.1.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "convergence-kit",
  "eidetic-lib",
@@ -424,12 +426,10 @@ dependencies = [
  "intellectus-lib",
  "persistence-kit",
  "queuekit",
- "rusqlite",
  "serde",
  "serde_json",
  "substrate-kernel",
  "substrate-lib",
- "substrate-ml",
  "substrate-types",
  "synapsekit",
  "uuid",
@@ -612,7 +612,7 @@ dependencies = [
 [[package]]
 name = "eidetic-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-semantics?tag=v1.1.0#e94e2273c5510f9fe3b79487c3f33e9cabbb9e75"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "lattice-lib",
  "serde",
@@ -622,7 +622,7 @@ dependencies = [
 [[package]]
 name = "engram-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "serde",
  "substrate-kernel",
@@ -648,8 +648,10 @@ dependencies = [
 [[package]]
 name = "estate-encryption"
 version = "0.1.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "rusqlite",
+ "sqlcipher",
 ]
 
 [[package]]
@@ -1127,7 +1129,7 @@ dependencies = [
 [[package]]
 name = "intellectus-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 
 [[package]]
 name = "itoa"
@@ -1207,7 +1209,7 @@ dependencies = [
 [[package]]
 name = "lattice-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-semantics?tag=v1.1.0#e94e2273c5510f9fe3b79487c3f33e9cabbb9e75"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "moot-product-identity",
  "serde",
@@ -1237,8 +1239,6 @@ version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c10584274047cb335c23d3e61bcef8e323adae7c5c8c760540f73610177fc3f"
 dependencies = [
- "cc",
- "openssl-sys",
  "pkg-config",
  "vcpkg",
 ]
@@ -1306,7 +1306,7 @@ dependencies = [
 [[package]]
 name = "moot-product-identity"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "serde_json",
 ]
@@ -1478,6 +1478,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "persistence-kit"
 version = "0.1.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "aes-gcm",
  "chrono",
@@ -1488,6 +1489,7 @@ dependencies = [
  "postgres",
  "postgres-native-tls",
  "rusqlite",
+ "sqlcipher",
  "substrate-types",
  "uuid",
 ]
@@ -1614,6 +1616,7 @@ dependencies = [
 [[package]]
 name = "queuekit"
 version = "0.1.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "intellectus-lib",
  "notify",
@@ -1621,6 +1624,7 @@ dependencies = [
  "serde",
  "serde_json",
  "substrate-types",
+ "unicode-normalization",
  "uuid",
 ]
 
@@ -2034,6 +2038,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "sqlcipher"
+version = "0.1.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
+dependencies = [
+ "cc",
+ "openssl-sys",
+]
+
+[[package]]
 name = "store"
 version = "0.1.0"
 dependencies = [
@@ -2074,8 +2087,8 @@ dependencies = [
 
 [[package]]
 name = "substrate-kernel"
-version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+version = "1.0.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "intellectus-lib",
  "substrate-types",
@@ -2084,7 +2097,7 @@ dependencies = [
 [[package]]
 name = "substrate-lib"
 version = "1.0.0"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "intellectus-lib",
  "substrate-kernel",
@@ -2095,7 +2108,7 @@ dependencies = [
 [[package]]
 name = "substrate-ml"
 version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "context-distill-lib",
  "intellectus-lib",
@@ -2106,7 +2119,7 @@ dependencies = [
 [[package]]
 name = "substrate-types"
 version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 
 [[package]]
 name = "subtle"
@@ -2139,12 +2152,13 @@ dependencies = [
 [[package]]
 name = "synapsekit"
 version = "0.2.0"
+source = "git+file:///Users/bob/devlop/.repos/mootx01-ee.git?rev=457c54020b#457c54020baffbfcafa7b38d58abcce014d0651b"
 dependencies = [
  "engram-lib",
  "intellectus-lib",
  "persistence-kit",
+ "substrate-kernel",
  "substrate-ml",
- "substrate-types",
  "uuid",
 ]
 
