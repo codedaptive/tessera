@@ -1,7 +1,7 @@
 //! The pure halves of parallel resolution: one batch cut into file-aligned chunks for the workers, and the chunks'
 //! results merged back in chunk order.
 
-// Nothing calls these until the parallel store driver wires them in.
+// Only their tests call these: the store driver resolves each batch on one thread.
 #![allow(dead_code)]
 
 mod chunk_out;

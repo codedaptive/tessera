@@ -12,7 +12,7 @@ use ::shared::UnresolvedReference;
 ///
 /// The fork's `resolveBatch` cuts fixed `CHUNK_SIZE` (500) slices regardless of file. Here the chunks follow files
 /// because the Rust resolver's per-reference memo sets are keyed by the reference, its file included: a file kept
-/// on one worker keeps every such pair in the same sequential order a single-threaded run sees.
+/// on one worker meets its references, and fills those sets, in the same order a single-threaded run does.
 pub(crate) fn plan_chunks(batch: &[UnresolvedReference], max: usize) -> Vec<Range<usize>> {
     let max = max.max(1);
     let mut chunks = Vec::new();
