@@ -2,21 +2,40 @@
 
 use std::collections::HashSet;
 
-use super::{is_manual_mock_path, SynthPass, SynthesisGraph};
+use super::go_method_contains::go_method_contains_edges;
+use super::{is_manual_mock_path, StagedSynthesisGraph, SynthPass, SynthesisGraph};
 use ::resolve_base::context::ResolutionContext;
-use ::shared::{is_test_path, Edge};
+use ::shared::{is_test_path, Edge, Language};
 
-/// Run enabled passes in slice order, deduplicate endpoints and hide production-to-mock edges (4fdda779).
+/// The fork's Go pre-passes, run in order before SYNTH_PASSES (4fdda779 callback-synthesizer.ts:5345-5351,
+/// :5545-5563). One row: goMethodContains; goImplementsEdges (:1132, :5565-5574), the fork's second row, is not ported.
+static PREREQUISITES: [SynthPass; 1] = [SynthPass {
+    name: "goMethodContains",
+    gate: |languages| languages.contains(&Language::Go),
+    run: go_method_contains_edges,
+}];
+
+/// Run the synthesis over a staged view of `graph` (4fdda779 db/synthesis-stage.ts:30-41): stored synthesized edges
+/// are hidden, so a rerun sees what a cold build sees. The gated prerequisite rows run first, each row's edges staged
+/// into the view before the next row and before `passes` read it (callback-synthesizer.ts:5545-5563); then the gated
+/// `passes` run on the view in slice order. The first edge per source>target wins and production-to-mock edges are
+/// dropped, over the passes' output only (:5682-5692). Returns the prerequisite edges first, then the merged edges,
+/// as the fork's count covers both (:5719).
 pub fn synthesize_callback_edges(
     graph: &dyn SynthesisGraph,
     ctx: &dyn ResolutionContext,
     passes: &[SynthPass],
 ) -> Vec<Edge> {
     let languages = graph.file_languages();
+    let mut view = StagedSynthesisGraph { inner: graph, staged: Vec::new() };
+    for pass in PREREQUISITES.iter().filter(|pass| (pass.gate)(&languages)) {
+        let edges = (pass.run)(&view, ctx);
+        view.staged.extend(edges);
+    }
     let pass_edges: Vec<Vec<Edge>> = passes
         .iter()
         .filter(|pass| (pass.gate)(&languages))
-        .map(|pass| (pass.run)(graph, ctx))
+        .map(|pass| (pass.run)(&view, ctx))
         .collect();
     let mock_nodes: HashSet<String> = ctx
         .get_all_files()
@@ -26,7 +45,7 @@ pub fn synthesize_callback_edges(
         .map(|node| node.id)
         .collect();
     let mut seen = HashSet::new();
-    pass_edges
+    let merged = pass_edges
         .into_iter()
         .flatten()
         .filter(|edge| seen.insert(format!("{}>{}", edge.source, edge.target)))
@@ -35,6 +54,6 @@ pub fn synthesize_callback_edges(
                 || ctx
                     .get_node_by_id(&edge.source)
                     .is_none_or(|source| is_test_path(&source.file_path))
-        })
-        .collect()
+        });
+    view.staged.into_iter().chain(merged).collect()
 }
