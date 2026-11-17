@@ -24,8 +24,8 @@ fn a_failed_call_lets_go_of_a_connection_inside_a_transaction() {
     assert_eq!(call_error, Some(BuilderQueueError::Kit("WriteFailed(\"commit\")".into())));
     drop(stuck);
 
-    // The Kit promises to release the write lock when the connection closes (MOOT-KIT-ISSUES item 4).
-    // This closure API cannot test that promise: the transaction ends when the block returns.
+    // Releasing the write lock when the connection closes is the Kit's contract, not tested here: the closure API
+    // ends the transaction when the block returns, so the test cannot observe a lock held past the close.
     let id = queue.enqueue(JobKind::Sync, "/r", &[]).unwrap();
     assert_eq!(queue.lease().map(|job| job.id), Some(id));
 }
