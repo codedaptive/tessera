@@ -53,9 +53,9 @@ fn zut_segment_vocab_schema_declares_eleven_tables() {
 }
 
 #[test]
-fn zut_segment_vocab_schema_version_is_five() {
-    assert_eq!(STORE_SCHEMA_VERSION, 5);
-    assert_eq!(store_schema().version, 5);
+fn zut_search_terms_schema_version_is_six() {
+    assert_eq!(STORE_SCHEMA_VERSION, 6);
+    assert_eq!(store_schema().version, 6);
 }
 
 #[test]
