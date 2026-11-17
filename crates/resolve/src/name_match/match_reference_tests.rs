@@ -3,6 +3,7 @@
 use crate::name_match::ExactNameMemo;
 use super::match_reference;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
@@ -30,7 +31,7 @@ fn method(
 }
 
 fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f64)> {
-    match_reference(r, &context_of(nodes), &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+    match_reference(r, &context_of(nodes), &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
@@ -277,7 +278,7 @@ fn swift_chained_and_member_calls_go_through_the_receiver_strategies() {
     )]);
     let reached = |name: &str| {
         let r = call(name, "Sources/A/Use.swift", Language::Swift, 1);
-        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default()).map(|m| {
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| {
             (
                 ctx.get_node_by_id(&m.target_node_id)
                     .unwrap()
@@ -346,7 +347,7 @@ fn zut_js_match_receiver_routes_typed_calls_to_instance_methods() {
         ctx.add_file("use.js", "const expansion = new SemanticExpansionController();\nexpansion.intent(c);");
         ctx.add_node(method("intent", "intent", "SemanticExpansionController::intent", "semantic-zoom.mjs", Language::Javascript, 2));
         let r = call("expansion.intent", "use.js", language, 2);
-        let got = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+        let got = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
             .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
         assert_eq!(got, Some(("intent".into(), ResolvedBy::InstanceMethod, 0.9)), "{language:?}");
     }
@@ -363,7 +364,7 @@ fn zut_js_host_global_called_only_as_receiver_takes_no_project_class() {
     ctx.add_node(node("history", NodeKind::Class, "history", "history", "nav.ts", Language::Typescript, 1));
     ctx.add_node(method("history-back", "back", "history::back", "nav.ts", Language::Typescript, 2));
     let run = |name, line| match_reference(&call(name, "use.ts", Language::Typescript, line), &ctx,
-        &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+        &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
     assert_eq!(run("router.back", 2), Some(("back".into(), ResolvedBy::InstanceMethod, 0.9)));
     assert_eq!(run("history.back", 3), None);
@@ -378,7 +379,7 @@ fn zut_js_host_global_name_the_file_declares_is_typed() {
     ctx.add_file("use.ts", "let router: Router;\nhistory: Router;\nhistory.back();");
     ctx.add_node(method("back", "back", "Router::back", "router.ts", Language::Typescript, 2));
     let got = match_reference(&call("history.back", "use.ts", Language::Typescript, 3), &ctx,
-        &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+        &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
     assert_eq!(got, Some(("back".into(), ResolvedBy::InstanceMethod, 0.9)));
 }

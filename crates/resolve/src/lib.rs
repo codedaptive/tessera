@@ -2,6 +2,7 @@
 
 pub mod driver;
 pub mod frameworks;
+pub(crate) mod import_scope;
 pub mod name_match;
 pub mod objc;
 pub(crate) mod python;

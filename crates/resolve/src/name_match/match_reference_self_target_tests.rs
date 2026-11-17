@@ -3,6 +3,7 @@
 use crate::name_match::ExactNameMemo;
 use super::match_reference;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node, source_ref, uref};
@@ -28,7 +29,7 @@ fn fixture(call: &str, other: bool) -> (MemoryContext, UnresolvedRef) {
 }
 
 fn target(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<String> {
-    match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+    match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| m.target_node_id)
 }
 

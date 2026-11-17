@@ -1,9 +1,10 @@
-//! FO-6d joins extract's JavaScript extractor to resolve's import strategy, typed-receiver matcher and edge builder.
-//! The five outcomes come from workcrews/resolve/ledger/reports/fo-6d-js-typed-receiver-handback.md:22-28 (Orc #11922):
-//! three instance-method calls at 0.9, and two calls that remain unresolved rather than binding project namesakes.
+//! FO-6d and S-168's import pin join real JavaScript/TypeScript extraction to resolve's public graph driver.
+//! Orc #11922's local receiver cases remain; #12327/#12332 and #12366 add import-pin cases 4a/4b and 3-6.
+//! Declared external packages have no target unless project ambient types supply it; undeclared ones may bind namesakes.
 
 use crate::support::e2e::Graph;
-use ::shared::{Edge, EdgeKind, NodeKind, ReferenceKind};
+use crate::support::synth_index::SynthIndex;
+use ::shared::{Edge, EdgeKind, Node, NodeKind, ReferenceKind};
 
 fn call_edges_at<'a>(g: &'a Graph, file: &str, line: u32) -> Vec<&'a Edge> {
     g.all_edges()
@@ -18,6 +19,10 @@ fn assert_instance_method(g: &Graph, file: &str, line: u32, target_file: &str, q
     assert_eq!(calls.len(), 1, "one call at {file}:{line}; edges {:?}; failed {:?}", g.edges(), g.failed());
     let edge = calls[0];
     let target = g.nodes().iter().find(|n| n.id == edge.target).expect("call target exists");
+    assert_instance_target(edge, target, target_file, qualified);
+}
+
+fn assert_instance_target(edge: &Edge, target: &Node, target_file: &str, qualified: &str) {
     assert_eq!((target.file_path.as_str(), target.qualified_name.as_str(), target.kind),
         (target_file, qualified, NodeKind::Method));
     let metadata = edge.metadata.as_ref().expect("resolved edge metadata");
@@ -31,6 +36,26 @@ fn assert_unresolved_call(g: &Graph, file: &str, line: u32) {
         r.file_path == file && r.line == line && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
     }).collect();
     assert_eq!(failed.len(), 1, "the extractor supplied the refused call at {file}:{line}: {:?}", g.failed());
+}
+
+// The existing real-store fixture keeps package.json on disk instead of asking the extractor to parse JSON.
+fn assert_indexed_logger_call(index: &SynthIndex, file: &str, line: u32, target_file: Option<&str>) {
+    let callers = index.nodes_named("run", file);
+    assert_eq!(callers.len(), 1, "one extracted caller in {file}: {callers:?}");
+    let calls: Vec<_> = index.calls_out(&callers[0].id).into_iter()
+        .filter(|edge| edge.line == Some(line)).collect();
+    if let Some(target_file) = target_file {
+        assert_eq!(calls.len(), 1, "one call at {file}:{line}: {calls:?}");
+        let target = index.store().node_by_id(&calls[0].target).unwrap().expect("stored call target");
+        assert_instance_target(&calls[0], &target, target_file, "Logger::info");
+    } else {
+        assert!(calls.is_empty(), "no call edge at {file}:{line}: {calls:?}");
+        let pending = index.store().references_from_nodes(
+            &[&callers[0].id], &[ReferenceKind::Edge(EdgeKind::Calls)],
+        ).unwrap();
+        assert_eq!(pending.iter().filter(|reference| reference.line == line).count(), 1,
+            "the extractor supplied the refused call at {file}:{line}: {pending:?}");
+    }
 }
 
 #[test]
@@ -68,12 +93,12 @@ fn rit_js_typed_receiver_function_assignment_with_rooted_import_binds_update() {
 
 #[test]
 fn rit_js_typed_receiver_package_logger_does_not_bind_the_project_namesake() {
-    let g = Graph::index_with_imports(&[
+    let index = SynthIndex::with_frameworks(&[
         ("src/app.js", "import { Logger } from 'pino';\nexport function run() {\n    const x = new Logger();\n    x.info();\n}\n"),
         ("src/logger.js", "export class Logger {\n    info() {}\n}\n"),
-    ]);
-    assert_eq!(g.named("info"), ["method Logger::info"]);
-    assert_unresolved_call(&g, "src/app.js", 4);
+    ], &[("package.json", r#"{"dependencies":{"pino":"*"}}"#)]);
+    assert_eq!(index.nodes_named("info", "src/logger.js").len(), 1);
+    assert_indexed_logger_call(&index, "src/app.js", 4, None);
 }
 
 #[test]
@@ -85,4 +110,61 @@ fn rit_js_typed_receiver_builtin_map_missing_get_does_not_bind_another_type() {
     assert_eq!(g.named("Map"), ["class Map"]);
     assert_eq!(g.named("get"), ["method Cache::get"]);
     assert_unresolved_call(&g, "src/app.js", 3);
+}
+
+// S-168 amended: the same undeclared package import keeps the fork's namesake answer (case 4b).
+#[test]
+fn rit_js_typed_receiver_undeclared_package_logger_binds_the_project_namesake() {
+    let g = Graph::index_with_imports(&[
+        ("src/app.js", "import { Logger } from 'pino';\nexport function run() {\n    const x = new Logger();\n    x.info();\n}\n"),
+        ("src/logger.js", "export class Logger {\n    info() {}\n}\n"),
+    ]);
+    assert_instance_method(&g, "src/app.js", 4, "src/logger.js", "Logger::info");
+}
+
+#[test]
+fn rit_js_typed_receiver_namespace_package_uses_the_manifest_for_outside_project_status() {
+    for (manifest, declared) in [(r#"{"dependencies":{"pino":"*"}}"#, true), ("{}", false)] {
+        let index = SynthIndex::with_frameworks(&[
+            ("src/app.js", "import * as pino from 'pino';\nexport function run() {\n    const x = new pino.Logger();\n    x.info();\n}\n"),
+            ("src/logger.js", "export class Logger {\n    info() {}\n}\n"),
+        ], &[("package.json", manifest)]);
+        assert_eq!(index.nodes_named("info", "src/logger.js").len(), 1);
+        assert_indexed_logger_call(&index, "src/app.js", 4, if declared { None } else { Some("src/logger.js") });
+    }
+}
+
+#[test]
+fn rit_js_typed_receiver_project_import_pins_logger_even_when_another_class_is_indexed_first() {
+    let g = Graph::index_with_imports(&[
+        ("src/a/logger.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/b/logger.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/app.js", "import { Logger } from './b/logger';\nexport function run() {\n    const x = new Logger();\n    x.info();\n}\n"),
+    ]);
+    let methods: Vec<_> = g.nodes().iter().filter(|n| n.kind == NodeKind::Method && n.name == "info")
+        .map(|n| n.file_path.as_str()).collect();
+    assert_eq!(methods, ["src/a/logger.js", "src/b/logger.js"]);
+    assert_instance_method(&g, "src/app.js", 4, "src/b/logger.js", "Logger::info");
+}
+
+#[test]
+fn rit_js_typed_receiver_declared_package_pins_project_ambient_module_logger() {
+    let index = SynthIndex::with_frameworks(&[
+        ("src/logger.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/pino.d.ts", "declare module 'pino' {\n    export class Logger {\n        info(): void;\n    }\n}\n"),
+        ("src/app.ts", "import { Logger } from 'pino';\nexport function run() {\n    const x = new Logger();\n    x.info();\n}\n"),
+    ], &[("package.json", r#"{"dependencies":{"pino":"*"}}"#)]);
+    assert_eq!(index.nodes_named("info", "src/logger.js").len(), 1);
+    assert_indexed_logger_call(&index, "src/app.ts", 4, Some("src/pino.d.ts"));
+}
+
+#[test]
+#[ignore = "fork matchNewReceiverCall not ported (resolve-js-new-receiver-call)"]
+fn rit_js_typed_receiver_project_namespace_constructor_binds_its_imported_class_method() {
+    let g = Graph::index_with_imports(&[
+        ("src/decoy.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/m.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/app.js", "import * as m from './m';\nexport function run() {\n    new m.Logger().info();\n}\n"),
+    ]);
+    assert_instance_method(&g, "src/app.js", 3, "src/m.js", "Logger::info");
 }

@@ -13,6 +13,7 @@ use super::match_receiver::match_receiver;
 use super::other_supertype_named::other_supertype_named;
 use super::ts_this_field::{match_ts_this_field_call, ts_this_field_parts};
 use ::resolve_base::context::ResolutionContext;
+use crate::driver::go::GoMemo;
 use crate::rust::calls::match_rust_call;
 use crate::rust::types::RustCallResult;
 use crate::rust::RustCx;
@@ -67,13 +68,14 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// `this.<field>.` where the field is typed as the caller's class. On the shared path a self-inheritance match falls
 /// back to a unique eligible namesake, filtered by any written qualifier and preferred by same file, then by
 /// conformance kind for implements; it scores 0.8 as qualified-name.
-/// The resolver memos retain scope, typed visibility and the files exact-name matching reads (`exact`).
+/// The resolver memos retain scope, typed visibility, the files exact-name matching reads (`exact`) and Go's (`go`).
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust: &RustMemo,
     exact: &ExactNameMemo,
+    go: &GoMemo,
 ) -> Option<ResolvedRef> {
     let rust_binding_line = match match_rust_call(r, RustCx { ctx, memo: rust }) {
         RustCallResult::Answer(found) => {
@@ -88,7 +90,7 @@ pub fn match_reference(
         Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx)),
         None => found
             .or_else(|| match_receiver(r, ctx, swift, rust_binding_line))
-            .or_else(|| match_by_exact_name(r, ctx, rust, exact))
+            .or_else(|| match_by_exact_name(r, ctx, rust, exact, go))
             .or_else(|| {
                 has_fuzzy_match(r.language)
                     .then(|| match_fuzzy(r, ctx, rust))

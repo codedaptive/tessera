@@ -162,6 +162,7 @@ mod integration {
             &crate::swift::type_visibility::SwiftMemo::default(),
             &RustMemo::default(),
             &crate::name_match::ExactNameMemo::default(),
+            &crate::driver::go::GoMemo::default(),
         );
         assert_eq!(
             answer.map(|found| (found.target_node_id, found.resolved_by)),
@@ -179,6 +180,7 @@ mod integration {
             &crate::swift::type_visibility::SwiftMemo::default(),
             &RustMemo::default(),
             &crate::name_match::ExactNameMemo::default(),
+            &crate::driver::go::GoMemo::default(),
         );
         assert!(answer.is_none(), "unexpected project answer: {answer:?}");
     }
