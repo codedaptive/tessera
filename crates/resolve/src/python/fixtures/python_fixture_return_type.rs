@@ -8,7 +8,7 @@ use ::resolve_base::context::{file_lines, ResolutionContext};
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 
-use super::is_fixture_in_reach;
+use super::is_fixture_in_reach_with;
 
 /// Fork `^[a-z_]\w*$` (name-matcher.ts:4744), `\w` ASCII as in JavaScript.
 static RECEIVER: LazyLock<Option<Regex>> =
@@ -28,8 +28,9 @@ const HEADER_LINES: usize = 5;
 /// that holds `r` (fork `pythonFixtureReturnType`, name-matcher.ts:4743-4774, without its per-context memo). The
 /// receiver is a name starting lower-case or `_`, not `self`/`cls`, found as a parameter in the caller's header (its
 /// first five lines joined, cut where the header ends). The fixture is the Python function of that name in reach of
-/// `r`'s file (`is_fixture_in_reach`): the one in that file first, then the longest path (the nearest `conftest.py`).
-/// `None` when any of that fails, or the fixture returns no class (`returned_class`).
+/// `r`'s file (`is_fixture_in_reach_with`, reading its lines with `file_lines`): the one in that file first, then the
+/// longest path (the nearest `conftest.py`). `None` when any of that fails, or the fixture returns no class
+/// (`returned_class`).
 pub(crate) fn python_fixture_return_type(
     receiver: &str,
     r: &UnresolvedRef,
@@ -60,7 +61,9 @@ pub(crate) fn python_fixture_return_type(
         .filter(|n| {
             n.kind == NodeKind::Function
                 && n.language == Language::Python
-                && is_fixture_in_reach(n, &r.file_path, ctx)
+                && is_fixture_in_reach_with(n, &r.file_path, ctx, &|path, walk| {
+                    walk(&file_lines(ctx, path).unwrap_or_default())
+                })
         })
         .collect();
     fixtures.sort_by_key(|n| (n.file_path != r.file_path, Reverse(n.file_path.len())));
