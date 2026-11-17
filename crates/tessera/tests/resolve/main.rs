@@ -120,6 +120,7 @@ mod rust_use_scopes;
 mod rust_value_readers_assoc;
 mod rust_value_readers_clone;
 mod rust_value_readers_paths;
+mod store_context_fileexists_groups;
 mod store_context_forget_supertypes;
 mod store_context_lexical_root;
 mod store_context_new;
