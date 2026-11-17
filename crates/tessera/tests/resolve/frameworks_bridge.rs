@@ -8,9 +8,9 @@
 //! `Language::Objc`. Each Swift node written by hand is Swift; the kernel's Swift nodes are used where the test runs
 //! through the driver.
 //!
-//! The fork's `objc-same-name-protocol` extraction half (`implements` from an Objective-C header) is in `objc_indexed`.
-//! Here the modelled header's `implements` reference is written by hand; the Swift side's refusal and the same-header
-//! protocol choice are tested.
+//! The fork's `objc-same-name-protocol` extraction half (`implements` from an Objective-C header) is an indexed (real
+//! extraction and store) test, so a RIT, Nagatha's (S-174). Here the modelled header's `implements` reference is written
+//! by hand; the Swift side's refusal and the same-header protocol choice are tested.
 //!
 //! The behaviour is reached through the framework trait (`FrameworkResolver::resolve`), the driver (`ReferenceResolver`
 //! over a `Project`, or a `MemoryContext`) and the store (`store_run`, `store_run_with_refs`). No private helper is

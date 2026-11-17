@@ -1,6 +1,6 @@
 //! End-to-end fixtures: files go through the parsing kernel's extractor, the nodes and references it makes are
 //! resolved by a `ReferenceResolver`, and the edges are read back as text (the shape the fork's tests assert).
-//! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C is indexed through `synth_index` (`objc_indexed`) or uses hand-made nodes. A `.toml`
+//! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C here uses hand-made nodes. A `.toml`
 //! file (a Cargo manifest) is on disk only. The Rust read-backs are in `rust_e2e`.
 
 use ::source_files::detect_language;

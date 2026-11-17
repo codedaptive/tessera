@@ -3,8 +3,7 @@
 //! resolution.test.ts, tsconfig path alias and re-export chain cases, path-alias-overlap, import-path-spelling,
 //! commonjs-require-imports, import-default-as, named-reexport-module, catch-all-path-alias,
 //! workspace-package-entries, workspace-nested-globs and import-emitted-specifier; and, through the parsing kernel's
-//! extractor (`support::e2e`), hand-made Objective-C nodes, real Objective-C extraction (`objc_indexed`, through
-//! `support::synth_index`) or hand-made CFML nodes (`cfml_indexed`), the fork's swift-*, objc-* and cfml-* resolution
+//! extractor (`support::e2e`), hand-made Objective-C nodes or hand-made CFML nodes (`cfml_indexed`), the fork's swift-*, objc-* and cfml-* resolution
 //! tests (each file names what of its fork test it leaves out), and minified-call-targets, prod-to-test-suite, fuzzy-lexical-reach and
 //! fuzzy-case-sensitivity (`cross_file_visibility`, `fuzzy_matching`). `store_parity` runs the store-backed driver
 //! (`resolve_store_references` over a `StoreContext` on a temp-folder store, `support::store_index`) against the
@@ -27,6 +26,7 @@
 //! - the Objective-C typed-receiver cases (objc-typed-receivers), the member-type-ref filter and ranking cases of
 //!   objc-member-type-refs, and the CFML component-path, createObject, include, receiver-inference and call-scope cases
 //!   `cfml_indexed` leaves out: resolver gaps, not yet ported;
+//! - the indexed objc-* cases (real Objective-C extraction feeding resolution, a real store): RITs, Nagatha's (S-174);
 //! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
 //!   are not resolution.
 //!
@@ -69,7 +69,6 @@ mod js_self_target;
 mod js_typed_receivers_fo6d;
 mod member_chains;
 mod named_re_exports;
-mod objc_indexed;
 mod objc_messages;
 mod path_spelling;
 mod promoted_rits;

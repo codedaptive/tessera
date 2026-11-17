@@ -2,14 +2,14 @@
 //! objc-file-scope-variables and objc-declaration-types tests, their indexed-project halves).
 //!
 //! Objective-C is not a kernel language, so each project here is the nodes and references the fork's extractor makes
-//! for its files, written by hand (`objc_indexed` indexes real Objective-C source instead): a class node per `@interface` and per `@implementation`, a method node
+//! for its files, written by hand (the indexed versions, over real Objective-C source and a store, are RITs, Nagatha's, S-174): a class node per `@interface` and per `@implementation`, a method node
 //! `Class::selector` per declaration and definition, and a `calls` reference named by the selector at the send.
 //!
 //! Not ported: every extraction half (objc-implementation-docs, objc-lone-macro-lines' blanking, the declaration-type
 //! and file-scope-variable extraction cases): the extract lane's. Typed receivers (objc-typed-receivers, and
 //! `[rs next]` in objc-message-scope): the fork's `matchMethodCall` with `objcMemberReceiverType`, which this port does
-//! not have yet. objc-same-name-protocol (a class implementing its namesake protocol in its own header): ported in
-//! `objc_indexed`, which indexes the real header.
+//! not have yet. objc-same-name-protocol (a class implementing its namesake protocol in its own header): its indexed
+//! version, which indexes the real header, is a RIT, Nagatha's (S-174).
 
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;

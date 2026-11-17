@@ -1,7 +1,9 @@
 //! CFML fork resolution cases over hand-made nodes and references in a MemoryContext. Component nodes are qualified
 //! by file and methods by component, as in the fork's CFML extractor. Include cases cover a method's same-directory
 //! include, a relative namesake, file versus import targets, a template's missing mapped path and self-inclusion. Other
-//! ports cover negative inheritance, a negative inferred call, tag calls and implements.
+//! ports cover negative inheritance, a negative inferred call, tag calls and implements. The fork's
+//! cfml-receiver-inference.test.ts:173 calls `destroyEverything`, which no component declares, so it cannot fail on the
+//! type rule; the port calls `cancel`, which OrderService declares, so it can (S-174 (3)).
 //!
 //! Dotted and relative component paths, construction, inferred receivers, component-scope call filtering and include
 //! paths beyond the cases above need resolver code not yet ported; in particular a method's missing mapped include
