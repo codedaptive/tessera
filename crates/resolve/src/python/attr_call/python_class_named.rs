@@ -1,0 +1,69 @@
+//! The project class (or function) a Python type name means in a file.
+
+use ::resolve_base::context::ResolutionContext;
+use ::shared::{Language, Node, NodeKind};
+
+use super::{python_module_class, PythonDefKind};
+use crate::python::module_scope::python_import_keys;
+
+/// The project class `type_name` means in `from_file`, or with `PythonDefKind::Function` the module-level function
+/// (fork `pythonClassNamed`, name-matcher.ts:28383-28423). When the file imports the name's first segment, each
+/// import gives one candidate through `python_module_class`, and all must agree on one node: `from m import X [as
+/// N]` gives `X` in `m` for a bare name and the module `m.X` (`m` + `X` when `m` ends in `.`) plus the middle
+/// segments for a dotted one (`models.User`); a namespace import (`import m`, `import a.b as m`) gives nothing for a
+/// bare name and the module `m` plus the middle segments for a dotted one (`m.User`, `pkg.models.User`). An import
+/// of a module outside the project is `None`, never a same-named project class. With no import, a dotted name is
+/// `None` and a bare one is the file's own unique declaration of that name and kind.
+///
+/// Tessera has no import mappings: the imports are the keys `module_scope::python_import_keys` reads for the first
+/// segment (`source:exported` for a from-import, `module:*` for a namespace import), in place of the fork's
+/// `context.getImportMappings`. So an import binds the local name Python gives it: `import pkg.models` binds `pkg`
+/// (the fork's mapping names it `models`), and an import inside a function counts (the fork's mappings read only
+/// module-level `import` lines). No memo.
+pub(crate) fn python_class_named(
+    type_name: &str,
+    from_file: &str,
+    ctx: &dyn ResolutionContext,
+    kind: PythonDefKind,
+) -> Option<Node> {
+    let segs: Vec<&str> = type_name.split('.').collect();
+    let class_name = segs[segs.len() - 1];
+    let middle = &segs[1..segs.len().saturating_sub(1).max(1)];
+    let candidates: Vec<Option<Node>> = python_import_keys(segs[0], from_file, ctx)
+        .iter()
+        .map(|key| {
+            let (source, exported) = key.split_once(':').unwrap_or((key, ""));
+            let namespace = exported == "*";
+            if segs.len() == 1 {
+                return (!namespace).then(|| python_module_class(source, exported, from_file, ctx, kind)).flatten();
+            }
+            let base = match (namespace, source.ends_with('.')) {
+                (true, _) => source.to_string(),
+                (false, true) => format!("{source}{exported}"),
+                (false, false) => format!("{source}.{exported}"),
+            };
+            let module = [vec![base.as_str()], middle.to_vec()].concat().join(".");
+            python_module_class(&module, class_name, from_file, ctx, kind)
+        })
+        .collect();
+    if let Some(first) = candidates.first() {
+        // Every binding of the name must agree on one class.
+        let agree = candidates.iter().all(|c| c.as_ref().map(|n| &n.id) == first.as_ref().map(|n| &n.id));
+        return first.clone().filter(|_| agree);
+    }
+    if segs.len() > 1 {
+        return None;
+    }
+    let node_kind = match kind {
+        PythonDefKind::Class => NodeKind::Class,
+        PythonDefKind::Function => NodeKind::Function,
+    };
+    let mut local = ctx.get_nodes_by_name(type_name).into_iter().filter(|n| {
+        n.kind == node_kind
+            && n.language == Language::Python
+            && n.file_path == from_file
+            && (kind == PythonDefKind::Class || n.qualified_name == n.name)
+    });
+    let hit = local.next()?;
+    local.next().is_none().then_some(hit)
+}
