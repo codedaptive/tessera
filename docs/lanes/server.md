@@ -131,6 +131,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 
 | Command | Current behavior |
 |---|---|
+| `tessera --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
 | `tessera serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
 | `tessera serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
 | `tessera daemon` / `tessera daemons` | Reports the server; `--stop` requests a verified stop. |

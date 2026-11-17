@@ -41,3 +41,14 @@ fn status_and_checkpoint_each_reach_their_own_command() {
     assert_eq!(run(vec!["status".to_string(), missing.clone()]), 0);
     assert_eq!(run(vec!["checkpoint".to_string(), missing]), 1);
 }
+
+#[test]
+fn help_words_dispatch_through_the_help_route() {
+    // Before the arms, `--help`, `-h` and `help` were an unknown option or command (1).
+    assert_eq!(run(vec!["--help".to_string()]), 0);
+    assert_eq!(run(vec!["-h".to_string()]), 0);
+    assert_eq!(run(vec!["help".to_string()]), 0);
+    // `help node` is `node --help` (0); `help bogus` is the unknown command error (1).
+    assert_eq!(run(vec!["help".to_string(), "node".to_string()]), 0);
+    assert_eq!(run(vec!["help".to_string(), "bogus".to_string()]), 1);
+}
