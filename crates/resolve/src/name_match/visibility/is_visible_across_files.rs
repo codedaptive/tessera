@@ -8,9 +8,11 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// Rejects a name match's settled target rather than promoting another candidate (fork `isVisibleAcrossFiles`).
-/// The caller passes its Go memo, so a file's package clause is read once per memo (fork
-/// name-matcher.ts:26365-26368): once per resolver for the fuzzy path, once per call for a caller that passes a
-/// fresh memo. The Rust memo is still empty here, so typed-receiver marks are not read.
+/// The caller passes its Go memo, and a `GoMemo` reads a file's package clause once (Tessera's rule). The fuzzy
+/// path passes the resolver's memo, so the clause is read once per resolver, as the fork does with its per-context
+/// `GO_PACKAGE_CLAUSES` (name-matcher.ts:26365-26372). The framework pick passes a fresh memo on each call: that
+/// is Tessera's exception, since `FrameworkResolver::resolve` carries no memo. The Rust memo is still empty
+/// here, so typed-receiver marks are not read.
 pub(crate) fn is_visible_across_files(
     candidate: &Node,
     r: &UnresolvedRef,
