@@ -8,6 +8,7 @@ use std::cell::{Cell, RefCell};
 use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use ::tool_support::project::SegmentMatch;
 
 struct Probes { initialized: Vec<PathBuf>, subs: Vec<PathBuf>, asked: RefCell<Vec<PathBuf>> }
 impl FrontloadProbes for Probes {
@@ -16,7 +17,7 @@ impl FrontloadProbes for Probes {
     fn find_indexed_subproject_roots(&self, _: &Path) -> Vec<PathBuf> { self.subs.clone() }
 }
 #[derive(Default)]
-struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, heal_result: Cell<bool>, events: RefCell<Vec<&'static str>> }
+struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, heal_result: Cell<bool>, events: RefCell<Vec<&'static str>>, matches: RefCell<Vec<SegmentMatch>>, segment_words: RefCell<Vec<Vec<String>>> }
 struct Engine { state: Rc<State>, open: bool, verified: bool, error: bool, text: String }
 struct Index { state: Rc<State>, verified: bool, error: bool, text: String }
 impl HookEngine for Engine {
@@ -37,6 +38,12 @@ impl HookIndex for Index {
         HookAnswer { is_error: self.error, text: self.text.clone() }
     }
     fn heal_segment_vocab(&self) -> bool { self.state.events.borrow_mut().push("heal"); self.state.heal_result.get() }
+    fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
+        self.state.segment_words.borrow_mut().push(words.to_vec());
+        self.state.matches.borrow().iter().map(|m| SegmentMatch {
+            name: m.name.clone(), kind: m.kind, file_path: m.file_path.clone(), start_line: m.start_line,
+        }).collect()
+    }
     fn close(self: Box<Self>) { self.state.events.borrow_mut().push("close"); self.state.closes.set(self.state.closes.get() + 1); }
 }
 fn setup() -> (Probes, Engine) {
@@ -269,4 +276,87 @@ fn zut_payload_cwd_absent_relative_and_absolute_set_where_the_plan_starts() {
         run(raw, &p, &e, &no_env);
         assert_eq!(p.asked.borrow().first(), Some(&PathBuf::from(start)), "{raw}");
     }
+}
+
+#[test]
+fn zut_segment_medium_unavailable_vocab_skips_matching_and_closes() {
+    let (p, e) = setup();
+    assert_eq!(run(r#"{"prompt":"state machine"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+    assert!(e.state.segment_words.borrow().is_empty());
+    assert!(e.state.queries.borrow().is_empty());
+    assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+    assert_eq!(e.state.closes.get(), 1);
+}
+
+#[test]
+fn zut_segment_medium_empty_matches_use_stripped_prose_words_and_close() {
+    let (p, e) = setup();
+    e.state.heal_result.set(true);
+    assert_eq!(run(r#"{"prompt":"<system-reminder>secret inventory</system-reminder>state machine"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+    assert_eq!(*e.state.segment_words.borrow(), vec![vec!["state".to_string(), "machine".to_string()]]);
+    assert!(e.state.queries.borrow().is_empty());
+    assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+    assert_eq!(e.state.closes.get(), 1);
+}
+
+#[test]
+fn zut_segment_medium_match_writes_context_without_exploring_and_closes() {
+    let (p, e) = setup();
+    e.state.heal_result.set(true);
+    e.state.matches.borrow_mut().push(SegmentMatch { name: "OrderStateMachine".into(), kind: ::shared::NodeKind::Class, file_path: "orders.ts".into(), start_line: 2 });
+    assert_eq!(run(r#"{"prompt":"state machine"}"#, &p, &e, &no_env), (0, concat!(
+        "<codegraph_context note=\"CodeGraph found indexed symbols matching this prompt — query the graph before searching files.\">\n",
+        "This project's CodeGraph index contains symbols matching this request:\n",
+        "  - OrderStateMachine (class — orders.ts:2)\n",
+        "Call codegraph_explore ONCE with the relevant names in one query (e.g. \"OrderStateMachine\") ",
+        "to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n",
+        "</codegraph_context>\n",
+    ).into(), String::new()));
+    assert_eq!(*e.state.segment_words.borrow(), vec![vec!["state".to_string(), "machine".to_string()]]);
+    assert!(e.state.queries.borrow().is_empty());
+    assert_eq!(e.state.closes.get(), 1);
+}
+
+#[test]
+fn zut_segment_medium_subproject_writes_hint_and_other_projects() {
+    let (mut p, e) = setup();
+    p.initialized.clear();
+    p.subs = vec!["/work/api".into(), "/work/web".into()];
+    e.state.heal_result.set(true);
+    e.state.matches.borrow_mut().push(SegmentMatch { name: "OrderStateMachine".into(), kind: ::shared::NodeKind::Class, file_path: "orders.ts".into(), start_line: 2 });
+    assert_eq!(run(r#"{"prompt":"api state machine"}"#, &p, &e, &no_env), (0, concat!(
+        "<codegraph_context note=\"CodeGraph found indexed symbols matching this prompt — query the graph before searching files.\">\n",
+        "This project's CodeGraph index contains symbols matching this request:\n",
+        "  - OrderStateMachine (class — orders.ts:2)\n",
+        "Call codegraph_explore ONCE with projectPath: \"/work/api\" with the relevant names in one query (e.g. \"OrderStateMachine\") ",
+        "to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n",
+        "\nOther indexed projects in this workspace — pass projectPath to query them:\n",
+        "  - projectPath: \"/work/web\"\n",
+        "</codegraph_context>\n",
+    ).into(), String::new()));
+    assert_eq!(*e.state.segment_words.borrow(), vec![vec!["state".to_string(), "machine".to_string()]]);
+    assert!(e.state.queries.borrow().is_empty());
+    assert_eq!(e.state.closes.get(), 1);
+}
+
+#[test]
+fn zut_segment_medium_keyworded_prompt_never_matches() {
+    let (p, e) = setup();
+    e.state.heal_result.set(true);
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert!(e.state.segment_words.borrow().is_empty());
+    assert_eq!(*e.state.events.borrow(), ["close"]);
+    assert_eq!(e.state.closes.get(), 1);
+}
+
+#[test]
+fn zut_segment_medium_verified_token_never_matches() {
+    let (p, mut e) = setup();
+    e.verified = true;
+    e.state.heal_result.set(true);
+    assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert!(e.state.segment_words.borrow().is_empty());
+    assert!(!e.state.names.borrow().is_empty());
+    assert_eq!(*e.state.events.borrow(), ["close"]);
+    assert_eq!(e.state.closes.get(), 1);
 }
