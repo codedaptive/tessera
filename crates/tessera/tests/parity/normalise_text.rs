@@ -1,6 +1,7 @@
 //! The one normaliser: what a raw answer becomes before it is a golden (crates/tessera/tests/parity/README.md, "What is
 //! normalised"). Every rule replaces a value that changes from run to run, or machine to machine, with a fixed
-//! token; nothing else is touched. Line order is never changed: order is part of an answer.
+//! token, and each literal pair maps a spelling to its token (a literal starting `\<` only at a word start);
+//! nothing else is touched. Line order is never changed: order is part of an answer.
 use std::sync::OnceLock;
 
 use regex::Regex;
@@ -40,14 +41,20 @@ fn ansi() -> &'static Regex {
     ANSI.get_or_init(|| Regex::new(r"\x1b\[[0-9;]*[A-Za-z]").expect("ansi rule"))
 }
 
-/// `text` normalised. First ANSI codes and carriage returns go. Then `literals`, `(path, token)` pairs longest
-/// path first (read_substitutions gives them in that order), replace the run's own paths, before any rule, so a run
-/// folder under a temp dir reads as its token. Then the rules run, trailing blanks on each line go, and the text
-/// ends in exactly one newline (an empty text stays empty). Running it on its own output changes nothing.
+/// `text` normalised. First ANSI codes and carriage returns go. Then `literals`, `(literal, token)` pairs in the
+/// order given (read_substitutions gives the run's paths longest first; side_substitutions appends the R-1
+/// mappings), replace the run's own paths and spellings, before any rule, so a run folder under a temp dir reads as
+/// its token. A literal starting `\<` is a word-start literal: the rest of it is replaced only where it starts the
+/// text or follows a blank, backtick, quote or `(` (see `replace_at_word_start`); every other literal is a plain
+/// substring replace. Then the rules run, trailing blanks on each line go, and the text ends in exactly one newline
+/// (an empty text stays empty). Running it on its own output changes nothing.
 pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
     let mut out = ansi().replace_all(text, "").replace('\r', "");
     for (literal, token) in literals {
-        out = out.replace(literal.as_str(), token);
+        out = match literal.strip_prefix("\\<") {
+            Some(rest) => replace_at_word_start(&out, rest, token),
+            None => out.replace(literal.as_str(), token),
+        };
     }
     for (re, to) in rules() {
         out = re.replace_all(&out, *to).into_owned();
@@ -63,4 +70,30 @@ pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
     let mut joined = lines[..end].join("\n");
     joined.push('\n');
     joined
+}
+
+/// `text` with each `from` replaced by `to` where `from` starts the text or follows, in `text` as given, a space,
+/// tab, newline, backtick, double or single quote or `(`. The boundary is read from the text before this literal's
+/// own replacements, so `ts ts sync` maps both words; a `.ts` file name or a word ending in `ts` is left alone.
+fn replace_at_word_start(text: &str, from: &str, to: &str) -> String {
+    // A bare `\<` names nothing to replace; an empty `from` would match without advancing.
+    if from.is_empty() {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut prev: Option<char> = None;
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        let at_start = matches!(prev, None | Some(' ' | '\t' | '\n' | '`' | '"' | '\'' | '('));
+        if at_start && rest.starts_with(from) {
+            out.push_str(to);
+            prev = from.chars().last();
+            rest = &rest[from.len()..];
+        } else {
+            out.push(c);
+            prev = Some(c);
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    out
 }

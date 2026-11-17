@@ -63,6 +63,7 @@ make_side_dirs() { mkdir "$PARITY_STATE" && mkdir "$PARITY_HOME"; }
 
 # require_release_bin <who>: returns 0 when TESSERA_BIN is an executable file with no local symbol; else prints one
 # line on stderr and returns 3, the adapter's "not built" code. A counted run is judged on the binary users get, so a debug build is refused.
+# The message names `make bin-release`, which runs the release build and leaves the `ts` link beside `tessera`.
 # The workspace's [profile.release] sets strip = "symbols" (Cargo.toml); a binary whose `nm -U` lists a symbol with a
 # lowercase type letter (a local symbol) is taken for a debug build. The mark travels with a copied binary.
 # nm's per-architecture header lines (`<file> (for architecture x):`) and blank lines carry no address and are skipped.
@@ -75,6 +76,6 @@ require_release_bin() {
     _rb_why='has local symbols: a debug build'
   else return 0
   fi
-  echo "$1: a counted run needs a release TESSERA_BIN (cargo build --release -p tessera --bin tessera); ${_rb_bin:-unset}: $_rb_why" >&2
+  echo "$1: a counted run needs a release TESSERA_BIN (make bin-release); ${_rb_bin:-unset}: $_rb_why" >&2
   return 3
 }

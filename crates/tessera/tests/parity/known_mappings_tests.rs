@@ -15,11 +15,12 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn checked_in_normalise_rows_give_six_mappings_in_order() {
+fn zut_checked_in_normalise_rows_give_seven_mappings_in_order() {
     assert_eq!(
         checked_in_mappings(),
         vec![
             ("tessera ".to_string(), "codegraph ".to_string()),
+            ("\\<ts ".to_string(), "codegraph ".to_string()),
             ("tessera.db".to_string(), "codegraph.db".to_string()),
             (
                 "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),

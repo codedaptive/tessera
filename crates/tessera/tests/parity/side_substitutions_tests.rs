@@ -22,6 +22,28 @@ fn tesseras_side_gets_the_r1_mappings_after_the_paths() {
 }
 
 #[test]
+fn zut_tessera_hints_normalise_ts_without_changing_other_text() {
+    let subs = side_substitutions(SUBST, "tessera").unwrap();
+    for (input, expected) in [
+        ("Run `ts sync` after changing files.", "Run `codegraph sync` after changing files.\n"),
+        ("Run \"ts init -i\" in this worktree", "Run \"codegraph init -i\" in this worktree\n"),
+        ("Run `tessera sync`", "Run `codegraph sync`\n"),
+        ("src/app.ts ", "src/app.ts\n"),
+        ("foo.ts", "foo.ts\n"),
+        ("hints ", "hints\n"),
+        ("imports ", "imports\n"),
+        ("counts", "counts\n"),
+        ("codegraph_ts", "codegraph_ts\n"),
+        ("No hint here.", "No hint here.\n"),
+    ] {
+        assert_eq!(normalise_text(input, &subs), expected, "input: {input:?}");
+    }
+    assert!(!side_substitutions(SUBST, "fork")
+        .unwrap()
+        .contains(&("\\<ts ".into(), "codegraph ".into())));
+}
+
+#[test]
 fn tesseras_backend_is_normalised_but_other_status_lines_are_unchanged() {
     let subs = side_substitutions(SUBST, "tessera").unwrap();
     let pair = (
