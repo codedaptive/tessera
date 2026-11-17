@@ -13,6 +13,7 @@ use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
 use crate::cwd_route::{cwd_route, CwdCommand};
+use crate::stdin_route::{stdin_route, StdinCommand};
 use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
 use std::io::IsTerminal;
@@ -62,6 +63,9 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
     if let Some((named, args)) = cwd_route(command, args) {
         return run_in_cwd(named, &args);
     }
+    if let Some(named) = stdin_route(command) {
+        return run_with_stdin(named, args);
+    }
     match command {
         "botlink" => {
             let cwd = std::env::current_dir().ok();
@@ -79,7 +83,6 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
         "prompt-hook" => run_prompt_hook(args),
-        "affected" => run_affected(args),
         "project" => crate::run_project::run_project(args, env),
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         _ => {
@@ -120,9 +123,9 @@ fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
     command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
 }
 
-/// Runs `affected` from the working directory with stdin, which it reads only under `--stdin`; a working directory
-/// it cannot read is the error line and exit 1, as for navigation.
-fn run_affected(args: &[String]) -> i32 {
+/// Runs `command` from the working directory with stdin, which `affected` reads only under `--stdin`; a working
+/// directory it cannot read is the error line and exit 1, as for navigation.
+fn run_with_stdin(command: StdinCommand, args: &[String]) -> i32 {
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(error) => {
@@ -130,8 +133,8 @@ fn run_affected(args: &[String]) -> i32 {
             return 1;
         }
     };
-    ::cli_nav::explore_commands::affected_command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdin().lock(),
-        &mut std::io::stdout(), &mut std::io::stderr())
+    command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdin().lock(), &mut std::io::stdout(),
+        &mut std::io::stderr())
 }
 
 /// Runs the hidden `prompt-hook` on stdin, or on nothing when stdin is a terminal (the fork's `isTTY` check,
