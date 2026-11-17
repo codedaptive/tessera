@@ -57,9 +57,9 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence for
 /// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family,
 /// Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C,
-/// Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call named
-/// `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after qualified name, only the
-/// method on the type the caller's class declares the field with (`match_ts_this_field_call`, fork
+/// Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call
+/// named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after qualified name,
+/// only the method on the type the caller's class declares the field with (`match_ts_this_field_call`, fork
 /// `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy match follows, so a field call the port
 /// cannot read (the private and element shapes among them) has no edge. All shared answers cross the language gate.
 /// After the gate, a call that matched its own caller is refused when it is written on another receiver
@@ -67,8 +67,8 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// Rust-exclusive answers included; bare and `self.` recursion keep the caller, and in the JS family so does
 /// `this.<field>.` where the field is typed as the caller's class. On the shared path a self-inheritance match falls
 /// back to a unique eligible namesake, filtered by any written qualifier and preferred by same file, then by
-/// conformance kind for implements; it scores 0.8 as qualified-name.
-/// The resolver memos retain scope, typed visibility, the files exact-name matching reads (`exact`) and Go's (`go`).
+/// conformance kind for implements; it scores 0.8 as qualified-name. The resolver memos retain scope, typed visibility,
+/// the files exact-name matching reads (`exact`) and Go's (`go`).
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
