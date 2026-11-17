@@ -1,15 +1,16 @@
 //! CFML fork resolution cases over hand-made nodes and references in a MemoryContext. Component nodes are qualified
-//! by file and methods by component, as in the fork's CFML extractor. Include cases cover a method's same-directory
-//! include, a relative namesake, file versus import targets, a template's missing mapped path and self-inclusion. Other
-//! ports cover negative inheritance, a negative inferred call, tag calls and implements. The fork's
+//! by file and methods by component, as in the fork's CFML extractor. A method's same-directory include reaches its
+//! file rather than an import node. The relative namesake, missing mapped path and self-inclusion assertions check only
+//! that particular edges do not exist; they can pass without resolving the written paths. The relative namesake test
+//! passes on no edge today; its positive counterpart is ignored until resolve-cfml-includes-receivers lands.
+//! Other ports cover negative inheritance, a negative inferred call, tag calls and implements. The fork's
 //! cfml-receiver-inference.test.ts:173 calls `destroyEverything`, which no component declares, so it cannot fail on the
 //! type rule; the port calls `cancel`, which OrderService declares, so it can (S-174 (3)).
 //!
 //! Dotted and relative component paths, construction, inferred receivers, component-scope call filtering and include
 //! paths beyond the cases above need resolver code not yet ported; in particular a method's missing mapped include
-//! can target another file's import. Runtime-built paths and extraction-only node,
-//! reference and warning assertions belong to extract; index health belongs to sync. Extraction and a real store cross
-//! zone boundaries.
+//! can target another file's import. Runtime-built paths and extraction-only node, reference and warning assertions
+//! belong to extract; index health belongs to sync. Extraction and a real store cross zone boundaries.
 
 use ::resolve::driver::ReferenceResolver;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
@@ -128,12 +129,21 @@ fn zit_method_include() {
 }
 
 
-// cfml-include.test.ts:153
+// cfml-include.test.ts:153. This checks only that the namesake is not reached; it passes on no edge today.
 #[test]
 fn zit_relative_include_not_namesake() {
     let text = "<cfcomponent output=\"false\">\n\t<cffunction name=\"init\"><cfreturn this></cffunction>\n\t<cfinclude template=\"formlistshared.cfm\">\n\t<cfinclude template=\"../shared/helpers.cfm\">\n\t<CFINCLUDE TEMPLATE=\"Upper.cfm\">\n\t<cfinclude template=bare.cfm>\n</cfcomponent>\n";
     let targets = [("app/shared/helpers.cfm", "<cfset x = 1>\n"), ("other/shared/helpers.cfm", "<cfset x = 1>\n")];
     assert_ne!(include_target("app/core/baseform.cfc", text, "baseform", 1, 7, "../shared/helpers.cfm", 4, &targets).as_deref(), Some("other/shared/helpers.cfm"));
+}
+
+// cfml-include.test.ts:118
+#[test]
+#[ignore = "gap: relative include not ported (fork cfml-include.test.ts:118; order resolve-cfml-includes-receivers)"]
+fn zit_relative_include_reaches_its_target() {
+    let text = "<cfcomponent output=\"false\">\n\t<cffunction name=\"init\"><cfreturn this></cffunction>\n\t<cfinclude template=\"formlistshared.cfm\">\n\t<cfinclude template=\"../shared/helpers.cfm\">\n\t<CFINCLUDE TEMPLATE=\"Upper.cfm\">\n\t<cfinclude template=bare.cfm>\n</cfcomponent>\n";
+    let targets = [("app/shared/helpers.cfm", "<cfset x = 1>\n"), ("other/shared/helpers.cfm", "<cfset x = 1>\n")];
+    assert_eq!(include_target("app/core/baseform.cfc", text, "baseform", 1, 7, "../shared/helpers.cfm", 4, &targets).as_deref(), Some("app/shared/helpers.cfm"));
 }
 
 // cfml-include.test.ts:157
