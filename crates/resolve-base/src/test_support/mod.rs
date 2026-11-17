@@ -1,4 +1,5 @@
-//! Fixtures for the resolve unit tests: a node and a reference with the fields a test does not care about filled in.
+//! Fixtures for the resolve unit tests: a node and a reference with the fields a test does not care about filled in,
+//! and `DiskFake`, a context over in-memory disk files.
 
 use ::shared::Language;
 use ::shared::Node;

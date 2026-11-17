@@ -1,5 +1,5 @@
 //! In-memory disk fixture: existence stays inside the root, while reads may leave it.
-//! Explicit directories count as existing; file paths also imply their parent directories.
+//! Explicit directories count as existing; file paths also make their parent directories answer `is_directory`.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -9,6 +9,8 @@ use ::shared::Node;
 use crate::context::{MemoryContext, ResolutionContext};
 use crate::paths::escapes_root;
 
+/// A `ResolutionContext` over in-memory files and directories under `root`; `file_exists` answers false for a
+/// path that leaves the root, `read_file`, `is_directory` and `project_root` answer as the fixture was built.
 pub struct DiskFake {
     files: MemoryContext,
     dirs: HashSet<String>,
@@ -16,6 +18,7 @@ pub struct DiskFake {
 }
 
 impl DiskFake {
+    /// `files` are (path, content) pairs under `root`; `dirs` are directories that exist without a file in them.
     pub fn new(root: &str, files: &[(&str, String)], dirs: &[&str]) -> DiskFake {
         let mut memory = MemoryContext::default();
         for (path, content) in files {
