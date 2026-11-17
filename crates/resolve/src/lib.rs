@@ -10,6 +10,7 @@ pub mod rust;
 pub mod store_driver;
 pub mod swift;
 pub mod synthesis;
+mod type_member_kinds;
 
 #[cfg(test)]
 mod test_support;
