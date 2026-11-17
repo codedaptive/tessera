@@ -22,8 +22,8 @@ use ::shared::Node;
 /// not ported.
 /// The two per-call facts, whether the name is imported from outside the project and whether the call's function or
 /// module binds it, are worked out once per reference, on the first candidate that needs each; whether a candidate is
-/// a fixture in reach (`is_fixture_in_reach_with`) is asked per candidate. Files are read through `memo`, the
-/// candidate's decorator lines lent from its kept lines, and its module index, imports and bindings are kept there.
+/// a fixture in reach (`is_fixture_in_reach_with`) is asked per candidate. Files are read through `memo`, which
+/// lends the candidate file's lines to the decorator walk and keeps the module index, imports and bindings.
 pub(crate) fn python_exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,

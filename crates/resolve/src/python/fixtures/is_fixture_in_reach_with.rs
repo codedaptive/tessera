@@ -9,7 +9,7 @@ use super::{is_decorated_fixture, is_fixture_in_reach, is_pytest_fixture, plugge
 /// `isDecoratedFixture` and `pluggedFixtureModules`, name-matcher.ts:4690-4732,4776-4789). `read_lines(path, walk)`
 /// calls `walk` with the lines of the file at `path` (`&[]` when it cannot be read) and returns its answer: it is the
 /// one thing each caller supplies, so a caller with its own file store lends lines from there. It is asked only for
-/// `n`'s file, and only when neither the paths nor `n`'s kept decorators settle the answer.
+/// `n`'s file, and only when `n` is a Python function that neither the paths nor its kept decorators settle.
 pub(crate) fn is_fixture_in_reach_with(
     n: &Node,
     file_path: &str,
