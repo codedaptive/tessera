@@ -262,7 +262,8 @@ to both products, it brings its guards.
     type or local variable is always reachable, its nesting being an artifact);
     `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
     from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
-    Swift, Scala and PHP are not).
+    Swift, Scala and PHP are not, and a Go name that is unexported in another directory, or in another package of
+    the same directory: `is_go_name_visible`, fork `isGoNameVisible`, name-matcher.ts:4139-4147).
   - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
@@ -290,7 +291,8 @@ to both products, it brings its guards.
   movers (`go_type_position_target`, `go_dot_imported_supertype`) and `is_go_type_kind` (struct, interface, type
   alias; `promote_edge_kind` reads it too). `scope/` is the local scope index (`GoScopes`): a function's parameters
   and its `:=` and `var` locals by block, read from source blanked by its own `blank_go_code` (not `strip_comments`).
-  One `GoMemo` on the resolver holds all of it; `clear_caches` empties it.
+  One `GoMemo` on the resolver holds all of it, and the memoised `package` clause of each file
+  (`GoMemo::package_clause`, read by `is_go_name_visible`); `clear_caches` empties it.
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
 - `path_aliases/` tsconfig and jsconfig `paths` and `baseUrl`, `extends` chains (also through `node_modules`), most
   specific pattern first, an empty capture rejected as tsc does. An `extends` target is probed with `read_file`,
@@ -416,7 +418,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
-| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
+| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports`, `pythonStatementStarts`, `isFixtureInReach`, `isPytestFixture`, `isDecoratedFixture`, `pluggedFixtureModules` | `name_match/exact_name_filters/` |
 | `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
@@ -436,8 +438,9 @@ to both products, it brings its guards.
 
 Deliberate divergences: path handling is project-relative strings (no `path` module; the one absolute path is `project_root`, read only to
 make a compilation database's include directories project-relative); the
-pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
-Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
+pre-filter asks `get_nodes_by_name` instead of holding a name set; Go's export and package check is ported
+(`is_go_name_visible`, on the settled target and in the exact-name candidate pick, fork :14667-14670); the other
+per-language scope rules (`isVisibleAcrossFiles`' Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
 `function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
