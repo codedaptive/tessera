@@ -1,10 +1,11 @@
-//! `list_subdirectories`: directories only, sorted; nothing for a missing folder or a file.
+//! `list_subdirectories`: directories only; nothing for a missing folder or a file. The sort is not proved here: a
+//! filesystem may list names in order already (APFS does), so the expected `["a", "b"]` passes without it.
 
 use super::list_subdirectories::list_subdirectories;
 use ::shared::test_support::TempDir;
 
 #[test]
-fn zut_list_subdirectories_only_directories_sorted() {
+fn zut_list_subdirectories_only_directories() {
     let temp = TempDir::new("list-subdirectories");
     std::fs::create_dir(temp.join("b")).unwrap();
     std::fs::write(temp.join("b/x.ts"), "").unwrap();
