@@ -42,6 +42,14 @@ fn zut_python_matcher_quoted_annotations() {
     assert_eq!(read("lg: 'Pkg.Logger'"), vec!["Pkg.Logger"]);
 }
 
+// Correct answer kept for fork-bug row 13 (name-matcher.ts:22791-22796).
+#[test]
+#[ignore = "fork bug row 13: fork comment name-matcher.ts:22791-22795 promises the type, regex :22796 does not read it"]
+fn zut_correct_python_matcher_quoted_lowercase_module_annotation() {
+    let read = python_receiver_matcher("lg").unwrap();
+    assert_eq!(read("lg: 'pkg.Logger'"), vec!["pkg.Logger".to_string()]);
+}
+
 // Fork name-matcher.ts:22797: the unquoted parameter annotation survives a trailing comma.
 #[test]
 fn zut_python_matcher_parameter_annotation_with_comma() {
