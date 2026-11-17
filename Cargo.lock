@@ -657,8 +657,10 @@ name = "extract"
 version = "0.1.0"
 dependencies = [
  "extract-base",
+ "extract-cfml",
  "extract-erlang",
  "extract-nix",
+ "extract-objc",
  "extract-pascal",
  "extract-preparse",
  "extract-solidity",
@@ -694,6 +696,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "extract-cfml"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+ "kernel-grammars",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
 name = "extract-erlang"
 version = "0.1.0"
 dependencies = [
@@ -714,6 +729,18 @@ dependencies = [
  "source-files",
  "tree-sitter",
  "tree-sitter-nix",
+]
+
+[[package]]
+name = "extract-objc"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "extract-preparse",
+ "kernel-grammars",
+ "shared",
+ "tree-sitter",
+ "tree-sitter-language",
 ]
 
 [[package]]

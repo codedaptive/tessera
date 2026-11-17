@@ -1,10 +1,14 @@
-# Slop receipt: spec for Tessera (2026-11-02, Designer-Model; approved by Bob, R-9: built last)
+# Slop receipt: spec for Tessera (2026-11-02, Designer-Model; approved by Bob, R-9: built last; amended 2026-11-16, R-28: the measures are a crate another tool can link, and the merged receipt is Temperare's)
 
 Source: SlopCodeBench (arXiv 2603.24755) and its reference tool `scb-check` (gabeorlanski/scb-check), which
 computes the paper's two metrics for Rust (not Swift). Tessera already walks every callable in Swift and Rust with
-tree-sitter; the metrics are a small extraction on that walk. The receipt is a deterministic measure of a change's
-slop, written beside the test record, read by the request-lead (send-back bound), the change-reviewer, the janitor
-and roleperf.
+tree-sitter; the metrics are a small extraction on that walk. Tessera's report is a deterministic measure of a
+change's slop.
+
+The merged receipt is Temperare's (`tm`, the checking tool), and it is a superset of Tessera's report (R-28). It is
+written beside the test record and read by the request-lead (send-back bound), the change-reviewer, the janitor and
+roleperf. Temperare calls Tessera for Tessera's part when Tessera is installed, or links Tessera's measures crate and
+runs it directly when it is not, and adds its own checks on top. Both tools run on their own.
 
 ## The two metrics (the paper's definitions, unchanged)
 
@@ -12,7 +16,9 @@ and roleperf.
    mass(f) = CC(f) x sqrt(SLOC(f)). Also **cognitive erosion**, the same with cognitive complexity > 10.
 2. **Verbosity** = |flagged lines ∪ clone lines| / LOC, in [0, 1]. Flagged lines come from ast-grep slop rules
    (the paper's 137 are Python; Swift and Rust sets are ours to write) and structural rules (trivial wrapper,
-   low-use short function). Clone lines from structural duplication (token-shingle over callable bodies).
+   low-use short function). Clone lines from structural duplication (token-shingle over callable bodies). In
+   Tessera's report the flagged lines are the structural rules' only; the ast-grep lines are Temperare's addition
+   (R-28).
 
 Reference numbers on moot Rust kits today (scb-check, 2026-11-02): AriaMcpKit verbosity 0.058, erosion 0.284,
 cognitive 0.643; CorpusKit 0.051 / 0.339 / 0.705; PersistenceKit 0.062 / 0.127 / 0.424. Paper's human panel:
@@ -20,25 +26,33 @@ cognitive 0.643; CorpusKit 0.051 / 0.339 / 0.705; PersistenceKit 0.062 / 0.127 /
 
 ## What Tessera adds
 
-- Per callable: CC, cognitive complexity, SLOC, mass. (The walk already has the nodes.)
+- **The measures crate.** CC, cognitive complexity, SLOC, mass, erosion, verbosity, clone lines and the trivial-wrapper
+  rule are one crate of their own. It reads source files and needs no index, server or Tessera state, so another
+  tool can link it. It is kept small, because that is what makes it worth linking (R-28). Its verbosity counts the
+  lines it can see: trivial wrappers and clones.
+- Per callable: CC, cognitive complexity, SLOC, mass, from the file's own tree-sitter walk (no index).
 - Per file and per directory: total mass, high-CC mass, erosion, cognitive erosion, LOC, clone lines, flagged lines,
   verbosity, callables, high-CC callables.
 - Clone detection over callable bodies (normalised tokens, shingle length configurable, default the paper's).
-- Structural rules: trivial wrapper (body is one call), single-use callable (one caller, short), unused symbol
-  (already `orphans`).
-- `slop <path> [--base <commit>]`: the numbers for the path at HEAD, and with `--base`, the delta against that
-  commit for the files that changed. JSON and text, same tool name on MCP and CLI as every other Tessera command.
-- ast-grep rules are NOT inside Tessera: `make slop-check` runs `sg scan` with our Swift/Rust rule sets and merges
-  the flagged lines into the receipt.
+- Structural rules: trivial wrapper (body is one call), in the crate. Single-use callable (one caller, short) and
+  unused symbol (already `orphans`) need the graph, so `ts slop` adds them.
+- `ts slop <path> [--base <commit>]` runs the measures crate and adds what needs the graph: single-use callables and
+  orphans. It gives the numbers for the path at HEAD and, with `--base`, the delta against that commit for the files
+  that changed. JSON and text, with the same tool name on MCP and CLI as every other Tessera command.
+- ast-grep, clippy and SwiftLint are NOT inside Tessera, and `make slop-check` does not merge their output: the
+  merged receipt is Temperare's (R-28).
 
-## The receipt (`make slop-check BASE=<commit> FILES=<declared set>`)
+## Tessera's part of the receipt (`make slop-check BASE=<commit> FILES=<declared set>`)
 
-JSON, one per unit, stored with the test record:
-erosion_before, erosion_after, cog_erosion_before/after, verbosity_before/after, clone_lines_added,
-flagged_lines_added, high_cc_callables_added (with names), orphans_added, lint_deltas (clippy, swiftlint),
-lines_added, lines_removed, files_outside_declared_set, scratch_files_left.
+JSON, one per unit: erosion_before, erosion_after, cog_erosion_before/after, verbosity_before/after (structural
+flags and clones), clone_lines_added, high_cc_callables_added (with names), orphans_added, lines_added,
+lines_removed.
 
-## The bound (request-lead; proposed defaults, Bob sets them)
+Temperare's receipt carries these fields, and it is the one stored with the test record. It adds the rest:
+flagged_lines_added (ast-grep), lint_deltas (clippy, swiftlint), files_outside_declared_set and scratch_files_left
+(R-28).
+
+## The bound (request-lead, on Temperare's receipt; proposed defaults, Bob sets them)
 
 Send back with Reason `slop` when any of: a new callable with CC > 10; erosion of a touched file rises; any clone
 lines added; any file outside the declared set; any scratch file left; lines_added more than 1.5x the contract's

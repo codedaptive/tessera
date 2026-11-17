@@ -1,8 +1,4 @@
-//! A syntax node's named children, collected so a walk can index them and look ahead.
+//! A syntax node's named children, collected so a walk can index them and look ahead. The helper lives once in
+//! extract-base (`tree_sitter::named_children`); COBOL reaches it through this name.
 
-use ::tree_sitter::Node;
-
-pub(crate) fn named_children(node: Node) -> Vec<Node> {
-    let mut cursor = node.walk();
-    node.named_children(&mut cursor).collect()
-}
+pub(crate) use ::extract_base::tree_sitter::named_children;

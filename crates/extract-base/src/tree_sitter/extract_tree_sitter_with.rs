@@ -62,7 +62,7 @@ pub fn extract_tree_sitter_with(
         rust_type_ids: Default::default(),
         re_exports_as_written: None,
         re_export_imports: 0,
-        walk_declared_types: extractor.language() == Language::C
+        walk_declared_types: matches!(extractor.language(), Language::C | Language::Objc)
             || (extractor.language() == Language::Cpp && (!has_error || cpp_brace.is_some())),
         cpp_brace,
         pascal: Default::default(),

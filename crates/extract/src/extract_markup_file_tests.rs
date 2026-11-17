@@ -7,9 +7,9 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven COBOL, Erlang, Nix, Pascal, Solidity, Terraform and VB.NET
-/// extractors reached through this entry.
-const HANDLED: [Language; 13] = [
+/// The markup extractors, the CFML extractor and the native grammar-driven COBOL, Erlang, Nix, Objective-C, Pascal,
+/// Solidity, Terraform, VB.NET and CFQuery extractors reached through this entry.
+const HANDLED: [Language; 17] = [
     Language::Svelte,
     Language::Vue,
     Language::Astro,
@@ -23,6 +23,10 @@ const HANDLED: [Language; 13] = [
     Language::Terraform,
     Language::Cobol,
     Language::Vbnet,
+    Language::Objc,
+    Language::Cfml,
+    Language::Cfscript,
+    Language::Cfquery,
 ];
 
 #[test]

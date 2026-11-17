@@ -243,3 +243,13 @@ its own: Tessera's R-18 is still the reference pin below.
 - Answer: Bob, in his words: "follow unix the commands: ts, tm, mr". Tessera's command is `ts`, Temperare's is `tm` and Mortar's is `mr`. The product keeps its name, and the MCP tool names (`codegraph_*`) do not change. Bob left two calls to the designer: whether `tessera` also stays as a second command, and when the change is made, measured against Done. Both are settled in S-171 (team/settled.md). At install, moreutils' own `ts` command can clash; it is not on Bob's Mac.
 - Reason: the team's tools follow Unix's two-letter commands.
 - Not chosen: `tessera` as the only command (S-6's first clause, which this replaces).
+
+## R-28. Temperare's slop report is a superset of Tessera's: Tessera's measures are a crate another tool can link, and the merged receipt is Temperare's (Bob, 2026-11-16, creator #12072)
+- Question: Temperare (`tm`, the checking tool, team-temperare) now exists. Who owns the slop receipt of R-9 and SPEC-slop-receipt-2026-11-02.md, and what does Tessera build for it?
+- Answer: Bob, in his words: "Temperare slop report should be a superset of Tessera's; it can call Tessera to do part of its report for it, and then add other checks on top of it, but both tools do need to run independently. Temperare could, if Tessera's slop code is small enough, include it as a library, and then run it directly if Tessera isn't installed and call Tessera if it is." For Tessera, as creator relayed it:
+  1. The slop measures are one crate of their own: CC, cognitive complexity, SLOC, mass, erosion, verbosity, clone lines and trivial wrapper. The crate reads source files and needs no index, server or Tessera state, so another tool can link it. It is kept small, which is Bob's reason for linking it.
+  2. `ts slop <path> [--base]` runs that crate and adds what needs the graph: single-use callables and orphans.
+  3. `make slop-check` stops merging ast-grep, clippy and SwiftLint output: the merged receipt is Temperare's. The spec is amended to say so (SPEC-slop-receipt-2026-11-02.md, this landing).
+  R-9 stands: the slop work is built last, and nothing moves up the queue.
+- Reason: both tools must run on their own. Temperare builds on Tessera's measures instead of repeating them, and a small crate lets it do so without Tessera installed.
+- Not chosen: Tessera merging the linters' output into the receipt (the spec before this ruling); Temperare building its own copy of the measures.
