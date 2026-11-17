@@ -1,7 +1,7 @@
 use super::serve_info_text::serve_info_text;
 use ::cli_support::ASCII_GLYPHS;
 use ::cli_support::UNICODE_GLYPHS;
-use ::shared::PROGRAM_NAME;
+use ::shared::UNATTENDED_PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_the_complete_info_text() {
@@ -10,7 +10,7 @@ fn executable_hints_use_program_name_in_the_complete_info_text() {
         let config: serde_json::Value =
             serde_json::from_str(&text[text.find('{').unwrap()..=text.rfind('}').unwrap()])
                 .unwrap();
-        assert_eq!(config["mcpServers"]["codegraph"]["command"], PROGRAM_NAME);
+        assert_eq!(config["mcpServers"]["codegraph"]["command"], UNATTENDED_PROGRAM_NAME);
         assert_eq!(
             text,
             format!(
@@ -24,7 +24,7 @@ To use with Claude Code, add to your MCP configuration:
 {{
   "mcpServers": {{
     "codegraph": {{
-      "command": "{PROGRAM_NAME}",
+      "command": "{UNATTENDED_PROGRAM_NAME}",
       "args": ["serve", "--mcp"]
     }}
   }}
