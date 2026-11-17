@@ -58,7 +58,7 @@ bounds `init` and the poll each, so the step can take up to twice it. The 2-seco
 poll interval avoids continuous status calls. Each call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
 (default 120 seconds); the readiness deadline is checked between calls, so a call can finish after it. Tessera's
 index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; its `index/build` row is compared,
-not skipped, and differs because `init` prints no fork phase lines.
+not skipped; `init` prints the fork's phase lines, so the row is equal when the indexed file, node and edge counts are.
 
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
 `# tool<TAB>query<TAB>reason` and records unsupported tools; Tessera's run lists the five CLI-only rows
@@ -293,9 +293,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
   `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`, S-134), and
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
-  `read_known_differences_tests` checks; Tessera prints these two lines only once tools-status-fork-lines lands, so
-  until then row 18 maps nothing). An answer that differs only there compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
-  answer; other spellings stay differences until Tessera's real output shows what the row must cover.
+  `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line, with the workspace version,
+  and does not print the `Index built with` line, which the row applies to once it is printed). An answer that
+  differs only there compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form),
+  anywhere in the answer; other spellings stay differences until Tessera's real output shows what the row must cover.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
