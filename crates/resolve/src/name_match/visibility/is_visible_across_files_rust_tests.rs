@@ -23,7 +23,7 @@ fn call(name: &str, file: &str) -> UnresolvedRef {
 }
 
 #[test]
-fn a_private_item_is_seen_from_its_modules_directory_only() {
+fn a_private_item_is_seen_from_its_module_only() {
     let ctx = MemoryContext::default();
     let helper = private(NodeKind::Function, "helper", "src/util.rs", 1);
     assert!(is_visible_across_files(&helper, &call("helper", "src/util/inner.rs"), &ctx));
