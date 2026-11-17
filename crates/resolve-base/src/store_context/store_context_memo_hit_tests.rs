@@ -1,14 +1,4 @@
-//! `StoreContext::memo_hit`: a hit counted for the method, its calls left to `method`.
-
-use super::StoreContext;
-use crate::test_support::TempStore;
-
-#[test]
-fn a_hit_is_counted_without_a_call() {
-    let t = TempStore::new("memo-hit");
-    let ctx = StoreContext::new(&t.store, t.root());
-    ctx.memo_hit("m");
-    let counts = ctx.profile().methods["m"];
-    assert_eq!((counts.calls, counts.memo_hits), (0, 1));
-    assert!(ctx.profile().reads.is_empty());
-}
+//! `StoreContext::memo_hit`: no unit tests here. Its tests built a `StoreContext` over a real store, which S-174 (1)
+//! makes a repo integration test; their cases are with Nagatha (resolve-base-store-tests-s174:
+//! crates/tessera/tests/resolve/store_context_resolution.rs `rit_a_second_call_is_a_memo_hit_and_reads_nothing`). The
+//! file is kept empty because files are not deleted.

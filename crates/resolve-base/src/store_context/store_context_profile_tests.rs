@@ -1,12 +1,4 @@
-//! `StoreContext::profile`: empty on a fresh context. The counted calls over a real store are repo integration tests
-//! in crates/tessera/tests/resolve/store_context_profile.rs.
-
-use super::StoreContext;
-use crate::test_support::TempStore;
-
-#[test]
-fn a_fresh_context_has_counted_nothing() {
-    let t = TempStore::new("profile-fresh");
-    let ctx = StoreContext::new(&t.store, t.root());
-    assert_eq!(ctx.profile(), Default::default());
-}
+//! `StoreContext::profile`: no unit tests here. Its tests built a `StoreContext` over a real store, which S-174 (1)
+//! makes a repo integration test; their cases are with Nagatha (resolve-base-store-tests-s174: case N6; the counted
+//! calls over a real store are crates/tessera/tests/resolve/store_context_profile.rs
+//! `rit_each_call_counts_the_method_and_its_reads`). The file is kept empty because files are not deleted.

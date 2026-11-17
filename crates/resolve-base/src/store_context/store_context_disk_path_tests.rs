@@ -1,12 +1,3 @@
-//! `StoreContext::disk_path`: `""` is the root; a relative path is joined under it.
-
-use super::StoreContext;
-use crate::test_support::TempStore;
-
-#[test]
-fn the_empty_path_is_the_root_and_others_join_under_it() {
-    let t = TempStore::new("disk-path");
-    let ctx = StoreContext::new(&t.store, t.root());
-    assert_eq!(ctx.disk_path(""), t.root());
-    assert_eq!(ctx.disk_path("src/a.ts"), t.root().join("src").join("a.ts"));
-}
+//! `StoreContext::disk_path`: no unit tests here. Its tests built a `StoreContext` over a real store, which S-174 (1)
+//! makes a repo integration test; their cases are with Nagatha (resolve-base-store-tests-s174: case N7). The file is
+//! kept empty because files are not deleted.
