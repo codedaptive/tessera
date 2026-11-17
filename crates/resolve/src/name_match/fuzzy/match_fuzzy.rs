@@ -1,6 +1,7 @@
 //! `match_fuzzy`: the last resort, one callable by the name alone.
 
 use ::resolve_base::context::ResolutionContext;
+use crate::driver::go::GoMemo;
 use crate::name_match::method_call::rust_std_method_name;
 use crate::name_match::visibility::is_lexically_reachable;
 use crate::name_match::visibility::is_visible_across_files;
@@ -50,7 +51,8 @@ fn admits(
 /// original-source call shape filter candidates before unique-survivor selection. Of the admitted candidates, the
 /// reference's own language's if it has any, else all. Exactly one is taken,
 /// at 0.5 (0.3 from another language), and only when the reference's file can name it (`is_visible_across_files`)
-/// and its scope reaches it (`is_lexically_reachable`). Those checks sit on the one survivor, never on the set:
+/// and its scope reaches it (`is_lexically_reachable`); the visibility check reads Go package clauses through the
+/// caller's `go` memo. Those checks sit on the one survivor, never on the set:
 /// dropping an unreachable namesake from a crowd would leave a lone guess and hand it every call of the name (vite's
 /// `resolve`, #1709).
 ///
@@ -61,6 +63,7 @@ pub(crate) fn match_fuzzy(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     rust: &RustMemo,
+    go: &GoMemo,
 ) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
@@ -81,7 +84,7 @@ pub(crate) fn match_fuzzy(
     let (Some(only), None) = (pool.next(), pool.next()) else {
         return None;
     };
-    if !is_visible_across_files(only, r, ctx) || !is_lexically_reachable(only, r, ctx) {
+    if !is_visible_across_files(only, r, ctx, go) || !is_lexically_reachable(only, r, ctx) {
         return None;
     }
     let confidence = if only.language == r.language {

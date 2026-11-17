@@ -93,7 +93,7 @@ pub fn match_reference(
             .or_else(|| match_by_exact_name(r, ctx, rust, exact, go))
             .or_else(|| {
                 has_fuzzy_match(r.language)
-                    .then(|| match_fuzzy(r, ctx, rust))
+                    .then(|| match_fuzzy(r, ctx, rust, go))
                     .flatten()
             }),
     };
