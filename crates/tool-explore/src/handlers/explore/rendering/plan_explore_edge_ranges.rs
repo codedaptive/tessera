@@ -1,3 +1,4 @@
+use super::super::gather::is_c_member_type_edge;
 use super::super::rank::ExploreFileGroup;
 use super::{ExploreRange, RenderContext};
 use crate::explore::source::SourceView;
@@ -17,6 +18,7 @@ pub(crate) fn plan_explore_edge_ranges(
                 continue;
             };
             if e.kind == ::shared::EdgeKind::Contains
+                || is_c_member_type_edge(n, e.kind)
                 || !edge_lines.insert((line, e.target.clone()))
             {
                 continue;
