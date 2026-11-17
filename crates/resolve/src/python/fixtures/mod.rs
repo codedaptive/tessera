@@ -2,11 +2,13 @@
 
 mod is_decorated_fixture;
 mod is_fixture_in_reach;
+mod is_fixture_in_reach_with;
 mod is_pytest_fixture;
 mod plugged_fixture_modules;
 mod python_fixture_return_type;
 pub(crate) use is_decorated_fixture::is_decorated_fixture;
 pub(crate) use is_fixture_in_reach::is_fixture_in_reach;
+pub(crate) use is_fixture_in_reach_with::is_fixture_in_reach_with;
 pub(crate) use is_pytest_fixture::is_pytest_fixture;
 pub(crate) use plugged_fixture_modules::plugged_fixture_modules;
 pub(crate) use python_fixture_return_type::python_fixture_return_type;
@@ -14,6 +16,8 @@ pub(crate) use python_fixture_return_type::python_fixture_return_type;
 mod is_decorated_fixture_tests;
 #[cfg(test)]
 mod is_fixture_in_reach_tests;
+#[cfg(test)]
+mod is_fixture_in_reach_with_tests;
 #[cfg(test)]
 mod is_pytest_fixture_tests;
 #[cfg(test)]
