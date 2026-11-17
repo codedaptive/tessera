@@ -3,6 +3,7 @@
 use super::is_browser_host_global::is_browser_host_global;
 use super::match_class_method::match_class_method;
 use super::method_call::{match_method_call, split_method_ref, typed_receiver_call};
+use super::receiver_type::python_receiver_call;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ResolvedRef;
@@ -15,9 +16,11 @@ use ::shared::ReferenceKind;
 /// receiver-name guesses. TypeScript, JavaScript, TSX and JSX take only its typed-receiver step (fork
 /// `matchMethodCall`): a dotted call on a browser host object the file neither binds nor imports takes no receiver
 /// match (:24479); a dotted receiver typed by its declaration decides when it can (`typed_receiver_call`), a no-target
-/// included; otherwise `match_class_method`. Python takes the same typed-receiver step for a dotted call whose
-/// receiver is one name (`kit.send`), then `match_class_method`; a receiver with a `.` of its own is not inferred
-/// locally (fork `pythonAttrReceiver`, :24503). Until FO-6e-2 lands, Python attribute calls (`self.h.execute`, fork
+/// included; otherwise `match_class_method`. Python takes `python_receiver_call` for a dotted call whose receiver is
+/// one name (`kit.send`): a local type read decides as the typed-receiver step does; else a pytest fixture's class
+/// (:24639), a receiver naming an outside module (no edge, :24648) and a module-level instance of the file (:24653);
+/// then `match_class_method`. A receiver with a `.` of its own is not inferred locally (fork `pythonAttrReceiver`,
+/// :24503). Until FO-6e-2 lands, Python attribute calls (`self.h.execute`, fork
 /// `matchPythonAttrCall` :28781) are not ported; they keep `match_class_method`. Other languages take
 /// `match_class_method`.
 pub(super) fn match_receiver(
@@ -59,7 +62,7 @@ fn js_typed_receiver(
     typed_receiver_call(receiver, method, r, ctx, swift, None)
 }
 
-/// A Python dotted call's decided answer from `typed_receiver_call`, for a receiver that is one name; `None` leaves
+/// A Python dotted call's decided answer from `python_receiver_call`, for a receiver that is one name; `None` leaves
 /// the call open.
 fn python_typed_receiver(
     r: &UnresolvedRef,
@@ -70,5 +73,5 @@ fn python_typed_receiver(
     if !dotted || receiver.contains('.') {
         return None;
     }
-    typed_receiver_call(receiver, method, r, ctx, swift, None)
+    python_receiver_call(receiver, method, r, ctx, swift)
 }

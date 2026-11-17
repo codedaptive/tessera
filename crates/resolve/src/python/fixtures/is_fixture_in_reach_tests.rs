@@ -7,8 +7,10 @@ use ::shared::{Language, NodeKind};
 #[test]
 fn zut_fixture_reach_ancestor_and_sibling() {
     let ctx = MemoryContext::default();
-    let parent = node("parent", NodeKind::Function, "runner", "runner", "tests/conftest.py", Language::Python, 1);
-    let sibling = node("sibling", NodeKind::Function, "runner", "runner", "other/conftest.py", Language::Python, 1);
+    let mut parent = node("parent", NodeKind::Function, "runner", "runner", "tests/conftest.py", Language::Python, 1);
+    parent.end_line = 1;
+    let mut sibling = node("sibling", NodeKind::Function, "runner", "runner", "other/conftest.py", Language::Python, 1);
+    sibling.end_line = 1;
     assert!(is_fixture_in_reach(&parent, "tests/unit/test_x.py", &ctx));
     assert!(!is_fixture_in_reach(&sibling, "tests/unit/test_x.py", &ctx));
 }

@@ -1,4 +1,5 @@
-//! Python-specific resolution: class members and `self`/`cls` member function references.
+//! Python-specific resolution: class members, `self`/`cls` member function references, pytest fixtures, and a file
+//! read at module scope (module globals and the modules it imports from outside the project).
 
 pub(crate) mod class_members;
 pub(crate) mod fixtures;

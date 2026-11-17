@@ -8,7 +8,8 @@ use ::shared::{Language, NodeKind};
 fn zut_decorated_fixture_multiline_arguments() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("a.py", "@pytest.fixture(\n    scope='module',\n)\ndef runner(): pass\n");
-    let n = node("runner", NodeKind::Function, "runner", "runner", "a.py", Language::Python, 4);
+    let mut n = node("runner", NodeKind::Function, "runner", "runner", "a.py", Language::Python, 4);
+    n.end_line = 4;
     assert!(is_decorated_fixture(&n, &ctx));
 }
 
@@ -17,7 +18,8 @@ fn zut_decorated_fixture_multiline_arguments() {
 fn zut_decorated_fixture_single_line_arguments() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("a.py", "@pytest.fixture(scope=\"module\")\ndef runner(): pass\n");
-    let n = node("runner", NodeKind::Function, "runner", "runner", "a.py", Language::Python, 2);
+    let mut n = node("runner", NodeKind::Function, "runner", "runner", "a.py", Language::Python, 2);
+    n.end_line = 2;
     assert!(is_decorated_fixture(&n, &ctx));
 }
 
@@ -26,6 +28,7 @@ fn zut_decorated_fixture_single_line_arguments() {
 fn zut_decorated_fixture_rejects_unrelated_decorator() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("a.py", "@pytest.mark.slow\ndef runner(): pass\n");
-    let n = node("runner", NodeKind::Function, "runner", "runner", "a.py", Language::Python, 2);
+    let mut n = node("runner", NodeKind::Function, "runner", "runner", "a.py", Language::Python, 2);
+    n.end_line = 2;
     assert!(!is_decorated_fixture(&n, &ctx));
 }

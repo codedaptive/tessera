@@ -31,6 +31,7 @@ mod split_camel_case;
 mod split_method_ref;
 mod typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
+pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
