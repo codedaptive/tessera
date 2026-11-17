@@ -1,5 +1,7 @@
 //! `list_subdirectories`: directories only; nothing for a missing folder or a file. The sort is not proved here: a
 //! filesystem may list names in order already, and on an APFS run the expected `["a", "b"]` passed without it.
+//! Accepted for this order (Kong #1, Orc #12490) because the replaced test had the same APFS gap; the seam and a
+//! red-first zut_ for the sort belong to the order resolve-base-list-subdirectories-seam.
 
 use super::list_subdirectories::list_subdirectories;
 use ::shared::test_support::TempDir;
