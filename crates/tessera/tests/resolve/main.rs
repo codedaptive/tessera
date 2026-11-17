@@ -130,6 +130,7 @@ mod store_context_lexical_root;
 mod store_context_new;
 mod store_context_profile;
 mod store_context_resolution;
+mod store_context_root_target_extends;
 mod store_parity;
 mod store_refs_in_files;
 mod store_synthesis_graph_reads;
