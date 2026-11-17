@@ -55,8 +55,8 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 }
 
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence for
-/// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family
-/// or Python typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C, Rust) fuzzy.
+/// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family,
+/// Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C, Rust) fuzzy.
 /// Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call named
 /// `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after qualified name, only the
 /// method on the type the caller's class declares the field with (`match_ts_this_field_call`, fork
