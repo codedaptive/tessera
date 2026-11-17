@@ -291,8 +291,8 @@ to both products, it brings its guards.
   movers (`go_type_position_target`, `go_dot_imported_supertype`) and `is_go_type_kind` (struct, interface, type
   alias; `promote_edge_kind` reads it too). `scope/` is the local scope index (`GoScopes`): a function's parameters
   and its `:=` and `var` locals by block, read from source blanked by its own `blank_go_code` (not `strip_comments`).
-  One `GoMemo` on the resolver holds all of it, and the memoised `package` clause of each file
-  (`GoMemo::package_clause`, read by `is_go_name_visible`); `clear_caches` empties it.
+  One `GoMemo` on the resolver holds all of it; `clear_caches` empties it. A `GoMemo` also memoises each file's
+  `package` clause for `is_go_name_visible` (`GoMemo::package_clause`).
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
 - `path_aliases/` tsconfig and jsconfig `paths` and `baseUrl`, `extends` chains (also through `node_modules`), most
   specific pattern first, an empty capture rejected as tsc does. An `extends` target is probed with `read_file`,
