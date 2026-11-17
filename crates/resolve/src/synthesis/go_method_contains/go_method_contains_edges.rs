@@ -6,7 +6,7 @@ use crate::synthesis::SynthesisGraph;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 
-/// The owner kinds a Go method may hang under (4fdda779:1508).
+/// The owner kinds a Go method may hang under (4fdda779:1510).
 const TYPE_KINDS: [NodeKind; 5] = [
     NodeKind::Struct,
     NodeKind::Class,
@@ -25,7 +25,7 @@ pub fn go_method_contains_edges(graph: &dyn SynthesisGraph, _ctx: &dyn Resolutio
         if method.language != Language::Go {
             continue;
         }
-        // The receiver is the qualified name before its last `::` (4fdda779:1519-1523).
+        // The receiver is the qualified name before its last `::` (4fdda779:1518-1525).
         let Some(receiver) = method
             .qualified_name
             .rfind("::")
@@ -62,7 +62,7 @@ pub fn go_method_contains_edges(graph: &dyn SynthesisGraph, _ctx: &dyn Resolutio
     edges
 }
 
-/// Whether an incoming `contains` edge already comes from a type (the same-file case, 4fdda779:1526-1532).
+/// Whether an incoming `contains` edge already comes from a type (the same-file case, 4fdda779:1527-1534).
 fn has_type_parent(graph: &dyn SynthesisGraph, method: &Node) -> bool {
     graph.edges_in(&method.id, &[EdgeKind::Contains]).iter().any(|edge| {
         graph
@@ -71,7 +71,7 @@ fn has_type_parent(graph: &dyn SynthesisGraph, method: &Node) -> bool {
     })
 }
 
-/// The fork's `dirOf` (4fdda779:1510-1513): the last separator is found after mapping `\` to `/`, but the slice is
+/// The fork's `dirOf` (4fdda779:1511-1514): the last separator is found after mapping `\` to `/`, but the slice is
 /// of the original path, so `a\pkg\x.go` and `a/pkg/y.go` give unequal directories, as in the fork.
 fn dir_of(path: &str) -> &str {
     path.replace('\\', "/").rfind('/').map_or("", |index| &path[..index])

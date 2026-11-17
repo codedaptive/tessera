@@ -71,7 +71,7 @@ fn zut_backslash_separator_keeps_equal_prefix_without_separators() {
 }
 #[test]
 fn zut_mixed_separator_prefixes_do_not_match_fork_pin() {
-    // S-172 fork pin: callback-synthesizer.ts:1510-1513 slices the original path.
+    // S-172 fork pin: callback-synthesizer.ts:1511-1514 slices the original path.
     let mut graph = go_graph();
     graph.nodes[0].file_path = "a\\pkg\\types.go".into();
     graph.nodes[1].file_path = "a/pkg/chain.go".into();

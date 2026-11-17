@@ -19,7 +19,7 @@ static PREREQUISITES: [SynthPass; 1] = [SynthPass {
 /// are hidden, so a rerun sees what a cold build sees. The gated prerequisite rows run first, each row's edges staged
 /// into the view before the next row and before `passes` read it (callback-synthesizer.ts:5545-5563); then the gated
 /// `passes` run on the view in slice order. The first edge per source>target wins and production-to-mock edges are
-/// dropped, over the passes' output only (:5682-5692). Returns the prerequisite edges first, then the merged edges,
+/// dropped, over the passes' output only (:5692-5708). Returns the prerequisite edges first, then the merged edges,
 /// as the fork's count covers both (:5719).
 pub fn synthesize_callback_edges(
     graph: &dyn SynthesisGraph,
