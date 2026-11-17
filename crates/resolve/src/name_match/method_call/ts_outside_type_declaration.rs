@@ -10,7 +10,7 @@ use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::UnresolvedRef;
 
 /// For a type written as `written` (simple name `type_name`) whose first identifier the call's file imports from a
-/// package outside the project (fork `tsOutsideTypeDeclaration`, name-matcher.ts:30952-30980): the file of the first
+/// package outside the project (fork `tsOutsideTypeDeclaration`, name-matcher.ts:30952-30978): the file of the first
 /// node named `type_name` in the reference's language family whose text declares that package's module (`declare
 /// module 'pkg'` or `"pkg"`, a `node:` import being its bare module's), as `Some(Some(file))`; `Some(None)` when no
 /// such file exists, so the type has no project method. `None` when the type is not imported from outside the

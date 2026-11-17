@@ -12,7 +12,7 @@ fn fixture() -> MemoryContext {
     ctx
 }
 
-// Fork name-matcher.ts:24793-24817,30699-30717: the directly declared method in the pinned file wins.
+// Fork name-matcher.ts:24793-24817,30699-30718: the directly declared method in the pinned file wins.
 #[test]
 fn zut_import_pin_pinned_method_beats_index_order() {
     let ctx = fixture();
@@ -21,7 +21,7 @@ fn zut_import_pin_pinned_method_beats_index_order() {
     assert_eq!((found.target_node_id, found.confidence, found.resolved_by), ("b".into(), 0.9, ResolvedBy::InstanceMethod));
 }
 
-// Fork name-matcher.ts:24793-24817,30699-30717: a missing pin falls back to ordinary method ordering.
+// Fork name-matcher.ts:24793-24817,30699-30718: a missing pin falls back to ordinary method ordering.
 #[test]
 fn zut_import_pin_missing_or_absent_pin_falls_back() {
     let ctx = fixture();
@@ -32,7 +32,7 @@ fn zut_import_pin_missing_or_absent_pin_falls_back() {
     }
 }
 
-// Fork name-matcher.ts:24793-24817,30699-30717: function references cannot pick between pinned duplicates.
+// Fork name-matcher.ts:24793-24817,30699-30718: function references cannot pick between pinned duplicates.
 #[test]
 fn zut_import_pin_ambiguous_pinned_function_reference_is_unresolved() {
     let mut ctx = fixture();
@@ -41,7 +41,7 @@ fn zut_import_pin_ambiguous_pinned_function_reference_is_unresolved() {
     assert!(resolve_method_on_pinned_type("Logger", "info", &r, &ctx, &SwiftMemo::default(), 0.9, ResolvedBy::InstanceMethod, Some("src/b.ts")).is_none());
 }
 
-// Fork name-matcher.ts:24793-24817,30699-30717: only a matching method on the type and in its language family is eligible.
+// Fork name-matcher.ts:24793-24817,30699-30718: only a matching method on the type and in its language family is eligible.
 #[test]
 fn zut_import_pin_ignores_wrong_owner_and_language() {
     let mut ctx = fixture();

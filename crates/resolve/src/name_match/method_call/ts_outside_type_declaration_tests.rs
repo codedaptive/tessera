@@ -12,7 +12,7 @@ fn fixture(source: &str, declared: bool) -> MemoryContext {
     ctx
 }
 
-// Fork name-matcher.ts:30952-30977: an external binding without an ambient type is an authoritative no-target.
+// Fork name-matcher.ts:30952-30978: an external binding without an ambient type is an authoritative no-target.
 #[test]
 fn zut_import_pin_outside_without_declaration_is_some_none() {
     let ctx = fixture("import { Logger } from 'pino';", true);

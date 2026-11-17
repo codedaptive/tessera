@@ -216,7 +216,7 @@ fn zut_js_type_imported_from_a_project_path_is_typed() {
 mod integration {
     use super::*;
 
-    // Fork name-matcher.ts:24793-24809,30952-30977: a declared external package with no ambient declaration stops the call.
+    // Fork name-matcher.ts:24793-24809,30952-30978: a declared external package with no ambient declaration stops the call.
     #[test]
     fn zit_import_pin_declared_package_blocks_namesake() {
         let mut ctx = import_pin_context("import { Logger } from 'pino';\nconst x = new Logger();\nx.info();", true);
@@ -299,7 +299,7 @@ mod integration {
         assert_eq!(answer, Some(Some(("update".into(), 0.9, ResolvedBy::InstanceMethod))));
     }
 
-    // Fork name-matcher.ts:21300-21318,24793-24817,30952-30977: real import and package classification cooperate.
+    // Fork name-matcher.ts:21300-21318,24793-24817,30952-30978: real import and package classification cooperate.
     #[test]
     fn zit_import_pin_external_and_project_imports() {
         let source = "import { Logger } from 'pino';\nconst x = new Logger();\nx.info();";

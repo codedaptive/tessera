@@ -27,7 +27,7 @@ fn leading_name(written: &str) -> Option<&str> {
 }
 
 /// The file declaring the type `written` names when the call's file imports its first segment (fork
-/// `tsImportedTypeFile`, name-matcher.ts:21300-21325): the dotted name resolved through the file's imports as a
+/// `tsImportedTypeFile`, name-matcher.ts:21300-21323): the dotted name resolved through the file's imports as a
 /// `references` reference, so a namespace member (`m.Logger`) reaches the file that exports it. `None` when the file
 /// imports no such binding, the import resolves to nothing or to a file node, or the declaration is in the call's
 /// own file. The fork also refuses a type that several `declare module` blocks merge (`isMergedAmbientDeclaration`);
@@ -40,7 +40,7 @@ pub(crate) fn ts_imported_type_file(
     let name = leading_name(written.trim())?;
     let binding = name.split('.').next()?;
     let content = ctx.read_file(&r.file_path)?;
-    // The fork's pre-check (:21317). The resolver answers a `references` probe only through a local binding, so this
+    // The fork's pre-check (:21313). The resolver answers a `references` probe only through a local binding, so this
     // decides nothing it would not; it spares building and running the resolver for every typed call.
     if !extract_import_mappings(&r.file_path, &content, r.language)
         .iter()
