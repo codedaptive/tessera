@@ -41,3 +41,9 @@ fn status_and_checkpoint_each_reach_their_own_command() {
     assert_eq!(run(vec!["status".to_string(), missing.clone()]), 0);
     assert_eq!(run(vec!["checkpoint".to_string(), missing]), 1);
 }
+
+#[test]
+fn affected_dispatches_to_its_command() {
+    // Before the arm, `affected` was an unknown command (1); its help needs no index and no stdin, and answers 0.
+    assert_eq!(run(vec!["affected".to_string(), "--help".to_string()]), 0);
+}
