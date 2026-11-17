@@ -47,4 +47,5 @@ The UI (`ui/`, `ui-server/`), the installer, upgrade and telemetry. Tessera is a
 1. **Same answers:** Tessera and the TypeScript fork index mootx01-ce at a pinned commit, and every tool's answer matches.
 2. **Same behaviour on changing code:** sync after edits, worktree copies, idle close and the builder queue are tested with scripted edits and worktrees on a throwaway clone. The same script runs against both tools, and the results match.
 3. **Every language:** each language CodeGraph supports passes the fork's own tests for it and matches the fork on a pinned public sample repo, as R-5 says.
-4. When all three pass, Tessera replaces the TypeScript fork.
+4. **Faster than the fork:** a cold index of mootx01-ce takes less wall time than the fork's, both run back to back on the same clone and machine (Bob, 2026-11-17: "If the python version can do it fast the rust version can do it faster; if it doesn't you did it wrong"; S-175).
+5. When all four pass, Tessera replaces the TypeScript fork.
