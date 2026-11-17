@@ -20,7 +20,9 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// For a bare Python call (`is_bare_python_call`), the candidates it can mean (`fits_bare_python_call`, fork
-/// `name-matcher.ts:4661-4669`, applied at `14606`); `None` for any other reference, which gets no Python filter.
+/// `name-matcher.ts:4661-4669`, applied at `14606`); `None` for any other reference, which gets no Python filter: a call
+/// through a receiver chain (`a.b.name(`, the fork's chained branch, `4671-4683`) and `self.name(` / `cls.name(` are
+/// not ported.
 /// The two per-call facts, whether the name is imported from outside the project and whether the call's function or
 /// module binds it, are worked out once per reference, on the first candidate that needs each; whether a candidate is
 /// a fixture in reach is asked per candidate. Files are read through `memo`, and its module index, imports and
