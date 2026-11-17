@@ -1,6 +1,6 @@
 //! `DartLibraries`: the memos of the Dart library model.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use super::dart_directives::DartDirectives;
@@ -10,8 +10,7 @@ use super::namespace::Namespace;
 use super::pub_package::PubPackage;
 
 /// What the Dart library model has worked out so far, for one resolver (fork `Memo`, `dart-libraries.ts:358-372`,
-/// without `prefixes`, which only `dartImportPrefixes` reads, and with `FileScope`'s lazy parts as `imported` and
-/// `visible`). Paths are project-relative.
+/// with `FileScope`'s lazy parts as `imported` and `visible`). Paths are project-relative.
 #[derive(Debug, Default)]
 pub(crate) struct DartLibraries {
     /// Per file, its directives (`None`: unreadable).
@@ -38,4 +37,6 @@ pub(crate) struct DartLibraries {
     pub(super) imported: HashMap<String, Arc<HashMap<String, Vec<(NameFilter, String)>>>>,
     /// By file, prefix and declaring file, the filters through which that prefix's imports bring the names in.
     pub(super) visible: HashMap<(String, String, String), Vec<NameFilter>>,
+    /// Per file, the import prefixes its library's imports declare (`dart_import_prefixes`).
+    pub(super) prefixes: HashMap<String, Arc<HashSet<String>>>,
 }
