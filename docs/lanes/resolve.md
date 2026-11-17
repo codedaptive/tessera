@@ -253,8 +253,9 @@ to both products, it brings its guards.
     the fork's Swift, Rust, JS-family and Python patterns, `js_receiver_matcher`, `python_receiver_matcher`), or a field or property of the class around the call and its supertypes
     (`infer_member_receiver_type`, with type arguments carried down), and type-parameter bounds.
   - `method_call/` `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly): a typed
-    receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type),
-    a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
+    receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
+    family a type the file imports answers first from the class in the file its import resolves to,
+    `method_on_type/resolve_method_on_pinned_type`), a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
     keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
     module, trait or type alias, `keeps_type_receiver_open`; C# and Java calls reach `match_class_method` instead,
     which has no such gate yet), a receiver named after a class (0.8), the one method of
@@ -455,7 +456,7 @@ the instance-method machinery the fork shares across languages is ported for Swi
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
 `declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above and the JS family's and Python's typed-receiver step. Not ported there: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
-the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30717));
+the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30718));
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
 are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`; resolve-objc-typed-receivers), its
