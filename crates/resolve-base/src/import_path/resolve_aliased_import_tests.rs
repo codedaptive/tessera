@@ -25,18 +25,13 @@ fn resolve(
 
 mod integration {
     use super::*;
-    use crate::store_context::StoreContext;
-    use crate::test_support::TempStore;
+    use crate::test_support::DiskFake;
 
     fn row_14_resolution() -> Option<String> {
-        let t = TempStore::new("row-14");
-        t.write(
-            "tsconfig.json",
-            r#"{"compilerOptions":{"baseUrl":".","paths":{"@x/*":["a/*","b/*"]}}}"#,
-        );
-        std::fs::create_dir_all(t.root().join("a/thing")).unwrap();
-        t.write("b/thing.ts", "export const thing = 1;");
-        let ctx = StoreContext::new(&t.store, t.root());
+        let ctx = DiskFake::new("/w/p", &[
+            ("tsconfig.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@x/*":["a/*","b/*"]}}}"#.into()),
+            ("b/thing.ts", "export const thing = 1;".into()),
+        ], &["a/thing"]);
         resolve_aliased_import(
             "@x/thing",
             "main.ts",

@@ -7,6 +7,10 @@ use ::shared::ReferenceKind;
 use super::types::UnresolvedRef;
 pub mod declared;
 pub mod source_ref;
+#[cfg(test)]
+pub mod disk_fake;
+#[cfg(test)]
+pub use disk_fake::DiskFake;
 mod temp_store;
 pub use declared::declared;
 pub use source_ref::source_ref;
