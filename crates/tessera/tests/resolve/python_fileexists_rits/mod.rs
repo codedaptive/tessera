@@ -1,6 +1,8 @@
 //! Orc #12305: fileexists, FO-6b and FO-6e-1/S-172 cross-zone outcomes from resolve's handbacks.
-//! Python cases join real index_repo extraction, resolve and Store reads; config cases join resolve-base
-//! and StoreContext over real config files. Expected answers come from the request, not the current graph.
+//! Three groups. The Python cases (call_shape, typed_receivers) and fileexists' two TypeScript import cases
+//! (`src/main.ts`) join real index_repo extraction, resolve and Store reads; fileexists' two tsconfig `extends`
+//! cases join resolve-base and StoreContext over real config files.
+//! Expected answers come from the request, not the current graph.
 
 mod call_shape;
 mod fileexists;
