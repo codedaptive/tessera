@@ -2,10 +2,12 @@
 //! receiver-less bare call reaches only the members and type values of the hierarchy around it, the nearest first; no
 //! reference reaches a named constructor by its name alone, nor another library's `_name`; a bare call or a plain
 //! type name reaches only the top-level declarations its library sees (`library`), its own library's first. Beside the
-//! filter: the chain-link check (`is_dart_chain_link`) and the parameter-and-local gate (`gate_dart_local`, in
-//! `local_scope`) the driver applies.
+//! filter: the chain-link check (`is_dart_chain_link`), the typed chain-link reader that links the member a later link's
+//! typed receiver reaches (`match_dart_chain_link`, in `chain_type`), and the parameter-and-local gate
+//! (`gate_dart_local`, in `local_scope`) the driver applies.
 
 mod chain_text;
+mod chain_type;
 mod dart_exact_name_filter;
 mod dart_head;
 mod dart_head_of;
@@ -35,6 +37,7 @@ mod prefer_own_dart_library;
 pub(crate) use dart_exact_name_filter::dart_exact_name_filter;
 pub(crate) use dart_memo::DartMemo;
 pub(crate) use dart_rank::dart_rank;
+pub(crate) use chain_type::match_dart_chain_link;
 pub(crate) use is_dart_chain_link::is_dart_chain_link;
 pub(crate) use local_scope::gate_dart_local;
 #[cfg(test)]

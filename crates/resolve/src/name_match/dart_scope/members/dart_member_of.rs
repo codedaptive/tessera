@@ -1,7 +1,6 @@
 //! `dart_member_of`: the Dart member a value of a type reaches by name.
 
 use std::cell::OnceCell;
-use std::collections::HashMap;
 
 use super::super::dart_member_depth::DART_EXTENSION_RANK;
 use super::super::dart_type_kinds::DART_TYPE_KINDS;
@@ -10,6 +9,7 @@ use super::super::library::in_same_dart_library;
 use super::dart_extension_owner_of::dart_extension_owner_of;
 use super::dart_lineage::dart_lineage;
 use super::dart_universal_rank::DART_UNIVERSAL_RANK;
+use super::lineage::DartLineage;
 use super::nearest_to_call::nearest_to_call;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -60,7 +60,7 @@ struct Ranks<'a> {
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,
     memo: &'a ExactNameMemo,
-    lineage: &'a HashMap<String, u32>,
+    lineage: &'a DartLineage,
     min_depth: u32,
     /// Whether the project declares a Dart type named `type_name`, asked once, when a universal extension needs it.
     is_project_type: OnceCell<bool>,
@@ -84,7 +84,8 @@ impl Ranks<'_> {
         on.map(|on| DART_EXTENSION_RANK + on)
     }
 
-    /// `t`'s depth in the lineage, `None` when it is not in it or nearer than `min_depth`.
+    /// `t`'s depth in the lineage, `None` when it is not in it or nearer than `min_depth`. The lineage is scanned in
+    /// order: it holds at most 40 types.
     fn depth_of(&self, t: &str) -> Option<u32> {
         self.lineage.get(t).copied().filter(|&depth| depth >= self.min_depth)
     }

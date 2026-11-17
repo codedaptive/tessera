@@ -20,12 +20,16 @@ mod is_dart_name_hidden;
 mod is_dart_setter;
 mod is_dart_static_member;
 mod is_qualified_member;
+mod lineage;
 mod nearest_to_call;
 pub(super) use dart_enclosing_type::dart_enclosing_type;
-pub(super) use dart_extension_decl::dart_extension_decl;
-pub(super) use dart_extension_owner_of::dart_extension_owner_of;
+#[cfg(test)]
+use dart_extension_decl::dart_extension_decl;
+#[cfg(test)]
+use dart_extension_owner_of::dart_extension_owner_of;
 pub(super) use dart_function_named::dart_function_named;
-pub(super) use dart_library_files::dart_library_files;
+#[cfg(test)]
+use dart_library_files::dart_library_files;
 pub(super) use dart_library_pick::dart_library_pick;
 pub(super) use dart_lineage::dart_lineage;
 pub(super) use dart_member_of::dart_member_of;
@@ -35,7 +39,9 @@ pub(super) use dart_static_member::dart_static_member;
 pub(super) use is_dart_getter::is_dart_getter;
 pub(super) use is_dart_name_hidden::is_dart_name_hidden;
 pub(super) use is_dart_setter::is_dart_setter;
-pub(super) use is_dart_static_member::is_dart_static_member;
+#[cfg(test)]
+use is_dart_static_member::is_dart_static_member;
+pub(super) use lineage::DartLineage;
 
 #[cfg(test)]
 mod dart_enclosing_type_tests;

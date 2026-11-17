@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use super::dart_code::DartCode;
 use super::dart_extension_owner::DartExtensionOwner;
+use super::super::members::DartLineage;
 
 /// The per-resolver memos of the fork's Dart chain typing (`name-matcher.ts` at 4fdda779), kept in `DartMemo::chain`
 /// and dropped by `DartMemo::clear`. The fork bounds `DART_CODE` at 64 files (`:5473-5474`) and `DART_NAME_USES` at
@@ -19,9 +20,9 @@ pub(crate) struct DartChainMemo {
     /// Per function: its declared return type as a simple name and the type parameters it declares itself, `None`
     /// when it has none the typing reads (`DART_RETURN_TYPES`, `:5841`).
     pub(crate) return_types: HashMap<String, Option<(String, Vec<String>)>>,
-    /// Per type: it and each type it extends, mixes in or implements, by supertype distance (`DART_LINEAGES`,
-    /// `:6211`).
-    pub(crate) lineages: HashMap<String, Arc<HashMap<String, u32>>>,
+    /// Per type: it and each type it extends, mixes in or implements, by supertype distance, in the order found
+    /// (`DART_LINEAGES`, `:6211`).
+    pub(crate) lineages: HashMap<String, Arc<DartLineage>>,
     /// Per member: the extension declaring it, `None` for a class's, mixin's or enum's member
     /// (`DART_EXTENSION_OWNERS`, `:6212`).
     pub(crate) extension_owners: HashMap<String, Option<Arc<DartExtensionOwner>>>,

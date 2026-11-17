@@ -23,7 +23,8 @@ pub(super) use dart_chain::DartChain;
 pub(super) use dart_chain_head::DartChainHead;
 pub(super) use dart_chain_link::DartChainLink;
 pub(super) use dart_chain_memo::DartChainMemo;
-pub(super) use dart_code::DartCode;
+#[cfg(test)]
+use dart_code::DartCode;
 pub(super) use dart_code_of::dart_code_of;
 pub(super) use dart_extension_owner::DartExtensionOwner;
 pub(super) use dart_group_close::dart_group_close;
