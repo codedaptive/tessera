@@ -58,7 +58,7 @@ bounds `init` and the poll each, so the step can take up to twice it. The 2-seco
 poll interval avoids continuous status calls. Each call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
 (default 120 seconds); the readiness deadline is checked between calls, so a call can finish after it. Tessera's
 index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; its `index/build` row is compared,
-not skipped, and differs because `init` prints no fork phase lines.
+not skipped; `init` prints the fork's phase lines, so the row is equal when the indexed file, node and edge counts are.
 
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
 `# tool<TAB>query<TAB>reason` and records unsupported tools; Tessera's run lists the five CLI-only rows
