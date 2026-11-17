@@ -12,6 +12,7 @@ mod is_method_owner_kind;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
+mod js_leading_identifier;
 mod keeps_type_receiver_open;
 mod match_method_call;
 mod method_name_candidates;
@@ -29,6 +30,8 @@ mod says_test_double;
 mod shares_receiver_word;
 mod split_camel_case;
 mod split_method_ref;
+mod ts_imported_type_file;
+mod ts_outside_type_declaration;
 mod typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
@@ -59,6 +62,8 @@ mod is_std_method_name_tests;
 mod is_undeclared_type_name_tests;
 #[cfg(test)]
 mod is_unnamed_test_double_tests;
+#[cfg(test)]
+mod js_leading_identifier_tests;
 #[cfg(test)]
 mod keeps_type_receiver_open_tests;
 #[cfg(test)]
@@ -93,5 +98,9 @@ mod shares_receiver_word_tests;
 mod split_camel_case_tests;
 #[cfg(test)]
 mod split_method_ref_tests;
+#[cfg(test)]
+mod ts_imported_type_file_tests;
+#[cfg(test)]
+mod ts_outside_type_declaration_tests;
 #[cfg(test)]
 mod typed_receiver_call_tests;
