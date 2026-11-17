@@ -3,7 +3,7 @@ use super::vb_own_member;
 use ::resolve_base::context::MemoryContext;
 use ::shared::NodeKind;
 
-// Fork vbnet-receivers.ts:472, :1788-1791 prefers a shared member with the same qualified name.
+// Fork vbnet-receivers.ts:472, :1782-1786 prefers a shared member with the same qualified name.
 #[test]
 fn zut_shared_member_wins_over_instance_member() {
     let mut ctx = MemoryContext::default();
@@ -37,7 +37,7 @@ fn zut_shared_member_wins_over_instance_member() {
     );
 }
 
-// Fork vbnet-receivers.ts:472, :1782-1785 retries bracketed names and ignores the source node.
+// Fork vbnet-receivers.ts:472, :1778-1780 retries bracketed names and ignores the source node.
 #[test]
 fn zut_bracketed_member_is_found_but_source_member_is_excluded() {
     let mut ctx = MemoryContext::default();

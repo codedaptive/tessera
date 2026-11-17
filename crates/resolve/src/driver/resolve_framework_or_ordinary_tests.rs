@@ -105,7 +105,7 @@ mod integration {
         resolver.create_edges(&resolved).into_iter().map(|e| (e.source, e.target, e.kind)).collect()
     }
 
-    // Fork vbnet-receivers.ts:1563-1588, :1728-1806.
+    // Fork vbnet-receivers.ts:1563-1588, :1728-1804.
     #[test]
     fn zit_vb_type_member_read_creates_member_and_owner_edges() {
         assert_eq!(edges(&fixture(), &reference("move", "Win32.SWP_NOSIZE", "Caller.vb", 3)), vec![
@@ -122,13 +122,13 @@ mod integration {
         ]);
     }
 
-    // Fork vbnet-receivers.ts:406, :1185, :1728-1806 declines a bound receiver.
+    // Fork vbnet-receivers.ts:406, :1185, :1728-1804 declines a bound receiver.
     #[test]
     fn zit_vb_shadowed_receiver_has_no_owner_edge() {
         assert!(!edges(&fixture(), &reference("shadow", "Win32.SWP_NOSIZE", "Caller.vb", 6)).iter().any(|e| e.1 == "win32"));
     }
 
-    // Fork vbnet-receivers.ts:1796-1803 leaves method references to their own route.
+    // Fork vbnet-receivers.ts:1791-1799 leaves method references to their own route.
     #[test]
     fn zit_vb_method_read_has_no_owner_edge() {
         assert!(!edges(&fixture(), &reference("move", "Win32.Reload", "Caller.vb", 3)).iter().any(|e| e.1 == "win32"));

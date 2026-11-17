@@ -3,7 +3,7 @@ use super::match_vb_type_member_read_tests::vb;
 use ::resolve_base::context::MemoryContext;
 use ::shared::NodeKind;
 
-// Fork vbnet-receivers.ts:496-509 looks at the head line and the next two lines only.
+// Fork vbnet-receivers.ts:496-508 looks at the head line and the next two lines only.
 #[test]
 fn zut_module_keyword_within_three_line_window_is_recognized() {
     let mut ctx = MemoryContext::default();
@@ -23,7 +23,7 @@ fn zut_module_keyword_within_three_line_window_is_recognized() {
     assert!(is_vb_module("Globals", &ctx));
 }
 
-// Fork vbnet-receivers.ts:496-509 does not look past its three-line window.
+// Fork vbnet-receivers.ts:496-508 does not look past its three-line window.
 #[test]
 fn zut_module_keyword_after_three_attributes_is_not_recognized() {
     let mut ctx = MemoryContext::default();

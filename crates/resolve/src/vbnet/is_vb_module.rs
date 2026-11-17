@@ -11,7 +11,7 @@ static MODULE_HEAD: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?i)^\s*(?:<[^>]*>\s*)*(?:(?:Public|Friend|Private|Partial)\s+)*Module\s").ok()
 });
 
-/// Whether a VB.NET class node of qualified name `owner_qn` is a `Module` (fork `isModule`, vbnet-receivers.ts:496-509):
+/// Whether a VB.NET class node of qualified name `owner_qn` is a `Module` (fork `isModule`, vbnet-receivers.ts:496-508):
 /// one of its raw lines from its start line through the two after it is a `Module` head. The window is the fork's
 /// exactly: a `Module` written under three or more attribute lines is not seen as one, as TaskbarX's
 /// `Friend Module MySettingsProperty` is not.

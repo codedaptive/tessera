@@ -40,7 +40,7 @@ fn zut_enclosing_field_binds_the_receiver() {
     ));
 }
 
-// Fork vbnet-receivers.ts:496-509, :1031 detects a module's field.
+// Fork vbnet-receivers.ts:496-508, :1031 detects a module's field.
 #[test]
 fn zut_module_field_binds_the_receiver() {
     let mut ctx = fixture();
@@ -73,7 +73,7 @@ fn zut_module_field_binds_the_receiver() {
     ));
 }
 
-// Fork vbnet-receivers.ts:496-509 does not see a module beyond its three-line window.
+// Fork vbnet-receivers.ts:496-508 does not see a module beyond its three-line window.
 #[test]
 fn zut_field_of_module_after_three_attribute_lines_does_not_bind() {
     let mut ctx = fixture();

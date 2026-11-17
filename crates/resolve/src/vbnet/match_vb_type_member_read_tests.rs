@@ -97,7 +97,7 @@ pub(super) fn reference(from: &str, name: &str, file: &str, line: u32) -> Unreso
     )
 }
 
-// Fork vbnet-receivers.ts:1563-1588, :1728-1806.
+// Fork vbnet-receivers.ts:1563-1588, :1728-1804.
 #[test]
 fn zut_outside_member_read_returns_member_and_owner() {
     let got = match_vb_type_member_read(
@@ -126,7 +126,7 @@ fn zut_inside_member_read_omits_owner() {
     assert!(got.also_targets.is_empty());
 }
 
-// Fork vbnet-receivers.ts:472, :812, :1782-1785.
+// Fork vbnet-receivers.ts:472, :812, :1778-1780.
 #[test]
 fn zut_type_name_is_exact_case_but_member_is_case_insensitive() {
     let ctx = fixture();
@@ -142,7 +142,7 @@ fn zut_type_name_is_exact_case_but_member_is_case_insensitive() {
     );
 }
 
-// Fork vbnet-receivers.ts:1445, :1728-1735, :1796-1803.
+// Fork vbnet-receivers.ts:1445, :1728-1735, :1791-1799.
 #[test]
 fn zut_declines_shadow_methods_and_invalid_paths() {
     let ctx = fixture();
@@ -176,7 +176,7 @@ fn zut_declines_calls_and_foreign_language() {
     assert!(match_vb_type_member_read(&r, &ctx).is_none());
 }
 
-// Fork vbnet-receivers.ts:1418, :1782-1806 permits nested enum members.
+// Fork vbnet-receivers.ts:1418, :1778 permits nested enum members.
 #[test]
 fn zut_nested_enum_is_a_member_read() {
     let mut ctx = fixture();
@@ -199,7 +199,7 @@ fn zut_nested_enum_is_a_member_read() {
     assert_eq!(got.also_targets[0].target_node_id, "win32");
 }
 
-// Fork vbnet-receivers.ts:496-509, :1031: a Module's variable named like the type binds the name; a Module written
+// Fork vbnet-receivers.ts:496-508, :1031: a Module's variable named like the type binds the name; a Module written
 // under three attribute lines is not seen as one, so the read still goes through the type (TaskbarX's `Settings.X`).
 #[test]
 fn zut_module_variable_declines_but_module_past_the_window_does_not() {

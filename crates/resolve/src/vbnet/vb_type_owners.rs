@@ -15,7 +15,7 @@ const READ_TYPE_KINDS: [NodeKind; 4] = [
 ];
 
 /// The parts of the one project type named exactly `head`, those in the reference's file first (fork `typesNamedAt`,
-/// vbnet-receivers.ts:812-854, reduced to a name written with no qualifier). `None` when no VB.NET class, structure,
+/// vbnet-receivers.ts:812-855, reduced to a name written with no qualifier). `None` when no VB.NET class, structure,
 /// interface or enum has the name; when one of them is nested in a class, structure or interface that is not a
 /// `Module` (fork `enclosingType` :745: a nested type is in scope by name only where its container is, which this does
 /// not look up); and when they are not all one type, one lowercased qualified name in one directory (the fork's

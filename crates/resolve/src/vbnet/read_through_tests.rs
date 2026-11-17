@@ -33,7 +33,7 @@ fn zut_read_through_selects_member_file_owner() {
     assert_eq!(got.also_targets[0].metadata, None);
 }
 
-// Fork vbnet-receivers.ts:1568-1570 disallows a self-edge.
+// Fork vbnet-receivers.ts:1575 disallows a self-edge.
 #[test]
 fn zut_read_through_rejects_member_equal_to_source() {
     let ctx = fixture();

@@ -20,11 +20,11 @@ const READ_KINDS: [NodeKind; 11] = [
 ];
 
 /// The member named `member` (case aside) that `owners`, the parts of one type, declare themselves (fork
-/// `matchVbMemberRead` through a type, vbnet-receivers.ts:1782-1791, with `membersNamed` :472 at level 0 of `memberOn`
+/// `matchVbMemberRead` through a type, vbnet-receivers.ts:1778-1786, with `membersNamed` :472 at level 0 of `memberOn`
 /// :1130; inherited members are not looked up, so a read of one gives `None`). The first VB.NET node in the owners'
 /// files whose lowercased qualified name is `<owner>::<member>`, of a `VB_READ_KINDS` kind, that is not the reading
-/// node; failing that, the same for the escaped `[member]` (:1785). A member that is not `Shared` gives way to a
-/// `Shared` node of the same qualified name in its file that fits as well (:1788-1791). May be a method; `None` when
+/// node; failing that, the same for the escaped `[member]` (:1780). A member that is not `Shared` gives way to a
+/// `Shared` node of the same qualified name in its file that fits as well (:1782-1786). May be a method; `None` when
 /// nothing fits.
 pub(crate) fn vb_own_member(
     owners: &[Node],

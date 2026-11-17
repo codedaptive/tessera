@@ -11,7 +11,7 @@ use regex::Regex;
 use super::is_vb_module;
 
 /// The kinds of member a name can read as a value, or run: the fork's `VB_VALUE_KINDS` and `method`
-/// (vbnet-receivers.ts:1031).
+/// (vbnet-receivers.ts:1032).
 const VALUE_KINDS: [NodeKind; 5] = [
     NodeKind::Field,
     NodeKind::Property,
