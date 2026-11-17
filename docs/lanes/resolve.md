@@ -159,8 +159,9 @@ exemption. The outer Go target-kind, Swift type, generic-parameter and Rust scop
 
 Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo, ExactNameMemo, GoMemo)` and
 `match_by_exact_name(reference, context, RustMemo, ExactNameMemo, GoMemo)` read the resolver's memos; `GoMemo` keeps
-each Go file's package clause and dot imports for the resolver's life. `RustMemo` and `GoMemo` are public;
-`ReferenceResolver::clear_caches` clears scope evidence, typed-reference marks and retained receiver chains.
+each Go file's package clause and dot imports until `clear_caches`. `RustMemo` and `GoMemo` are public;
+`ReferenceResolver::clear_caches` clears the type-parameter, Swift, Rust, exact-name and Go memos (scope evidence,
+typed-reference marks and retained receiver chains among them) and each framework's caches.
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
