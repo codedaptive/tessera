@@ -1,4 +1,4 @@
-//! `IndexedHookIndex`: the real `HookIndex`, an `IndexedProject` read by the explore tool.
+//! `IndexedHookIndex`: the real `HookIndex`, an `IndexedProject` read by its symbol lookup, its segment matches and the explore tool.
 
 use std::path::Path;
 
