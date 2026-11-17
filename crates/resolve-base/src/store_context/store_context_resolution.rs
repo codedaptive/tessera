@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use super::lexical_path_within_root::lexical_path_within_root;
+use super::disk_entry_exists::disk_entry_exists;
 use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
 use crate::context::ResolutionContext;
@@ -71,15 +71,14 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
-    /// Whether `path` names a file inside the root, held there lexically as the fork's `fileExists`
-    /// (resolution/index.ts:1015-1045, #1631): a path whose `..` segments leave the root is never one, and a
-    /// symlink in the root whose target is outside it still counts (indexing follows those, #935). A directory is
-    /// not a file.
+    /// The fork's resolver `fileExists` (resolution/index.ts:1015-1046): true at once for an indexed file, when the
+    /// context remembers the indexed files (`knownFiles`, :1017-1019); otherwise whether a file or a directory is
+    /// on disk under the root, held there lexically (`disk_entry_exists`, :1031-1040, #1631, symlinks not
+    /// resolved, #935).
     fn file_exists(&self, path: &str) -> bool {
         self.memoized("file_exists", path, |m| &mut m.file_exists, || {
-            Ok(self.read("disk:is_file", || {
-                lexical_path_within_root(&self.root, path).is_some_and(|p| p.is_file())
-            }))
+            Ok(self.known_file(path) == Some(true)
+                || self.read("disk:is_file", || disk_entry_exists(&self.root, path)))
         })
     }
 
