@@ -21,6 +21,7 @@ store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
 tool-explore = { path = "../tool-explore" }
 tool-grep = { path = "../tool-grep" }
+tool-orphans = { path = "../tool-orphans" }
 tool-suspects = { path = "../tool-suspects" }
 tool-support = { path = "../tool-support" }
 

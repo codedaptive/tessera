@@ -1,0 +1,48 @@
+use super::write_orphans_result::write_orphans_result;
+use server_core::protocol::{ToolContent, ToolResult};
+
+fn write(parts: &[&str], is_error: bool) -> (i32, String, String) {
+    let result = ToolResult {
+        content: parts.iter().map(|text| ToolContent { kind: "text".into(), text: (*text).into() }).collect(),
+        is_error,
+    };
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+    let code = write_orphans_result(&result, &mut out, &mut err);
+    (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+}
+
+#[test]
+fn zut_cross_prefixed_text_is_error() {
+    assert_eq!(write(&["✗ bad"], false), (1, "".into(), "✗ bad\n".into()));
+}
+
+#[test]
+fn zut_cross_prefixed_text_with_newline_is_not_doubled() {
+    assert_eq!(write(&["✗ bad\n"], false), (1, "".into(), "✗ bad\n".into()));
+}
+
+#[test]
+fn zut_tool_error_goes_to_stderr() {
+    assert_eq!(write(&["failure"], true), (1, "".into(), "failure\n".into()));
+}
+
+#[test]
+fn zut_tool_error_with_newline_is_not_doubled() {
+    assert_eq!(write(&["failure\n"], true), (1, "".into(), "failure\n".into()));
+}
+
+#[test]
+fn zut_report_without_newline_is_unchanged() {
+    assert_eq!(write(&["report"], false), (0, "report".into(), "".into()));
+}
+
+#[test]
+fn zut_report_with_newline_is_unchanged() {
+    assert_eq!(write(&["report\n"], false), (0, "report\n".into(), "".into()));
+}
+
+#[test]
+fn zut_content_texts_are_joined() {
+    assert_eq!(write(&["first", "second"], false), (0, "firstsecond".into(), "".into()));
+}

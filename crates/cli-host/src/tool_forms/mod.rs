@@ -1,8 +1,10 @@
-//! The CLI forms of the grep, blast and suspects tools: `tessera grep`, `tessera blast`, `tessera suspects`.
+//! The CLI forms of the grep, blast, suspects and orphans tools: `tessera grep`, `tessera blast`,
+//! `tessera suspects`, `tessera orphans`.
 
 pub mod grep;
 pub mod blast;
 pub mod suspects;
+pub mod orphans;
 mod commander_options;
 #[cfg(test)]
 mod commander_options_tests;
@@ -14,4 +16,5 @@ mod has_files_under;
 mod has_files_under_tests;
 pub use blast::blast_command;
 pub use grep::grep_command;
+pub use orphans::orphans_command;
 pub use suspects::suspects_command;
