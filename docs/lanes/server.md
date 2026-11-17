@@ -403,14 +403,12 @@ These are responsibility mappings, not claims that every fork feature is registe
   stays as it is, except that no engine idle-closes a pinned root.
 - **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported, nor
   `prompt-hook`'s gate counters (`prompt-hook-gate-<outcome>`).
-- **`prompt-hook` middle tier (S-150):** with an index to front-load, a prompt that has neither a structural keyword
-  nor a verified code token gets nothing; the fork lists the symbols whose name segments match its prose words
-  (`getSegmentMatches`). The fork's `healSegmentVocabIfEmpty` is ported: the hook runs it for such a prompt under
-  `writer.pid` (mode `vocab-heal`), and answers false without waiting when another writer holds the lock. Restored
-  by server-cli-prompt-hook-middle-tier once tools' segment matches land; its fork tests are ignored with that
-  reason. A prose-only
-  prompt at a workspace root with several indexed sub-projects still gets the fork's nudge. `isStructuralPrompt` is
-  not ported (the hook never calls it). A panic the hook catches still prints Rust's panic message on stderr.
+- **`prompt-hook`:** a prompt with neither a structural keyword nor a verified code token gets the fork's MEDIUM
+  tier: the indexed symbols whose name segments match its prose words (tools' `IndexedProject::segment_matches`,
+  at most 6, the fork's `getSegmentMatches` default). Before matching, the hook runs the fork's
+  `healSegmentVocabIfEmpty` under `writer.pid` (mode `vocab-heal`); it answers false without waiting when another
+  writer holds the lock, and the hook then injects nothing. `isStructuralPrompt` is not ported (the hook never calls
+  it). A panic the hook catches still prints Rust's panic message on stderr.
 - **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'
   (sync's `IndexPhase::Linking`) included; the TTY shimmer animation is not ported. Index, sync and uninit stay
   plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
