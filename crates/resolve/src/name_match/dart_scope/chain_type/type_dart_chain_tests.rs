@@ -3,7 +3,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5663-5664: recursion stops beyond depth three.
+// Fork name-matcher.ts:5664: recursion stops beyond depth three.
 #[test]
 fn zit_chain_depth_over_three_returns_none() {
     let ctx = context_of(vec![]);
@@ -12,7 +12,7 @@ fn zit_chain_depth_over_three_returns_none() {
     assert!(super::type_dart_chain(&chain, &r, &ctx, &ExactNameMemo::default(), 4).is_none());
 }
 
-// Fork name-matcher.ts:5684-5688: every Dart object's `toString()` returns a String, so it types even an unknown receiver.
+// Fork name-matcher.ts:5685-5689: every Dart object's `toString()` returns a String, so it types even an unknown receiver.
 #[test]
 fn zit_to_string_gives_string_even_when_receiver_is_unknown() {
     let ctx = context_of(vec![]);
@@ -24,7 +24,7 @@ fn zit_to_string_gives_string_even_when_receiver_is_unknown() {
     assert!(!value.is_static);
 }
 
-// Fork name-matcher.ts:5690-5697: an undeclared generic lookup types even an untyped receiver.
+// Fork name-matcher.ts:5691-5697: an undeclared generic lookup types even an untyped receiver.
 #[test]
 fn zit_chain_type_argument_lookup_types_unknown_receiver() {
     let ctx = context_of(vec![]);
@@ -36,7 +36,7 @@ fn zit_chain_type_argument_lookup_types_unknown_receiver() {
     assert!(!value.is_static);
 }
 
-// Fork name-matcher.ts:5671-5677: a local binding hides the import prefix.
+// Fork name-matcher.ts:5674-5677: a local binding hides the import prefix.
 #[test]
 fn zit_chain_local_binding_hides_import_prefix() {
     let source = "import 'a.dart' as p;\nvoid f(Local p) {\n  p.Foo().run();\n}\n";

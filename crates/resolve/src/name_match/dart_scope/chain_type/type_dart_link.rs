@@ -45,7 +45,7 @@ pub(crate) fn type_dart_link(
     Some(DartValue { type_name: field, ..DartValue::default() })
 }
 
-/// What a link makes of a type (fork `name-matcher.ts:5800-5814`): its static member, of the `owner` file's type when
+/// What a link makes of a type (fork `name-matcher.ts:5800-5815`): its static member, of the `owner` file's type when
 /// the chain said. With none, a call of a type the project declares is a constructor the index holds no node for
 /// (`BlocProvider.value(…)`), an instance. An enum value read is an instance, called nothing; a static constant is
 /// the value it holds (`FutureProvider.autoDispose`), or what that value's `call` returns; any other member is used

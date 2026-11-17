@@ -32,7 +32,7 @@ fn dart_memo_keeps_libraries_until_cleared() {
     assert!(!in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
 }
 
-// Fork 4fdda779 name-matcher.ts:22572-22579.
+// Fork 4fdda779 name-matcher.ts:22577.
 #[test]
 fn zit_dart_memo_clear_forgets_cached_chain_code() {
     let mut ctx = MemoryContext::default();

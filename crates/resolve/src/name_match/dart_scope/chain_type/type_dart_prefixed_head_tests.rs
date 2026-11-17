@@ -7,7 +7,7 @@ fn link(name: &str, call: bool) -> DartChainLink {
     DartChainLink { name: name.into(), type_args: vec![], call, index: false }
 }
 
-// Fork name-matcher.ts:5779-5784: a prefixed type preserves its declaring file as owner.
+// Fork name-matcher.ts:5782-5784: a prefixed type preserves its declaring file as owner.
 #[test]
 fn zit_prefixed_type_keeps_imported_owner() {
     let mut ctx = context_of(vec![node("foo", NodeKind::Class, "Foo", "Foo", "lib/a.dart", Language::Dart, 1)]);
@@ -21,7 +21,7 @@ fn zit_prefixed_type_keeps_imported_owner() {
     assert_eq!(value.owner.as_deref(), Some("lib/a.dart"));
 }
 
-// Fork name-matcher.ts:5785-5789: a prefixed function call takes its declared return type.
+// Fork name-matcher.ts:5787-5790: a prefixed function call takes its declared return type.
 #[test]
 fn zit_prefixed_function_call_returns_declared_type() {
     let mut function = node("make", NodeKind::Function, "make", "make", "lib/a.dart", Language::Dart, 1);

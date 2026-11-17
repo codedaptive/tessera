@@ -4,7 +4,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5798-5799: indexing is not typed.
+// Fork name-matcher.ts:5799: indexing is not typed.
 #[test]
 fn zit_link_index_is_unknown() {
     let ctx = context_of(vec![]);

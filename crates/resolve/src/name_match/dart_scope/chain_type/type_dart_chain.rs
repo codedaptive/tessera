@@ -47,7 +47,7 @@ pub(crate) fn type_dart_chain(
 }
 
 /// What the head evaluates to, and how many links it takes as its own: the link after an import prefix, or the named
-/// constructor `const` / `new` write (fork `name-matcher.ts:5667-5682`).
+/// constructor `const` / `new` write (fork `name-matcher.ts:5668-5683`).
 fn type_head(
     chain: &DartChain,
     r: &UnresolvedRef,
@@ -72,7 +72,7 @@ fn type_head(
 }
 
 /// The type a lookup of `DART_TYPE_ARGUMENT_LOOKUPS` hands back when nothing declared answers for the link: its one
-/// type argument, unless the type the chain has reached declares the member (fork `name-matcher.ts:5690-5697`).
+/// type argument, unless the type the chain has reached declares the member (fork `name-matcher.ts:5691-5695`).
 fn given_type(
     value: Option<&DartValue>,
     link: &DartChainLink,

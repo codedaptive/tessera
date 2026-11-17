@@ -20,7 +20,7 @@ fn zit_match_instance_target_and_metadata() {
     assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
 }
 
-// Fork name-matcher.ts:5399-5402: a static target carries qualified-name and confidence 0.85.
+// Fork name-matcher.ts:5399-5403: a static target carries qualified-name and confidence 0.85.
 #[test]
 fn zit_match_static_target_and_metadata() {
     let source = "class Foo {\n  static void run() {}\n}\nvoid f() { Foo.run(); }\n";

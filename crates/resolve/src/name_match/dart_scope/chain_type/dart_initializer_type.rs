@@ -13,7 +13,7 @@ use ::resolve_base::types::UnresolvedRef;
 const REACH: usize = 4000;
 
 /// The type of the Dart expression starting at byte `from` of `text` (fork `dartInitializerType`,
-/// `name-matcher.ts:6082-6104`), read back from where it ends: the first `;` or `,` outside brackets, or the bracket
+/// `name-matcher.ts:6082-6105`), read back from where it ends: the first `;` or `,` outside brackets, or the bracket
 /// closing the one it sits in. A type argument list's commas end nothing
 /// (`AsyncNotifierProvider.family<A, B, C>(…)`). `None` for an empty expression or one that types as no instance.
 pub(crate) fn dart_initializer_type(

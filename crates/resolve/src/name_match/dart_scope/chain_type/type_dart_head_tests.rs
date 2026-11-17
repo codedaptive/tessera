@@ -7,7 +7,7 @@ fn head(name: &str, keyword: &str) -> DartChainHead {
     DartChainHead::Name { name: name.into(), type_args: vec![], call: false, keyword: keyword.into(), at: 0 }
 }
 
-// Fork name-matcher.ts:5749-5750: an is-test does not produce an instance.
+// Fork name-matcher.ts:5750: an is-test does not produce an instance.
 #[test]
 fn zit_head_is_test_returns_none() {
     let ctx = context_of(vec![]);
@@ -15,7 +15,7 @@ fn zit_head_is_test_returns_none() {
     assert!(super::type_dart_head(&head("Foo", "is"), &r, &ctx, &ExactNameMemo::default(), 0).is_none());
 }
 
-// Fork name-matcher.ts:5745-5747: super retains the enclosing type and marks inherited lookup.
+// Fork name-matcher.ts:5745-5748: super retains the enclosing type and marks inherited lookup.
 #[test]
 fn zit_head_super_marks_inherited_lookup() {
     let ctx = context_of(vec![node("foo", NodeKind::Class, "Foo", "Foo", "a.dart", Language::Dart, 1)]);
@@ -26,7 +26,7 @@ fn zit_head_super_marks_inherited_lookup() {
     assert!(!value.is_static);
 }
 
-// Fork name-matcher.ts:5745-5747: this uses the enclosing type without inherited-only lookup.
+// Fork name-matcher.ts:5745-5748: this uses the enclosing type without inherited-only lookup.
 #[test]
 fn zit_head_this_is_enclosing_instance() {
     let ctx = context_of(vec![node("foo", NodeKind::Class, "Foo", "Foo", "a.dart", Language::Dart, 1)]);

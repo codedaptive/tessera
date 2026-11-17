@@ -2,7 +2,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5962-5964: an untyped local ends the search before a same-named constant.
+// Fork name-matcher.ts:5963-5964: an untyped local ends the search before a same-named constant.
 #[test]
 fn zit_variable_untyped_local_shadows_top_level_constant() {
     let constant = node("x", NodeKind::Constant, "x", "x", "a.dart", Language::Dart, 1);

@@ -12,19 +12,19 @@ fn field(source: &str, name: &str) -> Option<String> {
     super::dart_field_type("Box", name, &r, &ctx, &ExactNameMemo::default(), 0)
 }
 
-// Fork name-matcher.ts:6133-6135: a field without its own node is read from the class.
+// Fork name-matcher.ts:6134-6135: a field without its own node is read from the class.
 #[test]
 fn zit_field_reads_declared_type_without_field_node() {
     assert_eq!(field("class Box {\n  final Cache item;\n}\n", "item").as_deref(), Some("Cache"));
 }
 
-// Fork name-matcher.ts:6136-6140: an abstract getter can also have no node.
+// Fork name-matcher.ts:6136-6141: an abstract getter can also have no node.
 #[test]
 fn zit_field_reads_abstract_getter_without_node() {
     assert_eq!(field("abstract class Box {\n  Cache? get item;\n}\n", "item").as_deref(), Some("Cache"));
 }
 
-// Fork name-matcher.ts:6142-6149: an untyped field's initializer can determine its type.
+// Fork name-matcher.ts:6146-6150: an untyped field's initializer can determine its type.
 #[test]
 fn zit_field_reads_constructor_initializer() {
     assert_eq!(field("class Box {\n  final item = Cache();\n}\n\nclass Cache {}\n", "item").as_deref(), Some("Cache"));

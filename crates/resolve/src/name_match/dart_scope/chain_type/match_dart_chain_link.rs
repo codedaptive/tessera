@@ -10,7 +10,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{Language, Node, NodeKind};
 
-/// The confidence of a chain link's answer (fork `name-matcher.ts:5401`, `:5405`): the member the receiver's
+/// The confidence of a chain link's answer (fork `name-matcher.ts:5401-5402`, `:5405`): the member the receiver's
 /// declared type reaches, below an exact or imported match, which name the target itself.
 const CONFIDENCE: f64 = 0.85;
 

@@ -3,7 +3,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5825-5831: a method tear-off is not its return value.
+// Fork name-matcher.ts:5830-5831: a method tear-off is not its return value.
 #[test]
 fn zit_member_uncalled_method_is_tear_off() {
     let mut method = node("make", NodeKind::Method, "make", "Factory::make", "a.dart", Language::Dart, 2);
@@ -15,7 +15,7 @@ fn zit_member_uncalled_method_is_tear_off() {
     assert!(super::type_dart_member_use(&method, &link, &r, &ctx, &ExactNameMemo::default()).is_none());
 }
 
-// Fork name-matcher.ts:5825-5829: calling a getter invokes the value returned by the getter.
+// Fork name-matcher.ts:5829: calling a getter invokes the value returned by the getter.
 #[test]
 fn zit_member_called_getter_uses_held_call_method() {
     let mut getter = node("factory", NodeKind::Method, "factory", "Owner::factory", "a.dart", Language::Dart, 2);

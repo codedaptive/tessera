@@ -2,7 +2,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5835-5838: calling an object uses its call method's return type.
+// Fork name-matcher.ts:5835-5839: calling an object uses its call method's return type.
 #[test]
 fn zit_call_result_uses_call_method_return_type() {
     let mut call = node("call", NodeKind::Method, "call", "Factory::call", "a.dart", Language::Dart, 2);

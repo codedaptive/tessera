@@ -14,7 +14,7 @@ fn zit_part_sees_parent_and_sibling_parts() {
     assert!(files.contains("lib/b.dart"));
 }
 
-// Fork name-matcher.ts:5469-5471: a named part-of does not identify its parent here.
+// Fork name-matcher.ts:5469-5470: a named part-of does not identify its parent here.
 #[test]
 fn zit_fork_bug_named_part_of_does_not_find_parent() {
     let mut ctx = context_of(vec![]);

@@ -4,7 +4,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5703-5706: an instance member declaration blocks the generic-lookup fallback.
+// Fork name-matcher.ts:5703-5707: an instance member declaration blocks the generic-lookup fallback.
 #[test]
 fn zit_link_declared_finds_instance_method() {
     let mut ctx = context_of(vec![

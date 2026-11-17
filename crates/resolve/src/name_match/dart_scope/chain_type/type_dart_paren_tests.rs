@@ -2,7 +2,7 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
-// Fork name-matcher.ts:5715-5722: a cast determines the parenthesized value's type.
+// Fork name-matcher.ts:5719-5723: a cast determines the parenthesized value's type.
 #[test]
 fn zit_paren_cast_uses_cast_type() {
     let text = "(x as Foo)";

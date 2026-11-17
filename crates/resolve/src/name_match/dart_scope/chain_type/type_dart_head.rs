@@ -48,7 +48,7 @@ pub(crate) fn type_dart_head(
     dart_variable_type(name, r, ctx, memo, depth).map(|type_name| DartValue { type_name, ..DartValue::default() })
 }
 
-/// What a called head `name(…)` makes (fork `name-matcher.ts:5753-5762`): `Foo(…)` constructs a Foo; `foo(…)` is what
+/// What a called head `name(…)` makes (fork `name-matcher.ts:5752-5763`): `Foo(…)` constructs a Foo; `foo(…)` is what
 /// the function it means says it returns, or, a variable holding a callable (riverpod's `family(0)`), what its `call`
 /// does.
 fn called_head(

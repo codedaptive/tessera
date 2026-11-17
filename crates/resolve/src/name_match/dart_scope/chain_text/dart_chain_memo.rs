@@ -8,7 +8,7 @@ use super::dart_extension_owner::DartExtensionOwner;
 use super::super::members::DartLineage;
 
 /// The per-resolver memos of the fork's Dart chain typing (`name-matcher.ts` at 4fdda779), kept in `DartMemo::chain`
-/// and dropped by `DartMemo::clear`. The fork bounds `DART_CODE` at 64 files (`:5473-5474`) and `DART_NAME_USES` at
+/// and dropped by `DartMemo::clear`. The fork bounds `DART_CODE` at 64 files (`:5474`) and `DART_NAME_USES` at
 /// 4096 keys (`:6076`) by evicting the oldest entry; an evicted entry is worked out again to the same answer, so
 /// these keep every entry. Node keys are node ids.
 #[derive(Debug, Default)]

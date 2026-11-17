@@ -21,26 +21,26 @@ const CALLEE_REACH: usize = 60;
 /// How far past a group's `)` a closure's arrow or body is looked for, in bytes (the fork's 30 UTF-16 units).
 const BODY_REACH: usize = 30;
 
-/// A type, its arguments and `?` before the name (fork `name-matcher.ts:5998`).
+/// A type, its arguments and `?` before the name (fork `name-matcher.ts:6000`).
 static DECLARED: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"([A-Za-z_$][0-9A-Za-z_$]*)\s*(?:<(?-u:[^;{}()=])*>)?\s*\??\s+$").ok());
-/// What ends a declaration after its name (fork `:5999`): `=`, `;`, `,`, `)`, `}`, or the `in` of a for-in; never `==`.
+/// What ends a declaration after its name (fork `:6001-6002`): `=`, `;`, `,`, `)`, `}`, or the `in` of a for-in; never `==`.
 static DECLARATION_END: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*(?:[=;,)}]|in(?-u:\b))").ok());
 static EQUALITY: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*==").ok());
-/// `final x`, `var x`, `late x`, `const x` with no type (fork `:6003`).
+/// `final x`, `var x`, `late x`, `const x` with no type (fork `:6005`).
 static UNTYPED: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"(?:^|[^0-9A-Za-z_$])(?:final|var|late|const)\s+$").ok());
-/// The `=` of an initializer after the name (fork `:6004`); the byte after it is checked apart, for `==` and `=>`.
+/// The `=` of an initializer after the name (fork `:6006`); the byte after it is checked apart, for `==` and `=>`.
 static ASSIGN: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*=").ok());
 /// A use listed in a group: followed by `,` or `)`, preceded by `(` or `,` (fork `:6011`).
 static LISTED_AFTER: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*[,)]").ok());
 static LISTED_BEFORE: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"[(,]\s*$").ok());
-/// The callee written before a group's `(` (fork `:6013`).
+/// The callee written before a group's `(` (fork `:6014`).
 static CALLEE: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"([0-9A-Za-z_$]*)\s*(?:<(?-u:[^;{}()])*>)?\s*$").ok());
-/// What ends an expression before a `(` that calls it (fork `:6015`).
+/// What ends an expression before a `(` that calls it (fork `:6016`).
 static CALLED: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"[0-9A-Za-z_$>)\]]\s*$").ok());
-/// A closure's arrow or body after its parameters' `)` (fork `:6016`).
+/// A closure's arrow or body after its parameters' `)` (fork `:6017`).
 static CLOSURE_BODY: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^\)\s*(?:async\s*\*?|sync\s*\*)?\s*(?:=>|\{)").ok());
 
@@ -84,7 +84,7 @@ pub(crate) fn dart_local_type(
     None
 }
 
-/// The type written before a use that declares the name (fork `name-matcher.ts:5998-6001`): a word that is no
+/// The type written before a use that declares the name (fork `name-matcher.ts:6000-6002`): a word that is no
 /// `DART_NON_TYPE_WORDS` entry, with the use followed by what ends a declaration.
 fn declared_type(before: &[u8], after: &[u8]) -> Option<String> {
     let found = DECLARED.as_ref()?.captures(before)?;

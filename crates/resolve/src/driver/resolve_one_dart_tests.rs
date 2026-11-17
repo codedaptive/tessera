@@ -52,7 +52,7 @@ fn zit_dart_call_to_self_is_kept() {
     assert_eq!(call(Language::Dart, "method", "retry", "    retry();").as_deref(), Some("method"));
 }
 
-// Fork src/resolution/index.ts:1719 and name-matcher.ts:5382-5396.
+// Fork src/resolution/index.ts:1719 and name-matcher.ts:5394-5396.
 #[test]
 fn zit_dart_bare_chain_link_is_dropped() {
     assert_eq!(call(Language::Dart, "caller", "withPassword", "    LoginState().withEmail(e).withPassword(p);"), None);
@@ -134,7 +134,7 @@ fn chain_result(ctx: &::resolve_base::context::MemoryContext, file: &str, source
     ReferenceResolver::new(ctx).resolve_one(&r).map(|m| m.target_node_id)
 }
 
-// Fork name-matcher.ts:5382-5405; dart-lang/path lib/src/context.dart:184-185.
+// Fork name-matcher.ts:5382-5406; dart-lang/path lib/src/context.dart:184-185.
 #[test]
 fn zit_dart_chain_call_head_uses_its_return_type() {
     let source = "class Context {\n  ParsedPath _parse(String path) => ParsedPath();\n  String extension(String path, [int level = 1]) =>\n      _parse(path).extension(level);\n}\nclass ParsedPath {\n  String extension(int level) => '';\n}\n";
@@ -149,7 +149,7 @@ fn zit_dart_chain_call_head_uses_its_return_type() {
     assert_eq!(chain_result(&ctx, "lib/context.dart", source, 4, "extension").as_deref(), Some("extension"));
 }
 
-// Fork name-matcher.ts:5382-5405; dart-lang/path lib/src/context.dart:637.
+// Fork name-matcher.ts:5382-5406; dart-lang/path lib/src/context.dart:637.
 #[test]
 fn zit_dart_chain_this_selects_enclosing_method() {
     let source = "class Context {\n  String relative(String child, {String? from}) => '';\n  void compare(String child, String parent) {\n      relative = this.relative(child, from: parent);\n  }\n}\n";
@@ -161,7 +161,7 @@ fn zit_dart_chain_this_selects_enclosing_method() {
     assert_eq!(chain_result(&ctx, "lib/context.dart", source, 4, "relative").as_deref(), Some("relative"));
 }
 
-// Fork name-matcher.ts:5382-5405; dart-lang/path lib/src/path_map.dart:27-35.
+// Fork name-matcher.ts:5382-5406; dart-lang/path lib/src/path_map.dart:27-35.
 #[test]
 fn zit_dart_chain_nullable_prefixed_parameter_selects_equals() {
     let source = "static Map<String?, V> _create<V>(p.Context? context) {\n  return LinkedHashMap(\n      equals: (path1, path2) {\n        return context!.equals(path1, path2);\n      });\n}\n";
@@ -174,7 +174,7 @@ fn zit_dart_chain_nullable_prefixed_parameter_selects_equals() {
     assert_eq!(chain_result(&ctx, "lib/path_map.dart", source, 4, "equals").as_deref(), Some("equals"));
 }
 
-// Fork name-matcher.ts:5382-5405; dart-lang/path test/io_test.dart:71 and lib/path.dart.
+// Fork name-matcher.ts:5382-5406; dart-lang/path test/io_test.dart:71 and lib/path.dart.
 #[test]
 fn zit_dart_chain_prefixed_constant_initializer_selects_join() {
     let source = "import '../lib/path.dart' as path;\nvoid test() {\n  expect(path.absolute('foo/bar'), equals(path.context.join(dir, 'foo/bar')));\n}\n";
@@ -192,7 +192,7 @@ fn zit_dart_chain_prefixed_constant_initializer_selects_join() {
     assert_eq!(chain_result(&ctx, "test/io_test.dart", source, 3, "join").as_deref(), Some("join"));
 }
 
-// Fork name-matcher.ts:5382-5405; dart-lang/path test/path_test.dart:23 and lib/src/style.dart:11-14,83-84.
+// Fork name-matcher.ts:5382-5406; dart-lang/path test/path_test.dart:23 and lib/src/style.dart:11-14,83-84.
 #[test]
 fn zit_dart_chain_prefixed_static_constant_selects_to_string() {
     let source = "import '../lib/path.dart' as path;\nvoid test() {\n  expect(path.Style.posix.toString(), 'posix');\n}\n";
