@@ -135,18 +135,19 @@ fn other_languages_keep_every_kind() {
     }
 }
 
-/// Fork name-matcher.ts:4663-4669: a bare Python call keeps every kind except a method when unbound.
-#[test]
-fn zut_python_bare_call_keeps_non_method_kinds() {
-    assert_eq!(
-        kept(Language::Python, EdgeKind::Calls, "it", Some("it('x')"), &[]),
-        [NodeKind::Function, NodeKind::Property, NodeKind::Field, NodeKind::EnumMember,
-         NodeKind::Struct, NodeKind::Class, NodeKind::Constant],
-    );
-}
-
 mod integration {
     use super::*;
+
+    /// Fork name-matcher.ts:4663-4669: a bare Python call never keeps a method (`4663`); an unbound name keeps every
+    /// other kind.
+    #[test]
+    fn zit_python_bare_call_keeps_non_method_kinds() {
+        assert_eq!(
+            kept(Language::Python, EdgeKind::Calls, "it", Some("it('x')"), &[]),
+            [NodeKind::Function, NodeKind::Property, NodeKind::Field, NodeKind::EnumMember,
+             NodeKind::Struct, NodeKind::Class, NodeKind::Constant],
+        );
+    }
 
     /// Fork name-matcher.ts:4644-4655,4661-4663: receiver calls and non-Python or non-call refs keep methods.
     #[test]

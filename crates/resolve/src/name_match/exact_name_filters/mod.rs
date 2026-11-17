@@ -12,11 +12,14 @@ mod is_js_family;
 mod is_pytest_fixture;
 mod is_python_locally_bound;
 mod is_python_name_imported_from_outside;
+mod is_python_project_module;
 mod is_receiver_less_at;
 mod is_receiver_less_call;
 mod opens_call;
 mod plugged_fixture_modules;
 mod python_bound_below;
+mod python_exact_name_filter;
+mod python_file_bound_below;
 mod python_from_imports;
 mod python_memo;
 mod python_memo_clear;
@@ -33,9 +36,12 @@ pub(crate) use is_js_family::is_js_family;
 pub(crate) use is_pytest_fixture::is_pytest_fixture;
 pub(crate) use is_python_locally_bound::is_python_locally_bound;
 pub(crate) use is_python_name_imported_from_outside::is_python_name_imported_from_outside;
+pub(crate) use is_python_project_module::is_python_project_module;
 pub(crate) use is_receiver_less_at::is_receiver_less_at;
 pub(crate) use plugged_fixture_modules::plugged_fixture_modules;
 pub(crate) use python_bound_below::python_bound_below;
+pub(crate) use python_exact_name_filter::python_exact_name_filter;
+pub(crate) use python_file_bound_below::python_file_bound_below;
 pub(crate) use python_from_imports::python_from_imports;
 pub(crate) use python_memo::PythonMemo;
 pub(crate) use python_memo_from_imports::python_memo_from_imports;
@@ -80,3 +86,13 @@ mod python_bound_below_tests;
 mod python_from_imports_tests;
 #[cfg(test)]
 mod python_statement_starts_tests;
+#[cfg(test)]
+mod is_python_project_module_tests;
+#[cfg(test)]
+mod python_exact_name_filter_tests;
+#[cfg(test)]
+mod python_file_bound_below_tests;
+#[cfg(test)]
+mod python_memo_clear_tests;
+#[cfg(test)]
+mod python_memo_from_imports_tests;

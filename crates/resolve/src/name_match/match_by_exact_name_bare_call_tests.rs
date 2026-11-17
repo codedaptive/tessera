@@ -135,9 +135,13 @@ fn luau_bare_tostring_rejects_method() {
     assert_eq!(target(Language::Luau, "tostring", Some("tostring(x)"), 0, vec![method]), None);
 }
 
-/// Fork name-matcher.ts:4663 (R-5): a Python bare call rejects a lone method.
-#[test]
-fn zut_python_bare_call_rejects_lone_method() {
-    let method = candidate("method", NodeKind::Method, "tostring", "Buffer::tostring", "other.py", Language::Python);
-    assert_eq!(target(Language::Python, "tostring", Some("tostring(x)"), 0, vec![method]), None);
+mod integration {
+    use super::*;
+
+    /// Fork name-matcher.ts:4663 (R-5): a Python bare call rejects a lone method.
+    #[test]
+    fn zit_python_bare_call_rejects_lone_method() {
+        let method = candidate("method", NodeKind::Method, "tostring", "Buffer::tostring", "other.py", Language::Python);
+        assert_eq!(target(Language::Python, "tostring", Some("tostring(x)"), 0, vec![method]), None);
+    }
 }
