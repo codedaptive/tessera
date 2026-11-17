@@ -73,7 +73,7 @@ fn zut_orders_incoming_by_kind_source_line_column() {
 #[test]
 fn zut_filters_kinds_and_endpoints_in_both_directions() {
     let graph = Graph { edges: vec![edge("s", "t", EdgeKind::Calls, None, None)], ..Graph::default() };
-    let view = StagedSynthesisGraph { inner: &graph, staged: vec![edge("s", "t", EdgeKind::Contains, None, None), edge("other", "else", EdgeKind::Contains, None, None)] };
+    let view = StagedSynthesisGraph { inner: &graph, staged: vec![edge("s", "t", EdgeKind::Contains, None, None), edge("s", "t", EdgeKind::Calls, None, None), edge("other", "else", EdgeKind::Contains, None, None)] };
     let expected = vec![edge("s", "t", EdgeKind::Contains, None, None)];
     assert_eq!(view.edges_in("t", &[EdgeKind::Contains]), expected);
     assert_eq!(view.edges_out("s", &[EdgeKind::Contains]), expected);
@@ -128,6 +128,21 @@ mod integration {
     fn zit_no_go_language_skips_prerequisite() {
         let mut graph = go_graph(); graph.languages.clear();
         assert_eq!(synthesize_callback_edges(&graph, &MemoryContext::default(), &[pass(output)]), vec![edge("other", "target", EdgeKind::Calls, None, None)]);
+    }
+    #[test]
+    fn zit_prerequisite_is_outside_the_mock_filter() {
+        // Fork callback-synthesizer.ts:5692-5708 filters passEdges only.
+        let mut graph = go_graph();
+        graph.nodes[0].file_path = "pkg/__mocks__/types.go".into();
+        graph.nodes[1].file_path = "pkg/__mocks__/method.go".into();
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("pkg/__mocks__/types.go", "");
+        ctx.add_file("pkg/__mocks__/method.go", "");
+        for node in &graph.nodes { ctx.add_node(node.clone()); }
+        ctx.add_node(::resolve_base::test_support::node("production", NodeKind::Function, "f", "f", "pkg/main.go", Language::Go, 1));
+        let pass = pass(|_, _| vec![edge("production", "method", EdgeKind::Calls, None, None), edge("production", "other", EdgeKind::Calls, None, None)]);
+        assert_eq!(synthesize_callback_edges(&graph, &ctx, &[pass]),
+            vec![go_edge(), edge("production", "other", EdgeKind::Calls, None, None)]);
     }
     #[test]
     fn zit_previous_synthesized_containment_is_hidden_on_rerun() {
