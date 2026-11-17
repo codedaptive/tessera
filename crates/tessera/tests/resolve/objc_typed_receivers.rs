@@ -130,7 +130,9 @@ mod integration {
         nodes.extend([node(NodeKind::Class, "OFASN1ObjectIdentifier", file, 2, 4), node(NodeKind::Property, "OFASN1ObjectIdentifier::arcs", file, 3, 3), node(NodeKind::Class, "OFASN1ObjectIdentifier", file, 6, 18), typed.clone(), any.clone()]);
         let ctx = project(&[("src/Collections.h", COLLECTIONS_H), ("src/Collections.m", COLLECTIONS_M), (file, source)], nodes);
         assert_eq!(targets(&ctx, &typed, &[("arcs.mutableCopy", 9)]), ["OFArray::mutableCopy"]);
-        assert!(!targets(&ctx, &any, &[("arcs.mutableCopy", 15)]).contains(&"OFDictionary::mutableCopy".to_string()));
+        // `(id)arcs` gives no type and a bare name is never a property's, so the call takes the untyped path: no edge,
+        // neither the property's `OFDictionary` nor the sibling method's `OFArray` parameter.
+        assert_eq!(targets(&ctx, &any, &[("arcs.mutableCopy", 15)]), Vec::<String>::new());
     }
 
     // fork __tests__/objc-message-scope.test.ts:25-93,109-116.

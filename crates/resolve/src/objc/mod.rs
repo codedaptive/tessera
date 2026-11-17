@@ -14,10 +14,17 @@ mod objc_class_members;
 mod objc_file_members;
 mod objc_head_line;
 mod objc_hierarchy_at;
+mod objc_ivar_line;
+mod objc_ivar_type;
 mod objc_member_ivars;
 mod objc_member_property;
 mod objc_member_receiver_type;
+mod objc_member_scan;
 mod objc_member_type;
+mod objc_property_line;
+mod objc_property_type;
+mod objc_scan_line;
+mod objc_scan_state;
 mod objc_shape;
 mod objc_site;
 mod objc_site_admits;
@@ -50,11 +57,23 @@ mod objc_head_line_tests;
 #[cfg(test)]
 mod objc_hierarchy_at_tests;
 #[cfg(test)]
+mod objc_ivar_line_tests;
+#[cfg(test)]
+mod objc_ivar_type_tests;
+#[cfg(test)]
 mod objc_member_ivars_tests;
 #[cfg(test)]
 mod objc_member_property_tests;
 #[cfg(test)]
 mod objc_member_receiver_type_tests;
+#[cfg(test)]
+mod objc_member_type_tests;
+#[cfg(test)]
+mod objc_property_line_tests;
+#[cfg(test)]
+mod objc_property_type_tests;
+#[cfg(test)]
+mod objc_scan_line_tests;
 #[cfg(test)]
 mod objc_site_admits_tests;
 #[cfg(test)]

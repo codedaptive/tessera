@@ -4,6 +4,8 @@ use super::objc_class_files::objc_class_files;
 use super::objc_class_members::ObjcClassMembers;
 use super::objc_file_members::objc_file_members;
 use super::objc_hierarchy_at::objc_hierarchy_at;
+use super::objc_ivar_type::objc_ivar_type;
+use super::objc_property_type::objc_property_type;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
@@ -15,16 +17,6 @@ fn is_identifier(name: &str) -> bool {
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
-/// A property's class, from the calling class up (fork `propertyType`, name-matcher.ts:8646-8654); `own`: only one
-/// the calling class declares and may synthesize, never a category's.
-fn property_type(levels: &[Vec<ObjcClassMembers>], key: &str, own: bool) -> Option<String> {
-    let searched = if own { &levels[..levels.len().min(1)] } else { levels };
-    searched.iter().flatten().find_map(|t| {
-        let (class, in_category) = t.properties.get(key)?;
-        (!(own && *in_category)).then(|| class.clone())
-    })
-}
-
 /// The class an Objective-C receiver is declared as when it is an instance variable of the class around the call, or
 /// a property read through `self.` (fork `objcMemberReceiverType`, name-matcher.ts:8618-8667): ObjFW's
 /// `[_headers mutableCopy]` on an `OFDictionary *_headers;` ivar, the ivar a property synthesizes (`_name`, or the one
@@ -33,8 +25,8 @@ fn property_type(levels: &[Vec<ObjcClassMembers>], key: &str, own: bool) -> Opti
 /// from lends the ivars its `@interface` declares and its properties, and only the calling class lends its own
 /// (extension and `@implementation`) ivars and its `@synthesize`s. A capitalized bare name is a class, not an ivar;
 /// `self.name` needs an Objective-C property node of that name; a bare name is never a property's (`arcs` in
-/// `initWithArcs:` is the parameter, which the local reader types first). `None` when nothing declares it, or outside
-/// any class.
+/// `initWithArcs:` is the parameter, which the local reader types first). `self.name` is read by `objc_property_type`,
+/// a bare name by `objc_ivar_type`. `None` when nothing declares it, or outside any class.
 pub(crate) fn objc_member_receiver_type(
     receiver: &str,
     r: &UnresolvedRef,
@@ -44,7 +36,7 @@ pub(crate) fn objc_member_receiver_type(
         Some(name) => (true, name),
         None => (false, receiver),
     };
-    if !is_identifier(name) || name == "self" || name == "super" {
+    if !is_identifier(name) || matches!(name, "self" | "super") {
         return None;
     }
     let shut = if via_self {
@@ -67,27 +59,8 @@ pub(crate) fn objc_member_receiver_type(
         })
         .collect();
     if via_self {
-        return property_type(&levels, name, false);
+        objc_property_type(&levels, name, false)
+    } else {
+        objc_ivar_type(&levels, name)
     }
-    for (i, level) in levels.iter().enumerate() {
-        let ivar = level.iter().find_map(|t| {
-            t.ivars.get(name).or_else(|| if i == 0 { t.own_ivars.get(name) } else { None })
-        });
-        if let Some(class) = ivar {
-            return Some(class.clone());
-        }
-        if i > 0 {
-            continue;
-        }
-        let synthesized = level.iter().find_map(|t| t.synthesized.get(name));
-        let class = match (synthesized, name.strip_prefix('_')) {
-            (Some(property), _) => property_type(&levels, property, false),
-            (None, Some(property)) => property_type(&levels, property, true),
-            (None, None) => None,
-        };
-        if class.is_some() {
-            return class;
-        }
-    }
-    None
 }
