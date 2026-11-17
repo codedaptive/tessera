@@ -67,6 +67,8 @@ mod store_context_disk_path_tests;
 #[cfg(test)]
 mod store_context_keep_tests;
 #[cfg(test)]
+mod store_context_known_file_tests;
+#[cfg(test)]
 mod store_context_memo_hit_tests;
 #[cfg(test)]
 mod store_context_memoized_tests;
