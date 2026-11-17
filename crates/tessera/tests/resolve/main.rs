@@ -26,7 +26,7 @@
 //! - the Objective-C typed-receiver cases (objc-typed-receivers), the member-type-ref filter and ranking cases of
 //!   objc-member-type-refs, and the CFML component-path, createObject, include, receiver-inference and call-scope cases
 //!   `cfml_indexed` leaves out: resolver gaps, not yet ported;
-//! - the indexed objc-* cases (real Objective-C extraction feeding resolution, a real store): RITs, Nagatha's (S-174);
+//! - the indexed objc-* cases (real Objective-C extraction feeding resolution, a real store): left to Nagatha as RITs (S-174); not tested here;
 //! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
 //!   are not resolution.
 //!
