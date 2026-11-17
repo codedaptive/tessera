@@ -2,16 +2,19 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use super::scope::GoScopes;
 use super::{GoPackages, GoQualification};
 
-/// The Go gate's memos for one `ResolutionContext`: package lookups, scope indexes, and each reference's
-/// qualification keyed by file, line, column and name (the fork keeps one map per context, `GO_QUALIFIERS`,
-/// `src/resolution/name-matcher.ts:3089, 3100-3104`). `clear` empties all three after the files change.
+/// The Go gate's memos for one `ResolutionContext`: package lookups, scope indexes, each reference's qualification
+/// keyed by file, line, column and name (the fork keeps one map per context, `GO_QUALIFIERS`,
+/// `src/resolution/name-matcher.ts:3089, 3100-3104`), and each file's `package` clause (`GO_PACKAGE_CLAUSES`,
+/// `src/resolution/name-matcher.ts:26366`). `clear` empties all four after the files change.
 #[derive(Default)]
 pub(crate) struct GoMemo {
-    pub(super) packages: GoPackages,
+    pub(crate) packages: GoPackages,
     pub(super) scopes: GoScopes,
     pub(super) qualifications: RefCell<HashMap<String, GoQualification>>,
+    pub(super) package_clauses: RefCell<HashMap<String, Option<Rc<str>>>>,
 }

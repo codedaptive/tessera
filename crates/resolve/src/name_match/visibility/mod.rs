@@ -1,6 +1,9 @@
 //! Whether a reference can name a declaration: by its lexical scope (fork `isLexicallyReachable`), and from another
 //! file at all (fork `isVisibleAcrossFiles`).
 
+mod is_go_name_visible;
+#[cfg(test)]
+mod is_go_name_visible_tests;
 mod is_lexically_reachable;
 mod is_minified_script;
 mod is_test_suite_path;

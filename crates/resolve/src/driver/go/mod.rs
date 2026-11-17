@@ -10,6 +10,7 @@ mod go_import;
 mod go_import_package_dir;
 mod go_memo;
 mod go_memo_clear;
+mod go_memo_package_clause;
 mod go_mod_module_path;
 mod go_module;
 mod go_module_package_dir;
@@ -48,11 +49,11 @@ pub(super) use go_dot_imported_supertype::go_dot_imported_supertype;
 pub(super) use go_file_imports::go_file_imports;
 pub(super) use go_import::GoImport;
 pub(super) use go_import_package_dir::go_import_package_dir;
-pub(super) use go_memo::GoMemo;
+pub(crate) use go_memo::GoMemo;
 pub(super) use go_mod_module_path::go_mod_module_path;
 pub(super) use go_module::GoModule;
 pub(super) use go_module_package_dir::go_module_package_dir;
-pub(super) use go_package_dir::go_package_dir;
+pub(crate) use go_package_dir::go_package_dir;
 pub(super) use go_package_types::go_package_types;
 pub(super) use go_packages::GoPackages;
 pub(super) use go_ref_qualification::go_ref_qualification;
@@ -87,6 +88,8 @@ mod go_file_imports_tests;
 mod go_import_package_dir_tests;
 #[cfg(test)]
 mod go_memo_clear_tests;
+#[cfg(test)]
+mod go_memo_package_clause_tests;
 #[cfg(test)]
 mod go_memo_tests;
 #[cfg(test)]

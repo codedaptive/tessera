@@ -135,7 +135,7 @@ impl ReferenceResolver<'_> {
         self.match_name(r).filter(|m| {
             self.ctx.get_node_by_id(&m.target_node_id).is_none_or(|target| {
                 go::is_go_qualifier_visible(&target, r, self.ctx, &self.go)
-                    && self.rust.is_visible_target(&target, r, self.ctx)
+                    && self.rust.is_visible_target(&target, r, self.ctx, &self.go)
             })
         })
     }
