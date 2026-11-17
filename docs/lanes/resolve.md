@@ -206,13 +206,16 @@ to both products, it brings its guards.
   undeclared capitalized type, :24896); a bracketed type or one imported from a bare package specifier is no evidence;
   otherwise `match_class_method`, and a no-target still lets exact name run. Not yet refused: a namespace import's
   member type (`import * as pino`, `new pino.Logger()`), which can bind a project class of that name (S-168).
-  A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), in this order:
+  A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
+  driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
+  method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
+  module-level collection. A dropped call keeps `match_class_method`. The fork's way back for it
+  (`matchPythonTypedLocalCall` :28892) and its project-module keep (index.ts:3698-3719) are not ported, so
+  `backend.write` on a class a package re-exports has no edge, as in the fork (S-172, fork-bug row 12). Otherwise,
+  in this order:
   (1) a type its declaration in the enclosing function gives (`python_receiver_matcher`: `x = M.objects.create(…)`,
   `x = T(…)` as its own statement, `x: "T"`, `x: T`; :22783-22798) takes `typed_receiver_call`; the quoted form reads
-  only what the fork's regex (:22796) reads, so `x: 'pkg.Logger'` gives no type (fork-bug row 13); a class named
-  through an import is looked for only where the fork's `pythonModuleClass` looks (:28365: `<m>.py`,
-  `<m>/__init__.py`, `<m>.pyi`), so a class a package's `__init__.py` only re-exports from another file gives no
-  type and a built-in-named call on it (`backend.write`) no edge (S-172, fork-bug row 12); (2) otherwise, a pytest
+  only what the fork's regex (:22796) reads, so `x: 'pkg.Logger'` gives no type (fork-bug row 13); (2) otherwise, a pytest
   fixture's class for a test parameter (`python/fixtures/`, :24639): its method at 0.9, or no edge for an undeclared
   class (:24896); (3) otherwise, a receiver the file binds only by importing an outside module has no receiver edge
   (:24648); (4) otherwise, a module-level instance of the file (`_svc = SceneService()`, :24653) gives the one method
