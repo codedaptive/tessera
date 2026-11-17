@@ -76,7 +76,8 @@ const COMMANDS: [(&str, &str); 23] = [
 /// The program help as commander prints it to a stdout that is not a TTY (help width 80): the usage line, the
 /// description, then the options and the commands, every term padded to the longest term of both sections. It
 /// lists the commands Tessera ships: the fork's explore, context, affected, install, uninstall, telemetry and
-/// upgrade rows are left out, and its serve, prompt-hook and ui commands are hidden there. The text ends in one
+/// upgrade rows are left out, and its serve and prompt-hook commands are hidden there, as is ui unless
+/// `CODEGRAPH_UI=1` is set. The text ends in one
 /// "\n"; the caller prints it with no added newline.
 pub fn program_help() -> String {
     let term_width = OPTIONS
