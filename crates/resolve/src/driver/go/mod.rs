@@ -49,7 +49,7 @@ pub(super) use go_dot_imported_supertype::go_dot_imported_supertype;
 pub(super) use go_file_imports::go_file_imports;
 pub(super) use go_import::GoImport;
 pub(super) use go_import_package_dir::go_import_package_dir;
-pub(crate) use go_memo::GoMemo;
+pub use go_memo::GoMemo;
 pub(super) use go_mod_module_path::go_mod_module_path;
 pub(super) use go_module::GoModule;
 pub(super) use go_module_package_dir::go_module_package_dir;

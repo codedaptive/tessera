@@ -3,6 +3,7 @@
 use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
 use crate::rust::RustMemo;
+use crate::driver::go::GoMemo;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
@@ -31,7 +32,7 @@ fn func(id: &str, name: &str, file: &str, language: Language, line: u32) -> Node
 }
 
 fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    match_by_exact_name(r, &context_of(nodes), &RustMemo::default(), &ExactNameMemo::default()).map(|m| {
+    match_by_exact_name(r, &context_of(nodes), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| {
         assert_eq!(m.resolved_by, ResolvedBy::ExactMatch);
         (m.target_node_id, m.confidence)
     })
@@ -129,7 +130,7 @@ fn zut_go_unexported_foreign_node_yields_to_same_package_node() {
     ctx.add_node(node("own", NodeKind::Struct, "node", "chi::node", "tree.go", Language::Go, 3));
     let r = uref("caller", "node", EdgeKind::References.into(), "mux.go", Language::Go, 3);
     assert_eq!(
-        match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id),
+        match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id),
         Some("own".into())
     );
 }
@@ -372,7 +373,7 @@ fn chained_len(expr: &str) -> (::resolve_base::context::MemoryContext, Unresolve
 
 fn chained_len_target(expr: &str) -> Option<String> {
     let (ctx, r) = chained_len(expr);
-    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id)
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 #[test]

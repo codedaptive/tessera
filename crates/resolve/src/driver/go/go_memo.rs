@@ -12,7 +12,7 @@ use super::{GoPackages, GoQualification};
 /// `src/resolution/name-matcher.ts:3089, 3100-3104`), and each file's `package` clause (`GO_PACKAGE_CLAUSES`,
 /// `src/resolution/name-matcher.ts:26365`). `clear` empties all four after the files change.
 #[derive(Default)]
-pub(crate) struct GoMemo {
+pub struct GoMemo {
     pub(crate) packages: GoPackages,
     pub(super) scopes: GoScopes,
     pub(super) qualifications: RefCell<HashMap<String, GoQualification>>,

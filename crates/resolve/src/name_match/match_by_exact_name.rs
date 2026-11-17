@@ -83,22 +83,22 @@ fn confidence(
 /// resolver's `rust` memo), before the ranking: the crate's own `pub(crate) type Result` then wins over a private
 /// namesake in another module. Every language (C and C++ exempt) excludes lexically unreachable candidates before
 /// ranking, so a nested function cannot capture a bare call from outside its enclosing body; a Go candidate must be
-/// visible from the reference's file (`is_go_name_visible`, fork `name-matcher.ts:14667-14670`). Rust's located source
-/// shape filters candidates: bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver
-/// sharing the owner's word. The other languages' filters are `exact_name_filter`'s: C/C++ macro calls, receiver-less
-/// JS-family and Go calls, bare PHP, R and Lua calls, Java, Scala, Dart and C# (with Razor's type arity) scope, and
-/// bare Python calls (no method, and no other file's node the calling file imports from outside or binds itself); the
-/// files they read go through the resolver's `exact` memo. After every filter, a Dart bare call or plain type name
-/// keeps its own library's declarations over imported namesakes, and a bare call its nearest members (`dart_rank`, fork
-/// `name-matcher.ts:14688-14689`).
+/// visible from the reference's file (`is_go_name_visible`, fork `name-matcher.ts:14667-14670`), its package clause
+/// kept in the resolver's `go` memo. Rust's located source shape filters candidates: bare calls reject methods;
+/// std-named chain methods need `self`/`Self` or a receiver sharing the owner's word. The other languages' filters are
+/// `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare PHP, R and Lua calls, Java,
+/// Scala, Dart and C# (with Razor's type arity) scope, and bare Python calls (no method, and no other file's node the
+/// calling file imports from outside or binds itself); the files they read go through the resolver's `exact` memo.
+/// After every filter, a Dart bare call or plain type name keeps its own library's declarations over imported
+/// namesakes, and a bare call its nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     rust: &RustMemo,
     exact: &ExactNameMemo,
+    go: &crate::driver::go::GoMemo,
 ) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
-    let go = crate::driver::go::GoMemo::default();
     let swift = SwiftCallSite::read(r, ctx);
     let rust_bare = r.language == Language::Rust
         && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
@@ -117,7 +117,7 @@ pub fn match_by_exact_name(
         // Fork `name-matcher.ts:14655-14656`: nested locals are reachable only from inside their container, in every
         // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
         .filter(|n| is_lexically_reachable(n, r, ctx))
-        .filter(|n| n.language != Language::Go || is_go_name_visible(n, r, ctx, &go))
+        .filter(|n| n.language != Language::Go || is_go_name_visible(n, r, ctx, go))
         .collect();
     let nodes = dart_rank(swift.nearest(nodes), r, ctx, exact);
     let candidates: Vec<&Node> = nodes.iter().collect();
