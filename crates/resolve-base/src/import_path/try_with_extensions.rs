@@ -7,7 +7,7 @@ use crate::context::ResolutionContext;
 use ::shared::Language;
 
 /// The file `base` names on disk: with each suffix the language tries, as it is, or as an emitted `.js` standing for a
-/// source file; each spelled as the index keys it.
+/// source file; each spelled as the index keys it. Under `StoreContext` "the file" may be a directory, as in the fork.
 pub fn try_with_extensions(
     base: &str,
     language: Language,

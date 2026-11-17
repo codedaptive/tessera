@@ -9,9 +9,7 @@ use super::fuzzy::match_fuzzy;
 use super::gate_language_match::gate_language_match;
 use super::match_by_exact_name::match_by_exact_name;
 use super::match_by_qualified_name::match_by_qualified_name;
-use super::match_class_method::match_class_method;
-use super::is_browser_host_global::is_browser_host_global;
-use super::method_call::{match_method_call, split_method_ref, typed_receiver_call};
+use super::match_receiver::match_receiver;
 use super::other_supertype_named::other_supertype_named;
 use super::ts_this_field::{match_ts_this_field_call, ts_this_field_parts};
 use ::resolve_base::context::ResolutionContext;
@@ -23,9 +21,7 @@ use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::types::is_inheritance_ref;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
 use ::shared::Language;
-use ::shared::ReferenceKind;
 
 fn match_chain(
     r: &UnresolvedRef,
@@ -37,46 +33,6 @@ fn match_chain(
         Language::Swift => match_dotted_call_chain(r, ctx, swift),
         _ => None,
     }
-}
-
-/// The receiver step. Swift and Rust, whose exclusive receiver guards are ported, take `match_method_call` with its
-/// receiver-name guesses. TypeScript, JavaScript, TSX and JSX take only its typed-receiver step (fork
-/// `matchMethodCall`): a dotted call on a browser host object the file neither binds nor imports takes no receiver
-/// match (:24479); a dotted receiver typed by its declaration decides when it can (`typed_receiver_call`), a no-target
-/// included; otherwise `match_class_method`. Other languages take `match_class_method`.
-fn match_receiver(
-    r: &UnresolvedRef,
-    ctx: &dyn ResolutionContext,
-    swift: &SwiftMemo,
-    rust_binding_line: Option<usize>,
-) -> Option<ResolvedRef> {
-    match r.language {
-        Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line),
-        Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx => {
-            match js_typed_receiver(r, ctx, swift) {
-                Some(answer) => answer,
-                None => match_class_method(r, ctx),
-            }
-        }
-        _ => match_class_method(r, ctx),
-    }
-}
-
-/// A JS-family dotted call's decided answer: `Some(None)` for a browser host global's call, else what
-/// `typed_receiver_call` decides; `None` leaves the call open.
-fn js_typed_receiver(
-    r: &UnresolvedRef,
-    ctx: &dyn ResolutionContext,
-    swift: &SwiftMemo,
-) -> Option<Option<ResolvedRef>> {
-    let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
-    if !dotted {
-        return None;
-    }
-    if r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && is_browser_host_global(receiver, r, ctx) {
-        return Some(None);
-    }
-    typed_receiver_call(receiver, method, r, ctx, swift, None)
 }
 
 /// Only languages with their complete fuzzy candidate filters ported may take the unique-name last resort.
@@ -99,8 +55,8 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence for
 /// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family
-/// typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C, Rust) fuzzy. Rust never
-/// takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call named
+/// or Python typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C, Rust) fuzzy.
+/// Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call named
 /// `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after qualified name, only the
 /// method on the type the caller's class declares the field with (`match_ts_this_field_call`, fork
 /// `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy match follows, so a field call the port

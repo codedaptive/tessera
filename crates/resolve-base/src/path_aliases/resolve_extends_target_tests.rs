@@ -28,6 +28,89 @@ fn zut_lexical_root_extends_uses_readable_target_when_exists_refuses() {
     assert_eq!(resolve_extends_target(&c, "../base.json", "").as_deref(), Some("../base.json"));
 }
 
+mod integration {
+    use super::*;
+    use std::path::PathBuf;
+    use std::sync::Mutex;
+
+    struct Rooted {
+        files: MemoryContext,
+        reads: Mutex<Vec<String>>,
+    }
+
+    impl Rooted {
+        fn new(files: &[(&str, String)]) -> Self {
+            Self { files: disk_context(files), reads: Mutex::new(Vec::new()) }
+        }
+    }
+
+    impl ResolutionContext for Rooted {
+        fn get_nodes_in_file(&self, path: &str) -> Vec<Node> { self.files.get_nodes_in_file(path) }
+        fn get_nodes_by_name(&self, name: &str) -> Vec<Node> { self.files.get_nodes_by_name(name) }
+        fn get_nodes_by_qualified_name(&self, name: &str) -> Vec<Node> { self.files.get_nodes_by_qualified_name(name) }
+        fn get_node_by_id(&self, id: &str) -> Option<Node> { self.files.get_node_by_id(id) }
+        fn get_all_files(&self) -> Vec<String> { self.files.get_all_files() }
+        fn is_indexed_file(&self, path: &str) -> bool { self.files.is_indexed_file(path) }
+        fn read_file(&self, path: &str) -> Option<String> {
+            self.reads.lock().unwrap().push(path.to_string());
+            self.files.read_file(path)
+        }
+        fn file_exists(&self, path: &str) -> bool { self.files.file_exists(path) }
+        fn is_directory(&self, path: &str) -> bool { self.files.is_directory(path) }
+        fn list_directories(&self, path: &str) -> Vec<String> { self.files.list_directories(path) }
+        fn get_supertype_nodes(&self, id: &str) -> Vec<Node> { self.files.get_supertype_nodes(id) }
+        fn get_unresolved_supertype_names(&self, id: &str) -> Vec<String> { self.files.get_unresolved_supertype_names(id) }
+        fn project_root(&self) -> Option<PathBuf> { Some(PathBuf::from("/a/b")) }
+    }
+
+    #[test]
+    fn zit_parity_extends_finds_package_in_parent_directory() {
+        let c = Rooted::new(&[("../node_modules/pkg/tsconfig.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "pkg", "").as_deref(), Some("../node_modules/pkg/tsconfig.json"));
+    }
+
+    #[test]
+    fn zit_parity_extends_finds_package_at_filesystem_root() {
+        let c = Rooted::new(&[("../../node_modules/pkg.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "pkg", "").as_deref(), Some("../../node_modules/pkg.json"));
+    }
+
+    #[test]
+    fn zit_parity_extends_stops_at_filesystem_root_after_ordered_probes() {
+        let c = Rooted::new(&[("../../../node_modules/pkg.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "pkg", ""), None);
+        assert_eq!(*c.reads.lock().unwrap(), [
+            "node_modules/pkg", "node_modules/pkg.json", "node_modules/pkg/tsconfig.json",
+            "../node_modules/pkg", "../node_modules/pkg.json", "../node_modules/pkg/tsconfig.json",
+            "../../node_modules/pkg", "../../node_modules/pkg.json", "../../node_modules/pkg/tsconfig.json",
+        ]);
+    }
+
+    #[test]
+    fn zit_parity_extends_absolute_json_outside_root() {
+        let c = Rooted::new(&[("../../x/base.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "/x/base.json", "").as_deref(), Some("../../x/base.json"));
+    }
+
+    #[test]
+    fn zit_parity_extends_absolute_extensionless_outside_root() {
+        let c = Rooted::new(&[("../../x/base.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "/x/base", "").as_deref(), Some("../../x/base.json"));
+    }
+
+    #[test]
+    fn zit_parity_extends_absolute_directory_inside_root() {
+        let c = Rooted::new(&[("cfg/tsconfig.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "/a/b/cfg", "").as_deref(), Some("cfg/tsconfig.json"));
+    }
+
+    #[test]
+    fn zit_parity_extends_absolute_without_project_root_is_none() {
+        let c = disk_context(&[("../../x/base.json", "{}".into())]);
+        assert_eq!(resolve_extends_target(&c, "/x/base.json", ""), None);
+    }
+}
+
 fn ctx() -> crate::context::MemoryContext {
     disk_context(&[
         ("base.json", "{}".into()),

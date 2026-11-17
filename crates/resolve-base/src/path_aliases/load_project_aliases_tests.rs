@@ -14,6 +14,20 @@ mod integration {
         use crate::test_support::TempStore;
 
         #[test]
+        fn zit_parity_extends_absolute_base_inherits_paths_through_store() {
+            let t = TempStore::new("absolute-extends");
+            let base = t.root().parent().unwrap().join("base.json");
+            std::fs::write(&base, r#"{"compilerOptions":{"paths":{"@shared/*":["lib/*"]}}}"#).unwrap();
+            t.write("tsconfig.json", &json!({"extends": base}).to_string());
+            let ctx = StoreContext::new(&t.store, t.root());
+            assert_eq!(
+                load_project_aliases(&ctx, "").map(|aliases| aliases.patterns.into_iter()
+                    .map(|pattern| (pattern.prefix, pattern.replacements)).collect::<Vec<_>>()),
+                Some(vec![("@shared/".to_string(), vec!["lib/*".to_string()])])
+            );
+        }
+
+        #[test]
         fn zit_lexical_root_extends_outside_the_root_keeps_its_paths() {
             let t = TempStore::new("lexical-extends");
             t.write("tsconfig.json", r#"{"extends":"../base.json"}"#);

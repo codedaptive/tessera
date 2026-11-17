@@ -1,6 +1,7 @@
 //! A receiver's type, read from its declaration: a local or parameter in the function around the call (fork
 //! `inferLocalReceiverType`), or a field or property of the class around it and its supertypes (fork
-//! `inferMemberReceiverType`), and what a type parameter is bounded by (fork `typeParameterBound`).
+//! `inferMemberReceiverType`), and what a type parameter is bounded by (fork `typeParameterBound`); and the Python
+//! receiver step that adds pytest fixtures, outside modules and module globals (`python_receiver_call`).
 
 mod angle_arguments;
 mod binds_name_itself;
@@ -18,6 +19,8 @@ mod is_member_typed_language;
 mod js_receiver_matcher;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
+mod python_receiver_call;
+mod python_receiver_matcher;
 mod rust_receiver_matcher;
 mod swift_receiver_matcher;
 mod type_parameter_bound;
@@ -27,6 +30,7 @@ pub(crate) use infer_local_receiver_evidence::infer_local_receiver_evidence;
 pub(crate) use infer_local_receiver_type::infer_local_receiver_type;
 pub(crate) use infer_member_receiver_type::infer_member_receiver_type;
 pub(crate) use is_member_typed_language::is_member_typed_language;
+pub(crate) use python_receiver_call::python_receiver_call;
 pub(crate) use type_parameter_bound::type_parameter_bound;
 #[cfg(test)]
 mod angle_arguments_tests;
@@ -60,6 +64,10 @@ mod is_member_typed_language_tests;
 mod member_type_through_hierarchy_tests;
 #[cfg(test)]
 mod normalize_inferred_type_name_tests;
+#[cfg(test)]
+mod python_receiver_call_tests;
+#[cfg(test)]
+mod python_receiver_matcher_tests;
 #[cfg(test)]
 mod rust_receiver_matcher_tests;
 #[cfg(test)]

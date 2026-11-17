@@ -183,7 +183,8 @@ const READS: [(&str, u64); 12] = [
     ("node_by_id", 3),
     ("all_files", 1),
     ("disk:read_file", 1),
-    ("disk:is_file", 1),
+    // The indexed src/a.ts answers from the known set (fork index.ts:1017-1019).
+    ("disk:is_file", 0),
     ("disk:is_dir", 1),
     ("disk:read_dir", 1),
     ("edges_out", 1),

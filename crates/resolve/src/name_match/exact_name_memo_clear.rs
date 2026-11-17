@@ -11,5 +11,6 @@ impl ExactNameMemo {
         *self.package_objects.lock().unwrap_or_else(PoisonError::into_inner) = None;
         self.csharp.clear();
         self.dart.clear();
+        self.python.clear();
     }
 }

@@ -3,6 +3,7 @@
 use super::enclosing_scope_start_line::enclosing_scope_start_line;
 use super::js_receiver_matcher::js_receiver_matcher;
 use super::normalize_inferred_type_name::normalize_inferred_type_name;
+use super::python_receiver_matcher::python_receiver_matcher;
 use super::rust_receiver_matcher::rust_receiver_matcher;
 use super::swift_receiver_matcher::swift_receiver_matcher;
 use ::resolve_base::context::file_lines;
@@ -10,11 +11,12 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
-/// Skip lines over 10,000 units to bound regex work on generated statements. Rust and the JS family count UTF-16
-/// units, matching the fork's source strings (`line.length`, name-matcher.ts:23621); Swift counts bytes.
+/// Skip lines over 10,000 units to bound regex work on generated statements. Rust, Python and the JS family count
+/// UTF-16 units, matching the fork's source strings (`line.length`, name-matcher.ts:23621); Swift counts bytes.
 const MAX_LINE: usize = 10_000;
 
-/// Swift, Rust, TypeScript, JavaScript, TSX and JSX (fork `inferLocalReceiverType`); other languages answer `None`.
+/// Swift, Rust, Python, TypeScript, JavaScript, TSX and JSX (fork `inferLocalReceiverType`); other languages answer
+/// `None`.
 /// Scans nearest line first, bounded by the enclosing function (to line one outside any), and then in the language's
 /// pattern order. The 1-based evidence line lets Rust discard a declaration hidden by the binding its exclusive reader
 /// found.
@@ -26,6 +28,7 @@ pub(crate) fn infer_local_receiver_evidence(
     let declares: Box<dyn Fn(&str) -> Vec<String>> = match r.language {
         Language::Swift => Box::new(swift_receiver_matcher(receiver)?),
         Language::Rust => Box::new(rust_receiver_matcher(receiver)?),
+        Language::Python => Box::new(python_receiver_matcher(receiver)?),
         Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx => {
             Box::new(js_receiver_matcher(receiver)?)
         }
