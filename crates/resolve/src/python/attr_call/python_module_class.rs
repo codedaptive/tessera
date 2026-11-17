@@ -1,9 +1,9 @@
 //! The class or function a Python module declares, as seen from a file.
 
 use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::Node;
 
-use super::PythonDefKind;
+use super::{python_def_node, python_unique, PythonDefKind};
 
 /// The class `class_name` declared in the Python module `module_path` as seen from `from_file` (`pkg.a`, `.a`,
 /// `..core`), or `None` (fork `pythonModuleClass`, name-matcher.ts:28347-28373). A relative path is anchored at
@@ -20,34 +20,31 @@ pub(crate) fn python_module_class(
     kind: PythonDefKind,
 ) -> Option<Node> {
     let dots = module_path.len() - module_path.trim_start_matches('.').len();
-    let mut rel = module_path[dots..].replace('.', "/");
-    if dots > 0 {
-        let from = from_file.replace('\\', "/");
-        let mut dir: Vec<&str> = from.split('/').collect();
-        dir.pop();
-        for _ in 1..dots {
-            dir.pop()?;
-        }
-        if !rel.is_empty() {
-            dir.push(&rel);
-        }
-        rel = dir.join("/");
-    }
-    if rel.is_empty() {
-        return None;
-    }
+    let rel = module_file_path(&module_path[dots..], dots, from_file)?;
     let wanted = [format!("{rel}.py"), format!("{rel}/__init__.py"), format!("{rel}.pyi")];
-    let node_kind = match kind {
-        PythonDefKind::Class => NodeKind::Class,
-        PythonDefKind::Function => NodeKind::Function,
-    };
-    let mut hits = ctx.get_nodes_by_name(class_name).into_iter().filter(|n| {
+    let in_module = |n: &Node| {
         let fp = n.file_path.replace('\\', "/");
-        n.kind == node_kind
-            && n.language == Language::Python
-            && (kind == PythonDefKind::Class || n.qualified_name == n.name)
-            && wanted.iter().any(|w| fp == *w || (dots == 0 && fp.ends_with(&format!("/{w}"))))
-    });
-    let hit = hits.next()?;
-    hits.next().is_none().then_some(hit)
+        wanted.iter().any(|w| fp == *w || (dots == 0 && fp.ends_with(&format!("/{w}"))))
+    };
+    python_unique(ctx.get_nodes_by_name(class_name).into_iter().filter(|n| python_def_node(n, kind) && in_module(n)))
+}
+
+/// The module's path without extension (fork name-matcher.ts:28354-28364): its dots as slashes, a relative one
+/// (`dots` leading dots) anchored at `from_file`'s directory and one level up per dot after the first; `None` when
+/// that climbs past the root or the path is empty.
+fn module_file_path(module: &str, dots: usize, from_file: &str) -> Option<String> {
+    let rel = module.replace('.', "/");
+    if dots == 0 {
+        return Some(rel).filter(|r| !r.is_empty());
+    }
+    let from = from_file.replace('\\', "/");
+    let mut dir: Vec<&str> = from.split('/').collect();
+    dir.pop();
+    for _ in 1..dots {
+        dir.pop()?;
+    }
+    if !rel.is_empty() {
+        dir.push(&rel);
+    }
+    Some(dir.join("/")).filter(|r| !r.is_empty())
 }

@@ -29,17 +29,7 @@ pub(crate) fn python_evidence_class(
             let b = python_evidence_class(b, from_file, ctx, read, depth, cls_is);
             python_agree(&[a, b])
         }
-        PythonEvidence::Type { name, class_level } => {
-            match python_class_named(name, from_file, ctx, PythonDefKind::Class) {
-                Some(cls) => PythonTypeAnswer::Class(cls),
-                None if !class_level
-                    && is_python_outside_module_name(name.split('.').next().unwrap_or(name), from_file, ctx) =>
-                {
-                    PythonTypeAnswer::Runtime
-                }
-                None => PythonTypeAnswer::Unknown,
-            }
-        }
+        PythonEvidence::Type { name, class_level } => type_answer(name, *class_level, from_file, ctx),
         PythonEvidence::Factory { callee, awaited } if callee == "cls" => match cls_is {
             Some(cls) if !awaited => PythonTypeAnswer::Class(cls.clone()),
             _ => PythonTypeAnswer::Unknown,
@@ -48,4 +38,17 @@ pub(crate) fn python_evidence_class(
             python_factory_type(callee, *awaited, from_file, ctx, read, depth)
         }
     }
+}
+
+/// A named type (fork name-matcher.ts:28565-28572): its project class, else `Runtime` for a type from outside the
+/// project unless named in a class body, else `Unknown`.
+fn type_answer(name: &str, class_level: bool, from_file: &str, ctx: &dyn ResolutionContext) -> PythonTypeAnswer {
+    if let Some(cls) = python_class_named(name, from_file, ctx, PythonDefKind::Class) {
+        return PythonTypeAnswer::Class(cls);
+    }
+    let head = name.split('.').next().unwrap_or(name);
+    if !class_level && is_python_outside_module_name(head, from_file, ctx) {
+        return PythonTypeAnswer::Runtime;
+    }
+    PythonTypeAnswer::Unknown
 }

@@ -4,10 +4,12 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 
-use super::{python_blank_string_contents, PythonDefStatement};
+use super::{
+    python_blank_string_contents, python_bracket_depth, python_indent, python_line_at, PythonDefStatement,
+    PYTHON_HEADER_END,
+};
 
-// The fork's patterns (name-matcher.ts:28137, :28160), JavaScript's ASCII `\w` as `[A-Za-z0-9_]`.
-static HEADER_END: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\)\s*(?:->[^:]*)?:\s*$").ok());
+/// Fork `^(?:async\s+)?(?:def|class)\s+(\w+)` (name-matcher.ts:28160), `\w` ASCII.
 static NESTED: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^(?:async\s+)?(?:def|class)\s+([A-Za-z0-9_]+)").ok());
 
@@ -18,58 +20,64 @@ static NESTED: LazyLock<Option<Regex>> =
 /// line is reported with its name as `nested`. Every other line gives its statements: strings blanked, split on
 /// `;`, trimmed, empty ones dropped.
 pub(crate) fn python_def_statements(lines: &[String], def_line: usize, upto: usize) -> (String, Vec<PythonDefStatement>) {
-    let mut header = String::new();
-    let mut ln = def_line;
-    while ln <= upto && ln <= lines.len() {
-        header.push(' ');
-        header.push_str(line_at(lines, ln).trim());
-        if HEADER_END.as_ref().is_some_and(|re| re.is_match(&header)) {
-            break;
-        }
-        ln += 1;
-    }
-    let indent = |l: &str| l.len() - l.trim_start().len();
+    let (header, header_end) = def_header(lines, def_line, upto);
     let mut body = Vec::new();
-    let mut depth = 0usize;
+    let mut depth = 0;
     let mut continued = false;
     let mut nested_indent: Option<usize> = None;
-    for k in ln + 1..upto {
-        let raw = line_at(lines, k);
+    for k in header_end + 1..upto {
+        let raw = python_line_at(lines, k);
         if raw.trim().is_empty() {
             continue;
         }
         let blanked = python_blank_string_contents(raw);
         let inside = depth > 0 || continued;
-        for c in blanked.chars() {
-            match c {
-                '(' | '[' | '{' => depth += 1,
-                ')' | ']' | '}' => depth = depth.saturating_sub(1),
-                _ => {}
-            }
-        }
+        depth = blanked.chars().fold(depth, |d, c| python_bracket_depth(c, d));
         continued = blanked.trim_end().ends_with('\\');
-        if inside {
+        if inside || in_nested(&mut nested_indent, python_indent(raw)) {
             continue;
-        }
-        if let Some(outer) = nested_indent {
-            if indent(raw) > outer {
-                continue;
-            }
-            nested_indent = None;
         }
         let text = blanked.trim();
-        if let Some(name) = NESTED.as_ref().and_then(|re| re.captures(text)).and_then(|c| c.get(1)) {
-            nested_indent = Some(indent(raw));
-            body.push(PythonDefStatement { line: k, statements: Vec::new(), nested: Some(name.as_str().to_string()) });
-            continue;
-        }
-        let statements = text.split(';').map(str::trim).filter(|t| !t.is_empty()).map(String::from).collect();
-        body.push(PythonDefStatement { line: k, statements, nested: None });
+        let nested = NESTED.as_ref().and_then(|re| re.captures(text)).and_then(|c| c.get(1));
+        let statement = match nested {
+            Some(name) => {
+                nested_indent = Some(python_indent(raw));
+                PythonDefStatement { line: k, statements: Vec::new(), nested: Some(name.as_str().to_string()) }
+            }
+            None => PythonDefStatement { line: k, statements: statements(text), nested: None },
+        };
+        body.push(statement);
     }
     (header, body)
 }
 
-/// The text of 1-based line `ln`, empty past the end (the fork's `lines[ln - 1] ?? ''`).
-fn line_at(lines: &[String], ln: usize) -> &str {
-    ln.checked_sub(1).and_then(|i| lines.get(i)).map_or("", String::as_str)
+/// The header text from `def_line` and the line it ends on (fork name-matcher.ts:28133-28138): each line trimmed
+/// after a space until the text ends `):` or `) -> T:`, or `upto` or the last line is passed.
+fn def_header(lines: &[String], def_line: usize, upto: usize) -> (String, usize) {
+    let mut header = String::new();
+    let mut ln = def_line;
+    while ln <= upto && ln <= lines.len() {
+        header.push(' ');
+        header.push_str(python_line_at(lines, ln).trim());
+        if PYTHON_HEADER_END.as_ref().is_some_and(|re| re.is_match(&header)) {
+            break;
+        }
+        ln += 1;
+    }
+    (header, ln)
+}
+
+/// Whether a line at `indent` lies inside the nested `def`/`class` begun at `nested_indent`; a line at or left of
+/// it ends that scope (fork name-matcher.ts:28155-28158).
+fn in_nested(nested_indent: &mut Option<usize>, indent: usize) -> bool {
+    if nested_indent.is_some_and(|outer| indent > outer) {
+        return true;
+    }
+    *nested_indent = None;
+    false
+}
+
+/// A line's statements: split on `;`, trimmed, empty ones dropped.
+fn statements(text: &str) -> Vec<String> {
+    text.split(';').map(str::trim).filter(|t| !t.is_empty()).map(String::from).collect()
 }

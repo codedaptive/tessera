@@ -4,16 +4,15 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 
-use super::{PythonEvidence, PYTHON_RUNTIME_TYPES};
+use super::{PythonEvidence, PYTHON_DOTTED_NAME, PYTHON_RUNTIME_TYPES};
 
-// The fork's patterns (name-matcher.ts:27913-27916, :27922), JavaScript's ASCII `\w` as `[A-Za-z0-9_]`.
+// The fork's patterns (name-matcher.ts:27913-27916).
 static OPTIONAL: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^(?:typing\.)?Optional\s*\[\s*(.+)\s*\]$").ok());
 static UNION_NONE: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^(?:typing\.)?Union\s*\[\s*([^,\]]+?)\s*,\s*None\s*\]$").ok());
 static OR_NONE: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^(.+?)\s*\|\s*None$").ok());
 static NONE_OR: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^None\s*\|\s*(.+)$").ok());
-static DOTTED_NAME: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[A-Za-z_][A-Za-z0-9_.]*$").ok());
 
 /// The type an annotation names (fork `pythonAnnotationEvidence`, name-matcher.ts:27910-27924): quotes and up to
 /// four layers of `Optional[T]`, `Union[T, None]`, `T | None` and `None | T` are peeled off; a head (before `[`,
@@ -39,7 +38,7 @@ pub(crate) fn python_annotation_evidence(raw: &str) -> Option<PythonEvidence> {
     if PYTHON_RUNTIME_TYPES.contains(&head) {
         return Some(PythonEvidence::Runtime);
     }
-    let dotted = DOTTED_NAME.as_ref().is_some_and(|re| re.is_match(&t));
+    let dotted = PYTHON_DOTTED_NAME.as_ref().is_some_and(|re| re.is_match(&t));
     if t.contains('[') || !dotted || head == "Any" {
         return None;
     }

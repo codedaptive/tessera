@@ -1,6 +1,6 @@
 //! The top-level shape of a Python expression.
 
-use super::PythonExprOpen;
+use super::{python_string_close, PythonExprOpen};
 
 /// The top-level shape of an expression and whether it is complete (fork `pythonExprScan`,
 /// name-matcher.ts:27936-27963). A string literal reads `S` (its `r`/`b`/`f`/`u` prefix, up to two letters, dropped)
@@ -17,38 +17,14 @@ pub(crate) fn python_expr_scan(raw: &str) -> (Option<String>, PythonExprOpen) {
     while i < chars.len() {
         let c = chars[i];
         if c == '"' || c == '\'' {
-            let close = if starts_with(&chars, i, &[c, c, c]) { 3 } else { 1 };
-            let quote = vec![c; close];
-            let mut j = i + close;
-            while j < chars.len() && !starts_with(&chars, j, &quote) {
-                j += if chars[j] == '\\' { 2 } else { 1 };
+            match string_literal(&chars, i, depth, &mut out) {
+                Ok(next) => i = next,
+                Err(open) => return (None, open),
             }
-            if j >= chars.len() {
-                let open = if close == 3 { PythonExprOpen::Continues } else { PythonExprOpen::Broken };
-                return (None, open);
-            }
-            if depth == 0 {
-                drop_string_prefix(&mut out);
-                out.push('S');
-            }
-            i = j + close;
             continue;
         }
-        if matches!(c, '(' | '[' | '{') {
-            if depth == 0 {
-                out.push(c);
-            }
-            depth += 1;
-        } else if matches!(c, ')' | ']' | '}') {
-            depth -= 1;
-            if depth < 0 {
-                return (None, PythonExprOpen::Broken);
-            }
-            if depth == 0 {
-                out.push(c);
-            }
-        } else if depth == 0 {
-            out.push(c);
+        if !shape_char(c, &mut depth, &mut out) {
+            return (None, PythonExprOpen::Broken);
         }
         i += 1;
     }
@@ -59,8 +35,38 @@ pub(crate) fn python_expr_scan(raw: &str) -> (Option<String>, PythonExprOpen) {
     (Some(shape), PythonExprOpen::Closed)
 }
 
-fn starts_with(chars: &[char], at: usize, prefix: &[char]) -> bool {
-    chars.get(at..at + prefix.len()) == Some(prefix)
+/// The string literal opened at `at` (fork name-matcher.ts:27941-27948): read as `S` at depth 0, its prefix letters
+/// dropped; the index after it, or why it never closes (`Continues` for a triple quote, `Broken` for a single one).
+fn string_literal(chars: &[char], at: usize, depth: i32, out: &mut String) -> Result<usize, PythonExprOpen> {
+    let (close, q) = python_string_close(chars, at);
+    if close >= chars.len() {
+        return Err(if q == 3 { PythonExprOpen::Continues } else { PythonExprOpen::Broken });
+    }
+    if depth == 0 {
+        drop_string_prefix(out);
+        out.push('S');
+    }
+    Ok(close + q)
+}
+
+/// One character outside strings (fork name-matcher.ts:27949-27958): a bracket moves the depth and is kept at depth
+/// 0, any other character is kept at depth 0. False for a closing bracket never opened.
+fn shape_char(c: char, depth: &mut i32, out: &mut String) -> bool {
+    let opens = matches!(c, '(' | '[' | '{');
+    let closes = matches!(c, ')' | ']' | '}');
+    if closes {
+        *depth -= 1;
+    }
+    if *depth < 0 {
+        return false;
+    }
+    if *depth == 0 {
+        out.push(c);
+    }
+    if opens {
+        *depth += 1;
+    }
+    true
 }
 
 /// The fork's `replace(/[rbfuRBFU]{1,2}$/, '')`: up to two trailing string-prefix letters dropped.

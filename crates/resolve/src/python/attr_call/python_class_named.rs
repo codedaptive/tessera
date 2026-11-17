@@ -1,9 +1,9 @@
 //! The project class (or function) a Python type name means in a file.
 
 use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::Node;
 
-use super::{python_module_class, PythonDefKind};
+use super::{python_def_node, python_module_class, python_unique, PythonDefKind};
 use crate::python::module_scope::python_import_keys;
 
 /// The project class `type_name` means in `from_file`, or with `PythonDefKind::Function` the module-level function
@@ -27,24 +27,9 @@ pub(crate) fn python_class_named(
     kind: PythonDefKind,
 ) -> Option<Node> {
     let segs: Vec<&str> = type_name.split('.').collect();
-    let class_name = segs[segs.len() - 1];
-    let middle = &segs[1..segs.len().saturating_sub(1).max(1)];
     let candidates: Vec<Option<Node>> = python_import_keys(segs[0], from_file, ctx)
         .iter()
-        .map(|key| {
-            let (source, exported) = key.split_once(':').unwrap_or((key, ""));
-            let namespace = exported == "*";
-            if segs.len() == 1 {
-                return (!namespace).then(|| python_module_class(source, exported, from_file, ctx, kind)).flatten();
-            }
-            let base = match (namespace, source.ends_with('.')) {
-                (true, _) => source.to_string(),
-                (false, true) => format!("{source}{exported}"),
-                (false, false) => format!("{source}.{exported}"),
-            };
-            let module = [vec![base.as_str()], middle.to_vec()].concat().join(".");
-            python_module_class(&module, class_name, from_file, ctx, kind)
-        })
+        .map(|key| import_candidate(key, &segs, from_file, ctx, kind))
         .collect();
     if let Some(first) = candidates.first() {
         // Every binding of the name must agree on one class.
@@ -54,16 +39,30 @@ pub(crate) fn python_class_named(
     if segs.len() > 1 {
         return None;
     }
-    let node_kind = match kind {
-        PythonDefKind::Class => NodeKind::Class,
-        PythonDefKind::Function => NodeKind::Function,
+    let local = ctx.get_nodes_by_name(type_name).into_iter();
+    python_unique(local.filter(|n| python_def_node(n, kind) && n.file_path == from_file))
+}
+
+/// The node one import key gives the name `segs` (fork name-matcher.ts:28394-28408): a bare name is `exported` in
+/// the from-import's module (nothing for a namespace import); a dotted one is its last segment in the module the
+/// import names (`m`, or `m.X` / `m` + `X` for a from-import) followed by the middle segments.
+fn import_candidate(
+    key: &str,
+    segs: &[&str],
+    from_file: &str,
+    ctx: &dyn ResolutionContext,
+    kind: PythonDefKind,
+) -> Option<Node> {
+    let (source, exported) = key.split_once(':').unwrap_or((key, ""));
+    let namespace = exported == "*";
+    if segs.len() == 1 {
+        return (!namespace).then(|| python_module_class(source, exported, from_file, ctx, kind)).flatten();
+    }
+    let base = match (namespace, source.ends_with('.')) {
+        (true, _) => source.to_string(),
+        (false, true) => format!("{source}{exported}"),
+        (false, false) => format!("{source}.{exported}"),
     };
-    let mut local = ctx.get_nodes_by_name(type_name).into_iter().filter(|n| {
-        n.kind == node_kind
-            && n.language == Language::Python
-            && n.file_path == from_file
-            && (kind == PythonDefKind::Class || n.qualified_name == n.name)
-    });
-    let hit = local.next()?;
-    local.next().is_none().then_some(hit)
+    let module = [&[base.as_str()], &segs[1..segs.len() - 1]].concat().join(".");
+    python_module_class(&module, segs[segs.len() - 1], from_file, ctx, kind)
 }

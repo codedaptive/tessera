@@ -1,15 +1,10 @@
 //! The bases a Python class's own `class` line names.
 
-use std::sync::LazyLock;
-
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
-use super::python_lines;
-
-/// Fork `^[A-Za-z_][\w.]*$` (name-matcher.ts:28454), `\w` ASCII.
-static DOTTED_NAME: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[A-Za-z_][A-Za-z0-9_.]*$").ok());
+use super::{python_lines, PYTHON_DOTTED_NAME};
 
 /// The bases `cls`'s own `class` line names, as written (`Base`, `models.Model`) (fork `pythonClassBaseNames`,
 /// name-matcher.ts:28446-28455). The header is the class's first five lines (`python_lines`) joined by spaces; the
@@ -30,7 +25,7 @@ pub(crate) fn python_class_base_names(cls: &Node, ctx: &dyn ResolutionContext) -
     bases
         .split(',')
         .map(str::trim)
-        .filter(|b| *b != "object" && DOTTED_NAME.as_ref().is_some_and(|re| re.is_match(b)))
+        .filter(|b| *b != "object" && PYTHON_DOTTED_NAME.as_ref().is_some_and(|re| re.is_match(b)))
         .map(String::from)
         .collect()
 }
