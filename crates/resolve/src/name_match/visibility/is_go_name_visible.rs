@@ -16,7 +16,7 @@ fn is_exported(name: &str) -> bool {
 /// `src/resolution/name-matcher.ts:13672`) and a dotted reference pass (`:4142`), as do two files whose `package`
 /// clauses match or are unknown (`:4143-4145`). Two packages in one directory (`a` and `a_test`) see each other's
 /// exported names only through the reference file's dot import of that directory (`:4146`).
-pub(super) fn is_go_name_visible(
+pub(crate) fn is_go_name_visible(
     candidate: &Node,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

@@ -17,6 +17,7 @@ mod private_is_file_local;
 mod rust_memo_is_visible_target;
 #[cfg(test)]
 mod rust_memo_is_visible_target_tests;
+pub(crate) use is_go_name_visible::is_go_name_visible;
 pub(crate) use is_lexically_reachable::is_lexically_reachable;
 pub(crate) use is_visible_across_files::is_visible_across_files;
 #[cfg(test)]

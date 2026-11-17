@@ -116,6 +116,34 @@ fn lexical_reach_keeps_c_nested_function_from_outside() {
     );
 }
 
+/// Fork name-matcher.ts:14667-14670 and :4141 drop an unexported Go name in another directory before ranking.
+#[test]
+fn zut_go_unexported_foreign_node_yields_to_same_package_node() {
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_file("mux.go", "package chi\n\nfunc route() { var n node; _ = n }\n");
+    ctx.add_file("tree.go", "package chi\n\ntype node struct{}\n");
+    ctx.add_file("_examples/custom-handler/main.go", "package main\n\ntype node struct{}\n");
+    ctx.add_node(node(
+        "foreign", NodeKind::Struct, "node", "main::node", "_examples/custom-handler/main.go", Language::Go, 3,
+    ));
+    ctx.add_node(node("own", NodeKind::Struct, "node", "chi::node", "tree.go", Language::Go, 3));
+    let r = uref("caller", "node", EdgeKind::References.into(), "mux.go", Language::Go, 3);
+    assert_eq!(
+        match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id),
+        Some("own".into())
+    );
+}
+
+/// Fork name-matcher.ts:14667-14670 and :4141 keep an exported Go name from another directory.
+#[test]
+fn zut_go_exported_foreign_node_remains_visible() {
+    let r = uref("caller", "Node", EdgeKind::References.into(), "mux.go", Language::Go, 3);
+    let foreign = node(
+        "foreign", NodeKind::Struct, "Node", "main::Node", "_examples/custom-handler/main.go", Language::Go, 3,
+    );
+    assert_eq!(target(&r, vec![foreign]).map(|(id, _)| id), Some("foreign".into()));
+}
+
 #[test]
 fn a_lone_candidate_resolves_at_point_nine() {
     let got = target(
