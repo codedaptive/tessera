@@ -3,6 +3,7 @@
 
 use super::match_fuzzy::match_fuzzy;
 use ::resolve_base::context::MemoryContext;
+use crate::driver::go::GoMemo;
 use crate::rust::RustMemo;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
@@ -42,7 +43,7 @@ fn call(name: &str, file: &str, line: u32, language: Language) -> UnresolvedRef 
 }
 
 fn target(r: &UnresolvedRef, ctx: &MemoryContext) -> Option<String> {
-    match_fuzzy(r, ctx, &RustMemo::default()).map(|m| m.target_node_id)
+    match_fuzzy(r, ctx, &RustMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 /// fuzzy-lexical-reach.test.ts: `build.ts` nests a `resolve` closure in `build`; `PluginContainer` has a method.
@@ -134,6 +135,7 @@ fn resolves_a_lone_reachable_method_as_before() {
         &call("resolve", "vite.config.js", 3, Language::Typescript),
         &ctx,
         &RustMemo::default(),
+        &GoMemo::default(),
     );
     assert_eq!(
         got.as_ref().map(|m| m.target_node_id.as_str()),
@@ -170,7 +172,7 @@ fn another_language_is_taken_only_when_the_own_has_none_and_then_at_0_3() {
         target(&r, &context_of(vec![swift.clone(), objc.clone()])).as_deref(),
         Some("s")
     );
-    let got = match_fuzzy(&r, &context_of(vec![objc]), &RustMemo::default());
+    let got = match_fuzzy(&r, &context_of(vec![objc]), &RustMemo::default(), &GoMemo::default());
     assert_eq!(
         got.map(|m| (m.target_node_id, m.confidence)),
         Some(("o".into(), 0.3))

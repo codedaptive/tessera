@@ -1,6 +1,7 @@
 //! `match_fuzzy`: the last resort, one callable by the name alone.
 
 use ::resolve_base::context::ResolutionContext;
+use crate::driver::go::GoMemo;
 use crate::name_match::method_call::rust_std_method_name;
 use crate::name_match::visibility::is_lexically_reachable;
 use crate::name_match::visibility::is_visible_across_files;
@@ -61,6 +62,7 @@ pub(crate) fn match_fuzzy(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     rust: &RustMemo,
+    go: &GoMemo,
 ) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
@@ -81,7 +83,7 @@ pub(crate) fn match_fuzzy(
     let (Some(only), None) = (pool.next(), pool.next()) else {
         return None;
     };
-    if !is_visible_across_files(only, r, ctx) || !is_lexically_reachable(only, r, ctx) {
+    if !is_visible_across_files(only, r, ctx, go) || !is_lexically_reachable(only, r, ctx) {
         return None;
     }
     let confidence = if only.language == r.language {

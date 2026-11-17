@@ -1,4 +1,4 @@
-//! `is_visible_across_files`: visibility for callers without a resolver's Rust and Go memos.
+//! `is_visible_across_files`: visibility for callers that hold a Go memo but no Rust memo.
 
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
 use ::resolve_base::context::ResolutionContext;
@@ -8,12 +8,13 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// Rejects a name match's settled target rather than promoting another candidate (fork `isVisibleAcrossFiles`).
-/// The driver's `RustMemo::is_visible_target` supplies typed-receiver evidence and its Go package memo; fuzzy
-/// callers use this signature, with empty memos that read Go package clauses afresh on each call.
+/// The caller passes its Go memo, so a file's package clause is read once per resolver (fork
+/// name-matcher.ts:26365-26368). The Rust memo is still empty here, so typed-receiver marks are not read.
 pub(crate) fn is_visible_across_files(
     candidate: &Node,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    go: &GoMemo,
 ) -> bool {
-    is_visible_target_with_rust(candidate, r, ctx, &RustMemo::default(), &GoMemo::default())
+    is_visible_target_with_rust(candidate, r, ctx, &RustMemo::default(), go)
 }
