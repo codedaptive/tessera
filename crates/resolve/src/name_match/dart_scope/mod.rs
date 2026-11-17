@@ -29,6 +29,7 @@ mod is_plain_dart_call;
 mod is_receiver_less_dart_call;
 mod library;
 mod local_scope;
+mod members;
 mod nearest_dart_members;
 mod prefer_own_dart_library;
 pub(crate) use dart_exact_name_filter::dart_exact_name_filter;

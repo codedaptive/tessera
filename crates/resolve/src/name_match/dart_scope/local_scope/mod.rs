@@ -25,6 +25,7 @@ mod index_at;
 mod innermost;
 mod is_call_arguments;
 mod is_constructor_head;
+mod is_dart_locally_bound;
 mod is_declaration_type;
 mod is_ident_start;
 mod is_js_space;
@@ -52,6 +53,7 @@ mod trim_space;
 mod type_arguments_end;
 pub(super) use dart_file_scopes::DartFileScopes;
 pub(crate) use gate_dart_local::gate_dart_local;
+pub(super) use is_dart_locally_bound::is_dart_locally_bound;
 pub(in crate::name_match::dart_scope) use is_word_char::is_word_char;
 #[cfg(test)]
 mod bind_locals_tests;
@@ -139,3 +141,5 @@ mod token_before_tests;
 mod trim_space_tests;
 #[cfg(test)]
 mod type_arguments_end_tests;
+#[cfg(test)]
+mod is_dart_locally_bound_tests;
