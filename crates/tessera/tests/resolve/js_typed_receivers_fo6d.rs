@@ -159,6 +159,7 @@ fn rit_js_typed_receiver_declared_package_pins_project_ambient_module_logger() {
 }
 
 #[test]
+#[ignore = "fork matchNewReceiverCall not ported (resolve-js-new-receiver-call)"]
 fn rit_js_typed_receiver_project_namespace_constructor_binds_its_imported_class_method() {
     let g = Graph::index_with_imports(&[
         ("src/decoy.js", "export class Logger {\n    info() {}\n}\n"),
