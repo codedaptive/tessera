@@ -4,7 +4,8 @@ use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
-use super::{python_lines, PYTHON_DOTTED_NAME};
+use super::python_lines;
+use super::text::PYTHON_DOTTED_NAME;
 
 /// The bases `cls`'s own `class` line names, as written (`Base`, `models.Model`) (fork `pythonClassBaseNames`,
 /// name-matcher.ts:28446-28455). The header is the class's first five lines (`python_lines`) joined by spaces; the

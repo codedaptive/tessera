@@ -7,9 +7,10 @@ use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
+use super::text::python_line_at;
 use super::{
-    python_annotation_evidence, python_class_named, python_factory_returns, python_find_method, python_line_at,
-    python_lines, PythonDefKind, PythonEvidence, PythonTypeAnswer,
+    python_annotation_evidence, python_class_named, python_factory_returns, python_find_method, python_lines,
+    PythonDefKind, PythonEvidence, PythonTypeAnswer,
 };
 
 /// The factory depth past which nothing is read: a factory returning a factory's result is followed three deep.

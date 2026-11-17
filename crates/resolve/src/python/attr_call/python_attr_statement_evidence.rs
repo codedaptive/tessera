@@ -1,8 +1,8 @@
 //! The evidence one Python attribute statement gives.
 
+use super::text::{python_bound_in_def, python_joined_value, PYTHON_IDENTIFIER};
 use super::{
-    python_annotation_evidence, python_bound_in_def, python_joined_value, python_value_callees, python_value_evidence,
-    PythonEvidence, PythonMethodScope, PYTHON_IDENTIFIER,
+    python_annotation_evidence, python_value_callees, python_value_evidence, PythonEvidence, PythonMethodScope,
 };
 
 /// The evidence of the attribute statement on 1-based line `at` and the last line it used (fork

@@ -7,9 +7,10 @@ use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Node, NodeKind};
 
+use super::text::{python_blank_string_contents, python_bound_in_def, python_joined_value, python_line_at};
 use super::{
-    python_agree, python_blank_string_contents, python_bound_in_def, python_evidence_class, python_joined_value,
-    python_line_at, python_value_callees, python_value_evidence, PythonEvidence, PythonTypeAnswer,
+    python_agree, python_evidence_class, python_value_callees, python_value_evidence, PythonEvidence,
+    PythonTypeAnswer,
 };
 
 // The fork's patterns (name-matcher.ts:28654-28667), JavaScript's ASCII `\b` as `(?-u:\b)`.

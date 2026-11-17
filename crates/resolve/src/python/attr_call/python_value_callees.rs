@@ -1,6 +1,6 @@
 //! The names a Python value calls as a whole expression.
 
-use super::{python_conditional_arms, python_expr_shape, PYTHON_AWAIT_PREFIX, PYTHON_WHOLE_CALL};
+use super::text::{python_conditional_arms, python_expr_shape, PYTHON_AWAIT_PREFIX, PYTHON_WHOLE_CALL};
 
 /// The callees `value` calls as the whole expression or as a top-level conditional arm, in order (fork
 /// `pythonValueCallees`, name-matcher.ts:28060-28066): `await make()` gives `make`, `A() if t else pkg.make()`

@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 
-use super::{python_indent, python_line_at, python_method_signature, PythonMethodScope};
+use super::text::{python_indent, python_line_at};
+use super::{python_method_signature, PythonMethodScope};
 
 /// Fork `^(?:async\s+)?def\s` (name-matcher.ts:28291, :28303).
 static DEF: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^(?:async\s+)?def\s").ok());

@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 
-use super::{PythonEvidence, PYTHON_DOTTED_NAME, PYTHON_RUNTIME_TYPES};
+use super::text::PYTHON_DOTTED_NAME;
+use super::{PythonEvidence, PYTHON_RUNTIME_TYPES};
 
 // The fork's patterns (name-matcher.ts:27913-27916).
 static OPTIONAL: LazyLock<Option<Regex>> =

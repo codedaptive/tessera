@@ -4,10 +4,10 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 
-use super::{
-    python_annotation_evidence, python_conditional_arms, python_expr_shape, PythonEvidence, PYTHON_AWAIT_PREFIX,
-    PYTHON_IDENTIFIER, PYTHON_RUNTIME_TYPES, PYTHON_WHOLE_CALL,
+use super::text::{
+    python_conditional_arms, python_expr_shape, PYTHON_AWAIT_PREFIX, PYTHON_IDENTIFIER, PYTHON_WHOLE_CALL,
 };
+use super::{python_annotation_evidence, PythonEvidence, PYTHON_RUNTIME_TYPES};
 
 /// Fork `^(?:S(?: S)*|-?\d[\w.]*|True|False|\[\]|\{\}|\(\))$` (name-matcher.ts:28016), `\w` and `\d` ASCII.
 static LITERAL: LazyLock<Option<Regex>> =
