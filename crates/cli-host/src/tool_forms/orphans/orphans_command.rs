@@ -2,9 +2,9 @@
 //! orphans/extension.ts:37-67).
 
 use super::super::open_tool_form_project::open_tool_form_project;
+use super::super::write_tool_form_result::write_tool_form_result;
 use super::orphans_handler_args::orphans_handler_args;
 use super::parse_orphans_cli_args::parse_orphans_cli_args;
-use super::write_orphans_result::write_orphans_result;
 use ::cli_support::Glyphs;
 use ::repo_state::GitVcs;
 use ::shared::git::resolve_path;
@@ -35,7 +35,9 @@ pub fn orphans_command(
     // base reaches `handle_orphans`, which answers its MCP guidance, and a missing index is reported first.
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     match open_tool_form_project(&GitVcs::default(), &start) {
-        Ok(project) => write_orphans_result(&handle_orphans(&project, &orphans_handler_args(&parsed), None), out, err),
+        Ok(project) => {
+            write_tool_form_result(&handle_orphans(&project, &orphans_handler_args(&parsed), None), out, err)
+        }
         Err(line) => {
             let _ = writeln!(err, "{line}");
             1
