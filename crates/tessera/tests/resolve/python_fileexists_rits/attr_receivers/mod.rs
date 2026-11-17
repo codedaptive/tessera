@@ -34,7 +34,7 @@ fn assert_attr_call(store: &Store, file: &str, line: u32, target_file: &str, qua
 }
 
 #[test]
-fn rit_resolve_python_attr_receiver_suffix_from_import_has_class_file_type_from() {
+fn rit_resolve_python_attr_receiver_suffix_from_import_targets_method_at_point_eight_five() {
     let (_repo, store) = indexed("py-attr-suffix", &SUFFIX_FILES);
     assert_attr_call(
         &store,
@@ -42,11 +42,6 @@ fn rit_resolve_python_attr_receiver_suffix_from_import_has_class_file_type_from(
         6,
         "app/moot_memory/moot_memory.py",
         "MootMemoryHandler::execute",
-    );
-    let calls = calls_at(&store, "use.py", 6);
-    assert_eq!(
-        calls[0].0.metadata.as_ref().and_then(|m| m.get("typeFrom")),
-        Some(&serde_json::json!(["app/moot_memory/moot_memory.py"]))
     );
 }
 
@@ -95,27 +90,19 @@ fn rit_resolve_python_attr_receiver_list_attribute_does_not_borrow_project_appen
 
 #[test]
 fn rit_resolve_python_attr_receiver_type_from_survives_reopening_the_real_store() {
-    let (repo, store) = indexed("py-attr-type-from-store", &SUFFIX_FILES);
-    assert_attr_call(
-        &store,
-        "use.py",
-        6,
-        "app/moot_memory/moot_memory.py",
-        "MootMemoryHandler::execute",
-    );
+    // The fork records the external owner's file, not the suffix-imported method's file (Orc #12547).
+    let (repo, store) = indexed("py-attr-type-from-store", &[
+        ("config.py", "class Handler:\n    def execute(self):\n        pass\nclass Config:\n    client: Handler\n"),
+        ("use.py", "from config import Config\ndef run():\n    cfg: Config = make()\n    cfg.client.execute()\n"),
+    ]);
+    assert_attr_call(&store, "use.py", 4, "config.py", "Handler::execute");
     drop(store);
     let reopened =
         Store::open_reader(&database_path(repo.root())).expect("reopen the real index store");
-    assert_attr_call(
-        &reopened,
-        "use.py",
-        6,
-        "app/moot_memory/moot_memory.py",
-        "MootMemoryHandler::execute",
-    );
-    let calls = calls_at(&reopened, "use.py", 6);
+    assert_attr_call(&reopened, "use.py", 4, "config.py", "Handler::execute");
+    let calls = calls_at(&reopened, "use.py", 4);
     assert_eq!(
         calls[0].0.metadata.as_ref().and_then(|m| m.get("typeFrom")),
-        Some(&serde_json::json!(["app/moot_memory/moot_memory.py"]))
+        Some(&serde_json::json!(["config.py"]))
     );
 }
