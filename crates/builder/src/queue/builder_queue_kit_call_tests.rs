@@ -1,5 +1,5 @@
-//! Tests of `kit_call`: the unit case at the top level; the case that needs a second connection holding a
-//! transaction in `mod integration`.
+//! Tests of `kit_call`: the unit case at the top level; the case that needs the queue's connection held inside a
+//! transaction (one connection, shared with the queue's Kit) in `mod integration`.
 
 use queuekit::QueueError;
 
