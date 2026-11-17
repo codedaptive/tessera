@@ -3,6 +3,7 @@ use ::cli_support::ASCII_GLYPHS;
 use ::shared::test_repo::TempDir;
 use ::shared::test_repo::init_repo;
 use ::shared::PROGRAM_NAME;
+use ::shared::UNATTENDED_PROGRAM_NAME;
 use ::watcher::WatchProbe;
 use ::index::sync_hook_installed_in;
 use ::index::DEFAULT_SYNC_HOOKS;
@@ -144,7 +145,7 @@ mod integration {
         let hook = root.join(".git").join("hooks").join("post-commit");
         let user = "#!/usr/bin/env python3\nprint('user')\n";
         std::fs::write(&hook, user).unwrap();
-        assert_eq!(offer_text(&root, true, ""), format!("{}|\n*  Installed git post-merge, post-checkout hooks — the index refreshes in the background after each.\n|\n•  Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n|\n!  Left your post-commit hook unchanged — it is not a shell script. Add `{PROGRAM_NAME} sync {}` to it to refresh the index there too.\n", watch_notice(), root.display()));
+        assert_eq!(offer_text(&root, true, ""), format!("{}|\n*  Installed git post-merge, post-checkout hooks — the index refreshes in the background after each.\n|\n•  Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n|\n!  Left your post-commit hook unchanged — it is not a shell script. Add `{UNATTENDED_PROGRAM_NAME} sync {}` to it to refresh the index there too.\n", watch_notice(), root.display()));
         assert_eq!(std::fs::read_to_string(&hook).unwrap(), user);
     }
 }

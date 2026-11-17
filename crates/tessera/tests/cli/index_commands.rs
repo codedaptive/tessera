@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use ::shared::PROGRAM_NAME;
+use ::shared::UNATTENDED_PROGRAM_NAME;
 use ::store::location::database_path;
 use ::store::Store;
 
@@ -254,11 +255,11 @@ fn rit_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_only_it
         assert!(text.contains("Installed git post-commit, post-merge, post-checkout hooks"), "{text}");
         assert_eq!(text.contains("Already initialized"), already_initialized);
         let installed = std::fs::read_to_string(&hook).unwrap();
-        assert!(installed.contains("# user hook")); assert!(installed.contains(&format!("{PROGRAM_NAME} sync")));
+        assert!(installed.contains("# user hook")); assert!(installed.contains(&format!("{UNATTENDED_PROGRAM_NAME} sync")));
         let removed = p.run(&["uninit", "--force"]); assert_eq!(removed.0, 0, "{}", removed.1);
         assert!(removed.1.contains("Removed git post-commit, post-merge, post-checkout sync hooks"));
         let remaining = std::fs::read_to_string(&hook).unwrap();
-        assert!(remaining.contains("# user hook")); assert!(!remaining.contains(&format!("{PROGRAM_NAME} sync")));
+        assert!(remaining.contains("# user hook")); assert!(!remaining.contains(&format!("{UNATTENDED_PROGRAM_NAME} sync")));
     }
 }
 
