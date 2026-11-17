@@ -1,4 +1,4 @@
-//! FO-6e-1 handback:58-64 and S-172 rework:94-103, through real extraction/index/store.
+//! FO-6e-1 handback:58-64 and S-172 rework:94-103, and a call through a class attribute (`self.h.execute`), through real extraction/index/store.
 
 use super::{assert_call, assert_method, assert_unresolved, calls_at, indexed, node};
 

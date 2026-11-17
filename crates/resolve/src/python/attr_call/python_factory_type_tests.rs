@@ -18,7 +18,7 @@ mod integration {
         (ctx, c)
     }
 
-    // Fork name-matcher.ts:28587-28683.
+    // Fork name-matcher.ts:28587-28682.
     #[test]
     fn zit_factory_return_annotation_and_optional_annotation() {
         for annotation in ["() -> C", "() -> Optional[C]"] {

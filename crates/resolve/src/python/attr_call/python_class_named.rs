@@ -18,8 +18,8 @@ use crate::python::module_scope::python_import_keys;
 /// Tessera has no import mappings: the imports are the keys `module_scope::python_import_keys` reads for the first
 /// segment (`source:exported` for a from-import, `module:*` for a namespace import), in place of the fork's
 /// `context.getImportMappings`. So an import binds the local name Python gives it: `import pkg.models` binds `pkg`
-/// (the fork's mapping names it `models`), and an import inside a function counts (the fork's mappings read only
-/// module-level `import` lines). No memo.
+/// (the fork's mapping names it `models`; `pythonImportsInScope`, import-resolver.ts:3649-3680). An import inside a
+/// function counts, as the fork's mappings include it (name-matcher.ts:28209-28212). No memo.
 pub(crate) fn python_class_named(
     type_name: &str,
     from_file: &str,

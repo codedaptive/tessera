@@ -5,7 +5,7 @@ use ::shared::{Language, NodeKind};
 
 mod integration {
     use super::*;
-    // Fork name-matcher.ts:28430-28444.
+    // Fork name-matcher.ts:28430-28443.
     #[test]
     fn zit_class_bases_keep_unresolved_slots() {
         let mut ctx = MemoryContext::default();

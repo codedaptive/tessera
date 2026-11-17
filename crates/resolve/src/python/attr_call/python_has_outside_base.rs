@@ -20,7 +20,7 @@ static ATTRLESS_BASE: LazyLock<Option<Regex>> = LazyLock::new(|| {
 
 /// Whether `cls`'s own `class` line (`python_class_base_names`) names a base from outside the project
 /// (`is_python_outside_module_name` of its first segment) whose last segment is no attribute-less base (fork
-/// `pythonHasOutsideBase`, name-matcher.ts:28754-28759).
+/// `pythonHasOutsideBase`, name-matcher.ts:28755-28759).
 pub(crate) fn python_has_outside_base(cls: &Node, ctx: &dyn ResolutionContext) -> bool {
     python_class_base_names(cls, ctx)
         .iter()

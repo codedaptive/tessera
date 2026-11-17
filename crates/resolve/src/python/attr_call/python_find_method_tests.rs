@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 mod integration {
     use super::*;
-    // Fork name-matcher.ts:28477-28498.
+    // Fork name-matcher.ts:28477-28499.
     #[test]
     fn zit_find_method_own_precedes_inherited_and_records_reads() {
         let mut ctx = MemoryContext::default();

@@ -17,7 +17,7 @@ mod integration {
         PythonEvidence::Type { name: name.into(), class_level }
     }
 
-    // Fork name-matcher.ts:28248-28337.
+    // Fork name-matcher.ts:28248-28338.
     #[test]
     fn zit_attr_statements_class_level_self_cls_and_annotations() {
         let (ctx, c) = owner("class Owner:\n    item = Client()\n    def f(self):\n        self.item: Client\n        cls.item = Client()\n");
