@@ -9,7 +9,8 @@ use ::shared::Language;
 
 /// The file a relative specifier names: each suffix of the language in order, then the path as written (it may carry
 /// its extension), then the source an emitted extension stands for. `require('..')` up to the project root is its
-/// `index.js`, so at the root only the `/index.*` suffixes apply.
+/// `index.js`, so at the root only the `/index.*` suffixes apply. Under `StoreContext` "the file" may be a directory,
+/// as in the fork.
 pub fn resolve_relative_import(
     import_path: &str,
     from_file: &str,

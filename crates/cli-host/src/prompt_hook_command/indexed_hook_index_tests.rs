@@ -1,4 +1,4 @@
-// `IndexedHookIndex` is the tools lane's symbol lookup and explore over the store, so its tests run them for real
+// `IndexedHookIndex` is the tools lane's symbol lookup, segment matching and explore over the store, so its tests run them for real
 // on an index in a temp folder (S-155: rit_).
 mod integration {
     use super::super::hook_index::HookIndex;
@@ -10,7 +10,8 @@ mod integration {
     use std::process::{Child, Command};
     use std::time::Duration;
     use store::location::database_path;
-    use tool_support::project::IndexedProject;
+    use shared::NodeKind;
+    use tool_support::project::{IndexedProject, SegmentMatch};
 
     /// The fork's hook fixture (`frontload-hook.test.ts` :421): `submitOrder` reaches `transition`.
     const ORDERS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return this.transition('submitted'); }\n  transition(state: string) { return state.length > 0; }\n}\n";
@@ -99,6 +100,20 @@ mod integration {
         assert!(index.has_symbol("OrderStateMachine"));
         assert!(index.has_symbol("submitOrder"));
         assert!(!index.has_symbol("MissingService"));
+        index.close();
+    }
+
+    #[test]
+    fn rit_segment_matches_name_the_class_for_its_words_and_nothing_for_unrelated_words() {
+        let tmp = TempDir::new("hook-index-segments");
+        let index = Box::new(opened(&tmp.path));
+        let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let matches = index.segment_matches(&words(&["state", "machine"]));
+        // ORDERS opens with a blank line, so the class is declared on line 2.
+        let expected =
+            SegmentMatch { name: "OrderStateMachine".into(), kind: NodeKind::Class, file_path: "orders.ts".into(), start_line: 2 };
+        assert!(matches.contains(&expected), "{matches:?}");
+        assert_eq!(index.segment_matches(&words(&["inventory", "warehouse"])), vec![]);
         index.close();
     }
 

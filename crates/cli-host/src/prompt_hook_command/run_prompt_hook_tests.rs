@@ -8,6 +8,7 @@ use std::cell::{Cell, RefCell};
 use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use ::tool_support::project::SegmentMatch;
 
 struct Probes { initialized: Vec<PathBuf>, subs: Vec<PathBuf>, asked: RefCell<Vec<PathBuf>> }
 impl FrontloadProbes for Probes {
@@ -16,7 +17,7 @@ impl FrontloadProbes for Probes {
     fn find_indexed_subproject_roots(&self, _: &Path) -> Vec<PathBuf> { self.subs.clone() }
 }
 #[derive(Default)]
-struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, heal_result: Cell<bool>, events: RefCell<Vec<&'static str>> }
+struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, heal_result: Cell<bool>, events: RefCell<Vec<&'static str>>, matches: RefCell<Vec<SegmentMatch>>, segment_words: RefCell<Vec<Vec<String>>> }
 struct Engine { state: Rc<State>, open: bool, verified: bool, error: bool, text: String }
 struct Index { state: Rc<State>, verified: bool, error: bool, text: String }
 impl HookEngine for Engine {
@@ -37,6 +38,12 @@ impl HookIndex for Index {
         HookAnswer { is_error: self.error, text: self.text.clone() }
     }
     fn heal_segment_vocab(&self) -> bool { self.state.events.borrow_mut().push("heal"); self.state.heal_result.get() }
+    fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
+        self.state.segment_words.borrow_mut().push(words.to_vec());
+        self.state.matches.borrow().iter().map(|m| SegmentMatch {
+            name: m.name.clone(), kind: m.kind, file_path: m.file_path.clone(), start_line: m.start_line,
+        }).collect()
+    }
     fn close(self: Box<Self>) { self.state.events.borrow_mut().push("close"); self.state.closes.set(self.state.closes.get() + 1); }
 }
 fn setup() -> (Probes, Engine) {
@@ -269,4 +276,15 @@ fn zut_payload_cwd_absent_relative_and_absolute_set_where_the_plan_starts() {
         run(raw, &p, &e, &no_env);
         assert_eq!(p.asked.borrow().first(), Some(&PathBuf::from(start)), "{raw}");
     }
+}
+
+#[test]
+fn zut_segment_medium_empty_matches_use_stripped_prose_words_and_close() {
+    let (p, e) = setup();
+    e.state.heal_result.set(true);
+    assert_eq!(run(r#"{"prompt":"<system-reminder>secret inventory</system-reminder>state machine"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
+    assert_eq!(*e.state.segment_words.borrow(), vec![vec!["state".to_string(), "machine".to_string()]]);
+    assert!(e.state.queries.borrow().is_empty());
+    assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+    assert_eq!(e.state.closes.get(), 1);
 }

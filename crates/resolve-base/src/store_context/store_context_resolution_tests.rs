@@ -82,26 +82,26 @@ fn project() -> TempStore {
     t
 }
 
-#[test]
-fn file_reads_come_from_the_root_on_disk() {
-    let t = project();
-    let ctx = StoreContext::new(&t.store, t.root());
-    assert_eq!(ctx.read_file("tsconfig.json").as_deref(), Some("{}\n"));
-    assert_eq!(ctx.read_file("missing.json"), None);
-    assert!(ctx.file_exists("src/a.ts"));
-    assert!(ctx.file_exists("node_modules/lib/package.json"));
-    assert!(!ctx.file_exists("src"), "a directory is not a file");
-    assert!(ctx.is_directory(""));
-    assert!(ctx.is_directory("node_modules/lib"));
-    assert!(!ctx.is_directory("src/a.ts"));
-    assert_eq!(ctx.list_directories(""), ["node_modules", "src"]);
-    assert_eq!(ctx.list_directories("node_modules"), ["lib"]);
-    assert!(ctx.list_directories("src").is_empty());
-    assert!(ctx.list_directories("nowhere").is_empty());
-}
-
 mod integration {
     use super::*;
+
+    #[test]
+    fn zit_file_reads_come_from_the_root_on_disk() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert_eq!(ctx.read_file("tsconfig.json").as_deref(), Some("{}\n"));
+        assert_eq!(ctx.read_file("missing.json"), None);
+        assert!(ctx.file_exists("src/a.ts"));
+        assert!(ctx.file_exists("node_modules/lib/package.json"));
+        assert!(ctx.file_exists("src"), "a directory counts as an existing entry");
+        assert!(ctx.is_directory(""));
+        assert!(ctx.is_directory("node_modules/lib"));
+        assert!(!ctx.is_directory("src/a.ts"));
+        assert_eq!(ctx.list_directories(""), ["node_modules", "src"]);
+        assert_eq!(ctx.list_directories("node_modules"), ["lib"]);
+        assert!(ctx.list_directories("src").is_empty());
+        assert!(ctx.list_directories("nowhere").is_empty());
+    }
 
     #[test]
     fn zit_lexical_root_rejects_existing_parent_file() {
@@ -141,11 +141,65 @@ mod integration {
     }
 
     #[test]
-    fn zit_lexical_root_directory_is_not_a_file() {
+    fn zit_file_exists_directory_within_root_but_not_outside() {
         let t = TempStore::new("lexical-directory");
         std::fs::create_dir(t.root().join("src")).unwrap();
+        std::fs::create_dir(t.root().parent().unwrap().join("outside")).unwrap();
         let ctx = StoreContext::new(&t.store, t.root());
-        assert!(!ctx.file_exists("src"));
+        assert!(ctx.file_exists("src"));
+        assert!(!ctx.file_exists("../outside"));
+    }
+
+    fn indexed_only(path: &str) -> TempStore {
+        let t = TempStore::new("indexed-only");
+        t.store.write_batch(&StoreBatch {
+            files: &[record(path)],
+            ..StoreBatch::default()
+        }).unwrap();
+        t
+    }
+
+    #[test]
+    fn zit_file_exists_indexed_missing_from_disk() {
+        let t = indexed_only("src/a.ts");
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(ctx.file_exists("src/a.ts"));
+    }
+
+    #[test]
+    fn zit_file_exists_indexed_missing_with_memos_disabled() {
+        let t = indexed_only("src/a.ts");
+        let ctx = StoreContext::with_memo_bounds(&t.store, t.root(), super::super::MemoBounds::none());
+        assert!(!ctx.file_exists("src/a.ts"));
+    }
+
+    #[test]
+    fn zit_file_exists_indexed_backslash_query() {
+        let t = indexed_only("src/a.ts");
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(ctx.file_exists("src\\a.ts"));
+    }
+
+    #[test]
+    fn zit_file_exists_indexed_path_precedes_lexical_guard() {
+        let t = indexed_only("../outside.ts");
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert!(ctx.file_exists("../outside.ts"));
+    }
+
+    #[test]
+    fn zit_file_exists_known_path_neither_probes_disk_nor_counts_a_memo_hit() {
+        let t = indexed_only("src/a.ts");
+        let ctx = StoreContext::new(&t.store, t.root());
+        assert_eq!(ctx.get_all_files(), ["src/a.ts"]);
+        assert!(ctx.file_exists("src/a.ts"));
+        let cold = ctx.profile();
+        assert_eq!(cold.reads.get("disk:is_file").map_or(0, |c| c.calls), 0);
+        assert_eq!(cold.methods["file_exists"].memo_hits, 0, "the indexed-list lookup is not a memo hit");
+        assert!(ctx.file_exists("src/a.ts"));
+        let warm = ctx.profile();
+        assert_eq!(warm.reads.get("disk:is_file").map_or(0, |c| c.calls), 0);
+        assert_eq!(warm.methods["file_exists"].memo_hits, 1, "the second call is the memo's");
     }
 
     #[test]

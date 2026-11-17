@@ -2,6 +2,8 @@ use super::super::gather::ExploreGather;
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::compute_explore_file_mass::compute_explore_file_mass;
 use super::ExploreFileGroup;
+use ::shared::Edge;
+use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use crate::explore::diagnostics::ExploreCandidateMeta;
@@ -29,6 +31,45 @@ fn group(path: &str, penalty: f64, ambient: bool) -> ExploreFileGroup {
             ..Default::default()
         },
     }
+}
+
+fn reference_graph(language: Language, kind: NodeKind) -> ExploreGather {
+    let mut g = gather();
+    g.subgraph.insert(node("seed", kind, "seed.file", language));
+    g.subgraph.insert(node("target", NodeKind::Function, "target.file", language));
+    g.subgraph.roots.push("seed".into());
+    g.subgraph.edges.push(Edge {
+        source: "seed".into(),
+        target: "target".into(),
+        kind: EdgeKind::References,
+        metadata: None,
+        line: None,
+        column: None,
+        provenance: None,
+    });
+    g
+}
+
+#[test]
+fn zut_cfamily_mass_objc_class_reference_does_not_transfer_file_mass() {
+    let g = reference_graph(Language::Objc, NodeKind::Class);
+    let (_, masses, _) = compute_explore_file_mass(&g, &[]);
+    assert_eq!(masses["target.file"], 0.0);
+    assert_eq!(masses["seed.file"], 1.0);
+}
+
+#[test]
+fn zut_cfamily_mass_typescript_class_reference_transfers_file_mass() {
+    let g = reference_graph(Language::Typescript, NodeKind::Class);
+    let (_, masses, _) = compute_explore_file_mass(&g, &[]);
+    assert!(masses["target.file"] > 0.0);
+}
+
+#[test]
+fn zut_cfamily_mass_c_function_reference_transfers_file_mass() {
+    let g = reference_graph(Language::C, NodeKind::Function);
+    let (_, masses, _) = compute_explore_file_mass(&g, &[]);
+    assert!(masses["target.file"] > 0.0);
 }
 
 #[test]

@@ -4,6 +4,7 @@
 /// is handled one of two ways:
 /// - `normalise`: a spelling Tessera prints where the fork prints another (the program name, the index file name).
 ///   The normaliser maps `from` (Tessera's) to `to` (the fork's) in Tessera's answers before they are compared;
+///   a `from` starting `\<` is mapped only at a word start (normalise_text);
 /// - `answers`: patterns `tool/query@language` (each part may be `*`; language is a samples.tsv language or
 ///   `corpus` for the mootx01-ce set) naming the answers the difference shows in. The comparer reports a
 ///   difference in a matching answer as KNOWN with the row's reason. No pattern: the row names a known cause but

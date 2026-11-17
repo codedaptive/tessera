@@ -1,7 +1,10 @@
+use super::super::gather::is_c_member_type_edge;
 use super::super::rank::ExploreFileGroup;
 use super::{ExploreRange, RenderContext};
 use crate::explore::source::SourceView;
 use ::graph::graph::reader::GraphReader;
+use ::graph::graph::traversal::Subgraph;
+use ::shared::{Edge, Node};
 use std::collections::HashSet;
 
 pub(crate) fn plan_explore_edge_ranges(
@@ -9,14 +12,31 @@ pub(crate) fn plan_explore_edge_ranges(
     group: &ExploreFileGroup,
     view: &SourceView<'_>,
 ) -> Vec<ExploreRange> {
+    plan_edge_ranges_over(
+        &group.nodes,
+        &ctx.gather.subgraph,
+        view.line_count(),
+        |id| ctx.project.graph().outgoing_edges(id, &[]),
+    )
+}
+
+/// The edge loop of `plan_explore_edge_ranges`, with the graph read passed in as `outgoing` so it
+/// runs without a store.
+pub(super) fn plan_edge_ranges_over(
+    nodes: &[Node],
+    subgraph: &Subgraph,
+    line_count: u32,
+    outgoing: impl Fn(&str) -> Vec<Edge>,
+) -> Vec<ExploreRange> {
     let mut ranges = Vec::new();
     let mut edge_lines = HashSet::new();
-    for n in &group.nodes {
-        for e in ctx.project.graph().outgoing_edges(&n.id, &[]) {
-            let Some(line) = e.line.filter(|&line| line > 0 && line <= view.line_count()) else {
+    for n in nodes {
+        for e in outgoing(&n.id) {
+            let Some(line) = e.line.filter(|&line| line > 0 && line <= line_count) else {
                 continue;
             };
             if e.kind == ::shared::EdgeKind::Contains
+                || is_c_member_type_edge(n, e.kind)
                 || !edge_lines.insert((line, e.target.clone()))
             {
                 continue;
@@ -24,9 +44,7 @@ pub(crate) fn plan_explore_edge_ranges(
             ranges.push(ExploreRange {
                 start: line,
                 end: line,
-                name: ctx
-                    .gather
-                    .subgraph
+                name: subgraph
                     .get(&e.target)
                     .map_or_else(|| e.kind.to_string(), |n| n.name.clone()),
                 kind: e.kind.to_string(),

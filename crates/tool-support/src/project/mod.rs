@@ -5,9 +5,14 @@
 //! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
 //! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.
+//! `IndexedProject::segment_matches` returns the segment vocabulary's names for prompt words, each verified against
+//! the store as a `SegmentMatch` with its representative definition; explore's segment seeds are their names.
 
 mod index_stat;
 mod indexed_project_context_segment_seeds;
+mod indexed_project_segment_matches;
+mod segment_match;
+pub use segment_match::SegmentMatch;
 mod indexed_project_context_search_nodes;
 #[cfg(test)]
 mod indexed_project_context_search_nodes_tests;
@@ -66,6 +71,8 @@ mod stat_index_tests;
 mod with_indexed_project_tests;
 #[cfg(test)]
 mod indexed_project_indexed_word_matches_tests;
+#[cfg(test)]
+mod indexed_project_segment_matches_tests;
 #[cfg(test)]
 mod indexed_project_search_nodes_js_limit_tests;
 #[cfg(test)]

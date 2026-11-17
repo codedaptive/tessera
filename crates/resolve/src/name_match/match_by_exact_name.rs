@@ -86,7 +86,8 @@ fn confidence(
 /// shape filters candidates:
 /// bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's word. The
 /// other languages' filters are `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare
-/// PHP, R and Lua calls, and Java, Scala, Dart and C# (with Razor's type arity) scope; the files they read go through
+/// PHP, R and Lua calls, Java, Scala, Dart and C# (with Razor's type arity) scope, and bare Python calls (no method,
+/// and no other file's node the calling file imports from outside or binds itself); the files they read go through
 /// the resolver's `exact` memo.
 /// After every filter, a Dart bare call or plain type name keeps its own library's declarations over imported
 /// namesakes, and a bare call its nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).

@@ -2,6 +2,7 @@
 
 use ::cli_support::{clack_log, ClackLevel, Glyphs};
 use ::shared::PROGRAM_NAME;
+use ::shared::UNATTENDED_PROGRAM_NAME;
 use ::index::install_sync_hook_in;
 use ::index::is_git_repo_vcs;
 use ::index::sync_hook_installed_in;
@@ -75,7 +76,7 @@ fn report_hook_installation(root: &Path, result: GitHookResult, g: &Glyphs, out:
     }
     if !result.unsupported.is_empty() {
         let (plural, subject, target) = if result.unsupported.len() > 1 { ("s", "they are", "them") } else { ("", "it is", "it") };
-        clack_log(ClackLevel::Warn, &format!("Left your {} hook{plural} unchanged — {subject} not a shell script. Add `{PROGRAM_NAME} sync {}` to {target} to refresh the index there too.",
+        clack_log(ClackLevel::Warn, &format!("Left your {} hook{plural} unchanged — {subject} not a shell script. Add `{UNATTENDED_PROGRAM_NAME} sync {}` to {target} to refresh the index there too.",
             names(&result.unsupported), root.display()), g, out)?;
     }
     Ok(())
