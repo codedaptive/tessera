@@ -29,4 +29,26 @@ mod integration {
         let bound = at("b.py", 2);
         assert!(!python_exact_name_filter(&bound, &ctx, &memo).expect("a bare call")(&function));
     }
+
+    /// Fork name-matcher.ts:4669,4701-4708,4776-4788: a call whose module binds the name still means a fixture in reach;
+    /// the decorator line on the candidate's source (read through `memo`) makes it one, and without it the candidate is
+    /// dropped.
+    #[test]
+    fn zit_python_exact_name_filter_memo_lines_feed_decorator_walk() {
+        for (source, expected) in [
+            ("import pytest\n@pytest.fixture\ndef red():\n    pass\n", true),
+            ("import pytest\n\ndef red():\n    pass\n", false),
+        ] {
+            let mut ctx = MemoryContext::default();
+            ctx.add_file("tests/test_x.py", "red = 1\nred()\n");
+            ctx.add_file("tests/conftest.py", "from tests.fixtures.cli import *\n");
+            ctx.add_file("tests/fixtures/cli.py", source);
+            let memo = ExactNameMemo::default();
+            let mut r = uref("f", "red", EdgeKind::Calls.into(), "tests/test_x.py", Language::Python, 2);
+            r.column = 0;
+            let candidate = node("red", NodeKind::Function, "red", "red", "tests/fixtures/cli.py", Language::Python, 3);
+            let admits = python_exact_name_filter(&r, &ctx, &memo).expect("a bare call");
+            assert_eq!(admits(&candidate), expected, "{source:?}");
+        }
+    }
 }

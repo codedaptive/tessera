@@ -5,15 +5,12 @@ use std::cell::OnceCell;
 use super::super::ExactNameMemo;
 use super::fits_bare_python_call;
 use super::is_bare_python_call;
-use super::is_decorated_fixture;
-use super::is_fixture_in_reach;
-use super::is_pytest_fixture;
 use super::is_python_locally_bound;
 use super::is_python_name_imported_from_outside;
 use super::is_python_project_module;
-use super::plugged_fixture_modules;
 use super::python_file_bound_below;
 use super::python_memo_from_imports;
+use crate::python::fixtures::is_fixture_in_reach_with;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::build_python_module_index;
 use ::resolve_base::types::UnresolvedRef;
@@ -25,8 +22,8 @@ use ::shared::Node;
 /// not ported.
 /// The two per-call facts, whether the name is imported from outside the project and whether the call's function or
 /// module binds it, are worked out once per reference, on the first candidate that needs each; whether a candidate is
-/// a fixture in reach is asked per candidate. Files are read through `memo`, and its module index, imports and
-/// bindings are kept there.
+/// a fixture in reach (`is_fixture_in_reach_with`) is asked per candidate. Files are read through `memo`, the
+/// candidate's decorator lines lent from its kept lines, and its module index, imports and bindings are kept there.
 pub(crate) fn python_exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,
@@ -50,12 +47,9 @@ pub(crate) fn python_exact_name_filter<'a>(
                 })
             },
             || {
-                is_fixture_in_reach(
-                    n,
-                    &r.file_path,
-                    || is_pytest_fixture(n, || is_decorated_fixture(n, ctx, memo)),
-                    || plugged_fixture_modules(&r.file_path, ctx),
-                )
+                is_fixture_in_reach_with(n, &r.file_path, ctx, &|path, walk| {
+                    walk(memo.file(ctx, path).as_deref().map_or(&[][..], |f| f.lines.as_slice()))
+                })
             },
             || {
                 *bound.get_or_init(|| {
