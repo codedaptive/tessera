@@ -71,9 +71,9 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
-    /// The fork's resolver `fileExists` (resolution/index.ts:1015-1046): true at once for an indexed file, when the
+    /// The fork's resolver `fileExists` (resolution/index.ts:1015-1048): true at once for an indexed file, when the
     /// context remembers the indexed files (`knownFiles`, :1017-1019); otherwise whether a file or a directory is
-    /// on disk under the root, held there lexically (`disk_entry_exists`, :1031-1040, #1631, symlinks not
+    /// on disk under the root, held there lexically (`disk_entry_exists`, :1037-1041, #1631, symlinks not
     /// resolved, #935).
     fn file_exists(&self, path: &str) -> bool {
         self.memoized("file_exists", path, |m| &mut m.file_exists, || {

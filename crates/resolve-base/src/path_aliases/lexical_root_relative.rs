@@ -4,7 +4,7 @@ use std::ffi::OsString;
 use std::path::{Component, Path};
 
 /// The path's components after `.` and `..` are collapsed by text alone: `..` drops the last name and stays put at
-/// the file-system root, as `path.resolve` does. The root and any prefix count as one leading component.
+/// the file-system root, as `path.resolve` does. The root and any prefix stay leading components.
 fn lexical_components(path: &Path) -> Option<Vec<OsString>> {
     let mut parts: Vec<OsString> = Vec::new();
     let mut anchors = 0;

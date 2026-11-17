@@ -23,7 +23,7 @@ pub trait ResolutionContext {
     /// A file's text, indexed or not (a tsconfig, a package.json).
     fn read_file(&self, path: &str) -> Option<String>;
     /// Whether a file exists. `StoreContext` also counts a directory, as the fork's `existsSync` does
-    /// (index.ts:1037-1040); `MemoryContext` counts files only. On disk, `StoreContext` answers false for a path that
+    /// (index.ts:1037-1041); `MemoryContext` counts files only. On disk, `StoreContext` answers false for a path that
     /// leaves the project root lexically and does not resolve symlinks, so an in-root link to an outside file counts.
     fn file_exists(&self, path: &str) -> bool;
     /// Whether a directory exists on disk (`""` is the root).
