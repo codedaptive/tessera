@@ -3,7 +3,7 @@
 
 use ::tree_sitter::Node;
 
-pub(super) fn is_const_declaration(node: Node, source: &str) -> bool {
+pub fn is_const_declaration(node: Node, source: &str) -> bool {
     node.named_children(&mut node.walk())
         .any(|child| child.kind() == "type_qualifier" && &source[child.byte_range()] == "const")
 }

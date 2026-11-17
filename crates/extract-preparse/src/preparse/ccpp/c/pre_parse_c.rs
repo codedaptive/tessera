@@ -3,7 +3,7 @@
 use super::super::mask::RawStrings;
 use super::super::shared::{
     blank_annotation_macro_calls, blank_c_leading_attr_macros, blank_cuda_constructs, blank_lone_macro_lines,
-    looks_like_cuda_source, restore_directive_lines, rewrite_foundation_enum_macros,
+    looks_like_cuda_source, restore_directive_lines, rewrite_foundation_enum_macros, LoneMacroRules,
 };
 use super::{
     blank_c_auto_inference, blank_c_cplusplus_guard_bodies, blank_c_designated_macro_args, blank_c_kernel_annotations,
@@ -37,7 +37,7 @@ pub(crate) fn pre_parse_c(units: &[u16]) -> Vec<u16> {
         |u| blank_annotation_macro_calls(u, true),
         blank_c_trailing_param_attr_macros,
         blank_c_statement_macro_calls,
-        blank_lone_macro_lines,
+        |u| blank_lone_macro_lines(u, &LoneMacroRules::C),
         blank_c_leading_attr_macros,
     ];
     let mut blanked = source.clone();

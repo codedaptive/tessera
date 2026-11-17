@@ -1,0 +1,16 @@
+//! `cfinclude(…)` in any case is an include; other calls are not.
+
+use super::is_cf_include_call;
+use super::test_support::with_first;
+
+#[test]
+fn zut_is_cf_include_call_matches_cfinclude_in_any_case_only() {
+    for (source, expected) in [
+        ("cfinclude(template=\"a.cfm\");", true),
+        ("CFINCLUDE(\"a.cfm\");", true),
+        ("include2(\"a.cfm\");", false),
+        ("obj.cfinclude(\"a.cfm\");", false),
+    ] {
+        assert_eq!(with_first(source, "call_expression", is_cf_include_call), expected, "{source}");
+    }
+}

@@ -1,5 +1,6 @@
 //! C and C++'s error-recovering language extractors, matching `cExtractor` and `cppExtractor` in languages/c-cpp.ts
-//! at 4fdda779. They live here to use `pre_parse` and the macro scanner's `normalize_cpp_return_type`.
+//! at 4fdda779. They live here to use `pre_parse` and the macro scanner's `normalize_cpp_return_type`. The three C
+//! declaration helpers `objcExtractor` imports from c-cpp.ts are public for `extract-objc`.
 
 mod c_declarator_identifier;
 mod c_extractor;
@@ -33,6 +34,9 @@ mod unnamed_type_variable_name;
 
 pub use c_extractor::CExtractor;
 pub use cpp_extractor::CppExtractor;
+pub use defining_declaration::defining_declaration;
+pub use is_const_declaration::is_const_declaration;
+pub use unnamed_type_variable_name::unnamed_type_variable_name;
 
 #[cfg(test)]
 mod c_extractor_tests;
