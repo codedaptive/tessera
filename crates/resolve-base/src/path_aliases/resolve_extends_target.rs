@@ -10,9 +10,10 @@ use crate::paths::escapes_root;
 use crate::paths::join_path;
 use crate::paths::lexical_normalize;
 
-/// The fork's `${path.resolve(...)}.json` (path-aliases.ts:159-161) as a project-relative path. When `base` ends in
-/// a name, it is `{base}.json`. When it ends in the root or `..` (`""`, `..`, `../..`), the fork's resolved path has
-/// no trailing name, so ".json" goes on the absolute lexical form of `root/base`: root `/a/b` gives `../b.json` for
+/// The fork's `${base}.json` as a project-relative path, its `base` from `path.resolve` for an absolute, `./` or `../`
+/// value (path-aliases.ts:160-161) and from `path.join` in the package walk (:169-170). When `base` ends in a name, it
+/// is `{base}.json`. When it ends in the root or `..` (`""`, `..`, `../..`), the fork's absolute base has no trailing
+/// name, so ".json" goes on the absolute lexical form of `root/base`: root `/a/b` gives `../b.json` for
 /// `""` and `../../.json` (the fork's `/.json`) for `../..`. With no project root, or a root that cannot be made
 /// absolute, it is `{base}.json`.
 fn json_probe(base: &str, root: Option<&Path>) -> String {
@@ -27,7 +28,7 @@ fn json_probe(base: &str, root: Option<&Path>) -> String {
 }
 
 /// The first of `base`, the `.json` probe (`json_probe`) and `base/tsconfig.json` that can be read, the fork's probe
-/// list after `path.resolve` (path-aliases.ts:159-161). The fork's `resolveExtendsTarget` (path-aliases.ts:150-176)
+/// list (path-aliases.ts:161, :170). The fork's `resolveExtendsTarget` (path-aliases.ts:150-177)
 /// probes with `fs.statSync` and no containment, so an `extends` outside the root is followed; `read_file` is not
 /// held to the root, where `file_exists` is. A config that is not UTF-8 counts as missing here, so the next candidate
 /// is taken; the fork's `statSync` selects it, and its lossy `utf-8` read (path-aliases.ts:237) may still parse it.
