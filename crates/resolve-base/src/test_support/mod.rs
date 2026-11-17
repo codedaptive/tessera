@@ -12,6 +12,8 @@ pub mod source_ref;
 pub mod disk_fake;
 #[cfg(test)]
 pub use disk_fake::DiskFake;
+#[cfg(test)]
+mod disk_fake_new;
 mod temp_store;
 pub use declared::declared;
 pub use source_ref::source_ref;

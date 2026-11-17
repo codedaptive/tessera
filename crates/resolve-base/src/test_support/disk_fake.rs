@@ -9,27 +9,12 @@ use ::shared::Node;
 use crate::context::{MemoryContext, ResolutionContext};
 use crate::paths::escapes_root;
 
-/// A `ResolutionContext` over in-memory files and directories under `root`; `file_exists` answers false for a
-/// path that leaves the root, `read_file`, `is_directory` and `project_root` answer as the fixture was built.
+/// A `ResolutionContext` over in-memory files and directories, their paths relative to `root`; a path that leaves
+/// the root (`../`) can be read but never exists (`file_exists` false). Built with `DiskFake::new`.
 pub struct DiskFake {
-    files: MemoryContext,
-    dirs: HashSet<String>,
-    root: PathBuf,
-}
-
-impl DiskFake {
-    /// `files` are (path, content) pairs under `root`; `dirs` are directories that exist without a file in them.
-    pub fn new(root: &str, files: &[(&str, String)], dirs: &[&str]) -> DiskFake {
-        let mut memory = MemoryContext::default();
-        for (path, content) in files {
-            memory.add_disk_file(path, content);
-        }
-        DiskFake {
-            files: memory,
-            dirs: dirs.iter().map(|dir| (*dir).to_string()).collect(),
-            root: PathBuf::from(root),
-        }
-    }
+    pub(super) files: MemoryContext,
+    pub(super) dirs: HashSet<String>,
+    pub(super) root: PathBuf,
 }
 
 impl ResolutionContext for DiskFake {
