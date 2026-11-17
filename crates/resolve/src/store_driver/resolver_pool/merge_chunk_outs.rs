@@ -8,7 +8,7 @@ use super::ChunkOut;
 /// (resolver-pool.ts:359-366).
 ///
 /// Concatenated per-chunk type-member edges equal one pass over the whole batch because the chunks are
-/// file-aligned: that pass drops repeats keyed by from-node, line and column, which never span two files.
+/// file-aligned: that pass drops repeats keyed by from-node, target, line and column, which never span two files.
 pub(super) fn merge_chunk_outs(outs: impl IntoIterator<Item = ChunkOut>) -> ChunkOut {
     let mut all = ChunkOut::default();
     for out in outs {
