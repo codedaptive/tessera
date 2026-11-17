@@ -37,6 +37,8 @@ pub use prompt_hook_command::prompt_hook_command;
 #[cfg(test)]
 mod context_nudge_tests;
 #[cfg(test)]
+mod front_load_tests;
+#[cfg(test)]
 mod heal_segment_vocab_under_lock_tests;
 #[cfg(test)]
 mod take_index_lock_tests;
