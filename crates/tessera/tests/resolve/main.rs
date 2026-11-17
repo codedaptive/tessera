@@ -39,6 +39,7 @@
 mod aliases;
 mod base_url_apps;
 mod catch_all;
+mod cfml_indexed;
 mod commonjs;
 mod cross_file_visibility;
 mod csharp_project_usings;
@@ -64,6 +65,7 @@ mod js_self_target;
 mod js_typed_receivers_fo6d;
 mod member_chains;
 mod named_re_exports;
+mod objc_indexed;
 mod objc_messages;
 mod path_spelling;
 mod promoted_rits;
