@@ -27,10 +27,11 @@ impl Store {
         work: impl FnOnce(&dyn RowStore) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
         self.require_writer()?;
+        let storage = self.storage();
         let rows = self.rows();
         let mut commit_failed = false;
         let result = in_transaction(
-            rows.as_ref(),
+            storage.as_ref(),
             || {
                 let counting = ChangeCountingRows::new(rows.as_ref());
                 let value = work(&counting)?;
@@ -43,6 +44,7 @@ impl Store {
             || commit_failed = true,
         );
         drop(rows);
+        drop(storage);
         if commit_failed {
             let _ = self.reconnect();
         }
