@@ -38,9 +38,10 @@ impl ResolutionContext for DetectionContext<'_> {
         Some(String::from_utf8_lossy(&read_bounded_source(&contained_path(self.root, path)?).ok()?.bytes?).into_owned())
     }
 
-    // ResolutionContext requires a file, whereas the fork's probe also accepts directories.
+    // A directory counts too: the fork's detection probe uses existsSync (`4fdda779`, src/extraction/index.ts).
+    // contained_path resolves symlinks first, so an in-root link to an entry outside the root does not count.
     fn file_exists(&self, path: &str) -> bool {
-        contained_path(self.root, path).is_some_and(|path| path.is_file())
+        contained_path(self.root, path).is_some_and(|path| path.is_file() || path.is_dir())
     }
 
     fn is_directory(&self, path: &str) -> bool {
