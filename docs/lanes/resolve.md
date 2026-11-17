@@ -81,7 +81,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
 | `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
 | `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the six ported passes of `synth_passes` (`jsx`, `sveltekit` load, `interface`, `mybatis`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and their helpers |
-| `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
+| `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root`, `lexical_normalize` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
 
@@ -299,12 +299,20 @@ to both products, it brings its guards.
   and its `:=` and `var` locals by block, read from source blanked by its own `blank_go_code` (not `strip_comments`).
   One `GoMemo` on the resolver holds all of it; `clear_caches` empties it. A `GoMemo` also memoises each file's
   `package` clause for `is_go_name_visible` (`GoMemo::package_clause`).
-- `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
+- `paths/`, `jsonc/` path arithmetic that never touches the file system: project-relative `/`-separated paths
+  (`normalize_path`, `join_path`, `dir_of`, `escapes_root`), and `lexical_normalize`, the one `.`/`..` collapse on a
+  native `&Path` (`..` at a root stays there, a relative path keeps the leading `..` it cannot pop).
+  `lexical_root_relative`, `walk_up_steps`, `relative_to_root` and `lexical_path_within_root` all call it. JSONC
+  reading with key order kept (`OrderedJson`).
 - `path_aliases/` tsconfig and jsconfig `paths` and `baseUrl`, `extends` chains (also through `node_modules`), most
   specific pattern first, an empty capture rejected as tsc does. An `extends` target is probed with `read_file`,
   unguarded, as the fork's `statSync`. A package `extends` is looked for in `node_modules` from the config's
-  directory up to the file system root, and an absolute `extends` is resolved as written; both are made root-relative
-  (`../…`) (path-aliases.ts:159, 167-175).
+  directory up to the file system root (path-aliases.ts:167-175), and an absolute `extends` is resolved as written
+  (:159); both are made root-relative (`../…`). Each target is probed as `base`, then `base.json`, then
+  `base/tsconfig.json` (:161, :170). When `base` ends at the root or `..` (an `extends` naming the project root or an
+  ancestor, or the package spec `..`), the fork's absolute base has no trailing name, so the middle probe is `.json`
+  on the absolute path, made root-relative: root `/a/b` and `extends` `/a/b` probes `../b.json`, not `.json`. With no
+  project root, or one that cannot be made absolute, the middle probe is `{base}.json`.
 - `workspace_packages/` npm, yarn, bun and pnpm workspaces (globs, negations), ohpm and `file:`/`link:`/`portal:`
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
 - `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
@@ -354,7 +362,7 @@ to both products, it brings its guards.
   unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads, which `project_root` answers as `new` was given it; a failed store read
   answers empty and the first error is kept for `take_error`. `file_exists` answers true first for an indexed file
   when the file list is remembered (`known_file`), then on disk held lexically to the root (`disk_entry_exists`,
-  `lexical_path_within_root`), a directory counting; `read_file`, `is_directory` and `list_directories` are unguarded, as the fork's are.
+  `lexical_path_within_root`, whose `.`/`..` collapse is `paths::lexical_normalize`), a directory counting; `read_file`, `is_directory` and `list_directories` are unguarded, as the fork's are.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
