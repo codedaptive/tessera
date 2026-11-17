@@ -48,7 +48,8 @@ fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
     uref("caller", name, EdgeKind::Calls.into(), file, language, 3)
 }
 
-/// Fork name-matcher.ts:26369-26372: memoise both found and missing clauses.
+/// Fork name-matcher.ts:26365-26372: one package-clause memo serves every later question; two calls with one memo
+/// read the target file's clause once.
 #[test]
 fn zut_go_route_package_gate_visible_across_files_shares_the_callers_memo() {
     let mut ctx = CountingContext::default();

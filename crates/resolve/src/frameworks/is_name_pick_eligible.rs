@@ -35,6 +35,6 @@ pub(super) fn is_name_pick_eligible(node: &Node, r: &UnresolvedRef, ctx: &dyn Re
     }
     node.file_path == r.file_path
         // `FrameworkResolver::resolve` carries no GoMemo, so the framework pick reads Go package clauses with a
-        // fresh memo.
+        // fresh memo on each call.
         || (!nested_type(node, ctx) && is_visible_across_files(node, r, ctx, &GoMemo::default()))
 }

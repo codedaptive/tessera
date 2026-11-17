@@ -8,8 +8,9 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// Rejects a name match's settled target rather than promoting another candidate (fork `isVisibleAcrossFiles`).
-/// The caller passes its Go memo, so a file's package clause is read once per resolver (fork
-/// name-matcher.ts:26365-26368). The Rust memo is still empty here, so typed-receiver marks are not read.
+/// The caller passes its Go memo, so a file's package clause is read once per memo (fork
+/// name-matcher.ts:26365-26368): once per resolver for the fuzzy path, once per call for a caller that passes a
+/// fresh memo. The Rust memo is still empty here, so typed-receiver marks are not read.
 pub(crate) fn is_visible_across_files(
     candidate: &Node,
     r: &UnresolvedRef,
