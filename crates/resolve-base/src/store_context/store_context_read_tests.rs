@@ -1,16 +1,5 @@
-//! `StoreContext::read`: the read's value passed through, the call counted as a read, inside a method or not.
-
-use super::StoreContext;
-use crate::test_support::TempStore;
-
-#[test]
-fn reads_are_counted_apart_from_the_method_that_makes_them() {
-    let t = TempStore::new("read");
-    let ctx = StoreContext::new(&t.store, t.root());
-    let value = ctx.method("m", || ctx.read("r", || 7) + ctx.read("r", || 1));
-    assert_eq!(value, 8);
-    let profile = ctx.profile();
-    assert_eq!(profile.reads["r"].calls, 2);
-    assert_eq!(profile.reads["r"].memo_hits, 0);
-    assert_eq!(profile.methods["m"].calls, 1);
-}
+//! `StoreContext::read`: no unit tests here. Its tests built a `StoreContext` over a real store, which is a repo
+//! integration test's job under S-174 (1); Nagatha writes them (resolve-base-store-tests-s174: a method call and its
+//! store read each counted in their own profile table, never in the other's). Covered meanwhile by
+//! crates/tessera/tests/resolve/store_context_resolution.rs `rit_a_second_call_is_a_memo_hit_and_reads_nothing`. The
+//! file stays without tests because files are not deleted.

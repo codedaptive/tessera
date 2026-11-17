@@ -1,45 +1,5 @@
-//! `StoreContext::remembered_files`: the store's file list read once, then answered from the memo; nothing when the
-//! context does not remember files.
-
-use super::{MemoBounds, StoreContext};
-use crate::test_support::TempStore;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::store::StoreBatch;
-
-fn record(path: &str) -> FileRecord {
-    FileRecord {
-        path: path.into(),
-        content_hash: "h".into(),
-        language: Language::Typescript,
-        size: 1,
-        modified_at: 0,
-        indexed_at: 0,
-        node_count: 0,
-        errors: None,
-        generated: None,
-    }
-}
-
-#[test]
-fn rit_the_files_are_read_once_then_remembered() {
-    let t = TempStore::new("remembered-files");
-    let files = [record("b.ts"), record("a.ts")];
-    let batch = StoreBatch { files: &files, ..StoreBatch::default() };
-    t.store.write_batch(&batch).expect("write");
-    let ctx = StoreContext::new(&t.store, t.root());
-    assert_eq!(ctx.remembered_files("m", |f| f.0.clone()), Some(vec!["a.ts".to_string(), "b.ts".to_string()]));
-    assert_eq!(ctx.remembered_files("m", |f| f.1.contains("b.ts")), Some(true));
-    assert_eq!(ctx.remembered_files("m", |f| f.1.contains("c.ts")), Some(false));
-    let profile = ctx.profile();
-    assert_eq!(profile.reads["all_files"].calls, 1);
-    assert_eq!(profile.methods["m"].memo_hits, 2);
-}
-
-#[test]
-fn a_context_that_does_not_remember_files_answers_none() {
-    let t = TempStore::new("remembered-files-off");
-    let ctx = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());
-    assert_eq!(ctx.remembered_files("m", |f| f.0.len()), None);
-    assert!(!ctx.profile().reads.contains_key("all_files"));
-}
+//! `StoreContext::remembered_files`: no unit tests here. Its tests built a `StoreContext` over a real store, which is
+//! a repo integration test's job under S-174 (1); Nagatha writes them (resolve-base-store-tests-s174: with the memos
+//! off the file list is never read; each lookup reads the store). Covered meanwhile by
+//! crates/tessera/tests/resolve/store_context_resolution.rs `rit_a_second_call_is_a_memo_hit_and_reads_nothing`. The
+//! file stays without tests because files are not deleted.
