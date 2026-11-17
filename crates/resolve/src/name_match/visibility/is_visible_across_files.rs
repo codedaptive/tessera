@@ -1,4 +1,4 @@
-//! `is_visible_across_files`: visibility for callers that hold a Go memo but no Rust memo.
+//! `is_visible_across_files`: visibility for callers that pass a Go memo; the function takes no Rust memo.
 
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
 use ::resolve_base::context::ResolutionContext;
