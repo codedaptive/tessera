@@ -69,7 +69,7 @@ mod integration {
         // refuse it as an unknown option), so reaching the index lookup on a folder with no index proves the route.
         let (code, out, err) = routed("orphans", &["--base", "main"]);
         assert_eq!((code, out.as_str()), (1, ""));
-        assert!(err.starts_with("✗ No CodeGraph index at or above /tessera-cli-route-tests-no-index."), "{err}");
+        assert!(err.starts_with("✗ no CodeGraph index at /tessera-cli-route-tests-no-index"), "{err}");
     }
 
     #[test]
