@@ -3,9 +3,9 @@
 
 use ::shared::Node;
 
+use crate::import_scope::is_out_of_repo_import;
 use crate::synthesis::is_manual_mock_hidden_from;
 
-use super::is_out_of_repo_import::is_out_of_repo_import;
 use super::imports_of::ImportsOf;
 use super::jsx_file::JsxFile;
 use super::is_jsx_child_kind::is_jsx_child_kind;

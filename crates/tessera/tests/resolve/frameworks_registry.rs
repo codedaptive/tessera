@@ -20,6 +20,7 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
 use ::resolve::driver::ReferenceResolver;
+use ::resolve::driver::go::GoMemo;
 use ::resolve::frameworks::applicable_frameworks;
 use ::resolve::frameworks::extract_frameworks;
 use ::resolve::frameworks::resolving_frameworks;
@@ -570,7 +571,7 @@ fn a_framework_candidate_wins_an_equal_confidence_tie_with_the_ordinary_name_mat
 
 #[test]
 fn a_higher_ordinary_name_match_beats_a_lower_framework_candidate() {
-    // The singleton name match (0.9, match_by_exact_name.rs 101–105) against a framework answer at 0.75: the strictly
+    // The singleton name match (0.9, match_by_exact_name.rs 126–138) against a framework answer at 0.75: the strictly
     // higher candidate wins.
     let decoy = hand_node(NodeKind::Function, "zz_low_decoy", "zz_low_decoy", "App/Decoy.swift", Language::Swift, 1);
     let decoy_id = decoy.id.clone();
@@ -1261,7 +1262,7 @@ fn id_named(ctx: &MemoryContext, name: &str) -> String {
 #[test]
 fn a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_still_answers() {
     // Answer(None): the exclusive Rust decision reads `shared: Rc<Widget>` and finds `clone` std-owned on that wrapper
-    // (rust_typed_method_call, `Some(None)`), so match_reference answers None (match_reference.rs 76). The witness is
+    // (rust_typed_method_call, `Some(None)`), so match_reference answers None (match_reference.rs 81–83). The witness is
     // MODELLED: a node whose qualified name is `shared.clone`, not a parsed declaration. The public qualified matcher
     // selects it on its own, so the None is the Rust authority's. The framework's 0.8 is applicable and logged, and it
     // wins: the later ordinary authority does not erase the earlier framework answer.
@@ -1276,7 +1277,7 @@ fn a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_sti
     let (swift, rust) = (SwiftMemo::default(), RustMemo::default());
     let witnessed = match_by_qualified_name(&call, &ctx).expect("the modelled witness");
     assert_eq!(witnessed.target_node_id, witness.id);
-    assert!(match_reference(&call, &ctx, &swift, &rust, &ExactNameMemo::default()).is_none());
+    assert!(match_reference(&call, &ctx, &swift, &rust, &ExactNameMemo::default(), &GoMemo::default()).is_none());
     let log: Log = Default::default();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -1300,7 +1301,7 @@ fn a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_sti
 #[test]
 fn a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the_driver_order() {
     // Unread: `shared` is bound by `let shared = make_shared();`, and no file declares `make_shared`, so the binding's type
-    // cannot be read and its line is kept as evidence (RustCallResult::Unread, match_reference.rs 77). The shared name
+    // cannot be read and its line is kept as evidence (RustCallResult::Unread, match_reference.rs 84). The shared name
     // strategy then picks the one method `tally` at 0.7, which public matching selects. That beats the applicable
     // framework's lower 0.6: the driver keeps the higher ordinary candidate.
     let mut ctx = MemoryContext::default();
@@ -1310,7 +1311,7 @@ fn a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the
     let decoy = hand_node(NodeKind::Function, "zz_low_tally", "zz_low_tally", "src/decoy.rs", Language::Rust, 1);
     ctx.add_node(decoy.clone());
     let call = reference(&caller, "shared.tally", ReferenceKind::Edge(EdgeKind::Calls), Language::Rust, "src/main.rs", 7);
-    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .expect("the shared witness");
     assert_eq!(public.target_node_id, tally);
     assert_eq!(public.confidence, 0.7);
@@ -1337,7 +1338,7 @@ fn a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the
 #[test]
 fn a_rust_receiver_with_no_binding_ties_the_shared_witness_and_the_framework_keeps_the_tie() {
     // NotApplicable: no `let` binds `shared`, so the exclusive reader has no binding to read (RustCallResult::NotApplicable,
-    // match_reference.rs 78). The same shared witness `tally` answers at 0.7, and the applicable framework answers at
+    // match_reference.rs 85). The same shared witness `tally` answers at 0.7, and the applicable framework answers at
     // the same 0.7. The framework is the first candidate, and higher_confidence keeps the first of equal confidences.
     let mut ctx = MemoryContext::default();
     read_file(&mut ctx, "src/main.rs", TALLY_UNBOUND, Language::Rust);
@@ -1346,7 +1347,7 @@ fn a_rust_receiver_with_no_binding_ties_the_shared_witness_and_the_framework_kee
     let decoy = hand_node(NodeKind::Function, "zz_tie_tally", "zz_tie_tally", "src/decoy.rs", Language::Rust, 1);
     ctx.add_node(decoy.clone());
     let call = reference(&caller, "shared.tally", ReferenceKind::Edge(EdgeKind::Calls), Language::Rust, "src/main.rs", 6);
-    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
         .expect("the shared witness");
     assert_eq!(public.target_node_id, tally);
     assert_eq!(public.confidence, 0.7);

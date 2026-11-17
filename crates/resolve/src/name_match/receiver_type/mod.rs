@@ -17,6 +17,7 @@ mod infer_member_receiver_type;
 mod is_member_class_kind;
 mod is_member_typed_language;
 mod js_receiver_matcher;
+mod js_written_receiver_type;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
 mod python_receiver_call;
@@ -30,6 +31,7 @@ pub(crate) use infer_local_receiver_evidence::infer_local_receiver_evidence;
 pub(crate) use infer_local_receiver_type::infer_local_receiver_type;
 pub(crate) use infer_member_receiver_type::infer_member_receiver_type;
 pub(crate) use is_member_typed_language::is_member_typed_language;
+pub(crate) use js_written_receiver_type::js_written_receiver_type;
 pub(crate) use python_receiver_call::python_receiver_call;
 pub(crate) use type_parameter_bound::type_parameter_bound;
 #[cfg(test)]
@@ -54,6 +56,8 @@ mod infer_local_receiver_evidence_tests;
 mod infer_local_receiver_type_tests;
 #[cfg(test)]
 mod js_receiver_matcher_tests;
+#[cfg(test)]
+mod js_written_receiver_type_tests;
 #[cfg(test)]
 mod infer_member_receiver_type_tests;
 #[cfg(test)]

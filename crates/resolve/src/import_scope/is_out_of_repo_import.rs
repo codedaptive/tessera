@@ -11,7 +11,7 @@ use ::shared::Language;
 /// counted (a catch-all `"*"` alias matches every package), no file the index holds answers it, and the file's
 /// `package.json` or an enclosing one declares it. `ResolutionContext` has no `isOutOfRepoImport`, so it is
 /// composed here from resolve-base's public parts.
-pub(super) fn is_out_of_repo_import(
+pub(crate) fn is_out_of_repo_import(
     ctx: &dyn ResolutionContext,
     cfg: &ProjectConfig,
     source: &str,

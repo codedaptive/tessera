@@ -1,3 +1,4 @@
+use crate::driver::go::GoMemo;
 use crate::rust::scope::rust_scoped_key;
 use crate::rust::RustMemo;
 use ::resolve_base::test_support::declared;
@@ -26,9 +27,9 @@ fn typed_marks_reach_visibility_and_clearing_removes_them() {
         ReferenceKind::Edge(EdgeKind::Calls),
     );
     let mut memo = RustMemo::default();
-    assert!(!memo.is_visible_target(&candidate, &r, &ctx));
+    assert!(!memo.is_visible_target(&candidate, &r, &ctx, &GoMemo::default()));
     memo.typed.lock().unwrap().insert(rust_scoped_key(&r));
-    assert!(memo.is_visible_target(&candidate, &r, &ctx));
+    assert!(memo.is_visible_target(&candidate, &r, &ctx, &GoMemo::default()));
     memo.clear();
-    assert!(!memo.is_visible_target(&candidate, &r, &ctx));
+    assert!(!memo.is_visible_target(&candidate, &r, &ctx, &GoMemo::default()));
 }

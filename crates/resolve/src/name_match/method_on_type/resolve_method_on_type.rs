@@ -24,8 +24,9 @@ const MAX_SUPERTYPE_DEPTH: u32 = 4;
 /// several, the call site's own file first, then index order; a function value needs exactly one.
 ///
 /// The fork's other ordering branches for Go packages, Kotlin extensions, Dart
-/// extensions, TS/JS imported classes, Java/Kotlin import FQNs, C++ translation units and Ruby method kinds come with
-/// those languages, and its `preferredFqn` argument with them (it says nothing for Swift).
+/// extensions, Java/Kotlin import FQNs, C++ translation units and Ruby method kinds come with those languages, and its
+/// `preferredFqn` argument with them (it says nothing for Swift); a TS/JS imported class's file is preferred by
+/// `resolve_method_on_pinned_type`.
 pub(crate) fn resolve_method_on_type(
     type_name: &str,
     method_name: &str,
@@ -39,7 +40,7 @@ pub(crate) fn resolve_method_on_type(
 }
 
 /// The methods of the family whose qualified name ends at `type_name::method_name`.
-fn methods_of(
+pub(super) fn methods_of(
     type_name: &str,
     method_name: &str,
     r: &UnresolvedRef,

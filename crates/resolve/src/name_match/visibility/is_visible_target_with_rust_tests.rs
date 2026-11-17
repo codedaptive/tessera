@@ -1,4 +1,5 @@
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
+use crate::driver::go::GoMemo;
 use crate::rust::RustMemo;
 use ::resolve_base::test_support::declared;
 use crate::test_support::rust_project;
@@ -26,6 +27,7 @@ fn a_typed_mark_does_not_bypass_the_test_suite_gate() {
         &n,
         &r,
         &ctx,
-        &RustMemo::default()
+        &RustMemo::default(),
+        &GoMemo::default()
     ));
 }

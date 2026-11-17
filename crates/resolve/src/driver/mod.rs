@@ -13,7 +13,7 @@ mod gate_framework_language;
 mod gate_go_target_kind;
 mod gate_imports_target;
 mod gate_rust_scope;
-mod go;
+pub mod go;
 mod has_any_possible_match;
 mod higher_confidence;
 mod initialize;

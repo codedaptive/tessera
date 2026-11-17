@@ -48,6 +48,6 @@ impl ReferenceResolver<'_> {
             let found = match_erlang_arity(r, name, arity, self.ctx);
             return gate_language_match(found, r, self.ctx);
         }
-        match_reference(r, self.ctx, &self.swift, &self.rust, &self.exact)
+        match_reference(r, self.ctx, &self.swift, &self.rust, &self.exact, &self.go)
     }
 }
