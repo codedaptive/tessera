@@ -63,6 +63,7 @@ mod frameworks_support;
 mod frameworks_swift;
 mod frameworks_vapor;
 mod fuzzy_matching;
+mod go_route_package_gate;
 mod interface_fixture;
 mod interface_override_edges;
 mod js_self_target;
