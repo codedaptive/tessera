@@ -87,6 +87,36 @@ fn zut_callee_screaming_case_has_no_type() {
     assert_eq!(unit_call_text("FOO"), None);
 }
 
+#[test]
+fn zut_regex_pin_trailing_turbofish_is_stripped() {
+    assert_eq!(unit_call_text("Some::<T>").as_deref(), Some("Option<_>"));
+}
+
+#[test]
+fn zut_regex_pin_whitespace_inside_turbofish_is_stripped() {
+    assert_eq!(unit_call_text("Some::< T >").as_deref(), Some("Option<_>"));
+}
+
+#[test]
+fn zut_regex_pin_parenthesized_turbofish_is_not_stripped() {
+    assert_eq!(unit_call_text("Some::<(T)>"), None);
+}
+
+#[test]
+fn zut_regex_pin_turbofish_before_constructor_is_not_stripped() {
+    assert_eq!(unit_call_text("Some::<T>::Variant").as_deref(), Some("Some::<T>::Variant"));
+}
+
+#[test]
+fn zut_regex_pin_turbofish_before_new_is_not_stripped() {
+    assert_eq!(unit_call_text("Vec::<u8>::new"), None);
+}
+
+#[test]
+fn zut_regex_pin_turbofish_before_trailing_newline_is_not_stripped() {
+    assert_eq!(unit_call_text("Some::<T>\n"), None);
+}
+
 mod integration {
     use super::*;
 
