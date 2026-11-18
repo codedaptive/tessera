@@ -28,8 +28,8 @@ use ::store::StoreError;
 ///
 /// Known difference: the fork persists a batch in chunked sub-transactions (resolution/index.ts:3052-3058 at
 /// 4fdda779: edges :3082, deletes :3102, parks :3123 and :3127, type-member edges :3132, each a `db.transaction`,
-/// db/queries.ts:2832, :4917, :4976), so a failure part way leaves what it has already written. Ours leaves nothing
-/// of the failed batch (S-182 T1); a later run resolves those rows again either way.
+/// db/queries.ts:2832, :4917, :4953, :4976), so a failure part way leaves what it has already
+/// written. Ours leaves nothing of the failed batch; a later run resolves those rows again either way.
 ///
 /// Errors: the first store error. A write error leaves nothing of the batch's writes (`out.dropped_edges` is counted
 /// by the read before the write).
