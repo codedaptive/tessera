@@ -13,7 +13,7 @@ const OPTIONS: [(&str, &str); 4] = [
 ];
 
 /// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
-/// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
+/// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast and
 /// resolution extensions); commander's own `help [command]` comes last.
 const COMMANDS: [(&str, &str); 25] = [
     (
