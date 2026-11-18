@@ -2,7 +2,7 @@ use crate::program_help;
 use shared::PROGRAM_NAME;
 
 #[test]
-fn program_help_matches_commander_non_tty_output() {
+fn zut_program_help_matches_commander_non_tty_output() {
     let expected = format!("Usage: {PROGRAM_NAME} [options] [command]\n")
         + r#"
 Code intelligence and knowledge graph for any codebase
@@ -65,6 +65,9 @@ Commands:
   blast [options]                     List the symbols and files that depend on
                                       the lines changed since a base ref,
                                       grouped by directory
+  orphans [options]                   List the symbols added since the merge
+                                      base of a base ref and HEAD that nothing
+                                      uses
   suspects [options]                  List call edges the resolver bound by name
                                       only, ranked by how likely each is wrong
                                       (std-collision (Rust and Swift),
