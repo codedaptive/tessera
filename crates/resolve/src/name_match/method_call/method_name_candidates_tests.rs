@@ -1,6 +1,8 @@
 //! The methods a by-name guess chooses among.
 
 use super::method_name_candidates::method_name_candidates;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
@@ -33,7 +35,7 @@ fn same_language_first_and_no_test_method_from_production() {
         Language::Swift,
         1,
     );
-    let (targets, narrowed, scoped) = method_name_candidates("save", &r, &ctx).unwrap();
+    let (targets, narrowed, scoped) = method_name_candidates("x", "save", &r, &ctx, &JsImportResolver::new()).unwrap();
     assert_eq!((ids(&targets), narrowed, scoped), (vec!["s"], false, false));
     let r = uref(
         "c",
@@ -43,7 +45,7 @@ fn same_language_first_and_no_test_method_from_production() {
         Language::Swift,
         1,
     );
-    let (targets, _, _) = method_name_candidates("save", &r, &ctx).unwrap();
+    let (targets, _, _) = method_name_candidates("x", "save", &r, &ctx, &JsImportResolver::new()).unwrap();
     assert_eq!(ids(&targets), ["s", "t"]);
 }
 
@@ -81,7 +83,7 @@ fn a_dispatched_view_action_narrows_and_a_nested_method_scopes_out() {
         Language::Swift,
         20,
     );
-    let (targets, narrowed, scoped) = method_name_candidates("update", &r, &ctx).unwrap();
+    let (targets, narrowed, scoped) = method_name_candidates("x", "update", &r, &ctx, &JsImportResolver::new()).unwrap();
     assert_eq!((ids(&targets), narrowed, scoped), (vec!["m"], true, true));
 }
 
@@ -106,5 +108,67 @@ fn above_the_ceiling_there_is_no_guess() {
         Language::Swift,
         1,
     );
-    assert!(method_name_candidates("go", &r, &ctx).is_none());
+    assert!(method_name_candidates("x", "go", &r, &ctx, &JsImportResolver::new()).is_none());
+}
+
+fn js_candidates(ctx: &MemoryContext, receiver: &str, name: &str) -> (Vec<String>, bool, bool) {
+    let r = uref("c", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), "app.js", Language::Javascript, 2);
+    let (targets, narrowed, scoped) =
+        method_name_candidates(receiver, name, &r, ctx, &JsImportResolver::new()).unwrap();
+    let mut ids: Vec<String> = targets.into_iter().map(|n| n.id).collect();
+    ids.sort();
+    (ids, narrowed, scoped)
+}
+
+#[test]
+fn an_imported_js_receiver_takes_no_method_of_the_calling_file() {
+    // name-matcher.ts:25348-25351: the caller's file is ruled out and the set is narrowed.
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("app.js", "import Cam from './cam';\nCam.open();\n");
+    ctx.add_node(method("own", "App::open", "app.js", Language::Javascript));
+    ctx.add_node(method("far", "Cam::open", "cam.js", Language::Javascript));
+    assert_eq!(js_candidates(&ctx, "Cam", "open"), (vec!["far".to_string()], true, false));
+    assert_eq!(
+        js_candidates(&ctx, "cam", "open"),
+        (vec!["far".to_string(), "own".to_string()], false, false)
+    );
+}
+
+#[test]
+fn a_vue_component_method_is_kept_only_for_this_in_its_own_file() {
+    // name-matcher.ts:25389-25392.
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("app.js", "form.handleLogin();\n");
+    ctx.add_node(method("vue", "index::handleLogin", "index.vue", Language::Javascript));
+    assert_eq!(js_candidates(&ctx, "form", "handleLogin"), (vec![], true, false));
+    let r = uref("c", "this.handleLogin", EdgeKind::Calls.into(), "index.vue", Language::Javascript, 2);
+    let (targets, narrowed, _) =
+        method_name_candidates("this", "handleLogin", &r, &ctx, &JsImportResolver::new()).unwrap();
+    assert_eq!((ids(&targets), narrowed), (vec!["vue"], false));
+}
+
+#[test]
+fn a_react_lifecycle_method_goes_unless_the_receiver_is_this_or_super() {
+    // name-matcher.ts:25397-25400.
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("app.js", "root.render(app);\n");
+    ctx.add_file("App.js", "class App extends React.Component {\n  render() {}\n}\n");
+    let mut class = node("App", NodeKind::Class, "App", "App", "App.js", Language::Javascript, 1);
+    class.end_line = 3;
+    ctx.add_node(class);
+    let mut render = node("render", NodeKind::Method, "render", "App::render", "App.js", Language::Javascript, 2);
+    render.end_line = 2;
+    ctx.add_node(render);
+    assert_eq!(js_candidates(&ctx, "root", "render"), (vec![], true, false));
+    assert_eq!(js_candidates(&ctx, "super", "render"), (vec!["render".to_string()], false, false));
+}
+
+#[test]
+fn the_js_filters_leave_other_languages_alone() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Sources/U.swift", "import Cam\nCam.open()\n");
+    ctx.add_node(method("own", "App::open", "Sources/U.swift", Language::Swift));
+    let r = uref("c", "Cam.open", EdgeKind::Calls.into(), "Sources/U.swift", Language::Swift, 2);
+    let (targets, narrowed, _) = method_name_candidates("Cam", "open", &r, &ctx, &JsImportResolver::new()).unwrap();
+    assert_eq!((ids(&targets), narrowed), (vec!["own"], false));
 }
