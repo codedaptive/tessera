@@ -12,6 +12,7 @@ mod measurement;
 mod name_substring_index;
 mod reader_lock;
 mod round_trip;
+mod row_id_migration;
 mod rows;
 mod search_reads;
 mod sync_writes;

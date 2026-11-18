@@ -6,7 +6,8 @@
 //! - the writer refuses a newer file before the Kit's `open` writes this version's tables into it;
 //! - a reader that skips `open` still reads committed rows exactly while the writer holds a transaction;
 //! - the version a reader checks comes from the Kit's ledger, by the store's kit id;
-//! - a projection, predicate and order on `"rowid"` read SQLite's row key, which the node catalog pages by.
+//! - a projection, predicate and order on `"rowid"` read SQLite's row key, which the declared `nodes.row_id` the
+//!   node catalog pages by equals.
 
 use std::collections::BTreeMap;
 use std::path::Path;

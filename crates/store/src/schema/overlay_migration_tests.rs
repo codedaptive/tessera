@@ -27,7 +27,7 @@ fn overlay_migration_steps_from_three_to_four_and_creates_three_tables() {
 }
 
 #[test]
-fn overlay_upgrade_from_v3_preserves_rows_and_records_v5() {
+fn overlay_upgrade_from_v3_preserves_rows_and_records_v7() {
     let dir = TestDir::new("overlay-upgrade-v3");
     let path = dir.join("index.db");
     let kit = SqliteStorage::new(EstateConfiguration::new(
@@ -36,6 +36,7 @@ fn overlay_upgrade_from_v3_preserves_rows_and_records_v5() {
     )).unwrap();
     let mut schema = store_schema();
     schema.version = 3;
+    schema.tables.iter_mut().find(|table| table.name == "nodes").unwrap().columns.retain(|column| column.name != "row_id");
     schema.tables.retain(|table| !["path_tombstones", "edge_overrides", "reference_overrides", "name_segment_vocab"].contains(&table.name.as_str()));
     schema.migrations.retain(|migration| migration.to_version <= 3);
     kit.open(&schema).unwrap();
@@ -49,7 +50,7 @@ fn overlay_upgrade_from_v3_preserves_rows_and_records_v5() {
     drop(raw);
     // The Kit creates declared tables before replaying migrations, so this proves the stamp and preserved rows, not that the step's creates ran.
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 5);
+    assert_eq!(store.schema_version().unwrap(), 7);
     let raw = Connection::open(&path).unwrap();
     for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
         let exists: i64 = raw.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0)).unwrap();

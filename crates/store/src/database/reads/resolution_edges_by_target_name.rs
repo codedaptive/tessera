@@ -39,17 +39,17 @@ impl Store {
     ) -> Result<Vec<ResolutionEdge>, StoreError> {
         let rows = self.rows();
         let rows = rows.as_ref();
-        // Target id -> (name, node rowid).
+        // Target id -> (name, node row id).
         let mut targets: HashMap<String, (String, i64)> = HashMap::new();
         for predicate in text_in_chunks("nodes", "name", names) {
-            for row in projected(rows, "nodes", &["rowid", "id", "name"], &predicate)? {
+            for row in projected(rows, "nodes", &["row_id", "id", "name"], &predicate)? {
                 if let (
                     Some(SqlValue::Text(id)),
                     Some(SqlValue::Text(name)),
-                    Some(SqlValue::Integer(rowid)),
-                ) = (row.get("id"), row.get("name"), row.get("rowid"))
+                    Some(SqlValue::Integer(row_id)),
+                ) = (row.get("id"), row.get("name"), row.get("row_id"))
                 {
-                    targets.insert(id.clone(), (name.clone(), *rowid));
+                    targets.insert(id.clone(), (name.clone(), *row_id));
                 }
             }
         }
@@ -92,8 +92,8 @@ impl Store {
             })
             .collect();
         found.sort_by_cached_key(|e| {
-            let (name, rowid) = &targets[&e.edge.target];
-            (rank[name], *rowid, e.edge.kind.as_str(), e.edge_id)
+            let (name, row_id) = &targets[&e.edge.target];
+            (rank[name], *row_id, e.edge.kind.as_str(), e.edge_id)
         });
         Ok(found)
     }

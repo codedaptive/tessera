@@ -12,6 +12,7 @@ pub(super) mod delete_references_by_row_id;
 pub(super) mod delete_rows_of_file;
 pub(super) mod insert_edges;
 pub(super) mod insert_nodes;
+pub(super) mod max_node_row_id;
 pub(super) mod node_values;
 pub(super) mod park_references;
 pub(super) mod park_references_by_key;

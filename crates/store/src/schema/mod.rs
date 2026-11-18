@@ -10,6 +10,7 @@ mod layer_kind_index;
 mod layer_kind_key;
 mod layer_kind_overlay;
 mod name_segment_vocab_table;
+mod node_row_id_migration;
 mod nodes_table;
 mod overlay_migration;
 mod path_tombstones_table;
