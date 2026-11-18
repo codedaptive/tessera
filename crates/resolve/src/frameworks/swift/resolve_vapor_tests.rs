@@ -16,3 +16,19 @@ fn pascal_model_precedes_middleware_but_a_struct_can_reach_the_middleware_branch
         assert!(resolve_vapor(&r, &ctx).is_none());
     }
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_model_name_requires_full_ascii_pascal_case_with_two_letters() {
+        let mut ctx = MemoryContext::default();
+        for name in ["Ab", "A", "Ab1", "Éclair"] {
+            ctx.add_node(target(name, NodeKind::Class, "App/Models/Thing.swift"));
+        }
+        assert!(resolve_vapor(&reference("Ab"), &ctx).is_some());
+        for name in ["A", "Ab1", "Éclair"] {
+            assert!(resolve_vapor(&reference(name), &ctx).is_none(), "{name}");
+        }
+    }
+}

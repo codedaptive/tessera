@@ -10,3 +10,10 @@ fn on_arguments_drop_labeled_strings_but_use_arguments_take_every_literal() {
     );
     assert_eq!(vapor_route_arguments("", "", false), "");
 }
+
+#[test]
+fn pin_literal_segments_keep_unicode_newlines_and_exclude_labeled_decoys() {
+    let args = "label: \"wrong\", \"café\",\n \"next\", \"also\" + suffix";
+    assert_eq!(vapor_route_arguments("/api", args, true), "/api/café/next");
+    assert_eq!(vapor_route_arguments("/api", args, false), "/api/wrong/café/next/also");
+}
