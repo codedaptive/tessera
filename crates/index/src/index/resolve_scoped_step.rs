@@ -20,9 +20,9 @@ use ::store::Store;
 /// empty `files` tries nothing and `Ran`), otherwise every one. A whole-store run goes to
 /// `resolve_store_references_parallel` when `parallel_resolve_for` gives it a pool size (from
 /// `options.parallel_resolve` and `options.resolve_workers` and, when the count is automatic, the machine and the
-/// store file's size); that driver builds its own context and import resolver, and resolves sequentially below its
-/// pool's gate. Otherwise it runs `resolve_store_references_with_progress`. Only the sequential drivers run over a
-/// fresh `StoreContext` on `store` and `root`, with a fresh `JsImportResolver` as the import strategy (the ES
+/// store file's size); that driver resolves sequentially until its pool starts, which it may never do. Otherwise it
+/// runs `resolve_store_references_with_progress`. Either runs over a fresh `StoreContext` on `store` and `root`,
+/// with a fresh `JsImportResolver` as the import strategy (the ES
 /// family's; it reads the project's aliases and workspace packages through the context on first use, and its
 /// caches hold for this one run). The edges written are added to `result.edges_created` and the time is
 /// `result.timings.resolve_ms`. Otherwise says why it did not run.
