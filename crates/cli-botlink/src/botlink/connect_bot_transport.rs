@@ -52,7 +52,7 @@ pub fn connect_bot_transport(
             }
         },
         None => {
-            let state = state_dir(env.state_dir.as_deref(), env.home.as_deref())?;
+            let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
             let replace = |answered: bool| may_start_server(&state, version, answered);
             find_or_start_server(&state, version, &hello, &replace, &spawn_detached_server)
                 .ok_or_else(|| {

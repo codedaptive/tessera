@@ -28,6 +28,7 @@ impl ServeEnv {
             tools: env(MCP_TOOLS_ENV),
             project_idle: env(PROJECT_IDLE_ENV),
             state_dir: env("CODEGRAPH_STATE_DIR"),
+            xdg_state_home: env("XDG_STATE_HOME"),
             home: env("HOME").filter(|h| !h.is_empty()).map(Into::into),
             host_ppid: env(HOST_PPID_ENV),
             ppid_poll: env("CODEGRAPH_PPID_POLL_MS"),

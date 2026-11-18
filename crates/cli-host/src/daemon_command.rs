@@ -17,8 +17,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
 
 /// The fork's `codegraph daemon [--stop]` (alias `daemons`) for the one server of the state dir in `env`
-/// (`CODEGRAPH_STATE_DIR`, else `~/.codegraph`): without arguments, prints its pid, version, uptime, socket
-/// and state dir to `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello,
+/// (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` or `~/.local/state/tessera`): without arguments, prints
+/// its pid, version, uptime, socket and state dir to `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello,
 /// SIGTERM, a wait) and says how that went. Returns the exit code: 1 when the server could not be stopped or
 /// reached, or for an unknown argument (on `err`). Status lines colour their glyph as the fork's
 /// `success`/`info`/`error` helpers do (codegraph.ts:352-374): green, blue, red.
@@ -45,7 +45,7 @@ pub fn daemon_command(
             return 1;
         }
     }
-    let dir = match state_dir(env.state_dir.as_deref(), env.home.as_deref()) {
+    let dir = match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => dir,
         Err(why) => {
             let _ = writeln!(

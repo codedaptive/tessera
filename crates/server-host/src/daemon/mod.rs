@@ -29,6 +29,7 @@ mod daemon_start_error;
 mod daemon_start_error_display;
 mod daemon_stop;
 mod daemon_sweep_dead_clients_every;
+mod default_state_dir;
 pub mod ensure_state_dir;
 mod forward_client_lines;
 mod is_older_release;
@@ -69,6 +70,7 @@ pub use client_peers::ClientPeers;
 pub use client_sweep_interval::client_sweep_interval;
 pub use daemon::Daemon;
 pub use daemon_start_error::DaemonStartError;
+pub use default_state_dir::default_state_dir;
 pub use ensure_state_dir::ensure_state_dir;
 pub use is_older_release::is_older_release;
 pub use install_changed_line::install_changed_line;
@@ -137,6 +139,8 @@ mod daemon_stop_tests;
 mod daemon_sweep_dead_clients_every_tests;
 #[cfg(test)]
 mod daemon_tests;
+#[cfg(test)]
+mod default_state_dir_tests;
 #[cfg(test)]
 mod ensure_state_dir_tests;
 #[cfg(test)]

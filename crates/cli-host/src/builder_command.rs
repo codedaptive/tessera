@@ -6,7 +6,7 @@ use ::builder_process::run_builder;
 use ::builder_process::BuilderProcessOptions;
 use std::io::{Read, Write};
 
-/// Runs the index builder of the state dir in `env` (`CODEGRAPH_STATE_DIR`, else `~/.codegraph`, as `daemon`
+/// Runs the index builder of the state dir in `env` (`CODEGRAPH_STATE_DIR`, else `default_state_dir`, as `daemon`
 /// finds it) on `stdin` and `stdout` (`run_builder`, with `BuilderProcessOptions::new`) and returns its exit code:
 /// 0 once the server closes `stdin` (the builder stopped, or its exit grace ran out; see `run_builder`), 2 when
 /// the builder cannot start. A state dir that cannot be named is `error: <why>` on `err` and 1, as the other
@@ -18,7 +18,7 @@ where
     R: Read + Send + 'static,
     W: Write + Send + 'static,
 {
-    match state_dir(env.state_dir.as_deref(), env.home.as_deref()) {
+    match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => run_builder(stdin, stdout, BuilderProcessOptions::new(dir)),
         Err(why) => {
             let _ = writeln!(err, "error: {why}");

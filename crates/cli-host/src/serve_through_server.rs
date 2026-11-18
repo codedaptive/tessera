@@ -43,7 +43,7 @@ pub fn serve_through_server(
     errors: &mut dyn Write,
 ) -> std::io::Result<()> {
     install_ppid_watchdog(env);
-    let state = match state_dir(env.state_dir.as_deref(), env.home.as_deref()) {
+    let state = match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(state) => state,
         Err(why) => {
             let _ = writeln!(
