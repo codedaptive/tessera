@@ -34,7 +34,7 @@ impl ExtractorContext<'_> {
 
     /// A namespace written inside another is `Outer.Inner` and takes the outer one's place on the scope.
     fn visit_csharp_namespace(&mut self, node: Node) -> bool {
-        let Some(name) = self.extractor.hooks().extract_package(node, self.source) else {
+        let Some(name) = self.extractor.hooks().extract_package(node, &self.walk_source()) else {
             return false;
         };
         let outer = self.node_stack.last().and_then(|top| {

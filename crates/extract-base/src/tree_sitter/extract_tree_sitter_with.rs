@@ -1,7 +1,9 @@
 //! Native lifecycle for the grammar-driven walker, stopped by a cancel token. The parser and tree release their
 //! allocations on return.
 
-use super::{parser_error_result, CppBraceState, ExtractorContext, LanguageExtractor};
+use super::{
+    parser_error_result, CppBraceState, ExtractorContext, LanguageExtractor, OffsetMap, ParseEncoding, PositionLayer,
+};
 use crate::commonjs::commonjs_require_refs;
 use crate::markup::markup_node;
 use crate::markup::now_ms;
@@ -46,10 +48,12 @@ pub fn extract_tree_sitter_with(
     let cpp_brace = (extractor.language() == Language::Cpp && has_error)
         .then(|| CppBraceState::scan(&parsed))
         .flatten();
+    let layer = PositionLayer::new(OffsetMap::new(&parsed, ParseEncoding::Utf8));
     let mut ctx = ExtractorContext {
         file_path: path,
         source: &parsed,
         source_as_written: source,
+        layer: &layer,
         extractor,
         result: ExtractionResult::default(),
         node_stack: vec![format!("file:{path}")],
@@ -82,7 +86,7 @@ pub fn extract_tree_sitter_with(
     file.is_exported = Some(false);
     file.docstring = extractor
         .hooks()
-        .body_docstring(tree.root_node(), &parsed)
+        .body_docstring(tree.root_node(), &ctx.walk_source())
         .filter(|doc| !doc.is_empty());
     ctx.result.nodes.push(file);
     extractor.hooks().begin_file(tree.root_node(), &mut ctx);

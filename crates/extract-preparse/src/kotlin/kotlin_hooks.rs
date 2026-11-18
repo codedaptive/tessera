@@ -15,6 +15,7 @@ use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInf
 use ::shared::{Language, NodeKind};
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for KotlinExtractor {
     fn pre_parse<'a>(&self, source: &'a str, path: &str) -> Cow<'a, str> {
@@ -50,11 +51,11 @@ impl LanguageHooks for KotlinExtractor {
         }
         NodeKind::Class
     }
-    fn receiver_type(&self, node: Node, source: &str) -> Option<String> {
+    fn receiver_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         kotlin_receiver_type(node, source)
     }
     /// The module is the dotted `identifier`, without an alias or `.*` (kotlin.ts:563-570).
-    fn extract_import(&self, node: Node, source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         let Some(identifier) = node.named_children(&mut node.walk()).find(|c| c.kind() == "identifier") else {
             return ImportHookOutcome::Declined;
         };
@@ -65,7 +66,7 @@ impl LanguageHooks for KotlinExtractor {
         })
     }
     /// The dotted `identifier` of a `package_header` (kotlin.ts:572-576).
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let id = node.named_children(&mut node.walk()).find(|c| c.kind() == "identifier")?;
         Some(source[id.byte_range()].trim_matches(is_js_whitespace).to_string())
     }

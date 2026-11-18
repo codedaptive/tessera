@@ -104,7 +104,7 @@ impl ExtractorContext<'_> {
             "Self" => self
                 .extractor
                 .hooks()
-                .receiver_type(node, self.source)
+                .receiver_type(node, &self.walk_source())
                 .unwrap_or_default(),
             written => written.to_string(),
         };

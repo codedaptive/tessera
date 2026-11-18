@@ -13,7 +13,7 @@ impl ExtractorContext<'_> {
         else {
             return;
         };
-        let Some(name) = self.extractor.hooks().extract_package(package, self.source) else {
+        let Some(name) = self.extractor.hooks().extract_package(package, &self.walk_source()) else {
             return;
         };
         if let Some(index) =

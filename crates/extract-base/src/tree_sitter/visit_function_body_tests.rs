@@ -6,6 +6,7 @@ use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn an_anonymous_closure_keeps_its_calls_on_the_enclosing_function() {
@@ -68,7 +69,7 @@ impl LanguageHooks for ImportBindings {
     fn extract_import(
         &self,
         node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ctx.add_ref("handler".into(), EdgeKind::Imports, node);
@@ -103,7 +104,7 @@ impl LanguageHooks for ModuleOnlyImport {
     fn extract_import(
         &self,
         node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {

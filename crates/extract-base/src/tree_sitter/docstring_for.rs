@@ -28,7 +28,7 @@ pub(crate) fn docstring_for(node: Node, ctx: &ExtractorContext) -> Option<String
     };
     match (
         preceding,
-        ctx.extractor.hooks().body_docstring(node, ctx.source),
+        ctx.extractor.hooks().body_docstring(node, &ctx.walk_source()),
     ) {
         (Some(before), Some(body)) if !before.is_empty() && !body.is_empty() => {
             Some(format!("{before}\n\n{body}"))

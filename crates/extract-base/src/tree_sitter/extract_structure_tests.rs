@@ -7,6 +7,7 @@ use ::shared::ExtractionResult;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn configured_aggregate_kinds_and_members_use_semantic_scopes() {
@@ -53,7 +54,7 @@ fn bodiless_aggregates_are_skipped_unless_the_mapping_explicitly_keeps_them() {
 }
 struct AliasStruct;
 impl LanguageHooks for AliasStruct {
-    fn type_alias_kind(&self, _node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, _node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         Some(NodeKind::Struct)
     }
 }

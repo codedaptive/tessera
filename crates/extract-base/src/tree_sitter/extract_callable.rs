@@ -14,7 +14,7 @@ impl ExtractorContext<'_> {
             .hooks()
             .resolve_body(node, extractor.body_field())
             .or_else(|| node.child_by_field_name(extractor.body_field()));
-        let receiver = extractor.hooks().receiver_type(node, self.source);
+        let receiver = extractor.hooks().receiver_type(node, &self.walk_source());
         if receiver.is_some() {
             kind = NodeKind::Method;
         }
@@ -48,7 +48,7 @@ impl ExtractorContext<'_> {
             }
             return;
         }
-        if extractor.hooks().misparsed_function(&name, node, self.source) {
+        if extractor.hooks().misparsed_function(&name, node, &self.walk_source()) {
             if let Some(body) = body {
                 self.visit_function_body(body, "");
             }

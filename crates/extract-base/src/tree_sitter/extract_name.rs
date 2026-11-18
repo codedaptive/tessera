@@ -22,7 +22,7 @@ fn raw_name(node: Node, ctx: &ExtractorContext) -> String {
     if let Some(name) = ctx
         .extractor
         .hooks()
-        .resolve_name(node, ctx.source)
+        .resolve_name(node, &ctx.walk_source())
         .filter(|s| !s.is_empty())
     {
         return name;

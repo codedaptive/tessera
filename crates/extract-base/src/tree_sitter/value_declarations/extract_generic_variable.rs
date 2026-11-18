@@ -28,7 +28,7 @@ impl ExtractorContext<'_> {
                 continue;
             }
             let index = self.create_node(
-                if self.extractor.metadata().is_const_in(node, self.source) {
+                if self.extractor.metadata().is_const_in(node, &self.walk_source()) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable
@@ -40,7 +40,7 @@ impl ExtractorContext<'_> {
                     is_exported: Some(
                         self.extractor
                             .metadata()
-                            .is_exported(node, self.source)
+                            .is_exported(node, &self.walk_source())
                             .unwrap_or(false),
                     ),
                     qualified_name: owner.as_ref().map(|owner| format!("{owner}::{name}")),

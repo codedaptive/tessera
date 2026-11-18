@@ -8,19 +8,20 @@ use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::ImportHookOutcome;
 use ::extract_base::tree_sitter::LanguageHooks;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for ErlangExtractor {
     fn begin_file(&self, root: Node, ctx: &mut ExtractorContext) {
         *self.state.borrow_mut() = read_module_facts(root, ctx.source, ctx.file_path);
     }
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         node.child_by_field_name("name")
             .map(|name| atom_text(name, source))
     }
     fn extract_import(
         &self,
         node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         match erlang_import(node, statement_source) {

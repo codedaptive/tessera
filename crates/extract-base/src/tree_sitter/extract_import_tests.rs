@@ -8,13 +8,14 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use crate::tree_sitter::WalkSource;
 
 struct ClaimedImport;
 impl LanguageHooks for ClaimedImport {
     fn extract_import(
         &self,
         node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ctx.add_ref("hook_target".into(), EdgeKind::Imports, node);
@@ -68,7 +69,7 @@ impl LanguageHooks for DeclinesImport {
     fn extract_import(
         &self,
         _node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Declined
@@ -113,7 +114,7 @@ impl LanguageHooks for SucceedingImport {
     fn extract_import(
         &self,
         _node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
@@ -312,7 +313,7 @@ impl LanguageHooks for ShortSignature {
     fn extract_import(
         &self,
         node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
@@ -351,7 +352,7 @@ impl LanguageHooks for ModuleImport {
     fn extract_import(
         &self,
         node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
@@ -454,7 +455,7 @@ impl LanguageHooks for StatementImport {
     fn extract_import(
         &self,
         node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {

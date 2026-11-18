@@ -6,7 +6,7 @@ use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     pub(crate) fn extract_property(&mut self, node: Node) -> Option<ExtractedNodeIndex> {
-        let hook = self.extractor.hooks().property_name(node, self.source);
+        let hook = self.extractor.hooks().property_name(node, &self.walk_source());
         let mut cursor = node.walk();
         let name = match hook {
             Some(name) => name,
@@ -58,8 +58,8 @@ impl ExtractorContext<'_> {
                     ty.filter(|s| !s.is_empty())
                         .map_or_else(|| name.clone(), |ty| format!("{ty} {name}")),
                 ),
-                visibility: self.extractor.metadata().visibility_in(node, self.source),
-                is_static: Some(self.extractor.metadata().is_static_in(node, self.source).unwrap_or(false)),
+                visibility: self.extractor.metadata().visibility_in(node, &self.walk_source()),
+                is_static: Some(self.extractor.metadata().is_static_in(node, &self.walk_source()).unwrap_or(false)),
                 ..Default::default()
             },
         )?;

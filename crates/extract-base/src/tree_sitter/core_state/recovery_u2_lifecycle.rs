@@ -19,10 +19,11 @@ use ::tree_sitter::Node;
 use std::borrow::Cow;
 use std::cell::Cell;
 use std::rc::Rc;
+use crate::tree_sitter::WalkSource;
 
 struct FileDoc(&'static str);
 impl LanguageHooks for FileDoc {
-    fn body_docstring(&self, node: Node, _source: &str) -> Option<String> {
+    fn body_docstring(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "source_file").then(|| self.0.to_string())
     }
 }
@@ -92,7 +93,7 @@ impl LanguageHooks for ReExports {
     fn extract_import(
         &self,
         _node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {

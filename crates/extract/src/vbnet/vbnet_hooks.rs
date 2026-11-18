@@ -6,6 +6,7 @@ use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageH
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for VbnetExtractor {
     /// The vendored grammar has no true end-of-file token, so a last line without a newline ends every parse with a
@@ -29,13 +30,13 @@ impl LanguageHooks for VbnetExtractor {
         }
         true
     }
-    fn extract_import(&self, node: Node, statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         match vbnet_import(node, statement_source) {
             Some(info) => ImportHookOutcome::Handled(info),
             None => ImportHookOutcome::Declined,
         }
     }
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         node.child_by_field_name("name").map(|name| source[name.byte_range()].to_string())
     }
     /// Member and property statements are direct children of the declaration (the grammar has no body wrapper), and
@@ -47,7 +48,7 @@ impl LanguageHooks for VbnetExtractor {
         &self,
         node: Node<'tree>,
         parent: Option<Node<'tree>>,
-        source: &str,
+        source: &WalkSource<'_>,
     ) -> Option<(String, Node<'tree>)> {
         vbnet_member_read(node, parent, source)
     }

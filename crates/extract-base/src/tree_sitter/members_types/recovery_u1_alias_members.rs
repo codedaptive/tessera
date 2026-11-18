@@ -9,12 +9,13 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Go aliases resolve to a struct or interface by the kind of their `type` field, as the pinned alias hook does.
 struct GoAliasKinds;
 
 impl LanguageHooks for GoAliasKinds {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "struct_type" => Some(NodeKind::Struct),
             "interface_type" => Some(NodeKind::Interface),
@@ -27,7 +28,7 @@ impl LanguageHooks for GoAliasKinds {
 struct CAliasKinds;
 
 impl LanguageHooks for CAliasKinds {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "enum_specifier" => Some(NodeKind::Enum),
             _ => None,
@@ -160,7 +161,7 @@ fn recovery_u1_go_struct_alias_is_followed_by_an_ordinary_alias_that_continues()
 struct AnonymousAlias;
 
 impl LanguageHooks for AnonymousAlias {
-    fn resolve_name(&self, node: Node, _source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         matches!(node.kind(), "type_spec" | "type_alias").then(|| "<anonymous>".to_string())
     }
 }
@@ -170,7 +171,7 @@ impl LanguageHooks for AnonymousAlias {
 struct BlankCreatedName;
 
 impl LanguageHooks for BlankCreatedName {
-    fn type_alias_kind(&self, node: Node, source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, source: &WalkSource<'_>) -> Option<NodeKind> {
         GoAliasKinds.type_alias_kind(node, source).or_else(|| CAliasKinds.type_alias_kind(node, source))
     }
     fn recover_mangled_name(&self, name: String) -> String {

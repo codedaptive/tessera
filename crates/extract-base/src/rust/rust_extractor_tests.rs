@@ -4,6 +4,7 @@ use super::RustExtractor;
 use crate::tree_sitter::{extract_tree_sitter, LanguageExtractor};
 use ::shared::{NodeKind, Visibility};
 use serde_json::{json, Value};
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn defer_fallback_rust_walker_torture_matches_fork() {
@@ -49,7 +50,7 @@ fn defer_fallback_rust_return_type_normalizes_receiver_types() {
         let source = format!("fn f() -> {written} {{ loop {{}} }}");
         let tree = parse(&source);
         let node = tree.root_node().named_child(0).unwrap();
-        assert_eq!(extractor.metadata().return_type(node, &source).as_deref(), expected, "{written}");
+        assert_eq!(extractor.metadata().return_type(node, &WalkSource::utf8(&source)).as_deref(), expected, "{written}");
     }
 }
 
@@ -58,7 +59,7 @@ fn defer_fallback_rust_visibility_defaults_private_and_accepts_pub() {
     let extractor = RustExtractor::default();
     for (source, expected) in [("fn f() {}", Visibility::Private), ("pub fn f() {}", Visibility::Public), ("pub(crate) fn f() {}", Visibility::Public)] {
         let tree = parse(source);
-        assert_eq!(extractor.metadata().visibility_in(tree.root_node().named_child(0).unwrap(), source), Some(expected));
+        assert_eq!(extractor.metadata().visibility_in(tree.root_node().named_child(0).unwrap(), &WalkSource::utf8(source)), Some(expected));
     }
 }
 
@@ -69,7 +70,7 @@ fn defer_fallback_rust_async_flag_follows_fork_syntax() {
         let tree = parse(source);
         let node = tree.root_node().named_child(0).unwrap();
         // The fork's torture.rs pins async fn as false because async is nested in modifiers.
-        assert_eq!(extractor.metadata().is_async_in(node, source), Some(false));
+        assert_eq!(extractor.metadata().is_async_in(node, &WalkSource::utf8(source)), Some(false));
     }
 }
 
@@ -77,6 +78,6 @@ fn defer_fallback_rust_async_flag_follows_fork_syntax() {
 fn defer_fallback_rust_signature_keeps_parameters_and_return_type() {
     let source = "pub fn f(x: &Foo) -> Vec<Bar> { loop {} }";
     let tree = parse(source);
-    assert_eq!(RustExtractor::default().metadata().signature(tree.root_node().named_child(0).unwrap(), source).as_deref(), Some("(x: &Foo) -> Vec<Bar>"));
+    assert_eq!(RustExtractor::default().metadata().signature(tree.root_node().named_child(0).unwrap(), &WalkSource::utf8(source)).as_deref(), Some("(x: &Foo) -> Vec<Bar>"));
 }
 

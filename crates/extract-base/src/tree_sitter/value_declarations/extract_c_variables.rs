@@ -36,7 +36,7 @@ impl ExtractorContext<'_> {
                 continue;
             }
             self.create_node(
-                if self.extractor.metadata().is_const_in(node, self.source) {
+                if self.extractor.metadata().is_const_in(node, &self.walk_source()) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable
@@ -55,7 +55,7 @@ impl ExtractorContext<'_> {
                     is_exported: Some(
                         self.extractor
                             .metadata()
-                            .is_exported(node, self.source)
+                            .is_exported(node, &self.walk_source())
                             .unwrap_or(false),
                     ),
                     ..Default::default()

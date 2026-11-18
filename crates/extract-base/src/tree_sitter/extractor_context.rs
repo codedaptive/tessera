@@ -1,6 +1,6 @@
 //! Per-extraction state shared with language hooks. No source/path memo outlives this extraction.
 
-use super::{CppBraceState, HookCaptureFrame, LanguageExtractor};
+use super::{CppBraceState, HookCaptureFrame, LanguageExtractor, PositionLayer};
 use crate::ExtractCancel;
 use ::kernel::ids::NodeIdAllocator;
 use ::shared::ExtractionResult;
@@ -10,6 +10,9 @@ pub struct ExtractorContext<'a> {
     pub file_path: &'a str,
     pub source: &'a str,
     pub source_as_written: &'a str,
+    /// Reads the walker tree's node positions as UTF-8 bytes of `source`; a reference, so a `WalkSource` built
+    /// from it never borrows the context.
+    pub layer: &'a PositionLayer,
     pub extractor: &'a dyn LanguageExtractor,
     pub result: ExtractionResult,
     pub node_stack: Vec<String>,

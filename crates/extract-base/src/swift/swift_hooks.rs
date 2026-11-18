@@ -7,12 +7,13 @@ use crate::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInfo, Langua
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use crate::tree_sitter::WalkSource;
 
 impl LanguageHooks for SwiftExtractor {
     fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
         join_swift_composition_continuations(source)
     }
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "class_declaration" {
             return None;
         }
@@ -42,7 +43,7 @@ impl LanguageHooks for SwiftExtractor {
     fn extract_import(
         &self,
         node: Node,
-        source: &str,
+        source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         let identifier = node.named_children(&mut node.walk())

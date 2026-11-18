@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn rust_with(configure: impl FnOnce(&mut Native)) -> Native {
     let mut native = Native::new("rust", Language::Rust);
@@ -189,7 +190,7 @@ fn recovery_u2_instantiation_types_mint_instantiates_and_default_to_none() {
 /// Test-only package hook: a Rust `mod` item names its package by its name field.
 struct ModPackage;
 impl LanguageHooks for ModPackage {
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         node.child_by_field_name("name").map(|name| source[name.byte_range()].to_string())
     }
 }

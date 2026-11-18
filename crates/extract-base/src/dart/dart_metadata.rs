@@ -8,14 +8,15 @@ use super::DartExtractor;
 use crate::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl MetadataHooks for DartExtractor {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         dart_signature(node, source)
     }
     /// Dart's convention: a name starting with `_` is private, every other name public. A method is named by
     /// its inner function, getter or setter signature; a wrapper with none of them is public.
-    fn visibility_in(&self, node: Node, source: &str) -> Option<Visibility> {
+    fn visibility_in(&self, node: Node, source: &WalkSource<'_>) -> Option<Visibility> {
         let name = if node.kind() == "method_signature" {
             Some(dart_inner_signature(node)).filter(|sig| *sig != node).and_then(|sig| dart_child(sig, "identifier"))
         } else {
@@ -32,7 +33,7 @@ impl MetadataHooks for DartExtractor {
     fn is_static(&self, node: Node) -> Option<bool> {
         Some(node.kind() == "method_signature" && node.children(&mut node.walk()).any(|c| c.kind() == "static"))
     }
-    fn return_type(&self, node: Node, source: &str) -> Option<String> {
+    fn return_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         dart_return_type(node, source)
     }
 }

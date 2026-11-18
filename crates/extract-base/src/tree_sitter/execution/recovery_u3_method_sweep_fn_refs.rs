@@ -14,6 +14,7 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Function-value references emitted from the single node named `owner` (`""` for the file), with line and column.
 fn fn_refs_in<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<(&'a str, u32, u32)> {
@@ -39,7 +40,7 @@ fn column(source: &str, line: usize, needle: &str) -> u32 {
 /// A TS import hook whose module is `./h` and which leaves the module reference to the walker.
 struct TsImport;
 impl LanguageHooks for TsImport {
-    fn extract_import(&self, _node: Node, _statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, _node: Node, _statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
             module_name: "./h".into(),
             signature: "import".into(),
@@ -52,7 +53,7 @@ impl LanguageHooks for TsImport {
 /// A C function is named by its declarator (extractName 128-151).
 struct CInclude;
 impl LanguageHooks for CInclude {
-    fn extract_import(&self, node: Node, statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         let path = node.child_by_field_name("path").and_then(|p| p.named_child(0));
         match path.filter(|p| p.kind() == "string_content") {
             Some(content) => ImportHookOutcome::Handled(ImportInfo {
@@ -64,7 +65,7 @@ impl LanguageHooks for CInclude {
         }
     }
 
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "function_definition" {
             return None;
         }

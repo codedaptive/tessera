@@ -1,5 +1,6 @@
 use crate::tree_sitter::members_types::sibling_test_support::run;
 use ::shared::Language;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn u1_sibling_extract_resolved_alias() {
@@ -15,7 +16,7 @@ fn u3_ccpp_alias_typedef_struct_owns_its_member_type_reference() {
     use ::shared::{EdgeKind, NodeKind, ReferenceKind};
     struct StructTypedef;
     impl LanguageHooks for StructTypedef {
-        fn type_alias_kind(&self, node: ::tree_sitter::Node, _: &str) -> Option<NodeKind> {
+        fn type_alias_kind(&self, node: ::tree_sitter::Node, _: &WalkSource<'_>) -> Option<NodeKind> {
             node.child_by_field_name("type")
                 .filter(|child| child.kind() == "struct_specifier" && child.child_by_field_name("body").is_some())
                 .map(|_| NodeKind::Struct)

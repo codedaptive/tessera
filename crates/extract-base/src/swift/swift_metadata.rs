@@ -5,9 +5,10 @@ use super::SwiftExtractor;
 use crate::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl MetadataHooks for SwiftExtractor {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let params = node.child_by_field_name("parameter")?;
         let mut signature = source[params.byte_range()].to_string();
         if let Some(result) = node.child_by_field_name("return_type") {
@@ -16,7 +17,7 @@ impl MetadataHooks for SwiftExtractor {
         }
         Some(signature)
     }
-    fn visibility_in(&self, node: Node, source: &str) -> Option<Visibility> {
+    fn visibility_in(&self, node: Node, source: &WalkSource<'_>) -> Option<Visibility> {
         for child in node.children(&mut node.walk()).filter(|c| c.kind() == "modifiers") {
             let text = &source[child.byte_range()];
             if text.contains("public") {
@@ -34,19 +35,19 @@ impl MetadataHooks for SwiftExtractor {
         }
         Some(Visibility::Internal)
     }
-    fn is_static_in(&self, node: Node, source: &str) -> Option<bool> {
+    fn is_static_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
         Some(node.children(&mut node.walk()).any(|child| {
             child.kind() == "modifiers"
                 && (source[child.byte_range()].contains("static")
                     || source[child.byte_range()].contains("class"))
         }))
     }
-    fn is_async_in(&self, node: Node, source: &str) -> Option<bool> {
+    fn is_async_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
         Some(node.children(&mut node.walk()).any(|child| {
             child.kind() == "modifiers" && source[child.byte_range()].contains("async")
         }))
     }
-    fn return_type(&self, node: Node, source: &str) -> Option<String> {
+    fn return_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         extract_swift_return_type(node, source)
     }
 }

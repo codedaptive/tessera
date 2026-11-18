@@ -7,6 +7,7 @@ use crate::tree_sitter::MetadataHooks;
 use crate::tree_sitter::WalkerOptions;
 use ::shared::Language;
 use ::shared::Visibility;
+use crate::tree_sitter::WalkSource;
 
 /// Test-only export metadata: a declaration under an `export_statement` is exported, as the pinned `isExported`
 /// walks the parent chain. `Native` defaults its metadata to `()`, which supplies no export flag, so only tests
@@ -14,7 +15,7 @@ use ::shared::Visibility;
 pub struct ExportAncestor;
 
 impl MetadataHooks for ExportAncestor {
-    fn is_exported(&self, node: ::tree_sitter::Node, _source: &str) -> Option<bool> {
+    fn is_exported(&self, node: ::tree_sitter::Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(std::iter::successors(node.parent(), |p| p.parent()).any(|p| p.kind() == "export_statement"))
     }
 }

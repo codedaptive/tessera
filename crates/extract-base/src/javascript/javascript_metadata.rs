@@ -5,12 +5,13 @@ use super::JavaScriptExtractor;
 use crate::tree_sitter::MetadataHooks;
 use crate::typescript::{has_async_child, has_export_ancestor, has_static_modifier, is_const_declaration};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl MetadataHooks for JavaScriptExtractor {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         node.child_by_field_name("parameters").map(|params| source[params.byte_range()].to_string())
     }
-    fn is_exported(&self, node: Node, _source: &str) -> Option<bool> {
+    fn is_exported(&self, node: Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(has_export_ancestor(node))
     }
     fn is_async(&self, node: Node) -> Option<bool> {

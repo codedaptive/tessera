@@ -12,7 +12,7 @@ impl ExtractorContext<'_> {
         let exported = self
             .extractor
             .metadata()
-            .is_exported(node, self.source)
+            .is_exported(node, &self.walk_source())
             .unwrap_or(false);
         for child in node
             .named_children(&mut node.walk())
@@ -57,7 +57,7 @@ impl ExtractorContext<'_> {
                 }
             }
             let index = self.create_node(
-                if self.extractor.metadata().is_const_in(node, self.source) {
+                if self.extractor.metadata().is_const_in(node, &self.walk_source()) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable

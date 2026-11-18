@@ -12,6 +12,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// References of `kind` emitted from the single node named `owner`, as (name, line, column) in emission order.
 fn refs_at<'a>(result: &'a ExtractionResult, owner: &str, kind: EdgeKind) -> Vec<(&'a str, u32, u32)> {
@@ -56,7 +57,7 @@ fn recovery_u3_cpp_base_classes_drop_access_specifiers_and_template_arguments() 
 /// Mirrors the pinned Go resolveTypeAliasKind (languages/go.ts 206-214): a type_spec over a struct or interface type.
 struct GoTypeSpec;
 impl LanguageHooks for GoTypeSpec {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "struct_type" => Some(NodeKind::Struct),
             "interface_type" => Some(NodeKind::Interface),
@@ -121,7 +122,7 @@ fn recovery_u3_scala_extends_links_every_with_supertype_by_base_name() {
 /// Mirrors the pinned Dart resolveName for a mixin application (languages/dart.ts 728-733).
 struct DartMixinApplicationName;
 impl LanguageHooks for DartMixinApplicationName {
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let mut cursor = node.walk();
         let application = node
             .named_children(&mut cursor)

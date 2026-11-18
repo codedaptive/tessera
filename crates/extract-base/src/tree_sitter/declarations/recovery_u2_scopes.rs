@@ -12,6 +12,7 @@ use crate::tree_sitter::WalkerOptions;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct ScopeProbe;
 
@@ -100,7 +101,7 @@ fn recovery_u2_a_bodiless_struct_is_kept_only_when_the_opt_in_allows_it() {
 /// enum_specifier with a body is an enum.
 struct CTypedefEnum;
 impl LanguageHooks for CTypedefEnum {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         let mut cursor = node.walk();
         let found = node
             .named_children(&mut cursor)

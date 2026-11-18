@@ -4,10 +4,11 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct Receiver;
 impl LanguageHooks for Receiver {
-    fn receiver_type(&self, _node: Node, _source: &str) -> Option<String> {
+    fn receiver_type(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("Owner".into())
     }
 }
@@ -154,7 +155,7 @@ fn an_unowned_named_function_under_a_pair_key_keeps_its_own_name() {
 
 struct RustImplReceiver;
 impl LanguageHooks for RustImplReceiver {
-    fn receiver_type(&self, node: Node, source: &str) -> Option<String> {
+    fn receiver_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let name = node.child_by_field_name("name")?;
         (&source[name.byte_range()] == "run").then(|| "Owner".to_owned())
     }

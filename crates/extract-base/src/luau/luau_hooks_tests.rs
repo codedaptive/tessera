@@ -3,13 +3,14 @@
 use super::parse_luau_tests::{first_of_kind, parse};
 use super::LuauExtractor;
 use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn zut_the_receiver_hook_names_the_table() {
     let source = "function Signal.new(): Signal end";
     let tree = parse(source);
     let declaration = first_of_kind(tree.root_node(), "function_declaration");
-    assert_eq!(LuauExtractor.receiver_type(declaration, source).as_deref(), Some("Signal"));
+    assert_eq!(LuauExtractor.receiver_type(declaration, &WalkSource::utf8(source)).as_deref(), Some("Signal"));
 }
 
 // This one runs the whole walker, so it is an integration test.

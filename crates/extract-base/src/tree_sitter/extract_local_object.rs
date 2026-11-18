@@ -8,7 +8,7 @@ impl ExtractorContext<'_> {
     pub fn extract_local_object(&mut self, node: Node) -> bool {
         let Some(name) = node.child_by_field_name("name").filter(|n| n.kind() == "identifier") else { return false; };
         let Some(object) = node.child_by_field_name("value").and_then(|v| self.owned_object_value(v)) else { return false; };
-        let kind = if node.parent().is_some_and(|p| self.extractor.metadata().is_const_in(p, self.source)) { NodeKind::Constant } else { NodeKind::Variable };
+        let kind = if node.parent().is_some_and(|p| self.extractor.metadata().is_const_in(p, &self.walk_source())) { NodeKind::Constant } else { NodeKind::Variable };
         let Some(index) = self.create_node_with_target(kind, &self.source[name.byte_range()].to_string(), node, NodeExtra {
             docstring: docstring_for(node, self),
             signature: Some(initializer_signature(&self.source[object.byte_range()])),

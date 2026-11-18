@@ -13,6 +13,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// References of `kind` emitted from the single node named `owner`, as (name, line, column) in emission order.
 fn refs_at<'a>(result: &'a ExtractionResult, owner: &str, kind: EdgeKind) -> Vec<(&'a str, u32, u32)> {
@@ -38,7 +39,7 @@ fn text<'a>(node: Node, source: &'a str) -> &'a str {
 /// C names a function inside its declarator (`f` in `void f(void)`); the fixture reads it there.
 struct CDeclaratorName;
 impl LanguageHooks for CDeclaratorName {
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let inner = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
         Some(text(inner, source).to_string())
     }
@@ -115,7 +116,7 @@ fn recovery_u3_body_walker_does_not_dispatch_the_visit_node_hook() {
 /// Mirrors the pinned Ruby extractBareCall (languages/ruby.ts 91-117): a statement-level lowercase identifier.
 struct RubyBareCall;
 impl LanguageHooks for RubyBareCall {
-    fn bare_call(&self, node: Node, source: &str) -> Option<String> {
+    fn bare_call(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "identifier" {
             return None;
         }
@@ -164,7 +165,7 @@ impl LanguageHooks for DartMemberRead {
     fn resolve_body<'a>(&self, node: Node<'a>, _field: &str) -> Option<Node<'a>> {
         dart_function_body(node)
     }
-    fn member_read<'a>(&self, node: Node<'a>, _parent: Option<Node<'a>>, source: &str) -> Option<(String, Node<'a>)> {
+    fn member_read<'a>(&self, node: Node<'a>, _parent: Option<Node<'a>>, source: &WalkSource<'_>) -> Option<(String, Node<'a>)> {
         if node.kind() != "selector" {
             return None;
         }
