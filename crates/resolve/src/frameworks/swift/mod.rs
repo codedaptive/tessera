@@ -6,6 +6,7 @@ mod detect_swiftui;
 mod detect_uikit;
 mod detect_vapor;
 mod extract_vapor;
+mod named_handler;
 mod one_owners_method;
 mod resolve_swiftui;
 mod resolve_uikit;
