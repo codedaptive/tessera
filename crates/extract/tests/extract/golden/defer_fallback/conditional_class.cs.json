@@ -1,0 +1,79 @@
+{
+ "nodes": [
+  {
+   "id": "file:conditional_class.cs",
+   "kind": "file",
+   "name": "conditional_class.cs",
+   "qualifiedName": "conditional_class.cs",
+   "filePath": "conditional_class.cs",
+   "language": "csharp",
+   "startLine": 1,
+   "endLine": 10,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "class:9e5861183a496ae278c20c8f5233b319",
+   "kind": "class",
+   "name": "Guard",
+   "qualifiedName": "Guard",
+   "filePath": "conditional_class.cs",
+   "language": "csharp",
+   "startLine": 3,
+   "endLine": 8,
+   "startColumn": 0,
+   "endColumn": 1,
+   "visibility": "internal"
+  },
+  {
+   "id": "method:e701293ccf9aadb804f8c5c7a1c9730d",
+   "kind": "method",
+   "name": "Guard",
+   "qualifiedName": "Guard::Guard",
+   "filePath": "conditional_class.cs",
+   "language": "csharp",
+   "startLine": 6,
+   "endLine": 6,
+   "startColumn": 4,
+   "endColumn": 46,
+   "visibility": "public",
+   "isAsync": false,
+   "isStatic": false
+  },
+  {
+   "id": "property:3d227c2952cab82bfebe0976c0e73740",
+   "kind": "property",
+   "name": "Name",
+   "qualifiedName": "Guard::Name",
+   "filePath": "conditional_class.cs",
+   "language": "csharp",
+   "startLine": 7,
+   "endLine": 7,
+   "startColumn": 4,
+   "endColumn": 31,
+   "signature": "string Name",
+   "visibility": "public",
+   "isStatic": false
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:conditional_class.cs",
+   "target": "class:9e5861183a496ae278c20c8f5233b319",
+   "kind": "contains"
+  },
+  {
+   "source": "class:9e5861183a496ae278c20c8f5233b319",
+   "target": "method:e701293ccf9aadb804f8c5c7a1c9730d",
+   "kind": "contains"
+  },
+  {
+   "source": "class:9e5861183a496ae278c20c8f5233b319",
+   "target": "property:3d227c2952cab82bfebe0976c0e73740",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [],
+ "errors": []
+}
