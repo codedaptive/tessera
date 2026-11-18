@@ -5,7 +5,7 @@ fn available(files: &[(&str, &str)]) -> Option<u64> {
 }
 
 #[test]
-fn v2_credits_only_the_line_anchored_inactive_file_value() {
+fn zut_v2_credits_only_the_line_anchored_inactive_file_value() {
     assert_eq!(available(&[
         ("/sys/fs/cgroup/memory.max", " 1000\n"),
         ("/sys/fs/cgroup/memory.current", "700\n"),
@@ -19,7 +19,7 @@ fn v2_credits_only_the_line_anchored_inactive_file_value() {
 }
 
 #[test]
-fn v2_defaults_missing_or_invalid_current_and_stat_to_zero() {
+fn zut_v2_defaults_missing_or_invalid_current_and_stat_to_zero() {
     assert_eq!(available(&[("/sys/fs/cgroup/memory.max", "1000")]), Some(1000));
     assert_eq!(available(&[
         ("/sys/fs/cgroup/memory.max", "1000"),
@@ -28,7 +28,7 @@ fn v2_defaults_missing_or_invalid_current_and_stat_to_zero() {
 }
 
 #[test]
-fn value_files_accept_trimmed_decimal_prefixes() {
+fn zut_value_files_accept_trimmed_decimal_prefixes() {
     assert_eq!(available(&[
         ("/sys/fs/cgroup/memory.max", " 1000bytes \n"),
         ("/sys/fs/cgroup/memory.current", " 200 trailing"),
@@ -36,7 +36,7 @@ fn value_files_accept_trimmed_decimal_prefixes() {
 }
 
 #[test]
-fn v2_max_or_invalid_limit_falls_back_to_v1() {
+fn zut_v2_max_or_invalid_limit_falls_back_to_v1() {
     for v2 in ["max\n", "invalid", "-1"] {
         assert_eq!(available(&[
             ("/sys/fs/cgroup/memory.max", v2),
@@ -48,7 +48,7 @@ fn v2_max_or_invalid_limit_falls_back_to_v1() {
 }
 
 #[test]
-fn v2_takes_precedence_over_v1() {
+fn zut_v2_takes_precedence_over_v1() {
     assert_eq!(available(&[
         ("/sys/fs/cgroup/memory.max", "1000"),
         ("/sys/fs/cgroup/memory.current", "400"),
@@ -57,19 +57,19 @@ fn v2_takes_precedence_over_v1() {
 }
 
 #[test]
-fn v1_unlimited_sentinel_and_missing_files_have_no_limit() {
+fn zut_v1_unlimited_sentinel_and_missing_files_have_no_limit() {
     assert_eq!(available(&[("/sys/fs/cgroup/memory/memory.limit_in_bytes", "9223372036854771712")]), None);
     assert_eq!(available(&[("/sys/fs/cgroup/memory/memory.limit_in_bytes", "1152921504606846976")]), None);
     assert_eq!(available(&[]), None);
 }
 
 #[test]
-fn v1_missing_usage_and_stat_default_to_zero() {
+fn zut_v1_missing_usage_and_stat_default_to_zero() {
     assert_eq!(available(&[("/sys/fs/cgroup/memory/memory.limit_in_bytes", "1000")]), Some(1000));
 }
 
 #[test]
-fn working_set_and_remaining_headroom_saturate_at_zero() {
+fn zut_working_set_and_remaining_headroom_saturate_at_zero() {
     assert_eq!(available(&[
         ("/sys/fs/cgroup/memory.max", "1000"),
         ("/sys/fs/cgroup/memory.current", "200"),

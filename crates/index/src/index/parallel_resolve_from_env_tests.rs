@@ -1,7 +1,7 @@
 use super::parallel_resolve_from_env::parallel_resolve_from_env;
 
 #[test]
-fn from_env_only_exact_one_disables_parallel_resolution() {
+fn zut_from_env_only_exact_one_disables_parallel_resolution() {
     for (value, expected) in [
         (None, true),
         (Some("1"), false),
