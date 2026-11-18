@@ -29,8 +29,9 @@ use ::store::Store;
 ///
 /// A store error, returned by the driver or kept by the sequential drivers' context after the run (`take_error`), is
 /// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
-/// one after each batch the driver persists (the references tried so far in the run), out of
-/// `result.references_stored`; a run stopped by a store error keeps the reports of the batches before it. A sync
+/// one for each report the driver makes (at least every 100 references tried inside a batch, and after each batch
+/// it persists), with the references tried so far in the run, out of `result.references_stored`; a run stopped by
+/// a store error keeps the reports made before it. A sync
 /// passes its re-extraction's result, so a run over every pending reference can pass that total, and a sync's
 /// sweep (`sweep_step`) reports again from 0 against the same total.
 pub(crate) fn resolve_scoped_step(

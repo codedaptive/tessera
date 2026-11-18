@@ -389,8 +389,10 @@ to both products, it brings its guards.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
-  `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
-  does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
+  `resolve_store_references_with_progress` reports the references tried so far in the run, cumulative over both phases
+  and strictly rising: from inside a batch at every 100th reference tried below the batch's end
+  (`ReferenceResolver::resolve_all_with_progress`), and after each persisted batch;
+  `resolve_store_references_in_files_with_progress` does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
 - `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); six passes are ported,
   in the fork's merge order (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges,
   svelteKitPageEdges and svelteKitLinkEdges (the three svelteKit passes are FO-17); the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
