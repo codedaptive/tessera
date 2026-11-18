@@ -1,3 +1,5 @@
+//! `park_reference_rows`: failed by row id under the tail; a reference without a row id is skipped.
+
 mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
     use persistence_kit::TypedValue::{Int, Text};

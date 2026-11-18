@@ -1,3 +1,5 @@
+//! `delete_reference_rows`: by row id inside a transaction; an unknown id counts nothing, a repeated id once, an empty list deletes nothing.
+
 mod integration {
     use crate::database::test_store::{reference, writer};
     use crate::database::writes::delete_reference_rows::delete_reference_rows;
