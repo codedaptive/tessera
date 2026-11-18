@@ -44,7 +44,7 @@ fn zut_non_go_owner_is_skipped() {
 }
 #[test]
 fn zut_first_same_directory_owner_wins() {
-    // Fork pin (R-5, S-7 item 3): callback-synthesizer.ts:1536-1544 (4fdda779) takes the first same-directory owner in name order, so build-tag and _test variants keep that pick. Correct answer: zut_owner_in_the_methods_build_variant_wins.
+    // Fork pin (R-5, S-7 item 3): callback-synthesizer.ts:1536-1544 (4fdda779) takes the first same-directory owner in getNodesByName's file-path order (then line, id; queries.ts:1828-1832), so build-tag and _test variants keep that pick. Correct answer: zut_owner_in_the_methods_build_variant_wins.
     let mut graph = go_graph();
     graph.nodes.push(node("later", NodeKind::Struct, "B", "B", "pkg/types_test.go", Language::Go, 1));
     assert_eq!(run(&graph), vec![go_edge()]);
