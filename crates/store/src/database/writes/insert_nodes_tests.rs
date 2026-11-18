@@ -12,14 +12,15 @@ fn inserting_an_existing_id_replaces_it() {
     let rows = store.rows();
     let rows = rows.as_ref();
     let mut report = BatchReport::default();
+    let storage = store.storage();
     in_transaction(
-        rows,
+        storage.as_ref(),
         || insert_nodes(rows, &[node("n", "one", "n.ts", 1)], &mut report),
         || {},
     )
     .expect("first");
     in_transaction(
-        rows,
+        storage.as_ref(),
         || insert_nodes(rows, &[node("n", "two", "n.ts", 1)], &mut report),
         || {},
     )

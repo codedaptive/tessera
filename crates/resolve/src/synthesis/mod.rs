@@ -1,6 +1,7 @@
 //! Callback-edge synthesis over the resolved graph (fork 4fdda779, callback-synthesizer.ts:1740-1921).
 //! Ported registry rows: jsx-render (`jsx`), sveltekit-load, sveltekit-page and sveltekit-link (`sveltekit`),
-//! interface-impl (`interface`) and mybatis-java-xml (`mybatis`); the other synthesis passes belong to later requests.
+//! interface-impl (`interface`) and mybatis-java-xml (`mybatis`), and the Go pre-pass go-method-contains
+//! (`go_method_contains`); the other synthesis passes belong to later requests.
 
 mod enclosing_fn;
 mod file_opens_synthesis;
@@ -9,7 +10,9 @@ mod is_manual_mock_hidden_from;
 mod is_manual_mock_path;
 mod make_line_at;
 mod max_callbacks_per_channel;
+mod go_method_contains;
 mod refresh_synthesis;
+mod staged_synthesis_graph;
 mod store_synthesis_graph;
 mod store_synthesis_graph_keep;
 mod store_synthesis_graph_new;
@@ -41,6 +44,7 @@ pub use is_manual_mock_path::is_manual_mock_path;
 pub use make_line_at::make_line_at;
 pub use max_callbacks_per_channel::MAX_CALLBACKS_PER_CHANNEL;
 pub use refresh_synthesis::refresh_synthesis;
+pub(crate) use staged_synthesis_graph::StagedSynthesisGraph;
 pub use store_synthesis_graph::StoreSynthesisGraph;
 pub use synth_pass::SynthPass;
 pub use synth_passes::synth_passes;
@@ -82,3 +86,5 @@ mod synth_pass_tests;
 mod synth_passes_tests;
 #[cfg(test)]
 mod synthesize_store_tests;
+#[cfg(test)]
+mod staged_synthesis_graph_tests;

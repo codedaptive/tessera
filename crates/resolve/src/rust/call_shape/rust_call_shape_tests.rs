@@ -22,6 +22,18 @@ fn shape(source: &str, name: &str, column: u32) -> Option<RustCallShapeKind> {
 }
 
 #[test]
+fn regex_once_call_shape_neighbours_macros_and_continuations() {
+    assert_eq!(shape("$foo()", "foo", 0), None);
+    assert_eq!(shape("_foo()", "foo", 0), None);
+    assert_eq!(shape("xfoo()", "foo", 0), None);
+    assert_eq!(shape("éfoo()", "foo", 0), Some(RustCallShapeKind::Bare));
+    assert_eq!(shape(" foo!()", "foo", 0), Some(RustCallShapeKind::Bare));
+    assert_eq!(shape(" foo::<T>()", "foo", 0), Some(RustCallShapeKind::Bare));
+    assert_eq!(shape("head()\n .foo::<T>()", "foo", 0), Some(RustCallShapeKind::Chained("head".into())));
+    assert_eq!(shape("head()\n ._foo()", "foo", 0), None);
+}
+
+#[test]
 fn u3_original_source_distinguishes_paths_bare_calls_macros_and_tuples() {
     assert_eq!(
         shape("module::helper(1)", "helper", 0),

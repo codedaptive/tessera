@@ -1,5 +1,6 @@
 //! FO-6d and S-168's import pin join real JavaScript/TypeScript extraction to resolve's public graph driver.
 //! Orc #11922's local receiver cases remain; #12327/#12332 and #12366 add import-pin cases 4a/4b and 3-6.
+//! Orc #12664 activates the namespace constructor and adds four constructor-receiver extraction/resolution cases.
 //! Declared external packages have no target unless project ambient types supply it; undeclared ones may bind namesakes.
 
 use crate::support::e2e::Graph;
@@ -159,7 +160,6 @@ fn rit_js_typed_receiver_declared_package_pins_project_ambient_module_logger() {
 }
 
 #[test]
-#[ignore = "fork matchNewReceiverCall not ported (resolve-js-new-receiver-call)"]
 fn rit_js_typed_receiver_project_namespace_constructor_binds_its_imported_class_method() {
     let g = Graph::index_with_imports(&[
         ("src/decoy.js", "export class Logger {\n    info() {}\n}\n"),
@@ -167,4 +167,52 @@ fn rit_js_typed_receiver_project_namespace_constructor_binds_its_imported_class_
         ("src/app.js", "import * as m from './m';\nexport function run() {\n    new m.Logger().info();\n}\n"),
     ]);
     assert_instance_method(&g, "src/app.js", 3, "src/m.js", "Logger::info");
+}
+
+#[test]
+fn rit_js_new_receiver_call_es5_prototype_resolves_as_an_instance_function() {
+    let g = Graph::index_with_imports(&[
+        ("src/params.js", "function Params() {}\nParams.prototype.render = function render() {};\n"),
+        ("src/app.js", "export function run() {\n    new Params().render();\n}\n"),
+    ]);
+    assert_eq!(g.named("Params"), ["function Params"]);
+    let calls = call_edges_at(&g, "src/app.js", 2);
+    assert_eq!(calls.len(), 1, "one prototype call; edges {:?}; failed {:?}", g.edges(), g.failed());
+    let target = g.nodes().iter().find(|node| node.id == calls[0].target).expect("extracted target");
+    assert_eq!((target.file_path.as_str(), target.qualified_name.as_str(), target.kind),
+        ("src/params.js", "render", NodeKind::Function));
+    let metadata = calls[0].metadata.as_ref().expect("resolved edge metadata");
+    assert_eq!(metadata.get("confidence").and_then(|value| value.as_f64()), Some(0.8));
+    assert_eq!(metadata.get("resolvedBy").and_then(|value| value.as_str()), Some("instance-method"));
+}
+
+#[test]
+fn rit_js_new_receiver_call_aliased_import_pins_the_original_class_method() {
+    let g = Graph::index_with_imports(&[
+        ("src/decoy.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/logger.js", "export class Logger {\n    info() {}\n}\n"),
+        ("src/app.js", "import { Logger as L } from './logger';\nexport function run() {\n    new L().info();\n}\n"),
+    ]);
+    assert_instance_method(&g, "src/app.js", 3, "src/logger.js", "Logger::info");
+}
+
+#[test]
+fn rit_js_new_receiver_call_builtin_map_does_not_bind_an_unimported_project_class() {
+    let g = Graph::index_with_imports(&[
+        ("src/map.js", "export class Map {\n    get() {}\n}\n"),
+        ("src/app.js", "export function run() {\n    new Map().get();\n}\n"),
+    ]);
+    assert_eq!(g.named("Map"), ["class Map"]);
+    assert_eq!(g.named("get"), ["method Map::get"]);
+    assert_unresolved_call(&g, "src/app.js", 2);
+}
+
+#[test]
+fn rit_js_new_receiver_call_constructor_arguments_keep_the_same_extracted_method_target() {
+    let g = Graph::index_with_imports(&[
+        ("src/foo.js", "export class Foo {\n    bar() {}\n}\n"),
+        ("src/app.js", "import { Foo } from './foo';\nexport function run(a, b) {\n    new Foo(a, b).bar();\n    new Foo().bar();\n}\n"),
+    ]);
+    assert_instance_method(&g, "src/app.js", 3, "src/foo.js", "Foo::bar");
+    assert_instance_method(&g, "src/app.js", 4, "src/foo.js", "Foo::bar");
 }
