@@ -88,7 +88,7 @@ fn zit_parallel_cold_resolution_matches_the_sequential_graph_and_progress() {
     // ParallelResolve::default().min_refs is 150,000 (fork resolver-pool.ts:59-66), the up-front pool gate.
     assert!(prerequisites + other >= 150_000, "pending: {prerequisites} + {other}");
 
-    let (sequential, seq_stored, _, seq_edges, _) = build(&root, &tree.root.join("sequential.db"), false);
+    let (sequential, seq_stored, seq_total, seq_edges, _) = build(&root, &tree.root.join("sequential.db"), false);
     let (parallel, stored, total, edges, reports) = build(&root, &tree.root.join("parallel.db"), true);
 
     assert!(seq_edges > 0, "fixture must resolve cross-file calls");
@@ -107,5 +107,6 @@ fn zit_parallel_cold_resolution_matches_the_sequential_graph_and_progress() {
     assert_eq!(snapshot(&parallel), snapshot(&sequential));
     assert_eq!(reports.first(), Some(&0), "{reports:?}");
     assert!(reports.windows(2).all(|w| w[0] < w[1]), "{reports:?}");
-    assert_eq!(reports.last(), Some(&total), "{reports:?}");
+    assert_eq!(total, seq_total);
+    assert_eq!(reports.last(), Some(&seq_total), "{reports:?}");
 }
