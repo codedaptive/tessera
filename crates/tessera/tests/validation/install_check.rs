@@ -1,20 +1,45 @@
-use crate::process_slot::process_slot;
+//! The machine server's install check, end to end on the shipped binary (rule 11: a run of the built binary is
+//! validation): a copy of the binary serves with `CODEGRAPH_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed
+//! or replaced, and the server must notice, say why on stderr, exit 0 and remove its lock and socket. Each waits up to
+//! 4 s of wall clock for the server, so it moved here from tests/cli (server-cli-install hand-back: it failed once at
+//! load 91).
+
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
+
+/// A temporary directory removed on drop.
+struct Scratch {
+    dir: PathBuf,
+}
+
+impl Scratch {
+    fn new(tag: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("tessera-validation-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Scratch { dir: std::fs::canonicalize(&dir).unwrap() }
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
 
 struct Server {
     child: Child,
     exe: PathBuf,
     state: PathBuf,
     socket: PathBuf,
-    _tmp: crate::Repo,
+    _tmp: Scratch,
 }
 
 impl Server {
     fn start(tag: &str) -> Self {
-        let tmp = crate::Repo::new(tag);
+        let tmp = Scratch::new(tag);
         let exe = tmp.dir.join("tessera");
         let state = tmp.dir.join("state");
         std::fs::copy(env!("CARGO_BIN_EXE_tessera"), &exe).unwrap();
@@ -69,10 +94,8 @@ impl Drop for Server {
     }
 }
 
-// slow: copies and starts a real server process under the hang guard.
 #[test]
-fn rit_install_check_removed_executable_stops_server_and_cleans_up() {
-    let _slot = process_slot(true);
+fn validation_install_check_removed_executable_stops_server_and_cleans_up() {
     let mut server = Server::start("install-removed-e2e");
     std::fs::remove_file(&server.exe).unwrap();
     let stderr = server.finish();
@@ -83,10 +106,8 @@ fn rit_install_check_removed_executable_stops_server_and_cleans_up() {
     assert_eq!(lines.get(removed + 1), Some(&"[CodeGraph daemon] Shutting down (install changed; clients=0)."));
 }
 
-// slow: copies and starts a real server process under the hang guard.
 #[test]
-fn rit_install_check_replaced_executable_stops_server_and_cleans_up() {
-    let _slot = process_slot(true);
+fn validation_install_check_replaced_executable_stops_server_and_cleans_up() {
     let mut server = Server::start("install-replaced-e2e");
     let replacement = server.exe.with_extension("new");
     std::fs::write(&replacement, b"different executable").unwrap();
