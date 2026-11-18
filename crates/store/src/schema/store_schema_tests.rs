@@ -53,7 +53,7 @@ fn zut_segment_vocab_schema_declares_eleven_tables() {
 }
 
 #[test]
-fn zut_segment_vocab_schema_version_is_seven() {
+fn zut_schema_version_is_seven() {
     assert_eq!(STORE_SCHEMA_VERSION, 7);
     assert_eq!(store_schema().version, 7);
 }

@@ -1,26 +1,22 @@
-//! Tests of `kit_call`: the unit case at the top level; the case that needs the queue's connection held inside a
-//! transaction (one connection, shared with the queue's Kit) in `mod integration`.
-
-use queuekit::QueueError;
-
-use super::queue_test_support::open_queue;
-
-#[test]
-fn a_call_that_succeeds_returns_its_value() {
-    let (_dir, _clock, mut queue) = open_queue("kit-call-ok");
-    assert_eq!(queue.kit_call(|_| Ok::<_, QueueError>(7)), Ok(7));
-}
+//! Tests of `kit_call`. Both cases open a real queue file in a temp state dir through `open_queue`, so both are ZITs in
+//! `mod integration`; the failing case also holds the queue's connection inside a transaction (one connection, shared
+//! with the queue's Kit).
 
 mod integration {
-    use super::*;
-
     use std::sync::Arc;
 
     use persistence_kit::{IsolationLevel, StorageError};
-    use queuekit::{PersistenceKitBackend, QueueKit};
+    use queuekit::{PersistenceKitBackend, QueueError, QueueKit};
 
     use super::super::connect_queue_file::connect_queue_file;
+    use super::super::queue_test_support::open_queue;
     use super::super::{BuilderQueueError, JobKind, BUILDER_QUEUE_FILENAME};
+
+    #[test]
+    fn zit_a_call_that_succeeds_returns_its_value() {
+        let (_dir, _clock, mut queue) = open_queue("kit-call-ok");
+        assert_eq!(queue.kit_call(|_| Ok::<_, QueueError>(7)), Ok(7));
+    }
 
     #[test]
     fn zit_a_failed_call_lets_go_of_a_connection_inside_a_transaction() {

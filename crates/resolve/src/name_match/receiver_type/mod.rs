@@ -20,6 +20,7 @@ mod js_receiver_matcher;
 mod js_written_receiver_type;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
+mod objc_receiver_matcher;
 mod python_receiver_call;
 mod python_receiver_matcher;
 mod rust_receiver_matcher;
@@ -72,6 +73,8 @@ mod is_member_typed_language_tests;
 mod member_type_through_hierarchy_tests;
 #[cfg(test)]
 mod normalize_inferred_type_name_tests;
+#[cfg(test)]
+mod objc_receiver_matcher_tests;
 #[cfg(test)]
 mod python_receiver_call_tests;
 #[cfg(test)]

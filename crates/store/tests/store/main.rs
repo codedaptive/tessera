@@ -8,6 +8,7 @@
 mod explore_reads;
 mod failed_commit;
 mod kit_contract;
+mod measure_support;
 mod measurement;
 mod name_substring_index;
 mod reader_lock;
@@ -15,6 +16,9 @@ mod round_trip;
 mod row_id_migration;
 mod rows;
 mod search_reads;
+mod search_terms_measurement;
+mod search_terms_rows;
+mod search_terms_schema;
 mod sync_writes;
 mod temp_dir;
 mod tools_reads;

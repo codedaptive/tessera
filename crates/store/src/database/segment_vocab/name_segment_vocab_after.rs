@@ -12,8 +12,9 @@ impl Store {
     /// At most `limit` `(segment, name)` rows of `name_segment_vocab` whose key sorts after `after` (every row for
     /// `None`), in `(segment, name)` order, which the table's primary key serves. Start at `None` and pass the last
     /// pair of each page to get the next; an empty page is the end. A keyset seek on the key: a page starts at the
-    /// key's segment, not at the first row, and never loads the vocabulary whole. The tools crate will call it to read
-    /// the vocabulary the fork reads in its segment queries (queries.ts `getSegmentNameCounts` and the reads beside it).
+    /// key's segment, not at the first row, and never loads the vocabulary whole. The search crate calls it through
+    /// `SegmentVocabReads` to read the vocabulary the fork reads in its segment queries (queries.ts
+    /// `getSegmentNameCounts` and the reads beside it).
     ///
     /// There is no join to `nodes`: a row whose node is gone is still returned, because the fork counts such stale
     /// rows too and drops them only in the node checks that follow (S-167). A reader may call it. A file without the

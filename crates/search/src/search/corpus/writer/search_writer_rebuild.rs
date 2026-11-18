@@ -36,8 +36,9 @@ impl SearchWriter {
             .collect();
         let base = base_path(&sidecar, generation);
         build_base(&base, &docs)?;
-        if let Err(err) = write_base_tables(handles.rows.as_ref(), &docs, generation, old) {
-            // Closing the connections ends a transaction a failed commit may have left open.
+        if let Err(err) = write_base_tables(handles.storage.as_ref(), &docs, generation, old) {
+            // A failed commit may leave the connection's transaction state unknown; closing the connections ends
+            // whatever it left, and the next call opens them again.
             self.handles = None;
             let _ = remove_database_files(&base);
             return Err(err);

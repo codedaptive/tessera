@@ -7,11 +7,12 @@ use crate::database::query::text_eq::text_eq;
 use crate::database::query::text_in_chunks::text_in_chunks;
 
 /// Delete the file at `path` and everything that hangs off its nodes, on `rows` (the caller's transaction): edges
-/// from or to them, references from them, the nodes and their BM25 counts (`search_lengths`, `search_terms`), the
-/// file record. The fork gets the same from `ON DELETE CASCADE`, which PersistenceKit cannot declare. Deleting the
-/// file record also removes the file's `synthesis_inputs` row, by that table's own `ON DELETE CASCADE`. Returns the
-/// number of nodes deleted; a path with nothing stored deletes nothing and returns 0. `Store::delete_file_rows` and
-/// `Store::replace_file_rows` run it.
+/// from or to them, references from them, the nodes and their BM25 counts (`search_lengths` by `file_path`,
+/// `search_terms` by node id, which its primary key `(node_id, term)` serves: every count row belongs to a node of
+/// its file, so the node ids reach the same rows), the file record. The fork gets the same from `ON DELETE CASCADE`,
+/// which PersistenceKit cannot declare. Deleting the file record also removes the file's `synthesis_inputs` row, by
+/// that table's own `ON DELETE CASCADE`. Returns the number of nodes deleted; a path with nothing stored deletes
+/// nothing and returns 0. `Store::delete_file_rows` and `Store::replace_file_rows` run it.
 pub(in crate::database) fn delete_rows_of_file(
     rows: &dyn RowStore,
     path: &str,
@@ -22,15 +23,17 @@ pub(in crate::database) fn delete_rows_of_file(
         ("edges", "source"),
         ("edges", "target"),
         ("unresolved_refs", "from_node_id"),
+        ("search_terms", "node_id"),
     ] {
         for predicate in text_in_chunks(table, column, &ids) {
             rows.delete(table, &predicate).map_err(StoreError::Kit)?;
         }
     }
-    for table in ["search_lengths", "search_terms"] {
-        rows.delete(table, &text_eq(table, "file_path", path))
-            .map_err(StoreError::Kit)?;
-    }
+    rows.delete(
+        "search_lengths",
+        &text_eq("search_lengths", "file_path", path),
+    )
+    .map_err(StoreError::Kit)?;
     let deleted = rows
         .delete("nodes", &text_eq("nodes", "file_path", path))
         .map_err(StoreError::Kit)?;

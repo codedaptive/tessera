@@ -1,4 +1,4 @@
-//! The per-language candidate filters of exact-name matching (fork `name-matcher.ts:14501-14687`).
+//! The per-language candidate filters of exact-name matching (fork `name-matcher.ts:14501-14687`; the ObjC type pool `:14693`).
 
 mod exact_name_filter;
 mod fits_bare_python_call;
@@ -7,11 +7,13 @@ mod is_bare_python_call;
 mod is_bare_r_call;
 mod is_define_constant;
 mod is_js_family;
+mod is_objc_declared_type_ref;
 mod is_python_locally_bound;
 mod is_python_name_imported_from_outside;
 mod is_python_project_module;
 mod is_receiver_less_at;
 mod is_receiver_less_call;
+mod objc_declared_type_pool;
 mod opens_call;
 mod python_bound_below;
 mod python_exact_name_filter;
@@ -27,10 +29,12 @@ pub(crate) use fits_bare_python_call::fits_bare_python_call;
 pub(crate) use is_bare_python_call::is_bare_python_call;
 pub(crate) use is_define_constant::is_define_constant;
 pub(crate) use is_js_family::is_js_family;
+pub(crate) use is_objc_declared_type_ref::is_objc_declared_type_ref;
 pub(crate) use is_python_locally_bound::is_python_locally_bound;
 pub(crate) use is_python_name_imported_from_outside::is_python_name_imported_from_outside;
 pub(crate) use is_python_project_module::is_python_project_module;
 pub(crate) use is_receiver_less_at::is_receiver_less_at;
+pub(crate) use objc_declared_type_pool::objc_declared_type_pool;
 pub(crate) use python_bound_below::python_bound_below;
 pub(crate) use python_exact_name_filter::python_exact_name_filter;
 pub(crate) use python_file_bound_below::python_file_bound_below;
@@ -38,6 +42,12 @@ pub(crate) use python_from_imports::python_from_imports;
 pub(crate) use python_memo::PythonMemo;
 pub(crate) use python_memo_from_imports::python_memo_from_imports;
 pub(crate) use python_statement_starts::python_statement_starts;
+#[cfg(test)]
+mod is_objc_declared_type_ref_tests;
+#[cfg(test)]
+mod objc_declared_type_pool_tests;
+#[cfg(test)]
+mod objc_declared_type_refs_tests;
 #[cfg(test)]
 mod exact_name_filter_tests;
 #[cfg(test)]

@@ -1,6 +1,6 @@
 //! `python_receiver_matcher`: reads a Python receiver's type off a line that declares it.
 
-use regex::Regex;
+use crate::cached_regex::cached_regex;
 
 /// The Django manager calls that hand back one instance of the model (`filter` and `all` hand back a QuerySet).
 const MANAGER_CALLS: &str = "create|get|first|last|latest|earliest|get_by_natural_key";
@@ -16,13 +16,12 @@ pub(crate) fn python_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) ->
     let b = r"(?-u:\b)";
     // The fork's `=(?!=)` needs no look-ahead here: the `\s*[A-Z]` after the `=` already refuses `==`.
     let assigned = format!(r"(?:^|;)\s*{r}\s*=\s*");
-    let manager = Regex::new(&format!(
+    let manager = cached_regex(&format!(
         r"{assigned}([A-Z][A-Za-z0-9_]*)\.objects\.(?:{MANAGER_CALLS})\s*\("
-    ))
-    .ok()?;
-    let constructed = Regex::new(&format!(r"{assigned}([A-Z][A-Za-z0-9_.]*)\s*\(")).ok()?;
-    let quoted = Regex::new(&format!(r#"{b}{r}{b}\s*:\s*["']([A-Z][A-Za-z0-9_.]*)["']"#)).ok()?;
-    let annotated = Regex::new(&format!(r"{b}{r}{b}\s*:\s*([A-Z][A-Za-z0-9_.]*)")).ok()?;
+    ))?;
+    let constructed = cached_regex(&format!(r"{assigned}([A-Z][A-Za-z0-9_.]*)\s*\("))?;
+    let quoted = cached_regex(&format!(r#"{b}{r}{b}\s*:\s*["']([A-Z][A-Za-z0-9_.]*)["']"#))?;
+    let annotated = cached_regex(&format!(r"{b}{r}{b}\s*:\s*([A-Z][A-Za-z0-9_.]*)"))?;
     Some(move |line: &str| {
         let mut found = Vec::new();
         if let Some(c) = manager.captures(line) {

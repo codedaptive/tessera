@@ -36,6 +36,16 @@ pub fn node(id: &str, name: &str, file: &str, line: u32) -> Node {
     }
 }
 
+/// A node from `node` at line 1 whose qualified name is `name`, docstring `common` and signature none, so its
+/// search terms are its id, its name and `common`.
+pub fn search_node(id: &str, name: &str, path: &str) -> Node {
+    let mut row = node(id, name, path, 1);
+    row.qualified_name = name.into();
+    row.docstring = Some("common".into());
+    row.signature = None;
+    row
+}
+
 /// A `calls` edge from `source` to `target` at `line`.
 pub fn call(source: &str, target: &str, line: Option<u32>) -> Edge {
     Edge {

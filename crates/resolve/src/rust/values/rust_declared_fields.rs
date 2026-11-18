@@ -1,6 +1,7 @@
 //! `rust_declared_fields`: field type text comes only from its owner's declaration.
 
 use super::RustFields;
+use crate::cached_regex::cached_regex;
 use crate::rust::modules::rust_node_offset;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::scopes::angle_close;
@@ -9,12 +10,22 @@ use crate::rust::scopes::split_rust_top_level;
 use crate::rust::types::rust_captures;
 use crate::rust::RustCx;
 use ::shared::Node;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// An outer attribute (`#[…]`, one level of nested brackets), dropped from a field before its text is read.
+static ATTRIBUTE: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"#\s*\[[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]"));
+
+/// A field's leading visibility (`pub`, `pub(crate)`).
+static VISIBILITY: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"^\s*pub\s*(?:\([^)]*\))?"));
 
 pub(crate) fn rust_declared_fields(decl: &Node, cx: RustCx) -> Option<RustFields> {
     let scopes = rust_scopes_of(&decl.file_path, cx)?;
     let start = rust_node_offset(decl, &scopes.line_starts, cx);
     let suffix = scopes.code.get(start..)?;
-    let re = regex::Regex::new(&format!(r"\b{}\b", regex::escape(&decl.name))).ok()?;
+    let re = cached_regex(&format!(r"\b{}\b", regex::escape(&decl.name)))?;
     let m = re.find(suffix.get(..512.min(suffix.len())).unwrap_or(suffix))?;
     let mut p = skip_space(scopes.code.as_bytes(), start + m.end());
     let mut fields = RustFields::default();
@@ -35,12 +46,8 @@ pub(crate) fn rust_declared_fields(decl: &Node, cx: RustCx) -> Option<RustFields
         return Some(fields);
     };
     for part in split_rust_top_level(scopes.code.get(open + 1..*end)?, b',') {
-        let no_attr = regex::Regex::new(r"#\s*\[[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]")
-            .ok()?
-            .replace_all(part, " ");
-        let text = regex::Regex::new(r"^\s*pub\s*(?:\([^)]*\))?")
-            .ok()?
-            .replace(&no_attr, "");
+        let no_attr = ATTRIBUTE.as_ref().ok()?.replace_all(part, " ");
+        let text = VISIBILITY.as_ref().ok()?.replace(&no_attr, "");
         if scopes.code.as_bytes()[open] == b'(' {
             fields.tuple.push(text.trim().to_string());
         } else if let Some(m) = rust_captures(r"^\s*([A-Za-z_]\w*)\s*:\s*([\s\S]+)$", text.trim()) {

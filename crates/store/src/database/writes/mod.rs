@@ -1,5 +1,6 @@
 //! The writes: batches of rows, deleting or replacing a file's rows, parking, re-opening and deleting references,
-//! deleting edges or turning them back into references (each by row id or by key), metadata.
+//! deleting edges or turning them back into references (each by row id or by key), a resolve batch's edges,
+//! deletions and parkings in one transaction, metadata.
 
 pub(super) mod batch_report;
 pub(super) mod delete_edge_rows;
@@ -7,6 +8,7 @@ pub(super) mod delete_edge_rows_by_key;
 pub(super) mod delete_edges_by_id;
 pub(super) mod delete_edges_by_key;
 pub(super) mod delete_file_rows;
+pub(super) mod delete_reference_rows;
 pub(super) mod delete_references_by_key;
 pub(super) mod delete_references_by_row_id;
 pub(super) mod delete_rows_of_file;
@@ -14,9 +16,11 @@ pub(super) mod insert_edges;
 pub(super) mod insert_nodes;
 pub(super) mod max_node_row_id;
 pub(super) mod node_values;
+pub(super) mod park_reference_rows;
 pub(super) mod park_references;
 pub(super) mod park_references_by_key;
 pub(super) mod parked_values;
+pub(super) mod persist_resolve_batch;
 pub(super) mod reference_key_rows;
 pub(super) mod reference_values;
 pub(super) mod replace_edges_by_key_with_references;
@@ -26,6 +30,7 @@ pub(super) mod replace_report;
 pub(super) mod requeue_parked_references;
 pub(super) mod requeue_parked_references_by_language;
 pub(super) mod requeue_retryable_parked_references;
+pub(super) mod resolve_batch_report;
 pub(super) mod retryable_parked_ids;
 pub(super) mod retryable_receiver_rows;
 pub(super) mod set_metadata;
@@ -34,6 +39,7 @@ pub(super) mod write_batch;
 pub(super) mod write_rows;
 pub use batch_report::BatchReport;
 pub use replace_report::ReplaceReport;
+pub use resolve_batch_report::ResolveBatchReport;
 pub use store_batch::StoreBatch;
 #[cfg(test)]
 mod delete_edges_by_key_tests;
@@ -85,3 +91,9 @@ mod retryable_receiver_rows_tests;
 mod set_metadata_tests;
 #[cfg(test)]
 mod write_batch_tests;
+#[cfg(test)]
+mod persist_resolve_batch_tests;
+#[cfg(test)]
+mod delete_reference_rows_tests;
+#[cfg(test)]
+mod park_reference_rows_tests;

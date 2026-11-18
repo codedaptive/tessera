@@ -23,8 +23,7 @@
 //! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in crates/resolve-base/src/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-*/cfml-* tests: extraction, the extract lane's;
-//! - the Objective-C typed-receiver cases (objc-typed-receivers), the member-type-ref filter and ranking cases of
-//!   objc-member-type-refs, and the CFML component-path, createObject, include, receiver-inference and call-scope cases
+//! - the member-type-ref filter and ranking cases of objc-member-type-refs, and the CFML component-path, createObject, include, receiver-inference and call-scope cases
 //!   `cfml_indexed` leaves out: resolver gaps, not yet ported;
 //! - the indexed objc-* cases (real Objective-C extraction feeding resolution, a real store): left to Nagatha as RITs (S-174); not tested here;
 //! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
@@ -47,6 +46,7 @@ mod cfml_indexed;
 mod commonjs;
 mod cross_file_visibility;
 mod csharp_project_usings;
+mod dart_chain_link_fo9d;
 mod default_imports;
 mod export_bindings;
 mod frameworks_bridge;
@@ -72,6 +72,7 @@ mod member_chains;
 mod named_re_exports;
 mod objc_indexed_rits;
 mod objc_messages;
+mod objc_typed_receivers;
 mod path_spelling;
 mod promoted_rits;
 mod python_fileexists_rits;
@@ -132,6 +133,7 @@ mod store_context_new;
 mod store_context_profile;
 mod store_context_resolution;
 mod store_context_root_target_extends;
+mod store_in_batch_progress;
 mod store_parity;
 mod store_refs_in_files;
 mod store_synthesis_graph_reads;
@@ -158,6 +160,7 @@ mod synthesis_store_entry;
 mod synthesize_callback_edges;
 mod synthesize_store;
 mod type_receiver_kinds_fo5a;
+mod vbnet_read_through;
 mod workspace_entries;
 mod workspace_nested;
 mod write_synthesized_edges;
