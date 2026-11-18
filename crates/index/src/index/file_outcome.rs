@@ -10,7 +10,8 @@ pub enum FileOutcome {
     Errored,
     /// No nodes, error-severity entries or `parser_error` in a language not tracked at file level: recorded; counted skipped.
     Empty,
-    /// Over the size limit: recorded under its oversize stamp with the `size_exceeded` warning and no nodes.
+    /// Over the size limit: recorded under its oversize stamp with the `size_exceeded` warning and no nodes;
+    /// counted indexed in a file-level language, skipped otherwise.
     Oversize,
     /// A language no extractor serves yet: recorded with no nodes and a `no_extractor` warning.
     Unsupported,

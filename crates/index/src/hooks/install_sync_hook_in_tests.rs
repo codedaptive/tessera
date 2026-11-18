@@ -2,7 +2,7 @@ use super::hooks_test_support::{read, repo_vcs};
 use super::{install_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
-use ::shared::PROGRAM_NAME;
+use ::shared::UNATTENDED_PROGRAM_NAME;
 
 #[test]
 fn installs_all_default_hooks_executable_invoking_the_program_sync() {
@@ -17,8 +17,8 @@ fn installs_all_default_hooks_executable_invoking_the_program_sync() {
         let file = hooks.join(hook.as_str());
         let text = read(&file);
         assert!(text.starts_with("#!/bin/sh\n# >>> codegraph sync hook >>>\n"), "{text}");
-        assert!(text.contains(&format!("( {PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display())));
-        assert!(text.contains(&format!("command -v {PROGRAM_NAME}")));
+        assert!(text.contains(&format!("( {UNATTENDED_PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display())));
+        assert!(text.contains(&format!("command -v {UNATTENDED_PROGRAM_NAME}")));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

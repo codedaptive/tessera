@@ -24,6 +24,7 @@ pub(super) mod require_layer_kind;
 pub(super) mod require_writer;
 pub(super) mod rows;
 pub(super) mod schema_version;
+pub(super) mod storage;
 pub(super) mod store;
 pub(super) mod store_error;
 pub(super) mod update_changes_content;
@@ -63,6 +64,8 @@ mod reader_busy_timeout_secs_tests;
 mod require_layer_kind_tests;
 #[cfg(test)]
 mod schema_version_tests;
+#[cfg(test)]
+mod storage_tests;
 #[cfg(test)]
 mod store_error_tests;
 #[cfg(test)]
