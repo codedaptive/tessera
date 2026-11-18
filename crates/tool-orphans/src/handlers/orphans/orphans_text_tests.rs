@@ -13,6 +13,7 @@ struct FakeVcs {
     changes: Changes,
     resolution_calls: RefCell<Vec<(PathBuf, String)>>,
     changes_calls: RefCell<Vec<(PathBuf, ChangesSince)>>,
+    pre_image_calls: RefCell<Vec<(PathBuf, String, String)>>,
 }
 
 impl Default for FakeVcs {
@@ -23,6 +24,7 @@ impl Default for FakeVcs {
             changes: Changes { paths: vec![], patch: Some(String::new()) },
             resolution_calls: RefCell::new(vec![]),
             changes_calls: RefCell::new(vec![]),
+            pre_image_calls: RefCell::new(vec![]),
         }
     }
 }
@@ -38,6 +40,10 @@ impl Vcs for FakeVcs {
         Ok(Some(self.changes.clone()))
     }
     fn tracked_changes(&self, _: &Path) -> Result<bool, VcsError> { Ok(false) }
+    fn file_at_revision(&self, root: &Path, revision: &Revision, path: &str) -> Result<Option<String>, VcsError> {
+        self.pre_image_calls.borrow_mut().push((root.to_path_buf(), revision.0.clone(), path.into()));
+        Ok(Some("function alpha() {}".into()))
+    }
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> { Err(VcsError::Unavailable) }
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { Err(VcsError::Unavailable) }
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
@@ -101,6 +107,9 @@ impl FileReads for Reads {
 
 fn args() -> OrphansArgs { OrphansArgs { base: Some("base".into()), format: None } }
 fn no_search(_: &str, _: usize) -> Result<SearchHits, String> { panic!("unexpected search") }
+fn alpha() -> Node {
+    serde_json::from_value(serde_json::json!({"id":"a","name":"alpha","kind":"function","qualifiedName":"alpha","filePath":"a.ts","language":"typescript","startLine":1,"endLine":1,"startColumn":0,"endColumn":20,"updatedAt":0})).unwrap()
+}
 fn changed(kind: ChangeKind) -> Changes {
     Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind }], patch: Some(String::new()) }
 }
@@ -139,5 +148,28 @@ fn zut_file_read_error_is_returned_unchanged() {
         other => panic!("wrong error: {other:?}"),
     }
     assert_eq!(*reads.file_calls.borrow(), ["a.ts"]);
+}
+
+#[test]
+fn zut_search_uses_given_reads_and_closure() {
+    let vcs = FakeVcs { changes: changed(ChangeKind::Added), ..Default::default() };
+    let reads = Reads { nodes: vec![alpha()], ..Default::default() };
+    let calls = RefCell::new(Vec::new());
+    let search = |pattern: &str, max_hits: usize| {
+        calls.borrow_mut().push((pattern.to_string(), max_hits));
+        Err("search seam failed".into())
+    };
+    let text = orphans_text_over(&vcs, &reads, &search, Path::new("/fake/root"), &args()).unwrap();
+    assert_eq!(text, "✗ search seam failed");
+    assert_eq!(calls.borrow().len(), 1);
+    assert!(calls.borrow()[0].0.contains("alpha"));
+}
+
+#[test]
+fn zut_pre_image_uses_given_vcs_root_and_merge_base() {
+    let vcs = FakeVcs { changes: changed(ChangeKind::Changed), ..Default::default() };
+    let reads = Reads { nodes: vec![alpha()], ..Default::default() };
+    orphans_text_over(&vcs, &reads, &no_search, Path::new("/fake/root"), &args()).unwrap();
+    assert_eq!(*vcs.pre_image_calls.borrow(), [(PathBuf::from("/fake/root"), "0123456789abcdef".into(), "a.ts".into())]);
 }
 
