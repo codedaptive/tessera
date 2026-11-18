@@ -7,7 +7,7 @@ fn row(handling: &str) -> String {
 }
 
 #[test]
-fn an_answers_row_is_read_with_its_patterns() {
+fn zut_an_answers_row_is_read_with_its_patterns() {
     let got = read_known_differences(&format!(
         "# c\n\n{}",
         row("answers:search/type@swift,*/*@rust")
@@ -28,7 +28,7 @@ fn an_answers_row_is_read_with_its_patterns() {
 }
 
 #[test]
-fn a_normalise_row_reads_its_mapping_with_spaces_spelled_out() {
+fn zut_a_normalise_row_reads_its_mapping_with_spaces_spelled_out() {
     let got = read_known_differences(&row("normalise:tessera\\s=>codegraph\\s")).unwrap();
     assert_eq!(
         got[0].normalise,
@@ -38,14 +38,14 @@ fn a_normalise_row_reads_its_mapping_with_spaces_spelled_out() {
 }
 
 #[test]
-fn answers_dash_names_no_answer() {
+fn zut_answers_dash_names_no_answer() {
     assert!(read_known_differences(&row("answers:-")).unwrap()[0]
         .answers
         .is_empty());
 }
 
 #[test]
-fn malformed_rows_are_errors_naming_their_line() {
+fn zut_malformed_rows_are_errors_naming_their_line() {
     assert_eq!(
         read_known_differences("# c\n1\tanswers:-\twhere\n").unwrap_err(),
         "known differences line 2: want id, handling, where, difference, reason, source"
@@ -58,7 +58,7 @@ fn malformed_rows_are_errors_naming_their_line() {
 }
 
 #[test]
-fn zut_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
+fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -130,7 +130,7 @@ fn zut_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised(
 }
 
 #[test]
-fn row_18_tracks_the_workspace_version() {
+fn zit_row_18_tracks_the_workspace_version() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
