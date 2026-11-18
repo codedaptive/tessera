@@ -1,8 +1,8 @@
 //! Resolve a Vapor handler named by its owner type path, including dotted extensions.
 
+use super::enclosing_type::enclosing_type;
 use super::one_owners_method::one_owners_method;
-use super::resolve_vapor_handler::enclosing_type;
-use super::resolve_vapor_handler::owner_of;
+use super::owner_of::owner_of;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
