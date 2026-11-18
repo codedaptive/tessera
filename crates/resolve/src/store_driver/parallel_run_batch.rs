@@ -42,8 +42,13 @@ impl ParallelRun<'_, '_> {
             }
             None => self.persist_sequential(batch)?,
         };
-        // T3 (not ported here): the pool-idle boundary, this batch written and the next not yet begun unless read
-        // ahead, where the fork's WAL backstop runs (index.ts:3014).
+        // The pool-idle boundary: this batch written, the next not yet begun unless read ahead. The fork's WAL
+        // backstop runs here (index.ts:3014-3025); this driver calls no WAL fold. Store's `Store::fold_wal`
+        // (store's, S-185, not in this tree) would run here, outside any write transaction, with the scope wrapped in
+        // store's `with_bulk_writes` / `with_deferred_checkpoints`.
+        // The pool's readers (`Store::open_reader`) hold no read transaction between calls, so they never pin the
+        // WAL and the pool has no reader reopen; the fork recycles its workers' connections for that reason
+        // (resolver-pool.ts:387-422, index.ts:3027-3048).
         if let Some(pool) = &self.pool {
             pool.forget_supertypes(&ids);
         }

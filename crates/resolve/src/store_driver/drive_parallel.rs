@@ -50,7 +50,8 @@ where
             progress(n);
         }
     };
-    // T3 (not ported here): store's with_bulk_writes / with_deferred_checkpoints would wrap this scope.
+    // Store's `with_bulk_writes` / `with_deferred_checkpoints` (not in this tree) would wrap this scope; `run_batch`
+    // names the pool-idle boundary.
     let mut out = std::thread::scope(|scope| {
         let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {
