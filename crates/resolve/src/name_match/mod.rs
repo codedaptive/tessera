@@ -68,6 +68,7 @@ pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
 pub(crate) use exact_name_filters::is_define_constant;
+pub(crate) use exact_name_filters::is_objc_declared_type_ref;
 pub(crate) use exact_name_filters::is_receiver_less_at;
 use is_plain_identifier::is_plain_identifier;
 pub(crate) use visibility::is_lexically_reachable;
