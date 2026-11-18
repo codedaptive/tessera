@@ -62,9 +62,11 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
   `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) and
-  `resolve_store_references_parallel` are the one writer: per batch they write the resolved edges (and the Swift
-  type-member edges), delete the resolved reference rows and park the failures in the store, on the caller's thread
-  and in batch order, through `persist_resolved`.
+  `resolve_store_references_parallel` are the one writer: per batch, in one store transaction
+  (`Store::persist_resolve_batch`), they write the resolved edges (and the Swift type-member edges), delete the
+  resolved reference rows and park the failures, all or none, on the caller's thread and in batch order, through
+  `persist_resolved`. The fork commits those steps separately and keeps what it wrote before a failure
+  (index.ts:3052-3058); a known difference on the failure path only (S-192).
 - Parallel: once its pool has started, `resolve_store_references_parallel` resolves each batch of 1,000 or more
   references (resolver-pool.ts:47) on read-only workers, `store_driver::resolver_pool::ResolverPool` (crate-internal;
   fork `resolver-pool.ts`/`resolver-worker.ts`): `ParallelResolve.workers` threads, 4 by default, or as many as asked
