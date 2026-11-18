@@ -2,7 +2,10 @@
 //! open, the result is not cancellation at that boundary.
 
 use persistence_kit::maintenance::{MaintenanceError, MaintenancePhase};
-use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
+use persistence_kit::{
+    BackendConfiguration, EstateConfiguration, IsolationLevel, RowKey, SqliteStorage, Storage,
+    StorageError,
+};
 
 use super::checkpoint_wal_only::checkpoint_wal_only;
 use crate::test_dir::TestDir;
@@ -31,10 +34,15 @@ fn an_idle_store_is_checkpointed_and_stopped_before_vacuum() {
 fn an_open_transaction_is_refused_before_the_checkpoint() {
     let dir = TestDir::new("checkpoint-wal-only-busy");
     let storage = storage(&dir);
-    let rows = storage.row_store();
-    rows.begin_transaction().unwrap();
-    let result = checkpoint_wal_only(&storage);
-    rows.rollback_transaction().unwrap();
+    let mut result = None;
+    // The pass runs inside the open transaction; the block's error rolls it back.
+    let _ = storage.transaction(IsolationLevel::Serializable, &mut |_| {
+        result = Some(checkpoint_wal_only(&storage));
+        Err(StorageError::BackendError {
+            underlying: "roll back".into(),
+        })
+    });
+    let result = result.expect("the transaction block ran");
     assert!(
         !matches!(
             result,

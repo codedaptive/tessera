@@ -42,14 +42,31 @@ fn symlink_to_outside_root_is_not_read() {
 }
 
 #[test]
-fn disk_queries_distinguish_files_and_directories_and_sort_children() {
+fn file_exists_counts_a_contained_directory() {
+    let fixture = temp_dir("detect-context-exists-directory");
+    let root = fixture.join("root");
+    std::fs::create_dir_all(root.join("a/b")).unwrap();
+    std::fs::create_dir_all(fixture.join("a/b")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(fixture.join("a"), root.join("outside-link")).unwrap();
+    let context = DetectionContext::new(&root, &[]);
+    assert!(!context.file_exists("missing"));
+    assert!(!context.file_exists("../a/b"));
+    assert!(!context.file_exists(root.join("a/b").to_str().unwrap()));
+    #[cfg(unix)]
+    assert!(!context.file_exists("outside-link"));
+    assert!(context.file_exists("a/b"));
+}
+
+#[test]
+fn disk_queries_count_directories_as_existing_and_sort_children() {
     let root = temp_dir("detect-context-disk");
     std::fs::create_dir_all(root.join("dirs/z")).unwrap();
     std::fs::create_dir_all(root.join("dirs/a")).unwrap();
     std::fs::write(root.join("dirs/file"), "text").unwrap();
     let context = DetectionContext::new(&root, &[]);
     assert!(context.file_exists("dirs/file"));
-    assert!(!context.file_exists("dirs"));
+    assert!(context.file_exists("dirs"));
     assert!(!context.file_exists("missing"));
     assert!(context.is_directory(""));
     assert!(context.is_directory("dirs"));
