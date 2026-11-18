@@ -1,6 +1,6 @@
-use super::batch_op::BatchOp;
-use super::open_writer_handles::open_writer_handles;
-use super::replay_batch::replay_batch;
+use super::super::batch_op::BatchOp;
+use super::super::open_writer_handles::open_writer_handles;
+use super::super::replay_batch::replay_batch;
 use ::shared::test_support::TempDir;
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_hits;

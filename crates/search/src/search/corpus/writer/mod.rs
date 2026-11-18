@@ -37,7 +37,7 @@ mod run_in_transaction_tests;
 #[cfg(test)]
 mod open_writer_handles_tests;
 #[cfg(test)]
-mod replay_batch_tests;
+mod integration;
 #[cfg(test)]
 mod retire_docs_tests;
 #[cfg(test)]
