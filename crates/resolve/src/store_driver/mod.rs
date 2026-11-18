@@ -48,6 +48,8 @@ mod owned_chunks_tests;
 #[cfg(test)]
 mod parallel_resolve_tests;
 #[cfg(test)]
+mod parallel_run_resolve_pooled_tests;
+#[cfg(test)]
 mod parallel_test_support;
 #[cfg(test)]
 mod persist_batch_tests;

@@ -1,15 +1,13 @@
 use super::pool_message::{FromWorker, ToWorker};
-use super::pool_test_support::{output, reference};
+use super::pool_test_support::{fixture, memory_worker, output, reference};
 use std::sync::mpsc;
 
 mod integration {
     use super::*;
-    use super::super::pool_test_support::{db, non_prerequisites, write_file};
     use super::super::{ChunkOut, ResolverPool};
     use crate::driver::ReferenceResolver;
     use ::resolve_base::import_resolver::JsImportResolver;
-    use ::resolve_base::store_context::StoreContext;
-    use ::resolve_base::test_support::TempStore;
+    use ::resolve_base::test_support::context_of;
     use ::shared::Language;
 
     #[test]
@@ -58,17 +56,16 @@ mod integration {
 
     #[test]
     fn zit_begin_finish_matches_sequential_for_file_aligned_splits() {
-        let t = TempStore::new("pool-split-batch-equivalence");
-        write_file(&t, "A.swift", "struct Tool {}\nfunc swiftCaller() { Tool.missing() }\n", Language::Swift);
-        write_file(&t, "B.rs", "fn alpha() {}\nfn beta() {}\nfn caller() { alpha(); beta(); }\n", Language::Rust);
-        let refs = non_prerequisites(&t);
+        let (mut nodes, mut refs) = fixture("A.swift", "struct Tool {}\nfunc swiftCaller() { Tool.missing() }\n", Language::Swift);
+        let (rust_nodes, rust_refs) = fixture("B.rs", "fn alpha() {}\nfn beta() {}\nfn caller() { alpha(); beta(); }\n", Language::Rust);
+        nodes.extend(rust_nodes);
+        refs.extend(rust_refs);
         let swift: Vec<_> = refs.iter().filter(|r| r.file_path.as_deref() == Some("A.swift")).cloned().collect();
         let rust: Vec<_> = refs.iter().filter(|r| r.file_path.as_deref() == Some("B.rs")).cloned().collect();
         assert!(!swift.is_empty());
         assert!(rust.len() >= 2);
         let ordered: Vec<_> = swift.iter().chain(&rust).cloned().collect();
-        let root = t.root();
-        let ctx = StoreContext::new(&t.store, &root);
+        let ctx = context_of(nodes.clone());
         let imports = JsImportResolver::new();
         let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
         let result = resolver.resolve_all(&ordered);
@@ -82,7 +79,7 @@ mod integration {
         for workers in [2, 4] {
             for split in [true, false] {
                 std::thread::scope(|scope| {
-                    let pool = ResolverPool::start(scope, &db(&t), &root, workers).unwrap();
+                    let pool = ResolverPool::start_with(scope, workers, memory_worker(nodes.clone())).unwrap();
                     let chunks = if split { vec![swift.clone(), rust.clone()] } else { vec![ordered.clone()] };
                     let batch = pool.begin_batch(chunks).unwrap();
                     let mut ticks = Vec::new();
