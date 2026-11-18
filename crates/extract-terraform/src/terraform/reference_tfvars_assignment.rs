@@ -18,7 +18,7 @@ pub(crate) fn reference_tfvars_assignment(node: Node, ctx: &mut ExtractorContext
     }
     let file_id = ctx.node_stack.first().cloned();
     if let (Some(id), Some(file_id)) = (named_child_of_kind(node, "identifier"), file_id) {
-        let name = format!("var.{}", &ctx.source[id.byte_range()]);
+        let name = format!("var.{}", ctx.walk_source().node_text(id));
         push_ref(ctx, &file_id, name, EdgeKind::References, node);
     }
     true

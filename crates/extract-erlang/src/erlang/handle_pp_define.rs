@@ -15,10 +15,10 @@ pub(crate) fn handle_pp_define(node: Node, ctx: &mut ExtractorContext) {
     };
     let Some(index) = ctx.create_node(
         NodeKind::Constant,
-        &ctx.source[name.byte_range()],
+        ctx.walk_source().node_text(name),
         node,
         NodeExtra {
-            signature: Some(collapsed_text(&ctx.source[node.byte_range()], 200)),
+            signature: Some(collapsed_text(ctx.walk_source().node_text(node), 200)),
             ..NodeExtra::default()
         },
     ) else {

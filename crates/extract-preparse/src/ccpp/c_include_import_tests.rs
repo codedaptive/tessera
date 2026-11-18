@@ -2,6 +2,7 @@
 
 use super::c_include_import::c_include_import;
 use ::extract_base::tree_sitter::ImportHookOutcome;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn include_imports_handle_system_and_quoted_paths_and_decline_macros() {
@@ -11,7 +12,7 @@ fn include_imports_handle_system_and_quoted_paths_and_decline_macros() {
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
     for (index, module, signature) in [(0, "stdio.h", "#include <stdio.h>"), (1, "myheader.h", "#include \"myheader.h\"")] {
-        match c_include_import(root.named_child(index).unwrap(), source) {
+        match c_include_import(root.named_child(index).unwrap(), &WalkSource::utf8(source)) {
             ImportHookOutcome::Handled(info) => {
                 assert_eq!(info.module_name, module);
                 assert_eq!(info.signature, signature);
@@ -20,5 +21,5 @@ fn include_imports_handle_system_and_quoted_paths_and_decline_macros() {
             _ => panic!("expected import {module}"),
         }
     }
-    assert!(matches!(c_include_import(root.named_child(2).unwrap(), source), ImportHookOutcome::Declined));
+    assert!(matches!(c_include_import(root.named_child(2).unwrap(), &WalkSource::utf8(source)), ImportHookOutcome::Declined));
 }

@@ -24,8 +24,8 @@ impl ExtractorContext<'_> {
         if !self.pascal_tree_broken(node) {
             return false;
         }
-        let row = node.start_position().row;
-        let column = usize::try_from(self.position(row, node.start_byte()).1).unwrap_or(usize::MAX);
+        let row = self.layer.start_position(node).row;
+        let column = usize::try_from(self.position(row, self.layer.start_byte(node)).1).unwrap_or(usize::MAX);
         let line = self.pascal_source_lines().get(row).map_or("", String::as_str);
         let units: Vec<u16> = line.encode_utf16().take(column).collect();
         HEADER_PREFIX.is_match(&String::from_utf16_lossy(&units))

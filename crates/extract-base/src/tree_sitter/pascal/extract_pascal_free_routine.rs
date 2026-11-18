@@ -17,7 +17,7 @@ impl ExtractorContext<'_> {
     ) -> Option<String> {
         let extra = NodeExtra {
             signature: self.pascal_signature(header),
-            visibility: self.extractor.metadata().visibility_in(header, self.source),
+            visibility: self.extractor.metadata().visibility_in(header, &self.walk_source()),
             ..NodeExtra::default()
         };
         let index = self.create_node(NodeKind::Function, name, header, extra)?;

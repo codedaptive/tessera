@@ -5,7 +5,7 @@ use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     pub(crate) fn extract_store_collection_methods(&mut self, config: Node) {
-        for object in store_collection_objects(config, self.source) {
+        for object in store_collection_objects(config, &self.walk_source()) {
             self.extract_object_literal_functions(object);
         }
     }

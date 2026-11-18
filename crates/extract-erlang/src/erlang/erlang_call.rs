@@ -13,7 +13,7 @@ pub(crate) fn erlang_call(node: Node, ctx: &mut ExtractorContext, state: &Erlang
             let Some(name) = node.child_by_field_name("name") else {
                 return;
             };
-            let name = &ctx.source[name.byte_range()];
+            let name = ctx.walk_source().node_text(name);
             // Compiler macros have no -define constant for a reference to link to.
             if [
                 "MODULE",
@@ -48,7 +48,7 @@ pub(crate) fn erlang_call(node: Node, ctx: &mut ExtractorContext, state: &Erlang
                 .and_then(|n| n.child_by_field_name("name"))
                 .filter(|n| n.kind() == "atom");
             if let Some(record) = record {
-                ctx.add_ref(atom_text(record, ctx.source), EdgeKind::References, node);
+                ctx.add_ref(atom_text(record, &ctx.walk_source()), EdgeKind::References, node);
             }
         }
     }

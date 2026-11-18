@@ -4,6 +4,7 @@
 use super::rust_receiver_chain;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "fn f() { self.services.store.put(); self.store().put(); vis.map.get(); self.0.run(); \
                       x.get::<u8>(1).len(); Foo::new().a.b(); (a).b(); a?.b.c(); self.0(); r#a.b.c(); self.m(); }";
@@ -20,7 +21,7 @@ fn chain_in(source: &str, kind: &str, text: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("rust", source, |root| {
         let node = find_text(root, kind, text, source).expect("the fixture writes the receiver");
-        answer = Some(rust_receiver_chain(node, source));
+        answer = Some(rust_receiver_chain(node, &WalkSource::utf8(source)));
     });
     answer.expect("the fixture parsed")
 }

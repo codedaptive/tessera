@@ -4,9 +4,10 @@ use super::test_support::with_first;
 use super::CfscriptExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn visibility(source: &str) -> Option<Visibility> {
-    with_first(source, "function_declaration", |n, s| CfscriptExtractor.visibility_in(n, s))
+    with_first(source, "function_declaration", |n, s| CfscriptExtractor.visibility_in(n, &WalkSource::utf8(s)))
 }
 
 #[test]
@@ -21,7 +22,7 @@ fn zut_visibility_maps_each_cfml_access_modifier() {
 #[test]
 fn zut_signature_is_the_parameter_list_as_written() {
     let got = with_first("function f(required string a, b=1) {}", "function_declaration", |n, s| {
-        CfscriptExtractor.signature(n, s)
+        CfscriptExtractor.signature(n, &WalkSource::utf8(s))
     });
     assert_eq!(got.as_deref(), Some("(required string a, b=1)"));
 }

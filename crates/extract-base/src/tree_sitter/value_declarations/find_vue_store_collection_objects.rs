@@ -4,8 +4,9 @@ use super::{
     store_callee_name::store_callee_name, store_collection_objects::store_collection_objects,
 };
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn find_vue_store_collection_objects<'t>(call: Node<'t>, source: &str) -> Vec<Node<'t>> {
+pub(crate) fn find_vue_store_collection_objects<'t>(call: Node<'t>, source: &WalkSource<'_>) -> Vec<Node<'t>> {
     let Some(callee) = call
         .child_by_field_name("function")
         .or_else(|| call.child_by_field_name("constructor"))
@@ -13,7 +14,7 @@ pub(crate) fn find_vue_store_collection_objects<'t>(call: Node<'t>, source: &str
         return Vec::new();
     };
     if !matches!(
-        store_callee_name(callee, source),
+        store_callee_name(callee, *source),
         "defineStore" | "createStore" | "Store"
     ) {
         return Vec::new();

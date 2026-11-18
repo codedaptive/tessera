@@ -6,12 +6,13 @@ use super::{
 };
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The callee name and reference node, normally the call; callee peeling or TS/JS name extraction can select
 /// another node. When there is no `function` field, use the first named child. An empty name emits nothing.
 pub(crate) fn function_call_name<'tree>(
     call: Node<'tree>,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> (String, Node<'tree>) {
     let Some(mut func) = call
@@ -47,7 +48,7 @@ pub(crate) fn function_call_name<'tree>(
             return (name, call);
         }
     }
-    let text = &source[func.byte_range()];
+    let text = source.node_text(func);
     let name = match func.kind() {
         "member_expression"
         | "attribute"
@@ -81,22 +82,22 @@ pub(crate) fn function_call_name<'tree>(
 
 /// C# `recv.Method(...)`: a chained factory `Foo.Create(args).Bar()` is `Foo.Create().Bar`; any other
 /// receiver keeps the member access's full text.
-fn csharp_member_name(func: Node, source: &str) -> String {
+fn csharp_member_name(func: Node, source: &WalkSource<'_>) -> String {
     let method = func
         .child_by_field_name("name")
-        .map_or("", |n| &source[n.byte_range()]);
+        .map_or("", |n| source.node_text(n));
     match func.child_by_field_name("expression") {
         Some(receiver) if receiver.kind() == "invocation_expression" && !method.is_empty() => {
             let inner: String = receiver
                 .child_by_field_name("function")
                 .map_or_else(String::new, |f| {
-                    source[f.byte_range()].split_whitespace().collect()
+                    source.node_text(f).split_whitespace().collect()
                 });
             match inner.is_empty() {
                 true => method.to_string(),
                 false => format!("{inner}().{method}"),
             }
         }
-        _ => source[func.byte_range()].to_string(),
+        _ => source.node_text(func).to_string(),
     }
 }

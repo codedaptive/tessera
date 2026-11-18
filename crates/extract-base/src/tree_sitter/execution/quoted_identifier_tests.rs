@@ -4,6 +4,7 @@
 use super::quoted_identifier;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "'svc'; \"getItems\"; '$x_1'; 'a.b'; 'a b'; 'a\\nb'; ''; `tpl`; ident;";
 
@@ -18,7 +19,7 @@ fn quoted(kind: &str, text: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("typescript", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the literal");
-        answer = Some(quoted_identifier(Some(node), SOURCE));
+        answer = Some(quoted_identifier(Some(node), &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }
@@ -60,5 +61,5 @@ fn a_node_that_is_no_string_gives_none() {
 // tree-sitter.ts:714: no node gives none.
 #[test]
 fn no_node_gives_none() {
-    assert_eq!(quoted_identifier(None, SOURCE), None);
+    assert_eq!(quoted_identifier(None, &WalkSource::utf8(SOURCE)), None);
 }

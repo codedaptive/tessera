@@ -21,7 +21,7 @@ impl ExtractorContext<'_> {
             return self.extract_anonymous_class(node);
         } else if extractor.language() == Language::Kotlin && kind == "infix_expression" {
             self.extract_kotlin_infix_call(node);
-        } else if let Some(name) = extractor.hooks().bare_call(node, self.source) {
+        } else if let Some(name) = extractor.hooks().bare_call(node, &self.walk_source()) {
             if self.node_stack.last().is_some_and(|id| !id.is_empty()) {
                 self.add_ref(name, EdgeKind::Calls, node);
             }

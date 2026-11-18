@@ -5,13 +5,14 @@ use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::EdgeKind;
 use ::shared::Language;
+use crate::tree_sitter::WalkSource;
 
 /// Each link of the first `clause` node of `source` as (name, kind, the target's text).
 fn links(grammar: &str, language: Language, clause: &str, source: &str) -> Vec<(String, EdgeKind, String)> {
     let mut found = Vec::new();
     with_syntax(grammar, source, |root| {
         let clause = find(root, clause).expect("clause");
-        found = extends_clause_links(clause, source, language)
+        found = extends_clause_links(clause, &WalkSource::utf8(source), language)
             .into_iter()
             .map(|(name, kind, at)| (name, kind, source[at.byte_range()].to_string()))
             .collect();

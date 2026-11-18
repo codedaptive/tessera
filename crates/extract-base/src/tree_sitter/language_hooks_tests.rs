@@ -5,6 +5,7 @@ use super::{
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use crate::tree_sitter::WalkSource;
 
 struct LegacyMethod;
 impl LanguageHooks for LegacyMethod {
@@ -16,7 +17,7 @@ fn defer_fallback_classify_method_in_delegates_to_legacy_hook() {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
     let tree = parser.parse("class A {}", None).unwrap();
-    assert_eq!(LegacyMethod.classify_method_in(tree.root_node(), "class A {}"), Some(NodeKind::Function));
+    assert_eq!(LegacyMethod.classify_method_in(tree.root_node(), &WalkSource::utf8("class A {}")), Some(NodeKind::Function));
 }
 
 #[test]
@@ -26,8 +27,8 @@ fn zut_misparsed_function_and_member_read_default_to_nothing_whatever_the_source
     parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
-    assert!(!().misparsed_function("f", root, source));
-    assert!(().member_read(root, None, source).is_none());
+    assert!(!().misparsed_function("f", root, &WalkSource::utf8(source)));
+    assert!(().member_read(root, None, &WalkSource::utf8(source)).is_none());
 }
 
 struct Preparse;
@@ -38,8 +39,8 @@ impl LanguageHooks for Preparse {
 }
 struct Signature;
 impl MetadataHooks for Signature {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
-        Some(source[node.byte_range()].to_string())
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        Some(source.node_text(node).to_string())
     }
 }
 #[test]

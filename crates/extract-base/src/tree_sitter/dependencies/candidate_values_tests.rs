@@ -3,6 +3,7 @@ use super::{
     test_support::{find, with_tree},
     CaptureMode,
 };
+use crate::tree_sitter::WalkSource;
 #[test]
 fn parameter_storage_and_destructuring_do_not_capture_aliases() {
     with_tree("typescript", "obj.cb = cb; const { x } = cb;", |root| {
@@ -10,14 +11,14 @@ fn parameter_storage_and_destructuring_do_not_capture_aliases() {
             find(root, "assignment_expression"),
             CaptureMode::Rhs,
             Some("right"),
-            "obj.cb = cb; const { x } = cb;"
+            &WalkSource::utf8("obj.cb = cb; const { x } = cb;")
         )
         .is_empty());
         assert!(candidate_values(
             find(root, "variable_declarator"),
             CaptureMode::Varinit,
             Some("value"),
-            "obj.cb = cb; const { x } = cb;"
+            &WalkSource::utf8("obj.cb = cb; const { x } = cb;")
         )
         .is_empty());
     });
@@ -26,7 +27,7 @@ fn parameter_storage_and_destructuring_do_not_capture_aliases() {
 /// The rhs texts a Lua `assignment_statement` (Rhs mode, no field) captures in `source`.
 fn lua_rhs_texts(source: &str) -> Vec<String> {
     with_tree("lua", source, |root| {
-        candidate_values(find(root, "assignment_statement"), CaptureMode::Rhs, None, source)
+        candidate_values(find(root, "assignment_statement"), CaptureMode::Rhs, None, &WalkSource::utf8(source))
             .into_iter()
             .map(|n| source[n.byte_range()].to_string())
             .collect()

@@ -32,8 +32,6 @@ build or repack in a shared fork checkout.
 ## 2. Regenerate a fixture golden
 
 The fork answers are `crates/extract/tests/extract/golden/defer_fallback/*.json`.
-**Exclude `try_await.swift.tessera.json`**: that is Tessera's own answer, pinned
-by the live test in `defer_fallback.rs`, not a fork golden.
 
 For example, to regenerate the fork's `try_await.swift.json`:
 
@@ -89,9 +87,8 @@ The test uses the existing `a harness step:` ignore convention because its
 external inputs must first be prepared here; it does not claim R-21 `final:`.
 It reports per-file matches and mismatches and totals `files`, `ok`, `nodes`,
 `edges`, `refs`, and `exact`. Extraction errors, panics or a count other than
-104 fail the test. In the recorded run, the two mismatches were
-`SecretSyncLiveCloudKitProofTests.swift` and `DrawerStore.swift`, the two files
-named in R-1 known difference **row 14**. Mismatches do not fail the test: a
+104 fail the test. The recorded run was `files=104 ok=104 nodes=4955 edges=5317
+refs=24925 exact=104`: no mismatches. A mismatch does not fail the test: a
 PASS means the corpus extracted, not that all 104 answers were exact matches.
 
 ## Why the inputs stay external

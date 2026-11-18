@@ -42,7 +42,7 @@ impl ExtractorContext<'_> {
             self.dependencies.scopes.push(ValueRefScope {
                 id: id.into(),
                 name: name.into(),
-                range: syntax.byte_range(),
+                range: self.layer.byte_range(syntax),
                 kind: syntax.kind(),
             });
         }

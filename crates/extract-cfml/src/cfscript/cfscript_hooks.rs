@@ -5,6 +5,7 @@ use super::{cfscript_call, cfscript_import, CfscriptExtractor};
 use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for CfscriptExtractor {
     /// `component` is reused for both `component { … }` and `interface { … }`: only the first token, an unnamed
@@ -15,7 +16,7 @@ impl LanguageHooks for CfscriptExtractor {
             _ => NodeKind::Class,
         }
     }
-    fn extract_import(&self, node: Node, statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         cfscript_import(node, statement_source).map_or(ImportHookOutcome::Declined, ImportHookOutcome::Handled)
     }
     fn extract_call(&self, node: Node, ctx: &mut ExtractorContext) -> bool {

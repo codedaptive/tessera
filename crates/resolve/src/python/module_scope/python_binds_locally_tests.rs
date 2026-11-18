@@ -3,6 +3,24 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_parameter_names_are_literal_and_independent() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("a.py", "def f(fruitX, aXb,\n      other):\n    pass\n");
+        let mut f = node("f", NodeKind::Function, "f", "f", "a.py", Language::Python, 1);
+        f.end_line = 3;
+        ctx.add_node(f);
+        let r = uref("f", "call", EdgeKind::Calls.into(), "a.py", Language::Python, 3);
+        assert!(!python_binds_locally("fruit", &r, &ctx, true));
+        assert!(!python_binds_locally("a.b", &r, &ctx, true));
+        assert!(python_binds_locally("other", &r, &ctx, true));
+        assert!(python_binds_locally("fruitX", &r, &ctx, true));
+    }
+}
+
 // Fork name-matcher.ts:695-712: a parameter binds locally; a global declaration overrides local assignment.
 #[test]
 fn zut_local_binding_parameter_and_global() {

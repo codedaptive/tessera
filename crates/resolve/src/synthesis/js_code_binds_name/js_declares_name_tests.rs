@@ -1,5 +1,20 @@
 use super::js_declares_name::js_declares_name;
 
+mod integration {
+    use super::js_declares_name;
+
+    #[test]
+    fn zit_regex_once_u1_escaped_names_boundaries_and_no_crosstalk() {
+        let text = "myconst A.B = 0; const AxB = 1; const A.B = 2; let\nCard = 3; const Cards = 4";
+        assert!(js_declares_name(text, "A.B"));
+        assert!(js_declares_name(text, "AxB"));
+        assert!(js_declares_name(text, "Card"));
+        assert!(!js_declares_name("const AxB = 1; A.B", "A.B"));
+        assert!(!js_declares_name("const Cards = 1; Card", "Card"));
+        assert!(js_declares_name("éconst Value = 1", "Value"));
+    }
+}
+
 // The fork's `\b(?:const|let|var)\s+NAME(?![\w$])(?!\s*[,\]}])`, 4fdda779 name-matcher.ts:13736.
 
 #[test]

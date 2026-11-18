@@ -5,6 +5,7 @@ use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::ReferenceKind;
 use super::MetadataHooks;
+use crate::tree_sitter::WalkSource;
 
 struct LegacyMetadata;
 impl MetadataHooks for LegacyMetadata {
@@ -24,27 +25,27 @@ fn metadata_tree() -> ::tree_sitter::Tree {
 #[test]
 fn defer_fallback_visibility_in_delegates_to_legacy_hook() {
     let tree = metadata_tree();
-    assert_eq!(LegacyMetadata.visibility_in(tree.root_node(), "class A {}"), Some(::shared::Visibility::Private));
+    assert_eq!(LegacyMetadata.visibility_in(tree.root_node(), &WalkSource::utf8("class A {}")), Some(::shared::Visibility::Private));
 }
 #[test]
 fn defer_fallback_is_static_in_delegates_to_legacy_hook() {
     let tree = metadata_tree();
-    assert_eq!(LegacyMetadata.is_static_in(tree.root_node(), "class A {}"), Some(true));
+    assert_eq!(LegacyMetadata.is_static_in(tree.root_node(), &WalkSource::utf8("class A {}")), Some(true));
 }
 #[test]
 fn defer_fallback_is_async_in_delegates_to_legacy_hook() {
     let tree = metadata_tree();
-    assert_eq!(LegacyMetadata.is_async_in(tree.root_node(), "class A {}"), Some(true));
+    assert_eq!(LegacyMetadata.is_async_in(tree.root_node(), &WalkSource::utf8("class A {}")), Some(true));
 }
 #[test]
 fn defer_fallback_is_const_in_delegates_to_legacy_hook() {
     let tree = metadata_tree();
-    assert!(LegacyMetadata.is_const_in(tree.root_node(), "class A {}"));
+    assert!(LegacyMetadata.is_const_in(tree.root_node(), &WalkSource::utf8("class A {}")));
 }
 #[test]
 fn defer_fallback_is_abstract_in_delegates_to_legacy_hook() {
     let tree = metadata_tree();
-    assert!(LegacyMetadata.is_abstract_in(tree.root_node(), "class A {}"));
+    assert!(LegacyMetadata.is_abstract_in(tree.root_node(), &WalkSource::utf8("class A {}")));
 }
 
 #[test]

@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Pinned Dart branch of `extractTypeAnnotations` (tree-sitter.ts:8334-8359) unwraps a `method_signature` to its inner
 /// signature. Only a member with a body parses as `method_signature`; a bodiless one is `declaration >
@@ -136,13 +137,13 @@ fn recovery_u1_php_typed_property_field_config_emits_no_type_reference() {
 struct PhpElementName;
 
 impl LanguageHooks for PhpElementName {
-    fn property_name(&self, node: Node, source: &str) -> Option<String> {
+    fn property_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let mut cursor = node.walk();
         let element = node.named_children(&mut cursor).find(|c| c.kind() == "property_element")?;
         let variable = element.child_by_field_name("name")?;
         let mut inner = variable.walk();
         let name = variable.named_children(&mut inner).find(|c| c.kind() == "name")?;
-        source.get(name.byte_range()).map(str::to_string)
+        Some(source.node_text(name).to_string())
     }
 }
 

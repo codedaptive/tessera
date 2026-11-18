@@ -3,6 +3,7 @@ use super::JavaScriptExtractor;
 use crate::tree_sitter::MetadataHooks;
 use crate::typescript::parse_tsjs::{first_of_kind, parse};
 use ::shared::Language;
+use crate::tree_sitter::WalkSource;
 
 const JS: JavaScriptExtractor = JavaScriptExtractor { language: Language::Jsx };
 
@@ -10,17 +11,17 @@ const JS: JavaScriptExtractor = JavaScriptExtractor { language: Language::Jsx };
 fn signature_is_the_parameters_only() {
     let source = "export function greet(name) { return <div>{name}</div>; }";
     let tree = parse("javascript", source);
-    assert_eq!(JS.signature(first_of_kind(tree.root_node(), "function_declaration"), source).as_deref(), Some("(name)"));
+    assert_eq!(JS.signature(first_of_kind(tree.root_node(), "function_declaration"), &WalkSource::utf8(source)).as_deref(), Some("(name)"));
     let source = "class A { n = 1; }";
     let tree = parse("javascript", source);
-    assert_eq!(JS.signature(first_of_kind(tree.root_node(), "field_definition"), source), None);
+    assert_eq!(JS.signature(first_of_kind(tree.root_node(), "field_definition"), &WalkSource::utf8(source)), None);
 }
 
 #[test]
 fn exported_only_under_an_export_statement() {
     for (source, expected) in [("export const f = () => 1;", Some(true)), ("const f = () => 1;", Some(false))] {
         let tree = parse("javascript", source);
-        assert_eq!(JS.is_exported(first_of_kind(tree.root_node(), "arrow_function"), source), expected, "{source}");
+        assert_eq!(JS.is_exported(first_of_kind(tree.root_node(), "arrow_function"), &WalkSource::utf8(source)), expected, "{source}");
     }
 }
 

@@ -31,6 +31,18 @@ fn zut_a_method_or_block_parameter() {
 }
 
 #[test]
+fn pin_regex_once_objc_declaration_ascii_boundary_and_escaped_name() {
+    assert_eq!(read("rs", "Wrong *rsX; Right *rsé;"), ["Right"]);
+    assert_eq!(read("r$x", "Wrong *rAx; Right *r$x;"), ["Right"]);
+}
+
+#[test]
+fn pin_regex_once_objc_parameter_names_do_not_share_patterns() {
+    assert_eq!(read("left", "(Wrong *)leftX (First *)left"), ["First"]);
+    assert_eq!(read("right", "(Wrong *)rightX (Second *)right"), ["Second"]);
+}
+
+#[test]
 fn zut_no_type_for_id_a_longer_name_or_a_lowercase_type() {
     assert!(read("arcs", "- (void)read:(id)arcs {").is_empty());
     assert!(read("r", "Foo *rs;").is_empty());

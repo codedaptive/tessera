@@ -5,6 +5,7 @@ mod integration {
     use super::super::test_support::with_first;
     use super::super::ObjcExtractor;
     use ::extract_base::tree_sitter::LanguageHooks;
+    use ::extract_base::tree_sitter::WalkSource;
     use ::shared::NodeKind;
 
     // objc.ts preParse: a lone macro above `@interface` is blanked in place.
@@ -18,10 +19,10 @@ mod integration {
     #[test]
     fn zit_resolve_name_reads_selectors_then_unnamed_type_variables() {
         let method = "@implementation W\n- (void)a:(id)x b:(id)y {}\n@end\n";
-        let name = with_first(method, "method_definition", |n| ObjcExtractor.resolve_name(n, method));
+        let name = with_first(method, "method_definition", |n| ObjcExtractor.resolve_name(n, &WalkSource::utf8(method)));
         assert_eq!(name.as_deref(), Some("a:b:"));
         let unnamed = "static struct { int hits; } cache;\n";
-        let name = with_first(unnamed, "struct_specifier", |n| ObjcExtractor.resolve_name(n, unnamed));
+        let name = with_first(unnamed, "struct_specifier", |n| ObjcExtractor.resolve_name(n, &WalkSource::utf8(unnamed)));
         assert_eq!(name.as_deref(), Some("cache"));
     }
 
@@ -42,7 +43,7 @@ mod integration {
             ("typedef union { int x; } U;\n", Some(NodeKind::Union)),
             ("typedef struct S T;\n", None),
         ] {
-            assert_eq!(with_first(source, "type_definition", |n| ObjcExtractor.type_alias_kind(n, source)), kind, "{source}");
+            assert_eq!(with_first(source, "type_definition", |n| ObjcExtractor.type_alias_kind(n, &WalkSource::utf8(source))), kind, "{source}");
         }
     }
 }

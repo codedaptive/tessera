@@ -49,7 +49,7 @@ fn push_binding(ctx: &mut ExtractorContext, name: Option<Node>) {
     let Some(name) = name else {
         return;
     };
-    let text = &ctx.source[name.byte_range()];
+    let text = ctx.walk_source().node_text(name);
     if !text.is_empty() {
         ctx.add_ref(text.to_string(), EdgeKind::Imports, name);
     }

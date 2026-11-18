@@ -1,6 +1,6 @@
 //! `type_parameter_bound_in`: what a type parameter of some declarations is bounded by.
 
-use regex::Regex;
+use crate::cached_regex::cached_regex;
 
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
@@ -24,12 +24,11 @@ pub(crate) fn type_parameter_bound_in(
     }
     let t = type_name;
     let opener = r"[<,]\s*(?:in\s+|out\s+|reified\s+)?";
-    let bounded = Regex::new(&format!(
+    let bounded = cached_regex(&format!(
         r"{opener}{t}\s*(?:extends|:)\s*([A-Z][A-Za-z0-9_.]*)"
-    ))
-    .ok()?;
-    let in_where = Regex::new(&format!(r"(?-u:\b)where\s+{t}\s*:\s*([A-Z][A-Za-z0-9_.]*)")).ok()?;
-    let listed = Regex::new(&format!(r"{opener}{t}\s*[,>]")).ok()?;
+    ))?;
+    let in_where = cached_regex(&format!(r"(?-u:\b)where\s+{t}\s*:\s*([A-Z][A-Za-z0-9_.]*)"))?;
+    let listed = cached_regex(&format!(r"{opener}{t}\s*[,>]"))?;
     let mut declared = false;
     for n in decls {
         let lines = file_lines(ctx, &n.file_path).unwrap_or_default();

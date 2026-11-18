@@ -26,7 +26,7 @@ impl ExtractorContext<'_> {
                     }
                     if value.kind() != "call_expression" { continue; }
                     if let Some(function) = value.child_by_field_name("arguments").and_then(|n| n.named_child(0)) {
-                        if let Some(bound) = super::super::execution::curried_wrapper_bound_name(function, self.extractor.language()) {
+                        if let Some(bound) = super::super::execution::curried_wrapper_bound_name(function, &self.walk_source(), self.extractor.language()) {
                             self.extract_callable(function, NodeKind::Function, Some(bound));
                         }
                     }

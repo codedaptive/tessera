@@ -28,8 +28,8 @@ impl ExtractorContext<'_> {
             return;
         };
         // Most bare names are the routine's own or the class's data: settled before what the name's place says.
-        let source = self.source;
-        if name.kind() == "identifier" && self.pascal_own_name(&source[name.byte_range()].to_lowercase(), &scope) {
+        let source = self.walk_source();
+        if name.kind() == "identifier" && self.pascal_own_name(&source.node_text(name).to_lowercase(), &scope) {
             return;
         }
         let Some(mode) = self.pascal_parenless_mode(name, parent) else {
@@ -41,7 +41,7 @@ impl ExtractorContext<'_> {
         };
         let class = scope.class_qn.as_deref().filter(|qn| !qn.is_empty());
         let class = class.map_or(String::new(), |qn| format!("@{qn}"));
-        let (line, column) = self.position(name.start_position().row, name.start_byte());
+        let (line, column) = self.position(self.layer.start_position(name).row, self.layer.start_byte(name));
         let reference_name = format!("{{{mode}{target}{class}}}.{}", path.join("."));
         let reference = bare_ref(&caller, reference_name, EdgeKind::References, line, column);
         if path.len() == 1 && mode != "call" {
@@ -90,7 +90,7 @@ impl ExtractorContext<'_> {
     /// runs a routine, and an event is given one, whatever its name (`btnOKClick`).
     fn pascal_name_path(&mut self, name: Node, mode: &str, scope: &PascalNameScope) -> Option<Vec<String>> {
         let path = match name.kind() {
-            "identifier" => vec![self.source[name.byte_range()].to_string()],
+            "identifier" => vec![self.walk_source().node_text(name).to_string()],
             _ => self.pascal_identifier_path(name)?,
         };
         let read = mode != "call" && mode != "ref";

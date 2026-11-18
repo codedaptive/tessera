@@ -12,7 +12,7 @@ pub(crate) fn erlang_fun_reference(node: Node, ctx: &mut ExtractorContext) {
     else {
         return;
     };
-    let mut name = atom_text(function, ctx.source);
+    let mut name = atom_text(function, &ctx.walk_source());
     if node.kind() == "external_fun" {
         let Some(module) = node
             .child_by_field_name("module")
@@ -21,14 +21,14 @@ pub(crate) fn erlang_fun_reference(node: Node, ctx: &mut ExtractorContext) {
         else {
             return;
         };
-        name = format!("{}::{name}", atom_text(module, ctx.source));
+        name = format!("{}::{name}", atom_text(module, &ctx.walk_source()));
     }
     if let Some(arity) = node
         .child_by_field_name("arity")
         .and_then(|n| n.child_by_field_name("value"))
     {
         name.push('/');
-        name.push_str(&ctx.source[arity.byte_range()]);
+        name.push_str(ctx.walk_source().node_text(arity));
     }
     ctx.add_ref(name, EdgeKind::References, node);
 }

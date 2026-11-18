@@ -3,6 +3,7 @@
 
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// Nullability and ARC qualifiers sit where a return type's first type identifier does (`(nonnull instancetype)`,
 /// `(nullable Bar *)`); they are never the type.
@@ -33,7 +34,7 @@ const OBJC_TYPE_QUALIFIERS: [&str; 22] = [
 
 /// `+ (Bar *)create` returns `Bar`, past any qualifier. `void`, `id`, `instancetype` and primitives give None: for a
 /// class-message factory the receiver's type is then the class itself, which resolution handles.
-pub(super) fn objc_return_type(node: Node, source: &str) -> Option<String> {
+pub(super) fn objc_return_type(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if !matches!(node.kind(), "method_definition" | "method_declaration") {
         return None;
     }
@@ -45,9 +46,9 @@ pub(super) fn objc_return_type(node: Node, source: &str) -> Option<String> {
 }
 
 /// The `type_identifier`s under `node`, in document order.
-fn collect_type_identifiers(node: Node, source: &str, out: &mut Vec<String>) {
+fn collect_type_identifiers(node: Node, source: &WalkSource<'_>, out: &mut Vec<String>) {
     if node.kind() == "type_identifier" {
-        out.push(source[node.byte_range()].trim_matches(is_js_whitespace).to_string());
+        out.push(source.node_text(node).trim_matches(is_js_whitespace).to_string());
     }
     for child in node.named_children(&mut node.walk()) {
         collect_type_identifiers(child, source, out);

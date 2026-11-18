@@ -9,7 +9,7 @@ impl ExtractorContext<'_> {
         match node.kind() {
             "predefined_type" => return,
             "identifier" | "qualified_name" => {
-                let text = &self.source[node.byte_range()];
+                let text = self.walk_source().node_text(node);
                 let name = text.rsplit('.').next().unwrap_or(text);
                 if !is_builtin_type(name) {
                     self.emit_type_ref(name, node, owner);

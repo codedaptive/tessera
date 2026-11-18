@@ -26,6 +26,21 @@ fn binder(source: &str, nodes: Vec<Node>, name: &str, line: u32) -> Option<Strin
     scala_local_binder(name, &r, &ctx).map(|n| n.id)
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_u2_binder_names_boundaries_and_escaping() {
+        let src = "def run() = {\n  val fooBar = 0; val foo = 1; val a.b = 2\n  foo()\n";
+        let fun = || vec![span(NodeKind::Function, "run", 1, 3)];
+        assert_eq!(binder(src, fun(), "foo", 3), Some("run".into()));
+        assert_eq!(binder("def run() = {\n  val fooBar = 0\n  foo()\n", fun(), "foo", 3), None);
+        assert_eq!(binder(src, fun(), "missing", 3), None);
+        assert_eq!(binder(src, fun(), "a.b", 3), Some("run".into()));
+        assert_eq!(binder("def run() = { val axb = 1; a.b() }", fun(), "a.b", 1), None);
+    }
+}
+
 #[test]
 fn a_parameter_binds_in_its_function() {
     let src = "def run(f: Boolean => Int) = {\n  f(true)\n}\n";

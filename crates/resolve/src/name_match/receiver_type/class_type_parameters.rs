@@ -5,6 +5,7 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::angle_arguments::angle_arguments;
+use crate::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
@@ -31,7 +32,7 @@ pub(crate) fn class_type_parameters(decl: &Node, ctx: &dyn ResolutionContext) ->
     let to = (decl.start_line as usize + 3).min(lines.len());
     let head = lines[from..to].join(" ");
     let pattern = format!(r"(?-u:\b){}\s*<", regex::escape(&decl.name));
-    let Some(at) = Regex::new(&pattern).ok().and_then(|re| re.find(&head)) else {
+    let Some(at) = cached_regex(&pattern).and_then(|re| re.find(&head)) else {
         return Vec::new();
     };
     angle_arguments(&head[at.start()..])

@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 
 use super::csharp_declaration_source::csharp_declaration_source;
 use super::remember::remember;
+use crate::cached_regex::cached_regex;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
@@ -22,7 +23,7 @@ fn listed_arity(source: &str, name: &str) -> usize {
         r"(?-u:\b)(?:class|struct|interface|record|enum)\s+(?:(?:class|struct)\s+)?{}(?-u:\b)(?:\s*<([^<>]*)>)?",
         regex::escape(name)
     );
-    let Ok(declaration) = Regex::new(&pattern) else {
+    let Some(declaration) = cached_regex(&pattern) else {
         return 0;
     };
     let params = declaration.captures(source).and_then(|c| c.get(1));

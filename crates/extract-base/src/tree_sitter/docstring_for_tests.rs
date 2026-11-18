@@ -3,10 +3,11 @@ use super::{
     WalkerOptions,
 };
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct BodyDoc;
 impl LanguageHooks for BodyDoc {
-    fn body_docstring(&self, node: Node, _source: &str) -> Option<String> {
+    fn body_docstring(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "function_item").then(|| "Body prose".into())
     }
 }

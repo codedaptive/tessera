@@ -11,6 +11,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct ImportAs {
     module: &'static str,
@@ -18,7 +19,7 @@ struct ImportAs {
 }
 
 impl LanguageHooks for ImportAs {
-    fn extract_import(&self, node: Node, _statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, _statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         match (node.kind() == "use_declaration").then(|| ImportInfo {
             module_name: self.module.to_string(),
             signature: "sig".to_string(),

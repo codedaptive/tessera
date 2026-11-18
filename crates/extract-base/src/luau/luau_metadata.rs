@@ -5,12 +5,13 @@ use super::luau_signature::luau_signature;
 use super::LuauExtractor;
 use crate::tree_sitter::MetadataHooks;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl MetadataHooks for LuauExtractor {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         luau_signature(node, source)
     }
-    fn is_exported(&self, node: Node, source: &str) -> Option<bool> {
+    fn is_exported(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
         Some(luau_is_exported(node, source))
     }
 }

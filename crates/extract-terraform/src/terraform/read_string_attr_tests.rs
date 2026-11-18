@@ -1,12 +1,13 @@
 use super::read_string_attr;
 use super::test_support::*;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn read(source: &str, name: &str) -> Option<String> {
     with_first(source, "body", |body| {
         // The first body is the config file's; the block's own body is its only block child's.
         let block = body.named_child(0).unwrap();
         let inner = block.named_children(&mut block.walk()).find(|c| c.kind() == "body").unwrap();
-        read_string_attr(inner, name, source)
+        read_string_attr(inner, name, &WalkSource::utf8(source))
     })
 }
 

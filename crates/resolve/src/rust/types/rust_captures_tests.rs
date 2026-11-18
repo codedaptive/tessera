@@ -29,3 +29,19 @@ fn a_text_the_pattern_does_not_match_gives_none() {
 fn a_pattern_that_does_not_compile_gives_none() {
     assert_eq!(rust_captures("(", "anything"), None);
 }
+
+#[test]
+fn pin_distinct_patterns_and_invalid_pattern_do_not_poison_later_calls() {
+    assert_eq!(rust_captures(r"(cat)", "cat dog"), Some(vec!["cat".into(), "cat".into()]));
+    assert_eq!(rust_captures(r"(dog)", "cat dog"), Some(vec!["dog".into(), "dog".into()]));
+    assert_eq!(rust_captures("(", "cat dog"), None);
+    assert_eq!(rust_captures(r"(dog)", "cat dog"), Some(vec!["dog".into(), "dog".into()]));
+}
+
+#[test]
+fn pin_unicode_words_multiline_anchors_and_escaped_dots_are_preserved() {
+    assert_eq!(
+        rust_captures(r"(?m)^(\w+)\.(\w+)$", "decoyXname\ncafé.nom\nend"),
+        Some(vec!["café.nom".into(), "café".into(), "nom".into()])
+    );
+}

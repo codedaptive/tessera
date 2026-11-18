@@ -10,6 +10,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn every_node(node: Node, parent: Option<Node>, ctx: &mut ExtractorContext) {
     ctx.extract_static_member_ref(node, parent);
@@ -28,7 +29,7 @@ impl LanguageHooks for Probe {
         every_node(node, None, ctx);
         true
     }
-    fn receiver_type(&self, _node: Node, _source: &str) -> Option<String> {
+    fn receiver_type(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         self.self_type.map(String::from)
     }
 }

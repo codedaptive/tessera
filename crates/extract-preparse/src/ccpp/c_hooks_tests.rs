@@ -3,6 +3,7 @@
 use super::CExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageHooks};
 use ::shared::NodeKind;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn c_hooks_name_anonymous_definitions_and_classify_typedefs() {
@@ -13,11 +14,11 @@ fn c_hooks_name_anonymous_definitions_and_classify_typedefs() {
     let root = tree.root_node();
     let declaration = root.named_child(0).unwrap();
     let ty = declaration.child_by_field_name("type").unwrap();
-    assert_eq!(CExtractor.resolve_name(ty, source).as_deref(), Some("point"));
-    assert_eq!(CExtractor.resolve_name(root, source), None);
+    assert_eq!(CExtractor.resolve_name(ty, &WalkSource::utf8(source)).as_deref(), Some("point"));
+    assert_eq!(CExtractor.resolve_name(root, &WalkSource::utf8(source)), None);
     assert_eq!(CExtractor.declaration_wrapper(ty).map(|n| n.id()), Some(declaration.id()));
-    assert_eq!(CExtractor.type_alias_kind(root.named_child(1).unwrap(), source), Some(NodeKind::Union));
-    assert_eq!(CExtractor.type_alias_kind(declaration, source), Some(NodeKind::Struct));
+    assert_eq!(CExtractor.type_alias_kind(root.named_child(1).unwrap(), &WalkSource::utf8(source)), Some(NodeKind::Union));
+    assert_eq!(CExtractor.type_alias_kind(declaration, &WalkSource::utf8(source)), Some(NodeKind::Struct));
     assert_eq!(CExtractor.recover_mangled_name("Ret name()".into()), "name");
     assert_eq!(CExtractor.pre_parse(source, "sample.c"), source);
 }

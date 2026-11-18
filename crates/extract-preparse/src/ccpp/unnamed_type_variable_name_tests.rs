@@ -1,6 +1,7 @@
 //! Fork c-cpp.ts:208-225 and __tests__/c-cpp-declaration-types.test.ts at 4fdda779.
 
 use super::unnamed_type_variable_name::unnamed_type_variable_name;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn unnamed_definitions_take_the_first_variable_name() {
@@ -12,6 +13,6 @@ fn unnamed_definitions_take_the_first_variable_name() {
     for (index, expected) in [Some("SPT"), Some("first_point"), Some("scratch"), Some("mode"), None, None].into_iter().enumerate() {
         let declaration = root.named_child(index).unwrap();
         let ty = declaration.child_by_field_name("type").unwrap();
-        assert_eq!(unnamed_type_variable_name(ty, source).as_deref(), expected);
+        assert_eq!(unnamed_type_variable_name(ty, &WalkSource::utf8(source)).as_deref(), expected);
     }
 }

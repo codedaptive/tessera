@@ -17,7 +17,7 @@ impl ExtractorContext<'_> {
             "assignment" => node.named_child(0),
             "exprCall" => node
                 .named_child(0)
-                .filter(|callee| callee.kind() == "identifier" && is_inc_or_dec(&self.source[callee.byte_range()]))
+                .filter(|callee| callee.kind() == "identifier" && is_inc_or_dec(self.walk_source().node_text(*callee)))
                 .and_then(|_| pascal_named_child(node, "exprArgs"))
                 .and_then(|args| args.named_child(0)),
             _ => None,
@@ -28,7 +28,7 @@ impl ExtractorContext<'_> {
         let Some(scope) = self.pascal_scope_at(target) else {
             return;
         };
-        let name = self.source[target.byte_range()].to_lowercase();
+        let name = self.walk_source().node_text(target).to_lowercase();
         if scope.routine.as_deref() == Some(name.as_str()) || self.pascal_local_type(&name, scope.text).is_some() {
             return;
         }

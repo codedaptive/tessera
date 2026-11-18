@@ -4,6 +4,7 @@ use super::method_invocation_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const JAVA: &str = "class A { void m() { foo.bar(); this.bar(); super.bar(); Foo.getInstance().bar(); \
                     Foo.create(cfg).bar(); this.userbo.toLogin2(); a.b.c(); } }";
@@ -27,7 +28,7 @@ fn name_of(grammar: &str, language: Language, source: &str, kind: &str, call: &s
             .child_by_field_name("object")
             .or_else(|| node.child_by_field_name("scope"))
             .expect("the call has a receiver");
-        name = Some(method_invocation_name(method, object, source, language));
+        name = Some(method_invocation_name(method, object, &WalkSource::utf8(source), language));
     });
     name.expect("the fixture parsed")
 }

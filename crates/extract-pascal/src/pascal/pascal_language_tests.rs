@@ -1,5 +1,6 @@
 use super::PascalExtractor;
 use ::extract_base::tree_sitter::LanguageExtractor;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn the_grammar_parses_a_unit_to_the_forks_root() {
@@ -18,5 +19,5 @@ fn the_walker_reads_pascals_own_metadata() {
     let tree = parser.parse(source, None).unwrap();
     let metadata = PascalExtractor.metadata();
     // pascal.ts:64-67: never exported, where the trait default leaves it unset.
-    assert_eq!(metadata.is_exported(tree.root_node(), source), Some(false));
+    assert_eq!(metadata.is_exported(tree.root_node(), &WalkSource::utf8(source)), Some(false));
 }

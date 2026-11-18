@@ -6,6 +6,7 @@ use super::js_trimmed::js_trimmed;
 use ::tree_sitter::Node;
 use regex::Regex;
 use std::sync::LazyLock;
+use ::extract_base::tree_sitter::WalkSource;
 
 static DECLARATOR_REPLACEMENT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?:[A-Za-z_][A-Za-z0-9_:]*\s+)+[*&\s]*([A-Za-z_][A-Za-z0-9_]*)\s*\([^(){};#]*\)\s*$")
@@ -16,13 +17,13 @@ static TYPEDEF: LazyLock<Regex> =
 static LINE_CONTINUATION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\\\r?\n").unwrap_or_else(|err| panic!("invalid continuation regex: {err}")));
 
-pub(super) fn recover_single_arg_macro_defined_name(node: Node, source: &str) -> Option<String> {
+pub(super) fn recover_single_arg_macro_defined_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if node.kind() != "function_definition" {
         return None;
     }
     let (macro_node, argument) = macro_and_argument(node)?;
-    let macro_name = &source[macro_node.byte_range()];
-    let text = |n: Node| &source[n.byte_range()];
+    let macro_name = source.node_text(macro_node);
+    let text = |n: Node| source.node_text(n);
     let mut scope = Some(node);
     while let Some(current) = scope {
         if current.kind() == "preproc_else" || current.kind().starts_with("preproc_elif") {
@@ -53,7 +54,7 @@ pub(super) fn recover_single_arg_macro_defined_name(node: Node, source: &str) ->
 }
 
 /// The nearest `#define` of the macro takes one parameter and expands to a declarator named by it, no typedef.
-fn declares_its_parameter(define: Node, source: &str) -> bool {
+fn declares_its_parameter(define: Node, source: &WalkSource<'_>) -> bool {
     let params = define.child_by_field_name("parameters");
     let param = params.and_then(|ps| ps.named_child(0));
     let value = define.child_by_field_name("value");
@@ -63,10 +64,10 @@ fn declares_its_parameter(define: Node, source: &str) -> bool {
     if param.kind() != "identifier" {
         return false;
     }
-    let replacement = LINE_CONTINUATION.replace_all(&source[value.byte_range()], " ");
+    let replacement = LINE_CONTINUATION.replace_all(source.node_text(value), " ");
     let replacement = js_trimmed(&replacement);
     let declared = DECLARATOR_REPLACEMENT.captures(replacement).and_then(|m| m.get(1));
-    !TYPEDEF.is_match(replacement) && declared.map(|m| m.as_str()) == Some(&source[param.byte_range()])
+    !TYPEDEF.is_match(replacement) && declared.map(|m| m.as_str()) == Some(source.node_text(param))
 }
 
 /// C parses `NATIVE_FN(name)` as return type `NATIVE_FN` and a parenthesized `(name)` declarator; C++ as an

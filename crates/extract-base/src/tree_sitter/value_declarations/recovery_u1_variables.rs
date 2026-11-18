@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The pinned TypeScript `isConst` reads the declaration's `const` keyword.
 struct ConstKeyword;
@@ -23,7 +24,7 @@ impl MetadataHooks for ConstKeyword {
 struct AlwaysExported;
 
 impl MetadataHooks for AlwaysExported {
-    fn is_exported(&self, _node: Node, _source: &str) -> Option<bool> {
+    fn is_exported(&self, _node: Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(true)
     }
 }
@@ -32,7 +33,7 @@ impl MetadataHooks for AlwaysExported {
 struct HookedSignature;
 
 impl MetadataHooks for HookedSignature {
-    fn signature(&self, _node: Node, _source: &str) -> Option<String> {
+    fn signature(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("(hooked)".to_string())
     }
 }

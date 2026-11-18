@@ -3,6 +3,7 @@
 use super::CppExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageHooks};
 use ::shared::NodeKind;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn cpp_hooks_resolve_names_receivers_and_class_scope() {
@@ -15,13 +16,13 @@ fn cpp_hooks_resolve_names_receivers_and_class_scope() {
     let nested = root.named_child(1).unwrap();
     let declaration = root.named_child(2).unwrap();
     let ty = declaration.child_by_field_name("type").unwrap();
-    assert_eq!(CppExtractor.resolve_name(method, source).as_deref(), Some("bar"));
-    assert_eq!(CppExtractor.receiver_type(method, source).as_deref(), Some("ns::Foo"));
-    assert_eq!(CppExtractor.resolve_name(nested, source).as_deref(), Some("Node"));
-    assert_eq!(CppExtractor.class_scope(nested, source).as_deref(), Some("SkipList"));
-    assert_eq!(CppExtractor.resolve_name(ty, source).as_deref(), Some("point"));
+    assert_eq!(CppExtractor.resolve_name(method, &WalkSource::utf8(source)).as_deref(), Some("bar"));
+    assert_eq!(CppExtractor.receiver_type(method, &WalkSource::utf8(source)).as_deref(), Some("ns::Foo"));
+    assert_eq!(CppExtractor.resolve_name(nested, &WalkSource::utf8(source)).as_deref(), Some("Node"));
+    assert_eq!(CppExtractor.class_scope(nested, &WalkSource::utf8(source)).as_deref(), Some("SkipList"));
+    assert_eq!(CppExtractor.resolve_name(ty, &WalkSource::utf8(source)).as_deref(), Some("point"));
     assert_eq!(CppExtractor.declaration_wrapper(ty).map(|n| n.id()), Some(declaration.id()));
-    assert_eq!(CppExtractor.type_alias_kind(root.named_child(3).unwrap(), source), Some(NodeKind::Union));
+    assert_eq!(CppExtractor.type_alias_kind(root.named_child(3).unwrap(), &WalkSource::utf8(source)), Some(NodeKind::Union));
     assert_eq!(CppExtractor.recover_mangled_name("Ret name()".into()), "name");
     assert_eq!(CppExtractor.pre_parse(source, "sample.cpp"), source);
 }
@@ -34,13 +35,13 @@ fn cpp_hooks_classify_pure_virtuals_and_reject_misparsed_names() {
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
     let body = root.named_child(0).unwrap().child_by_field_name("body").unwrap();
-    assert_eq!(CppExtractor.classify_method_in(body.named_child(0).unwrap(), source), Some(NodeKind::Method));
-    assert_eq!(CppExtractor.classify_method_in(body.named_child(1).unwrap(), source), None);
-    assert_eq!(CppExtractor.classify_method_in(root.named_child(1).unwrap(), source), Some(NodeKind::Method));
+    assert_eq!(CppExtractor.classify_method_in(body.named_child(0).unwrap(), &WalkSource::utf8(source)), Some(NodeKind::Method));
+    assert_eq!(CppExtractor.classify_method_in(body.named_child(1).unwrap(), &WalkSource::utf8(source)), None);
+    assert_eq!(CppExtractor.classify_method_in(root.named_child(1).unwrap(), &WalkSource::utf8(source)), Some(NodeKind::Method));
     for name in ["namespace detail", "switch", "if", "for", "while", "do", "case", "return"] {
-        assert!(CppExtractor.misparsed_function(name, root.named_child(1).unwrap(), source));
+        assert!(CppExtractor.misparsed_function(name, root.named_child(1).unwrap(), &WalkSource::utf8(source)));
     }
-    assert!(!CppExtractor.misparsed_function("good", root.named_child(1).unwrap(), source));
+    assert!(!CppExtractor.misparsed_function("good", root.named_child(1).unwrap(), &WalkSource::utf8(source)));
 }
 
 #[test]

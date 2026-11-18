@@ -50,7 +50,7 @@ impl ExtractorContext<'_> {
         } else {
             Some(target)
         };
-        let event = last.is_some_and(|last| is_event_name(&self.source[last.byte_range()]));
+        let event = last.is_some_and(|last| is_event_name(self.walk_source().node_text(last)));
         Some(if event { "ref" } else { "read" })
     }
 }

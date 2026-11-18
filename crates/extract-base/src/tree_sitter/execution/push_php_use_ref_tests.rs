@@ -11,6 +11,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Handles a single `use` and owns its module reference, so only the binding pass links it; declines a grouped
 /// `use`, which the inline import path then links clause by clause.
@@ -19,14 +20,14 @@ impl LanguageHooks for SingleUse {
     fn extract_import(
         &self,
         node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         let mut cursor = node.walk();
         if !node.named_children(&mut cursor).any(|c| c.kind() == "namespace_use_clause") {
             return ImportHookOutcome::Declined;
         }
-        let statement = statement_source[node.byte_range()].to_string();
+        let statement = statement_source.node_text(node).to_string();
         ImportHookOutcome::Handled(ImportInfo {
             module_name: statement.clone(),
             signature: statement,

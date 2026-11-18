@@ -4,10 +4,11 @@
 use super::js_trimmed;
 use ::extract_base::tree_sitter::ImportInfo;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(crate) fn solidity_import(node: Node, source: &str) -> Option<ImportInfo> {
+pub(crate) fn solidity_import(node: Node, source: &WalkSource<'_>) -> Option<ImportInfo> {
     let path = node.child_by_field_name("source")?;
-    let written = &source[first_string_literal(path).unwrap_or(path).byte_range()];
+    let written = source.node_text(first_string_literal(path).unwrap_or(path));
     let unquoted = written.strip_prefix(['"', '\'']).unwrap_or(written);
     let unquoted = unquoted.strip_suffix(['"', '\'']).unwrap_or(unquoted);
     let module_name = js_trimmed(unquoted);
@@ -16,7 +17,7 @@ pub(crate) fn solidity_import(node: Node, source: &str) -> Option<ImportInfo> {
     }
     Some(ImportInfo {
         module_name,
-        signature: js_trimmed(&source[node.byte_range()]),
+        signature: js_trimmed(source.node_text(node)),
         handled_refs: false,
     })
 }

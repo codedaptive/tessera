@@ -1,12 +1,13 @@
 //! A C++ explicit operator call, `a.operator+(b)` / `p->operator+(b)` (f2b04c92 tree-sitter.ts:6024-6069, #1247).
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// tree-sitter-cpp cannot parse an operator_name in field position, so the call carries `function: <receiver>` plus
 /// an ERROR child wrapping the operator_name. None when the call has no such operator; otherwise
 /// `<receiver>.operator<sym>`, the bare operator for `this`, or an empty name (emit nothing) for a receiver that is no
 /// name or member chain (`(*it)`, a call result): a bare operator would guess among same-named operators.
-pub(crate) fn cpp_operator_call_name(call: Node, func: Node, source: &str) -> Option<String> {
+pub(crate) fn cpp_operator_call_name(call: Node, func: Node, source: &WalkSource<'_>) -> Option<String> {
     let mut cursor = call.walk();
     let operator = call
         .named_children(&mut cursor)
@@ -18,7 +19,7 @@ pub(crate) fn cpp_operator_call_name(call: Node, func: Node, source: &str) -> Op
                 .find(|c| c.kind() == "operator_name");
             found
         })?;
-    let written = &source[operator.byte_range()];
+    let written = source.node_text(operator);
     // Call sites may space a symbolic name (`it.operator * ()`) where definitions index it compact (`operator*`);
     // the word forms (`operator new`) keep their space.
     let symbol = written.strip_prefix("operator").unwrap_or(written).trim();
@@ -28,7 +29,7 @@ pub(crate) fn cpp_operator_call_name(call: Node, func: Node, source: &str) -> Op
         }
         _ => written.to_string(),
     };
-    let receiver: String = source[func.byte_range()]
+    let receiver: String = source.node_text(func)
         .replace("->", ".")
         .split_whitespace()
         .collect();

@@ -11,12 +11,13 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Test-only C# package hook naming a namespace by its `name` field, as csharp.ts:89-94 does.
 struct CsharpPackage;
 impl LanguageHooks for CsharpPackage {
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
-        node.child_by_field_name("name").map(|n| source[n.byte_range()].to_string())
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        node.child_by_field_name("name").map(|n| source.node_text(n).to_string())
     }
 }
 

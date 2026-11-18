@@ -15,6 +15,7 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Makes each file-scope `declarator` a `constant` named by `name_of`, names a C-family function by its declarator,
 /// and finds a Dart body as the signature's next sibling (languages/dart.ts resolveBody 633-646).
@@ -32,17 +33,17 @@ impl LanguageHooks for FileValues {
         let Some(name) = (self.name_of)(node) else {
             return false;
         };
-        let name = ctx.source[name.byte_range()].to_string();
+        let name = ctx.walk_source().node_text(name).to_string();
         ctx.create_node(NodeKind::Constant, &name, node, NodeExtra::default());
         true
     }
 
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "function_definition" {
             return None;
         }
         let name = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 
     fn resolve_body<'a>(&self, node: Node<'a>, _field: &str) -> Option<Node<'a>> {

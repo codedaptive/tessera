@@ -2,10 +2,11 @@
 
 use super::{peel_ts_js_receiver, quoted_identifier};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// An element of a field, `this.<field>[k]` as `this.<field>[]`, or a field named by a string key, `this['svc']` as
 /// `this.svc`. None for any other subscript.
-pub(crate) fn ts_this_subscript_receiver(node: Node, source: &str) -> Option<String> {
+pub(crate) fn ts_this_subscript_receiver(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if node.kind() != "subscript_expression" {
         return None;
     }
@@ -25,5 +26,5 @@ pub(crate) fn ts_this_subscript_receiver(node: Node, source: &str) -> Option<Str
             "property_identifier" | "private_property_identifier"
         )
     })?;
-    Some(format!("this.{}[]", &source[property.byte_range()]))
+    Some(format!("this.{}[]", source.node_text(property)))
 }

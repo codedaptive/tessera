@@ -11,12 +11,13 @@ use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Go aliases resolve to a struct or interface by the kind of their `type` field, as the pin's alias hook does.
 struct GoTypeKinds;
 
 impl LanguageHooks for GoTypeKinds {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "struct_type" => Some(NodeKind::Struct),
             "interface_type" => Some(NodeKind::Interface),
@@ -29,7 +30,7 @@ impl LanguageHooks for GoTypeKinds {
 struct CTypeKinds;
 
 impl LanguageHooks for CTypeKinds {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "enum_specifier" => Some(NodeKind::Enum),
             _ => None,
@@ -392,9 +393,9 @@ fn recovery_u1_php_intersection_type_references_each_member() {
 struct GoSignature;
 
 impl MetadataHooks for GoSignature {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
-        let params = source.get(node.child_by_field_name("parameters")?.byte_range())?;
-        Some(match node.child_by_field_name("result").and_then(|r| source.get(r.byte_range())) {
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        let params = source.node_text(node.child_by_field_name("parameters")?);
+        Some(match node.child_by_field_name("result").map(|r| source.node_text(r)) {
             Some(result) => format!("{params} {result}"),
             None => params.to_string(),
         })

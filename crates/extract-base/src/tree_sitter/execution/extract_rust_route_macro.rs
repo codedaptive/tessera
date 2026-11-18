@@ -15,7 +15,7 @@ impl ExtractorContext<'_> {
         }
         let named = node
             .named_child(0)
-            .is_some_and(|m| matches!(&self.source[m.byte_range()], "routes" | "catchers"));
+            .is_some_and(|m| matches!(self.walk_source().node_text(m), "routes" | "catchers"));
         let mut cursor = node.walk();
         let token_tree = node
             .named_children(&mut cursor)
@@ -34,7 +34,7 @@ impl ExtractorContext<'_> {
             match token.kind() {
                 "identifier" => {
                     first.get_or_insert(token);
-                    parts.push(&self.source[token.byte_range()]);
+                    parts.push(self.walk_source().node_text(token));
                 }
                 "," => paths.extend(
                     first

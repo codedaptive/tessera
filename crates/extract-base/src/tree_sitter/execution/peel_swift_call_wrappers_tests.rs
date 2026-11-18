@@ -3,6 +3,7 @@
 use super::peel_swift_call_wrappers;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "func f() {\n    let a = !store.contains(x)\n    let b = try! A().b()\n    \
                       let c = try await g()\n    let d: R = .success(1)\n    foo.bar()\n}\n";
@@ -19,7 +20,7 @@ fn peeled(kind: &str, text: &str) -> (String, String) {
     let mut answer = None;
     with_syntax("swift", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the node");
-        let inner = peel_swift_call_wrappers(node, SOURCE);
+        let inner = peel_swift_call_wrappers(node, &WalkSource::utf8(SOURCE));
         answer = Some((inner.kind().to_string(), SOURCE[inner.byte_range()].to_string()));
     });
     answer.expect("the fixture parsed")

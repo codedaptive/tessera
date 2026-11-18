@@ -4,6 +4,7 @@
 use super::rust_impl_type_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "impl Foo {} impl<T> S for Buf<T> {} impl T for m::Foo {} impl<'a> T for &'a mut Bar {} \
                       impl T for (A, B) {} impl T for dyn X {} impl T for *const P {} impl T for u8 {}";
@@ -20,7 +21,7 @@ fn impl_type(item: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("rust", SOURCE, |root| {
         let node = find_text(root, "impl_item", item).expect("the fixture writes the impl");
-        answer = Some(rust_impl_type_name(node.child_by_field_name("type"), SOURCE));
+        answer = Some(rust_impl_type_name(node.child_by_field_name("type"), &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }
@@ -61,5 +62,5 @@ fn a_shape_naming_no_single_type_gives_none() {
 // rust.ts:54: no type node gives none.
 #[test]
 fn no_node_gives_none() {
-    assert_eq!(rust_impl_type_name(None, SOURCE), None);
+    assert_eq!(rust_impl_type_name(None, &WalkSource::utf8(SOURCE)), None);
 }

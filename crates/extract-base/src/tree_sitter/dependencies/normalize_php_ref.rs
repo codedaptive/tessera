@@ -1,8 +1,9 @@
 //! PHP callable strings need a known HOF; array callables accept $this or a Class::class receiver.
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn normalize_php_ref<'t>(node: Node<'t>, source: &str) -> Vec<(String, Node<'t>, bool)> {
+pub(crate) fn normalize_php_ref<'t>(node: Node<'t>, source: &WalkSource<'_>) -> Vec<(String, Node<'t>, bool)> {
     if node.kind() == "array_creation_expression" {
         if node.named_child_count() != 2 {
             return vec![];
@@ -13,18 +14,18 @@ pub(crate) fn normalize_php_ref<'t>(node: Node<'t>, source: &str) -> Vec<(String
         let Some(string) = node.named_child(1).and_then(|n| n.named_child(0)) else {
             return vec![];
         };
-        let Some(member) = content(string, source).filter(|s| identifier(s)) else {
+        let Some(member) = content(string, *source).filter(|s| identifier(s)) else {
             return vec![];
         };
         let name =
-            if receiver.kind() == "variable_name" && &source[receiver.byte_range()] == "$this" {
+            if receiver.kind() == "variable_name" && source.node_text(receiver) == "$this" {
                 Some(format!("this.{member}"))
             } else if receiver.kind() == "class_constant_access_expression" {
                 receiver
                     .named_child(0)
                     .zip(receiver.named_child(1))
-                    .filter(|(_, kw)| &source[kw.byte_range()] == "class")
-                    .map(|(class, _)| format!("{}::{member}", &source[class.byte_range()]))
+                    .filter(|(_, kw)| source.node_text(*kw) == "class")
+                    .map(|(class, _)| format!("{}::{member}", source.node_text(class)))
             } else {
                 None
             };
@@ -49,7 +50,7 @@ pub(crate) fn normalize_php_ref<'t>(node: Node<'t>, source: &str) -> Vec<(String
         return vec![];
     };
     if !matches!(
-        &source[callee.byte_range()],
+        source.node_text(callee),
         "array_map"
             | "array_filter"
             | "array_walk"
@@ -80,18 +81,18 @@ pub(crate) fn normalize_php_ref<'t>(node: Node<'t>, source: &str) -> Vec<(String
     ) {
         return vec![];
     }
-    content(node, source)
+    content(node, *source)
         .filter(|s| s.split("::").count() <= 2 && s.split("::").all(identifier))
         .map(|name| (name.into(), node, true))
         .into_iter()
         .collect()
 }
 
-fn content<'a>(node: Node, source: &'a str) -> Option<&'a str> {
+fn content<'a>(node: Node, source: WalkSource<'a>) -> Option<&'a str> {
     (0..node.named_child_count())
         .filter_map(|i| node.named_child(i))
         .find(|n| n.kind() == "string_content")
-        .map(|n| source[n.byte_range()].trim())
+        .map(|n| source.node_text(n).trim())
 }
 
 fn identifier(name: &str) -> bool {

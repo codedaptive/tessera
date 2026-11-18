@@ -1,6 +1,7 @@
 //! Bounded whole-file value-read pass from f2b04c92 tree-sitter.ts:1338-1493.
 
 use super::{super::ExtractorContext, binding_names, value_refs_enabled, ValueRefScope};
+use crate::tree_sitter::WalkSource;
 use ::shared::is_generated_file;
 use ::shared::Edge;
 use ::shared::EdgeKind;
@@ -24,7 +25,7 @@ impl ExtractorContext<'_> {
         let mut visited = 0;
         while let Some(node) = stack.pop().filter(|_| visited < 20_000) {
             visited += 1;
-            for name in binding_names(node, self.source) {
+            for name in binding_names(node, self.walk_source()) {
                 if targets.contains_key(name) {
                     *counts.entry(name.to_string()).or_insert(0) += 1;
                 }
@@ -35,7 +36,7 @@ impl ExtractorContext<'_> {
         targets
             .retain(|name, (_, count)| counts.get(name).is_none_or(|declared| declared <= count));
         for scope in scopes {
-            let Some(syntax) = scope_syntax(root, &scope) else {
+            let Some(syntax) = scope_syntax(root, &scope, &self.walk_source()) else {
                 continue;
             };
             let mut stack = vec![syntax];
@@ -55,7 +56,7 @@ impl ExtractorContext<'_> {
                     node.kind(),
                     "identifier" | "constant" | "name" | "simple_identifier"
                 ) {
-                    let name = &self.source[node.byte_range()];
+                    let name = self.walk_source().node_text(node);
                     if let Some((id, _)) = targets
                         .get(name)
                         .filter(|(id, _)| *id != scope.id && name != scope.name)
@@ -86,12 +87,12 @@ impl ExtractorContext<'_> {
 /// The reader node itself (the fork keeps the node object, tree-sitter.ts:1326). The innermost node over its extent can
 /// be a child spanning the same bytes, as Dart's `method_signature` wraps a `function_signature`. Climb to the
 /// recorded kind so the sibling-body check (1454-1455) uses the reader's next sibling, not the child's.
-fn scope_syntax<'tree>(root: Node<'tree>, scope: &ValueRefScope) -> Option<Node<'tree>> {
-    let mut node = root.descendant_for_byte_range(scope.range.start, scope.range.end)?;
+fn scope_syntax<'tree>(root: Node<'tree>, scope: &ValueRefScope, source: &WalkSource<'_>) -> Option<Node<'tree>> {
+    let mut node = source.descendant_for_byte_range(root, scope.range.start..scope.range.end)?;
     while node.kind() != scope.kind {
         node = node
             .parent()
-            .filter(|parent| parent.byte_range() == scope.range)?;
+            .filter(|parent| source.byte_range(*parent) == scope.range)?;
     }
     Some(node)
 }

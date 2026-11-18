@@ -10,7 +10,7 @@ impl ExtractorContext<'_> {
         let Some(from) = self.node_stack.last() else {
             return;
         };
-        let (line, column) = self.position(syntax.start_position().row, syntax.start_byte());
+        let (line, column) = self.position(self.layer.start_position(syntax).row, self.layer.start_byte(syntax));
         self.result
             .unresolved_references
             .push(bare_ref(from, name, kind, line, column));

@@ -2,8 +2,9 @@
 //! declarator (`char *const p`) is not checked (c-cpp.ts `isConstDeclaration` at 4fdda779).
 
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub fn is_const_declaration(node: Node, source: &str) -> bool {
+pub fn is_const_declaration(node: Node, source: &WalkSource<'_>) -> bool {
     node.named_children(&mut node.walk())
-        .any(|child| child.kind() == "type_qualifier" && &source[child.byte_range()] == "const")
+        .any(|child| child.kind() == "type_qualifier" && source.node_text(child) == "const")
 }

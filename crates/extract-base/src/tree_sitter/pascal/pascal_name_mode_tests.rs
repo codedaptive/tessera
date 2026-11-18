@@ -36,7 +36,7 @@ fn each_place_gives_the_forks_mode() {
             .map(|i| {
                 let name = find(root, "identifier", i);
                 let mode = name.parent().and_then(|parent| ctx.pascal_name_mode(name, parent));
-                (ctx.source[name.byte_range()].to_string(), mode)
+                (ctx.walk_source().node_text(name).to_string(), mode)
             })
             .collect::<Vec<_>>()
     });

@@ -5,17 +5,18 @@ use super::{
 };
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `func` is the call's member callee: a `member_expression` (JS/TS `property`), `attribute` (Python),
 /// `selector_expression` (Go `field`), `navigation_expression` (Kotlin/Swift, the name in a `navigation_suffix`) or
 /// `field_expression` (C/C++/Rust/Scala `field`). The receiver qualifies the method so the resolver can tell a method
 /// call from a bare function call; `self`, `this`, `cls` and `super` add nothing. An empty name emits nothing: a
 /// literal receiver calls a builtin of the literal's type (#1230), never a project symbol.
-pub(crate) fn member_call_name(func: Node, source: &str, language: Language) -> String {
+pub(crate) fn member_call_name(func: Node, source: &WalkSource<'_>, language: Language) -> String {
     let Some(property) = member_property(func) else {
         return String::new();
     };
-    let method = &source[property.byte_range()];
+    let method = source.node_text(property);
     let raw_receiver = func
         .child_by_field_name("object")
         .or_else(|| func.child_by_field_name("operand"))
@@ -40,7 +41,7 @@ pub(crate) fn member_call_name(func: Node, source: &str, language: Language) -> 
         receiver.kind(),
         "identifier" | "simple_identifier" | "field_identifier"
     ) {
-        let name = &source[receiver.byte_range()];
+        let name = source.node_text(receiver);
         return match name {
             "self" | "this" | "cls" | "super" => method.to_string(),
             _ => format!("{name}.{method}"),

@@ -4,10 +4,11 @@ use super::{
     function_returned_object::function_returned_object, store_callee_name::store_callee_name,
 };
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn find_rtk_endpoints_object<'t>(call: Node<'t>, source: &str) -> Option<Node<'t>> {
+pub(crate) fn find_rtk_endpoints_object<'t>(call: Node<'t>, source: &WalkSource<'_>) -> Option<Node<'t>> {
     if !matches!(
-        store_callee_name(call.child_by_field_name("function")?, source),
+        store_callee_name(call.child_by_field_name("function")?, *source),
         "createApi" | "injectEndpoints"
     ) {
         return None;
@@ -23,7 +24,7 @@ pub(crate) fn find_rtk_endpoints_object<'t>(call: Node<'t>, source: &str) -> Opt
                     let Some(key) = member.child_by_field_name("key") else {
                         continue;
                     };
-                    if &source[key.byte_range()] != "endpoints" {
+                    if source.node_text(key) != "endpoints" {
                         continue;
                     }
                     if let Some(function) = member
@@ -36,7 +37,7 @@ pub(crate) fn find_rtk_endpoints_object<'t>(call: Node<'t>, source: &str) -> Opt
                 "method_definition" => {
                     if member
                         .child_by_field_name("name")
-                        .is_some_and(|n| &source[n.byte_range()] == "endpoints")
+                        .is_some_and(|n| source.node_text(n) == "endpoints")
                     {
                         return function_returned_object(member);
                     }

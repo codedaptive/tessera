@@ -3,6 +3,7 @@ use super::parse_dart::{first_of_kind, parse};
 use super::DartExtractor;
 use crate::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn zut_an_underscore_name_is_private_and_any_other_public() {
@@ -10,15 +11,15 @@ fn zut_an_underscore_name_is_private_and_any_other_public() {
     let source = "void show() {}\nclass A {\n  void _hide() {}\n}\n";
     let tree = parse(source);
     let root = tree.root_node();
-    assert_eq!(DartExtractor.visibility_in(first_of_kind(root, "method_signature"), source), Some(Visibility::Private));
-    assert_eq!(DartExtractor.visibility_in(first_of_kind(root, "function_signature"), source), Some(Visibility::Public));
+    assert_eq!(DartExtractor.visibility_in(first_of_kind(root, "method_signature"), &WalkSource::utf8(source)), Some(Visibility::Private));
+    assert_eq!(DartExtractor.visibility_in(first_of_kind(root, "function_signature"), &WalkSource::utf8(source)), Some(Visibility::Public));
 }
 
 #[test]
 fn zut_a_constructor_wrapper_is_public_whatever_its_name() {
     let source = "class A {\n  factory A._make() => A();\n}\n";
     let tree = parse(source);
-    assert_eq!(DartExtractor.visibility_in(first_of_kind(tree.root_node(), "method_signature"), source), Some(Visibility::Public));
+    assert_eq!(DartExtractor.visibility_in(first_of_kind(tree.root_node(), "method_signature"), &WalkSource::utf8(source)), Some(Visibility::Public));
 }
 
 #[test]

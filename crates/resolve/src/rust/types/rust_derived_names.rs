@@ -4,6 +4,13 @@ use crate::rust::modules::rust_node_offset;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::RustCx;
 use ::shared::Node;
+use crate::cached_regex::cached_regex;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// A `derive(…)` attribute's list: group 1 the derived paths.
+static DERIVE: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"\bderive\s*\(([^()]*)\)"));
 
 pub(crate) fn rust_derived_names(decl: &Node, cx: RustCx) -> Vec<String> {
     let Some(scopes) = rust_scopes_of(&decl.file_path, cx) else {
@@ -11,7 +18,7 @@ pub(crate) fn rust_derived_names(decl: &Node, cx: RustCx) -> Vec<String> {
     };
     let start = rust_node_offset(decl, &scopes.line_starts, cx);
     let pattern = format!(r"\b(?:struct|enum|union)\s+{}\b", regex::escape(&decl.name));
-    let Some(keyword) = regex::Regex::new(&pattern).ok().and_then(|re| {
+    let Some(keyword) = cached_regex(&pattern).and_then(|re| {
         re.find(scopes.code.get(start..)?)
             .map(|m| start + m.start())
     }) else {
@@ -30,7 +37,7 @@ pub(crate) fn rust_derived_names(decl: &Node, cx: RustCx) -> Vec<String> {
     let Some(attrs) = attrs else {
         return vec![];
     };
-    let Ok(re) = regex::Regex::new(r"\bderive\s*\(([^()]*)\)") else {
+    let Ok(re) = DERIVE.as_ref() else {
         return vec![];
     };
     re.captures_iter(&attrs[1])

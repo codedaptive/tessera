@@ -4,8 +4,8 @@ use crate::cppmacro::CppBraceScopes;
 use crate::cppmacro::NestedIntervals;
 use std::collections::HashSet;
 
-/// The scan reads UTF-16 offsets, the tree byte offsets; `utf16_at` maps each byte offset of the parsed source
-/// (and its end) to its UTF-16 offset.
+/// The scan reads UTF-16 offsets; `utf16_at` maps each UTF-8 byte offset of the parsed source (and its end), the
+/// unit the layer answers in, to its UTF-16 offset.
 pub(crate) struct CppBraceState {
     pub scopes: CppBraceScopes,
     /// Class-like bodies opened as scopes during the walk, each holding its node ID.

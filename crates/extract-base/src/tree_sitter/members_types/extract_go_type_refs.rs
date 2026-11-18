@@ -19,13 +19,13 @@ impl ExtractorContext<'_> {
                     .named_children(&mut param.walk())
                     .filter(|n| n.kind() == "identifier")
                 {
-                    declared.insert(&self.source[name.byte_range()]);
+                    declared.insert(self.walk_source().node_text(name));
                 }
             }
         }
         if exclude_self {
             if let Some(name) = declaration.child_by_field_name("name") {
-                declared.insert(&self.source[name.byte_range()]);
+                declared.insert(self.walk_source().node_text(name));
             }
         }
         collect(self, ty, &declared, owner, false);
@@ -41,7 +41,7 @@ fn collect(
 ) {
     stack_guard!();
     if node.kind() == "type_identifier" {
-        let name = &ctx.source[node.byte_range()];
+        let name = ctx.walk_source().node_text(node);
         if !matches!(
             name,
             "any"

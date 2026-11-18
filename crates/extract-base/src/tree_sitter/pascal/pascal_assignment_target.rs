@@ -17,7 +17,7 @@ impl ExtractorContext<'_> {
     ) -> Option<PascalAssignedTo> {
         let target = target?;
         let mut links = match target.kind() {
-            "identifier" => vec![self.source[target.byte_range()].to_string()],
+            "identifier" => vec![self.walk_source().node_text(target).to_string()],
             "exprDot" => self.pascal_identifier_path(target)?,
             _ => return None,
         };

@@ -13,8 +13,8 @@ use ::tree_sitter::Node;
 /// Declines a `{`-led `ERROR` class body (resolve_body hands its methods to the parent), anything that is not
 /// the misparse, and a misparse without a name.
 pub(super) fn visit_kotlin_fun_interface(node: Node, ctx: &mut ExtractorContext) -> bool {
-    let source = ctx.source;
-    if is_error_class_body(node) || !is_fun_interface_node(node, source) {
+    let source = ctx.walk_source();
+    if is_error_class_body(node) || !is_fun_interface_node(node, &source) {
         return false;
     }
     let Some(name) = fun_interface_name(node, source) else {

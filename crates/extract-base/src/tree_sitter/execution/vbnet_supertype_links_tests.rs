@@ -1,6 +1,7 @@
 use super::super::vbnet_test_support::{first_of_kind, with_vbnet_tree};
 use super::vbnet_supertype_links;
 use ::shared::EdgeKind;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str =
     "Class C\n    Inherits API.Base.UserDataBase\n    Implements IFoo, IBar(Of T), Global.X.Y\nEnd Class\n";
@@ -9,7 +10,7 @@ fn links(kind: &str) -> Vec<(String, EdgeKind, usize, usize)> {
     let mut out = Vec::new();
     with_vbnet_tree(SOURCE, |root| {
         let statement = first_of_kind(root, kind).unwrap();
-        out = vbnet_supertype_links(statement, SOURCE)
+        out = vbnet_supertype_links(statement, &WalkSource::utf8(SOURCE))
             .into_iter()
             .map(|(name, kind, at)| (name, kind, at.start_position().row + 1, at.start_position().column))
             .collect();

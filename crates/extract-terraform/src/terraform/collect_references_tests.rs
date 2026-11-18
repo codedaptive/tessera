@@ -1,9 +1,10 @@
 use super::collect_references;
 use super::test_support::*;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn names(source: &str) -> Vec<String> {
     with_first(source, "expression", |expr| {
-        collect_references(expr, source).into_iter().map(|(_, name)| name).collect()
+        collect_references(expr, &WalkSource::utf8(source)).into_iter().map(|(_, name)| name).collect()
     })
 }
 
@@ -25,7 +26,7 @@ fn function_arguments_conditionals_templates_and_for_expressions_are_scanned() {
 fn each_reference_is_positioned_on_its_variable_expression() {
     let source = "x = f(var.a)\n";
     let start = with_first(source, "expression", |expr| {
-        collect_references(expr, source).into_iter().map(|(n, _)| n.start_byte()).collect::<Vec<_>>()
+        collect_references(expr, &WalkSource::utf8(source)).into_iter().map(|(n, _)| n.start_byte()).collect::<Vec<_>>()
     });
     assert_eq!(start, [6]);
 }

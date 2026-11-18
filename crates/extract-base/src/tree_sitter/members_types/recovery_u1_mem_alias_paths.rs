@@ -10,13 +10,14 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// A TypeScript alias whose value is an object type resolves to the configured aggregate kind. The alias has no
 /// `type` field, so the pinned walk must find the aggregate child by the configured struct or union types.
 struct TsObjectAlias(NodeKind);
 
 impl LanguageHooks for TsObjectAlias {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         (node.child_by_field_name("value")?.kind() == "object_type").then_some(self.0)
     }
 }
@@ -25,7 +26,7 @@ impl LanguageHooks for TsObjectAlias {
 struct CAliasByType;
 
 impl LanguageHooks for CAliasByType {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "union_specifier" => Some(NodeKind::Union),
             "enum_specifier" => Some(NodeKind::Enum),
@@ -38,7 +39,7 @@ impl LanguageHooks for CAliasByType {
 struct CEnumResolvedBody;
 
 impl LanguageHooks for CEnumResolvedBody {
-    fn type_alias_kind(&self, node: Node, source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, source: &WalkSource<'_>) -> Option<NodeKind> {
         CAliasByType.type_alias_kind(node, source)
     }
     fn resolve_body<'a>(&self, node: Node<'a>, _field: &str) -> Option<Node<'a>> {
@@ -50,7 +51,7 @@ impl LanguageHooks for CEnumResolvedBody {
 struct GoInterfaceAlias;
 
 impl LanguageHooks for GoInterfaceAlias {
-    fn type_alias_kind(&self, node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         (node.child_by_field_name("type")?.kind() == "interface_type").then_some(NodeKind::Interface)
     }
 }

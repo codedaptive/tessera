@@ -5,6 +5,7 @@ use super::react_hook_bound_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "const onClick = useCallback(() => {}, []); \
                       const h = React.useCallback(function () {}, []); \
@@ -24,7 +25,7 @@ fn bound(language: Language, kind: &str, text: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("typescript", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the function");
-        let name = react_hook_bound_name(node, SOURCE, language);
+        let name = react_hook_bound_name(node, &WalkSource::utf8(SOURCE), language);
         answer = Some(name.map(|n| SOURCE[n.byte_range()].to_string()));
     });
     answer.expect("the fixture parsed")

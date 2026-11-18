@@ -61,8 +61,8 @@ impl ExtractorContext<'_> {
         else {
             return;
         };
-        let local = &self.source[local.byte_range()];
-        let target = strip_cpp_template_args(&self.source[target.byte_range()]);
+        let local = self.walk_source().node_text(local);
+        let target = strip_cpp_template_args(self.walk_source().node_text(target));
         if target.is_empty() || target == local {
             return;
         }

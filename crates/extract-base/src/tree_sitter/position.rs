@@ -1,4 +1,4 @@
-//! Convert a zero-based native row and absolute byte offset to a one-based line and zero-based UTF-16 column.
+//! Convert a zero-based native row and absolute UTF-8 byte offset of the source to a one-based line and zero-based UTF-16 column.
 
 use super::ExtractorContext;
 

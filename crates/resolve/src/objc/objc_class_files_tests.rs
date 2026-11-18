@@ -61,6 +61,27 @@ fn zut_an_interface_outside_the_class_node_s_lines_does_not_count() {
 }
 
 #[test]
+fn zut_regex_once_primary_names_exclude_decoys_and_categories() {
+    let mut ctx = MemoryContext::default();
+    for (name, a, b) in [
+        ("Foo", "@interface Foo : Base", "@interface FooBar @interface Foo (Extra)"),
+        ("Bar", "@interface Bar : Base", "@interface Bar : Base"),
+        ("F.o", "@interface F.o : Base", "@interface Fxo @interface F.o (Extra)"),
+    ] {
+        let afile = format!("A/{name}.h");
+        let bfile = format!("B/{name}.h");
+        ctx.add_file(&afile, a);
+        ctx.add_file(&bfile, b);
+        ctx.add_node(node(&afile, NodeKind::Class, name, name, &afile, Language::Objc, 1));
+        ctx.add_node(node(&bfile, NodeKind::Class, name, name, &bfile, Language::Objc, 1));
+    }
+    let r = uref("m", "call", EdgeKind::Calls.into(), "A/use.m", Language::Objc, 1);
+    assert_eq!(objc_class_files("Foo", &r, &ctx), ["A/Foo.h", "B/Foo.h"]);
+    assert_eq!(objc_class_files("Bar", &r, &ctx), ["A/Bar.h"]);
+    assert_eq!(objc_class_files("F.o", &r, &ctx), ["A/F.o.h", "B/F.o.h"]);
+}
+
+#[test]
 fn zut_no_class_node_no_files() {
     assert!(files_from(&MemoryContext::default(), "A/ViewController.m").is_empty());
 }

@@ -1,10 +1,11 @@
 //! A `@property` is named by the identifier its declarator ends in (objc.ts `extractObjcPropertyName` at 4fdda779).
 
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// `@property (copy) NSString *title;` is `title`: from the `struct_declarator`, down each `declarator` field (or
 /// the first identifier or pointer declarator) to an identifier. None for any other node or shape.
-pub(super) fn objc_property_name(node: Node, source: &str) -> Option<String> {
+pub(super) fn objc_property_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if node.kind() != "property_declaration" {
         return None;
     }
@@ -17,7 +18,7 @@ pub(super) fn objc_property_name(node: Node, source: &str) -> Option<String> {
                 .find(|c| matches!(c.kind(), "identifier" | "pointer_declarator"))
         })?;
         if inner.kind() == "identifier" {
-            return Some(source[inner.byte_range()].to_string());
+            return Some(source.node_text(inner).to_string());
         }
         current = inner;
     }

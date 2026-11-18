@@ -20,7 +20,7 @@ fn an_identifier_reader_keeps_its_own_extent() {
         let name = root.named_child(0).unwrap().child_by_field_name("name").unwrap();
         ctx.create_node(NodeKind::Variable, "LIMIT", name, NodeExtra::default());
         let scope = ctx.dependencies.scopes.last().unwrap();
-        assert_eq!(scope.range, name.byte_range());
+        assert_eq!(scope.range, ctx.layer.byte_range(name));
         assert_eq!(scope.kind, "identifier");
     });
 }

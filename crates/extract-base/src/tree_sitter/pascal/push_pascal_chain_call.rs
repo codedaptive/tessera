@@ -39,7 +39,7 @@ impl ExtractorContext<'_> {
             }
         }
         let class = scope.class_qn.as_deref().filter(|qn| !qn.is_empty()).map_or(String::new(), |qn| format!("@{qn}"));
-        let (line, column) = self.position(at.start_position().row, at.start_byte());
+        let (line, column) = self.position(self.layer.start_position(at).row, self.layer.start_byte(at));
         let reference_name = format!("{{{mode}{class}}}.{}", links.join("."));
         self.result.unresolved_references.push(bare_ref(&caller, reference_name, EdgeKind::References, line, column));
     }

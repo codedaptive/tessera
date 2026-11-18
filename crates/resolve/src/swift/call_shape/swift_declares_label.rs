@@ -1,9 +1,9 @@
 //! `swift_declares_label`: does a Swift method take the label a call gives first?
 
-use regex::Regex;
-
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
+
+use crate::cached_regex::cached_regex;
 
 /// Argument labels the standard library's collection and string methods take (fork `SWIFT_STD_LABELS`): a call giving
 /// one of them proves nothing about whose method it is.
@@ -48,11 +48,11 @@ pub(crate) fn swift_declares_label(n: &Node, label: &str, ctx: &dyn ResolutionCo
         .skip(first)
         .take(4)
         .collect();
-    // Built per call: the method name and the label are the varying parts.
+    // Built from the method name and the label, compiled once per pattern through `cached_regex`.
     let pattern = format!(
         r"(?-u:\b)func\s+{}\s*(?:<[^>]*>)?\s*\(\s*{}(?-u:\b)",
         regex::escape(&n.name),
         regex::escape(label)
     );
-    Regex::new(&pattern).is_ok_and(|re| re.is_match(&head.join(" ")))
+    cached_regex(&pattern).is_some_and(|re| re.is_match(&head.join(" ")))
 }

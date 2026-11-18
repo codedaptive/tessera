@@ -7,10 +7,11 @@ use crate::tree_sitter::test_support::run;
 use crate::tree_sitter::test_support::Config;
 use crate::tree_sitter::LanguageHooks;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct BodyDoc(&'static str);
 impl LanguageHooks for BodyDoc {
-    fn body_docstring(&self, node: Node, _source: &str) -> Option<String> {
+    fn body_docstring(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "function_item").then(|| self.0.to_string())
     }
 }

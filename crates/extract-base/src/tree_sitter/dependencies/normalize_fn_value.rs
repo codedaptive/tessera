@@ -2,11 +2,12 @@
 
 use super::{normalize_special, FnRefSpec};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 pub(crate) fn normalize_fn_value<'t>(
     node: Node<'t>,
     spec: &FnRefSpec,
-    source: &str,
+    source: &WalkSource<'_>,
     depth: usize,
 ) -> Vec<(String, Node<'t>, bool)> {
     // This bounds wrapper normalization, not traversal of executable code (function-ref.ts).
@@ -14,7 +15,7 @@ pub(crate) fn normalize_fn_value<'t>(
         return vec![];
     }
     if spec.ids.contains(&node.kind()) {
-        return vec![(source[node.byte_range()].into(), node, false)];
+        return vec![(source.node_text(node).into(), node, false)];
     }
     if let Some((_, field)) = spec.layers.iter().find(|layer| layer.0 == node.kind()) {
         if node.kind() == "value_argument" {
@@ -23,7 +24,7 @@ pub(crate) fn normalize_fn_value<'t>(
                 .child_by_field_name("value")
                 .or_else(|| node.named_child(node.named_child_count().saturating_sub(1)));
             if label.zip(value).is_some_and(|(label, value)| {
-                source[label.byte_range()].trim() == source[value.byte_range()].trim()
+                source.node_text(label).trim() == source.node_text(value).trim()
             }) {
                 return vec![];
             }
@@ -50,7 +51,7 @@ pub(crate) fn normalize_fn_value<'t>(
             return vec![];
         };
         if inner.kind() == "qualified_identifier" {
-            let name = source[inner.byte_range()].trim();
+            let name = source.node_text(inner).trim();
             return (!name.is_empty()
                 && name
                     .bytes()

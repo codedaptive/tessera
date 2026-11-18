@@ -4,6 +4,7 @@
 use super::super::execution::scala_base_type_name;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The class a construction names and the node naming it: a Go composite literal's named type with its package
 /// (`pkga.Widget`, generic arguments dropped), a Scala instance's base type name (`new Monoid[Int] {…}` is `Monoid`,
@@ -11,7 +12,7 @@ use ::tree_sitter::Node;
 /// namespace (`new ns.Foo<T>()` is `Foo`).
 pub(crate) fn instantiation_target<'t>(
     node: Node<'t>,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> Option<(String, Node<'t>)> {
     let ctor = node
@@ -19,7 +20,7 @@ pub(crate) fn instantiation_target<'t>(
         .or_else(|| node.child_by_field_name("type"))
         .or_else(|| node.child_by_field_name("name"))
         .or_else(|| node.named_child(0))?;
-    let text = &source[ctor.byte_range()];
+    let text = source.node_text(ctor);
     if node.kind() == "composite_literal" {
         if !matches!(ctor.kind(), "type_identifier" | "qualified_type") {
             return None;

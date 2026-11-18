@@ -5,6 +5,7 @@ use super::{peel_ts_js_receiver, ts_js_receiver_name};
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "class A extends B { m() { this.mailer.send(); this.#items.add(); this.items[0].save(); \
                       this['svc'].start(); this.a.b.run(); super.x.run(); } } \
@@ -32,7 +33,7 @@ fn name_of(call: &str) -> String {
             receiver,
             func,
             &SOURCE[method.byte_range()],
-            SOURCE,
+            &WalkSource::utf8(SOURCE),
             Language::Typescript,
         ));
     });

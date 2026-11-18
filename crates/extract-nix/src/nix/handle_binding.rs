@@ -13,14 +13,14 @@ use ::tree_sitter::Node;
 /// by the path, whose final body is walked in its scope; any other value makes a variable whose signature is
 /// `= ` and the value's first 100 UTF-16 units (`...` added when the value has 100 or more), then module-list imports, then the value walked.
 pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let Some(attrpath) = node
         .child_by_field_name("attrpath")
         .or_else(|| node.named_child(0))
     else {
         return false;
     };
-    let name = js_trimmed(&source[attrpath.byte_range()]);
+    let name = js_trimmed(source.node_text(attrpath));
     if name.is_empty() {
         return false;
     }
@@ -33,7 +33,7 @@ pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
     };
     let is_exported = Some(is_returned_attrset_member(node));
     if value.kind() == "function_expression" {
-        let (params, body) = curried_params_and_body(value, source);
+        let (params, body) = curried_params_and_body(value, &source);
         let signature = Some(format_function_signature(&params));
         let extra = NodeExtra { signature, is_exported, ..NodeExtra::default() };
         if let Some(index) = ctx.create_node(NodeKind::Function, &name, node, extra) {
@@ -45,7 +45,7 @@ pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
         }
         return true;
     }
-    let text = &source[value.byte_range()];
+    let text = source.node_text(value);
     let init = utf16_prefix_lossy(text, 100);
     let cut = if text.encode_utf16().count() >= 100 { "..." } else { "" };
     let signature = (!init.is_empty()).then(|| format!("= {init}{cut}"));

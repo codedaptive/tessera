@@ -10,15 +10,15 @@ impl ExtractorContext<'_> {
     /// chain (`FPanel.Series().Clear(1)`, `TLog.Create.Write('x')`), which `push_pascal_chain_call` records link by
     /// link at `call`.
     pub(crate) fn pascal_dotted_callee(&mut self, dot: Node, call: Node) -> String {
-        let source = self.source;
+        let source = self.walk_source();
         let mut cursor = dot.walk();
         let ids: Vec<Node> = dot.named_children(&mut cursor).filter(|c| c.kind() == "identifier").collect();
-        let method = ids.last().map_or("", |id| &source[id.byte_range()]);
+        let method = ids.last().map_or("", |id| source.node_text(*id));
         let inner = pascal_named_child(dot, "exprCall");
         if let Some(inner) = inner.filter(|_| !method.is_empty() && is_js_word(method)) {
             let inner_callee = match inner.named_child(0) {
                 Some(first) if first.kind() == "exprDot" => self.pascal_identifier_names(first),
-                Some(first) if first.kind() == "identifier" => source[first.byte_range()].to_string(),
+                Some(first) if first.kind() == "identifier" => source.node_text(first).to_string(),
                 _ => String::new(),
             };
             if is_delphi_type_name(&inner_callee) {
@@ -40,7 +40,7 @@ impl ExtractorContext<'_> {
         let names: Vec<&str> = dot
             .named_children(&mut cursor)
             .filter(|c| c.kind() == "identifier")
-            .map(|id| &self.source[id.byte_range()])
+            .map(|id| self.walk_source().node_text(id))
             .collect();
         names.join(".")
     }

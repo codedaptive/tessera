@@ -7,13 +7,14 @@ use super::js_trimmed::js_trimmed;
 use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(super) fn extract_cpp_receiver_type(node: Node, source: &str) -> Option<String> {
+pub(super) fn extract_cpp_receiver_type(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let qid = find_declarator_qualified_id(node.child_by_field_name("declarator")?)?;
     let scopes = match cpp_qualified_id_name(qid) {
         // A specialization's arguments may write `::` but are no scope, so the scopes end where the name starts.
         Some(name) => {
-            let scopes = source[qid.start_byte()..name.start_byte()].trim_end_matches(is_js_whitespace);
+            let scopes = source[source.start_byte(qid)..source.start_byte(name)].trim_end_matches(is_js_whitespace);
             // A `::` the parser supplied in recovery writes nothing: Metal's `vertex VertexOut vertexShader(…)`.
             if !scopes.ends_with("::") {
                 return None;
@@ -21,7 +22,7 @@ pub(super) fn extract_cpp_receiver_type(node: Node, source: &str) -> Option<Stri
             scopes.to_string()
         }
         None => {
-            let parts: Vec<&str> = js_trimmed(&source[qid.byte_range()]).split("::").filter(|p| !p.is_empty()).collect();
+            let parts: Vec<&str> = js_trimmed(source.node_text(qid)).split("::").filter(|p| !p.is_empty()).collect();
             parts[..parts.len().saturating_sub(1)].join("::")
         }
     };
