@@ -17,6 +17,20 @@ mod integration {
         PythonEvidence::Type { name: name.into(), class_level }
     }
 
+    #[test]
+    fn zit_pin_class_attr_escapes_names_and_cache_keys() {
+        let (ctx, c) = owner("class Owner:\n    axb = Wrong()\n    a.b = Right()\n    other = Second()\n");
+        assert_eq!(python_attr_statements(&c, "a.b", &ctx), (true, vec![typed("Right", true)]));
+        assert_eq!(python_attr_statements(&c, "other", &ctx), (true, vec![typed("Second", true)]));
+    }
+
+    #[test]
+    fn zit_pin_self_attr_ascii_boundary_escaping_and_cache_keys() {
+        let (ctx, c) = owner("class Owner:\n    def f(self):\n        self.axb = Wrong()\n        notself.a.b = Wrong()\n        éself.a.b = Right()\n        self.other = Second()\n");
+        assert_eq!(python_attr_statements(&c, "a.b", &ctx), (true, vec![typed("Right", false)]));
+        assert_eq!(python_attr_statements(&c, "other", &ctx), (true, vec![typed("Second", false)]));
+    }
+
     // Fork name-matcher.ts:28248-28338.
     #[test]
     fn zit_attr_statements_class_level_self_cls_and_annotations() {

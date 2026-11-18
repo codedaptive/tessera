@@ -143,6 +143,21 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_pin_regex_once_call_names_are_escaped_and_distinct() {
+        assert_eq!(receiver("    wrong.mAx(); right.m$x()", "m$x", EdgeKind::Calls).as_deref(), Some("wrong.mAx(); right"));
+        assert_eq!(receiver("    left.first()", "first", EdgeKind::Calls).as_deref(), Some("left"));
+        assert_eq!(receiver("    right.second()", "second", EdgeKind::Calls).as_deref(), Some("right"));
+    }
+
+    #[test]
+    fn zit_pin_regex_once_receiver_boundaries_and_links() {
+        assert_eq!(written("myself.register()", Language::Swift).unwrap().receiver, "myself");
+        assert_eq!(written("ésuper.register()", Language::Swift).unwrap().receiver, "self");
+        assert_eq!(written("this?.a.#b.register()", Language::Swift).unwrap().links, ["a", "#b"]);
+        assert_eq!(written("super(arg).register()", Language::Swift).unwrap().receiver, "self");
+    }
+
+    #[test]
     fn zit_javascript_global_self_receiver() {
         assert_eq!(written("self.register()", Language::Javascript).unwrap().receiver, "globalThis.self");
     }

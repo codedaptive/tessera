@@ -20,3 +20,16 @@ fn only_attached_attributes_are_read_and_multiple_derives_are_kept() {
     );
     assert!(rust_derived_names(&declared(&ctx, "src/lib.rs", "Second"), cx).is_empty());
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_distinct_owners_and_derive_word_boundaries() {
+        let ctx = rust_project(&[("src/lib.rs", "#[notderive(Wrong)] #[derive(Alpha)]\nstruct First;\n#[derive(Beta)]\nstruct Second;\n")]);
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        assert_eq!(rust_derived_names(&declared(&ctx, "src/lib.rs", "First"), cx), ["Alpha"]);
+        assert_eq!(rust_derived_names(&declared(&ctx, "src/lib.rs", "Second"), cx), ["Beta"]);
+    }
+}

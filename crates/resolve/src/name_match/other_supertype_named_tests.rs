@@ -18,6 +18,35 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 
+mod integration {
+    use super::*;
+    use super::super::other_supertype_named::other_supertype_named;
+
+    fn qualified_target(name: &str, source: &str) -> Option<String> {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("use.scala", source);
+        ctx.add_file("cats.scala", "");
+        ctx.add_file("dogs.scala", "");
+        ctx.add_node(node("cats", NodeKind::Class, name, &format!("cats::{name}"), "cats.scala", Language::Scala, 1));
+        ctx.add_node(node("dogs", NodeKind::Class, name, &format!("dogs::{name}"), "dogs.scala", Language::Scala, 1));
+        let mut r = uref("caller", name, EdgeKind::Extends.into(), "use.scala", Language::Scala, 1);
+        r.column = 0;
+        other_supertype_named(&r, &ctx).map(|resolved| resolved.target_node_id)
+    }
+
+    #[test]
+    fn zit_pin_regex_once_qualifier_escapes_and_tracks_names() {
+        assert_eq!(qualified_target("Sa$me", "cats.Sa$me cats.SaXme"), Some("cats".into()));
+        assert_eq!(qualified_target("Other", "dogs.Other dogs.OtherX"), Some("dogs".into()));
+    }
+
+    #[test]
+    fn zit_pin_regex_once_qualifier_uses_ascii_word_boundary() {
+        assert_eq!(qualified_target("Same", "cats.Sameé cats.SameX"), Some("cats".into()));
+        assert_eq!(qualified_target("Same", "cats.SameX cats.Same"), None);
+    }
+}
+
 /// `class Same extends Same {}`: the supertype's name is written at column 19.
 const BASE: &str = "class Same extends Same {}\n";
 
