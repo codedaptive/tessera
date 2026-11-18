@@ -1,2 +1,7 @@
 mod replay_batch_tests;
+mod retire_docs_tests;
+mod search_writer_abort_tests;
 mod search_writer_commit_branches_tests;
+mod search_writer_remove_file_tests;
+mod search_writer_replace_file_tests;
+mod write_base_tables_tests;

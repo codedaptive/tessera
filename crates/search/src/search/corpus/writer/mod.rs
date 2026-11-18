@@ -39,8 +39,6 @@ mod open_writer_handles_tests;
 #[cfg(test)]
 mod integration;
 #[cfg(test)]
-mod retire_docs_tests;
-#[cfg(test)]
 mod search_writer_abort_tests;
 #[cfg(test)]
 mod search_writer_begin_tests;
