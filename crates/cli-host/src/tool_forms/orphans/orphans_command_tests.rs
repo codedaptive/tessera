@@ -92,13 +92,31 @@ mod integration {
 
     // Fork orphans-extension.test.ts:228-233.
     #[test]
-    #[ignore = "waits for tools base_required (#12646)"]
     fn rit_missing_base_names_base_option_on_stderr() {
         let p = fixture("cli-orphans-no-base");
         let repo = p.path.to_str().unwrap();
         let (code, out, err) = run(&["-p", repo], Path::new("/"));
-        assert_eq!((code, out.as_str()), (1, ""));
-        assert!(err.contains("--base"), "{err}");
+        assert_eq!((code, out.as_str(), err.as_str()), (1, "", "✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD\n"));
+    }
+
+    #[test]
+    fn zit_missing_base_is_refused_before_index_lookup() {
+        let p = TempDir::new("cli-orphans-missing-base-no-index");
+        let dir = p.path.to_str().unwrap();
+        assert_eq!(
+            run(&["-p", dir], &p.path),
+            (1, String::new(), "✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD\n".into())
+        );
+    }
+
+    #[test]
+    fn zit_empty_base_is_refused_before_index_lookup() {
+        let p = TempDir::new("cli-orphans-empty-base-no-index");
+        let dir = p.path.to_str().unwrap();
+        assert_eq!(
+            run(&["--base", "", "-p", dir], &p.path),
+            (1, String::new(), "✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD\n".into())
+        );
     }
 
     // Fork orphans-extension.test.ts:235-240.

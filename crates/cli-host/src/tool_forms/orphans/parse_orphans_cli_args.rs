@@ -10,7 +10,7 @@ const JSON: &str = "--json";
 const PATH: &str = "-p, --path <path>";
 
 /// Reads the arguments after `orphans` by `commander_options`'s rules; a repeated option keeps its last value.
-/// `--base` is not required here: its absence is answered later.
+/// `--base` is not required here: `orphans_command` refuses a missing or empty one with `base_required`'s line.
 pub(crate) fn parse_orphans_cli_args(args: &[String]) -> Result<OrphansCliArgs, String> {
     let mut parsed = OrphansCliArgs::default();
     for (declaration, value) in commander_options(&[BASE, JSON, PATH], "orphans", args)? {
