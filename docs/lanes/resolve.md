@@ -82,7 +82,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
-| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest` |
+| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
