@@ -9,7 +9,7 @@ use ::shared::Node;
 
 /// Past any real member's depth: an extension member applies only when no instance member does (fork
 /// `DART_EXTENSION_RANK`, `name-matcher.ts:5131`).
-const DART_EXTENSION_RANK: u32 = 1000;
+pub(super) const DART_EXTENSION_RANK: u32 = 1000;
 
 /// How many supertype steps separate the classes around a Dart site, `hierarchy` (`dart_hierarchy_at`), from the
 /// owner of `method` (fork `dartMemberDepth`, `name-matcher.ts:5113-5128`): 0 for an unowned member, the owner's

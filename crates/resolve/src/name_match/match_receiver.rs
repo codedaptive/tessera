@@ -2,7 +2,7 @@
 
 use super::is_browser_host_global::is_browser_host_global;
 use super::match_class_method::match_class_method;
-use super::method_call::{match_method_call, split_method_ref, typed_receiver_call};
+use super::method_call::{match_method_call, match_new_receiver_call, split_method_ref, typed_receiver_call};
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -13,20 +13,24 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 /// The receiver step. Swift and Rust, whose exclusive receiver guards are ported, take `match_method_call` with its
-/// receiver-name guesses. TypeScript, JavaScript, TSX and JSX take only its typed-receiver step (fork
-/// `matchMethodCall`): a dotted call on a browser host object the file neither binds nor imports takes no receiver
-/// match (:24479); a dotted receiver typed by its declaration decides when it can (`typed_receiver_call`), a no-target
-/// included; otherwise `match_class_method`. Python takes `python_receiver_call` for a dotted call whose receiver is
-/// one name (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class
-/// `Backend`; index.ts:3780-3818, the project-module keep not ported) takes none of its steps and goes on to
-/// `match_class_method`, the fork's way back for it (name-matcher.ts:28892) not being ported; else a local type read
-/// decides as the typed-receiver step does; else a pytest fixture's class (:24639), a receiver naming an outside
-/// module (no edge, :24648) and a module-level instance of the file
-/// (:24653-24656, an edge only when it reaches one node); otherwise `match_class_method`. A receiver with a `.` of
-/// its own is not inferred locally (fork `pythonAttrReceiver`, :24503-24504): a call the driver drops as built-in
-/// (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to `match_class_method`; else the
-/// attribute's type decides (`match_python_attr_call`, the fork's branch :24985-25001), an edge or no edge, and a
-/// call it leaves open goes on to `match_class_method`. Other languages take `match_class_method`.
+/// receiver-name guesses. TypeScript, JavaScript, TSX and JSX first send a constructor receiver, a name starting
+/// `new ` and holding `().`, to `match_new_receiver_call`, whose answer ends the receiver step (the fork's gate in
+/// `matchReference`, name-matcher.ts:32915-32929, takes no later strategy; here exact name still runs after a `None`
+/// but no node carries such a name; the fork's Java and C# branch, :31204-31206, is not ported); other calls take
+/// only `match_method_call`'s typed-receiver step (fork `matchMethodCall`): a dotted call on a browser host object
+/// the file neither binds nor imports takes no receiver match (:24479); a dotted receiver typed by its declaration
+/// decides when it can (`typed_receiver_call`), a no-target included; otherwise `match_class_method`. Python takes
+/// `python_receiver_call` for a dotted call whose receiver is one name (`kit.send`): a call the fork's driver drops
+/// as built-in (`str.join`, or `backend.write` with no class `Backend`; index.ts:3780-3818, the project-module keep
+/// not ported) takes none of its steps and goes on to `match_class_method`, the fork's way back for it
+/// (name-matcher.ts:28892) not being ported; else a local type read decides as the typed-receiver step does; else a
+/// pytest fixture's class (:24639), a receiver naming an outside module (no edge, :24648) and a module-level
+/// instance of the file (:24653-24656, an edge only when it reaches one node); otherwise `match_class_method`. A
+/// receiver with a `.` of its own is not inferred locally (fork `pythonAttrReceiver`, :24503-24504): a call the
+/// driver drops as built-in (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to
+/// `match_class_method`; else the attribute's type decides (`match_python_attr_call`, the fork's branch
+/// :24985-25001), an edge or no edge, and a call it leaves open goes on to `match_class_method`. Other languages take
+/// `match_class_method`.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -36,6 +40,9 @@ pub(super) fn match_receiver(
     match r.language {
         Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line),
         Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx => {
+            if r.reference_name.starts_with("new ") && r.reference_name.contains("().") {
+                return match_new_receiver_call(r, ctx, swift);
+            }
             match js_typed_receiver(r, ctx, swift) {
                 Some(answer) => answer,
                 None => match_class_method(r, ctx),
