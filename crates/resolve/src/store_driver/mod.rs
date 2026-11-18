@@ -5,6 +5,7 @@
 mod add_stats;
 mod drive_phases;
 mod keep_stored_endpoints;
+mod parallel_chunks;
 mod persist_batch;
 pub mod resolve_store_references;
 pub mod resolve_store_references_in_files_with_progress;

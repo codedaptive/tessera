@@ -57,6 +57,29 @@ fn zut_python_matcher_parameter_annotation_with_comma() {
     assert_eq!(read("    def reply(self, job_id: str, status: ObservationStatus,"), vec!["ObservationStatus"]);
 }
 
+#[test]
+fn regex_once_python_boundaries_literal_unicode_and_lines() {
+    for (receiver, line, expected) in [
+        ("foo", "myfoo = Bar()", None),
+        ("foo", "foo2: Bar", None),
+        ("foo", "foo.x = Bar()", None),
+        ("a.b", "aXb: Bar", None),
+        ("a.b", "a.b: Bar", Some("Bar")),
+        ("café", "café: Bar", None),
+        ("café", "xcafé: Bar", None),
+        ("café", "cafée: Bar", None),
+        ("café", "café = Bar()", Some("Bar")),
+        ("foo", "other\nfoo = Bar()", None),
+        ("foo", "other;\nfoo = Bar()", Some("Bar")),
+        ("foo", "\nfoo = Bar()", Some("Bar")),
+        ("", " = Bar()", Some("Bar")),
+    ] {
+        let result = python_receiver_matcher(receiver).unwrap()(line);
+        assert_eq!(result.first().map(String::as_str), expected, "{receiver:?} {line:?}");
+        assert!(result.len() <= 1);
+    }
+}
+
 // Fork name-matcher.ts:22796-22797: the receiver is literal, with ASCII word boundaries.
 #[test]
 fn zut_python_matcher_literal_receiver_and_ascii_boundaries() {

@@ -71,6 +71,24 @@ fn a_receiver_with_dots_is_matched_as_written() {
 }
 
 #[test]
+fn regex_once_swift_boundaries_literal_unicode_and_lines() {
+    for (receiver, line, expected) in [
+        ("foo", "myfoo = Bar()", None),
+        ("foo", "foo2: Bar", None),
+        ("foo", "foo.x = Bar()", None),
+        ("a.b", "aXb = Bar()", None),
+        ("a.b", "a.b = Bar()", Some("Bar")),
+        ("café", "café: Bar", None),
+        ("café", "xcafé: Bar", None),
+        ("café", "cafée: Bar", None),
+        ("foo", "other\nfoo = Bar()", Some("Bar")),
+        ("", " = Bar()", None),
+    ] {
+        assert_eq!(read(receiver, line).as_deref(), expected, "{receiver:?} {line:?}");
+    }
+}
+
+#[test]
 fn every_pattern_that_matches_in_order() {
     let m = swift_receiver_matcher("v").expect("pattern");
     assert_eq!(m("let v = try! Leaf() // v: Base"), ["Leaf", "Base"]);

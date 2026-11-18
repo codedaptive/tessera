@@ -1,6 +1,7 @@
 //! `rust_call_shape`: the Rust half of the fork's original-source `rustGoCallShape` guard.
 
 use super::{rust_call_receiver_name, rust_tuple_receiver, RustCallShapeKind};
+use crate::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::rust_byte_column;
@@ -69,11 +70,10 @@ pub(crate) fn rust_call_shape(
     let lines = file_lines(ctx, &r.file_path)?;
     let head = usize::try_from(r.line).ok()?.checked_sub(1)?;
     let line = lines.get(head)?;
-    let at = Regex::new(&format!(
+    let at = cached_regex(&format!(
         r"(?:^|[^A-Za-z0-9_$])({})\s*(?:\(|::<|!)",
         regex::escape(&r.reference_name)
-    ))
-    .ok()?;
+    ))?;
     let column = rust_byte_column(line, r.column);
     let start = if line[column..].starts_with(&r.reference_name) {
         Some(column)
