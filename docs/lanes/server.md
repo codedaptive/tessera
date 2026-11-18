@@ -71,7 +71,7 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `cli::run_cwd_command(command, args, cwd, glyphs, out, err) -> Option<i32>`: the working-directory commands
   (`status`, `checkpoint`, `unlock`, `version` and its flag spellings, `grep`, `blast`, `suspects`, `orphans`,
   `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
-  `cli::run` calls it with the process's directory, stdout and stderr; the repo integration tests call it directly.
+  `cli::run` calls it with the process's directory, stdout and stderr.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
   and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
