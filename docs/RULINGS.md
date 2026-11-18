@@ -24,6 +24,7 @@ its own: Tessera's R-18 is still the reference pin below.
 - Answer: the published repos under `~/devlop/published-moot-libs` (PersistenceKit and QueueKit in `moot-system`, CorpusKit in `moot-memory`), at their current release, v1.1.0 on branch `1.1.x`, kept up to date.
 - Reason: Moot is being rewritten, but its published interface has been stable across versions.
 - Not chosen: fulcrum's pin of mootx01-ee (53c62ab074); a pin of the in-progress moot repo.
+- Overridden by R-29 (2026-11-17) for the Moot Kits Tessera uses: PersistenceKit, QueueKit, CorpusKit and the convergence-kit patch move together (S-181). They are pinned to one mootx01-ee develop/1.1.x rev until Moot publishes what Tessera uses.
 
 ## R-4. Tessera's MCP server gets botLink (Bob, 2026-10-31)
 - Question: does Tessera offer a one-shot command path for agents that cannot hold an MCP connection (cloud agents such as Grok Bot)?
@@ -253,3 +254,14 @@ its own: Tessera's R-18 is still the reference pin below.
   R-9 stands: the slop work is built last, and nothing moves up the queue.
 - Reason: both tools must run on their own. Temperare builds on Tessera's measures instead of repeating them, and a small crate lets it do so without Tessera installed.
 - Not chosen: Tessera merging the linters' output into the receipt (the spec before this ruling); Temperare building its own copy of the measures.
+
+## R-29. PersistenceKit and QueueKit are pinned to Moot's EE code until Moot publishes (Bob, 2026-11-17, creator #12755)
+- Question: the cold index must beat the fork's (S-175). That needs PersistenceKit's bulk-write bracket (`Storage::with_bulk_writes`, be51c171c1) and a page cache and temp store setting. They exist only on mootx01-ee's develop/1.1.x, and no published release has a date. R-3 names the published repos and lists a pin of mootx01-ee under Not chosen. Wait for the release, or pin EE?
+- Answer: Bob, in his words: "Tessera doesn't need the release; it can pin from what is there now. There's no reason to wait for official." As creator relayed it:
+  1. persistence-kit and queuekit, and corpus-kit's persistence-kit patch, with SQLite matched, become a git dependency on codedaptive/mootx01-ee at one pinned develop/1.1.x rev that carries be51c171c1 (457c54020b on 11-17). The rev is pinned, and the branch is not followed.
+  2. This overrides R-3 for PersistenceKit and QueueKit until Moot publishes a release that carries what Tessera uses. Then they return to the published repos (R-6's recheck).
+  3. If the page cache and temp_store=MEMORY setting is not on EE yet, Tessera sets it through PersistenceKit's pragma surface, or asks Orc-Moot for that one change on develop and pins again when it lands. R-13 still holds: no side doors beside the Kit.
+  4. S-166's two cold-index fixes, no auto-checkpoint during a cold build and the page cache, are un-parked now.
+- Reason: speed is a Done gate (S-175), and the code it needs exists today. Waiting for a release with no date holds Done for nothing.
+- Not chosen: waiting for v1.1.5 (S-166 (a), now superseded); following the develop branch instead of pinning one rev.
+- How it applies (S-181): corpus-kit itself and the convergence-kit patch move to the same rev. All four share PersistenceKit's types, and published CorpusKit v1.1.0 calls the RowStore transaction methods EE dropped, so a mixed set does not build. The speed gate R-29 serves is item 4 of MISSION's Done list.
