@@ -1,6 +1,6 @@
 use super::line_at::line_at;
 
-// Fork express.ts:104,213,250 and java.ts:254,303,463,494:`safe.slice(0, at).split('\n').length`.
+// Fork express.ts:104,213,250 and java.ts:254,303,463,494: `safe.slice(0, at).split('\n').length`.
 #[test]
 fn zut_line_is_one_plus_newlines_before_the_offset() {
     let text = "a\nb🙂\n\nc";

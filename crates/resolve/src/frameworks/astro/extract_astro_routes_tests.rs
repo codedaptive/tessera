@@ -4,7 +4,7 @@ use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 mod integration {
     use super::*;
 
-    // Fork astro.ts:104-158; frameworks.test.ts:2064-2085; AstroPaper fork-astro-routes.txt:1-13.
+    // Fork astro.ts:104-158; frameworks.test.ts:2064-2085; the fork's route nodes for AstroPaper's pages.
     #[test]
     fn zit_astropaper_routes_have_exact_ids_names_and_languages() {
         for (file, name, id, lang) in [
