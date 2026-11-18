@@ -52,11 +52,14 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   file system; `store_context::StoreContext` implements the trait over the store's tables and the project root on disk,
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
-  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) is the one writer: per batch it writes the resolved edges (and the Swift
+  `store_driver::resolve_store_references` (and its `_with_progress`, `_in_files_with_progress` and `_parallel` variants) is the one writer: per batch it writes the resolved edges (and the Swift
   type-member edges), deletes the resolved reference rows and parks the failures in the store.
 - Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
-  rewrites the database during sync: a later feature with a store-side query trait), the resolver pool, worker, memory
-  budget, cooperative yield and LRU cache of the fork (dropped: Rust runs the resolver in-process).
+  rewrites the database during sync: a later feature with a store-side query trait), and the fork's cooperative yield
+  (progress is counted in references instead, `driver/resolve_all_with_progress.rs`). The resolver pool is
+  `store_driver::resolver_pool` (crate-internal), run by `store_driver::resolve_store_references_parallel`; how many
+  workers it is asked for, with the fork's memory budget, is sync's (`crates/index/src/resolve_pool/`), passed in
+  `ParallelResolve.workers`.
 
 ## Public surface (`tessera::resolve`)
 

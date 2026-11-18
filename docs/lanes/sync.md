@@ -41,7 +41,11 @@ included; the bracketed number leaves test files out. These are line counts, not
   `crates/index/src/engine/reattach_edges.rs:5`). A sync's first pass resolves only the changed files' pending
   references (`crates/index/src/index/resolve_scoped_step.rs`), the rebind only reopens
   (`crates/index/src/engine/rebind_step.rs`), and the sweep then resolves every reference still pending
-  (`crates/index/src/engine/sweep_step.rs`). A cold build runs `resolve_step` then callback synthesis
+  (`crates/index/src/engine/sweep_step.rs`). A run over every pending reference (`resolve_step`: a cold build's, and
+  the sweep's) goes to `resolve::store_driver::resolve_store_references_parallel` when `IndexOptions.parallel_resolve`
+  and `IndexOptions.resolve_workers` give a pool size (`crates/index/src/index/parallel_resolve_for.rs`), otherwise to
+  `resolve_store_references_with_progress`; the first pass is always sequential
+  (`resolve_store_references_in_files_with_progress`). A cold build runs `resolve_step` then callback synthesis
   (`resolve::synthesis::synthesize_store`, from `crates/index/src/index/synthesis_step.rs`). A sync reruns synthesis
   after the sweep when it is pending (`crates/index/src/engine/refresh_step.rs`, `resolve::synthesis::refresh_synthesis`).
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
@@ -78,7 +82,9 @@ Test-only items are not listed.
 - **project_index/:** `build_project_index`, `sync_project_index`, `discard_project_index`
   (`build_project_index.rs`, `sync_project_index.rs`, `discard_project_index.rs`); `ProjectIndexError`
   (`project_index_error.rs`), the store error with the warnings gathered before it.
-- **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`);
+- **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`; its
+  `parallel_resolve` and `resolve_workers` default from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
+  `CODEGRAPH_RESOLVE_WORKERS`);
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one` (the never-cancelled wrapper over `extract_one_with`), `run_extraction_pool`,
@@ -94,6 +100,11 @@ Test-only items are not listed.
   none (index.ts:2671).
 - **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (diff since the
   base's revision plus uncommitted paths); no caller yet (R-24 item 3).
+- **resolve_pool/:** `effective_resolve_workers` (`effective_resolve_workers.rs`), how many resolver workers a run gets,
+  `None` for sequential (the fork's `resolvePoolSize`: none with parallel resolution off; an explicit count, 0 for
+  none, capped at 16; else the machine's parallelism less one, at most 4 and within its memory budget, and no pool
+  below 2); `PoolMachine` (`pool_machine.rs`), the parallelism, memory budget and database size it sizes against;
+  `read_pool_machine` (`read_pool_machine.rs`), which reads them.
 - **status_facts/:** `read_index_status_facts` (`read_index_status_facts.rs`), the facts `status` reports about an
   index, read from a `&Store` and the project root; it writes nothing (fork 4fdda779 index.ts:1097-1117, 2184-2215,
   2992-3013). `IndexStatusFacts` (`index_status_facts.rs`): `state`, `built_with_version`,
@@ -285,7 +296,7 @@ pub fn detect_worktree_index_mismatch(
 ) -> Option<WorktreeIndexMismatch>
 ```
 
-**`IndexOptions.scan`** (`crates/index/src/index/index_options.rs:11-13`) is `pub scan: Option<ScanConfig>`. Per its doc,
+**`IndexOptions.scan`** (`crates/index/src/index/index_options.rs:15-17`) is `pub scan: Option<ScanConfig>`. Per its doc,
 `None` loads `codegraph.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
 `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
 `project_scan_config` (`project_scan_config.rs:11-19`): `Some` is cloned, `None` calls `load_scan_config(root)` once
@@ -454,7 +465,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled and resolution ran (the
    fork gates on the flag alone, `src/index.ts:1825`); and a
    cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
-   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`).
+   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:56`).
+   `resolve_step`, in a cold build and in the sweep, runs resolve's parallel driver when `parallel_resolve_for` gives
+   a pool size (`effective_resolve_workers`, `crates/index/src/resolve_pool/`), and the sequential one otherwise. By
+   default there is none when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`, when `CODEGRAPH_RESOLVE_WORKERS` is 0 or
+   negative, or when, with no count given, the automatic size is below 2.
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
    `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
    failed write is ignored, and a sync never stamps. The same build sets `index_state` to "indexing" before it
