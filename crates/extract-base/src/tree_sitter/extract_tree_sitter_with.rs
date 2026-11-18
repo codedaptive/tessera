@@ -20,7 +20,7 @@ use std::time::Instant;
 /// Extracts `source` with the walker, or `Err(KernelError::Cancelled)` once `cancel` is set: it is checked after
 /// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. A token
 /// that is never set gives the same result as `extract_tree_sitter`. The source is parsed as UTF-16 code units, the
-/// fork's input (S-115), so node positions are code-unit offsets that the walker reads through `ctx.layer`.
+/// fork's input (S-115), so node offsets count two bytes per code unit and the walker reads them through `ctx.layer`.
 pub fn extract_tree_sitter_with(
     path: &str,
     source: &str,
