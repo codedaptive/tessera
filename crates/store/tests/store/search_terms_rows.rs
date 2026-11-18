@@ -7,16 +7,8 @@ use rusqlite::{Connection, OpenFlags};
 use shared::Node;
 use store::{Store, StoreBatch};
 
-use crate::rows::node;
+use crate::rows::search_node;
 use crate::temp_dir::TempDir;
-
-fn search_node(id: &str, name: &str, path: &str) -> Node {
-    let mut row = node(id, name, path, 1);
-    row.qualified_name = name.into();
-    row.docstring = Some("common".into());
-    row.signature = None;
-    row
-}
 
 fn initial_nodes() -> Vec<Node> {
     vec![

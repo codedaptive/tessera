@@ -8,6 +8,7 @@
 mod explore_reads;
 mod failed_commit;
 mod kit_contract;
+mod measure_support;
 mod measurement;
 mod name_substring_index;
 mod reader_lock;

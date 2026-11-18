@@ -3,19 +3,10 @@ use std::path::Path;
 
 use persistence_kit::{BackendConfiguration, EstateConfiguration, IndexDeclaration, RowKey, SqliteStorage, Storage};
 use rusqlite::{Connection, OpenFlags};
-use shared::Node;
 use store::{Store, StoreBatch};
 
-use crate::rows::node;
+use crate::rows::search_node;
 use crate::temp_dir::TempDir;
-
-fn search_node(id: &str, name: &str, path: &str) -> Node {
-    let mut row = node(id, name, path, 1);
-    row.qualified_name = name.into();
-    row.docstring = Some("common".into());
-    row.signature = None;
-    row
-}
 
 fn counts(pairs: &[(&str, u64)]) -> BTreeMap<String, u64> {
     pairs.iter().map(|(term, count)| (term.to_string(), *count)).collect()
