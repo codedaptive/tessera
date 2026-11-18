@@ -24,6 +24,18 @@ fn regex_once_cached_same_pattern_shares_arc_on_one_thread() {
 }
 
 #[test]
+fn zut_cached_regex_evicts_after_capacity() {
+    let first = cached_regex("^eviction_early$").unwrap();
+    for i in 0..600 {
+        cached_regex(&format!("^eviction_distinct_{i}$")).unwrap();
+    }
+    let early_again = cached_regex("^eviction_early$").unwrap();
+    assert!(!Arc::ptr_eq(&first, &early_again));
+    assert!(first.is_match("eviction_early"));
+    assert!(early_again.is_match("eviction_early"));
+}
+
+#[test]
 fn regex_once_cached_patterns_still_match_after_capacity_is_exceeded() {
     let first = cached_regex("^early_pattern$").unwrap();
     for i in 0..600 {

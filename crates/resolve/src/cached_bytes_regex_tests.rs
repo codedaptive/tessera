@@ -35,6 +35,18 @@ fn cached_bytes_regex_distinct_patterns_keep_their_own_answers() {
 }
 
 #[test]
+fn zut_cached_bytes_regex_evicts_after_capacity() {
+    let first = cached_bytes_regex("^eviction_early_bytes$").unwrap();
+    for i in 0..600 {
+        cached_bytes_regex(&format!("^eviction_distinct_bytes_{i}$")).unwrap();
+    }
+    let early_again = cached_bytes_regex("^eviction_early_bytes$").unwrap();
+    assert!(!Arc::ptr_eq(&first, &early_again));
+    assert!(first.is_match(b"eviction_early_bytes"));
+    assert!(early_again.is_match(b"eviction_early_bytes"));
+}
+
+#[test]
 fn cached_bytes_regex_patterns_still_match_after_capacity_is_exceeded() {
     let first = cached_bytes_regex("^early_bytes_pattern$").unwrap();
     for i in 0..600 {
