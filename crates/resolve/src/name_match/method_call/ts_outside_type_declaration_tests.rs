@@ -1,4 +1,5 @@
 use super::ts_outside_type_declaration::ts_outside_type_declaration;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
@@ -24,8 +25,8 @@ mod integration {
         ctx.add_node(node("x", NodeKind::Class, "X", "X", "src/x.d.ts", Language::Typescript, 1));
         ctx.add_node(node("y", NodeKind::Class, "Y", "Y", "src/y.d.ts", Language::Typescript, 1));
         let r = uref("caller", "x", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
-        assert_eq!(ts_outside_type_declaration("X", "X", &r, &ctx), Some(Some("src/x.d.ts".into())));
-        assert_eq!(ts_outside_type_declaration("Y", "Y", &r, &ctx), Some(Some("src/y.d.ts".into())));
+        assert_eq!(ts_outside_type_declaration("X", "X", &r, &ctx, &JsImportResolver::new()), Some(Some("src/x.d.ts".into())));
+        assert_eq!(ts_outside_type_declaration("Y", "Y", &r, &ctx, &JsImportResolver::new()), Some(Some("src/y.d.ts".into())));
     }
 
     // Fork name-matcher.ts:30952-30978: an external binding without an ambient type is an authoritative no-target.
@@ -33,7 +34,7 @@ mod integration {
     fn zit_import_pin_outside_without_declaration_is_some_none() {
         let ctx = fixture("import { Logger } from 'pino';", true);
         let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
-        assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx), Some(None));
+        assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx, &JsImportResolver::new()), Some(None));
     }
 
     // Fork name-matcher.ts:30953-30956: an undeclared package or absent binding is not an outside classification.
@@ -41,8 +42,8 @@ mod integration {
     fn zit_import_pin_outside_requires_external_binding() {
         let ctx = fixture("import { Logger } from 'pino';", false);
         let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
-        assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx), None);
-        assert_eq!(ts_outside_type_declaration("Other", "Logger", &r, &ctx), None);
+        assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx, &JsImportResolver::new()), None);
+        assert_eq!(ts_outside_type_declaration("Other", "Logger", &r, &ctx, &JsImportResolver::new()), None);
     }
 
     // Fork name-matcher.ts:30965-30974: node: and either quote style name the same ambient module.
@@ -54,7 +55,7 @@ mod integration {
         ctx.add_file("src/pino.d.ts", "declare module \"node:pino\" { export class Logger {} }");
         ctx.add_node(node("ambient", NodeKind::Class, "Logger", "Logger", "src/pino.d.ts", Language::Typescript, 1));
         let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
-        assert_eq!(ts_outside_type_declaration("pino.Logger", "Logger", &r, &ctx), Some(Some("src/pino.d.ts".into())));
+        assert_eq!(ts_outside_type_declaration("pino.Logger", "Logger", &r, &ctx, &JsImportResolver::new()), Some(Some("src/pino.d.ts".into())));
     }
 
     // Fork name-matcher.ts:30965-30970: metacharacters in the package name match literally.
@@ -65,7 +66,7 @@ mod integration {
         ctx.add_file("src/ambient.d.ts", "declare module 'socketXio' { export class X {} }");
         ctx.add_node(node("x", NodeKind::Class, "X", "X", "src/ambient.d.ts", Language::Typescript, 1));
         let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
-        assert_eq!(ts_outside_type_declaration("X", "X", &r, &ctx), Some(None));
+        assert_eq!(ts_outside_type_declaration("X", "X", &r, &ctx, &JsImportResolver::new()), Some(None));
     }
 
     // Fork name-matcher.ts:30968-30970: a declaration in another language family cannot supply the pin.
@@ -75,6 +76,6 @@ mod integration {
         ctx.add_file("src/logger.py", "declare module 'pino'");
         ctx.add_node(node("foreign", NodeKind::Class, "Logger", "Logger", "src/logger.py", Language::Python, 1));
         let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
-        assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx), Some(None));
+        assert_eq!(ts_outside_type_declaration("Logger", "Logger", &r, &ctx, &JsImportResolver::new()), Some(None));
     }
 }

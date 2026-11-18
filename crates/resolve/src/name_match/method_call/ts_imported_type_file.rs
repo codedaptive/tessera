@@ -31,17 +31,19 @@ fn leading_name(written: &str) -> Option<&str> {
 /// `references` reference, so a namespace member (`m.Logger`) reaches the file that exports it. `None` when the file
 /// imports no such binding, the import resolves to nothing or to a file node, or the declaration is in the call's
 /// own file. The fork also refuses a type that several `declare module` blocks merge (`isMergedAmbientDeclaration`);
-/// that check is not ported, so such a type pins the file its import resolves to.
+/// that check is not ported, so such a type pins the file its import resolves to. The probe goes through `imports`, the
+/// run's import resolver, so its configuration and import caches serve every typed call of the run.
 pub(crate) fn ts_imported_type_file(
     written: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    imports: &JsImportResolver,
 ) -> Option<String> {
     let name = leading_name(written.trim())?;
     let binding = name.split('.').next()?;
     let content = ctx.read_file(&r.file_path)?;
     // The fork's pre-check (:21313). The resolver answers a `references` probe only through a local binding, so this
-    // decides nothing it would not; it spares building and running the resolver for every typed call.
+    // decides nothing it would not; it spares running the resolver for every typed call.
     if !extract_import_mappings(&r.file_path, &content, r.language)
         .iter()
         .any(|m| m.local_name == binding)
@@ -51,7 +53,7 @@ pub(crate) fn ts_imported_type_file(
     let mut probe = r.clone();
     probe.reference_name = name.to_string();
     probe.reference_kind = ReferenceKind::Edge(EdgeKind::References);
-    let imported = ImportStrategy::resolve_via_import(&JsImportResolver::new(), &probe, ctx)?;
+    let imported = ImportStrategy::resolve_via_import(imports, &probe, ctx)?;
     let node = ctx.get_node_by_id(&imported.target_node_id)?;
     (node.kind != NodeKind::File && node.file_path != r.file_path).then_some(node.file_path)
 }

@@ -7,6 +7,7 @@ use super::rust_shared_receiver_call::rust_shared_receiver_call;
 use super::ts_imported_type_file::ts_imported_type_file;
 use super::ts_outside_type_declaration::ts_outside_type_declaration;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use crate::name_match::method_on_type::resolve_method_on_pinned_type;
 use crate::name_match::receiver_type::infer_local_receiver_type;
 use crate::name_match::receiver_type::infer_member_receiver_type;
@@ -62,13 +63,19 @@ fn inferred_receiver(
 /// imports under the type's written name (`new pino.Logger()` writes `pino.Logger`), else the project file declaring
 /// the outside package the type is imported from: `Some(Some(file))`. `None` when the type is imported from a package
 /// outside the project (one a `package.json` declares) that no project file declares: it has no project method.
-/// `Some(None)` leaves the type unpinned.
-fn js_pin(receiver: &str, type_name: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Option<String>> {
+/// `Some(None)` leaves the type unpinned. Both reads go through `imports`, the run's import resolver and its config.
+fn js_pin(
+    receiver: &str,
+    type_name: &str,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    imports: &JsImportResolver,
+) -> Option<Option<String>> {
     let written = js_written_receiver_type(receiver, type_name, r, ctx).unwrap_or_else(|| type_name.to_string());
-    if let Some(file) = ts_imported_type_file(&written, r, ctx) {
+    if let Some(file) = ts_imported_type_file(&written, r, ctx, imports) {
         return Some(Some(file));
     }
-    match ts_outside_type_declaration(&written, type_name, r, ctx) {
+    match ts_outside_type_declaration(&written, type_name, r, ctx, imports) {
         Some(None) => None,
         outside => Some(outside.flatten()),
     }
@@ -93,6 +100,7 @@ pub(crate) fn typed_receiver_call(
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
+    imports: &JsImportResolver,
 ) -> Option<Option<ResolvedRef>> {
     if r.language == Language::Rust {
         return rust_shared_receiver_call(receiver, method, r, ctx, swift, rust_binding_line);
@@ -107,7 +115,7 @@ pub(crate) fn typed_receiver_call(
     if js && type_name.ends_with(']') {
         return None;
     }
-    let Some(pinned) = (if js { js_pin(receiver, &type_name, r, ctx) } else { Some(None) }) else {
+    let Some(pinned) = (if js { js_pin(receiver, &type_name, r, ctx, imports) } else { Some(None) }) else {
         return Some(None);
     };
     if let Some(found) = resolve_method_on_pinned_type(

@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 use super::imported_tag_modules;
 use ::resolve_base::context::MemoryContext;
+use ::resolve_base::project_config::ProjectConfig;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 
@@ -15,7 +16,7 @@ fn imported_tag_reads_barrel_and_component_but_not_the_source_file() {
     ctx.add_node(node("index", NodeKind::File, "index.ts", "index.ts", "src/components/index.ts", Language::Typescript, 1));
     ctx.add_node(node("card-file", NodeKind::File, "Card.tsx", "Card.tsx", "src/components/Card.tsx", Language::Tsx, 1));
     ctx.add_node(node("card", NodeKind::Function, "Card", "Card", "src/components/Card.tsx", Language::Tsx, 1));
-    assert_eq!(imported_tag_modules(&ctx, "src/App.jsx", source), BTreeSet::from([
+    assert_eq!(imported_tag_modules(&ctx, &ProjectConfig::default(), "src/App.jsx", source), BTreeSet::from([
         "src/components/Card.tsx".to_string(), "src/components/index.ts".to_string(),
     ]));
 }
