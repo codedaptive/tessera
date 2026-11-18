@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 // Fork src/resolution/frameworks/index.ts:50,59,61,68,76,79,82,86-90; replacement appends after the remaining defaults.
 #[test]
-fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
+fn zut_replacement_removes_the_old_position_and_appends_the_new_resolver() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Stub {
         name: "swiftui",
