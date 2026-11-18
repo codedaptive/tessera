@@ -1,7 +1,7 @@
 use crate::commander_help_item::commander_help_item;
 
 #[test]
-fn short_description_stays_on_the_first_line() {
+fn zut_short_description_stays_on_the_first_line() {
     assert_eq!(
         commander_help_item("sync [options] [path]", 34, "Sync changes since last index"),
         "  sync [options] [path]               Sync changes since last index\n"
@@ -9,7 +9,7 @@ fn short_description_stays_on_the_first_line() {
 }
 
 #[test]
-fn description_exactly_filling_box_stays_on_one_line() {
+fn zut_description_exactly_filling_box_stays_on_one_line() {
     assert_eq!(
         commander_help_item("files [options]", 34, "Show project file structure from the index"),
         "  files [options]                     Show project file structure from the index\n"
@@ -17,7 +17,7 @@ fn description_exactly_filling_box_stays_on_one_line() {
 }
 
 #[test]
-fn long_description_wraps_at_spaces_and_indents_continuation() {
+fn zut_long_description_wraps_at_spaces_and_indents_continuation() {
     assert_eq!(
         commander_help_item(
             "init [options] [path]",
@@ -32,7 +32,7 @@ fn long_description_wraps_at_spaces_and_indents_continuation() {
 }
 
 #[test]
-fn hyphenated_words_are_not_split() {
+fn zut_hyphenated_words_are_not_split() {
     assert_eq!(
         commander_help_item(
             "suspects [options]",
@@ -50,7 +50,7 @@ fn hyphenated_words_are_not_split() {
 }
 
 #[test]
-fn smaller_term_width_gives_a_wider_description_box() {
+fn zut_smaller_term_width_gives_a_wider_description_box() {
     assert_eq!(
         commander_help_item(
             "small",

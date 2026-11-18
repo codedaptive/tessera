@@ -14,4 +14,6 @@ mod orphans_command_tests;
 #[cfg(test)]
 mod orphans_answer_tests;
 #[cfg(test)]
+mod orphans_cli_args_tests;
+#[cfg(test)]
 mod orphans_text_args_tests;
