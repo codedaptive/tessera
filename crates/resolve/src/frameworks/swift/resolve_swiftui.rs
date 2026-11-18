@@ -6,6 +6,12 @@ use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::NodeKind;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// A capitalized all-letter name of two or more letters, as a SwiftUI model type is written.
+static MODEL_NAME: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"^[A-Z][a-zA-Z]+$"));
 
 pub(super) fn resolve_swiftui(
     r: &UnresolvedRef,
@@ -46,7 +52,7 @@ pub(super) fn resolve_swiftui(
             return Some(found);
         }
     }
-    if regex::Regex::new(r"^[A-Z][a-zA-Z]+$").ok()?.is_match(name) {
+    if MODEL_NAME.as_ref().ok()?.is_match(name) {
         return framework_result(
             r,
             ctx,
