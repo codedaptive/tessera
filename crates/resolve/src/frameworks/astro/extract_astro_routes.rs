@@ -9,22 +9,18 @@ use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 use regex::Regex;
 use std::sync::LazyLock;
 
-static PAGES_DIR: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?:^|/)src/pages/").unwrap_or_else(|err| panic!("invalid Astro pages regex: {err}"))
-});
-static ROUTE_EXTENSION: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\.(astro|ts|js|mjs)$").unwrap_or_else(|err| panic!("invalid Astro route extension regex: {err}"))
-});
-static CONFIG_FILE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\.config\.[a-z]+$").unwrap_or_else(|err| panic!("invalid Astro config regex: {err}"))
-});
+// Each pattern is a literal that compiles; a `None` (it did not) answers as the fork's no-match would: no pages
+// directory or route extension means no route, no config suffix keeps the route, no endpoint pattern finds no verb.
+static PAGES_DIR: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)src/pages/").ok());
+static ROUTE_EXTENSION: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\.(astro|ts|js|mjs)$").ok());
+static CONFIG_FILE: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\.config\.[a-z]+$").ok());
 /// An endpoint's exported handler, `export const GET` or `export async function POST` (astro.ts:162-163). `\b` is
 /// ASCII, as in JavaScript, so `GETé` still ends at `GET`.
-static ENDPOINT_EXPORT: LazyLock<Regex> = LazyLock::new(|| {
+static ENDPOINT_EXPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(
         r"(?m)^\s*export\s+(?:(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD|ALL)(?-u:\b)|const\s+(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD|ALL)(?-u:\b))",
     )
-    .unwrap_or_else(|err| panic!("invalid Astro endpoint regex: {err}"))
+    .ok()
 });
 
 /// The route node and its references for `file`, or nothing when it is not a route: outside `src/pages/`, another
@@ -33,15 +29,16 @@ pub(super) fn extract_astro_routes(file: &str, content: &str) -> FrameworkExtrac
     let mut result = FrameworkExtractionResult::default();
     // Backslashes become slashes byte for byte, so offsets into `normalized` hold for `file` too.
     let normalized = file.replace('\\', "/");
-    let Some(pages) = PAGES_DIR.find(&normalized) else {
+    let Some(pages) = PAGES_DIR.as_ref().and_then(|re| re.find(&normalized)) else {
         return result;
     };
-    if !ROUTE_EXTENSION.is_match(&normalized) {
+    if !ROUTE_EXTENSION.as_ref().is_some_and(|re| re.is_match(&normalized)) {
         return result;
     }
     let after_pages = &normalized[pages.end()..];
     let base = after_pages.rsplit('/').next().unwrap_or_default();
-    if after_pages.split('/').any(|segment| segment.starts_with('_')) || CONFIG_FILE.is_match(base) {
+    let is_config = CONFIG_FILE.as_ref().is_some_and(|re| re.is_match(base));
+    if after_pages.split('/').any(|segment| segment.starts_with('_')) || is_config {
         return result;
     }
     let path = astro_route_path(after_pages);
@@ -50,8 +47,8 @@ pub(super) fn extract_astro_routes(file: &str, content: &str) -> FrameworkExtrac
     let route = route_node(file, path, language);
     if is_page {
         result.references.push(page_component_ref(&route, ".astro", Language::Astro));
-    } else {
-        for caps in ENDPOINT_EXPORT.captures_iter(content) {
+    } else if let Some(endpoint_export) = ENDPOINT_EXPORT.as_ref() {
+        for caps in endpoint_export.captures_iter(content) {
             let (Some(whole), Some(verb)) = (caps.get(0), caps.get(1).or_else(|| caps.get(2))) else {
                 continue;
             };

@@ -5,28 +5,30 @@
 use regex::Regex;
 use std::sync::LazyLock;
 
-static EXTENSION: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\.(astro|ts|js|mjs)$").unwrap_or_else(|err| panic!("invalid Astro extension regex: {err}"))
-});
-static INDEX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(^|/)index$").unwrap_or_else(|err| panic!("invalid Astro index regex: {err}"))
-});
-static REST_PARAM: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\[\.\.\.([^\]]+)\]").unwrap_or_else(|err| panic!("invalid Astro rest-param regex: {err}"))
-});
-static PARAM: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\[([^\]]+)\]").unwrap_or_else(|err| panic!("invalid Astro param regex: {err}"))
-});
+// Each pattern is a literal that compiles; a `None` (it did not) leaves the text as the fork's no-match would.
+static EXTENSION: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\.(astro|ts|js|mjs)$").ok());
+static INDEX: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(^|/)index$").ok());
+static REST_PARAM: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\[\.\.\.([^\]]+)\]").ok());
+static PARAM: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]").ok());
 
 pub(super) fn astro_route_path(after_pages: &str) -> String {
-    let without_ext = EXTENSION.replace(after_pages, "");
+    let without_ext = replace(&EXTENSION, after_pages, "", false);
     // An index file maps to its parent path (index -> /, blog/index -> /blog).
-    let without_index = INDEX.replace(&without_ext, "$1");
+    let without_index = replace(&INDEX, &without_ext, "$1", false);
     let without_index = without_index.strip_suffix('/').unwrap_or(&without_index);
-    let rest = REST_PARAM.replace_all(without_index, "*$1");
-    let mut route = format!("/{}", PARAM.replace_all(&rest, ":$1"));
+    let rest = replace(&REST_PARAM, without_index, "*$1", true);
+    let mut route = format!("/{}", replace(&PARAM, &rest, ":$1", true));
     if route != "/" && route.ends_with('/') {
         route.pop();
     }
     route
+}
+
+/// `text` with the first match of `pattern` (every match when `all`, the fork's `/g`) replaced by `with`.
+fn replace(pattern: &Option<Regex>, text: &str, with: &str, all: bool) -> String {
+    match pattern {
+        Some(re) if all => re.replace_all(text, with).into_owned(),
+        Some(re) => re.replace(text, with).into_owned(),
+        None => text.to_string(),
+    }
 }
