@@ -44,7 +44,7 @@ fn zut_non_go_owner_is_skipped() {
 }
 #[test]
 fn zut_first_same_directory_owner_wins() {
-    // S-172: build-tag and _test variants retain nodes_by_name order.
+    // Fork pin (R-5, S-7 item 3): callback-synthesizer.ts:1536-1544 (4fdda779) takes the first same-directory owner in name order, so build-tag and _test variants keep that pick.
     let mut graph = go_graph();
     graph.nodes.push(node("later", NodeKind::Struct, "B", "B", "pkg/types_test.go", Language::Go, 1));
     assert_eq!(run(&graph), vec![go_edge()]);
@@ -71,7 +71,7 @@ fn zut_backslash_separator_keeps_equal_prefix_without_separators() {
 }
 #[test]
 fn zut_mixed_separator_prefixes_do_not_match_fork_pin() {
-    // S-172 fork pin: callback-synthesizer.ts:1511-1514 slices the original path.
+    // Fork pin (R-5, S-7 item 3): callback-synthesizer.ts:1511-1514 (4fdda779) dirOf slices the original path, not the slash-normalised one.
     let mut graph = go_graph();
     graph.nodes[0].file_path = "a\\pkg\\types.go".into();
     graph.nodes[1].file_path = "a/pkg/chain.go".into();
