@@ -1,4 +1,5 @@
-//! Rows for the integration tests: nodes, edges, references and file records with predictable values.
+//! Rows for the integration tests and, loaded by path, the validation measurements: nodes, edges, references and
+//! file records with predictable values.
 
 use ::shared::Edge;
 use ::shared::EdgeKind;

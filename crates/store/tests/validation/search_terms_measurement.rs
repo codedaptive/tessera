@@ -2,7 +2,7 @@
 //!
 //! Times the write with `measure_support`'s `Spent`: wall time, CPU time and instructions retired.
 //!
-//! Run once: `make zone-test-one DIR=crates/store/tests/store GROUP=integration CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1 measure_the_search_terms_write"`.
+//! Run once: `make zone-test-one DIR=crates/store/tests/validation CARGO_TEST_ARGS="-- --ignored --nocapture --test-threads=1 measure_the_search_terms_write"`.
 
 use rusqlite::{Connection, OpenFlags};
 use shared::{Edge, EdgeKind, FileRecord, Node};
