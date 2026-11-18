@@ -36,7 +36,7 @@ use std::io::IsTerminal;
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
 /// `--no-color` token is removed before dispatch. `--help`, `-h` and a bare `help` print the program help
-/// (`cli_support::program_help`) and return 0; `help <command>` runs `<command> --help`. No command prints usage to stderr; an unknown command or option
+/// (`cli_support::program_help`) and return 0, or 1 when stdout refuses the write; `help <command>` runs `<command> --help`. No command prints usage to stderr; an unknown command or option
 /// prints an error to stderr. Both return 1.
 pub fn run(args: Vec<String>) -> i32 {
     // First, before anything can take time: a launcher killed in the next moments re-parents this process,
