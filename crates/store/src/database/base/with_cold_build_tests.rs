@@ -27,6 +27,9 @@ mod integration {
             .unwrap();
         assert_eq!(value, 73);
         assert_eq!(store.wal_size_bytes(), 0);
+        write_many_commits(&store).unwrap();
+        assert!(store.wal_size_bytes() > 0);
+        assert!(store.wal_size_bytes() < 4_505_600);
     }
 
     #[test]
