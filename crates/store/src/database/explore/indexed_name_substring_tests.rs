@@ -86,15 +86,6 @@ fn substring_index_retries_commits_during_build_order_probe_and_rehydration() {
             self.fire(t, c);
             Ok(rows)
         }
-        fn begin_transaction(&self) -> StorageResult<()> {
-            self.inner.begin_transaction()
-        }
-        fn commit_transaction(&self) -> StorageResult<()> {
-            self.inner.commit_transaction()
-        }
-        fn rollback_transaction(&self) -> StorageResult<()> {
-            self.inner.rollback_transaction()
-        }
     }
     for column in ["name", "updated_at", "*"] {
         let (_dir, writer) = writer("substring-commit-during-read");
