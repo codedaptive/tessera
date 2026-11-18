@@ -40,6 +40,20 @@ fn a_local_a_loop_variable_or_a_lambda_parameter() {
 }
 
 #[test]
+fn pin_regex_once_binding_escapes_names_across_lines() {
+    assert!(binds("let xAy; let\n x$y = 1", "x$y"));
+    assert!(!binds("let xAy; use(x$y)", "x$y"));
+}
+
+#[test]
+fn pin_regex_once_binding_ascii_boundary_and_distinct_names() {
+    assert!(binds("let cacheX = 0; let cacheé = 1", "cache"));
+    assert!(!binds("let cacheX = 0; use(cache)", "cache"));
+    assert!(binds("let first = 0; let second = 1", "first"));
+    assert!(binds("let first = 0; let second = 1", "second"));
+}
+
+#[test]
 fn a_use_of_the_name_binds_nothing() {
     assert!(!binds("func f() {\n    _ = cache.get(\"a\")\n}", "cache"));
     assert!(!binds("func f() {\n    let caches = 1\n}", "cache"));

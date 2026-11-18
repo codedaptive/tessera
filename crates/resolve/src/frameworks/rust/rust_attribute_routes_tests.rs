@@ -12,3 +12,15 @@ fn attribute_has_its_match_width_and_an_optional_next_function() {
     assert_eq!(found.references[0].reference_name, "show");
     assert_eq!((found.references[0].line, found.references[0].column), (1, 0));
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_attribute_delimiters_and_next_multiline_handler_are_literal() {
+        let text = "X[get(\"/bad\")] #[post('/café', rank = 1)]\n  pub\n  async fn save() {}";
+        let found = rust_attribute_routes("api.rs", text, text);
+        assert_eq!(found.nodes.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(), ["POST /café"]);
+        assert_eq!(found.references.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["save"]);
+    }
+}

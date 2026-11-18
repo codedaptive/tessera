@@ -1,5 +1,7 @@
 //! What a Python class's own body says one of its attributes holds.
 
+use std::sync::Arc;
+
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Node, NodeKind};
@@ -9,6 +11,7 @@ use super::{
     python_attr_assignment, python_attr_statement_evidence, python_lines, python_scope_line, PythonEvidence,
     PythonMethodScope,
 };
+use crate::cached_regex::cached_regex;
 
 /// Whether `owner`'s own body mentions `attr`, and the evidence of every statement there that assigns it (fork
 /// `pythonAttrStatements` and `pythonAttrStatementsUncached`, name-matcher.ts:28248-28262 and :28264-28338, without
@@ -38,7 +41,7 @@ pub(crate) fn python_attr_statements(owner: &Node, attr: &str, ctx: &dyn Resolut
         let indent = python_indent(line);
         let at_body = scope.body_indent == Some(indent);
         let pattern = if at_body { &class_level } else { &via_self };
-        let Some((annotation, value)) = python_attr_assignment(pattern.as_ref(), line.trim()) else {
+        let Some((annotation, value)) = python_attr_assignment(pattern.as_deref(), line.trim()) else {
             continue;
         };
         mentioned = true;
@@ -72,12 +75,11 @@ fn in_any(spans: &[(usize, usize)], ln: usize) -> bool {
 /// The class-level and the `self.`/`cls.` patterns for `attr` (fork name-matcher.ts:28277-28278). The fork's
 /// `=(?!=)\s*(.+?)` has no look-ahead here: on trimmed text the value either follows whitespace (group 2) or opens
 /// with a character that is neither `=` nor whitespace (group 3).
-fn attr_patterns(attr: &str) -> (Option<Regex>, Option<Regex>) {
+fn attr_patterns(attr: &str) -> (Option<Arc<Regex>>, Option<Arc<Regex>>) {
     let a = ::regex::escape(attr);
-    let class_level = Regex::new(&format!(r"^{a}\s*(?::\s*([^=]+?))?\s*(?:=\s*(.+?))?\s*$")).ok();
-    let via_self = Regex::new(&format!(
+    let class_level = cached_regex(&format!(r"^{a}\s*(?::\s*([^=]+?))?\s*(?:=\s*(.+?))?\s*$"));
+    let via_self = cached_regex(&format!(
         r"(?-u:\b)(?:self|cls)\.{a}\s*(?::\s*([^=]+?))?\s*(?:=(?:\s+(.+?)|([^=\s].*?)))?\s*$"
-    ))
-    .ok();
+    ));
     (class_level, via_self)
 }

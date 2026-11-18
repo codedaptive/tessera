@@ -19,3 +19,20 @@ fn a_name_inside_a_generics_list_but_not_one_outside_it() {
     assert!(!is_rust_generic_param("Visitor", &r("Visitor"), cx));
     assert!(!is_rust_generic_param("value", &r("value"), cx));
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_generic_names_are_distinct_and_respect_unicode_word_boundaries_across_lines() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_disk_file("a.rs", "fn run<\n FooBar, éFoo: Bound, Alpha, Beta: Bound\n>() {}\n");
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        let r = uref("f", "Alpha", ReferenceKind::Edge(EdgeKind::References), "a.rs", Language::Rust, 3);
+        assert!(!is_rust_generic_param("Foo", &r, cx));
+        assert!(is_rust_generic_param("Alpha", &r, cx));
+        assert!(is_rust_generic_param("Beta", &r, cx));
+        assert!(!is_rust_generic_param("Gamma", &r, cx));
+    }
+}

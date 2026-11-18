@@ -114,3 +114,20 @@ fn an_inherent_methods_self_return_stays_self() {
     );
     assert_eq!(out.text, "Self");
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_unicode_word_continuation_does_not_create_an_extra_generic() {
+        let ctx = rust_project(&[("src/lib.rs", SRC)]);
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        let target = declared(&ctx, "src/lib.rs", "fresh");
+        let mut made = written("Té<T>");
+        made.generics = Some("T".into());
+        let out = rust_return_instance(made, &target, None, &receiver_named("Thing"), 0, &site(), cx);
+        assert_eq!(out.text, "Té<T>");
+        assert_eq!(out.opaque, ["T"]);
+    }
+}
