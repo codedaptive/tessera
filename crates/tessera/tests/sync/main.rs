@@ -44,6 +44,7 @@ mod index_discard_project_index;
 mod index_discovery_summary;
 mod index_measurement;
 mod index_open_hold_search;
+mod index_parallel_resolution;
 mod index_pipeline;
 mod index_read_index_build_facts;
 mod index_read_index_status_facts;
