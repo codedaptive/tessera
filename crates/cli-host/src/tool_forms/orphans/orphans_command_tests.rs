@@ -71,10 +71,13 @@ mod integration {
         assert_eq!((code, err.as_str()), (0, ""), "{out}");
         let lines: Vec<&str> = out.split('\n').collect();
         assert_eq!(lines[0], format!("orphans — C1...HEAD (merge base {})", short_c1(&p.path)));
-        for prefix in ["orphaned (", "orphaned unless the guess is right (", "excluded:", "added symbols:"] {
+        for prefix in ["orphaned unless the guess is right (", "excluded:", "added symbols:"] {
             assert!(lines.iter().any(|line| line.starts_with(prefix)), "{prefix}: {out}");
         }
-        assert!(out.contains("lonelyNew"), "{out}");
+        // lonelyNew is the one certain orphan: pinned under the exact "orphaned (1)" heading, not the guessed list.
+        let heading = lines.iter().position(|line| *line == "orphaned (1)").unwrap_or_else(|| panic!("{out}"));
+        let entry = lines[heading + 1];
+        assert!(entry.starts_with("  src/util.ts:") && entry.ends_with("  function  lonelyNew"), "{out}");
     }
 
     // Fork orphans-extension.test.ts:220-226.
