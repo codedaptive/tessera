@@ -13,8 +13,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use persistence_kit::{
-    BackendConfiguration, Column, EstateConfiguration, OrderClause, RowKey, SchemaDeclaration,
-    SqliteStorage, Storage, StoragePredicate, TypedValue,
+    BackendConfiguration, Column, EstateConfiguration, IsolationLevel, OrderClause, RowKey,
+    SchemaDeclaration, SqliteStorage, Storage, StoragePredicate, TypedValue,
 };
 use ::store::schema::store_schema;
 use ::store::schema::STORE_KIT_ID;
@@ -44,9 +44,9 @@ fn metadata(key: &str) -> BTreeMap<String, TypedValue> {
     ])
 }
 
-/// A store at `dir` with one node, closed, and a raw Kit writer holding an open transaction with one uncommitted
-/// metadata row on it.
-fn store_with_open_transaction(dir: &TempDir) -> SqliteStorage {
+/// A store at `dir` with one node, closed; then a raw Kit writer opens a transaction, writes one uncommitted metadata
+/// row on it, runs `held` while the transaction is open, and commits when `held` returns.
+fn with_open_transaction(dir: &TempDir, mut held: impl FnMut()) {
     let store = Store::open_writer(&dir.index()).expect("open the writer");
     let nodes = [node("n1", "kept", "a.rs", 1)];
     store
@@ -58,41 +58,52 @@ fn store_with_open_transaction(dir: &TempDir) -> SqliteStorage {
     store.close().expect("close");
     let writer = kit(&dir.index(), 5.0);
     writer.open(&store_schema()).expect("the writer's open");
-    let rows = writer.row_store();
-    rows.begin_transaction().expect("BEGIN IMMEDIATE");
-    rows.insert("project_metadata", metadata("uncommitted"))
-        .expect("an uncommitted write");
     writer
+        .transaction(IsolationLevel::Serializable, &mut |transaction| {
+            transaction
+                .row_store()
+                .insert("project_metadata", metadata("uncommitted"))
+                .expect("an uncommitted write");
+            held();
+            Ok(())
+        })
+        .expect("commit");
 }
 
 #[test]
 fn the_kits_open_waits_for_a_writers_lock_so_readers_must_skip_it() {
     let dir = TempDir::new("kit-open-writes");
-    let writer = store_with_open_transaction(&dir);
-    // A second connection's `open` needs the write lock (its migration-ledger UPDATE); with a short busy timeout it
-    // fails while the writer holds the transaction. If this starts passing, the Kit's open no longer writes, and the
-    // reader could call it (see Store::open_reader).
-    let second = kit(&dir.index(), 0.2);
-    assert!(
-        second.open(&store_schema()).is_err(),
-        "the Kit's open no longer waits for the writer's lock"
-    );
-    writer.row_store().commit_transaction().expect("commit");
+    let mut second = None;
+    with_open_transaction(&dir, || {
+        // A second connection's `open` needs the write lock (its migration-ledger UPDATE); with a short busy timeout
+        // it fails while the writer holds the transaction. If this starts passing, the Kit's open no longer writes,
+        // and the reader could call it (see Store::open_reader).
+        let connection = kit(&dir.index(), 0.2);
+        assert!(
+            connection.open(&store_schema()).is_err(),
+            "the Kit's open no longer waits for the writer's lock"
+        );
+        second = Some(connection);
+    });
+    let second = second.expect("the transaction block ran");
     assert!(second.open(&store_schema()).is_ok());
 }
 
 #[test]
 fn a_reader_reads_committed_rows_while_the_writer_holds_a_transaction() {
     let dir = TempDir::new("kit-reader-during-write");
-    let writer = store_with_open_transaction(&dir);
-    let reader = Store::open_reader(&dir.index()).expect("a reader opens during the write");
-    // Rows decode exactly without the schema the Kit's open would have given the connection.
-    assert_eq!(
-        reader.node_by_id("n1").expect("read"),
-        Some(node("n1", "kept", "a.rs", 1))
-    );
-    assert_eq!(reader.metadata("uncommitted").expect("read"), None);
-    writer.row_store().commit_transaction().expect("commit");
+    let mut reader = None;
+    with_open_transaction(&dir, || {
+        let opened = Store::open_reader(&dir.index()).expect("a reader opens during the write");
+        // Rows decode exactly without the schema the Kit's open would have given the connection.
+        assert_eq!(
+            opened.node_by_id("n1").expect("read"),
+            Some(node("n1", "kept", "a.rs", 1))
+        );
+        assert_eq!(opened.metadata("uncommitted").expect("read"), None);
+        reader = Some(opened);
+    });
+    let reader = reader.expect("the transaction block ran");
     assert_eq!(
         reader.metadata("uncommitted").expect("read"),
         Some("v".to_string())

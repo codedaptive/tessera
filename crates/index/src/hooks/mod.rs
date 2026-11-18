@@ -18,6 +18,7 @@ mod is_git_repo_vcs;
 mod is_shell_hook;
 mod is_sync_hook_installed_vcs;
 mod marker_block;
+mod marker_block_with;
 mod remove_git_sync_hook_vcs;
 mod remove_sync_hook_in;
 mod root_key;
@@ -58,6 +59,8 @@ mod is_effectively_empty_tests;
 mod is_shell_hook_tests;
 #[cfg(test)]
 mod marker_block_tests;
+#[cfg(test)]
+mod marker_block_with_tests;
 #[cfg(test)]
 mod root_key_tests;
 #[cfg(test)]

@@ -16,7 +16,9 @@
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
-use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
+use persistence_kit::{
+    BackendConfiguration, EstateConfiguration, IsolationLevel, RowKey, SqliteStorage, Storage,
+};
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::FileRecord;
@@ -413,21 +415,27 @@ fn measure_the_store_at_mootx01_scale() {
     let writer = kit(&dir.index(), 5.0);
     writer.open(&store_schema()).expect("writer open");
     writer
-        .row_store()
-        .begin_transaction()
-        .expect("hold the write lock");
+        .transaction(IsolationLevel::Serializable, &mut |_| {
+            measure_opens_during_a_write(&dir.index(), &id(total - 1));
+            Ok(())
+        })
+        .expect("release");
+}
+
+/// A reader's open and read, and a Kit connection's blocked `open`, timed while a writer holds a transaction.
+fn measure_opens_during_a_write(path: &std::path::Path, node_id: &str) {
     let started = Instant::now();
-    let reader = Store::open_reader(&dir.index()).expect("reader during a write");
+    let reader = Store::open_reader(path).expect("reader during a write");
     let reader_open = started.elapsed();
     reader
-        .node_by_id(&id(total - 1))
+        .node_by_id(node_id)
         .expect("a reader reads during the write");
     println!(
         "reader open, no Kit open (writer holds a transaction): {:.2} ms",
         reader_open.as_secs_f64() * 1e3
     );
     let started = Instant::now();
-    let blocked = kit(&dir.index(), 2.0).open(&store_schema());
+    let blocked = kit(path, 2.0).open(&store_schema());
     println!(
         "connection + Kit open (writer holds a transaction, busy timeout 2 s): {} after {:.2} s",
         if blocked.is_err() {
@@ -437,7 +445,6 @@ fn measure_the_store_at_mootx01_scale() {
         },
         started.elapsed().as_secs_f64()
     );
-    writer.row_store().commit_transaction().expect("release");
 }
 
 // slow: bulk measurement by design (the full 200,000-node write); ignored, run once on request.
@@ -476,11 +483,10 @@ fn measure_bumps(store: &Store, path: &std::path::Path) {
     });
     assert_eq!(store.revision().expect("revision"), before + BUMPS as u64);
     let raw = kit(path, 5.0);
-    let rows = raw.row_store();
     let (_, bare) = Spent::of(|| {
         for _ in 0..BUMPS {
-            rows.begin_transaction().expect("begin");
-            rows.commit_transaction().expect("commit");
+            raw.transaction(IsolationLevel::Serializable, &mut |_| Ok(()))
+                .expect("an empty transaction");
         }
     });
     println!(
