@@ -2,6 +2,7 @@
 
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::is_undeclared_type_name::is_undeclared_type_name;
+use super::js_built_ins::JS_BUILT_INS;
 use super::rust_shared_receiver_call::rust_shared_receiver_call;
 use super::ts_imported_type_file::ts_imported_type_file;
 use super::ts_outside_type_declaration::ts_outside_type_declaration;
@@ -17,14 +18,6 @@ use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
-
-/// The fork's `JS_BUILT_INS` (js-builtins.ts:2-8): runtime globals a receiver can be constructed from.
-const JS_BUILT_INS: [&str; 30] = [
-    "console", "window", "document", "global", "process", "Promise", "Array", "Object", "String", "Number",
-    "Boolean", "Date", "Math", "JSON", "RegExp", "Error", "Map", "Set", "WeakMap", "WeakSet", "setTimeout",
-    "setInterval", "clearTimeout", "clearInterval", "fetch", "require", "module", "exports", "__dirname",
-    "__filename",
-];
 
 /// The fork's `TS_PRIMITIVE_TYPES` (js-builtins.ts:70-73): types only an annotation writes.
 const TS_PRIMITIVE_TYPES: [&str; 12] = [
