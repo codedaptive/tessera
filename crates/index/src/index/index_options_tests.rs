@@ -31,6 +31,8 @@ fn cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity() {
         resolve: false,
         resolve_batch: 5,
         git: Some(&git),
+        parallel_resolve: false,
+        resolve_workers: Some(3),
     };
     let snapshot = IndexOptions {
         scan: Some(ScanConfig {
@@ -45,6 +47,8 @@ fn cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity() {
     assert_eq!(snapshot.indexed_at, Some(77));
     assert!(!snapshot.resolve);
     assert_eq!(snapshot.resolve_batch, 5);
+    assert!(!snapshot.parallel_resolve);
+    assert_eq!(snapshot.resolve_workers, Some(3));
     assert!(std::ptr::addr_eq(snapshot.git.unwrap(), options.git.unwrap()));
     assert!(options.scan.is_none(), "materializing a snapshot does not replace caller intent");
     let mut cloned = snapshot.clone();

@@ -3,7 +3,7 @@
 //! Index: the cold build of one repository root into the store, from the fork's `ExtractionOrchestrator.indexAll`
 //! (`src/extraction/index.ts`). Discovery and extraction are `::source_files`' and `::extract`'s, the writes `::store`'s, the
 //! resolution `::resolve`'s; this module runs them in order on a bounded pool of threads. The pieces the sync
-//! engine runs a re-extraction with are shared within this crate.
+//! engine runs a re-extraction with are shared within this crate; `test-support` also exports `DetectionContext`.
 
 mod append_frameworks;
 mod count_bundle;
@@ -37,6 +37,8 @@ mod kernel_error_entry;
 mod kernel_error_outcome;
 mod new_index_result;
 mod now_ms;
+mod parallel_resolve_for;
+mod parallel_resolve_from_env;
 mod parse_budget;
 mod parse_timeout_entry;
 mod pool_shape;
@@ -46,6 +48,7 @@ mod recorded_bundle;
 mod resolution_outcome;
 mod resolve_scoped_step;
 mod resolve_step;
+mod resolve_workers_from_env;
 mod result_outcome;
 mod run_extraction_pool;
 mod scan_index_paths;
@@ -70,16 +73,22 @@ pub use {
     unsupported_extension_count::UnsupportedExtensionCount, write_bundles::write_bundles,
 };
 pub(crate) use {
-    count_bundle::count_bundle, detect_framework_names::detect_framework_names, detection_context::DetectionContext,
-    elapsed_ms::elapsed_ms, extract_one_with::extract_one_with, flush_bundles::flush_bundles,
+    count_bundle::count_bundle, detect_framework_names::detect_framework_names, elapsed_ms::elapsed_ms,
+    extract_one_with::extract_one_with, flush_bundles::flush_bundles,
     frameworks_named::frameworks_named, pool_shape::pool_shape,
     index_repo_with::index_repo_with, index_state_value::index_state_value, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
+    parallel_resolve_for::parallel_resolve_for, parallel_resolve_from_env::parallel_resolve_from_env,
+    resolve_workers_from_env::resolve_workers_from_env,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
     stamp_index_state::stamp_index_state, stamp_indexed_frameworks::stamp_indexed_frameworks,
     synthesis_step::synthesis_step,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
     with_cancel_mirror::with_cancel_mirror, with_cancel_mirror_waiting::with_cancel_mirror_waiting,
 };
+#[cfg(not(feature = "test-support"))]
+pub(crate) use detection_context::DetectionContext;
+#[cfg(feature = "test-support")]
+pub use detection_context::DetectionContext;
 #[cfg(test)]
 mod index_test_support;
 #[cfg(test)]
@@ -112,6 +121,12 @@ mod new_index_result_tests;
 mod now_ms_tests;
 #[cfg(test)]
 mod pool_shape_tests;
+#[cfg(test)]
+mod parallel_resolve_for_tests;
+#[cfg(test)]
+mod parallel_resolve_from_env_tests;
+#[cfg(test)]
+mod resolve_workers_from_env_tests;
 #[cfg(test)]
 mod resolve_scoped_step_tests;
 #[cfg(test)]

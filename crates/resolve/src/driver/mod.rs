@@ -38,6 +38,8 @@ mod via_rust_path;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
+mod config_per_run_tests;
+#[cfg(test)]
 mod clear_caches_tests;
 #[cfg(test)]
 mod create_edges_tests;

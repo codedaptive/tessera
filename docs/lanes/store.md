@@ -12,7 +12,7 @@
 Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (with the measurement).
 
 ## Boundary
-- **Owns:** `crates/store/src/`, `crates/store/tests/store/`.
+- **Owns:** `crates/store/src/`, `crates/store/tests/store/`, `crates/store/tests/validation/`.
 - **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for every database access (R-12,
   R-13). No production code reaches SQLite beside the Kit; `rusqlite` is used by tests only (oracles and fixtures).
   Deleting a closed, discarded index's files (`remove_database_files`, `remove_directory`) is not Kit access (S-49).
@@ -469,7 +469,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   about 60 ms of CPU (table below), almost all of it the delete's `COMMIT`. `replace_file_rows` does both in one
   transaction (one `COMMIT`; see Measurements).
 
-## Measurements (`crates/store/tests/store/measurement.rs`)
+## Measurements (`crates/store/tests/validation/measurement.rs`)
 200,000 nodes, 600,000 edges, 4,000 files, release build, 2026-10-31. The machine was shared (load average about
 50), so wall time swung by up to 2x between runs; changes were judged by instructions retired, which load barely
 moves, with CPU time as a check.
@@ -523,7 +523,7 @@ Tried and not kept, because the numbers did not move:
 - One `source IN … OR target IN …` delete for a file's edges instead of two: 238.5 M instructions per delete
   against 239.3 M.
 
-`measure_the_search_terms_write` (`tests/store/search_terms_measurement.rs`, 200 files per batch, 2026-11-17, load 53
+`measure_the_search_terms_write` (`tests/validation/search_terms_measurement.rs`, 200 files per batch, 2026-11-17, load 53
 to 71): base 524.37 G instructions, 294,549 pages, `search_terms` 2,200,000 rows over table 61,734 / PK 54,389 / term
 index 28,924 / file index 22,054 pages; with the file index dropped 510.55 G, 272,495 pages. Tried and not kept:
 writing a batch's `search_terms` rows in (term, file_path, node_id) order, 590.22 G instructions, because it scatters
@@ -535,14 +535,14 @@ the PK's inserts.
 
 ## Validation
 - `make zone-test-one DIR=crates/store` (lib tests) and `make zone-test-one DIR=crates/store GROUP=integration`
-  (integration tests); `DIR=crates/store/tests` runs nothing in the default group.
-- The search_terms write alone: `make zone-test-one DIR=crates/store/tests/store GROUP=integration
-  CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1 measure_the_search_terms_write"` (about 3
-  minutes).
-- The measurement: `make zone-test-one DIR=crates/store/tests/store GROUP=integration` with
-  `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 10 minutes with the search_terms
-  write; one test at a time so the timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
-  one-file replace alone: `measure_the_one_file_replace`.
+  (integration tests); `DIR=crates/store/tests` runs nothing in the default group. `GROUP=validation` runs the
+  validation target (the measurements below; the target always builds release).
+- The search_terms write alone: `make zone-test-one DIR=crates/store/tests/validation
+  CARGO_TEST_ARGS="-- --ignored --nocapture --test-threads=1 measure_the_search_terms_write"` (about 3 minutes).
+- The measurement: `make zone-test-one DIR=crates/store/tests/validation` with
+  `CARGO_TEST_ARGS="-- --ignored --nocapture --test-threads=1"` (about 10 minutes with the search_terms write; one
+  test at a time so the timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about
+  1 minute); the one-file replace alone: `measure_the_one_file_replace`.
 - `make check`
 - `make zone-test-status`
 

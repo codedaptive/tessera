@@ -1,14 +1,15 @@
-//! Tests of `DetectionContext` as a `ResolutionContext`: the graph queries at the top level; the disk queries, which
-//! write real files, directories and symlinks under a temp root, in `mod integration`.
+//! Tests of `DetectionContext` as a `ResolutionContext`: the graph queries, which are pure, at the top level; the disk
+//! queries (existence, directories, symlinks) under a temp root in `mod integration`. The bounded read is a RIT in
+//! `crates/tessera/tests/sync/index_detection_context.rs`.
+
+use std::path::Path;
 
 use super::detection_context::DetectionContext;
 use ::resolve_base::context::ResolutionContext;
-use ::repo_state::git::temp_dir;
 
 #[test]
 fn graph_queries_are_empty() {
-    let root = temp_dir("detect-context-nodes");
-    let context = DetectionContext::new(&root, &[]);
+    let context = DetectionContext::new(Path::new("/nonexistent/detect-context-nodes"), &[]);
     assert!(context.get_nodes_in_file("a").is_empty());
     assert!(context.get_nodes_by_name("a").is_empty());
     assert!(context.get_nodes_by_qualified_name("a").is_empty());
@@ -20,20 +21,7 @@ fn graph_queries_are_empty() {
 mod integration {
     use super::*;
 
-    use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
-
-    #[test]
-    fn zit_reads_bounded_files_lossily_and_rejects_unreadable_and_escaping_paths() {
-        let root = temp_dir("detect-context-read");
-        std::fs::write(root.join("text"), b"a\xffb").unwrap();
-        std::fs::write(root.join("large"), vec![b'x'; MAX_SOURCE_FILE_SIZE_BYTES as usize + 1]).unwrap();
-        let context = DetectionContext::new(&root, &[]);
-        assert_eq!(context.read_file("text").as_deref(), Some("a\u{fffd}b"));
-        assert_eq!(context.read_file("large"), None);
-        assert_eq!(context.read_file("missing"), None);
-        assert_eq!(context.read_file("../x"), None);
-        assert_eq!(context.read_file(root.join("text").to_str().unwrap()), None);
-    }
+    use ::repo_state::git::temp_dir;
 
     #[cfg(unix)]
     #[test]

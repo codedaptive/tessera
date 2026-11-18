@@ -61,11 +61,26 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   file system; `store_context::StoreContext` implements the trait over the store's tables and the project root on disk,
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
-  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) is the one writer: per batch it writes the resolved edges (and the Swift
-  type-member edges), deletes the resolved reference rows and parks the failures in the store.
+  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) and
+  `resolve_store_references_parallel` are the one writer: per batch they write the resolved edges (and the Swift
+  type-member edges), delete the resolved reference rows and park the failures in the store, on the caller's thread
+  and in batch order, through `persist_resolved`.
+- Parallel: once its pool has started, `resolve_store_references_parallel` resolves each batch of 1,000 or more
+  references (resolver-pool.ts:47) on read-only workers, `store_driver::resolver_pool::ResolverPool` (crate-internal;
+  fork `resolver-pool.ts`/`resolver-worker.ts`): `ParallelResolve.workers` threads, 4 by default, or as many as asked
+  up to 16 (the fork's cap on an explicit `CODEGRAPH_RESOLVE_WORKERS`, resolver-pool.ts:176), each with its own
+  `Store::open_reader`, `StoreContext`, `JsImportResolver` and `ReferenceResolver`. The workers' chunk results are
+  merged in chunk order, and every write stays on the caller. `Store::open_reader` holds no read transaction between
+  calls, so a reader never pins the WAL and the pool has no reader recycling (fork resolver-pool.ts:387-422). How
+  many workers to ask for, with the fork's memory budget, is sync's (`crates/index/src/resolve_pool/`), passed in
+  `ParallelResolve.workers`. Two known differences from the fork change only how many threads do the work, never the
+  answers (S-187): a pool started part way through a run caps even a count the user gave by what the remaining work
+  is worth (`store_driver/parallel_run_persist_sequential.rs:40`; the fork honours an explicit count there,
+  resolver-pool.ts:176, and caps only its automatic size, :188), and `workers` 1 runs sequentially (the fork starts a
+  1-worker pool for an explicit 1, :176).
 - Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
-  rewrites the database during sync: a later feature with a store-side query trait), the resolver pool, worker, memory
-  budget, cooperative yield and LRU cache of the fork (dropped: Rust runs the resolver in-process).
+  rewrites the database during sync: a later feature with a store-side query trait), and the fork's cooperative yield
+  (progress is counted in references instead, `driver/resolve_all_with_progress.rs`).
 
 ## Public surface (`tessera::resolve`)
 
@@ -74,7 +89,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `context` | `trait ResolutionContext` (13 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust or Swift; every other language answers false; public so tool-suspects can call it, #8528; no caller outside resolve yet) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust or Swift; every other language answers false; public so tool-suspects can call it, #8528; no caller outside resolve yet) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -90,7 +105,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
-| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
+| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `resolve_store_references_parallel` (`store`, `root`, `options`, `batch_size`, `progress`: the same `StoreResolution` and store as `resolve_store_references_with_progress`; a gate miss or a pool failure runs sequentially inside it), `ParallelResolve` (`workers`, `chunk`, `min_refs`; `Default` 4 / 500 / 150,000; `workers` is capped at 16, and below 2 the run is sequential), `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
 | `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the six ported passes of `synth_passes` (`jsx`, `sveltekit` load, `interface`, `mybatis`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and their helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root`, `lexical_normalize` |
 
@@ -171,11 +186,13 @@ A Rust scoped-chain retry runs only after ordinary import and visible-name match
 invokes only `match_scoped_call_chain` and the language gate; ordinary qualified, exact and fuzzy answers gain no
 exemption. The outer Go target-kind, Swift type, generic-parameter and Rust scope gates still apply.
 
-Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo, ExactNameMemo, GoMemo)` and
+Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo, ExactNameMemo, GoMemo, JsImportResolver)` and
 `match_by_exact_name(reference, context, RustMemo, ExactNameMemo, GoMemo)` read the resolver's memos; `GoMemo` keeps
 each Go file's package clause and dot imports until `clear_caches`. `RustMemo` and `GoMemo` are public;
 `ReferenceResolver::clear_caches` clears the type-parameter, Swift, Rust, exact-name and Go memos (scope evidence,
-typed-reference marks and retained receiver chains among them) and each framework's caches.
+typed-reference marks and retained receiver chains among them) and each framework's caches, and replaces the name
+matcher's `JsImportResolver` with a fresh one, so the project configuration is read again. Typed JS calls read the
+project configuration once per resolver run through that resolver (fork index.ts:461, :485, :521-524, :3390-3397).
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
@@ -404,10 +421,17 @@ to both products, it brings its guards.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
-  `resolve_store_references_with_progress` reports the references tried so far in the run, cumulative over both phases
-  and strictly rising: from inside a batch at every 100th reference tried below the batch's end
+  `resolve_store_references_with_progress` reports the references tried so far in the run, cumulative over both
+  phases and strictly rising: from inside a batch at every 100th reference tried below the batch's end
   (`ReferenceResolver::resolve_all_with_progress`), and after each persisted batch;
-  `resolve_store_references_in_files_with_progress` does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
+  `resolve_store_references_in_files_with_progress` does the same for the pending references of a set of files only.
+  Both run their phases through `drive_phases`. `resolve_store_references_parallel` reports the same way; inside a
+  batch the pool resolves, it reports the run's count plus the batch's references the workers have resolved so far,
+  which each worker reports after every slice of at most 64 (`resolver_pool/resolve_chunk.rs`).
+  `store_driver/parallel_chunks` holds the pure halves of resolving a batch on several workers. `plan_chunks` cuts a
+  batch into contiguous chunks of at most `max` references that never split a run of references from one file (a
+  longer run is a chunk of its own). `merge_chunks` joins the chunk results in chunk order, keeping every resolved
+  edge ahead of every type-member edge, as `persist_resolved` writes them.
 - `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts). The Go pre-pass
   goMethodContains (:1506, wired :5557) runs first and its edges are staged into `StagedSynthesisGraph` (the fork's
   `SynthesisStage`, db/synthesis-stage.ts:20-41), so the passes after it read them; the view hides stored synthesized
@@ -458,10 +482,12 @@ to both products, it brings its guards.
   `regex`, `serde_json` (with `preserve_order`), `sha2`.
 - Consumers (the server's use is planned): the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
   `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's
-  `resolve_scoped_step` (`crates/index/src/index/resolve_scoped_step.rs`) makes both calls: with no file list
+  `resolve_scoped_step` (`crates/index/src/index/resolve_scoped_step.rs`) makes the calls: with no file list
   (`resolve_step.rs:31`, the cold build's resolution and a sync's sweep) it calls
-  `resolve_store_references_with_progress` (`resolve_scoped_step.rs:68`); with a sync's changed files (pass 1,
-  `run_sync.rs:122`) it calls `resolve_store_references_in_files_with_progress` (`resolve_scoped_step.rs:66`).
+  `resolve_store_references_parallel` when sync's `parallel_resolve_for` gives a pool size
+  (`resolve_scoped_step.rs:74`), else `resolve_store_references_with_progress` (`resolve_scoped_step.rs:93`); with a
+  sync's changed files (pass 1, `run_sync.rs:128`) it calls `resolve_store_references_in_files_with_progress`
+  (`resolve_scoped_step.rs:85`).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 

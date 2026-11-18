@@ -6,6 +6,7 @@ use super::match_reference;
 use crate::rust::RustMemo;
 use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::declared;
 use ::resolve_base::test_support::node;
@@ -44,6 +45,7 @@ fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f6
         &RustMemo::default(),
         &ExactNameMemo::default(),
         &GoMemo::default(),
+        &JsImportResolver::new(),
     )
     .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
@@ -94,7 +96,7 @@ fn rust_call(
         caller_file,
         EdgeKind::Calls.into(),
     );
-    match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+    match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
         .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
         .map(|n| (n.file_path, n.start_line))
 }

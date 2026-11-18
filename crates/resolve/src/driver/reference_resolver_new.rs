@@ -2,6 +2,7 @@
 
 use super::ReferenceResolver;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use crate::frameworks::FrameworkRegistry;
 use crate::name_match::ExactNameMemo;
 use super::go::GoMemo;
@@ -20,6 +21,7 @@ impl<'a> ReferenceResolver<'a> {
             rust: RustMemo::default(),
             exact: ExactNameMemo::default(),
             go: GoMemo::default(),
+            type_imports: JsImportResolver::new(),
             frameworks: FrameworkRegistry::default(),
             detected_frameworks: Vec::new(),
             frameworks_by_language: Default::default(),
