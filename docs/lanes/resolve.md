@@ -52,14 +52,26 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   file system; `store_context::StoreContext` implements the trait over the store's tables and the project root on disk,
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
-  `store_driver::resolve_store_references` (and its `_with_progress`, `_in_files_with_progress` and `_parallel` variants) is the one writer: per batch it writes the resolved edges (and the Swift
-  type-member edges), deletes the resolved reference rows and parks the failures in the store.
+  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) and
+  `resolve_store_references_parallel` are the one writer: per batch they write the resolved edges (and the Swift
+  type-member edges), delete the resolved reference rows and park the failures in the store, on the caller's thread
+  and in batch order, through `persist_resolved`.
+- Parallel: once its pool has started, `resolve_store_references_parallel` resolves each batch of 1,000 or more
+  references (resolver-pool.ts:47) on read-only workers, `store_driver::resolver_pool::ResolverPool` (crate-internal;
+  fork `resolver-pool.ts`/`resolver-worker.ts`): `ParallelResolve.workers` threads, 4 by default, or as many as asked
+  up to 16 (the fork's cap on an explicit `CODEGRAPH_RESOLVE_WORKERS`, resolver-pool.ts:176), each with its own
+  `Store::open_reader`, `StoreContext`, `JsImportResolver` and `ReferenceResolver`. The workers' chunk results are
+  merged in chunk order, and every write stays on the caller. `Store::open_reader` holds no read transaction between
+  calls, so a reader never pins the WAL and the pool has no reader recycling (fork resolver-pool.ts:387-422). How
+  many workers to ask for, with the fork's memory budget, is sync's (`crates/index/src/resolve_pool/`), passed in
+  `ParallelResolve.workers`. Two known differences from the fork change only how many threads do the work, never the
+  answers (S-187): a pool started part way through a run caps even a count the user gave by what the remaining work
+  is worth (`store_driver/parallel_run_persist_sequential.rs:40`; the fork honours an explicit count there,
+  resolver-pool.ts:176, and caps only its automatic size, :188), and `workers` 1 runs sequentially (the fork starts a
+  1-worker pool for an explicit 1, :176).
 - Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
   rewrites the database during sync: a later feature with a store-side query trait), and the fork's cooperative yield
-  (progress is counted in references instead, `driver/resolve_all_with_progress.rs`). The resolver pool is
-  `store_driver::resolver_pool` (crate-internal), run by `store_driver::resolve_store_references_parallel`; how many
-  workers it is asked for, with the fork's memory budget, is sync's (`crates/index/src/resolve_pool/`), passed in
-  `ParallelResolve.workers`.
+  (progress is counted in references instead, `driver/resolve_all_with_progress.rs`).
 
 ## Public surface (`tessera::resolve`)
 
@@ -84,7 +96,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
-| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
+| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `resolve_store_references_parallel` (`store`, `root`, `options`, `batch_size`, `progress`: the same `StoreResolution` and store as `resolve_store_references_with_progress`; a gate miss or a pool failure runs sequentially inside it), `ParallelResolve` (`workers`, `chunk`, `min_refs`; `Default` 4 / 500 / 150,000; `workers` is capped at 16, and below 2 the run is sequential), `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
 | `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the six ported passes of `synth_passes` (`jsx`, `sveltekit` load, `interface`, `mybatis`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and their helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root`, `lexical_normalize` |
 
@@ -389,8 +401,17 @@ to both products, it brings its guards.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
-  `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
-  does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
+  `resolve_store_references_with_progress` reports the references tried so far in the run, cumulative over both
+  phases and strictly rising: from inside a batch at every 100th reference tried below the batch's end
+  (`ReferenceResolver::resolve_all_with_progress`), and after each persisted batch;
+  `resolve_store_references_in_files_with_progress` does the same for the pending references of a set of files only.
+  Both run their phases through `drive_phases`. `resolve_store_references_parallel` reports the same way; inside a
+  batch the pool resolves, it reports the run's count plus the batch's references the workers have resolved so far,
+  which each worker reports after every slice of at most 64 (`resolver_pool/resolve_chunk.rs`).
+  `store_driver/parallel_chunks` holds the pure halves of resolving a batch on several workers. `plan_chunks` cuts a
+  batch into contiguous chunks of at most `max` references that never split a run of references from one file (a
+  longer run is a chunk of its own). `merge_chunks` joins the chunk results in chunk order, keeping every resolved
+  edge ahead of every type-member edge, as `persist_resolved` writes them.
 - `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); six passes are ported,
   in the fork's merge order (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges,
   svelteKitPageEdges and svelteKitLinkEdges (the three svelteKit passes are FO-17); the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
@@ -433,10 +454,12 @@ to both products, it brings its guards.
   `regex`, `serde_json` (with `preserve_order`), `sha2`.
 - Consumers (the server's use is planned): the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
   `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's
-  `resolve_scoped_step` (`crates/index/src/index/resolve_scoped_step.rs`) makes both calls: with no file list
+  `resolve_scoped_step` (`crates/index/src/index/resolve_scoped_step.rs`) makes the calls: with no file list
   (`resolve_step.rs:31`, the cold build's resolution and a sync's sweep) it calls
-  `resolve_store_references_with_progress` (`resolve_scoped_step.rs:68`); with a sync's changed files (pass 1,
-  `run_sync.rs:122`) it calls `resolve_store_references_in_files_with_progress` (`resolve_scoped_step.rs:66`).
+  `resolve_store_references_parallel` when sync's `parallel_resolve_for` gives a pool size
+  (`resolve_scoped_step.rs:74`), else `resolve_store_references_with_progress` (`resolve_scoped_step.rs:93`); with a
+  sync's changed files (pass 1, `run_sync.rs:128`) it calls `resolve_store_references_in_files_with_progress`
+  (`resolve_scoped_step.rs:85`).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
