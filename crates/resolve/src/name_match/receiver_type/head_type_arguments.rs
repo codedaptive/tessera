@@ -1,8 +1,7 @@
 //! `head_type_arguments`: the type arguments a class head gives one of its supertypes.
 
-use regex::Regex;
-
 use super::angle_arguments::angle_arguments;
+use crate::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
@@ -24,7 +23,7 @@ pub(crate) fn head_type_arguments(
         r"(?:[:,]|(?-u:\b)extends|(?-u:\b)implements)\s*(?:[A-Za-z0-9_.]+\.)?{}\s*<",
         regex::escape(sup)
     );
-    let Some(at) = Regex::new(&pattern).ok().and_then(|re| re.find(head)) else {
+    let Some(at) = cached_regex(&pattern).and_then(|re| re.find(head)) else {
         return Vec::new();
     };
     angle_arguments(&head[at.start()..])

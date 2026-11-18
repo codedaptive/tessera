@@ -1,15 +1,29 @@
 //! `bare_call_receiver`: what a call recorded by its bare name is written on (fork `name-matcher.ts:4325-4357`).
 
 use regex::Regex;
+use std::sync::LazyLock;
 
 use super::is_js_global_self::is_js_global_self;
 use super::is_plain_identifier;
 use super::written_receiver::WrittenReceiver;
+use crate::cached_regex::cached_regex;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
+
+/// A `this`/`super` member chain ending the head, after a character that cannot continue it.
+static THIS_CHAIN: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"(?:^|[^0-9A-Za-z_$.#])((?:this|super)(?:\s*\??\.\s*#?[0-9A-Za-z_$]+)+)$"));
+
+/// A head that ends in `this`, `self`, `super` or `Self` as a whole word.
+static ON_SELF: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"(?:^|[^0-9A-Za-z_$.])(?:this|self|super|Self)$"));
+
+/// A head that ends in a `super(…)` call.
+static SUPER_CALL: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"(?:^|[^0-9A-Za-z_$.])super\s*\([^()]*\)$"));
 
 /// The fork's `[\w$]`: JavaScript's `\w` is ASCII-only.
 fn is_word(c: char) -> bool {
@@ -64,7 +78,7 @@ fn last_forty(head: &str) -> &str {
 /// The members a `this.`/`super.` head names before the method (fork `:4354-4355`): `this?.a.#b` gives `["a", "#b"]`,
 /// with whitespace and `?` dropped; any other head gives none.
 fn this_links(head: &str) -> Option<Vec<String>> {
-    let chain = Regex::new(r"(?:^|[^0-9A-Za-z_$.#])((?:this|super)(?:\s*\??\.\s*#?[0-9A-Za-z_$]+)+)$").ok()?;
+    let chain = THIS_CHAIN.as_ref().ok()?;
     let Some(found) = chain.captures(head) else {
         return Some(Vec::new());
     };
@@ -86,11 +100,10 @@ pub(crate) fn bare_call_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext)
     if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_plain_identifier(&r.reference_name) {
         return None;
     }
-    let call = Regex::new(&format!(
+    let call = cached_regex(&format!(
         r"^{}\s*(?:<[^<>()]*>|\[(?:[^\[\]]|\[[^\[\]]*\])*\])?\s*[({{]",
         regex::escape(&r.reference_name)
-    ))
-    .ok()?;
+    ))?;
     let (text, at) = call_text(r, ctx, &call)?;
     let before = text[..at].trim_end();
     let before = before.strip_suffix('.')?;
@@ -99,8 +112,8 @@ pub(crate) fn bare_call_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext)
     if is_js_global_self(head, r, ctx) {
         return written("globalThis.self", Vec::new());
     }
-    let on_self = Regex::new(r"(?:^|[^0-9A-Za-z_$.])(?:this|self|super|Self)$").ok()?;
-    let super_call = Regex::new(r"(?:^|[^0-9A-Za-z_$.])super\s*\([^()]*\)$").ok()?;
+    let on_self = ON_SELF.as_ref().ok()?;
+    let super_call = SUPER_CALL.as_ref().ok()?;
     if on_self.is_match(head) || super_call.is_match(head) {
         return written("self", Vec::new());
     }
