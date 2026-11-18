@@ -5,6 +5,22 @@ use crate::search::corpus::corpus_test_support::kit_hits;
 use crate::search::corpus::corpus_test_support::node;
 
 #[test]
+fn zut_abort_clears_batch_without_handles() {
+    use super::batch_op::BatchOp;
+    use crate::search::corpus::search_meta::SearchMeta;
+    let mut writer = SearchWriter {
+        sidecar: "unused".into(), handles: None,
+        batch: Some(SearchMeta::default()), begin_meta: Some(SearchMeta::default()),
+        pending: vec![BatchOp::Remove { path: "a.ts".into() }],
+    };
+    writer.abort_batch();
+    assert!(writer.batch.is_none());
+    assert!(writer.begin_meta.is_none());
+    assert!(writer.pending.is_empty());
+    assert!(writer.handles.is_none());
+}
+
+#[test]
 fn an_aborted_batch_keeps_nothing_and_ends_the_batch() {
     let dir = TempDir::new("writer-abort");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();

@@ -29,7 +29,7 @@ pub struct IndexOptions<'a> {
     /// and the root, with a `JsImportResolver`); `false` leaves them pending, and the result says resolution did
     /// not run. A cold build runs callback synthesis only when resolution ran.
     pub resolve: bool,
-    /// Pending references read per resolution batch; 0 is 100.
+    /// Pending references read per resolution batch; 0 is `DEFAULT_RESOLVE_BATCH` (5,000).
     pub resolve_batch: usize,
     /// The version-control system HEAD and the dirty paths are read through (`begin_git_index_state`,
     /// `finish_git_index_state`); `None` records no git state.

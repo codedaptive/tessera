@@ -18,6 +18,8 @@ mod handle_orphans_tests;
 #[cfg(test)]
 mod orphans_definition_tests;
 #[cfg(test)]
+mod orphans_text_tests;
+#[cfg(test)]
 mod orphans_tool_call_tests;
 #[cfg(test)]
 mod read_orphans_args_tests;

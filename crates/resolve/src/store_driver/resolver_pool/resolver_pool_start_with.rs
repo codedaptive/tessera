@@ -17,9 +17,9 @@ impl<'scope> ResolverPool<'scope> {
     /// `None` below 2 workers, where the run stays sequential. A known difference: the fork's explicit count gives no
     /// pool only at 0 or below (resolver-pool.ts:175) and a 1-worker pool for 1 (:176). Otherwise spawns
     /// `min(workers, 16)` threads in `scope`, each running `body(worker number, its inbox, the shared outbox)` under
-    /// an `ExitGuard`, and blocks until each has answered once:
-    /// `Ready` from every one gives the pool; anything else (`OpenFailed`, or `Exited` from a body that ended first)
-    /// drops it, which closes the inboxes and joins every thread spawned, and gives `None`. The guard makes every
+    /// an `ExitGuard`, and reads their answers until the first that is not `Ready`: `Ready` from every one gives the
+    /// pool; the first other answer (`OpenFailed`, or `Exited` from a body that ended first) stops the wait and drops
+    /// the pool, which closes the inboxes and joins every thread spawned, and gives `None`. The guard makes every
     /// thread answer, so the wait needs no timeout.
     pub(crate) fn start_with<'env, B>(scope: &'scope Scope<'scope, 'env>, workers: usize, body: B) -> Option<Self>
     where

@@ -63,6 +63,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     the references stored pending in one transaction; returns the edges removed.
   - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
     transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
+  - `persist_resolve_batch(&[Edge], resolved_row_ids: &[i64], failed: &[UnresolvedReference]) -> ResolveBatchReport
+    { written: BatchReport, deleted: usize, parked: usize }`: one resolve batch in one writer transaction, in this
+    order: the edges written (as `write_batch` with edges only: duplicates kept, counted in `duplicate_edges`), the
+    `unresolved_refs` rows with those row ids deleted (as `delete_references_by_row_id`), the failed references
+    parked by row id under their tail (as `park_references`). The revision moves once. A failure in any step rolls
+    back all three, so unlike the three calls in sequence it never leaves the edges written without the rows
+    deleted; a re-run resolves those rows again. `write_batch`, `delete_references_by_row_id` and `park_references`
+    remain, each its own transaction.
   - `set_metadata(key, value, updated_at)`.
   - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
     `heal_segment_vocab_if_empty() -> bool` (S-162: the caller holds the index lock; `true` when the table has rows or
@@ -171,8 +179,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   rowid: `EdgeKey` (source, target, kind, line, col; `From<&Edge>`) and `ReferenceKey` (from_node_id,
   reference_name, reference_kind, line, col; `From<&UnresolvedReference>`). A reference key names every identical
   duplicate row together (the table has no unique constraint on those columns, S-120). The rowid forms
-  (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`) stay
-  inherent on `Store` only.
+  (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`,
+  `persist_resolve_batch`) stay inherent on `Store` only.
 - The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
   OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
   `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase` (`IndexRead + SegmentVocabReads`), sealed,
@@ -204,15 +212,15 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
   StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }}`, `StoreBatch`, `BatchReport`,
-  `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
-  source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
+  `ReplaceReport`, `ResolveBatchReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge,
+  source_file_path, source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
   `NameSubstringMatch { node: Node, score: f64 }`,
   `DominantFileResult { file_path: String, edge_count: usize, next_edge_count: usize }`.
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (5), and the overlay's
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (6), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
@@ -265,7 +273,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
   `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
-  `name_segment_vocab` table, `name_segment_vocab_table.rs`).
+  `name_segment_vocab` table, `name_segment_vocab_table.rs`; `search_terms_file_index_migration.rs`, 5 to 6, which
+  drops `idx_search_terms_file`).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -283,11 +292,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
-    `delete_references_by_row_id`,
+    `delete_references_by_row_id`, `persist_resolve_batch` (`resolve_batch_report.rs`),
     `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; the key-named twins `delete_edges_by_key`,
     `delete_references_by_key`, `park_references_by_key` and `replace_edges_by_key_with_references` (helpers
     `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
-    `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
+    `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share;
+    `persist_resolve_batch` runs `write_rows` too), `delete_reference_rows` and `park_reference_rows` (the bodies of
+    `delete_references_by_row_id` and `park_references`, which `persist_resolve_batch` runs too),
     `delete_edge_rows`, `insert_nodes` (with the search counts and segment vocabulary of each node), `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
     `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
@@ -302,7 +313,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped
     by `base/write_transaction`), `revision_key`, `content_revision_key`;
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
-    and deleted with its file (`delete_rows_of_file`) or a rewritten id; the writer open's one-time backfill
+    and deleted with its file (`delete_rows_of_file`: `search_lengths` by file path, `search_terms` by the file's node
+    ids) or a rewritten id; the writer open's one-time backfill
     (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
   - `segment_vocab/`: the `name_segment_vocab` rows, written with each segmentable node (`insert_name_segments`, from
     `insert_nodes`, with `name-segments`' `split_identifier_segments`; `is_segmentable_kind`); `clear_name_segment_vocab`,
@@ -355,8 +367,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:151).
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
-  `delete_references_by_row_id` / `delete_edges_by_id` / `delete_edges_by_key` / `delete_references_by_key` /
-  `park_references_by_key` / `replace_edges_by_key_with_references` /
+  `delete_references_by_row_id` / `persist_resolve_batch` / `delete_edges_by_id` / `delete_edges_by_key` /
+  `delete_references_by_key` / `park_references_by_key` / `replace_edges_by_key_with_references` /
   `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`, run through the Kit's `Storage::transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
@@ -511,15 +523,25 @@ Tried and not kept, because the numbers did not move:
 - One `source IN … OR target IN …` delete for a file's edges instead of two: 238.5 M instructions per delete
   against 239.3 M.
 
+`measure_the_search_terms_write` (`tests/store/search_terms_measurement.rs`, 200 files per batch, 2026-11-17, load 53
+to 71): base 524.37 G instructions, 294,549 pages, `search_terms` 2,200,000 rows over table 61,734 / PK 54,389 / term
+index 28,924 / file index 22,054 pages; with the file index dropped 510.55 G, 272,495 pages. Tried and not kept:
+writing a batch's `search_terms` rows in (term, file_path, node_id) order, 590.22 G instructions, because it scatters
+the PK's inserts.
+
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation
-- `make zone-test-one DIR=crates/store` (lib and integration tests)
-- `make zone-test-one DIR=crates/store/tests`; the measurement:
-  `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 7 minutes; one test at a time so the
-  timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
+- `make zone-test-one DIR=crates/store` (lib tests) and `make zone-test-one DIR=crates/store GROUP=integration`
+  (integration tests); `DIR=crates/store/tests` runs nothing in the default group.
+- The search_terms write alone: `make zone-test-one DIR=crates/store/tests/store GROUP=integration
+  CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1 measure_the_search_terms_write"` (about 3
+  minutes).
+- The measurement: `make zone-test-one DIR=crates/store/tests/store GROUP=integration` with
+  `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 10 minutes with the search_terms
+  write; one test at a time so the timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
   one-file replace alone: `measure_the_one_file_replace`.
 - `make check`
 - `make zone-test-status`
@@ -542,7 +564,10 @@ Tried and not kept, because the numbers did not move:
   refuses a version 3 file until a writer has opened it once. Version 5 (store-segment-vocab, S-162) adds the
   `name_segment_vocab` table (a normal table, same columns and key as the fork's: the Kit has no WITHOUT ROWID);
   a writer open adds it empty with no backfill (`heal_segment_vocab_if_empty` fills it), and a reader refuses a
-  version 4 file until a writer has opened it once. Not ported: the Go `contains` retag and
+  version 4 file until a writer has opened it once. Version 6 (store-search-terms-bulk) drops `idx_search_terms_file`:
+  its one reader was `delete_rows_of_file`, which now deletes a file's `search_terms` rows by its node ids through
+  the `(node_id, term)` key; rows are untouched, and a reader refuses a version 5 file until a writer has opened it
+  once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

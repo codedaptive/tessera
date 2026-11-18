@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use super::batch_op::BatchOp;
 use super::writer_handles::WriterHandles;
 use crate::search::corpus::search_meta::SearchMeta;
 
@@ -11,15 +12,23 @@ use crate::search::corpus::search_meta::SearchMeta;
 /// store's own commit: the store is the truth, and a reader that sees the sidecar one batch late only misses or
 /// over-offers ids, which ranking drops when the store does not return them.
 ///
-/// `begin`, the calls of its batch and `commit` run on one thread (PersistenceKit ties an open transaction to the
-/// thread that began it). A batch left open, because a call failed or the caller stopped, is rolled back by the next
-/// `begin`, `rebuild` or `discard`; a failed `replace_file` or `remove_file` rolls its batch back at once.
+/// A batch holds its `replace_file` and `remove_file` calls in memory; `commit` replays them, in call order, in one
+/// sidecar transaction, so the sidecar's write lock is taken at `commit` and its failures surface there. The delta
+/// tier's batch opens at `begin`. The sidecar's PersistenceKit transaction opens and ends inside `commit`, so the
+/// batch's calls need not share a thread. A batch left open, because the caller stopped, is rolled back by the next
+/// `begin`, `rebuild` or `discard`; a failed `commit` ends its batch.
 pub struct SearchWriter {
     /// The sidecar file (`search_sidecar_path`).
     pub(super) sidecar: PathBuf,
     /// The open connections; `None` after `discard` deleted this writer's own sidecar or a failed sidecar commit
     /// closed them, until the next call opens them again.
     pub(super) handles: Option<WriterHandles>,
-    /// The totals and generations of the open batch, written by `commit`; `None` outside a batch.
+    /// The totals and generations of the open batch, which `commit` counts the replayed calls into and writes;
+    /// `None` outside a batch.
     pub(super) batch: Option<SearchMeta>,
+    /// The meta `begin` read, untouched: `commit` refuses the batch when the sidecar no longer holds it
+    /// (`check_begin_meta`). `None` outside a batch.
+    pub(super) begin_meta: Option<SearchMeta>,
+    /// The batch's `replace_file` and `remove_file` calls, in call order, for `commit` to replay.
+    pub(super) pending: Vec<BatchOp>,
 }
