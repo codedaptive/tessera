@@ -11,8 +11,8 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
 
 1. the import strategy (what the file imports, re-export chains, default exports, static members), returning at once from 0.9;
 2. name matching (qualified name; for Swift a chained call and a member call through its receiver, for Rust the same
-   member call, for TypeScript, JavaScript, TSX, JSX and Python only the typed-receiver step of it, for Objective-C a dotted call's typed
-   receiver (a local, parameter, ivar or property) through `objc_receiver_call`, for the other languages
+   member call, for TypeScript, JavaScript, TSX, JSX and Python its typed-receiver step, then `match_class_method`,
+   then the receiver-name guesses (`receiver_name_guesses`), for Objective-C a dotted call's typed receiver (a local, parameter, ivar or property) through `objc_receiver_call`, for the other languages
    class-method; exact name; with a language gate). A Swift call written on another receiver never binds
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
@@ -89,7 +89,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `context` | `trait ResolutionContext` (13 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust or Swift; every other language answers false; public so tool-suspects can call it, #8528; no caller outside resolve yet) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -171,7 +171,9 @@ Rust shared method matching (`resolve-rust-shared`) is implemented and independe
 marker and resolving its method or a supertype’s at 0.85. Rust does not use Swift’s dotted-chain strategy.
 
 Shared receiver routing (`match_method_call`) is enabled for Swift and Rust; TypeScript, JavaScript, TSX, JSX and Python take
-only its typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`), the JS family after its
+their typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`), then `match_class_method`,
+then the receiver-name guesses `match_method_call` also ends with (`receiver_name_guesses`, fork :25106-25546), the JS
+family after its
 constructor-receiver step (`match_new_receiver_call`, fork `matchNewReceiverCall` :31199-31222: `new C().m` on the
 imported class at 0.9, else an ES5 prototype function at 0.8); Objective-C takes `objc_receiver_call` for a dotted call only
 (a local, parameter, ivar or property's class decides); fuzzy matching is enabled for Swift, Objective-C and Rust.
@@ -235,7 +237,8 @@ to both products, it brings its guards.
   alias's declared type keeps only class, protocol, struct, union, enum and type_alias candidates, its own header's
   first, and is resolved by exact name alone, fork name-matcher.ts:2738-2760, 14584, 14693, index.ts:1697-1698), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
-  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in its typed-receiver step only (the JS family first sends a
+  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in their typed-receiver step, then
+  `match_class_method`, then the receiver-name guesses (`receiver_name_guesses`; the JS family first sends a
   `new C().m` call to `match_new_receiver_call`, whose answer ends the receiver step), and for Objective-C a dotted call's typed
   receiver (`objc_receiver_call`); every other language
   keeps `match_class_method` until its feature ports its guards, except that a
@@ -253,11 +256,14 @@ to both products, it brings its guards.
   :24793-24817), a namespace member (`new pino.Logger()`) by its namespace binding; a type imported from a package the
   project's manifest declares, with no project `declare module` for it, has no edge (`tsOutsideTypeDeclaration`
   :30952), and from an undeclared package it takes the namesake's method (S-168, amended); otherwise
-  `match_class_method`, and a no-target still lets exact name run.
+  `match_class_method`, then the receiver-name guesses, which refuse a call the fork's driver drops as built-in
+  (`console.`, `Math.`, `JSON.`; `is_js_built_in_dropped_call`, index.ts:3764-3767), and a no-target still lets exact
+  name run.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
-  module-level collection. A dropped call keeps `match_class_method`. The fork's way back for it
+  module-level collection. A dropped call keeps `match_class_method` and takes no receiver-name guess. The fork's way
+  back for it
   (`matchPythonTypedLocalCall` :28892) and its project-module keep (index.ts:3698-3719) are not ported, so
   `backend.write` on a class a package re-exports has no edge, as in the fork (S-172, fork-bug row 12). Otherwise,
   in this order:
@@ -267,20 +273,23 @@ to both products, it brings its guards.
   fixture's class for a test parameter (`python/fixtures/`, :24639): its method at 0.9, or no edge for an undeclared
   class (:24896); (3) otherwise, a receiver the file binds only by importing an outside module has no receiver edge
   (:24648); (4) otherwise, a module-level instance of the file (`_svc = SceneService()`, :24653) gives the one method
-  its classes share at 0.9; (5) otherwise `match_class_method`. A no-target still lets exact name run. Not ported:
+  its classes share at 0.9; (5) otherwise `match_class_method`, then the receiver-name guesses. A no-target still lets
+  exact name run. Not ported:
   Python import mappings, so any production write to the global from another file makes its type unknown, and a
   global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
   fallback branch, :4933-4937, is used); and the fork's memos for the attribute-type readers, and its namespace import
   mappings (`:*` keys of `python_import_keys` stand in).
-  A Python dotted call whose receiver has a `.` of its own (`self.h.execute`) stays open for `match_class_method` when
-  the driver's built-in filter drops it (receiver's first segment, index.ts:1774-1777, :3780-3818). Otherwise
+  A Python dotted call whose receiver has a `.` of its own (`self.h.execute`) stays open for `match_class_method`, with
+  no receiver-name guess, when the driver's built-in filter drops it (receiver's first segment, index.ts:1774-1777,
+  :3780-3818). Otherwise
   `python/attr_call/match_python_attr_call` (fork `matchPythonAttrCall`, :28781-28822, branch :24985-25001) decides: a
   chain rooted at an outside or namespace-imported module has no edge; a chain deeper than `head.attr` stays open; the
   owner class is the innermost class holding the line for `self`/`cls`, the class a capitalized head names, or the
   class the head's local type names. The attribute's type (from the owner's body, its bases, or a factory's return)
   gives the method at 0.85, or 0.8 when inherited or found on the one subclass that has it; a built-in or outside type
   gives no edge; an unknown type, an attribute no class mentions, or a hierarchy with a base the reader cannot find
-  leaves the call to `match_class_method`. An edge read from other files carries them, sorted, as
+  leaves the call to `match_class_method`, then the receiver-name guesses. An edge read from other files carries them,
+  sorted, as
   `metadata.typeFrom`; nothing in Tessera reads it yet. A class a package `__init__.py` only re-exports is not found
   (fork-bug row 15).
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
@@ -306,15 +315,26 @@ to both products, it brings its guards.
     declare, no edge.
   - `method_call/` `match_new_receiver_call` (and `new_receiver_shape`, `new_receiver_class`, `es5_prototype_method`):
     a JS-family `new C().m`, fork :31160-31222; the Java/C# branch (:31204-31206) is not ported.
-    `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly): a typed
-    receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
+    `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly) and
+    `receiver_name_guesses`, the guess step it ends with and the JS family and Python take after
+    `match_class_method`: a typed receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
     family a type the file imports answers first from the class in the file its import resolves to,
-    `method_on_type/resolve_method_on_pinned_type`), a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
+    `method_on_type/resolve_method_on_pinned_type`); then in `receiver_name_guesses` no guess for a call the fork's
+    driver drops as built-in (Python's built-in filter; a JS-family or ArkTS name starting `console.`, `Math.` or
+    `JSON.`), a class receiver (0.85, or 0.8 for a method a supertype declares), for a JS-family call no edge when its
+    method is a JS runtime one (`JS_BUILTIN_METHODS`) on a receiver other than `this`/`super` or its receiver is a
+    namespace import or an outside package's binding (`is_imported_module_receiver`), a receiver written as an outside type (no edge, unless a same-family node of that name
     keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
     module, trait or type alias, `keeps_type_receiver_open`; C# and Java calls reach `match_class_method` instead,
     which has no such gate yet), a receiver named after a class (0.8), the one method of
     the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double, test-suite,
-    dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
+    dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers. The by-name guess's filters
+    (`method_name_candidates`, `method_name_strategy`, `receiver_word_guess`): a receiver the JS-family file imports
+    drops the calling file's methods; a Vue component's own methods (unless `this.m()` in its file) and, on a receiver
+    other than `this`/`super`, a React class component's lifecycle methods drop out; a JS file's own
+    `.prototype.m = function` (`js_file_assigns_member`) blocks the lone guess of another file's `m`; a Python attribute chain
+    (`self.a.b.go`) takes no lone guess and scores on its last segment, an owner counting only when one of its words
+    is that segment's head noun or its joined words are the whole segment.
   - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it
     (exact-name and function-ref matching apply it in every language, FO-1, except that a C or C++ function, method,
     type or local variable is always reachable, its nesting being an artifact);
@@ -557,7 +577,12 @@ and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first 
 ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
 the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
-`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above and the JS family's and Python's typed-receiver step. Not ported there: array and
+`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above and the JS family's and Python's typed-receiver step and receiver-name guesses.
+`isStdMethodName` is ported for Python too (the JS family has no list in the fork). The JS-family and Python
+`declaredSupertypes` readers are not ported, so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
+`capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for them. Fork-bug row 11 is
+pinned: Python's sqlite `conn.execute(…)`, its receiver untyped, takes the project's lone `execute` at 0.7, as in the
+fork (S-165 (2); the correct answer, no edge, is an ignored test until after parity). Not ported in the JS family's typed-receiver step: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
 the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30718));
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
