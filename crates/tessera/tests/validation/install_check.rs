@@ -1,8 +1,7 @@
 //! The machine server's install check, end to end on the shipped binary (rule 11: a run of the built binary is
 //! validation): a copy of the binary serves with `CODEGRAPH_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed
 //! or replaced, and the server must notice, say why on stderr, exit 0 and remove its lock and socket. Each waits up to
-//! 4 s of wall clock for the server, so it moved here from tests/cli (server-cli-install hand-back: it failed once at
-//! load 91).
+//! 4 s of wall clock for the server.
 
 use std::io::Read;
 use std::path::PathBuf;

@@ -4,7 +4,7 @@ use ::cli_host::{install_command, uninstall_command, InstallEnv};
 use std::io::IsTerminal;
 
 /// Runs `install_command` for `install`, else `uninstall_command`, with the environment, executable, working
-/// directory and terminal `InstallEnv::from_process` reads. An environment it cannot read is `error: <message>` on
+/// directory and terminal that `InstallEnv::from_process` is given. An environment it cannot read is `error: <message>` on
 /// stderr and exit 1, before anything is placed or removed.
 pub(crate) fn run_install(command: &str, args: &[String]) -> i32 {
     let env = match InstallEnv::from_process(

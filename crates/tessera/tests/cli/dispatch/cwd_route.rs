@@ -26,7 +26,7 @@ fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
 #[test]
 fn rit_every_version_spelling_prints_the_version_and_build_commit() {
     // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V; Tessera adds the build
-    // commit, `<version> (<commit>)` (server-cli-install).
+    // commit, `<version> (<commit>)`.
     for spelling in ["version", "-v", "-version", "--version", "-V"] {
         let (code, out, err) = routed(spelling, &[]);
         assert_version_line(&out, spelling);
