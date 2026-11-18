@@ -9,7 +9,7 @@ use ::tree_sitter::Node;
 /// Any other reporting apply emits its call (`emit_apply_call`). Every named child is walked either way.
 pub(crate) fn handle_apply_expression(node: Node, ctx: &mut ExtractorContext) {
     let is_direct_import = matches!(
-        direct_callee_name(node, ctx.source).as_deref(),
+        direct_callee_name(node, &ctx.walk_source()).as_deref(),
         Some("import" | "builtins.import")
     );
     let is_callee_of_parent = node
@@ -21,7 +21,7 @@ pub(crate) fn handle_apply_expression(node: Node, ctx: &mut ExtractorContext) {
         let argument = node
             .child_by_field_name("argument")
             .or_else(|| node.named_child(1));
-        if let Some(path) = argument.and_then(|arg| static_import_path(arg, ctx.source)) {
+        if let Some(path) = argument.and_then(|arg| static_import_path(arg, &ctx.walk_source())) {
             emit_file_import(ctx, &path, node);
         }
     } else if !is_callee_of_parent {

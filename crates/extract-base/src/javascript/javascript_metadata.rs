@@ -9,7 +9,7 @@ use crate::tree_sitter::WalkSource;
 
 impl MetadataHooks for JavaScriptExtractor {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        node.child_by_field_name("parameters").map(|params| source[params.byte_range()].to_string())
+        node.child_by_field_name("parameters").map(|params| source.node_text(params).to_string())
     }
     fn is_exported(&self, node: Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(has_export_ancestor(node))

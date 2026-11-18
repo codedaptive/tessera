@@ -11,13 +11,13 @@ pub(crate) fn handle_struct_or_enum(node: Node, ctx: &mut ExtractorContext) {
     let Some(name) = node.child_by_field_name("name") else {
         return;
     };
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let kind = if node.kind() == "struct_declaration" {
         NodeKind::Struct
     } else {
         NodeKind::Enum
     };
-    let Some(index) = ctx.create_node(kind, &source[name.byte_range()], node, NodeExtra::default()) else {
+    let Some(index) = ctx.create_node(kind, source.node_text(name), node, NodeExtra::default()) else {
         return;
     };
     ctx.push_scope(ctx.result.nodes[index].id.clone());

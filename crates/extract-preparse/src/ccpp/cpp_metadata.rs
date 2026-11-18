@@ -20,7 +20,7 @@ impl MetadataHooks for CppExtractor {
         }
         let parameters = node.child_by_field_name("declarator")?.child_by_field_name("parameters")?;
         let terminator = if node.kind() == "declaration" { ";" } else { "" };
-        Some(format!("{}{terminator}", &source[parameters.byte_range()]))
+        Some(format!("{}{terminator}", source.node_text(parameters)))
     }
     /// The first access specifier among the parent's children that names an access decides, wherever the node
     /// stands among them, as the fork reads it.
@@ -28,7 +28,7 @@ impl MetadataHooks for CppExtractor {
         let parent = node.parent()?;
         let mut cursor = parent.walk();
         let found = parent.children(&mut cursor).filter(|c| c.kind() == "access_specifier").find_map(|specifier| {
-            let text = &source[specifier.byte_range()];
+            let text = source.node_text(specifier);
             [("public", Visibility::Public), ("private", Visibility::Private), ("protected", Visibility::Protected)]
                 .into_iter()
                 .find_map(|(word, visibility)| text.contains(word).then_some(visibility))

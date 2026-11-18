@@ -9,7 +9,7 @@ use ::tree_sitter::Node;
 /// Creates an import named `import_path` at `anchor` (signature: its trimmed text, the first 100 UTF-16 units), and
 /// when it was created, an `imports` reference to `import_path` from the current scope at `anchor`'s start.
 pub(crate) fn emit_file_import(ctx: &mut ExtractorContext, import_path: &str, anchor: Node) {
-    let signature = utf16_prefix_lossy(&js_trimmed(&ctx.source[anchor.byte_range()]), 100);
+    let signature = utf16_prefix_lossy(&js_trimmed(ctx.walk_source().node_text(anchor)), 100);
     let created = ctx.create_node(
         NodeKind::Import,
         import_path,

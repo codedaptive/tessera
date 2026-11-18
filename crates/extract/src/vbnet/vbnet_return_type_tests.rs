@@ -1,11 +1,12 @@
 use super::test_support::{first_of_kind, with_tree};
 use super::vbnet_return_type;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The return type of the one method `declaration` declares.
 fn return_of(declaration: &str) -> Option<String> {
     let source = format!("Class C\n    {declaration}\n    End Function\nEnd Class\n");
     let mut out = None;
-    with_tree(&source, |root| out = vbnet_return_type(first_of_kind(root, "method_declaration"), &source));
+    with_tree(&source, |root| out = vbnet_return_type(first_of_kind(root, "method_declaration"), &WalkSource::utf8(&source)));
     out
 }
 
@@ -26,5 +27,5 @@ fn zut_predefined_and_array_types_have_none() {
 #[test]
 fn zut_a_sub_has_none() {
     let source = "Class C\n    Sub Go()\n    End Sub\nEnd Class\n";
-    with_tree(source, |root| assert_eq!(vbnet_return_type(first_of_kind(root, "method_declaration"), source), None));
+    with_tree(source, |root| assert_eq!(vbnet_return_type(first_of_kind(root, "method_declaration"), &WalkSource::utf8(source)), None));
 }

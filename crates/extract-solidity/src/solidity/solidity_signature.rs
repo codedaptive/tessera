@@ -3,8 +3,9 @@
 //! mutability and return type, each when present, space-joined.
 
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(crate) fn solidity_signature(node: Node, source: &str) -> String {
+pub(crate) fn solidity_signature(node: Node, source: &WalkSource<'_>) -> String {
     let mut params = Vec::new();
     let (mut returns, mut visibility, mut mutability) = (None, None, None);
     for i in 0..node.named_child_count() {
@@ -15,7 +16,7 @@ pub(crate) fn solidity_signature(node: Node, source: &str) -> String {
             .ok()
             .and_then(|i| node.field_name_for_named_child(i));
         match child.kind() {
-            "parameter" if field != Some("return_type") => params.push(&source[child.byte_range()]),
+            "parameter" if field != Some("return_type") => params.push(source.node_text(child)),
             kind if kind == "return_type_definition" || field == Some("return_type") => returns = Some(child),
             "visibility" => visibility = Some(child),
             "state_mutability" => mutability = Some(child),
@@ -27,7 +28,7 @@ pub(crate) fn solidity_signature(node: Node, source: &str) -> String {
         [visibility, mutability, returns]
             .into_iter()
             .flatten()
-            .map(|part| source[part.byte_range()].to_string()),
+            .map(|part| source.node_text(part).to_string()),
     );
     parts.join(" ")
 }

@@ -15,25 +15,25 @@ use ::tree_sitter::Node;
 /// becomes its kind's node, and its initializers and own-line accessors are walked attributed to it, so a
 /// callback field's lambda gives its calls to the field. False only for an empty name.
 pub(super) fn visit_kotlin_property(node: Node, ctx: &mut ExtractorContext) -> bool {
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let Some(name_node) = kotlin_property_name(node) else {
         walk_at_enclosing_scope(node, ctx);
         return true;
     };
-    let name = &source[name_node.byte_range()];
+    let name = source.node_text(name_node);
     if name.is_empty() {
         return false;
     }
-    let Some(kind) = kotlin_property_kind(node, source) else {
+    let Some(kind) = kotlin_property_kind(node, &source) else {
         walk_at_enclosing_scope(node, ctx);
         return true;
     };
-    let keyword = if kotlin_binding_is_val(node, source) { "val" } else { "var" };
+    let keyword = if kotlin_binding_is_val(node, &source) { "val" } else { "var" };
     // The fork reads a `type` field, which tree-sitter-kotlin does not define (kotlin.ts:314-317).
     let signature = node
         .child_by_field_name("type")
-        .map(|ty| format!("{keyword} {name}: {}", &source[ty.byte_range()]));
-    let extra = NodeExtra { signature, visibility: Some(kotlin_visibility(node, source)), ..NodeExtra::default() };
+        .map(|ty| format!("{keyword} {name}: {}", source.node_text(ty)));
+    let extra = NodeExtra { signature, visibility: Some(kotlin_visibility(node, &source)), ..NodeExtra::default() };
     if let Some(index) = ctx.create_node(kind, name, node, extra) {
         let id = ctx.result.nodes[index].id.clone();
         ctx.push_scope(id.clone());

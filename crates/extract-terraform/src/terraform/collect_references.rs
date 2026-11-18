@@ -2,11 +2,12 @@
 
 use super::emit_ref_from_variable_expr;
 use ::std::collections::VecDeque;
+use ::extract_base::tree_sitter::WalkSource;
 use ::tree_sitter::Node;
 
 /// Each address with the `variable_expr` it was read from, which positions its reference. The scan goes on below
 /// a `variable_expr` too, so function arguments and nested expressions are all reached.
-pub(crate) fn collect_references<'tree>(expr: Node<'tree>, source: &str) -> Vec<(Node<'tree>, String)> {
+pub(crate) fn collect_references<'tree>(expr: Node<'tree>, source: &WalkSource<'_>) -> Vec<(Node<'tree>, String)> {
     let mut found = Vec::new();
     let mut queue = VecDeque::from([expr]);
     while let Some(node) = queue.pop_front() {

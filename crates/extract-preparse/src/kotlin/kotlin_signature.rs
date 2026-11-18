@@ -2,9 +2,10 @@
 //! then the first type node after them before the body or `where` clause, found positionally.
 
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// None when the declaration has no `function_value_parameters`.
-pub(super) fn kotlin_signature(node: Node, source: &str) -> Option<String> {
+pub(super) fn kotlin_signature(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let mut params = None;
     let mut return_type = None;
     for child in node.named_children(&mut node.walk()) {
@@ -24,9 +25,9 @@ pub(super) fn kotlin_signature(node: Node, source: &str) -> Option<String> {
             _ => {}
         }
     }
-    let params = &source[params?.byte_range()];
+    let params = source.node_text(params?);
     Some(match return_type {
-        Some(ty) => format!("{params}: {}", &source[ty.byte_range()]),
+        Some(ty) => format!("{params}: {}", source.node_text(ty)),
         None => params.to_string(),
     })
 }

@@ -1,8 +1,9 @@
 use super::provider_selection_from_expr;
 use super::test_support::*;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn selection(source: &str) -> Option<String> {
-    with_first(source, "expression", |expr| provider_selection_from_expr(expr, source))
+    with_first(source, "expression", |expr| provider_selection_from_expr(expr, &WalkSource::utf8(source)))
 }
 
 #[test]

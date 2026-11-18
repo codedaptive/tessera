@@ -2,6 +2,7 @@
 
 use super::cf_include_call_template;
 use super::test_support::with_first;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_cf_include_call_template_reads_named_then_positional_templates() {
@@ -13,7 +14,7 @@ fn zut_cf_include_call_template_reads_named_then_positional_templates() {
         ("cfinclude(\"#v#\");", None),
         ("cfinclude();", None),
     ] {
-        let got = with_first(source, "call_expression", cf_include_call_template);
+        let got = with_first(source, "call_expression", |n, s| cf_include_call_template(n, &WalkSource::utf8(s)));
         assert_eq!(got.as_deref(), expected, "{source}");
     }
 }

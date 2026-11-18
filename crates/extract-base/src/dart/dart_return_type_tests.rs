@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/dart.ts:395-415: the declared return type's bare name, or a constructor's class.
 use super::dart_return_type::dart_return_type;
 use super::parse_dart::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn return_type_of(source: &str, kind: &str) -> Option<String> {
     let tree = parse(source);
-    dart_return_type(first_of_kind(tree.root_node(), kind), source)
+    dart_return_type(first_of_kind(tree.root_node(), kind), &WalkSource::utf8(source))
 }
 
 #[test]

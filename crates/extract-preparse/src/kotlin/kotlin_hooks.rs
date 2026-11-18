@@ -28,11 +28,11 @@ impl LanguageHooks for KotlinExtractor {
         match node.kind() {
             "property_declaration" => visit_kotlin_property(node, ctx),
             "getter" | "setter" => {
-                kotlin_accessor_owner(node).is_some_and(|owner| kotlin_property_kind(owner, ctx.source).is_some())
+                kotlin_accessor_owner(node).is_some_and(|owner| kotlin_property_kind(owner, &ctx.walk_source()).is_some())
             }
             "lambda_literal" => node
                 .prev_sibling()
-                .is_some_and(|prev| prev.kind() == "ERROR" && is_fun_interface_node(prev, ctx.source)),
+                .is_some_and(|prev| prev.kind() == "ERROR" && is_fun_interface_node(prev, &ctx.walk_source())),
             "ERROR" | "function_declaration" => visit_kotlin_fun_interface(node, ctx),
             _ => false,
         }
@@ -60,14 +60,14 @@ impl LanguageHooks for KotlinExtractor {
             return ImportHookOutcome::Declined;
         };
         ImportHookOutcome::Handled(ImportInfo {
-            module_name: source[identifier.byte_range()].to_string(),
-            signature: source[node.byte_range()].trim_matches(is_js_whitespace).to_string(),
+            module_name: source.node_text(identifier).to_string(),
+            signature: source.node_text(node).trim_matches(is_js_whitespace).to_string(),
             handled_refs: false,
         })
     }
     /// The dotted `identifier` of a `package_header` (kotlin.ts:572-576).
     fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let id = node.named_children(&mut node.walk()).find(|c| c.kind() == "identifier")?;
-        Some(source[id.byte_range()].trim_matches(is_js_whitespace).to_string())
+        Some(source.node_text(id).trim_matches(is_js_whitespace).to_string())
     }
 }

@@ -1,9 +1,10 @@
 use super::static_import_path;
 use super::test_support::with_first;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn argument_path(source: &str) -> Option<String> {
     with_first(source, "apply_expression", |node| {
-        static_import_path(node.child_by_field_name("argument").unwrap(), source)
+        static_import_path(node.child_by_field_name("argument").unwrap(), &WalkSource::utf8(source))
     })
 }
 

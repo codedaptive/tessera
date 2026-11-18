@@ -13,10 +13,10 @@ pub(crate) fn handle_type_alias(node: Node, ctx: &mut ExtractorContext) {
     if let Some(name) = name {
         ctx.create_node(
             NodeKind::TypeAlias,
-            &atom_text(name, ctx.source),
+            &atom_text(name, &ctx.walk_source()),
             node,
             NodeExtra {
-                signature: Some(collapsed_text(&ctx.source[node.byte_range()], 200)),
+                signature: Some(collapsed_text(ctx.walk_source().node_text(node), 200)),
                 ..NodeExtra::default()
             },
         );

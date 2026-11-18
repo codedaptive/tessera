@@ -31,8 +31,8 @@ impl LanguageHooks for SolidityExtractor {
             }
             // An enum value is a bare identifier with no `name` field: it is named by its own text.
             "enum_value" => {
-                let source = ctx.source;
-                ctx.create_node(NodeKind::EnumMember, &source[node.byte_range()], node, NodeExtra::default());
+                let source = ctx.walk_source();
+                ctx.create_node(NodeKind::EnumMember, source.node_text(node), node, NodeExtra::default());
                 true
             }
             "event_definition" | "error_declaration" => {

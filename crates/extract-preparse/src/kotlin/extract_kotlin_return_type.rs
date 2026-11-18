@@ -4,12 +4,13 @@
 
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// Types no chained call can be made on.
 const NON_CLASS_RETURN: [&str; 2] = ["Unit", "Nothing"];
 
 /// None for an inferred return, a body or `where` clause reached first, a lambda type, `Unit` or `Nothing`.
-pub(super) fn extract_kotlin_return_type(node: Node, source: &str) -> Option<String> {
+pub(super) fn extract_kotlin_return_type(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let mut seen_params = false;
     for child in node.named_children(&mut node.walk()) {
         match child.kind() {
@@ -23,14 +24,14 @@ pub(super) fn extract_kotlin_return_type(node: Node, source: &str) -> Option<Str
     None
 }
 
-fn class_name(ty: Node, source: &str) -> Option<String> {
+fn class_name(ty: Node, source: &WalkSource<'_>) -> Option<String> {
     let user_type = if ty.kind() == "nullable_type" {
         first_named(ty, "user_type").unwrap_or(ty)
     } else {
         ty
     };
     let id = first_named(user_type, "type_identifier").unwrap_or(user_type);
-    let name = source[id.byte_range()].trim_matches(is_js_whitespace);
+    let name = source.node_text(id).trim_matches(is_js_whitespace);
     let mut chars = name.chars();
     let identifier = chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_');

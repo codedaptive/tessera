@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/dart.ts:667-688: return type, a space, then the parameter list, as written.
 use super::dart_signature::dart_signature;
 use super::parse_dart::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn signature_of(source: &str, kind: &str) -> Option<String> {
     let tree = parse(source);
-    dart_signature(first_of_kind(tree.root_node(), kind), source)
+    dart_signature(first_of_kind(tree.root_node(), kind), &WalkSource::utf8(source))
 }
 
 #[test]

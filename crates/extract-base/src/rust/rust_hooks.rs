@@ -24,19 +24,19 @@ impl LanguageHooks for RustExtractor {
         };
         ImportHookOutcome::Handled(ImportInfo {
             module_name: root_module(argument, source),
-            signature: source[node.byte_range()].trim().to_string(),
+            signature: source.node_text(node).trim().to_string(),
             handled_refs: false,
         })
     }
 }
 
-fn root_module(mut node: Node, source: &str) -> String {
+fn root_module(mut node: Node, source: &WalkSource<'_>) -> String {
     loop {
         let Some(first) = node.named_child(0) else {
-            return source[node.byte_range()].to_string();
+            return source.node_text(node).to_string();
         };
         if first.kind() != "scoped_identifier" {
-            return source[first.byte_range()].to_string();
+            return source.node_text(first).to_string();
         }
         node = first;
     }

@@ -22,7 +22,7 @@ impl MetadataHooks for DartExtractor {
         } else {
             node.child_by_field_name("name")
         };
-        let private = name.is_some_and(|n| source[n.byte_range()].starts_with('_'));
+        let private = name.is_some_and(|n| source.node_text(n).starts_with('_'));
         Some(if private { Visibility::Private } else { Visibility::Public })
     }
     /// `async` is on the `function_body` after the signature, not on the signature.

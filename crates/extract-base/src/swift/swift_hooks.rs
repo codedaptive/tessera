@@ -28,7 +28,7 @@ impl LanguageHooks for SwiftExtractor {
         if ids.len() <= 1 {
             return None;
         }
-        ids.last().map(|last| source[last.byte_range()].to_string())
+        ids.last().map(|last| source.node_text(*last).to_string())
     }
     fn classify_class(&self, node: Node) -> NodeKind {
         for child in node.children(&mut node.walk()) {
@@ -52,8 +52,8 @@ impl LanguageHooks for SwiftExtractor {
             return ImportHookOutcome::Declined;
         };
         ImportHookOutcome::Handled(ImportInfo {
-            module_name: source[identifier.byte_range()].to_string(),
-            signature: source[node.byte_range()].trim_matches(is_js_whitespace).to_string(),
+            module_name: source.node_text(identifier).to_string(),
+            signature: source.node_text(node).trim_matches(is_js_whitespace).to_string(),
             handled_refs: false,
         })
     }

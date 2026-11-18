@@ -11,11 +11,11 @@ pub(super) fn visit_class_implementation(node: Node, ctx: &mut ExtractorContext)
     if node.kind() != "class_implementation" {
         return false;
     }
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let Some(name) = node.named_children(&mut node.walk()).find(|c| c.kind() == "identifier") else {
         return true;
     };
-    let Some(class_id) = class_id(node, &source[name.byte_range()], ctx) else {
+    let Some(class_id) = class_id(node, source.node_text(name), ctx) else {
         return true;
     };
     ctx.push_scope(class_id);

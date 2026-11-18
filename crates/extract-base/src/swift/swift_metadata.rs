@@ -10,16 +10,16 @@ use crate::tree_sitter::WalkSource;
 impl MetadataHooks for SwiftExtractor {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let params = node.child_by_field_name("parameter")?;
-        let mut signature = source[params.byte_range()].to_string();
+        let mut signature = source.node_text(params).to_string();
         if let Some(result) = node.child_by_field_name("return_type") {
             signature.push_str(" -> ");
-            signature.push_str(&source[result.byte_range()]);
+            signature.push_str(source.node_text(result));
         }
         Some(signature)
     }
     fn visibility_in(&self, node: Node, source: &WalkSource<'_>) -> Option<Visibility> {
         for child in node.children(&mut node.walk()).filter(|c| c.kind() == "modifiers") {
-            let text = &source[child.byte_range()];
+            let text = source.node_text(child);
             if text.contains("public") {
                 return Some(Visibility::Public);
             }
@@ -38,13 +38,13 @@ impl MetadataHooks for SwiftExtractor {
     fn is_static_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
         Some(node.children(&mut node.walk()).any(|child| {
             child.kind() == "modifiers"
-                && (source[child.byte_range()].contains("static")
-                    || source[child.byte_range()].contains("class"))
+                && (source.node_text(child).contains("static")
+                    || source.node_text(child).contains("class"))
         }))
     }
     fn is_async_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
         Some(node.children(&mut node.walk()).any(|child| {
-            child.kind() == "modifiers" && source[child.byte_range()].contains("async")
+            child.kind() == "modifiers" && source.node_text(child).contains("async")
         }))
     }
     fn return_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {

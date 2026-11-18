@@ -12,7 +12,7 @@ use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for ErlangExtractor {
     fn begin_file(&self, root: Node, ctx: &mut ExtractorContext) {
-        *self.state.borrow_mut() = read_module_facts(root, ctx.source, ctx.file_path);
+        *self.state.borrow_mut() = read_module_facts(root, &ctx.walk_source(), ctx.file_path);
     }
     fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         node.child_by_field_name("name")
@@ -61,7 +61,7 @@ impl LanguageHooks for ErlangExtractor {
                     && (ctx.file_path.to_lowercase().ends_with(".app")
                         || ctx.file_path.to_lowercase().ends_with(".app.src"))
                     && node.named_child(0).is_some_and(|n| {
-                        n.kind() == "atom" && atom_text(n, ctx.source) == "application"
+                        n.kind() == "atom" && atom_text(n, &ctx.walk_source()) == "application"
                     }) =>
             {
                 handle_app_resource(node, ctx);

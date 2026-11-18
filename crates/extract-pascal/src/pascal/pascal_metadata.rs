@@ -14,12 +14,12 @@ impl MetadataHooks for PascalExtractor {
         let args = node.child_by_field_name("args");
         let return_type = typeref(node);
         let mut signature = match args {
-            Some(args) => source.get(args.byte_range())?.to_string(),
+            Some(args) => source.get(source.byte_range(args))?.to_string(),
             None => String::new(),
         };
         if let Some(return_type) = return_type {
             signature.push_str(": ");
-            signature.push_str(source.get(return_type.byte_range())?);
+            signature.push_str(source.get(source.byte_range(return_type))?);
         }
         (!signature.is_empty()).then_some(signature)
     }
@@ -59,7 +59,7 @@ impl MetadataHooks for PascalExtractor {
     fn return_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let typeref = typeref(node)?;
         let id = typeref.named_children(&mut typeref.walk()).find(|c| c.kind() == "identifier").unwrap_or(typeref);
-        let units: Vec<u16> = source.get(id.byte_range())?.encode_utf16().collect();
+        let units: Vec<u16> = source.get(source.byte_range(id))?.encode_utf16().collect();
         let name = js_trim_units(&units);
         let ascii = |unit: &u16| u8::try_from(*unit).ok();
         let (first, rest) = name.split_first()?;

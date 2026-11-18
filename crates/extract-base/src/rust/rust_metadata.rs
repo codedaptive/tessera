@@ -8,16 +8,16 @@ use crate::tree_sitter::WalkSource;
 
 impl MetadataHooks for RustExtractor {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        let mut signature = source[node.child_by_field_name("parameters")?.byte_range()].to_string();
+        let mut signature = source.node_text(node.child_by_field_name("parameters")?).to_string();
         if let Some(result) = node.child_by_field_name("return_type") {
             signature.push_str(" -> ");
-            signature.push_str(&source[result.byte_range()]);
+            signature.push_str(source.node_text(result));
         }
         Some(signature)
     }
     fn visibility_in(&self, node: Node, source: &WalkSource<'_>) -> Option<Visibility> {
         Some(match node.children(&mut node.walk()).find(|child| child.kind() == "visibility_modifier") {
-            Some(modifier) if source[modifier.byte_range()].contains("pub") => Visibility::Public,
+            Some(modifier) if source.node_text(modifier).contains("pub") => Visibility::Public,
             _ => Visibility::Private,
         })
     }

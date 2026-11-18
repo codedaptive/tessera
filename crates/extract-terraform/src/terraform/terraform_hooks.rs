@@ -18,7 +18,7 @@ impl LanguageHooks for TerraformExtractor {
         if node.kind() != "block" {
             return reference_tfvars_assignment(node, ctx);
         }
-        let Some(header) = read_block_header(node, ctx.source) else {
+        let Some(header) = read_block_header(node, &ctx.walk_source()) else {
             return false;
         };
         let body = named_child_of_kind(node, "body");

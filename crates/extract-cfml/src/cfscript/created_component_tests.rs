@@ -2,6 +2,7 @@
 
 use super::created_component;
 use super::test_support::with_first;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_created_component_reads_positional_one_argument_and_named_forms() {
@@ -12,7 +13,7 @@ fn zut_created_component_reads_positional_one_argument_and_named_forms() {
         ("createObject(type=\"component\", component=\"x.Y\");", Some("x.Y")),
         ("createObject(component=\"x.Y\");", Some("x.Y")),
     ] {
-        let got = with_first(source, "call_expression", created_component);
+        let got = with_first(source, "call_expression", |n, s| created_component(n, &WalkSource::utf8(s)));
         assert_eq!(got.as_deref(), expected, "{source}");
     }
 }
@@ -29,6 +30,6 @@ fn zut_created_component_refuses_other_types_runtime_names_and_other_calls() {
         "make(\"component\", \"x.Y\");",
         "obj.createObject(\"component\", \"x.Y\");",
     ] {
-        assert_eq!(with_first(source, "call_expression", created_component), None, "{source}");
+        assert_eq!(with_first(source, "call_expression", |n, s| created_component(n, &WalkSource::utf8(s))), None, "{source}");
     }
 }

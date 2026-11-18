@@ -14,7 +14,7 @@ impl LanguageHooks for JavaScriptExtractor {
         if node.kind() != "field_definition" {
             return None;
         }
-        node.child_by_field_name("property").map(|property| source[property.byte_range()].to_string())
+        node.child_by_field_name("property").map(|property| source.node_text(property).to_string())
     }
     fn classify_method(&self, node: Node) -> Option<NodeKind> {
         Some(classify_ts_class_member(node))

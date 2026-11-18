@@ -6,6 +6,7 @@ use super::dart_selector_member::dart_selector_member;
 use super::is_dart_call_selector::is_dart_call_selector;
 use crate::tree_sitter::dart_prev_named;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// A member read (`x.area`, `s?.label`, `Config.instance`) as `<receiver>.<member>`, placed on the member's name:
 /// reading a getter runs it (#2338). The receiver must be a plain name, the one shape whose type the resolver can
@@ -14,7 +15,7 @@ use ::tree_sitter::Node;
 pub(super) fn dart_member_read<'tree>(
     node: Node<'tree>,
     parent: Option<Node<'tree>>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Option<(String, Node<'tree>)> {
     if node.kind() != "selector" {
         return None;
@@ -25,5 +26,5 @@ pub(super) fn dart_member_read<'tree>(
     if next.is_some_and(is_dart_call_selector) || dart_in_misparsed_generic_call(receiver, next, parent, source) {
         return None;
     }
-    Some((format!("{}.{}", &source[receiver.byte_range()], &source[member.byte_range()]), member))
+    Some((format!("{}.{}", source.node_text(receiver), source.node_text(member)), member))
 }

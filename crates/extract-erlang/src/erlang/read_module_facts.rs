@@ -1,17 +1,18 @@
 //! A shallow form scan for exports and static server macros, not an alternate AST walker.
 
 use super::{atom_text, ErlangState};
+use ::extract_base::tree_sitter::WalkSource;
 use ::tree_sitter::Node;
 use std::collections::{HashMap, HashSet};
 
-pub(crate) fn read_module_facts(root: Node, source: &str, path: &str) -> ErlangState {
+pub(crate) fn read_module_facts(root: Node, source: &WalkSource<'_>, path: &str) -> ErlangState {
     let mut state = ErlangState::default();
     let mut self_macros = HashSet::new();
     let mut atom_macros = HashMap::new();
     let mut cursor = root.walk();
     for form in root.named_children(&mut cursor) {
         match form.kind() {
-            "compile_options_attribute" if source[form.byte_range()].contains("export_all") => {
+            "compile_options_attribute" if source.node_text(form).contains("export_all") => {
                 state.export_all = true
             }
             "export_attribute" => {
@@ -29,7 +30,7 @@ pub(crate) fn read_module_facts(root: Node, source: &str, path: &str) -> ErlangS
                         .and_then(|a| a.child_by_field_name("value"))
                     {
                         name.push('/');
-                        name.push_str(&source[arity.byte_range()]);
+                        name.push_str(source.node_text(arity));
                     }
                     state.exports.insert(name);
                 }
@@ -57,7 +58,7 @@ pub(crate) fn read_module_facts(root: Node, source: &str, path: &str) -> ErlangS
 /// earlier one (tree-sitter.ts:5257-5276).
 fn read_server_macro(
     form: Node,
-    source: &str,
+    source: &WalkSource<'_>,
     self_macros: &mut HashSet<String>,
     atom_macros: &mut HashMap<String, String>,
 ) {
@@ -67,12 +68,12 @@ fn read_server_macro(
     let (Some(name), Some(replacement)) = (name, form.child_by_field_name("replacement")) else {
         return;
     };
-    let name = source[name.byte_range()].to_string();
+    let name = source.node_text(name).to_string();
     match replacement.kind() {
         "macro_call_expr"
             if replacement
                 .child_by_field_name("name")
-                .is_some_and(|n| &source[n.byte_range()] == "MODULE") =>
+                .is_some_and(|n| source.node_text(n) == "MODULE") =>
         {
             self_macros.insert(name);
         }

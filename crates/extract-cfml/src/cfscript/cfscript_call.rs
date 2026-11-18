@@ -4,6 +4,7 @@ use super::{constructed_component, created_component, is_cf_include_call};
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// Handles the calls cfscript reads its own way and returns true; every other call returns false, so the default
 /// extraction names it. With no enclosing scope it returns false too: the default then records nothing.
@@ -18,16 +19,16 @@ pub(crate) fn cfscript_call(node: Node, ctx: &mut ExtractorContext) -> bool {
     if ctx.node_stack.last().is_none_or(|id| id.is_empty()) {
         return false;
     }
-    let source = ctx.source;
-    if is_cf_include_call(node, source) {
+    let source = ctx.walk_source();
+    if is_cf_include_call(node, &source) {
         ctx.extract_import(node);
         return true;
     }
-    if let Some(component) = created_component(node, source) {
+    if let Some(component) = created_component(node, &source) {
         ctx.add_ref(component, EdgeKind::Instantiates, node);
         return true;
     }
-    let Some(name) = member_call_name(node, source) else {
+    let Some(name) = member_call_name(node, &source) else {
         return false;
     };
     ctx.add_ref(name, EdgeKind::Calls, node);
@@ -35,15 +36,15 @@ pub(crate) fn cfscript_call(node: Node, ctx: &mut ExtractorContext) -> bool {
 }
 
 /// The callee of a member call on a constructed component or through a scope, or `None` for any other call.
-fn member_call_name(node: Node, source: &str) -> Option<String> {
+fn member_call_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let function = node.child_by_field_name("function").filter(|f| f.kind() == "member_expression")?;
     let property = function.child_by_field_name("property").or_else(|| function.named_child(1))?;
     let receiver = function.child_by_field_name("object")?;
-    let method = &source[property.byte_range()];
+    let method = source.node_text(property);
     if let Some(component) = constructed_component(receiver, source) {
         return Some(format!("{component}().{method}"));
     }
-    let text = &source[receiver.byte_range()];
+    let text = source.node_text(receiver);
     (receiver.kind() == "member_expression" && is_scope_field(text)).then(|| format!("{text}.{method}"))
 }
 

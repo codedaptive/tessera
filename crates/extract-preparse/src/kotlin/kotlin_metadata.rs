@@ -24,7 +24,7 @@ impl MetadataHooks for KotlinExtractor {
     fn is_async_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
         Some(
             node.children(&mut node.walk())
-                .any(|child| child.kind() == "modifiers" && source[child.byte_range()].contains("suspend")),
+                .any(|child| child.kind() == "modifiers" && source.node_text(child).contains("suspend")),
         )
     }
     /// `expect` / `actual` from `modifiers > platform_modifier`, matched as AST nodes so an annotation argument

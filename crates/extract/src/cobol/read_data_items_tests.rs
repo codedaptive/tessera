@@ -1,11 +1,12 @@
 use super::test_support::{with_first, WRITES};
 use super::{named_children, read_data_items};
+use ::extract_base::tree_sitter::WalkSource;
 
 /// `WRITES`'s WORKING-STORAGE: the COPY is no item; levels read as numbers; names trimmed.
 #[test]
 fn zut_entries_as_items() {
     let items = with_first(WRITES, "working_storage_section", |section| {
-        read_data_items(&named_children(section), WRITES)
+        read_data_items(&named_children(section), WalkSource::utf8(WRITES))
             .into_iter()
             .map(|item| item.map(|item| format!("{} {:?}", item.level, item.name)))
             .collect::<Vec<_>>()

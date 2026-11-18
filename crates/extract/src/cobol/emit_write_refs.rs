@@ -21,12 +21,12 @@ static SPECIAL_REGISTER: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// (its first `WORD`, past subscripts and OF qualifiers), at that word; special registers skipped. Write sites are
 /// what an impact query on a data item needs; reads are not tracked.
 pub(crate) fn emit_write_refs(statement: Node, fields: &[&str], from: &str, ctx: &mut ExtractorContext) {
-    let source = ctx.source;
+    let source = ctx.walk_source();
     for field in fields {
         let mut cursor = statement.walk();
         let targets: Vec<Node> = statement.children_by_field_name(field, &mut cursor).collect();
         for word in targets.into_iter().filter_map(base_word) {
-            let name = js_trimmed(&source[word.byte_range()]);
+            let name = js_trimmed(source.node_text(word));
             if name.is_empty() || is_special_register(name) {
                 continue;
             }

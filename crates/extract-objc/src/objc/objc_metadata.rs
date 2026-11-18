@@ -12,7 +12,7 @@ use ::extract_base::tree_sitter::WalkSource;
 impl MetadataHooks for ObjcExtractor {
     /// A class method's text starts with `+` (`/^\s*\+/`).
     fn is_static_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
-        Some(source[node.byte_range()].trim_start_matches(is_js_whitespace).starts_with('+'))
+        Some(source.node_text(node).trim_start_matches(is_js_whitespace).starts_with('+'))
     }
     /// `static const NSInteger kMaxRetries = 3;` is a constant, as in C.
     fn is_const_in(&self, node: Node, source: &WalkSource<'_>) -> bool {

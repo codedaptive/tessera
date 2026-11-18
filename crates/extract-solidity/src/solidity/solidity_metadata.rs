@@ -16,7 +16,7 @@ impl MetadataHooks for SolidityExtractor {
         let visibility = node
             .named_children(&mut cursor)
             .filter(|child| child.kind() == "visibility")
-            .find_map(|child| match source[child.byte_range()].trim() {
+            .find_map(|child| match source.node_text(child).trim() {
                 "public" | "external" => Some(Visibility::Public),
                 "private" => Some(Visibility::Private),
                 "internal" => Some(Visibility::Internal),

@@ -4,13 +4,14 @@
 
 use super::{is_vb_non_type_receiver, vb_receiver_path, vb_with_target};
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// `Validate` for `Validate(x)`, `_lines.Add` for `_lines.Add(x)` (a simple-identifier receiver qualifies the
 /// member), `Refresh` for `Me.Refresh()`, and `x.Run` for `.Run()` in a `With x` block. None for a callee with no
 /// static name: a parenthesized or chained receiver's result, or a `With` path through a .NET or built-in receiver.
-pub(crate) fn vbnet_call_name(node: Node, source: &str) -> Option<String> {
+pub(crate) fn vbnet_call_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let callee = node.child_by_field_name("function").or_else(|| node.child_by_field_name("array"))?;
-    let text = |n: Node| source[n.byte_range()].to_string();
+    let text = |n: Node| source.node_text(n).to_string();
     let name = match callee.kind() {
         "member_access_expression" => {
             let member = text(callee.child_by_field_name("member")?);
@@ -28,7 +29,7 @@ pub(crate) fn vbnet_call_name(node: Node, source: &str) -> Option<String> {
         // Through a longer path (`Me._h`, `{T}` for `With DirectCast(o, T)`) the resolver types each link.
         "with_member_access_expression" => {
             let member = callee.named_child(0).filter(|m| m.kind() == "identifier")?;
-            let receiver = vb_with_target(callee).and_then(|t| vb_receiver_path(t, source))?;
+            let receiver = vb_with_target(callee, source).and_then(|t| vb_receiver_path(t, source))?;
             if is_vb_non_type_receiver(&receiver) {
                 return None;
             }
