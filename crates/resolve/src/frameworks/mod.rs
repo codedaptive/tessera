@@ -1,7 +1,9 @@
-//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Go, Rust, Swift
-//! and the Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and synthesizers share.
+//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Astro, Spring, Go,
+//! Rust, Swift and the Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and
+//! synthesizers share.
 
 pub mod applicable_frameworks;
+mod astro;
 pub mod extract_frameworks;
 mod express;
 mod extract_tail_ident;
@@ -25,6 +27,7 @@ mod route_node;
 mod route_table;
 mod rust;
 mod source_site;
+mod spring;
 mod svelte;
 mod sveltekit_router;
 mod swift;

@@ -1,0 +1,67 @@
+//! `@Value("${key}")` and `@ConfigurationProperties(prefix = "...")` bindings in Java and Kotlin source (fork 4fdda779
+//! src/resolution/frameworks/java.ts:447-522).
+
+use super::line_at::line_at;
+use super::spring_node::spring_node;
+use super::utf16_len::utf16_len;
+use crate::frameworks::source_site::source_site;
+use crate::synthesis::js_code_binds_name::is_js_space;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::{EdgeKind, Language, Node, NodeKind};
+use regex::Regex;
+use std::sync::LazyLock;
+
+// java.ts:458: the key before any `:default`.
+static VALUE: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r#"@Value\s*\(\s*["']\$\{([^}:]+)(?::[^}]*)?\}["']\s*\)"#).ok()
+});
+
+// java.ts:490.
+static CONFIGURATION_PROPERTIES: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r#"@ConfigurationProperties\s*\(\s*(?:prefix\s*=\s*)?["']([^"']+)["']"#).ok()
+});
+
+/// One `Constant` node and one `References` reference from it per binding in `safe` (comments blanked), appended
+/// to `nodes` and `refs`: every `@Value` first, then every `@ConfigurationProperties`. A `@Value` node is
+/// `spring-value:{file}:{line}:{key}`, signature `@Value("{key}")`, referencing `key`. A `@ConfigurationProperties`
+/// node is `spring-cp:{file}:{line}:{prefix}`, signature `@ConfigurationProperties("{prefix}")`, referencing
+/// `{prefix}:prefix`, the sentinel that tells `resolve_spring` to bind the whole subtree. Each node spans the whole
+/// match in UTF-16 units of `safe`, which differs from the original only where a comment holding non-ASCII text sat
+/// in the annotation's whitespace.
+pub(super) fn spring_value_bindings(
+    file: &str,
+    safe: &str,
+    lang: Language,
+    nodes: &mut Vec<Node>,
+    refs: &mut Vec<UnresolvedRef>,
+) {
+    let kinds = [
+        (&VALUE, "spring-value", "@Value", ""),
+        (&CONFIGURATION_PROPERTIES, "spring-cp", "@ConfigurationProperties", ":prefix"),
+    ];
+    for (pattern, id_kind, annotation, sentinel) in kinds {
+        let Some(pattern) = pattern.as_ref() else {
+            continue;
+        };
+        for caps in pattern.captures_iter(safe) {
+            let (Some(whole), Some(key)) = (caps.get(0), caps.get(1)) else {
+                continue;
+            };
+            let key = key.as_str().trim_matches(is_js_space);
+            if key.is_empty() {
+                continue;
+            }
+            let line = line_at(safe, whole.start());
+            let node = Node {
+                id: format!("{id_kind}:{file}:{line}:{key}"),
+                name: key.to_string(),
+                qualified_name: format!("{file}::{annotation}:{key}"),
+                end_column: utf16_len(whole.as_str()),
+                signature: Some(format!("{annotation}(\"{key}\")")),
+                ..spring_node(file, line, lang, NodeKind::Constant)
+            };
+            refs.push(source_site(&node, format!("{key}{sentinel}"), EdgeKind::References));
+            nodes.push(node);
+        }
+    }
+}
