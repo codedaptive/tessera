@@ -5,24 +5,17 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-/// One `from <source> import <list>` statement.
-pub(super) struct PythonFromImport {
-    /// The module as written: relative dots then the dotted path (`..pkg.impl`, `.`).
-    pub(super) source: String,
-    /// Each plain name in the list as (name, alias); the alias is the name when there is no `as`.
-    pub(super) names: Vec<(String, String)>,
-    /// The list holds `*`.
-    pub(super) star: bool,
-}
+use super::python_from_import::PythonFromImport;
 
 /// JavaScript's `\s` (and what `String.prototype.trim` strips), spelled out because Rust's `\s` is Unicode
 /// White_Space: that adds U+0085 and leaves out U+FEFF.
 const JS_SPACE: &str = r"[\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]";
 
-/// A statement: `source` in group 1, the list in group 2 (a parenthesised list across lines, or the rest of the
-/// line with backslash continuations, up to a `;`). `\w` is ASCII as in JavaScript. A line starts after `\n`, `\r`,
-/// U+2028 or U+2029, JavaScript's line terminators; the separator is consumed before `from`, which is harmless since
-/// only the groups are read.
+/// A statement: `source` in group 1, the list in group 2: a parenthesised list across lines, or else text that runs
+/// until a `\n`, a `;`, or a backslash that does not start a `\`-newline continuation (`\` then an optional `\r`
+/// then `\n`), as the fork's class does; that list runs on across a lone `\r`, U+2028 and U+2029. `\w` is ASCII as
+/// in JavaScript. A line starts after `\n`, `\r`, U+2028 or U+2029, JavaScript's line terminators; the separator is
+/// consumed before `from`, which is harmless since only the groups are read.
 fn from_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {

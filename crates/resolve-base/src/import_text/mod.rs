@@ -22,6 +22,7 @@ mod parse_from_clause;
 mod parse_import_modifier;
 mod parse_namespace_binding;
 mod parse_specifier;
+mod python_from_import;
 mod python_from_imports;
 mod skip_whitespace;
 mod specifier;
