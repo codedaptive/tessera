@@ -1,5 +1,9 @@
-//! Member calls through their receiver (fork `matchMethodCall`): a typed receiver, a class receiver, a receiver named
-//! after a class, then a guess by the method's name; and the receiver-word helpers the guesses share.
+//! Member calls through their receiver (fork `matchMethodCall`): a typed receiver, a class receiver, the JS-family and
+//! outside-type gates, a receiver named after a class, then a guess by the method's name; and the receiver-word
+//! helpers the guesses share.
+//!
+//! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
+//! itself is under 65.
 
 mod capitalized_receiver_strategy;
 mod class_receiver_strategy;
@@ -9,11 +13,18 @@ mod es5_prototype_method;
 mod flat_word;
 mod inherited_class_method;
 mod is_foreign_receiver_self_loop;
+mod is_import_binding;
+mod is_imported_module_receiver;
+mod is_js_built_in_dropped_call;
 mod is_method_owner_kind;
+mod is_react_lifecycle_method;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
+mod is_vue_component_method;
 mod js_built_ins;
+mod js_builtin_methods;
+mod js_file_assigns_member;
 mod js_leading_identifier;
 mod keeps_type_receiver_open;
 mod match_method_call;
@@ -26,8 +37,10 @@ mod new_receiver_class;
 mod new_receiver_shape;
 mod objc_receiver_call;
 mod owner_name;
+mod python_std_method_name;
 mod reachable_classes;
 mod receiver_link;
+mod receiver_name_guesses;
 mod receiver_names_owner;
 mod receiver_word_guess;
 mod rust_shared_receiver_call;
@@ -44,6 +57,7 @@ pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use match_new_receiver_call::match_new_receiver_call;
 pub(crate) use objc_receiver_call::objc_receiver_call;
+pub(crate) use receiver_name_guesses::receiver_name_guesses;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_method_ref::split_method_ref;
@@ -65,13 +79,27 @@ mod inherited_class_method_tests;
 #[cfg(test)]
 mod is_foreign_receiver_self_loop_tests;
 #[cfg(test)]
+mod is_import_binding_tests;
+#[cfg(test)]
+mod is_imported_module_receiver_tests;
+#[cfg(test)]
+mod is_js_built_in_dropped_call_tests;
+#[cfg(test)]
 mod is_method_owner_kind_tests;
+#[cfg(test)]
+mod is_react_lifecycle_method_tests;
 #[cfg(test)]
 mod is_std_method_name_tests;
 #[cfg(test)]
 mod is_undeclared_type_name_tests;
 #[cfg(test)]
 mod is_unnamed_test_double_tests;
+#[cfg(test)]
+mod is_vue_component_method_tests;
+#[cfg(test)]
+mod js_builtin_methods_tests;
+#[cfg(test)]
+mod js_file_assigns_member_tests;
 #[cfg(test)]
 mod js_leading_identifier_tests;
 #[cfg(test)]
@@ -97,9 +125,13 @@ mod objc_receiver_call_tests;
 #[cfg(test)]
 mod owner_name_tests;
 #[cfg(test)]
+mod python_std_method_name_tests;
+#[cfg(test)]
 mod reachable_classes_tests;
 #[cfg(test)]
 mod receiver_link_tests;
+#[cfg(test)]
+mod receiver_name_guesses_tests;
 #[cfg(test)]
 mod receiver_names_owner_tests;
 #[cfg(test)]

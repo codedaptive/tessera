@@ -1,6 +1,7 @@
 //! The help words and what each asks for.
 
-use super::help_route::{help_route, HelpRoute};
+use super::help_route::help_route;
+use super::help_route_type::HelpRoute;
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|word| word.to_string()).collect()

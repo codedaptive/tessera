@@ -1,7 +1,7 @@
 use super::compile_glob::compile_glob;
 
 #[test]
-fn regex_once_u1_invalid_segment_matches_no_folder() {
+fn zut_regex_once_u1_invalid_segment_matches_no_folder() {
     let segments = compile_glob("a{b");
     assert_eq!(segments.len(), 1);
     assert_eq!(segments[0].text, "a{b");
@@ -14,7 +14,7 @@ fn regex_once_u1_invalid_segment_matches_no_folder() {
 }
 
 #[test]
-fn regex_once_u1_segments_escape_metacharacters_and_stay_within_folder() {
+fn zut_regex_once_u1_segments_escape_metacharacters_and_stay_within_folder() {
     let segments = compile_glob("./pkg.+*/{one,two}/**");
     assert_eq!(segments.len(), 3);
     let first = segments[0].re.as_ref().unwrap();

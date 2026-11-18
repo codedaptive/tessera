@@ -5,7 +5,7 @@
 //! sample's working tree is not read. A missing sample fails the test.
 //! Run: `make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'`.
 //!
-//! What this proves: the nine default detectors, run on the pin, name `swiftui` and `uikit` in registry order, and the
+//! What this proves: the eleven default detectors, run on the pin, name `swiftui` and `uikit` in registry order, and the
 //! two files that make that so say what the lane cites. It does not prove the TypeScript runtime's answer: the fork
 //! did not run here, and no runtime comparison is claimed.
 
