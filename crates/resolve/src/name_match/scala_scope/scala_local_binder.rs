@@ -1,8 +1,11 @@
 //! `scala_local_binder`: the definition around a Scala site that binds the name itself.
 
+use std::sync::Arc;
+
 use regex::Regex;
 
 use super::scala_type_kinds::SCALA_TYPE_KINDS;
+use crate::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -16,12 +19,11 @@ const SCALA_FUNCTION_KINDS: [NodeKind; 2] = [NodeKind::Method, NodeKind::Functio
 /// `val` / `var` / `def` / `lazy val`, a lambda or `for` parameter `name =>` / `name <-`, or `(name, …) =>`. The
 /// `regex` crate has no lookbehind, so the third form's `(?<![\w$.])` consumes the character before the name; that
 /// character sits in the same block as the name, so the block test below reads the same.
-fn binder_pattern(name: &str) -> Option<Regex> {
+fn binder_pattern(name: &str) -> Option<Arc<Regex>> {
     let n = regex::escape(name);
-    Regex::new(&format!(
+    cached_regex(&format!(
         r"(?:[(,\[]\s*(?:implicit\s+|using\s+)?{n}\s*:)|(?:(?-u:\b)(?:val|var|def|lazy\s+val)\s+{n}(?-u:\b))|(?:(?:^|[^0-9A-Za-z_$.]){n}\s*(?:=>|<-))|(?:\(\s*{n}\s*(?:,[^)]*)?\)\s*=>)"
     ))
-    .ok()
 }
 
 /// Whether a binder in a class body's `text` sits in a block still open at its end (fork `name-matcher.ts:7807-7823`):

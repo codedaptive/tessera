@@ -8,6 +8,12 @@ use crate::rust::types::rust_captures;
 use crate::rust::types::RustWrittenType;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// A trailing turbofish (`::<T>`) with no parentheses inside it, at the end of a callee path.
+static TRAILING_TURBOFISH: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"::<[^()]*>$"));
 
 pub(crate) fn rust_call_value_type(
     call: (&str, &str),
@@ -45,7 +51,8 @@ pub(crate) fn rust_call_value_type(
             depth,
         );
     }
-    let normalized = regex::Regex::new(r"::<[^()]*>$")
+    let normalized = TRAILING_TURBOFISH
+        .as_ref()
         .ok()?
         .replace(callee, "")
         .split_whitespace()

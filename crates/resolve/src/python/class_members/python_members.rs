@@ -2,13 +2,13 @@
 
 use std::collections::HashSet;
 
-use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 use ::strip_comments::strip_comments::strip_comments_for_regex;
 use ::strip_comments::strip_comments::CommentLang;
 
 use super::python_bases;
+use crate::cached_regex::cached_regex;
 
 /// Classes visited per lookup before giving up, the fork's bound on deep or cyclic hierarchies.
 const MAX_CLASSES: usize = 16;
@@ -50,7 +50,7 @@ fn members_of(cls: &Node, member: &str, ctx: &dyn ResolutionContext, seen: &mut 
 /// name-matcher.ts:522-532), matches the fork's `^\s*(?:(?:self|cls)\.)?<member>\s*(?:=|:)`.
 fn assigns_in_body(cls: &Node, member: &str, ctx: &dyn ResolutionContext) -> bool {
     let pattern = format!(r"^\s*(?:(?:self|cls)\.)?{}\s*(?:=|:)", ::regex::escape(member));
-    let Ok(assignment) = Regex::new(&pattern) else {
+    let Some(assignment) = cached_regex(&pattern) else {
         return false;
     };
     let text = strip_comments_for_regex(&ctx.read_file(&cls.file_path).unwrap_or_default(), CommentLang::Python);

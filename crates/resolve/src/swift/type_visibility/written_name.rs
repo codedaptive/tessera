@@ -6,6 +6,7 @@ use regex::Regex;
 
 use super::generic_args::strip_generic_args;
 use super::swift_types::SwiftTypes;
+use crate::cached_regex::cached_regex;
 use ::resolve_base::types::UnresolvedRef;
 
 /// A qualifier segment: a name, its generic arguments, then a dot.
@@ -85,8 +86,7 @@ impl SwiftTypes<'_> {
                 .map_or_else(|| name.clone(), |c| clean(&c[1], name));
         }
         let pattern = format!(r"^((?:{SEGMENT})+){}(?-u:\b)", regex::escape(name));
-        Regex::new(&pattern)
-            .ok()
+        cached_regex(&pattern)
             .and_then(|re| {
                 re.captures(slice(text, at, at + REACH))
                     .map(|c| clean(&c[1], name))

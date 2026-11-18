@@ -1,5 +1,7 @@
 //! `dart_field_type`: the type a Dart class declares a field with.
 
+use std::sync::Arc;
+
 use regex::Regex;
 
 use super::super::chain_text::{dart_code_of, dart_simple_type_name};
@@ -7,6 +9,7 @@ use super::super::dart_type_kinds::DART_TYPE_KINDS;
 use super::super::members::dart_lineage;
 use super::dart_initializer_type::dart_initializer_type;
 use super::dart_non_type_words::DART_NON_TYPE_WORDS;
+use crate::cached_regex::cached_regex;
 use crate::name_match::receiver_type::{class_member_lines, class_member_type};
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -32,9 +35,8 @@ pub(crate) fn dart_field_type(
     let escaped = regex::escape(name);
     // The fork's `\w` is ASCII.
     let getter =
-        Regex::new(&format!(r"(?:^|[\s;{{}}])([A-Za-z_$][0-9A-Za-z_$]*)\s*(?:<[^;{{}}=]*>)?\s*\??\s+get\s+{escaped}\s*;"))
-            .ok()?;
-    let init = Regex::new(&format!(r"(?-u:\b)(?:final|var|late)\s+{escaped}\s*=")).ok()?;
+        cached_regex(&format!(r"(?:^|[\s;{{}}])([A-Za-z_$][0-9A-Za-z_$]*)\s*(?:<[^;{{}}=]*>)?\s*\??\s+get\s+{escaped}\s*;"))?;
+    let init = cached_regex(&format!(r"(?-u:\b)(?:final|var|late)\s+{escaped}\s*="))?;
     let patterns = (getter, init);
     for (owner, _) in owners {
         for decl in ctx.get_nodes_by_name(owner) {
@@ -51,11 +53,11 @@ pub(crate) fn dart_field_type(
 
 /// What the type declaration `decl` says of the field (fork `name-matcher.ts:6133-6150`): `Some(answer)` when it
 /// declares it, the search ending there; `None` to go on to the next declaration. `patterns` are the abstract getter's
-/// and the initialized field's, built once for every declaration.
+/// and the initialized field's, compiled once for every declaration.
 fn declared_in(
     decl: &Node,
     name: &str,
-    (getter, init): &(Regex, Regex),
+    (getter, init): &(Arc<Regex>, Arc<Regex>),
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     memo: &ExactNameMemo,

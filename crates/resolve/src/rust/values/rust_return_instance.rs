@@ -12,6 +12,12 @@ use crate::rust::types::RustWrittenType;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// An identifier, with Unicode `\w` after its first ASCII letter or underscore.
+static IDENTIFIER: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"[A-Za-z_]\w*"));
 
 pub(crate) fn rust_return_instance(
     mut made: RustWrittenType,
@@ -22,7 +28,7 @@ pub(crate) fn rust_return_instance(
     r: &UnresolvedRef,
     cx: RustCx,
 ) -> RustWrittenType {
-    let Ok(re) = regex::Regex::new(r"[A-Za-z_]\w*") else {
+    let Ok(re) = IDENTIFIER.as_ref() else {
         return made;
     };
     let names: Vec<String> = re

@@ -2,6 +2,13 @@
 
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// A parameter list opening with a parameter of type `Request`, with or without an argument label.
+static REQUEST_PARAMETER: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(r"\(\s*(?:[A-Za-z0-9_]+\s+)?[A-Za-z0-9_]+\s*:\s*Request(?-u:\b)")
+});
 
 fn takes_request(node: &Node, ctx: &dyn ResolutionContext) -> bool {
     let Some(text) = ctx.read_file(&node.file_path) else {
@@ -22,7 +29,8 @@ fn takes_request(node: &Node, ctx: &dyn ResolutionContext) -> bool {
         )
         .collect::<Vec<_>>()
         .join(" ");
-    regex::Regex::new(r"\(\s*(?:[A-Za-z0-9_]+\s+)?[A-Za-z0-9_]+\s*:\s*Request(?-u:\b)")
+    REQUEST_PARAMETER
+        .as_ref()
         .is_ok_and(|pattern| pattern.is_match(&head))
 }
 

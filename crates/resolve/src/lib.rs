@@ -1,5 +1,7 @@
 //! Reference resolution drivers, name matching, language-specific strategies and callback-edge synthesis.
 
+mod cached_bytes_regex;
+mod cached_regex;
 pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;
@@ -12,5 +14,9 @@ pub mod swift;
 pub mod synthesis;
 mod type_member_kinds;
 
+#[cfg(test)]
+mod cached_bytes_regex_tests;
+#[cfg(test)]
+mod cached_regex_tests;
 #[cfg(test)]
 mod test_support;

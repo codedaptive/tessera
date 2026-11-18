@@ -2,6 +2,20 @@
 
 use super::push_rust_route::push_rust_route;
 use crate::frameworks::FrameworkExtractionResult;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// The opening of a `.route(` call.
+static ROUTES: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| Regex::new(r"\.route\s*\("));
+
+/// A route's leading `"path",` argument: group 1 the path.
+static PATHS: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r#"^\s*"([^"]+)"\s*,"#));
+
+/// `verb(handler)` in a method-router chain: group 1 the verb, group 2 the handler path.
+static METHODS: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(r"(?-u:\b)(get|post|put|patch|delete|head|options|trace)\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)")
+});
 
 fn matching_paren(text: &str, open: usize) -> Option<usize> {
     let mut depth = 0usize;
@@ -20,9 +34,9 @@ fn matching_paren(text: &str, open: usize) -> Option<usize> {
 
 pub(super) fn rust_axum_routes(file: &str, original: &str, safe: &str) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
-    let Ok(routes) = regex::Regex::new(r"\.route\s*\(") else { return result; };
-    let Ok(paths) = regex::Regex::new(r#"^\s*"([^"]+)"\s*,"#) else { return result; };
-    let Ok(methods) = regex::Regex::new(r"(?-u:\b)(get|post|put|patch|delete|head|options|trace)\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)") else { return result; };
+    let Ok(routes) = ROUTES.as_ref() else { return result; };
+    let Ok(paths) = PATHS.as_ref() else { return result; };
+    let Ok(methods) = METHODS.as_ref() else { return result; };
     for route in routes.find_iter(safe) {
         let open = route.end() - 1;
         let Some(close) = matching_paren(safe, open) else { continue; };

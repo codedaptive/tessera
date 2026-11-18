@@ -4,6 +4,7 @@ use std::sync::{Arc, LazyLock};
 
 use super::is_csharp_type_kind::is_csharp_type_kind;
 use super::remember::remember;
+use crate::cached_regex::cached_regex;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Language;
@@ -32,7 +33,7 @@ fn flat_head(head: &str) -> String {
 /// `name-matcher.ts:7984-7985`).
 fn base_names(flat: &str, type_name: &str) -> Vec<String> {
     let pattern = format!(r"(?-u:\b){}\s*:\s*(.*?)(?:(?-u:\b)where(?-u:\b)|$)", regex::escape(type_name));
-    let (Ok(clause), Ok(base_name)) = (Regex::new(&pattern), &*BASE_NAME) else {
+    let (Some(clause), Ok(base_name)) = (cached_regex(&pattern), &*BASE_NAME) else {
         return Vec::new();
     };
     let bases = clause.captures(flat).and_then(|c| c.get(1)).map_or("", |m| m.as_str());

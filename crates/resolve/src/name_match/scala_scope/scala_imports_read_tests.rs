@@ -7,6 +7,14 @@ fn set(items: &[&str]) -> std::collections::HashSet<String> {
 }
 
 #[test]
+fn zut_regex_once_u2_value_roots_do_not_cross_talk() {
+    let source = "val redder = 1; val red = 2\nimport red.opts._\nimport blue.tools._\n";
+    assert_eq!(ScalaImports::read(source).values, set(&["opts"]));
+    let other = "val blue = 1; val redder = 2\nimport red.opts._\nimport blue.tools._\n";
+    assert_eq!(ScalaImports::read(other).values, set(&["tools"]));
+}
+
+#[test]
 fn wildcard_imports_name_their_object() {
     let found = ScalaImports::read("import cats.syntax.Utils._\nimport sttp.client4.*\nimport Utils._\n");
     assert_eq!(found.owners, vec!["Utils", "client4"]);

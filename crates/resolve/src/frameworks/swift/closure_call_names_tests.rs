@@ -1,6 +1,11 @@
 use super::closure_call_names::closure_call_names;
 
 #[test]
+fn regex_once_u1_calls_allow_whitespace_in_receiver_and_across_lines() {
+    assert_eq!(closure_call_names("api ?.\n users !. fetch (x); other()"), ["api.users.fetch", "other"]);
+}
+
+#[test]
 fn receiver_spelling_deduplication_keywords_and_expression_chains_match_source_rules() {
     let body = "if (ok) { req?.auth!.require(User.self) }\nGreeter.audit(req).finish(req)\nGreeter.audit(req)\nlist[0].skip(req);\nplain(req)";
     assert_eq!(

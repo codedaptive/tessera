@@ -14,6 +14,27 @@ fn u3_constructed_let_patterns_precede_annotation_patterns() {
 }
 
 #[test]
+fn regex_once_rust_receiver_boundaries_literal_unicode_and_lines() {
+    for (receiver, line, expected) in [
+        ("foo", "let myfoo= Bar", None),
+        ("foo", "foo2: Bar", None),
+        ("foo", "foo.x = Bar()", None),
+        ("a.b", "aXb: Bar", None),
+        ("a.b", "a.b: Bar", Some("Bar")),
+        ("café", "café: Bar", Some("Bar")),
+        ("café", "xcafé: Bar", None),
+        ("café", "cafée: Bar", None),
+        ("café", "let café= Bar", None),
+        ("foo", "other\nlet foo= Bar", Some("Bar")),
+        ("", " = Bar()", None),
+    ] {
+        let result = rust_receiver_matcher(receiver).unwrap()(line);
+        assert_eq!(result.first().map(String::as_str), expected, "{receiver:?} {line:?}");
+        assert!(result.len() <= 1);
+    }
+}
+
+#[test]
 fn u3_parameters_and_closures_need_no_let() {
     let read = rust_receiver_matcher("pool").unwrap();
     assert_eq!(read("fn use_pool(pool: &mut Pool) {}"), ["Pool"]);

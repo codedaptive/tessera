@@ -15,6 +15,24 @@ fn csharp_supertypes_are_the_base_list_without_arguments_or_where() {
     assert_eq!(*names, ["Base", "IDisposable"]);
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_u2_supertypes_names_boundaries_and_escaping() {
+        let nodes = vec![
+            node("a", NodeKind::Class, "A.B", "A.B", "a.cs", Language::Csharp, 1),
+            node("b", NodeKind::Class, "Other", "Other", "b.cs", Language::Csharp, 1),
+        ];
+        let mut ctx = context_of(nodes);
+        ctx.add_file("a.cs", "class AXB : Wrong; class A.B\n : Right {");
+        ctx.add_file("b.cs", "class Other : Second {");
+        let memo = ExactNameMemo::default();
+        assert_eq!(*csharp_supertypes_of("A.B", &ctx, &memo), ["Right"]);
+        assert_eq!(*csharp_supertypes_of("Other", &ctx, &memo), ["Second"]);
+    }
+}
+
 #[test]
 fn csharp_supertypes_join_partial_parts_and_skip_other_languages() {
     let nodes = vec![
