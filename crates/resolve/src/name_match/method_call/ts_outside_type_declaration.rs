@@ -5,7 +5,7 @@ use crate::cached_regex::cached_regex;
 use crate::import_scope::is_out_of_repo_import;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_text::extract_import_mappings;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::UnresolvedRef;
 
@@ -14,19 +14,20 @@ use ::resolve_base::types::UnresolvedRef;
 /// node named `type_name` in the reference's language family whose text declares that package's module (`declare
 /// module 'pkg'` or `"pkg"`, a `node:` import being its bare module's), as `Some(Some(file))`; `Some(None)` when no
 /// such file exists, so the type has no project method. `None` when the type is not imported from outside the
-/// project: no binding, or one `is_out_of_repo_import` does not call a declared package's.
+/// project: no binding, or one `is_out_of_repo_import` does not call a declared package's. The package check reads the
+/// run's project configuration, the one `imports` holds (the fork's resolver-held config, index.ts:461, :485).
 pub(crate) fn ts_outside_type_declaration(
     written: &str,
     type_name: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    imports: &JsImportResolver,
 ) -> Option<Option<String>> {
     let head = js_leading_identifier(written.trim())?;
     let content = ctx.read_file(&r.file_path)?;
     let mappings = extract_import_mappings(&r.file_path, &content, r.language);
     let binding = mappings.iter().find(|m| m.local_name == head)?;
-    let cfg = ProjectConfig::default();
-    if !is_out_of_repo_import(ctx, &cfg, &binding.source, &r.file_path, r.language) {
+    if !is_out_of_repo_import(ctx, imports.config(), &binding.source, &r.file_path, r.language) {
         return None;
     }
     // The fork's `(['"])…\1` backreference, which Rust's regex lacks, as one alternative per quote kind.
