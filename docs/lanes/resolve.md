@@ -457,7 +457,7 @@ to both products, it brings its guards.
   the disk).
 - A re-export scan uses the BARREL file's own language, not the importer's (a Svelte or Vue importer must still read a
   `.ts` barrel).
-- A barrel that is not JS-family (`.vue`, `.svelte`, ...) is read in the language of the first importer that asks:
+- A barrel that is neither JS-family nor `.ets` (`.vue`, `.svelte`, ...; an `.ets` barrel is read as TypeScript) is read in the language of the first importer that asks:
   the re-export memo is keyed by the file alone, as the fork's is (index.ts:1260-1277 at 4fdda779); a fork bug kept
   for parity (R-5, S-7 item 3), its correct answer ignored in
   `zut_correct_a_non_script_barrel_is_read_in_each_importers_language`.
