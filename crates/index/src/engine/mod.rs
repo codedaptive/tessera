@@ -28,6 +28,7 @@ mod follow_sync_frameworks;
 mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
+mod module_config_step;
 mod never_parsed;
 mod open_synthesis;
 mod pair_reindexed_nodes;

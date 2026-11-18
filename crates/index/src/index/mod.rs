@@ -55,6 +55,7 @@ mod scan_index_paths;
 mod stamp_index_build;
 mod stamp_index_state;
 mod stamp_indexed_frameworks;
+mod stamp_module_config_snapshot;
 mod summarize_scan_skips;
 mod synthesis_step;
 mod timed_out_bundle;
@@ -81,7 +82,7 @@ pub(crate) use {
     resolve_workers_from_env::resolve_workers_from_env,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
     stamp_index_state::stamp_index_state, stamp_indexed_frameworks::stamp_indexed_frameworks,
-    synthesis_step::synthesis_step,
+    stamp_module_config_snapshot::stamp_module_config_snapshot, synthesis_step::synthesis_step,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
     with_cancel_mirror::with_cancel_mirror, with_cancel_mirror_waiting::with_cancel_mirror_waiting,
 };

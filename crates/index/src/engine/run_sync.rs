@@ -6,6 +6,7 @@ use super::close_index_state::close_index_state;
 use super::definition_delta::definition_delta;
 use super::definition_pairs::definition_pairs;
 use super::follow_sync_frameworks::follow_sync_frameworks;
+use super::module_config_step::module_config_step;
 use super::open_synthesis::open_synthesis;
 use super::rebind_step::rebind_step;
 use super::reconcile::reconcile;
@@ -33,9 +34,9 @@ use crate::ResolutionOutcome;
 use ::search::SearchSink;
 use crate::SyncResult;
 
-/// Why a sync that changed nothing did not resolve. References still pending from an earlier run that did not
-/// resolve (turned off, cancelled or failed) are tried by the next sync that writes or removes a file.
-const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, so no reference can bind differently";
+/// Why a sync that wrote, removed and reopened nothing did not resolve. References still pending from an earlier run
+/// that did not resolve (turned off, cancelled or failed) are tried by the next sync that resolves.
+const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed and no module config moved";
 
 /// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full write when `scope.full`);
 /// the candidates are classified (`reconcile`); unless cancelled, stats for matching hashes are refreshed
@@ -44,33 +45,31 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// (`sync_framework_names`; fork `4fdda779`, `src/extraction/index.ts`:2424,4054-4058). Added and modified files
 /// are extracted again (`reextract`), each write one transaction that deletes the old rows and writes the new ones;
 /// then a sync that detected records its frameworks against the last full index's (`follow_sync_frameworks`).
-/// Edges into a removed or replaced file from another file this sync removes or extracts again are dropped, not
-/// moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not reach keeps its old rows
-/// without those edges, and its unchanged record makes the next sync covering it extract it again).
+/// Edges into a removed or replaced file from another file this sync removes or extracts again are dropped: their
+/// source nodes go in this sync (a file a cancelled sync did not reach keeps its old rows without those edges, and
+/// its unchanged record makes the next sync covering it extract it again).
 ///
-/// Resolution, unless `options.resolve` is off, runs in three steps (fork `4fdda779`, `src/index.ts`). The first
-/// pass resolves only the added and modified files' pending references (`resolve_scoped_step`, :1378-1396; a
-/// removal-only sync tries none). After a first pass that ran, other files' edges into nodes of the names whose
-/// definitions changed (`definition_delta`, from the removed, added and modified files' (file, name) pairs sampled
-/// before removal and after extraction) and the parked references under them are reopened (`rebind_step`,
-/// :1634-1656). Then every reference still pending, reopened or left by an earlier run, is resolved (`sweep_step`,
-/// :1733-1777). As in a cold build, resolved rows are deleted and failures parked. A sync that wrote and removed
-/// nothing does not resolve. A store error during resolution is `ResolutionOutcome::Failed` and makes `success`
-/// false; the rows the sync wrote stand. A store error while reopening is returned.
+/// Unless cancelled, the languages whose module-config files moved are reopened (`module_config_step`, fork
+/// `src/index.ts`:1324-1345). Resolution, unless `options.resolve` is off, then runs in three steps. The first pass
+/// resolves only the added and modified files' pending references (`resolve_scoped_step`, :1378-1396; a sync that
+/// only removed or reopened tries none). After a first pass that ran, other files' edges into nodes of the names
+/// whose definitions changed (`definition_delta`, from the removed, added and modified files' (file, name) pairs
+/// sampled before removal and after extraction) and the parked references under them are reopened (`rebind_step`,
+/// :1634-1656). Then every reference still pending is resolved (`sweep_step`, :1733-1777). As in a cold build,
+/// resolved rows are deleted and failures parked. A sync that wrote, removed and reopened nothing does not resolve
+/// (`NOTHING_CHANGED`). A store error during resolution is `ResolutionOutcome::Failed` and makes `success` false;
+/// the rows the sync wrote stand. A store error while reopening is returned.
 ///
-/// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` set to `"1"`, `open_synthesis`) before the sync writes
-/// anything, the git state's begin included, when `synthesis_due` (a flag left set, or references pending;
-/// :1226-1228), else before the first removed, re-extracted or reopened file that makes it due (:1240-1245; for a
-/// reopened file :1723-1726, in the fork's Python reopen). After the sweep, a sync that resolved
-/// reruns synthesis when the flag is set (`refresh_step` with `refresh_synthesis`, :1824-1834); its store error is
-/// returned and leaves the flag set, for a later sync to retry.
+/// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before the sync writes anything,
+/// git state included, when `synthesis_due` (a flag left set, or references pending; :1226-1228), else before the
+/// first removed, re-extracted or reopened file that makes it due (:1240-1245, :1723-1726), or on a moved module
+/// config. After the sweep, a sync that resolved reruns synthesis when the flag is set (`refresh_step` with
+/// `refresh_synthesis`, :1824-1834); its store error is returned and leaves the flag set.
 ///
-/// Then, after every store commit, `search` gets the batch: a replace for each file written, a remove for each file
-/// removed (`notify_search`). A successful whole-tree sync closes a killed full index's `indexing` state
-/// (`close_index_state`). The git state is finished only when the sync succeeded, with the failed paths as
-/// retries. Stat-only refreshes advance `Store::revision` without entering either search list; a refresh-only sync
-/// sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on startup, as
-/// documented by `notify_search`.
+/// Then, after every store commit, `search` gets the batch: a replace per file written, a remove per file removed
+/// (`notify_search`). A successful whole-tree sync closes a killed full index's `indexing` state (`close_index_state`).
+/// The git state is finished only when the sync succeeded, with the failed paths as retries. A refresh-only sync
+/// advances `Store::revision` but sends no batch; `check_search` then rebuilds the sidecar on startup.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,
@@ -122,7 +121,8 @@ pub(super) fn run_sync(
     let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
-    result.extraction.resolution = if !result.cancelled && written.is_empty() && result.removed.is_empty() {
+    let configs_still = !result.cancelled && !module_config_step(run, &mut pending)?;
+    result.extraction.resolution = if configs_still && written.is_empty() && result.removed.is_empty() {
         ResolutionOutcome::NotRun { reason: NOTHING_CHANGED.into() }
     } else {
         resolve_scoped_step(run.store, run.root, run.options, &mut result.extraction, progress, Some(&changed))

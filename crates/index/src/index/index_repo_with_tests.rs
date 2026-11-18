@@ -18,6 +18,24 @@ mod integration {
     const SLOW_TEXT: &str = "pub fn slow() {}\n";
 
     #[test]
+    fn zit_cold_build_stamps_module_config_snapshot() {
+        let dir = temp_dir("cold-build-module-config-snapshot");
+        let root = dir.join("project");
+        write(&root, "tsconfig.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["src/*"]}}}"#);
+        write(&root, "src/a.ts", "export function a() {}\n");
+        let store = Store::open_writer(&dir.join("index.db")).unwrap();
+        let result = crate::index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(result.success, "cold build failed: {result:?}");
+        let snapshot = store.metadata(::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY).unwrap();
+        assert!(snapshot.is_some(), "cold build must store the module config snapshot");
+        let snapshot: serde_json::Value = serde_json::from_str(snapshot.as_deref().unwrap()).unwrap();
+        let entries = snapshot.as_object().unwrap();
+        let tsconfig = entries.get("tsconfig.json").and_then(|value| value.as_str());
+        assert!(tsconfig.is_some_and(|value| value != "absent"), "tsconfig.json must have a digest: {snapshot}");
+        assert_eq!(entries.get("jsconfig.json").and_then(|value| value.as_str()), Some("absent"));
+    }
+
+    #[test]
     fn rit_a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result_dropped() {
         let dir = temp_dir("index-repo-cold-build-timeout");
         let root = dir.join("project");

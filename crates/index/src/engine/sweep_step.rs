@@ -13,8 +13,8 @@ use crate::ResolutionOutcome;
 /// sweep's) and its time into `resolve_ms`; a sweep whose outcome is not `Ran` becomes the sync's outcome. A store
 /// error reading the counts, or during the sweep, makes the outcome `Failed`. With nothing pending it does nothing.
 ///
-/// Unlike the fork, it runs only after a first pass that `Ran` and a sync that was not cancelled: a sync that
-/// changed nothing, was cancelled or has resolution off does not resolve (`run_sync`'s `NOTHING_CHANGED`).
+/// Unlike the fork, it runs only after a first pass that `Ran` and a sync that was not cancelled: a sync that wrote,
+/// removed and reopened nothing, was cancelled or has resolution off does not resolve (`run_sync`'s `NOTHING_CHANGED`).
 pub(super) fn sweep_step(run: &SyncRun, result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)) {
     if result.cancelled || !matches!(result.resolution, ResolutionOutcome::Ran(_)) {
         return;
