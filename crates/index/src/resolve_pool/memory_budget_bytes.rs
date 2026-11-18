@@ -10,7 +10,8 @@ use super::meminfo_available::meminfo_available;
 use super::memory_budget::memory_budget;
 
 /// The memory budget of this machine in bytes: on Linux, available memory bounded by the cgroup headroom; on macOS,
-/// the reclaimable-inclusive `vm_stat` figure; elsewhere 0, so the automatic pool size is no pool.
+/// the reclaimable-inclusive `vm_stat` figure; elsewhere 0, so the automatic pool size is no pool. An unreadable
+/// `/proc/meminfo` counts as 0 free memory, so no pool, where the fork's freemem never fails.
 pub(crate) fn memory_budget_bytes() -> u64 {
     if cfg!(target_os = "linux") {
         let free = fs::read_to_string("/proc/meminfo").ok().and_then(|meminfo| meminfo_available(&meminfo));
