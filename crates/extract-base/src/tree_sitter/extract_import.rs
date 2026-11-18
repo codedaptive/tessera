@@ -12,7 +12,7 @@ impl ExtractorContext<'_> {
         let statement_source = self.import_source(node);
         let units: Vec<u16> = statement_source[self.layer.byte_range(node)].encode_utf16().collect();
         let statement = String::from_utf16_lossy(js_trim_units(&units));
-        // The parsed layer fits the as-written text too: pre_parse keeps byte offsets.
+        // As-written text, sliced at parsed-text UTF-8 offsets: right where pre_parse keeps UTF-8 lengths.
         let statement_source = WalkSource { text: statement_source, layer: self.layer };
         let outcome = self
             .extractor

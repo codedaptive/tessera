@@ -9,7 +9,7 @@ pub(crate) fn symbol_metadata(node: Node, kind: NodeKind, ctx: &ExtractorContext
     let callable = matches!(kind, NodeKind::Function | NodeKind::Method);
     let member = matches!(kind, NodeKind::Property | NodeKind::Field);
     let variable = matches!(kind, NodeKind::Constant | NodeKind::Variable);
-    // The parsed layer fits the as-written text too: pre_parse keeps byte offsets.
+    // As-written text, sliced at parsed-text UTF-8 offsets: right where pre_parse keeps UTF-8 lengths.
     let source = WalkSource {
         text: if ctx.extractor.options().signature_as_written { ctx.source_as_written } else { ctx.source },
         layer: ctx.layer,

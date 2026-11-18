@@ -8,7 +8,7 @@ impl ExtractorContext<'_> {
     /// pre-parse may have blanked text the signature shows), else from the parsed source.
     pub(crate) fn pascal_signature(&self, header: Node) -> Option<String> {
         let text = if self.extractor.options().signature_as_written { self.source_as_written } else { self.source };
-        // The parsed layer fits the as-written text too: pre_parse keeps byte offsets.
+        // As-written text, sliced at parsed-text UTF-8 offsets: right where pre_parse keeps UTF-8 lengths.
         self.extractor.metadata().signature(header, &WalkSource { text, layer: self.layer })
     }
 }
