@@ -3,10 +3,13 @@
 use ::source_files::ScanConfig;
 use ::repo_state::Vcs;
 
+use super::{parallel_resolve_from_env, resolve_workers_from_env};
+
 /// The settings of one cold build. Defaults use every core but one for extraction (at least one), a
 /// `files_per_batch` of 0 (one file per transaction in `index_repo` and syncs, `COLD_BUILD_FILES_PER_BATCH` in
-/// `build_project_index`), the clock read once at the start, stored references resolved over the store, and no git
-/// state recorded. A sync (`sync_repo`, `sync_paths`) takes the same settings.
+/// `build_project_index`), the clock read once at the start, stored references resolved over the store, no git
+/// state recorded, and the resolution knobs read from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
+/// `CODEGRAPH_RESOLVE_WORKERS`. A sync (`sync_repo`, `sync_paths`) takes the same settings.
 #[derive(Clone)]
 pub struct IndexOptions<'a> {
     /// Explicit discovery settings, authoritative even when empty. `None` loads `codegraph.json` at the project
@@ -34,6 +37,11 @@ pub struct IndexOptions<'a> {
     /// The version-control system HEAD and the dirty paths are read through (`begin_git_index_state`,
     /// `finish_git_index_state`); `None` records no git state.
     pub git: Option<&'a dyn Vcs>,
+    /// The kill switch for parallel resolution; `false` when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`.
+    pub parallel_resolve: bool,
+    /// `CODEGRAPH_RESOLVE_WORKERS`: `None` is automatic, `Some(0)` sequential, `Some(n)` at most 16 workers. The
+    /// effective count is `effective_resolve_workers`, computed when resolution runs.
+    pub resolve_workers: Option<usize>,
 }
 
 impl Default for IndexOptions<'_> {
@@ -47,6 +55,8 @@ impl Default for IndexOptions<'_> {
             resolve: true,
             resolve_batch: 0,
             git: None,
+            parallel_resolve: parallel_resolve_from_env(&|name| std::env::var(name).ok()),
+            resolve_workers: resolve_workers_from_env(&|name| std::env::var(name).ok()),
         }
     }
 }
