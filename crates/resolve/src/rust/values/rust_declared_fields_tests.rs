@@ -66,31 +66,35 @@ fn a_marker_struct_has_no_fields_but_keeps_its_generics() {
     assert_eq!(fields.generics, "P");
 }
 
-#[test]
-fn regex_once_declared_fields_unicode_window_attributes_and_multiline() {
-    use ::resolve_base::context::MemoryContext;
+mod integration {
+    use super::*;
 
-    for (source, expected) in [
-        ("struct éFoo { x: u8 }".to_string(), false),
-        ("struct Fooé { x: u8 }".to_string(), false),
-        (format!("{}Foo {{ x: u8 }}", " ".repeat(505)), true),
-        (format!("{}Foo {{ x: u8 }}", " ".repeat(512)), false),
-    ] {
-        let mut ctx = MemoryContext::default();
-        ctx.add_file("src/lib.rs", &source);
-        let memo = RustMemo::default();
-        let result = rust_declared_fields(&decl("Foo", 1), RustCx { ctx: &ctx, memo: &memo });
-        assert_eq!(result.is_some(), expected, "{source:?}");
-        if let Some(fields) = result {
-            assert_eq!(fields.named.get("x").map(String::as_str), Some("u8"));
+    #[test]
+    fn zit_regex_once_declared_fields_unicode_window_attributes_and_multiline() {
+        use ::resolve_base::context::MemoryContext;
+
+        for (source, expected) in [
+            ("struct éFoo { x: u8 }".to_string(), false),
+            ("struct Fooé { x: u8 }".to_string(), false),
+            (format!("{}Foo {{ x: u8 }}", " ".repeat(505)), true),
+            (format!("{}Foo {{ x: u8 }}", " ".repeat(512)), false),
+        ] {
+            let mut ctx = MemoryContext::default();
+            ctx.add_file("src/lib.rs", &source);
+            let memo = RustMemo::default();
+            let result = rust_declared_fields(&decl("Foo", 1), RustCx { ctx: &ctx, memo: &memo });
+            assert_eq!(result.is_some(), expected, "{source:?}");
+            if let Some(fields) = result {
+                assert_eq!(fields.named.get("x").map(String::as_str), Some("u8"));
+            }
         }
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("src/lib.rs", "struct Foo {\n #[outer[inner]]\n pub(crate) field:\n Vec<u8>,\n}\n");
+        let memo = RustMemo::default();
+        let fields = rust_declared_fields(&decl("Foo", 1), RustCx { ctx: &ctx, memo: &memo }).unwrap();
+        assert_eq!(fields.named.get("field").map(String::as_str), Some("Vec<u8>"));
+        assert_eq!(fields.named.len(), 1);
     }
-    let mut ctx = MemoryContext::default();
-    ctx.add_file("src/lib.rs", "struct Foo {\n #[outer[inner]]\n pub(crate) field:\n Vec<u8>,\n}\n");
-    let memo = RustMemo::default();
-    let fields = rust_declared_fields(&decl("Foo", 1), RustCx { ctx: &ctx, memo: &memo }).unwrap();
-    assert_eq!(fields.named.get("field").map(String::as_str), Some("Vec<u8>"));
-    assert_eq!(fields.named.len(), 1);
 }
 
 #[test]
