@@ -25,7 +25,7 @@ fn missing(tool: &str, query: &str) -> Difference {
 }
 
 #[test]
-fn checked_in_known_row_3_excuses_only_queuekit_corpus_answers() {
+fn zit_checked_in_known_row_3_excuses_only_queuekit_corpus_answers() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -52,7 +52,7 @@ fn checked_in_known_row_3_excuses_only_queuekit_corpus_answers() {
 }
 
 #[test]
-fn checked_in_known_row_11_excuses_only_the_embedding_provider_corpus_answer() {
+fn zit_checked_in_known_row_11_excuses_only_the_embedding_provider_corpus_answer() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -78,7 +78,7 @@ fn checked_in_known_row_11_excuses_only_the_embedding_provider_corpus_answer() {
 }
 
 #[test]
-fn a_difference_in_a_named_answer_is_known_with_the_rows_id_and_reason() {
+fn zut_a_difference_in_a_named_answer_is_known_with_the_rows_id_and_reason() {
     let (failures, excused) = split_known(
         vec![missing("search", "type")],
         &[row("3", &["search/type@swift"], None)],
@@ -92,7 +92,7 @@ fn a_difference_in_a_named_answer_is_known_with_the_rows_id_and_reason() {
 }
 
 #[test]
-fn a_difference_no_row_names_is_a_failure() {
+fn zut_a_difference_no_row_names_is_a_failure() {
     let (failures, excused) = split_known(
         vec![missing("search", "other")],
         &[row("3", &["search/type@swift"], None)],
@@ -103,7 +103,7 @@ fn a_difference_no_row_names_is_a_failure() {
 }
 
 #[test]
-fn a_row_for_another_language_excuses_nothing() {
+fn zut_a_row_for_another_language_excuses_nothing() {
     let (failures, _) = split_known(
         vec![missing("search", "type")],
         &[row("3", &["search/type@rust"], None)],
@@ -113,7 +113,7 @@ fn a_row_for_another_language_excuses_nothing() {
 }
 
 #[test]
-fn star_parts_match_any_tool_query_or_language() {
+fn zut_star_parts_match_any_tool_query_or_language() {
     let known = [
         row("3", &["*/*@swift"], None),
         row("2", &["explore/*@*"], None),
@@ -127,7 +127,7 @@ fn star_parts_match_any_tool_query_or_language() {
 }
 
 #[test]
-fn rows_naming_no_answer_and_normalised_rows_excuse_nothing() {
+fn zut_rows_naming_no_answer_and_normalised_rows_excuse_nothing() {
     let known = [
         row("2", &[], None),
         row("5", &[], Some(("tessera.db", "codegraph.db"))),
