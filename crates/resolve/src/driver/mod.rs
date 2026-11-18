@@ -106,6 +106,8 @@ mod swift_implicit_self_methods_tests;
 #[cfg(test)]
 mod unresolved_type_member_edges_tests;
 #[cfg(test)]
+mod via_import_tests;
+#[cfg(test)]
 mod via_rust_path_tests;
 #[cfg(test)]
 mod with_frameworks_tests;

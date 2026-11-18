@@ -329,13 +329,13 @@ fn another_language_keeps_the_class_method_match() {
         nodes.clone(),
     );
     assert_eq!(got, Some(("s".into(), ResolvedBy::QualifiedName, 0.9)));
-    // No capitalized-receiver guess outside Swift: `user.save` names no class.
+    // Fork name-matcher.ts:25243-25292: `user.save` is a guess through the class its capitalized receiver names.
     assert_eq!(
         answer(
             &call("user.save", "main.ts", Language::Typescript, 1),
             nodes
         ),
-        None
+        Some(("s".into(), ResolvedBy::InstanceMethod, 0.8))
     );
 }
 

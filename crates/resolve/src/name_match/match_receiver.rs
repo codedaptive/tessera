@@ -3,7 +3,8 @@
 use super::is_browser_host_global::is_browser_host_global;
 use super::match_class_method::match_class_method;
 use super::method_call::{
-    match_method_call, match_new_receiver_call, objc_receiver_call, split_method_ref, typed_receiver_call,
+    match_method_call, match_new_receiver_call, objc_receiver_call, receiver_name_guesses, split_method_ref,
+    typed_receiver_call,
 };
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
 use crate::swift::type_visibility::SwiftMemo;
@@ -15,26 +16,27 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 
-/// The receiver step. Swift and Rust, whose exclusive receiver guards are ported, take `match_method_call` with its
-/// receiver-name guesses. TypeScript, JavaScript, TSX and JSX first send a constructor receiver, a name starting
-/// `new ` and holding `().`, to `match_new_receiver_call`, whose answer ends the receiver step (the fork's gate in
-/// `matchReference`, name-matcher.ts:32915-32929, takes no later strategy; here exact name still runs after a `None`
-/// but no node carries such a name; the fork's Java and C# branch, :31204-31206, is not ported); other calls take
-/// only `match_method_call`'s typed-receiver step (fork `matchMethodCall`): a dotted call on a browser host object
-/// the file neither binds nor imports takes no receiver match (:24479); a dotted receiver typed by its declaration
-/// decides when it can (`typed_receiver_call`), a no-target included; otherwise `match_class_method`. Python takes
-/// `python_receiver_call` for a dotted call whose receiver is one name (`kit.send`): a call the fork's driver drops
-/// as built-in (`str.join`, or `backend.write` with no class `Backend`; index.ts:3780-3818, the project-module keep
-/// not ported) takes none of its steps and goes on to `match_class_method`, the fork's way back for it
-/// (name-matcher.ts:28892) not being ported; else a local type read decides as the typed-receiver step does; else a
-/// pytest fixture's class (:24639), a receiver naming an outside module (no edge, :24648) and a module-level
-/// instance of the file (:24653-24656, an edge only when it reaches one node); otherwise `match_class_method`. A
-/// receiver with a `.` of its own is not inferred locally (fork `pythonAttrReceiver`, :24503-24504): a call the
-/// driver drops as built-in (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to
+/// The receiver step. Swift and Rust, whose exclusive receiver guards are ported, take `match_method_call`: its
+/// typed-receiver step, then the receiver-name guesses (`receiver_name_guesses`, fork name-matcher.ts:25106-25546).
+/// TypeScript, JavaScript, TSX and JSX first send a constructor receiver, a name starting `new ` and holding `().`, to
+/// `match_new_receiver_call`, whose answer ends the receiver step (the fork's gate in `matchReference`,
+/// :32915-32929, takes no later strategy; here exact name still runs after a `None` but no node carries such a name;
+/// the fork's Java and C# branch, :31204-31206, is not ported). Their other calls: a dotted call on a browser host
+/// object the file neither binds nor imports takes no receiver match (:24479); a dotted receiver typed by its
+/// declaration decides when it can (`typed_receiver_call`), a no-target included; otherwise `match_class_method`,
+/// then the receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
+/// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend`;
+/// index.ts:3780-3818, the project-module keep not ported) takes none of its steps and goes on to
+/// `match_class_method`, the fork's way back for it (name-matcher.ts:28892) not being ported; else a local type read
+/// decides as the typed-receiver step does; else a pytest fixture's class (:24639), a receiver naming an outside
+/// module (no edge, :24648) and a module-level instance of the file (:24653-24656, an edge only when it reaches one
+/// node). A receiver with a `.` of its own is not inferred locally (fork `pythonAttrReceiver`, :24503-24504): a call
+/// the driver drops as built-in (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to
 /// `match_class_method`; else the attribute's type decides (`match_python_attr_call`, the fork's branch
-/// :24985-25001), an edge or no edge, and a call it leaves open goes on to `match_class_method`. Objective-C takes
-/// `objc_receiver_call` for a dotted call (a local, parameter, ivar or property's class decides as the typed-receiver
-/// step does, a no-target included); otherwise `match_class_method`. Other languages take `match_class_method`.
+/// :24985-25001), an edge or no edge. A Python call left open goes on to `match_class_method`, then the receiver-name
+/// guesses, which refuse a call the driver drops as built-in. Objective-C takes `objc_receiver_call` for a dotted call
+/// (a local, parameter, ivar or property's class decides as the typed-receiver step does, a no-target included);
+/// otherwise `match_class_method`. Other languages take `match_class_method`.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -50,12 +52,12 @@ pub(super) fn match_receiver(
             }
             match js_typed_receiver(r, ctx, swift, imports) {
                 Some(answer) => answer,
-                None => match_class_method(r, ctx),
+                None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
             }
         }
         Language::Python => match python_typed_receiver(r, ctx, swift, imports) {
             Some(answer) => answer,
-            None => match_class_method(r, ctx),
+            None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
         },
         Language::Objc => match split_method_ref(&r.reference_name)
             .filter(|(_, _, dotted)| *dotted)
@@ -66,6 +68,12 @@ pub(super) fn match_receiver(
         },
         _ => match_class_method(r, ctx),
     }
+}
+
+/// The receiver-name guesses (`receiver_name_guesses`) for a call `split_method_ref` splits; none for one it does not.
+fn guesses(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<ResolvedRef> {
+    let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
+    receiver_name_guesses(receiver, method, dotted, r, ctx, imports)
 }
 
 /// A JS-family dotted call's decided answer: `Some(None)` for a browser host global's call, else what
