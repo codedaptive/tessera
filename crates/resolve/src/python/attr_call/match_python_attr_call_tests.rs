@@ -4,6 +4,7 @@ use crate::name_match::match_reference::match_reference;
 use crate::name_match::ExactNameMemo;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
@@ -23,7 +24,7 @@ mod integration {
     }
 
     fn resolve(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+        match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
     }
 
     fn edge(got: Option<ResolvedRef>, target: &str, confidence: f64) -> ResolvedRef {

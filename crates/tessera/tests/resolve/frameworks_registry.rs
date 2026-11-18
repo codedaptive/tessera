@@ -31,6 +31,7 @@ use ::resolve::name_match::match_reference;
 use ::resolve::name_match::ExactNameMemo;
 use ::resolve::rust::RustMemo;
 use ::resolve::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
@@ -1277,7 +1278,7 @@ fn a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_sti
     let (swift, rust) = (SwiftMemo::default(), RustMemo::default());
     let witnessed = match_by_qualified_name(&call, &ctx).expect("the modelled witness");
     assert_eq!(witnessed.target_node_id, witness.id);
-    assert!(match_reference(&call, &ctx, &swift, &rust, &ExactNameMemo::default(), &GoMemo::default()).is_none());
+    assert!(match_reference(&call, &ctx, &swift, &rust, &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new()).is_none());
     let log: Log = Default::default();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -1311,7 +1312,7 @@ fn a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the
     let decoy = hand_node(NodeKind::Function, "zz_low_tally", "zz_low_tally", "src/decoy.rs", Language::Rust, 1);
     ctx.add_node(decoy.clone());
     let call = reference(&caller, "shared.tally", ReferenceKind::Edge(EdgeKind::Calls), Language::Rust, "src/main.rs", 7);
-    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
         .expect("the shared witness");
     assert_eq!(public.target_node_id, tally);
     assert_eq!(public.confidence, 0.7);
@@ -1347,7 +1348,7 @@ fn a_rust_receiver_with_no_binding_ties_the_shared_witness_and_the_framework_kee
     let decoy = hand_node(NodeKind::Function, "zz_tie_tally", "zz_tie_tally", "src/decoy.rs", Language::Rust, 1);
     ctx.add_node(decoy.clone());
     let call = reference(&caller, "shared.tally", ReferenceKind::Edge(EdgeKind::Calls), Language::Rust, "src/main.rs", 6);
-    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+    let public = match_reference(&call, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
         .expect("the shared witness");
     assert_eq!(public.target_node_id, tally);
     assert_eq!(public.confidence, 0.7);

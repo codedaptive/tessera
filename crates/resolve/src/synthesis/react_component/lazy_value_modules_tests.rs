@@ -1,5 +1,6 @@
 use super::lazy_value_modules;
 use ::resolve_base::context::MemoryContext;
+use ::resolve_base::project_config::ProjectConfig;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 
@@ -15,5 +16,5 @@ fn lazy_import_records_module_and_forwarded_barrel_target_in_order() {
     declaration.end_line = 1;
     ctx.add_node(declaration);
     ctx.add_node(node("chart-page", NodeKind::Function, "ChartPage", "ChartPage", "src/charts/Chart.tsx", Language::Tsx, 1));
-    assert_eq!(lazy_value_modules("src/App.tsx", &ctx), vec!["src/charts/index.ts", "src/charts/Chart.tsx"]);
+    assert_eq!(lazy_value_modules("src/App.tsx", &ctx, &ProjectConfig::default()), vec!["src/charts/index.ts", "src/charts/Chart.tsx"]);
 }

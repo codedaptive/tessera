@@ -73,6 +73,7 @@ mod member_chains;
 mod named_re_exports;
 mod objc_indexed_rits;
 mod objc_messages;
+mod objc_typed_receiver_rits;
 mod objc_typed_receivers;
 mod path_spelling;
 mod promoted_rits;

@@ -8,6 +8,7 @@ use ::resolve_base::context::MemoryContext;
 use crate::rust::RustMemo;
 use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
 use ::resolve_base::types::ResolvedRef;
@@ -65,7 +66,7 @@ fn ask(r: &UnresolvedRef, files: &[(&str, &str)], nodes: Vec<Node>) -> Option<Re
     for n in nodes {
         ctx.add_node(n);
     }
-    match_reference(r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+    match_reference(r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
 }
 
 #[test]
