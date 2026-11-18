@@ -48,7 +48,7 @@ the fuzzy last resort for Swift and Objective-C
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution"); then Swift
 function values and the own-caller gate (`resolve-swift-function-ref-and-bare-method`, FO-3) and the Go target-kind
 gate (`resolve-go-type-position-gate`, FO-10); then Express and Go route extraction (FO-18,
-`resolve-express-chi-routes`).
+`resolve-express-chi-routes`); then the Spring and Astro framework resolvers (`resolve-spring-framework`).
 Every other language, and every framework resolver outside the default registry ("Framework resolution" below), is a
 later feature (the list is at the end). Callback
 synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`). A sync's
@@ -202,9 +202,10 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 
 ## Framework resolution
 
-The default registry (`framework_registry_default.rs`) holds nine resolvers in the fork's discovery order
-(frameworks/index.ts:50, 59, 61, 79, 82, 86-90): Express, Svelte, sveltekit-router (FO-17), Go, Rust, SwiftUI, UIKit,
-Vapor and swift-objc-bridge. Express and Go detect and extract routes; their `resolve` returns nothing. Express's
+The default registry (`framework_registry_default.rs`) holds eleven resolvers in the fork's discovery order
+(frameworks/index.ts:50, 59, 61, 68, 76, 79, 82, 86-90): Express, Svelte, sveltekit-router (FO-17), Astro, Spring,
+Go, Rust, SwiftUI, UIKit, Vapor and swift-objc-bridge. vue-router (index.ts:66) is not yet ported. Express and Go
+detect and extract routes; their `resolve` returns nothing. Express's
 mount-prefix pass (`postExtract`, express.ts:292-361) is not ported. Go detects on a non-empty root `go.mod` or any
 indexed `.go` file. A project that declares `@sveltejs/kit` now reports `sveltekit-router` among its detected framework
 names. Framework
@@ -217,6 +218,34 @@ references, in detection order, for the caller to convert and persist. Extractio
 languages; resolution uses `resolve_languages` when supplied, including an explicitly empty override.
 `ReferenceResolver::new` detects the defaults. `with_frameworks` replaces the registry and detects again.
 `initialize` clears the caches and detects again. `clear_caches` alone keeps the detection.
+
+- `frameworks/spring/` (fork java.ts:12-761): detects on a root pom.xml, build.gradle or build.gradle.kts naming
+  spring-boot or springframework, or an indexed .java file with @SpringBootApplication, @RestController, @Service or
+  @Repository. It extracts routes from @Get/Post/Put/Patch/DeleteMapping and method-level @RequestMapping, with the
+  class @RequestMapping prefix (`route:{file}:{line}:{VERB}:{path}`, Java or Kotlin). It extracts config keys from
+  application/bootstrap(-profile).yml/yaml/properties as `constant` nodes with the key only, never the value (#383).
+  It also extracts @Value and @ConfigurationProperties bindings.
+  It resolves:
+  - a route's handler to the method the annotation is written on (0.95);
+  - a `{prefix}:prefix` binding to the shortest matching key (0.85);
+  - a Java/Kotlin dotted `references` key: one match 0.9, several 0.75 (the base file wins);
+  - the DI name conventions through `pick_by_name_and_kind`: Service, Repository and Controller 0.85, PascalCase
+    entity 0.7, Component/Config 0.8. Java/Kotlin only, never extends or implements.
+
+  ResolutionContext has no by-kind lookup, so config constants are read file by file (.yml/.yaml/.properties).
+  Ties may order differently from the fork.
+- `frameworks/astro/` (fork astro.ts:16-220, page-component.ts, component-folder.ts): detects on a truthy `astro`
+  dependency in the root package.json, or any indexed .astro file.
+  It extracts one route per src/pages file (.astro, .ts, .js, .mjs; not `_` segments, not `*.config.*`):
+  - id `route:{file}:{route}:1`, with [x] becoming :x and [...x] becoming *x;
+  - language Astro for a page, Typescript for an endpoint.
+
+  A page calls its own component; an endpoint references each exported verb.
+  It resolves:
+  - a page's component (0.95);
+  - `Astro`/`Astro.*` and known `astro:*` imports to the referencing node (1.0);
+  - PascalCase component names from .astro files: the referencing folder first, else only an unambiguous name (0.8).
+- Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring) and `is_truthy` (Svelte, Astro).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
@@ -622,7 +651,8 @@ inferred call, and the tag calls and implements; dotted and relative component p
 paths, receiver inference and call-scope filtering are not ported: resolve-cfml-components, resolve-cfml-includes-receivers), Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
    (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; Express and Go route extraction, FO-18, done, their `resolve` and Express's
-   `postExtract` not ported yet; `resolve-frameworks-rust-cargo`
+   `postExtract` not ported yet; Spring and Astro framework resolvers (`resolve-spring-framework`) done; vue-router
+   waits on the object-literal move; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
