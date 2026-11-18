@@ -17,6 +17,10 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
+An Objective-C member's or alias's declared type (`is_objc_declared_type_ref`: a `references` edge from a struct, union
+or type_alias node) is answered first in `resolve_one_inner`, by `match_by_exact_name` alone (fork index.ts:1697-1698):
+no framework, import or fuzzy match sees it. The answer then passes the gates below.
+
 A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) returns nothing
 before the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`): the fork binds it through its typed `matchDartChainLink`,
 which is not ported (FO-9c; FO-9d ports it).
@@ -203,7 +207,9 @@ to both products, it brings its guards.
   ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; a bare Python call no method, and no other file's node when the calling file imports the name from outside the project, nor when it binds the name itself (in the calling function or at module level) unless that node is a pytest fixture in reach; the fixture exemption is for the binding clause only (fork `fitsPythonCallShape` bare branch, :4661-4669, FO-6b; not ported: the receiver-chain branch :4671-4683; `self.`/`cls.` calls get no filter, as in the fork); Dart and Scala
-  scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
+  scope in `dart_scope/` and `scala_scope/`; the C# and Dart library filters, FO-9b; and an Objective-C struct member's or
+  alias's declared type keeps only class, protocol, struct, union, enum and type_alias candidates, its own header's
+  first, and is resolved by exact name alone, fork name-matcher.ts:2738-2760, 14584, 14693, index.ts:1697-1698), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
   `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in its typed-receiver step only (the JS family first sends a
   `new C().m` call to `match_new_receiver_call`, whose answer ends the receiver step), and for Objective-C a dotted call's typed
@@ -454,6 +460,7 @@ to both products, it brings its guards.
 | `swift-module.ts`, `swift-builtins.ts`, `swift-type-visibility.ts` | `swift/module/`, `swift/builtins/`, `swift/type_visibility/` |
 | `name-matcher.ts` Swift: `swiftCallShape` to `isSwiftCallTarget`, `swiftArgumentLabels`/`swiftLabelsFit`/`swiftCallFitsLabels`, `retargetSelfOverload` (Swift branch) | `swift/call_shape/`, `swift/labels/` |
 | `name-matcher.ts` Objective-C: `objcCallShape`, `objcHierarchyAt`, `isObjcSelfSendTarget`, `objcSupertypesOf`, `OBJC_SYSTEM_SUPERS`, `isObjcFileLocalElsewhere`, `objcMemberReceiverType`, `objcFileMembers`, `objcClassFiles` | `objc/` |
+| `name-matcher.ts` Objective-C declared types: `isObjcDeclaredTypeRef`, `OBJC_DECLARED_TYPE_KINDS`, `objcTypeDeclarations`, `C_SOURCE_EXT` | `name_match/exact_name_filters/` |
 | `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
@@ -502,8 +509,7 @@ indexed-property readings (:24736-24749); the import pin (:24793-24817) is porte
 the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30718));
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
-are not kept; Objective-C's `objcReceiverReaches` (strategy 3 only, name-matcher.ts:25434; resolve-objc-typed-receivers), its
-member-type filter and ranking (name-matcher.ts:2738-2759, 14584, 14693; resolve-objc-member-type-filter) and
+are not kept; Objective-C's `objcReceiverReaches` (strategy 3 only, name-matcher.ts:25434; resolve-objc-typed-receivers) and
 `matchDottedCallChain`'s
 Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain reader `matchDartChainLink`
 (name-matcher.ts:5382-6352) and `isDartLocallyBound` (dart-local-scope.ts:85-88) are not ported (FO-9d); the Swift and Objective-C site readers keep no per-context memo
