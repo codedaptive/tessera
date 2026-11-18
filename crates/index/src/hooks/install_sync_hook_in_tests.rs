@@ -1,98 +1,9 @@
-use super::hooks_test_support::{read, repo_vcs};
-use super::{install_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
+//! Tests of `install_sync_hook_in`: the cases that stop before touching disk at the top level; the cases that write
+//! real hook files and set their permissions in `mod integration`.
+
+use super::{install_sync_hook_in, DEFAULT_SYNC_HOOKS};
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
-use ::shared::UNATTENDED_PROGRAM_NAME;
-
-#[test]
-fn installs_all_default_hooks_executable_invoking_the_program_sync() {
-    let root = temp_dir("install-defaults");
-    let vcs = repo_vcs(root.to_path_buf());
-    let hooks = root.join(".git/hooks");
-    let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &DEFAULT_SYNC_HOOKS);
-    assert_eq!(result.installed, DEFAULT_SYNC_HOOKS.to_vec());
-    assert_eq!(result.hooks_dir, Some(hooks.clone()));
-    assert_eq!(result.skipped, None);
-    for hook in DEFAULT_SYNC_HOOKS {
-        let file = hooks.join(hook.as_str());
-        let text = read(&file);
-        assert!(text.starts_with("#!/bin/sh\n# >>> codegraph sync hook >>>\n"), "{text}");
-        assert!(text.contains(&format!("( {UNATTENDED_PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display())));
-        assert!(text.contains(&format!("command -v {UNATTENDED_PROGRAM_NAME}")));
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o755);
-        }
-    }
-}
-
-#[test]
-fn install_replaces_an_older_block_of_its_own_tree() {
-    let root = temp_dir("install-older-block");
-    let vcs = repo_vcs(root.to_path_buf());
-    let hooks = root.join(".git/hooks");
-    std::fs::create_dir_all(&hooks).unwrap();
-    std::fs::write(
-        hooks.join("post-commit"),
-        "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
-    ).unwrap();
-    let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
-    assert_eq!(result.installed, vec![GitHookName::PostCommit]);
-    assert_eq!(
-        read(&hooks.join("post-commit")),
-        format!("#!/bin/sh\n{}\n\necho mine\n", super::marker_block::marker_block(&super::root_key::root_key(&root))),
-    );
-}
-
-#[test]
-fn reinstalling_does_not_duplicate_the_block() {
-    let root = temp_dir("install-idempotent");
-    let vcs = repo_vcs(root.to_path_buf());
-    let hooks = root.join(".git/hooks");
-    install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
-    let first = read(&hooks.join("post-commit"));
-    install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
-    let second = read(&hooks.join("post-commit"));
-    assert_eq!(first, second);
-    assert_eq!(second.matches("# >>> codegraph sync hook >>>").count(), 1);
-}
-
-#[test]
-fn keeps_a_user_hook_and_goes_right_after_its_shebang() {
-    let root = temp_dir("install-user");
-    let hooks = root.join(".git/hooks");
-    std::fs::create_dir_all(&hooks).unwrap();
-    std::fs::write(hooks.join("post-merge"), "#!/bin/bash\n\necho user-hook\nexit 0\n").unwrap();
-    let vcs = repo_vcs(root.to_path_buf());
-    install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostMerge]);
-    let text = read(&hooks.join("post-merge"));
-    assert!(text.starts_with("#!/bin/bash\n# >>> codegraph sync hook >>>\n"), "{text}");
-    assert!(text.ends_with("# <<< codegraph sync hook <<<\n\necho user-hook\nexit 0\n"), "{text}");
-}
-
-#[test]
-fn leaves_a_hook_in_another_language_untouched() {
-    let root = temp_dir("install-python");
-    let hooks = root.join(".git/hooks");
-    std::fs::create_dir_all(&hooks).unwrap();
-    std::fs::write(hooks.join("post-commit"), "#!/usr/bin/env python3\nprint('hi')\n").unwrap();
-    let vcs = repo_vcs(root.to_path_buf());
-    let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit, GitHookName::PostMerge]);
-    assert_eq!(result.unsupported, vec![GitHookName::PostCommit]);
-    assert_eq!(result.installed, vec![GitHookName::PostMerge]);
-    assert_eq!(read(&hooks.join("post-commit")), "#!/usr/bin/env python3\nprint('hi')\n");
-}
-
-#[test]
-fn honours_the_explicit_hooks_path() {
-    let root = temp_dir("install-hooks-path");
-    let custom = root.join("custom-hooks");
-    let vcs = repo_vcs(root.to_path_buf());
-    let result = install_sync_hook_in(&vcs, &root, Some(custom.clone()), &[GitHookName::PostCheckout]);
-    assert_eq!(result.hooks_dir, Some(custom.clone()));
-    assert!(custom.join("post-checkout").exists());
-}
 
 #[test]
 fn skips_when_no_hooks_directory_is_available() {
@@ -110,4 +21,109 @@ fn line_break_is_rejected_before_a_missing_hooks_directory() {
     let result = install_sync_hook_in(&vcs, &root.join("a\nb"), None, &DEFAULT_SYNC_HOOKS);
     assert_eq!(result.skipped.as_deref(), Some("the project path contains a line break"));
     assert!(vcs.calls.borrow().is_empty());
+}
+
+mod integration {
+    use super::*;
+
+    use ::shared::UNATTENDED_PROGRAM_NAME;
+
+    use super::super::hooks_test_support::{read, repo_vcs};
+    use super::super::GitHookName;
+
+    #[test]
+    fn zit_installs_all_default_hooks_executable_invoking_the_program_sync() {
+        let root = temp_dir("install-defaults");
+        let vcs = repo_vcs(root.to_path_buf());
+        let hooks = root.join(".git/hooks");
+        let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &DEFAULT_SYNC_HOOKS);
+        assert_eq!(result.installed, DEFAULT_SYNC_HOOKS.to_vec());
+        assert_eq!(result.hooks_dir, Some(hooks.clone()));
+        assert_eq!(result.skipped, None);
+        for hook in DEFAULT_SYNC_HOOKS {
+            let file = hooks.join(hook.as_str());
+            let text = read(&file);
+            assert!(text.starts_with("#!/bin/sh\n# >>> codegraph sync hook >>>\n"), "{text}");
+            assert!(
+                text.contains(&format!("( {UNATTENDED_PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display()))
+            );
+            assert!(text.contains(&format!("command -v {UNATTENDED_PROGRAM_NAME}")));
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o755);
+            }
+        }
+    }
+
+    #[test]
+    fn zit_install_replaces_an_older_block_of_its_own_tree() {
+        let root = temp_dir("install-older-block");
+        let vcs = repo_vcs(root.to_path_buf());
+        let hooks = root.join(".git/hooks");
+        std::fs::create_dir_all(&hooks).unwrap();
+        std::fs::write(
+            hooks.join("post-commit"),
+            "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+        ).unwrap();
+        let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+        assert_eq!(result.installed, vec![GitHookName::PostCommit]);
+        assert_eq!(
+            read(&hooks.join("post-commit")),
+            format!(
+                "#!/bin/sh\n{}\n\necho mine\n",
+                super::super::marker_block::marker_block(&super::super::root_key::root_key(&root)),
+            ),
+        );
+    }
+
+    #[test]
+    fn zit_reinstalling_does_not_duplicate_the_block() {
+        let root = temp_dir("install-idempotent");
+        let vcs = repo_vcs(root.to_path_buf());
+        let hooks = root.join(".git/hooks");
+        install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+        let first = read(&hooks.join("post-commit"));
+        install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+        let second = read(&hooks.join("post-commit"));
+        assert_eq!(first, second);
+        assert_eq!(second.matches("# >>> codegraph sync hook >>>").count(), 1);
+    }
+
+    #[test]
+    fn zit_keeps_a_user_hook_and_goes_right_after_its_shebang() {
+        let root = temp_dir("install-user");
+        let hooks = root.join(".git/hooks");
+        std::fs::create_dir_all(&hooks).unwrap();
+        std::fs::write(hooks.join("post-merge"), "#!/bin/bash\n\necho user-hook\nexit 0\n").unwrap();
+        let vcs = repo_vcs(root.to_path_buf());
+        install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostMerge]);
+        let text = read(&hooks.join("post-merge"));
+        assert!(text.starts_with("#!/bin/bash\n# >>> codegraph sync hook >>>\n"), "{text}");
+        assert!(text.ends_with("# <<< codegraph sync hook <<<\n\necho user-hook\nexit 0\n"), "{text}");
+    }
+
+    #[test]
+    fn zit_leaves_a_hook_in_another_language_untouched() {
+        let root = temp_dir("install-python");
+        let hooks = root.join(".git/hooks");
+        std::fs::create_dir_all(&hooks).unwrap();
+        std::fs::write(hooks.join("post-commit"), "#!/usr/bin/env python3\nprint('hi')\n").unwrap();
+        let vcs = repo_vcs(root.to_path_buf());
+        let result =
+            install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit, GitHookName::PostMerge]);
+        assert_eq!(result.unsupported, vec![GitHookName::PostCommit]);
+        assert_eq!(result.installed, vec![GitHookName::PostMerge]);
+        assert_eq!(read(&hooks.join("post-commit")), "#!/usr/bin/env python3\nprint('hi')\n");
+    }
+
+    #[test]
+    fn zit_honours_the_explicit_hooks_path() {
+        let root = temp_dir("install-hooks-path");
+        let custom = root.join("custom-hooks");
+        let vcs = repo_vcs(root.to_path_buf());
+        let result = install_sync_hook_in(&vcs, &root, Some(custom.clone()), &[GitHookName::PostCheckout]);
+        assert_eq!(result.hooks_dir, Some(custom.clone()));
+        assert!(custom.join("post-checkout").exists());
+    }
 }
