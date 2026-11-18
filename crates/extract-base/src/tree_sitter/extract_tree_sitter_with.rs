@@ -7,7 +7,6 @@ use super::{
 };
 use crate::commonjs::commonjs_require_refs;
 use crate::markup::markup_node;
-use crate::markup::now_ms;
 use crate::{ExtractCancel, KernelError};
 use ::shared::ExtractionError;
 use ::shared::ExtractionResult;
@@ -15,26 +14,26 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Severity;
 use ::tree_sitter::{ParseOptions, ParseState};
-use std::time::Instant;
 
 /// Extracts `source` with the walker, or `Err(KernelError::Cancelled)` once `cancel` is set: it is checked after
-/// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. A token
-/// that is never set gives the same result as `extract_tree_sitter`. The source is parsed as UTF-16 code units, the
+/// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. Every
+/// node it creates carries `updated_at`, which the caller supplies. The walk reads no clock: `duration_ms` is 0.0,
+/// and a caller that wants it timed calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the
 /// fork's input (S-115), so node offsets count two bytes per code unit and the walker reads them through `ctx.layer`.
 pub fn extract_tree_sitter_with(
     path: &str,
     source: &str,
     extractor: &dyn LanguageExtractor,
     cancel: &ExtractCancel,
+    updated_at: i64,
 ) -> Result<ExtractionResult, KernelError> {
-    let start = Instant::now();
     let parsed = extractor.hooks().pre_parse(source, path);
     if cancel.is_set() {
         return Err(KernelError::Cancelled);
     }
     let mut parser = ::tree_sitter::Parser::new();
     if parser.set_language(&extractor.grammar()).is_err() {
-        return Ok(parser_error_result(path, extractor.language(), start));
+        return Ok(parser_error_result(path, extractor.language()));
     }
     let units = parsed.encode_utf16().collect::<Vec<u16>>();
     let mut progress = |_: &ParseState| cancel.is_set();
@@ -45,7 +44,7 @@ pub fn extract_tree_sitter_with(
         if cancel.is_set() {
             return Err(KernelError::Cancelled);
         }
-        return Ok(failed(path, "Parser returned null tree", start));
+        return Ok(failed(path, "Parser returned null tree"));
     };
     let has_error = tree.root_node().has_error();
     let cpp_brace = (extractor.language() == Language::Cpp && has_error)
@@ -58,6 +57,7 @@ pub fn extract_tree_sitter_with(
         source_as_written: source,
         layer: &layer,
         extractor,
+        updated_at,
         result: ExtractionResult::default(),
         node_stack: vec![format!("file:{path}")],
         ids: ::kernel::ids::NodeIdAllocator::default(),
@@ -83,7 +83,7 @@ pub fn extract_tree_sitter_with(
         path.to_string(),
         path,
         extractor.language(),
-        now_ms(),
+        updated_at,
     );
     file.end_line = u32::try_from(parsed.split('\n').count()).unwrap_or(u32::MAX);
     file.is_exported = Some(false);
@@ -119,11 +119,10 @@ pub fn extract_tree_sitter_with(
             severity: Severity::Warning, code: Some("parse_error".into()),
         });
     }
-    ctx.result.duration_ms = start.elapsed().as_secs_f64() * 1000.0;
     Ok(ctx.result)
 }
 
-fn failed(path: &str, message: &str, start: Instant) -> ExtractionResult {
+fn failed(path: &str, message: &str) -> ExtractionResult {
     ExtractionResult {
         errors: vec![ExtractionError {
             message: format!("Parse error: {message}"),
@@ -133,7 +132,6 @@ fn failed(path: &str, message: &str, start: Instant) -> ExtractionResult {
             severity: Severity::Error,
             code: Some("parse_error".into()),
         }],
-        duration_ms: start.elapsed().as_secs_f64() * 1000.0,
         ..ExtractionResult::default()
     }
 }

@@ -76,6 +76,7 @@ mod solidity_extraction;
 mod solidity_golden;
 mod solidity_resolution_preconditions;
 mod solidity_support;
+mod tree_sitter_timed;
 mod vbnet_bodies;
 mod vbnet_creation;
 mod vbnet_extraction;

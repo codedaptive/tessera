@@ -14,12 +14,12 @@ const FN_REF_SOURCE: &str = "fn first() { second(third); } fn second() {} fn thi
 fn already_set_token_returns_cancelled() {
     let cancel = ExtractCancel::new();
     cancel.set();
-    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel);
+    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel, 1_700_000_000_123);
     assert!(matches!(result, Err(KernelError::Cancelled)));
 }
 
 fn never_cancelled(source: &str) -> ExtractionResult {
-    extract_tree_sitter_with("src/test.rs", source, &Config::default(), &ExtractCancel::new())
+    extract_tree_sitter_with("src/test.rs", source, &Config::default(), &ExtractCancel::new(), 1_700_000_000_123)
         .expect("a token nobody sets never cancels")
 }
 
@@ -37,6 +37,21 @@ fn ref_list(result: &ExtractionResult) -> Vec<(ReferenceKind, &str, &str)> {
             (r.reference_kind, r.reference_name.as_str(), from)
         })
         .collect()
+}
+
+#[test]
+fn zut_every_node_carries_the_given_updated_at() {
+    let result = never_cancelled(SOURCE);
+    assert!(result.nodes.len() > 1);
+    for node in &result.nodes {
+        assert_eq!(node.updated_at, 1_700_000_000_123, "{}", node.name);
+    }
+}
+
+#[test]
+fn zut_the_walk_leaves_duration_ms_zero() {
+    let result = never_cancelled(SOURCE);
+    assert_eq!(result.duration_ms, 0.0);
 }
 
 #[test]
@@ -131,7 +146,7 @@ fn cancellation_during_value_ref_flush_returns_cancelled() {
         after_root_visit: Cell::new(false),
         language_calls: Cell::new(0),
     };
-    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel);
+    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel, 1_700_000_000_123);
     assert!(matches!(result, Err(KernelError::Cancelled)), "{result:?}");
 }
 
@@ -152,7 +167,7 @@ fn cancellation_in_hook_stops_the_walk_after_one_visit() {
         hooks: Box::new(CancelOnFirstVisit(Rc::clone(&calls))),
         ..Default::default()
     };
-    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &config, &ExtractCancel::new());
+    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &config, &ExtractCancel::new(), 1_700_000_000_123);
     assert!(matches!(result, Err(KernelError::Cancelled)));
     assert_eq!(calls.get(), 1);
 }

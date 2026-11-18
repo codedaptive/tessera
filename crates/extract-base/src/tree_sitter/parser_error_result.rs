@@ -5,9 +5,8 @@ use ::shared::ExtractionError;
 use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::Severity;
-use std::time::Instant;
 
-pub(crate) fn parser_error_result(path: &str, language: Language, start: Instant) -> ExtractionResult {
+pub(crate) fn parser_error_result(path: &str, language: Language) -> ExtractionResult {
     ExtractionResult {
         errors: vec![ExtractionError {
             message: format!("Failed to get parser for language: {}", language.as_str()),
@@ -17,7 +16,6 @@ pub(crate) fn parser_error_result(path: &str, language: Language, start: Instant
             severity: Severity::Error,
             code: Some("parser_error".into()),
         }],
-        duration_ms: start.elapsed().as_secs_f64() * 1000.0,
         ..ExtractionResult::default()
     }
 }
