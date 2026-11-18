@@ -7,7 +7,8 @@
 //! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
 //! with the `java_scope`, `scala_scope`, `dart_scope` (which also holds the Dart chain-link check and local-scope gate
 //! the driver applies) and `csharp_scope` folders it draws on, and the files they read
-//! kept per resolver in `ExactNameMemo`); TypeScript and JavaScript calls on a field of the caller's class
+//! kept per resolver in `ExactNameMemo`); the member of the caller's own class, or what it inherits or is nested in,
+//! that an exact-name call means (`enclosing_scope`); TypeScript and JavaScript calls on a field of the caller's class
 //! (`ts_this_field`); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
@@ -18,7 +19,9 @@ mod compute_path_proximity;
 mod csharp_scope;
 mod dart_scope;
 mod dir_segments;
+mod enclosing_scope;
 mod ends_at_scope_boundary;
+mod exact_name_confidence;
 mod exact_name_filters;
 mod exact_name_memo;
 mod exact_name_memo_clear;
@@ -92,6 +95,8 @@ mod dir_segments_tests;
 #[cfg(test)]
 mod ends_at_scope_boundary_tests;
 #[cfg(test)]
+mod exact_name_confidence_tests;
+#[cfg(test)]
 mod exact_name_memo_clear_tests;
 #[cfg(test)]
 mod exact_name_memo_file_tests;
@@ -109,6 +114,8 @@ mod is_decisive_same_file_match_tests;
 mod is_plain_identifier_tests;
 #[cfg(test)]
 mod match_by_exact_name_bare_call_tests;
+#[cfg(test)]
+mod match_by_exact_name_enclosing_scope_tests;
 #[cfg(test)]
 mod match_by_exact_name_java_tests;
 #[cfg(test)]
