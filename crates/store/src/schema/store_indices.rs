@@ -84,6 +84,5 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
         ),
         index("idx_search_lengths_file", "search_lengths", &["file_path"]),
         index("idx_search_terms_term", "search_terms", &["term", "file_path"]),
-        index("idx_search_terms_file", "search_terms", &["file_path"]),
     ]
 }

@@ -8,8 +8,8 @@ impl Store {
     /// A counter that moves on with every committed `Store::write_transaction`, whether or not it changed a row:
     /// each `write_batch`, `replace_file_rows`, `delete_file_rows`, `delete_edges_by_id`,
     /// `replace_edges_with_references`, `park_references`, `requeue_parked_references`,
-    /// `requeue_parked_references_by_language`, `requeue_retryable_parked_references`, `delete_references_by_row_id`
-    /// and `replace_synthesized_edges` that commits, and the writer open's one-time search-count backfill after the
+    /// `requeue_parked_references_by_language`, `requeue_retryable_parked_references`, `delete_references_by_row_id`,
+    /// `persist_resolve_batch` and `replace_synthesized_edges` that commits, and the writer open's one-time search-count backfill after the
     /// version 3 migration. A rolled-back or failed commit does not move it; `set_metadata` does not either (it is
     /// not a write transaction). 0 on a store no write has committed to. A reader sees each commit's value from its
     /// next call.

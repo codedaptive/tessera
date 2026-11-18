@@ -1,10 +1,8 @@
 //! `Store::delete_references_by_row_id`: remove the references a resolution pass processed, by row id.
 
-use persistence_kit::{Column, StoragePredicate, TypedValue};
-
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::database::query::text_in_chunks::IN_CHUNK;
+use crate::database::writes::delete_reference_rows::delete_reference_rows;
 
 impl Store {
     /// Delete the `unresolved_refs` rows whose row id (`UnresolvedReference::row_id`) is in `row_ids`, in one
@@ -13,20 +11,6 @@ impl Store {
     /// and name that a later batch has not tried stays (fork #1269). Returns the number of rows removed: an unknown id
     /// removes nothing, and a repeated id counts once.
     pub fn delete_references_by_row_id(&self, row_ids: &[i64]) -> Result<usize, StoreError> {
-        self.write_transaction(|rows| {
-            let mut removed = 0;
-            for chunk in row_ids.chunks(IN_CHUNK) {
-                removed += rows
-                    .delete("unresolved_refs", &ids_in(chunk))
-                    .map_err(StoreError::Kit)?;
-            }
-            Ok(removed)
-        })
+        self.write_transaction(|rows| delete_reference_rows(rows, row_ids))
     }
-}
-
-/// `unresolved_refs.id IN (ids)`.
-fn ids_in(ids: &[i64]) -> StoragePredicate {
-    let values = ids.iter().map(|id| TypedValue::Int(*id)).collect();
-    StoragePredicate::In(Column::new("unresolved_refs", "id"), values)
 }

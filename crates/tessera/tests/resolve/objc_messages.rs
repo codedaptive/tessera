@@ -6,11 +6,12 @@
 //! as RITs, S-174; no test here covers them): a class node per `@interface` and per `@implementation`, a method node
 //! `Class::selector` per declaration and definition, and a `calls` reference named by the selector at the send.
 //!
+//! Typed receivers (objc-typed-receivers, and `[rs next]` in objc-message-scope) are in `objc_typed_receivers`.
+//!
 //! Not ported: every extraction half (objc-implementation-docs, objc-lone-macro-lines' blanking, the declaration-type
-//! and file-scope-variable extraction cases): the extract lane's. Typed receivers (objc-typed-receivers, and
-//! `[rs next]` in objc-message-scope): the fork's `matchMethodCall` with `objcMemberReceiverType`, which this port does
-//! not have yet. objc-same-name-protocol (a class implementing its namesake protocol in its own header): its indexed
-//! version, which indexes the real header, is left to Nagatha as a RIT (S-174); not tested here.
+//! and file-scope-variable extraction cases): the extract lane's. objc-same-name-protocol (a class implementing its
+//! namesake protocol in its own header): its indexed version, which indexes the real header, is left to Nagatha as a
+//! RIT (S-174); not tested here.
 
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
