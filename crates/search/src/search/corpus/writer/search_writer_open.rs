@@ -17,6 +17,8 @@ impl SearchWriter {
             sidecar,
             handles: Some(handles),
             batch: None,
+            begin_meta: None,
+            pending: Vec::new(),
         })
     }
 }

@@ -97,7 +97,7 @@ fn a_missing_sidecar_is_no_sidecar() {
 }
 
 #[test]
-fn a_reader_answers_while_a_write_batch_holds_the_lock_and_never_blocks_it() {
+fn a_reader_answers_while_a_write_batch_holds_the_delta_lock_and_never_blocks_it() {
     let (_dir, mut writer, mut reader) =
         sidecar_with("sidecar-wal", &[func("n1", "before", "a.rs")]);
     writer.begin().unwrap();

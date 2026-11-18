@@ -1,49 +1,28 @@
 //! `SearchWriter::replace_file`.
 
-use super::retire_docs::retire_docs;
+use super::batch_op::BatchOp;
 use super::search_writer::SearchWriter;
 use super::unique_nodes::unique_nodes;
-use ::store::node_search_tokens;
-use crate::search::corpus::doc_row::doc_row;
-use crate::search::corpus::doc_tier::DocTier;
 
 impl SearchWriter {
-    /// Inside a batch: the file at `path` now holds exactly `nodes`. Its earlier live nodes, and any live node with
-    /// one of these ids, are retired; each node is posted in the delta tier under `store::node_search_tokens`,
-    /// recorded in `search_docs` under `path`, and counted in the live corpus totals. An error rolls the whole batch
-    /// back.
+    /// Inside a batch: the file at `path` now holds exactly `nodes`. The call is held, one node per id
+    /// (`unique_nodes`), and `commit` replays it (`replay_batch`): the file's earlier live nodes, and any live node
+    /// with one of these ids, are retired; each node is posted in the delta tier under `store::node_search_tokens`,
+    /// recorded in `search_docs` under `path`, and counted in the live corpus totals. Nothing is written here, so a
+    /// failure in that work surfaces at `commit`.
     pub fn replace_file(
         &mut self,
         path: &str,
         nodes: &[::shared::Node],
     ) -> Result<(), String> {
-        let (Some(handles), Some(meta)) = (self.handles.as_ref(), self.batch.as_mut()) else {
+        if self.batch.is_none() {
             return Err("search sidecar: replace_file outside begin/commit".to_string());
-        };
-        let nodes = unique_nodes(nodes);
-        let ids: Vec<&str> = nodes.iter().map(|node| node.id.as_str()).collect();
-        let result = (|| {
-            retire_docs(handles, meta, path, &ids)?;
-            for node in nodes {
-                let tokens = node_search_tokens(node);
-                let length = tokens.len() as i64;
-                handles
-                    .delta
-                    .index(&node.id, &tokens, "")
-                    .map_err(|err| format!("search sidecar: posting {}: {err}", node.id))?;
-                let row = doc_row(&node.id, path, length, DocTier::Delta);
-                handles
-                    .rows
-                    .upsert("search_docs", row, &["node_id".to_string()])
-                    .map_err(|err| format!("search sidecar: recording {}: {err}", node.id))?;
-                meta.documents += 1;
-                meta.total_tokens += length;
-            }
-            Ok(())
-        })();
-        if result.is_err() {
-            self.abort_batch();
         }
-        result
+        let nodes = unique_nodes(nodes).into_iter().cloned().collect();
+        self.pending.push(BatchOp::Replace {
+            path: path.to_string(),
+            nodes,
+        });
+        Ok(())
     }
 }
