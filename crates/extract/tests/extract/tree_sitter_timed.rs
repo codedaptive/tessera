@@ -20,11 +20,11 @@ fn zit_every_node_has_the_same_timestamp_within_the_call() {
 }
 
 #[test]
-fn zit_duration_is_finite_and_nonnegative() {
+fn zit_duration_is_set_by_the_wrapper() {
     let result = extract_tree_sitter_timed("src/test.rs", SOURCE, &RustExtractor, &ExtractCancel::new())
         .expect("the walk succeeds");
     assert!(result.duration_ms.is_finite());
-    assert!(result.duration_ms >= 0.0);
+    assert!(result.duration_ms > 0.0);
 }
 
 #[test]

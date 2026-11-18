@@ -3,7 +3,7 @@
 use crate::ExtractCancel;
 
 impl ExtractCancel {
-    /// An unset token with no deadline.
+    /// An unset token.
     pub fn new() -> Self {
         Self::default()
     }
