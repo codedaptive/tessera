@@ -105,6 +105,16 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry.
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
   `node_listed` flag.
+- `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
+  orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
+  HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
+  one place; it is there for a CLI to call before it opens an index (fork index.ts:72-74); no CLI calls it yet. The MCP missing-base answer stays
+  `read_orphans_args`'s own wording (`✗ base is required: ...`), as in the fork.
+- `tool_orphans::handlers::orphans::orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String,
+  StoreError>`: `crates/tool-orphans`. `run_orphans` on an opened project, its result unchanged; the text includes any
+  guidance, and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
+  there for a CLI, which would print `✗ <message>` on the `Err` as the fork's CLI does (extension.ts:58-60); no CLI
+  calls it yet.
 
 **Explore** (`explore/`)
 

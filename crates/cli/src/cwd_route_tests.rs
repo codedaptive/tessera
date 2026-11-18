@@ -83,6 +83,17 @@ mod integration {
     }
 
     #[test]
+    fn rit_explore_and_context_reach_their_commands() {
+        // Before the routes both were unknown commands; each prints its own commander usage line.
+        let (code, out, err) = routed("explore", &["--help"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        assert!(out.starts_with("Usage: tessera explore [options] <query...>\n"), "{out}");
+        let (code, out, err) = routed("context", &["--help"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        assert!(out.starts_with("Usage: tessera context [options] <task...>\n"), "{out}");
+    }
+
+    #[test]
     fn rit_status_and_checkpoint_keep_their_own_commands() {
         let (_, status_help, _) = routed("status", &["--help"]);
         let (_, checkpoint_help, _) = routed("checkpoint", &["--help"]);
