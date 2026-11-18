@@ -63,6 +63,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     the references stored pending in one transaction; returns the edges removed.
   - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
     transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
+  - `persist_resolve_batch(&[Edge], resolved_row_ids: &[i64], failed: &[UnresolvedReference]) -> ResolveBatchReport
+    { written: BatchReport, deleted: usize, parked: usize }`: one resolve batch in one writer transaction, in this
+    order: the edges written (as `write_batch` with edges only: duplicates kept, counted in `duplicate_edges`), the
+    `unresolved_refs` rows with those row ids deleted (as `delete_references_by_row_id`), the failed references
+    parked by row id under their tail (as `park_references`). The revision moves once. A failure in any step rolls
+    back all three, so unlike the three calls in sequence it never leaves the edges written without the rows
+    deleted; a re-run resolves those rows again. `write_batch`, `delete_references_by_row_id` and `park_references`
+    remain, each its own transaction.
   - `set_metadata(key, value, updated_at)`.
   - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
     `heal_segment_vocab_if_empty() -> bool` (S-162: the caller holds the index lock; `true` when the table has rows or
@@ -171,8 +179,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   rowid: `EdgeKey` (source, target, kind, line, col; `From<&Edge>`) and `ReferenceKey` (from_node_id,
   reference_name, reference_kind, line, col; `From<&UnresolvedReference>`). A reference key names every identical
   duplicate row together (the table has no unique constraint on those columns, S-120). The rowid forms
-  (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`) stay
-  inherent on `Store` only.
+  (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`,
+  `persist_resolve_batch`) stay inherent on `Store` only.
 - The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
   OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
   `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase` (`IndexRead + SegmentVocabReads`), sealed,
@@ -204,8 +212,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
   StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }}`, `StoreBatch`, `BatchReport`,
-  `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
-  source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
+  `ReplaceReport`, `ResolveBatchReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge,
+  source_file_path, source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
   `NameSubstringMatch { node: Node, score: f64 }`,
   `DominantFileResult { file_path: String, edge_count: usize, next_edge_count: usize }`.
@@ -283,11 +291,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
-    `delete_references_by_row_id`,
+    `delete_references_by_row_id`, `persist_resolve_batch` (`resolve_batch_report.rs`),
     `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; the key-named twins `delete_edges_by_key`,
     `delete_references_by_key`, `park_references_by_key` and `replace_edges_by_key_with_references` (helpers
     `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
-    `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
+    `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share;
+    `persist_resolve_batch` runs `write_rows` too), `delete_reference_rows` and `park_reference_rows` (the bodies of
+    `delete_references_by_row_id` and `park_references`, which `persist_resolve_batch` runs too),
     `delete_edge_rows`, `insert_nodes` (with the search counts and segment vocabulary of each node), `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
     `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
@@ -355,8 +365,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:151).
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
-  `delete_references_by_row_id` / `delete_edges_by_id` / `delete_edges_by_key` / `delete_references_by_key` /
-  `park_references_by_key` / `replace_edges_by_key_with_references` /
+  `delete_references_by_row_id` / `persist_resolve_batch` / `delete_edges_by_id` / `delete_edges_by_key` /
+  `delete_references_by_key` / `park_references_by_key` / `replace_edges_by_key_with_references` /
   `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`, run through the Kit's `Storage::transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
