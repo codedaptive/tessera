@@ -3,10 +3,11 @@
 //! (`OrphansIo`).
 //!
 //! Lead allowance (tools-orphans): a bridge allowed past 150 lines because it only declares and re-exports this
-//! folder's files and declares their test siblings (small-files rules 3 and 5): about half of its code lines are 46
+//! folder's files and declares their test siblings (small-files rules 3 and 5): about half of its code lines are 47
 //! test-only declarations, two lines each.
 
 mod added_symbols;
+mod base_required;
 mod cached_nodes;
 mod candidate_kinds;
 mod certain_name_match;
@@ -71,6 +72,7 @@ mod type_kinds;
 mod unresolved_check;
 mod with_details;
 
+pub use base_required::base_required;
 pub use candidate_kinds::CANDIDATE_KINDS;
 pub use certain_name_match::CERTAIN_NAME_MATCH;
 pub use contains_word::contains_word;
@@ -100,6 +102,8 @@ pub use text_hit::TextHit;
 
 #[cfg(test)]
 mod added_symbols_tests;
+#[cfg(test)]
+mod base_required_tests;
 #[cfg(test)]
 mod cached_nodes_tests;
 #[cfg(test)]
