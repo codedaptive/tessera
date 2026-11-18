@@ -419,7 +419,10 @@ to both products, it brings its guards.
   stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; its integration tests are Nagatha's). A few test files cover a group of small source files together
   (`import_resolver/default_export_tests.rs`, `module_refs_tests.rs`, `file_imports_tests.rs`, `import_path/indexed_target_tests.rs`).
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
-  time and a panic names the pattern); nothing else in the lane unwraps.
+  time and a panic names the pattern); nothing else in the lane unwraps. Other literal patterns are compiled once
+  in `LazyLock<Result<Regex, regex::Error>>` statics, and a pattern built from a name goes through `cached_regex`, a
+  per-thread cache of the escaped per-name patterns (at most 512) (resolve-regex-once; about 25 hot-path `Regex::new`
+  sites still compile per call: resolve-regex-once-2).
 
 ## Dependencies and consumers
 
