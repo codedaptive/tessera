@@ -1,8 +1,7 @@
 //! `rust_shadowing_local`: the local a bare name is, where it is written.
 
-use regex::Regex;
-
 use super::rust_scopes_of::rust_scopes_of;
+use crate::cached_regex::cached_regex;
 use crate::rust::modules::rust_node_offset;
 use crate::rust::modules::RustVisibleUse;
 use crate::rust::scopes::rust_binding_at;
@@ -21,7 +20,10 @@ fn written_before(name: &str, r: &UnresolvedRef, start_line: u32, cx: RustCx) ->
     let Some(lines) = rust_lines_of(&r.file_path, cx) else {
         return false;
     };
-    let Ok(word) = Regex::new(&format!(r"(?:^|[^\w$]){}(?:[^\w$]|$)", regex::escape(name))) else {
+    let Some(word) = cached_regex(&format!(
+        r"(?:^|[^\w$]){}(?:[^\w$]|$)",
+        regex::escape(name)
+    )) else {
         return false;
     };
     (start_line..=r.line).any(|l| {

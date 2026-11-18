@@ -484,15 +484,15 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
 10. **Heal comment.** Done with the heal (ef132124): `builder_timings.rs` says the hold writer's busy timeout covers
     holds and their sync batches, and cold builds open with their own 30 s (`cold_build_job.rs`).
-11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`crates/index/src/index/resolve_step.rs:22`).
-    The fork's default is 5,000 (`resolveAndPersistBatched`'s `batchSize`, `src/resolution/index.ts:2718`), and the
-    fork stays alive on a slow batch by yielding after every reference (`maybeYield`, `index.ts:2561-2564`), not
-    through batch size. Tessera
-    reports progress only after each saved batch, and the CLI watchdog (60 s with no progress and no database or WAL
-    change) killed init during a silent 5,000-reference batch. At 100, the watchdog fires only when references cost
-    over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
-    (`crates/tessera/tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
-    timing has been recorded for that.
+11. **Resolution batch of 5,000 (S-182; K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 5,000
+    (`crates/index/src/index/resolve_step.rs:20`), the fork's default (`resolveAndPersistBatched`'s `batchSize`,
+    `src/resolution/index.ts:2718`). The CLI watchdog (60 s with no progress and no database or WAL change) sees
+    progress through the resolve drivers' reports inside a batch, at least every 100 references
+    (`resolve::store_driver::resolve_store_references_with_progress` and
+    `resolve_store_references_in_files_with_progress`, as the fork's `maybeYield`, `index.ts:2561-2564`), not
+    through batch size; a 5,000-reference batch with only per-batch reports is what killed init in K-28. The graph
+    is the same whatever the batch size (`rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_batch`
+    in `crates/tessera/tests/sync/index_resolution.rs`).
     Cold-build extraction runs on `run_watched_pool` (`crates/index/src/index/watched/`, crate-internal). It reports
     progress for each file that finishes out of order and once when the file it waits on passes the fork's parse budget
     (10 s + 10 s per 100 KB, cap 20 s; fork parse-pool.ts:73-75, 140-143). It drops that file at 3x the budget and
