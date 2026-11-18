@@ -9,7 +9,7 @@ use ::extract_base::javascript::JavaScriptExtractor;
 use ::extract_base::lua::LuaExtractor;
 use ::extract_base::luau::LuauExtractor;
 use ::extract_base::swift::SwiftExtractor;
-use ::extract_base::tree_sitter::{extract_tree_sitter_with, LanguageExtractor};
+use ::extract_base::tree_sitter::{extract_tree_sitter_timed, LanguageExtractor};
 use ::extract_base::typescript::TypeScriptExtractor;
 use ::extract_base::{ExtractCancel, KernelError};
 use ::shared::{ExtractionResult, Language};
@@ -31,7 +31,7 @@ pub(crate) fn walker_fallback(
         return Err(err);
     };
     let walked = ::kernel::stack::run_guarded(|| {
-        Ok(extract_tree_sitter_with(file_path, content, extractor.as_ref(), cancel))
+        Ok(extract_tree_sitter_timed(file_path, content, extractor.as_ref(), cancel))
     })
     .map_err(|_| err)?;
     let mut result = walked?;
