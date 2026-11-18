@@ -1,4 +1,4 @@
-//! #13484/#13492: real extract/resolve/Store configuration reuse and cold JSX synthesis.
+//! #13484: real extract/resolve/Store configuration reuse, sync refresh, and cold JSX synthesis.
 //! Handback project-config-per-call:66–72. Counts are context-read outcomes, never timing measures.
 
 #[rustfmt::skip]
@@ -9,11 +9,14 @@ use std::cell::Cell;
 use std::path::PathBuf;
 
 use crate::support::pending_index::PendingIndex;
+use ::index::project_index::sync_project_with_store;
+use ::index::IndexOptions;
 use ::resolve::driver::ReferenceResolver;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::StoreContext;
 use ::shared::{EdgeKind, Node, ReferenceKind};
 use ::store::StoreBatch;
+use ::watcher::ChangeSet;
 use fixture::Indexed;
 
 /// A transparent observer, not a replacement reader: every answer comes from the real StoreContext.
@@ -187,6 +190,70 @@ fn rit_project_config_store_typed_monorepo_calls_share_one_config_per_run() {
         stored.sort();
         assert_eq!(stored, expected);
     }
+}
+
+fn method_targets(index: &Indexed, file: &str, name: &str) -> Vec<(String, String)> {
+    let mut targets: Vec<_> = index
+        .outgoing(file, name, EdgeKind::Calls)
+        .into_iter()
+        .map(|(_, target)| (target.file_path, target.qualified_name))
+        .collect();
+    targets.sort();
+    targets
+}
+
+#[test]
+fn rit_project_config_sync_rebinds_typed_call_after_only_tsconfig_changes() {
+    const SOURCE: &str = "import { Logger } from '@project/logger';\nexport function run() {\n const logger = new Logger();\n logger.info();\n}\n";
+    let index = Indexed::new(
+        "config-alias-sync",
+        &[
+            ("package.json", ROOT_PACKAGE),
+            ("packages/a/package.json", r#"{"name":"a"}"#),
+            ("packages/b/package.json", r#"{"name":"b"}"#),
+            ("packages/a/logger.ts", LOGGER),
+            ("packages/b/logger.ts", LOGGER),
+            (
+                "tsconfig.json",
+                r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]}}}"#,
+            ),
+            ("src/use.ts", SOURCE),
+        ],
+    );
+    assert_eq!(
+        method_targets(&index, "src/use.ts", "run"),
+        [("packages/a/logger.ts".into(), "Logger::info".into())]
+    );
+    index.write(
+        "tsconfig.json",
+        r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/b/*"]}}}"#,
+    );
+    let mut search = None;
+    sync_project_with_store(
+        &index.root,
+        &index.store,
+        &mut search,
+        &ChangeSet {
+            changed: vec!["tsconfig.json".into()],
+            ..ChangeSet::default()
+        },
+        &IndexOptions {
+            threads: 1,
+            indexed_at: Some(2_000),
+            ..IndexOptions::default()
+        },
+        &mut |_| {},
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        std::fs::read_to_string(index.root.join("src/use.ts")).unwrap(),
+        SOURCE
+    );
+    assert_eq!(
+        method_targets(&index, "src/use.ts", "run"),
+        [("packages/b/logger.ts".into(), "Logger::info".into())]
+    );
 }
 
 #[test]
