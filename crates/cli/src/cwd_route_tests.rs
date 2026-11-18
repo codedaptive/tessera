@@ -64,6 +64,15 @@ mod integration {
     }
 
     #[test]
+    fn rit_orphans_reaches_its_tool_form() {
+        // Before the route, orphans was an unknown command, so reaching the no-index line on a folder with no index
+        // (the shared lookup `open_tool_form_project`, which orphans calls after its `--base` check) proves the route.
+        let (code, out, err) = routed("orphans", &["--base", "main"]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.starts_with("✗ no CodeGraph index at /tessera-cli-route-tests-no-index"), "{err}");
+    }
+
+    #[test]
     fn rit_implementations_and_cycles_reach_their_commands() {
         let (code, out, err) = routed("implementations", &["--help"]);
         assert_eq!((code, err.as_str()), (0, ""));
