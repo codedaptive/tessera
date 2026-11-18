@@ -7,7 +7,7 @@ use ::shared::Edge;
 /// makes from the resolved ones, and the `references` edges `unresolved_type_member_edges` makes from the
 /// unresolved ones.
 ///
-/// The two edge lists stay apart because `persist_batch` writes every resolved edge before any type-member edge,
+/// The two edge lists stay apart because `persist_resolved` writes every resolved edge before any type-member edge,
 /// and where two edges are equal the store keeps the first; merged chunks must keep that order across the batch.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub(crate) struct ChunkOut {
