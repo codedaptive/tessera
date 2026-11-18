@@ -163,6 +163,7 @@ mod integration {
             &RustMemo::default(),
             &crate::name_match::ExactNameMemo::default(),
             &crate::driver::go::GoMemo::default(),
+            &::resolve_base::import_resolver::JsImportResolver::new(),
         );
         assert_eq!(
             answer.map(|found| (found.target_node_id, found.resolved_by)),
@@ -181,6 +182,7 @@ mod integration {
             &RustMemo::default(),
             &crate::name_match::ExactNameMemo::default(),
             &crate::driver::go::GoMemo::default(),
+            &::resolve_base::import_resolver::JsImportResolver::new(),
         );
         assert!(answer.is_none(), "unexpected project answer: {answer:?}");
     }

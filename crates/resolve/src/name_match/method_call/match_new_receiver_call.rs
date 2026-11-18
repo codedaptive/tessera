@@ -7,6 +7,7 @@ use super::ts_imported_type_file::ts_imported_type_file;
 use crate::name_match::method_on_type::resolve_method_on_pinned_type;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
@@ -22,6 +23,7 @@ pub(crate) fn match_new_receiver_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
     let cls = new_receiver_class(r, ctx)?;
     let (written, method) = new_receiver_shape(&r.reference_name)?;
@@ -33,7 +35,7 @@ pub(crate) fn match_new_receiver_call(
         swift,
         0.9,
         ResolvedBy::InstanceMethod,
-        ts_imported_type_file(written, r, ctx).as_deref(),
+        ts_imported_type_file(written, r, ctx, imports).as_deref(),
     )
     .or_else(|| es5_prototype_method(&cls, method, r, ctx))
 }

@@ -9,6 +9,7 @@ use super::has_synthesis_pattern;
 use super::jsx::{has_markup, imported_tag_modules};
 use super::react_component::lazy_value_modules;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::project_config::ProjectConfig;
 
 /// A file whose tags the JSX pass reads: a script, or a single-file component's (fork `JSX_INPUT_FILE`, :2045).
 static JSX_INPUT_FILE: LazyLock<Result<Regex, regex::Error>> =
@@ -19,8 +20,11 @@ static JSX_INPUT_FILE: LazyLock<Result<Regex, regex::Error>> =
 /// writes `import(` (`lazy_value_modules`), and, for a JSX input file with markup, the files its project-imported
 /// tags are read through (`imported_tag_modules`). In first-appearance order, each once. Unlike the fork, every
 /// added module must be one the index holds: the store's `synthesis_inputs.file_path` references `files(path)`
-/// (crates/store/src/schema/synthesis_inputs_migration.rs), so a readable file outside the index is left out.
+/// (crates/store/src/schema/synthesis_inputs_migration.rs), so a readable file outside the index is left out. One
+/// project config serves the whole call, so its aliases and workspaces are read once per call, not once per file (the
+/// jsx-render pass, `jsx_child_edges`, builds its own).
 pub fn synthesis_inputs(ctx: &dyn ResolutionContext) -> Vec<String> {
+    let cfg = ProjectConfig::default();
     let mut found = Vec::new();
     let mut seen = HashSet::new();
     let mut add = |file: String| {
@@ -37,10 +41,10 @@ pub fn synthesis_inputs(ctx: &dyn ResolutionContext) -> Vec<String> {
         }
         let mut reads = Vec::new();
         if writes_dynamic_import(&content) {
-            reads.extend(lazy_value_modules(&file, ctx));
+            reads.extend(lazy_value_modules(&file, ctx, &cfg));
         }
         if is_jsx_input_file(&file) && has_markup(&content) {
-            reads.extend(imported_tag_modules(ctx, &file, &content));
+            reads.extend(imported_tag_modules(ctx, &cfg, &file, &content));
         }
         add(file);
         reads
