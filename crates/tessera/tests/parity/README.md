@@ -49,8 +49,7 @@ MCP output. The `-j` rows of search, callers, impact, files and status instead r
 command (its `--fresh` syncs in process, S-135); grep's `--json` row and the status text row stay MCP. The five
 CLI-only rows (cli-explore, context, affected, implementations, cycles) are routed to Tessera's CLI command of the
 same name (cli-explore to `explore`). The list is `cli_only.tsv` (row tool, Tessera CLI command), read by both
-`tool/tessera_args.mjs` (the routing) and the comparer (`cli_only_tools.rs`). None is served yet, so each is skipped as `not served: <tool>`; serving
-one takes only adding its name to the served list in `tool/tessera_args.mjs`. CLI output
+`tool/tessera_args.mjs` (the routing) and the comparer (`cli_only_tools.rs`). All five are served. CLI output
 and exit code pass through unchanged. The index step runs `init -y .`, then polls status
 until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
 `PARITY_READY_TIMEOUT_S` to 1200 seconds, allowing a cold build rather than imposing a fixed wait; the timeout
@@ -61,11 +60,10 @@ index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; 
 not skipped; `init` prints the fork's phase lines, so the row is equal when the indexed file, node and edge counts are.
 
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
-`# tool<TAB>query<TAB>reason` and records unsupported tools; Tessera's run lists the five CLI-only rows
-(`not served: <tool>`).
+`# tool<TAB>query<TAB>reason` and records unsupported tools (`not served: <tool>`).
 `--only-queries` also lists every omitted scenario as `not run (--only-queries)`. A run with no skips removes an
 old skip list. The comparer reads both sets' skip lists: a listed missing answer is SKIPPED, and a key either
-list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
+list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus
 rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
 listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row Tessera
 answers and the left set does not, that `golden/fork` has, is compared with the fork's CLI answer (CLI to CLI) when
@@ -253,7 +251,7 @@ JSON blast query uses the near base.)
 
 The comparison uses the fork's MCP answers against Tessera's MCP answers, except the rows Tessera answers through
 its CLI (the `-j` rows of search, callers, impact, files and status, the checkpoint rows, `index/build`, and the
-five CLI-only rows once served), which are compared with `golden/fork` when the MCP set skips the row or the row's
+five CLI-only rows), which are compared with `golden/fork` when the MCP set skips the row or the row's
 tool is listed in `cli_only.tsv`. The separate set in
 `golden/fork-mcp/` contains 50 answers, 332 KB on disk, largest 25,192 bytes, within the same 2 MB / 256 KB rule.
 `golden/fork/` contains CLI and scenario answers. The explore queries pin the codex memory file path because the fork

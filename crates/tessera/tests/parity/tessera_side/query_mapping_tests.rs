@@ -1,5 +1,5 @@
-//! Served query rows map to one botlink MCP call (a `--fresh` row with `fresh: true`) or, for the `-j` rows of
-//! search, callers, impact, files and status and for every checkpoint row, one raw CLI call.
+//! Served query rows map to one botlink MCP call (a `--fresh` row with `fresh: true`) or one raw CLI call for
+//! the `-j` rows, checkpoint rows, and the five CLI-only rows: cli-explore, context, affected, implementations, cycles.
 //! Both routes run in the clone with the sandbox home and state.
 use serde_json::{json, Value};
 
@@ -94,6 +94,23 @@ fn zit_cli_only_route_maps_query_rows_and_rejects_other_tools() {
         {"cli": ["cycles"]},
         null,
     ]));
+}
+
+#[test]
+fn zit_cli_only_rows_reach_tessera_cli_once() {
+    assert_cli_maps(
+        "cli-explore",
+        "codex-memory-file",
+        &["explore", "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift", "--max-files", "1"],
+    );
+    assert_cli_maps("context", "outbox-insert", &["context", "how does the outbox store insert entries"]);
+    assert_cli_maps(
+        "affected",
+        "outbox-store-depth1",
+        &["affected", "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift", "-d", "1"],
+    );
+    assert_cli_maps("implementations", "embedding-provider", &["implementations", "EmbeddingProvider"]);
+    assert_cli_maps("cycles", "repo", &["cycles"]);
 }
 
 #[test]

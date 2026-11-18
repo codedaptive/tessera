@@ -1,32 +1,15 @@
-//! C1 with C2: a query the tessera side does not serve exits 4 with empty stdout and the last stderr line
-//! `tessera: skipped: <reason>`, and no Tessera process is started for it (the fake's log stays empty).
-use std::path::Path;
-
+//! Unserved queries skip without a Tessera call; orphans reaches botlink, and empty jobs and open-dbs use state only.
 use super::{fake_calls, last_line, query_row, run_adapter, side_dir, side_env, side_path};
 
-fn assert_skipped(root: &Path, args: &[&str], reason: &str) {
-    let run = run_adapter(root, args, &side_env(root));
-    assert_eq!(run.code, 4, "{args:?}: {run:?}");
-    assert_eq!(run.stdout, "", "{args:?}: stdout");
-    assert_eq!(last_line(&run.stderr), format!("tessera: skipped: {reason}"), "{args:?}");
-    assert!(fake_calls(root).is_empty(), "{args:?}: Tessera was called");
-}
-
-fn assert_row_skipped(root: &Path, tool: &str, id: &str, reason: &str) {
-    let repo = side_path(root, "repo");
-    let row = query_row(tool, id);
-    let mut args = vec!["query", repo.as_str(), tool];
-    args.extend(row.iter().map(String::as_str));
-    assert_skipped(root, &args, reason);
-}
-
 #[test]
-fn zit_unserved_cli_only_rows_skip_without_a_call() {
-    let dir = side_dir("skip-cli-only");
-    for (tool, id) in [("cli-explore", "codex-memory-file"), ("context", "outbox-insert"),
-        ("affected", "outbox-store-depth1"), ("implementations", "embedding-provider"), ("cycles", "repo")] {
-        assert_row_skipped(&dir.path, tool, id, &format!("not served: {tool}"));
-    }
+fn zit_unserved_tool_row_skips_without_a_call() {
+    let dir = side_dir("skip-unserved");
+    let repo = side_path(&dir.path, "repo");
+    let run = run_adapter(&dir.path, &["query", &repo, "bogus", "token"], &side_env(&dir.path));
+    assert_eq!(run.code, 4, "{run:?}");
+    assert_eq!(run.stdout, "");
+    assert_eq!(last_line(&run.stderr), "tessera: skipped: not served: bogus");
+    assert!(fake_calls(&dir.path).is_empty(), "Tessera was called");
 }
 
 #[test]
