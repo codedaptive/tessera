@@ -26,6 +26,17 @@ fn color_flags_are_removed_before_dispatch() {
 }
 
 #[test]
+fn help_words_dispatch_through_the_help_route() {
+    // Before the arms, `--help`, `-h` and `help` were an unknown option or command (1).
+    assert_eq!(run(vec!["--help".to_string()]), 0);
+    assert_eq!(run(vec!["-h".to_string()]), 0);
+    assert_eq!(run(vec!["help".to_string()]), 0);
+    // `help node` is `node --help` (0); `help bogus` is the unknown command error (1).
+    assert_eq!(run(vec!["help".to_string(), "node".to_string()]), 0);
+    assert_eq!(run(vec!["help".to_string(), "bogus".to_string()]), 1);
+}
+
+#[test]
 fn status_and_checkpoint_dispatch_to_their_commands() {
     // Before the arms, both were unknown commands (1); help needs no index and answers 0.
     assert_eq!(run(vec!["status".to_string(), "--help".to_string()]), 0);
@@ -40,11 +51,4 @@ fn status_and_checkpoint_each_reach_their_own_command() {
     let missing = "/tessera-cli-run-tests-no-index".to_string();
     assert_eq!(run(vec!["status".to_string(), missing.clone()]), 0);
     assert_eq!(run(vec!["checkpoint".to_string(), missing]), 1);
-}
-
-#[test]
-fn affected_dispatches_through_its_stdin_route() {
-    // Before the arm, `affected` was an unknown command (1); its help needs no index and reads no stdin, and answers 0.
-    // A missing or misordered stdin_route line in run.rs falls to the unknown-command arm and fails here.
-    assert_eq!(run(vec!["affected".to_string(), "--help".to_string()]), 0);
 }

@@ -1,0 +1,76 @@
+use crate::program_help;
+use shared::PROGRAM_NAME;
+
+#[test]
+fn program_help_matches_commander_non_tty_output() {
+    let expected = format!("Usage: {PROGRAM_NAME} [options] [command]\n")
+        + r#"
+Code intelligence and knowledge graph for any codebase
+
+Options:
+  -V, --version                       output the version number
+  --color                             force ANSI colors even when stdout is not
+                                      a TTY
+  --no-color                          disable ANSI colors (NO_COLOR env is also
+                                      honored)
+  -h, --help                          display help for command
+
+Commands:
+  init [options] [path]               Initialize CodeGraph in a project
+                                      directory and build the initial index
+  uninit [options] [path]             Remove CodeGraph from a project (deletes
+                                      .codegraph/ directory)
+  index [options] [path]              Rebuild the full index from scratch (same
+                                      result as a fresh init)
+  sync [options] [path]               Sync changes since last index
+  status [options] [path]             Show index status and statistics
+  query [options] <search>            Search for symbols in the codebase
+  explore [options] <query...>        Explore an area: relevant symbols' source
+                                      + call paths in one shot (same output as
+                                      the codegraph_explore MCP tool)
+  context [options] <task...>         Build context for a task: relevant
+                                      symbols, relationships, and code blocks
+  node [options] [name]               One symbol's source + caller/callee trail,
+                                      or read a file with line numbers +
+                                      dependents (same output as the
+                                      codegraph_node MCP tool)
+  files [options]                     Show project file structure from the index
+  daemon|daemons [options]            Show the running CodeGraph MCP server (one
+                                      per machine) and optionally stop it
+  unlock [path]                       Remove a stale lock file that is blocking
+                                      indexing
+  callers [options] <symbol>          Find all functions/methods that call a
+                                      specific symbol
+  callees [options] <symbol>          Find all functions/methods called by a
+                                      specific symbol
+  impact [options] <symbol>           Analyze what code is affected by changing
+                                      a symbol
+  implementations [options] <symbol>  List the types that implement or extend a
+                                      trait, interface or class
+  affected [options] [files...]       Find test files affected by changed source
+                                      files
+  cycles [options] [path]             List circular imports between files (exits
+                                      1 when there are any)
+  version                             Print the installed CodeGraph version
+                                      (also: -v, --version)
+  checkpoint [options] [path]         Show the workspace state the index
+                                      reflects (git HEAD, uncommitted-change
+                                      hash, files pending); exit 0 fresh, 3 not
+                                      fresh
+  project                             List, pin, unpin or unregister the
+                                      projects CodeGraph manages
+  grep [options] <pattern>            Search every indexed file, with each hit
+                                      grouped under its enclosing symbol and the
+                                      groups ranked by incoming edges
+  blast [options]                     List the symbols and files that depend on
+                                      the lines changed since a base ref,
+                                      grouped by directory
+  suspects [options]                  List call edges the resolver bound by name
+                                      only, ranked by how likely each is wrong
+                                      (std-collision (Rust and Swift),
+                                      missing-import, several-definitions,
+                                      low-confidence)
+  help [command]                      display help for command
+"#;
+    assert_eq!(program_help(), expected);
+}

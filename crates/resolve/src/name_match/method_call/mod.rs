@@ -24,6 +24,7 @@ mod names_external_type;
 mod names_owner_type;
 mod new_receiver_class;
 mod new_receiver_shape;
+mod objc_receiver_call;
 mod owner_name;
 mod reachable_classes;
 mod receiver_link;
@@ -42,6 +43,7 @@ pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use match_new_receiver_call::match_new_receiver_call;
+pub(crate) use objc_receiver_call::objc_receiver_call;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_method_ref::split_method_ref;
@@ -90,6 +92,8 @@ mod names_owner_type_tests;
 mod new_receiver_class_tests;
 #[cfg(test)]
 mod new_receiver_shape_tests;
+#[cfg(test)]
+mod objc_receiver_call_tests;
 #[cfg(test)]
 mod owner_name_tests;
 #[cfg(test)]

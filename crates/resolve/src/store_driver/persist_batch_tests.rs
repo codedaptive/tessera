@@ -78,7 +78,7 @@ mod integration {
         let before = t.store.counts().expect("counts");
         let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
         let mut out = StoreResolution::default();
-        let err = persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out);
+        let err = persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {});
         assert!(matches!(err, Err(StoreError::ReadOnly)));
         assert_eq!(t.store.counts().expect("counts"), before);
         assert_eq!(out, StoreResolution::default());
@@ -107,7 +107,7 @@ mod integration {
             .expect("write");
         let resolver = ReferenceResolver::new(&ctx);
         let mut out = StoreResolution::default();
-        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {}).expect("persist");
         let edges = t
             .store
             .edges_out(&call.from_node_id, &[EdgeKind::References])
@@ -136,7 +136,7 @@ mod integration {
         );
         let resolver = ReferenceResolver::new(&ctx);
         let mut out = StoreResolution::default();
-        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {}).expect("persist");
         assert_eq!(
             ctx.get_unresolved_supertype_names(&tool),
             ["ParsableCommand"]
@@ -158,7 +158,7 @@ mod integration {
         assert!(ctx.get_supertype_nodes(&tool).is_empty(), "no conformance edge yet");
         let resolver = ReferenceResolver::new(&ctx);
         let mut out = StoreResolution::default();
-        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out, &mut |_| {}).expect("persist");
         let names: Vec<String> = ctx
             .get_supertype_nodes(&tool)
             .into_iter()

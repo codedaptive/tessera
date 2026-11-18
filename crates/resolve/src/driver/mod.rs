@@ -27,11 +27,13 @@ mod reference_resolver;
 mod reference_resolver_new;
 mod reference_resolver_with_imports;
 mod resolve_all;
+mod resolve_all_with_progress;
 mod resolve_framework_or_ordinary;
 mod resolve_function_ref;
 mod resolve_one;
 mod swift_implicit_self_methods;
 mod unresolved_type_member_edges;
+mod via_import;
 mod via_rust_path;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
@@ -69,6 +71,8 @@ mod match_name_tests;
 mod match_rust_scoped_fallback_tests;
 #[cfg(test)]
 mod resolve_all_tests;
+#[cfg(test)]
+mod resolve_all_with_progress_tests;
 #[cfg(test)]
 mod resolve_framework_or_ordinary_tests;
 #[cfg(test)]

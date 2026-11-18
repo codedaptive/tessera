@@ -7,17 +7,17 @@ use super::resolve_scoped_step::resolve_scoped_step;
 use super::{IndexOptions, IndexProgress, IndexResult, ResolutionOutcome};
 use ::store::Store;
 
-/// Pending references per batch when `IndexOptions::resolve_batch` is 0. The fork defaults to 5,000
-/// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`); its `resolveBatchYielding` checks for a yield after
-/// every reference (`maybeYield`, `src/resolution/index.ts:2561-2564`) to keep the liveness heartbeat alive during a
-/// slow batch, rather than relying on batch size.
-/// Tessera's CLI command watchdog (`crates/cli-index/src/index_commands/with_command_supervision.rs:11,46-51`) sees liveness
-/// through real progress and database/WAL changes, never a heartbeat thread. Each persisted batch reports progress
-/// and writes to the database, so batch size sets how often a sign of life arrives. At the measured debug-build
-/// rate of up to about 95 ms per Rust reference at load ~60, 100 references take about 10 s, leaving room under
-/// the default 60 s watchdog timeout. This is not a deadline: reference costs, writes, load and the configurable
-/// timeout can vary. Batch boundaries do not change the graph (`crates/tessera/tests/sync/index_resolution.rs:246`).
-pub(super) const DEFAULT_RESOLVE_BATCH: usize = 100;
+/// Pending references per batch when `IndexOptions::resolve_batch` is 0: the fork's 5,000
+/// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`; S-182). The CLI command watchdog
+/// (`crates/cli-index/src/index_commands/with_command_supervision.rs:15-18`, pulsed from the indexer's progress
+/// callback at `crates/cli-index/src/index_commands/build_index.rs:36-37`) sees liveness through real progress and
+/// database/WAL changes, never a heartbeat thread. `resolve::store_driver`'s `resolve_store_references_with_progress`
+/// and `resolve_store_references_in_files_with_progress` report progress at least every 100 references tried inside
+/// a batch, as the fork's `maybeYield` does (`index.ts:2561-2564`), so the watchdog's sign of life does not depend
+/// on batch size. Batch boundaries do not change the graph
+/// (`rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_batch` in
+/// `crates/tessera/tests/sync/index_resolution.rs`).
+pub(super) const DEFAULT_RESOLVE_BATCH: usize = 5_000;
 
 /// `resolve_scoped_step` over every pending reference in `store` (no file filter): a cold build's resolution and a
 /// sync's sweep (`sweep_step`). Its doc gives the outcome, the counts and the progress reports.

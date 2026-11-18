@@ -19,20 +19,6 @@ fn library_with_part() -> MemoryContext {
     ctx
 }
 
-// Fork 4fdda779 dart-libraries.ts:398-400 (`clearDartLibraryMemos`), 792-796 (`inSameDartLibrary`).
-#[test]
-fn dart_memo_keeps_libraries_until_cleared() {
-    let mut ctx = library_with_part();
-    let memo = ExactNameMemo::default();
-    assert!(in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
-    ctx.add_file("lib/main.dart", "void main() {}\n");
-    memo.files.lock().unwrap().clear();
-    assert!(in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
-    memo.files.lock().unwrap().clear();
-    memo.dart.clear();
-    assert!(!in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
-}
-
 // Fork 4fdda779 dart-local-scope.ts:46-48 (`clearDartLocalScopeMemos`): clearing drops every file's local scopes.
 #[test]
 fn zut_dart_memo_clear_drops_local_scopes() {
@@ -62,5 +48,19 @@ mod integration {
 
         memo.dart.clear();
         assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "second();\n");
+    }
+
+    // Fork 4fdda779 dart-libraries.ts:398-400 (`clearDartLibraryMemos`), 792-796 (`inSameDartLibrary`).
+    #[test]
+    fn zit_dart_memo_keeps_libraries_until_cleared() {
+        let mut ctx = library_with_part();
+        let memo = ExactNameMemo::default();
+        assert!(in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
+        ctx.add_file("lib/main.dart", "void main() {}\n");
+        memo.files.lock().unwrap().clear();
+        assert!(in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
+        memo.files.lock().unwrap().clear();
+        memo.dart.clear();
+        assert!(!in_same_dart_library("lib/main.dart", "lib/p.dart", &ctx, &memo));
     }
 }

@@ -1,5 +1,6 @@
 //! `js_receiver_matcher`: reads a TypeScript or JavaScript receiver's type off a line that declares it.
 
+use crate::cached_regex::cached_regex;
 use regex::Regex;
 
 /// JavaScript's `[\w.$]`: its `\w` is ASCII-only.
@@ -42,14 +43,13 @@ pub(crate) fn js_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> Vec
     let b = r"(?-u:\b)";
     let assigned = format!(r"{b}{r}{b}\s*=\s*");
     let constructed =
-        Regex::new(&format!(r"{assigned}new\s+([A-Za-z_$]{TYPE_CHARS}*)")).ok()?;
-    let generic = Regex::new(&format!(
+        cached_regex(&format!(r"{assigned}new\s+([A-Za-z_$]{TYPE_CHARS}*)"))?;
+    let generic = cached_regex(&format!(
         r"{assigned}{INJECT}\s*<\s*([A-Z]{TYPE_CHARS}*)[^;=(){{}}]*>\s*\("
-    ))
-    .ok()?;
-    let given = Regex::new(&format!(r"{assigned}{INJECT}\s*\(\s*([A-Z]{TYPE_CHARS}*)")).ok()?;
+    ))?;
+    let given = cached_regex(&format!(r"{assigned}{INJECT}\s*\(\s*([A-Z]{TYPE_CHARS}*)"))?;
     let annotated =
-        Regex::new(&format!(r"{b}{r}{b}\s*:\s*([A-Z]{TYPE_CHARS}*{ANNOTATED_TAIL})")).ok()?;
+        cached_regex(&format!(r"{b}{r}{b}\s*:\s*([A-Z]{TYPE_CHARS}*{ANNOTATED_TAIL})"))?;
     Some(move |line: &str| {
         let mut found = Vec::new();
         if let Some(c) = constructed.captures(line) {
