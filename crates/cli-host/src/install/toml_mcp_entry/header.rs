@@ -1,3 +1,3 @@
-//! The entry's table header, matched by detect and remove and written by add.
+//! The entry's table header as add writes it.
 
 pub(crate) const HEADER: &str = "[mcp_servers.codegraph]";

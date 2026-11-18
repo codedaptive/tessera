@@ -3,13 +3,13 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-/// The first executable file named `name` in the `path` list (`$PATH`'s form, empty entries ignored) that is not one
-/// of `ours`, compared after resolving links, so a link to our binary is ours. None when every hit is ours.
-pub fn find_short_name_owner(path: &str, name: &str, ours: &[PathBuf]) -> Option<PathBuf> {
+/// The first executable file named `name` in the `path` list (`$PATH`'s form) that is not one of `ours`, compared
+/// after resolving links, so a link to our binary is ours. As the shell searches PATH, an empty entry is `cwd` and a
+/// relative entry resolves against `cwd`. None when every hit is ours.
+pub fn find_short_name_owner(path: &str, name: &str, ours: &[PathBuf], cwd: &Path) -> Option<PathBuf> {
     let ours: Vec<PathBuf> = ours.iter().map(|p| resolved(p)).collect();
     path.split(':')
-        .filter(|dir| !dir.is_empty())
-        .map(|dir| Path::new(dir).join(name))
+        .map(|dir| cwd.join(dir).join(name))
         .filter(|candidate| is_executable_file(candidate))
         .find(|candidate| !ours.contains(&resolved(candidate)))
 }

@@ -8,9 +8,11 @@ use super::{
 use std::io::Write;
 use std::path::Path;
 
-/// Appends the `[mcp_servers.codegraph]` block running `command` to `path`, leaving every other line as it is. An
-/// entry already there is replaced only when install recorded it and its command line is still the recorded one;
-/// otherwise it is left and the skip is said on `out` (S-193.2).
+/// Appends the `[mcp_servers.codegraph]` block running `command` to `path`, leaving every other line as it is. A
+/// `path` that exists as anything, a dangling symlink included, is read first, and a read error is returned, so a
+/// link is never written through to a missing target. An entry already there in any form `has_toml_codegraph_entry`
+/// reads is replaced only when install recorded it and `remove_toml_mcp_entry` finds its table with the recorded
+/// command line; otherwise the file is left byte for byte and the skip is said on `out` (S-193.2).
 pub(super) fn wire_toml_mcp(
     harness: Harness,
     path: &Path,
@@ -18,7 +20,7 @@ pub(super) fn wire_toml_mcp(
     manifest: &mut InstallManifest,
     out: &mut dyn Write,
 ) -> Result<(), String> {
-    let existed = path.exists();
+    let existed = std::fs::symlink_metadata(path).is_ok();
     let mut text = if existed {
         std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?
     } else {

@@ -22,4 +22,41 @@ mod integration {
         assert_eq!(std::fs::read_to_string(&foreign).unwrap(), block);
         assert!(String::from_utf8(out).unwrap().contains("skipped MCP for codex"));
     }
+
+    #[test]
+    fn zit_dangling_config_symlink_is_not_written_through() {
+        let t = TempDir::new("wire-toml-dangling");
+        let path = t.join("config.toml");
+        let target = t.join("missing.toml");
+        std::os::unix::fs::symlink(&target, &path).unwrap();
+        let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
+        let result = wire_toml_mcp(Harness::Codex, &path, "/ours", &mut manifest, &mut Vec::new());
+        assert!(result.is_err(), "dangling config must not be written through");
+        assert_eq!(std::fs::read_link(&path).unwrap(), target);
+        assert!(!target.exists());
+    }
+
+    macro_rules! foreign_entry {
+        ($name:ident, $text:expr) => {
+            #[test]
+            fn $name() {
+                let t = TempDir::new("wire-toml-foreign");
+                let path = t.join("config.toml");
+                std::fs::write(&path, $text).unwrap();
+                let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
+                let mut out = Vec::new();
+                wire_toml_mcp(Harness::Codex, &path, "/ours", &mut manifest, &mut out).unwrap();
+                assert_eq!(std::fs::read_to_string(&path).unwrap(), $text);
+                assert!(String::from_utf8(out).unwrap().contains("skipped MCP for codex"));
+            }
+        };
+    }
+    foreign_entry!(zit_foreign_comment_header, "[mcp_servers.codegraph] # mine\ncommand = \"foreign\"\n");
+    foreign_entry!(zit_foreign_quoted_header, "[ mcp_servers . \"codegraph\" ]\ncommand = \"foreign\"\n");
+    foreign_entry!(zit_foreign_quoted_keys, "[\"mcp_servers\".'codegraph']\ncommand = \"foreign\"\n");
+    foreign_entry!(zit_foreign_subtable, "[mcp_servers.codegraph.env]\nKEY = \"foreign\"\n");
+    foreign_entry!(zit_foreign_root_dotted_key, "mcp_servers.codegraph.command = \"foreign\"\n");
+    foreign_entry!(zit_foreign_table_inline_entry, "[mcp_servers]\ncodegraph = { command = \"foreign\" }\n");
+    foreign_entry!(zit_foreign_table_dotted_key, "[mcp_servers]\ncodegraph.command = \"foreign\"\n");
+    foreign_entry!(zit_foreign_root_inline_table, "mcp_servers = { other = {} }\n");
 }

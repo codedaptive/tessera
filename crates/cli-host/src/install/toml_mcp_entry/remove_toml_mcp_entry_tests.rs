@@ -21,3 +21,21 @@ fn zut_remove_refuses_foreign_or_missing_entry() {
     assert_eq!(remove_toml_mcp_entry(&text, "/ours"), None);
     assert_eq!(remove_toml_mcp_entry("[other]\nx = 1\n", "/ours"), None);
 }
+
+#[test]
+fn zut_remove_header_with_comment() {
+    let text = "before = 1\n[mcp_servers.codegraph] # mine\ncommand = \"/ours\"\n[after]\nx = 1\n";
+    assert_eq!(remove_toml_mcp_entry(text, "/ours").as_deref(), Some("before = 1\n[after]\nx = 1\n"));
+}
+
+#[test]
+fn zut_remove_quoted_header() {
+    let text = "[mcp_servers.\"codegraph\"]\ncommand = \"/ours\"\n[after]\nx = 1\n";
+    assert_eq!(remove_toml_mcp_entry(text, "/ours").as_deref(), Some("[after]\nx = 1\n"));
+}
+
+#[test]
+fn zut_remove_never_removes_a_subtable_or_foreign_command() {
+    assert_eq!(remove_toml_mcp_entry("[mcp_servers.codegraph.env]\ncommand = \"/ours\"\n", "/ours"), None);
+    assert_eq!(remove_toml_mcp_entry("[mcp_servers.\"codegraph\"]\ncommand = \"/foreign\"\n", "/ours"), None);
+}
