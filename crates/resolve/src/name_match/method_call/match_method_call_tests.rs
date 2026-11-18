@@ -4,6 +4,7 @@ use super::match_method_call::match_method_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use crate::test_support::swift_project;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::NodeKind;
@@ -45,7 +46,7 @@ mod integration {
             Language::Swift,
             line,
         );
-        let m = match_method_call(&r, &ctx, &SwiftMemo::default(), None)?;
+        let m = match_method_call(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new())?;
         Some((
             ctx.get_node_by_id(&m.target_node_id)?.qualified_name,
             m.confidence,
@@ -98,7 +99,7 @@ mod integration {
             node("remove", NodeKind::Method, "remove_file", "Shard::remove_file", file, language, 2),
         ]);
         let r = uref("caller", name, EdgeKind::Calls.into(), file, language, 4);
-        match_method_call(&r, &ctx, &SwiftMemo::default(), None).map(|m| m.target_node_id)
+        match_method_call(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| m.target_node_id)
     }
 
     // Fork name-matcher.ts:25221-25225 refuses a lowercase Rust module path before name guessing.
@@ -142,7 +143,7 @@ mod integration {
             node("method", NodeKind::Method, method, &format!("{owner}::{method}"), file, language, 4),
         ]);
         let r = uref("caller", &format!("{receiver}::{method}"), EdgeKind::Calls.into(), file, language, 20);
-        match_method_call(&r, &ctx, &SwiftMemo::default(), None).map(|m| m.target_node_id)
+        match_method_call(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| m.target_node_id)
     }
 
     // Fork name-matcher.ts:25211-25220, 15367-15370.
@@ -190,7 +191,7 @@ fn load() { let _ = Uuid::parse_str("x"); }
         let caller = ctx.get_nodes_by_name("load").into_iter().next().unwrap();
         let target = ctx.get_nodes_by_name("parse_str").into_iter().next().unwrap();
         let r = uref(&caller.id, "Uuid::parse_str", EdgeKind::Calls.into(), file, Language::Rust, 5);
-        let result = crate::name_match::match_reference(&r, &ctx, &SwiftMemo::default(), &crate::rust::RustMemo::default(), &crate::name_match::ExactNameMemo::default(), &crate::driver::go::GoMemo::default());
+        let result = crate::name_match::match_reference(&r, &ctx, &SwiftMemo::default(), &crate::rust::RustMemo::default(), &crate::name_match::ExactNameMemo::default(), &crate::driver::go::GoMemo::default(), &JsImportResolver::new());
         assert_ne!(result.map(|m| m.target_node_id), Some(target.id));
     }
 }

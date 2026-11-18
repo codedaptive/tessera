@@ -5,7 +5,7 @@ use std::path::Path;
 use super::DetectionContext;
 
 impl<'a> DetectionContext<'a> {
-    pub(crate) fn new(root: &'a Path, files: &'a [String]) -> Self {
+    pub fn new(root: &'a Path, files: &'a [String]) -> Self {
         Self { root, files }
     }
 }

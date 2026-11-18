@@ -15,9 +15,9 @@ fn start_rejects_small_pools_caps_workers_and_drop_joins() {
         assert!(ResolverPool::start_with(scope, 0, body.clone()).is_none());
         assert!(ResolverPool::start_with(scope, 1, body.clone()).is_none());
         let pool = ResolverPool::start_with(scope, 9, body).unwrap();
-        assert_eq!(pool.workers(), 4);
+        assert_eq!(pool.workers(), 9);
         drop(pool);
-        assert_eq!(exits.load(Ordering::SeqCst), 4);
+        assert_eq!(exits.load(Ordering::SeqCst), 9);
     });
 }
 

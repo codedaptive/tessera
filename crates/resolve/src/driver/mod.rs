@@ -38,6 +38,8 @@ mod via_rust_path;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
+mod config_per_run_tests;
+#[cfg(test)]
 mod clear_caches_tests;
 #[cfg(test)]
 mod create_edges_tests;
@@ -103,6 +105,8 @@ mod resolve_one_visibility_tests;
 mod swift_implicit_self_methods_tests;
 #[cfg(test)]
 mod unresolved_type_member_edges_tests;
+#[cfg(test)]
+mod via_import_tests;
 #[cfg(test)]
 mod via_rust_path_tests;
 #[cfg(test)]

@@ -10,7 +10,7 @@ fn check_node(layer: &PositionLayer, node: Node<'_>) {
 }
 
 #[test]
-fn identity_layer_returns_raw_utf8_node_offsets() {
+fn zut_identity_layer_returns_raw_utf8_node_offsets() {
     let mut parser = Parser::new();
     parser.set_language(&tree_sitter_rust::LANGUAGE.into()).unwrap();
     let tree = parser.parse(SOURCE, None).unwrap();

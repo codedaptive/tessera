@@ -24,7 +24,7 @@ fn pick(targets: Vec<Node>, receiver: &str, std_name: bool, caller_text: &str) -
         Language::Swift,
         1,
     );
-    receiver_word_guess(targets, receiver, std_name, &r, &ctx).map(|n| n.id)
+    receiver_word_guess(targets, receiver, std_name, false, &r, &ctx).map(|n| n.id)
 }
 
 #[test]
@@ -77,4 +77,49 @@ fn never_the_caller_itself() {
         method("y", "Other::run", "b.swift"),
     ];
     assert_eq!(pick(targets, "jobRunner", false, ""), None);
+}
+
+fn py_method(id: &str, qn: &str) -> Node {
+    node(id, NodeKind::Method, "flush_all", qn, "store.py", Language::Python, 1)
+}
+
+fn chain_pick(targets: Vec<Node>, receiver: &str) -> Option<String> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("app.py", "");
+    let r = uref(
+        "caller",
+        &format!("{receiver}.flush_all"),
+        EdgeKind::Calls.into(),
+        "app.py",
+        Language::Python,
+        1,
+    );
+    receiver_word_guess(targets, receiver, false, true, &r, &ctx).map(|n| n.id)
+}
+
+#[test]
+fn a_python_chain_scores_its_last_segment_through_the_head_noun() {
+    // name-matcher.ts:25462,25485-25486: `self.session` names a SessionStore, not a CacheStore.
+    let targets = vec![
+        py_method("cache", "CacheStore::flush_all"),
+        py_method("session", "SessionStore::flush_all"),
+    ];
+    assert_eq!(chain_pick(targets, "self.session").as_deref(), Some("session"));
+}
+
+#[test]
+fn a_python_chain_head_matches_with_a_trailing_s_dropped_or_the_whole_link() {
+    let lists = vec![py_method("list", "ShoppingList::flush_all")];
+    assert_eq!(chain_pick(lists, "db.shopping_lists").as_deref(), Some("list"));
+    let whole = vec![py_method("nl", "NodeList::flush_all")];
+    assert_eq!(chain_pick(whole, "self.nodelist").as_deref(), Some("nl"));
+}
+
+#[test]
+fn a_python_chain_owner_sharing_only_another_word_is_no_guess() {
+    // name-matcher.ts:25481-25486: mealie's `database.group_shopping_lists` is no GroupRepositoryAIProvider.
+    let targets = vec![py_method("g", "GroupRepositoryAIProvider::flush_all")];
+    assert_eq!(chain_pick(targets, "database.group_shopping_lists"), None);
+    let leaf = vec![py_method("leaf", "Leaf::flush_all")];
+    assert_eq!(chain_pick(leaf, "self.a.b"), None);
 }

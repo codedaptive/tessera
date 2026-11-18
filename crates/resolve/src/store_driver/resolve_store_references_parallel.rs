@@ -1,0 +1,48 @@
+//! `resolve_store_references_parallel`: `resolve_store_references_with_progress`, with large batches resolved by a
+//! pool of reader threads.
+
+use std::path::Path;
+
+use super::drive_parallel::drive_parallel;
+use super::resolver_pool::ResolverPool;
+use super::{ParallelResolve, StoreResolution};
+use ::store::Store;
+use ::store::StoreError;
+
+/// The fewest references a batch holds for the pool to take it (resolver-pool.ts:47 `MIN_PARALLEL_BATCH`,
+/// :322-324 `worthParallel`): a smaller batch costs more to fan out than to resolve here.
+const FAN_OUT_FROM: usize = 1_000;
+
+/// Resolves the pending references of `store`, the index of the project at `root`, and persists each batch before
+/// reading on, as `resolve_store_references_with_progress` does over a fresh `StoreContext` with a
+/// `JsImportResolver`, and with the same result: the same edges, deleted and parked rows, and counts (the fork's
+/// `resolveAndPersistBatched` with its worker pool, resolution/index.ts:2824-3079).
+///
+/// Batches of at least 1_000 references are cut into chunks of at most `options.chunk` (a file's references never
+/// split) and resolved by up to `options.workers` threads, each with its own read-only store connection (`store`'s
+/// file); this thread writes every batch, in order. The pool starts up front when `options.workers` is at least 2
+/// and the store holds at least `options.min_refs` pending references, or part way when the sequential batches'
+/// rate projects enough work left. Without a pool (one worker, a missed gate, a pool that cannot start or fails)
+/// the batches are resolved here, so the caller has no fallback to run.
+///
+/// `progress` gets the number of references tried so far in the run, strictly rising, at most 100 apart while a
+/// batch resolves, the last report of each batch after its writes.
+///
+/// Errors: the first store error, after the batches before it were persisted and reported.
+pub fn resolve_store_references_parallel(
+    store: &Store,
+    root: &Path,
+    options: ParallelResolve,
+    batch_size: usize,
+    progress: &mut dyn FnMut(usize),
+) -> Result<StoreResolution, StoreError> {
+    drive_parallel(
+        store,
+        root,
+        options,
+        batch_size,
+        FAN_OUT_FROM,
+        |scope, workers| ResolverPool::start(scope, store.path(), root, workers),
+        progress,
+    )
+}

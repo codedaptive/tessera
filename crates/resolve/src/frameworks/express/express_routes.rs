@@ -4,9 +4,9 @@
 use super::chain_routes::chain_routes;
 use super::express_route_node::express_route_node;
 use super::handler_refs::handler_refs;
-use super::line_at::line_at;
 use super::scan::scan_call;
-use super::utf16_width::utf16_width;
+use crate::frameworks::line_at::line_at;
+use crate::frameworks::utf16_width::utf16_width;
 use crate::frameworks::FrameworkExtractionResult;
 use ::shared::Language;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};

@@ -5,6 +5,7 @@ use crate::driver::ReferenceResolver;
 use crate::rust::RustMemo;
 use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::ResolvedBy;
@@ -67,7 +68,7 @@ mod integration {
         caller.end_line = 5;
         ctx.add_node(caller);
         let r = uref("caller", name, EdgeKind::Calls.into(), FILE, language, 4);
-        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|r| r.target_node_id)
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new()).map(|r| r.target_node_id)
     }
 
     // Fork :24974 and :4423-4427: a dotted field call is not a collapsed bare self-target.
@@ -117,7 +118,7 @@ mod integration {
             ctx.add_node(n);
         }
         let r = uref("caller", "this.items.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 6);
-        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
     }
 
     // Fork :30382 records array but :30993-31069 ignores it for an ordinary field call.
@@ -149,6 +150,6 @@ mod integration {
         method.end_line = 2;
         ctx.add_node(method);
         let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 3);
-        assert!(match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).is_none());
+        assert!(match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new()).is_none());
     }
 }
