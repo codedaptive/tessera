@@ -1,6 +1,7 @@
 //! Shared eligibility for framework name pickers.
 
 use ::resolve_base::context::ResolutionContext;
+use crate::driver::go::GoMemo;
 use crate::name_match::{is_lexically_reachable, is_visible_across_files};
 use ::resolve_base::types::{is_inheritance_ref, UnresolvedRef};
 use ::shared::{Node, NodeKind};
@@ -33,5 +34,7 @@ pub(super) fn is_name_pick_eligible(node: &Node, r: &UnresolvedRef, ctx: &dyn Re
         return false;
     }
     node.file_path == r.file_path
-        || (!nested_type(node, ctx) && is_visible_across_files(node, r, ctx))
+        // `FrameworkResolver::resolve` carries no GoMemo, so the framework pick reads Go package clauses with a
+        // fresh memo on each call.
+        || (!nested_type(node, ctx) && is_visible_across_files(node, r, ctx, &GoMemo::default()))
 }
