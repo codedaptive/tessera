@@ -1,0 +1,94 @@
+# Tessera documentation map
+
+Tessera reads a codebase, builds an index of its symbols and the calls, imports and inheritance between them, and
+answers questions from that index on the command line and as MCP tools. It is a Rust rewrite of CodeGraph
+(https://github.com/colbymchenry/codegraph), shipped as one binary, built for coding agents. It reads and reports;
+it never edits code. This file routes humans and AI agents to the maintained sources.
+
+## Status
+
+Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
+`tessera install` and `tessera uninstall` are specified and not built. The license is not yet chosen. A fresh
+clone does not build until the path dependencies in the root Cargo.toml point at published sources.
+
+## Start here
+
+- Product overview, install, first run, every command: README.md
+- AI-assisted explanation, build and safe use: AI_START_HERE.md
+- What Tessera reads, writes and runs; reporting a vulnerability: SECURITY.md
+- Building, testing, where a fix belongs, how code is written: CONTRIBUTING.md
+- What is built and what is not: CHANGELOG.md
+- License placeholder and third-party notices: LICENSE
+- Documentation index and source map: docs/README.md
+
+## Specifications and records
+
+- The MCP server's specification: docs/SPEC-codegraph-server-2026-10-30.md
+- The install specification (not built): docs/SPEC-install-2026-11-18.md
+- The parsing kernel's provenance and license: docs/KERNEL.md
+- The small-files rule the code follows: docs/CHARTER-small-code-files-2026-10-30.md
+
+A specification says what Tessera must do. It does not say the code already does it. For what is built, read
+README.md and CHANGELOG.md, or the code.
+
+## The facts an agent needs
+
+- Binary: `tessera`. Short name: `ts`, a symlink to it. Use `tessera` in scripts, hooks and MCP configuration;
+  moreutils ships another `ts`.
+- Build: `make bin-release` (Rust, a C compiler, make, python3). macOS and Linux; not Windows.
+- Index a project: `tessera init .` then `tessera status`.
+- Index location: `<project>/.codegraph/tessera.db`, git-ignored by a `.gitignore` inside the folder.
+- MCP: command `tessera`, args `["serve", "--mcp"]`, registered under the name `codegraph`.
+- MCP tools: codegraph_explore, codegraph_search, codegraph_callers, codegraph_callees, codegraph_impact,
+  codegraph_node, codegraph_status, codegraph_files, codegraph_grep, codegraph_blast, codegraph_orphans,
+  codegraph_suspects. Only codegraph_explore is listed by default; CODEGRAPH_MCP_TOOLS lists others.
+- Every tool call needs `projectPath`. Without it the answer is exactly:
+  `missing argument: root path to the code you wish to query`
+- A session answers only for the repository it was launched in and that repository's git worktrees.
+- `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
+- No MCP connection: `tessera botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
+  stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
+- Server state: `~/.codegraph`, or the absolute path in CODEGRAPH_STATE_DIR. CodeGraph uses the same default;
+  give Tessera its own folder when both are installed.
+- `tessera init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
+  unavailable. `tessera uninit` deletes `.codegraph/`.
+- `tessera grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.
+- Output text is CodeGraph's, so messages say "CodeGraph".
+
+## Source files that settle a question
+
+- Command list and descriptions: crates/cli-support/src/program_help.rs
+- Command dispatch, including unlisted commands: crates/cli/src/run.rs
+- MCP tool registry: crates/cli/src/registry/tool_registry.rs
+- Instructions the server sends an agent at initialize: crates/server-core/src/instructions/server_instructions.rs
+- Default tool listing: crates/server-core/src/allowlist/default_mcp_tools.rs
+- Serve options: crates/cli-host/src/parse_serve_args.rs
+- Server environment variables: crates/cli-support/src/serve_env.rs
+- botlink arguments and exit codes: crates/cli-botlink/src/botlink/parse_bot_args.rs,
+  crates/cli-botlink/src/botlink/botlink_command.rs
+- Languages: crates/shared/src/language.rs
+- Index location and file name: crates/store/src/location/
+- Refused directories: crates/shared/src/sensitive_path/
+- Git calls: crates/vcs/src/
+- Git hooks: crates/index/src/hooks/
+- Build and test entry points: Makefile, scripts/test_one.sh
+
+## Sibling tools
+
+Tessera (`ts`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each works alone.
+Temperare can ask Tessera the questions its rules need the code graph for. Tessera needs nothing from either.
+
+## Third-party code
+
+- kernel/: CodeGraph's codegraph-kernel/, MIT, Copyright (c) 2026 Colby Mchenry. Used unchanged; a parser fix goes
+  upstream.
+- kernel/grammars/ and kernel-grammars/grammars/: vendored tree-sitter grammars, each under the LICENSE file in
+  its folder. LICENSE lists them.
+- Moot's PersistenceKit, QueueKit and CorpusKit: Apache-2.0, linked at build time, not vendored.
+
+## What not to infer
+
+- Do not tell a user to run `tessera install`. It is not built.
+- Do not present Tessera's answers as identical to CodeGraph's. The comparison is not finished.
+- Do not treat a name-matched call edge as proof. `tessera suspects` lists the edges bound by name only.
+- Do not quote speed or size figures. None is published.
