@@ -3,8 +3,9 @@
 //! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
 //! `botlink` runs the binary's `botlink` operations against a machine server; `nav` runs the binary's `node`,
 //! `files`, `callers`, `callees` and `impact` commands. `process_slot` coordinates process-spawning tests;
-//! `stop_servers` cleans up discoverable detached servers.
+//! `stop_servers` cleans up discoverable detached servers. `affected_route` runs `affected --help` through `cli::run`.
 
+mod affected_route;
 mod botlink;
 mod cli_support_resolve_project_path;
 mod hold_slot;
