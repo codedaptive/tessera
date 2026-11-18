@@ -24,7 +24,7 @@ pub(crate) fn docstring_for(node: Node, ctx: &ExtractorContext) -> Option<String
         (true, true, true) if options.docstring_step_over.is_empty() => {
             ::kernel::docstring::preceding_go_doc_comment(anchor, ctx.source)
         }
-        _ => filtered_docstring(anchor, ctx.source, &options),
+        _ => filtered_docstring(anchor, &ctx.walk_source(), &options),
     };
     match (
         preceding,

@@ -11,7 +11,7 @@ impl ExtractorContext<'_> {
     /// are the enclosing type's dependencies. Only a created computed property stops the child walk.
     pub(crate) fn extract_swift_member_property(&mut self, node: Node) -> DispatchOutcome {
         let owner = self.node_stack.last().cloned();
-        let (name, is_let, is_computed) = swift_property_info(node, self.source);
+        let (name, is_let, is_computed) = swift_property_info(node, &self.walk_source());
         let metadata = self.extractor.metadata();
         let mut computed = None;
         if let Some(name) = name {
@@ -22,7 +22,7 @@ impl ExtractorContext<'_> {
                 (false, true, false) => NodeKind::Variable,
                 (false, false, _) => NodeKind::Field,
             };
-            let text = self.source[name.byte_range()].to_string();
+            let text = self.walk_source().node_text(name).to_string();
             let extra = NodeExtra {
                 visibility: metadata.visibility_in(node, &self.walk_source()),
                 is_static: Some(is_static),

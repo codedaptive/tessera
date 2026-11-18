@@ -14,7 +14,7 @@ impl ExtractorContext<'_> {
             dispatch(self);
             return;
         };
-        let at = state.utf16_at.get(node.start_byte()).copied().unwrap_or_default();
+        let at = state.utf16_at.get(self.layer.start_byte(node)).copied().unwrap_or_default();
         let namespaces = std::mem::replace(&mut self.namespace_prefix, state.scopes.namespaces_at(at));
         let mut base = self.node_stack.len();
         while base > 1 && state.class_scope_ids.contains(&self.node_stack[base - 1]) {

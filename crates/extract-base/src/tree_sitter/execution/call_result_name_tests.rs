@@ -4,6 +4,7 @@ use super::call_result_name::call_result_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn calls<'t>(node: Node<'t>, kind: &str, found: &mut Vec<Node<'t>>) {
     if node.kind() == kind {
@@ -21,7 +22,7 @@ fn chained(grammar: &str, kind: &str, source: &str, method: &str, language: Lang
     with_syntax(grammar, source, |root| {
         let mut found = Vec::new();
         calls(root, kind, &mut found);
-        name = call_result_name(found[1], method, source, language);
+        name = call_result_name(found[1], method, &WalkSource::utf8(source), language);
     });
     name
 }

@@ -1,8 +1,9 @@
 //! Go local bindings affecting function-reference deduplication; own parameters cover the whole unit.
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn go_local_binding(unit: Node, name: &str, source: &str) -> bool {
+pub(crate) fn go_local_binding(unit: Node, name: &str, source: &WalkSource<'_>) -> bool {
     for field in ["receiver", "parameters", "result"] {
         if unit
             .child_by_field_name(field)
@@ -52,11 +53,11 @@ pub(crate) fn go_local_binding(unit: Node, name: &str, source: &str) -> bool {
     false
 }
 
-fn is_name(node: Node, name: &str, source: &str) -> bool {
-    node.kind() == "identifier" && &source[node.byte_range()] == name
+fn is_name(node: Node, name: &str, source: &WalkSource<'_>) -> bool {
+    node.kind() == "identifier" && source.node_text(node) == name
 }
 
-fn bound_in_parameters(list: Node, name: &str, source: &str) -> bool {
+fn bound_in_parameters(list: Node, name: &str, source: &WalkSource<'_>) -> bool {
     if list.kind() != "parameter_list" {
         return false;
     }

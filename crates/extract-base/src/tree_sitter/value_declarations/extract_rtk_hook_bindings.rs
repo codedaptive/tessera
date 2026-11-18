@@ -10,7 +10,7 @@ impl ExtractorContext<'_> {
             .named_children(&mut pattern.walk())
             .filter(|n| n.kind() == "shorthand_property_identifier_pattern")
         {
-            let name = &self.source[binding.byte_range()];
+            let name = self.walk_source().node_text(binding);
             if !regex::Regex::new(r"^use[A-Z][A-Za-z0-9]*(?:Query|Mutation)$")
                 .is_ok_and(|re| re.is_match(name))
             {

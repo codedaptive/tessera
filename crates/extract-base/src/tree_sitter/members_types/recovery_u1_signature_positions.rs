@@ -143,7 +143,7 @@ impl LanguageHooks for PhpElementName {
         let variable = element.child_by_field_name("name")?;
         let mut inner = variable.walk();
         let name = variable.named_children(&mut inner).find(|c| c.kind() == "name")?;
-        source.get(name.byte_range()).map(str::to_string)
+        Some(source.node_text(name).to_string())
     }
 }
 

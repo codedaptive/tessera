@@ -14,7 +14,7 @@ impl ExtractorContext<'_> {
         while ty.kind() == "reference_type" {
             ty = ty.child_by_field_name("type")?;
         }
-        super::super::execution::rust_impl_type_name(Some(ty), self.source)
-            .or_else(|| Some(self.source[ty.byte_range()].split_whitespace().collect::<Vec<_>>().join(" ")))
+        super::super::execution::rust_impl_type_name(Some(ty), &self.walk_source())
+            .or_else(|| Some(self.walk_source().node_text(ty).split_whitespace().collect::<Vec<_>>().join(" ")))
     }
 }

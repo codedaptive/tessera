@@ -21,7 +21,7 @@ impl ExtractorContext<'_> {
     fn visit_cpp_namespace(&mut self, node: Node) -> bool {
         let Some(name) = node
             .child_by_field_name("name")
-            .map(|n| self.source[n.byte_range()].to_string())
+            .map(|n| self.walk_source().node_text(n).to_string())
             .filter(|n| !n.is_empty())
         else {
             return false;

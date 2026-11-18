@@ -394,8 +394,8 @@ struct GoSignature;
 
 impl MetadataHooks for GoSignature {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        let params = source.get(node.child_by_field_name("parameters")?.byte_range())?;
-        Some(match node.child_by_field_name("result").and_then(|r| source.get(r.byte_range())) {
+        let params = source.node_text(node.child_by_field_name("parameters")?);
+        Some(match node.child_by_field_name("result").map(|r| source.node_text(r)) {
             Some(result) => format!("{params} {result}"),
             None => params.to_string(),
         })

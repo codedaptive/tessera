@@ -25,7 +25,7 @@ impl LanguageHooks for Handled {
     fn extract_import(&self, node: Node, statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
             module_name: self.module.to_string(),
-            signature: statement_source[node.byte_range()].to_string(),
+            signature: statement_source.node_text(node).to_string(),
             handled_refs: self.handled_refs,
         })
     }

@@ -17,7 +17,7 @@ impl ExtractorContext<'_> {
         };
         let Some(path) = node
             .child_by_field_name("left")
-            .and_then(|n| object_owner_path(n, self.source))
+            .and_then(|n| object_owner_path(n, &self.walk_source()))
         else {
             return false;
         };
@@ -46,7 +46,7 @@ impl ExtractorContext<'_> {
             node,
             NodeExtra {
                 docstring: docstring_for(statement, self),
-                signature: Some(initializer_signature(&self.source[object.byte_range()])),
+                signature: Some(initializer_signature(self.walk_source().node_text(object))),
                 is_exported: Some(false),
                 qualified_name: qualified.clone(),
                 ..Default::default()

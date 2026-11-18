@@ -18,7 +18,7 @@ impl ExtractorContext<'_> {
                         node.named_children(&mut cursor)
                             .find(|n| n.kind() == "identifier")
                     })?;
-                self.source[syntax.byte_range()].to_string()
+                self.walk_source().node_text(syntax).to_string()
             }
         };
         if name.is_empty() {
@@ -43,9 +43,9 @@ impl ExtractorContext<'_> {
             })
         };
         let ty = ty.map(|n| {
-            self.source[n.byte_range()]
+            self.walk_source().node_text(n)
                 .strip_prefix(':')
-                .unwrap_or(&self.source[n.byte_range()])
+                .unwrap_or(self.walk_source().node_text(n))
                 .trim_start()
         });
         let index = self.create_node(

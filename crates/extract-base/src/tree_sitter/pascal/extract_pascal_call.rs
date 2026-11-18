@@ -19,7 +19,7 @@ impl ExtractorContext<'_> {
         };
         let name = match callee.kind() {
             "exprDot" => self.pascal_dotted_callee(callee, node),
-            "identifier" => self.source[callee.byte_range()].to_string(),
+            "identifier" => self.walk_source().node_text(callee).to_string(),
             _ => String::new(),
         };
         let vague_link = receiver_link && callee.kind() == "exprDot" && !name.contains('.');

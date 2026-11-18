@@ -40,14 +40,14 @@ impl ExtractorContext<'_> {
             && object.is_some_and(object_has_inline_functions);
         let (rtk, pinia) = if value.kind() == "call_expression" {
             (
-                find_rtk_endpoints_object(value, self.source),
-                find_pinia_setup_fn(value, self.source),
+                find_rtk_endpoints_object(value, &self.walk_source()),
+                find_pinia_setup_fn(value, &self.walk_source()),
             )
         } else {
             (None, None)
         };
         let mut collections = if matches!(value.kind(), "call_expression" | "new_expression") {
-            find_vue_store_collection_objects(value, self.source)
+            find_vue_store_collection_objects(value, &self.walk_source())
         } else {
             Vec::new()
         };

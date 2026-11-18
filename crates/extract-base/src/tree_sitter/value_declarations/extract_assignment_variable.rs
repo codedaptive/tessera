@@ -25,12 +25,12 @@ impl ExtractorContext<'_> {
                     } else {
                         NodeKind::Variable
                     },
-                    &self.source[left.byte_range()].to_string(),
+                    &self.walk_source().node_text(left).to_string(),
                     node,
                     NodeExtra {
                         docstring: docstring_for(node, self),
                         signature: right
-                            .map(|n| initializer_signature(&self.source[n.byte_range()])),
+                            .map(|n| initializer_signature(self.walk_source().node_text(n))),
                         ..Default::default()
                     },
                 )

@@ -27,7 +27,7 @@ fn raw_name(node: Node, ctx: &ExtractorContext) -> String {
     {
         return name;
     }
-    let text = |n: Node| ctx.source[n.byte_range()].to_string();
+    let text = |n: Node| ctx.walk_source().node_text(n).to_string();
     if let Some(name) = node.child_by_field_name(ctx.extractor.name_field()) {
         return field_name(name, ctx);
     }
@@ -64,7 +64,7 @@ fn raw_name(node: Node, ctx: &ExtractorContext) -> String {
 /// The name a `nameField` child spells: C/C++ pointer and reference declarators unwrapped to the function,
 /// a conversion operator as `operator <type>`, and a Lua dotted or method name as its trailing part.
 fn field_name(name: Node, ctx: &ExtractorContext) -> String {
-    let text = |n: Node| ctx.source[n.byte_range()].to_string();
+    let text = |n: Node| ctx.walk_source().node_text(n).to_string();
     let mut resolved = name;
     while matches!(resolved.kind(), "pointer_declarator" | "reference_declarator") {
         // A reference_declarator has no `declarator` field, so its inner is its first named child.
@@ -80,7 +80,7 @@ fn field_name(name: Node, ctx: &ExtractorContext) -> String {
         "operator_cast" => {
             return resolved.named_child(0).map_or_else(
                 || text(resolved),
-                |ty| format!("operator {}", ctx.source[ty.byte_range()].trim()),
+                |ty| format!("operator {}", ctx.walk_source().node_text(ty).trim()),
             )
         }
         "function_declarator" | "declarator" => {

@@ -20,7 +20,7 @@ impl ExtractorContext<'_> {
             .filter(|n| matches!(n.kind(), "identifier" | "variable_declarator"))
         {
             let name = if child.kind() == "identifier" {
-                self.source[child.byte_range()].to_string()
+                self.walk_source().node_text(child).to_string()
             } else {
                 extract_name(child, self)
             };
@@ -49,7 +49,7 @@ impl ExtractorContext<'_> {
             );
             if node
                 .child_by_field_name("name")
-                .is_some_and(|n| n.start_byte() == child.start_byte())
+                .is_some_and(|n| self.layer.start_byte(n) == self.layer.start_byte(child))
             {
                 declared = index;
             }

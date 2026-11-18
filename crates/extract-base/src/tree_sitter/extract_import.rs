@@ -10,7 +10,7 @@ use ::tree_sitter::Node;
 impl ExtractorContext<'_> {
     pub fn extract_import(&mut self, node: Node) {
         let statement_source = self.import_source(node);
-        let units: Vec<u16> = statement_source[node.byte_range()].encode_utf16().collect();
+        let units: Vec<u16> = statement_source[self.layer.byte_range(node)].encode_utf16().collect();
         let statement = String::from_utf16_lossy(js_trim_units(&units));
         // The parsed layer fits the as-written text too: pre_parse keeps byte offsets.
         let statement_source = WalkSource { text: statement_source, layer: self.layer };

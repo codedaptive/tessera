@@ -27,18 +27,17 @@ impl ExtractorContext<'_> {
             else {
                 continue;
             };
-            let method = &self.source[callee
+            let method = self.walk_source().node_text(callee
                 .child_by_field_name("property")
-                .unwrap_or(callee)
-                .byte_range()];
+                .unwrap_or(callee));
             if !matches!(method, "query" | "mutation" | "infiniteQuery") {
                 continue;
             }
-            if let Some(handler) = rtk_endpoint_handler(value, self.source) {
+            if let Some(handler) = rtk_endpoint_handler(value, &self.walk_source()) {
                 self.extract_callable(handler, NodeKind::Function, Some(key));
                 continue;
             }
-            let name = self.source[key.byte_range()]
+            let name = self.walk_source().node_text(key)
                 .trim_start_matches(['\'', '"', '`'])
                 .trim_end_matches(['\'', '"', '`']);
             let Some(index) = self.create_node(
@@ -47,7 +46,7 @@ impl ExtractorContext<'_> {
                 value,
                 NodeExtra {
                     signature: Some(String::from_utf16_lossy(
-                        &self.source[value.byte_range()]
+                        &self.walk_source().node_text(value)
                             .encode_utf16()
                             .take(80)
                             .collect::<Vec<_>>(),

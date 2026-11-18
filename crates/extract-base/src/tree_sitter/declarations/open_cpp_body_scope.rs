@@ -11,7 +11,7 @@ impl ExtractorContext<'_> {
         let (Some(state), Some(body)) = (self.cpp_brace.as_mut(), body) else {
             return;
         };
-        let open = state.utf16_at.get(body.start_byte()).copied().unwrap_or_default();
+        let open = state.utf16_at.get(self.layer.start_byte(body)).copied().unwrap_or_default();
         let Some(&close) = state.scopes.closes.get(&open) else {
             return;
         };

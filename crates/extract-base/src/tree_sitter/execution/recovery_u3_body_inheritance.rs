@@ -131,7 +131,7 @@ impl LanguageHooks for DartMixinApplicationName {
         let id = application
             .named_children(&mut inner)
             .find(|c| c.kind() == "identifier")?;
-        Some(source[id.byte_range()].to_string())
+        Some(source.node_text(id).to_string())
     }
 }
 

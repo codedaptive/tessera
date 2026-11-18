@@ -51,7 +51,7 @@ impl LanguageHooks for CFamilyName {
             declarator = declarator.child_by_field_name("declarator").or_else(|| declarator.named_child(0))?;
         }
         let name = declarator.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

@@ -22,7 +22,7 @@ impl LanguageHooks for CallSeen {
     }
     fn bare_call(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         matches!(node.kind(), "call_expression" | "call" | "member_call_expression")
-            .then(|| source[node.byte_range()].to_string())
+            .then(|| source.node_text(node).to_string())
     }
 }
 

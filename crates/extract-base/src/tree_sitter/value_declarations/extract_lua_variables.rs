@@ -23,7 +23,7 @@ impl ExtractorContext<'_> {
             return;
         };
         for (i, target) in targets.named_children(&mut targets.walk()).enumerate() {
-            let Some((name, receiver, full_name)) = lua_assignment_target(target, self.source)
+            let Some((name, receiver, full_name)) = lua_assignment_target(target, &self.walk_source())
             else {
                 continue;
             };
@@ -53,7 +53,7 @@ impl ExtractorContext<'_> {
                 target,
                 NodeExtra {
                     docstring: docstring_for(node, self),
-                    signature: value.map(|n| initializer_signature(&self.source[n.byte_range()])),
+                    signature: value.map(|n| initializer_signature(self.walk_source().node_text(n))),
                     is_exported: Some(
                         self.extractor
                             .metadata()

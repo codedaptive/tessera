@@ -4,16 +4,17 @@ use super::{extends_clause_links, go_embedded_type_name, strip_cpp_template_args
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `(name, kind, position)` for each supertype `child` names, under a declaration of kind `parent_kind`. Container
 /// children (`field_declaration_list`, `class_heritage`) are recursed into by the caller.
 pub(crate) fn inheritance_links<'tree>(
     parent_kind: &str,
     child: Node<'tree>,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> Vec<(String, EdgeKind, Node<'tree>)> {
-    let text = |n: Node| source[n.byte_range()].to_string();
+    let text = |n: Node| source.node_text(n).to_string();
     let named = named_children(child);
     let extends = |n: Node<'tree>| (text(n), EdgeKind::Extends, n);
     match child.kind() {

@@ -23,7 +23,7 @@ impl ExtractorContext<'_> {
             else {
                 continue;
             };
-            let name = &self.source[name.byte_range()];
+            let name = self.walk_source().node_text(name);
             if name.is_empty() {
                 continue;
             }

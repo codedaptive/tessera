@@ -129,7 +129,7 @@ impl LanguageHooks for AmbientFunction {
 struct PackageMod;
 impl LanguageHooks for PackageMod {
     fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        node.child_by_field_name("name").map(|name| source[name.byte_range()].to_string())
+        node.child_by_field_name("name").map(|name| source.node_text(name).to_string())
     }
 }
 

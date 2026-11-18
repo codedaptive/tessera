@@ -17,7 +17,7 @@ use crate::tree_sitter::WalkSource;
 struct CsharpPackage;
 impl LanguageHooks for CsharpPackage {
     fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        node.child_by_field_name("name").map(|n| source[n.byte_range()].to_string())
+        node.child_by_field_name("name").map(|n| source.node_text(n).to_string())
     }
 }
 

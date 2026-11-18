@@ -27,7 +27,7 @@ impl LanguageHooks for SingleUse {
         if !node.named_children(&mut cursor).any(|c| c.kind() == "namespace_use_clause") {
             return ImportHookOutcome::Declined;
         }
-        let statement = statement_source[node.byte_range()].to_string();
+        let statement = statement_source.node_text(node).to_string();
         ImportHookOutcome::Handled(ImportInfo {
             module_name: statement.clone(),
             signature: statement,

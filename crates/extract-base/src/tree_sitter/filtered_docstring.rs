@@ -3,10 +3,11 @@
 
 use super::WalkerOptions;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 pub(crate) fn filtered_docstring(
     mut anchor: Node,
-    source: &str,
+    source: &WalkSource<'_>,
     options: &WalkerOptions,
 ) -> Option<String> {
     while let Some(parent) = anchor.parent().filter(|p| {
@@ -42,27 +43,27 @@ pub(crate) fn filtered_docstring(
         let mut end_row = 0;
         for comment in &comments {
             let trails = if first == 0 {
-                let before = source[..comment.start_byte()].trim_end_matches([' ', '\t']);
+                let before = source.text[..source.start_byte(*comment)].trim_end_matches([' ', '\t']);
                 !before.is_empty() && !before.ends_with(['\n', '\r'])
             } else {
-                comment.start_position().row == end_row
+                source.start_position(*comment).row == end_row
             };
             if !trails {
                 break;
             }
-            end_row = comment.end_position().row;
+            end_row = source.end_position(*comment).row;
             first += 1;
         }
     }
     if options.docstring_skips_detached_comments {
         let mut start = comments.len();
         if start > first
-            && comments[start - 1].end_position().row + 1 == anchor.start_position().row
+            && source.end_position(comments[start - 1]).row + 1 == source.start_position(anchor).row
         {
             start -= 1;
             while start > first
-                && comments[start - 1].end_position().row + 1
-                    >= comments[start].start_position().row
+                && source.end_position(comments[start - 1]).row + 1
+                    >= source.start_position(comments[start]).row
             {
                 start -= 1;
             }
@@ -71,8 +72,8 @@ pub(crate) fn filtered_docstring(
     }
     let prose: Vec<_> = comments[first..]
         .iter()
-        .filter(|c| !options.docstring_skips_directives || !directive(&source[c.byte_range()]))
-        .map(|c| ::kernel::docstring::clean_comment_markers(&source[c.byte_range()]))
+        .filter(|c| !options.docstring_skips_directives || !directive(source.node_text(**c)))
+        .map(|c| ::kernel::docstring::clean_comment_markers(source.node_text(*c)))
         .collect();
     (!prose.is_empty()).then(|| prose.join("\n").trim().to_string())
 }

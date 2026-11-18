@@ -24,7 +24,7 @@ impl ExtractorContext<'_> {
                     })
                     .collect();
                 for module in modules {
-                    let name = self.source[module.byte_range()].to_string();
+                    let name = self.walk_source().node_text(module).to_string();
                     self.create_import(&name, node, statement.to_string());
                     self.add_ref(name, EdgeKind::Imports, module);
                 }
@@ -48,13 +48,13 @@ impl ExtractorContext<'_> {
                         .into_iter()
                         .find(|c| c.kind() == "interpreted_string_literal");
                     let path = literal.map_or_else(String::new, |l| {
-                        self.source[l.byte_range()].replace(['\'', '"'], "")
+                        self.walk_source().node_text(l).replace(['\'', '"'], "")
                     });
                     if !path.is_empty() {
                         self.create_import(
                             &path,
                             spec,
-                            self.source[spec.byte_range()].trim().to_string(),
+                            self.walk_source().node_text(spec).trim().to_string(),
                         );
                         self.add_ref(path, EdgeKind::Imports, spec);
                     }
@@ -73,7 +73,7 @@ impl ExtractorContext<'_> {
         let (Some(prefix), Some(group)) = (prefix, group) else {
             return false;
         };
-        let prefix = self.source[prefix.byte_range()].to_string();
+        let prefix = self.walk_source().node_text(*prefix).to_string();
         let clauses = named_children(*group).into_iter().filter(|c| {
             matches!(
                 c.kind(),
@@ -89,7 +89,7 @@ impl ExtractorContext<'_> {
                 None => inner.into_iter().find(|c| c.kind() == "name"),
             };
             if let Some(name) = name {
-                let full_path = format!("{prefix}\\{}", &self.source[name.byte_range()]);
+                let full_path = format!("{prefix}\\{}", self.walk_source().node_text(name));
                 self.create_import(&full_path, node, statement.to_string());
                 self.push_php_use_ref(&full_path, node);
             }

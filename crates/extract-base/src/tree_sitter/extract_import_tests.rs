@@ -318,7 +318,7 @@ impl LanguageHooks for ShortSignature {
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
             module_name: "./x".into(),
-            signature: first_words(&ctx.source[node.byte_range()], 2),
+            signature: first_words(ctx.walk_source().node_text(node), 2),
             handled_refs: true,
         })
     }
@@ -357,7 +357,7 @@ impl LanguageHooks for ModuleImport {
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
             module_name: "./x".into(),
-            signature: ctx.source[node.byte_range()].into(),
+            signature: ctx.walk_source().node_text(node).into(),
             handled_refs: self.handled_refs,
         })
     }
@@ -459,8 +459,8 @@ impl LanguageHooks for StatementImport {
         ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
-            module_name: first_words(&ctx.source[node.byte_range()], 2),
-            signature: first_words(&statement_source[node.byte_range()], 3),
+            module_name: first_words(ctx.walk_source().node_text(node), 2),
+            signature: first_words(statement_source.node_text(node), 3),
             handled_refs: true,
         })
     }

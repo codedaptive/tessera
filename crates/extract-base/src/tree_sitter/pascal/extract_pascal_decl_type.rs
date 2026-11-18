@@ -13,7 +13,7 @@ impl ExtractorContext<'_> {
         let Some(name) = node.child_by_field_name("name") else {
             return;
         };
-        let name = &self.source[name.byte_range()];
+        let name = self.walk_source().node_text(name);
         let class = pascal_named_child(node, "declClass");
         let interface = pascal_named_child(node, "declIntf");
         let type_child = pascal_named_child(node, "type");
@@ -54,7 +54,7 @@ impl ExtractorContext<'_> {
                 continue;
             }
             if let Some(name) = value.child_by_field_name("name") {
-                let name = &self.source[name.byte_range()];
+                let name = self.walk_source().node_text(name);
                 self.create_node(NodeKind::EnumMember, name, value, NodeExtra::default());
             }
         }

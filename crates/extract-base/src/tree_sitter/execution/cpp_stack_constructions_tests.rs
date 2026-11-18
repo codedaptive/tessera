@@ -3,6 +3,7 @@
 use super::cpp_stack_constructions::cpp_stack_constructions;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::WalkSource;
 
 /// Whether the body's first declaration instantiates, and its constructor arities.
 fn constructions(declaration: &str) -> (bool, Vec<usize>) {
@@ -10,7 +11,7 @@ fn constructions(declaration: &str) -> (bool, Vec<usize>) {
     let mut found = (false, Vec::new());
     with_syntax("cpp", &source, |root| {
         let body = find(root, "compound_statement").expect("body");
-        found = cpp_stack_constructions(find(body, "declaration").expect("declaration"), &source);
+        found = cpp_stack_constructions(find(body, "declaration").expect("declaration"), &WalkSource::utf8(&source));
     });
     found
 }

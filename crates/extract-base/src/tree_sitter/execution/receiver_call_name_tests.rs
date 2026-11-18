@@ -5,6 +5,7 @@ use super::receiver_call_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn find_text<'t>(node: Node<'t>, kind: &str, text: &str, source: &str) -> Option<Node<'t>> {
     if node.kind() == kind && &source[node.byte_range()] == text {
@@ -33,7 +34,7 @@ fn name_of(grammar: &str, language: Language, source: &str, kind: &str, call: &s
             "navigation_suffix" => property.named_child(property.named_child_count() - 1).expect("a suffix name"),
             _ => property,
         };
-        name = Some(receiver_call_name(receiver, func, &source[method.byte_range()], source, language));
+        name = Some(receiver_call_name(receiver, func, &source[method.byte_range()], &WalkSource::utf8(source), language));
     });
     name.expect("the fixture parsed")
 }

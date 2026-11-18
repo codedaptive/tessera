@@ -4,12 +4,13 @@
 use super::is_cpp_constructor_declaration;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::WalkSource;
 
 fn first_of_kind(kind: &str, source: &str) -> bool {
     let mut verdict = None;
     with_syntax("cpp", source, |root| {
         let node = find(root, kind).expect("fixture node");
-        verdict = Some(is_cpp_constructor_declaration(node, source));
+        verdict = Some(is_cpp_constructor_declaration(node, &WalkSource::utf8(source)));
     });
     verdict.expect("verdict")
 }

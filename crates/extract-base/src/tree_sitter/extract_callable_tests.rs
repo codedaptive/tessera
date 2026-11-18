@@ -157,7 +157,7 @@ struct RustImplReceiver;
 impl LanguageHooks for RustImplReceiver {
     fn receiver_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let name = node.child_by_field_name("name")?;
-        (&source[name.byte_range()] == "run").then(|| "Owner".to_owned())
+        (source.node_text(name) == "run").then(|| "Owner".to_owned())
     }
 }
 

@@ -2,17 +2,18 @@
 
 use super::swift_wrapped_operand;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The wrappers sit on a chain's left edge, so `!Settings.Defaults` reads `Settings.Defaults` and
 /// `try! Foo.make().bar` reads `Foo.make().bar`: the text starts at the last wrapped operand met walking down the
 /// chain's first children.
-pub(crate) fn swift_unwrapped_text<'s>(node: Node, source: &'s str) -> &'s str {
-    let mut start = node.start_byte();
+pub(crate) fn swift_unwrapped_text<'s>(node: Node, source: WalkSource<'s>) -> &'s str {
+    let mut start = source.start_byte(node);
     let mut cur = Some(node);
     while let Some(link) = cur {
-        cur = match swift_wrapped_operand(link, source) {
+        cur = match swift_wrapped_operand(link, &source) {
             Some(inner) => {
-                start = inner.start_byte();
+                start = source.start_byte(inner);
                 Some(inner)
             }
             None if matches!(link.kind(), "navigation_expression" | "call_expression") => {
@@ -21,5 +22,5 @@ pub(crate) fn swift_unwrapped_text<'s>(node: Node, source: &'s str) -> &'s str {
             None => None,
         };
     }
-    &source[start..node.end_byte()]
+    &source.text[start..source.end_byte(node)]
 }

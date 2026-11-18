@@ -21,7 +21,7 @@ impl ExtractorContext<'_> {
             self.pascal.text_routines = Some(routines);
         }
         let routines = self.pascal.text_routines.as_deref().unwrap_or_default();
-        let line = u32::try_from(at.start_position().row + 1).unwrap_or(u32::MAX);
+        let line = u32::try_from(self.layer.start_position(at).row + 1).unwrap_or(u32::MAX);
         let Some(hit) = routines.partition_point(|r| r.line <= line).checked_sub(1) else {
             return Some(own);
         };

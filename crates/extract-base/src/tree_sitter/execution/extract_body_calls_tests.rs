@@ -77,7 +77,7 @@ impl LanguageHooks for MacroCalls {
         if node.kind() != "macro_invocation" {
             return None;
         }
-        Some(source[node.named_child(0)?.byte_range()].to_string())
+        Some(source.node_text(node.named_child(0)?).to_string())
     }
 }
 

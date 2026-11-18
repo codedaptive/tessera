@@ -2,6 +2,7 @@
 
 use crate::tree_sitter::dart_misparsed_generic_call;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Whether a member access (`.member` on `receiver`, followed by `next` under `parent`) belongs to a generic call
 /// the grammar read as comparisons instead of reading a member: its callee (`ref.read` in `ref.read<Repo>(p)`,
@@ -10,7 +11,7 @@ pub(super) fn dart_in_misparsed_generic_call(
     receiver: Node,
     next: Option<Node>,
     parent: Option<Node>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> bool {
     let misparsed = |op: Option<Node>| {
         op.is_some_and(|op| op.kind() == "relational_operator" && dart_misparsed_generic_call(op, source).is_some())

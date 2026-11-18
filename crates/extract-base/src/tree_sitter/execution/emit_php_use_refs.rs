@@ -21,7 +21,7 @@ impl ExtractorContext<'_> {
             .find(|c| c.kind() == "qualified_name")
             .or_else(|| children.iter().find(|c| c.kind() == "name"));
         if let Some(name) = name {
-            let fqn = self.source[name.byte_range()].to_string();
+            let fqn = self.walk_source().node_text(*name).to_string();
             self.push_php_use_ref(&fqn, node);
         }
     }

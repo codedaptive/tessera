@@ -8,6 +8,7 @@ use crate::markup::bare_ref;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl ExtractorContext<'_> {
     /// Every supertype `node` writes, as references from `owner_id` in source order, positioned on each supertype.
@@ -18,7 +19,7 @@ impl ExtractorContext<'_> {
     pub(crate) fn extract_inheritance_for(&mut self, node: Node, owner_id: &str) {
         stack_guard!();
         if node.kind() == "class_interface" {
-            for (name, kind, at) in class_interface_links(node, self.source) {
+            for (name, kind, at) in class_interface_links(node, &self.walk_source()) {
                 self.link_from(owner_id, name, kind, at);
             }
             return;
@@ -33,18 +34,18 @@ impl ExtractorContext<'_> {
         }
         let mut cursor = node.walk();
         for child in node.named_children(&mut cursor) {
-            for (name, kind, at) in inheritance_links(node.kind(), child, self.source, language) {
+            for (name, kind, at) in inheritance_links(node.kind(), child, &self.walk_source(), language) {
                 self.link_from(owner_id, name, kind, at);
             }
             if language == Language::Vbnet {
-                for (name, kind, at) in vbnet_supertype_links(child, self.source) {
+                for (name, kind, at) in vbnet_supertype_links(child, &self.walk_source()) {
                     self.link_from(owner_id, name, kind, at);
                 }
             }
             if matches!(child.kind(), "field_declaration_list" | "class_heritage") {
                 self.extract_inheritance_for(child, owner_id);
             }
-            for (name, kind, at) in component_attribute_links(node.kind(), child, self.source) {
+            for (name, kind, at) in component_attribute_links(node.kind(), child, &self.walk_source()) {
                 self.link_from(owner_id, name, kind, at);
             }
         }
@@ -61,10 +62,10 @@ impl ExtractorContext<'_> {
     /// Every type a Dart type subtree names (languages/dart.ts pushDartTypeRefs 22-44).
     pub(crate) fn link_dart_types(&mut self, node: Node, owner_id: &str) {
         if node.kind() == "type_identifier" {
-            if is_dart_type_name(node, self.source) {
+            if is_dart_type_name(node, &self.walk_source()) {
                 self.link_from(
                     owner_id,
-                    self.source[node.byte_range()].to_string(),
+                    self.walk_source().node_text(node).to_string(),
                     EdgeKind::References,
                     node,
                 );
@@ -78,7 +79,7 @@ impl ExtractorContext<'_> {
     }
 
     fn link_from(&mut self, owner_id: &str, name: String, kind: EdgeKind, at: Node) {
-        let (line, column) = self.position(at.start_position().row, at.start_byte());
+        let (line, column) = self.position(self.layer.start_position(at).row, self.layer.start_byte(at));
         self.result
             .unresolved_references
             .push(bare_ref(owner_id, name, kind, line, column));
@@ -88,8 +89,8 @@ impl ExtractorContext<'_> {
 /// Objective-C `@interface MyClass : NSObject <ProtoA, ProtoB>` (4fdda779 tree-sitter.ts:7928-7962): the `superclass`
 /// field extends, and each protocol in a `parameterized_arguments` list, by its first type identifier or identifier,
 /// is implemented.
-fn class_interface_links<'tree>(node: Node<'tree>, source: &str) -> Vec<(String, EdgeKind, Node<'tree>)> {
-    let text = |n: Node| source[n.byte_range()].to_string();
+fn class_interface_links<'tree>(node: Node<'tree>, source: &WalkSource<'_>) -> Vec<(String, EdgeKind, Node<'tree>)> {
+    let text = |n: Node| source.node_text(n).to_string();
     let superclass = node.child_by_field_name("superclass").map(|s| (text(s), EdgeKind::Extends, s));
     let protocols = named_children(node)
         .into_iter()
@@ -109,7 +110,7 @@ fn class_interface_links<'tree>(node: Node<'tree>, source: &str) -> Vec<(String,
 fn component_attribute_links<'tree>(
     parent_kind: &str,
     child: Node<'tree>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Vec<(String, EdgeKind, Node<'tree>)> {
     if parent_kind != "component" || child.kind() != "component_attribute" {
         return Vec::new();
@@ -120,12 +121,12 @@ fn component_attribute_links<'tree>(
     let (Some(label), Some(&value)) = (label, value) else {
         return Vec::new();
     };
-    let kind = match source[label.byte_range()].to_lowercase().as_str() {
+    let kind = match source.node_text(*label).to_lowercase().as_str() {
         "extends" => EdgeKind::Extends,
         "implements" => EdgeKind::Implements,
         _ => return Vec::new(),
     };
-    let written = strip_quotes(&source[value.byte_range()]);
+    let written = strip_quotes(source.node_text(value));
     let names: Vec<&str> = match kind {
         EdgeKind::Implements => written.split(',').collect(),
         _ => vec![written],

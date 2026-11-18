@@ -3,6 +3,7 @@
 use super::{call_result_name, rust_receiver_chain, swift_unwrapped_text, ts_js_receiver_name};
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// A receiver chain the resolver can type is kept with the method; any other keeps the bare method name. An empty
 /// name emits nothing.
@@ -10,10 +11,10 @@ pub(crate) fn receiver_call_name(
     receiver: Node,
     func: Node,
     method: &str,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> String {
-    let compact = |n: Node| -> String { source[n.byte_range()].split_whitespace().collect() };
+    let compact = |n: Node| -> String { source.node_text(n).split_whitespace().collect() };
     let call_result = receiver.kind() == "call_expression";
     match language {
         Language::Typescript | Language::Tsx | Language::Javascript | Language::Jsx => {
@@ -54,7 +55,7 @@ pub(crate) fn receiver_call_name(
         // `API.PackageController.GetRoute.query(on:)`: a path of capitalized types; a prefix operator on its head is
         // no part of it.
         Language::Swift if receiver.kind() == "navigation_expression" => {
-            let path: String = swift_unwrapped_text(receiver, source)
+            let path: String = swift_unwrapped_text(receiver, *source)
                 .split_whitespace()
                 .collect();
             match is_swift_type_path(&path) {
@@ -69,19 +70,19 @@ pub(crate) fn receiver_call_name(
 
 /// `d.setdefault(k, []).append(v)` keeps its inner callee, an unnameable inner callee (`arr[0]().run()`) emits
 /// nothing (#1683, #1748); an attribute chain or subscript keeps its text so the ref never resolves by bare name (#66).
-fn python_receiver_name(receiver: Node, method: &str, source: &str) -> String {
+fn python_receiver_name(receiver: Node, method: &str, source: &WalkSource<'_>) -> String {
     if receiver.kind() == "call" {
         let inner: String = receiver
             .child_by_field_name("function")
             .map_or_else(String::new, |f| {
-                source[f.byte_range()].split_whitespace().collect()
+                source.node_text(f).split_whitespace().collect()
             });
         return match super::is_js_member_chain(&inner, 0) {
             true => format!("{inner}().{method}"),
             false => String::new(),
         };
     }
-    let text = source[receiver.byte_range()]
+    let text = source.node_text(receiver)
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");

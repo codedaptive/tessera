@@ -30,7 +30,7 @@ impl ExtractorContext<'_> {
         let Some(id) = id.filter(|id| id.kind() == "identifier") else {
             return;
         };
-        let name = self.source[id.byte_range()].to_lowercase();
+        let name = self.walk_source().node_text(id).to_lowercase();
         if let Some(scope) = self.pascal.scopes.last_mut() {
             if type_name.is_some() || !scope.locals.contains_key(&name) {
                 scope.locals.insert(name, type_name);
@@ -48,8 +48,8 @@ impl ExtractorContext<'_> {
         }
         let class = value.named_child(0).filter(|c| c.kind() == "identifier")?;
         let ctor = value.named_child(value.named_child_count() - 1).filter(|c| c.kind() == "identifier")?;
-        self.source[ctor.byte_range()]
+        self.walk_source().node_text(ctor)
             .eq_ignore_ascii_case("create")
-            .then(|| self.source[class.byte_range()].to_string())
+            .then(|| self.walk_source().node_text(class).to_string())
     }
 }

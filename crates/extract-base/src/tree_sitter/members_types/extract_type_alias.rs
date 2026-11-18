@@ -47,7 +47,7 @@ impl ExtractorContext<'_> {
         // alias.
         if matches!(self.extractor.language(), Language::C | Language::Cpp | Language::Objc) {
             let owner = self.result.nodes[index].id.clone();
-            self.push_c_type_refs(c_alias_type_names(node, &name, self.source), &owner);
+            self.push_c_type_refs(c_alias_type_names(node, &name, &self.walk_source()), &owner);
         }
         if !super::super::dependencies::type_annotations_enabled(self.extractor.language()) {
             return false;

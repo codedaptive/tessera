@@ -33,7 +33,7 @@ impl LanguageHooks for FileValues {
         let Some(name) = (self.name_of)(node) else {
             return false;
         };
-        let name = ctx.source[name.byte_range()].to_string();
+        let name = ctx.walk_source().node_text(name).to_string();
         ctx.create_node(NodeKind::Constant, &name, node, NodeExtra::default());
         true
     }
@@ -43,7 +43,7 @@ impl LanguageHooks for FileValues {
             return None;
         }
         let name = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 
     fn resolve_body<'a>(&self, node: Node<'a>, _field: &str) -> Option<Node<'a>> {

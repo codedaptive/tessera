@@ -11,17 +11,18 @@ use super::inner_declarator::inner_declarator;
 use crate::cppmacro::strip_cpp_template_args;
 use ::tree_sitter::Node;
 use std::collections::HashSet;
+use crate::tree_sitter::WalkSource;
 
 /// Conditional compilation a class body can hold members in.
 const MEMBER_CONDITIONALS: [&str; 5] =
     ["preproc_if", "preproc_ifdef", "preproc_else", "preproc_elif", "preproc_elifdef"];
 
 /// `own_name` is what the index calls the class, which a typedef may decide; its tag is skipped too.
-pub(crate) fn c_member_type_names<'t>(specifier: Node<'t>, own_name: &str, source: &str) -> Vec<CTypeName<'t>> {
+pub(crate) fn c_member_type_names<'t>(specifier: Node<'t>, own_name: &str, source: &WalkSource<'_>) -> Vec<CTypeName<'t>> {
     let mut names = Vec::new();
     let mut own = HashSet::from([own_name.to_string()]);
     if let Some(tag) = specifier.child_by_field_name("name") {
-        own.insert(strip_cpp_template_args(&source[tag.byte_range()]));
+        own.insert(strip_cpp_template_args(source.node_text(tag)));
     }
     if let Some(body) = specifier.child_by_field_name("body") {
         collect_member_type_names(body, &own, source, &mut names);
@@ -32,7 +33,7 @@ pub(crate) fn c_member_type_names<'t>(specifier: Node<'t>, own_name: &str, sourc
 fn collect_member_type_names<'t>(
     list: Node<'t>,
     own: &HashSet<String>,
-    source: &str,
+    source: &WalkSource<'_>,
     names: &mut Vec<CTypeName<'t>>,
 ) {
     stack_guard!();

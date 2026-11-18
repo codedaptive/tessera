@@ -47,7 +47,7 @@ impl LanguageHooks for Probe<'_> {
 
 impl MetadataHooks for Probe<'_> {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        Some(source[node.byte_range()].to_string())
+        Some(source.node_text(node).to_string())
     }
 }
 

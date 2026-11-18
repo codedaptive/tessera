@@ -4,6 +4,7 @@
 use super::keeps_bare_ts_js_receiver;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "class A extends B { m() { super.m(); this.run(); this.a.b.go(); this.a[k].go(); \
                       (this).a.go(); this!.c.go(); } } \
@@ -20,7 +21,7 @@ fn keeps_bare(kind: &str, text: &str) -> bool {
     let mut answer = None;
     with_syntax("typescript", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the receiver");
-        answer = Some(keeps_bare_ts_js_receiver(node, SOURCE));
+        answer = Some(keeps_bare_ts_js_receiver(node, &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }

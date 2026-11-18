@@ -25,7 +25,7 @@ impl ExtractorContext<'_> {
             })
             .collect();
         for name in names {
-            let text = &self.source[name.byte_range()];
+            let text = self.walk_source().node_text(name);
             if !text.is_empty() && text != "default" {
                 self.add_ref(text.to_string(), EdgeKind::Imports, name);
             }

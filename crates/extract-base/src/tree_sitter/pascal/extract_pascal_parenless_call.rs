@@ -4,6 +4,7 @@ use super::super::ExtractorContext;
 use super::{is_delphi_type_name, is_js_word};
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl ExtractorContext<'_> {
     /// `Obj.Method;`, `TFoo.GetInstance.DoIt;`: a no-argument method may drop its parentheses, and a statement that
@@ -18,7 +19,7 @@ impl ExtractorContext<'_> {
             return;
         }
         let receiver = node.named_child(0);
-        let ids = identifier_texts(node, self.source);
+        let ids = identifier_texts(node, self.walk_source());
         let Some(method) = ids.last().copied().filter(|method| !method.is_empty()) else {
             return;
         };
@@ -39,10 +40,10 @@ impl ExtractorContext<'_> {
     /// The name a chained paren-less call is recorded under (`TFoo.GetInstance().DoIt`), or empty when the chain was
     /// typed link by link; either way, the calls in the receiver are recorded.
     fn pascal_parenless_chain(&mut self, node: Node, receiver: Node, method: &str) -> String {
-        let source = self.source;
+        let source = self.walk_source();
         let inner = if receiver.kind() == "exprCall" { receiver.named_child(0) } else { Some(receiver) };
         let inner_callee = match inner {
-            Some(inner) if inner.kind() == "identifier" => source[inner.byte_range()].to_string(),
+            Some(inner) if inner.kind() == "identifier" => source.node_text(inner).to_string(),
             Some(inner) => identifier_texts(inner, source).join("."),
             None => String::new(),
         };
@@ -62,8 +63,8 @@ impl ExtractorContext<'_> {
 }
 
 /// The text of each `identifier` child of `node`, in order.
-fn identifier_texts<'s>(node: Node, source: &'s str) -> Vec<&'s str> {
+fn identifier_texts<'s>(node: Node, source: WalkSource<'s>) -> Vec<&'s str> {
     let mut cursor = node.walk();
     let ids = node.named_children(&mut cursor).filter(|c| c.kind() == "identifier");
-    ids.map(|id| &source[id.byte_range()]).collect()
+    ids.map(|id| source.node_text(id)).collect()
 }

@@ -4,6 +4,7 @@
 use super::scala_base_type_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "class A extends Monoid[Int] with cats.Functor with Base\nval x = new Foo { def m = 1 }\n";
 
@@ -18,7 +19,7 @@ fn base(kind: &str, text: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("scala", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the node");
-        answer = Some(scala_base_type_name(Some(node), SOURCE));
+        answer = Some(scala_base_type_name(Some(node), &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }
@@ -56,5 +57,5 @@ fn a_node_naming_no_type_gives_none() {
 // tree-sitter.ts:243: no node gives none.
 #[test]
 fn no_node_gives_none() {
-    assert_eq!(scala_base_type_name(None, SOURCE), None);
+    assert_eq!(scala_base_type_name(None, &WalkSource::utf8(SOURCE)), None);
 }

@@ -24,7 +24,7 @@ impl LanguageHooks for DeclaratorName {
         }
         let declarator = node.child_by_field_name("declarator")?;
         let name = declarator.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

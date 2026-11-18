@@ -109,7 +109,7 @@ impl LanguageHooks for ModuleOnlyImport {
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
             module_name: "./h".into(),
-            signature: ctx.source[node.byte_range()].into(),
+            signature: ctx.walk_source().node_text(node).into(),
             handled_refs: false,
         })
     }

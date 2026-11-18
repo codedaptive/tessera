@@ -20,7 +20,7 @@ impl ExtractorContext<'_> {
         if name.is_empty() {
             return None;
         }
-        let (line, column) = self.position(syntax.start_position().row, syntax.start_byte());
+        let (line, column) = self.position(self.layer.start_position(syntax).row, self.layer.start_byte(syntax));
         let id = self
             .ids
             .generate(self.file_path, kind.as_str(), name, line, column);
@@ -38,7 +38,7 @@ impl ExtractorContext<'_> {
         node.start_line = line;
         node.start_column = column;
         (node.end_line, node.end_column) =
-            self.position(syntax.end_position().row, syntax.end_byte());
+            self.position(self.layer.end_position(syntax).row, self.layer.end_byte(syntax));
         if matches!(kind, NodeKind::Function | NodeKind::Method) {
             if let Some(body) = self
                 .extractor
@@ -47,7 +47,7 @@ impl ExtractorContext<'_> {
             {
                 node.end_line = node
                     .end_line
-                    .max(u32::try_from(body.end_position().row + 1).unwrap_or(u32::MAX));
+                    .max(u32::try_from(self.layer.end_position(body).row + 1).unwrap_or(u32::MAX));
             }
         }
         node.docstring = extra.docstring;
@@ -70,7 +70,7 @@ impl ExtractorContext<'_> {
         if self.extractor.language() == Language::Rust
             && matches!(kind, NodeKind::Struct | NodeKind::Union | NodeKind::Enum | NodeKind::Class)
         {
-            self.rust_type_ids.insert(syntax.start_byte(), node.id.clone());
+            self.rust_type_ids.insert(self.layer.start_byte(syntax), node.id.clone());
         }
         if let Some(parent) = self.node_stack.last() {
             self.result.edges.push(contains_edge(parent, &node.id));

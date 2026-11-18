@@ -4,6 +4,7 @@ use super::commonjs_export_name::commonjs_export_name;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
+use crate::tree_sitter::WalkSource;
 
 /// The export name for the first `assignment` of `kind` when `value_kind` (or its right-hand side) is the value.
 fn export_name(grammar: &str, language: Language, assignment: &str, value_kind: Option<&str>, source: &str) -> Option<String> {
@@ -14,7 +15,7 @@ fn export_name(grammar: &str, language: Language, assignment: &str, value_kind: 
             Some(kind) => find(assignment, kind).expect("value"),
             None => assignment.child_by_field_name("right").expect("right"),
         };
-        name = commonjs_export_name(assignment, value, source, language);
+        name = commonjs_export_name(assignment, value, &WalkSource::utf8(source), language);
     });
     name
 }

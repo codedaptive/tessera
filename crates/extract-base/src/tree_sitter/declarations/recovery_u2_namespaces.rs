@@ -22,7 +22,7 @@ impl LanguageHooks for CsharpPackage {
             node.named_children(&mut cursor)
                 .find(|c| matches!(c.kind(), "qualified_name" | "identifier"))
         })?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

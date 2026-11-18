@@ -15,7 +15,7 @@ impl ExtractorContext<'_> {
     pub(crate) fn find_type_in_scope(&self, implementation: Node) -> Option<String> {
         // Each crate path has a stripped-first reading and an as-written fallback. An explicit stack preserves
         // that ordering without recursive scope walks, including when a use rewrite introduces another crate path.
-        let mut readings = vec![(rust_type_path(implementation.child_by_field_name("type"), self.source), implementation.parent(), 0, false)];
+        let mut readings = vec![(rust_type_path(implementation.child_by_field_name("type"), &self.walk_source()), implementation.parent(), 0, false)];
         while let Some((mut parts, mut scope, mut rewrites, mut exact)) = readings.pop() {
             loop {
                 let Some(first) = parts.first() else { break; };
@@ -28,10 +28,10 @@ impl ExtractorContext<'_> {
                         readings.push((fallback, scope, rewrites, true));
                     }
                 }
-                let Some((found_scope, binding)) = rust_scope_binding(scope, &parts, exact, self.source) else { break; };
+                let Some((found_scope, binding)) = rust_scope_binding(scope, &parts, exact, &self.walk_source()) else { break; };
                 match binding {
                     RustTypeBinding::Declaration(head) if parts.len() == 1 => {
-                        if let Some(id) = self.rust_type_ids.get(&head.start_byte()) {
+                        if let Some(id) = self.rust_type_ids.get(&self.layer.start_byte(head)) {
                             return Some(id.clone());
                         }
                         break;

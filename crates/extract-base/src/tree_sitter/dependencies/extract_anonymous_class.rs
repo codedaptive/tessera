@@ -17,9 +17,9 @@ impl ExtractorContext<'_> {
         else {
             return false;
         };
-        let (name, syntax) = instantiation_target(node, self.source, self.extractor.language())
+        let (name, syntax) = instantiation_target(node, &self.walk_source(), self.extractor.language())
             .unwrap_or_else(|| ("Object".into(), node));
-        let (line, _) = self.position(node.start_position().row, node.start_byte());
+        let (line, _) = self.position(self.layer.start_position(node).row, self.layer.start_byte(node));
         let Some(index) = self.create_node(
             NodeKind::Class,
             &format!("<{name}$anon@{line}>"),
@@ -29,7 +29,7 @@ impl ExtractorContext<'_> {
             return true;
         };
         let id = self.result.nodes[index].id.clone();
-        let (line, column) = self.position(syntax.start_position().row, syntax.start_byte());
+        let (line, column) = self.position(self.layer.start_position(syntax).row, self.layer.start_byte(syntax));
         // The pinned anonymous-class branch writes its supertype's zero-based row, unlike ordinary refs.
         self.result.unresolved_references.push(bare_ref(
             &id,

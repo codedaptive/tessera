@@ -31,7 +31,7 @@ impl ExtractorContext<'_> {
             let Some(name) = declarator_name(child) else {
                 continue;
             };
-            let name = &self.source[name.byte_range()];
+            let name = self.walk_source().node_text(name);
             if name.is_empty() {
                 continue;
             }
@@ -48,7 +48,7 @@ impl ExtractorContext<'_> {
                     signature: if child.kind() == "init_declarator" {
                         child
                             .child_by_field_name("value")
-                            .map(|n| initializer_signature(&self.source[n.byte_range()]))
+                            .map(|n| initializer_signature(self.walk_source().node_text(n)))
                     } else {
                         None
                     },

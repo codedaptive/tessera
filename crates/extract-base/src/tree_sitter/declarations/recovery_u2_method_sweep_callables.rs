@@ -33,7 +33,7 @@ struct GoOnOwner;
 impl LanguageHooks for GoOnOwner {
     fn receiver_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let name = node.child_by_field_name("name")?;
-        (&source[name.byte_range()] == "go").then(|| "Owner".to_string())
+        (source.node_text(name) == "go").then(|| "Owner".to_string())
     }
 }
 

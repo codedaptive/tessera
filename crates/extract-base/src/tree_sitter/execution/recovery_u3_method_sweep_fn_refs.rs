@@ -57,8 +57,8 @@ impl LanguageHooks for CInclude {
         let path = node.child_by_field_name("path").and_then(|p| p.named_child(0));
         match path.filter(|p| p.kind() == "string_content") {
             Some(content) => ImportHookOutcome::Handled(ImportInfo {
-                module_name: statement_source[content.byte_range()].to_string(),
-                signature: statement_source[node.byte_range()].trim().to_string(),
+                module_name: statement_source.node_text(content).to_string(),
+                signature: statement_source.node_text(node).trim().to_string(),
                 handled_refs: false,
             }),
             None => ImportHookOutcome::Declined,
@@ -70,7 +70,7 @@ impl LanguageHooks for CInclude {
             return None;
         }
         let name = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

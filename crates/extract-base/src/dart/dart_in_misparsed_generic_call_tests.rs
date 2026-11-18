@@ -3,12 +3,13 @@ use super::dart_in_misparsed_generic_call::dart_in_misparsed_generic_call;
 use super::dart_next_named::dart_next_named;
 use super::parse_dart::{first_of_kind, parse};
 use crate::tree_sitter::dart_prev_named;
+use crate::tree_sitter::WalkSource;
 
 /// The verdict for the first accessor selector of `source`, judged with its real parent.
 fn verdict(source: &str) -> bool {
     let tree = parse(source);
     let selector = first_of_kind(tree.root_node(), "selector");
-    dart_in_misparsed_generic_call(dart_prev_named(selector).unwrap(), dart_next_named(selector), selector.parent(), source)
+    dart_in_misparsed_generic_call(dart_prev_named(selector).unwrap(), dart_next_named(selector), selector.parent(), &WalkSource::utf8(source))
 }
 
 #[test]
