@@ -16,9 +16,11 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
-A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) returns nothing
-before the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`): the fork binds it through its typed `matchDartChainLink`,
-which is not ported (FO-9c; FO-9d ports it).
+A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) is answered before
+the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`) by `match_dart_chain_link` (fork
+`matchDartChainLink`, name-matcher.ts:5382-5406, called at index.ts:1719). It links the member its typed receiver
+reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherwise), or nothing, never a member found
+by name alone. The answer then passes the gates below (FO-9d).
 
 Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
 `#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
@@ -144,7 +146,9 @@ Rust shared method matching (`resolve-rust-shared`) is implemented and independe
 marker and resolving its method or a supertype’s at 0.85. Rust does not use Swift’s dotted-chain strategy.
 
 Shared receiver routing (`match_method_call`) is enabled for Swift and Rust; TypeScript, JavaScript, TSX, JSX and Python take
-only its typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`); fuzzy matching is enabled for Swift, Objective-C and Rust.
+only its typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`), the JS family after its
+constructor-receiver step (`match_new_receiver_call`, fork `matchNewReceiverCall` :31199-31222: `new C().m` on the
+imported class at 0.9, else an ES5 prototype function at 0.8); fuzzy matching is enabled for Swift, Objective-C and Rust.
 Rust scope and original-source call-shape filters run before exact ranking and fuzzy unique-survivor selection.
 Rust’s broad shared standard-method list remains separate from typed-owner tables.
 
@@ -201,7 +205,8 @@ to both products, it brings its guards.
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; a bare Python call no method, and no other file's node when the calling file imports the name from outside the project, nor when it binds the name itself (in the calling function or at module level) unless that node is a pytest fixture in reach; the fixture exemption is for the binding clause only (fork `fitsPythonCallShape` bare branch, :4661-4669, FO-6b; not ported: the receiver-chain branch :4671-4683; `self.`/`cls.` calls get no filter, as in the fork); Dart and Scala
   scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
-  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in its typed-receiver step only; every other language
+  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in its typed-receiver step only (the JS family first sends a
+  `new C().m` call to `match_new_receiver_call`, whose answer ends the receiver step); every other language
   keeps `match_class_method` until its feature ports its guards, except that a
   TypeScript, JavaScript, TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
@@ -265,7 +270,9 @@ to both products, it brings its guards.
   - `receiver_type/` a receiver's type: from a local or parameter in the enclosing function (`infer_local_receiver_type`,
     the fork's Swift, Rust, JS-family and Python patterns, `js_receiver_matcher`, `python_receiver_matcher`), or a field or property of the class around the call and its supertypes
     (`infer_member_receiver_type`, with type arguments carried down), and type-parameter bounds.
-  - `method_call/` `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly): a typed
+  - `method_call/` `match_new_receiver_call` (and `new_receiver_shape`, `new_receiver_class`, `es5_prototype_method`):
+    a JS-family `new C().m`, fork :31160-31222; the Java/C# branch (:31204-31206) is not ported.
+    `match_method_call` (and `typed_receiver_call`, which the JS family reaches directly): a typed
     receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
     family a type the file imports answers first from the class in the file its import resolves to,
     `method_on_type/resolve_method_on_pinned_type`), a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
@@ -284,7 +291,7 @@ to both products, it brings its guards.
   - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
-- `driver/` fork `index.ts` core: the Dart chain-link return (nothing, before everything below; FO-9c), the
+- `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
   pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
@@ -445,6 +452,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
+| `name-matcher.ts`: `matchNewReceiverCall`, `newReceiverClass`, `NEW_RECEIVER_SHAPE` (:31160-31222) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports`, `pythonStatementStarts` | `name_match/exact_name_filters/` |
@@ -491,8 +499,8 @@ the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `
 are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`; resolve-objc-typed-receivers), its
 member-type filter and ranking (name-matcher.ts:2738-2759, 14584, 14693; resolve-objc-member-type-filter) and
 `matchDottedCallChain`'s
-Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain reader `matchDartChainLink`
-(name-matcher.ts:5382-6352) and `isDartLocallyBound` (dart-local-scope.ts:85-88) are not ported (FO-9d); the Swift and Objective-C site readers keep no per-context memo
+Objective-C, Go, Dart and Pascal branches are not ported; the fork's second caller of `matchDartChainLink`, for Dart
+factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift and Objective-C site readers keep no per-context memo
 (the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
 receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Tessera, with the
