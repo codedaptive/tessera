@@ -8,6 +8,7 @@ use super::names_external_type::names_external_type;
 use super::split_method_ref::split_method_ref;
 use super::typed_receiver_call::typed_receiver_call;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::ResolvedRef;
@@ -33,11 +34,12 @@ pub(crate) fn match_method_call(
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
+    imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if dotted {
         if let Some(decided) =
-            typed_receiver_call(receiver, method, r, ctx, swift, rust_binding_line)
+            typed_receiver_call(receiver, method, r, ctx, swift, rust_binding_line, imports)
         {
             return decided;
         }

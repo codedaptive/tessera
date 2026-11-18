@@ -22,7 +22,15 @@ impl ReferenceResolver<'_> {
         }
         if is_chain_call(r) {
             return gate_language_match(
-                match_reference(r, self.ctx, &self.swift, &self.rust, &self.exact, &self.go),
+                match_reference(
+                    r,
+                    self.ctx,
+                    &self.swift,
+                    &self.rust,
+                    &self.exact,
+                    &self.go,
+                    &self.type_imports,
+                ),
                 r,
                 self.ctx,
             );
