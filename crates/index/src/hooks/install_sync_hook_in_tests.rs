@@ -1,6 +1,7 @@
-//! Tests of `install_sync_hook_in`: every install case writes real hook files under a temp folder, so all are ZITs in
-//! `mod integration`. The case that replaces an older block of its own tree builds its expected block from the
-//! `hooks`-private `marker_block` and `root_key`.
+//! Tests of `install_sync_hook_in`: all are ZITs in `mod integration`. Every case but the two that stop before any
+//! write (no hooks directory, line break in the path) writes real hook files under a temp folder. The case that
+//! replaces an older block of its own tree builds its expected block from the `hooks`-private `marker_block` and
+//! `root_key`.
 
 mod integration {
     use ::repo_state::git::fake_vcs::FakeVcs;
