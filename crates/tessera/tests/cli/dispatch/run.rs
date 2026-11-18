@@ -1,32 +1,37 @@
-use super::run;
+//! Public cli::run reaches the real commands; no spawned binary or process-wide capture.
+
+use ::cli::run;
 
 #[test]
-fn no_command_or_an_unknown_command_fails() {
+fn rit_no_command_or_an_unknown_command_fails() {
     assert_eq!(run(vec![]), 1);
     assert_eq!(run(vec!["bogus".to_string()]), 1);
     assert_eq!(run(vec!["--mcp".to_string()]), 1);
 }
 
 #[test]
-fn serve_without_mcp_succeeds_without_reading_stdin() {
+fn rit_serve_without_mcp_succeeds_without_reading_stdin() {
     assert_eq!(run(vec!["serve".to_string()]), 0);
 }
 
 #[test]
-fn botlink_runs_the_botlink_command() {
+fn rit_botlink_runs_the_botlink_command() {
     assert_eq!(run(vec!["botlink".to_string(), "fetch".to_string()]), 64);
 }
 
 #[test]
-fn color_flags_are_removed_before_dispatch() {
+fn rit_color_flags_are_removed_before_dispatch() {
     // An unknown option also gives 1; crates/tessera/tests/cli/nav/listing.rs compares the full outcome with no arguments.
     assert_eq!(run(vec!["--no-color".to_string()]), 1);
-    assert_eq!(run(vec!["--color".to_string(), "--no-color".to_string()]), 1);
+    assert_eq!(
+        run(vec!["--color".to_string(), "--no-color".to_string()]),
+        1
+    );
     assert_eq!(run(vec!["bogus".to_string(), "--color".to_string()]), 1);
 }
 
 #[test]
-fn help_words_dispatch_through_the_help_route() {
+fn rit_help_words_dispatch_through_the_help_route() {
     // Before the arms, `--help`, `-h` and `help` were an unknown option or command (1).
     assert_eq!(run(vec!["--help".to_string()]), 0);
     assert_eq!(run(vec!["-h".to_string()]), 0);
@@ -37,14 +42,14 @@ fn help_words_dispatch_through_the_help_route() {
 }
 
 #[test]
-fn status_and_checkpoint_dispatch_to_their_commands() {
+fn rit_status_and_checkpoint_dispatch_to_their_commands() {
     // Before the arms, both were unknown commands (1); help needs no index and answers 0.
     assert_eq!(run(vec!["status".to_string(), "--help".to_string()]), 0);
     assert_eq!(run(vec!["checkpoint".to_string(), "--help".to_string()]), 0);
 }
 
 #[test]
-fn status_and_checkpoint_each_reach_their_own_command() {
+fn rit_status_and_checkpoint_each_reach_their_own_command() {
     // A path with no index, under `/` so no ancestor holds one: status prints its not-initialized answer and exits 0
     // (status_command.rs run_status), checkpoint refuses with exit 1 (checkpoint_command.rs is_initialized), so
     // swapped arms fail here.
