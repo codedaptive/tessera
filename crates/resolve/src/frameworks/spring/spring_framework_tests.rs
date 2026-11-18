@@ -1,5 +1,6 @@
 use super::spring_framework::SpringFramework;
 use crate::frameworks::FrameworkResolver;
+use ::resolve_base::context::MemoryContext;
 use ::shared::Language;
 
 // Fork java.ts:12-22.
@@ -13,36 +14,37 @@ fn zut_identity_languages_and_prefix_claims() {
     assert!(!SpringFramework.claims_reference("app:prefix.other"));
 }
 
+// Fork java.ts:24-59.
+#[test]
+fn zut_detection_accepts_root_spring_build_files() {
+    for file in ["pom.xml", "build.gradle", "build.gradle.kts"] {
+        for marker in ["spring-boot", "springframework"] {
+            let mut ctx = MemoryContext::default();
+            ctx.add_disk_file(file, marker);
+            assert_eq!(SpringFramework.detect(&ctx), Ok(true), "{file} {marker}");
+        }
+    }
+}
+
+// Fork java.ts:42-59.
+#[test]
+fn zut_detection_accepts_only_indexed_java_annotation_fallback() {
+    for marker in ["@SpringBootApplication", "@RestController", "@Service", "@Repository"] {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("src/App.java", marker);
+        assert_eq!(SpringFramework.detect(&ctx), Ok(true), "{marker}");
+    }
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/App.kt", "@RestController");
+    ctx.add_disk_file("nested/pom.xml", "spring-boot");
+    ctx.add_file("src/Plain.java", "class Plain {}");
+    assert_eq!(SpringFramework.detect(&ctx), Ok(false));
+}
+
 mod integration {
     use super::*;
-    use ::resolve_base::context::MemoryContext;
 
-    // Fork java.ts:24-59.
-    #[test]
-    fn zit_detection_accepts_root_spring_build_files() {
-        for file in ["pom.xml", "build.gradle", "build.gradle.kts"] {
-            for marker in ["spring-boot", "springframework"] {
-                let mut ctx = MemoryContext::default();
-                ctx.add_disk_file(file, marker);
-                assert_eq!(SpringFramework.detect(&ctx), Ok(true), "{file} {marker}");
-            }
-        }
-    }
-
-    // Fork java.ts:42-59.
-    #[test]
-    fn zit_detection_accepts_only_indexed_java_annotation_fallback() {
-        for marker in ["@SpringBootApplication", "@RestController", "@Service", "@Repository"] {
-            let mut ctx = MemoryContext::default();
-            ctx.add_file("src/App.java", marker);
-            assert_eq!(SpringFramework.detect(&ctx), Ok(true), "{marker}");
-        }
-        let mut ctx = MemoryContext::default();
-        ctx.add_file("src/App.kt", "@RestController");
-        ctx.add_disk_file("nested/pom.xml", "spring-boot");
-        ctx.add_file("src/Plain.java", "class Plain {}");
-        assert_eq!(SpringFramework.detect(&ctx), Ok(false));
-    }
+    // `SpringFramework::extract` reaches `spring_node`, which stamps each node with the clock.
 
     // Fork java.ts:214-225; frameworks-integration.test.ts:638-692.
     #[test]

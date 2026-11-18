@@ -4,6 +4,8 @@ use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 mod integration {
     use super::*;
 
+    // `extract_astro_routes` stamps each route node with the clock (its `route_node` helper).
+
     // Fork astro.ts:104-158; frameworks.test.ts:2064-2085; the fork's route nodes for AstroPaper's pages.
     #[test]
     fn zit_astropaper_routes_have_exact_ids_names_and_languages() {

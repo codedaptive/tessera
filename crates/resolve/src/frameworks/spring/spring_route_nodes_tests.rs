@@ -15,6 +15,8 @@ fn names(result: &FrameworkExtractionResult) -> Vec<&str> {
 mod integration {
     use super::*;
 
+    // `spring_route_nodes` reaches `spring_node`, which stamps each node with the clock.
+
     // Fork java.ts:247-320: every verb mapping first, then every method-level `@RequestMapping`.
     #[test]
     fn zit_verb_mappings_come_before_request_mappings() {

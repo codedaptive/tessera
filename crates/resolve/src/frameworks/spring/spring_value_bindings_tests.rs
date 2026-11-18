@@ -12,6 +12,8 @@ fn bindings(file: &str, src: &str, lang: Language) -> (Vec<Node>, Vec<Unresolved
 mod integration {
     use super::*;
 
+    // `spring_value_bindings` reaches `spring_node`, which stamps each node with the clock.
+
     // Fork java.ts:458-521: every `@Value` before every `@ConfigurationProperties`, whatever the text order.
     #[test]
     fn zit_value_bindings_come_before_configuration_properties() {

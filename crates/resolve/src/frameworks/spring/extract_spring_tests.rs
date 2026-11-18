@@ -4,6 +4,8 @@ use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 mod integration {
     use super::*;
 
+    // `extract_spring` reaches `spring_node`, which stamps each node with the clock.
+
     // Fork frameworks.test.ts:1019-1035.
     #[test]
     fn zit_java_and_kotlin_path_arrays_form_cartesian_product() {
