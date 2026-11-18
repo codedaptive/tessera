@@ -54,3 +54,45 @@ fn a_barrel_that_is_not_script_is_read_in_the_importers_language() {
         .file_re_exports(&ctx, "lib/x.svelte", Language::Svelte)
         .is_empty());
 }
+
+/// Fork bug, ported as the fork has it (R-5, S-7 item 3): the re-export memo is keyed by file alone
+/// (index.ts:1260-1277 at 4fdda779), so a non-script barrel keeps the first importer's reading.
+#[test]
+fn zut_fork_bug_a_non_script_barrel_keeps_the_first_importers_reading() {
+    let ctx = project(&[("lib/x.vue", "export { a } from './a';\n")], vec![]);
+    let resolver = JsImportResolver::new();
+    assert!(matches!(
+        resolver.file_re_exports(&ctx, "lib/x.vue", Language::Typescript).first(),
+        Some(ReExport::Named { .. })
+    ));
+    assert!(matches!(
+        resolver.file_re_exports(&ctx, "lib/x.vue", Language::Vue).first(),
+        Some(ReExport::Named { .. })
+    ));
+
+    let ctx = project(&[("lib/y.svelte", "export { a } from './a';\n")], vec![]);
+    let resolver = JsImportResolver::new();
+    assert!(resolver.file_re_exports(&ctx, "lib/y.svelte", Language::Svelte).is_empty());
+    assert!(resolver.file_re_exports(&ctx, "lib/y.svelte", Language::Typescript).is_empty());
+}
+
+/// The correct answer for the fork bug above: each importer's language gets its own reading, in either order.
+#[test]
+#[ignore = "fork bug (re-export memo keyed by file alone, index.ts:1260-1277 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+fn zut_correct_a_non_script_barrel_is_read_in_each_importers_language() {
+    let ctx = project(&[("lib/x.vue", "export { a } from './a';\n")], vec![]);
+    let resolver = JsImportResolver::new();
+    assert!(matches!(
+        resolver.file_re_exports(&ctx, "lib/x.vue", Language::Typescript).first(),
+        Some(ReExport::Named { .. })
+    ));
+    assert!(resolver.file_re_exports(&ctx, "lib/x.vue", Language::Vue).is_empty());
+
+    let ctx = project(&[("lib/y.svelte", "export { a } from './a';\n")], vec![]);
+    let resolver = JsImportResolver::new();
+    assert!(resolver.file_re_exports(&ctx, "lib/y.svelte", Language::Svelte).is_empty());
+    assert!(matches!(
+        resolver.file_re_exports(&ctx, "lib/y.svelte", Language::Typescript).first(),
+        Some(ReExport::Named { .. })
+    ));
+}

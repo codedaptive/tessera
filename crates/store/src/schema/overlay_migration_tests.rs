@@ -3,7 +3,7 @@ use persistence_kit::SchemaOperation;
 use crate::schema::{overlay_migration::overlay_migration, store_schema};
 
 #[test]
-fn overlay_migration_steps_from_three_to_four_and_creates_three_tables() {
+fn zut_overlay_migration_steps_from_three_to_four_and_creates_three_tables() {
     let migration = overlay_migration();
     assert_eq!((migration.from_version, migration.to_version), (3, 4));
     let mut names: Vec<&str> = migration.operations.iter().map(|operation| match operation {

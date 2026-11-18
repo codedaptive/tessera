@@ -6,6 +6,7 @@ mod detect_swiftui;
 mod detect_uikit;
 mod detect_vapor;
 mod extract_vapor;
+mod named_handler;
 mod one_owners_method;
 mod resolve_swiftui;
 mod resolve_uikit;
@@ -36,6 +37,8 @@ mod detect_uikit_tests;
 mod detect_vapor_tests;
 #[cfg(test)]
 mod extract_vapor_tests;
+#[cfg(test)]
+mod named_handler_tests;
 #[cfg(test)]
 mod one_owners_method_tests;
 #[cfg(test)]
