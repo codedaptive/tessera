@@ -1,5 +1,5 @@
-//! `affected` reaches its own command through `cli::run`'s stdin route, across the cli and cli-nav crates (moved from
-//! crates/cli/src/run_tests.rs, Nagatha cli-wire-explore-context-affected#3).
+//! `affected` reaches its own command through `cli::run`'s stdin route, across the cli and cli-nav crates.
+//! The other public CLI dispatch cases live in the sibling `dispatch` module.
 
 #[test]
 fn rit_affected_dispatches_through_its_stdin_route() {

@@ -8,6 +8,7 @@
 mod affected_route;
 mod botlink;
 mod cli_support_resolve_project_path;
+mod dispatch;
 mod hold_slot;
 mod index_commands;
 mod install_check;
