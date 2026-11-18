@@ -1,5 +1,5 @@
-//! Tests of `install_sync_hook_in`: the cases that stop before touching disk at the top level; the cases that write
-//! real hook files and set their permissions in `mod integration`.
+//! Tests of `install_sync_hook_in`: the cases where it returns before writing any hook file at the top level; the
+//! cases that write real hook files and set their permissions in `mod integration`.
 
 use super::{install_sync_hook_in, DEFAULT_SYNC_HOOKS};
 use ::repo_state::git::temp_dir;
