@@ -2,6 +2,7 @@
 //! `js-super-calls.ts:36-43`).
 
 use super::super::is_plain_identifier;
+use super::word_positions::is_word;
 use crate::cached_regex::cached_regex;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
@@ -10,11 +11,6 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
-
-/// The fork's `[\w$]`: JavaScript's `\w` is ASCII-only.
-fn is_word(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_' || c == '$'
-}
 
 /// Whether `r`'s line, from its column on, is `super.name` with the member on that line or one of the next two.
 /// `None` when the line cannot be read.

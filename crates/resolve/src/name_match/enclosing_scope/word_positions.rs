@@ -1,7 +1,7 @@
 //! `word_positions`: where a name is written as a whole word.
 
 /// The fork's `[\w$]`: JavaScript's `\w` is ASCII-only.
-fn is_word(c: char) -> bool {
+pub(super) fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_' || c == '$'
 }
 

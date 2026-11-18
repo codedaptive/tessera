@@ -73,6 +73,7 @@ js_super_test!(zut_js_supertypes_tsx, "class A extends B {}", "A", Language::Tsx
 js_super_test!(zut_js_supertypes_jsx, "class A extends B {}", "A", Language::Jsx, 1, ["B"]);
 js_super_test!(zut_js_supertypes_interface, "interface A extends ns.B {}", "A", Language::Typescript, 1, ["B"]);
 js_super_test!(zut_js_supertypes_arrow_in_generic, "class A<T extends (x: X) => Y> extends B<T> {}", "A", Language::Typescript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_arrow_then_second_constraint, "class A<T extends (x: X) => U, V extends W> extends B {}", "A", Language::Typescript, 1, ["B"]);
 js_super_test!(zut_js_supertypes_eighth_line, "class A\n\n\n\n\n\n\n extends B\n{}", "A", Language::Javascript, 1, ["B"]);
 
 #[test]

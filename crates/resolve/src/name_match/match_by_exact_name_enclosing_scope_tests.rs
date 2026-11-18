@@ -94,7 +94,7 @@ fn zut_java_concrete_ancestor_beats_interface_declaration() {
 #[test]
 fn zut_guard_js_bare_call_keeps_ordinary_ranking() {
     // Guard: a receiver-less JS call is no member call (fork name-matcher.ts:14257-14262), and it cannot reach a
-    // method at all (`bareJs` with `TYPE_MEMBER_KINDS`, :14637-14641), so nothing resolves.
+    // method at all (`bareJs` with `TYPE_MEMBER_KINDS`, :14621-14625), so nothing resolves.
     let mut ctx = MemoryContext::default();
     ctx.add_file("app.js", "class Other { add(){} }\nclass Owner {\n run(){ add(x); }\n\n\n\n\n\n\n\n add(){}\n}\n");
     add(&mut ctx, "owner", NodeKind::Class, "Owner", "Owner", "app.js", Language::Javascript, 2, 12);
@@ -106,7 +106,9 @@ fn zut_guard_js_bare_call_keeps_ordinary_ranking() {
 
 #[test]
 fn zut_guard_js_super_skips_enclosing_member_selection() {
-    // Guard: fork name-matcher.ts:14714-14719, js-super-calls.ts:36-43.
+    // Guard: fork name-matcher.ts:14714-14719, js-super-calls.ts:36-43. The step skips a `super.` call site, so ordinary
+    // ranking answers here. The fork places such a call earlier, through `matchJsSuperCall` (index.ts:1746), which
+    // Tessera does not port yet: when it does, this expectation changes to that strategy's answer.
     let mut ctx = MemoryContext::default();
     ctx.add_file("app.js", "class Other { add(){} }\nclass Owner extends Base {\n run(){ super.add(x); }\n\n\n\n\n\n\n\n add(){}\n}\n");
     add(&mut ctx, "owner", NodeKind::Class, "Owner", "Owner", "app.js", Language::Javascript, 2, 12);
