@@ -3,7 +3,7 @@
 use crate::cached_regex::cached_regex;
 
 /// Captures, including the full match, with unmatched optional groups represented by empty text. Method names enter
-/// patterns, so `pattern` compiles through `cached_regex`, whose per-thread budget bounds retention as more names are
+/// some patterns; `pattern` compiles through `cached_regex`, whose per-thread budget bounds retention as more names are
 /// seen. `None` when `pattern` does not compile or does not match.
 pub(crate) fn rust_captures(pattern: &str, text: &str) -> Option<Vec<String>> {
     Some(
