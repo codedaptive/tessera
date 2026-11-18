@@ -3,6 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "build/watched_ref.rs"]
+mod watched_ref;
+
 /// The variable a release build outside git sets to name its commit.
 const COMMIT_ENV: &str = "TESSERA_BUILD_COMMIT";
 
@@ -19,8 +22,10 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
         .filter(|text| !text.is_empty())
 }
 
-/// The files whose change means HEAD moved, for this checkout's worktree: its own HEAD (under `--git-dir`), and in
-/// the shared dir (`--git-common-dir`) the packed refs and the loose ref of the branch HEAD names. Only the paths
+/// The paths whose change means HEAD moved, for this checkout's worktree: its own HEAD (under `--git-dir`), and in
+/// the shared dir (`--git-common-dir`) the packed refs and, for the branch HEAD names, its loose ref or, while the
+/// branch has none (it is only in packed-refs), the nearest existing directory above it under `refs`. Cargo scans a
+/// watched directory for any change, so the commit that creates the loose ref reruns the script. Only the paths
 /// that exist: cargo reruns the script on every build for a path that does not.
 fn head_files(dir: &Path) -> Vec<PathBuf> {
     // git prints both dirs relative to `dir` when they are below it.
@@ -32,7 +37,7 @@ fn head_files(dir: &Path) -> Vec<PathBuf> {
     if let Some(common) = resolve(&["rev-parse", "--git-common-dir"]) {
         files.push(common.join("packed-refs"));
         if let Some(branch) = git(dir, &["symbolic-ref", "-q", "HEAD"]) {
-            files.push(common.join(branch));
+            files.extend(watched_ref::watched_ref(&common, &branch, &|path| path.exists()));
         }
     }
     files.into_iter().filter(|file| file.exists()).collect()
