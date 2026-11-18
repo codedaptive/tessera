@@ -3,7 +3,9 @@
 /// The pool's sizes and gate. The defaults are the fork's (resolver-pool.ts at 4fdda779).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParallelResolve {
-    /// The workers the pool starts, at most 4 whatever is asked; below 2 no pool starts and the run is sequential.
+    /// The pool's size, honoured up to 16 (the fork's cap on an explicit count, resolver-pool.ts:172-177); below 2
+    /// no pool starts and the run is sequential. The caller sizes an automatic pool (capped at 4 in the fork,
+    /// resolver-pool.ts:184-188).
     pub workers: usize,
     /// The most references a chunk holds, except a run of one file's references longer than this, which is one
     /// chunk: a file's run is never split (`plan_chunks`).

@@ -6,7 +6,7 @@ use std::thread::ScopedJoinHandle;
 
 use super::pool_message::{FromWorker, ToWorker};
 
-/// Two to four worker threads, each with its own store reader and resolver (`store_worker`), living inside the
+/// Two to sixteen worker threads, each with its own store reader and resolver (`store_worker`), living inside the
 /// caller's thread scope. `resolve_batch` (or `begin_batch`, then `finish_batch`) fans a batch's chunks out and
 /// merges their outputs in chunk order, so the caller writes exactly what one resolver would have given; workers only
 /// read. One batch is in flight at a time. Used from the one thread that owns it. Dropping it closes every inbox and
