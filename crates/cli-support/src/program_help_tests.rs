@@ -65,9 +65,6 @@ Commands:
   blast [options]                     List the symbols and files that depend on
                                       the lines changed since a base ref,
                                       grouped by directory
-  orphans [options]                   List the symbols added since the merge
-                                      base of a base ref and HEAD that nothing
-                                      uses
   suspects [options]                  List call edges the resolver bound by name
                                       only, ranked by how likely each is wrong
                                       (std-collision (Rust and Swift),
