@@ -3,7 +3,7 @@
 use super::read_annotation::read_annotation;
 use super::read_identifier::read_identifier;
 use super::skip_group::skip_group;
-use crate::synthesis::js_code_binds_name::skip_js_space;
+use crate::frameworks::object_literal::skip_js_space;
 use ::shared::Language;
 
 /// Java modifiers a method may carry before its type parameters and return type.

@@ -1,7 +1,7 @@
 //! `initializer_at`: where a declarator's initializer starts (4fdda779 frameworks/react.ts:1763-1779).
 
-use super::match_bracket::match_bracket;
-use super::skip_string::skip_string;
+use crate::frameworks::object_literal::match_bracket;
+use crate::frameworks::object_literal::skip_string;
 
 /// The offset just past the declarator's `=`, its `: Type` stepped over; `None` when it has no initializer (a `;`,
 /// `,`, `}` or `)` comes first, or a bracket or string does not close). `=>` and `==` are no initializer's `=`.

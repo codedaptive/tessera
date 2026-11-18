@@ -6,7 +6,7 @@ use super::dart_chain_link::DartChainLink;
 use super::dart_opening::dart_opening;
 use super::super::local_scope::is_word_char;
 use crate::swift::labels::split_top_level;
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 
 /// How many links and the head the walk reads at most (the fork's 32 steps): a longer chain is not typed.
 const MAX_STEPS: usize = 32;

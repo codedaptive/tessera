@@ -4,7 +4,7 @@ use super::super::chain_text::dart_type_arguments_end;
 use super::super::local_scope::is_word_char;
 use super::dart_expression_value::dart_expression_value;
 use crate::name_match::ExactNameMemo;
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 

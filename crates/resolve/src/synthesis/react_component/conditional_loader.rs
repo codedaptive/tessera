@@ -1,8 +1,8 @@
 //! `conditional_loader`: the loader of a conditional's one loading branch (4fdda779 frameworks/react.ts:788-817).
 
 use super::loader_of::loader_of;
-use super::match_bracket::match_bracket;
-use super::skip_string::skip_string;
+use crate::frameworks::object_literal::match_bracket;
+use crate::frameworks::object_literal::skip_string;
 
 /// SigNoz's `IS_DEV ? React.lazy(() => import(…)) : null`: the loader of the one branch that has one. `None` when
 /// neither branch loads, or both do (the value is then one or the other), or `text` is no conditional.

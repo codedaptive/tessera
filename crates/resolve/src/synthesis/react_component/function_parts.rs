@@ -9,9 +9,9 @@ use super::function_parts_type::FunctionParts;
 use super::identifier_len::identifier_len;
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
-use super::match_bracket::match_bracket;
-use super::skip_string::skip_string;
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::match_bracket;
+use crate::frameworks::object_literal::skip_string;
+use crate::frameworks::object_literal::is_js_space;
 
 static ASYNC: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| js_regex(r"^async\b\s*"));
 static FUNCTION: LazyLock<Result<Regex, regex::Error>> =

@@ -37,7 +37,6 @@ mod loaded_page;
 mod loaded_page_type;
 mod loader_of;
 mod loader_value;
-mod match_bracket;
 mod max_reexport_hops;
 mod member_of;
 mod object_entries;
@@ -51,7 +50,6 @@ mod scopes_bind;
 mod scopes_name_value;
 mod scopes_open;
 mod script_language;
-mod skip_string;
 mod statement_end;
 mod top_level_items;
 mod value_loader;
@@ -127,8 +125,6 @@ mod loader_of_tests;
 #[cfg(test)]
 mod loader_value_tests;
 #[cfg(test)]
-mod match_bracket_tests;
-#[cfg(test)]
 mod member_of_tests;
 #[cfg(test)]
 mod object_entries_tests;
@@ -146,8 +142,6 @@ mod scopes_name_value_tests;
 mod scopes_open_tests;
 #[cfg(test)]
 mod script_language_tests;
-#[cfg(test)]
-mod skip_string_tests;
 #[cfg(test)]
 mod statement_end_tests;
 #[cfg(test)]

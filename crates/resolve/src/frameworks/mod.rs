@@ -22,6 +22,7 @@ mod href;
 mod is_name_pick_eligible;
 mod is_truthy;
 mod line_at;
+pub(crate) mod object_literal;
 mod package_deps;
 mod pick_by_name_and_kind;
 pub mod resolving_frameworks;
