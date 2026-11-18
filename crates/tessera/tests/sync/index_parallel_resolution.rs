@@ -75,7 +75,7 @@ fn snapshot(store: &Store) -> Vec<String> {
 }
 
 #[test]
-fn zit_parallel_cold_resolution_matches_the_sequential_graph_and_progress() {
+fn rit_parallel_cold_resolution_matches_the_sequential_graph_and_progress() {
     let tree = temp_tree("index-parallel-resolution");
     let root = tree.root.join("repo");
     fixture(&root, FILES);
