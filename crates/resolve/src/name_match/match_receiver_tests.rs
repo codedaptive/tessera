@@ -381,7 +381,10 @@ mod integration {
         cls.end_line = end;
         ctx.add_node(cls);
         let id = format!("{owner}::{name}");
-        ctx.add_node(node(&id, NodeKind::Method, name, &id, path, language, line));
+        // Each case's method is one line inside its class, as an index records it.
+        let mut method = node(&id, NodeKind::Method, name, &id, path, language, line);
+        method.end_line = line;
+        ctx.add_node(method);
     }
 
     // Fork name-matcher.ts:25415-25444: a unique JS method is guessed across files.
@@ -490,7 +493,7 @@ mod integration {
     #[test]
     fn zit_decline_js_react_render() {
         let (mut ctx, r) = guess_case("main.js", "function boot(root, app) {\n  root.render(app);\n}\n", "root.render", Language::Javascript, 1, 2);
-        guess_owner(&mut ctx, "App.jsx", "import React from 'react';\nexport class App extends React.Component {\n  render() { return null; }\n}\n", "App", "render", Language::Jsx, 2, 3, 4);
+        guess_owner(&mut ctx, "App.js", "import React from 'react';\nexport class App extends React.Component {\n  render() { return null; }\n}\n", "App", "render", Language::Javascript, 2, 3, 4);
         assert_eq!(answer(&ctx, &r), None);
     }
 
