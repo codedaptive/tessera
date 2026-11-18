@@ -2,7 +2,7 @@ use super::test_support::*;
 use ::shared::EdgeKind;
 
 #[test]
-fn record_types_and_default_values_are_consumed_and_fields_keep_optional_flags_unset() {
+fn zut_record_types_and_default_values_are_consumed_and_fields_keep_optional_flags_unset() {
     let result = run("-module(m). -record(r, {x = build() :: term()}).");
     let field = named(&result, "x");
     assert_eq!(field.qualified_name, "m::r::x");
@@ -13,7 +13,7 @@ fn record_types_and_default_values_are_consumed_and_fields_keep_optional_flags_u
 // The walker's tree is UTF-16 (S-115): the comment above the record is still its docstring, text intact, after
 // non-ASCII text earlier in the file.
 #[test]
-fn a_record_after_non_ascii_text_keeps_the_comment_above_it_as_docstring() {
+fn zut_a_record_after_non_ascii_text_keeps_the_comment_above_it_as_docstring() {
     let result = run("-module(m).\n%% Grüße für r.\n-record(r, {x}).\n");
     assert_eq!(named(&result, "r").docstring.as_deref(), Some("Grüße für r."));
 }
