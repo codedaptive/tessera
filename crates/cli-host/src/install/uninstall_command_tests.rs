@@ -1,6 +1,7 @@
 mod integration {
     use super::super::test_support::{read, Fixture};
     use serde_json::{json, Value};
+    use std::os::unix::fs::PermissionsExt;
 
     #[test]
     fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
@@ -36,6 +37,51 @@ mod integration {
         assert_eq!(read(f.home(".local/bin/ts")), "replacement");
         assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap()["mcpServers"]["codegraph"]["command"], "/foreign");
         assert!(out.to_lowercase().contains("skip") || out.to_lowercase().contains("changed"));
+    }
+
+    /// Makes a directory read-only and gives it back its write bit when dropped, so the temp dir can be removed even
+    /// when an assertion fails first.
+    struct ReadOnly(std::path::PathBuf);
+    impl ReadOnly {
+        fn new(dir: std::path::PathBuf) -> Self {
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+            Self(dir)
+        }
+    }
+    impl Drop for ReadOnly {
+        fn drop(&mut self) {
+            let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o755));
+        }
+    }
+
+    #[test]
+    fn zit_failed_removal_stays_recorded_until_a_later_uninstall_removes_it() {
+        let f = Fixture::new(); f.dir(".claude");
+        assert_eq!(f.install(&["-y"], "").0, 0);
+        let manifest_path = f.home(".local/state/tessera/install.json");
+        let bin = f.home(".local/bin/tessera");
+        let read_only = ReadOnly::new(f.home(".local/bin"));
+        let (code, _, err) = f.uninstall(&["-y"]);
+        assert_eq!(code, 1);
+        assert!(err.contains("error: cannot remove"), "{err}");
+        let manifest: Value = serde_json::from_str(&read(&manifest_path)).unwrap();
+        let recorded = |kind: &str, path: &std::path::Path| {
+            manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == kind && item["path"] == path.to_str().unwrap())
+        };
+        assert!(recorded("binary", &bin), "binary not recorded: {manifest}");
+        assert!(bin.exists());
+        let skill = f.home(".claude/skills/tessera/SKILL.md");
+        assert!(!recorded("skill", &skill), "removed skill still recorded: {manifest}");
+        assert!(!skill.exists());
+        assert!(!f.home(".claude.json").exists());
+        drop(read_only);
+        let (code, out, _) = f.uninstall(&["-y"]);
+        assert_eq!(code, 0, "{out}");
+        assert!(std::fs::symlink_metadata(&bin).is_err());
+        assert!(std::fs::symlink_metadata(f.home(".local/bin/ts")).is_err());
+        assert!(!manifest_path.exists());
+        // The directory install created for the binary stayed recorded while it held the unremoved files.
+        assert!(!f.home(".local/bin").exists());
     }
 
     #[test]

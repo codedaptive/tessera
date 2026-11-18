@@ -1,13 +1,48 @@
-mod integration {
-    use super::super::install_env::InstallEnv;
-    use std::path::PathBuf;
+use super::install_env::InstallEnv;
+use std::path::PathBuf;
 
-    #[test]
-    fn zit_reads_home_and_the_running_process() {
-        let env = InstallEnv::from_process().ok().unwrap();
-        assert_eq!(env.home, PathBuf::from(std::env::var("HOME").unwrap()));
-        assert_eq!(env.path, std::env::var("PATH").ok());
-        assert_eq!(env.current_exe, std::env::current_exe().unwrap());
-        assert_eq!(env.cwd, std::env::current_dir().unwrap());
-    }
+fn fake(vars: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> Option<String> {
+    move |name| vars.iter().find(|(key, _)| *key == name).map(|(_, value)| (*value).to_owned())
+}
+
+fn build(vars: &'static [(&'static str, &'static str)], exe: Option<&str>, cwd: Option<&str>, interactive: bool) -> Result<InstallEnv, String> {
+    InstallEnv::from_process(&fake(vars), exe.map(PathBuf::from), cwd.map(PathBuf::from), interactive)
+}
+
+#[test]
+fn zut_takes_each_field_from_what_it_is_given() {
+    let vars = &[("HOME", "/home/u"), ("PATH", "/a:/b"), ("XDG_STATE_HOME", "/state")];
+    let env = build(vars, Some("/bin/tessera"), Some("/work"), true).unwrap();
+    assert_eq!(env.home, PathBuf::from("/home/u"));
+    assert_eq!(env.path.as_deref(), Some("/a:/b"));
+    assert_eq!(env.xdg_state_home.as_deref(), Some("/state"));
+    assert_eq!(env.current_exe, PathBuf::from("/bin/tessera"));
+    assert_eq!(env.cwd, PathBuf::from("/work"));
+    assert!(env.interactive);
+}
+
+#[test]
+fn zut_path_and_state_home_unset_stay_none_and_not_interactive_is_kept() {
+    let env = build(&[("HOME", "/home/u")], Some("/bin/tessera"), Some("/work"), false).unwrap();
+    assert_eq!(env.path, None);
+    assert_eq!(env.xdg_state_home, None);
+    assert!(!env.interactive);
+}
+
+#[test]
+fn zut_home_missing_or_empty_is_an_error() {
+    assert_eq!(build(&[], Some("/bin/tessera"), Some("/work"), false).err().as_deref(), Some("HOME is not set"));
+    assert_eq!(build(&[("HOME", "")], Some("/bin/tessera"), Some("/work"), false).err().as_deref(), Some("HOME is not set"));
+}
+
+#[test]
+fn zut_missing_executable_is_an_error() {
+    let err = build(&[("HOME", "/home/u")], None, Some("/work"), false).err();
+    assert_eq!(err.as_deref(), Some("cannot find the running executable"));
+}
+
+#[test]
+fn zut_missing_working_directory_is_an_error() {
+    let err = build(&[("HOME", "/home/u")], Some("/bin/tessera"), None, false).err();
+    assert_eq!(err.as_deref(), Some("cannot read the working directory"));
 }

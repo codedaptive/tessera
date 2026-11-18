@@ -16,8 +16,17 @@ mod integration {
             let target = std::fs::read_link(&link).unwrap();
             assert_eq!(std::fs::canonicalize(link.parent().unwrap().join(target)).unwrap(), binary);
         }
-        let manifest = read(f.home(".local/state/tessera/install.json"));
-        assert!(manifest.contains("tessera-botLink") && manifest.contains("tessera"));
+        let manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        let items = manifest["items"].as_array().unwrap();
+        let has = |kind: &str, path: &str, target: Option<&str>| {
+            items.iter().any(|item| item["kind"] == kind && item["path"] == path && target.is_none_or(|t| item["target"] == t))
+        };
+        let binary = binary.to_str().unwrap();
+        assert!(has("binary", binary, None), "no binary item: {manifest}");
+        for name in ["ts", "tessera-botLink"] {
+            let link = f.home(&format!(".local/bin/{name}"));
+            assert!(has("link", link.to_str().unwrap(), Some(binary)), "no link item for {name}: {manifest}");
+        }
     }
 
     #[test]
@@ -66,7 +75,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_path_note_only_when_bin_is_missing() {
+    fn zit_path_note_only_when_bin_is_not_on_path() {
         for on_path in [false, true] {
             let mut f = Fixture::new();
             if on_path { f.env.path = Some(f.home(".local/bin").display().to_string()); }

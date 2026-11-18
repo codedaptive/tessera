@@ -12,8 +12,8 @@ use std::io::Write;
 use std::path::Path;
 
 /// Runs `project list|pin|unpin|remove` (`args` are the arguments after `project`; a path is resolved against `cwd`)
-/// on the registry of the state dir in `env` (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` or
-/// `~/.local/state/tessera`) and returns the exit code. Help is printed on `out` with 0 and a parse failure on
+/// on the registry of the state dir in `env` (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` when it is
+/// absolute, else `~/.local/state/tessera`) and returns the exit code. Help is printed on `out` with 0 and a parse failure on
 /// `err` with 1, before the state dir is looked at; a state dir that cannot be named is `error: <why>` on `err` and
 /// 1, as the other commands.
 pub fn project_command(

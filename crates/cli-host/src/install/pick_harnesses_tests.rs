@@ -8,6 +8,6 @@ fn zut_picker_defaults_toggles_and_selects_all() {
         let selected = pick_harnesses(&detected, &mut input.as_bytes(), &mut out);
         assert_eq!(selected.iter().map(|h| h.id()).collect::<Vec<_>>(), expected);
         let text = String::from_utf8(out).unwrap();
-        assert!(text.contains("1") && text.contains("claude"));
+        assert_eq!(text.lines().nth(1), Some("  [x] 1. claude"), "{text}");
     }
 }

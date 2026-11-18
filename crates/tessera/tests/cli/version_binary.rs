@@ -60,7 +60,9 @@ fn assert_prints_version(dir: &TempDir, args: &[&str]) {
     assert!(stdout.starts_with(&prefix) && stdout.ends_with(")\n"), "{args:?}: {stdout:?}");
     let commit = &stdout[prefix.len()..stdout.len() - 2];
     assert!(commit == "unknown" || (commit.len() == 12 && commit.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))), "{args:?}: {commit}");
-    if let Ok(git) = Command::new("git")
+    // The binary is built from this checkout, so its commit must be HEAD's; a git that cannot say fails the test
+    // rather than letting a build stamped `unknown` pass.
+    let git = Command::new("git")
         .args(["rev-parse", "--short=12", "HEAD"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .env("HOME", &dir.0)
@@ -70,11 +72,9 @@ fn assert_prints_version(dir: &TempDir, args: &[&str]) {
         .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
         .env("XDG_STATE_HOME", dir.0.join("xdg-state"))
         .output()
-    {
-        if git.status.success() {
-            assert_eq!(commit, String::from_utf8(git.stdout).unwrap().trim(), "{args:?}");
-        }
-    }
+        .expect("git rev-parse could not be run");
+    assert!(git.status.success(), "git rev-parse --short=12 HEAD failed: {}", String::from_utf8_lossy(&git.stderr));
+    assert_eq!(commit, String::from_utf8(git.stdout).unwrap().trim(), "{args:?}");
     assert_eq!(String::from_utf8_lossy(&out.stderr), "", "{args:?}: stderr");
     assert_eq!(out.status.code(), Some(0), "{args:?}: exit code");
 }

@@ -12,6 +12,8 @@ pub use remove_toml_mcp_entry::remove_toml_mcp_entry;
 #[cfg(test)]
 mod add_toml_mcp_entry_tests;
 #[cfg(test)]
+mod command_line_tests;
+#[cfg(test)]
 mod has_toml_codegraph_entry_tests;
 #[cfg(test)]
 mod remove_toml_mcp_entry_tests;

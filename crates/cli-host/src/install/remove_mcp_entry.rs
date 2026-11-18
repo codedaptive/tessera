@@ -9,7 +9,8 @@ use std::io::Write;
 
 /// Removes the entry only while its command is still the recorded one; otherwise it is left and said on `out`. A
 /// config file install created is deleted when nothing else is left in it; any other is written back with the
-/// entry gone and the rest as it was.
+/// entry gone. Codex's TOML is edited as text, so every other line stays as it was; a JSON file is re-printed
+/// (2-space pretty) from its parsed value without the entry.
 pub(super) fn remove_mcp_entry(item: &ManifestItem, out: &mut dyn Write) -> Result<(), String> {
     let path = &item.path;
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;

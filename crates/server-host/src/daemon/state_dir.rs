@@ -16,7 +16,7 @@ pub fn state_dir(raw: Option<&str>, xdg_state_home: Option<&str>, home: Option<&
             if !Path::new(raw).is_absolute() {
                 return Err(format!(
                     "CODEGRAPH_STATE_DIR must be an absolute path (it is {}); set it to an absolute path, or \
-                     unset it to use ~/.local/state/tessera.",
+                     unset it to use $XDG_STATE_HOME/tessera or ~/.local/state/tessera.",
                     serde_json::Value::String(raw.to_string())
                 ));
             }

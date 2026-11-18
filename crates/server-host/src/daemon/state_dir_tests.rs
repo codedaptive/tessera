@@ -4,14 +4,14 @@ mod integration {
     use std::path::Path;
 
     #[test]
-    fn the_variable_names_the_state_dir_canonically_even_before_it_exists() {
+    fn zit_the_variable_names_the_state_dir_canonically_even_before_it_exists() {
         let tmp = TempDir::new("state-dir");
         let raw = format!("{}/x/../state/", tmp.path.display());
         assert_eq!(state_dir(Some(&raw), Some("/xdg"), None), Ok(tmp.join("state")));
     }
 
     #[test]
-    fn unset_or_empty_is_tessera_state_under_home() {
+    fn zit_unset_or_empty_is_tessera_state_under_home() {
         let tmp = TempDir::new("state-home");
         let want = Ok(tmp.join(".local/state/tessera"));
         assert_eq!(state_dir(None, None, Some(&tmp.path)), want);
@@ -41,10 +41,10 @@ mod integration {
     }
 
     #[test]
-    fn a_relative_value_is_refused_never_resolved() {
+    fn zit_a_relative_value_is_refused_never_resolved() {
         assert_eq!(
             state_dir(Some("rel/dir"), None, Some(Path::new("/home/u"))),
-            Err("CODEGRAPH_STATE_DIR must be an absolute path (it is \"rel/dir\"); set it to an absolute path, or unset it to use ~/.local/state/tessera.".to_string())
+            Err("CODEGRAPH_STATE_DIR must be an absolute path (it is \"rel/dir\"); set it to an absolute path, or unset it to use $XDG_STATE_HOME/tessera or ~/.local/state/tessera.".to_string())
         );
     }
 }
