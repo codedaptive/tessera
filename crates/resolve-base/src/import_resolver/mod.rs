@@ -33,6 +33,7 @@ mod is_js_path_import_ref;
 mod is_js_path_specifier;
 mod is_python_from_import_module;
 mod js_import_resolver;
+mod js_import_resolver_config;
 mod js_import_resolver_new;
 mod js_module_file;
 mod jvm;
@@ -85,6 +86,8 @@ mod is_js_family_file_tests;
 mod is_js_path_specifier_tests;
 #[cfg(test)]
 mod is_python_from_import_module_tests;
+#[cfg(test)]
+mod js_import_resolver_config_tests;
 #[cfg(test)]
 mod local_export_aliases_tests;
 #[cfg(test)]
