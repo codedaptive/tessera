@@ -52,3 +52,10 @@ fn help_words_dispatch_through_the_help_route() {
     assert_eq!(run(vec!["help".to_string(), "node".to_string()]), 0);
     assert_eq!(run(vec!["help".to_string(), "bogus".to_string()]), 1);
 }
+
+#[test]
+fn affected_dispatches_through_its_stdin_route() {
+    // Before the arm, `affected` was an unknown command (1); its help needs no index and reads no stdin, and answers 0.
+    // A missing or misordered stdin_route line in run.rs falls to the unknown-command arm and fails here.
+    assert_eq!(run(vec!["affected".to_string(), "--help".to_string()]), 0);
+}

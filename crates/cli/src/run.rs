@@ -14,6 +14,7 @@ use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
 use crate::cwd_route::{cwd_route, CwdCommand};
 use crate::help_route::{help_route, HelpRoute};
+use crate::stdin_route::{stdin_route, StdinCommand};
 use crate::write_program_help::write_program_help;
 use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
@@ -31,7 +32,9 @@ use std::io::IsTerminal;
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
 /// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast` and `suspects` are the CLI forms of
-/// those tools; `implementations` and `cycles` navigate an existing index. `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's
+/// those tools; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the explore
+/// tool's and the context builder's answers, and `affected` lists the test files changed files reach (reading more
+/// changed files from stdin under `--stdin`). `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's
 /// `UserPromptSubmit` hook, reading its payload from stdin. `version` prints the version; `-v` and `-version`
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
@@ -68,6 +71,9 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
     }
     if let Some((named, args)) = cwd_route(command, args) {
         return run_in_cwd(named, &args);
+    }
+    if let Some(named) = stdin_route(command) {
+        return run_with_stdin(named, args);
     }
     match command {
         "botlink" => {
@@ -124,6 +130,20 @@ fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
         }
     };
     command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
+}
+
+/// Runs `command` from the working directory with stdin, which `affected` reads only under `--stdin`; a working
+/// directory it cannot read is the error line and exit 1, as for navigation.
+fn run_with_stdin(command: StdinCommand, args: &[String]) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(error) => {
+            eprintln!("{} cannot read the working directory: {error}", glyphs_for_terminal().err);
+            return 1;
+        }
+    };
+    command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdin().lock(), &mut std::io::stdout(),
+        &mut std::io::stderr())
 }
 
 /// Runs the hidden `prompt-hook` on stdin, or on nothing when stdin is a terminal (the fork's `isTTY` check,

@@ -18,6 +18,9 @@ mod run_project_tests;
 pub mod registry;
 
 pub mod run;
+mod stdin_route;
+#[cfg(test)]
+mod stdin_route_tests;
 pub use run::run;
 #[cfg(test)]
 mod run_tests;
