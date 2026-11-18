@@ -20,4 +20,4 @@ Pass the project's root as `projectPath` on every call.
 
 ## Command line
 
-`{program} explore "<names or question>"`, `{program} node <symbol>`, `{program} callers <symbol>`, `{program} impact <symbol>`, `{program} status`, `{program} sync`. `{program} --help` lists every command.
+`{program} explore "<names or question>"`, `{program} node <symbol>`, `{program} callers <symbol>`, `{program} impact <symbol>`, `{program} status`, `{program} sync`. `{program} --help` lists the public commands.

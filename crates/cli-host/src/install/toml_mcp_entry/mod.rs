@@ -1,5 +1,5 @@
 //! The `codegraph` MCP entry in Codex's `config.toml`: detect, add and remove it as exact text edits (rule 5), so
-//! every other line of the user's file stays byte for byte.
+//! every other line of the user's file stays as it was; a final line without a newline gets one.
 
 mod add_toml_mcp_entry;
 mod command_line;
