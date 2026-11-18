@@ -32,6 +32,7 @@ mod resolve_function_ref;
 mod resolve_one;
 mod swift_implicit_self_methods;
 mod unresolved_type_member_edges;
+mod via_import;
 mod via_rust_path;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
