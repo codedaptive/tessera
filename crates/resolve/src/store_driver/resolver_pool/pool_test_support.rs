@@ -20,15 +20,15 @@ pub(super) fn reference(name: &str) -> UnresolvedReference {
 
 pub(super) fn output(refs: &[UnresolvedReference]) -> ChunkOut {
     let mut out = ChunkOut::default();
-    out.result.unresolved = refs.iter().map(|r| UnresolvedRef {
+    out.unresolved = refs.iter().map(|r| UnresolvedRef {
         from_node_id: r.from_node_id.clone(), reference_name: r.reference_name.clone(),
         reference_kind: r.reference_kind, line: r.line, column: r.column,
         file_path: "a.rs".into(), language: Language::Rust, candidates: None,
         row_id: None, name_tail: None,
     }).collect();
-    out.result.stats.total = refs.len();
-    out.result.stats.unresolved = refs.len();
-    out.result.stats.by_method.insert("fake".into(), refs.len());
+    out.stats.total = refs.len();
+    out.stats.unresolved = refs.len();
+    out.stats.by_method.insert("fake".into(), refs.len());
     out
 }
 

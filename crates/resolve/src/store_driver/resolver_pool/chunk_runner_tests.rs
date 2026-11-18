@@ -24,7 +24,7 @@ fn a_runner_behind_dyn_reports_ticks_to_the_callers_closure_and_takes_forget_ids
     let mut ticks = Vec::new();
     let out = runner.run(&[reference("a"), reference("b")], &mut |n| ticks.push(n)).unwrap();
     assert_eq!(ticks, [1, 1]);
-    assert_eq!(out.result.stats.total, 2);
+    assert_eq!(out.stats.total, 2);
     runner.forget_supertypes(&["Child".into(), "Other".into()]);
     assert_eq!(*counting.forgotten.borrow(), ["Child", "Other"]);
 }

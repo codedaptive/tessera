@@ -23,10 +23,10 @@ fn out_of_order_chunks_merge_in_index_order_and_ticks_are_cumulative() {
         let pool = ResolverPool::start_with(scope, 2, body).unwrap();
         let mut ticks = Vec::new();
         let result = pool.resolve_batch(vec![vec![reference("first")], vec![reference("second"), reference("third")]], &mut |n| ticks.push(n)).unwrap();
-        assert_eq!(result.result.unresolved.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["first", "second", "third"]);
-        assert_eq!(result.result.stats.total, 3);
-        assert_eq!(result.result.stats.unresolved, 3);
-        assert_eq!(result.result.stats.by_method.get("fake"), Some(&3));
+        assert_eq!(result.unresolved.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["first", "second", "third"]);
+        assert_eq!(result.stats.total, 3);
+        assert_eq!(result.stats.unresolved, 3);
+        assert_eq!(result.stats.by_method.get("fake"), Some(&3));
         assert_eq!(ticks, [2, 3]);
         let mut empty_ticks = Vec::new();
         assert_eq!(pool.resolve_batch(vec![], &mut |n| empty_ticks.push(n)).unwrap(), ChunkOut::default());
@@ -100,7 +100,9 @@ mod integration {
         let expected = ChunkOut {
             edges: resolver.create_edges(&result.resolved),
             type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
-            result,
+            resolved: result.resolved,
+            unresolved: result.unresolved,
+            stats: result.stats,
         };
         for workers in [2, 4] {
             for split in [true, false] {

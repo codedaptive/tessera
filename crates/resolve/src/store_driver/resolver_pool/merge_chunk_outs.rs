@@ -12,9 +12,9 @@ use super::ChunkOut;
 pub(super) fn merge_chunk_outs(outs: impl IntoIterator<Item = ChunkOut>) -> ChunkOut {
     let mut all = ChunkOut::default();
     for out in outs {
-        all.result.resolved.extend(out.result.resolved);
-        all.result.unresolved.extend(out.result.unresolved);
-        add_stats(&mut all.result.stats, &out.result.stats);
+        all.resolved.extend(out.resolved);
+        all.unresolved.extend(out.unresolved);
+        add_stats(&mut all.stats, &out.stats);
         all.edges.extend(out.edges);
         all.type_member_edges.extend(out.type_member_edges);
     }

@@ -5,8 +5,8 @@ use std::sync::mpsc;
 
 fn chunk_out() -> ChunkOut {
     let mut out = ChunkOut::default();
-    out.result.stats.total = 1;
-    out.result.stats.by_method.insert("exact-match".into(), 1);
+    out.stats.total = 1;
+    out.stats.by_method.insert("exact-match".into(), 1);
     out.edges.push(Edge {
         source: "caller".into(), target: "alpha".into(), kind: EdgeKind::Calls,
         metadata: None, line: Some(2), column: Some(5), provenance: None,

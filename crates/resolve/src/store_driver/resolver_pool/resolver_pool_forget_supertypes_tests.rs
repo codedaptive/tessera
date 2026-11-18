@@ -23,7 +23,7 @@ fn forget_is_delivered_to_each_worker_before_its_next_chunk() {
         let pool = ResolverPool::start_with(scope, 2, body).unwrap();
         pool.forget_supertypes(&["type".into()]);
         let out = pool.resolve_batch(vec![vec![reference("a")], vec![reference("b")]], &mut |_| {}).unwrap();
-        assert_eq!(out.result.unresolved.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["a", "b"]);
+        assert_eq!(out.unresolved.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["a", "b"]);
     });
 }
 
@@ -61,7 +61,7 @@ mod integration {
             let imports = JsImportResolver::new();
             let resolver = ReferenceResolver::new(&fresh_ctx).with_imports(&imports);
             let result = resolver.resolve_all(&[call.clone()]);
-            let expected = ChunkOut { edges: resolver.create_edges(&result.resolved), type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved), result };
+            let expected = ChunkOut { edges: resolver.create_edges(&result.resolved), type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved), resolved: result.resolved, unresolved: result.unresolved, stats: result.stats };
             assert_ne!(before, expected, "fixture must exercise the changed supertype answer");
             assert_eq!(fresh, expected);
         });

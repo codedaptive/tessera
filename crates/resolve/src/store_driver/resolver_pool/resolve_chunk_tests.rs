@@ -31,10 +31,12 @@ fn a_chunk_ticks_every_64_and_gives_what_one_resolve_all_gives() {
     let expected = ChunkOut {
         edges: sequential.create_edges(&result.resolved),
         type_member_edges: sequential.unresolved_type_member_edges(&result.unresolved),
-        result,
+        resolved: result.resolved,
+        unresolved: result.unresolved,
+        stats: result.stats,
     };
-    assert_eq!(expected.result.stats.resolved, 65, "the fixture must resolve the alpha calls");
-    assert_eq!(expected.result.stats.unresolved, 65);
+    assert_eq!(expected.stats.resolved, 65, "the fixture must resolve the alpha calls");
+    assert_eq!(expected.stats.unresolved, 65);
     let mut ticks = Vec::new();
     let actual = resolve_chunk(&ReferenceResolver::new(&ctx), &refs, &mut |n| ticks.push(n));
     assert_eq!(ticks, [64, 64, 2]);

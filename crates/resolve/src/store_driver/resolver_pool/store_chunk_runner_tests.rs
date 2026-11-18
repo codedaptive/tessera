@@ -21,7 +21,7 @@ mod integration {
         let imports = JsImportResolver::new();
         let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
         let result = resolver.resolve_all(&refs);
-        let expected = ChunkOut { edges: resolver.create_edges(&result.resolved), type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved), result };
+        let expected = ChunkOut { edges: resolver.create_edges(&result.resolved), type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved), resolved: result.resolved, unresolved: result.unresolved, stats: result.stats };
         assert_eq!(expected.type_member_edges.len(), 1);
         std::thread::scope(|scope| {
             let pool = ResolverPool::start(scope, &db(&t), &root, 2).unwrap();

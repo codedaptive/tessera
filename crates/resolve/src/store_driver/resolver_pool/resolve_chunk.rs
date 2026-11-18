@@ -3,7 +3,6 @@
 use super::super::add_stats::add_stats;
 use super::ChunkOut;
 use crate::driver::ReferenceResolver;
-use ::resolve_base::types::ResolutionResult;
 use ::shared::UnresolvedReference;
 
 /// References resolved between two ticks. The ticks are liveness pulses as well as progress: the caller's watchdog
@@ -23,17 +22,15 @@ pub(super) fn resolve_chunk(
     refs: &[UnresolvedReference],
     tick: &mut dyn FnMut(usize),
 ) -> ChunkOut {
-    let mut result = ResolutionResult::default();
+    let mut out = ChunkOut::default();
     for slice in refs.chunks(TICK_EVERY) {
         let part = resolver.resolve_all(slice);
-        result.resolved.extend(part.resolved);
-        result.unresolved.extend(part.unresolved);
-        add_stats(&mut result.stats, &part.stats);
+        out.resolved.extend(part.resolved);
+        out.unresolved.extend(part.unresolved);
+        add_stats(&mut out.stats, &part.stats);
         tick(slice.len());
     }
-    ChunkOut {
-        edges: resolver.create_edges(&result.resolved),
-        type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
-        result,
-    }
+    out.edges = resolver.create_edges(&out.resolved);
+    out.type_member_edges = resolver.unresolved_type_member_edges(&out.unresolved);
+    out
 }
