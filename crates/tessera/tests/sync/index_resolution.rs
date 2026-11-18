@@ -2,7 +2,7 @@
 //! its calls and type references read back as edges by name, only the failures left as (parked) references; one
 //! file is edited and synced, and the store equals a cold build of the final tree, edges included; a cold build
 //! reports its resolution after each batch, and with the default batch at least every 100 references tried; a
-//! default cold build of a Swift tree spanning several batches in each pass stores the same graph as one batch.
+//! cold build of a Swift tree in batches of 100 spanning each pass stores the same graph as one batch.
 
 use std::path::Path;
 
@@ -236,9 +236,8 @@ fn references_left(store: &Store) -> Vec<String> {
     rows
 }
 
-/// Cold-builds `root` into `db` with `resolve_batch` (0: the default): the store, the references the build stored
-/// and its `Resolving` reports.
-fn build_swift(root: &Path, db: &Path, resolve_batch: usize) -> (Store, usize, Vec<usize>) {
+/// Cold-builds `root` into `db` with `resolve_batch`: the store, references stored and tried, and `Resolving` reports.
+fn build_swift(root: &Path, db: &Path, resolve_batch: usize) -> (Store, usize, usize, Vec<usize>) {
     let store = Store::open_writer(db).unwrap();
     let mut resolving = Vec::new();
     let mut progress = |p: &IndexProgress| {
@@ -248,31 +247,39 @@ fn build_swift(root: &Path, db: &Path, resolve_batch: usize) -> (Store, usize, V
     };
     let options = IndexOptions { indexed_at: Some(1_000), threads: 2, resolve_batch, ..IndexOptions::default() };
     let result = index_repo(root, &store, &options, &mut NoSearchSink, &mut progress, None).unwrap();
-    assert!(result.success && matches!(result.resolution, ResolutionOutcome::Ran(_)), "{result:?}");
-    (store, result.references_stored, resolving)
+    assert!(result.success, "{result:?}");
+    let ResolutionOutcome::Ran(run) = &result.resolution else {
+        panic!("{:?}", result.resolution)
+    };
+    (store, result.references_stored, run.stats.total, resolving)
 }
 
 #[test]
-fn rit_a_default_cold_build_of_swift_resolves_the_same_graph_as_one_batch() {
+fn rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_batch() {
     let tree = temp_tree("index-resolution-swift-batches");
     let root = tree.root.join("repo");
     swift_hierarchy(&root, 60);
-    let (one, one_stored, one_reports) = build_swift(&root, &tree.root.join("one.db"), 1_000_000);
-    let (default, stored, reports) = build_swift(&root, &tree.root.join("default.db"), 0);
+    let pending = Store::open_writer(&tree.root.join("pending.db")).unwrap();
+    let options = IndexOptions { indexed_at: Some(1_000), threads: 2, resolve: false, ..IndexOptions::default() };
+    let result = index_repo(&root, &pending, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    let prerequisites = pending.pending_references_after(0, 1_000_000, Some(true)).unwrap().len();
+    let other = pending.pending_references_after(0, 1_000_000, Some(false)).unwrap().len();
+    assert!(prerequisites > 200 && other > 200, "both passes cross the boundary: {prerequisites} {other}");
 
-    // One batch a pass reports 0, the prerequisite pass's total, then both passes' total.
-    assert_eq!(one_reports.len(), 3, "{one_reports:?}");
-    let (prerequisites, total) = (one_reports[1], one_reports[2]);
-    assert!(prerequisites > 200 && total - prerequisites > 200, "both passes cross the boundary: {one_reports:?}");
+    let (one, one_stored, _, _) = build_swift(&root, &tree.root.join("one.db"), 1_000_000);
+    let (batched, stored, total, reports) = build_swift(&root, &tree.root.join("batched.db"), 100);
     assert_eq!(stored, one_stored);
+    assert_eq!(reports.first(), Some(&0), "{reports:?}");
+    assert!(reports.windows(2).all(|w| w[0] <= w[1]), "{reports:?}");
     assert_eq!(reports.last(), Some(&total), "{reports:?}");
     let first_pass = reports.iter().filter(|&&c| c > 0 && c <= prerequisites).count();
     let second_pass = reports.iter().filter(|&&c| c > prerequisites).count();
     assert!(first_pass > 2 && second_pass > 2, "batches a pass {first_pass} {second_pass}: {reports:?}");
 
-    let (graph, one_graph) = (snapshot(&default), snapshot(&one));
+    let (graph, one_graph) = (snapshot(&batched), snapshot(&one));
     let differing: Vec<_> = graph.iter().zip(&one_graph).filter(|(a, b)| a != b).take(5).collect();
     assert!(graph.len() == one_graph.len() && differing.is_empty(), "first differing rows: {differing:?}");
-    assert_eq!(references_left(&default), references_left(&one));
-    assert_eq!(default.counts().unwrap(), one.counts().unwrap(), "references stored {stored}");
+    assert_eq!(references_left(&batched), references_left(&one));
+    assert_eq!(batched.counts().unwrap(), one.counts().unwrap(), "references stored {stored}");
 }
