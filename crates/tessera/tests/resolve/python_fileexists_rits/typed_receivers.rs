@@ -1,5 +1,6 @@
 //! FO-6e-1 handback:58-64 and S-172 rework:94-103, through real extraction/index/store.
 //! Its self-attribute case advances to FO-6e-2's Handler::execute answer at 0.85.
+//! #13499: an outside write drops the global type, but the fork's lone-method guess still binds at 0.7.
 
 use super::{assert_call, assert_method, assert_unresolved, calls_at, indexed, node};
 
@@ -29,7 +30,7 @@ fn rit_resolve_python_typed_receiver_annotation_on_def_line_ending_in_comma_targ
 }
 
 #[test]
-fn rit_resolve_python_typed_receiver_module_instance_loses_type_after_external_production_write() {
+fn rit_resolve_python_module_instance_uses_lone_method_guess_after_external_production_write() {
     let source = "class SceneService:\n    def delete(self, value):\n        pass\n_svc = SceneService()\ndef remove(value):\n    _svc.delete(value)\n";
     let (_repo, local) = indexed("py-global-service", &[("svc.py", source)]);
     assert_method(&local, "svc.py", 6, "svc.py", "SceneService::delete");
@@ -42,7 +43,19 @@ fn rit_resolve_python_typed_receiver_module_instance_loses_type_after_external_p
         ],
     );
     node(&written, "svc.py", "delete");
-    assert_unresolved(&written, "svc.py", 6, "_svc.delete");
+    // Fork 4fdda779 name-matcher.ts:25415–25444; probes.txt's rit_py_written_service.
+    assert_call(&written, "svc.py", 6, "svc.py", "SceneService::delete");
+    let calls = calls_at(&written, "svc.py", 6);
+    assert_eq!(calls[0].1.kind, ::shared::NodeKind::Method);
+    let metadata = calls[0].0.metadata.as_ref().unwrap();
+    assert_eq!(
+        metadata.get("confidence").and_then(|v| v.as_f64()),
+        Some(0.7)
+    );
+    assert_eq!(
+        metadata.get("resolvedBy").and_then(|v| v.as_str()),
+        Some("instance-method")
+    );
 }
 
 #[test]
