@@ -27,6 +27,8 @@ pub(crate) use resolver_pool::ResolverPool;
 use super::parallel_chunks::ChunkOut;
 
 #[cfg(test)]
+pub(crate) mod failing_pool_test_support;
+#[cfg(test)]
 mod chunk_runner_tests;
 #[cfg(test)]
 mod exit_guard_tests;
