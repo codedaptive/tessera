@@ -205,16 +205,16 @@ mod integration {
         assert_eq!(answer(&ctx, &r), Some(("Other::delete".into(), ResolvedBy::InstanceMethod, 0.9)));
     }
 
-    // Fork name-matcher.ts:695-712: a parameter shadows the module global.
+    // Fork name-matcher.ts:695-712,24653-24656,25314-25444: strategy 3 guesses after parameter shadowing.
     #[test]
     fn zit_python_global_shadowed_by_parameter() {
         let (ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef run(_svc):\n    _svc.delete(x)\n", 4, 5);
-        assert_eq!(answer(&ctx, &r), None);
+        assert_eq!(answer(&ctx, &r), Some(("SceneService::delete".into(), ResolvedBy::InstanceMethod, 0.7)));
     }
 
-    // Fork name-matcher.ts:1408: a candidate class without the member prevents an edge.
+    // Fork name-matcher.ts:1408,24653-24656,25314-25444: strategy 3 guesses when the candidate lacks the member.
     #[test]
-    fn zit_python_global_candidate_without_method_has_no_edge() {
+    fn zit_python_global_candidate_without_method_guesses() {
         let (mut ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef setup():\n    global _svc\n    _svc = Other()\ndef run():\n    _svc.delete(x)\nclass Other:\n    pass\n", 7, 8);
         let mut setup = node("setup", NodeKind::Function, "setup", "setup", "svc.py", Language::Python, 4);
         setup.end_line = 6;
@@ -222,12 +222,12 @@ mod integration {
         let mut other = node("Other", NodeKind::Class, "Other", "Other", "svc.py", Language::Python, 9);
         other.end_line = 10;
         ctx.add_node(other);
-        assert_eq!(answer(&ctx, &r), None);
+        assert_eq!(answer(&ctx, &r), Some(("SceneService::delete".into(), ResolvedBy::InstanceMethod, 0.7)));
     }
 
-    // Fork name-matcher.ts:1412-1413: properties cannot be a global receiver call target.
+    // Fork name-matcher.ts:1412-1413,24653-24656,25314-25444: strategy 3 guesses after the property is rejected.
     #[test]
-    fn zit_python_global_property_has_no_edge() {
+    fn zit_python_global_property_guesses() {
         let mut ctx = MemoryContext::default();
         ctx.add_file("svc.py", "class SceneService:\n    @property\n    def delete(self): pass\n_svc = SceneService()\ndef run():\n    _svc.delete(x)\n");
         let mut cls = node("SceneService", NodeKind::Class, "SceneService", "SceneService", "svc.py", Language::Python, 1);
@@ -241,7 +241,7 @@ mod integration {
         caller.end_line = 6;
         ctx.add_node(caller);
         let r = uref("caller", "_svc.delete", EdgeKind::Calls.into(), "svc.py", Language::Python, 6);
-        assert_eq!(answer(&ctx, &r), None);
+        assert_eq!(answer(&ctx, &r), Some(("SceneService::delete".into(), ResolvedBy::InstanceMethod, 0.7)));
     }
 
     fn outside_case() -> (MemoryContext, UnresolvedRef) {
@@ -345,13 +345,13 @@ mod integration {
         assert_eq!(answer(&ctx, &r), None);
     }
 
-    // Fork name-matcher.ts:4701-4708: a sibling conftest is out of reach.
+    // Fork name-matcher.ts:4701-4708,24653-24656,25314-25444: strategy 3 guesses beyond a sibling conftest.
     #[test]
-    fn zit_python_fixture_sibling_conftest_is_not_in_reach() {
+    fn zit_python_fixture_sibling_conftest_guesses() {
         let (mut ctx, r) = fixture_case("sibling/conftest.py", "CliRunner", "def test_x(runner):\n    runner.invoke(a)\n", 2);
         class(&mut ctx, "CliRunner", Language::Python);
         method(&mut ctx, "CliRunner", "invoke", Language::Python);
-        assert_eq!(answer(&ctx, &r), None);
+        assert_eq!(answer(&ctx, &r), Some(("CliRunner::invoke".into(), ResolvedBy::InstanceMethod, 0.7)));
     }
 
     // Fork name-matcher.ts:24588-24639: local receiver inference runs before fixture inference.
@@ -363,6 +363,184 @@ mod integration {
         class(&mut ctx, "Other", Language::Python);
         method(&mut ctx, "Other", "invoke", Language::Python);
         assert_eq!(answer(&ctx, &r), Some(("Other::invoke".into(), ResolvedBy::InstanceMethod, 0.9)));
+    }
+
+    fn guess_case(path: &str, source: &str, reference: &str, language: Language, start: u32, line: u32) -> (MemoryContext, UnresolvedRef) {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file(path, source);
+        let mut caller = node("caller", NodeKind::Function, "run", "run", path, language, start);
+        caller.end_line = line;
+        ctx.add_node(caller);
+        let r = uref("caller", reference, EdgeKind::Calls.into(), path, language, line);
+        (ctx, r)
+    }
+
+    fn guess_owner(ctx: &mut MemoryContext, path: &str, source: &str, owner: &str, name: &str, language: Language, start: u32, line: u32, end: u32) {
+        ctx.add_file(path, source);
+        let mut cls = node(owner, NodeKind::Class, owner, owner, path, language, start);
+        cls.end_line = end;
+        ctx.add_node(cls);
+        let id = format!("{owner}::{name}");
+        ctx.add_node(node(&id, NodeKind::Method, name, &id, path, language, line));
+    }
+
+    // Fork name-matcher.ts:25415-25444: a unique JS method is guessed across files.
+    #[test]
+    fn zit_guess_js_lone_cancel() {
+        let (mut ctx, r) = guess_case("app.js", "function render(make) {\n  const topoExpansion = make();\n  topoExpansion.cancel();\n}\n", "topoExpansion.cancel", Language::Javascript, 1, 3);
+        guess_owner(&mut ctx, "semantic-zoom.mjs", "export class SemanticExpansionController {\n  cancel() {}\n}\n", "SemanticExpansionController", "cancel", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), Some(("SemanticExpansionController::cancel".into(), ResolvedBy::InstanceMethod, 0.7)));
+    }
+
+    // Fork name-matcher.ts:25454-25538: receiver words choose among JS methods.
+    #[test]
+    fn zit_guess_js_scored_update() {
+        let (mut ctx, r) = guess_case("app.js", "function frame(make) {\n  const controls = make();\n  controls.update();\n}\n", "controls.update", Language::Javascript, 1, 3);
+        guess_owner(&mut ctx, "OrbitControls.js", "export class OrbitControls {\n  update() {}\n}\n", "OrbitControls", "update", Language::Javascript, 1, 2, 3);
+        guess_owner(&mut ctx, "mesh.js", "export class Mesh {\n  update() {}\n}\n", "Mesh", "update", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), Some(("OrbitControls::update".into(), ResolvedBy::InstanceMethod, 0.65)));
+    }
+
+    // Fork name-matcher.ts:25242-25292: the capitalized receiver names its class.
+    #[test]
+    fn zit_guess_js_capitalized_store() {
+        let (mut ctx, r) = guess_case("app.js", "function persist(store) {\n  store.save();\n}\n", "store.save", Language::Javascript, 1, 2);
+        guess_owner(&mut ctx, "store.js", "export class Store {\n  save() {}\n}\n", "Store", "save", Language::Javascript, 1, 2, 3);
+        guess_owner(&mut ctx, "disk.js", "export class Disk {\n  save() {}\n}\n", "Disk", "save", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), Some(("Store::save".into(), ResolvedBy::InstanceMethod, 0.8)));
+    }
+
+    // Fork name-matcher.ts:25415-25444: a comprehension's untyped receiver takes the lone method.
+    #[test]
+    fn zit_guess_python_lone_to_wire() {
+        let source = "class ArtifactRef:\n    def to_wire(self):\n        return {}\ndef encode_signal(sig):\n    return [a.to_wire() for a in sig.artifacts]\n";
+        let (mut ctx, r) = guess_case("job.py", source, "a.to_wire", Language::Python, 4, 5);
+        guess_owner(&mut ctx, "job.py", source, "ArtifactRef", "to_wire", Language::Python, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), Some(("ArtifactRef::to_wire".into(), ResolvedBy::InstanceMethod, 0.7)));
+    }
+
+    // Fork name-matcher.ts:25403-25407,25454-25538: a Python chain uses its final receiver word.
+    #[test]
+    fn zit_guess_python_chain_flush() {
+        let (mut ctx, r) = guess_case("app.py", "class App:\n    def stop(self):\n        self.session.flush_all()\n", "self.session.flush_all", Language::Python, 2, 3);
+        let source = "class SessionStore:\n    def flush_all(self):\n        pass\nclass CacheStore:\n    def flush_all(self):\n        pass\n";
+        guess_owner(&mut ctx, "store.py", source, "SessionStore", "flush_all", Language::Python, 1, 2, 3);
+        guess_owner(&mut ctx, "store.py", source, "CacheStore", "flush_all", Language::Python, 4, 5, 6);
+        assert_eq!(answer(&ctx, &r), Some(("SessionStore::flush_all".into(), ResolvedBy::InstanceMethod, 0.65)));
+    }
+
+    fn sqlite_case() -> (MemoryContext, UnresolvedRef) {
+        let (mut ctx, r) = guess_case("bench.py", "import sqlite3\ndef b1(p):\n    conn = sqlite3.connect(p)\n    conn.execute('PRAGMA x')\n", "conn.execute", Language::Python, 2, 4);
+        guess_owner(&mut ctx, "handler.py", "class MootMemoryHandler:\n    def execute(self, cmd):\n        pass\n", "MootMemoryHandler", "execute", Language::Python, 1, 2, 3);
+        (ctx, r)
+    }
+
+    // Fork name-matcher.ts:25415-25444; R-5, S-7 item 3, S-165 (2), fork-bugs row 11 pin the fork's guess.
+    #[test]
+    fn zit_guess_python_sqlite_execute_fork_bug() {
+        let (ctx, r) = sqlite_case();
+        assert_eq!(super::super::receiver_type::infer_local_receiver_type("conn", &r, &ctx), None);
+        assert_eq!(answer(&ctx, &r), Some(("MootMemoryHandler::execute".into(), ResolvedBy::InstanceMethod, 0.7)));
+    }
+
+    // Fork name-matcher.ts:25415-25444; row 11's correct answer is reserved for after parity.
+    #[test]
+    #[ignore = "fork-bug row 11 (S-165 (2)): correct answer, fixed after parity"]
+    fn zit_guess_python_sqlite_execute_correct_answer() {
+        let (ctx, r) = sqlite_case();
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25183-25189: built-in JS methods are not guessed.
+    #[test]
+    fn zit_decline_js_push() {
+        let (mut ctx, r) = guess_case("app.js", "function add(list, x) {\n  list.push(x);\n}\n", "list.push", Language::Javascript, 1, 2);
+        guess_owner(&mut ctx, "stack.js", "export class Stack {\n  push(x) {}\n}\n", "Stack", "push", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25191-25199,25553-25557: namespace imports are not guessed.
+    #[test]
+    fn zit_decline_js_zod_namespace() {
+        let (mut ctx, r) = guess_case("app.js", "import * as z from 'zod';\nfunction s() {\n  z.string();\n}\n", "z.string", Language::Javascript, 2, 3);
+        ctx.add_file("package.json", "{\"dependencies\":{\"zod\":\"*\"}}");
+        guess_owner(&mut ctx, "schema.js", "export class Schema {\n  string() {}\n}\n", "Schema", "string", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25341-25352,25623-25627: an imported receiver excludes the caller's file.
+    #[test]
+    fn zit_decline_js_import_binding() {
+        let source = "import CameraManager from './ExpoCameraManager';\nexport class CameraView {\n  static isAvailableAsync() {\n    return CameraManager.isAvailableAsync();\n  }\n}\n";
+        let (mut ctx, r) = guess_case("CameraView.js", source, "CameraManager.isAvailableAsync", Language::Javascript, 3, 4);
+        ctx.add_file("ExpoCameraManager.js", "export default {};\n");
+        guess_owner(&mut ctx, "CameraView.js", source, "CameraView", "isAvailableAsync", Language::Javascript, 2, 3, 6);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25415-25416,25569-25578: a local prototype assignment blocks the cross-file guess.
+    #[test]
+    fn zit_decline_js_prototype_member() {
+        let (mut ctx, r) = guess_case("bundle.js", "function Sha256() {}\nSha256.prototype.update = function (d) {};\nfunction hash(buffer, d) {\n  buffer.update(d);\n}\n", "buffer.update", Language::Javascript, 3, 4);
+        guess_owner(&mut ctx, "history.js", "export class History {\n  update(d) {}\n}\n", "History", "update", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25394-25399,25581-25609: React lifecycle methods are not guesses.
+    #[test]
+    fn zit_decline_js_react_render() {
+        let (mut ctx, r) = guess_case("main.js", "function boot(root, app) {\n  root.render(app);\n}\n", "root.render", Language::Javascript, 1, 2);
+        guess_owner(&mut ctx, "App.jsx", "import React from 'react';\nexport class App extends React.Component {\n  render() { return null; }\n}\n", "App", "render", Language::Jsx, 2, 3, 4);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25385-25392,25611-25615: Vue component methods are not external guesses.
+    #[test]
+    fn zit_decline_js_vue_method() {
+        let (mut ctx, r) = guess_case("app.js", "function go(form) {\n  form.handleLogin();\n}\n", "form.handleLogin", Language::Javascript, 1, 2);
+        ctx.add_file("index.vue", "<template><div/></template>\n<script>\nexport default {\n  methods: {\n    handleLogin() {}\n  }\n}\n</script>\n");
+        ctx.add_node(node("index::handleLogin", NodeKind::Method, "handleLogin", "index::handleLogin", "index.vue", Language::Javascript, 5));
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork index.ts:3764-3767: console calls are dropped before guessing.
+    #[test]
+    fn zit_decline_js_console_log() {
+        let (mut ctx, r) = guess_case("app.js", "function f() {\n  console.log(1);\n}\n", "console.log", Language::Javascript, 1, 2);
+        guess_owner(&mut ctx, "logger.js", "export class Logger {\n  log(m) {}\n}\n", "Logger", "log", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25211-25220: an undeclared external type prevents guessing.
+    #[test]
+    fn zit_decline_js_external_type() {
+        let (mut ctx, r) = guess_case("app.js", "function f() {\n  Foo.bar();\n}\n", "Foo.bar", Language::Javascript, 1, 2);
+        guess_owner(&mut ctx, "svc.js", "export class Svc {\n  bar() {}\n}\n", "Svc", "bar", Language::Javascript, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25422-25431: a Python standard method name needs owner evidence.
+    #[test]
+    fn zit_decline_python_setdefault() {
+        let (mut ctx, r) = guess_case("app.py", "def f(options, k, v):\n    options.setdefault(k, v)\n", "options.setdefault", Language::Python, 1, 2);
+        guess_owner(&mut ctx, "opts.py", "class Registry:\n    def setdefault(self, k, v):\n        pass\n", "Registry", "setdefault", Language::Python, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork name-matcher.ts:25403-25407,25454-25486: a Python chain cannot take an unrelated lone method.
+    #[test]
+    fn zit_decline_python_chain_lone() {
+        let (mut ctx, r) = guess_case("app.py", "class App:\n    def run(self):\n        self.a.b.go()\n", "self.a.b.go", Language::Python, 2, 3);
+        guess_owner(&mut ctx, "leaf.py", "class Leaf:\n    def go(self):\n        pass\n", "Leaf", "go", Language::Python, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
+    }
+
+    // Fork index.ts:1774-1777,3780-3818: built-in Python calls are dropped before guessing.
+    #[test]
+    fn zit_decline_python_append_dropped() {
+        let (mut ctx, r) = guess_case("app.py", "def f(items, x):\n    items.append(x)\n", "items.append", Language::Python, 1, 2);
+        guess_owner(&mut ctx, "log.py", "class Ledger:\n    def append(self, x):\n        pass\n", "Ledger", "append", Language::Python, 1, 2, 3);
+        assert_eq!(answer(&ctx, &r), None);
     }
 
     // Fork name-matcher.ts:24834,32270-32275: typed dispatch crosses language and self-target gates.
