@@ -8,10 +8,8 @@ mod express_routes;
 mod handler_arg;
 mod handler_call_names;
 mod handler_refs;
-mod line_at;
 mod reply_refs;
 mod scan;
-mod utf16_width;
 
 pub(super) use express_framework::ExpressFramework;
 
@@ -30,8 +28,4 @@ mod handler_call_names_tests;
 #[cfg(test)]
 mod handler_refs_tests;
 #[cfg(test)]
-mod line_at_tests;
-#[cfg(test)]
 mod reply_refs_tests;
-#[cfg(test)]
-mod utf16_width_tests;

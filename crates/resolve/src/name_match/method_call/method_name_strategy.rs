@@ -3,14 +3,18 @@
 use super::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
 use super::is_std_method_name::is_std_method_name;
 use super::is_unnamed_test_double::is_unnamed_test_double;
+use super::js_file_assigns_member::js_file_assigns_member;
 use super::method_name_candidates::method_name_candidates;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
+use crate::name_match::exact_name_filters::is_js_family;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 use ::shared::Node;
 
 fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
@@ -19,11 +23,11 @@ fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
     m
 }
 
-/// Strategy 3 of the fork's `matchMethodCall`, after the typed and class strategies had their chance: the one method
-/// of the name (`method_name_candidates`) when nothing narrowed or scoped the set, it is of the reference's language,
-/// no unnamed test double's, not a standard-library name (`sorted`, `map`) on a receiver that does not name its owner,
-/// and not the caller itself through another object: 0.7, instance-method, by name. Among several (or one left after
-/// the lexical scope ruled others out), the receiver-word score's pick (`receiver_word_guess`): 0.65. The fork's
+/// Strategy 3 of the fork's `matchMethodCall` (name-matcher.ts:25314-25542), after the typed and class strategies had
+/// their chance: the one method of the name (`method_name_candidates`) when nothing narrowed or scoped the set
+/// (`is_lone_guess`) and the receiver is no untyped Python attribute chain (`self.a.b.go`, a receiver with a `.`;
+/// :25407): 0.7, instance-method, by name. Among several, or one left after the lexical scope ruled others out or
+/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. The fork's
 /// untyped-receiver languages (Ruby, CFML, Objective-C, PHP), Lua library and C++ namespace rules come with those
 /// languages.
 pub(crate) fn method_name_strategy(
@@ -31,24 +35,41 @@ pub(crate) fn method_name_strategy(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    let (targets, narrowed, scoped_out) = method_name_candidates(method, r, ctx)?;
+    let (targets, narrowed, scoped_out) = method_name_candidates(receiver, method, r, ctx, imports)?;
+    let python_chain = r.language == Language::Python && receiver.contains('.');
     let own_receiver = matches!(receiver, "self" | "Self" | "this" | "base");
     let std_name = is_std_method_name(r.language, method) && !own_receiver;
     if let [only] = targets.as_slice() {
-        let lone = !narrowed
-            && !scoped_out
-            && only.language == r.language
-            && !is_unnamed_test_double(only, receiver, r, ctx)
-            && !(std_name && !receiver_names_owner(receiver_link(receiver), only));
-        if lone {
-            return (!is_foreign_receiver_self_loop(only, receiver, r))
-                .then(|| guess(r, only, 0.7));
+        if !narrowed && !scoped_out && !python_chain && is_lone_guess(only, receiver, method, std_name, r, ctx) {
+            return (!is_foreign_receiver_self_loop(only, receiver, r)).then(|| guess(r, only, 0.7));
         }
     }
-    let several = targets.len() > 1 || (targets.len() == 1 && scoped_out && !narrowed);
+    let several = targets.len() > 1 || (targets.len() == 1 && (scoped_out || python_chain) && !narrowed);
     if !several {
         return None;
     }
-    receiver_word_guess(targets, receiver, std_name, r, ctx).map(|best| guess(r, &best, 0.65))
+    receiver_word_guess(targets, receiver, std_name, python_chain, r, ctx).map(|best| guess(r, &best, 0.65))
+}
+
+/// Whether the one method of the name may be guessed (name-matcher.ts:25415-25435): it is of the reference's
+/// language; for the JS family, the calling file does not assign a function member of that name itself when the
+/// method is elsewhere (`js_file_assigns_member`: the bundle's own `Sha256.prototype.update`); it is no unnamed test
+/// double's; and it is not a standard-library name (`sorted`, `map`, `setdefault`) on a receiver that does not name
+/// its owner.
+fn is_lone_guess(
+    only: &Node,
+    receiver: &str,
+    method: &str,
+    std_name: bool,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+) -> bool {
+    only.language == r.language
+        && !(is_js_family(r.language)
+            && only.file_path != r.file_path
+            && js_file_assigns_member(&r.file_path, method, ctx))
+        && !is_unnamed_test_double(only, receiver, r, ctx)
+        && !(std_name && !receiver_names_owner(receiver_link(receiver), only))
 }

@@ -4,7 +4,7 @@ use crate::frameworks::test_support::target;
 use ::shared::NodeKind;
 
 #[test]
-fn regex_once_u1_request_boundary_unicode_and_multiline() {
+fn zut_regex_once_u1_request_boundary_unicode_and_multiline() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("App/Handlers.swift", "func show(req: RequestExtra) {}\nfunc show(\n req: Requesté) {}\n");
     let mut decoy = target("show", NodeKind::Method, "App/Handlers.swift");
@@ -18,7 +18,7 @@ fn regex_once_u1_request_boundary_unicode_and_multiline() {
 }
 
 #[test]
-fn request_overload_precedes_earlier_overloads_and_different_owners_are_ambiguous() {
+fn zut_request_overload_precedes_earlier_overloads_and_different_owners_are_ambiguous() {
     let mut ctx = MemoryContext::default();
     ctx.add_file(
         "App/Handlers.swift",

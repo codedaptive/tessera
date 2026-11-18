@@ -1,7 +1,9 @@
-//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Go, Rust, Swift
-//! and the Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and synthesizers share.
+//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Astro, Spring, Go,
+//! Rust, Swift and the Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and
+//! synthesizers share.
 
 pub mod applicable_frameworks;
+mod astro;
 pub mod extract_frameworks;
 mod express;
 mod extract_tail_ident;
@@ -18,6 +20,8 @@ mod framework_result;
 mod go;
 mod href;
 mod is_name_pick_eligible;
+mod is_truthy;
+mod line_at;
 mod package_deps;
 mod pick_by_name_and_kind;
 pub mod resolving_frameworks;
@@ -25,10 +29,12 @@ mod route_node;
 mod route_table;
 mod rust;
 mod source_site;
+mod spring;
 mod svelte;
 mod sveltekit_router;
 mod swift;
 mod swift_objc;
+mod utf16_width;
 pub use applicable_frameworks::applicable_frameworks;
 pub use extract_frameworks::extract_frameworks;
 pub(crate) use framework_attempt::FrameworkAttempt;
@@ -62,6 +68,10 @@ mod framework_result_tests;
 #[cfg(test)]
 mod is_name_pick_eligible_tests;
 #[cfg(test)]
+mod is_truthy_tests;
+#[cfg(test)]
+mod line_at_tests;
+#[cfg(test)]
 mod pick_by_name_and_kind_tests;
 #[cfg(test)]
 mod resolving_frameworks_tests;
@@ -71,3 +81,5 @@ mod route_node_tests;
 mod source_site_tests;
 #[cfg(test)]
 pub(crate) mod test_support;
+#[cfg(test)]
+mod utf16_width_tests;
