@@ -37,7 +37,7 @@ fn live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
         ..SearchMeta::default()
     };
 
-    retire_docs(&handles, &mut meta, "a.ts", &["moved", "unknown"]).unwrap();
+    retire_docs(handles.rows.as_ref(), &handles.delta, &mut meta, "a.ts", &["moved", "unknown"]).unwrap();
 
     assert_eq!((meta.documents, meta.total_tokens), (1, 4));
     assert_eq!(
@@ -58,6 +58,6 @@ fn nothing_live_retires_nothing() {
     let dir = TempDir::new("retire-docs-none");
     let handles = open_writer_handles(&dir.join("tessera-search.db")).unwrap();
     let mut meta = SearchMeta::default();
-    retire_docs(&handles, &mut meta, "a.ts", &[]).unwrap();
+    retire_docs(handles.rows.as_ref(), &handles.delta, &mut meta, "a.ts", &[]).unwrap();
     assert_eq!(meta, SearchMeta::default());
 }

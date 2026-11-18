@@ -55,7 +55,7 @@ mod integration {
         assert_eq!(new_receiver_class(&r, &ctx), Some("Map".into()));
     }
 
-    // Fork name-matcher.ts:31177-31178,31189,31200-31203: the empty last segment is refused by !cls (S-172).
+    // Fork name-matcher.ts:31177-31178,31189,31200-31203: the empty last segment is refused by !cls (R-5).
     #[test]
     fn zit_new_receiver_class_empty_last_segment() {
         let (ctx, r) = fixture("new a.().m();\n", "new a.().m");

@@ -1,9 +1,15 @@
 //! The writer half of the sidecar: `SearchWriter`, one file per method, and the helpers only it uses (opening its
-//! connections, retiring a file's document rows, writing a rebuild's document rows and live corpus totals). Postings
-//! go through the Kit's public store and shard APIs; Tessera's rows go through PersistenceKit's `RowStore`.
+//! connections, running one sidecar transaction, holding and replaying a batch's calls, checking the meta a batch
+//! began from, retiring a file's document rows, writing a rebuild's document rows and live corpus totals). Postings
+//! go through the Kit's public store and shard APIs; Tessera's rows go through PersistenceKit's `RowStore`, and its
+//! transactions through `Storage::transaction`.
 
+mod batch_op;
+mod check_begin_meta;
 mod open_writer_handles;
+mod replay_batch;
 mod retire_docs;
+mod run_in_transaction;
 mod search_writer;
 mod search_writer_abort;
 mod search_writer_begin;
@@ -19,12 +25,19 @@ mod search_writer_replace_file;
 mod search_writer_sink;
 mod search_writer_stamp;
 mod search_writer_stamped;
+mod transaction_failure;
 mod unique_nodes;
 mod write_base_tables;
 mod writer_handles;
 pub use search_writer::SearchWriter;
 #[cfg(test)]
+mod check_begin_meta_tests;
+#[cfg(test)]
+mod run_in_transaction_tests;
+#[cfg(test)]
 mod open_writer_handles_tests;
+#[cfg(test)]
+mod integration;
 #[cfg(test)]
 mod retire_docs_tests;
 #[cfg(test)]

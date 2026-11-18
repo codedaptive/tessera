@@ -14,8 +14,8 @@
 #                               search, callers, impact, files and status and for every checkpoint row); <tool> is a
 #                               neutral name (explore, node, search, callers, callees, impact, files, status, grep,
 #                               blast, orphans, suspects, checkpoint, and the CLI-only cli-explore, context,
-#                               affected, implementations and cycles: the fork's CLI commands of those names, with
-#                               cli-explore its `explore`; Tessera's CLI once served, skipped until then)
+#                               affected, implementations and cycles: the fork's and Tessera's CLI commands of
+#                               those names, with cli-explore their `explore`)
 #   mcp-query <dir> <tool> <args...> fork only: one neutral query mapped to MCP, or exit 4 without a fork call
 #   cli <dir> <args...>         the tool's own CLI, unmapped (for a step no neutral verb covers)
 #   call <dir> <name> <json>    one MCP tools/call (codegraph_explore, codegraph_status, ...) through `serve --mcp`
