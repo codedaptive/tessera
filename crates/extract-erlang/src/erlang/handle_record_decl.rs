@@ -3,6 +3,8 @@
 use super::{atom_text, collapsed_text};
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::NodeExtra;
+use ::extract_base::tree_sitter::WalkerOptions;
+use ::extract_base::tree_sitter::filtered_docstring;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
@@ -11,7 +13,7 @@ pub(crate) fn handle_record_decl(node: Node, ctx: &mut ExtractorContext) {
         return;
     };
     let extra = NodeExtra {
-        docstring: ::kernel::docstring::preceding_docstring(node, ctx.source),
+        docstring: filtered_docstring(node, &ctx.walk_source(), &WalkerOptions::default()),
         signature: Some(collapsed_text(ctx.walk_source().node_text(node), 300)),
         ..NodeExtra::default()
     };

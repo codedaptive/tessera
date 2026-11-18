@@ -3,6 +3,8 @@
 use super::{atom_text, collapsed_text, named_arg_count, preceding_spec, ErlangState};
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::NodeExtra;
+use ::extract_base::tree_sitter::WalkerOptions;
+use ::extract_base::tree_sitter::filtered_docstring;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::cell::RefCell;
@@ -60,7 +62,11 @@ pub(crate) fn handle_fun_decl(
                 || facts.exports.contains(&name)
         };
         let extra = NodeExtra {
-            docstring: ::kernel::docstring::preceding_docstring(spec.unwrap_or(node), ctx.source),
+            docstring: filtered_docstring(
+                spec.unwrap_or(node),
+                &ctx.walk_source(),
+                &WalkerOptions::default(),
+            ),
             signature,
             is_exported: Some(exported),
             ..NodeExtra::default()

@@ -1,11 +1,12 @@
-//! Independent comment filters from f2b04c92 tree-sitter-helpers.ts:170-260.
-//! The kernel exposes the default and all-Go scans, but not independent flag selection.
+//! The preceding-comment docstring with independent comment filters, from f2b04c92 tree-sitter-helpers.ts:170-260.
+//! The kernel's scans slice the source with the tree's own offsets, which are UTF-16 on a walker tree (S-115), so
+//! the walker reads comment positions through the layer here instead.
 
 use super::WalkerOptions;
 use ::tree_sitter::Node;
 use crate::tree_sitter::WalkSource;
 
-pub(crate) fn filtered_docstring(
+pub fn filtered_docstring(
     mut anchor: Node,
     source: &WalkSource<'_>,
     options: &WalkerOptions,

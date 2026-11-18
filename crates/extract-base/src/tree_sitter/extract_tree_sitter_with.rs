@@ -1,5 +1,6 @@
-//! Native lifecycle for the grammar-driven walker, stopped by a cancel token. The parser and tree release their
-//! allocations on return.
+//! Native lifecycle for the grammar-driven walker, stopped by a cancel token. The walker parses UTF-16, as the
+//! fork's web-tree-sitter does (S-115), and reads every node position through the layer built for that encoding.
+//! The parser and tree release their allocations on return.
 
 use super::{
     parser_error_result, CppBraceState, ExtractorContext, LanguageExtractor, OffsetMap, ParseEncoding, PositionLayer,
@@ -18,7 +19,8 @@ use std::time::Instant;
 
 /// Extracts `source` with the walker, or `Err(KernelError::Cancelled)` once `cancel` is set: it is checked after
 /// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. A token
-/// that is never set gives the same result as `extract_tree_sitter`.
+/// that is never set gives the same result as `extract_tree_sitter`. The source is parsed as UTF-16 code units, the
+/// fork's input (S-115), so node positions are code-unit offsets that the walker reads through `ctx.layer`.
 pub fn extract_tree_sitter_with(
     path: &str,
     source: &str,
@@ -34,11 +36,12 @@ pub fn extract_tree_sitter_with(
     if parser.set_language(&extractor.grammar()).is_err() {
         return Ok(parser_error_result(path, extractor.language(), start));
     }
-    let bytes = parsed.as_bytes();
+    let units = parsed.encode_utf16().collect::<Vec<u16>>();
     let mut progress = |_: &ParseState| cancel.is_set();
-    let mut read = |offset: usize, _| if offset < bytes.len() { &bytes[offset..] } else { &[][..] };
+    // The binding hands the callback a code-unit offset (it halves the C byte offset).
+    let mut read = |offset: usize, _| units.get(offset..).unwrap_or(&[]);
     let options = ParseOptions::new().progress_callback(&mut progress);
-    let Some(tree) = parser.parse_with_options(&mut read, None, Some(options)) else {
+    let Some(tree) = parser.parse_utf16_le_with_options(&mut read, None, Some(options)) else {
         if cancel.is_set() {
             return Err(KernelError::Cancelled);
         }
@@ -48,7 +51,7 @@ pub fn extract_tree_sitter_with(
     let cpp_brace = (extractor.language() == Language::Cpp && has_error)
         .then(|| CppBraceState::scan(&parsed))
         .flatten();
-    let layer = PositionLayer::new(OffsetMap::new(&parsed, ParseEncoding::Utf8));
+    let layer = PositionLayer::new(OffsetMap::new(&parsed, ParseEncoding::Utf16));
     let mut ctx = ExtractorContext {
         file_path: path,
         source: &parsed,

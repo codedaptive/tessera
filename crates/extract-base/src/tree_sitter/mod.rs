@@ -54,7 +54,7 @@ mod value_declarations;
 mod walk_initializer;
 mod walk_source;
 mod walker_options;
-pub(crate) use filtered_docstring::filtered_docstring;
+pub use filtered_docstring::filtered_docstring;
 pub(crate) use initializer_signature::initializer_signature;
 pub(crate) use is_owned_object_kind::is_owned_object_kind;
 pub(crate) use owned_member::owned_member;
