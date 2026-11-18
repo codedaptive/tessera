@@ -1,15 +1,4 @@
-use super::toml_mcp_entry::{add_toml_mcp_entry, has_toml_codegraph_entry, remove_toml_mcp_entry};
-
-#[test]
-fn zut_detects_only_trimmed_codegraph_table_header() {
-    assert!(has_toml_codegraph_entry("  [mcp_servers.codegraph]  \ncommand = \"x\"\n"));
-    assert!(!has_toml_codegraph_entry("# [mcp_servers.codegraph]\n[mcp_servers.other]\n"));
-}
-
-#[test]
-fn zut_add_escapes_basic_string_and_separates_tables() {
-    assert_eq!(add_toml_mcp_entry("[other]\nx = 1\n", "a\"b\\c"), "[other]\nx = 1\n\n[mcp_servers.codegraph]\ncommand = \"a\\\"b\\\\c\"\nargs = [\"serve\", \"--mcp\"]\n");
-}
+use super::{add_toml_mcp_entry::add_toml_mcp_entry, remove_toml_mcp_entry::remove_toml_mcp_entry};
 
 #[test]
 fn zut_remove_round_trips_input_and_preserves_following_table() {

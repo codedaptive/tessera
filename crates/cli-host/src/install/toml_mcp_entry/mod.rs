@@ -1,0 +1,17 @@
+//! The `codegraph` MCP entry in Codex's `config.toml`: detect, add and remove it as exact text edits (rule 5), so
+//! every other line of the user's file stays byte for byte.
+
+mod add_toml_mcp_entry;
+mod command_line;
+mod has_toml_codegraph_entry;
+mod header;
+mod remove_toml_mcp_entry;
+pub use add_toml_mcp_entry::add_toml_mcp_entry;
+pub use has_toml_codegraph_entry::has_toml_codegraph_entry;
+pub use remove_toml_mcp_entry::remove_toml_mcp_entry;
+#[cfg(test)]
+mod add_toml_mcp_entry_tests;
+#[cfg(test)]
+mod has_toml_codegraph_entry_tests;
+#[cfg(test)]
+mod remove_toml_mcp_entry_tests;

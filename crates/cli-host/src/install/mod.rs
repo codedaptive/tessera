@@ -55,10 +55,6 @@ mod package_manager_prefix_tests;
 #[cfg(test)]
 mod find_short_name_owner_tests;
 #[cfg(test)]
-mod toml_mcp_entry_tests;
-#[cfg(test)]
-mod json_mcp_entry_tests;
-#[cfg(test)]
 mod detect_harnesses_tests;
 #[cfg(test)]
 mod pick_harnesses_tests;

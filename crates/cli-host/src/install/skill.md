@@ -1,9 +1,9 @@
 ---
-name: {program}
+name: tessera
 description: Code intelligence for the current repository through Tessera. Use it before reading or searching files to find a symbol's source, its callers and callees, what a change would affect, or the code relevant to a question, in one call.
 ---
 
-# {program}
+# Tessera
 
 Tessera keeps an index of a project's symbols and the calls, imports and references between them. Index a project once with `{program} init` in its root; the index then follows changes.
 
