@@ -14,7 +14,7 @@
 //! Solidity tests cover fork extraction cases and the extraction preconditions for resolution.
 //! COBOL tests cover program structure, copybooks, references, and source formats.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
-//! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens;
+//! Deferred kernel files exercise the Swift, Rust, C/C++ and C# walker fallback against fork goldens;
 //! the Swift `try await` case also has a live test against Tessera's own answer.
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 //! VB.NET tests exercise grammar-driven extraction and scanner-backed syntax.
@@ -28,6 +28,7 @@ mod cobol_support;
 mod defer_corpus;
 mod defer_fallback;
 mod defer_fallback_ccpp;
+mod defer_fallback_csharp;
 mod defer_fallback_rust;
 mod discovery_git_repos;
 mod discovery_scope;

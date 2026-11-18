@@ -1,8 +1,10 @@
-//! Nine framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,79,82,86-90).
+//! Eleven framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,68,76,79,82,86-90).
 
+use super::astro::AstroFramework;
 use super::express::ExpressFramework;
 use super::go::GoFramework;
 use super::rust::RustFramework;
+use super::spring::SpringFramework;
 use super::svelte::SvelteFramework;
 use super::sveltekit_router::SveltekitRouterFramework;
 use super::swift::SwiftuiFramework;
@@ -19,6 +21,8 @@ impl Default for FrameworkRegistry {
                 Arc::new(ExpressFramework),
                 Arc::new(SvelteFramework),
                 Arc::new(SveltekitRouterFramework::default()),
+                Arc::new(AstroFramework),
+                Arc::new(SpringFramework),
                 Arc::new(GoFramework),
                 Arc::new(RustFramework),
                 Arc::new(SwiftuiFramework),
