@@ -457,6 +457,10 @@ to both products, it brings its guards.
   the disk).
 - A re-export scan uses the BARREL file's own language, not the importer's (a Svelte or Vue importer must still read a
   `.ts` barrel).
+- A barrel that is not JS-family (`.vue`, `.svelte`, ...) is read in the language of the first importer that asks:
+  the re-export memo is keyed by the file alone, as the fork's is (index.ts:1260-1277 at 4fdda779); a fork bug kept
+  for parity (R-5, S-7 item 3), its correct answer ignored in
+  `zut_correct_a_non_script_barrel_is_read_in_each_importers_language`.
 - `JsImportResolver` and `ProjectConfig` hold per-run caches; one instance serves one context; build a new one when
   files change.
 - Source files are one objective at roughly 150 lines of code (the charter as R-10 measures it), one public symbol each, a type's methods one per file; a source
