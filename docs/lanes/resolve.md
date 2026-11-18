@@ -62,9 +62,11 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
   `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) and
-  `resolve_store_references_parallel` are the one writer: per batch they write the resolved edges (and the Swift
-  type-member edges), delete the resolved reference rows and park the failures in the store, on the caller's thread
-  and in batch order, through `persist_resolved`.
+  `resolve_store_references_parallel` are the one writer: per batch, in one store transaction
+  (`Store::persist_resolve_batch`), they write the resolved edges (and the Swift type-member edges), delete the
+  resolved reference rows and park the failures, all or none, on the caller's thread and in batch order, through
+  `persist_resolved`. The fork commits those steps separately and keeps what it wrote before a failure
+  (index.ts:3052-3058); a known difference on the failure path only (S-192).
 - Parallel: once its pool has started, `resolve_store_references_parallel` resolves each batch of 1,000 or more
   references (resolver-pool.ts:47) on read-only workers, `store_driver::resolver_pool::ResolverPool` (crate-internal;
   fork `resolver-pool.ts`/`resolver-worker.ts`): `ParallelResolve.workers` threads, 4 by default, or as many as asked
@@ -517,6 +519,10 @@ to both products, it brings its guards.
   the disk).
 - A re-export scan uses the BARREL file's own language, not the importer's (a Svelte or Vue importer must still read a
   `.ts` barrel).
+- A barrel that is neither JS-family nor `.ets` (`.vue`, `.svelte`, ...; an `.ets` barrel is read as TypeScript) is read in the language of the first importer that asks:
+  the re-export memo is keyed by the file alone, as the fork's is (index.ts:1260-1277 at 4fdda779); a fork bug kept
+  for parity (R-5, S-7 item 3), its correct answer ignored in
+  `zut_correct_a_non_script_barrel_is_read_in_each_importers_language`.
 - `JsImportResolver` and `ProjectConfig` hold per-run caches; one instance serves one context; build a new one when
   files change.
 - Source files are one objective at roughly 150 lines of code (the charter as R-10 measures it), one public symbol each, a type's methods one per file; a source

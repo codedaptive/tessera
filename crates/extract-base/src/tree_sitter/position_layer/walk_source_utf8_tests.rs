@@ -2,7 +2,7 @@ use super::WalkSource;
 use ::tree_sitter::Parser;
 
 #[test]
-fn utf8_constructor_uses_identity_for_a_utf8_tree() {
+fn zut_utf8_constructor_uses_identity_for_a_utf8_tree() {
     let text = "fn café() {}";
     let mut parser = Parser::new();
     parser.set_language(&tree_sitter_rust::LANGUAGE.into()).unwrap();

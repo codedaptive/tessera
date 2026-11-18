@@ -11,7 +11,7 @@ use crate::support::{temp_tree, write};
 const CALLS_PER_FILE: usize = 200;
 const FILES: usize = 760;
 
-fn fixture(root: &Path, files: usize) {
+pub(super) fn fixture(root: &Path, files: usize) {
     for i in 0..files {
         let target = (i + 1) % files;
         let calls = format!("  target{target}();\n").repeat(CALLS_PER_FILE);
@@ -35,7 +35,7 @@ fn options(parallel: bool) -> IndexOptions<'static> {
     }
 }
 
-fn build(root: &Path, db: &Path, parallel: bool) -> (Store, usize, usize, usize, Vec<usize>) {
+pub(super) fn build(root: &Path, db: &Path, parallel: bool) -> (Store, usize, usize, usize, Vec<usize>) {
     let store = Store::open_writer(db).unwrap();
     let mut reports = Vec::new();
     let mut progress = |p: &IndexProgress| {
