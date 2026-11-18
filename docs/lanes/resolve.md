@@ -16,9 +16,11 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
-A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) returns nothing
-before the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`): the fork binds it through its typed `matchDartChainLink`,
-which is not ported (FO-9c; FO-9d ports it).
+A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) is answered before
+the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`) by `match_dart_chain_link` (fork
+`matchDartChainLink`, name-matcher.ts:5382-5406, called at index.ts:1719). It links the member its typed receiver
+reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherwise), or nothing, never a member found
+by name alone. The answer then passes the gates below (FO-9d).
 
 Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
 `#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
@@ -289,7 +291,7 @@ to both products, it brings its guards.
   - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
-- `driver/` fork `index.ts` core: the Dart chain-link return (nothing, before everything below; FO-9c), the
+- `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
   pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
@@ -497,8 +499,8 @@ the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `
 are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`; resolve-objc-typed-receivers), its
 member-type filter and ranking (name-matcher.ts:2738-2759, 14584, 14693; resolve-objc-member-type-filter) and
 `matchDottedCallChain`'s
-Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain reader `matchDartChainLink`
-(name-matcher.ts:5382-6352) and `isDartLocallyBound` (dart-local-scope.ts:85-88) are not ported (FO-9d); the Swift and Objective-C site readers keep no per-context memo
+Objective-C, Go, Dart and Pascal branches are not ported; the fork's second caller of `matchDartChainLink`, for Dart
+factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift and Objective-C site readers keep no per-context memo
 (the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
 receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Tessera, with the

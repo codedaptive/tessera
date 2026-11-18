@@ -3,12 +3,14 @@
 mod handle_orphans;
 mod orphans_args;
 mod orphans_definition;
+mod orphans_text;
 mod orphans_tool;
 mod orphans_tool_call;
 mod read_orphans_args;
 pub use handle_orphans::handle_orphans;
 pub use orphans_args::OrphansArgs;
 pub use orphans_definition::orphans_definition;
+pub use orphans_text::orphans_text;
 pub use orphans_tool::OrphansTool;
 pub use read_orphans_args::read_orphans_args;
 #[cfg(test)]

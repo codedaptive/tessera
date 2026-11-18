@@ -22,7 +22,7 @@ pub struct IndexResult {
     /// At most five unsupported extensions, by descending count then shared locale order; present with the
     /// nonzero discovery total and absent whenever `files_skipped_unsupported` is absent.
     pub top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>,
-    /// Files extracted and stored, oversize ones (stored under their stamp) included.
+    /// Files extracted and stored; an oversize file (stored under its stamp) counts here only in a file-level language.
     pub files_indexed: usize,
     /// Files stored without nodes because no extractor serves their language yet.
     pub files_unsupported: usize,

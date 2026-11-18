@@ -20,6 +20,7 @@ fn repeats_are_counted_as_duplicates() {
         edge("a", "b", EdgeKind::References, None),
     ];
     let mut report = BatchReport::default();
-    in_transaction(rows, || insert_edges(rows, &edges, &mut report), || {}).expect("insert");
+    let storage = store.storage();
+    in_transaction(storage.as_ref(), || insert_edges(rows, &edges, &mut report), || {}).expect("insert");
     assert_eq!((report.edges, report.duplicate_edges), (3, 2));
 }
