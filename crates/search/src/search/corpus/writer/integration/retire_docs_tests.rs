@@ -1,5 +1,5 @@
-use super::open_writer_handles::open_writer_handles;
-use super::retire_docs::retire_docs;
+use super::super::open_writer_handles::open_writer_handles;
+use super::super::retire_docs::retire_docs;
 use ::shared::test_support::TempDir;
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_hits;
@@ -12,7 +12,7 @@ fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i6
 }
 
 #[test]
-fn live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
+fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
     let dir = TempDir::new("retire-docs");
     let sidecar = dir.join("tessera-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
@@ -54,7 +54,7 @@ fn live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
 }
 
 #[test]
-fn nothing_live_retires_nothing() {
+fn zit_nothing_live_retires_nothing() {
     let dir = TempDir::new("retire-docs-none");
     let handles = open_writer_handles(&dir.join("tessera-search.db")).unwrap();
     let mut meta = SearchMeta::default();
