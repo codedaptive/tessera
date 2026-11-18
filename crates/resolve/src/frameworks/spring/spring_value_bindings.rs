@@ -26,10 +26,11 @@ static CONFIGURATION_PROPERTIES: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// `spring-value:{file}:{line}:{key}`, signature `@Value("{key}")`, referencing `key`. A `@ConfigurationProperties`
 /// node is `spring-cp:{file}:{line}:{prefix}`, signature `@ConfigurationProperties("{prefix}")`, referencing
 /// `{prefix}:prefix`, the sentinel that tells `resolve_spring` to bind the whole subtree. Each node spans the whole
-/// match in UTF-16 units of `safe`, which differs from the original only where a comment holding non-ASCII text sat
-/// in the annotation's whitespace.
+/// match in UTF-16 units of `original`, the fork's width: blanking keeps byte offsets, so the match's range is the
+/// same in both texts, but a blanked non-ASCII comment character counts one space per byte in `safe`.
 pub(super) fn spring_value_bindings(
     file: &str,
+    original: &str,
     safe: &str,
     lang: Language,
     nodes: &mut Vec<Node>,
@@ -56,7 +57,7 @@ pub(super) fn spring_value_bindings(
                 id: format!("{id_kind}:{file}:{line}:{key}"),
                 name: key.to_string(),
                 qualified_name: format!("{file}::{annotation}:{key}"),
-                end_column: utf16_width(safe, whole.range()),
+                end_column: utf16_width(original, whole.range()),
                 signature: Some(format!("{annotation}(\"{key}\")")),
                 ..spring_node(file, line, lang, NodeKind::Constant)
             };

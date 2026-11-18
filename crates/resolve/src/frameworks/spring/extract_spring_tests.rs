@@ -151,4 +151,15 @@ mod integration {
         assert!(result.nodes.is_empty());
         assert!(result.references.is_empty());
     }
+
+    // Fork java.ts:458,473: the width is the match's JavaScript length, UTF-16 units of the source as written; a
+    // blanked `é` in a comment inside the annotation is one unit there, not one per byte.
+    #[test]
+    fn zit_value_binding_width_counts_a_commented_non_ascii_character_once() {
+        let result = extract_spring("A.java", "@Value( /* \u{e9} */ \"${a.b}\")\nString x;");
+        assert_eq!(
+            result.nodes.iter().map(|n| (n.id.as_str(), n.end_column)).collect::<Vec<_>>(),
+            [("spring-value:A.java:1:a.b", 25)]
+        );
+    }
 }

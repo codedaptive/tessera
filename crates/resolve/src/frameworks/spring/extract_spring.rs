@@ -37,6 +37,6 @@ pub(super) fn extract_spring(file: &str, content: &str) -> FrameworkExtractionRe
             .collect()
     });
     let mut result = spring_route_nodes(file, content, &safe, lang, &consts);
-    spring_value_bindings(file, &safe, lang, &mut result.nodes, &mut result.references);
+    spring_value_bindings(file, content, &safe, lang, &mut result.nodes, &mut result.references);
     result
 }
