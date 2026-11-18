@@ -81,7 +81,7 @@ fn assert_prints_version(dir: &TempDir, args: &[&str]) {
 
 /// Every spelling prints the package version and build commit.
 #[test]
-fn rit_every_version_spelling_prints_exactly_the_package_version() {
+fn rit_every_version_spelling_prints_the_package_version_and_commit() {
     let _slot = process_slot(false);
     let dir = TempDir::new();
     for spelling in ["version", "-v", "-version", "--version", "-V"] {

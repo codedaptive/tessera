@@ -93,7 +93,7 @@ fn usage() -> String {
          Places the binary in ~/.local/bin with its links, and wires it into the agent harnesses found.\n\n\
          Options:\n\
          \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, cursor (default: pick)\n\
-         \x20 --mode <mode>        skill, mcp or both (default: ask; both with -y)\n\
+         \x20 --mode <mode>        skill, mcp or both (default: ask; both with -y or no terminal)\n\
          \x20 --location <where>   global (home) or local (this project, for Claude); default global\n\
          \x20 --no-place           use the running binary where it is; do not copy it to ~/.local/bin\n\
          \x20 --short-name         link ts even when another program named ts is on PATH\n\
