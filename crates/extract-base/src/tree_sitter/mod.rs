@@ -187,4 +187,6 @@ mod visit_parameter_defaults_tests;
 #[cfg(test)]
 mod walk_initializer_tests;
 #[cfg(test)]
+mod walk_source_tests;
+#[cfg(test)]
 mod vbnet_test_support;

@@ -283,3 +283,6 @@ fn rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_ba
     assert_eq!(references_left(&batched), references_left(&one));
     assert_eq!(batched.counts().unwrap(), one.counts().unwrap(), "references stored {stored}");
 }
+
+#[path = "index_parallel_p3/mod.rs"]
+mod parallel_p3;

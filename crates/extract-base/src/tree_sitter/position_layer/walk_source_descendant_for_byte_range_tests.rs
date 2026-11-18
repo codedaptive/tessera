@@ -1,7 +1,7 @@
 use super::{utf16_parse_fixture::{parse_utf16, SOURCE}, WalkSource};
 
 #[test]
-fn descendant_uses_utf8_range_through_layer() {
+fn zut_descendant_uses_utf8_range_through_layer() {
     let (tree, layer) = parse_utf16();
     let root = tree.root_node();
     let source = WalkSource { text: SOURCE, layer: &layer };
