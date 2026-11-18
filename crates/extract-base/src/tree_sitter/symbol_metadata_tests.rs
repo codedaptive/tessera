@@ -2,16 +2,17 @@ use super::{test_support::*, MetadataHooks};
 use ::shared::NodeKind;
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct Metadata;
 impl MetadataHooks for Metadata {
-    fn signature(&self, _node: Node, _source: &str) -> Option<String> {
+    fn signature(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("fn signature()".into())
     }
     fn visibility(&self, _node: Node) -> Option<Visibility> {
         Some(Visibility::Public)
     }
-    fn is_exported(&self, _node: Node, _source: &str) -> Option<bool> {
+    fn is_exported(&self, _node: Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(true)
     }
     fn is_async(&self, _node: Node) -> Option<bool> {
@@ -23,16 +24,16 @@ impl MetadataHooks for Metadata {
     fn is_abstract(&self, _node: Node) -> bool {
         true
     }
-    fn return_type(&self, _node: Node, _source: &str) -> Option<String> {
+    fn return_type(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("Result".into())
     }
-    fn decorators(&self, _node: Node, _source: &str) -> Option<Vec<String>> {
+    fn decorators(&self, _node: Node, _source: &WalkSource<'_>) -> Option<Vec<String>> {
         Some(vec!["annotation".into()])
     }
     fn modifiers(&self, _node: Node) -> Vec<String> {
         vec!["modifier".into()]
     }
-    fn type_parameters(&self, _node: Node, _source: &str) -> Option<Vec<String>> {
+    fn type_parameters(&self, _node: Node, _source: &WalkSource<'_>) -> Option<Vec<String>> {
         Some(vec!["T".into()])
     }
 }
@@ -80,7 +81,7 @@ fn hooks_preserve_explicit_false_and_merge_modifiers_without_overwriting_decorat
 
 struct OverlappingModifiers;
 impl MetadataHooks for OverlappingModifiers {
-    fn decorators(&self, _node: Node, _source: &str) -> Option<Vec<String>> {
+    fn decorators(&self, _node: Node, _source: &WalkSource<'_>) -> Option<Vec<String>> {
         Some(vec!["same".into()])
     }
     fn modifiers(&self, _node: Node) -> Vec<String> {

@@ -1,7 +1,7 @@
 //! `is_collapsed_self_recursion`: whether a `this.<field>.m()` call is recursion through a field of the caller's own
 //! class (fork `name-matcher.ts:4429-4445`).
 
-use regex::Regex;
+use crate::cached_regex::cached_regex;
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -32,8 +32,8 @@ fn owner_class_body(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<(S
 /// else a construction `this.field = new T` (`:4441-4443`). JS `\w` and `\b` are ASCII, written as ASCII classes.
 fn declared_type(body: &str, field: &str) -> Option<String> {
     let f = regex::escape(field);
-    let annotated = Regex::new(&format!(r"(?m)(?:^|[\s(,])#?{f}\s*[?!]?\s*:\s*([A-Za-z_$][0-9A-Za-z_$]*)")).ok()?;
-    let constructed = Regex::new(&format!(r"(?:^|[^0-9A-Za-z_])this\.{f}\s*=\s*new\s+([A-Za-z_$][0-9A-Za-z_$]*)")).ok()?;
+    let annotated = cached_regex(&format!(r"(?m)(?:^|[\s(,])#?{f}\s*[?!]?\s*:\s*([A-Za-z_$][0-9A-Za-z_$]*)"))?;
+    let constructed = cached_regex(&format!(r"(?:^|[^0-9A-Za-z_])this\.{f}\s*=\s*new\s+([A-Za-z_$][0-9A-Za-z_$]*)"))?;
     annotated
         .captures(body)
         .or_else(|| constructed.captures(body))

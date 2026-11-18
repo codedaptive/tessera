@@ -6,11 +6,12 @@ use super::collect_c_type_names::collect_c_type_names;
 use super::inner_declarator::inner_declarator;
 use ::tree_sitter::Node;
 use std::collections::HashSet;
+use crate::tree_sitter::WalkSource;
 
 pub(super) fn collect_declarator_type_names<'t>(
     declarator: Node<'t>,
     own: &HashSet<String>,
-    source: &str,
+    source: &WalkSource<'_>,
     names: &mut Vec<CTypeName<'t>>,
 ) {
     stack_guard!();

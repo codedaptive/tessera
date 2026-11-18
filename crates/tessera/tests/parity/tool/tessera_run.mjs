@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Dispatch the Tessera adapter's verbs. A served query runs either one botlink MCP call or, for the `-j` and
-// checkpoint rows tessera_args.mjs routes to the CLI, one raw CLI call whose output and exit code pass through
+// Dispatch the Tessera adapter's verbs. A served query runs either one botlink MCP call or, for the `-j`,
+// checkpoint and CLI-only rows tessera_args.mjs routes to the CLI, one raw CLI call whose output and exit code pass through
 // unchanged, so text and failures stay visible to parity. index runs init, then polls status until ready.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

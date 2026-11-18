@@ -31,3 +31,15 @@ fn zut_initializer_continues_on_following_lines() {
     assert_eq!(href.path, "/a");
     assert_eq!(href.alternates.iter().map(|a| a.path.as_str()).collect::<Vec<_>>(), ["/b"]);
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_escaped_dollar_names_and_distinct_names_do_not_cross_talk() {
+        let lines = ["const hrefX = '/wrong'; const href$ = '/dollar'", "goto(href$)"];
+        assert_eq!(read_href_via_local(&lines, 2, 0, "goto", 1).unwrap().path, "/dollar");
+        let lines = ["const otherX = '/wrong'; const other = '/other'", "goto(other)"];
+        assert_eq!(read_href_via_local(&lines, 2, 0, "goto", 1).unwrap().path, "/other");
+    }
+}

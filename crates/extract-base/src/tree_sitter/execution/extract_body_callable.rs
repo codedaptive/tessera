@@ -20,13 +20,13 @@ impl ExtractorContext<'_> {
             return true;
         }
         let language = self.extractor.language();
-        let bound = react_hook_bound_name(node, self.source, language)
-            .or_else(|| curried_wrapper_bound_name(node, language));
+        let bound = react_hook_bound_name(node, &self.walk_source(), language)
+            .or_else(|| curried_wrapper_bound_name(node, &self.walk_source(), language));
         if let Some(binding) = bound {
             self.extract_callable(node, NodeKind::Function, Some(binding));
             return true;
         }
-        if declarator_bound_function(node, language) {
+        if declarator_bound_function(node, &self.walk_source(), language) {
             self.extract_callable(node, NodeKind::Function, None);
             return true;
         }

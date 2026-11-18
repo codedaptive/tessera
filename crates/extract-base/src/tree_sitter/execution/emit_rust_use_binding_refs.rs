@@ -3,6 +3,7 @@
 use super::super::ExtractorContext;
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl ExtractorContext<'_> {
     /// Each binding by its full path (`self::sub::Item`, not `Item`), so the resolver can resolve the module prefix
@@ -12,7 +13,7 @@ impl ExtractorContext<'_> {
         let mut paths = Vec::new();
         let mut cursor = node.walk();
         for child in node.named_children(&mut cursor) {
-            collect_use_paths(child, "", self.source, &mut paths);
+            collect_use_paths(child, "", &self.walk_source(), &mut paths);
         }
         for (path, at) in paths {
             let leaf = path.rsplit("::").next().unwrap_or("");
@@ -27,7 +28,7 @@ impl ExtractorContext<'_> {
 fn collect_use_paths<'tree>(
     node: Node<'tree>,
     prefix: &str,
-    source: &str,
+    source: &WalkSource<'_>,
     paths: &mut Vec<(String, Node<'tree>)>,
 ) {
     let join = |segment: &str| match prefix {
@@ -35,13 +36,13 @@ fn collect_use_paths<'tree>(
         _ => format!("{prefix}::{segment}"),
     };
     match node.kind() {
-        "identifier" => paths.push((join(&source[node.byte_range()]), node)),
-        "scoped_identifier" => paths.push((join(source[node.byte_range()].trim()), node)),
+        "identifier" => paths.push((join(source.node_text(node)), node)),
+        "scoped_identifier" => paths.push((join(source.node_text(node).trim()), node)),
         // `path::{ ... }`: the group's path prefixes each item.
         "scoped_use_list" => {
             let segment = node
                 .child_by_field_name("path")
-                .map_or("", |p| source[p.byte_range()].trim());
+                .map_or("", |p| source.node_text(p).trim());
             let group_prefix = if segment.is_empty() {
                 prefix.to_string()
             } else {

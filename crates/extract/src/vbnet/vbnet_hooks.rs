@@ -6,6 +6,7 @@ use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageH
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for VbnetExtractor {
     /// The vendored grammar has no true end-of-file token, so a last line without a newline ends every parse with a
@@ -23,20 +24,20 @@ impl LanguageHooks for VbnetExtractor {
     /// Every VB.NET call type is handled here, a call with no static callee name included.
     fn extract_call(&self, node: Node, ctx: &mut ExtractorContext) -> bool {
         if ctx.node_stack.last().is_some_and(|id| !id.is_empty()) {
-            if let Some(name) = vbnet_call_name(node, ctx.source) {
+            if let Some(name) = vbnet_call_name(node, &ctx.walk_source()) {
                 ctx.add_ref(name, EdgeKind::Calls, node);
             }
         }
         true
     }
-    fn extract_import(&self, node: Node, statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         match vbnet_import(node, statement_source) {
             Some(info) => ImportHookOutcome::Handled(info),
             None => ImportHookOutcome::Declined,
         }
     }
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
-        node.child_by_field_name("name").map(|name| source[name.byte_range()].to_string())
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        node.child_by_field_name("name").map(|name| source.node_text(name).to_string())
     }
     /// Member and property statements are direct children of the declaration (the grammar has no body wrapper), and
     /// a Structure tags every member as its own `body` field, so a declaration is its own body.
@@ -47,7 +48,7 @@ impl LanguageHooks for VbnetExtractor {
         &self,
         node: Node<'tree>,
         parent: Option<Node<'tree>>,
-        source: &str,
+        source: &WalkSource<'_>,
     ) -> Option<(String, Node<'tree>)> {
         vbnet_member_read(node, parent, source)
     }

@@ -15,16 +15,16 @@ const MODULE_META_ARGS: [&str; 6] = ["source", "version", "count", "for_each", "
 /// `../` path: a registry or git source stays a visible boundary instead of a guessed edge. `module.M:var.<input>`
 /// (references, on the attribute) to the child's `variable "<input>"` for every other non-meta attribute.
 pub(crate) fn emit_module_wiring(module_name: &str, block: Node, body: Node, ctx: &mut ExtractorContext, from: &str) {
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let mut cursor = body.walk();
     for attr in body.named_children(&mut cursor).filter(|c| c.kind() == "attribute") {
         let Some(id) = named_child_of_kind(attr, "identifier") else {
             continue;
         };
-        let attr_name = &source[id.byte_range()];
+        let attr_name = source.node_text(id);
         if attr_name == "source" {
             let lit = named_child_of_kind(attr, "expression").and_then(find_string_lit);
-            let module_source = lit.map(|lit| string_lit_value(lit, source)).unwrap_or_default();
+            let module_source = lit.map(|lit| string_lit_value(lit, &source)).unwrap_or_default();
             if module_source.starts_with("./") || module_source.starts_with("../") {
                 push_ref(ctx, from, format!("module.{module_name}:file"), EdgeKind::Imports, block);
             }

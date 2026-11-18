@@ -9,6 +9,7 @@ use ::tree_sitter::Node;
 
 use ::shared::EdgeKind::Extends;
 use ::shared::EdgeKind::Implements;
+use crate::tree_sitter::WalkSource;
 
 fn find_text<'t>(node: Node<'t>, kind: &str, text: &str, source: &str) -> Option<Node<'t>> {
     if node.kind() == kind && &source[node.byte_range()] == text {
@@ -30,7 +31,7 @@ fn links_under(
     with_syntax(grammar, source, |root| {
         let child = find_text(root, kind, text, source).expect("the fixture writes the clause");
         let parent_kind = parent.or_else(|| child.parent().map(|p| p.kind())).unwrap_or_default();
-        let links = inheritance_links(parent_kind, child, source, language);
+        let links = inheritance_links(parent_kind, child, &WalkSource::utf8(source), language);
         answer = Some(links.into_iter().map(|(name, edge, at)| (name, edge, at.kind().to_string())).collect());
     });
     answer.expect("the fixture parsed")

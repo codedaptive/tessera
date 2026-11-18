@@ -9,13 +9,13 @@ impl ExtractorContext<'_> {
     /// Each `moduleName` of the clause is an import node whose signature is the whole clause, trimmed as JavaScript
     /// trims, and an imports reference from the current scope at the unit's name.
     pub(crate) fn extract_pascal_uses(&mut self, node: Node) {
-        let clause = self.source[node.byte_range()].trim_matches(is_js_whitespace);
+        let clause = self.walk_source().node_text(node).trim_matches(is_js_whitespace);
         let mut cursor = node.walk();
         for child in node.named_children(&mut cursor) {
             if child.kind() != "moduleName" {
                 continue;
             }
-            let unit = &self.source[child.byte_range()];
+            let unit = self.walk_source().node_text(child);
             let extra = NodeExtra { signature: Some(clause.to_string()), ..NodeExtra::default() };
             self.create_node(NodeKind::Import, unit, child, extra);
             self.add_ref(unit.to_string(), EdgeKind::Imports, child);

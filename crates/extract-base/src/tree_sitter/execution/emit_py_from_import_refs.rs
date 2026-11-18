@@ -10,11 +10,11 @@ impl ExtractorContext<'_> {
     pub(crate) fn emit_py_from_import_refs(&mut self, node: Node) {
         let module = node
             .child_by_field_name("module_name")
-            .map(|m| m.byte_range());
+            .map(|m| self.layer.byte_range(m));
         let mut cursor = node.walk();
         let names: Vec<Node> = node
             .named_children(&mut cursor)
-            .filter(|child| Some(child.byte_range()) != module)
+            .filter(|child| Some(self.layer.byte_range(*child)) != module)
             .filter_map(|child| match child.kind() {
                 "aliased_import" => child
                     .child_by_field_name("alias")
@@ -25,7 +25,7 @@ impl ExtractorContext<'_> {
             })
             .collect();
         for name in names {
-            let raw = &self.source[name.byte_range()];
+            let raw = self.walk_source().node_text(name);
             let local = raw.rsplit('.').next().unwrap_or(raw);
             if !local.is_empty() {
                 self.add_ref(local.to_string(), EdgeKind::Imports, name);

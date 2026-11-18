@@ -13,8 +13,8 @@ impl ExtractorContext<'_> {
         let ancestors = declared.named_children(&mut cursor).filter(|c| c.kind() == "typeref");
         for (i, ancestor) in ancestors.enumerate() {
             let kind = if i == 0 { EdgeKind::Extends } else { EdgeKind::Implements };
-            let (line, column) = self.position(ancestor.start_position().row, ancestor.start_byte());
-            let name = self.source[ancestor.byte_range()].to_string();
+            let (line, column) = self.position(self.layer.start_position(ancestor).row, self.layer.start_byte(ancestor));
+            let name = self.walk_source().node_text(ancestor).to_string();
             self.result.unresolved_references.push(bare_ref(class_id, name, kind, line, column));
         }
     }

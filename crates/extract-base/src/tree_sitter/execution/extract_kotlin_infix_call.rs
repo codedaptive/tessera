@@ -18,9 +18,9 @@ impl ExtractorContext<'_> {
         if function.kind() != "simple_identifier" || is_literal_receiver(lhs.kind()) {
             return;
         }
-        let name = &self.source[function.byte_range()];
+        let name = self.walk_source().node_text(function);
         let receiver = match lhs.kind() {
-            "simple_identifier" => &self.source[lhs.byte_range()],
+            "simple_identifier" => self.walk_source().node_text(lhs),
             _ => "",
         };
         let callee = match receiver {

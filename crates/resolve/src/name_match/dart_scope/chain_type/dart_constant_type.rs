@@ -1,10 +1,9 @@
 //! `dart_constant_type`: the type a Dart constant holds.
 
-use regex::bytes::Regex;
-
 use super::super::chain_text::{dart_code_of, dart_simple_type_name};
 use super::dart_initializer_type::dart_initializer_type;
 use super::dart_non_type_words::DART_NON_TYPE_WORDS;
+use crate::cached_bytes_regex::cached_bytes_regex;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -33,8 +32,7 @@ pub(crate) fn dart_constant_type(
         r"(?-u:\b)(?:const|final|var)\s+(?:([A-Za-z_$][0-9A-Za-z_$.]*)\s*(?:<(?-u:[^;=])*>)?\s*\??\s+)?{}\s*=",
         regex::escape(&constant.name)
     );
-    let head = Regex::new(&pattern)
-        .ok()?
+    let head = cached_bytes_regex(&pattern)?
         .captures_iter(window)
         .find(|c| c.get(0).is_some_and(|m| !matches!(window.get(m.end()), Some(b'=' | b'>'))))?;
     if let Some(written) = head.get(1).map(|m| String::from_utf8_lossy(m.as_bytes()).into_owned()) {

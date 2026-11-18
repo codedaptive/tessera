@@ -28,6 +28,26 @@ fn check(links: &[&str], qualified: &str, class_name: &str, end_line: u32, sourc
 }
 
 #[test]
+fn pin_regex_once_annotation_escapes_fields_and_crosses_lines() {
+    assert!(check(&["n$xt"], "Service::register", "Service", 4, "class Service {\nnAxt: Other; n$xt: Service;\nregister() {}\n}", true));
+    assert!(!check(&["n$xt"], "Service::register", "Service", 4, "class Service {\nnAxt: Service; n$xt: Other;\nregister() {}\n}", true));
+}
+
+#[test]
+fn pin_regex_once_annotation_patterns_follow_each_field() {
+    let body = "class Service {\nfirst: Service; second: Other;\nregister() {}\n}";
+    assert!(check(&["first"], "Service::register", "Service", 4, body, true));
+    assert!(!check(&["second"], "Service::register", "Service", 4, body, true));
+}
+
+#[test]
+fn pin_regex_once_construction_patterns_escape_and_follow_each_field() {
+    let body = "class Service {\nthis.nAxt = new Other(); this.n$xt = new Service(); this.other = new Other();\nregister() {}\n}";
+    assert!(check(&["n$xt"], "Service::register", "Service", 4, body, true));
+    assert!(!check(&["other"], "Service::register", "Service", 4, body, true));
+}
+
+#[test]
 fn zut_field_typed_as_owner() { assert!(check(&["next"], "Service::register", "Service", 4, "class Service {\n next: Service;\n register() {}\n}", true)); }
 #[test]
 fn zut_private_field_typed_as_owner() { assert!(check(&["#next"], "Service::register", "Service", 4, "class Service {\n #next: Service;\n register() {}\n}", true)); }

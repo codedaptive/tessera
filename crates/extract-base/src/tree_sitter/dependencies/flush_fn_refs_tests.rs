@@ -5,6 +5,7 @@ use super::test_support::Config;
 use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::ReferenceKind;
+use crate::tree_sitter::WalkSource;
 
 fn config(
     language: Language,
@@ -76,9 +77,9 @@ fn recovery_u3_fn_ref_c_body_initializer_table_is_gated_by_name() {
     // config has no such naming, so without this hook `run` is never a node.
     struct DeclaratorName;
     impl crate::tree_sitter::LanguageHooks for DeclaratorName {
-        fn resolve_name(&self, node: ::tree_sitter::Node, source: &str) -> Option<String> {
+        fn resolve_name(&self, node: ::tree_sitter::Node, source: &WalkSource<'_>) -> Option<String> {
             let declarator = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
-            (node.kind() == "function_definition").then(|| source[declarator.byte_range()].to_string())
+            (node.kind() == "function_definition").then(|| source.node_text(declarator).to_string())
         }
     }
     let source = "void run(void) { int (*table[])(void) = { callback }; }\n";
@@ -103,9 +104,9 @@ fn recovery_u3_fn_ref_cpp_body_argument_needs_an_explicit_address_of() {
     // config has no such naming, so without this hook neither `run` nor `callback` is a node.
     struct DeclaratorName;
     impl crate::tree_sitter::LanguageHooks for DeclaratorName {
-        fn resolve_name(&self, node: ::tree_sitter::Node, source: &str) -> Option<String> {
+        fn resolve_name(&self, node: ::tree_sitter::Node, source: &WalkSource<'_>) -> Option<String> {
             let declarator = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
-            (node.kind() == "function_definition").then(|| source[declarator.byte_range()].to_string())
+            (node.kind() == "function_definition").then(|| source.node_text(declarator).to_string())
         }
     }
     let source = "void run() { register_cb(callback); register_cb(&callback); }\nvoid callback() {}\n";

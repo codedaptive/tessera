@@ -4,6 +4,7 @@ use super::go_embedded_type_name::go_embedded_type_name;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The embedded name of each field of the struct in `source`, in field order.
 fn embedded(source: &str) -> Vec<Option<String>> {
@@ -14,7 +15,7 @@ fn embedded(source: &str) -> Vec<Option<String>> {
         let fields: Vec<Node> = list.named_children(&mut cursor).filter(|f| f.kind() == "field_declaration").collect();
         names = fields
             .into_iter()
-            .map(|f| go_embedded_type_name(f.child_by_field_name("type"), source).map(|n| source[n.byte_range()].to_string()))
+            .map(|f| go_embedded_type_name(f.child_by_field_name("type"), &WalkSource::utf8(source)).map(|n| source[n.byte_range()].to_string()))
             .collect();
     });
     names
@@ -38,5 +39,5 @@ fn predeclared_types_embed_nothing_but_error() {
 // Pinned (languages/go.ts:62-64): an absent type names nothing.
 #[test]
 fn absent_type_names_nothing() {
-    assert!(go_embedded_type_name(None, "").is_none());
+    assert!(go_embedded_type_name(None, &WalkSource::utf8("")).is_none());
 }

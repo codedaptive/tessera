@@ -20,7 +20,7 @@ impl ExtractorContext<'_> {
             .filter(|n| matches!(n.kind(), "identifier" | "variable_declarator"))
         {
             let name = if child.kind() == "identifier" {
-                self.source[child.byte_range()].to_string()
+                self.walk_source().node_text(child).to_string()
             } else {
                 extract_name(child, self)
             };
@@ -28,7 +28,7 @@ impl ExtractorContext<'_> {
                 continue;
             }
             let index = self.create_node(
-                if self.extractor.metadata().is_const_in(node, self.source) {
+                if self.extractor.metadata().is_const_in(node, &self.walk_source()) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable
@@ -40,7 +40,7 @@ impl ExtractorContext<'_> {
                     is_exported: Some(
                         self.extractor
                             .metadata()
-                            .is_exported(node, self.source)
+                            .is_exported(node, &self.walk_source())
                             .unwrap_or(false),
                     ),
                     qualified_name: owner.as_ref().map(|owner| format!("{owner}::{name}")),
@@ -49,7 +49,7 @@ impl ExtractorContext<'_> {
             );
             if node
                 .child_by_field_name("name")
-                .is_some_and(|n| n.start_byte() == child.start_byte())
+                .is_some_and(|n| self.layer.start_byte(n) == self.layer.start_byte(child))
             {
                 declared = index;
             }

@@ -7,6 +7,6 @@ use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn push_ref(ctx: &mut ExtractorContext, from: &str, name: String, kind: EdgeKind, syntax: Node) {
-    let (line, column) = ctx.position(syntax.start_position().row, syntax.start_byte());
+    let (line, column) = ctx.position(ctx.layer.start_position(syntax).row, ctx.layer.start_byte(syntax));
     ctx.result.unresolved_references.push(bare_ref(from, name, kind, line, column));
 }

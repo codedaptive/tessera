@@ -4,8 +4,9 @@
 
 use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(super) fn cpp_written_class_parts(node: Node, source: &str) -> Option<Vec<String>> {
+pub(super) fn cpp_written_class_parts(node: Node, source: &WalkSource<'_>) -> Option<Vec<String>> {
     if !matches!(node.kind(), "class_specifier" | "struct_specifier" | "union_specifier") {
         return None;
     }
@@ -17,7 +18,7 @@ pub(super) fn cpp_written_class_parts(node: Node, source: &str) -> Option<Vec<St
     if innermost?.kind() != "type_identifier" {
         return None;
     }
-    let parts: Vec<String> = strip_cpp_template_args(&source[written.byte_range()])
+    let parts: Vec<String> = strip_cpp_template_args(source.node_text(written))
         .split("::")
         .map(|p| p.trim().to_string())
         .filter(|p| !p.is_empty())

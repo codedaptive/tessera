@@ -2,6 +2,7 @@
 
 use ::resolve_base::driver::import_strategy::ImportStrategy;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use crate::frameworks::FrameworkRegistry;
 use crate::frameworks::FrameworkResolver;
 use crate::name_match::ExactNameMemo;
@@ -14,7 +15,8 @@ use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 /// The resolution driver: reads the graph, owns a framework registry and optionally uses an import strategy.
 /// `new` detects built-in frameworks; `with_frameworks` replaces that registry and redetects. Add imports with
-/// `with_imports`, then call `resolve_all` and `create_edges`.
+/// `with_imports`, then call `resolve_all` and `create_edges`. The name matcher keeps its own import resolver for the
+/// run (`type_imports`), with the project configuration it loads; `clear_caches` replaces it.
 pub struct ReferenceResolver<'a> {
     pub(super) ctx: &'a dyn ResolutionContext,
     pub(super) imports: Option<&'a dyn ImportStrategy>,
@@ -23,6 +25,9 @@ pub struct ReferenceResolver<'a> {
     pub(super) rust: RustMemo,
     pub(super) exact: ExactNameMemo,
     pub(super) go: GoMemo,
+    /// The name matcher's own import resolver for typed JS calls, kept for the run as the fork keeps its config on the
+    /// resolver (index.ts:461, :485).
+    pub(super) type_imports: JsImportResolver,
     pub(super) frameworks: FrameworkRegistry,
     pub(super) detected_frameworks: Vec<Arc<dyn FrameworkResolver>>,
     pub(super) frameworks_by_language: RefCell<HashMap<Language, Vec<Arc<dyn FrameworkResolver>>>>,

@@ -2,8 +2,9 @@
 
 use ::tree_sitter::Node;
 use std::collections::VecDeque;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn binding_names<'a>(node: Node, source: &'a str) -> Vec<&'a str> {
+pub(crate) fn binding_names<'a>(node: Node, source: WalkSource<'a>) -> Vec<&'a str> {
     let mut cursor = node.walk();
     let nodes: Vec<_> = match node.kind() {
         "variable_declarator" | "const_spec" | "var_spec" => {
@@ -60,7 +61,7 @@ pub(crate) fn binding_names<'a>(node: Node, source: &'a str) -> Vec<&'a str> {
     nodes
         .into_iter()
         .filter(|n| matches!(n.kind(), "identifier" | "simple_identifier"))
-        .map(|n| &source[n.byte_range()])
+        .map(|n| source.node_text(n))
         .collect()
 }
 

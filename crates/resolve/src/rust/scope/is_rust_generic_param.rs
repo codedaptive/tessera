@@ -1,8 +1,7 @@
 //! `is_rust_generic_param`: is a name a generic type parameter of the function or impl around a reference?
 
-use regex::Regex;
-
 use super::rust_impl_line_at::rust_impl_line_at;
+use crate::cached_regex::cached_regex;
 use crate::rust::rust_lines_of;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
@@ -30,5 +29,5 @@ pub(crate) fn is_rust_generic_param(name: &str, r: &UnresolvedRef, cx: RustCx) -
         r"<[^<>]*(?:<[^<>]*>[^<>]*)*\b{}\b\s*[:,>=]",
         regex::escape(name)
     );
-    Regex::new(&pattern).is_ok_and(|re| re.is_match(&text))
+    cached_regex(&pattern).is_some_and(|re| re.is_match(&text))
 }

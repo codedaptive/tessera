@@ -4,6 +4,7 @@ use super::{
     balanced::balanced, max_call_lines::MAX_CALL_LINES, nth_argument_text::nth_argument_text,
     parse_href_expression::parse_href_expression, strip_cast_tail::strip_cast_tail, HrefLiteral,
 };
+use crate::cached_regex::cached_regex;
 use regex::Regex;
 
 /// When the call's first argument is a bare identifier, the href of its nearest `const`/`let`/`var` initializer
@@ -24,8 +25,8 @@ pub(crate) fn read_href_via_local<S: AsRef<str>>(
     }
     let name = regex::escape(ident);
     // :492-493; the fork's `=(?!=)` lookahead is checked by `assignment_end`, and its ASCII `\w` is spelled out.
-    let decl = Regex::new(&format!(r"\b(?:const|let|var)\s+{name}\s*(?::[^=]*?)?=")).ok()?;
-    let reassign = Regex::new(&format!(r"(?:^|[^.0-9A-Za-z_$]){name}\s*=")).ok()?;
+    let decl = cached_regex(&format!(r"\b(?:const|let|var)\s+{name}\s*(?::[^=]*?)?="))?;
+    let reassign = cached_regex(&format!(r"(?:^|[^.0-9A-Za-z_$]){name}\s*="))?;
     let call = (line as usize).checked_sub(1)?;
     let from = (enclosing_start as usize).saturating_sub(1);
     for i in (from..call).rev() {

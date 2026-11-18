@@ -2,8 +2,9 @@
 //! when its body is in another file (c-cpp.ts `isCppConstructorDeclaration` at 4fdda779).
 
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(super) fn is_cpp_constructor_declaration(node: Node, source: &str) -> bool {
+pub(super) fn is_cpp_constructor_declaration(node: Node, source: &WalkSource<'_>) -> bool {
     if node.kind() != "declaration" || node.child_by_field_name("type").is_some() {
         return false;
     }
@@ -13,7 +14,7 @@ pub(super) fn is_cpp_constructor_declaration(node: Node, source: &str) -> bool {
     if !matches!(owner.kind(), "class_specifier" | "struct_specifier" | "union_specifier") {
         return false;
     }
-    let text = |n: Node| &source[n.byte_range()];
+    let text = |n: Node| source.node_text(n);
     let Some(declarator) = node.child_by_field_name("declarator").filter(|d| d.kind() == "function_declarator") else {
         return false;
     };

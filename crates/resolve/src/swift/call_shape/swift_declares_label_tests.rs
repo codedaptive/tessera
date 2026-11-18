@@ -5,6 +5,19 @@ use ::shared::Language;
 use ::shared::NodeKind;
 
 #[test]
+fn zut_regex_once_method_and_label_patterns_are_distinct_and_escaped() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("A.swift", "func makeX(custom: Int) {} func make(customX: Int) {}\nfunc aXb(label: Int) {}\nfunc a.b(\n customé: Int) {}\nfunc second(other: Int) {}\n");
+    let make = node("1", NodeKind::Method, "make", "make", "A.swift", Language::Swift, 1);
+    let dotted = node("2", NodeKind::Method, "a.b", "a.b", "A.swift", Language::Swift, 2);
+    let second = node("3", NodeKind::Method, "second", "second", "A.swift", Language::Swift, 5);
+    assert!(!swift_declares_label(&make, "custom", &ctx));
+    assert!(swift_declares_label(&dotted, "custom", &ctx));
+    assert!(!swift_declares_label(&dotted, "label", &ctx));
+    assert!(swift_declares_label(&second, "other", &ctx));
+}
+
+#[test]
 fn a_project_label_identifies_the_method_and_a_std_label_does_not() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("A.swift", "extension W {\n    func contains(jpeg marker: Int) -> Bool { false }\n    func index(of x: Int) {}\n}\n");

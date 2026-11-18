@@ -19,7 +19,7 @@ impl ExtractorContext<'_> {
         qualified_name: &dyn Fn(&ExtractorContext) -> String,
     ) {
         let locals = self.pascal_routine_locals(node, true);
-        let (start_line, column) = self.position(node.start_position().row, node.start_byte());
+        let (start_line, column) = self.position(self.layer.start_position(node).row, self.layer.start_byte(node));
         self.pascal.scopes.push(PascalScope { locals, class_qn: class_qn.clone(), routine: Some(routine), start_line });
         self.push_scope(routine_id);
         let mut block = None;
@@ -30,7 +30,7 @@ impl ExtractorContext<'_> {
             match child.kind() {
                 "declVars" | "declConsts" => self.declare_pascal_section(child),
                 "defProc" => {
-                    let outdented = broken && self.position(child.start_position().row, child.start_byte()).1 <= column;
+                    let outdented = broken && self.position(self.layer.start_position(child).row, self.layer.start_byte(child)).1 <= column;
                     if block.is_some() || outdented {
                         misplaced.push(child);
                     } else {

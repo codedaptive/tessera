@@ -8,6 +8,7 @@ use ::tree_sitter::Node;
 use regex::Regex;
 use std::collections::HashSet;
 use std::sync::LazyLock;
+use crate::tree_sitter::WalkSource;
 
 /// A type the program computes (`decltype(x)`, `auto`), which names no declaration.
 const COMPUTED_TYPE_SPECIFIERS: [&str; 2] = ["decltype", "placeholder_type_specifier"];
@@ -24,7 +25,7 @@ static C_STANDARD_TYPE_NAME: LazyLock<Regex> = LazyLock::new(|| {
 pub(super) fn collect_c_type_names<'t>(
     node: Node<'t>,
     own: &HashSet<String>,
-    source: &str,
+    source: &WalkSource<'_>,
     names: &mut Vec<CTypeName<'t>>,
 ) {
     stack_guard!();
@@ -32,7 +33,7 @@ pub(super) fn collect_c_type_names<'t>(
         return;
     }
     if matches!(node.kind(), "type_identifier" | "qualified_identifier" | "template_type") {
-        let name = strip_cpp_template_args(&source[node.byte_range()]).trim().to_string();
+        let name = strip_cpp_template_args(source.node_text(node)).trim().to_string();
         if !name.is_empty() && !own.contains(&name) && !C_STANDARD_TYPE_NAME.is_match(&name) {
             names.push(CTypeName { name, node });
         }
@@ -57,7 +58,7 @@ pub(super) fn collect_c_type_names<'t>(
 fn collect_template_arguments<'t>(
     node: Node<'t>,
     own: &HashSet<String>,
-    source: &str,
+    source: &WalkSource<'_>,
     names: &mut Vec<CTypeName<'t>>,
 ) {
     stack_guard!();

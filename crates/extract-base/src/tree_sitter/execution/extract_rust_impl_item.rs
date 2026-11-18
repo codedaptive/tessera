@@ -16,12 +16,12 @@ impl ExtractorContext<'_> {
             return;
         };
         let (line, column) =
-            self.position(trait_node.start_position().row, trait_node.start_byte());
+            self.position(self.layer.start_position(trait_node).row, self.layer.start_byte(trait_node));
         self.result
             .unresolved_references
             .push(crate::markup::bare_ref(
                 &type_id,
-                self.source[trait_node.byte_range()].to_string(),
+                self.walk_source().node_text(trait_node).to_string(),
                 EdgeKind::Implements,
                 line,
                 column,

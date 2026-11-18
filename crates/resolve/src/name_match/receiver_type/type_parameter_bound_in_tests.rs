@@ -33,6 +33,22 @@ fn a_named_bound_in_any_of_the_spellings() {
 }
 
 #[test]
+fn pin_regex_once_bounds_track_each_parameter_name() {
+    let mut ctx = MemoryContext::default();
+    let a = decl(&mut ctx, "pins.cs", "class A<TT: Wrong, T: First, U: Second, V> {");
+    assert_eq!(type_parameter_bound_in("T", &[a.clone()], &ctx), Some(Some("First".into())));
+    assert_eq!(type_parameter_bound_in("U", &[a.clone()], &ctx), Some(Some("Second".into())));
+    assert_eq!(type_parameter_bound_in("V", &[a], &ctx), Some(None));
+}
+
+#[test]
+fn pin_regex_once_where_uses_ascii_word_boundary() {
+    let mut ctx = MemoryContext::default();
+    let a = decl(&mut ctx, "pins.cs", "class A<T> éwhere T : Bound {");
+    assert_eq!(type_parameter_bound_in("T", &[a], &ctx), Some(Some("Bound".into())));
+}
+
+#[test]
 fn a_parameter_without_a_bound_and_a_name_that_is_none() {
     let mut ctx = MemoryContext::default();
     let a = decl(&mut ctx, "a.swift", "struct A<T: Proto, U> {");

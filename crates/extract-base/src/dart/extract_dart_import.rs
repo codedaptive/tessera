@@ -5,10 +5,11 @@ use super::dart_uri_text::dart_uri_text;
 use crate::is_js_whitespace;
 use crate::tree_sitter::{ImportHookOutcome, ImportInfo};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The URI of `part '…';`, `import '…';` or `export '…';`, with the directive's trimmed text as its signature.
 /// Declined when no URI is found (`part of` has a `part_of_directive`, not this node).
-pub(super) fn extract_dart_import(node: Node, source: &str) -> ImportHookOutcome {
+pub(super) fn extract_dart_import(node: Node, source: &WalkSource<'_>) -> ImportHookOutcome {
     let configurable_uri = |holder: Option<Node>| {
         holder.and_then(|h| dart_child(h, "configurable_uri")).map(|c| dart_uri_text(dart_child(c, "uri"), source))
     };
@@ -28,7 +29,7 @@ pub(super) fn extract_dart_import(node: Node, source: &str) -> ImportHookOutcome
     }
     ImportHookOutcome::Handled(ImportInfo {
         module_name,
-        signature: source[node.byte_range()].trim_matches(is_js_whitespace).to_string(),
+        signature: source.node_text(node).trim_matches(is_js_whitespace).to_string(),
         handled_refs: false,
     })
 }

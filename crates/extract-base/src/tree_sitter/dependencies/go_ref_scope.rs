@@ -3,8 +3,9 @@
 
 use super::go_local_binding;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn go_ref_scope(node: Node, name: &str, source: &str) -> Option<usize> {
+pub(crate) fn go_ref_scope(node: Node, name: &str, source: &WalkSource<'_>) -> Option<usize> {
     let mut scope = None;
     let mut literal = None;
     let mut unit = None;

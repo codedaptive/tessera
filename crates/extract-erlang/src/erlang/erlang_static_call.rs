@@ -20,12 +20,12 @@ pub(crate) fn erlang_static_call(node: Node, ctx: &mut ExtractorContext, state: 
     };
     let module_expr = module_wrapper.and_then(|n| n.child_by_field_name("module"));
     let module = match module_expr {
-        Some(module) if module.kind() == "atom" => Some(atom_text(module, ctx.source)),
+        Some(module) if module.kind() == "atom" => Some(atom_text(module, &ctx.walk_source())),
         Some(module) => {
             if module.kind() != "macro_call_expr"
                 || !module
                     .child_by_field_name("name")
-                    .is_some_and(|n| &ctx.source[n.byte_range()] == "MODULE")
+                    .is_some_and(|n| ctx.walk_source().node_text(n) == "MODULE")
             {
                 return;
             }
@@ -33,7 +33,7 @@ pub(crate) fn erlang_static_call(node: Node, ctx: &mut ExtractorContext, state: 
         }
         None => None,
     };
-    let bare = atom_text(callee, ctx.source);
+    let bare = atom_text(callee, &ctx.walk_source());
     let name = module
         .as_ref()
         .map_or_else(|| bare.clone(), |m| format!("{m}::{bare}"));

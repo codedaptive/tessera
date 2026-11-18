@@ -4,6 +4,7 @@ use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 use super::KotlinExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageHooks};
 use ::shared::NodeKind;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_pre_parse_blanks_the_fun_of_a_fun_interface() {
@@ -27,7 +28,7 @@ fn zut_package_is_the_dotted_identifier() {
     let source = "package com.example.foo\n";
     let tree = parse_kotlin(source);
     let header = nodes_of_kind(tree.root_node(), "package_header")[0];
-    assert_eq!(KotlinExtractor.extract_package(header, source).as_deref(), Some("com.example.foo"));
+    assert_eq!(KotlinExtractor.extract_package(header, &WalkSource::utf8(source)).as_deref(), Some("com.example.foo"));
 }
 
 #[test]
@@ -36,7 +37,7 @@ fn zut_body_and_receiver_hooks_read_the_declaration() {
     let tree = parse_kotlin(source);
     let function = nodes_of_kind(tree.root_node(), "function_declaration")[0];
     assert_eq!(KotlinExtractor.resolve_body(function, "function_body").map(|b| b.kind()), Some("function_body"));
-    assert_eq!(KotlinExtractor.receiver_type(function, source).as_deref(), Some("Foo"));
+    assert_eq!(KotlinExtractor.receiver_type(function, &WalkSource::utf8(source)).as_deref(), Some("Foo"));
 }
 
 /// Runs the whole walker, so it is an integration test.

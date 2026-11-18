@@ -4,6 +4,7 @@
 use super::{pascal_grammar, PascalExtractor};
 use ::extract_base::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn parse(source: &str) -> ::tree_sitter::Tree {
     let mut parser = ::tree_sitter::Parser::new();
@@ -33,14 +34,14 @@ const ROUTINES: &str = "unit U; interface procedure P(A: Integer); function F: T
 #[test]
 fn signature_is_args_alone_return_alone_or_both() {
     let tree = parse(ROUTINES);
-    let sigs: Vec<_> = all_routines(&tree).into_iter().map(|n| PascalExtractor.signature(n, ROUTINES)).collect();
+    let sigs: Vec<_> = all_routines(&tree).into_iter().map(|n| PascalExtractor.signature(n, &WalkSource::utf8(ROUTINES))).collect();
     assert_eq!(sigs, [Some("(A: Integer)".to_string()), Some(": TObj".to_string()), Some("(const X: string): System.TObject".to_string())]);
 }
 
 #[test]
 fn a_dotted_return_type_is_not_a_bare_name() {
     let tree = parse(ROUTINES);
-    let types: Vec<_> = all_routines(&tree).into_iter().map(|n| PascalExtractor.return_type(n, ROUTINES)).collect();
+    let types: Vec<_> = all_routines(&tree).into_iter().map(|n| PascalExtractor.return_type(n, &WalkSource::utf8(ROUTINES))).collect();
     assert_eq!(types, [None, Some("TObj".to_string()), None]);
 }
 
@@ -51,13 +52,13 @@ fn return_type_trims_javascript_whitespace_only() {
     let f = all_routines(&tree)[0];
     // U+FEFF is JavaScript whitespace, so `.trim()` drops it (3 UTF-8 bytes + `X` fill TObj's 4).
     let bom = source.replacen("TObj", "\u{feff}X", 1);
-    assert_eq!(PascalExtractor.return_type(f, &bom).as_deref(), Some("X"));
+    assert_eq!(PascalExtractor.return_type(f, &WalkSource::utf8(&bom)).as_deref(), Some("X"));
     // U+0085 is not JavaScript whitespace: it stays and fails the identifier test.
     let nel = source.replacen("TObj", "\u{85}TO", 1);
-    assert_eq!(PascalExtractor.return_type(f, &nel), None);
+    assert_eq!(PascalExtractor.return_type(f, &WalkSource::utf8(&nel)), None);
     // JavaScript's `\w` without the `u` flag is ASCII: a non-ASCII letter fails it.
     let accented = source.replacen("TObj", "T\u{e9}O", 1);
-    assert_eq!(PascalExtractor.return_type(f, &accented), None);
+    assert_eq!(PascalExtractor.return_type(f, &WalkSource::utf8(&accented)), None);
 }
 
 #[test]

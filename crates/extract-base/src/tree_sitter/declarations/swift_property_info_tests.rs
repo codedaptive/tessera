@@ -4,12 +4,13 @@
 use super::swift_property_info;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::WalkSource;
 
 fn info(kind: &str, source: &str) -> (Option<String>, bool, bool) {
     let mut info = None;
     with_syntax("swift", source, |root| {
         let node = find(root, kind).expect("property node");
-        let (name, is_let, is_computed) = swift_property_info(node, source);
+        let (name, is_let, is_computed) = swift_property_info(node, &WalkSource::utf8(source));
         info = Some((name.map(|n| source[n.byte_range()].to_string()), is_let, is_computed));
     });
     info.expect("info")

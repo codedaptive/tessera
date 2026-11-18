@@ -1,5 +1,6 @@
 // Fork 4fdda779: src/extraction/tree-sitter.ts:8451-8463.
 use super::rust_type_path::rust_type_path;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn frey_sibling_path_preserves_absolute_marker_and_unwraps_generics_and_references() {
@@ -10,6 +11,6 @@ fn frey_sibling_path_preserves_absolute_marker_and_unwraps_generics_and_referenc
         parser.set_language(&::kernel::langs::grammar_for("rust").unwrap()).unwrap();
         let tree = parser.parse(&source, None).unwrap();
         let item = tree.root_node().named_child(0).unwrap();
-        assert_eq!(rust_type_path(item.child_by_field_name("type"), &source), expected, "{written}");
+        assert_eq!(rust_type_path(item.child_by_field_name("type"), &WalkSource::utf8(&source)), expected, "{written}");
     }
 }

@@ -20,10 +20,10 @@ pub(crate) fn handle_app_resource(node: Node, ctx: &mut ExtractorContext) {
         if key.kind() != "atom" {
             continue;
         }
-        match (atom_text(key, ctx.source).as_str(), value.kind()) {
+        match (atom_text(key, &ctx.walk_source()).as_str(), value.kind()) {
             ("mod", "tuple") => {
                 if let Some(module) = value.named_child(0).filter(|n| n.kind() == "atom") {
-                    let name = atom_text(module, ctx.source);
+                    let name = atom_text(module, &ctx.walk_source());
                     if !name.is_empty() {
                         ctx.add_ref(name, EdgeKind::References, module);
                     }
@@ -35,7 +35,7 @@ pub(crate) fn handle_app_resource(node: Node, ctx: &mut ExtractorContext) {
                     .named_children(&mut cursor)
                     .filter(|n| n.kind() == "atom")
                 {
-                    let name = atom_text(app, ctx.source);
+                    let name = atom_text(app, &ctx.walk_source());
                     if !name.is_empty() {
                         ctx.add_ref(name, EdgeKind::Imports, app);
                     }

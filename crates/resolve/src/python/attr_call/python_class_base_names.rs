@@ -1,10 +1,10 @@
 //! The bases a Python class's own `class` line names.
 
-use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
 use super::python_lines;
+use crate::cached_regex::cached_regex;
 use super::text::PYTHON_DOTTED_NAME;
 
 /// The bases `cls`'s own `class` line names, as written (`Base`, `models.Model`) (fork `pythonClassBaseNames`,
@@ -19,8 +19,7 @@ pub(crate) fn python_class_base_names(cls: &Node, ctx: &dyn ResolutionContext) -
     let end = (cls.start_line as usize + 4).min(lines.len()).max(start);
     let header = lines[start..end].join(" ");
     let pattern = format!(r"(?-u:\b)class\s+{}\s*\(([^)]*)\)", ::regex::escape(&cls.name));
-    let bases = Regex::new(&pattern)
-        .ok()
+    let bases = cached_regex(&pattern)
         .and_then(|re| re.captures(&header).and_then(|c| c.get(1)).map(|m| m.as_str().to_string()))
         .unwrap_or_default();
     bases

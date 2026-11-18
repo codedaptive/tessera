@@ -2,6 +2,7 @@
 
 use super::{is_js_member_chain, peel_ts_js_receiver};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The name and where it starts, past the wrappers that keep it the same callee (`(fn)()`, `fn!()`, `(fn as F)()`,
 /// a tagged template's type arguments), or None when the callee names nothing: a call, a function, a subscript,
@@ -9,7 +10,7 @@ use ::tree_sitter::Node;
 /// starts, where scope checks read it.
 pub(crate) fn ts_js_callee_name<'tree>(
     func: Node<'tree>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Option<(String, Node<'tree>)> {
     let mut cur = peel_ts_js_receiver(func);
     while cur.kind() == "instantiation_expression" {
@@ -19,9 +20,9 @@ pub(crate) fn ts_js_callee_name<'tree>(
         cur = peel_ts_js_receiver(inner);
     }
     match cur.kind() {
-        "identifier" | "super" | "import" => Some((source[cur.byte_range()].to_string(), cur)),
+        "identifier" | "super" | "import" => Some((source.node_text(cur).to_string(), cur)),
         "member_expression" => {
-            let chain: String = source[cur.byte_range()].split_whitespace().collect();
+            let chain: String = source.node_text(cur).split_whitespace().collect();
             is_js_member_chain(&chain, 1).then_some((chain, cur))
         }
         _ => None,

@@ -4,8 +4,9 @@ use crate::is_js_whitespace;
 use ::tree_sitter::Node;
 use regex::Regex;
 use std::sync::LazyLock;
+use crate::tree_sitter::WalkSource;
 
-pub(super) fn extract_swift_return_type(node: Node, source: &str) -> Option<String> {
+pub(super) fn extract_swift_return_type(node: Node, source: &WalkSource<'_>) -> Option<String> {
     static GENERICS: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"<[^>]*>").unwrap_or_else(|err| panic!("invalid Swift generics regex: {err}"))
     });
@@ -33,7 +34,7 @@ pub(super) fn extract_swift_return_type(node: Node, source: &str) -> Option<Stri
         };
         if let Some(ty) = ty {
             // Drop generic arguments before choosing the last dotted member type.
-            let name = GENERICS.replace_all(source[ty.byte_range()].trim_matches(is_js_whitespace), "");
+            let name = GENERICS.replace_all(source.node_text(ty).trim_matches(is_js_whitespace), "");
             let last = name.rsplit('.').next()?.trim_matches(is_js_whitespace);
             return (last != "Void" && NAME.is_match(last)).then(|| last.to_string());
         }

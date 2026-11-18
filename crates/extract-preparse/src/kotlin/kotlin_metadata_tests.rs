@@ -4,6 +4,7 @@ use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 use super::KotlinExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_flags_visibility_and_types() {
@@ -11,13 +12,13 @@ fn zut_flags_visibility_and_types() {
     let tree = parse_kotlin(source);
     let functions = nodes_of_kind(tree.root_node(), "function_declaration");
     let k = KotlinExtractor;
-    assert_eq!(k.is_async_in(functions[0], source), Some(true));
-    assert_eq!(k.is_async_in(functions[1], source), Some(false));
-    assert_eq!(k.is_static_in(functions[0], source), Some(false));
-    assert_eq!(k.visibility_in(functions[0], source), Some(Visibility::Public));
-    assert_eq!(k.visibility_in(functions[1], source), Some(Visibility::Private));
-    assert_eq!(k.signature(functions[0], source).as_deref(), Some("(id: Int): User?"));
-    assert_eq!(k.return_type(functions[0], source).as_deref(), Some("User"));
+    assert_eq!(k.is_async_in(functions[0], &WalkSource::utf8(source)), Some(true));
+    assert_eq!(k.is_async_in(functions[1], &WalkSource::utf8(source)), Some(false));
+    assert_eq!(k.is_static_in(functions[0], &WalkSource::utf8(source)), Some(false));
+    assert_eq!(k.visibility_in(functions[0], &WalkSource::utf8(source)), Some(Visibility::Public));
+    assert_eq!(k.visibility_in(functions[1], &WalkSource::utf8(source)), Some(Visibility::Private));
+    assert_eq!(k.signature(functions[0], &WalkSource::utf8(source)).as_deref(), Some("(id: Int): User?"));
+    assert_eq!(k.return_type(functions[0], &WalkSource::utf8(source)).as_deref(), Some("User"));
 }
 
 #[test]

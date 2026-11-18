@@ -1,4 +1,4 @@
-//! Command-line terminal glyphs, duration formatting, index commands and server settings.
+//! Command-line terminal glyphs, duration formatting, program help, index commands and server settings.
 
 mod ansi_colors;
 mod ansi_colors_enabled;
@@ -13,8 +13,10 @@ mod clack_symbols;
 mod clack_symbols_for;
 mod colors;
 mod colors_paint;
+mod commander_help_item;
 mod effective_home;
 mod plain_colors;
+mod program_help;
 pub mod format_duration;
 mod glyphs;
 pub mod glyphs_for_terminal;
@@ -39,6 +41,7 @@ pub use clack_symbols_for::clack_symbols_for;
 pub use colors::Colors;
 pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
+pub use program_help::program_help;
 pub use format_duration::format_duration;
 pub use glyphs::Glyphs;
 pub use glyphs_for_terminal::glyphs_for_terminal;
@@ -56,11 +59,15 @@ mod ascii_glyphs_tests;
 #[cfg(test)]
 mod colors_paint_tests;
 #[cfg(test)]
+mod commander_help_item_tests;
+#[cfg(test)]
 mod colors_tests;
 #[cfg(test)]
 mod effective_home_tests;
 #[cfg(test)]
 mod plain_colors_tests;
+#[cfg(test)]
+mod program_help_tests;
 #[cfg(test)]
 mod format_duration_tests;
 #[cfg(test)]

@@ -2,6 +2,7 @@
 
 use super::kotlin_receiver_type::kotlin_receiver_type;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_the_type_before_the_dot_is_the_receiver() {
@@ -9,7 +10,7 @@ fn zut_the_type_before_the_dot_is_the_receiver() {
     let tree = parse_kotlin(source);
     let got: Vec<Option<String>> = nodes_of_kind(tree.root_node(), "function_declaration")
         .into_iter()
-        .map(|f| kotlin_receiver_type(f, source))
+        .map(|f| kotlin_receiver_type(f, &WalkSource::utf8(source)))
         .collect();
     assert_eq!(got, [Some("Foo".to_string()), Some("List".to_string()), None]);
 }

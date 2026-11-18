@@ -8,8 +8,9 @@ use std::sync::Arc;
 /// Entries one thread keeps before its cache is cleared.
 const BUDGET: usize = 512;
 
-/// The compiled `pattern`, from this thread's cache when it is there. Patterns built from a reference's or a
-/// receiver's name repeat across the references of one name, so compiling each once saves a compile per reference;
+/// The compiled `pattern`, from this thread's cache when it is there. Patterns built from a name (a reference's, a
+/// receiver's or a method's) repeat across the references of one name, and fixed patterns repeat on every call, so
+/// compiling each once saves a compile per reference or call;
 /// the 512-pattern per-thread budget bounds retention as more names are seen (a full cache is cleared, then filled
 /// again). `None` when `pattern` does not compile; an invalid pattern is not cached.
 pub(crate) fn cached_regex(pattern: &str) -> Option<Arc<Regex>> {

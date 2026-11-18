@@ -17,7 +17,7 @@ pub(crate) fn emit_module_list_imports(ctx: &mut ExtractorContext, name: &str, v
         if child.kind() != "path_expression" {
             continue;
         }
-        let entry = js_trimmed(&ctx.source[child.byte_range()]);
+        let entry = js_trimmed(ctx.walk_source().node_text(child));
         if is_static_project_path(&entry) {
             emit_file_import(ctx, &entry, child);
         }

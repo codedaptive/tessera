@@ -8,6 +8,7 @@ use super::text::{
     python_conditional_arms, python_expr_shape, PYTHON_AWAIT_PREFIX, PYTHON_IDENTIFIER, PYTHON_WHOLE_CALL,
 };
 use super::{python_annotation_evidence, PythonEvidence, PYTHON_RUNTIME_TYPES};
+use crate::cached_regex::cached_regex;
 
 /// Fork `^(?:S(?: S)*|-?\d[\w.]*|True|False|\[\]|\{\}|\(\))$` (name-matcher.ts:28016), `\w` and `\d` ASCII.
 static LITERAL: LazyLock<Option<Regex>> =
@@ -63,6 +64,6 @@ fn call_evidence(callee: &str, awaited: bool) -> Option<PythonEvidence> {
 /// name-matcher.ts:28025-28029).
 fn parameter_evidence(v: &str, signature: Option<&str>) -> Option<PythonEvidence> {
     let signature = signature.filter(|_| PYTHON_IDENTIFIER.as_ref().is_some_and(|re| re.is_match(v)))?;
-    let param = Regex::new(&format!(r"[(,]\s*\*{{0,2}}{}\s*:\s*([^,)=]+)", ::regex::escape(v))).ok()?;
+    let param = cached_regex(&format!(r"[(,]\s*\*{{0,2}}{}\s*:\s*([^,)=]+)", ::regex::escape(v)))?;
     python_annotation_evidence(param.captures(signature)?.get(1)?.as_str())
 }

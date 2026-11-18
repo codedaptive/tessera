@@ -2,6 +2,26 @@
 
 use super::push_rust_route::push_rust_route;
 use crate::frameworks::FrameworkExtractionResult;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// `web::resource("path")`: group 1 the path.
+static RESOURCES: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r#"web::resource\s*\(\s*"([^"]+)"\s*\)"#));
+
+/// `web::verb().to(handler)` in a resource chain: group 1 the verb, group 2 the handler path.
+static METHODS: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(r"web::(get|post|put|patch|delete|head)\s*\(\s*\)\s*\.to\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)")
+});
+
+/// A chain that opens with `.to(handler)`: group 1 the handler path.
+static DIRECT: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"^\s*\.to\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)"));
+
+/// `.route("path", web::verb().to(handler))`: group 1 the path, group 2 the verb, group 3 the handler path.
+static APP_ROUTES: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(r#"\.route\s*\(\s*"([^"]+)"\s*,\s*web::(get|post|put|patch|delete|head)\s*\(\s*\)\s*\.to\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)"#)
+});
 
 fn chain_end(safe: &str, after: usize) -> usize {
     let tail = &safe[after..];
@@ -27,9 +47,9 @@ fn chain_end(safe: &str, after: usize) -> usize {
 
 pub(super) fn rust_actix_routes(file: &str, original: &str, safe: &str) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
-    let Ok(resources) = regex::Regex::new(r#"web::resource\s*\(\s*"([^"]+)"\s*\)"#) else { return result; };
-    let Ok(methods) = regex::Regex::new(r"web::(get|post|put|patch|delete|head)\s*\(\s*\)\s*\.to\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)") else { return result; };
-    let Ok(direct) = regex::Regex::new(r"^\s*\.to\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)") else { return result; };
+    let Ok(resources) = RESOURCES.as_ref() else { return result; };
+    let Ok(methods) = METHODS.as_ref() else { return result; };
+    let Ok(direct) = DIRECT.as_ref() else { return result; };
     for resource in resources.captures_iter(safe) {
         let Some(matched) = resource.get(0) else { continue; };
         let after = matched.end();
@@ -54,7 +74,7 @@ pub(super) fn rust_actix_routes(file: &str, original: &str, safe: &str) -> Frame
             }
         }
     }
-    let Ok(app_routes) = regex::Regex::new(r#"\.route\s*\(\s*"([^"]+)"\s*,\s*web::(get|post|put|patch|delete|head)\s*\(\s*\)\s*\.to\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)"#) else { return result; };
+    let Ok(app_routes) = APP_ROUTES.as_ref() else { return result; };
     for route in app_routes.captures_iter(safe) {
         let (Some(matched), Some(handler)) = (route.get(0), route.get(3)) else { continue; };
         push_rust_route(&mut result, file, original, matched.start(), &route[2], &route[1], handler.range());

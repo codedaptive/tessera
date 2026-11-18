@@ -73,13 +73,16 @@ The useful seams are deliberately smaller than the list of implementation files:
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
   root. The CLI uses the crate-internal `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
   `writer.pid` and the identity check to the one selected database file (S-30).
-- `cli_host::{grep_command, blast_command, suspects_command}(args, cwd, glyphs, out, err) -> i32`: the CLI forms of
-  the grep, blast and suspects tools (`crates/cli-host/src/tool_forms/`). Blast and suspects answer through
-  `handle_blast` and `handle_suspects` on an `IndexedProject`; grep calls `grep_index` and the grep formatters,
-  since the CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Blast and suspects open the
-  nearest index at or above `--path` (default the working directory); blast drops a nested git repository its index
-  does not cover. Grep with `--path` opens that root only, with no upward walk; without it, the nearest index at or
-  above the working directory. Arguments are parsed commander-style; failures are one `✗` or `error:` line on
+- `cli_host::{grep_command, blast_command, suspects_command, orphans_command}(args, cwd, glyphs, out, err) -> i32`:
+  the CLI forms of the grep, blast, suspects and orphans tools (`crates/cli-host/src/tool_forms/`). Blast and
+  suspects answer through `handle_blast` and `handle_suspects` on an `IndexedProject`; orphans refuses a missing or
+  empty `--base` with tools' `base_required` line before any index is looked for, then answers through tools'
+  `orphans_text`, a failed store read as `✗ <message>`; grep calls `grep_index` and the grep formatters, since the
+  CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Blast, suspects and orphans open the
+  nearest index at or above `--path` (default the working directory); blast and orphans drop a nested git
+  repository its index does not cover (`open_tool_form_project`). Grep with `--path` opens that root only, with no
+  upward walk; without it, the nearest index at or above the working directory. Arguments are parsed
+  commander-style; failures are one `✗` or `error:` line on
   stderr and exit 1, except that a grep argument error also prints grep's two usage lines after it.
 
 ## Current serve wiring
@@ -131,6 +134,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 
 | Command | Current behavior |
 |---|---|
+| `tessera --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0, or 1 when stdout refuses the write; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
 | `tessera serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
 | `tessera serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
 | `tessera daemon` / `tessera daemons` | Reports the server; `--stop` requests a verified stop. |
@@ -389,7 +393,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
 | Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
-| CLI forms of grep, blast and suspects | `crates/cli-host/src/tool_forms/` |
+| CLI forms of grep, blast, suspects and orphans | `crates/cli-host/src/tool_forms/` |
 
 ## Known differences and open points
 

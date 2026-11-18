@@ -46,7 +46,7 @@ pub(super) fn open_writer_handles(sidecar: &Path) -> Result<WriterHandles, Strin
         .map_err(|err| format!("search sidecar: opening the delta tier: {err}"))?;
     Ok(WriterHandles {
         rows: storage.row_store(),
-        _storage: storage,
+        storage: Arc::new(storage),
         delta,
     })
 }

@@ -2,19 +2,20 @@
 
 use super::{rust_type_binding::RustTypeBinding, rust_use_binding::rust_use_binding};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 pub(super) fn rust_scope_binding<'tree>(
     mut scope: Option<Node<'tree>>,
     parts: &[String],
     exact: bool,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Option<(Node<'tree>, RustTypeBinding<'tree>)> {
     let name = parts.first()?;
     while let Some(current) = scope {
         let head = current.named_children(&mut current.walk()).find(|child| {
             let eligible = if parts.len() > 1 { child.kind() == "mod_item" }
                 else { matches!(child.kind(), "struct_item" | "union_item" | "enum_item") };
-            eligible && child.child_by_field_name("name").is_some_and(|node| &source[node.byte_range()] == name)
+            eligible && child.child_by_field_name("name").is_some_and(|node| source.node_text(node) == name)
         });
         if let Some(head) = head {
             return Some((current, RustTypeBinding::Declaration(head)));

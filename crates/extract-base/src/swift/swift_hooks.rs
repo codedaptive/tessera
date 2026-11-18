@@ -7,12 +7,13 @@ use crate::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInfo, Langua
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use crate::tree_sitter::WalkSource;
 
 impl LanguageHooks for SwiftExtractor {
     fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
         join_swift_composition_continuations(source)
     }
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "class_declaration" {
             return None;
         }
@@ -27,7 +28,7 @@ impl LanguageHooks for SwiftExtractor {
         if ids.len() <= 1 {
             return None;
         }
-        ids.last().map(|last| source[last.byte_range()].to_string())
+        ids.last().map(|last| source.node_text(*last).to_string())
     }
     fn classify_class(&self, node: Node) -> NodeKind {
         for child in node.children(&mut node.walk()) {
@@ -42,7 +43,7 @@ impl LanguageHooks for SwiftExtractor {
     fn extract_import(
         &self,
         node: Node,
-        source: &str,
+        source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         let identifier = node.named_children(&mut node.walk())
@@ -51,8 +52,8 @@ impl LanguageHooks for SwiftExtractor {
             return ImportHookOutcome::Declined;
         };
         ImportHookOutcome::Handled(ImportInfo {
-            module_name: source[identifier.byte_range()].to_string(),
-            signature: source[node.byte_range()].trim_matches(is_js_whitespace).to_string(),
+            module_name: source.node_text(identifier).to_string(),
+            signature: source.node_text(node).trim_matches(is_js_whitespace).to_string(),
             handled_refs: false,
         })
     }

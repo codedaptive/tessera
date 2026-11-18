@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/lua.ts: requireModule.
 use super::lua_require_module::lua_require_module;
 use super::parse_lua_tests::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn module_of(source: &str) -> Option<String> {
     let tree = parse(source);
-    lua_require_module(first_of_kind(tree.root_node(), "function_call"), source)
+    lua_require_module(first_of_kind(tree.root_node(), "function_call"), &WalkSource::utf8(source))
 }
 
 #[test]

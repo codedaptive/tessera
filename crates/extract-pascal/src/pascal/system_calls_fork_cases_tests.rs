@@ -38,7 +38,7 @@ case!(fork_cases_remaining_routine_local_caller, "line_400");
 // pascal-system-calls.test.ts:439
 case!(fork_cases_remaining_routine_type_aliases, "line_440");
 // pascal-system-calls.test.ts:485
-case!(#[ignore = "S-115 pending: needs the fork's UTF-16 error recovery"] fork_cases_remaining_lost_unit_header, "line_488");
+case!(fork_cases_remaining_lost_unit_header, "line_488");
 // pascal-system-calls.test.ts:485
 case!(fork_cases_remaining_lost_unit_header_caller, "line_511");
 // pascal-system-calls.test.ts:535
@@ -54,7 +54,7 @@ fn fork_cases_remaining_include_fragment() {
         include_str!("../../fixtures/fork_cases/system_calls/line_582.pas.fork.rows"));
 }
 // pascal-system-calls.test.ts:606
-case!(#[ignore = "S-115 pending: needs the fork's UTF-16 error recovery"] fork_cases_remaining_lost_class_member, "line_610");
+case!(fork_cases_remaining_lost_class_member, "line_610");
 // pascal-system-calls.test.ts:606
 case!(fork_cases_remaining_lost_class_member_caller, "line_636");
 // pascal-system-calls.test.ts:661

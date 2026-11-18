@@ -1,6 +1,6 @@
 //! `binds_name_itself`: does a function body bind a name of its own?
 
-use regex::Regex;
+use crate::cached_regex::cached_regex;
 
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
@@ -20,5 +20,5 @@ pub(crate) fn binds_name_itself(func: &Node, name: &str, ctx: &dyn ResolutionCon
     let pattern = format!(
         r"{b}(?:var|val|let|out\s+[{w}.<>?]+|foreach\s*\(\s*[{w}.<>?,\s]+?)\s+{r}{b}|{b}for\s*\([^;)]*\s{r}\s*:|{b}{r}\s*=>|[(,]\s*{r}\s*(?:,[^()]*)?\)\s*=>|{b}{r}\s*(?:,[^{{}}]*)?->"
     );
-    Regex::new(&pattern).is_ok_and(|re| re.is_match(&body))
+    cached_regex(&pattern).is_some_and(|re| re.is_match(&body))
 }

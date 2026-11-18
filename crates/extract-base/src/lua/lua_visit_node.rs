@@ -12,7 +12,7 @@ use ::tree_sitter::Node;
 /// the declaration itself is left to the walk (false).
 pub(crate) fn lua_visit_node(node: Node, ctx: &mut ExtractorContext) -> bool {
     match node.kind() {
-        "function_call" => match lua_require_module(node, ctx.source) {
+        "function_call" => match lua_require_module(node, &ctx.walk_source()) {
             Some(module) => {
                 emit_require(ctx, &module, node);
                 true
@@ -25,7 +25,7 @@ pub(crate) fn lua_visit_node(node: Node, ctx: &mut ExtractorContext) -> bool {
                 return false;
             };
             for call in values.named_children(&mut values.walk()).filter(|v| v.kind() == "function_call") {
-                if let Some(module) = lua_require_module(call, ctx.source) {
+                if let Some(module) = lua_require_module(call, &ctx.walk_source()) {
                     emit_require(ctx, &module, call);
                 }
             }
@@ -38,7 +38,7 @@ pub(crate) fn lua_visit_node(node: Node, ctx: &mut ExtractorContext) -> bool {
 /// An import named `module` at `call` (signature: its trimmed text, the first 100 UTF-16 units, as the fork's
 /// `.trim().slice(0, 100)`), and when it was created, an `imports` reference from the current scope at the call.
 fn emit_require(ctx: &mut ExtractorContext, module: &str, call: Node) {
-    let trimmed = ctx.source[call.byte_range()].trim_matches(is_js_whitespace);
+    let trimmed = ctx.walk_source().node_text(call).trim_matches(is_js_whitespace);
     let signature = utf16_prefix_lossy(trimmed, 100);
     let extra = NodeExtra { signature: Some(signature), ..NodeExtra::default() };
     if ctx.create_node(NodeKind::Import, module, call, extra).is_some() {

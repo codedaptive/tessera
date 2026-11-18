@@ -16,7 +16,7 @@ impl ExtractorContext<'_> {
         let Some(name) = header.child_by_field_name("name").filter(|name| name.kind() == "identifier") else {
             return;
         };
-        let name = &self.source[name.byte_range()];
+        let name = self.walk_source().node_text(name);
         let qualified_name = format!("{outer}::{name}");
         let extra = NodeExtra {
             qualified_name: Some(qualified_name.clone()),

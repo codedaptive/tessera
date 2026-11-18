@@ -4,11 +4,12 @@ use super::strip_vb_type_args;
 use crate::is_js_whitespace;
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `(name, kind, position)` for each type an `Inherits` (extends) or `Implements` (implements) statement names:
 /// generic arguments dropped and a dotted path reduced to its last segment (`API.Base.UserDataBase` is
 /// `UserDataBase`). Any other child names none.
-pub(crate) fn vbnet_supertype_links<'tree>(child: Node<'tree>, source: &str) -> Vec<(String, EdgeKind, Node<'tree>)> {
+pub(crate) fn vbnet_supertype_links<'tree>(child: Node<'tree>, source: &WalkSource<'_>) -> Vec<(String, EdgeKind, Node<'tree>)> {
     let kind = match child.kind() {
         "inherits_statement" => EdgeKind::Extends,
         "implements_statement" => EdgeKind::Implements,
@@ -19,7 +20,7 @@ pub(crate) fn vbnet_supertype_links<'tree>(child: Node<'tree>, source: &str) -> 
         .named_children(&mut cursor)
         .filter(|r| matches!(r.kind(), "simple_name" | "qualified_name" | "generic_name" | "global_qualified_name"))
         .filter_map(|r| {
-            let written = strip_vb_type_args(&source[r.byte_range()]);
+            let written = strip_vb_type_args(source.node_text(r));
             let last = written.rfind('.').map_or(written.as_str(), |at| &written[at + 1..]);
             let name = last.trim_matches(is_js_whitespace);
             (!name.is_empty()).then(|| (name.to_string(), kind, r))

@@ -26,7 +26,7 @@ impl ExtractorContext<'_> {
                 let Some(key) = member.child_by_field_name("name") else {
                     continue;
                 };
-                let key = &self.source[key.byte_range()];
+                let key = self.walk_source().node_text(key);
                 if key.is_empty() {
                     continue;
                 }
@@ -45,7 +45,7 @@ impl ExtractorContext<'_> {
                     member,
                     NodeExtra {
                         docstring: docstring_for(member, self),
-                        signature: Some(self.source[member.byte_range()].to_string()),
+                        signature: Some(self.walk_source().node_text(member).to_string()),
                         qualified_name: Some(format!("{name}::{key}")),
                         ..Default::default()
                     },

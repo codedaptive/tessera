@@ -4,6 +4,7 @@
 use super::swift_wrapped_operand;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "func f() {\n    let a = !store.contains(x)\n    let b = try! A().b()\n    \
                       let c = await g()\n    let d: R = .success(1)\n    foo.bar()\n}\n";
@@ -20,7 +21,7 @@ fn operand(kind: &str, text: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("swift", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the node");
-        answer = Some(swift_wrapped_operand(node, SOURCE).map(|n| SOURCE[n.byte_range()].to_string()));
+        answer = Some(swift_wrapped_operand(node, &WalkSource::utf8(SOURCE)).map(|n| SOURCE[n.byte_range()].to_string()));
     });
     answer.expect("the fixture parsed")
 }

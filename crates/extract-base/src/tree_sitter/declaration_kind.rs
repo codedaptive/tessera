@@ -23,7 +23,7 @@ pub(crate) fn declaration_kind(node: Node, ctx: &ExtractorContext) -> Option<Nod
         return Some(NodeKind::Class);
     }
     if e.method_types().contains(&kind) {
-        return e.hooks().classify_method_in(node, ctx.source);
+        return e.hooks().classify_method_in(node, &ctx.walk_source());
     }
     for (types, mapped) in [
         (

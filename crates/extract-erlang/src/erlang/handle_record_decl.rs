@@ -3,6 +3,8 @@
 use super::{atom_text, collapsed_text};
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::NodeExtra;
+use ::extract_base::tree_sitter::WalkerOptions;
+use ::extract_base::tree_sitter::filtered_docstring;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
@@ -11,11 +13,11 @@ pub(crate) fn handle_record_decl(node: Node, ctx: &mut ExtractorContext) {
         return;
     };
     let extra = NodeExtra {
-        docstring: ::kernel::docstring::preceding_docstring(node, ctx.source),
-        signature: Some(collapsed_text(&ctx.source[node.byte_range()], 300)),
+        docstring: filtered_docstring(node, &ctx.walk_source(), &WalkerOptions::default()),
+        signature: Some(collapsed_text(ctx.walk_source().node_text(node), 300)),
         ..NodeExtra::default()
     };
-    let Some(index) = ctx.create_node(NodeKind::Struct, &atom_text(name, ctx.source), node, extra)
+    let Some(index) = ctx.create_node(NodeKind::Struct, &atom_text(name, &ctx.walk_source()), node, extra)
     else {
         return;
     };
@@ -28,7 +30,7 @@ pub(crate) fn handle_record_decl(node: Node, ctx: &mut ExtractorContext) {
         if let Some(name) = field.child_by_field_name("name") {
             ctx.create_node(
                 NodeKind::Field,
-                &atom_text(name, ctx.source),
+                &atom_text(name, &ctx.walk_source()),
                 field,
                 NodeExtra::default(),
             );

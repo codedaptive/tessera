@@ -24,10 +24,10 @@ impl ExtractorContext<'_> {
             && CLASS_EXPRESSION_LANGUAGES.contains(&extractor.language());
         if expression {
             extra.is_exported = Some(false);
-            extra.signature = body.map(|body| class_expression_head(self.source, node, body));
+            extra.signature = body.map(|body| class_expression_head(&self.walk_source(), node, body));
         }
         let scoped = (kind != NodeKind::Interface && kind != NodeKind::Enum)
-            .then(|| extractor.hooks().class_scope(node, self.source))
+            .then(|| extractor.hooks().class_scope(node, &self.walk_source()))
             .flatten()
             .map(|scope| self.compose_receiver_qualified_name(&scope, &name));
         extra.qualified_name.clone_from(&scoped);

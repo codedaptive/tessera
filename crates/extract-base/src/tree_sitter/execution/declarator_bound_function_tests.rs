@@ -4,11 +4,12 @@ use super::declarator_bound_function::declarator_bound_function;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
+use crate::tree_sitter::WalkSource;
 
 fn bound(grammar: &str, language: Language, function_kind: &str, source: &str) -> bool {
     let mut bound = false;
     with_syntax(grammar, source, |root| {
-        bound = declarator_bound_function(find(root, function_kind).expect("function"), language);
+        bound = declarator_bound_function(find(root, function_kind).expect("function"), &WalkSource::utf8(source), language);
     });
     bound
 }

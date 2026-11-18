@@ -2,11 +2,12 @@
 
 use super::dart_child::dart_child;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The URI a directive's `uri` node holds with every quote removed (`x.g.dart` for `'x.g.dart'`); empty when
 /// there is no `uri` or it holds no `string_literal`.
-pub(super) fn dart_uri_text(uri: Option<Node>, source: &str) -> String {
+pub(super) fn dart_uri_text(uri: Option<Node>, source: &WalkSource<'_>) -> String {
     uri.and_then(|uri| dart_child(uri, "string_literal"))
-        .map(|literal| source[literal.byte_range()].chars().filter(|c| !matches!(c, '\'' | '"')).collect())
+        .map(|literal| source.node_text(literal).chars().filter(|c| !matches!(c, '\'' | '"')).collect())
         .unwrap_or_default()
 }

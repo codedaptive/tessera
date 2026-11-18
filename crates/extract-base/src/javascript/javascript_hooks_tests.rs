@@ -3,6 +3,7 @@ use super::JavaScriptExtractor;
 use crate::tree_sitter::LanguageHooks;
 use crate::typescript::parse_tsjs::{first_of_kind, parse};
 use ::shared::{Language, NodeKind};
+use crate::tree_sitter::WalkSource;
 
 const JS: JavaScriptExtractor = JavaScriptExtractor { language: Language::Javascript };
 
@@ -10,8 +11,8 @@ const JS: JavaScriptExtractor = JavaScriptExtractor { language: Language::Javasc
 fn field_name_is_the_property_field() {
     let source = "class A { handler = () => 1; }";
     let tree = parse("javascript", source);
-    assert_eq!(JS.resolve_name(first_of_kind(tree.root_node(), "field_definition"), source).as_deref(), Some("handler"));
-    assert_eq!(JS.resolve_name(first_of_kind(tree.root_node(), "class_declaration"), source), None);
+    assert_eq!(JS.resolve_name(first_of_kind(tree.root_node(), "field_definition"), &WalkSource::utf8(source)).as_deref(), Some("handler"));
+    assert_eq!(JS.resolve_name(first_of_kind(tree.root_node(), "class_declaration"), &WalkSource::utf8(source)), None);
 }
 
 #[test]

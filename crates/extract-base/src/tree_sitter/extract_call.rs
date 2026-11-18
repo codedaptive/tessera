@@ -37,10 +37,10 @@ impl ExtractorContext<'_> {
             });
         let (name, at) = match explicit {
             Some((name, object)) => (
-                method_invocation_name(name, object, self.source, language),
+                method_invocation_name(name, object, &self.walk_source(), language),
                 node,
             ),
-            None => function_call_name(node, self.source, language),
+            None => function_call_name(node, &self.walk_source(), language),
         };
         let name = normalize_call_name(name, language);
         if name.is_empty() {

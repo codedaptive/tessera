@@ -10,13 +10,13 @@ use super::jsx_file::JsxFile;
 
 impl JsxFile<'_> {
     /// The node `exported_component` names for `module`'s `exported` export, read once per module and export for
-    /// the whole pass.
+    /// the whole pass, through the pass's one project config.
     pub(super) fn export_of(&self, module: &str, exported: &str) -> Option<Node> {
         let key = (module.to_string(), exported.to_string());
         if let Some(node) = self.exports.borrow().get(&key) {
             return node.clone();
         }
-        let node = exported_component(module, exported, self.ctx, &BTreeSet::new(), None)
+        let node = exported_component(module, exported, self.ctx, self.cfg, &BTreeSet::new(), None)
             .and_then(|id| self.ctx.get_node_by_id(&id));
         self.exports.borrow_mut().insert(key, node.clone());
         node

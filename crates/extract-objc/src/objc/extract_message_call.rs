@@ -5,6 +5,7 @@ use super::objc_message_selector;
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// Receivers that name no type to resolve the selector on.
 const SKIP_RECEIVERS: [&str; 2] = ["self", "super"];
@@ -20,13 +21,13 @@ pub(super) fn extract_message_call(node: Node, ctx: &mut ExtractorContext) -> bo
     if !ctx.node_stack.last().is_some_and(|id| !id.is_empty()) {
         return true;
     }
-    let source = ctx.source;
-    let Some(selector) = objc_message_selector(node, source) else {
+    let source = ctx.walk_source();
+    let Some(selector) = objc_message_selector(node, &source) else {
         return true;
     };
     let name = match node.child_by_field_name("receiver") {
         Some(receiver) if receiver.kind() != "message_expression" => {
-            let text = &source[receiver.byte_range()];
+            let text = source.node_text(receiver);
             if text.is_empty() || SKIP_RECEIVERS.contains(&text) {
                 selector
             } else {
@@ -36,7 +37,7 @@ pub(super) fn extract_message_call(node: Node, ctx: &mut ExtractorContext) -> bo
                 format!("{text}.{selector}")
             }
         }
-        Some(receiver) if is_word(&selector) => class_factory_chain(receiver, source, &selector).unwrap_or(selector),
+        Some(receiver) if is_word(&selector) => class_factory_chain(receiver, &source, &selector).unwrap_or(selector),
         _ => selector,
     };
     ctx.add_ref(name, EdgeKind::Calls, node);
@@ -45,9 +46,9 @@ pub(super) fn extract_message_call(node: Node, ctx: &mut ExtractorContext) -> bo
 
 /// `Class.selector().outer` for an inner class message: the resolver infers `outer`'s class from what
 /// `Class.selector` returns. None for an instance chain (`[[obj foo] bar]`) or an inner message with no keyword.
-fn class_factory_chain(inner: Node, source: &str, outer: &str) -> Option<String> {
+fn class_factory_chain(inner: Node, source: &WalkSource<'_>, outer: &str) -> Option<String> {
     let receiver = inner.child_by_field_name("receiver").filter(|r| r.kind() == "identifier")?;
-    let class = &source[receiver.byte_range()];
+    let class = source.node_text(receiver);
     if !class.starts_with(|c: char| c.is_ascii_uppercase()) {
         return None;
     }

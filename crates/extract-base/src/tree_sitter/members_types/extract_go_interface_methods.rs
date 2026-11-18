@@ -1,6 +1,6 @@
 //! Go interface methods are contained contracts with method-owned signature references.
 
-use super::super::{ExtractorContext, NodeExtra};
+use super::super::{ExtractorContext, NodeExtra, WalkSource};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
@@ -23,21 +23,21 @@ impl ExtractorContext<'_> {
             else {
                 continue;
             };
-            let name = &self.source[name.byte_range()];
+            let name = self.walk_source().node_text(name);
             if name.is_empty() {
                 continue;
             }
-            let source = if self.extractor.options().signature_as_written {
-                self.source_as_written
-            } else {
-                self.source
+            // As-written text, sliced at parsed-text UTF-8 offsets: right where pre_parse keeps UTF-8 lengths.
+            let source = WalkSource {
+                text: if self.extractor.options().signature_as_written { self.source_as_written } else { self.source },
+                layer: self.layer,
             };
             let Some(index) = self.create_node(
                 NodeKind::Method,
                 name,
                 method,
                 NodeExtra {
-                    signature: self.extractor.metadata().signature(method, source),
+                    signature: self.extractor.metadata().signature(method, &source),
                     ..Default::default()
                 },
             ) else {

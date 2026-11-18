@@ -1,10 +1,11 @@
 //! A supertype's name for an extends or implements reference (f2b04c92 tree-sitter.ts:216-233).
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// A `generic_type` is named by its first named child that is not its `type_arguments` (`Store<T>` is `Store`); any
 /// other node by its own text.
-pub(crate) fn supertype_name(node: Node, source: &str) -> String {
+pub(crate) fn supertype_name(node: Node, source: &WalkSource<'_>) -> String {
     let named = (node.kind() == "generic_type")
         .then(|| {
             let mut cursor = node.walk();
@@ -15,5 +16,5 @@ pub(crate) fn supertype_name(node: Node, source: &str) -> String {
         })
         .flatten()
         .unwrap_or(node);
-    source[named.byte_range()].to_string()
+    source.node_text(named).to_string()
 }

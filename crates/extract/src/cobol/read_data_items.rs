@@ -2,10 +2,11 @@
 
 use super::{is_js_space_char, js_trimmed, named_children, DataItem};
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// One slot per entry: a `data_description` as its item, anything else (COPY, EXEC) as `None`. The level is
 /// JavaScript's `parseInt` of the `level_number` child's text, 1 when there is no such child or no number.
-pub(crate) fn read_data_items<'t>(entries: &[Node<'t>], source: &'t str) -> Vec<Option<DataItem<'t>>> {
+pub(crate) fn read_data_items<'t>(entries: &[Node<'t>], source: WalkSource<'t>) -> Vec<Option<DataItem<'t>>> {
     entries
         .iter()
         .map(|&entry| {
@@ -13,7 +14,7 @@ pub(crate) fn read_data_items<'t>(entries: &[Node<'t>], source: &'t str) -> Vec<
                 return None;
             }
             let children = named_children(entry);
-            let text_of = |kind: &str| children.iter().find(|c| c.kind() == kind).map(|c| &source[c.byte_range()]);
+            let text_of = |kind: &str| children.iter().find(|c| c.kind() == kind).map(|c| source.node_text(*c));
             let level = text_of("level_number").and_then(js_parse_int).unwrap_or(1);
             let name = text_of("entry_name").map(js_trimmed);
             Some(DataItem { node: entry, level, name })

@@ -21,7 +21,7 @@ impl ExtractorContext<'_> {
     fn visit_cpp_namespace(&mut self, node: Node) -> bool {
         let Some(name) = node
             .child_by_field_name("name")
-            .map(|n| self.source[n.byte_range()].to_string())
+            .map(|n| self.walk_source().node_text(n).to_string())
             .filter(|n| !n.is_empty())
         else {
             return false;
@@ -34,7 +34,7 @@ impl ExtractorContext<'_> {
 
     /// A namespace written inside another is `Outer.Inner` and takes the outer one's place on the scope.
     fn visit_csharp_namespace(&mut self, node: Node) -> bool {
-        let Some(name) = self.extractor.hooks().extract_package(node, self.source) else {
+        let Some(name) = self.extractor.hooks().extract_package(node, &self.walk_source()) else {
             return false;
         };
         let outer = self.node_stack.last().and_then(|top| {

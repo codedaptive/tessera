@@ -14,7 +14,7 @@ impl ExtractorContext<'_> {
             .hooks()
             .resolve_body(node, extractor.body_field())
             .or_else(|| node.child_by_field_name(extractor.body_field()));
-        let receiver = extractor.hooks().receiver_type(node, self.source);
+        let receiver = extractor.hooks().receiver_type(node, &self.walk_source());
         if receiver.is_some() {
             kind = NodeKind::Method;
         }
@@ -36,7 +36,7 @@ impl ExtractorContext<'_> {
             kind = NodeKind::Function;
         }
         let (name, commonjs_export) = match owned_key {
-            Some(key) => (object_key_name(&self.source[key.byte_range()]), false),
+            Some(key) => (object_key_name(self.walk_source().node_text(key)), false),
             None => binding_name(node, self),
         };
         // Only the function path drops an unnamed callable; a method keeps `<anonymous>`
@@ -48,7 +48,7 @@ impl ExtractorContext<'_> {
             }
             return;
         }
-        if extractor.hooks().misparsed_function(&name, node, self.source) {
+        if extractor.hooks().misparsed_function(&name, node, &self.walk_source()) {
             if let Some(body) = body {
                 self.visit_function_body(body, "");
             }
@@ -111,9 +111,9 @@ fn binding_name(node: Node, ctx: &ExtractorContext) -> (String, bool) {
     match parent.kind() {
         "variable_declarator" => parent
             .child_by_field_name("name")
-            .map_or((name, false), |binding| (ctx.source[binding.byte_range()].to_string(), false)),
+            .map_or((name, false), |binding| (ctx.walk_source().node_text(binding).to_string(), false)),
         "assignment_expression" => {
-            commonjs_export_name(parent, node, ctx.source, ctx.extractor.language())
+            commonjs_export_name(parent, node, &ctx.walk_source(), ctx.extractor.language())
                 .map_or((name, false), |export| (export, true))
         }
         _ => (name, false),

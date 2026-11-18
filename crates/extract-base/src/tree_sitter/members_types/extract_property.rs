@@ -6,7 +6,7 @@ use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     pub(crate) fn extract_property(&mut self, node: Node) -> Option<ExtractedNodeIndex> {
-        let hook = self.extractor.hooks().property_name(node, self.source);
+        let hook = self.extractor.hooks().property_name(node, &self.walk_source());
         let mut cursor = node.walk();
         let name = match hook {
             Some(name) => name,
@@ -18,7 +18,7 @@ impl ExtractorContext<'_> {
                         node.named_children(&mut cursor)
                             .find(|n| n.kind() == "identifier")
                     })?;
-                self.source[syntax.byte_range()].to_string()
+                self.walk_source().node_text(syntax).to_string()
             }
         };
         if name.is_empty() {
@@ -43,9 +43,9 @@ impl ExtractorContext<'_> {
             })
         };
         let ty = ty.map(|n| {
-            self.source[n.byte_range()]
+            self.walk_source().node_text(n)
                 .strip_prefix(':')
-                .unwrap_or(&self.source[n.byte_range()])
+                .unwrap_or(self.walk_source().node_text(n))
                 .trim_start()
         });
         let index = self.create_node(
@@ -58,8 +58,8 @@ impl ExtractorContext<'_> {
                     ty.filter(|s| !s.is_empty())
                         .map_or_else(|| name.clone(), |ty| format!("{ty} {name}")),
                 ),
-                visibility: self.extractor.metadata().visibility_in(node, self.source),
-                is_static: Some(self.extractor.metadata().is_static_in(node, self.source).unwrap_or(false)),
+                visibility: self.extractor.metadata().visibility_in(node, &self.walk_source()),
+                is_static: Some(self.extractor.metadata().is_static_in(node, &self.walk_source()).unwrap_or(false)),
                 ..Default::default()
             },
         )?;

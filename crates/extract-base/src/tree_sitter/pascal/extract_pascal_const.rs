@@ -11,8 +11,8 @@ impl ExtractorContext<'_> {
         let Some(name) = node.child_by_field_name("name") else {
             return;
         };
-        let name = &self.source[name.byte_range()];
-        let signature = pascal_named_child(node, "defaultValue").map(|value| self.source[value.byte_range()].to_string());
+        let name = self.walk_source().node_text(name);
+        let signature = pascal_named_child(node, "defaultValue").map(|value| self.walk_source().node_text(value).to_string());
         self.create_node(NodeKind::Constant, name, node, NodeExtra { signature, ..NodeExtra::default() });
     }
 }

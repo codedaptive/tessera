@@ -18,10 +18,10 @@ impl ExtractorContext<'_> {
             };
             let name = lua_static_field_name(
                 name,
-                self.source[field.byte_range()]
+                self.walk_source().node_text(field)
                     .trim_start()
                     .starts_with('['),
-                self.source,
+                self.walk_source(),
             );
             if name.is_empty() {
                 continue;

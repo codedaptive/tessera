@@ -3,10 +3,11 @@
 use super::extract_tsjs_import::extract_tsjs_import;
 use super::parse_tsjs::{first_of_kind, parse};
 use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::WalkSource;
 
 fn import(grammar: &str, source: &str) -> Option<(String, String)> {
     let tree = parse(grammar, source);
-    match extract_tsjs_import(first_of_kind(tree.root_node(), "import_statement"), source) {
+    match extract_tsjs_import(first_of_kind(tree.root_node(), "import_statement"), &WalkSource::utf8(source)) {
         ImportHookOutcome::Handled(info) => Some((info.module_name, info.signature)),
         _ => None,
     }
@@ -27,6 +28,6 @@ fn module_name_and_signature() {
 fn empty_module_is_declined() {
     let source = "import x from '';";
     let tree = parse("typescript", source);
-    let outcome = extract_tsjs_import(first_of_kind(tree.root_node(), "import_statement"), source);
+    let outcome = extract_tsjs_import(first_of_kind(tree.root_node(), "import_statement"), &WalkSource::utf8(source));
     assert!(matches!(outcome, ImportHookOutcome::Declined));
 }

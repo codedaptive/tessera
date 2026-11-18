@@ -11,7 +11,7 @@ impl ExtractorContext<'_> {
         if name == "<anonymous>" {
             return false;
         }
-        let resolved = self.extractor.hooks().type_alias_kind(node, self.source);
+        let resolved = self.extractor.hooks().type_alias_kind(node, &self.walk_source());
         if let Some(
             kind @ (NodeKind::Struct | NodeKind::Union | NodeKind::Enum | NodeKind::Interface),
         ) = resolved
@@ -26,9 +26,9 @@ impl ExtractorContext<'_> {
             node,
             NodeExtra {
                 docstring: docstring_for(node, self),
-                is_exported: self.extractor.metadata().is_exported(node, self.source),
+                is_exported: self.extractor.metadata().is_exported(node, &self.walk_source()),
                 visibility: if rust {
-                    self.extractor.metadata().visibility_in(node, self.source)
+                    self.extractor.metadata().visibility_in(node, &self.walk_source())
                 } else {
                     None
                 },
@@ -47,7 +47,7 @@ impl ExtractorContext<'_> {
         // alias.
         if matches!(self.extractor.language(), Language::C | Language::Cpp | Language::Objc) {
             let owner = self.result.nodes[index].id.clone();
-            self.push_c_type_refs(c_alias_type_names(node, &name, self.source), &owner);
+            self.push_c_type_refs(c_alias_type_names(node, &name, &self.walk_source()), &owner);
         }
         if !super::super::dependencies::type_annotations_enabled(self.extractor.language()) {
             return false;

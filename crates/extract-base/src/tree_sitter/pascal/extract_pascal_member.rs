@@ -11,8 +11,8 @@ impl ExtractorContext<'_> {
             return;
         };
         let kind = if node.kind() == "declProp" { NodeKind::Property } else { NodeKind::Field };
-        let visibility = self.extractor.metadata().visibility_in(node, self.source);
-        let name = &self.source[name.byte_range()];
+        let visibility = self.extractor.metadata().visibility_in(node, &self.walk_source());
+        let name = self.walk_source().node_text(name);
         self.create_node(kind, name, node, NodeExtra { visibility, ..NodeExtra::default() });
     }
 }

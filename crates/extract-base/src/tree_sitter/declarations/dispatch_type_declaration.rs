@@ -38,7 +38,7 @@ impl ExtractorContext<'_> {
             return Some(DispatchOutcome::Stop);
         }
         if e.method_types().contains(&kind) && self.signature_counts_as_method(kind) {
-            return Some(match e.hooks().classify_method_in(node, self.source) {
+            return Some(match e.hooks().classify_method_in(node, &self.walk_source()) {
                 // Not a method: data-member initializers still walk under the enclosing class.
                 None => DispatchOutcome::ContinueChildren,
                 Some(NodeKind::Property) => self.extract_data_member(node, MemberForm::MethodClassifiedProperty),

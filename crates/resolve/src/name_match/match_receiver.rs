@@ -2,10 +2,13 @@
 
 use super::is_browser_host_global::is_browser_host_global;
 use super::match_class_method::match_class_method;
-use super::method_call::{match_method_call, match_new_receiver_call, split_method_ref, typed_receiver_call};
+use super::method_call::{
+    match_method_call, match_new_receiver_call, objc_receiver_call, split_method_ref, typed_receiver_call,
+};
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
@@ -29,26 +32,35 @@ use ::shared::ReferenceKind;
 /// receiver with a `.` of its own is not inferred locally (fork `pythonAttrReceiver`, :24503-24504): a call the
 /// driver drops as built-in (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to
 /// `match_class_method`; else the attribute's type decides (`match_python_attr_call`, the fork's branch
-/// :24985-25001), an edge or no edge, and a call it leaves open goes on to `match_class_method`. Other languages take
-/// `match_class_method`.
+/// :24985-25001), an edge or no edge, and a call it leaves open goes on to `match_class_method`. Objective-C takes
+/// `objc_receiver_call` for a dotted call (a local, parameter, ivar or property's class decides as the typed-receiver
+/// step does, a no-target included); otherwise `match_class_method`. Other languages take `match_class_method`.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
+    imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
     match r.language {
-        Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line),
+        Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line, imports),
         Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx => {
             if r.reference_name.starts_with("new ") && r.reference_name.contains("().") {
-                return match_new_receiver_call(r, ctx, swift);
+                return match_new_receiver_call(r, ctx, swift, imports);
             }
-            match js_typed_receiver(r, ctx, swift) {
+            match js_typed_receiver(r, ctx, swift, imports) {
                 Some(answer) => answer,
                 None => match_class_method(r, ctx),
             }
         }
-        Language::Python => match python_typed_receiver(r, ctx, swift) {
+        Language::Python => match python_typed_receiver(r, ctx, swift, imports) {
+            Some(answer) => answer,
+            None => match_class_method(r, ctx),
+        },
+        Language::Objc => match split_method_ref(&r.reference_name)
+            .filter(|(_, _, dotted)| *dotted)
+            .and_then(|(receiver, method, _)| objc_receiver_call(receiver, method, r, ctx, swift))
+        {
             Some(answer) => answer,
             None => match_class_method(r, ctx),
         },
@@ -62,6 +74,7 @@ fn js_typed_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    imports: &JsImportResolver,
 ) -> Option<Option<ResolvedRef>> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if !dotted {
@@ -70,7 +83,7 @@ fn js_typed_receiver(
     if r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && is_browser_host_global(receiver, r, ctx) {
         return Some(None);
     }
-    typed_receiver_call(receiver, method, r, ctx, swift, None)
+    typed_receiver_call(receiver, method, r, ctx, swift, None, imports)
 }
 
 /// A Python dotted call's decided answer: from `python_receiver_call` for a receiver that is one name; for one with a
@@ -80,13 +93,14 @@ fn python_typed_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    imports: &JsImportResolver,
 ) -> Option<Option<ResolvedRef>> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if !dotted {
         return None;
     }
     if !receiver.contains('.') {
-        return python_receiver_call(receiver, method, r, ctx, swift);
+        return python_receiver_call(receiver, method, r, ctx, swift, imports);
     }
     if crate::python::builtins::is_python_built_in_dropped_call(r, ctx) {
         return None;

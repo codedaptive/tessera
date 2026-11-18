@@ -15,6 +15,16 @@ fn field(source: &str, name: &str) -> Option<String> {
 mod integration {
     use super::*;
 
+    #[test]
+    fn zit_regex_once_u2_getters_and_initializers_keep_names_distinct() {
+        let getters = "abstract class Box {\n  Wrong get itemized; Cache get item; Other get $other;\n}\n";
+        assert_eq!(field(getters, "item").as_deref(), Some("Cache"));
+        assert_eq!(field(getters, "$other").as_deref(), Some("Other"));
+        let initializers = "class Box {\n  final itemized = Nope(); final item = Cache();\n}\n\nclass Cache {}\n";
+        assert_eq!(field(initializers, "item").as_deref(), Some("Cache"));
+        assert_eq!(field(initializers, "missing"), None);
+    }
+
     // Fork name-matcher.ts:6134-6135: a field without its own node is read from the class.
     #[test]
     fn zit_field_reads_declared_type_without_field_node() {

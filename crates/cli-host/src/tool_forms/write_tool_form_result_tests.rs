@@ -1,11 +1,18 @@
-use super::write_blast_result::write_blast_result;
+use super::write_tool_form_result::write_tool_form_result;
 use server_core::protocol::{ToolContent, ToolResult};
 
 fn write(text: &str, is_error: bool) -> (i32, String, String) {
-    let result = ToolResult { content: vec![ToolContent { kind: "text".into(), text: text.into() }], is_error };
+    write_parts(&[text], is_error)
+}
+
+fn write_parts(parts: &[&str], is_error: bool) -> (i32, String, String) {
+    let result = ToolResult {
+        content: parts.iter().map(|text| ToolContent { kind: "text".into(), text: (*text).into() }).collect(),
+        is_error,
+    };
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let code = write_blast_result(&result, &mut out, &mut err);
+    let code = write_tool_form_result(&result, &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -37,4 +44,9 @@ fn zut_success_goes_to_stdout_unchanged() {
 #[test]
 fn zut_success_without_newline_is_not_modified() {
     assert_eq!(write("report", false), (0, "report".into(), "".into()));
+}
+
+#[test]
+fn zut_content_texts_are_joined() {
+    assert_eq!(write_parts(&["first", "second"], false), (0, "firstsecond".into(), "".into()));
 }

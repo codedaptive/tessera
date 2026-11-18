@@ -300,6 +300,7 @@ dependencies = [
  "tool-blast",
  "tool-explore",
  "tool-grep",
+ "tool-orphans",
  "tool-support",
  "tool-suspects",
 ]

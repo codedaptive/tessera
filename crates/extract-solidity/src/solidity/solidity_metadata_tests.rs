@@ -2,9 +2,10 @@ use super::test_support::with_first;
 use super::SolidityExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn visibility_of(source: &str) -> Option<Visibility> {
-    with_first(source, "function_definition", |n| SolidityExtractor.visibility_in(n, source))
+    with_first(source, "function_definition", |n| SolidityExtractor.visibility_in(n, &WalkSource::utf8(source)))
 }
 
 #[test]
@@ -36,7 +37,7 @@ fn only_a_constant_variable_declaration_is_const() {
 fn the_signature_hook_is_the_callable_signature() {
     let source = "contract C { function f(uint256 a) external view returns (bool) {} }";
     assert_eq!(
-        with_first(source, "function_definition", |n| SolidityExtractor.signature(n, source)).as_deref(),
+        with_first(source, "function_definition", |n| SolidityExtractor.signature(n, &WalkSource::utf8(source))).as_deref(),
         Some("(uint256 a) external view returns (bool)")
     );
 }

@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 
 use super::infer_local_receiver_type;
@@ -37,12 +38,13 @@ pub(crate) fn python_receiver_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    imports: &JsImportResolver,
 ) -> Option<Option<ResolvedRef>> {
     if is_python_built_in_dropped_call(r, ctx) {
         return None;
     }
     if infer_local_receiver_type(receiver, r, ctx).is_some() {
-        return typed_receiver_call(receiver, method, r, ctx, swift, None);
+        return typed_receiver_call(receiver, method, r, ctx, swift, None, imports);
     }
     if let Some(type_name) = python_fixture_return_type(receiver, r, ctx) {
         if let Some(found) =

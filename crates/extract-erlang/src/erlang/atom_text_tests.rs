@@ -1,4 +1,5 @@
 use super::{atom_text, test_support::with_root};
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn quoted_atoms_strip_only_the_outer_quotes_and_keep_escapes() {
@@ -9,6 +10,6 @@ fn quoted_atoms_strip_only_the_outer_quotes_and_keep_escapes() {
             .unwrap()
             .child_by_field_name("name")
             .unwrap();
-        assert_eq!(atom_text(atom, source), "some_mod");
+        assert_eq!(atom_text(atom, &WalkSource::utf8(source)), "some_mod");
     });
 }

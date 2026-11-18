@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use super::scala_imports::ScalaImports;
+use crate::cached_regex::cached_regex;
 
 /// `import a.b.Obj._` / `.*`, `import a.b.Obj.{x, y => z}`, or `import a.b.Obj.x`, one per line.
 static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {
@@ -19,8 +20,8 @@ fn is_value_root(root: &str, path: &str, source: &str) -> bool {
     }
     let r = regex::escape(root);
     root == path
-        || Regex::new(&format!(r"(?-u:\b)(?:val|var|lazy\s+val)\s+{r}(?-u:\b)|[(,]\s*{r}\s*:"))
-            .is_ok_and(|declared| declared.is_match(source))
+        || cached_regex(&format!(r"(?-u:\b)(?:val|var|lazy\s+val)\s+{r}(?-u:\b)|[(,]\s*{r}\s*:"))
+            .is_some_and(|declared| declared.is_match(source))
 }
 
 impl ScalaImports {

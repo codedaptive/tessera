@@ -6,6 +6,7 @@
 
 use super::python_receiver_call;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
@@ -38,7 +39,7 @@ fn fixture_case(returned: &str, source: &str, call_line: u32) -> (MemoryContext,
 }
 
 fn answer(receiver: &str, method: &str, r: &UnresolvedRef, ctx: &MemoryContext) -> Option<Option<(String, ResolvedBy, f64)>> {
-    python_receiver_call(receiver, method, r, ctx, &SwiftMemo::default())
+    python_receiver_call(receiver, method, r, ctx, &SwiftMemo::default(), &JsImportResolver::new())
         .map(|found| found.map(|m| (m.target_node_id, m.resolved_by, m.confidence)))
 }
 

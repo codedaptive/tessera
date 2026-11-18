@@ -13,6 +13,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// References of `kind` emitted from the single node named `owner`, as (name, line, column) in emission order.
 fn refs_at<'a>(result: &'a ExtractionResult, owner: &str, kind: EdgeKind) -> Vec<(&'a str, u32, u32)> {
@@ -31,16 +32,16 @@ fn refs_at<'a>(result: &'a ExtractionResult, owner: &str, kind: EdgeKind) -> Vec
         .collect()
 }
 
-fn text<'a>(node: Node, source: &'a str) -> &'a str {
-    &source[node.byte_range()]
+fn text<'a>(node: Node, source: WalkSource<'a>) -> &'a str {
+    source.node_text(node)
 }
 
 /// C names a function inside its declarator (`f` in `void f(void)`); the fixture reads it there.
 struct CDeclaratorName;
 impl LanguageHooks for CDeclaratorName {
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let inner = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
-        Some(text(inner, source).to_string())
+        Some(text(inner, *source).to_string())
     }
 }
 
@@ -77,7 +78,7 @@ impl LanguageHooks for RubyMixinHook {
         let Some(method) = node.child_by_field_name("method") else {
             return false;
         };
-        if !matches!(text(method, ctx.source), "include" | "extend" | "prepend") {
+        if !matches!(text(method, ctx.walk_source()), "include" | "extend" | "prepend") {
             return false;
         }
         let Some(args) = node.child_by_field_name("arguments") else {
@@ -87,7 +88,7 @@ impl LanguageHooks for RubyMixinHook {
         let names: Vec<String> = args
             .named_children(&mut cursor)
             .filter(|a| matches!(a.kind(), "constant" | "scope_resolution"))
-            .map(|a| text(a, ctx.source).to_string())
+            .map(|a| text(a, ctx.walk_source()).to_string())
             .collect();
         for name in names {
             ctx.add_ref(name, EdgeKind::Implements, node);
@@ -115,7 +116,7 @@ fn recovery_u3_body_walker_does_not_dispatch_the_visit_node_hook() {
 /// Mirrors the pinned Ruby extractBareCall (languages/ruby.ts 91-117): a statement-level lowercase identifier.
 struct RubyBareCall;
 impl LanguageHooks for RubyBareCall {
-    fn bare_call(&self, node: Node, source: &str) -> Option<String> {
+    fn bare_call(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "identifier" {
             return None;
         }
@@ -124,7 +125,7 @@ impl LanguageHooks for RubyBareCall {
         if !block.contains(&parent.kind()) {
             return None;
         }
-        let name = text(node, source);
+        let name = text(node, *source);
         let skip = ["true", "false", "nil", "self", "super", "__FILE__", "__LINE__", "__dir__"];
         if skip.contains(&name) || name.starts_with(|c: char| c.is_ascii_uppercase()) {
             return None;
@@ -164,14 +165,14 @@ impl LanguageHooks for DartMemberRead {
     fn resolve_body<'a>(&self, node: Node<'a>, _field: &str) -> Option<Node<'a>> {
         dart_function_body(node)
     }
-    fn member_read<'a>(&self, node: Node<'a>, _parent: Option<Node<'a>>, source: &str) -> Option<(String, Node<'a>)> {
+    fn member_read<'a>(&self, node: Node<'a>, _parent: Option<Node<'a>>, source: &WalkSource<'_>) -> Option<(String, Node<'a>)> {
         if node.kind() != "selector" {
             return None;
         }
         let accessor = node.named_child(0).filter(|c| c.kind() == "unconditional_assignable_selector")?;
         let member = accessor.named_child(0).filter(|c| c.kind() == "identifier")?;
         let receiver = node.prev_named_sibling().filter(|c| c.kind() == "identifier")?;
-        let name = format!("{}.{}", text(receiver, source), text(member, source));
+        let name = format!("{}.{}", text(receiver, *source), text(member, *source));
         Some((name, member))
     }
 }

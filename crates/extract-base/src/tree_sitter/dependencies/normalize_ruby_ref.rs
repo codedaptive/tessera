@@ -1,15 +1,16 @@
 //! Ruby method(:symbol) and lifecycle-hook symbols, never arbitrary bare argument identifiers.
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 pub(crate) fn normalize_ruby_ref<'t>(
     node: Node<'t>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Vec<(String, Node<'t>, bool)> {
     if node.kind() == "call" {
         if node
             .child_by_field_name("method")
-            .is_none_or(|n| &source[n.byte_range()] != "method")
+            .is_none_or(|n| source.node_text(n) != "method")
         {
             return vec![];
         }
@@ -24,7 +25,7 @@ pub(crate) fn normalize_ruby_ref<'t>(
             .filter(|n| n.kind() == "simple_symbol")
             .map(|n| {
                 (
-                    source[n.byte_range()].trim_start_matches(':').into(),
+                    source.node_text(n).trim_start_matches(':').into(),
                     n,
                     false,
                 )
@@ -44,7 +45,7 @@ pub(crate) fn normalize_ruby_ref<'t>(
         let Some(method) = current.child_by_field_name("method") else {
             break;
         };
-        let name = &source[method.byte_range()];
+        let name = source.node_text(method);
         let unskipped = name.strip_prefix("skip_").unwrap_or(name);
         let hook = matches!(
             name,
@@ -54,7 +55,7 @@ pub(crate) fn normalize_ruby_ref<'t>(
                 !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
             })
         });
-        let symbol = source[node.byte_range()].trim_start_matches(':');
+        let symbol = source.node_text(node).trim_start_matches(':');
         if hook
             && symbol
                 .as_bytes()

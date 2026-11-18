@@ -7,7 +7,7 @@ impl ExtractorContext<'_> {
     pub(crate) fn extract_type_refs_from_subtree_for(&mut self, node: Node, owner_id: &str) {
         stack_guard!();
         if node.kind() == "type_identifier" {
-            let name = &self.source[node.byte_range()];
+            let name = self.walk_source().node_text(node);
             if !is_builtin_type(name) {
                 self.emit_type_ref(name, node, owner_id);
             }

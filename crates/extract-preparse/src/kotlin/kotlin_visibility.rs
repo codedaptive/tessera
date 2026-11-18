@@ -2,14 +2,15 @@
 
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The first `modifiers` child whose text names a visibility decides, testing `public` before the others as the fork does; public by default.
-pub(super) fn kotlin_visibility(node: Node, source: &str) -> Visibility {
+pub(super) fn kotlin_visibility(node: Node, source: &WalkSource<'_>) -> Visibility {
     for child in node.children(&mut node.walk()) {
         if child.kind() != "modifiers" {
             continue;
         }
-        let text = &source[child.byte_range()];
+        let text = source.node_text(child);
         for (word, visibility) in [
             ("public", Visibility::Public),
             ("private", Visibility::Private),

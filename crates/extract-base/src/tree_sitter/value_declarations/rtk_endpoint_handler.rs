@@ -1,8 +1,9 @@
 //! An endpoint handler prefers queryFn, then query, then the first inline function in an object argument.
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn rtk_endpoint_handler<'t>(call: Node<'t>, source: &str) -> Option<Node<'t>> {
+pub(crate) fn rtk_endpoint_handler<'t>(call: Node<'t>, source: &WalkSource<'_>) -> Option<Node<'t>> {
     let args = call.child_by_field_name("arguments")?;
     for object in args
         .named_children(&mut args.walk())
@@ -23,7 +24,7 @@ pub(crate) fn rtk_endpoint_handler<'t>(call: Node<'t>, source: &str) -> Option<N
             let Some(function) = function else {
                 continue;
             };
-            match key.map(|n| &source[n.byte_range()]).unwrap_or("") {
+            match key.map(|n| source.node_text(n)).unwrap_or("") {
                 "queryFn" => query_fn = Some(function),
                 "query" => query = Some(function),
                 _ => {}

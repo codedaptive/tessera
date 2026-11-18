@@ -3,13 +3,14 @@
 use super::quoted_identifier;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `exports.NAME = <value>`, `module.exports.NAME = <value>` or `exports["NAME"] = <value>`: NAME, when `value` is
 /// the assignment's whole right-hand side. JS family only; None for any other assignment.
 pub(crate) fn commonjs_export_name(
     assignment: Node,
     value: Node,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> Option<String> {
     if !matches!(
@@ -19,14 +20,14 @@ pub(crate) fn commonjs_export_name(
         return None;
     }
     let right = assignment.child_by_field_name("right")?;
-    if right.byte_range() != value.byte_range() {
+    if source.byte_range(right) != source.byte_range(value) {
         return None;
     }
     let left = assignment
         .child_by_field_name("left")
         .filter(|l| matches!(l.kind(), "member_expression" | "subscript_expression"))?;
     let object = left.child_by_field_name("object")?;
-    if !matches!(&source[object.byte_range()], "exports" | "module.exports") {
+    if !matches!(source.node_text(object), "exports" | "module.exports") {
         return None;
     }
     if left.kind() == "subscript_expression" {
@@ -35,5 +36,5 @@ pub(crate) fn commonjs_export_name(
     let property = left
         .child_by_field_name("property")
         .filter(|p| p.kind() == "property_identifier")?;
-    Some(source[property.byte_range()].to_string())
+    Some(source.node_text(property).to_string())
 }

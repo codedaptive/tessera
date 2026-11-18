@@ -2,6 +2,15 @@ use super::{python_value_evidence, PythonEvidence};
 
 mod integration {
     use super::*;
+    #[test]
+    fn zit_pin_annotated_parameter_names_multiline_and_cache_keys() {
+        let signature = "def f(capacity: Wrong, cap: Right,\n    other: Second):";
+        assert_eq!(python_value_evidence("cap", Some(signature)), Some(PythonEvidence::Type { name: "Right".into(), class_level: false }));
+        assert_eq!(python_value_evidence("other", Some(signature)), Some(PythonEvidence::Type { name: "Second".into(), class_level: false }));
+        assert_eq!(python_value_evidence("missing", Some(signature)), None);
+        assert_eq!(python_value_evidence("cap", Some("def f(capacity: Wrong):")), None);
+    }
+
     // Fork name-matcher.ts:28005-28031.
     #[test]
     fn zit_value_constructor_complete_call_and_await() {

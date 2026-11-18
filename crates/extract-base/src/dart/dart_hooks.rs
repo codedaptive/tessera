@@ -13,6 +13,7 @@ use super::link_dart_declared_types::link_dart_declared_types;
 use super::DartExtractor;
 use crate::tree_sitter::{dart_type_alias_name, ExtractorContext, ImportHookOutcome, LanguageHooks};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl LanguageHooks for DartExtractor {
     /// A field's or top-level variable's initializer is code its class or the file runs: neither declaration
@@ -46,16 +47,16 @@ impl LanguageHooks for DartExtractor {
     /// The unnamed constructor `Foo()` mints no `Foo::Foo` node: a `Foo(...)` call instantiates the class.
     /// Named constructors stay, so their chains resolve (#750). A bodiless constructor naming no enclosing type
     /// is error recovery's, and skipped.
-    fn misparsed_function(&self, _name: &str, node: Node, source: &str) -> bool {
-        match dart_ctor_info(node, source) {
+    fn misparsed_function(&self, _name: &str, node: Node, source: &WalkSource<'_>) -> bool {
+        match dart_ctor_info(node, *source) {
             Some((class_name, ctor_name)) => class_name == ctor_name,
             None => is_dart_bodiless_ctor(node.kind()),
         }
     }
     /// A typedef by its alias name, a mixin application `class A = B with C;` by the identifier inside it, a
     /// named constructor by its constructor name (`create` in `factory Foo.create()`, #750).
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
-        let text = |n: Node| source[n.byte_range()].to_string();
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        let text = |n: Node| source.node_text(n).to_string();
         match node.kind() {
             "type_alias" => return dart_type_alias_name(node).map(text),
             "class_definition" => {
@@ -65,21 +66,21 @@ impl LanguageHooks for DartExtractor {
             }
             _ => {}
         }
-        dart_ctor_info(node, source)
+        dart_ctor_info(node, *source)
             .filter(|(class_name, ctor_name)| class_name != ctor_name)
             .map(|(_, ctor_name)| ctor_name.to_string())
     }
-    fn extract_import(&self, node: Node, statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         extract_dart_import(node, statement_source)
     }
-    fn bare_call(&self, node: Node, source: &str) -> Option<String> {
+    fn bare_call(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         dart_bare_call(node, source)
     }
     fn member_read<'tree>(
         &self,
         node: Node<'tree>,
         parent: Option<Node<'tree>>,
-        source: &str,
+        source: &WalkSource<'_>,
     ) -> Option<(String, Node<'tree>)> {
         dart_member_read(node, parent, source)
     }

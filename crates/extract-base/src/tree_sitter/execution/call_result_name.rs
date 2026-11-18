@@ -4,6 +4,7 @@
 use super::{strip_rust_turbofish, swift_unwrapped_text};
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `Foo::instance().bar()`, `openSession()->run()` (C/C++), `Foo.getInstance().bar()` (Kotlin), `Foo.make().draw()`
 /// (Swift), `Foo::new().bar()` (Rust), `New().Method()` (Go): the inner callee is kept so resolution can infer the
@@ -12,7 +13,7 @@ use ::tree_sitter::Node;
 pub(crate) fn call_result_name(
     receiver: Node,
     method: &str,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> String {
     let (inner, reencode) = match language {
@@ -20,8 +21,8 @@ pub(crate) fn call_result_name(
         Language::Kotlin | Language::Swift => {
             let inner: String = receiver.named_child(0).map_or_else(String::new, |callee| {
                 let text = match language {
-                    Language::Swift => swift_unwrapped_text(callee, source),
-                    _ => &source[callee.byte_range()],
+                    Language::Swift => swift_unwrapped_text(callee, *source),
+                    _ => source.node_text(callee),
                 };
                 text.split_whitespace().collect()
             });
@@ -39,7 +40,7 @@ pub(crate) fn call_result_name(
                     _ => f,
                 });
             let written: String = inner_fn.map_or_else(String::new, |f| {
-                source[f.byte_range()]
+                source.node_text(f)
                     .replace("->", ".")
                     .split_whitespace()
                     .collect()

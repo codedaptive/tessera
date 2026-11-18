@@ -1,6 +1,5 @@
 use super::pascal_probe_tests_support::{find, with_broken_pascal, with_pascal};
 use super::{PascalNameScope, PascalScope};
-use ::tree_sitter::Point;
 
 const BROKEN: &str = "unit Test;\ninterface\nimplementation\nprocedure TFoo.Bar(A: TList);\nvar B: TPanel;\nbegin\n  \
                       A.Items.Clear;\n  Ready;\n  X := ) ;\nend;\nprocedure Free;\nbegin\n  Done;\nend;\nend.";
@@ -13,12 +12,13 @@ fn own(class_qn: Option<&str>) -> Option<PascalNameScope> {
     Some(PascalNameScope { class_qn: class_qn.map(str::to_string), routine: Some("run".into()), text: None })
 }
 
-/// The scope at (`row`, `column`) of `BROKEN`, walked in `walked` (none: outside any code).
+/// The scope at (`row`, `column`, a UTF-8 byte column) of `BROKEN`, walked in `walked` (none: outside any code). The
+/// walker's tree is UTF-16, so the node is found through the layer.
 fn broken_at(walked: Option<PascalScope>, row: usize, column: usize) -> Option<PascalNameScope> {
     with_broken_pascal(BROKEN, |ctx, root| {
         ctx.pascal.scopes.extend(walked);
-        let point = Point { row, column };
-        ctx.pascal_scope_at(root.descendant_for_point_range(point, point).expect("a node"))
+        let byte = ctx.line_starts[row] + column;
+        ctx.pascal_scope_at(ctx.layer.descendant_for_byte_range(root, byte..byte).expect("a node"))
     })
 }
 

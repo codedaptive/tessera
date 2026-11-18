@@ -2,11 +2,12 @@
 
 use super::constructed_component;
 use super::test_support::with_first;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The receiver (`object`) of the first member call in `source`.
 fn receiver_of(source: &str) -> Option<String> {
     with_first(source, "member_expression", |member, s| {
-        constructed_component(member.child_by_field_name("object").unwrap(), s)
+        constructed_component(member.child_by_field_name("object").unwrap(), &WalkSource::utf8(s))
     })
 }
 

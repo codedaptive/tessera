@@ -2,12 +2,13 @@
 
 use super::CaptureMode;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 pub(crate) fn candidate_values<'t>(
     node: Node<'t>,
     mode: CaptureMode,
     field: Option<&str>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Vec<Node<'t>> {
     let last = || node.named_child(node.named_child_count().saturating_sub(1));
     let selected = || field.and_then(|f| node.child_by_field_name(f));
@@ -32,12 +33,12 @@ pub(crate) fn candidate_values<'t>(
             // The lhs tail equal to the rhs is a self-alias. The fork's tail is `([A-Za-z_$][A-Za-z0-9_$]*)\s*$` (function-ref.ts:467), which starts with a letter, `_` or `$`; this one also keeps leading digits.
             // No identifier starts with a digit, so the two differ only when the lhs ends in a tuple index or numeric literal (`self.0 = 0` is skipped here, captured in the fork) or in error-recovered text; a numeric rhs names no function.
             if lhs.is_some_and(|lhs| {
-                let text = source[lhs.byte_range()].trim_end();
+                let text = source.node_text(lhs).trim_end();
                 let start = text
                     .char_indices()
                     .rfind(|&(_, c)| !c.is_ascii_alphanumeric() && c != '_' && c != '$')
                     .map_or(0, |(i, c)| i + c.len_utf8());
-                !text[start..].is_empty() && text[start..] == *source[rhs.byte_range()].trim()
+                !text[start..].is_empty() && text[start..] == *source.node_text(rhs).trim()
             }) {
                 return vec![];
             }

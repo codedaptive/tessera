@@ -21,7 +21,7 @@ impl LanguageHooks for CobolExtractor {
     fn visit_node(&self, node: Node, ctx: &mut ExtractorContext) -> bool {
         match node.kind() {
             "program_definition" => visit_program(node, ctx),
-            "procedure_division" => walk_procedure_children(&named_children(node), end_line_of(node), ctx),
+            "procedure_division" => walk_procedure_children(&named_children(node), end_line_of(node, &ctx.walk_source()), ctx),
             "working_storage_section" | "record_description_list" => walk_data_entries(&named_children(node), ctx),
             "copybook_fragment" => visit_copybook(node, ctx),
             "copy_statement" => handle_copy(node, ctx),
@@ -38,7 +38,7 @@ impl LanguageHooks for CobolExtractor {
 /// A `module` named by PROGRAM-ID (none without one), the scope of the program's named children while they are
 /// visited.
 fn visit_program(node: Node, ctx: &mut ExtractorContext) {
-    let module = program_name(node, ctx.source)
+    let module = program_name(node, ctx.walk_source())
         .and_then(|name| ctx.create_node(NodeKind::Module, name, node, NodeExtra::default()))
         .map(|index| ctx.result.nodes[index].id.clone());
     if let Some(id) = &module {
@@ -60,6 +60,6 @@ fn visit_copybook(node: Node, ctx: &mut ExtractorContext) {
             ctx.visit_from_hook(child);
         }
     } else {
-        walk_procedure_children(&children, end_line_of(node), ctx);
+        walk_procedure_children(&children, end_line_of(node, &ctx.walk_source()), ctx);
     }
 }

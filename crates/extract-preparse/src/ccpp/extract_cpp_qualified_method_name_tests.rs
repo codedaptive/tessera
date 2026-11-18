@@ -1,6 +1,7 @@
 //! Fork c-cpp.ts:402-413 at 4fdda779, extractCppQualifiedMethodName.
 
 use super::extract_cpp_qualified_method_name::extract_cpp_qualified_method_name;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn reads_the_last_qualified_method_component() {
@@ -9,7 +10,7 @@ fn reads_the_last_qualified_method_component() {
     parser.set_language(&::kernel::langs::grammar_for("cpp").unwrap()).unwrap();
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
-    assert_eq!(extract_cpp_qualified_method_name(root.named_child(0).unwrap(), source).as_deref(), Some("bar"));
-    assert_eq!(extract_cpp_qualified_method_name(root.named_child(1).unwrap(), source), None);
-    assert_eq!(extract_cpp_qualified_method_name(root, source), None);
+    assert_eq!(extract_cpp_qualified_method_name(root.named_child(0).unwrap(), &WalkSource::utf8(source)).as_deref(), Some("bar"));
+    assert_eq!(extract_cpp_qualified_method_name(root.named_child(1).unwrap(), &WalkSource::utf8(source)), None);
+    assert_eq!(extract_cpp_qualified_method_name(root, &WalkSource::utf8(source)), None);
 }

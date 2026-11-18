@@ -13,7 +13,7 @@ impl ExtractorContext<'_> {
                 continue;
             }
             if let Some(name) = child.child_by_field_name("name") {
-                let name = &self.source[name.byte_range()];
+                let name = self.walk_source().node_text(name);
                 self.create_node(NodeKind::Variable, name, child, NodeExtra::default());
             }
         }
