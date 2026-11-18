@@ -38,6 +38,8 @@ mod detect_vapor_tests;
 #[cfg(test)]
 mod extract_vapor_tests;
 #[cfg(test)]
+mod named_handler_tests;
+#[cfg(test)]
 mod one_owners_method_tests;
 #[cfg(test)]
 mod resolve_swiftui_tests;
