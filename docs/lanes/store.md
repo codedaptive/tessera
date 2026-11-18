@@ -273,9 +273,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `READER_BUSY_TIMEOUT_SECS` and `StoreError::is_not_a_database` are `pub(crate)`, visible to the whole store crate,
   because `location/probe_schema.rs` opens the index through the same Kit connection.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
-    storage and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
+    storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
     `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`;
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
+    `storage` (the Kit's storage on the current connection, which runs `in_transaction`'s transactions),
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
     wrapper that notes whether the work changed index content; `change_counting_rows_row_store.rs`) and its helpers
     `is_content_table` (the overlay's `path_tombstones`, `edge_overrides` and `reference_overrides` count as content too), `is_file_stat_column`, `update_changes_content`, `upsert_changes_content`;
@@ -356,7 +357,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `delete_edges_by_id` / `delete_edges_by_key` / `delete_references_by_key` /
   `park_references_by_key` / `replace_edges_by_key_with_references` /
-  `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
+  `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`, run through the Kit's `Storage::transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
   `project_metadata` row `revision` (decimal text). So each of the write transactions above that commits moves it
@@ -387,8 +388,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the end. A sync deletes a file's rows before writing its new ones (sync's `replace_bundles`), so on that path
   the orders agree; a stored id written again without a delete is where they differ.
   `crates/store/tests/store/kit_contract.rs` pins that the Kit's quoted `"rowid"` reads SQLite's row key.
-- **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit lowers its
-  depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails. The store
+- **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). In Kit v1.1.0 the Kit
+  lowers its depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails;
+  later Kits roll the transaction back themselves. The store
   replaces the writer's connection instead (`Store::reconnect`): closing the old one rolls its transaction back and
   frees the write lock; the Kit's `open` then runs on the new one. The commit's error is still returned.
   `write_transaction_tests.rs` and `crates/store/tests/store/failed_commit.rs` force the failure with a foreign key deferred to
