@@ -30,6 +30,20 @@ mod integration {
     }
 
     #[test]
+    fn zit_dangling_json_config_reports_error() {
+        let f = Fixture::new();
+        f.dir(".claude");
+        let path = f.home(".claude.json");
+        let target = f.home("missing-config");
+        std::os::unix::fs::symlink(&target, &path).unwrap();
+        let (code, _, err) = f.install(&["-y", "--target", "claude", "--mode", "mcp"], "");
+        assert_eq!(code, 1, "{err}");
+        assert!(!err.is_empty());
+        assert_eq!(std::fs::read_link(&path).unwrap(), target);
+        assert!(!target.exists());
+    }
+
+    #[test]
     fn zit_no_place_and_package_prefixes_skip_binary_copy() {
         for (exe, args, message) in [(None, vec!["-y", "--no-place"], "skip"), (Some("/opt/homebrew/bin/tessera"), vec!["-y"], "/opt/homebrew"), (Some("/usr/local/bin/tessera"), vec!["-y"], "/usr/local")] {
             let mut f = Fixture::new();
@@ -65,7 +79,10 @@ mod integration {
             let (code, out, _) = f.install(&args, "");
             assert_eq!(code, 0);
             let link = f.home(".local/bin/ts");
-            if force { assert!(std::fs::symlink_metadata(link).unwrap().file_type().is_symlink()); }
+            if force {
+                assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
+                assert_eq!(std::fs::read_link(&link).unwrap(), f.home(".local/bin/tessera"));
+            }
             else { assert!(std::fs::symlink_metadata(link).is_err()); assert!(out.contains("--short-name")); }
         }
         let f = Fixture::new();
@@ -101,7 +118,10 @@ mod integration {
         let config: Value = serde_json::from_str(&raw).unwrap();
         assert_eq!(config["first"], 1); assert_eq!(config["last"], 2);
         assert_eq!(config["mcpServers"]["codegraph"], json!({"command": f.home(".local/bin/tessera").to_str().unwrap(), "args": ["serve", "--mcp"]}));
-        assert!(read(f.home(".codex/config.toml")).contains("[mcp_servers.codegraph]"));
+        let codex = read(f.home(".codex/config.toml"));
+        let block = codex.split("[mcp_servers.codegraph]\n").nth(1).unwrap().split("\n[").next().unwrap();
+        assert!(block.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/tessera").display())));
+        assert!(block.lines().any(|line| line == "args = [\"serve\", \"--mcp\"]"));
     }
 
     #[test]
@@ -162,7 +182,13 @@ mod integration {
         assert_eq!(std::fs::read(f.home(".local/bin/tessera")).unwrap(), b"new version");
         assert_eq!(read(f.home(".claude.json")).matches("\"codegraph\"").count(), 1);
         assert_eq!(read(f.home(".codex/config.toml")).matches("[mcp_servers.codegraph]").count(), 1);
-        assert_eq!(serde_json::from_str::<Value>(&read(f.home(".local/state/tessera/install.json"))).unwrap(), serde_json::from_str::<Value>(&manifest).unwrap());
+        let mut before: Value = serde_json::from_str(&manifest).unwrap();
+        let mut after: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        let binary_digest = |value: &mut Value| {
+            value["items"].as_array_mut().unwrap().iter_mut().find(|item| item["kind"] == "binary").unwrap().as_object_mut().unwrap().remove("digest").unwrap()
+        };
+        assert_ne!(binary_digest(&mut before), binary_digest(&mut after));
+        assert_eq!(after, before);
     }
 
     #[test]

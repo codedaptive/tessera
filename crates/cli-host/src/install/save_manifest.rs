@@ -31,5 +31,11 @@ fn item_json(item: &ManifestItem) -> Value {
     if item.created_file {
         object.insert("created_file".into(), true.into());
     }
+    if item.created_servers {
+        object.insert("created_servers".into(), true.into());
+    }
+    if let Some(digest) = &item.digest {
+        object.insert("digest".into(), digest.clone().into());
+    }
     Value::Object(object)
 }

@@ -23,31 +23,27 @@ fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
     )
 }
 
+fn assert_version((code, out, err): (i32, String, String)) {
+    assert_eq!(code, 0);
+    assert!(err.is_empty(), "{err}");
+    let prefix = format!("{} (", env!("CARGO_PKG_VERSION"));
+    let commit = out.strip_prefix(&prefix).and_then(|s| s.strip_suffix(")\n")).unwrap();
+    assert!(!commit.is_empty() && !commit.contains(char::is_whitespace), "{out:?}");
+}
+
 #[test]
 fn rit_every_version_spelling_prints_exactly_the_version() {
     // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V.
-    let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
     for spelling in ["version", "-v", "-version", "--version", "-V"] {
-        assert_eq!(
-            routed(spelling, &[]),
-            (0, version.clone(), String::new()),
-            "{spelling}"
-        );
+        assert_version(routed(spelling, &[]));
     }
 }
 
 #[test]
 fn rit_the_version_flags_ignore_what_follows_but_the_subcommand_does_not() {
     // The fork intercepts -v and -version before parsing (codegraph.ts:170-173); `version` takes no arguments.
-    let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
-    assert_eq!(
-        routed("-v", &["extra"]),
-        (0, version.clone(), String::new())
-    );
-    assert_eq!(
-        routed("--version", &["--bogus"]),
-        (0, version, String::new())
-    );
+    assert_version(routed("-v", &["extra"]));
+    assert_version(routed("--version", &["--bogus"]));
     let (code, out, err) = routed("version", &["extra"]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert!(

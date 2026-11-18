@@ -5,6 +5,23 @@ mod integration {
     use std::path::Path;
 
     #[test]
+    fn zit_saves_digest_and_created_servers_only_when_present() {
+        let t = TempDir::new("save-new-fields");
+        let manifest = InstallManifest { path: t.join("install.json"), items: vec![
+            ManifestItem { digest: Some("fnv1a64:af63dc4c8601ec8c".into()), ..ManifestItem::new(ItemKind::Skill, Path::new("/a")) },
+            ManifestItem { created_servers: true, ..ManifestItem::new(ItemKind::Mcp, Path::new("/b")) },
+            ManifestItem::new(ItemKind::Binary, Path::new("/c")),
+        ] };
+        save_manifest(&manifest).unwrap();
+        let value: Value = serde_json::from_str(&std::fs::read_to_string(&manifest.path).unwrap()).unwrap();
+        assert_eq!(value, json!({"items": [
+            {"kind":"skill", "path":"/a", "digest":"fnv1a64:af63dc4c8601ec8c"},
+            {"kind":"mcp", "path":"/b", "created_servers":true},
+            {"kind":"binary", "path":"/c"}
+        ]}));
+    }
+
+    #[test]
     fn zit_writes_items_with_only_the_fields_each_has() {
         let t = TempDir::new("save-manifest");
         let mcp = ManifestItem { harness: Some(Harness::Codex), command: Some("/b/tessera".into()), created_file: true, ..ManifestItem::new(ItemKind::Mcp, Path::new("/h/.codex/config.toml")) };

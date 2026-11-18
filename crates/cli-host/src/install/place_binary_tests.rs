@@ -11,6 +11,38 @@ mod integration {
     }
 
     #[test]
+    fn zit_changed_binary_is_not_replaced() {
+        let t = TempDir::new("changed-binary");
+        let (env, mut manifest) = setup(&t);
+        let target = t.join("home/.local/bin/tessera");
+        let mut out = Vec::new();
+        place_binary(&env, false, &mut manifest, &mut out).unwrap();
+        assert_eq!(manifest.items.iter().find(|i| i.kind == ItemKind::Binary).unwrap().digest.as_deref(), Some("fnv1a64:08cf0b07b5709128"));
+        std::fs::write(&target, b"edited").unwrap();
+        std::fs::write(&env.current_exe, b"v2").unwrap();
+        out.clear();
+        place_binary(&env, false, &mut manifest, &mut out).unwrap();
+        assert_eq!(std::fs::read(&target).unwrap(), b"edited");
+        assert!(String::from_utf8(out).unwrap().contains("skipped"));
+    }
+
+    #[test]
+    fn zit_running_binary_gets_a_digest() {
+        let t = TempDir::new("running-binary");
+        let (mut env, mut manifest) = setup(&t);
+        let target = t.join("home/.local/bin/tessera");
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::write(&target, b"v1").unwrap();
+        env.current_exe = target.clone();
+        let mut out = Vec::new();
+        // The running binary is already known as an installed item.
+        manifest.items.push(super::super::manifest_item::ManifestItem { digest: Some("fnv1a64:08cf0b07b5709128".into()), ..super::super::manifest_item::ManifestItem::new(ItemKind::Binary, &target) });
+        assert_eq!(place_binary(&env, false, &mut manifest, &mut out).unwrap(), Some(target));
+        assert!(String::from_utf8(out).unwrap().contains("it is the running binary"));
+        assert_eq!(manifest.items.iter().find(|i| i.kind == ItemKind::Binary).unwrap().digest.as_deref(), Some("fnv1a64:08cf0b07b5709128"));
+    }
+
+    #[test]
     fn zit_places_an_executable_copy_and_replaces_only_its_own() {
         let t = TempDir::new("place-binary");
         let (env, mut manifest) = setup(&t);

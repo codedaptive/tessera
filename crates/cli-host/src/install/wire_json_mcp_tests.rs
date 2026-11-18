@@ -3,6 +3,31 @@ mod integration {
     use shared::test_support::TempDir;
 
     #[test]
+    fn zit_dangling_config_link_is_an_error() {
+        let t = TempDir::new("dangling-config");
+        let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
+        let path = t.join("config.json");
+        let target = t.join("missing");
+        std::os::unix::fs::symlink(&target, &path).unwrap();
+        let mut out = Vec::new();
+        assert!(wire_json_mcp(Harness::Claude, &path, "/b/tessera", &mut manifest, &mut out).is_err());
+        assert_eq!(std::fs::read_link(&path).unwrap(), target);
+        assert!(!target.exists());
+    }
+
+    #[test]
+    fn zit_records_whether_servers_key_existed() {
+        let t = TempDir::new("servers-origin");
+        for (name, before, expected) in [("missing", "{}", true), ("empty", r#"{"mcpServers":{}}"#, false)] {
+            let path = t.join(name);
+            std::fs::write(&path, before).unwrap();
+            let mut manifest = InstallManifest { path: t.join(&format!("{name}-manifest")), items: Vec::new() };
+            wire_json_mcp(Harness::Claude, &path, "/b/tessera", &mut manifest, &mut Vec::new()).unwrap();
+            assert_eq!(manifest.items.last().unwrap().created_servers, expected);
+        }
+    }
+
+    #[test]
     fn zit_writes_pretty_json_records_creation_and_refuses_non_objects() {
         let t = TempDir::new("wire-json");
         let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };

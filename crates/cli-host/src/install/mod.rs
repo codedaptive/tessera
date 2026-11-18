@@ -2,8 +2,10 @@
 //! entry, record each placed item, and remove exactly those again.
 
 mod choose_harnesses;
+mod content_digest;
 mod create_dirs;
 mod detect_harnesses;
+mod file_has_digest;
 mod find_short_name_owner;
 mod harness;
 mod harness_from_id;
@@ -47,11 +49,15 @@ pub use install_command::install_command;
 pub use install_env::InstallEnv;
 pub use uninstall_command::uninstall_command;
 #[cfg(test)]
+mod content_digest_tests;
+#[cfg(test)]
 mod test_support;
 #[cfg(test)]
 mod parse_install_args_tests;
 #[cfg(test)]
 mod package_manager_prefix_tests;
+#[cfg(test)]
+mod file_has_digest_tests;
 #[cfg(test)]
 mod find_short_name_owner_tests;
 #[cfg(test)]

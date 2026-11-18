@@ -4,7 +4,9 @@ use super::{harness::Harness, item_kind::ItemKind};
 use std::path::PathBuf;
 
 /// `path` is what was placed (for `Mcp`, the config file). `target` is a link's target; `harness` and `command`
-/// name an MCP entry's harness and the command it runs; `created_file` is true when install created that config file.
+/// name an MCP entry's harness and the command it runs; `created_file` is true when install created that config file,
+/// and `created_servers` when install added the JSON config's `mcpServers` key. `digest` is the `content_digest` of
+/// a placed skill or binary file, what tells that file from one changed since install.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct ManifestItem {
     pub kind: ItemKind,
@@ -13,4 +15,6 @@ pub(super) struct ManifestItem {
     pub harness: Option<Harness>,
     pub command: Option<String>,
     pub created_file: bool,
+    pub created_servers: bool,
+    pub digest: Option<String>,
 }

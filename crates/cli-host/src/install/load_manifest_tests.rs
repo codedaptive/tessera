@@ -4,6 +4,18 @@ mod integration {
     use std::path::PathBuf;
 
     #[test]
+    fn zit_reads_digest_and_created_servers_with_defaults() {
+        let t = TempDir::new("manifest-fields");
+        let path = t.join("install.json");
+        std::fs::write(&path, r#"{"items":[{"kind":"skill","path":"/a","digest":"fnv1a64:af63dc4c8601ec8c"},{"kind":"mcp","path":"/b","created_servers":true},{"kind":"binary","path":"/c"}]}"#).unwrap();
+        let m = load_manifest(&path).unwrap().unwrap();
+        assert_eq!(m.items[0].digest.as_deref(), Some("fnv1a64:af63dc4c8601ec8c"));
+        assert!(m.items[1].created_servers);
+        assert_eq!(m.items[2].digest, None);
+        assert!(!m.items[2].created_servers);
+    }
+
+    #[test]
     fn zit_reads_items_and_tells_missing_from_unreadable() {
         let t = TempDir::new("load-manifest");
         let path = t.join("install.json");

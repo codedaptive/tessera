@@ -3,6 +3,21 @@ mod integration {
     use shared::test_support::TempDir;
 
     #[test]
+    fn zit_repointed_link_is_not_replaced() {
+        let t = TempDir::new("repointed-link");
+        let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
+        let link = t.join("bin/ts");
+        let mut out = Vec::new();
+        place_link(&link, &t.join("original"), &mut manifest, &mut out).unwrap();
+        std::fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink(t.join("user-target"), &link).unwrap();
+        out.clear();
+        place_link(&link, &t.join("new-target"), &mut manifest, &mut out).unwrap();
+        assert_eq!(std::fs::read_link(&link).unwrap(), t.join("user-target"));
+        assert!(String::from_utf8(out).unwrap().contains("was not placed by install"));
+    }
+
+    #[test]
     fn zit_links_relinks_its_own_and_leaves_foreign_files() {
         let t = TempDir::new("place-link");
         let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };

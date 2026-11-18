@@ -4,6 +4,44 @@ mod integration {
     use std::os::unix::fs::PermissionsExt;
 
     #[test]
+    fn zit_removes_only_the_servers_object_install_created() {
+        for (before, expected) in [
+            (r#"{"first":1,"last":2}"#, r#"{"first":1,"last":2}"#),
+            (r#"{"first":1,"mcpServers":{},"last":2}"#, r#"{"first":1,"mcpServers":{},"last":2}"#),
+        ] {
+            let f = Fixture::new();
+            f.dir(".claude");
+            f.write(".claude.json", before);
+            assert_eq!(f.install(&["-y", "--target", "claude", "--mode", "mcp"], "").0, 0);
+            assert_eq!(f.uninstall(&["-y"]).0, 0);
+            let raw = read(f.home(".claude.json"));
+            assert_eq!(serde_json::from_str::<Value>(&raw).unwrap(), serde_json::from_str::<Value>(expected).unwrap());
+            assert!(raw.find("first").unwrap() < raw.find("last").unwrap());
+        }
+    }
+
+    #[test]
+    fn zit_uninstall_retains_inaccessible_item() {
+        let f = Fixture::new();
+        let dir = f.home("private");
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("binary");
+        std::fs::write(&path, b"x").unwrap();
+        f.write(".local/state/tessera/install.json", &json!({"items": [{"kind":"binary", "path": path}]}).to_string());
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
+        if std::fs::symlink_metadata(&path).is_ok() {
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+            return;
+        }
+        let (code, _, _) = f.uninstall(&["-y"]);
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(code, 1);
+        let manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        assert_eq!(manifest["items"][0]["path"], path.to_str().unwrap());
+        assert!(path.exists());
+    }
+
+    #[test]
     fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
         let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
         f.write(".claude/skills/other/keep", "keep");

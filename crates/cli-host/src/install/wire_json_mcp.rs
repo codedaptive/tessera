@@ -12,7 +12,9 @@ use std::path::Path;
 /// Sets `mcpServers.codegraph` in `path` to run `command`, keeping every other key in its order, and writes the
 /// file back pretty-printed. An entry already there is replaced only when install recorded it with the command it
 /// still has; otherwise it is left and the skip is said on `out` (S-193.2). A file that is not a JSON object, or
-/// whose `mcpServers` is not one, is an error and is not written.
+/// whose `mcpServers` is not one, is an error and is not written; so is anything at `path` that cannot be read, a
+/// dangling symlink included, which is never written through. The record says whether install created the file and
+/// whether it added the `mcpServers` key, so uninstall can take out exactly what install put in.
 pub(super) fn wire_json_mcp(
     harness: Harness,
     path: &Path,
@@ -20,8 +22,9 @@ pub(super) fn wire_json_mcp(
     manifest: &mut InstallManifest,
     out: &mut dyn Write,
 ) -> Result<(), String> {
-    let existed = path.exists();
+    let existed = std::fs::symlink_metadata(path).is_ok();
     let mut config = if existed { read_config(path)? } else { json!({}) };
+    let created_servers = config.get("mcpServers").is_none();
     if has_json_codegraph_entry(&config) {
         let recorded = recorded_item(manifest, ItemKind::Mcp, path).and_then(|item| item.command.as_deref());
         if recorded.is_none() || config["mcpServers"]["codegraph"]["command"].as_str() != recorded {
@@ -37,6 +40,7 @@ pub(super) fn wire_json_mcp(
         harness: Some(harness),
         command: Some(command.to_owned()),
         created_file: !existed,
+        created_servers,
         ..ManifestItem::new(ItemKind::Mcp, path)
     };
     record_item(manifest, item)?;
