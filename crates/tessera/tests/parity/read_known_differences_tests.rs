@@ -67,7 +67,9 @@ fn zut_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised(
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18"]
+        [
+            "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18"
+        ]
     );
     assert_eq!(
         rows[0].normalise,
@@ -114,12 +116,14 @@ fn zut_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised(
         ))
     );
     assert!(rows[9].answers.is_empty());
+    assert_eq!(rows[10].normalise, None);
+    assert_eq!(rows[10].answers, ["implementations/embedding-provider@corpus"]);
     assert_eq!(
-        rows[12].normalise,
+        rows[13].normalise,
         Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
     );
-    assert!(rows[12].answers.is_empty());
-    let listed = [&rows[2], &rows[4], &rows[6], &rows[10], &rows[11]];
+    assert!(rows[13].answers.is_empty());
+    let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));
