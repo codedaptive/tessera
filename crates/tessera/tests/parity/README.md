@@ -305,7 +305,8 @@ The two fresh runs used for this set had empty diffs against each other and the 
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
-  enum cases, R-1). Rows 2, 4,
+  enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body,
+  kernel-only, R-1). Rows 2, 4,
   6, 15 and 16 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the
   patterns when Tessera's answers show where they land.
 
