@@ -1,6 +1,7 @@
-//! The store crate's validation tests, run in release by `GROUP=validation` only: the size measurement
-//! (`measurement`) and the search-terms measurement (`search_terms_measurement`). All are `#[ignore]`d and run on
-//! request, one at a time, so their timings do not overlap.
+//! The store crate's validation tests, run in release by `GROUP=validation` or
+//! `DIR=crates/store/tests/validation`: the size measurement (`measurement`) and the search-terms measurement
+//! (`search_terms_measurement`). All are `#[ignore]`d and run on request, one at a time, so their timings do not
+//! overlap.
 
 mod measure_support;
 mod measurement;
