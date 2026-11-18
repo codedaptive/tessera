@@ -9,8 +9,9 @@ use std::io::{BufRead, Write};
 /// Removes the manifest's items in the order MCP entries, skills, links, binary, then the directories install
 /// created (deepest first, once empty), then the manifest itself. Each item goes only while it is still what install
 /// placed; otherwise it is left and said on `out`. Without a manifest it says there is nothing to uninstall and
-/// touches nothing. On a terminal without `-y` it asks first. Returns 1 for an argument error or when a removal
-/// failed (each `error: ` on `err`; the rest still run); else 0.
+/// touches nothing. The manifest is read from `install.json` in `default_state_dir` (`CODEGRAPH_STATE_DIR` is not
+/// read). On a terminal without `-y` it asks first. Returns 1 for an argument error, an unreadable manifest, or when
+/// a removal failed (each `error: ` on `err`; the rest still run); else 0.
 pub fn uninstall_command(
     args: &[String],
     env: &InstallEnv,

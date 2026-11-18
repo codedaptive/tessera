@@ -5,7 +5,7 @@ use std::io::IsTerminal;
 use std::path::PathBuf;
 
 impl InstallEnv {
-    /// Reads `HOME` (an error when missing or empty: every path install writes is under it), `PATH`,
+    /// Reads `HOME` (an error when missing or empty: the placed binary, links and global harness files are under it), `PATH`,
     /// `XDG_STATE_HOME`, the running executable, the current directory, and whether stdin is a terminal.
     pub fn from_process() -> Result<InstallEnv, String> {
         let home = std::env::var("HOME").ok().filter(|home| !home.is_empty()).ok_or("HOME is not set")?;

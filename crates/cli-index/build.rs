@@ -6,7 +6,7 @@ use std::process::Command;
 /// The variable a release build outside git sets to name its commit.
 const COMMIT_ENV: &str = "TESSERA_BUILD_COMMIT";
 
-/// One line of `git <args>` run in `dir`, or None when git is missing, fails or prints nothing.
+/// The trimmed output of `git <args>` run in `dir`, or None when git is missing, fails or prints nothing.
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
     Command::new("git")
         .args(args)

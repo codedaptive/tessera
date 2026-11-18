@@ -9,8 +9,7 @@ use std::path::Path;
 /// is commander's `error: unknown option` on `err`, and any positional argument (`-` and everything after `--`
 /// included) its too-many-arguments error, exit 1 (the command takes none); otherwise `<version> (<commit>)` and a
 /// newline on `out`, exit 0: the workspace version and the build's commit (`TESSERA_BUILD_COMMIT`, set by the
-/// build script; the fork printed the bare version, Tessera adds the commit by R-30, spec item 13). A failed write
-/// to `out` is exit 1. `cwd` and `glyphs` are unused: the version is
+/// build script, `unknown` when no commit could be found; R-30, spec item 13). A failed write to `out` is exit 1. `cwd` and `glyphs` are unused: the version is
 /// plain text, and the parameters keep the shape every command entry shares.
 pub fn version_command(args: &[String], _cwd: &Path, _glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let options = || args.iter().take_while(|a| a.as_str() != "--");

@@ -3,7 +3,7 @@
 use super::{command_line::command_line, header::HEADER};
 
 /// `text` without the entry (its header up to the next line starting with `[` after trimming, or the end) and
-/// exactly one blank line before it; None when there is no entry or its command line is not `command`'s.
+/// the one blank line before it, if there is one; None when there is no entry or its command line is not `command`'s.
 pub fn remove_toml_mcp_entry(text: &str, command: &str) -> Option<String> {
     let lines: Vec<&str> = text.split_inclusive('\n').collect();
     let start = lines.iter().position(|line| line.trim() == HEADER)?;
