@@ -15,7 +15,8 @@
 //! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
 //! full index writes into a real store (and a cancelled build, an empty one and a sync do not), light build facts
 //! read from a store with an undecodable file row, the index status and framework metadata written by builds and
-//! syncs, and registry project listing, pinning, unpinning and removal over real record files.
+//! syncs, registry project listing, pinning, unpinning and removal over real record files, detection context's bounded
+//! file reads, and sync hook installation over temporary folders.
 
 mod build_stamp;
 mod builder_cold_build_delay;
@@ -38,10 +39,12 @@ mod git_hooks_real;
 mod index_build_facts;
 mod index_build_project_index;
 mod index_compact_search;
+mod index_detection_context;
 mod index_determinism;
 mod index_discard_index;
 mod index_discard_project_index;
 mod index_discovery_summary;
+mod index_install_sync_hook_in;
 mod index_measurement;
 mod index_open_hold_search;
 mod index_parallel_resolution;
