@@ -15,12 +15,13 @@ mod integration {
 
     fn holder_context() -> (MemoryContext, Node) {
         let mut ctx = MemoryContext::default();
-        ctx.add_file("Types.h", "struct pause_event {};\ntypedef struct pause_event pause_event;\nvoid helper(void);\nint counter;\n");
+        // The fork's `typedef struct pause_event { int paused; } pause_event;` is one struct node
+        // (objc-member-type-refs.test.ts:58, :92-93).
+        ctx.add_file("Types.h", "typedef struct pause_event { int paused; } pause_event;\n\nvoid helper(void);\nint counter;\n");
         ctx.add_file("Holder.h", "#import \"Types.h\"\nstruct holder { helper *a; counter *b; pause_event c; };\n");
         let holder = objc(NodeKind::Struct, "holder", "Holder.h", 2);
         ctx.add_node(holder.clone());
         ctx.add_node(objc(NodeKind::Struct, "pause_event", "Types.h", 1));
-        ctx.add_node(objc(NodeKind::TypeAlias, "pause_event", "Types.h", 2));
         ctx.add_node(objc(NodeKind::Function, "helper", "Types.h", 3));
         ctx.add_node(objc(NodeKind::Variable, "counter", "Types.h", 4));
         (ctx, holder)
@@ -39,10 +40,9 @@ mod integration {
     }
 
     #[test]
-    fn zit_objc_declared_type_refs_keeps_struct_or_alias() {
+    fn zit_objc_declared_type_refs_keeps_the_struct() {
         let (ctx, holder) = holder_context();
-        let result = target(&ctx, &holder, "pause_event");
-        assert!(matches!(result.as_deref(), Some("struct:Types.h:pause_event:1" | "type_alias:Types.h:pause_event:2")), "{result:?}");
+        assert_eq!(target(&ctx, &holder, "pause_event").as_deref(), Some("struct:Types.h:pause_event:1"));
     }
 
     #[test]
