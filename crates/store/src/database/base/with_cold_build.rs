@@ -44,8 +44,8 @@ impl Store {
     }
 }
 
-/// A Kit error for `reason`. The block returns one to make the Kit close the bracket; when `build` failed,
-/// `with_cold_build` returns `build`'s own error in its place.
+/// A Kit error for `reason`. The block returns one to fail the bracket (the Kit closes it either way); when
+/// `build` failed, `with_cold_build` returns `build`'s own error in its place.
 fn block_error(reason: &str) -> StorageError {
     StorageError::BackendError {
         underlying: format!("with_cold_build: {reason}"),
