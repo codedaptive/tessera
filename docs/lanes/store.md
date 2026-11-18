@@ -212,7 +212,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (5), and the overlay's
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (6), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
@@ -265,7 +265,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
   `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
-  `name_segment_vocab` table, `name_segment_vocab_table.rs`).
+  `name_segment_vocab` table, `name_segment_vocab_table.rs`; `search_terms_file_index_migration.rs`, 5 to 6, which
+  drops `idx_search_terms_file`).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -302,7 +303,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped
     by `base/write_transaction`), `revision_key`, `content_revision_key`;
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
-    and deleted with its file (`delete_rows_of_file`) or a rewritten id; the writer open's one-time backfill
+    and deleted with its file (`delete_rows_of_file`: `search_lengths` by file path, `search_terms` by the file's node
+    ids) or a rewritten id; the writer open's one-time backfill
     (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
   - `segment_vocab/`: the `name_segment_vocab` rows, written with each segmentable node (`insert_name_segments`, from
     `insert_nodes`, with `name-segments`' `split_identifier_segments`; `is_segmentable_kind`); `clear_name_segment_vocab`,
@@ -511,15 +513,25 @@ Tried and not kept, because the numbers did not move:
 - One `source IN … OR target IN …` delete for a file's edges instead of two: 238.5 M instructions per delete
   against 239.3 M.
 
+`measure_the_search_terms_write` (`tests/store/search_terms_measurement.rs`, 200 files per batch, 2026-11-17, load 53
+to 71): base 524.37 G instructions, 294,549 pages, `search_terms` 2,200,000 rows over table 61,734 / PK 54,389 / term
+index 28,924 / file index 22,054 pages; with the file index dropped 510.55 G, 272,495 pages. Tried and not kept:
+writing a batch's `search_terms` rows in (term, file_path, node_id) order, 590.22 G instructions, because it scatters
+the PK's inserts.
+
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation
-- `make zone-test-one DIR=crates/store` (lib and integration tests)
-- `make zone-test-one DIR=crates/store/tests`; the measurement:
-  `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 7 minutes; one test at a time so the
-  timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
+- `make zone-test-one DIR=crates/store` (lib tests) and `make zone-test-one DIR=crates/store GROUP=integration`
+  (integration tests); `DIR=crates/store/tests` runs nothing in the default group.
+- The search_terms write alone: `make zone-test-one DIR=crates/store/tests/store GROUP=integration
+  CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1 measure_the_search_terms_write"` (about 3
+  minutes).
+- The measurement: `make zone-test-one DIR=crates/store/tests/store GROUP=integration` with
+  `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 10 minutes with the search_terms
+  write; one test at a time so the timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
   one-file replace alone: `measure_the_one_file_replace`.
 - `make check`
 - `make zone-test-status`
@@ -542,7 +554,10 @@ Tried and not kept, because the numbers did not move:
   refuses a version 3 file until a writer has opened it once. Version 5 (store-segment-vocab, S-162) adds the
   `name_segment_vocab` table (a normal table, same columns and key as the fork's: the Kit has no WITHOUT ROWID);
   a writer open adds it empty with no backfill (`heal_segment_vocab_if_empty` fills it), and a reader refuses a
-  version 4 file until a writer has opened it once. Not ported: the Go `contains` retag and
+  version 4 file until a writer has opened it once. Version 6 (store-search-terms-bulk) drops `idx_search_terms_file`:
+  its one reader was `delete_rows_of_file`, which now deletes a file's `search_terms` rows by its node ids through
+  the `(node_id, term)` key; rows are untouched, and a reader refuses a version 5 file until a writer has opened it
+  once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.
