@@ -265,3 +265,16 @@ its own: Tessera's R-18 is still the reference pin below.
 - Reason: speed is a Done gate (S-175), and the code it needs exists today. Waiting for a release with no date holds Done for nothing.
 - Not chosen: waiting for v1.1.5 (S-166 (a), now superseded); following the develop branch instead of pinning one rev.
 - How it applies (S-181): corpus-kit itself and the convergence-kit patch move to the same rev. All four share PersistenceKit's types, and published CorpusKit v1.1.0 calls the RowStore transaction methods EE dropped, so a mixed set does not build. The speed gate R-29 serves is item 4 of MISSION's Done list.
+
+## R-30. Each tool installs itself the same way, modelled on mootx01 install (Bob, 2026-11-18, creator #13724)
+- Question: MISSION left the installer out. How do Tessera, Mortar and Temperare install?
+- Answer: Bob, as creator relayed it: "each tool installs itself the same way, modelled on mootx01 install. Same contract in tessera (ts), mortar (mr) and temperare (tm); each repo writes its own code in its cli lane."
+  1. `<tool> install` places the binary in `~/.local/bin`, with no root (XDG). Config goes to `~/.config/<tool>`, state and caches to `~/.local/state/<tool>`. If the binary is running from a package manager prefix (`/opt/homebrew`, `/usr/local`), it skips placement, as `mootx01 --no-place` does; `--no-place` forces that. The long name is the real file.
+  2. The short name is a symlink to it, never a hard link, so an upgrade carries the link with it. Before linking, install checks PATH: if another program already owns the short name (moreutils `ts`, myrepos `mr`), it skips the link and says so; `--short-name` forces it.
+  3. Harness wiring is offered, never required; the bare binary works alone. `--target` is a comma list of detected harnesses (claude, codex, cursor), with an interactive picker by default. `--mode skill` writes the tool's skill file (Claude Code: `~/.claude/skills/<tool>/SKILL.md`; `--location local` writes the project's `.claude/skills`). Tessera also offers `--mode mcp` and `--mode both`, wiring its MCP server as mootx01 does. The skill text ships inside the binary, so it matches the installed version. `-y` installs everything detected without prompts.
+  4. `<tool> uninstall` removes exactly what install placed (binary, links, skill files, MCP entries) and nothing else.
+  5. `--version` prints the version and the commit.
+  Tests: install and uninstall into a temporary HOME, symlink and clash handling, harness detection on fake config dirs, skip-placement under a fake package-manager prefix. Bob asked for a report when it has landed and `<tool> install -y` works on his Mac.
+- Reason: one way to install every team tool, with no root, and harness wiring as a choice.
+- Not chosen: no installer (MISSION "Left out" before this ruling); the fork's installer.
+- How it applies: `SPEC-install-2026-11-18.md`. The designer's readings for Tessera (the MCP entry's name, foreign entries, the state directory default, `-y`'s mode, hooks, Done) are S-193.
