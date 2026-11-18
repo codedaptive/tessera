@@ -1,0 +1,36 @@
+//! The fields every Spring node shares (fork 4fdda779 src/resolution/frameworks/java.ts:258-270,360-379,464-477,
+//! 495-508).
+
+use ::shared::{Language, Node, NodeKind};
+
+/// A one-line node of `kind` at `line` of `file`, columns 0 to 0, stamped with the current time in epoch
+/// milliseconds (the fork's `Date.now()`). Callers fill in its id, names, end column and signature.
+pub(super) fn spring_node(file: &str, line: u32, language: Language, kind: NodeKind) -> Node {
+    Node {
+        id: String::new(),
+        kind,
+        name: String::new(),
+        qualified_name: String::new(),
+        file_path: file.to_string(),
+        language,
+        start_line: line,
+        end_line: line,
+        start_column: 0,
+        end_column: 0,
+        docstring: None,
+        signature: None,
+        visibility: None,
+        is_exported: None,
+        is_async: None,
+        is_static: None,
+        is_abstract: None,
+        decorators: None,
+        type_parameters: None,
+        return_type: None,
+        updated_at: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
+            .unwrap_or_default(),
+    }
+}
