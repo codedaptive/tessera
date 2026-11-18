@@ -26,14 +26,20 @@ use ::store::StoreError;
 /// The fork writes the type-member edges last, after parking; nothing reads in between, so the stored result is
 /// the same. Edges land before their rows go, so a run stopped part way resolves the rest again on the next run. A
 /// store error any read met while resolving is returned before anything is written.
+///
+/// `progress` is called from inside the batch while it resolves, at every 100th reference tried and strictly below
+/// the batch's end, with the run's cumulative count (`out.stats.total` before the batch plus the references tried
+/// in it), before the batch's writes; reporting the batch's end is the caller's, after this returns.
 pub(super) fn persist_batch(
     store: &Store,
     ctx: &StoreContext<'_>,
     resolver: &ReferenceResolver<'_>,
     batch: &[UnresolvedReference],
     out: &mut StoreResolution,
+    progress: &mut dyn FnMut(usize),
 ) -> Result<(), StoreError> {
-    let result = resolver.resolve_all(batch);
+    let base = out.stats.total;
+    let result = resolver.resolve_all_with_progress(batch, &mut |n| progress(base + n));
     let mut edges = resolver.create_edges(&result.resolved);
     edges.extend(resolver.unresolved_type_member_edges(&result.unresolved));
     if let Some(err) = ctx.take_error() {

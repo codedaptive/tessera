@@ -1,5 +1,6 @@
-//! `resolve_store_references_with_progress`: one report per persisted batch, the references tried so far, both
-//! phases counted together; the run's result is `resolve_store_references`'s.
+//! `resolve_store_references_with_progress`: reports come from inside a batch, at every 100th reference tried below
+//! the batch's end, and after each persisted batch; each is the references tried so far, both phases counted
+//! together, so the counts are cumulative and strictly rise; the run's result is `resolve_store_references`'s.
 
 use ::resolve::store_driver::{resolve_store_references, resolve_store_references_with_progress};
 use ::resolve_base::store_context::StoreContext;

@@ -8,7 +8,8 @@ use ::resolve_base::store_context::StoreContext;
 use ::store::{Store, StoreError};
 
 /// Synthesize over the whole graph and replace the stored synthesized edges and synthesis inputs with the result,
-/// so a rerun leaves the store as a cold build would (no ported pass reads a synthesized edge); a read error is
+/// so a rerun leaves the store as a cold build would (the passes read through the staged view, which hides stored
+/// synthesized edges); a read error is
 /// returned before any write (4fdda779, callback-synthesizer.ts:5471-5719). Ungated: the cold build's entry (fork
 /// resolution/index.ts:3225-3245), called by `crates/index/src/index/index_repo_with.rs` through
 /// `crates/index/src/index/synthesis_step.rs`. A sync reaches synthesis through the gated `refresh_synthesis`, which

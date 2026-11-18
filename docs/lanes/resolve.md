@@ -22,6 +22,9 @@ the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`) b
 reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherwise), or nothing, never a member found
 by name alone. The answer then passes the gates below (FO-9d).
 
+A VB.NET `Type.Member` read through a project type's name resolves in `vbnet/` before the frameworks
+(`match_vb_type_member_read`: the member at 0.9 plus the type, fork readThrough vbnet-receivers.ts:1563-1588).
+
 Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
 `#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
 (`gateDartLocal`, dart-local-scope.ts:50-676, FO-9c) and Rust scope; last, a Dart `references` answer whose target is
@@ -386,8 +389,10 @@ to both products, it brings its guards.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
-  `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
-  does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
+  `resolve_store_references_with_progress` reports the references tried so far in the run, cumulative over both phases
+  and strictly rising: from inside a batch at every 100th reference tried below the batch's end
+  (`ReferenceResolver::resolve_all_with_progress`), and after each persisted batch;
+  `resolve_store_references_in_files_with_progress` does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
 - `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); six passes are ported,
   in the fork's merge order (callback-synthesizer.ts:5352-5439): jsxEdges, svelteKitEdges, ifaceEdges, mybatisEdges,
   svelteKitPageEdges and svelteKitLinkEdges (the three svelteKit passes are FO-17); the other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
@@ -527,7 +532,7 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    typed-receiver parts remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
-   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
+   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET (a `Type.Member` read through a project type's name done, resolve-vbnet-read-through; the receiver, typed-call, `With`-block and namespace branches of the fork's vbnet-receivers.ts are not ported), Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
 inferred call, and the tag calls and implements; dotted and relative component paths, createObject, several include
 paths, receiver inference and call-scope filtering are not ported: resolve-cfml-components, resolve-cfml-includes-receivers), Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`

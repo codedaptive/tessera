@@ -1,4 +1,5 @@
-//! Frameworks precede imports and names; only an empty candidate set permits the Rust scoped retry.
+//! A VB.NET read through a type's name (`Win32.SWP_NOSIZE`) goes first; then frameworks precede imports and names;
+//! only an empty candidate set permits the Rust scoped retry.
 
 use super::{
     higher_confidence::higher_confidence, is_chain_call::is_chain_call,
@@ -9,9 +10,15 @@ use crate::name_match::gate_language_match;
 use crate::name_match::match_reference;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 impl ReferenceResolver<'_> {
     pub(super) fn resolve_framework_or_ordinary(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        if r.language == Language::Vbnet {
+            if let Some(read) = crate::vbnet::match_vb_type_member_read(r, self.ctx) {
+                return gate_language_match(Some(read), r, self.ctx);
+            }
+        }
         let framework = self.framework_candidates(r);
         if framework.finished {
             return framework.best;
