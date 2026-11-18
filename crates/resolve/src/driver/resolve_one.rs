@@ -6,6 +6,7 @@ use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
 use crate::name_match::is_dart_chain_link;
+use crate::name_match::match_dart_chain_link;
 use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
@@ -89,11 +90,11 @@ impl ReferenceResolver<'_> {
     /// function value bypasses framework resolution; other admitted references enter the framework pass before ordinary
     /// routing. The pre-filter looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare. The fork's typed `matchDartChainLink`
-        // (name-matcher.ts:5370-5406) is not ported: a chain link links nothing here, where the fork may link a member
-        // of its typed receiver.
+        // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare: it links the member its typed
+        // receiver reaches, or nothing, never a member found by its name alone (fork `matchDartChainLink`,
+        // name-matcher.ts:5382-5406, called at index.ts:1719). The answer still passes `gate_answer`.
         if is_dart_chain_link(r, self.ctx, &self.exact) {
-            return None;
+            return match_dart_chain_link(r, self.ctx, &self.exact);
         }
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).

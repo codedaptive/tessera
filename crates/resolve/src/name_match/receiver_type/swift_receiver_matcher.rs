@@ -1,6 +1,6 @@
 //! `swift_receiver_matcher`: reads a Swift receiver's type off a line that declares it.
 
-use regex::Regex;
+use crate::cached_regex::cached_regex;
 
 /// A type's optional type arguments (one level of nesting) and array ranks (fork `TYPE_ARGS`).
 const TYPE_ARGS: &str = r"(?:<[^;=(){}<>]*(?:<[^;=(){}<>]*>[^;=(){}<>]*)*>)?\s*(?:\[[\s,]*\]\s*)*";
@@ -27,12 +27,11 @@ pub(crate) fn swift_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> 
     let w = r"[A-Za-z0-9_]";
     let b = r"(?-u:\b)";
     let constructed =
-        Regex::new(&format!(r"{b}{r}{b}\s*=\s*([A-Z][{w}.]*)\s*{TYPE_ARGS}\(")).ok()?;
-    let tried = Regex::new(&format!(
+        cached_regex(&format!(r"{b}{r}{b}\s*=\s*([A-Z][{w}.]*)\s*{TYPE_ARGS}\("))?;
+    let tried = cached_regex(&format!(
         r"{b}(?:let|var)\s+{r}{b}\s*=\s*(?:try[!?]\s*|(?:try|await)\s+)+([A-Z][{w}.]*)\s*{TYPE_ARGS}{CALL_ARGS}"
-    ))
-    .ok()?;
-    let annotated = Regex::new(&format!(r"{b}{r}{b}\s*:\s*([A-Z][{w}.]*)")).ok()?;
+    ))?;
+    let annotated = cached_regex(&format!(r"{b}{r}{b}\s*:\s*([A-Z][{w}.]*)"))?;
     Some(move |line: &str| {
         let mut found = Vec::new();
         if let Some(c) = constructed.captures(line) {
