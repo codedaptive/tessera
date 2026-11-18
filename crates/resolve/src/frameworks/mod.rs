@@ -37,7 +37,7 @@ pub use framework_registry::FrameworkRegistry;
 pub use framework_resolver::FrameworkResolver;
 pub(crate) use href::{read_string_at, to_href, HrefLiteral, HOLE};
 pub use resolving_frameworks::resolving_frameworks;
-pub(crate) use route_table::{destinations_for_href, routes_for_file, HrefDestination, RootedRouteTable, RouteTable};
+pub(crate) use route_table::{destinations_for_href, routes_for_file, HrefDestination, RouteTable};
 pub(crate) use sveltekit_router::sveltekit_table;
 #[cfg(test)]
 mod applicable_frameworks_tests;
