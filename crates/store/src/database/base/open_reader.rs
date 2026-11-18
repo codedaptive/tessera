@@ -1,7 +1,7 @@
 //! `Store::open_reader`: open an existing index for reading only.
 
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use persistence_kit::Storage;
 
@@ -64,7 +64,7 @@ impl Store {
         Ok(Store {
             connection: Mutex::new(Connection {
                 rows: storage.row_store(),
-                storage,
+                storage: Arc::new(storage),
             }),
             path: path.to_path_buf(),
             writable: false,
