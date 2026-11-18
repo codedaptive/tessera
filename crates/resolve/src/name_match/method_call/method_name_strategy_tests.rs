@@ -44,7 +44,7 @@ fn guess(
 }
 
 #[test]
-fn the_one_method_of_the_name() {
+fn zut_the_one_method_of_the_name() {
     let ctx = context_of(vec![method(
         "a",
         "ImageCache::imageCachedType",
@@ -57,7 +57,7 @@ fn the_one_method_of_the_name() {
 }
 
 #[test]
-fn a_std_name_on_a_receiver_that_does_not_name_the_owner_is_no_guess() {
+fn zut_a_std_name_on_a_receiver_that_does_not_name_the_owner_is_no_guess() {
     let ctx = context_of(vec![method("h", "TopKHeap::sorted", "Sources/D.swift")]);
     assert_eq!(guess(&ctx, "arr", "sorted", "c"), None);
     assert_eq!(
@@ -71,13 +71,13 @@ fn a_std_name_on_a_receiver_that_does_not_name_the_owner_is_no_guess() {
 }
 
 #[test]
-fn the_caller_through_another_object_is_no_guess() {
+fn zut_the_caller_through_another_object_is_no_guess() {
     let ctx = context_of(vec![method("unbind", "W::unbind", "Sources/W.swift")]);
     assert_eq!(guess(&ctx, "wrapped", "unbind", "unbind"), None);
 }
 
 #[test]
-fn several_are_scored_by_the_receivers_words() {
+fn zut_several_are_scored_by_the_receivers_words() {
     let ctx = context_of(vec![
         method("rule", "PermissionRuleEngine::check", "Sources/P.swift"),
         method("job", "JobRunner::check", "Sources/J.swift"),
@@ -101,21 +101,7 @@ fn owned(id: &str, qn: &str, file: &str, language: Language) -> Node {
 }
 
 #[test]
-fn a_js_file_assigning_the_member_itself_takes_no_lone_guess_from_elsewhere() {
-    // name-matcher.ts:25416: the bundle's own `Sha256.prototype.update` beats the one `update` in another file.
-    let mut ctx = MemoryContext::default();
-    ctx.add_file("bundle.js", "Sha256.prototype.update = function (d) {};\nbuffer.update(d);\n");
-    ctx.add_node(owned("h", "History::update", "history.js", Language::Javascript));
-    assert_eq!(guess_in(&ctx, "bundle.js", Language::Javascript, "buffer", "update"), None);
-    ctx.add_file("plain.js", "buffer.update(d);\n");
-    assert_eq!(
-        guess_in(&ctx, "plain.js", Language::Javascript, "buffer", "update"),
-        Some(("History::update".into(), 0.7))
-    );
-}
-
-#[test]
-fn a_python_chain_takes_no_lone_guess_but_its_last_link_may_name_the_owner() {
+fn zut_a_python_chain_takes_no_lone_guess_but_its_last_link_may_name_the_owner() {
     // name-matcher.ts:25407,25415,25457: one method through a chain goes to the scoring, never the lone guess.
     let mut ctx = MemoryContext::default();
     ctx.add_file("app.py", "self.a.b.go()\n");
@@ -129,7 +115,7 @@ fn a_python_chain_takes_no_lone_guess_but_its_last_link_may_name_the_owner() {
 }
 
 #[test]
-fn a_python_std_name_needs_a_receiver_naming_its_owner() {
+fn zut_a_python_std_name_needs_a_receiver_naming_its_owner() {
     // name-matcher.ts:25429-25431 with PYTHON_STD_METHODS (:6732-6739).
     let mut ctx = MemoryContext::default();
     ctx.add_file("app.py", "options.setdefault(k, v)\n");
@@ -139,4 +125,22 @@ fn a_python_std_name_needs_a_receiver_naming_its_owner() {
         guess_in(&ctx, "app.py", Language::Python, "registry", "setdefault"),
         Some(("Registry::setdefault".into(), 0.7))
     );
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_a_js_file_assigning_the_member_itself_takes_no_lone_guess_from_elsewhere() {
+        // name-matcher.ts:25416: the bundle's own `Sha256.prototype.update` beats the one `update` in another file.
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("bundle.js", "Sha256.prototype.update = function (d) {};\nbuffer.update(d);\n");
+        ctx.add_node(owned("h", "History::update", "history.js", Language::Javascript));
+        assert_eq!(guess_in(&ctx, "bundle.js", Language::Javascript, "buffer", "update"), None);
+        ctx.add_file("plain.js", "buffer.update(d);\n");
+        assert_eq!(
+            guess_in(&ctx, "plain.js", Language::Javascript, "buffer", "update"),
+            Some(("History::update".into(), 0.7))
+        );
+    }
 }
