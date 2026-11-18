@@ -247,7 +247,10 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
   - a page's component (0.95);
   - `Astro`/`Astro.*` and known `astro:*` imports to the referencing node (1.0);
   - PascalCase component names from .astro files: the referencing folder first, else only an unambiguous name (0.8).
-- Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring) and `is_truthy` (Svelte, Astro).
+- Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring), `is_truthy` (Svelte, Astro), and
+  `object_literal/` (fork 4fdda779 frameworks/object-literal.ts:20-56 and name-matcher.ts's `\s`): `match_bracket`
+  and `skip_string` (React component reading), `is_js_space` and `skip_js_space` (Spring, synthesis and the Dart
+  chain readers in name_match/).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
@@ -657,8 +660,9 @@ inferred call, and the tag calls and implements; dotted and relative component p
 paths, receiver inference and call-scope filtering are not ported: resolve-cfml-components, resolve-cfml-includes-receivers), Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
    (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; Express and Go route extraction, FO-18, done, their `resolve` and Express's
-   `postExtract` not ported yet; Spring and Astro framework resolvers (`resolve-spring-framework`) done; vue-router
-   waits on the object-literal move; `resolve-frameworks-rust-cargo`
+   `postExtract` not ported yet; Spring and Astro framework resolvers (`resolve-spring-framework`) done; the fork's
+   object-literal helpers are in `frameworks/object_literal/` (`resolve-object-literal-matchers-move`), so vue-router
+   is next to port; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
