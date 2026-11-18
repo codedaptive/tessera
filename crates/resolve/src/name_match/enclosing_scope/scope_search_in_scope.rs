@@ -16,7 +16,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 
 impl<'a> ScopeSearch<'a> {
-    /// What the qualified scope `scope` (simple name `simple`) answers for the call (fork `name-matcher.ts:14390-14415`):
+    /// What the qualified scope `scope` (simple name `simple`) answers for the call (fork `name-matcher.ts:14390-14419`):
     /// `Break` with the member it declares or inherits, `Break(None)` where the walk must stop without one, or
     /// `Continue` to the scope outside it. A scope no type declares is a function: only a bare call sees its local
     /// functions. A type gives its own member first (not for `super`), then one it inherits through the enclosing

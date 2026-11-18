@@ -7,7 +7,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
-/// One reference's search through the scopes it is written in (fork `name-matcher.ts:14263-14278`): its candidates
+/// One reference's search through the scopes it is written in (fork `name-matcher.ts:14264-14277`): its candidates
 /// that are members named exactly the reference's name, indexed once, since a ubiquitous name (`get`, `init`) can
 /// bring thousands and the walk asks about several scopes and supertypes.
 pub(super) struct ScopeSearch<'a> {

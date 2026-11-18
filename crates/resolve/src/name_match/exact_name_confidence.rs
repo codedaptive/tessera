@@ -7,7 +7,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
-/// The confidence of `best`, picked for `r` among `candidates` (fork `name-matcher.ts:14753-14760`): 0.9 for a
+/// The confidence of `best`, picked for `r` among `candidates` (fork `name-matcher.ts:14753-14766`): 0.9 for a
 /// decisive same-file match, 0.8 for the uniquely closest copy (weighed among the candidates of the reference's own
 /// language when there are any; never the caller itself), 0.7 for a near directory and 0.4 otherwise.
 pub(crate) fn exact_name_confidence(

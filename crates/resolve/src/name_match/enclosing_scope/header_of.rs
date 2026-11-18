@@ -8,7 +8,7 @@ use ::shared::Node;
 const HEADER_LINES: usize = 31;
 
 /// `decl`'s text up to its body's `{`, each line read prefixed with a space, from its first line through at most the
-/// 30 after it (the fork's `headerOf` and `typeHeader`'s inner loop, `name-matcher.ts:14436-14442`, `:14445-14454`).
+/// 30 after it (the fork's `typeHeader`'s inner loop and `headerOf`, `name-matcher.ts:14435-14439`, `:14445-14454`).
 /// `None` when its file cannot be read.
 pub(super) fn header_of(decl: &Node, ctx: &dyn ResolutionContext) -> Option<String> {
     let lines = file_lines(ctx, &decl.file_path)?;

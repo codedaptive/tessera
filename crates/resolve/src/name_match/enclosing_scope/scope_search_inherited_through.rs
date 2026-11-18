@@ -15,7 +15,7 @@ use ::shared::NodeKind;
 const MAX_DEPTH: usize = 4;
 
 /// `ty`'s resolved supertypes, in the order its header names them (unnamed ones last, in their order), fork
-/// `supertypesOf` (`name-matcher.ts:14306-14316`).
+/// `supertypesOf` (`name-matcher.ts:14307-14318`).
 fn supertypes_of(ty: &Node, ctx: &dyn ResolutionContext) -> Vec<Node> {
     let mut supers = ctx.get_supertype_nodes(&ty.id);
     if supers.len() < 2 {
@@ -28,7 +28,7 @@ fn supertypes_of(ty: &Node, ctx: &dyn ResolutionContext) -> Vec<Node> {
 
 impl<'a> ScopeSearch<'a> {
     /// The member `ty` inherits through its resolved extends/implements edges, breadth-first up to four levels (fork
-    /// `inheritedThrough`, `name-matcher.ts:14321-14346`): a candidate a supertype declares in its own file. A class's
+    /// `inheritedThrough`, `name-matcher.ts:14319-14351`): a candidate a supertype declares in its own file. A class's
     /// concrete member answers at once; an interface's or protocol's, or an abstract one, only when no class further
     /// up implements it (SystemUI's `RotationContextButton` runs `ButtonDispatcher`'s `getCurrentView`, not
     /// `RotationButton`'s).

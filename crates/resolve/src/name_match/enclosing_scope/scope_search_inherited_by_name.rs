@@ -27,7 +27,7 @@ fn is_interface_member(member: &Node, ctx: &dyn ResolutionContext) -> bool {
 
 impl<'a> ScopeSearch<'a> {
     /// The member the type `type_name` inherits by supertype name, breadth-first up to four levels from
-    /// `first_supers`, its own supertypes (fork `inherited`, `name-matcher.ts:14349-14385`; later levels from
+    /// `first_supers`, its own supertypes (fork `inherited`, `name-matcher.ts:14352-14385`; later levels from
     /// `supertype_names`). A supertype answers through the candidates its simple name owns: of the reference's own
     /// language when that language declares a type of the name (Scala `Results` is not Java's `play.mvc.Results`),
     /// never an abstract or interface member for `super`. Overloads in one file answer with the first; copies in

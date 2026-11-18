@@ -1,5 +1,5 @@
 //! `call_receiver_kind`: how a call recorded by its bare name names its receiver (fork `callReceiverKind`,
-//! `name-matcher.ts:14211-14236`).
+//! `name-matcher.ts:14210-14235`).
 
 use super::super::is_browser_host_global::is_browser_host_global;
 use super::word_positions::word_positions;
