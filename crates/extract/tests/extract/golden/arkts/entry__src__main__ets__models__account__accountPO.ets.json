@@ -1,0 +1,180 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/models/account/accountPO.ets",
+      "kind": "file",
+      "name": "accountPO.ets",
+      "qualifiedName": "entry/src/main/ets/models/account/accountPO.ets",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 33,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "class:b9ecec0f8935a735ef9987300c534453",
+      "kind": "class",
+      "name": "AccountPO",
+      "qualifiedName": "AccountPO",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 33,
+      "startColumn": 15,
+      "endColumn": 1,
+      "docstring": "记录的数据库持久化对象",
+      "isExported": true
+    },
+    {
+      "id": "property:2c29988aa2e4b399974677d4a7027760",
+      "kind": "property",
+      "name": "id",
+      "qualifiedName": "AccountPO::id",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 13,
+      "docstring": "记录id",
+      "signature": "number id",
+      "isStatic": false
+    },
+    {
+      "id": "property:c8d2bd862e874e2906056dc4e657da4b",
+      "kind": "property",
+      "name": "type",
+      "qualifiedName": "AccountPO::type",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 12,
+      "endLine": 12,
+      "startColumn": 2,
+      "endColumn": 14,
+      "docstring": "记录类型",
+      "signature": "number type",
+      "isStatic": false
+    },
+    {
+      "id": "property:0ed4cf977adaacfaf489b2444db7c3e9",
+      "kind": "property",
+      "name": "accountType",
+      "qualifiedName": "AccountPO::accountType",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 16,
+      "endLine": 16,
+      "startColumn": 2,
+      "endColumn": 21,
+      "docstring": "收支类型",
+      "signature": "number accountType",
+      "isStatic": false
+    },
+    {
+      "id": "property:6d76b58c06928fe86b4c86311c707f2e",
+      "kind": "property",
+      "name": "description",
+      "qualifiedName": "AccountPO::description",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 2,
+      "endColumn": 27,
+      "docstring": "记录描述",
+      "signature": "string description",
+      "isStatic": false
+    },
+    {
+      "id": "property:7c9616f327b03ebaf322c5ca49dfc9ca",
+      "kind": "property",
+      "name": "createTime",
+      "qualifiedName": "AccountPO::createTime",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 24,
+      "endLine": 24,
+      "startColumn": 2,
+      "endColumn": 21,
+      "docstring": "记录的创建时间",
+      "signature": "number createTime",
+      "isStatic": false
+    },
+    {
+      "id": "property:d5264ca0d5428df2a8cfca711ad9bcd6",
+      "kind": "property",
+      "name": "amount",
+      "qualifiedName": "AccountPO::amount",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 28,
+      "endLine": 28,
+      "startColumn": 2,
+      "endColumn": 16,
+      "docstring": "金额",
+      "signature": "number amount",
+      "isStatic": false
+    },
+    {
+      "id": "property:14a3e41fe686cc1bac95dc255c4b2830",
+      "kind": "property",
+      "name": "time",
+      "qualifiedName": "AccountPO::time",
+      "filePath": "entry/src/main/ets/models/account/accountPO.ets",
+      "language": "arkts",
+      "startLine": 32,
+      "endLine": 32,
+      "startColumn": 2,
+      "endColumn": 14,
+      "docstring": "记录日期",
+      "signature": "number time",
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/models/account/accountPO.ets",
+      "target": "class:b9ecec0f8935a735ef9987300c534453",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:2c29988aa2e4b399974677d4a7027760",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:c8d2bd862e874e2906056dc4e657da4b",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:0ed4cf977adaacfaf489b2444db7c3e9",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:6d76b58c06928fe86b4c86311c707f2e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:7c9616f327b03ebaf322c5ca49dfc9ca",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:d5264ca0d5428df2a8cfca711ad9bcd6",
+      "kind": "contains"
+    },
+    {
+      "source": "class:b9ecec0f8935a735ef9987300c534453",
+      "target": "property:14a3e41fe686cc1bac95dc255c4b2830",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

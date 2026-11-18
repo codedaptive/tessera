@@ -1,0 +1,257 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "kind": "file",
+      "name": "StatsItem.ets",
+      "qualifiedName": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 24,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:6bf89b38e6fe0ec346603879d2f1bcc5",
+      "kind": "import",
+      "name": "./stats",
+      "qualifiedName": "./stats",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 36,
+      "signature": "import { StatsType } from './stats';"
+    },
+    {
+      "id": "import:a693398882cc3f3b1e3bf9a4d8564968",
+      "kind": "import",
+      "name": "dayjs",
+      "qualifiedName": "dayjs",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 26,
+      "signature": "import dayjs from 'dayjs';"
+    },
+    {
+      "id": "interface:af63fdeffa1ac7c09f8279298effb290",
+      "kind": "interface",
+      "name": "OptionsItem",
+      "qualifiedName": "OptionsItem",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 7,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:2be58075f4a1b242d04ed25a797fb89f",
+      "kind": "property",
+      "name": "label",
+      "qualifiedName": "OptionsItem::label",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 15,
+      "signature": "string label",
+      "isStatic": false
+    },
+    {
+      "id": "property:1fc93b1a863294a6aad5c42b3fe9f56e",
+      "kind": "property",
+      "name": "value",
+      "qualifiedName": "OptionsItem::value",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 2,
+      "endColumn": 10,
+      "signature": "T value",
+      "isStatic": false
+    },
+    {
+      "id": "class:9a0e61a143ee344422c2d2b846dfc6cd",
+      "kind": "class",
+      "name": "StatsItem",
+      "qualifiedName": "StatsItem",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 24,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "method:48967d6bd22934426b43a665807ad1ef",
+      "kind": "method",
+      "name": "getStatsTypeDateList",
+      "qualifiedName": "StatsItem::getStatsTypeDateList",
+      "filePath": "entry/src/main/ets/models/stats/StatsItem.ets",
+      "language": "arkts",
+      "startLine": 9,
+      "endLine": 23,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(type: StatsType, firstUseTime: number): OptionsItem<number>[]",
+      "isAsync": false,
+      "isStatic": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "target": "import:6bf89b38e6fe0ec346603879d2f1bcc5",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "target": "import:a693398882cc3f3b1e3bf9a4d8564968",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "target": "interface:af63fdeffa1ac7c09f8279298effb290",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:af63fdeffa1ac7c09f8279298effb290",
+      "target": "property:2be58075f4a1b242d04ed25a797fb89f",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:af63fdeffa1ac7c09f8279298effb290",
+      "target": "property:1fc93b1a863294a6aad5c42b3fe9f56e",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "target": "class:9a0e61a143ee344422c2d2b846dfc6cd",
+      "kind": "contains"
+    },
+    {
+      "source": "class:9a0e61a143ee344422c2d2b846dfc6cd",
+      "target": "method:48967d6bd22934426b43a665807ad1ef",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "referenceName": "./stats",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "referenceName": "StatsType",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "referenceName": "dayjs",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/models/stats/StatsItem.ets",
+      "referenceName": "dayjs",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:1fc93b1a863294a6aad5c42b3fe9f56e",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 6,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "StatsType",
+      "referenceKind": "references",
+      "line": 9,
+      "column": 36
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "OptionsItem",
+      "referenceKind": "references",
+      "line": 9,
+      "column": 70
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "OptionsItem",
+      "referenceKind": "references",
+      "line": 9,
+      "column": 70
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "OptionsItem",
+      "referenceKind": "references",
+      "line": 10,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "result.push",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": ".year",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 60
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "dayjs",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 24
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": ".year",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "dayjs",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:48967d6bd22934426b43a665807ad1ef",
+      "referenceName": "result.push",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 8
+    }
+  ],
+  "errors": []
+}

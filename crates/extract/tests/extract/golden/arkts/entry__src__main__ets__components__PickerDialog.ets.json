@@ -1,0 +1,395 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/components/PickerDialog.ets",
+      "kind": "file",
+      "name": "PickerDialog.ets",
+      "qualifiedName": "entry/src/main/ets/components/PickerDialog.ets",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 44,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "struct:5398752932bcff00f136e4629268f35e",
+      "kind": "struct",
+      "name": "PickerDialog",
+      "qualifiedName": "PickerDialog",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 44,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "CustomDialog"
+      ]
+    },
+    {
+      "id": "property:8e38859230ebcc02ac1d4a09c272d723",
+      "kind": "property",
+      "name": "controller",
+      "qualifiedName": "PickerDialog::controller",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 2,
+      "endColumn": 36,
+      "signature": "CustomDialogController controller",
+      "isStatic": false
+    },
+    {
+      "id": "property:3821318feb91d46fe27b1671781a05ef",
+      "kind": "property",
+      "name": "options",
+      "qualifiedName": "PickerDialog::options",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 50,
+      "signature": "{ label: string; value: any }[] options",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "property:4c3961cdd42482e48bbb4b09d4968f25",
+      "kind": "property",
+      "name": "onChange",
+      "qualifiedName": "PickerDialog::onChange",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 41,
+      "signature": "(value: any) => void onChange",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "property:6abcdd1b9dcc1aef6107806761c506ca",
+      "kind": "property",
+      "name": "selected",
+      "qualifiedName": "PickerDialog::selected",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 2,
+      "endColumn": 29,
+      "signature": "number selected",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "method:b952de88aefb074fda0b2f8fc44b9024",
+      "kind": "method",
+      "name": "getSelectRange",
+      "qualifiedName": "PickerDialog::getSelectRange",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 10,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "PickerDialog::build",
+      "filePath": "entry/src/main/ets/components/PickerDialog.ets",
+      "language": "arkts",
+      "startLine": 12,
+      "endLine": 43,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/components/PickerDialog.ets",
+      "target": "struct:5398752932bcff00f136e4629268f35e",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:5398752932bcff00f136e4629268f35e",
+      "target": "property:8e38859230ebcc02ac1d4a09c272d723",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:5398752932bcff00f136e4629268f35e",
+      "target": "property:3821318feb91d46fe27b1671781a05ef",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:5398752932bcff00f136e4629268f35e",
+      "target": "property:4c3961cdd42482e48bbb4b09d4968f25",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:5398752932bcff00f136e4629268f35e",
+      "target": "property:6abcdd1b9dcc1aef6107806761c506ca",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:5398752932bcff00f136e4629268f35e",
+      "target": "method:b952de88aefb074fda0b2f8fc44b9024",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:5398752932bcff00f136e4629268f35e",
+      "target": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "property:8e38859230ebcc02ac1d4a09c272d723",
+      "referenceName": "CustomDialogController",
+      "referenceKind": "references",
+      "line": 3,
+      "column": 14
+    },
+    {
+      "fromNodeId": "property:6abcdd1b9dcc1aef6107806761c506ca",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 6,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:b952de88aefb074fda0b2f8fc44b9024",
+      "referenceName": "map",
+      "referenceKind": "calls",
+      "line": 9,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 42,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".onChange",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "TextPicker",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "getSelectRange",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".layoutWeight",
+      "referenceKind": "calls",
+      "line": 23,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".type",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "Button",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "close",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".layoutWeight",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".type",
+      "referenceKind": "calls",
+      "line": 28,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "Button",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "onChange",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "close",
+      "referenceKind": "calls",
+      "line": 36,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:cb481ccf755cd1446fb8b853d56dd533",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 42,
+      "column": 21
+    }
+  ],
+  "errors": []
+}

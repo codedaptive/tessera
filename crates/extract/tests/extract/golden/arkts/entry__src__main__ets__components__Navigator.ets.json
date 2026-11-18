@@ -1,0 +1,255 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/components/Navigator.ets",
+      "kind": "file",
+      "name": "Navigator.ets",
+      "qualifiedName": "entry/src/main/ets/components/Navigator.ets",
+      "filePath": "entry/src/main/ets/components/Navigator.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 24,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:4bb9e64097f1521d13d6d9fed43f2af5",
+      "kind": "import",
+      "name": "@ohos.router",
+      "qualifiedName": "@ohos.router",
+      "filePath": "entry/src/main/ets/components/Navigator.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 33,
+      "signature": "import router from '@ohos.router'"
+    },
+    {
+      "id": "struct:a34acc800755959497aa340da3f834b3",
+      "kind": "struct",
+      "name": "AccountNavigator",
+      "qualifiedName": "AccountNavigator",
+      "filePath": "entry/src/main/ets/components/Navigator.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 24,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "Component"
+      ]
+    },
+    {
+      "id": "property:d0e74e0586fd85e8b0839df2b52e0e66",
+      "kind": "property",
+      "name": "title",
+      "qualifiedName": "AccountNavigator::title",
+      "filePath": "entry/src/main/ets/components/Navigator.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 52,
+      "signature": "ResourceStr title",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "method:970dd315078a3d5d5189b58a84eab010",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "AccountNavigator::build",
+      "filePath": "entry/src/main/ets/components/Navigator.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 23,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/components/Navigator.ets",
+      "target": "import:4bb9e64097f1521d13d6d9fed43f2af5",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/components/Navigator.ets",
+      "target": "struct:a34acc800755959497aa340da3f834b3",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:a34acc800755959497aa340da3f834b3",
+      "target": "property:d0e74e0586fd85e8b0839df2b52e0e66",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:a34acc800755959497aa340da3f834b3",
+      "target": "method:970dd315078a3d5d5189b58a84eab010",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/components/Navigator.ets",
+      "referenceName": "@ohos.router",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/components/Navigator.ets",
+      "referenceName": "router",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:d0e74e0586fd85e8b0839df2b52e0e66",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 4,
+      "column": 17
+    },
+    {
+      "fromNodeId": "property:d0e74e0586fd85e8b0839df2b52e0e66",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 4,
+      "column": 31
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 7,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 8,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "Image",
+      "referenceKind": "calls",
+      "line": 9,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".objectFit",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".fillColor",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 9,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".fontWeight",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:970dd315078a3d5d5189b58a84eab010",
+      "referenceName": "router.back",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 8
+    }
+  ],
+  "errors": []
+}
