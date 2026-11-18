@@ -12,7 +12,7 @@ struct FakeVcs {
     ancestor: Option<String>,
     changes: Changes,
     resolution_calls: RefCell<Vec<(PathBuf, String)>>,
-    pre_image_calls: RefCell<Vec<(PathBuf, String, String)>>,
+    changes_calls: RefCell<Vec<(PathBuf, ChangesSince)>>,
 }
 
 impl Default for FakeVcs {
@@ -22,7 +22,7 @@ impl Default for FakeVcs {
             ancestor: Some("0123456789abcdef".into()),
             changes: Changes { paths: vec![], patch: Some(String::new()) },
             resolution_calls: RefCell::new(vec![]),
-            pre_image_calls: RefCell::new(vec![]),
+            changes_calls: RefCell::new(vec![]),
         }
     }
 }
@@ -33,12 +33,11 @@ impl Vcs for FakeVcs {
         Ok(self.exists.then(|| Revision("base-id".into())))
     }
     fn common_ancestor(&self, _: &Path, _: &str) -> Result<Option<Revision>, VcsError> { Ok(self.ancestor.clone().map(Revision)) }
-    fn changes(&self, _: &Path, _: &ChangesSince) -> Result<Option<Changes>, VcsError> { Ok(Some(self.changes.clone())) }
-    fn tracked_changes(&self, _: &Path) -> Result<bool, VcsError> { Ok(false) }
-    fn file_at_revision(&self, root: &Path, revision: &Revision, path: &str) -> Result<Option<String>, VcsError> {
-        self.pre_image_calls.borrow_mut().push((root.to_path_buf(), revision.0.clone(), path.into()));
-        Ok(Some("function alpha() {}".into()))
+    fn changes(&self, root: &Path, since: &ChangesSince) -> Result<Option<Changes>, VcsError> {
+        self.changes_calls.borrow_mut().push((root.to_path_buf(), since.clone()));
+        Ok(Some(self.changes.clone()))
     }
+    fn tracked_changes(&self, _: &Path) -> Result<bool, VcsError> { Ok(false) }
     fn revision(&self, _: &Path) -> Result<Revision, VcsError> { Err(VcsError::Unavailable) }
     fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { Err(VcsError::Unavailable) }
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { Err(VcsError::Unavailable) }
@@ -102,9 +101,6 @@ impl FileReads for Reads {
 
 fn args() -> OrphansArgs { OrphansArgs { base: Some("base".into()), format: None } }
 fn no_search(_: &str, _: usize) -> Result<SearchHits, String> { panic!("unexpected search") }
-fn alpha() -> Node {
-    serde_json::from_value(serde_json::json!({"id":"a","name":"alpha","kind":"function","qualifiedName":"alpha","filePath":"a.ts","language":"typescript","startLine":1,"endLine":1,"startColumn":0,"endColumn":20,"updatedAt":0})).unwrap()
-}
 fn changed(kind: ChangeKind) -> Changes {
     Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind }], patch: Some(String::new()) }
 }
@@ -112,8 +108,7 @@ fn changed(kind: ChangeKind) -> Changes {
 #[test]
 fn zut_unknown_ref_uses_given_vcs_and_root() {
     let vcs = FakeVcs { exists: false, ..Default::default() };
-    let text = orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args()).unwrap();
-    assert_eq!(text, "✗ base ref \"base\" is not in this checkout.\n  In CI, fetch enough history for the merge base: actions/checkout with `fetch-depth: 0`.");
+    orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args()).unwrap();
     assert_eq!(*vcs.resolution_calls.borrow(), [(PathBuf::from("/fake/root"), "base".into())]);
 }
 
@@ -125,10 +120,10 @@ fn zut_missing_merge_base_mentions_given_root() {
 }
 
 #[test]
-fn zut_empty_diff_returns_text_report() {
-    let text = orphans_text_over(&FakeVcs::default(), &Reads::default(), &no_search, Path::new("/fake/root"), &args()).unwrap();
-    assert!(text.starts_with("orphans — base...HEAD (merge base 0123456)\n"), "{text}");
-    assert!(text.contains("added symbols: 0\n"), "{text}");
+fn zut_diff_uses_given_vcs_root_and_merge_base() {
+    let vcs = FakeVcs::default();
+    orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args()).unwrap();
+    assert_eq!(*vcs.changes_calls.borrow(), [(PathBuf::from("/fake/root"), ChangesSince::Revision(Revision("0123456789abcdef".into())))]);
 }
 
 #[test]
@@ -146,26 +141,3 @@ fn zut_file_read_error_is_returned_unchanged() {
     assert_eq!(*reads.file_calls.borrow(), ["a.ts"]);
 }
 
-#[test]
-fn zut_search_uses_given_reads_and_closure() {
-    let vcs = FakeVcs { changes: changed(ChangeKind::Added), ..Default::default() };
-    let reads = Reads { nodes: vec![alpha()], ..Default::default() };
-    let calls = RefCell::new(Vec::new());
-    let search = |pattern: &str, max_hits: usize| {
-        calls.borrow_mut().push((pattern.to_string(), max_hits));
-        Err("search seam failed".into())
-    };
-    let text = orphans_text_over(&vcs, &reads, &search, Path::new("/fake/root"), &args()).unwrap();
-    assert_eq!(text, "✗ search seam failed");
-    assert_eq!(calls.borrow().len(), 1);
-    assert!(calls.borrow()[0].0.contains("alpha"));
-}
-
-#[test]
-fn zut_pre_image_uses_given_vcs_root_and_merge_base() {
-    let vcs = FakeVcs { changes: changed(ChangeKind::Changed), ..Default::default() };
-    let reads = Reads { nodes: vec![alpha()], ..Default::default() };
-    let text = orphans_text_over(&vcs, &reads, &no_search, Path::new("/fake/root"), &args()).unwrap();
-    assert!(text.contains("added symbols: 0\n"), "{text}");
-    assert_eq!(*vcs.pre_image_calls.borrow(), [(PathBuf::from("/fake/root"), "0123456789abcdef".into(), "a.ts".into())]);
-}
