@@ -21,7 +21,9 @@ use ::store::StoreError;
 /// `replace_edges_with_references`) and its parked references are requeued: the fork's
 /// `resurrectResolutionEdgesForLanguage` (`src/extraction/index.ts`:3688-3703). An unstamped edge stays, as there.
 /// The sync's sweep resolves what this reopened. A snapshot that differs from the stored one, or the first one on an
-/// index without, is then written; that write is advisory, as the fork's stamp (:1027-1033), so its error is dropped.
+/// index without, is written here, before resolution (the fork writes it after the sync, `stampModuleConfigSnapshotIfMoved`
+/// :1875, so the files resolution read join it; this does not); that write is advisory, as the fork's stamp
+/// (:1027-1033), so its error is dropped.
 /// Returns whether a config changed; a store error while reading or reopening is returned.
 pub(super) fn module_config_step(run: &SyncRun, pending: &mut bool) -> Result<bool, StoreError> {
     let stored = run.store.metadata(MODULE_CONFIG_METADATA_KEY)?;
