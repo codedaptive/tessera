@@ -5,8 +5,8 @@ use sha2::{Digest, Sha256};
 use crate::jsonc::{strip_jsonc, OrderedJson};
 
 /// Writes `value` as `JSON.stringify` does: compact, object keys in file order, and a number in its shortest form, so
-/// an integral one has no `.0` (Rust's `f64` display matches JS for the values a config holds; it differs only past
-/// 1e21 and for `-0`).
+/// an integral one has no `.0` (Rust's `f64` display matches JS for the values a config holds; it differs for `-0`
+/// and where JS switches to exponent form, from 1e21 and below 1e-6).
 fn write_js_json(value: &OrderedJson, out: &mut String) {
     match value {
         OrderedJson::Null => out.push_str("null"),
@@ -42,7 +42,7 @@ fn write_js_json(value: &OrderedJson, out: &mut String) {
 
 /// The text the digest covers: `[extends, compilerOptions.baseUrl, compilerOptions.paths]` as JS JSON, each missing
 /// one `null` (fork 4fdda779 src/resolution/path-aliases.ts:252-257). As the fork's `readTsconfigLike`
-/// (path-aliases.ts:235-245), any parsed object or array is a config (an array has none of the fields); text that does
+/// (path-aliases.ts:235-244), any parsed object or array is a config (an array has none of the fields); text that does
 /// not parse, or parses to a scalar, is no config and covers `""`.
 fn alias_config_fields(text: &str) -> String {
     let raw = match serde_json::from_str(&strip_jsonc(text)) {
