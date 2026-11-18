@@ -9,6 +9,7 @@ use super::TypeScriptExtractor;
 use crate::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl LanguageHooks for TypeScriptExtractor {
     fn is_ambient_function(&self, node: Node, file_path: &str) -> bool {
@@ -23,7 +24,7 @@ impl LanguageHooks for TypeScriptExtractor {
     fn extract_import(
         &self,
         node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         extract_tsjs_import(node, statement_source)

@@ -6,13 +6,14 @@ use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct ClaimedModule;
 impl LanguageHooks for ClaimedModule {
     fn extract_import(
         &self,
         _node: Node,
-        _statement_source: &str,
+        _statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {

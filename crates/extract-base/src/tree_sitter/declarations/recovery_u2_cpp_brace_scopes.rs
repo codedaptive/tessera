@@ -15,6 +15,7 @@ use super::native_fixture::Native;
 use super::observe::{kinds_named, node_named};
 use crate::tree_sitter::extract_tree_sitter;
 use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::Language;
@@ -64,12 +65,13 @@ class AutoTable : public BaseTable {
 ";
 
 /// Extracts a fixture that is meant to be a recovered parse: the parse must carry an error, so the fixture cannot
-/// silently become ordinary syntax and the brace-scope path is the one under test.
+/// silently become ordinary syntax and the brace-scope path is the one under test. The guard parses in UTF-16, the
+/// encoding the walker extracts from (S-115).
 fn extract_recovered(source: &str) -> ExtractionResult {
     let native = cpp_aggregates();
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&LanguageExtractor::grammar(&native)).expect("language");
-    let tree = parser.parse(source, None).expect("tree");
+    let (tree, _) = parse_source(&mut parser, source, ParseEncoding::Utf16).expect("tree");
     assert!(tree.root_node().has_error(), "fixture is meant to be a recovered parse");
     extract_tree_sitter("src/clock_cache.h", source, &native)
 }

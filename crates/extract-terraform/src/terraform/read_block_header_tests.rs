@@ -1,9 +1,10 @@
 use super::read_block_header;
 use super::test_support::*;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn header(source: &str) -> Option<(String, Vec<String>)> {
     with_first(source, "block", |block| {
-        read_block_header(block, source).map(|h| (h.block_type, h.labels))
+        read_block_header(block, &WalkSource::utf8(source)).map(|h| (h.block_type, h.labels))
     })
 }
 

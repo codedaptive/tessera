@@ -11,7 +11,7 @@ impl ExtractorContext<'_> {
     pub(crate) fn extract_ruby_call(&mut self, node: Node) {
         let method = node
             .child_by_field_name("method")
-            .map_or("", |m| &self.source[m.byte_range()]);
+            .map_or("", |m| self.walk_source().node_text(m));
         if method.is_empty() {
             return;
         }
@@ -20,7 +20,7 @@ impl ExtractorContext<'_> {
             self.add_ref(method, EdgeKind::Calls, node);
             return;
         };
-        let receiver_name = self.source[receiver.byte_range()].to_string();
+        let receiver_name = self.walk_source().node_text(receiver).to_string();
         if method == "new" {
             let class = receiver_name
                 .rfind("::")

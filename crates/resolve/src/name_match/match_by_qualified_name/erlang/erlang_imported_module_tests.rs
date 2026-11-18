@@ -19,6 +19,15 @@ fn imported(source: Option<&str>, name: &str, arity: &str) -> Option<String> {
     erlang_imported_module(name, arity, &r, &ctx)
 }
 
+#[test]
+fn zut_regex_once_u2_import_names_and_arities_do_not_cross_talk() {
+    let source = Some("-import(wrong, [f/11, fx/1]).\n-import(first, ['f.'/1, f/1]).\n-import(second, [g/2]).");
+    assert_eq!(imported(source, "f", "1"), Some("first".into()));
+    assert_eq!(imported(source, "g", "2"), Some("second".into()));
+    assert_eq!(imported(source, "f.", "1"), Some("first".into()));
+    assert_eq!(imported(source, "f", "1."), None);
+}
+
 // Fork name-matcher.ts:33022-33023.
 #[test]
 fn missing_source_or_import_returns_none() {

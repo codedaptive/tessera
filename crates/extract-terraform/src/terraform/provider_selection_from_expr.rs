@@ -3,11 +3,12 @@
 use super::named_child_of_kind;
 use ::std::collections::VecDeque;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The first `variable_expr` in breadth-first order decides: a bare name, or a name and one `get_attr` alias.
 /// More segments (`var.x.y`), an index, or a function call, conditional or `for` reached first is dynamic: `None`,
 /// so the selection stays unresolved rather than guessed.
-pub(crate) fn provider_selection_from_expr(expr: Node, source: &str) -> Option<String> {
+pub(crate) fn provider_selection_from_expr(expr: Node, source: &WalkSource<'_>) -> Option<String> {
     let mut queue = VecDeque::from([expr]);
     while let Some(node) = queue.pop_front() {
         match node.kind() {
@@ -21,8 +22,8 @@ pub(crate) fn provider_selection_from_expr(expr: Node, source: &str) -> Option<S
     None
 }
 
-fn selection(var_expr: Node, source: &str) -> Option<String> {
-    let head = &source[named_child_of_kind(var_expr, "identifier")?.byte_range()];
+fn selection(var_expr: Node, source: &WalkSource<'_>) -> Option<String> {
+    let head = source.node_text(named_child_of_kind(var_expr, "identifier")?);
     let Some(next) = var_expr.next_named_sibling() else {
         return Some(head.to_string());
     };
@@ -30,5 +31,5 @@ fn selection(var_expr: Node, source: &str) -> Option<String> {
         return None;
     }
     let alias = named_child_of_kind(next, "identifier")?;
-    Some(format!("{head}.{}", &source[alias.byte_range()]))
+    Some(format!("{head}.{}", source.node_text(alias)))
 }

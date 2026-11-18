@@ -1,11 +1,12 @@
 use super::{test_support::*, LanguageHooks};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct Package;
 impl LanguageHooks for Package {
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         node.child_by_field_name("name")
-            .map(|n| source[n.byte_range()].to_string())
+            .map(|n| source.node_text(n).to_string())
     }
 }
 #[test]

@@ -4,6 +4,7 @@
 use super::ts_this_subscript_receiver;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "class A { m() { this.items[0].go(); this.#q[k].go(); this['svc'].go(); this[k].go(); \
                       this['a-b'].go(); (this.list)[0].go(); this.a.b[0].go(); this.items.go(); } } foo[0].go();";
@@ -19,7 +20,7 @@ fn receiver(kind: &str, text: &str) -> Option<String> {
     let mut answer = None;
     with_syntax("typescript", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the receiver");
-        answer = Some(ts_this_subscript_receiver(node, SOURCE));
+        answer = Some(ts_this_subscript_receiver(node, &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }

@@ -2,8 +2,9 @@
 
 use super::rust_type_path::rust_type_path;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(super) fn rust_use_binding(node: Node, name: &str, source: &str) -> Option<Vec<String>> {
+pub(super) fn rust_use_binding(node: Node, name: &str, source: &WalkSource<'_>) -> Option<Vec<String>> {
     let mut pending = vec![(node, Vec::new())];
     while let Some((node, prefix)) = pending.pop() {
         match node.kind() {
@@ -14,7 +15,7 @@ pub(super) fn rust_use_binding(node: Node, name: &str, source: &str) -> Option<V
                 }
             }
             "use_as_clause" => {
-                if node.child_by_field_name("alias").is_some_and(|alias| &source[alias.byte_range()] == name) {
+                if node.child_by_field_name("alias").is_some_and(|alias| source.node_text(alias) == name) {
                     return Some(extend(prefix, rust_type_path(node.child_by_field_name("path"), source)));
                 }
             }

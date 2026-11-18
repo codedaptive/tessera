@@ -3,6 +3,7 @@
 
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `receiver.method`, with `self`, `this`, `cls`, `super`, `parent` and `static` receivers collapsing to the bare
 /// method. A static-factory chain keeps its factory so the resolver can infer the method's class from what the factory
@@ -11,10 +12,10 @@ use ::tree_sitter::Node;
 pub(crate) fn method_invocation_name(
     name: Node,
     object: Node,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> String {
-    let text = |n: Node| &source[n.byte_range()];
+    let text = |n: Node| source.node_text(n);
     let method = text(name);
     if method.is_empty() {
         return String::new();

@@ -6,6 +6,7 @@ use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named, nodes_named};
 use crate::tree_sitter::extract_tree_sitter;
 use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::Language;
@@ -13,11 +14,12 @@ use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 
 /// Extracts a fixture that is meant to be a recovered parse: the parse must carry an error (here a zero-width
-/// MISSING node), so the fixture cannot silently become ordinary syntax. The walker extracts error trees as written.
+/// MISSING node), so the fixture cannot silently become ordinary syntax. The guard parses in UTF-16, the encoding the
+/// walker extracts from (S-115). The walker extracts error trees as written.
 fn extract_recovered(path: &str, source: &str, native: &Native) -> ExtractionResult {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&LanguageExtractor::grammar(native)).expect("language");
-    let tree = parser.parse(source, None).expect("tree");
+    let (tree, _) = parse_source(&mut parser, source, ParseEncoding::Utf16).expect("tree");
     assert!(tree.root_node().has_error(), "fixture is meant to be a recovered parse: {source}");
     extract_tree_sitter(path, source, native)
 }

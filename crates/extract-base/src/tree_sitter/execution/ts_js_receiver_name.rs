@@ -6,6 +6,7 @@ use super::{
 };
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The name of `method` called on `receiver` through `func`, or an empty name when the call names nothing: a
 /// field of the enclosing class keeps `this.<field>`, a subscript of it `this.<field>[]`, a call result its inner
@@ -15,10 +16,10 @@ pub(crate) fn ts_js_receiver_name(
     receiver: Node,
     func: Node,
     method: &str,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> String {
-    let text = |n: Node| -> String { source[n.byte_range()].split_whitespace().collect() };
+    let text = |n: Node| -> String { source.node_text(n).split_whitespace().collect() };
     let this_field = (receiver.kind() == "member_expression"
         && receiver.child_by_field_name("object").map(|o| o.kind()) == Some("this"))
     .then(|| receiver.child_by_field_name("property"))
@@ -30,7 +31,7 @@ pub(crate) fn ts_js_receiver_name(
         )
     });
     if let Some(field) = this_field {
-        return format!("this.{}.{method}", &source[field.byte_range()]);
+        return format!("this.{}.{method}", source.node_text(field));
     }
     if let Some(subscript) = ts_this_subscript_receiver(receiver, source) {
         return format!("{subscript}.{method}");

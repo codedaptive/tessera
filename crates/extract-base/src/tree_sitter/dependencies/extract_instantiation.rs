@@ -6,7 +6,7 @@ use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     pub fn extract_instantiation(&mut self, node: Node) {
-        if let Some((name, _)) = instantiation_target(node, self.source, self.extractor.language())
+        if let Some((name, _)) = instantiation_target(node, &self.walk_source(), self.extractor.language())
         {
             self.add_ref(name, EdgeKind::Instantiates, node);
         }

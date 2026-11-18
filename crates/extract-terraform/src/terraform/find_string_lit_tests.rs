@@ -1,9 +1,10 @@
 use super::find_string_lit;
 use super::string_lit_value;
 use super::test_support::*;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn first_string(source: &str) -> Option<String> {
-    with_first(source, "expression", |expr| find_string_lit(expr).map(|lit| string_lit_value(lit, source)))
+    with_first(source, "expression", |expr| find_string_lit(expr).map(|lit| string_lit_value(lit, &WalkSource::utf8(source))))
 }
 
 #[test]

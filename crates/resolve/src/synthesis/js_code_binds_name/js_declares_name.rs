@@ -3,8 +3,6 @@
 //! The fork's pattern is `\b(?:const|let|var)\s+NAME(?![\w$])(?!\s*[,\]}])`; Rust's `regex` has no look-around, so
 //! the word boundary before and both look-aheads are checked by hand around each match, trying every start.
 
-use regex::Regex;
-
 use super::skip_js_space::skip_js_space;
 
 fn is_word_byte(b: u8) -> bool {
@@ -19,7 +17,7 @@ pub(super) fn js_declares_name(text: &str, name: &str) -> bool {
         r"(?:const|let|var)[\s\x{{FEFF}}&&[^\x{{85}}]]+{}",
         regex::escape(name)
     );
-    let Ok(declaration) = Regex::new(&pattern) else {
+    let Some(declaration) = crate::cached_regex::cached_regex(&pattern) else {
         return false;
     };
     let bytes = text.as_bytes();

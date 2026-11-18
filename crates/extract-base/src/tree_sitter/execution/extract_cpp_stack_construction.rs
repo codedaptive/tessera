@@ -10,7 +10,7 @@ impl ExtractorContext<'_> {
     /// constructor by its argument count (`ns::T::T/1`), so the resolver can pick the overload: a type is no callee.
     /// The declaration's children are still walked, so an argument's call keeps its own ref after these.
     pub(crate) fn extract_cpp_stack_construction(&mut self, node: Node) {
-        let (instantiates, arities) = cpp_stack_constructions(node, self.source);
+        let (instantiates, arities) = cpp_stack_constructions(node, &self.walk_source());
         if instantiates {
             self.extract_instantiation(node);
         }
@@ -23,7 +23,7 @@ impl ExtractorContext<'_> {
         if self.node_stack.last().is_none_or(|id| id.is_empty()) {
             return;
         }
-        let class_name = strip_cpp_template_args(&self.source[class_type.byte_range()]);
+        let class_name = strip_cpp_template_args(self.walk_source().node_text(class_type));
         let Some(name) = class_name
             .split("::")
             .filter(|s| !s.is_empty())

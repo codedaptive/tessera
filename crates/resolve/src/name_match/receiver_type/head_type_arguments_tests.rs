@@ -37,6 +37,22 @@ fn simple_names_of_the_arguments_given_to_the_named_supertype() {
     assert_eq!(args("class A extends Base<T> {", "Base"), ["T"]);
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_pin_regex_once_supertype_names_are_escaped_and_distinct() {
+        assert_eq!(args("class A : BaseXName<Wrong>, Base.Name<Right> {", "Base.Name"), ["Right"]);
+        assert_eq!(args("class A : First<X>, Second<Y> {", "First"), ["X"]);
+        assert_eq!(args("class A : First<X>, Second<Y> {", "Second"), ["Y"]);
+    }
+
+    #[test]
+    fn zit_pin_regex_once_extends_has_ascii_left_boundary() {
+        assert_eq!(args("class A _extends Base<Wrong> éextends Base<Right> {", "Base"), ["Right"]);
+    }
+}
+
 #[test]
 fn a_supertype_without_arguments_or_not_named() {
     assert!(args("class A : Base {", "Base").is_empty());

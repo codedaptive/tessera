@@ -41,6 +41,22 @@ fn names_with_variance_and_bounds_dropped() {
     );
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_pin_regex_once_class_names_are_escaped_and_distinct() {
+        assert_eq!(params("class BoxXName<Wrong>; class Box.Name<Right>", "Box.Name"), ["Right"]);
+        assert_eq!(params("class First<A>; class Second<B>", "First"), ["A"]);
+        assert_eq!(params("class First<A>; class Second<B>", "Second"), ["B"]);
+    }
+
+    #[test]
+    fn zit_pin_regex_once_class_name_has_ascii_left_boundary() {
+        assert_eq!(params("class _Box<Wrong>; class éBox<Right>", "Box"), ["Right"]);
+    }
+}
+
 #[test]
 fn no_list_after_the_name() {
     assert!(params("class Plain : Base<T> {", "Plain").is_empty());

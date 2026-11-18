@@ -31,12 +31,12 @@ impl ExtractorContext<'_> {
             let Some(name) = declarator_name(child) else {
                 continue;
             };
-            let name = &self.source[name.byte_range()];
+            let name = self.walk_source().node_text(name);
             if name.is_empty() {
                 continue;
             }
             self.create_node(
-                if self.extractor.metadata().is_const_in(node, self.source) {
+                if self.extractor.metadata().is_const_in(node, &self.walk_source()) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable
@@ -48,14 +48,14 @@ impl ExtractorContext<'_> {
                     signature: if child.kind() == "init_declarator" {
                         child
                             .child_by_field_name("value")
-                            .map(|n| initializer_signature(&self.source[n.byte_range()]))
+                            .map(|n| initializer_signature(self.walk_source().node_text(n)))
                     } else {
                         None
                     },
                     is_exported: Some(
                         self.extractor
                             .metadata()
-                            .is_exported(node, self.source)
+                            .is_exported(node, &self.walk_source())
                             .unwrap_or(false),
                     ),
                     ..Default::default()

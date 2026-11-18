@@ -53,15 +53,15 @@ pub(crate) fn erlang_mfa_call(
         let local = module.kind() == "macro_call_expr"
             && module
                 .child_by_field_name("name")
-                .is_some_and(|n| &ctx.source[n.byte_range()] == "MODULE");
+                .is_some_and(|n| ctx.walk_source().node_text(n) == "MODULE");
         if module.kind() != "atom" && !local {
             continue;
         }
-        let function_name = atom_text(function, ctx.source);
+        let function_name = atom_text(function, &ctx.walk_source());
         let mut name = if local {
             function_name
         } else {
-            format!("{}::{function_name}", atom_text(module, ctx.source))
+            format!("{}::{function_name}", atom_text(module, &ctx.walk_source()))
         };
         if let Some(list) = args.get(index + 2).filter(|n| n.kind() == "list") {
             name.push_str(&format!("/{}", named_arg_count(Some(*list))));

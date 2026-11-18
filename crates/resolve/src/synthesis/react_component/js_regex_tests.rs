@@ -1,5 +1,23 @@
 use super::js_regex::js_regex;
 
+#[test]
+fn regex_once_u1_translations_repeat_without_pattern_crosstalk() {
+    for _ in 0..2 {
+        let card = js_regex(r"\bCard\b\s+\w+").unwrap();
+        let panel = js_regex(r"\bPanel\b\s+\w+").unwrap();
+        assert!(card.is_match("éCard\nitem"));
+        assert!(!card.is_match("Cardinal item; Panel item"));
+        assert!(panel.is_match("Cardinal item; Panel item"));
+        assert!(!panel.is_match("éCard\nitem"));
+    }
+}
+
+#[test]
+fn regex_once_u1_invalid_pattern_remains_an_error() {
+    assert!(js_regex("(").is_err());
+    assert!(js_regex("(").is_err());
+}
+
 // The fork's patterns run in JavaScript (4fdda779 frameworks/react.ts, e.g. :630, :1650): `\s` holds U+FEFF and not
 // U+0085, `\w` and `\b` are ASCII.
 

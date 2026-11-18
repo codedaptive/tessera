@@ -3,9 +3,10 @@
 use super::RustExtractor;
 use crate::tree_sitter::{rust_impl_type_name, ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl LanguageHooks for RustExtractor {
-    fn receiver_type(&self, node: Node, source: &str) -> Option<String> {
+    fn receiver_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let mut parent = node.parent();
         while let Some(ancestor) = parent {
             if ancestor.kind() == "impl_item" {
@@ -15,7 +16,7 @@ impl LanguageHooks for RustExtractor {
         }
         None
     }
-    fn extract_import(&self, node: Node, source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         let Some(argument) = node.named_children(&mut node.walk()).find(|child| {
             matches!(child.kind(), "scoped_use_list" | "scoped_identifier" | "use_list" | "identifier")
         }) else {
@@ -23,19 +24,19 @@ impl LanguageHooks for RustExtractor {
         };
         ImportHookOutcome::Handled(ImportInfo {
             module_name: root_module(argument, source),
-            signature: source[node.byte_range()].trim().to_string(),
+            signature: source.node_text(node).trim().to_string(),
             handled_refs: false,
         })
     }
 }
 
-fn root_module(mut node: Node, source: &str) -> String {
+fn root_module(mut node: Node, source: &WalkSource<'_>) -> String {
     loop {
         let Some(first) = node.named_child(0) else {
-            return source[node.byte_range()].to_string();
+            return source.node_text(node).to_string();
         };
         if first.kind() != "scoped_identifier" {
-            return source[first.byte_range()].to_string();
+            return source.node_text(first).to_string();
         }
         node = first;
     }

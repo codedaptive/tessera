@@ -2,6 +2,7 @@
 
 use super::kotlin_binding_is_val::kotlin_binding_is_val;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_val_is_val_and_var_is_not() {
@@ -9,7 +10,7 @@ fn zut_val_is_val_and_var_is_not() {
     let tree = parse_kotlin(source);
     let got: Vec<bool> = nodes_of_kind(tree.root_node(), "property_declaration")
         .into_iter()
-        .map(|p| kotlin_binding_is_val(p, source))
+        .map(|p| kotlin_binding_is_val(p, &WalkSource::utf8(source)))
         .collect();
     assert_eq!(got, [true, false, true]);
 }

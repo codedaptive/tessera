@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/lua.ts: getSignature returns the parameters text.
 use super::lua_signature::lua_signature;
 use super::parse_lua_tests::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn signature_of(source: &str) -> Option<String> {
     let tree = parse(source);
-    lua_signature(first_of_kind(tree.root_node(), "function_declaration"), source)
+    lua_signature(first_of_kind(tree.root_node(), "function_declaration"), &WalkSource::utf8(source))
 }
 
 #[test]

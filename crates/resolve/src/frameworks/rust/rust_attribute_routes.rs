@@ -5,13 +5,24 @@ use crate::frameworks::source_site::source_site;
 use crate::frameworks::FrameworkExtractionResult;
 use ::shared::EdgeKind;
 use ::shared::Language;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// `#[verb("path" …)]`: group 1 the verb, group 2 the quoted path.
+static ATTRIBUTES: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(r##"#\[(get|post|put|patch|delete|head|options)\s*\(\s*["']([^"']+)["'][^\]]*\)\]"##)
+});
+
+/// The next `fn` declared at the start of a line: group 1 its name.
+static FUNCTION: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"\n\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)"));
 
 pub(super) fn rust_attribute_routes(file: &str, original: &str, safe: &str) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
-    let Ok(attributes) = regex::Regex::new(r##"#\[(get|post|put|patch|delete|head|options)\s*\(\s*["']([^"']+)["'][^\]]*\)\]"##) else {
+    let Ok(attributes) = ATTRIBUTES.as_ref() else {
         return result;
     };
-    let Ok(function) = regex::Regex::new(r"\n\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)") else {
+    let Ok(function) = FUNCTION.as_ref() else {
         return result;
     };
     for capture in attributes.captures_iter(safe) {

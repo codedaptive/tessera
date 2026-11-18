@@ -1,6 +1,6 @@
 //! A function-valued Lua assignment is named by its binding, not its anonymous function syntax.
 
-use super::super::{ExtractorContext, NodeExtra};
+use super::super::{ExtractorContext, NodeExtra, WalkSource};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
@@ -12,10 +12,10 @@ impl ExtractorContext<'_> {
         receiver: Option<&str>,
         docstring: Option<String>,
     ) {
-        let source = if self.extractor.options().signature_as_written {
-            self.source_as_written
-        } else {
-            self.source
+        // As-written text, sliced at parsed-text UTF-8 offsets: right where pre_parse keeps UTF-8 lengths.
+        let source = WalkSource {
+            text: if self.extractor.options().signature_as_written { self.source_as_written } else { self.source },
+            layer: self.layer,
         };
         let Some(index) = self.create_node(
             if receiver.is_some() {
@@ -27,10 +27,10 @@ impl ExtractorContext<'_> {
             node,
             NodeExtra {
                 docstring,
-                signature: self.extractor.metadata().signature(node, source),
+                signature: self.extractor.metadata().signature(node, &source),
                 qualified_name: receiver.map(|receiver| format!("{receiver}::{name}")),
                 is_exported: if receiver.is_none() {
-                    self.extractor.metadata().is_exported(node, self.source)
+                    self.extractor.metadata().is_exported(node, &self.walk_source())
                 } else {
                     None
                 },

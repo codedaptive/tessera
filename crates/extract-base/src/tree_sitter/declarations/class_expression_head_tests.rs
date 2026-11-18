@@ -4,13 +4,14 @@
 use super::class_expression_head;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::WalkSource;
 
 fn head(source: &str) -> String {
     let mut head = String::new();
     with_syntax("typescript", source, |root| {
         let class = find(root, "class").expect("class expression");
         let body = class.child_by_field_name("body").expect("class body");
-        head = class_expression_head(source, class, body);
+        head = class_expression_head(&WalkSource::utf8(source), class, body);
     });
     head
 }

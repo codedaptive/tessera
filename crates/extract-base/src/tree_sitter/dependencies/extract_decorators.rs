@@ -66,7 +66,7 @@ impl ExtractorContext<'_> {
                 .named_child(0)
                 .and_then(|attribute| attribute.named_child(0));
             let name: String = path.map_or_else(String::new, |p| {
-                self.source[p.byte_range()].split_whitespace().collect()
+                self.walk_source().node_text(p).split_whitespace().collect()
             });
             if name == "tauri::command" {
                 self.result.nodes[index].decorators = Some(vec![name]);
@@ -101,7 +101,7 @@ impl ExtractorContext<'_> {
         let Some(target) = target else {
             return;
         };
-        let text = &self.source[target.byte_range()];
+        let text = self.walk_source().node_text(target);
         let text = text
             .find('<')
             .filter(|at| *at > 0)
@@ -119,7 +119,7 @@ impl ExtractorContext<'_> {
             return;
         }
         let (line, column) =
-            self.position(annotation.start_position().row, annotation.start_byte());
+            self.position(self.layer.start_position(annotation).row, self.layer.start_byte(annotation));
         self.result.unresolved_references.push(bare_ref(
             &self.result.nodes[index].id,
             name.to_string(),

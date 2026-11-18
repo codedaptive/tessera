@@ -4,6 +4,7 @@ use super::member_call_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn find_text<'t>(node: Node<'t>, kind: &str, text: &str, source: &str) -> Option<Node<'t>> {
     if node.kind() == kind && &source[node.byte_range()] == text {
@@ -22,7 +23,7 @@ fn name_of(grammar: &str, language: Language, source: &str, kind: &str, call: &s
             .child_by_field_name("function")
             .or_else(|| node.named_child(0))
             .expect("the call has a callee");
-        name = Some(member_call_name(func, source, language));
+        name = Some(member_call_name(func, &WalkSource::utf8(source), language));
     });
     name.expect("the fixture parsed")
 }

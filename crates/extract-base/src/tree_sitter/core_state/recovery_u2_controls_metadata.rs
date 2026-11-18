@@ -9,17 +9,18 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Visibility;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct AllFlags;
 
 impl MetadataHooks for AllFlags {
-    fn signature(&self, _node: Node, _source: &str) -> Option<String> {
+    fn signature(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("sig".to_string())
     }
     fn visibility(&self, _node: Node) -> Option<Visibility> {
         Some(Visibility::Public)
     }
-    fn is_exported(&self, _node: Node, _source: &str) -> Option<bool> {
+    fn is_exported(&self, _node: Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(true)
     }
     fn is_async(&self, _node: Node) -> Option<bool> {
@@ -34,13 +35,13 @@ impl MetadataHooks for AllFlags {
     fn is_const(&self, _node: Node) -> bool {
         true
     }
-    fn return_type(&self, _node: Node, _source: &str) -> Option<String> {
+    fn return_type(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("R".to_string())
     }
-    fn decorators(&self, _node: Node, _source: &str) -> Option<Vec<String>> {
+    fn decorators(&self, _node: Node, _source: &WalkSource<'_>) -> Option<Vec<String>> {
         Some(vec!["d".to_string()])
     }
-    fn type_parameters(&self, _node: Node, _source: &str) -> Option<Vec<String>> {
+    fn type_parameters(&self, _node: Node, _source: &WalkSource<'_>) -> Option<Vec<String>> {
         Some(vec!["T".to_string()])
     }
 }

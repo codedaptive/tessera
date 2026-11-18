@@ -3,6 +3,7 @@
 use super::{cf_include_call_template, is_cf_include_call, literal_string, template_argument};
 use ::extract_base::tree_sitter::{strip_quotes, ImportInfo};
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The module an import-like statement names, with the statement's trimmed text as its signature:
 /// - `include "path/x.cfm";` or `include template="path/x.cfm";` (#2651): the template;
@@ -10,7 +11,7 @@ use ::tree_sitter::Node;
 /// - `import com.foo.Bar;` (its dotted path) or `import "java:java.util.ArrayList";` (the string, quotes off).
 ///
 /// `None` when no module is written out: an include path built at runtime (`include "#view#";`) is no import.
-pub(crate) fn cfscript_import(node: Node, source: &str) -> Option<ImportInfo> {
+pub(crate) fn cfscript_import(node: Node, source: &WalkSource<'_>) -> Option<ImportInfo> {
     let module_name = match node.kind() {
         "include_statement" => {
             let mut cursor = node.walk();
@@ -30,22 +31,22 @@ pub(crate) fn cfscript_import(node: Node, source: &str) -> Option<ImportInfo> {
     }?;
     Some(ImportInfo {
         module_name,
-        signature: source[node.byte_range()].trim().to_string(),
+        signature: source.node_text(node).trim().to_string(),
         handled_refs: false,
     })
 }
 
 /// An `import` statement's `source`: an `import_path`'s segments joined by `.`, or the written string without its
 /// quotes; `None` when absent or empty.
-fn import_source(node: Node, source: &str) -> Option<String> {
+fn import_source(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let path = node.child_by_field_name("source")?;
     let name = match path.kind() {
         "import_path" => {
             let mut cursor = path.walk();
-            let segments: Vec<&str> = path.named_children(&mut cursor).map(|c| &source[c.byte_range()]).collect();
+            let segments: Vec<&str> = path.named_children(&mut cursor).map(|c| source.node_text(c)).collect();
             segments.join(".")
         }
-        _ => strip_quotes(&source[path.byte_range()]).to_string(),
+        _ => strip_quotes(source.node_text(path)).to_string(),
     };
     (!name.is_empty()).then_some(name)
 }

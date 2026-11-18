@@ -1,5 +1,5 @@
 //! Command-line server and builder startup, supervision, worktree hooks, the project registry command, and the CLI
-//! forms of the grep, blast and suspects tools.
+//! forms of the grep, blast, suspects and orphans tools.
 
 pub mod tool_forms;
 pub mod builder_command;
@@ -33,7 +33,7 @@ pub use serve_command::serve_command;
 pub use serve_direct::serve_direct;
 pub use serve_options::ServeOptions;
 pub use serve_through_server::serve_through_server;
-pub use tool_forms::{grep_command, blast_command, suspects_command};
+pub use tool_forms::{grep_command, blast_command, suspects_command, orphans_command};
 pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
 use serve_builder::serve_builder;

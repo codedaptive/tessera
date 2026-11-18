@@ -4,6 +4,7 @@
 use super::swift_unwrapped_text;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "func f() {\n    let e = !Settings.Defaults.isOn()\n    \
                       let h = try! Foo.make().bar.baz()\n    API.Controller.query()\n}\n";
@@ -19,7 +20,7 @@ fn unwrapped(kind: &str, text: &str) -> String {
     let mut answer = None;
     with_syntax("swift", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the node");
-        answer = Some(swift_unwrapped_text(node, SOURCE).to_string());
+        answer = Some(swift_unwrapped_text(node, WalkSource::utf8(SOURCE)).to_string());
     });
     answer.expect("the fixture parsed")
 }

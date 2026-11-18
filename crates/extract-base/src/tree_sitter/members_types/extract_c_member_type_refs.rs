@@ -17,7 +17,7 @@ impl ExtractorContext<'_> {
         }
         let owner = &self.result.nodes[owner_index];
         let (name, id) = (owner.name.clone(), owner.id.clone());
-        let types = c_member_type_names(specifier, &name, self.source);
+        let types = c_member_type_names(specifier, &name, &self.walk_source());
         self.push_c_type_refs(types, &id);
     }
 }

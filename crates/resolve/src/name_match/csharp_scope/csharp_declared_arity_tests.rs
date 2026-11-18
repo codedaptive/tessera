@@ -36,6 +36,19 @@ fn csharp_declared_arity_of_a_razor_component_counts_typeparam_lines() {
     assert_eq!(arity("\u{feff}@typeparam TItem\n<ul></ul>", NodeKind::Component, "Grid", Language::Razor), 1);
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_u2_arity_names_boundaries_and_escaping() {
+        let source = "class FooBar<T> {} class Foo<A, B> {}\nclass Other<C> {}";
+        assert_eq!(arity(source, NodeKind::Class, "Foo", Language::Csharp), 2);
+        assert_eq!(arity(source, NodeKind::Class, "Other", Language::Csharp), 1);
+        assert_eq!(arity("class AXB<T> {} class A.B<U, V> {}", NodeKind::Class, "A.B", Language::Csharp), 2);
+        assert_eq!(arity("class Fooé<T> {} class Foo<X, Y> {}", NodeKind::Class, "Foo", Language::Csharp), 0);
+    }
+}
+
 #[test]
 fn csharp_declared_arity_is_kept_per_node() {
     let mut ctx = MemoryContext::default();

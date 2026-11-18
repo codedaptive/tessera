@@ -9,8 +9,8 @@ use ::cli_support::Glyphs;
 pub(crate) type CwdCommand = fn(&[String], &Path, &Glyphs, &mut dyn Write, &mut dyn Write) -> i32;
 
 /// The command `command` names and the arguments it gets, or `None` for a word that is not one of them: `status`,
-/// `checkpoint`, `unlock`, `version`, `grep`, `blast`, `suspects`, `implementations`, `cycles`, `explore` and `context`
-/// get `args`; the fork's version spellings `-v`, `-version`, `--version` and
+/// `checkpoint`, `unlock`, `version`, `grep`, `blast`, `suspects`, `orphans`, `implementations`, `cycles`, `explore`
+/// and `context` get `args`; the fork's version spellings `-v`, `-version`, `--version` and
 /// `-V` run `version` with no arguments, whatever follows them (codegraph.ts:170-173, commander's `.version`).
 pub(crate) fn cwd_route(command: &str, args: &[String]) -> Option<(CwdCommand, Vec<String>)> {
     let named: CwdCommand = match command {
@@ -21,6 +21,7 @@ pub(crate) fn cwd_route(command: &str, args: &[String]) -> Option<(CwdCommand, V
         "grep" => ::cli_host::grep_command,
         "blast" => ::cli_host::blast_command,
         "suspects" => ::cli_host::suspects_command,
+        "orphans" => ::cli_host::tool_forms::orphans_command,
         "implementations" => ::cli_nav::nav_commands::implementations_command,
         "cycles" => ::cli_nav::nav_commands::cycles_command,
         "explore" => ::cli_nav::explore_commands::explore_command,

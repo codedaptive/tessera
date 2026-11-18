@@ -5,7 +5,17 @@ use crate::frameworks::route_node::route_node;
 use crate::frameworks::source_site::source_site;
 use crate::frameworks::FrameworkExtractionResult;
 use ::shared::EdgeKind;
+use regex::Regex;
 use std::collections::HashMap;
+use std::sync::LazyLock;
+
+/// `receiver.verb(args…, use: handler)`: group 1 the receiver, 2 the verb, 3 the arguments, 4 the handler.
+/// Every repetition consumes its comma; a `use:` without that separator is not a route.
+static USE_ROUTE: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(
+        r"(?-u:\b)([A-Za-z0-9_]+)\.(get|post|put|patch|delete|head|options)\s*\(\s*((?:[^,()]+,)*\s*)use:\s*([A-Za-z_][A-Za-z0-9_.]*)",
+    )
+});
 
 pub(super) fn vapor_use_routes(
     file: &str,
@@ -15,10 +25,7 @@ pub(super) fn vapor_use_routes(
     receivers: &HashMap<String, String>,
 ) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
-    // Every repetition consumes its comma; a `use:` without that separator is not a route.
-    let Ok(pattern) = regex::Regex::new(
-        r"(?-u:\b)([A-Za-z0-9_]+)\.(get|post|put|patch|delete|head|options)\s*\(\s*((?:[^,()]+,)*\s*)use:\s*([A-Za-z_][A-Za-z0-9_.]*)",
-    ) else {
+    let Ok(pattern) = USE_ROUTE.as_ref() else {
         return result;
     };
     for capture in pattern.captures_iter(safe) {

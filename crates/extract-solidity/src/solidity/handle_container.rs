@@ -14,17 +14,17 @@ pub(crate) fn handle_container(node: Node, ctx: &mut ExtractorContext) -> bool {
     let Some(name) = node.child_by_field_name("name") else {
         return false;
     };
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let kind = if node.kind() == "interface_declaration" {
         NodeKind::Interface
     } else {
         NodeKind::Class
     };
-    let Some(index) = ctx.create_node(kind, &source[name.byte_range()], node, NodeExtra::default()) else {
+    let Some(index) = ctx.create_node(kind, source.node_text(name), node, NodeExtra::default()) else {
         return true;
     };
     ctx.push_scope(ctx.result.nodes[index].id.clone());
-    for ancestor in inheritance_ancestors(node, source) {
+    for ancestor in inheritance_ancestors(node, &source) {
         ctx.add_ref(ancestor, EdgeKind::Extends, node);
     }
     if let Some(body) = node.child_by_field_name("body") {

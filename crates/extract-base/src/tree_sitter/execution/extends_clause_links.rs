@@ -5,13 +5,14 @@ use super::{scala_base_type_name, supertype_name};
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Each supertype as `(name, kind, position)`. Scala packs every `with` supertype into the one clause, each unwrapped
 /// to its base type name; Dart's `superclass` holds the base as `extends` and its `with` mixins as `implements`; any
 /// other clause names its `type_list` entries, or its first named child, by base name (`Store<T>` is `Store`).
 pub(crate) fn extends_clause_links<'tree>(
     clause: Node<'tree>,
-    source: &str,
+    source: &WalkSource<'_>,
     language: Language,
 ) -> Vec<(String, EdgeKind, Node<'tree>)> {
     let mut cursor = clause.walk();
@@ -33,7 +34,7 @@ pub(crate) fn extends_clause_links<'tree>(
         for child in children {
             if child.kind() == "type_identifier" {
                 links.push((
-                    source[child.byte_range()].to_string(),
+                    source.node_text(child).to_string(),
                     EdgeKind::Extends,
                     child,
                 ));
@@ -43,7 +44,7 @@ pub(crate) fn extends_clause_links<'tree>(
                     child
                         .named_children(&mut inner)
                         .filter(|m| m.kind() == "type_identifier")
-                        .map(|m| (source[m.byte_range()].to_string(), EdgeKind::Implements, m)),
+                        .map(|m| (source.node_text(m).to_string(), EdgeKind::Implements, m)),
                 );
             }
         }

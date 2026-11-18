@@ -2,6 +2,8 @@
 
 use regex::Regex;
 
+use crate::cached_regex::cached_regex;
+
 /// The first match of `pattern` in `line` whose text after it does not open a call, tried from each start in turn as
 /// the fork's `(?!\s*\()` look-ahead (name-matcher.ts:22823) makes a backtracking engine do: `Foo *rs(void);`
 /// declares a function, not a local.
@@ -26,14 +28,12 @@ pub(crate) fn objc_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> V
     let r = regex::escape(receiver);
     let w = r"[A-Za-z0-9_]";
     let b = r"(?-u:\b)";
-    let declared = Regex::new(&format!(
+    let declared = cached_regex(&format!(
         r"{b}([A-Z]{w}*)\s*(?:<[^<>;]*>\s*|[A-Z][A-Z0-9_]*\s*\([^;{{}}]*?\)\s*)?\*\s*(?:(?:_Nullable|_Nonnull|__strong|__weak|__unsafe_unretained|const)\s+)*{r}{b}"
-    ))
-    .ok()?;
-    let parameter = Regex::new(&format!(
+    ))?;
+    let parameter = cached_regex(&format!(
         r"\(\s*(?:(?:nullable|nonnull|__kindof)\s+)*([A-Z]{w}*)\s*(?:<[^<>)]*>\s*|[A-Z][A-Z0-9_]*\s*\([^()]*\)\s*)?\*[^)]*\)\s*{r}{b}"
-    ))
-    .ok()?;
+    ))?;
     Some(move |line: &str| {
         let mut found = Vec::new();
         if let Some(t) = first_not_called(&declared, line) {

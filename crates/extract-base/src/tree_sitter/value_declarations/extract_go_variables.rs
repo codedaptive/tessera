@@ -32,13 +32,13 @@ impl ExtractorContext<'_> {
                         } else {
                             NodeKind::Variable
                         },
-                        &self.source[name.byte_range()].to_string(),
+                        &self.walk_source().node_text(name).to_string(),
                         spec,
                         NodeExtra {
                             docstring: docstring_for(spec, self).or_else(|| doc.clone()),
                             signature: if spec.named_child_count() > 1 {
                                 spec.named_child(spec.named_child_count() - 1)
-                                    .map(|n| initializer_signature(&self.source[n.byte_range()]))
+                                    .map(|n| initializer_signature(self.walk_source().node_text(n)))
                             } else {
                                 None
                             },
@@ -70,13 +70,13 @@ impl ExtractorContext<'_> {
                 for name in identifiers {
                     self.create_node(
                         NodeKind::Variable,
-                        &self.source[name.byte_range()].to_string(),
+                        &self.walk_source().node_text(name).to_string(),
                         node,
                         NodeExtra {
                             docstring: doc.clone(),
                             signature: node
                                 .child_by_field_name("right")
-                                .map(|n| initializer_signature(&self.source[n.byte_range()])),
+                                .map(|n| initializer_signature(self.walk_source().node_text(n))),
                             ..Default::default()
                         },
                     );

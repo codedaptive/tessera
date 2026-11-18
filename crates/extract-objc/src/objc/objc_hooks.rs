@@ -13,6 +13,7 @@ use ::extract_preparse::preparse::pre_parse_objc;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for ObjcExtractor {
     fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
@@ -24,12 +25,12 @@ impl LanguageHooks for ObjcExtractor {
     fn extract_call(&self, node: Node, ctx: &mut ExtractorContext) -> bool {
         extract_message_call(node, ctx)
     }
-    fn extract_import(&self, node: Node, source: &str, ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, node: Node, source: &WalkSource<'_>, ctx: &mut ExtractorContext) -> ImportHookOutcome {
         CExtractor.extract_import(node, source, ctx)
     }
     /// A method is named by its selector; an unnamed struct, union or enum defined in a declaration's type takes the
     /// first variable's name, as in C (`static struct { … } placeholder;` is the struct `placeholder`).
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         objc_method_name(node, source).or_else(|| unnamed_type_variable_name(node, source))
     }
     fn resolve_body<'a>(&self, node: Node<'a>, field: &str) -> Option<Node<'a>> {
@@ -39,10 +40,10 @@ impl LanguageHooks for ObjcExtractor {
     fn declaration_wrapper<'a>(&self, node: Node<'a>) -> Option<Node<'a>> {
         defining_declaration(node)
     }
-    fn property_name(&self, node: Node, source: &str) -> Option<String> {
+    fn property_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         objc_property_name(node, source)
     }
-    fn type_alias_kind(&self, node: Node, source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, source: &WalkSource<'_>) -> Option<NodeKind> {
         CExtractor.type_alias_kind(node, source)
     }
 }

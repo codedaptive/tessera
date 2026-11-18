@@ -2,9 +2,10 @@
 //! `template <> void Swap<Foo>(Foo& a, Foo& b)` (c-cpp.ts `cppSpecializedFunctionName` at 4fdda779).
 
 use super::cpp_defined_name::cpp_defined_name;
+use ::extract_base::tree_sitter::WalkSource;
 use ::tree_sitter::Node;
 
-pub(super) fn cpp_specialized_function_name(node: Node, source: &str) -> Option<String> {
+pub(super) fn cpp_specialized_function_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if node.kind() != "function_definition" {
         return None;
     }

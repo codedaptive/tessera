@@ -7,8 +7,9 @@ use super::collect_c_type_names::collect_c_type_names;
 use super::collect_declarator_type_names::collect_declarator_type_names;
 use ::tree_sitter::Node;
 use std::collections::HashSet;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn c_alias_type_names<'t>(alias: Node<'t>, own_name: &str, source: &str) -> Vec<CTypeName<'t>> {
+pub(crate) fn c_alias_type_names<'t>(alias: Node<'t>, own_name: &str, source: &WalkSource<'_>) -> Vec<CTypeName<'t>> {
     let mut names = Vec::new();
     let own = HashSet::from([own_name.to_string()]);
     if let Some(ty) = alias.child_by_field_name("type") {

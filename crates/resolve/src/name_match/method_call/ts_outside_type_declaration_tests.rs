@@ -15,6 +15,19 @@ fn fixture(source: &str, declared: bool) -> MemoryContext {
 mod integration {
     use super::*;
 
+    #[test]
+    fn zit_regex_once_u2_scoped_packages_quotes_and_cache_keys() {
+        let mut ctx = fixture("import { X } from '@scope/socket.io-client';\nimport { Y } from 'pino';", false);
+        ctx.add_disk_file("package.json", r#"{"dependencies":{"@scope/socket.io-client":"1","pino":"1"}}"#);
+        ctx.add_file("src/x.d.ts", "declare module '@scope/socketXio-client' {} declare module \"node:@scope/socket.io-client\" {}");
+        ctx.add_file("src/y.d.ts", "declare module 'pino' {}");
+        ctx.add_node(node("x", NodeKind::Class, "X", "X", "src/x.d.ts", Language::Typescript, 1));
+        ctx.add_node(node("y", NodeKind::Class, "Y", "Y", "src/y.d.ts", Language::Typescript, 1));
+        let r = uref("caller", "x", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 2);
+        assert_eq!(ts_outside_type_declaration("X", "X", &r, &ctx), Some(Some("src/x.d.ts".into())));
+        assert_eq!(ts_outside_type_declaration("Y", "Y", &r, &ctx), Some(Some("src/y.d.ts".into())));
+    }
+
     // Fork name-matcher.ts:30952-30978: an external binding without an ambient type is an authoritative no-target.
     #[test]
     fn zit_import_pin_outside_without_declaration_is_some_none() {

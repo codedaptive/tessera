@@ -2,9 +2,10 @@
 
 use super::{normalize_member_ref, normalize_php_ref, normalize_ruby_ref};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn normalize_special<'t>(node: Node<'t>, source: &str) -> Vec<(String, Node<'t>, bool)> {
-    let text = &source[node.byte_range()];
+pub(crate) fn normalize_special<'t>(node: Node<'t>, source: &WalkSource<'_>) -> Vec<(String, Node<'t>, bool)> {
+    let text = source.node_text(node);
     let found = match node.kind() {
         "member_expression" | "member_access_expression" | "attribute" => {
             return normalize_member_ref(node, source)
@@ -16,7 +17,7 @@ pub(crate) fn normalize_special<'t>(node: Node<'t>, source: &str) -> Vec<(String
                 .filter(|n| n.kind() == "identifier")
                 .last();
             member.and_then(|member| {
-                let name = &source[member.byte_range()];
+                let name = source.node_text(member);
                 if text.starts_with("this::") || text.starts_with("super::") {
                     return Some((format!("this.{name}"), member, false));
                 }
@@ -37,15 +38,15 @@ pub(crate) fn normalize_special<'t>(node: Node<'t>, source: &str) -> Vec<(String
                 .iter()
                 .rfind(|n| n.kind() == "simple_identifier")
                 .and_then(|member| {
-                    let name = &source[member.byte_range()];
+                    let name = source.node_text(*member);
                     match receiver {
                         None => Some((name.into(), *member, false)),
                         Some(receiver)
-                            if source[receiver.byte_range()]
+                            if source.node_text(*receiver)
                                 .starts_with(|c: char| c.is_ascii_uppercase()) =>
                         {
                             Some((
-                                format!("{}::{name}", &source[receiver.byte_range()]),
+                                format!("{}::{name}", source.node_text(*receiver)),
                                 *member,
                                 false,
                             ))
@@ -60,7 +61,7 @@ pub(crate) fn normalize_special<'t>(node: Node<'t>, source: &str) -> Vec<(String
             .and_then(|n| n.named_child(n.named_child_count().saturating_sub(1)))
             .map(|member| {
                 (
-                    format!("this.{}", &source[member.byte_range()]),
+                    format!("this.{}", source.node_text(member)),
                     member,
                     false,
                 )
@@ -73,7 +74,7 @@ pub(crate) fn normalize_special<'t>(node: Node<'t>, source: &str) -> Vec<(String
                 return vec![];
             };
             let member = last_identifier(node).unwrap_or(inner);
-            Some((source[member.byte_range()].trim().into(), member, false))
+            Some((source.node_text(member).trim().into(), member, false))
         }
         "encapsed_string" | "string" | "array_creation_expression" => {
             return normalize_php_ref(node, source)

@@ -1,5 +1,6 @@
 use super::test_support::{first_of_kind, with_tree};
 use super::vb_receiver_path;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The receiver path of the `initializer` of the declaration `Dim v = <expression>` in a method body.
 fn path_of(expression: &str) -> Option<String> {
@@ -7,7 +8,7 @@ fn path_of(expression: &str) -> Option<String> {
     let mut out = None;
     with_tree(&source, |root| {
         let initializer = first_of_kind(root, "variable_declarator").child_by_field_name("initializer").unwrap();
-        out = vb_receiver_path(initializer, &source);
+        out = vb_receiver_path(initializer, &WalkSource::utf8(&source));
     });
     out
 }
@@ -53,6 +54,6 @@ fn zut_a_with_member_reads_through_its_block() {
     let source = "Class C\n    Sub M(x As Holder)\n        With x.Inner\n            .Value = 1\n        End With\n    End Sub\nEnd Class\n";
     with_tree(source, |root| {
         let read = first_of_kind(root, "with_member_access_expression");
-        assert_eq!(vb_receiver_path(read, source).as_deref(), Some("x.Inner.Value"));
+        assert_eq!(vb_receiver_path(read, &WalkSource::utf8(source)).as_deref(), Some("x.Inner.Value"));
     });
 }

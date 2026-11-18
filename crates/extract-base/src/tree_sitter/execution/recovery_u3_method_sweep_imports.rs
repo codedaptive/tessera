@@ -15,6 +15,7 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// A hook that handles every import as module `module`, leaving the module reference to the walker unless
 /// `handled_refs`.
@@ -22,7 +23,7 @@ struct Hooked {
     handled_refs: bool,
 }
 impl LanguageHooks for Hooked {
-    fn extract_import(&self, _node: Node, _statement_source: &str, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
+    fn extract_import(&self, _node: Node, _statement_source: &WalkSource<'_>, _ctx: &mut ExtractorContext) -> ImportHookOutcome {
         ImportHookOutcome::Handled(ImportInfo {
             module_name: "module".into(),
             signature: "import".into(),

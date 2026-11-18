@@ -1,6 +1,7 @@
 use super::{pascal_grammar, PascalExtractor};
 use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
 use ::shared::{Language, Visibility};
+use ::extract_base::tree_sitter::WalkSource;
 
 fn parse(source: &str) -> ::tree_sitter::Tree {
     let mut parser = ::tree_sitter::Parser::new();
@@ -51,17 +52,17 @@ fn return_type_is_bare_identifier_and_procedures_have_none() {
     let e = PascalExtractor::default();
     let make = find(tree.root_node(), "declProc", "Create", source).unwrap();
     let hidden = find(tree.root_node(), "declProc", "Hidden", source).unwrap();
-    assert_eq!(e.return_type(make, source).as_deref(), Some("TObj"));
-    assert_eq!(e.return_type(hidden, source), None);
+    assert_eq!(e.return_type(make, &WalkSource::utf8(source)).as_deref(), Some("TObj"));
+    assert_eq!(e.return_type(hidden, &WalkSource::utf8(source)), None);
     // The hook reads the supplied source, then applies the JS identifier regexp.
     let invalid = source.replacen("TObj; static", "1Obj; static", 1);
-    assert_eq!(e.return_type(make, &invalid), None);
+    assert_eq!(e.return_type(make, &WalkSource::utf8(&invalid)), None);
     let underscore = source.replacen("TObj; static", "_Obj; static", 1);
-    assert_eq!(e.return_type(make, &underscore).as_deref(), Some("_Obj"));
+    assert_eq!(e.return_type(make, &WalkSource::utf8(&underscore)).as_deref(), Some("_Obj"));
     let trimmed = source.replacen("TObj; static", " Obj; static", 1);
-    assert_eq!(e.return_type(make, &trimmed).as_deref(), Some("Obj"));
+    assert_eq!(e.return_type(make, &WalkSource::utf8(&trimmed)).as_deref(), Some("Obj"));
     let punctuation = source.replacen("TObj; static", "T-oj; static", 1);
-    assert_eq!(e.return_type(make, &punctuation), None);
+    assert_eq!(e.return_type(make, &WalkSource::utf8(&punctuation)), None);
 }
 
 #[test]
@@ -71,8 +72,8 @@ fn signature_contains_args_and_return_or_is_absent() {
     let e = PascalExtractor::default();
     let f = find(tree.root_node(), "declProc", "function F", source).unwrap();
     let p = find(tree.root_node(), "declProc", "procedure P", source).unwrap();
-    assert_eq!(e.signature(f, source).as_deref(), Some("(A: Integer): TObj"));
-    assert_eq!(e.signature(p, source), None);
+    assert_eq!(e.signature(f, &WalkSource::utf8(source)).as_deref(), Some("(A: Integer): TObj"));
+    assert_eq!(e.signature(p, &WalkSource::utf8(source)), None);
 }
 
 #[test]
@@ -91,7 +92,7 @@ fn is_exported_is_false() {
     let source = include_str!("../../fixtures/class.pas");
     let tree = parse(source);
     let node = find(tree.root_node(), "declProc", "Create", source).unwrap();
-    assert_eq!(PascalExtractor::default().is_exported(node, source), Some(false));
+    assert_eq!(PascalExtractor::default().is_exported(node, &WalkSource::utf8(source)), Some(false));
 }
 
 #[test]

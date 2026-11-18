@@ -27,9 +27,9 @@ impl ExtractorContext<'_> {
         {
             return;
         }
-        for value in candidate_values(node, mode, field, self.source) {
+        for value in candidate_values(node, mode, field, &self.walk_source()) {
             let explicit = !spec.ids.contains(&value.kind());
-            for (name, syntax, skip_gate) in normalize_fn_value(value, &spec, self.source, 0) {
+            for (name, syntax, skip_gate) in normalize_fn_value(value, &spec, &self.walk_source(), 0) {
                 if name.is_empty()
                     || matches!(
                         name.as_str(),
@@ -50,7 +50,7 @@ impl ExtractorContext<'_> {
                     continue;
                 }
                 let (line, column) =
-                    self.position(syntax.start_position().row, syntax.start_byte());
+                    self.position(self.layer.start_position(syntax).row, self.layer.start_byte(syntax));
                 let mut reference = bare_ref(&owner, name, EdgeKind::References, line, column);
                 reference.reference_kind = ReferenceKind::FunctionRef;
                 self.dependencies.candidates.push(FnRefCandidate {
@@ -58,7 +58,7 @@ impl ExtractorContext<'_> {
                     mode,
                     explicit,
                     skip_gate,
-                    container: node.byte_range(),
+                    container: self.layer.byte_range(node),
                 });
             }
         }

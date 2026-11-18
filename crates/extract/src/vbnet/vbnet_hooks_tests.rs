@@ -2,6 +2,7 @@ use super::test_support::{extract, first_of_kind, with_tree};
 use super::VbnetExtractor;
 use ::extract_base::tree_sitter::LanguageHooks;
 use ::shared::{ExtractionResult, NodeKind};
+use ::extract_base::tree_sitter::WalkSource;
 
 /// Each reference of `kind` as (owner name, target, line).
 fn refs(result: &ExtractionResult, kind: &str) -> Vec<(String, String, u32)> {
@@ -27,7 +28,7 @@ fn zut_the_package_is_the_namespace_name() {
     let source = "Namespace Acme.Billing\nEnd Namespace\n";
     with_tree(source, |root| {
         let namespace = first_of_kind(root, "namespace_declaration");
-        assert_eq!(VbnetExtractor.extract_package(namespace, source).as_deref(), Some("Acme.Billing"));
+        assert_eq!(VbnetExtractor.extract_package(namespace, &WalkSource::utf8(source)).as_deref(), Some("Acme.Billing"));
     });
 }
 

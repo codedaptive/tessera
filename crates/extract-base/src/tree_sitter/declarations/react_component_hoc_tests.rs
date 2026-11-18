@@ -4,6 +4,7 @@
 use super::react_component_hoc;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::WalkSource;
 
 /// `None`: no wrapper; `Some(None)`: a wrapper without an inline render; `Some(Some(kind))`: the render's kind.
 fn verdict(source: &str) -> Option<Option<String>> {
@@ -12,7 +13,7 @@ fn verdict(source: &str) -> Option<Option<String>> {
         let value = find(root, "variable_declarator")
             .and_then(|d| d.child_by_field_name("value"))
             .expect("declarator value");
-        verdict = Some(react_component_hoc(value, source).map(|inner| inner.map(|n| n.kind().to_string())));
+        verdict = Some(react_component_hoc(value, &WalkSource::utf8(source)).map(|inner| inner.map(|n| n.kind().to_string())));
     });
     verdict.expect("verdict")
 }

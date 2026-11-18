@@ -8,6 +8,7 @@ use crate::tree_sitter::LanguageHooks;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 // Expected: the pinned walker unwraps pointer_declarator (`declarator` field) down to function_declarator, then reads
 // its inner identifier, so every return shape is named `get`.
@@ -70,7 +71,7 @@ fn recovery_u2_dart_method_signature_is_named_by_its_inner_signature_identifier(
 
 struct EmptyHookName;
 impl LanguageHooks for EmptyHookName {
-    fn resolve_name(&self, _node: Node, _source: &str) -> Option<String> {
+    fn resolve_name(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some(String::new())
     }
 }

@@ -18,9 +18,9 @@ pub(crate) fn erlang_server_call(
         return;
     };
     let module = match target.kind() {
-        "atom" => Some(atom_text(target, ctx.source)),
+        "atom" => Some(atom_text(target, &ctx.walk_source())),
         "macro_call_expr" => target.child_by_field_name("name").and_then(|n| {
-            let name = &ctx.source[n.byte_range()];
+            let name = ctx.walk_source().node_text(n);
             if name == "MODULE" {
                 Some(
                     ctx.file_path

@@ -3,6 +3,7 @@
 use super::kotlin_property_kind::kotlin_property_kind;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 use ::shared::NodeKind;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_kind_follows_the_enclosing_scope() {
@@ -10,7 +11,7 @@ fn zut_kind_follows_the_enclosing_scope() {
     let tree = parse_kotlin(source);
     let got: Vec<Option<NodeKind>> = nodes_of_kind(tree.root_node(), "property_declaration")
         .into_iter()
-        .map(|p| kotlin_property_kind(p, source))
+        .map(|p| kotlin_property_kind(p, &WalkSource::utf8(source)))
         .collect();
     let want = [
         Some(NodeKind::Constant),

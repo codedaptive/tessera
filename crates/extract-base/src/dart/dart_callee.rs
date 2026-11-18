@@ -7,16 +7,17 @@ use super::dart_type_arguments_receiver::dart_type_arguments_receiver;
 use super::is_dart_call_selector::is_dart_call_selector;
 use crate::tree_sitter::dart_receiver_of;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The callee name of the call whose argument part follows `prev`: `run` for `run(…)`, `obj.method` for
 /// `obj.method(…)`, `Foo.create().bar` for a chain off a capitalized call (#750), the bare method otherwise, and
 /// the method of `super.method()` / `this.method()`.
-pub(super) fn dart_callee(prev: Node, source: &str) -> Option<String> {
+pub(super) fn dart_callee(prev: Node, source: &WalkSource<'_>) -> Option<String> {
     match prev.kind() {
-        "identifier" => Some(source[prev.byte_range()].to_string()),
+        "identifier" => Some(source.node_text(prev).to_string()),
         "selector" => member_callee(prev, source),
         "unconditional_assignable_selector" | "conditional_assignable_selector" => {
-            dart_child(prev, "identifier").map(|m| source[m.byte_range()].to_string())
+            dart_child(prev, "identifier").map(|m| source.node_text(m).to_string())
         }
         _ => None,
     }
@@ -26,13 +27,13 @@ pub(super) fn dart_callee(prev: Node, source: &str) -> Option<String> {
 /// receiver is itself a call is encoded `<inner callee>().<method>` when the chain starts with a capitalized type
 /// (a factory, static method or constructor), so the resolver can type it from what that call returns; an
 /// instance chain keeps the bare name, its receiver's type unrecoverable here.
-fn member_callee(selector: Node, source: &str) -> Option<String> {
-    let method = &source[dart_selector_member(selector)?.byte_range()];
+fn member_callee(selector: Node, source: &WalkSource<'_>) -> Option<String> {
+    let method = source.node_text(dart_selector_member(selector)?);
     let receiver = dart_receiver_of(selector);
     if let Some(name) = receiver.filter(|r| r.kind() == "identifier") {
-        return Some(format!("{}.{method}", &source[name.byte_range()]));
+        return Some(format!("{}.{method}", source.node_text(name)));
     }
-    if let Some(type_name) = dart_type_arguments_receiver(receiver, source) {
+    if let Some(type_name) = dart_type_arguments_receiver(receiver, *source) {
         return Some(format!("{type_name}.{method}"));
     }
     let chained = receiver

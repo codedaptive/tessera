@@ -1,6 +1,7 @@
 //! A Dart generic call tree-sitter-dart parsed as two comparisons (f2b04c92 languages/dart.ts:186-252).
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// From the `<` of `(ref.read < Repo) > (repoProvider)`: `(callee, type name)`, the node the callee ends with (what a
 /// parsed call's argument part follows) and the identifier naming the type argument (`Repo` in `<Repo>` and
@@ -8,7 +9,7 @@ use ::tree_sitter::Node;
 /// argument has a type-like name. A simple comparison such as `a < b` gives None.
 pub(crate) fn dart_misparsed_generic_call<'tree>(
     lt: Node<'tree>,
-    source: &str,
+    source: &WalkSource<'_>,
 ) -> Option<(Node<'tree>, Node<'tree>)> {
     if lt.kind() != "relational_operator" || lt.child(0)?.kind() != "<" {
         return None;
@@ -20,7 +21,7 @@ pub(crate) fn dart_misparsed_generic_call<'tree>(
         .parent()
         .filter(|p| p.kind() == "relational_expression")?;
     let left = outer.named_child(0)?;
-    if left.byte_range() != inner.byte_range() {
+    if source.byte_range(left) != source.byte_range(inner) {
         return None;
     }
     let gt = outer.named_child(1).filter(|g| {
@@ -29,13 +30,13 @@ pub(crate) fn dart_misparsed_generic_call<'tree>(
     let args = outer
         .named_child(2)
         .filter(|a| matches!(a.kind(), "parenthesized_expression" | "record_literal"))?;
-    if args.start_byte() != gt.end_byte() {
+    if source.start_byte(args) != source.end_byte(gt) {
         return None;
     }
     // A comment against the `<` is a sibling of its own, so the callee is not against it.
     let before = lt.prev_named_sibling()?;
     if matches!(before.kind(), "comment" | "documentation_comment")
-        || before.end_byte() != lt.start_byte()
+        || source.end_byte(before) != source.start_byte(lt)
     {
         return None;
     }
@@ -67,7 +68,7 @@ pub(crate) fn dart_misparsed_generic_call<'tree>(
     if rest.is_some() {
         return None;
     }
-    let text = &source[type_name.byte_range()];
+    let text = source.node_text(type_name);
     let type_like = text
         .trim_start_matches(['_', '$'])
         .starts_with(|c: char| c.is_ascii_uppercase())

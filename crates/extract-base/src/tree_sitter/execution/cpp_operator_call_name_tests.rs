@@ -3,6 +3,7 @@
 use super::cpp_operator_call_name::cpp_operator_call_name;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::WalkSource;
 
 /// The operator call name of the body's first call, read as the walker reads it (`function` field or first child).
 fn operator_name(body: &str) -> Option<String> {
@@ -11,7 +12,7 @@ fn operator_name(body: &str) -> Option<String> {
     with_syntax("cpp", &source, |root| {
         let call = find(root, "call_expression").expect("call");
         let func = call.child_by_field_name("function").or_else(|| call.named_child(0)).expect("callee");
-        name = cpp_operator_call_name(call, func, &source);
+        name = cpp_operator_call_name(call, func, &WalkSource::utf8(&source));
     });
     name
 }

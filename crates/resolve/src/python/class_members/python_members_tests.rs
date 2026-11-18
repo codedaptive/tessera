@@ -15,6 +15,24 @@ fn ids(nodes: Vec<Node>) -> Vec<String> {
     nodes.into_iter().map(|n| n.id).collect()
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_member_assignments_are_literal_and_independent() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("a.py", "class C:\n    self.foobar = foo\n    self.aXb = a.b\n    self.other = 1\n");
+        let class = py("class", NodeKind::Class, "C", "C", 1, 4);
+        ctx.add_node(class.clone());
+        ctx.add_node(py("foo", NodeKind::Method, "foo", "C::foo", 1, 1));
+        ctx.add_node(py("dot", NodeKind::Method, "a.b", "C::a.b", 1, 1));
+        ctx.add_node(py("other", NodeKind::Method, "other", "C::other", 1, 1));
+        assert_eq!(ids(python_members(&class, "foo", &ctx)), ["foo"]);
+        assert_eq!(ids(python_members(&class, "a.b", &ctx)), ["dot"]);
+        assert_eq!(ids(python_members(&class, "other", &ctx)), ["class"]);
+    }
+}
+
 // Fork name-matcher.ts:502-511: own members take precedence over base members.
 #[test]
 fn zut_own_member_wins_over_base() {

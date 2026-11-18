@@ -2,6 +2,7 @@
 use super::parse_dart::{first_of_kind, parse};
 use super::DartExtractor;
 use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkSource;
 
 #[test]
 fn zut_a_signature_opening_its_declaration_is_wrapped_by_it() {
@@ -41,7 +42,7 @@ fn zut_only_unnamed_and_orphan_constructors_are_misparsed_functions() {
     let tree = parse(source);
     let verdicts: Vec<bool> = super::parse_dart::all_of_kind(tree.root_node(), "constructor_signature")
         .into_iter()
-        .map(|c| DartExtractor.misparsed_function("", c, source))
+        .map(|c| DartExtractor.misparsed_function("", c, &WalkSource::utf8(source)))
         .collect();
     assert_eq!(verdicts, [true, false, false]);
 }
@@ -51,7 +52,7 @@ fn zut_names_follow_the_fork() {
     let source = "typedef Report Maker(int n);\nclass A = B with C;\nclass Foo {\n  factory Foo.create() => Foo();\n  Foo(this.x);\n}\n";
     let tree = parse(source);
     let root = tree.root_node();
-    let name = |kind| DartExtractor.resolve_name(first_of_kind(root, kind), source);
+    let name = |kind| DartExtractor.resolve_name(first_of_kind(root, kind), &WalkSource::utf8(source));
     assert_eq!(name("type_alias").as_deref(), Some("Maker"));
     assert_eq!(name("class_definition").as_deref(), Some("A"));
     assert_eq!(name("method_signature").as_deref(), Some("create"));

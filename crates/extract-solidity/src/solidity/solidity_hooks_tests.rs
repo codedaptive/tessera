@@ -2,12 +2,13 @@ use super::test_support::{named, run, with_first};
 use super::SolidityExtractor;
 use ::extract_base::tree_sitter::LanguageHooks;
 use ::shared::NodeKind;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn a_constructor_is_named_constructor() {
     let source = "contract C { constructor() {} }";
     assert_eq!(
-        with_first(source, "constructor_definition", |n| SolidityExtractor.resolve_name(n, source)).as_deref(),
+        with_first(source, "constructor_definition", |n| SolidityExtractor.resolve_name(n, &WalkSource::utf8(source))).as_deref(),
         Some("constructor")
     );
 }
@@ -16,7 +17,7 @@ fn a_constructor_is_named_constructor() {
 fn a_receive_is_named_by_its_keyword() {
     let source = "contract C { receive() external payable {} }";
     assert_eq!(
-        with_first(source, "fallback_receive_definition", |n| SolidityExtractor.resolve_name(n, source)).as_deref(),
+        with_first(source, "fallback_receive_definition", |n| SolidityExtractor.resolve_name(n, &WalkSource::utf8(source))).as_deref(),
         Some("receive")
     );
 }
@@ -24,7 +25,7 @@ fn a_receive_is_named_by_its_keyword() {
 #[test]
 fn a_named_function_is_left_to_the_name_field() {
     let source = "contract C { function f() public {} }";
-    assert_eq!(with_first(source, "function_definition", |n| SolidityExtractor.resolve_name(n, source)), None);
+    assert_eq!(with_first(source, "function_definition", |n| SolidityExtractor.resolve_name(n, &WalkSource::utf8(source))), None);
 }
 
 #[test]

@@ -10,6 +10,7 @@ use super::{
     python_assignment, python_main_block_lines, python_member_lines, python_statement_starts,
     python_statement_text, ExternalWrites,
 };
+use crate::cached_regex::cached_regex;
 
 /// Fork `(?:^|\/)conftest\.py$` (name-matcher.ts:1255): pytest's `conftest.py`, wherever it sits.
 static CONFTEST: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)conftest\.py$").ok());
@@ -26,7 +27,7 @@ static CONFTEST: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)
 pub(crate) fn python_external_writes(global: &Node, ctx: &dyn ResolutionContext) -> ExternalWrites {
     let mut out = ExternalWrites::default();
     let name = global.name.as_str();
-    let Ok(dynamic) = Regex::new(&format!(
+    let Some(dynamic) = cached_regex(&format!(
         r#"(?-u:\b)(?:setattr|patch\.object)\s*\(\s*[A-Za-z0-9_.]+\s*,\s*['"]{name}['"]|[A-Za-z0-9_.]\.__dict__\s*(?:\[|\.\s*update\s*\()"#,
         name = ::regex::escape(name)
     )) else {

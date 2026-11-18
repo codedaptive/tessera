@@ -43,7 +43,7 @@ impl ExtractorContext<'_> {
     }
 
     fn create_enum_member(&mut self, name: Node, span: Node) -> Option<ExtractedNodeIndex> {
-        let text = self.source[name.byte_range()].to_string();
+        let text = self.walk_source().node_text(name).to_string();
         self.create_node(NodeKind::EnumMember, &text, span, NodeExtra::default())
     }
 }

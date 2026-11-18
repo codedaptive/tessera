@@ -11,19 +11,20 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Test-only C/C++ naming: a function_definition is named by its function_declarator's own declarator, as the
 /// pinned extractNameRaw does through the C/C++ `declarator` name field (tree-sitter.ts 125-153) for the plain
 /// declarators these fixtures use.
 struct DeclaratorName;
 impl LanguageHooks for DeclaratorName {
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "function_definition" {
             return None;
         }
         let declarator = node.child_by_field_name("declarator")?;
         let name = declarator.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

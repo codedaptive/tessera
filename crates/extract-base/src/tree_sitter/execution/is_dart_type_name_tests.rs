@@ -3,6 +3,7 @@
 use super::is_dart_type_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "class A { Foo f; Lib.Bar b; String s; num n; _Priv p; \
                       void m() { var x = new Qux(); var y = const Baz(); } }";
@@ -18,7 +19,7 @@ fn type_name(text: &str) -> bool {
     let mut answer = None;
     with_syntax("dart", SOURCE, |root| {
         let node = find_text(root, "type_identifier", text).expect("the fixture writes the type");
-        answer = Some(is_dart_type_name(node, SOURCE));
+        answer = Some(is_dart_type_name(node, &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }

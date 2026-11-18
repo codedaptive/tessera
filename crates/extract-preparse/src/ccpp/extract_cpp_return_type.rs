@@ -3,9 +3,10 @@
 
 use crate::cppmacro::normalize_cpp_return_type;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(super) fn extract_cpp_return_type(node: Node, source: &str) -> Option<String> {
+pub(super) fn extract_cpp_return_type(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let ty = node.child_by_field_name("type")?;
-    let units: Vec<u16> = source[ty.byte_range()].encode_utf16().collect();
+    let units: Vec<u16> = source.node_text(ty).encode_utf16().collect();
     normalize_cpp_return_type(&units)
 }

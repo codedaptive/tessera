@@ -18,7 +18,7 @@ impl ExtractorContext<'_> {
         let Some(name) = header.child_by_field_name("name") else {
             return;
         };
-        let full_name = self.source[name.byte_range()].trim_matches(is_js_whitespace).to_string();
+        let full_name = self.walk_source().node_text(name).trim_matches(is_js_whitespace).to_string();
         let short_name = full_name.rsplit('.').next().unwrap_or(&full_name);
         let full_key = full_name.to_lowercase();
         let short_key = short_name.to_lowercase();

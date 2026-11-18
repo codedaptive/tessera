@@ -25,7 +25,7 @@ impl ExtractorContext<'_> {
             }
         }
         let kind = if matches!(self.extractor.language(), Language::Java | Language::Csharp)
-            && self.extractor.metadata().is_const_in(node, self.source)
+            && self.extractor.metadata().is_const_in(node, &self.walk_source())
         {
             NodeKind::Constant
         } else {
@@ -53,10 +53,10 @@ impl ExtractorContext<'_> {
                         .find(|n| n.kind() == "variable_name")
                         .and_then(|n| n.named_children(&mut n.walk()).find(|n| n.kind() == "name"));
                     if let Some(name) = name {
-                        let name = &self.source[name.byte_range()];
+                        let name = self.walk_source().node_text(name);
                         let signature = ty.map_or_else(
                             || format!("${name}"),
-                            |ty| format!("{} ${name}", &self.source[ty.byte_range()]),
+                            |ty| format!("{} ${name}", self.walk_source().node_text(ty)),
                         );
                         self.create_node(
                             NodeKind::Field,
@@ -75,7 +75,7 @@ impl ExtractorContext<'_> {
             if let Some(name) = name {
                 self.create_node(
                     kind,
-                    &self.source[name.byte_range()].to_string(),
+                    &self.walk_source().node_text(name).to_string(),
                     node,
                     field_extra(self, node, None),
                 );
@@ -104,10 +104,10 @@ impl ExtractorContext<'_> {
             let Some(name) = name else {
                 continue;
             };
-            let name = &self.source[name.byte_range()];
+            let name = self.walk_source().node_text(name);
             let signature = ty.map_or_else(
                 || name.to_string(),
-                |ty| format!("{} {name}", &self.source[ty.byte_range()]),
+                |ty| format!("{} {name}", self.walk_source().node_text(ty)),
             );
             let Some(index) =
                 self.create_node(kind, name, decl, field_extra(self, node, Some(signature)))
@@ -144,8 +144,8 @@ fn field_extra(ctx: &ExtractorContext, node: Node, signature: Option<String>) ->
     NodeExtra {
         docstring: docstring_for(node, ctx),
         signature,
-        visibility: ctx.extractor.metadata().visibility_in(node, ctx.source),
-        is_static: Some(ctx.extractor.metadata().is_static_in(node, ctx.source).unwrap_or(false)),
+        visibility: ctx.extractor.metadata().visibility_in(node, &ctx.walk_source()),
+        is_static: Some(ctx.extractor.metadata().is_static_in(node, &ctx.walk_source()).unwrap_or(false)),
         ..Default::default()
     }
 }

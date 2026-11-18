@@ -3,6 +3,7 @@ use super::dart_callee::dart_callee;
 use super::is_dart_call_selector::is_dart_call_selector;
 use super::parse_dart::{all_of_kind, parse};
 use crate::tree_sitter::dart_prev_named;
+use crate::tree_sitter::WalkSource;
 
 /// The callee of each call in `source`, from the node its argument part follows, in source order.
 fn callees(source: &str) -> Vec<Option<String>> {
@@ -10,7 +11,7 @@ fn callees(source: &str) -> Vec<Option<String>> {
     all_of_kind(tree.root_node(), "selector")
         .into_iter()
         .filter(|s| is_dart_call_selector(*s))
-        .map(|s| dart_callee(dart_prev_named(s).unwrap(), source))
+        .map(|s| dart_callee(dart_prev_named(s).unwrap(), &WalkSource::utf8(source)))
         .collect()
 }
 

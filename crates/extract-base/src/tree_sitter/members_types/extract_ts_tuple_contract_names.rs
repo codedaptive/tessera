@@ -29,7 +29,7 @@ impl ExtractorContext<'_> {
                     let Some(string) = arg.named_child(0).filter(|n| n.kind() == "string") else {
                         continue;
                     };
-                    let name = self.source[string.byte_range()]
+                    let name = self.walk_source().node_text(string)
                         .trim()
                         .trim_start_matches(['\'', '"', '`'])
                         .trim_end_matches(['\'', '"', '`']);
@@ -42,7 +42,7 @@ impl ExtractorContext<'_> {
                         entry,
                         NodeExtra {
                             signature: Some(String::from_utf16_lossy(
-                                &self.source[entry.byte_range()]
+                                &self.walk_source().node_text(entry)
                                     .split_whitespace()
                                     .collect::<Vec<_>>()
                                     .join(" ")

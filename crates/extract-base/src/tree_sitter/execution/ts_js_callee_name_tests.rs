@@ -4,6 +4,7 @@
 use super::ts_js_callee_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "fn(); (fn)(); fn!(); (fn as F)(); (a.b)(); a.b.c(); a[0].b(); f()(); (function(){})(); \
                       handlers[t](); (0, fn)(); import('x'); class K extends B { constructor() { super(); } }";
@@ -21,7 +22,7 @@ fn callee(call: &str) -> Option<(String, usize)> {
     with_syntax("typescript", SOURCE, |root| {
         let node = find_text(root, "call_expression", call).expect("the fixture writes the call");
         let func = node.child_by_field_name("function").expect("the call has a callee");
-        let named = ts_js_callee_name(func, SOURCE);
+        let named = ts_js_callee_name(func, &WalkSource::utf8(SOURCE));
         answer = Some(named.map(|(name, at)| (name, at.start_byte() - node.start_byte())));
     });
     answer.expect("the fixture parsed")
