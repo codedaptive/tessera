@@ -1,8 +1,9 @@
-//! `DartMemo::clear` forgets the Dart library model and each file's local scopes, so both are worked out again from
-//! the files as they are now.
+//! `DartMemo::clear` forgets the Dart library model, each file's local scopes and the chain-link typing's memos, so
+//! all are worked out again from the files as they are now.
 
 use std::sync::Arc;
 
+use super::chain_text;
 use super::dart_memo::DartMemo;
 use super::library::in_same_dart_library;
 use super::local_scope::DartFileScopes;
@@ -42,4 +43,24 @@ fn zut_dart_memo_clear_drops_local_scopes() {
     drop(scopes);
     memo.clear();
     assert!(memo.local_scopes.lock().unwrap().is_empty());
+}
+
+mod integration {
+    use super::*;
+
+    // Fork 4fdda779 name-matcher.ts:22577.
+    #[test]
+    fn zit_dart_memo_clear_forgets_cached_chain_code() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("lib/a.dart", "first();\n");
+        let memo = ExactNameMemo::default();
+        assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "first();\n");
+
+        ctx.add_file("lib/a.dart", "second();\n");
+        memo.files.lock().unwrap().clear();
+        assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "first();\n");
+
+        memo.dart.clear();
+        assert_eq!(super::chain_text::dart_code_of("lib/a.dart", &ctx, &memo).unwrap().text, "second();\n");
+    }
 }
