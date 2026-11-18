@@ -13,7 +13,7 @@ use super::value_loader::value_loader;
 /// Every file the component lookups for `file_path`'s lazily loading module-level PascalCase values read: each
 /// loaded module and the barrels that forward it, in the order read, once each. A JSX tag naming one of those values
 /// is drawn from these files (`declared_component`), so a sync that changes one redraws the tag. Specifiers resolve
-/// through `cfg`, the caller's project config (its run's).
+/// through `cfg`, the caller's project config.
 pub fn lazy_value_modules(
     file_path: &str,
     ctx: &dyn ResolutionContext,

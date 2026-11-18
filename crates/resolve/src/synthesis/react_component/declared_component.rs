@@ -15,7 +15,7 @@ use super::wrapped_component::wrapped_component;
 /// component. `component` is the component of the module a lazy declaration loads (`lazy(() => import('./Chart'))`,
 /// its default export or the export its loader picks), or the function the value wraps (`observer(function Login()
 /// {…})`). `None` when the file declares no such module-level value (a function or class component is found the
-/// usual way). The lazy module's specifier resolves through `cfg`, the caller's project config (its run's).
+/// usual way). The lazy module's specifier resolves through `cfg`, the caller's project config.
 pub fn declared_component(
     name: &str,
     file_path: &str,

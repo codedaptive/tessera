@@ -1,15 +1,6 @@
 //! `JsImportResolver::config`: the resolver's own configuration, the one its import resolution loads.
 
-use serde_json::json;
-
 use super::js_import_resolver::JsImportResolver;
-use super::test_fixture::{decl, project};
-use crate::context::MemoryContext;
-use crate::driver::ImportStrategy;
-use crate::test_support::uref;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
 
 #[test]
 fn config_is_the_same_one_across_calls_and_each_resolver_has_its_own() {
@@ -19,34 +10,48 @@ fn config_is_the_same_one_across_calls_and_each_resolver_has_its_own() {
     assert!(!std::ptr::eq(a.config(), b.config()));
 }
 
-#[test]
-fn config_keeps_the_aliases_import_resolution_loaded() {
-    let mut ctx = project(
-        &[
-            ("src/config.ts", "export const themes = [];\n"),
-            ("src/use.ts", "import { themes } from 'config';\n"),
-        ],
-        vec![decl(NodeKind::Constant, "themes", "src/config.ts", 1, true)],
-    );
-    ctx.add_disk_file(
-        "tsconfig.json",
-        &json!({"compilerOptions": {"baseUrl": "src"}}).to_string(),
-    );
-    let resolver = JsImportResolver::new();
-    let r = uref(
-        "src/use.ts",
-        "themes",
-        EdgeKind::Imports.into(),
-        "src/use.ts",
-        Language::Typescript,
-        1,
-    );
-    let found = ImportStrategy::resolve_via_import(&resolver, &r, &ctx).map(|m| m.target_node_id);
-    assert_eq!(found.as_deref(), Some("themes@src/config.ts:1"));
-    // A context with no tsconfig: only the aliases the resolution above loaded can answer.
-    let loaded = resolver
-        .config()
-        .aliases(&MemoryContext::default())
-        .map(|m| m.base_url.clone());
-    assert_eq!(loaded.as_deref(), Some("src"));
+mod integration {
+    use serde_json::json;
+
+    use super::super::js_import_resolver::JsImportResolver;
+    use super::super::test_fixture::{decl, project};
+    use crate::context::MemoryContext;
+    use crate::driver::ImportStrategy;
+    use crate::test_support::uref;
+    use ::shared::EdgeKind;
+    use ::shared::Language;
+    use ::shared::NodeKind;
+
+    /// Runs the resolver's import resolution (context reads, its memos), so it is a zone integration test.
+    #[test]
+    fn zit_config_keeps_the_aliases_import_resolution_loaded() {
+        let mut ctx = project(
+            &[
+                ("src/config.ts", "export const themes = [];\n"),
+                ("src/use.ts", "import { themes } from 'config';\n"),
+            ],
+            vec![decl(NodeKind::Constant, "themes", "src/config.ts", 1, true)],
+        );
+        ctx.add_disk_file(
+            "tsconfig.json",
+            &json!({"compilerOptions": {"baseUrl": "src"}}).to_string(),
+        );
+        let resolver = JsImportResolver::new();
+        let r = uref(
+            "src/use.ts",
+            "themes",
+            EdgeKind::Imports.into(),
+            "src/use.ts",
+            Language::Typescript,
+            1,
+        );
+        let found = ImportStrategy::resolve_via_import(&resolver, &r, &ctx).map(|m| m.target_node_id);
+        assert_eq!(found.as_deref(), Some("themes@src/config.ts:1"));
+        // A context with no tsconfig: only the aliases the resolution above loaded can answer.
+        let loaded = resolver
+            .config()
+            .aliases(&MemoryContext::default())
+            .map(|m| m.base_url.clone());
+        assert_eq!(loaded.as_deref(), Some("src"));
+    }
 }

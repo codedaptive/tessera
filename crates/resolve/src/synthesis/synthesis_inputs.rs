@@ -21,7 +21,8 @@ static JSX_INPUT_FILE: LazyLock<Result<Regex, regex::Error>> =
 /// tags are read through (`imported_tag_modules`). In first-appearance order, each once. Unlike the fork, every
 /// added module must be one the index holds: the store's `synthesis_inputs.file_path` references `files(path)`
 /// (crates/store/src/schema/synthesis_inputs_migration.rs), so a readable file outside the index is left out. One
-/// project config serves the whole call, so its aliases and workspaces are read once per run, not once per file.
+/// project config serves the whole call, so its aliases and workspaces are read once per call, not once per file (the
+/// jsx-render pass, `jsx_child_edges`, builds its own).
 pub fn synthesis_inputs(ctx: &dyn ResolutionContext) -> Vec<String> {
     let cfg = ProjectConfig::default();
     let mut found = Vec::new();

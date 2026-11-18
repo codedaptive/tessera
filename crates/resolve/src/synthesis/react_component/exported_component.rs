@@ -13,7 +13,7 @@ use super::exported_component_in::exported_component_in;
 /// — or one it forwards from the module that declares it, as a barrel `index.ts` does. `visited` holds files already
 /// passed (none, for a fresh lookup); a lookup gives up past four hops. When given, `reads` gains every file the
 /// lookup reads, so a caller can redraw when one changes. Import specifiers resolve through `cfg`, the caller's
-/// project config (its run's), so one run reads the project's aliases and workspaces once.
+/// project config, so the lookups that share it read the project's aliases and workspaces once.
 pub fn exported_component(
     file: &str,
     name: &str,

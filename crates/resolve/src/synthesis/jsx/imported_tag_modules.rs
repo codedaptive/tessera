@@ -15,7 +15,7 @@ use super::project_import::project_import;
 /// Each tag's module, the index or barrel that hands its component on, and the module that declares it — every
 /// file `exported_component` reads for a tag `file` (whose text is `content`) imports from the project — without
 /// `file` itself. A sync that edits one of them (an `index.ts` forwarding another module, a default export
-/// rewired) redraws the tag. Specifiers resolve through `cfg`, the caller's project config (its run's). The fork
+/// rewired) redraws the tag. Specifiers resolve through `cfg`, the caller's project config. The fork
 /// memoizes each module and export's reads across one run's files and keeps them in read order; this reads them per
 /// call, as a sorted set.
 pub fn imported_tag_modules(
