@@ -58,6 +58,31 @@ fn zut_js_matcher_returns_one_capture_per_pattern_in_fork_order() {
         vec!["Constructed", "Generic", "Injected", "Annotated"]);
 }
 
+#[test]
+fn regex_once_js_boundaries_literal_unicode_and_dollars() {
+    for (receiver, line, expected) in [
+        ("foo", "myfoo = new Bar()", None),
+        ("foo", "foo2: Bar", None),
+        ("foo", "foo.x = new Bar()", None),
+        ("a+b", "aaab = new Bar()", None),
+        ("a+b", "a+b = new Bar()", Some("Bar")),
+        ("café", "café: Bar", None),
+        ("café", "xcafé: Bar", None),
+        ("café", "cafée: Bar", None),
+        ("$scope", "$scope = new Bar()", None),
+        ("$scope", "x$scope = new Bar()", Some("Bar")),
+        ("_svc", "_svc: Bar", Some("Bar")),
+        ("a$b", "a$b: Bar", Some("Bar")),
+        ("$", "$: Bar", None),
+        ("foo", "other\nfoo = new Bar()", Some("Bar")),
+        ("", " = new Bar()", None),
+    ] {
+        let result = js_receiver_matcher(receiver).unwrap()(line);
+        assert_eq!(result.first().map(String::as_str), expected, "{receiver:?} {line:?}");
+        assert!(result.len() <= 1);
+    }
+}
+
 // Fork name-matcher.ts:22760-22781: JS word boundaries are ASCII, and the receiver is literal.
 #[test]
 fn zut_js_matcher_uses_ascii_boundaries_and_escapes_the_receiver() {
