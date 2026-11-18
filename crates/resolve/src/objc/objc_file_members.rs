@@ -15,8 +15,9 @@ use ::resolve_base::context::ResolutionContext;
 /// name-matcher.ts:8547-8551 at 4fdda779): a first method right after an `@implementation` head whose `{` sits on its
 /// own signature line is read as the ivar block, so its body's declarations come back as ivars (pinned by
 /// `objc_file_members_tests.rs`, `zut_fork_bug_a_first_method_with_its_brace_on_its_line_reads_as_the_ivar_block`).
-/// Each line goes through `objc_scan_line`, from the state before any class. An unreadable file declares nothing. The fork keeps each file's tables in a per-context memo
-/// (`OBJC_MEMBER_TABLES`), a cache only: this reads the file on every call.
+/// Each line goes through `objc_scan_line`, from the state before any class. An unreadable file declares nothing. The
+/// fork keeps each file's tables in a per-context memo (`OBJC_MEMBER_TABLES`), a cache only: this reads the file on
+/// every call.
 pub(crate) fn objc_file_members(file_path: &str, ctx: &dyn ResolutionContext) -> HashMap<String, ObjcClassMembers> {
     let mut scan = ObjcMemberScan::default();
     for raw in file_lines(ctx, file_path).unwrap_or_default() {
