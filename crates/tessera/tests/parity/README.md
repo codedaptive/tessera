@@ -305,10 +305,12 @@ The two fresh runs used for this set had empty diffs against each other and the 
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
-  enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body,
-  kernel-only, R-1); an `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. Rows 2, 4,
-  6, 15 and 16 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the
-  patterns when Tessera's answers show where they land.
+  enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body
+  or one whose type name an earlier function declares, kernel-only, R-1, fork kernel f4366f6d and 705b5307); an
+  `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. S-188 accepts this one
+  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Rows 2, 4, 6, 15 and 16
+  name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns when
+  Tessera's answers show where they land.
 
 A difference no row covers is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
 (`PARITY_LANGUAGE` overrides it).
