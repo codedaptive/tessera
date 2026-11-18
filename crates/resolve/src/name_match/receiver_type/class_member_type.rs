@@ -1,8 +1,10 @@
 //! `class_member_type`: the type a class declares one of its members with.
 
 use regex::Regex;
+use std::sync::Arc;
 
 use super::class_member_lines::class_member_lines;
+use crate::cached_regex::cached_regex;
 use super::normalize_inferred_type_name::normalize_inferred_type_name;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Language;
@@ -65,7 +67,7 @@ const NON_TYPES: [&str; 48] = [
 
 /// The pattern of a member declaration of `name`: Kotlin and Swift write `val|var|let name: Type`; the other
 /// languages `Type name` followed by `=`, `;`, `,`, `)` or `{`.
-fn declaration(language: Language, name: &str) -> Option<Regex> {
+fn declaration(language: Language, name: &str) -> Option<Arc<Regex>> {
     let r = regex::escape(name);
     let pattern = match language {
         Language::Kotlin | Language::Swift => {
@@ -75,7 +77,7 @@ fn declaration(language: Language, name: &str) -> Option<Regex> {
             r"(?:^|[\s(,])([A-Za-z_][A-Za-z0-9_.]*)\s*{TYPE_ARGS}\??\s+{r}\s*(?:[=;,)]|\{{)"
         ),
     };
-    Regex::new(&pattern).ok()
+    cached_regex(&pattern)
 }
 
 /// The type `cls` declares a member `name` with, read from its own member lines (`class_member_lines`), normalized
