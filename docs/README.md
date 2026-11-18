@@ -53,7 +53,7 @@ them, `tests/`. A crate depends only on crates below it.
 | Tools | `tool-explore`, `tool-nav`, `tool-node`, `tool-grep`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, `tool-support` | One crate per MCP tool or tool group, and what they share |
 | Graph and search | `graph`, `search`, `fts-tokens`, `name-segments` | Graph queries; symbol search; the tokenising both rely on |
 | Storage | `store` | The index database, on PersistenceKit: its format, reads and writes, and where the index file is |
-| Building the index | `index`, `builder`, `builder-process`, `watcher`, `watch-sync`, `repo-state`, `vcs` | Cold builds and incremental sync; the builder service, its queue and its process; file watching; what changed in a working copy; the one place git is called |
+| Building the index | `index`, `builder`, `builder-process`, `watcher`, `watch-sync`, `repo-state`, `vcs` | Cold builds and incremental sync; the builder service, its queue and its process; file watching; what changed in a working copy; the one crate that runs git while Tessera runs |
 | Resolution | `resolve`, `resolve-base`, `strip-comments` | Linking calls, imports and inheritance to their definitions, with per-language strategies |
 | Extraction | `extract`, `extract-base`, `extract-preparse`, `extract-cfml`, `extract-erlang`, `extract-nix`, `extract-objc`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `source-files` | Turning a source file into symbols and references; file discovery and language detection |
 | Parsing | `kernel` | Mounts the unchanged upstream kernel in `kernel/` |
