@@ -14,7 +14,8 @@ use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 
 /// Extracts a fixture that is meant to be a recovered parse: the parse must carry an error (here a zero-width
-/// MISSING node), so the fixture cannot silently become ordinary syntax. The walker extracts error trees as written.
+/// MISSING node), so the fixture cannot silently become ordinary syntax. The guard parses in UTF-16, the encoding the
+/// walker extracts from (S-115). The walker extracts error trees as written.
 fn extract_recovered(path: &str, source: &str, native: &Native) -> ExtractionResult {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&LanguageExtractor::grammar(native)).expect("language");

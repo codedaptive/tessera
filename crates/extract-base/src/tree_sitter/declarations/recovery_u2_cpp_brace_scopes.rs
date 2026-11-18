@@ -65,7 +65,8 @@ class AutoTable : public BaseTable {
 ";
 
 /// Extracts a fixture that is meant to be a recovered parse: the parse must carry an error, so the fixture cannot
-/// silently become ordinary syntax and the brace-scope path is the one under test.
+/// silently become ordinary syntax and the brace-scope path is the one under test. The guard parses in UTF-16, the
+/// encoding the walker extracts from (S-115).
 fn extract_recovered(source: &str) -> ExtractionResult {
     let native = cpp_aggregates();
     let mut parser = ::tree_sitter::Parser::new();
