@@ -17,6 +17,7 @@ mod project_metadata_table;
 mod reference_overrides_table;
 mod search_counts_migration;
 mod search_lengths_table;
+mod search_terms_file_index_migration;
 mod search_terms_table;
 mod segment_vocab_migration;
 mod store_indices;
@@ -46,6 +47,8 @@ mod path_tombstones_table_tests;
 mod reference_overrides_table_tests;
 #[cfg(test)]
 mod search_counts_migration_tests;
+#[cfg(test)]
+mod search_terms_file_index_migration_tests;
 #[cfg(test)]
 mod store_schema_tests;
 #[cfg(test)]

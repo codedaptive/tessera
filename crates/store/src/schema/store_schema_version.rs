@@ -5,5 +5,6 @@
 /// `synthesis_inputs` (`synthesis_inputs_migration`); version 3 adds the BM25 count tables `search_lengths` and
 /// `search_terms` (`search_counts_migration`); version 4 adds the overlay tables `path_tombstones`,
 /// `edge_overrides`, `reference_overrides` (`overlay_migration`); version 5 adds the segment vocabulary
-/// `name_segment_vocab` (`segment_vocab_migration`).
-pub const STORE_SCHEMA_VERSION: i32 = 5;
+/// `name_segment_vocab` (`segment_vocab_migration`); version 6 drops the `search_terms` index on `file_path`
+/// (`search_terms_file_index_migration`).
+pub const STORE_SCHEMA_VERSION: i32 = 6;
