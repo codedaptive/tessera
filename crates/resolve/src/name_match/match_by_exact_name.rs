@@ -1,13 +1,12 @@
 //! `match_by_exact_name`: resolve a reference by the name alone.
 
 use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
-use super::closest_copy::closest_copy;
-use super::compute_path_proximity::compute_path_proximity;
 use super::dart_scope::dart_rank;
+use super::enclosing_scope::{is_js_super_call_site, match_enclosing_scope_member};
+use super::exact_name_confidence::exact_name_confidence;
 use super::exact_name_filters::{exact_name_filter, objc_declared_type_pool};
 use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
-use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use super::method_call::rust_std_method_name;
 use super::visibility::{is_go_name_visible, is_lexically_reachable};
 use ::resolve_base::context::ResolutionContext;
@@ -47,38 +46,38 @@ fn eligible(n: &Node, r: &UnresolvedRef) -> bool {
         && (!import_ref || is_importable_kind(n.kind))
 }
 
-fn confidence(
-    best: &Node,
-    r: &UnresolvedRef,
-    candidates: &[&Node],
-    ctx: &dyn ResolutionContext,
-) -> f64 {
-    let weighed: Vec<&Node> = if candidates.iter().any(|c| c.language == r.language) {
-        candidates
-            .iter()
-            .copied()
-            .filter(|c| c.language == r.language)
-            .collect()
-    } else {
-        candidates.to_vec()
+/// Picks among several candidates. A member of the caller's own class, or what it inherits or is nested in
+/// (`match_enclosing_scope_member`; not for a TS/JS `super` call, fork `:14714-14730`), answers at 0.9, or narrows
+/// the pool to its overloads; then the ceiling and `find_best_match` on the pool, weighed over all `candidates`.
+fn pick_among(r: &UnresolvedRef, candidates: &[&Node], ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
+    let member = (!is_js_super_call_site(r, ctx)).then(|| match_enclosing_scope_member(r, candidates, ctx));
+    let pool: Vec<&Node> = match member.flatten() {
+        Some(m) => {
+            let overloads: Vec<&Node> = candidates
+                .iter()
+                .copied()
+                .filter(|c| c.qualified_name == m.qualified_name && c.file_path == m.file_path)
+                .collect();
+            if overloads.len() <= 1 {
+                return Some(ResolvedRef::new(r, &m.id, 0.9, ResolvedBy::ExactMatch));
+            }
+            overloads
+        }
+        None => candidates.to_vec(),
     };
-    if is_decisive_same_file_match(best, r, candidates, ctx) {
-        0.9
-    } else if best.id != r.from_node_id
-        && closest_copy(r, &weighed).is_some_and(|c| c.id == best.id)
-    {
-        0.8
-    } else if compute_path_proximity(&r.file_path, &best.file_path) >= 30 {
-        0.7
-    } else {
-        0.4
+    if pool.len() > AMBIGUOUS_NAME_CEILING {
+        return None;
     }
+    let best = find_best_match(r, &pool)?;
+    Some(ResolvedRef::new(r, &best.id, exact_name_confidence(best, r, candidates, ctx), ResolvedBy::ExactMatch))
 }
 
 /// Resolves by exact name (fork `matchByExactName`: the language-neutral part, Objective-C's site filters, `ObjcSite`,
 /// and Swift's, `SwiftCallSite`, which also keeps a bare call's nearest members): one candidate gets 0.9 (0.5 from
-/// another language); several are ranked by `find_best_match`, with 0.9 for a decisive same-file match, 0.8 for the
-/// uniquely closest copy, 0.7 for a near directory and 0.4 otherwise. Above the ambiguity ceiling nothing is picked. A
+/// another language); among several, the caller's own class member, inherited or enclosing one wins at 0.9, or keeps only
+/// its overloads (`pick_among`, fork `:14700-14745`); the rest are ranked by `find_best_match`, with 0.9 for a decisive
+/// same-file match, 0.8 for the uniquely closest copy, 0.7 for a near directory and 0.4 otherwise (`exact_name_confidence`).
+/// Above the ambiguity ceiling nothing is picked. A
 /// bare Rust name keeps only the candidates in scope where it is written (`is_rust_name_in_scope`, `rust` memo): the
 /// crate's own `pub(crate) type Result` then wins over a private namesake in another module. Every language but C and
 /// C++ drops lexically unreachable candidates, so a nested function cannot capture a bare call from outside its body; a
@@ -136,15 +135,6 @@ pub fn match_by_exact_name(
                 ResolvedBy::ExactMatch,
             ))
         }
-        many if many.len() > AMBIGUOUS_NAME_CEILING => None,
-        many => {
-            let best = find_best_match(r, many)?;
-            Some(ResolvedRef::new(
-                r,
-                &best.id,
-                confidence(best, r, many, ctx),
-                ResolvedBy::ExactMatch,
-            ))
-        }
+        many => pick_among(r, many, ctx),
     }
 }
