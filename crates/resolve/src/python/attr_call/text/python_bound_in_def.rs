@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use ::regex::Regex;
 
 use super::{python_assign_targets, python_def_statements, python_target_binds};
+use crate::cached_regex::cached_regex;
 
 /// Fork `\((.*)\)` (name-matcher.ts:28218).
 static PARAMS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\((.*)\)").ok());
@@ -28,17 +29,17 @@ pub(crate) fn python_bound_in_def(lines: &[String], def_line: usize, upto: usize
     let word = r"[A-Za-z0-9_\s,()\[\]]";
     let target = r"[\s,()\[\]]";
     let loop_target =
-        Regex::new(&format!(r"^(?:async\s+)?for\s+(?:{word}*{target})?{n}(?-u:\b){word}*(?-u:\b)in(?-u:\b)")).ok();
-    let as_target = Regex::new(&format!(r"(?-u:\b)as\s+\(?\s*{n}(?-u:\b)")).ok();
-    let walrus = Regex::new(&format!(r"(?:^|[^.A-Za-z0-9_]){n}\s*:=")).ok();
-    let hits = |re: &Option<Regex>, st: &str| re.as_ref().is_some_and(|re| re.is_match(st));
+        cached_regex(&format!(r"^(?:async\s+)?for\s+(?:{word}*{target})?{n}(?-u:\b){word}*(?-u:\b)in(?-u:\b)"));
+    let as_target = cached_regex(&format!(r"(?-u:\b)as\s+\(?\s*{n}(?-u:\b)"));
+    let walrus = cached_regex(&format!(r"(?:^|[^.A-Za-z0-9_]){n}\s*:="));
+    let hits = |re: Option<&Regex>, st: &str| re.is_some_and(|re| re.is_match(st));
     body.iter().any(|line| {
         line.nested.as_deref() == Some(name)
             || line.statements.iter().any(|st| {
                 python_assign_targets(st).iter().any(|t| python_target_binds(t, name))
-                    || hits(&loop_target, st)
-                    || hits(&walrus, st)
-                    || (!hits(&IMPORT, st) && hits(&as_target, st))
+                    || hits(loop_target.as_deref(), st)
+                    || hits(walrus.as_deref(), st)
+                    || (!hits(IMPORT.as_ref(), st) && hits(as_target.as_deref(), st))
             })
     })
 }
