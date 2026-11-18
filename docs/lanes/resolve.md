@@ -95,7 +95,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
-| `import_text` | `extract_import_mappings`, `extract_re_exports` (ES family; every other language returns none) |
+| `import_text` | `extract_import_mappings`, `extract_re_exports` (ES family, and Python `from X import` re-exports; every other language returns none) |
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
@@ -325,7 +325,8 @@ to both products, it brings its guards.
   leaves the call to `match_class_method`, then the receiver-name guesses. An edge read from other files carries them,
   sorted, as
   `metadata.typeFrom`; nothing in Tessera reads it yet. A class a package `__init__.py` only re-exports is not found
-  (fork-bug row 15).
+  (fork-bug row 15). `import_text/` reads a `.py` barrel's `from X import` lines as its re-exports (fork
+  import-resolver.ts:2635); a Python importer does not follow them yet: the import chase is not ported.
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
   (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included; bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
@@ -435,8 +436,8 @@ to both products, it brings its guards.
   copies it.
 - `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
   built-in or a runtime's virtual module never binds to a project file).
-- `import_text/` ES import and re-export scanners, hand-written because the regex crate has no look-around, and CommonJS
-  `require` bindings.
+- `import_text/` ES import and re-export scanners, hand-written because the regex crate has no look-around, CommonJS
+  `require` bindings, and Python `from X import` re-exports.
 - `import_path/` the file an import specifier names: relative (suffixes and index files), emitted extensions
   (`./x.js` to `x.ts`), aliases (nearest config first, then the root's), workspace entries and build output read as its
   source, conventional aliases, own-config bare specifiers (`baseUrl`, catch-all `*`), path spelling; Python module specifiers
@@ -446,7 +447,8 @@ to both products, it brings its guards.
   `resolve_python_module_import`; module file, whole-module link,
   import loop with `find_exported_symbol`, static member, barrel `export { A } from`), re-export chains to depth 8,
   default exports (the file's own statement, then the component or first exported function/class, then CommonJS
-  `module.exports`), local export clauses and CommonJS member assignments.
+  `module.exports`), local export clauses and CommonJS member assignments. A Python importer does not follow a barrel
+  yet (resolve-python-import-chase).
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
   Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
   and newlines. The fork's UTF-16 offsets become byte offsets here (a blanked multi-byte character is as many spaces as
@@ -522,7 +524,7 @@ to both products, it brings its guards.
   the disk).
 - A re-export scan uses the BARREL file's own language, not the importer's (a Svelte or Vue importer must still read a
   `.ts` barrel).
-- A barrel that is neither JS-family nor `.ets` (`.vue`, `.svelte`, ...; an `.ets` barrel is read as TypeScript) is read in the language of the first importer that asks:
+- A barrel that is neither JS-family nor `.ets` nor `.py` (`.vue`, `.svelte`, ...; an `.ets` barrel is read as TypeScript, a `.py` barrel as Python) is read in the language of the first importer that asks:
   the re-export memo is keyed by the file alone, as the fork's is (index.ts:1260-1277 at 4fdda779); a fork bug kept
   for parity (R-5, S-7 item 3), its correct answer ignored in
   `zut_correct_a_non_script_barrel_is_read_in_each_importers_language`.
@@ -566,7 +568,7 @@ to both products, it brings its guards.
 | `name-matcher.ts` (core) | `name_match/` |
 | `index.ts` (core) | `driver/` |
 | `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
-| `import-resolver.ts` (ES family, Python module paths) | `import_text/`, `import_path/`, `import_resolver/` |
+| `import-resolver.ts` (ES family, Python module paths, `extractPythonReExports` and its `pythonFromImports`) | `import_text/`, `import_path/`, `import_resolver/` |
 | `strip-comments.ts`, `type-parameters.ts`, `resurrect-ref.ts` | `strip_comments/`, `type_parameters/`, `resurrect_ref/` |
 | `swift-module.ts`, `swift-builtins.ts`, `swift-type-visibility.ts` | `swift/module/`, `swift/builtins/`, `swift/type_visibility/` |
 | `name-matcher.ts` Swift: `swiftCallShape` to `isSwiftCallTarget`, `swiftArgumentLabels`/`swiftLabelsFit`/`swiftCallFitsLabels`, `retargetSelfOverload` (Swift branch) | `swift/call_shape/`, `swift/labels/` |
@@ -580,7 +582,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call, and a `super.` call outside TypeScript, TSX, JavaScript and JSX (Java and Scala: a bare call too), binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a TS/JS `super.` call is not bound this way (see matchJsSuperCall below) | `name_match/enclosing_scope/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
-| `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports`, `pythonStatementStarts` | `name_match/exact_name_filters/` |
+| `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |
 | `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
