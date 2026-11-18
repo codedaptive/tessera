@@ -1,10 +1,15 @@
 //! `compile_glob`: split a workspace glob into folder segments.
 
 use regex::Regex;
+use std::sync::LazyLock;
 
 use super::glob_segment::GlobSegment;
 
+/// A regex no folder name matches, for a segment whose pattern does not compile.
+static NEVER: LazyLock<Regex> = LazyLock::new(|| Regex::new("^$never").expect("static pattern"));
+
 /// The regex of one folder-name pattern: regex specials escaped, `*` as `[^/]*`, `?` as `[^/]`, `{a,b}` as a choice.
+/// Compiled once per glob, when `compile_glob` builds its segments.
 fn segment_regex(text: &str) -> Option<Regex> {
     let mut source = String::from("^");
     let mut braces = Vec::new();
@@ -36,7 +41,6 @@ fn segment_regex(text: &str) -> Option<Regex> {
 /// A glob's folder segments: `*`, `?` and `{a,b}` within one, `**` across them. Empty and `.` segments are dropped.
 /// A pattern that is not a valid regex matches no folder.
 pub(super) fn compile_glob(pattern: &str) -> Vec<GlobSegment> {
-    let never = || Regex::new("^$never").expect("static pattern");
     pattern
         .split('/')
         .filter(|s| !s.is_empty() && *s != ".")
@@ -58,7 +62,7 @@ pub(super) fn compile_glob(pattern: &str) -> Vec<GlobSegment> {
                     re: None,
                 };
             }
-            let re = segment_regex(&text).unwrap_or_else(never);
+            let re = segment_regex(&text).unwrap_or_else(|| NEVER.clone());
             GlobSegment {
                 text,
                 globstar: false,

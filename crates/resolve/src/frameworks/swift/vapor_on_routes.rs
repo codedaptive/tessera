@@ -5,7 +5,16 @@ use crate::frameworks::route_node::route_node;
 use crate::frameworks::source_site::source_site;
 use crate::frameworks::FrameworkExtractionResult;
 use ::shared::EdgeKind;
+use regex::Regex;
 use std::collections::HashMap;
+use std::sync::LazyLock;
+
+/// `receiver.on(.METHOD, args…, use: handler)`: group 1 the receiver, 2 the method, 3 the arguments, 4 the handler.
+static ON_ROUTE: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(
+        r"(?-u:\b)([A-Za-z0-9_]+)\.on\s*\(\s*\.([A-Z]+)\s*,\s*((?:(?:[^,()]|\([^()]*\))+,)*\s*)use:\s*([A-Za-z_][A-Za-z0-9_.]*)",
+    )
+});
 
 pub(super) fn vapor_on_routes(
     file: &str,
@@ -15,9 +24,7 @@ pub(super) fn vapor_on_routes(
     receivers: &HashMap<String, String>,
 ) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
-    let Ok(pattern) = regex::Regex::new(
-        r"(?-u:\b)([A-Za-z0-9_]+)\.on\s*\(\s*\.([A-Z]+)\s*,\s*((?:(?:[^,()]|\([^()]*\))+,)*\s*)use:\s*([A-Za-z_][A-Za-z0-9_.]*)",
-    ) else {
+    let Ok(pattern) = ON_ROUTE.as_ref() else {
         return result;
     };
     for capture in pattern.captures_iter(safe) {
