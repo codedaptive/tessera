@@ -64,9 +64,9 @@ fn zut_nothing_outside_a_class_or_in_a_method_body_or_a_comment() {
     assert_eq!(tables["S"], ObjcClassMembers::default());
 }
 
-/// Fork bug, ported as the fork has it (S-172): the first code after a head opens the ivar block when it holds a `{`
-/// (name-matcher.ts:8547-8551), so a method written `- (void)m {` right after `@implementation S` has its body's
-/// declarations read as ivars.
+/// Fork bug, ported as the fork has it (R-5, S-7 item 3): the first code after a head opens the ivar block when it
+/// holds a `{` (name-matcher.ts:8547-8551 at 4fdda779), so a method written `- (void)m {` right after
+/// `@implementation S` has its body's declarations read as ivars.
 #[test]
 fn zut_fork_bug_a_first_method_with_its_brace_on_its_line_reads_as_the_ivar_block() {
     let source = "@implementation S\n- (void)m {\n  OFArray *_inBody;\n}\n@end\n";
@@ -75,7 +75,7 @@ fn zut_fork_bug_a_first_method_with_its_brace_on_its_line_reads_as_the_ivar_bloc
 
 /// The correct answer for the fork bug above: a method body is never an ivar block.
 #[test]
-#[ignore = "fork bug (first code after a head opens the ivar block, nm:8547-8551) / S-172: correct answer"]
+#[ignore = "fork bug (first code after a head opens the ivar block, nm:8547-8551 at 4fdda779) / R-5, S-7 item 3: correct answer"]
 fn zut_correct_a_first_method_with_its_brace_on_its_line_declares_no_ivars() {
     let source = "@implementation S\n- (void)m {\n  OFArray *_inBody;\n}\n@end\n";
     assert!(members(source)["S"].own_ivars.is_empty());
