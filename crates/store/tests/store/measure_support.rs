@@ -1,6 +1,6 @@
-//! Helpers for the store's measurement tests (`search_terms_measurement` uses them): the fixed `Sequence` the data
-//! comes from, node ids and file paths drawn from it, and `Spent`, the wall time, CPU time and instructions retired
-//! of one phase.
+//! Helpers for the store's measurement tests (`measurement` and `search_terms_measurement` use them): the fixed
+//! `Sequence` the data comes from, node ids and file paths drawn from it, and `Spent`, the wall time, CPU time and
+//! instructions retired of one phase.
 //!
 //! Uses `unsafe` twice, for the process's CPU time (`getrusage`) and instructions retired (`proc_pid_rusage`):
 //! std reads neither, and wall time alone cannot judge a change on a shared machine.
@@ -89,6 +89,24 @@ impl Spent {
             instructions: instructions() - instructions_before,
         };
         (value, spent)
+    }
+
+    pub(crate) fn add(self, other: Spent) -> Spent {
+        Spent {
+            wall: self.wall + other.wall,
+            cpu: self.cpu + other.cpu,
+            instructions: self.instructions + other.instructions,
+        }
+    }
+
+    /// Per operation: `wall … ms, cpu … ms, … M instructions /op (n ops)`.
+    pub(crate) fn per_op_ms(self, ops: usize) -> String {
+        format!(
+            "wall {:.2} ms, cpu {:.2} ms, {:.2} M instructions /op ({ops} ops)",
+            self.wall.as_secs_f64() * 1e3 / ops as f64,
+            self.cpu.as_secs_f64() * 1e3 / ops as f64,
+            self.instructions as f64 / 1e6 / ops as f64
+        )
     }
 
     /// The whole phase: `wall … s, cpu … s, … G instructions`.
