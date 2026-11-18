@@ -10,8 +10,9 @@ use crate::cwd_route::cwd_route;
 /// Runs the command `command` names from `cwd` and returns its exit code, or `None` when the word is not a
 /// working-directory command (nothing is written then). The words that route, and the arguments each gets, are
 /// `cwd_route`'s. This is the supplied-stream seam: it reads no process stdio and no process working directory
-/// itself, and the command gets `cwd`, `out` and `err` in place of the process's own. The routed command may still
-/// read the process environment or contact the machine server.
+/// itself, and the command writes to `out` and `err`, not the process's stdout and stderr. The routed command may
+/// still read the process environment and working directory (its index lookup resolves a relative path against it)
+/// or contact the machine server.
 pub fn run_cwd_command(
     command: &str,
     args: &[String],
