@@ -9,6 +9,7 @@
 
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{edges_in, kotlin, swift};
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use crate::tree_sitter::LanguageExtractor;
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
@@ -17,7 +18,7 @@ use ::tree_sitter::Node;
 fn call_shapes(grammar: ::tree_sitter::Language, source: &str) -> (bool, Vec<(bool, String)>) {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&grammar).expect("language");
-    let tree = parser.parse(source, None).expect("tree");
+    let (tree, _) = parse_source(&mut parser, source, ParseEncoding::Utf16).expect("tree");
     let mut shapes = Vec::new();
     collect_calls(tree.root_node(), &mut shapes);
     (tree.root_node().has_error(), shapes)

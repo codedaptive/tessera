@@ -4,6 +4,7 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named, nodes_named};
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use crate::tree_sitter::extract_tree_sitter;
 use crate::tree_sitter::LanguageExtractor;
 use ::shared::EdgeKind;
@@ -17,7 +18,7 @@ use ::shared::ReferenceKind;
 fn extract_recovered(path: &str, source: &str, native: &Native) -> ExtractionResult {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&LanguageExtractor::grammar(native)).expect("language");
-    let tree = parser.parse(source, None).expect("tree");
+    let (tree, _) = parse_source(&mut parser, source, ParseEncoding::Utf16).expect("tree");
     assert!(tree.root_node().has_error(), "fixture is meant to be a recovered parse: {source}");
     extract_tree_sitter(path, source, native)
 }

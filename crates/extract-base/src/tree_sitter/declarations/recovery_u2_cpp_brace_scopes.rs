@@ -13,6 +13,7 @@
 
 use super::native_fixture::Native;
 use super::observe::{kinds_named, node_named};
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use crate::tree_sitter::extract_tree_sitter;
 use crate::tree_sitter::LanguageExtractor;
 use ::shared::EdgeKind;
@@ -69,7 +70,7 @@ fn extract_recovered(source: &str) -> ExtractionResult {
     let native = cpp_aggregates();
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&LanguageExtractor::grammar(&native)).expect("language");
-    let tree = parser.parse(source, None).expect("tree");
+    let (tree, _) = parse_source(&mut parser, source, ParseEncoding::Utf16).expect("tree");
     assert!(tree.root_node().has_error(), "fixture is meant to be a recovered parse");
     extract_tree_sitter("src/clock_cache.h", source, &native)
 }
