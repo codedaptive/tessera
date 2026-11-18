@@ -7,7 +7,7 @@ use regex::Regex;
 use super::is_identifier::is_identifier;
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
-use super::match_bracket::match_bracket;
+use crate::frameworks::object_literal::match_bracket;
 use super::top_level_items::top_level_items;
 use crate::synthesis::js_code_binds_name::skip_js_space;
 

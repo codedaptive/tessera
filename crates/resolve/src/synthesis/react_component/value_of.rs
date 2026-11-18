@@ -10,7 +10,7 @@ use super::loaded::Loaded;
 use super::scope_id::ScopeId;
 use super::scopes::Scopes;
 use super::loader_value::loader_value;
-use super::match_bracket::match_bracket;
+use crate::frameworks::object_literal::match_bracket;
 use super::member_of::member_of;
 use super::top_level_items::top_level_items;
 

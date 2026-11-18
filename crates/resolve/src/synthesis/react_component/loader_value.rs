@@ -8,7 +8,7 @@ use super::identifier_len::identifier_len;
 use super::loaded::Loaded;
 use super::scope_id::ScopeId;
 use super::scopes::Scopes;
-use super::match_bracket::match_bracket;
+use crate::frameworks::object_literal::match_bracket;
 use super::top_level_items::top_level_items;
 use super::value_of::value_of;
 use crate::synthesis::js_code_binds_name::skip_js_space;

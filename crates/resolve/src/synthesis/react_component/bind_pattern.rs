@@ -11,7 +11,7 @@ use super::js_trim::js_trim;
 use super::loaded::Loaded;
 use super::scope_id::ScopeId;
 use super::scopes::Scopes;
-use super::match_bracket::match_bracket;
+use crate::frameworks::object_literal::match_bracket;
 use super::member_of::member_of;
 use super::top_level_items::top_level_items;
 use super::without_default::without_default;
