@@ -31,7 +31,7 @@ use ::shared::ReferenceKind;
 /// named `Uuid` does not; :25211-25220); a Rust `module::function` path with a lowercase first segment
 /// (`fs::remove_file`) stops too, since it names a function in a module, never a type's method (:25221-25225). Then a
 /// receiver named after a class (`capitalized_receiver_strategy`, :25242-25294); then a guess by the method's name
-/// (`method_name_strategy`, :25314-25544).
+/// (`method_name_strategy`, :25314-25542).
 pub(crate) fn receiver_name_guesses(
     receiver: &str,
     method: &str,

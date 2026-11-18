@@ -23,12 +23,13 @@ fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
     m
 }
 
-/// Strategy 3 of the fork's `matchMethodCall` (name-matcher.ts:25314-25540), after the typed and class strategies had
+/// Strategy 3 of the fork's `matchMethodCall` (name-matcher.ts:25314-25542), after the typed and class strategies had
 /// their chance: the one method of the name (`method_name_candidates`) when nothing narrowed or scoped the set
 /// (`is_lone_guess`) and the receiver is no untyped Python attribute chain (`self.a.b.go`, a receiver with a `.`;
 /// :25407): 0.7, instance-method, by name. Among several, or one left after the lexical scope ruled others out or
-/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. The fork's untyped-receiver languages (Ruby,
-/// CFML, Objective-C, PHP), Lua library and C++ namespace rules come with those languages.
+/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. The fork's
+/// untyped-receiver languages (Ruby, CFML, Objective-C, PHP), Lua library and C++ namespace rules come with those
+/// languages.
 pub(crate) fn method_name_strategy(
     receiver: &str,
     method: &str,
