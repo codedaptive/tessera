@@ -91,6 +91,8 @@ mod write_batch_tests;
 #[cfg(test)]
 mod persist_resolve_batch_tests;
 #[cfg(test)]
+mod resolve_batch_report_tests;
+#[cfg(test)]
 mod delete_reference_rows_tests;
 #[cfg(test)]
 mod park_reference_rows_tests;

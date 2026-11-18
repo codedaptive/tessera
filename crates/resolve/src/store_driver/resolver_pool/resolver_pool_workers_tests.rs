@@ -3,13 +3,13 @@ use super::ResolverPool;
 use std::sync::mpsc;
 
 #[test]
-fn workers_is_the_number_asked_for_up_to_four() {
+fn workers_is_the_number_asked_for_up_to_sixteen() {
     let body = |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
         out.send(FromWorker::Ready { worker }).unwrap();
         while inbox.recv().is_ok() {}
     };
     std::thread::scope(|scope| {
-        for (asked, runs) in [(2, 2), (3, 3), (4, 4), (5, 4), (16, 4)] {
+        for (asked, runs) in [(2, 2), (4, 4), (5, 5), (16, 16), (17, 16)] {
             assert_eq!(ResolverPool::start_with(scope, asked, body).unwrap().workers(), runs);
         }
     });

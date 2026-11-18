@@ -2,20 +2,17 @@
 //! (`round_trip`); what the store relies on in PersistenceKit, so a Kit update cannot change it silently
 //! (`kit_contract`); recovery from a failed `COMMIT` (`failed_commit`); the reads the tools and resolve lanes use
 //! (`tools_reads`); the node catalog and revision a search sidecar uses (`search_reads`); the writes a sync makes
-//! (`sync_writes`); flags written as `None` (`unknown_flags`); the WAL heal a writer open runs and a reader open
-//! does not (`wal_heal`); and the size measurement (`measurement`, ignored by default).
+//! (`sync_writes`); flags written as `None` (`unknown_flags`); and the WAL heal a writer open runs and a reader
+//! open does not (`wal_heal`).
 
 mod explore_reads;
 mod failed_commit;
 mod kit_contract;
-mod measure_support;
-mod measurement;
 mod name_substring_index;
 mod reader_lock;
 mod round_trip;
 mod rows;
 mod search_reads;
-mod search_terms_measurement;
 mod search_terms_rows;
 mod search_terms_schema;
 mod sync_writes;
