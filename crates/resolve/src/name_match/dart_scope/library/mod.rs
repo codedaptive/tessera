@@ -14,6 +14,7 @@
 mod add_directive;
 mod add_filter;
 mod dart_directives;
+mod dart_import_prefixes;
 mod dart_libraries;
 mod dart_library_sees;
 mod dart_namespace_directive;
@@ -52,6 +53,7 @@ mod skip_annotation;
 mod skip_group;
 mod skip_trivia;
 mod yaml_path_dependencies;
+pub(super) use dart_import_prefixes::dart_import_prefixes;
 pub(crate) use dart_libraries::DartLibraries;
 pub(crate) use dart_library_sees::dart_library_sees;
 pub(crate) use dart_prefix_sees::dart_prefix_sees;
@@ -121,3 +123,5 @@ mod skip_group_tests;
 mod skip_trivia_tests;
 #[cfg(test)]
 mod yaml_path_dependencies_tests;
+#[cfg(test)]
+mod dart_import_prefixes_tests;
