@@ -131,15 +131,14 @@ fn named_handler(
     let tail = type_path.rsplit('.').next()?;
     // Dotted extension nodes may expose only the tail owner; inspect the declaration to recover the full path.
     if type_path.contains('.') {
-        let declared = regex::Regex::new(&format!(
+        let declared = crate::cached_regex::cached_regex(&format!(
             r"(?-u:\b)extension\s+{}(?-u:\b)",
             type_path
                 .split('.')
                 .map(regex::escape)
                 .collect::<Vec<_>>()
                 .join(r"\s*\.\s*")
-        ))
-        .ok()?;
+        ))?;
         let extensions: Vec<Node> = callables
             .iter()
             .filter(|node| in_extension(node, tail, &declared, ctx))

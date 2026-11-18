@@ -1,8 +1,8 @@
 //! `ts_outside_type_declaration`: the project file declaring a package's module, for a type imported from it.
 
 use super::js_leading_identifier::js_leading_identifier;
+use crate::cached_regex::cached_regex;
 use crate::import_scope::is_out_of_repo_import;
-use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_text::extract_import_mappings;
 use ::resolve_base::project_config::ProjectConfig;
@@ -31,10 +31,9 @@ pub(crate) fn ts_outside_type_declaration(
     }
     // The fork's `(['"])…\1` backreference, which Rust's regex lacks, as one alternative per quote kind.
     let pkg = ::regex::escape(binding.source.strip_prefix("node:").unwrap_or(&binding.source));
-    let declares = Regex::new(&format!(
+    let declares = cached_regex(&format!(
         r#"(?-u:\b)declare\s+module\s+(?:'(?:node:)?{pkg}'|"(?:node:)?{pkg}")"#
-    ))
-    .ok()?;
+    ))?;
     Some(
         ctx.get_nodes_by_name(type_name)
             .into_iter()

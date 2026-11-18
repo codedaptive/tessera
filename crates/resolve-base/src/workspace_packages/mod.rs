@@ -40,6 +40,8 @@ pub use workspace_package_dir_of::workspace_package_dir_of;
 pub use workspace_packages::WorkspacePackages;
 pub use workspace_targets_of::workspace_targets_of;
 #[cfg(test)]
+mod compile_glob_tests;
+#[cfg(test)]
 mod declared_entries_tests;
 #[cfg(test)]
 mod export_targets_tests;

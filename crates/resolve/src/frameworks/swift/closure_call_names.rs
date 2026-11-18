@@ -1,6 +1,13 @@
 //! A route closure's distinct calls, preserving receiver paths and discovery order.
 
+use regex::Regex;
 use std::collections::HashSet;
+use std::sync::LazyLock;
+
+/// A call `receiver.path.name(`: group 1 the receiver path with its dots, group 2 the called name.
+static CALL: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(r"((?:[A-Za-z_][A-Za-z0-9_]*\s*[?!]?\.\s*)*)([A-Za-z_][A-Za-z0-9_]*)\s*\(")
+});
 
 fn bare_non_call(callee: &str, before: &str) -> bool {
     const NOT_CALLS: &[&str] = &[
@@ -14,9 +21,7 @@ fn bare_non_call(callee: &str, before: &str) -> bool {
 pub(super) fn closure_call_names(body: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut seen = HashSet::new();
-    let Ok(pattern) = regex::Regex::new(
-        r"((?:[A-Za-z_][A-Za-z0-9_]*\s*[?!]?\.\s*)*)([A-Za-z_][A-Za-z0-9_]*)\s*\(",
-    ) else {
+    let Ok(pattern) = CALL.as_ref() else {
         return out;
     };
     for capture in pattern.captures_iter(body) {

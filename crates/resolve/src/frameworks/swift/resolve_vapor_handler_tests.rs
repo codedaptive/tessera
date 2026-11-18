@@ -4,6 +4,35 @@ use crate::frameworks::test_support::reference;
 use crate::frameworks::test_support::target;
 use ::shared::NodeKind;
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_u1_dotted_extensions_escape_and_do_not_crosstalk() {
+        let mut ctx = MemoryContext::default();
+        for (file, text, id) in [
+            ("A.swift", "extension A+B .\n Widget {\n func show() {}\n}", "plus"),
+            ("B.swift", "extension AAB.Widget {\n func show() {}\n}", "plain"),
+            ("C.swift", "extension A+B.WidgetExtra {\n func show() {}\n}", "decoy"),
+        ] {
+            ctx.add_file(file, text);
+            let mut owner = target("Widget", NodeKind::Class, file);
+            owner.id = format!("{id}-owner");
+            owner.end_line = 4;
+            ctx.add_node(owner);
+            let mut method = target("show", NodeKind::Method, file);
+            method.id = id.into();
+            method.qualified_name = "Widget::show".into();
+            method.start_line = 3;
+            method.end_line = 3;
+            ctx.add_node(method);
+        }
+        let r = reference("A+B.Widget@show");
+        assert_eq!(resolve_vapor_handler(Some("A+B.Widget"), "show", &r, &ctx), Some("plus".into()));
+        assert_eq!(resolve_vapor_handler(Some("AAB.Widget"), "show", &r, &ctx), Some("plain".into()));
+    }
+}
+
 #[test]
 fn named_owners_never_fall_back_to_unrelated_methods() {
     let mut ctx = MemoryContext::default();

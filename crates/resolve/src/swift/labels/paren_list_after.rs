@@ -1,8 +1,8 @@
 //! `paren_list_after`: the parenthesised list that follows a name in a file.
 
-use regex::Regex;
-
 use ::resolve_base::context::ResolutionContext;
+
+use crate::cached_regex::cached_regex;
 
 /// The `( … )` that follows `name` in `text`, from byte `column` on, without its parentheses (fork `cppParenListIn`):
 /// `name`, an optional generic argument list, then `(`; `None` when no such `(` or it never closes.
@@ -11,9 +11,9 @@ fn paren_list_in(text: &str, column: usize, name: &str) -> Option<String> {
     while !text.is_char_boundary(from) {
         from -= 1;
     }
-    // Built per call: the name is the varying part of the pattern.
+    // Built from the name, compiled once per pattern through `cached_regex`.
     let pattern = format!(r"(?-u:\b){}\s*(?:<[^<>()]*>)?\s*\(", regex::escape(name));
-    let at = Regex::new(&pattern).ok()?.find(&text[from..])?;
+    let at = cached_regex(&pattern)?.find(&text[from..])?;
     let open = from + at.end() - 1;
     let mut depth = 0usize;
     for (i, ch) in text[open..].char_indices() {

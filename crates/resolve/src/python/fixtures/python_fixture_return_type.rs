@@ -9,6 +9,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 
 use super::is_fixture_in_reach_with;
+use crate::cached_regex::cached_regex;
 
 /// Fork `^[a-z_]\w*$` (name-matcher.ts:4744), `\w` ASCII as in JavaScript.
 static RECEIVER: LazyLock<Option<Regex>> =
@@ -47,11 +48,10 @@ pub(crate) fn python_fixture_return_type(
     let from = (caller.start_line as usize).saturating_sub(1).min(lines.len());
     let header = lines[from..(from + HEADER_LINES).min(lines.len())].join(" ");
     let signature = HEADER_END.as_ref()?.split(&header).next().unwrap_or("");
-    let param = Regex::new(&format!(
+    let param = cached_regex(&format!(
         r"[(,]\s*{}\s*(?:[:=,)]|$)",
         ::regex::escape(receiver)
-    ))
-    .ok()?;
+    ))?;
     if !param.is_match(signature) {
         return None;
     }
@@ -81,11 +81,10 @@ fn returned_class(fixture: &Node, ctx: &dyn ResolutionContext) -> Option<String>
     let class = if returned.get(2).is_some() {
         returned[1].to_string()
     } else {
-        let local = Regex::new(&format!(
+        let local = cached_regex(&format!(
             r"(?m)^\s*{}\s*=\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\(",
             ::regex::escape(&returned[1])
-        ))
-        .ok()?;
+        ))?;
         local.captures(&body)?[1].to_string()
     };
     let last = class.rsplit('.').next()?;

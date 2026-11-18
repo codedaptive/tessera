@@ -10,6 +10,15 @@ use crate::rust::RustMemo;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// A Vapor handler reference: an optional dotted type path, `@`, then the method name.
+static HANDLER_REFERENCE: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(
+        r"^((?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Za-z_][A-Za-z0-9_]*)?@([A-Za-z_][A-Za-z0-9_]*)$",
+    )
+});
 
 pub(crate) struct VaporFramework;
 
@@ -24,10 +33,9 @@ impl FrameworkResolver for VaporFramework {
         Ok(detect_vapor(ctx))
     }
     fn claims_reference(&self, name: &str) -> bool {
-        regex::Regex::new(
-            r"^((?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Za-z_][A-Za-z0-9_]*)?@([A-Za-z_][A-Za-z0-9_]*)$",
-        )
-        .is_ok_and(|pattern| pattern.is_match(name))
+        HANDLER_REFERENCE
+            .as_ref()
+            .is_ok_and(|pattern| pattern.is_match(name))
     }
     fn resolve(
         &self,

@@ -123,8 +123,10 @@ fn statement_bindings(line: &str, index: usize, name: &str) -> Vec<PythonBinding
 /// naming it.
 fn opaque_bindings(line: &str, name: &str) -> Vec<PythonBinding> {
     let n = ::regex::escape(name);
-    let walrus_or_as = Regex::new(&format!(r"(?-u:\b){n}[ \t]*:=|(?-u:\b)as[ \t]+{n}(?-u:\b)"))
-        .is_ok_and(|re| re.is_match(line));
+    let walrus_or_as = crate::cached_regex::cached_regex(&format!(
+        r"(?-u:\b){n}[ \t]*:=|(?-u:\b)as[ \t]+{n}(?-u:\b)"
+    ))
+    .is_some_and(|re| re.is_match(line));
     let listed = [&LOOP, &LAMBDA]
         .into_iter()
         .filter_map(|re| re.as_ref())
@@ -139,8 +141,7 @@ fn opaque_bindings(line: &str, name: &str) -> Vec<PythonBinding> {
 
 fn first_capture(pattern: &str, text: &str) -> Option<String> {
     Some(
-        Regex::new(pattern)
-            .ok()?
+        crate::cached_regex::cached_regex(pattern)?
             .captures(text)?
             .get(1)?
             .as_str()
