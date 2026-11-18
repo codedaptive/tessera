@@ -13,9 +13,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{kinds_named, node_named};
-use crate::tree_sitter::{parse_source, ParseEncoding};
 use crate::tree_sitter::extract_tree_sitter;
 use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::Language;

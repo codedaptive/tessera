@@ -9,8 +9,8 @@
 
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{edges_in, kotlin, swift};
-use crate::tree_sitter::{parse_source, ParseEncoding};
 use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::{parse_source, ParseEncoding};
 use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
