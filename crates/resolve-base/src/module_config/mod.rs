@@ -1,0 +1,29 @@
+//! The module-config snapshot: what resolution read from each tsconfig and jsconfig when the index was stamped, so a
+//! later sync can tell which config edits move imports and re-resolve the languages they govern (fork 4fdda779
+//! src/resolution/index.ts:255-358).
+
+mod changed_module_configs;
+mod module_config_digest;
+mod module_config_entries;
+mod module_config_languages;
+mod module_config_metadata_key;
+mod module_config_snapshot;
+mod parse_module_config_snapshot;
+mod recording_context;
+pub use changed_module_configs::changed_module_configs;
+pub use module_config_digest::module_config_digest;
+pub use module_config_entries::ModuleConfigEntries;
+pub use module_config_languages::module_config_languages;
+pub use module_config_metadata_key::MODULE_CONFIG_METADATA_KEY;
+pub use module_config_snapshot::module_config_snapshot;
+pub use parse_module_config_snapshot::parse_module_config_snapshot;
+#[cfg(test)]
+mod changed_module_configs_tests;
+#[cfg(test)]
+mod module_config_digest_tests;
+#[cfg(test)]
+mod module_config_languages_tests;
+#[cfg(test)]
+mod module_config_snapshot_tests;
+#[cfg(test)]
+mod parse_module_config_snapshot_tests;
