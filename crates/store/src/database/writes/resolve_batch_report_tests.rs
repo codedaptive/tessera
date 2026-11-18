@@ -18,7 +18,7 @@ fn report() -> ResolveBatchReport {
 }
 
 #[test]
-fn default_has_zero_for_every_count() {
+fn zut_default_has_zero_for_every_count() {
     let value = ResolveBatchReport::default();
     assert_eq!(
         value,
@@ -44,7 +44,7 @@ fn default_has_zero_for_every_count() {
 }
 
 #[test]
-fn construction_keeps_each_count() {
+fn zut_construction_keeps_each_count() {
     let value = report();
     assert_eq!(
         (value.written.nodes, value.written.nodes_skipped, value.written.edges,
@@ -55,7 +55,7 @@ fn construction_keeps_each_count() {
 }
 
 #[test]
-fn copy_and_clone_keep_every_count() {
+fn zut_copy_and_clone_keep_every_count() {
     let original = report();
     let copied = original;
     let cloned = original.clone();
@@ -66,7 +66,7 @@ fn copy_and_clone_keep_every_count() {
 }
 
 #[test]
-fn equality_distinguishes_written() {
+fn zut_equality_distinguishes_written() {
     let value = report();
     let mut other = value;
     other.written.nodes = 9;
@@ -74,7 +74,7 @@ fn equality_distinguishes_written() {
 }
 
 #[test]
-fn equality_distinguishes_deleted() {
+fn zut_equality_distinguishes_deleted() {
     let value = report();
     let mut other = value;
     other.deleted = 9;
@@ -82,7 +82,7 @@ fn equality_distinguishes_deleted() {
 }
 
 #[test]
-fn equality_distinguishes_parked() {
+fn zut_equality_distinguishes_parked() {
     let value = report();
     let mut other = value;
     other.parked = 9;
@@ -90,7 +90,7 @@ fn equality_distinguishes_parked() {
 }
 
 #[test]
-fn debug_names_the_fields() {
+fn zut_debug_names_the_fields() {
     let debug = format!("{:?}", report());
     for name in ["written", "nodes", "nodes_skipped", "edges", "duplicate_edges", "references", "files", "deleted", "parked"] {
         assert!(debug.contains(&format!("{name}:")), "missing {name} in {debug}");
@@ -98,7 +98,7 @@ fn debug_names_the_fields() {
 }
 
 #[test]
-fn report_implements_eq() {
+fn zut_report_implements_eq() {
     fn requires_eq<T: Eq>() {}
     requires_eq::<ResolveBatchReport>();
 }
