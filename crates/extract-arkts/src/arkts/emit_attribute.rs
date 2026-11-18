@@ -1,4 +1,4 @@
-//! One chained UI attribute, fork 4fdda779 tree-sitter.ts:5778-5788 (emitAttr) and 5790-5809 (emitThisHandlers).
+//! One chained UI attribute, fork 4fdda779 tree-sitter.ts:5777-5787 (emitAttr) and 5788-5807 (emitThisHandlers).
 
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::shared::EdgeKind;

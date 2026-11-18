@@ -1,4 +1,4 @@
-//! ArkTS's grammar and declaration mappings, fork 4fdda779 src/extraction/languages/arkts.ts:97-120. The struct and
+//! ArkTS's grammar and declaration mappings, fork 4fdda779 src/extraction/languages/arkts.ts:97-116. The struct and
 //! call types are ArkTS's own; every other mapping is TypeScript's, forwarded, since a mapping left to the trait
 //! default would drop TypeScript's.
 //!
@@ -21,7 +21,7 @@ impl LanguageExtractor for ArktsExtractor {
     fn struct_types(&self) -> &'static [&'static str] {
         &["struct_declaration"]
     }
-    /// build()-DSL component instantiations and detached attribute chains are call sites (arkts.ts:118).
+    /// build()-DSL component instantiations and detached attribute chains are call sites (arkts.ts:116).
     fn call_types(&self) -> &'static [&'static str] {
         &["call_expression", "arkui_component_expression", "leading_dot_expression"]
     }

@@ -1,4 +1,4 @@
-//! A declaration's decorator names, fork 4fdda779 src/extraction/languages/arkts.ts:47-95 (collectDecoratorNames).
+//! A declaration's decorator names, fork 4fdda779 src/extraction/languages/arkts.ts:39-95 (collectDecoratorNames).
 
 use ::extract_base::tree_sitter::WalkSource;
 use ::tree_sitter::Node;

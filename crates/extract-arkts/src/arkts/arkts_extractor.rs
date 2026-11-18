@@ -1,4 +1,4 @@
-//! The ArkTS walker configuration, fork 4fdda779 src/extraction/languages/arkts.ts:97-136: TypeScript's
+//! The ArkTS walker configuration, fork 4fdda779 src/extraction/languages/arkts.ts:97-128: TypeScript's
 //! (`...typescriptExtractor`) with ArkTS's struct and call types and its decorator modifiers on top.
 
 use ::extract_base::typescript::TypeScriptExtractor;

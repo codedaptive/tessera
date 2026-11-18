@@ -2,7 +2,7 @@ use super::ArktsExtractor;
 use ::extract_base::tree_sitter::LanguageExtractor;
 use ::shared::Language;
 
-// a struct has class_declaration's `name:` (a type identifier) and `body:` fields (arkts.ts:15-18).
+// a struct has class_declaration's `name:` (a type identifier) and `body:` fields (arkts.ts:16-19).
 #[test]
 fn the_grammar_parses_a_component_struct() {
     let mut parser = ::tree_sitter::Parser::new();

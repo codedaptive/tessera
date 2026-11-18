@@ -1,4 +1,4 @@
-//! ArkTS's symbol metadata: its decorator names as modifiers (fork 4fdda779 src/extraction/languages/arkts.ts:128-135),
+//! ArkTS's symbol metadata: its decorator names as modifiers (fork 4fdda779 src/extraction/languages/arkts.ts:118-127),
 //! then TypeScript's metadata, every hook forwarded, since a hook left to the trait default would drop TypeScript's.
 
 use super::collect_decorator_names::collect_decorator_names;
@@ -7,7 +7,7 @@ use ::extract_base::tree_sitter::{MetadataHooks, WalkSource};
 use ::shared::Visibility;
 use ::tree_sitter::Node;
 
-/// The declarations whose decorators are surfaced (arkts.ts:31-36).
+/// The declarations whose decorators are surfaced (arkts.ts:31-37).
 const DECORATED_MEMBER_TYPES: [&str; 4] =
     ["struct_declaration", "public_field_definition", "method_definition", "function_declaration"];
 

@@ -1,4 +1,4 @@
-//! Shape 1 of the ArkTS call branch, fork 4fdda779 tree-sitter.ts:5812-5843.
+//! Shape 1 of the ArkTS call branch, fork 4fdda779 tree-sitter.ts:5809-5842.
 
 use super::emit_attribute::emit_attribute;
 use ::extract_base::tree_sitter::ExtractorContext;
