@@ -27,6 +27,8 @@ use pool_chunk_out::PoolChunkOut;
 pub type ChunkOut = PoolChunkOut;
 
 #[cfg(test)]
+mod chunk_runner_tests;
+#[cfg(test)]
 mod exit_guard_tests;
 #[cfg(test)]
 mod merge_chunk_outs_tests;
@@ -37,8 +39,26 @@ mod pool_chunk_out_tests;
 #[cfg(test)]
 mod pool_failed_tests;
 #[cfg(test)]
+mod pool_test_support;
+#[cfg(test)]
 mod pool_worker_tests;
 #[cfg(test)]
 mod resolve_chunk_tests;
 #[cfg(test)]
+mod resolver_pool_drop_tests;
+#[cfg(test)]
+mod resolver_pool_forget_supertypes_tests;
+#[cfg(test)]
+mod resolver_pool_resolve_batch_tests;
+#[cfg(test)]
+mod resolver_pool_start_tests;
+#[cfg(test)]
+mod resolver_pool_start_with_tests;
+#[cfg(test)]
 mod resolver_pool_tests;
+#[cfg(test)]
+mod resolver_pool_workers_tests;
+#[cfg(test)]
+mod store_chunk_runner_tests;
+#[cfg(test)]
+mod store_worker_tests;
