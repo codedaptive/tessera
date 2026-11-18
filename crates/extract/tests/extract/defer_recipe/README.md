@@ -32,8 +32,6 @@ build or repack in a shared fork checkout.
 ## 2. Regenerate a fixture golden
 
 The fork answers are `crates/extract/tests/extract/golden/defer_fallback/*.json`.
-**Exclude `try_await.swift.tessera.json`**: that is Tessera's own answer, not a fork
-golden; no test reads it.
 
 For example, to regenerate the fork's `try_await.swift.json`:
 
