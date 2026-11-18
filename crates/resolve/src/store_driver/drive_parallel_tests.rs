@@ -104,6 +104,51 @@ mod integration {
         assert_eq!(snapshot(&t, &original), snapshot(&expected_store, &original));
     }
 
+    fn cached_supertype_project(name: &str) -> TempStore {
+        use ::shared::{EdgeKind, UnresolvedReference};
+
+        let t = TempStore::new(name);
+        let path = "chain.rs";
+        let content = "struct Base;\nimpl Base { fn inherited(&self) {} }\nstruct Tool;\nimpl Tool { fn new() -> Tool { Tool } }\nfn caller() {}\n";
+        t.write(path, content);
+        let found = extract_file(path, content, Language::Rust).unwrap();
+        let id = |name: &str| found.nodes.iter().find(|n| n.name == name).unwrap().id.clone();
+        let reference = |from: &str, name: &str, kind, line| UnresolvedReference {
+            from_node_id: id(from), reference_name: name.into(), reference_kind: kind,
+            line, column: 0, file_path: Some(path.into()), language: Some(Language::Rust),
+            candidates: None, row_id: None,
+        };
+        let refs = [
+            reference("caller", "Tool::new().inherited", EdgeKind::Extends.into(), 1),
+            reference("Tool", "Base", EdgeKind::Extends.into(), 2),
+            reference("caller", "Tool::new().inherited", EdgeKind::Calls.into(), 3),
+        ];
+        let file = FileRecord { path: path.into(), content_hash: "h".into(), language: Language::Rust, size: content.len() as u64, modified_at: 0, indexed_at: 0, node_count: found.nodes.len() as u32, errors: None, generated: None };
+        t.store.write_batch(&StoreBatch { nodes: &found.nodes, edges: &found.edges, references: &refs, files: &[file] }).unwrap();
+        t
+    }
+
+    #[test]
+    fn zit_pooled_worker_forgets_supertype_after_prerequisite_write() {
+        use ::shared::EdgeKind;
+
+        let expected_store = cached_supertype_project("cache-sequential");
+        let original = pending(&expected_store);
+        let caller = original[2].from_node_id.clone();
+        let member = expected_store.store.nodes_by_name("inherited").unwrap()[0].id.clone();
+        let expected = sequential(&expected_store, 1);
+        assert!(expected_store.store.edges_out(&caller, &[EdgeKind::Calls]).unwrap().iter().any(|edge| edge.target == member), "the inherited call must resolve after Tool extends Base");
+
+        let t = cached_supertype_project("cache-parallel");
+        let root = t.root();
+        let db = root.parent().unwrap().join("index/tessera.db");
+        let actual = drive_parallel(&t.store, &root, ParallelResolve { workers: 2, chunk: 1, min_refs: 0 }, 1, 1,
+            |scope, workers| ResolverPool::start(scope, &db, &root, workers), &mut |_| {}).unwrap();
+        assert!(t.store.edges_out(&caller, &[EdgeKind::Calls]).unwrap().iter().any(|edge| edge.target == member), "the worker must use Tool's fresh supertype answer");
+        assert_eq!(actual, expected);
+        assert_eq!(snapshot(&t, &original), snapshot(&expected_store, &original));
+    }
+
     #[test]
     fn zit_pooled_progress_is_strict_and_no_gap_exceeds_one_hundred() {
         let t = project("driver-progress");
