@@ -4,7 +4,7 @@ use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
 use super::dart_scope::dart_rank;
-use super::exact_name_filters::exact_name_filter;
+use super::exact_name_filters::{exact_name_filter, objc_declared_type_pool};
 use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
@@ -79,18 +79,18 @@ fn confidence(
 /// and Swift's, `SwiftCallSite`, which also keeps a bare call's nearest members): one candidate gets 0.9 (0.5 from
 /// another language); several are ranked by `find_best_match`, with 0.9 for a decisive same-file match, 0.8 for the
 /// uniquely closest copy, 0.7 for a near directory and 0.4 otherwise. Above the ambiguity ceiling nothing is picked. A
-/// bare Rust name keeps only the candidates in scope where it is written (`is_rust_name_in_scope`, read through the
-/// resolver's `rust` memo), before the ranking: the crate's own `pub(crate) type Result` then wins over a private
-/// namesake in another module. Every language (C and C++ exempt) excludes lexically unreachable candidates before
-/// ranking, so a nested function cannot capture a bare call from outside its enclosing body; a Go candidate must be
-/// visible from the reference's file (`is_go_name_visible`, fork `name-matcher.ts:14667-14670`), its package clause
-/// kept in the resolver's `go` memo. Rust's located source shape filters candidates: bare calls reject methods;
-/// std-named chain methods need `self`/`Self` or a receiver sharing the owner's word. The other languages' filters are
-/// `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare PHP, R and Lua calls, Java,
-/// Scala, Dart and C# (with Razor's type arity) scope, and bare Python calls (no method, and no other file's node the
-/// calling file imports from outside or binds itself); the files they read go through the resolver's `exact` memo.
-/// After every filter, a Dart bare call or plain type name keeps its own library's declarations over imported
-/// namesakes, and a bare call its nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).
+/// bare Rust name keeps only the candidates in scope where it is written (`is_rust_name_in_scope`, `rust` memo): the
+/// crate's own `pub(crate) type Result` then wins over a private namesake in another module. Every language but C and
+/// C++ drops lexically unreachable candidates, so a nested function cannot capture a bare call from outside its body; a
+/// Go candidate must be visible from the reference's file (`is_go_name_visible`, fork `name-matcher.ts:14667-14670`,
+/// package clauses in the `go` memo). Rust's source shape filters: bare calls reject methods; std-named chain methods
+/// need `self`/`Self` or a receiver sharing the owner's word. The other filters are `exact_name_filter`'s: C/C++ macro
+/// calls, receiver-less JS-family and Go calls, bare PHP, R and Lua calls, Java, Scala, Dart and C# (with Razor's type
+/// arity) scope, and bare Python calls (no method, and no other file's node the calling file imports from outside or
+/// binds itself), reading files through the `exact` memo. Then the type an Objective-C struct member or alias is
+/// declared with keeps only type kinds, its own header's first (`objc_declared_type_pool`, fork `:14584`, `:14693`); a
+/// Dart bare call or plain type name its own library's declarations over imported namesakes, and a bare call its
+/// nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -119,7 +119,7 @@ pub fn match_by_exact_name(
         .filter(|n| is_lexically_reachable(n, r, ctx))
         .filter(|n| n.language != Language::Go || is_go_name_visible(n, r, ctx, go))
         .collect();
-    let nodes = dart_rank(swift.nearest(nodes), r, ctx, exact);
+    let nodes = dart_rank(swift.nearest(objc_declared_type_pool(r, nodes)), r, ctx, exact);
     let candidates: Vec<&Node> = nodes.iter().collect();
     match candidates.as_slice() {
         [] => None,
