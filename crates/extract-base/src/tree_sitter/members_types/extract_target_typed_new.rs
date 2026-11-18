@@ -23,7 +23,7 @@ impl ExtractorContext<'_> {
             ty = match node.kind() {
                 "identifier" => {
                     self.add_ref(
-                        self.source[node.byte_range()].to_string(),
+                        self.walk_source().node_text(node).to_string(),
                         EdgeKind::Instantiates,
                         value,
                     );

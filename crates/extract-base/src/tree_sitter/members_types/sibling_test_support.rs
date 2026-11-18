@@ -6,10 +6,11 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct GoAliases;
 impl LanguageHooks for GoAliases {
-    fn type_alias_kind(&self, node: Node, _: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, node: Node, _: &WalkSource<'_>) -> Option<NodeKind> {
         match node.child_by_field_name("type")?.kind() {
             "struct_type" => Some(NodeKind::Struct),
             "interface_type" => Some(NodeKind::Interface),

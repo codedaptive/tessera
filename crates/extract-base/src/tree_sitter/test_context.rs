@@ -1,6 +1,6 @@
 //! Test-only context construction for isolated node, scope and hook behaviour.
 
-use super::{test_support::Config, ExtractorContext, LanguageExtractor};
+use super::{test_support::Config, ExtractorContext, LanguageExtractor, PositionLayer};
 use crate::ExtractCancel;
 use ::shared::ExtractionResult;
 use ::shared::Language;
@@ -20,6 +20,7 @@ pub fn with_context<T>(
         file_path: "src/test.rs",
         source,
         source_as_written: source,
+        layer: PositionLayer::identity(),
         extractor: config,
         result: ExtractionResult::default(),
         node_stack: Vec::new(),
@@ -50,4 +51,12 @@ pub fn with_context<T>(
     ctx.push_scope(file.id.clone());
     ctx.result.nodes.push(file);
     f(&mut ctx, tree.root_node())
+}
+
+#[test]
+fn context_walk_source_reads_utf8_node_text() {
+    with_context("fn café() {}", &Config::default(), |ctx, root| {
+        let name = root.named_child(0).unwrap().child_by_field_name("name").unwrap();
+        assert_eq!(ctx.walk_source().node_text(name), "café");
+    });
 }

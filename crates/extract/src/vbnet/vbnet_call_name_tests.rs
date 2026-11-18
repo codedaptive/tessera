@@ -1,5 +1,6 @@
 use super::test_support::{first_of_kind, with_tree};
 use super::vbnet_call_name;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The callee name of the one call statement `call` in a method body, under an optional `With` block expression.
 fn name_of(call: &str, with: Option<&str>) -> Option<String> {
@@ -11,7 +12,7 @@ fn name_of(call: &str, with: Option<&str>) -> Option<String> {
     let mut out = None;
     with_tree(&source, |root| {
         let statement = first_of_kind(root, "expression_statement");
-        out = vbnet_call_name(statement.named_child(0).unwrap(), &source);
+        out = vbnet_call_name(statement.named_child(0).unwrap(), &WalkSource::utf8(&source));
     });
     out
 }

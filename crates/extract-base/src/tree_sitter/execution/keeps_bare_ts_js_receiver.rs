@@ -2,11 +2,12 @@
 
 use super::peel_ts_js_receiver;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `this` / `super` (the resolver reads the owner off the enclosing class) and a member chain rooted at either or at
 /// `window` (the project-global escape). A subscript anywhere in the chain does not collapse: the bare name would
 /// exact-match any project method of that name.
-pub(crate) fn keeps_bare_ts_js_receiver(node: Node, source: &str) -> bool {
+pub(crate) fn keeps_bare_ts_js_receiver(node: Node, source: &WalkSource<'_>) -> bool {
     let mut cur = node;
     while matches!(cur.kind(), "member_expression" | "subscript_expression") {
         if cur.kind() == "subscript_expression" {
@@ -19,7 +20,7 @@ pub(crate) fn keeps_bare_ts_js_receiver(node: Node, source: &str) -> bool {
     }
     match cur.kind() {
         "this" | "super" => true,
-        "identifier" => &source[cur.byte_range()] == "window",
+        "identifier" => source.node_text(cur) == "window",
         _ => false,
     }
 }

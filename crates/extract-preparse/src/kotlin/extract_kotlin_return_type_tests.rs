@@ -2,6 +2,7 @@
 
 use super::extract_kotlin_return_type::extract_kotlin_return_type;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_return_type_is_the_class_after_the_parameters() {
@@ -9,7 +10,7 @@ fn zut_return_type_is_the_class_after_the_parameters() {
     let tree = parse_kotlin(source);
     let got: Vec<_> = nodes_of_kind(tree.root_node(), "function_declaration")
         .into_iter()
-        .map(|f| extract_kotlin_return_type(f, source))
+        .map(|f| extract_kotlin_return_type(f, &WalkSource::utf8(source)))
         .collect();
     let want: Vec<Option<String>> = [Some("Foo"), Some("Foo"), Some("Baz"), Some("List"), None, None, None, None, None]
         .into_iter()

@@ -3,6 +3,7 @@
 use super::dart_misparsed_generic_call::dart_misparsed_generic_call;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn operators<'t>(node: Node<'t>, found: &mut Vec<Node<'t>>) {
     if node.kind() == "relational_operator" {
@@ -22,7 +23,7 @@ fn type_arguments(source: &str) -> Vec<Option<String>> {
         operators(root, &mut found);
         names = found
             .into_iter()
-            .map(|op| dart_misparsed_generic_call(op, source).map(|(_, t)| source[t.byte_range()].to_string()))
+            .map(|op| dart_misparsed_generic_call(op, &WalkSource::utf8(source)).map(|(_, t)| source[t.byte_range()].to_string()))
             .collect();
     });
     names
@@ -58,7 +59,7 @@ fn callees(source: &str) -> Vec<String> {
         operators(root, &mut found);
         names = found
             .into_iter()
-            .filter_map(|op| dart_misparsed_generic_call(op, source))
+            .filter_map(|op| dart_misparsed_generic_call(op, &WalkSource::utf8(source)))
             .map(|(callee, _)| source[callee.byte_range()].to_string())
             .collect();
     });

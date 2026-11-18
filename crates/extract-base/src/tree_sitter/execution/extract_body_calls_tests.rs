@@ -8,6 +8,7 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// The references of `kind` owned by the single node named `owner`.
 fn owned<'a>(result: &'a ExtractionResult, owner: &str, kind: EdgeKind) -> Vec<&'a str> {
@@ -72,11 +73,11 @@ fn kotlin_infix_expression_is_a_call() {
 /// A language hook that reads a Rust macro invocation as a bare call of the macro.
 struct MacroCalls;
 impl LanguageHooks for MacroCalls {
-    fn bare_call(&self, node: Node, source: &str) -> Option<String> {
+    fn bare_call(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "macro_invocation" {
             return None;
         }
-        Some(source[node.named_child(0)?.byte_range()].to_string())
+        Some(source.node_text(node.named_child(0)?).to_string())
     }
 }
 

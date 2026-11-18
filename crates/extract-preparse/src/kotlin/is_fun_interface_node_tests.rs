@@ -2,10 +2,11 @@
 
 use super::is_fun_interface_node::is_fun_interface_node;
 use super::kotlin_test_support::{all_nodes, parse_kotlin};
+use ::extract_base::tree_sitter::WalkSource;
 
 fn any_match(source: &str) -> bool {
     let tree = parse_kotlin(source);
-    all_nodes(tree.root_node()).into_iter().any(|node| is_fun_interface_node(node, source))
+    all_nodes(tree.root_node()).into_iter().any(|node| is_fun_interface_node(node, &WalkSource::utf8(source)))
 }
 
 #[test]

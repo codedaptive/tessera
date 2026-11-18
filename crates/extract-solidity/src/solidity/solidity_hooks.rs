@@ -11,10 +11,11 @@ use ::extract_base::tree_sitter::LanguageHooks;
 use ::extract_base::tree_sitter::NodeExtra;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for SolidityExtractor {
     /// Constructors, fallbacks and receives have no `name` field.
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         match node.kind() {
             "constructor_definition" => Some("constructor".to_string()),
             "fallback_receive_definition" => Some(fallback_receive_name(node, source)),
@@ -30,8 +31,8 @@ impl LanguageHooks for SolidityExtractor {
             }
             // An enum value is a bare identifier with no `name` field: it is named by its own text.
             "enum_value" => {
-                let source = ctx.source;
-                ctx.create_node(NodeKind::EnumMember, &source[node.byte_range()], node, NodeExtra::default());
+                let source = ctx.walk_source();
+                ctx.create_node(NodeKind::EnumMember, source.node_text(node), node, NodeExtra::default());
                 true
             }
             "event_definition" | "error_declaration" => {
@@ -44,7 +45,7 @@ impl LanguageHooks for SolidityExtractor {
     fn extract_import(
         &self,
         node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         match solidity_import(node, statement_source) {

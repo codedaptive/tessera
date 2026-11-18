@@ -16,7 +16,7 @@ impl ExtractorContext<'_> {
                 "exprDot" => {
                     let last = n.named_child(n.named_child_count().checked_sub(1)?);
                     let last = last.filter(|l| l.kind() == "identifier")?;
-                    links.push(self.source[last.byte_range()].to_string());
+                    links.push(self.walk_source().node_text(last).to_string());
                 }
                 "exprCall" => {}
                 "exprUnary" if is_dereference(n) => {}
@@ -27,7 +27,7 @@ impl ExtractorContext<'_> {
         if n.kind() != "identifier" {
             return None;
         }
-        links.push(self.source[n.byte_range()].to_string());
+        links.push(self.walk_source().node_text(n).to_string());
         links.reverse();
         Some(links)
     }

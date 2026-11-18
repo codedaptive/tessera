@@ -12,6 +12,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
+use crate::tree_sitter::WalkSource;
 
 fn hooked(hooks: impl LanguageHooks + 'static, configure: impl FnOnce(&mut Native)) -> Native {
     let mut native = Native::new("rust", Language::Rust);
@@ -57,7 +58,7 @@ impl LanguageHooks for AsInterface {
 
 struct AliasStruct;
 impl LanguageHooks for AliasStruct {
-    fn type_alias_kind(&self, _node: Node, _source: &str) -> Option<NodeKind> {
+    fn type_alias_kind(&self, _node: Node, _source: &WalkSource<'_>) -> Option<NodeKind> {
         Some(NodeKind::Struct)
     }
 }
@@ -71,7 +72,7 @@ impl LanguageHooks for SynthesizeMethod {
 
 struct BareCallBar;
 impl LanguageHooks for BareCallBar {
-    fn bare_call(&self, node: Node, _source: &str) -> Option<String> {
+    fn bare_call(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         matches!(node.kind(), "call_expression" | "macro_invocation").then(|| "bar".to_string())
     }
 }
@@ -85,7 +86,7 @@ impl LanguageHooks for BeginFileMarker {
 
 struct ForcedName;
 impl LanguageHooks for ForcedName {
-    fn resolve_name(&self, node: Node, _source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "function_item").then(|| "forced".to_string())
     }
 }
@@ -99,7 +100,7 @@ impl LanguageHooks for MangleSuffix {
 
 struct NamedProperty;
 impl LanguageHooks for NamedProperty {
-    fn property_name(&self, node: Node, _source: &str) -> Option<String> {
+    fn property_name(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "public_field_definition").then(|| "named".to_string())
     }
 }
@@ -113,7 +114,7 @@ impl LanguageHooks for BodyFromHook {
 
 struct MisparsedF;
 impl LanguageHooks for MisparsedF {
-    fn misparsed_function(&self, name: &str, _node: Node, _source: &str) -> bool {
+    fn misparsed_function(&self, name: &str, _node: Node, _source: &WalkSource<'_>) -> bool {
         name == "f"
     }
 }
@@ -127,8 +128,8 @@ impl LanguageHooks for AmbientFunction {
 
 struct PackageMod;
 impl LanguageHooks for PackageMod {
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
-        node.child_by_field_name("name").map(|name| source[name.byte_range()].to_string())
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        node.child_by_field_name("name").map(|name| source.node_text(name).to_string())
     }
 }
 

@@ -1,13 +1,14 @@
 // Fork 4fdda779 languages/dart.ts:279-306: a member read through a plain-name receiver, placed on the member.
 use super::dart_member_read::dart_member_read;
 use super::parse_dart::{all_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 /// Each member read of `source` as (name, column of its syntax), judged with each selector's real parent.
 fn reads(source: &str) -> Vec<(String, usize)> {
     let tree = parse(source);
     all_of_kind(tree.root_node(), "selector")
         .into_iter()
-        .filter_map(|s| dart_member_read(s, s.parent(), source))
+        .filter_map(|s| dart_member_read(s, s.parent(), &WalkSource::utf8(source)))
         .map(|(name, at)| (name, at.start_position().column))
         .collect()
 }

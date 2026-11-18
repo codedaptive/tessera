@@ -2,10 +2,11 @@
 
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `const NAME = () => {…}` / `= function () {…}` in the JS family: the function is the declarator's whole value and
 /// the declarator's name is a plain identifier. A destructuring, a conditional or a parenthesized value is not one.
-pub(crate) fn declarator_bound_function(node: Node, language: Language) -> bool {
+pub(crate) fn declarator_bound_function(node: Node, source: &WalkSource<'_>, language: Language) -> bool {
     if !matches!(
         language,
         Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx
@@ -18,7 +19,7 @@ pub(crate) fn declarator_bound_function(node: Node, language: Language) -> bool 
     };
     declarator
         .child_by_field_name("value")
-        .is_some_and(|value| value.byte_range() == node.byte_range())
+        .is_some_and(|value| source.byte_range(value) == source.byte_range(node))
         && declarator
             .child_by_field_name("name")
             .is_some_and(|name| name.kind() == "identifier")

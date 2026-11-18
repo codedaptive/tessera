@@ -2,12 +2,13 @@
 
 use super::is_js_member_chain;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// `'svc'` or `"getItems"` give the text between the quotes. None for anything else, including a string with an
 /// escape or a character no identifier can hold.
-pub(crate) fn quoted_identifier(node: Option<Node>, source: &str) -> Option<String> {
+pub(crate) fn quoted_identifier(node: Option<Node>, source: &WalkSource<'_>) -> Option<String> {
     let node = node.filter(|n| n.kind() == "string")?;
-    let text = &source[node.byte_range()];
+    let text = source.node_text(node);
     let quote = text.chars().next().filter(|q| matches!(q, '\'' | '"'))?;
     let inner = text.strip_prefix(quote)?.strip_suffix(quote)?;
     (!inner.contains('.') && is_js_member_chain(inner, 0)).then(|| inner.to_string())

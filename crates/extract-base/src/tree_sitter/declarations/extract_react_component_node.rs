@@ -92,7 +92,7 @@ impl ExtractorContext<'_> {
             self.visit_function_body(args, "");
             return;
         }
-        let callee_text = callee.map_or("", |c| &self.source[c.byte_range()]);
+        let callee_text = callee.map_or("", |c| self.walk_source().node_text(c));
         let root = callee_text == "styled" || REACT_COMPONENT_HOCS.contains(&callee_text);
         let base = args
             .named_child(0)
@@ -100,7 +100,7 @@ impl ExtractorContext<'_> {
         let mut cursor = args.walk();
         let arguments: Vec<Node> = args.named_children(&mut cursor).collect();
         for (i, arg) in arguments.into_iter().enumerate() {
-            if base.is_some_and(|b| b.start_byte() == arg.start_byte()) {
+            if base.is_some_and(|b| self.layer.start_byte(b) == self.layer.start_byte(arg)) {
                 continue;
             }
             if root && i == 0 && arg.kind() == "call_expression" && self.is_component_wrapper_call(arg) {
@@ -116,7 +116,7 @@ impl ExtractorContext<'_> {
 
     fn is_component_wrapper_call(&self, call: Node) -> bool {
         call.child_by_field_name("function").is_some_and(|callee| {
-            let text = &self.source[callee.byte_range()];
+            let text = self.walk_source().node_text(callee);
             is_styled_tag(text) || REACT_COMPONENT_HOCS.contains(&text)
         })
     }
@@ -129,7 +129,7 @@ impl ExtractorContext<'_> {
         let Some(base) = base else {
             return;
         };
-        let at = self.position(base.start_position().row, base.start_byte());
+        let at = self.position(self.layer.start_position(base).row, self.layer.start_byte(base));
         let mut index = 0;
         self.dependencies.candidates.retain(|candidate| {
             index += 1;

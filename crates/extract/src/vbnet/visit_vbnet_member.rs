@@ -11,10 +11,10 @@ use ::tree_sitter::Node;
 pub(crate) fn visit_vbnet_member(node: Node, ctx: &mut ExtractorContext) -> bool {
     match node.kind() {
         "event_declaration" | "custom_event_declaration" => {
-            let source = ctx.source;
+            let source = ctx.walk_source();
             let event = node
                 .child_by_field_name("name")
-                .and_then(|name| ctx.create_node(NodeKind::Field, &source[name.byte_range()], node, NodeExtra::default()));
+                .and_then(|name| ctx.create_node(NodeKind::Field, source.node_text(name), node, NodeExtra::default()));
             if let Some(index) = event.filter(|_| node.kind() == "custom_event_declaration") {
                 walk_owned_by(node, index, ctx);
             }

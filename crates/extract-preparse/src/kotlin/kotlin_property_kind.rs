@@ -6,11 +6,12 @@ use super::kotlin_binding_is_val::kotlin_binding_is_val;
 use super::kotlin_property_name::kotlin_property_name;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// None when the declaration mints no node: destructuring, an empty name, or a local inside a function body,
 /// `init` block, lambda, control-structure body or accessor.
-pub(super) fn kotlin_property_kind(node: Node, source: &str) -> Option<NodeKind> {
-    if kotlin_property_name(node)?.byte_range().is_empty() {
+pub(super) fn kotlin_property_kind(node: Node, source: &WalkSource<'_>) -> Option<NodeKind> {
+    if source.byte_range(kotlin_property_name(node)?).is_empty() {
         return None;
     }
     let mut parent = node.parent();

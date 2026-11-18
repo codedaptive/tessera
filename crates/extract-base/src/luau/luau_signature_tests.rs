@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/luau.ts: getSignature includes the return type when present.
 use super::luau_signature::luau_signature;
 use super::parse_luau_tests::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn signature_of(source: &str) -> Option<String> {
     let tree = parse(source);
-    luau_signature(first_of_kind(tree.root_node(), "function_declaration"), source)
+    luau_signature(first_of_kind(tree.root_node(), "function_declaration"), &WalkSource::utf8(source))
 }
 
 #[test]

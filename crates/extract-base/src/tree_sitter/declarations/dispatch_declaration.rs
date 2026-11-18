@@ -13,7 +13,7 @@ use ::tree_sitter::Node;
 impl ExtractorContext<'_> {
     /// The first rung that claims `node` decides; the caller applies the outcome after the custom hook declined.
     pub(crate) fn dispatch_declaration(&mut self, node: Node) -> DispatchOutcome {
-        if self.extractor.language() == Language::Cpp && is_cpp_constructor_declaration(node, self.source) {
+        if self.extractor.language() == Language::Cpp && is_cpp_constructor_declaration(node, &self.walk_source()) {
             self.extract_callable(node, NodeKind::Method, None);
             return DispatchOutcome::Stop;
         }
@@ -57,9 +57,9 @@ impl ExtractorContext<'_> {
     /// signature, which the resolver reads to refuse binding a macro call elsewhere (tree-sitter.ts:1590-1604).
     fn extract_function_like_macro(&mut self, node: Node) {
         if let Some(name) = node.child_by_field_name("name") {
-            let name = self.source[name.byte_range()].to_string();
+            let name = self.walk_source().node_text(name).to_string();
             let extra = NodeExtra {
-                signature: Some(self.source[node.byte_range()].trim().to_string()),
+                signature: Some(self.walk_source().node_text(node).trim().to_string()),
                 ..NodeExtra::default()
             };
             self.create_node(NodeKind::Constant, &name, node, extra);

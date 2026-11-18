@@ -12,6 +12,7 @@ use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn references_in<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<(&'a str, u32, u32)> {
     located_in(result, owner, EdgeKind::References)
@@ -185,7 +186,7 @@ fn guard_recovery_u3_cpp_qualified_namespace_scope_references_nothing() {
 /// The receiver type the pinned `getReceiverType` hook gives a `Self::` path inside `impl Mode`; asked of nothing else.
 struct ImplOfMode;
 impl LanguageHooks for ImplOfMode {
-    fn receiver_type(&self, node: Node, _source: &str) -> Option<String> {
+    fn receiver_type(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "scoped_identifier").then(|| "Mode".to_string())
     }
 }

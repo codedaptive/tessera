@@ -1,6 +1,7 @@
 //! Fork c-cpp.ts:526-552 at 4fdda779, isCppPureVirtualMethodDecl.
 
 use super::is_cpp_pure_virtual_method_decl::is_cpp_pure_virtual_method_decl;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn pure_specifier_is_distinguished_from_data_and_default_arguments() {
@@ -12,7 +13,7 @@ fn pure_specifier_is_distinguished_from_data_and_default_arguments() {
     let class = root.named_child(0).unwrap();
     let body = class.child_by_field_name("body").unwrap();
     for (index, expected) in [true, true, false, false, false].into_iter().enumerate() {
-        assert_eq!(is_cpp_pure_virtual_method_decl(body.named_child(index).unwrap(), source), expected);
+        assert_eq!(is_cpp_pure_virtual_method_decl(body.named_child(index).unwrap(), &WalkSource::utf8(source)), expected);
     }
-    assert!(!is_cpp_pure_virtual_method_decl(root, source));
+    assert!(!is_cpp_pure_virtual_method_decl(root, &WalkSource::utf8(source)));
 }

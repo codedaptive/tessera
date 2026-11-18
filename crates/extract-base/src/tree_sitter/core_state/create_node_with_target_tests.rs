@@ -56,7 +56,7 @@ fn rust_impl_target_kinds_are_recorded_by_declaration_start() {
         let (recorded, id) = with_context("fn f() {}", &Config::default(), |ctx, root| {
             let declaration = root.named_child(0).unwrap();
             let index = ctx.create_node(kind, kind.as_str(), declaration, NodeExtra::default()).unwrap();
-            (ctx.rust_type_ids.get(&declaration.start_byte()).cloned(), ctx.result.nodes[index].id.clone())
+            (ctx.rust_type_ids.get(&ctx.layer.start_byte(declaration)).cloned(), ctx.result.nodes[index].id.clone())
         });
         assert_eq!(recorded, Some(id), "{kind:?}");
     }
@@ -64,7 +64,7 @@ fn rust_impl_target_kinds_are_recorded_by_declaration_start() {
         let recorded = with_context("fn f() {}", &Config::default(), |ctx, root| {
             let declaration = root.named_child(0).unwrap();
             ctx.create_node(kind, kind.as_str(), declaration, NodeExtra::default()).unwrap();
-            ctx.rust_type_ids.get(&declaration.start_byte()).cloned()
+            ctx.rust_type_ids.get(&ctx.layer.start_byte(declaration)).cloned()
         });
         assert_eq!(recorded, None, "{kind:?}");
     }

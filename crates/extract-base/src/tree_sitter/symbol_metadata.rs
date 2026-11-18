@@ -1,6 +1,6 @@
 //! Metadata defaults differ by semantic kind: absent flags never become false on every symbol.
 
-use super::{docstring_for, ExtractorContext, NodeExtra};
+use super::{docstring_for, ExtractorContext, NodeExtra, WalkSource};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
@@ -9,15 +9,15 @@ pub(crate) fn symbol_metadata(node: Node, kind: NodeKind, ctx: &ExtractorContext
     let callable = matches!(kind, NodeKind::Function | NodeKind::Method);
     let member = matches!(kind, NodeKind::Property | NodeKind::Field);
     let variable = matches!(kind, NodeKind::Constant | NodeKind::Variable);
-    let source = if ctx.extractor.options().signature_as_written {
-        ctx.source_as_written
-    } else {
-        ctx.source
+    // As-written text, sliced at parsed-text UTF-8 offsets: right where pre_parse keeps UTF-8 lengths.
+    let source = WalkSource {
+        text: if ctx.extractor.options().signature_as_written { ctx.source_as_written } else { ctx.source },
+        layer: ctx.layer,
     };
     NodeExtra {
         docstring: docstring_for(node, ctx),
         signature: if callable {
-            hooks.signature(node, source)
+            hooks.signature(node, &source)
         } else {
             None
         },
@@ -28,34 +28,34 @@ pub(crate) fn symbol_metadata(node: Node, kind: NodeKind, ctx: &ExtractorContext
         {
             None
         } else {
-            hooks.visibility_in(node, ctx.source)
+            hooks.visibility_in(node, &ctx.walk_source())
         },
         is_exported: match kind {
             NodeKind::Method if !ctx.extractor.options().methods_are_top_level => None,
             NodeKind::Field | NodeKind::Property => None,
-            _ if variable => Some(hooks.is_exported(node, ctx.source).unwrap_or(false)),
-            _ => hooks.is_exported(node, ctx.source),
+            _ if variable => Some(hooks.is_exported(node, &ctx.walk_source()).unwrap_or(false)),
+            _ => hooks.is_exported(node, &ctx.walk_source()),
         },
-        is_async: if callable { hooks.is_async_in(node, ctx.source) } else { None },
+        is_async: if callable { hooks.is_async_in(node, &ctx.walk_source()) } else { None },
         is_static: if member {
-            Some(hooks.is_static_in(node, ctx.source).unwrap_or(false))
+            Some(hooks.is_static_in(node, &ctx.walk_source()).unwrap_or(false))
         } else if callable {
-            hooks.is_static_in(node, ctx.source)
+            hooks.is_static_in(node, &ctx.walk_source())
         } else {
             None
         },
-        is_abstract: if kind == NodeKind::Method && hooks.is_abstract_in(node, ctx.source) {
+        is_abstract: if kind == NodeKind::Method && hooks.is_abstract_in(node, &ctx.walk_source()) {
             Some(true)
         } else {
             None
         },
         return_type: if callable {
-            hooks.return_type(node, ctx.source)
+            hooks.return_type(node, &ctx.walk_source())
         } else {
             None
         },
-        decorators: hooks.decorators(node, ctx.source),
-        type_parameters: hooks.type_parameters(node, ctx.source),
+        decorators: hooks.decorators(node, &ctx.walk_source()),
+        type_parameters: hooks.type_parameters(node, &ctx.walk_source()),
         ..NodeExtra::default()
     }
 }

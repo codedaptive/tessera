@@ -12,17 +12,18 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct Exported;
 impl MetadataHooks for Exported {
-    fn is_exported(&self, _node: Node, _source: &str) -> Option<bool> {
+    fn is_exported(&self, _node: Node, _source: &WalkSource<'_>) -> Option<bool> {
         Some(true)
     }
 }
 
 struct MisparsedM;
 impl LanguageHooks for MisparsedM {
-    fn misparsed_function(&self, name: &str, _node: Node, _source: &str) -> bool {
+    fn misparsed_function(&self, name: &str, _node: Node, _source: &WalkSource<'_>) -> bool {
         name == "m"
     }
 }
@@ -30,9 +31,9 @@ impl LanguageHooks for MisparsedM {
 /// A receiver for `go` alone, so the declaration named like the receiver stays a plain function.
 struct GoOnOwner;
 impl LanguageHooks for GoOnOwner {
-    fn receiver_type(&self, node: Node, source: &str) -> Option<String> {
+    fn receiver_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let name = node.child_by_field_name("name")?;
-        (&source[name.byte_range()] == "go").then(|| "Owner".to_string())
+        (source.node_text(name) == "go").then(|| "Owner".to_string())
     }
 }
 

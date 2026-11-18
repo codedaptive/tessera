@@ -6,6 +6,7 @@ use ::shared::{ExtractionResult, Language};
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 use std::cell::RefCell;
+use crate::tree_sitter::WalkSource;
 
 type Run<'f> = Box<dyn FnOnce(&mut ExtractorContext, Node) + 'f>;
 
@@ -45,8 +46,8 @@ impl LanguageHooks for Probe<'_> {
 }
 
 impl MetadataHooks for Probe<'_> {
-    fn signature(&self, node: Node, source: &str) -> Option<String> {
-        Some(source[node.byte_range()].to_string())
+    fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
+        Some(source.node_text(node).to_string())
     }
 }
 

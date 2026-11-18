@@ -18,7 +18,7 @@ impl ExtractorContext<'_> {
             node,
             NodeExtra {
                 docstring: docstring_for(node, self),
-                is_exported: self.extractor.metadata().is_exported(node, self.source),
+                is_exported: self.extractor.metadata().is_exported(node, &self.walk_source()),
                 ..Default::default()
             },
         ) else {

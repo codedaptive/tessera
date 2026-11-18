@@ -4,13 +4,14 @@ use super::curried_wrapper_bound_name::curried_wrapper_bound_name;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
+use crate::tree_sitter::WalkSource;
 
 /// The text of the binding that names the first `function_kind` node of `source`.
 fn bound_name(grammar: &str, language: Language, function_kind: &str, source: &str) -> Option<String> {
     let mut name = None;
     with_syntax(grammar, source, |root| {
         let function = find(root, function_kind).expect("function");
-        name = curried_wrapper_bound_name(function, language).map(|n| source[n.byte_range()].to_string());
+        name = curried_wrapper_bound_name(function, &WalkSource::utf8(source), language).map(|n| source[n.byte_range()].to_string());
     });
     name
 }

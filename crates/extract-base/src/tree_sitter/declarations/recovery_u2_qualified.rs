@@ -7,17 +7,18 @@ use super::observe::{extract_checked, node_named};
 use crate::tree_sitter::LanguageHooks;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct Receiver;
 impl LanguageHooks for Receiver {
-    fn receiver_type(&self, _node: Node, _source: &str) -> Option<String> {
+    fn receiver_type(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("Owner".into())
     }
 }
 
 struct WrittenScope;
 impl LanguageHooks for WrittenScope {
-    fn class_scope(&self, _node: Node, _source: &str) -> Option<String> {
+    fn class_scope(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("Outer".into())
     }
 }
@@ -52,10 +53,10 @@ fn recovery_u2_a_type_with_a_written_scope_is_qualified_by_it() {
 /// resolveName and getReceiverType read `void sim::M::f()`-style receivers written inside a namespace.
 struct OutOfLine;
 impl LanguageHooks for OutOfLine {
-    fn resolve_name(&self, node: Node, _source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "function_definition").then(|| "f".into())
     }
-    fn receiver_type(&self, node: Node, _source: &str) -> Option<String> {
+    fn receiver_type(&self, node: Node, _source: &WalkSource<'_>) -> Option<String> {
         (node.kind() == "function_definition").then(|| "sim::M".into())
     }
 }

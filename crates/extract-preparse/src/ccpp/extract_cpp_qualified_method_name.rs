@@ -8,8 +8,9 @@ use super::js_trimmed::js_trimmed;
 use super::recover_cpp_macro_defined_name::recover_cpp_macro_defined_name;
 use super::recover_single_arg_macro_defined_name::recover_single_arg_macro_defined_name;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(super) fn extract_cpp_qualified_method_name(node: Node, source: &str) -> Option<String> {
+pub(super) fn extract_cpp_qualified_method_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if let Some(name) = recover_single_arg_macro_defined_name(node, source)
         .or_else(|| recover_cpp_macro_defined_name(node, source))
     {
@@ -19,7 +20,7 @@ pub(super) fn extract_cpp_qualified_method_name(node: Node, source: &str) -> Opt
     if let Some(name) = cpp_qualified_id_name(qid) {
         return Some(cpp_defined_name(name, source));
     }
-    js_trimmed(&source[qid.byte_range()])
+    js_trimmed(source.node_text(qid))
         .split("::")
         .filter(|part| !part.is_empty())
         .last()

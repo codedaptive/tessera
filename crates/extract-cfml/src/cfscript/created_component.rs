@@ -2,16 +2,17 @@
 
 use super::{is_component_path, literal_string};
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// The component `createObject("component", "a.b.Batch")` makes, as written; also the one-argument
 /// `createObject("a.b.Batch")` (Lucee, ACF) and the named `createObject(type="component", component="a.b.Batch")`.
 /// `None` for any other call, another type of object (`createObject("java", …)`), and a name built at runtime.
-pub(crate) fn created_component(call: Node, source: &str) -> Option<String> {
+pub(crate) fn created_component(call: Node, source: &WalkSource<'_>) -> Option<String> {
     if call.kind() != "call_expression" {
         return None;
     }
     let function = call.child_by_field_name("function").filter(|f| f.kind() == "identifier")?;
-    if !source[function.byte_range()].eq_ignore_ascii_case("createobject") {
+    if !source.node_text(function).eq_ignore_ascii_case("createobject") {
         return None;
     }
     let args: Vec<Node> = call.child_by_field_name("arguments").map_or_else(Vec::new, |a| {
@@ -32,12 +33,12 @@ pub(crate) fn created_component(call: Node, source: &str) -> Option<String> {
 }
 
 /// `type=` and `component=` among named arguments; a later one of the same key wins.
-fn named_arguments(args: &[Node], source: &str) -> (Option<Option<String>>, Option<String>) {
+fn named_arguments(args: &[Node], source: &WalkSource<'_>) -> (Option<Option<String>>, Option<String>) {
     let (mut kind, mut name) = (None, None);
     for arg in args {
         let key = arg.child_by_field_name("left").unwrap_or(*arg);
         let value = literal_string(arg.child_by_field_name("right"), source);
-        match source[key.byte_range()].to_lowercase().as_str() {
+        match source.node_text(key).to_lowercase().as_str() {
             "type" => kind = Some(value),
             "component" => name = value,
             _ => {}

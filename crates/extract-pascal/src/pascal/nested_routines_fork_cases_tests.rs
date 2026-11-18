@@ -28,7 +28,6 @@ case!(fork_cases_remaining_class_and_outer_locals, "host_258");
 case!(fork_cases_remaining_broken_script_library, "broken_lib");
 // pascal-nested-routines.test.ts:291
 #[test]
-#[ignore = "S-115 pending: needs the fork's UTF-16 error recovery"]
 fn fork_cases_remaining_broken_script() {
     compare(include_str!("../../fixtures/fork_cases/nested_routines/broken_script.pas"),
         include_str!("../../fixtures/fork_cases/nested_routines/broken_script.pas.fork.rows"));

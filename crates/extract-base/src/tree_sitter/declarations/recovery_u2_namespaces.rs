@@ -10,18 +10,19 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Test-only C# package hook, as the pinned csharp.ts:89-94 names a namespace: its `name` field, else the first
 /// qualified name or identifier child. The pinned block-namespace branch runs only when this hook names one.
 struct CsharpPackage;
 impl LanguageHooks for CsharpPackage {
-    fn extract_package(&self, node: Node, source: &str) -> Option<String> {
+    fn extract_package(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         let mut cursor = node.walk();
         let name = node.child_by_field_name("name").or_else(|| {
             node.named_children(&mut cursor)
                 .find(|c| matches!(c.kind(), "qualified_name" | "identifier"))
         })?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

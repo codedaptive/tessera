@@ -7,6 +7,6 @@ use ::tree_sitter::Node;
 
 pub(crate) fn handle_behaviour(node: Node, ctx: &mut ExtractorContext) {
     if let Some(name) = node.child_by_field_name("name") {
-        ctx.add_ref(atom_text(name, ctx.source), EdgeKind::Implements, node);
+        ctx.add_ref(atom_text(name, &ctx.walk_source()), EdgeKind::Implements, node);
     }
 }

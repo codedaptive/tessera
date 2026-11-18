@@ -10,6 +10,7 @@ use crate::tree_sitter::LanguageHooks;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Names every call-shaped node by its source text; finds a Kotlin body by its `function_body` child.
 struct CallSeen;
@@ -19,9 +20,9 @@ impl LanguageHooks for CallSeen {
             .filter_map(|i| node.named_child(i))
             .find(|n| n.kind() == "function_body")
     }
-    fn bare_call(&self, node: Node, source: &str) -> Option<String> {
+    fn bare_call(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         matches!(node.kind(), "call_expression" | "call" | "member_call_expression")
-            .then(|| source[node.byte_range()].to_string())
+            .then(|| source.node_text(node).to_string())
     }
 }
 

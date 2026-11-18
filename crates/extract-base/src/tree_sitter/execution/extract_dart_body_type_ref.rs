@@ -11,15 +11,15 @@ impl ExtractorContext<'_> {
     pub(crate) fn extract_dart_body_type_ref(&mut self, node: Node) {
         let type_node = match node.kind() {
             "type_identifier" => Some(node),
-            "relational_operator" => dart_misparsed_generic_call(node, self.source).map(|(_, type_name)| type_name),
+            "relational_operator" => dart_misparsed_generic_call(node, &self.walk_source()).map(|(_, type_name)| type_name),
             _ => None,
         };
-        let Some(type_node) = type_node.filter(|t| is_dart_type_name(*t, self.source)) else {
+        let Some(type_node) = type_node.filter(|t| is_dart_type_name(*t, &self.walk_source())) else {
             return;
         };
         if self.node_stack.last().is_some_and(|id| !id.is_empty()) {
             self.add_ref(
-                self.source[type_node.byte_range()].to_string(),
+                self.walk_source().node_text(type_node).to_string(),
                 EdgeKind::References,
                 type_node,
             );

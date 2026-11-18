@@ -3,6 +3,7 @@
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 use super::kotlin_visibility::kotlin_visibility;
 use ::shared::Visibility;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn zut_modifiers_text_decides_visibility_public_first() {
@@ -13,7 +14,7 @@ fn zut_modifiers_text_decides_visibility_public_first() {
     let expected = [Visibility::Private, Visibility::Internal, Visibility::Public, Visibility::Public, Visibility::Private];
     assert_eq!(declarations.len(), expected.len());
     for (node, want) in declarations.into_iter().zip(expected) {
-        assert_eq!(kotlin_visibility(node, source), want, "{}", &source[node.byte_range()]);
+        assert_eq!(kotlin_visibility(node, &WalkSource::utf8(source)), want, "{}", &source[node.byte_range()]);
     }
 }
 
@@ -22,5 +23,5 @@ fn zut_protected_member_reads_protected() {
     let source = "open class K {\n    protected fun f() {}\n}\n";
     let tree = parse_kotlin(source);
     let function = nodes_of_kind(tree.root_node(), "function_declaration")[0];
-    assert_eq!(kotlin_visibility(function, source), Visibility::Protected);
+    assert_eq!(kotlin_visibility(function, &WalkSource::utf8(source)), Visibility::Protected);
 }

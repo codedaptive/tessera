@@ -2,9 +2,10 @@
 
 use super::cfscript_import;
 use super::test_support::with_first;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn module(source: &str, kind: &str) -> Option<(String, String)> {
-    with_first(source, kind, |n, s| cfscript_import(n, s).map(|i| (i.module_name, i.signature)))
+    with_first(source, kind, |n, s| cfscript_import(n, &WalkSource::utf8(s)).map(|i| (i.module_name, i.signature)))
 }
 
 #[test]

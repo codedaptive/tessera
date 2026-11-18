@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/luau.ts: isExported examines the node's leading bytes.
 use super::luau_is_exported::luau_is_exported;
 use super::parse_luau_tests::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn exported(source: &str) -> bool {
     let tree = parse(source);
-    luau_is_exported(first_of_kind(tree.root_node(), "type_definition"), source)
+    luau_is_exported(first_of_kind(tree.root_node(), "type_definition"), &WalkSource::utf8(source))
 }
 
 #[test]

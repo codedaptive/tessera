@@ -31,8 +31,8 @@ static SQL_INCLUDE: LazyLock<Option<Regex>> =
 /// transaction); both from `from`, a data name read through `deref_same_file_value`, and a name that does not
 /// deref skipped. An SQL INCLUDE as an import node in the current scope and an `imports` reference from `from`.
 pub(crate) fn handle_exec(node: Node, ctx: &mut ExtractorContext, from: &str) {
-    let source = ctx.source;
-    let text = &source[node.byte_range()];
+    let source = ctx.walk_source();
+    let text = source.node_text(node);
     let view = js_view_of(text);
     if let Some(program) = target(&CICS_PROGRAM, &view, ctx) {
         cobol_ref(ctx, from, &program, EdgeKind::Calls, node);

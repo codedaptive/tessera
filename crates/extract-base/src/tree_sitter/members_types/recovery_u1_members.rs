@@ -10,6 +10,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Java's `final` modifier marks a field constant, as the pin's `isConst` hook does for Java and C#.
 struct FinalIsConst;
@@ -123,7 +124,7 @@ fn recovery_u1_php_property_element_is_a_field_named_by_its_dollar_signature() {
 struct EmptyPropertyName;
 
 impl LanguageHooks for EmptyPropertyName {
-    fn property_name(&self, _node: Node, _source: &str) -> Option<String> {
+    fn property_name(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some(String::new())
     }
 }
@@ -132,7 +133,7 @@ impl LanguageHooks for EmptyPropertyName {
 struct AliasPropertyName;
 
 impl LanguageHooks for AliasPropertyName {
-    fn property_name(&self, _node: Node, _source: &str) -> Option<String> {
+    fn property_name(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("alias".to_string())
     }
 }

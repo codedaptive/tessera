@@ -4,6 +4,7 @@ use super::function_call_name::function_call_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn calls<'t>(node: Node<'t>, kind: &str, found: &mut Vec<Node<'t>>) {
     if node.kind() == kind {
@@ -24,7 +25,7 @@ fn names(grammar: &str, language: Language, kind: &str, source: &str) -> Vec<(St
         named = found
             .into_iter()
             .map(|call| {
-                let (name, at) = function_call_name(call, source, language);
+                let (name, at) = function_call_name(call, &WalkSource::utf8(source), language);
                 (name, at.id() == call.id())
             })
             .collect();

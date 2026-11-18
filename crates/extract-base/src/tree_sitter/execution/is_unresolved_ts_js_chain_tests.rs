@@ -4,6 +4,7 @@
 use super::is_unresolved_ts_js_chain;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const SOURCE: &str = "a.b.c.run(); window.App.init(); this.a.b.run(); a[0].c.run(); f().b.run(); x.run();";
 
@@ -18,7 +19,7 @@ fn unresolved(kind: &str, text: &str) -> bool {
     let mut answer = None;
     with_syntax("typescript", SOURCE, |root| {
         let node = find_text(root, kind, text).expect("the fixture writes the receiver");
-        answer = Some(is_unresolved_ts_js_chain(node, SOURCE));
+        answer = Some(is_unresolved_ts_js_chain(node, &WalkSource::utf8(SOURCE)));
     });
     answer.expect("the fixture parsed")
 }

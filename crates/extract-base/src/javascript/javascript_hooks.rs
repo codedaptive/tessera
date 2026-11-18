@@ -6,14 +6,15 @@ use crate::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
 use crate::typescript::{classify_ts_class_member, extract_tsjs_import, resolve_field_body};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 impl LanguageHooks for JavaScriptExtractor {
     /// A `field_definition` names its key in the `property` field, where TypeScript's uses `name`.
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "field_definition" {
             return None;
         }
-        node.child_by_field_name("property").map(|property| source[property.byte_range()].to_string())
+        node.child_by_field_name("property").map(|property| source.node_text(property).to_string())
     }
     fn classify_method(&self, node: Node) -> Option<NodeKind> {
         Some(classify_ts_class_member(node))
@@ -24,7 +25,7 @@ impl LanguageHooks for JavaScriptExtractor {
     fn extract_import(
         &self,
         node: Node,
-        statement_source: &str,
+        statement_source: &WalkSource<'_>,
         _ctx: &mut ExtractorContext,
     ) -> ImportHookOutcome {
         extract_tsjs_import(node, statement_source)

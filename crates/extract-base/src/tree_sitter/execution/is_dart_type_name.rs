@@ -2,12 +2,13 @@
 
 use super::super::members_types::is_builtin_type;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Dart writes types in UpperCamelCase (`_Private`, `$Generated` too), so a lowercase name is a built-in or error
 /// recovery's guess. The import prefix of `p.Foo` names a library, and the class of a `new` / `const` constructor
 /// call is linked by the call.
-pub(crate) fn is_dart_type_name(node: Node, source: &str) -> bool {
-    let text = &source[node.byte_range()];
+pub(crate) fn is_dart_type_name(node: Node, source: &WalkSource<'_>) -> bool {
+    let text = source.node_text(node);
     if !text
         .trim_start_matches(['_', '$'])
         .starts_with(|c: char| c.is_ascii_uppercase())

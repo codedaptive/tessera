@@ -3,12 +3,13 @@
 use crate::is_js_whitespace;
 use ::tree_sitter::Node;
 use std::collections::VecDeque;
+use crate::tree_sitter::WalkSource;
 
 /// The module a `require(...)` call loads; None when `call` is not a call of the bare global `require`. A string
 /// argument gives its contents (`require("net.http")`, `require "x"`, `require [[x]]`); a Roblox instance path gives
 /// its trailing field (`require(script.Parent.Signal)` is `Signal`).
-pub(crate) fn lua_require_module(call: Node, source: &str) -> Option<String> {
-    let text = |n: Node| &source[n.byte_range()];
+pub(crate) fn lua_require_module(call: Node, source: &WalkSource<'_>) -> Option<String> {
+    let text = |n: Node| source.node_text(n);
     let name = call.child_by_field_name("name").filter(|n| n.kind() == "identifier")?;
     if text(name) != "require" {
         return None;

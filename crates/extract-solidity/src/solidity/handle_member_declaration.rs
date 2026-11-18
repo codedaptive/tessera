@@ -14,8 +14,8 @@ pub(crate) fn handle_member_declaration(node: Node, ctx: &mut ExtractorContext) 
     let Some(name) = node.child_by_field_name("name") else {
         return;
     };
-    let source = ctx.source;
-    let units: Vec<u16> = js_trimmed(&source[node.byte_range()])
+    let source = ctx.walk_source();
+    let units: Vec<u16> = js_trimmed(source.node_text(node))
         .encode_utf16()
         .take(SIGNATURE_UNITS)
         .collect();
@@ -23,5 +23,5 @@ pub(crate) fn handle_member_declaration(node: Node, ctx: &mut ExtractorContext) 
         signature: Some(String::from_utf16_lossy(&units)),
         ..NodeExtra::default()
     };
-    ctx.create_node(NodeKind::Field, &source[name.byte_range()], node, extra);
+    ctx.create_node(NodeKind::Field, source.node_text(name), node, extra);
 }

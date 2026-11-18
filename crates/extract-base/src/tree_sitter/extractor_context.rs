@@ -1,6 +1,6 @@
 //! Per-extraction state shared with language hooks. No source/path memo outlives this extraction.
 
-use super::{CppBraceState, HookCaptureFrame, LanguageExtractor};
+use super::{CppBraceState, HookCaptureFrame, LanguageExtractor, PositionLayer};
 use crate::ExtractCancel;
 use ::kernel::ids::NodeIdAllocator;
 use ::shared::ExtractionResult;
@@ -10,6 +10,9 @@ pub struct ExtractorContext<'a> {
     pub file_path: &'a str,
     pub source: &'a str,
     pub source_as_written: &'a str,
+    /// Reads the walker tree's node positions as UTF-8 bytes of `source`; a reference, so a `WalkSource` built
+    /// from it never borrows the context.
+    pub layer: &'a PositionLayer,
     pub extractor: &'a dyn LanguageExtractor,
     pub result: ExtractionResult,
     pub node_stack: Vec<String>,
@@ -24,7 +27,7 @@ pub struct ExtractorContext<'a> {
     pub namespace_prefix: Vec<String>,
     /// Owner ID to the qualified name that replaces the scope before it: a written scope or an object path.
     pub object_path_owners: HashMap<String, String>,
-    /// Rust struct, union, enum or class declaration start byte to its extracted ID, for AST-scope impl lookup.
+    /// Rust struct, union, enum or class declaration start byte (a UTF-8 byte of `source`, through the layer) to its extracted ID, for AST-scope impl lookup.
     pub rust_type_ids: HashMap<usize, String>,
     /// The re-export as-written verdict, asked at most once per file and only for a changed source.
     pub re_exports_as_written: Option<bool>,

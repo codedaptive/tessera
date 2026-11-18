@@ -1,8 +1,9 @@
 use super::emit_ref_from_variable_expr;
 use super::test_support::*;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn names_of_first(source: &str) -> Vec<String> {
-    with_first(source, "variable_expr", |var_expr| emit_ref_from_variable_expr(var_expr, source))
+    with_first(source, "variable_expr", |var_expr| emit_ref_from_variable_expr(var_expr, &WalkSource::utf8(source)))
 }
 
 // fork __tests__/extraction.test.ts:13483

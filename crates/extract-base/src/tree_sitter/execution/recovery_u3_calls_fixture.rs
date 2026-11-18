@@ -9,6 +9,7 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 fn owner_ids<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<&'a str> {
     let ids: Vec<&str> = result
@@ -41,7 +42,7 @@ pub fn located_in<'a>(result: &'a ExtractionResult, owner: &str, kind: EdgeKind)
 /// declarators to the function_declarator, then its own `declarator` (extractName 128-151).
 struct CFamilyName;
 impl LanguageHooks for CFamilyName {
-    fn resolve_name(&self, node: Node, source: &str) -> Option<String> {
+    fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         if node.kind() != "function_definition" {
             return None;
         }
@@ -50,7 +51,7 @@ impl LanguageHooks for CFamilyName {
             declarator = declarator.child_by_field_name("declarator").or_else(|| declarator.named_child(0))?;
         }
         let name = declarator.child_by_field_name("declarator")?;
-        Some(source[name.byte_range()].to_string())
+        Some(source.node_text(name).to_string())
     }
 }
 

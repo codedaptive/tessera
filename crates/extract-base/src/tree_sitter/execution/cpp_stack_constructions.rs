@@ -1,6 +1,7 @@
 //! C++ stack construction, `Calculator calc(0)` / `Widget w{1, 2}` (f2b04c92 tree-sitter.ts:6644-6735, #1035, #1839).
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 /// Whether the declaration instantiates its type, and one constructor arity per constructed object. The `type` must
 /// be a class-like named type (`type_identifier`, `template_type`, `qualified_identifier`); primitives, `auto` and
@@ -8,7 +9,7 @@ use ::tree_sitter::Node;
 /// construction (arity 0); `(args)` or `{args}` carry constructor arguments; an object array's braces hold elements,
 /// each with its own arity, with the unbraced rest of its bound default-constructed. Pointer, reference and function
 /// declarators construct nothing (`T c();` is the most vexing parse).
-pub(crate) fn cpp_stack_constructions(node: Node, source: &str) -> (bool, Vec<usize>) {
+pub(crate) fn cpp_stack_constructions(node: Node, source: &WalkSource<'_>) -> (bool, Vec<usize>) {
     let class_type = node.child_by_field_name("type").is_some_and(|t| {
         matches!(
             t.kind(),
@@ -23,7 +24,7 @@ pub(crate) fn cpp_stack_constructions(node: Node, source: &str) -> (bool, Vec<us
     let mut cursor = node.walk();
     for child in node.named_children(&mut cursor) {
         match child.kind() {
-            "storage_class_specifier" if &source[child.byte_range()] == "extern" => {
+            "storage_class_specifier" if source.node_text(child) == "extern" => {
                 return (false, Vec::new())
             }
             "identifier" => arities.push(0),
@@ -61,13 +62,13 @@ fn object_array(node: Node) -> bool {
 }
 
 /// Each bracket's bound, first bracket first; None for a bound that is no decimal literal.
-fn dimensions(declarator: Node, source: &str) -> Vec<Option<usize>> {
+fn dimensions(declarator: Node, source: &WalkSource<'_>) -> Vec<Option<usize>> {
     let mut dimensions = Vec::new();
     let mut array = Some(declarator);
     while let Some(a) = array.filter(|a| a.kind() == "array_declarator") {
         let size = a
             .child_by_field_name("size")
-            .map_or("", |s| &source[s.byte_range()]);
+            .map_or("", |s| source.node_text(s));
         let bound = (!size.is_empty() && size.bytes().all(|b| b.is_ascii_digit()))
             .then(|| size.parse::<u64>().ok())
             .flatten()

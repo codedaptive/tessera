@@ -1,10 +1,11 @@
 //! Pinia setup stores require a bare defineStore call and a block-bodied function argument.
 
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
-pub(crate) fn find_pinia_setup_fn<'t>(call: Node<'t>, source: &str) -> Option<Node<'t>> {
+pub(crate) fn find_pinia_setup_fn<'t>(call: Node<'t>, source: &WalkSource<'_>) -> Option<Node<'t>> {
     let callee = call.child_by_field_name("function")?;
-    if callee.kind() != "identifier" || &source[callee.byte_range()] != "defineStore" {
+    if callee.kind() != "identifier" || source.node_text(callee) != "defineStore" {
         return None;
     }
     let args = call.child_by_field_name("arguments")?;

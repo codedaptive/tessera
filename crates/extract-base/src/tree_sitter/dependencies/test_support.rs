@@ -3,6 +3,7 @@
 use super::super::{LanguageExtractor, LanguageHooks, WalkerOptions};
 use ::shared::Language;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 pub fn with_tree<T>(language: &str, source: &str, f: impl FnOnce(Node) -> T) -> T {
     let mut parser = ::tree_sitter::Parser::new();
@@ -37,7 +38,7 @@ pub fn normalized(language: Language, source: &str, kind: &str) -> Vec<String> {
         super::normalize_fn_value(
             find(root, kind),
             &super::function_ref_spec(language).unwrap(),
-            source,
+            &WalkSource::utf8(source),
             0,
         )
         .into_iter()

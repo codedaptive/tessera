@@ -51,10 +51,10 @@ impl ExtractorContext<'_> {
             .filter(|p| p.kind() == "relational_expression")
             .and_then(|_| receiver.prev_named_sibling())
             .filter(|b| b.kind() == "relational_operator");
-        if before.is_some_and(|b| dart_misparsed_generic_call(b, self.source).is_some()) {
+        if before.is_some_and(|b| dart_misparsed_generic_call(b, &self.walk_source()).is_some()) {
             return None;
         }
-        Some((self.source[receiver.byte_range()].to_string(), receiver))
+        Some((self.walk_source().node_text(receiver).to_string(), receiver))
     }
 
     /// A Rust variant or associated const read (`Mode::A`), matched (`Mode::D { .. } =>`) or written `Self::A` in an
@@ -85,7 +85,7 @@ impl ExtractorContext<'_> {
         let callee = parent.kind() == "call_expression"
             && parent
                 .child_by_field_name("function")
-                .is_some_and(|f| f.start_byte() == node.start_byte());
+                .is_some_and(|f| self.layer.start_byte(f) == self.layer.start_byte(node));
         if not_member || callee {
             return None;
         }
@@ -97,14 +97,14 @@ impl ExtractorContext<'_> {
                 _ => Some(p),
             })?
             .filter(|r| r.kind() == "identifier")?;
-        if !self.source[member.byte_range()].starts_with(|c: char| c.is_ascii_uppercase()) {
+        if !self.walk_source().node_text(member).starts_with(|c: char| c.is_ascii_uppercase()) {
             return None;
         }
-        let text = match &self.source[receiver.byte_range()] {
+        let text = match self.walk_source().node_text(receiver) {
             "Self" => self
                 .extractor
                 .hooks()
-                .receiver_type(node, self.source)
+                .receiver_type(node, &self.walk_source())
                 .unwrap_or_default(),
             written => written.to_string(),
         };
@@ -139,7 +139,7 @@ impl ExtractorContext<'_> {
                 .child_by_field_name("function")
                 .or_else(|| parent.child_by_field_name("method"))
                 .or_else(|| parent.named_child(0));
-            if callee.is_some_and(|c| c.start_byte() == node.start_byte()) {
+            if callee.is_some_and(|c| self.layer.start_byte(c) == self.layer.start_byte(node)) {
                 return None;
             }
         }
@@ -149,7 +149,7 @@ impl ExtractorContext<'_> {
             .or_else(|| node.child_by_field_name("scope"))
             .or_else(|| node.named_child(0))?;
         let receiver = match language {
-            Language::Swift => peel_swift_call_wrappers(raw, self.source),
+            Language::Swift => peel_swift_call_wrappers(raw, &self.walk_source()),
             _ => raw,
         };
         matches!(
@@ -160,7 +160,7 @@ impl ExtractorContext<'_> {
                 | "name"
                 | "scoped_type_identifier"
         )
-        .then(|| (self.source[receiver.byte_range()].to_string(), receiver))
+        .then(|| (self.walk_source().node_text(receiver).to_string(), receiver))
     }
 }
 

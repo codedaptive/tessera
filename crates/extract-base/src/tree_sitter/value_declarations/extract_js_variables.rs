@@ -12,7 +12,7 @@ impl ExtractorContext<'_> {
         let exported = self
             .extractor
             .metadata()
-            .is_exported(node, self.source)
+            .is_exported(node, &self.walk_source())
             .unwrap_or(false);
         for child in node
             .named_children(&mut node.walk())
@@ -40,16 +40,16 @@ impl ExtractorContext<'_> {
                 self.extract_callable(function, NodeKind::Function, None);
                 continue;
             }
-            let name = &self.source[name.byte_range()];
+            let name = self.walk_source().node_text(name);
             let extra = NodeExtra {
                 docstring: docstring_for(node, self),
-                signature: value.map(|n| initializer_signature(&self.source[n.byte_range()])),
+                signature: value.map(|n| initializer_signature(self.walk_source().node_text(n))),
                 is_exported: Some(exported),
                 ..Default::default()
             };
             if name.starts_with(|c: char| c.is_ascii_uppercase()) {
                 if let Some(value) = value {
-                    if let Some(inner) = super::super::react_component_hoc(value, self.source) {
+                    if let Some(inner) = super::super::react_component_hoc(value, &self.walk_source()) {
                         self.extract_react_component_node(name, child, inner, extra);
                         if inner.is_none() { walked.insert(value.id()); }
                         continue;
@@ -57,7 +57,7 @@ impl ExtractorContext<'_> {
                 }
             }
             let index = self.create_node(
-                if self.extractor.metadata().is_const_in(node, self.source) {
+                if self.extractor.metadata().is_const_in(node, &self.walk_source()) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable

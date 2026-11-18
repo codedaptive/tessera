@@ -12,7 +12,7 @@ impl ExtractorContext<'_> {
         let declared = decl.named_children(&mut cursor).find(|c| matches!(c.kind(), "type" | "typeref"));
         let type_name = self.pascal_local_type_name(declared);
         for id in decl.named_children(&mut cursor).filter(|c| c.kind() == "identifier") {
-            names.insert(self.source[id.byte_range()].to_lowercase(), type_name.clone());
+            names.insert(self.walk_source().node_text(id).to_lowercase(), type_name.clone());
         }
     }
 }

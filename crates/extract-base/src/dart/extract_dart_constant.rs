@@ -14,11 +14,11 @@ pub(super) fn extract_dart_constant(node: Node, ctx: &mut ExtractorContext) {
     };
     let signature = name
         .next_named_sibling()
-        .map(|value| &ctx.source[value.byte_range()])
+        .map(|value| ctx.walk_source().node_text(value))
         .filter(|value| !value.is_empty())
         .map(initializer_signature);
     let extra = NodeExtra { signature, ..NodeExtra::default() };
-    let name = ctx.source[name.byte_range()].to_string();
+    let name = ctx.walk_source().node_text(name).to_string();
     let Some(index) = ctx.create_node(NodeKind::Constant, &name, node, extra) else {
         return;
     };

@@ -13,7 +13,7 @@ impl ExtractorContext<'_> {
         let method = children
             .iter()
             .find(|c| c.kind() == "identifier")
-            .map_or("", |m| &self.source[m.byte_range()]);
+            .map_or("", |m| self.walk_source().node_text(*m));
         if !matches!(method, "require" | "require_relative") {
             return;
         }
@@ -30,7 +30,7 @@ impl ExtractorContext<'_> {
                     .into_iter()
                     .find(|c| c.kind() == "string_content")
             });
-        let required = content.map_or("", |c| self.source[c.byte_range()].trim());
+        let required = content.map_or("", |c| self.walk_source().node_text(c).trim());
         if required.is_empty() {
             return;
         }

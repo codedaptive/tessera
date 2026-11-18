@@ -70,8 +70,8 @@ impl ExtractorContext<'_> {
                     .get(&(&reference.from_node_id, &reference.reference_name))
                     .is_some_and(|count| *count > 1)
             {
-                root.descendant_for_byte_range(candidate.container.start, candidate.container.end)
-                    .and_then(|node| go_ref_scope(node, &reference.reference_name, self.source))
+                self.layer.descendant_for_byte_range(root, candidate.container.start..candidate.container.end)
+                    .and_then(|node| go_ref_scope(node, &reference.reference_name, &self.walk_source()))
             } else {
                 None
             };

@@ -9,7 +9,7 @@ impl ExtractorContext<'_> {
         match node.kind() {
             "primitive_type" => return,
             "name" | "qualified_name" => {
-                let name = self.source[node.byte_range()]
+                let name = self.walk_source().node_text(node)
                     .rsplit('\\')
                     .next()
                     .unwrap_or("");

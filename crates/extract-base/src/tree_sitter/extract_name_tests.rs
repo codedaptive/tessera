@@ -1,9 +1,10 @@
 use super::{test_support::*, LanguageHooks};
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 struct Rename;
 impl LanguageHooks for Rename {
-    fn resolve_name(&self, _node: Node, _source: &str) -> Option<String> {
+    fn resolve_name(&self, _node: Node, _source: &WalkSource<'_>) -> Option<String> {
         Some("renamed".into())
     }
     fn recover_mangled_name(&self, name: String) -> String {

@@ -13,7 +13,7 @@ use ::tree_sitter::Node;
 /// `constant` of its own lines in the open item and opens nothing. FILLER and unnamed entries are skipped after
 /// closing. COPY and EXEC entries are handled in place; every scope opened here is closed on return.
 pub(crate) fn walk_data_entries(entries: &[Node], ctx: &mut ExtractorContext) {
-    let source = ctx.source;
+    let source = ctx.walk_source();
     let items = read_data_items(entries, source);
     let mut open: Vec<i64> = Vec::new();
     for (i, &entry) in entries.iter().enumerate() {
@@ -36,12 +36,12 @@ pub(crate) fn walk_data_entries(entries: &[Node], ctx: &mut ExtractorContext) {
             continue;
         };
         let (kind, end) = match (is_condition, open.is_empty()) {
-            (true, _) => (NodeKind::Constant, end_line_of(item.node)),
-            (false, true) => (NodeKind::Variable, group_end(item, &items[i + 1..])),
-            (false, false) => (NodeKind::Field, group_end(item, &items[i + 1..])),
+            (true, _) => (NodeKind::Constant, end_line_of(item.node, &source)),
+            (false, true) => (NodeKind::Variable, group_end(item, &items[i + 1..], &source)),
+            (false, false) => (NodeKind::Field, group_end(item, &items[i + 1..], &source)),
         };
         let extra = NodeExtra {
-            signature: Some(collapse(&source[item.node.byte_range()])),
+            signature: Some(collapse(source.node_text(item.node))),
             ..NodeExtra::default()
         };
         let Some(index) = ctx.create_node(kind, name, item.node, extra) else {

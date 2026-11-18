@@ -1,11 +1,12 @@
 use super::test_support::with_tree;
 use super::vbnet_member_read;
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
 /// Every read the method body `body` makes, as (name, line, column), walking each node with its tree parent.
 fn reads(body: &str) -> Vec<(String, usize, usize)> {
     fn walk(node: Node, source: &str, out: &mut Vec<(String, usize, usize)>) {
-        if let Some((name, at)) = vbnet_member_read(node, node.parent(), source) {
+        if let Some((name, at)) = vbnet_member_read(node, node.parent(), &WalkSource::utf8(source)) {
             out.push((name, at.start_position().row + 1, at.start_position().column));
         }
         let mut cursor = node.walk();
@@ -56,6 +57,6 @@ fn zut_a_root_read_takes_its_tree_parent() {
     let source = "Class C\n    Sub M()\n        x.Reset()\n    End Sub\nEnd Class\n";
     with_tree(source, |root| {
         let access = super::test_support::first_of_kind(root, "member_access_expression");
-        assert!(vbnet_member_read(access, None, source).is_none());
+        assert!(vbnet_member_read(access, None, &WalkSource::utf8(source)).is_none());
     });
 }

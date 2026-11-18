@@ -2,10 +2,11 @@
 use super::extract_dart_import::extract_dart_import;
 use super::parse_dart::{first_of_kind, parse};
 use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::WalkSource;
 
 fn outcome(source: &str, kind: &str) -> Option<(String, String)> {
     let tree = parse(source);
-    match extract_dart_import(first_of_kind(tree.root_node(), kind), source) {
+    match extract_dart_import(first_of_kind(tree.root_node(), kind), &WalkSource::utf8(source)) {
         ImportHookOutcome::Handled(info) => {
             assert!(!info.handled_refs);
             Some((info.module_name, info.signature))

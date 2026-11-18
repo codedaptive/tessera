@@ -1,9 +1,10 @@
 use super::curried_params_and_body;
 use super::test_support::with_first;
+use ::extract_base::tree_sitter::WalkSource;
 
 fn params_and_body_kind(source: &str) -> (Vec<String>, Option<&'static str>) {
     with_first(source, "function_expression", |node| {
-        let (params, body) = curried_params_and_body(node, source);
+        let (params, body) = curried_params_and_body(node, &WalkSource::utf8(source));
         (params, body.map(|b| b.kind()))
     })
 }

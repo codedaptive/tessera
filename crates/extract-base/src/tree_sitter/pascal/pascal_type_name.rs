@@ -19,6 +19,6 @@ impl ExtractorContext<'_> {
             _ => Some(named),
         }
         .filter(|id| id.kind() == "identifier")?;
-        Some(self.source[id.byte_range()].to_string())
+        Some(self.walk_source().node_text(id).to_string())
     }
 }

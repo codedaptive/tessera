@@ -19,7 +19,7 @@ pub(crate) fn handle_declared_block(node: Node, header: &BlockHeader, body: Opti
         return false;
     };
     let block_type = header.block_type.as_str();
-    let alias = body.filter(|_| block_type == "provider").and_then(|b| read_string_attr(b, "alias", ctx.source));
+    let alias = body.filter(|_| block_type == "provider").and_then(|b| read_string_attr(b, "alias", &ctx.walk_source()));
     if let Some(alias) = alias.filter(|a| !a.is_empty()) {
         let provider = &header.labels[0];
         decl.name = format!("{provider}.{alias}");

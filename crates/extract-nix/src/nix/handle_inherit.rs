@@ -11,7 +11,7 @@ pub(crate) fn handle_inherit(node: Node, ctx: &mut ExtractorContext) {
     if let Some(attrs) = inherited_attrs(node) {
         let mut cursor = attrs.walk();
         for child in attrs.named_children(&mut cursor) {
-            let name = js_trimmed(&ctx.source[child.byte_range()]);
+            let name = js_trimmed(ctx.walk_source().node_text(child));
             if !name.is_empty() {
                 let extra = NodeExtra {
                     is_exported: Some(is_returned_attrset_member(child)),

@@ -2,14 +2,15 @@
 //! names its final segment (fork solidity.ts:27-42).
 
 use ::tree_sitter::Node;
+use ::extract_base::tree_sitter::WalkSource;
 
-pub(crate) fn inheritance_ancestors(node: Node, source: &str) -> Vec<String> {
+pub(crate) fn inheritance_ancestors(node: Node, source: &WalkSource<'_>) -> Vec<String> {
     let mut cursor = node.walk();
     node.named_children(&mut cursor)
         .filter(|child| child.kind() == "inheritance_specifier")
         .filter_map(|child| child.child_by_field_name("ancestor"))
         .filter_map(last_identifier)
-        .map(|identifier| source[identifier.byte_range()].to_string())
+        .map(|identifier| source.node_text(identifier).to_string())
         .collect()
 }
 

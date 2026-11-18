@@ -54,7 +54,7 @@ case!(fork_cases_remaining_nested_shadow_local, "line_314_local");
 // pascal-reference-boundaries.test.ts:310
 case!(fork_cases_remaining_nested_shadow_field, "line_314_field");
 // pascal-reference-boundaries.test.ts:333
-case!(#[ignore = "S-115 pending: needs the fork's UTF-16 error recovery"] fork_cases_remaining_unrelated_parameters, "line_334");
+case!(fork_cases_remaining_unrelated_parameters, "line_334");
 // pascal-reference-boundaries.test.ts:355
 case!(fork_cases_remaining_field_hides_method, "line_356");
 // pascal-reference-boundaries.test.ts:374
@@ -100,6 +100,6 @@ case!(fork_cases_remaining_with_body_chain, "line_877");
 // pascal-reference-boundaries.test.ts:905
 case!(fork_cases_remaining_implicit_pointer_chain, "line_906");
 // pascal-reference-boundaries.test.ts:929
-case!(#[ignore = "S-115 pending: needs the fork's UTF-16 error recovery"] fork_cases_remaining_error_tree_nested_locals, "line_932");
+case!(fork_cases_remaining_error_tree_nested_locals, "line_932");
 // pascal-reference-boundaries.test.ts:982
 case!(fork_cases_remaining_forward_nested_routine, "line_983");

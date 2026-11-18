@@ -4,6 +4,7 @@
 use super::supertype_name;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
+use crate::tree_sitter::WalkSource;
 
 const JAVA: &str = "class A extends a.Base<Integer> implements Store<String>, I {} class B extends x.Plain {}";
 const TS: &str = "class C implements ns.Other<number>, J {}";
@@ -19,7 +20,7 @@ fn name_of(grammar: &str, source: &str, kind: &str, text: &str) -> String {
     let mut answer = None;
     with_syntax(grammar, source, |root| {
         let node = find_text(root, kind, text, source).expect("the fixture writes the supertype");
-        answer = Some(supertype_name(node, source));
+        answer = Some(supertype_name(node, &WalkSource::utf8(source)));
     });
     answer.expect("the fixture parsed")
 }

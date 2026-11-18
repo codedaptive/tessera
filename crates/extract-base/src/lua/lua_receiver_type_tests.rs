@@ -1,10 +1,11 @@
 // Fork 4fdda779 languages/lua.ts: getReceiverType.
 use super::lua_receiver_type::lua_receiver_type;
 use super::parse_lua_tests::{first_of_kind, parse};
+use crate::tree_sitter::WalkSource;
 
 fn receiver_of(source: &str) -> Option<String> {
     let tree = parse(source);
-    lua_receiver_type(first_of_kind(tree.root_node(), "function_declaration"), source)
+    lua_receiver_type(first_of_kind(tree.root_node(), "function_declaration"), &WalkSource::utf8(source))
 }
 
 #[test]

@@ -2,6 +2,7 @@
 
 use super::CExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
+use ::extract_base::tree_sitter::WalkSource;
 
 #[test]
 fn c_const_and_return_type_hooks_read_the_parsed_declaration() {
@@ -10,9 +11,9 @@ fn c_const_and_return_type_hooks_read_the_parsed_declaration() {
     parser.set_language(&::kernel::langs::grammar_for("c").unwrap()).unwrap();
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
-    assert!(CExtractor.is_const_in(root.named_child(0).unwrap(), source));
-    assert!(!CExtractor.is_const_in(root.named_child(1).unwrap(), source));
-    assert_eq!(CExtractor.return_type(root.named_child(2).unwrap(), source).as_deref(), Some("Widget"));
-    assert_eq!(CExtractor.return_type(root.named_child(3).unwrap(), source), None);
-    assert_eq!(CExtractor.return_type(root, source), None);
+    assert!(CExtractor.is_const_in(root.named_child(0).unwrap(), &WalkSource::utf8(source)));
+    assert!(!CExtractor.is_const_in(root.named_child(1).unwrap(), &WalkSource::utf8(source)));
+    assert_eq!(CExtractor.return_type(root.named_child(2).unwrap(), &WalkSource::utf8(source)).as_deref(), Some("Widget"));
+    assert_eq!(CExtractor.return_type(root.named_child(3).unwrap(), &WalkSource::utf8(source)), None);
+    assert_eq!(CExtractor.return_type(root, &WalkSource::utf8(source)), None);
 }
