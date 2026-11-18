@@ -40,7 +40,7 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
   watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
 - **Sync:** calls extract per file through `extract_language_source_with` (`crates/index/src/index/extract_one_with.rs` ->
-  `extract_from_source.rs`: the kernel or markup route with the Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau walker fallback (`walker_fallback`), stopped by the
+  `extract_from_source.rs`: the kernel or markup route with the Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau walker fallback (`walker_fallback`), stopped by the
   run's `ExtractCancel`, which sync sets from the run's stop flag (`with_cancel_mirror`), then the detected
   frameworks appended by sync's `append_frameworks`, fork `tree-sitter.ts:10238-10284`) and maps a `KernelError` to
   the file's error entry (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
@@ -78,7 +78,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
-| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
+| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); and the extract crate's: `strip_vb_type_args(&str) -> String` (its VB.NET code) and `extract_tree_sitter_with` (the cancellable walk); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
@@ -221,7 +221,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
-  Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
+  Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
   (S-77). Sync reaches it through `extract_language_source_with`, and records a deferral the walker fallback does not
   take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
@@ -260,7 +260,7 @@ erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
 `TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
 as `tree_sitter/` (grammar-walker, S-36): COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and
-CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the twelve walker-fallback languages (Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau) use it on supported
+CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the thirteen walker-fallback languages (Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau) use it on supported
 kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
 (`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`). Until then, the walker branches that only
@@ -293,7 +293,7 @@ Tessera replaces the fork.
 
 ## Known differences from the fork
 
-- **Deferred extraction:** `extract_language_source` has a Rust walker fallback for Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau;
+- **Deferred extraction:** `extract_language_source` has a Rust walker fallback for Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau;
   sync takes the same fallback through `extract_language_source_with`, and a deferral in any other language still gives a file with no nodes (see the defer rule). Markup extraction does not
   use the fallback for script blocks: Svelte, Vue and Astro warn and omit a deferred block; Razor drops an inline
   script block without a warning and warns for a declined C# block. The fork recovers partial results.

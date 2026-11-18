@@ -1,4 +1,5 @@
-//! The source line of a byte offset (fork 4fdda779 src/resolution/frameworks/express.ts:104,213,250:
+//! The source line of a byte offset, shared by Express and Spring (fork 4fdda779
+//! src/resolution/frameworks/express.ts:104,213,250 and java.ts:254,303,463,494:
 //! `safe.slice(0, at).split('\n').length`).
 
 /// 1-based line of byte offset `at` in `text`.

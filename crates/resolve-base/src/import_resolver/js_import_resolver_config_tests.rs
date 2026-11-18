@@ -3,7 +3,7 @@
 use super::js_import_resolver::JsImportResolver;
 
 #[test]
-fn config_is_the_same_one_across_calls_and_each_resolver_has_its_own() {
+fn zut_config_is_the_same_one_across_calls_and_each_resolver_has_its_own() {
     let a = JsImportResolver::new();
     let b = JsImportResolver::new();
     assert!(std::ptr::eq(a.config(), a.config()));

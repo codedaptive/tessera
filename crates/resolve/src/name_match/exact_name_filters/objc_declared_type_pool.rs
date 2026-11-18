@@ -1,18 +1,10 @@
 //! `objc_declared_type_pool`: the declarations an Objective-C declared-type reference may name, best first.
 
 use super::is_objc_declared_type_ref::is_objc_declared_type_ref;
+use crate::objc::is_c_source_file;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 use ::shared::NodeKind;
-
-/// The file extensions of a C-family translation unit (fork `C_SOURCE_EXT`, `name-matcher.ts:2718`). A private copy of
-/// the list in `objc/is_objc_file_local_elsewhere.rs`, which keeps its own.
-const SOURCE_EXTENSIONS: [&str; 7] = ["c", "cc", "cpp", "cxx", "c++", "m", "mm"];
-
-fn is_c_source(path: &str) -> bool {
-    path.rsplit_once('.')
-        .is_some_and(|(_, ext)| SOURCE_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
-}
 
 /// What an Objective-C struct's member or an alias can be declared with (fork `OBJC_DECLARED_TYPE_KINDS`,
 /// `name-matcher.ts:2738`).
@@ -43,7 +35,7 @@ pub(crate) fn objc_declared_type_pool(r: &UnresolvedRef, nodes: Vec<Node>) -> Ve
         .collect();
     let visible: Vec<Node> = typed
         .iter()
-        .filter(|n| n.file_path == r.file_path || !is_c_source(&n.file_path))
+        .filter(|n| n.file_path == r.file_path || !is_c_source_file(&n.file_path))
         .cloned()
         .collect();
     let header = format!("{}.h", r.reference_name);

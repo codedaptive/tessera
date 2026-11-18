@@ -43,7 +43,7 @@ Compare parsed JSON with the corresponding golden before replacing it.
 Use the fixture's **filename** as the relative-path argument, not its absolute
 path or its path from the repository root: node IDs hash that argument.
 For other fixtures, languages are `.swift` → `swift`, `.rs` → `rust`,
-`.c` and `.h` → `c`, `.cpp` and `.metal` → `cpp`.
+`.c` and `.h` → `c`, `.cpp` and `.metal` → `cpp`, `.cs` → `csharp`.
 Only fixtures with a corresponding fork golden are part of this recipe.
 
 The CommonJS harness requires `dist/extraction/grammars.js` and

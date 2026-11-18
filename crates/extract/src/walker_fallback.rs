@@ -2,6 +2,7 @@
 
 use ::extract_preparse::ccpp::{CExtractor, CppExtractor};
 use ::extract_preparse::cppmacro::append_cpp_macro_methods;
+use ::extract_preparse::csharp::CsharpExtractor;
 use ::extract_preparse::kotlin::KotlinExtractor;
 use ::extract_preparse::preparse::pre_parse;
 use ::extract_base::dart::DartExtractor;
@@ -52,6 +53,7 @@ fn walker_extractor(language: Language) -> Option<Box<dyn LanguageExtractor>> {
         Language::Rust => Some(Box::new(::extract_base::rust::RustExtractor)),
         Language::C => Some(Box::new(CExtractor)),
         Language::Cpp => Some(Box::new(CppExtractor)),
+        Language::Csharp => Some(Box::new(CsharpExtractor)),
         Language::Typescript | Language::Tsx => Some(Box::new(TypeScriptExtractor { language })),
         Language::Javascript | Language::Jsx => Some(Box::new(JavaScriptExtractor { language })),
         Language::Kotlin => Some(Box::new(KotlinExtractor)),

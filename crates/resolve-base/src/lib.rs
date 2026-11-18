@@ -7,7 +7,8 @@
 //! ES-module import resolution includes `import_text`, `path_aliases`, `workspace_packages`, `project_config`,
 //! `import_path` and `import_resolver`. Over the index database, `store_context` supplies the read interface
 //! over the store and the project root on disk. The lane guide (docs/lanes/resolve.md) maps the resolvers
-//! to the fork. The framework also supplies path and type-parameter helpers,
+//! to the fork. `module_config` snapshots the module-config files so a sync can tell which config edits move
+//! imports. The framework also supplies path and type-parameter helpers,
 //! memoization, and reference resurrection.
 
 pub mod context;
@@ -17,6 +18,7 @@ pub mod import_resolver;
 pub mod import_text;
 pub mod jsonc;
 pub mod memo;
+pub mod module_config;
 pub mod path_aliases;
 pub mod paths;
 pub mod project_config;
