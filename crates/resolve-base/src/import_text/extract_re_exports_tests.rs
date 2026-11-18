@@ -84,10 +84,42 @@ fn a_local_export_or_a_longer_word_is_not_a_re_export() {
 }
 
 #[test]
-fn only_the_es_module_family_has_re_exports_for_now() {
+fn zut_python_reads_no_js_export_syntax() {
     assert!(extract_re_exports("export { a } from './a';", Language::Python).is_empty());
     assert_eq!(
         extract_re_exports("export { a } from './a';", Language::Arkts).len(),
         1
+    );
+}
+
+#[test]
+fn zut_python_named_re_export() {
+    assert_eq!(
+        extract_re_exports("from .impl import foo\n", Language::Python),
+        [named("foo", "foo", ".impl")]
+    );
+}
+
+#[test]
+fn zut_python_aliased_re_export() {
+    assert_eq!(
+        extract_re_exports("from .impl import foo as bar\n", Language::Python),
+        [named("bar", "foo", ".impl")]
+    );
+}
+
+#[test]
+fn zut_python_wildcard_re_export() {
+    assert_eq!(
+        extract_re_exports("from .impl import *\n", Language::Python),
+        [ReExport::Wildcard { source: ".impl".into() }]
+    );
+}
+
+#[test]
+fn zut_python_comment_does_not_create_a_re_export() {
+    assert_eq!(
+        extract_re_exports("# from .x import y\nfrom .impl import foo\n", Language::Python),
+        [named("foo", "foo", ".impl")]
     );
 }

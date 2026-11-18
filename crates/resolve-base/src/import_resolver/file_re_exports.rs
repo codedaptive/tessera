@@ -10,11 +10,11 @@ use crate::types::ReExport;
 use ::shared::Language;
 
 impl JsImportResolver {
-    /// The `export ... from` declarations of `file` (none when the file cannot be read).
+    /// The re-exports of `file` (none when the file cannot be read).
     ///
     /// Memoized by the file alone, as the fork's re-export memo is (index.ts:1260-1277 at 4fdda779): a barrel that
-    /// is not script is read in the language of the first importer that asks, and every later importer gets that
-    /// reading. A fork bug kept for parity (R-5, S-7 item 3);
+    /// is neither script nor `.py` is read in the language of the first importer that asks, and every later importer
+    /// gets that reading. A fork bug kept for parity (R-5, S-7 item 3);
     /// `zut_correct_a_non_script_barrel_is_read_in_each_importers_language` holds the correct answer.
     pub fn file_re_exports(
         &self,
@@ -27,10 +27,13 @@ impl JsImportResolver {
             return hit.clone();
         }
         // What matters is the BARREL file's own language, not the importer's: a Svelte or Vue importer threads its
-        // language down the chase, which would make the scan of a `.ts` barrel return nothing.
+        // language down the chase, which would make the scan of a `.ts` barrel return nothing. A `.py` barrel (a
+        // package `__init__.py`) re-exports through its imports, so it is read as Python.
         let lower = file.to_ascii_lowercase();
         let barrel_language = if is_js_family_file(&lower) || lower.ends_with(".ets") {
             Language::Typescript
+        } else if lower.ends_with(".py") {
+            Language::Python
         } else {
             language
         };

@@ -1,4 +1,4 @@
-//! `re_exports_of`: a barrel's `export … from` declarations, read as the fork's context reads them (4fdda779
+//! `re_exports_of`: a barrel's re-exports, JS/TS or Python, read as the fork's context reads them (4fdda779
 //! index.ts:1259-1279).
 
 use ::resolve_base::context::ResolutionContext;
