@@ -13,7 +13,7 @@ use crate::database::wal::wal_heal_thread::WalHealThread;
 /// the server) writes no rows, schema or version; its Kit connection switches a non-WAL SQLite file to WAL. Both
 /// refuse an overlay's file (`StoreError::OverlayNeedsBase`), which opens only as a `LayeredStore` over its base.
 /// Calls on one `Store` share its one connection but are not all serialised against each other.
-/// The connection lock is held for operations including the row-handle clone (`Store::rows`),
+/// The connection lock is held for operations including the handle clones (`Store::storage`, `Store::rows`),
 /// the swap in `Store::reconnect`, `Store::wal_size_bytes` and `Store::truncate_wal`.
 /// A server that wants reads side by side opens several readers.
 pub struct Store {
