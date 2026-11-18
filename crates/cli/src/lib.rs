@@ -13,6 +13,9 @@ mod help_route_tests;
 mod prompt_hook_in;
 #[cfg(test)]
 mod prompt_hook_in_tests;
+mod run_install;
+#[cfg(test)]
+mod run_install_tests;
 mod run_project;
 #[cfg(test)]
 mod run_project_tests;

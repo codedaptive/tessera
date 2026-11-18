@@ -24,30 +24,30 @@ fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
 }
 
 #[test]
-fn rit_every_version_spelling_prints_exactly_the_version() {
-    // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V.
-    let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
+fn rit_every_version_spelling_prints_the_version_and_build_commit() {
+    // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V; Tessera adds the build
+    // commit, `<version> (<commit>)` (server-cli-install).
     for spelling in ["version", "-v", "-version", "--version", "-V"] {
-        assert_eq!(
-            routed(spelling, &[]),
-            (0, version.clone(), String::new()),
-            "{spelling}"
-        );
+        let (code, out, err) = routed(spelling, &[]);
+        assert_version_line(&out, spelling);
+        assert_eq!((code, err), (0, String::new()), "{spelling}");
     }
+}
+
+/// `out` is the package version, a space and the build commit in parentheses, and a newline.
+fn assert_version_line(out: &str, label: &str) {
+    let prefix = format!("{} (", env!("CARGO_PKG_VERSION"));
+    assert!(out.starts_with(&prefix) && out.ends_with(")\n") && out.len() > prefix.len() + 2, "{label}: {out:?}");
 }
 
 #[test]
 fn rit_the_version_flags_ignore_what_follows_but_the_subcommand_does_not() {
     // The fork intercepts -v and -version before parsing (codegraph.ts:170-173); `version` takes no arguments.
-    let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
-    assert_eq!(
-        routed("-v", &["extra"]),
-        (0, version.clone(), String::new())
-    );
-    assert_eq!(
-        routed("--version", &["--bogus"]),
-        (0, version, String::new())
-    );
+    for (flag, rest) in [("-v", "extra"), ("--version", "--bogus")] {
+        let (code, out, err) = routed(flag, &[rest]);
+        assert_version_line(&out, flag);
+        assert_eq!((code, err), (0, String::new()), "{flag}");
+    }
     let (code, out, err) = routed("version", &["extra"]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert!(
