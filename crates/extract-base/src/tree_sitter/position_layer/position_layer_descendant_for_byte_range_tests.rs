@@ -2,7 +2,7 @@ use super::{parse_source, utf16_parse_fixture::SOURCE, ParseEncoding};
 use ::tree_sitter::Parser;
 
 #[test]
-fn utf8_range_finds_the_same_identifier_in_both_encodings() {
+fn zut_utf8_range_finds_the_same_identifier_in_both_encodings() {
     let mut parser = Parser::new();
     parser.set_language(&tree_sitter_rust::LANGUAGE.into()).unwrap();
     let (utf8_tree, utf8_layer) = parse_source(&mut parser, SOURCE, ParseEncoding::Utf8).unwrap();
