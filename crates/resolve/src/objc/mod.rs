@@ -67,6 +67,8 @@ mod objc_member_property_tests;
 #[cfg(test)]
 mod objc_member_receiver_type_tests;
 #[cfg(test)]
+mod objc_member_scan_tests;
+#[cfg(test)]
 mod objc_member_type_tests;
 #[cfg(test)]
 mod objc_property_line_tests;
@@ -74,6 +76,8 @@ mod objc_property_line_tests;
 mod objc_property_type_tests;
 #[cfg(test)]
 mod objc_scan_line_tests;
+#[cfg(test)]
+mod objc_scan_state_tests;
 #[cfg(test)]
 mod objc_site_admits_tests;
 #[cfg(test)]
