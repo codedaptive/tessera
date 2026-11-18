@@ -74,14 +74,9 @@ fn arkts_component_calls_match_fork() {
         r["line"].as_u64().unwrap(), r["column"].as_u64().unwrap(),
         r["fromNodeId"].as_str().unwrap().to_owned(),
     );
-    let actual: Vec<_> = refs.iter().map(tuple).collect();
-    for (name, line, column, from) in expected {
-        assert!(actual.contains(&(name.to_owned(), line, column, from.to_owned())), "missing {name} at {line}:{column} from {from}");
-    }
-    let mut actual_dots: Vec<_> = actual.into_iter().filter(|r| r.0.starts_with('.')).collect();
-    let mut expected_dots: Vec<_> = expected.into_iter().filter(|r| r.0.starts_with('.'))
-        .map(|(n, l, c, f)| (n.to_owned(), l, c, f.to_owned())).collect();
-    actual_dots.sort();
-    expected_dots.sort();
-    assert_eq!(actual_dots, expected_dots);
+    let mut actual: Vec<_> = refs.iter().map(tuple).collect();
+    let mut expected: Vec<_> = expected.into_iter().map(|(n, l, c, f)| (n.to_owned(), l, c, f.to_owned())).collect();
+    actual.sort();
+    expected.sort();
+    assert_eq!(actual, expected);
 }
