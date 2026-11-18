@@ -1,4 +1,4 @@
-//! The grammar-driven walker stamped with the current time and timed: the one place a walk's result is stamped and timed.
+//! The grammar-driven walker stamped with the current time and timed: the one place a walk's Ok result is stamped and timed.
 
 use super::{extract_tree_sitter_with, LanguageExtractor};
 use crate::markup::now_ms;
