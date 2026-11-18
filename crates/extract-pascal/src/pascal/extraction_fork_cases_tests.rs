@@ -4,7 +4,6 @@ use shared::Visibility;
 
 // extraction.test.ts:5596-5603
 #[test]
-#[ignore = "S-115 pending: needs the fork's UTF-16 error recovery"]
 fn fork_cases_remaining_unnamed_program_uses_filename() {
     let source = include_str!("../../fixtures/fork_cases/extraction/unnamed_program.pas");
     let graph = extract_tree_sitter("Console.dpr", source, &PascalExtractor);
