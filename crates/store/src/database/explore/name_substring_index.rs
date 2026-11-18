@@ -10,8 +10,8 @@ pub(in crate::database) struct NameSubstringIndex {
     pub(super) starts: Vec<usize>,
     /// Entry numbers grouped by distinct folded name.
     pub(super) groups: Vec<Vec<usize>>,
-    /// (id, kind, character length, rowid), in kind/file/start-line/id order.
+    /// (id, kind, character length, row id), in kind/file/start-line/id order.
     pub(super) entries: Vec<(String, String, usize, i64)>,
-    /// Per kind-list shape: true is kind-index order, false is rowid, None keeps SQL.
+    /// Per kind-list shape: true is kind-index order, false is row id order, None keeps SQL.
     pub(super) orders: HashMap<Vec<String>, Option<bool>>,
 }

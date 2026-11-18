@@ -33,7 +33,7 @@ use super::unresolved_refs_table::unresolved_refs_table;
 /// (`overlay_migration`) names the overlay tables, which are declared too; version 4 to 5
 /// (`segment_vocab_migration`) names `name_segment_vocab`, also declared; version 5 to 7 (`node_row_id_migration`)
 /// adds `nodes.row_id`, filled from each row's SQLite rowid, with its unique index `idx_nodes_row_id` (version 6 is
-/// reserved for `search_terms_file_index_migration`).
+/// reserved for the search-terms-bulk work).
 pub fn store_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         STORE_KIT_ID,

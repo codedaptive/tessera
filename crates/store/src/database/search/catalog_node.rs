@@ -3,13 +3,13 @@
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The columns of one `nodes` row that name search filters and ranks by, with the row's SQLite `rowid`. Rows are
-/// read in `row_id` order: the order nodes were first stored, which a search uses to break ties between equal
-/// scores, as the fork's FTS5 rowid order does. A node stored again under its id (an upsert) keeps its `row_id`; a
-/// node deleted with its file and written again gets a new, higher one.
+/// The columns of one `nodes` row that name search filters and ranks by, with the row's `row_id`, which equals its
+/// SQLite rowid. Rows are read in `row_id` order: the order nodes were first stored, which a search uses to break
+/// ties between equal scores, as the fork's FTS5 rowid order does. A node stored again under its id (an upsert)
+/// keeps its `row_id`; a node deleted with its file and written again gets a new, higher one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CatalogNode {
-    /// The row's SQLite `rowid`: positive, unique, and higher for a row stored later.
+    /// The row's `nodes.row_id`, equal to its SQLite rowid: positive, unique, and higher for a row stored later.
     pub row_id: i64,
     /// The node's id.
     pub id: String,
