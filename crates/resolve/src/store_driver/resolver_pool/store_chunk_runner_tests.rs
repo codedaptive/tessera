@@ -33,7 +33,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_a_store_error_met_while_resolving_is_the_chunks_error() {
+    fn zit_a_store_error_the_context_holds_is_the_chunks_error_once() {
         let t = TempStore::new("pool-runner-error");
         let ctx = StoreContext::new(&t.store, t.root());
         let resolver = ReferenceResolver::new(&ctx);
