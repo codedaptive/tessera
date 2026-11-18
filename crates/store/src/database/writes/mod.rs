@@ -54,6 +54,8 @@ mod insert_edges_tests;
 #[cfg(test)]
 mod insert_nodes_tests;
 #[cfg(test)]
+mod max_node_row_id_tests;
+#[cfg(test)]
 mod node_values_tests;
 #[cfg(test)]
 mod delete_edge_rows_by_key_tests;

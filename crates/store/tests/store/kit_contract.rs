@@ -164,7 +164,7 @@ fn the_kits_connection_switches_a_file_to_wal_on_connect() {
 }
 
 #[test]
-fn a_quoted_rowid_reads_sqlites_row_key_so_the_catalog_can_page_by_it() {
+fn a_quoted_rowid_reads_sqlites_row_key() {
     let dir = TempDir::new("kit-rowid");
     let store = Store::open_writer(&dir.index()).expect("open the writer");
     let nodes = [

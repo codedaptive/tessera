@@ -79,18 +79,22 @@ fn u1_fresh_writer_has_version_seven_column_and_unique_index() {
 fn u1_catalog_pages_and_file_reads_use_sqlite_row_order() {
     let dir = TempDir::new("row-id-catalog");
     let writer = Store::open_writer(&dir.index()).unwrap();
-    let nodes = [node("a", "Alpha", "a.rs", 1), node("b", "Beta", "b.rs", 1), node("c", "Charlie", "a.rs", 2)];
-    writer.write_batch(&StoreBatch { nodes: &nodes, ..StoreBatch::default() }).unwrap();
+    let first_batch = [node("c", "Charlie", "a.rs", 2), node("a", "Alpha", "a.rs", 1)];
+    writer.write_batch(&StoreBatch { nodes: &first_batch, ..StoreBatch::default() }).unwrap();
+    let second_batch = [node("b", "Beta", "b.rs", 1)];
+    writer.write_batch(&StoreBatch { nodes: &second_batch, ..StoreBatch::default() }).unwrap();
     let raw = Connection::open(dir.index()).unwrap();
     let expected: Vec<(String, i64)> = raw.prepare("SELECT id, rowid FROM nodes ORDER BY rowid").unwrap()
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().map(Result::unwrap).collect();
+    // Row order is the order written, which differs from id order (a, b, c), so only a read by row order passes.
+    assert_eq!(expected, [("c".to_string(), 1), ("a".to_string(), 2), ("b".to_string(), 3)]);
     let first = writer.node_catalog_after(0, 2).unwrap();
     assert_eq!(first.iter().map(|n| (n.id.clone(), n.row_id)).collect::<Vec<_>>(), expected[..2]);
     let second = writer.node_catalog_after(expected[1].1, 2).unwrap();
     assert_eq!(second.iter().map(|n| (n.id.clone(), n.row_id)).collect::<Vec<_>>(), expected[2..]);
     assert!(writer.node_catalog_after(expected[2].1, 2).unwrap().is_empty());
     let file = writer.node_catalog_of_file("a.rs").unwrap();
-    assert_eq!(file.iter().map(|n| (n.id.clone(), n.row_id)).collect::<Vec<_>>(), [expected[0].clone(), expected[2].clone()]);
+    assert_eq!(file.iter().map(|n| (n.id.clone(), n.row_id)).collect::<Vec<_>>(), expected[..2]);
 }
 
 #[test]

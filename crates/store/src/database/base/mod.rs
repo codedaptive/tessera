@@ -11,6 +11,7 @@ pub(super) mod is_content_table;
 pub(super) mod is_file_stat_column;
 pub(super) mod is_not_a_database;
 pub(super) mod kit_error;
+pub(super) mod kit_open_error;
 pub(super) mod kit_refused_foreign_file;
 pub(super) mod kit_storage;
 pub(super) mod lock_connection;
@@ -48,6 +49,8 @@ mod is_busy_tests;
 mod is_not_a_database_tests;
 #[cfg(test)]
 mod kit_error_tests;
+#[cfg(test)]
+mod kit_open_error_tests;
 #[cfg(test)]
 mod kit_refused_foreign_file_tests;
 #[cfg(test)]

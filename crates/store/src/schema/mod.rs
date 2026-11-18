@@ -38,6 +38,8 @@ mod edge_overrides_table_tests;
 #[cfg(test)]
 mod name_segment_vocab_table_tests;
 #[cfg(test)]
+mod node_row_id_migration_tests;
+#[cfg(test)]
 mod overlay_migration_tests;
 #[cfg(test)]
 mod segment_vocab_migration_tests;
