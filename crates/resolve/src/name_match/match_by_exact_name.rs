@@ -88,7 +88,7 @@ fn confidence(
 /// calls, receiver-less JS-family and Go calls, bare PHP, R and Lua calls, Java, Scala, Dart and C# (with Razor's type
 /// arity) scope, and bare Python calls (no method, and no other file's node the calling file imports from outside or
 /// binds itself), reading files through the `exact` memo. Then the type an Objective-C struct member or alias is
-/// declared with keeps only type kinds, its own header's first (`objc_declared_type_pool`, fork `:14584`, `:14693`); a
+/// declared with keeps only type kinds, preferring its own header (`objc_declared_type_pool`, fork `:14584`, `:14693`); a
 /// Dart bare call or plain type name its own library's declarations over imported namesakes, and a bare call its
 /// nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).
 pub fn match_by_exact_name(

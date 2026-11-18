@@ -1,4 +1,4 @@
-//! The per-language candidate filters of exact-name matching (fork `name-matcher.ts:14501-14687`).
+//! The per-language candidate filters of exact-name matching (fork `name-matcher.ts:14501-14687`; the ObjC type pool `:14693`).
 
 mod exact_name_filter;
 mod fits_bare_python_call;

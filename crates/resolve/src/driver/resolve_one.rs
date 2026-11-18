@@ -117,7 +117,7 @@ impl ReferenceResolver<'_> {
             let found = resolve_swift_qualified_supertype(r, self.ctx, &self.swift);
             return gate_language_match(found, r, self.ctx);
         }
-        // Fork index.ts:1697-1698: an ObjC declared type is a visible type of that name; no other strategy sees it.
+        // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {
             return match_by_exact_name(r, self.ctx, &self.rust, &self.exact, &self.go);
         }
