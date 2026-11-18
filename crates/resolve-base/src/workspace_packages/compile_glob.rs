@@ -9,7 +9,7 @@ use super::glob_segment::GlobSegment;
 static NEVER: LazyLock<Regex> = LazyLock::new(|| Regex::new("^$never").expect("static pattern"));
 
 /// The regex of one folder-name pattern: regex specials escaped, `*` as `[^/]*`, `?` as `[^/]`, `{a,b}` as a choice.
-/// Compiled once per glob, when `compile_glob` builds its segments.
+/// Compiled once per wildcard segment, each time `compile_glob` builds a glob's segments.
 fn segment_regex(text: &str) -> Option<Regex> {
     let mut source = String::from("^");
     let mut braces = Vec::new();
