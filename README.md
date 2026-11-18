@@ -4,7 +4,7 @@ Tessera reads a codebase and answers questions about it: where a symbol is defin
 
 It is a Rust rewrite of CodeGraph, shipped as one binary, built for coding agents: an agent asks Tessera where it would otherwise search text and read files.
 
-Tessera reads and reports. It never writes to your code or to git.
+Tessera reads and reports. It never changes your code; it writes only its own `.codegraph/` folder, except that `ts init` can install git hooks that keep the index in sync, when you agree to it or pass `--yes`.
 
 ## Status
 
