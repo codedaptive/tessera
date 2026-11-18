@@ -23,7 +23,8 @@ reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherw
 by name alone. The answer then passes the gates below (FO-9d).
 
 A VB.NET `Type.Member` read through a project type's name resolves in `vbnet/` before the frameworks
-(`match_vb_type_member_read`: the member at 0.9 plus the type, fork readThrough vbnet-receivers.ts:1563-1588).
+(`match_vb_type_member_read`: the member at 0.9, plus the type only for a read outside that type, fork readThrough
+vbnet-receivers.ts:1563-1588).
 
 Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
 `#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
