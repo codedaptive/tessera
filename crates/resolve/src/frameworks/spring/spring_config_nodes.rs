@@ -2,7 +2,7 @@
 //! src/resolution/frameworks/java.ts:342-445).
 
 use super::spring_node::spring_node;
-use super::utf16_len::utf16_len;
+use crate::frameworks::utf16_width::utf16_width;
 use crate::frameworks::FrameworkExtractionResult;
 use crate::synthesis::js_code_binds_name::is_js_space;
 use ::shared::{Language, Node, NodeKind};
@@ -111,7 +111,7 @@ pub(super) fn spring_config_nodes(file: &str, content: &str) -> FrameworkExtract
             id: format!("spring-config:{file}:{line}:{key}"),
             name: key.rsplit('.').next().unwrap_or(&key).to_string(),
             signature: Some(key.clone()),
-            end_column: utf16_len(value),
+            end_column: utf16_width(value, 0..value.len()),
             qualified_name: key,
             ..spring_node(file, line, language, NodeKind::Constant)
         })

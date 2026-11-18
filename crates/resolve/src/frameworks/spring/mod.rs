@@ -8,7 +8,6 @@ mod detect_spring;
 mod extract_spring;
 mod is_spring_config_file;
 mod join_path;
-mod line_at;
 mod parse_mapping_paths;
 mod read_annotation;
 mod read_identifier;
@@ -24,7 +23,6 @@ mod spring_framework;
 mod spring_node;
 mod spring_route_nodes;
 mod spring_value_bindings;
-mod utf16_len;
 
 pub(super) use spring_framework::SpringFramework;
 

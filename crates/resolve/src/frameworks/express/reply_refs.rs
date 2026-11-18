@@ -1,8 +1,8 @@
 //! The replies an inline handler makes, such as `res.status(404).json({...})` (fork 4fdda779
 //! src/resolution/frameworks/express.ts:85-111).
 
-use super::line_at::line_at;
-use super::utf16_width::utf16_width;
+use crate::frameworks::line_at::line_at;
+use crate::frameworks::utf16_width::utf16_width;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Node, ReferenceKind};
 use regex::Regex;

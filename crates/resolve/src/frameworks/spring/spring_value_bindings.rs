@@ -1,10 +1,10 @@
 //! `@Value("${key}")` and `@ConfigurationProperties(prefix = "...")` bindings in Java and Kotlin source (fork 4fdda779
 //! src/resolution/frameworks/java.ts:447-522).
 
-use super::line_at::line_at;
 use super::spring_node::spring_node;
-use super::utf16_len::utf16_len;
+use crate::frameworks::line_at::line_at;
 use crate::frameworks::source_site::source_site;
+use crate::frameworks::utf16_width::utf16_width;
 use crate::synthesis::js_code_binds_name::is_js_space;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, Node, NodeKind};
@@ -56,7 +56,7 @@ pub(super) fn spring_value_bindings(
                 id: format!("{id_kind}:{file}:{line}:{key}"),
                 name: key.to_string(),
                 qualified_name: format!("{file}::{annotation}:{key}"),
-                end_column: utf16_len(whole.as_str()),
+                end_column: utf16_width(safe, whole.range()),
                 signature: Some(format!("{annotation}(\"{key}\")")),
                 ..spring_node(file, line, lang, NodeKind::Constant)
             };

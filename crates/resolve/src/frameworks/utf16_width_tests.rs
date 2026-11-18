@@ -1,6 +1,6 @@
 use super::utf16_width::utf16_width;
 
-// Fork express.ts:223,261: JavaScript string lengths are UTF-16 units.
+// Fork express.ts:223,261 and java.ts:267,369,473,504:JavaScript string lengths are UTF-16 units.
 #[test]
 fn zut_width_counts_utf16_units_of_the_span() {
     let text = "a🙂é,";

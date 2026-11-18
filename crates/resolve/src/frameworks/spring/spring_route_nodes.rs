@@ -2,12 +2,12 @@
 
 use super::annotated_method_name::annotated_method_name;
 use super::join_path::join_path;
-use super::line_at::line_at;
 use super::parse_mapping_paths::parse_mapping_paths;
 use super::read_annotation::read_annotation;
 use super::spring_node::spring_node;
-use super::utf16_len::utf16_len;
+use crate::frameworks::line_at::line_at;
 use crate::frameworks::source_site::source_site;
+use crate::frameworks::utf16_width::utf16_width;
 use crate::frameworks::FrameworkExtractionResult;
 use ::shared::{EdgeKind, Language, Node, NodeKind};
 use regex::Regex;
@@ -66,7 +66,7 @@ impl Routes<'_> {
     fn push(&mut self, start: usize, end: usize, method: &str, paths: &[String], handler: Option<&str>) {
         let line = line_at(self.safe, start);
         // The width is measured on the original text: comment blanking keeps byte offsets, not UTF-16 widths.
-        let width = self.original.get(start..end).map_or(0, utf16_len);
+        let width = utf16_width(self.original, start..end);
         for prefix in &self.prefixes {
             for path in paths.iter().map(|sub| join_path(prefix, sub)) {
                 let node = Node {
