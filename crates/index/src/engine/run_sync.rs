@@ -49,8 +49,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// source nodes go in this sync (a file a cancelled sync did not reach keeps its old rows without those edges, and
 /// its unchanged record makes the next sync covering it extract it again).
 ///
-/// Unless cancelled, the languages whose module-config files moved are reopened (`module_config_step`, fork
-/// `src/index.ts`:1324-1345). Resolution, unless `options.resolve` is off, then runs in three steps. The first pass
+/// Unless cancelled or `options.resolve` is off, the languages whose module configs moved are reopened
+/// (`module_config_step`, fork `src/index.ts`:1324-1345). Resolution, unless off, then has three steps. The first pass
 /// resolves only the added and modified files' pending references (`resolve_scoped_step`, :1378-1396; a sync that
 /// only removed or reopened tries none). After a first pass that ran, other files' edges into nodes of the names
 /// whose definitions changed (`definition_delta`, from the removed, added and modified files' (file, name) pairs

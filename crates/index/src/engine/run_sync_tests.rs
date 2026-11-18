@@ -136,6 +136,21 @@ mod integration {
     }
 
     #[test]
+    fn zit_a_config_change_seen_with_resolution_off_waits_for_a_resolving_sync() {
+        let (root, store) = project("config-resolve-off");
+        assert_eq!(info_targets(&store), [("packages/a/logger.ts".into(), "Logger::info".into())]);
+        put(&root, "tsconfig.json", CONFIG_B);
+        let changes = ChangeSet { changed: vec!["tsconfig.json".into()], ..ChangeSet::default() };
+        let options = IndexOptions { resolve: false, ..IndexOptions::default() };
+        let result = sync_paths(&root, &store, &changes, &options, None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(result.success);
+        assert_eq!(info_targets(&store), [("packages/a/logger.ts".into(), "Logger::info".into())]);
+        let result = sync_config(&root, &store);
+        assert_eq!(info_targets(&store), [("packages/b/logger.ts".into(), "Logger::info".into())]);
+        assert!(matches!(result.extraction.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.extraction.resolution);
+    }
+
+    #[test]
     fn zit_config_edit_outside_paths_reopens_nothing() {
         let (root, store) = project("config-only-strict");
         assert_eq!(info_targets(&store), [("packages/a/logger.ts".into(), "Logger::info".into())]);

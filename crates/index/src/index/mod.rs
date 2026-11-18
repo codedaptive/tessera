@@ -139,6 +139,8 @@ mod stamp_index_state_tests;
 #[cfg(test)]
 mod stamp_indexed_frameworks_tests;
 #[cfg(test)]
+mod stamp_module_config_snapshot_tests;
+#[cfg(test)]
 mod index_state_value_tests;
 #[cfg(test)]
 mod synthesis_step_tests;

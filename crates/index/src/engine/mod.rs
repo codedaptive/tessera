@@ -91,6 +91,8 @@ mod layered_test_reader;
 #[cfg(test)]
 mod layered_test_reader_tests;
 #[cfg(test)]
+mod module_config_step_tests;
+#[cfg(test)]
 mod never_parsed_tests;
 #[cfg(test)]
 mod open_synthesis_tests;
