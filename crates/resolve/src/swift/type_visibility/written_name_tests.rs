@@ -28,6 +28,29 @@ fn written(name: &str, line: u32, column: u32) -> String {
     t.written_name(&r)
 }
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_written_names_keep_boundaries_and_distinct_patterns() {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("A.swift", "Pkg.FooBar() // Pkg.Foo\nPkg.Fooé()\nPkg.Second()\nPkg.aXb() // Pkg.a+b\n");
+        let memo = SwiftMemo::default();
+        let types = SwiftTypes::new(&ctx, &memo);
+        let mut r = uref("f", "Foo", EdgeKind::References.into(), "A.swift", Language::Swift, 1);
+        r.column = 0;
+        assert_eq!(types.written_name(&r), "Foo");
+        r.line = 2;
+        assert_eq!(types.written_name(&r), "Pkg.Foo");
+        r.line = 3;
+        r.reference_name = "Second".into();
+        assert_eq!(types.written_name(&r), "Pkg.Second");
+        r.line = 4;
+        r.reference_name = "a+b".into();
+        assert_eq!(types.written_name(&r), "a+b");
+    }
+}
+
 #[test]
 fn an_annotations_qualifier_is_read_back_before_its_column() {
     assert_eq!(written("Id", 1, 13), "Build.Id");

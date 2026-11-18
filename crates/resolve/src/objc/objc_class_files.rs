@@ -8,6 +8,8 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::NodeKind;
 
+use crate::cached_regex::cached_regex;
+
 /// Whether `line` declares the class itself (fork `@interface\s+Name\b(?!\s*\()`, name-matcher.ts:8605): an
 /// `@interface` head that is no category's or class extension's `(…)`.
 fn declares_itself(own: &Regex, line: &str) -> bool {
@@ -28,7 +30,7 @@ pub(crate) fn objc_class_files(name: &str, r: &UnresolvedRef, ctx: &dyn Resoluti
         .into_iter()
         .filter(|n| n.kind == NodeKind::Class && n.language == Language::Objc)
         .collect();
-    let Ok(own) = Regex::new(&format!(r"@interface\s+{}(?-u:\b)", regex::escape(name))) else {
+    let Some(own) = cached_regex(&format!(r"@interface\s+{}(?-u:\b)", regex::escape(name))) else {
         return Vec::new();
     };
     let mut primary: Vec<&str> = Vec::new();

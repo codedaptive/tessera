@@ -1,5 +1,25 @@
 use super::{python_line_bindings, PythonBinding};
 
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_regex_once_opaque_names_use_ascii_boundaries_and_are_independent() {
+        assert!(python_line_bindings(&["fooX := 1; foo".into()], 0, &[false], "foo").is_empty());
+        assert!(python_line_bindings(&["as fooX; foo".into()], 0, &[false], "foo").is_empty());
+        assert!(matches!(&python_line_bindings(&["éfoo := 1".into()], 0, &[false], "foo")[..], [PythonBinding::Other]));
+        assert!(matches!(&python_line_bindings(&["as baré".into()], 0, &[false], "bar")[..], [PythonBinding::Other]));
+        assert!(python_line_bindings(&["aXb := 1; a+b".into()], 0, &[false], "a+b").is_empty());
+    }
+
+    #[test]
+    fn zit_regex_once_annotations_capture_each_name_and_type() {
+        assert!(matches!(&python_line_bindings(&["alpha: pkg.First".into()], 0, &[true], "alpha")[..], [PythonBinding::Assign { r#type: Some(t), value, line: 0 }] if t == "pkg.First" && value == ""));
+        assert!(matches!(&python_line_bindings(&["beta: Second = make()".into()], 0, &[true], "beta")[..], [PythonBinding::Assign { r#type: Some(t), value, line: 0 }] if t == "Second" && value == "make()"));
+        assert!(python_line_bindings(&["alphaX: Wrong = alpha".into()], 0, &[true], "alpha").is_empty());
+    }
+}
+
 // Fork name-matcher.ts:642-655: imports encode module and imported names.
 #[test]
 fn zut_line_bindings_import_keys_and_star() {

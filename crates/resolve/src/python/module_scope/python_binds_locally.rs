@@ -11,6 +11,7 @@ use super::{
     python_line_bindings, python_member_lines, python_own_lines, python_statement_starts,
     PythonBinding,
 };
+use crate::cached_regex::cached_regex;
 
 /// Fork `^\s*(?:async\s+)?def\b` (name-matcher.ts:706), `\b` ASCII as in JavaScript.
 static DEF: LazyLock<Option<Regex>> =
@@ -30,7 +31,7 @@ pub(crate) fn python_binds_locally(
 ) -> bool {
     let lines = python_member_lines(&r.file_path, ctx);
     let statements = python_statement_starts(&r.file_path, ctx);
-    let Ok(param) = Regex::new(&format!(
+    let Some(param) = cached_regex(&format!(
         r"[(,]\s*\*{{0,2}}{}\s*[:=,)]",
         ::regex::escape(name)
     )) else {
