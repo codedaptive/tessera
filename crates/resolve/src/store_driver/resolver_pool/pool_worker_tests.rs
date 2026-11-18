@@ -29,7 +29,7 @@ impl ChunkRunner for Runner {
 }
 
 #[test]
-fn serve_reports_ticks_then_done_and_respects_forget_order() {
+fn zut_serve_reports_ticks_then_done_and_respects_forget_order() {
     let runner = Runner::default();
     let (send, inbox) = mpsc::channel();
     let (outbox, receive) = mpsc::channel();
@@ -45,7 +45,7 @@ fn serve_reports_ticks_then_done_and_respects_forget_order() {
 }
 
 #[test]
-fn serve_reports_the_runner_error_with_worker_and_chunk() {
+fn zut_serve_reports_the_runner_error_with_worker_and_chunk() {
     let runner = Runner { fail: true, ..Runner::default() };
     let (send, inbox) = mpsc::channel();
     let (outbox, receive) = mpsc::channel();

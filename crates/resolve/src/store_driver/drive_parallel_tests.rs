@@ -47,22 +47,22 @@ mod integration {
     }
 
     #[test]
-    fn zit_first_pooled_chunk_failure_falls_back_without_losing_results() {
+    fn rit_first_pooled_chunk_failure_falls_back_without_losing_results() {
         check_chunk_failure(1);
     }
 
     #[test]
-    fn zit_later_pooled_chunk_failure_falls_back_without_losing_results() {
+    fn rit_later_pooled_chunk_failure_falls_back_without_losing_results() {
         check_chunk_failure(3);
     }
 
     #[test]
-    fn zit_second_dependents_chunk_failure_falls_back_after_pipeline_candidate() {
+    fn rit_second_dependents_chunk_failure_falls_back_after_pipeline_candidate() {
         check_chunk_failure(2);
     }
 
     #[test]
-    fn zit_parallel_matrix_matches_sequential_rows_and_statistics() {
+    fn rit_parallel_matrix_matches_sequential_rows_and_statistics() {
         for batch_size in [1, 7, 100] {
             let expected_store = project("driver-sequential");
             let original = pending(&expected_store);
@@ -84,7 +84,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_prerequisite_supertype_writes_are_visible_to_later_batches() {
+    fn rit_prerequisite_supertype_writes_are_visible_to_later_batches() {
         let expected_store = project("supertype-sequential");
         let original = pending(&expected_store);
         assert!(original.iter().any(|r| matches!(r.reference_kind, ::shared::ReferenceKind::Edge(::shared::EdgeKind::Extends | ::shared::EdgeKind::Implements))));
@@ -129,7 +129,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_pooled_worker_forgets_supertype_after_prerequisite_write() {
+    fn rit_pooled_worker_forgets_supertype_after_prerequisite_write() {
         use ::shared::EdgeKind;
 
         let expected_store = cached_supertype_project("cache-sequential");
@@ -150,7 +150,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_pooled_progress_is_strict_and_no_gap_exceeds_one_hundred() {
+    fn rit_pooled_progress_is_strict_and_no_gap_exceeds_one_hundred() {
         let t = project("driver-progress");
         let template = pending(&t).into_iter().find(|r| matches!(r.reference_kind, ::shared::ReferenceKind::Edge(::shared::EdgeKind::Calls))).unwrap();
         let refs: Vec<_> = (0..230).map(|line| { let mut r = template.clone(); r.row_id = None; r.line = 1000 + line; r }).collect();
@@ -167,7 +167,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_pool_start_failure_falls_back_to_sequential() {
+    fn rit_pool_start_failure_falls_back_to_sequential() {
         let expected_store = project("start-failure-sequential");
         let original = pending(&expected_store);
         let expected = sequential(&expected_store, 7);
@@ -181,7 +181,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_gate_miss_matches_sequential_without_starting_a_pool() {
+    fn rit_gate_miss_matches_sequential_without_starting_a_pool() {
         let expected_store = project("gate-sequential");
         let original = pending(&expected_store);
         let expected = sequential(&expected_store, 7);
