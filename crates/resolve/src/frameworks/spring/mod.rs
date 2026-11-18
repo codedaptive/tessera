@@ -31,16 +31,40 @@ mod annotated_method_name_tests;
 #[cfg(test)]
 mod canonical_config_key_tests;
 #[cfg(test)]
+mod detect_spring_tests;
+#[cfg(test)]
 mod extract_spring_tests;
 #[cfg(test)]
 mod is_spring_config_file_tests;
 #[cfg(test)]
 mod join_path_tests;
 #[cfg(test)]
+mod parse_mapping_paths_tests;
+#[cfg(test)]
+mod read_annotation_tests;
+#[cfg(test)]
+mod read_identifier_tests;
+#[cfg(test)]
+mod resolve_config_key_tests;
+#[cfg(test)]
+mod resolve_config_prefix_tests;
+#[cfg(test)]
+mod resolve_spring_convention_tests;
+#[cfg(test)]
 mod resolve_spring_tests;
 #[cfg(test)]
+mod route_handler_at_tests;
+#[cfg(test)]
 mod skip_group_tests;
+#[cfg(test)]
+mod spring_config_constants_tests;
 #[cfg(test)]
 mod spring_config_nodes_tests;
 #[cfg(test)]
 mod spring_framework_tests;
+#[cfg(test)]
+mod spring_node_tests;
+#[cfg(test)]
+mod spring_route_nodes_tests;
+#[cfg(test)]
+mod spring_value_bindings_tests;
