@@ -1,5 +1,6 @@
-# Grammars of languages the kernel lacks, vendored for S-113 and S-163 (R-8, S-5 (2)). Each file is copied unchanged
-# from the named repository at the named commit, except where an entry says it was generated. sha256 and size in bytes.
+# Grammars of languages the kernel lacks, vendored for S-113, S-163 and S-190 (R-8, S-5 (2)). Each file is copied
+# unchanged from the named repository at the named commit, or from the named npm package version where an entry names
+# one instead, except where an entry says it was generated. sha256 and size in bytes.
 
 terraform: github.com/tree-sitter-grammars/tree-sitter-hcl, tag v1.2.0, commit fad991865fee927dd1de5e172fb3f08ac674d914, folder dialects/terraform/src
   parser.c             176fe15a6cf1b395662fa2cb6041b47989f4414f2f7733194425475a976c668e  611101
@@ -54,3 +55,12 @@ vbnet: github.com/govindbanura/tree-sitter-vbnet, commit 538b7087bf80e86004531b3
   tree_sitter/array.h  5bdf6ed1a78e3409fd443e085ca967a64c188a5d082aaf7f819bccd53a471c94    10431
   tree_sitter/parser.h 180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2     7624
   LICENSE              fa7ab39bcf92c216d429e8aa8be8a5a40db85bfbe4ff14a7bb0ecbbcca937454     1070
+
+arkts: npm tree-sitter-arkts 0.2.0 (github.com/harmony-contrib/tree-sitter-arkts; the package has no gitHead), tarball shasum 7a562c46786a52187688cacd4054bc3dc9d08d90, folders src and common, kept in upstream's layout under grammars/arkts/ (the scanner includes ../common/scanner.h)
+  LICENSE                  048e4dcb7a71fb725495ebb3e7052d0e76dcb6705b828af8b9b461df10bcd8ca     2154
+  common/scanner.h         da66ef2bd14a3f7ea743e25ba068c6c9aae2c3509db200ff80c4a0e6116e564c    10097
+  src/parser.c             bbee17f38c8cc0a953ccb0d7c9d98e92b3557296efbd45dfbf748024ce81b621 24144840
+  src/scanner.c            07d8c0aba514af510ce21bfecafcf8d464af3f17d718beb37c82c01f02f823fa      545
+  src/tree_sitter/alloc.h  b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea      985
+  src/tree_sitter/array.h  4ff743903dc46f5db6aa54f31c6b4d160a8a9779e5b2ab1ee59ae7ebcd850ea1    10420
+  src/tree_sitter/parser.h a1f6ef161fbaf48a0e10fca90ef5290a062462b307b3898aa562993853b9f80a     7039

@@ -1,13 +1,14 @@
 //! Vendored tree-sitter grammars, compiled once by this crate's build script: the kernel's five from
-//! `../kernel/grammars`, and those of languages the kernel lacks from this crate's `grammars/` (S-113 and S-163).
+//! `../kernel/grammars`, and those of languages the kernel lacks from this crate's `grammars/` (S-113, S-163 and
+//! S-190).
 //!
 //! The kernel declares its five functions itself (`kernel/src/langs.rs`) and calls them; for those this crate only has
 //! to be linked, which `crates/kernel/src/lib.rs` ensures with `extern crate kernel_grammars`. The others are for the
 //! extract crate of their language (S-113): `extract-terraform` calls `tree_sitter_terraform` and `extract-solidity`
 //! calls `tree_sitter_solidity`; `tree_sitter_objc` is for `extract-objc`, and `tree_sitter_cfml`,
 //! `tree_sitter_cfscript` and `tree_sitter_cfquery` are for `extract-cfml` (S-163), and `tree_sitter_cobol` and
-//! `tree_sitter_vbnet` are for the extract crate's cobol and vbnet extractors (S-163). Each returns the grammar's
-//! `TSLanguage` pointer.
+//! `tree_sitter_vbnet` are for the extract crate's cobol and vbnet extractors (S-163), and `tree_sitter_arkts` is for
+//! `extract-arkts` (S-190). Each returns the grammar's `TSLanguage` pointer.
 
 extern "C" {
     /// The Kotlin grammar.
@@ -38,4 +39,6 @@ extern "C" {
     pub fn tree_sitter_cobol() -> *const ();
     /// The VB.NET grammar (tree-sitter-vbnet 538b7087 with the fork's patch, ABI 15; S-163).
     pub fn tree_sitter_vbnet() -> *const ();
+    /// The ArkTS grammar (tree-sitter-arkts 0.2.0, ABI 14; S-190).
+    pub fn tree_sitter_arkts() -> *const ();
 }

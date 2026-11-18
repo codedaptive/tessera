@@ -12,12 +12,13 @@ use ::cli_host::serve_command;
 use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
-use crate::cwd_route::{cwd_route, CwdCommand};
+use crate::cwd_route::cwd_route;
 use crate::help_route::{help_route, HelpRoute};
 use crate::stdin_route::{stdin_route, StdinCommand};
 use crate::write_program_help::write_program_help;
 use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
+use crate::run_cwd_command::run_cwd_command;
 use std::io::IsTerminal;
 
 /// Runs the command line `args` (without the program name) and returns the process exit code, for a binary
@@ -69,8 +70,8 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         Some(HelpRoute::Command(name)) => return dispatch_command(name, &["--help".to_string()], env),
         None => {},
     }
-    if let Some((named, args)) = cwd_route(command, args) {
-        return run_in_cwd(named, &args);
+    if let Some(code) = run_in_cwd(command, args) {
+        return code;
     }
     if let Some(named) = stdin_route(command) {
         return run_with_stdin(named, args);
@@ -120,16 +121,19 @@ fn run_navigation(command: &str, args: &[String]) -> i32 {
     })
 }
 
-/// Runs `command` from the working directory; one it cannot read is the error line and exit 1, as for navigation.
-fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
+/// Runs `command` from the working directory on stdout and stderr when `cwd_route` routes it (`run_cwd_command`),
+/// or `None` for a word it does not route, before the working directory is read. A working directory it cannot read
+/// is the error line and exit 1, as for navigation.
+fn run_in_cwd(command: &str, args: &[String]) -> Option<i32> {
+    cwd_route(command, args)?;
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(error) => {
             eprintln!("{} cannot read the working directory: {error}", glyphs_for_terminal().err);
-            return 1;
+            return Some(1);
         }
     };
-    command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
+    run_cwd_command(command, args, &cwd, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
 }
 
 /// Runs `command` from the working directory with stdin, which `affected` reads only under `--stdin`; a working
