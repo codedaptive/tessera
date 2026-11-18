@@ -13,7 +13,9 @@ use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
 use crate::cwd_route::{cwd_route, CwdCommand};
+use crate::help_route::{help_route, HelpRoute};
 use crate::stdin_route::{stdin_route, StdinCommand};
+use crate::write_program_help::write_program_help;
 use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
 use std::io::IsTerminal;
@@ -36,8 +38,10 @@ use std::io::IsTerminal;
 /// `UserPromptSubmit` hook, reading its payload from stdin. `version` prints the version; `-v` and `-version`
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
-/// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
-/// prints an error to stderr. Both return 1.
+/// `--no-color` token is removed before dispatch. `--help`, `-h` and a bare `help` print the program help
+/// (`cli_support::program_help`) and return 0, or 1 when stdout refuses the write; `help <command>` runs
+/// `<command> --help`. A run with no command prints a usage line to stderr; an unknown command or option prints an
+/// error to stderr. Both return 1.
 pub fn run(args: Vec<String>) -> i32 {
     // First, before anything can take time: a launcher killed in the next moments re-parents this process,
     // and the parent-pid watchdog must compare against the parent it was started by.
@@ -60,6 +64,11 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
 }
 
 fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
+    match help_route(command, args) {
+        Some(HelpRoute::Program) => return write_program_help(&mut std::io::stdout().lock()),
+        Some(HelpRoute::Command(name)) => return dispatch_command(name, &["--help".to_string()], env),
+        None => {},
+    }
     if let Some((named, args)) = cwd_route(command, args) {
         return run_in_cwd(named, &args);
     }
