@@ -1,53 +1,9 @@
 use super::pool_message::{FromWorker, ToWorker};
 use super::pool_test_support::{output, reference};
-use super::ResolverPool;
 use std::sync::mpsc;
 
-#[test]
-fn finish_delivers_ticks_already_sent_before_it_starts() {
-    std::thread::scope(|scope| {
-        let (sent, received) = mpsc::channel();
-        let body = move |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
-            out.send(FromWorker::Ready { worker }).unwrap();
-            while let Ok(msg) = inbox.recv() {
-                if let ToWorker::Chunk { index, refs } = msg {
-                    out.send(FromWorker::Tick { worker, resolved: 1 }).unwrap();
-                    out.send(FromWorker::Tick { worker, resolved: 2 }).unwrap();
-                    out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
-                    sent.send(()).unwrap();
-                }
-            }
-        };
-        let pool = ResolverPool::start_with(scope, 2, body).unwrap();
-        let refs = vec![reference("one"), reference("two"), reference("three")];
-        let batch = pool.begin_batch(vec![refs.clone()]).unwrap();
-        received.recv().unwrap();
-        let mut ticks = Vec::new();
-        let result = pool.finish_batch(batch, &mut |n| ticks.push(n)).unwrap();
-        assert_eq!(result, output(&refs));
-        assert_eq!(ticks, [1, 3]);
-    });
-}
-
-#[test]
-fn finish_reports_worker_failure_and_poisons_later_begin() {
-    std::thread::scope(|scope| {
-        let body = |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
-            out.send(FromWorker::Ready { worker }).unwrap();
-            while let Ok(msg) = inbox.recv() {
-                if let ToWorker::Chunk { index, .. } = msg {
-                    out.send(FromWorker::Failed { worker, index, reason: "broken".into() }).unwrap();
-                }
-            }
-        };
-        let pool = ResolverPool::start_with(scope, 2, body).unwrap();
-        let batch = pool.begin_batch(vec![vec![reference("failure")]]).unwrap();
-        assert!(pool.finish_batch(batch, &mut |_| {}).is_err());
-        assert!(pool.begin_batch(vec![vec![reference("later")]]).is_err());
-    });
-}
-
 mod integration {
+    use super::*;
     use super::super::pool_test_support::{db, non_prerequisites, write_file};
     use super::super::{ChunkOut, ResolverPool};
     use crate::driver::ReferenceResolver;
@@ -55,6 +11,50 @@ mod integration {
     use ::resolve_base::store_context::StoreContext;
     use ::resolve_base::test_support::TempStore;
     use ::shared::Language;
+
+    #[test]
+    fn zit_finish_delivers_ticks_already_sent_before_it_starts() {
+        std::thread::scope(|scope| {
+            let (sent, received) = mpsc::channel();
+            let body = move |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
+                out.send(FromWorker::Ready { worker }).unwrap();
+                while let Ok(msg) = inbox.recv() {
+                    if let ToWorker::Chunk { index, refs } = msg {
+                        out.send(FromWorker::Tick { worker, resolved: 1 }).unwrap();
+                        out.send(FromWorker::Tick { worker, resolved: 2 }).unwrap();
+                        out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
+                        sent.send(()).unwrap();
+                    }
+                }
+            };
+            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let refs = vec![reference("one"), reference("two"), reference("three")];
+            let batch = pool.begin_batch(vec![refs.clone()]).unwrap();
+            received.recv().unwrap();
+            let mut ticks = Vec::new();
+            let result = pool.finish_batch(batch, &mut |n| ticks.push(n)).unwrap();
+            assert_eq!(result, output(&refs));
+            assert_eq!(ticks, [1, 3]);
+        });
+    }
+
+    #[test]
+    fn zit_finish_reports_worker_failure_and_poisons_later_begin() {
+        std::thread::scope(|scope| {
+            let body = |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
+                out.send(FromWorker::Ready { worker }).unwrap();
+                while let Ok(msg) = inbox.recv() {
+                    if let ToWorker::Chunk { index, .. } = msg {
+                        out.send(FromWorker::Failed { worker, index, reason: "broken".into() }).unwrap();
+                    }
+                }
+            };
+            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let batch = pool.begin_batch(vec![vec![reference("failure")]]).unwrap();
+            assert!(pool.finish_batch(batch, &mut |_| {}).is_err());
+            assert!(pool.begin_batch(vec![vec![reference("later")]]).is_err());
+        });
+    }
 
     #[test]
     fn zit_begin_finish_matches_sequential_for_file_aligned_splits() {

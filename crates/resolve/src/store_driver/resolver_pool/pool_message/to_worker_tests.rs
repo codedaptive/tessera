@@ -10,19 +10,23 @@ fn reference(name: &str) -> UnresolvedReference {
     }
 }
 
-#[test]
-fn a_chunk_and_a_forget_cross_a_thread_intact_and_in_order() {
-    let (send, inbox) = mpsc::channel();
-    std::thread::scope(|scope| {
-        scope
-            .spawn(move || {
-                send.send(ToWorker::ForgetSupertypes(vec!["Child".into()])).unwrap();
-                send.send(ToWorker::Chunk { index: 6, refs: vec![reference("alpha")] }).unwrap();
-            })
-            .join()
-            .unwrap();
-    });
-    assert!(matches!(inbox.recv(), Ok(ToWorker::ForgetSupertypes(ids)) if ids == ["Child"]));
-    assert!(matches!(inbox.recv(), Ok(ToWorker::Chunk { index: 6, refs }) if refs == [reference("alpha")]));
-    assert!(inbox.recv().is_err());
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_a_chunk_and_a_forget_cross_a_thread_intact_and_in_order() {
+        let (send, inbox) = mpsc::channel();
+        std::thread::scope(|scope| {
+            scope
+                .spawn(move || {
+                    send.send(ToWorker::ForgetSupertypes(vec!["Child".into()])).unwrap();
+                    send.send(ToWorker::Chunk { index: 6, refs: vec![reference("alpha")] }).unwrap();
+                })
+                .join()
+                .unwrap();
+        });
+        assert!(matches!(inbox.recv(), Ok(ToWorker::ForgetSupertypes(ids)) if ids == ["Child"]));
+        assert!(matches!(inbox.recv(), Ok(ToWorker::Chunk { index: 6, refs }) if refs == [reference("alpha")]));
+        assert!(inbox.recv().is_err());
+    }
 }
