@@ -1,5 +1,6 @@
 use super::declared_component;
 use ::resolve_base::context::MemoryContext;
+use ::resolve_base::project_config::ProjectConfig;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 
@@ -14,7 +15,7 @@ fn lazy_declaration_resolves_default_export() {
     declaration.end_line = 1;
     ctx.add_node(declaration);
     ctx.add_node(node("chart-page", NodeKind::Function, "ChartPage", "ChartPage", "src/Chart.tsx", Language::Tsx, 1));
-    let result = declared_component("Chart", "src/App.tsx", &ctx).unwrap();
+    let result = declared_component("Chart", "src/App.tsx", &ctx, &ProjectConfig::default()).unwrap();
     assert_eq!(result.declaration.id, "chart-binding");
     assert_eq!(result.component.map(|n| n.id).as_deref(), Some("chart-page"));
 }
@@ -31,7 +32,7 @@ fn observer_declaration_resolves_inner_function() {
     let mut inner = node("settings-function", NodeKind::Function, "Settings", "Settings::Settings", "src/Settings.tsx", Language::Tsx, 1);
     inner.end_line = 1;
     ctx.add_node(inner);
-    let result = declared_component("Settings", "src/Settings.tsx", &ctx).unwrap();
+    let result = declared_component("Settings", "src/Settings.tsx", &ctx, &ProjectConfig::default()).unwrap();
     assert_eq!(result.declaration.id, "settings-binding");
     assert_eq!(result.component.map(|n| n.id).as_deref(), Some("settings-function"));
 }
@@ -42,5 +43,5 @@ fn missing_value_returns_none() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/App.tsx", "function Chart() {}");
     ctx.add_node(node("chart", NodeKind::Function, "Chart", "Chart", "src/App.tsx", Language::Tsx, 1));
-    assert!(declared_component("Chart", "src/App.tsx", &ctx).is_none());
+    assert!(declared_component("Chart", "src/App.tsx", &ctx, &ProjectConfig::default()).is_none());
 }

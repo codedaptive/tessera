@@ -57,6 +57,8 @@ mod has_synthesis_pattern_tests;
 #[cfg(test)]
 mod synthesis_inputs_tests;
 #[cfg(test)]
+mod config_per_run_tests;
+#[cfg(test)]
 mod synthesis_pending_key_tests;
 #[cfg(test)]
 mod enclosing_fn_tests;
