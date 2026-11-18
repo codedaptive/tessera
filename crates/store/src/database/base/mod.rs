@@ -28,6 +28,7 @@ pub(super) mod store;
 pub(super) mod store_error;
 pub(super) mod update_changes_content;
 pub(super) mod upsert_changes_content;
+pub(super) mod with_cold_build;
 pub(super) mod write_transaction;
 pub use store::Store;
 pub use store_error::StoreError;
@@ -69,5 +70,7 @@ mod store_error_tests;
 mod update_changes_content_tests;
 #[cfg(test)]
 mod upsert_changes_content_tests;
+#[cfg(test)]
+mod with_cold_build_tests;
 #[cfg(test)]
 mod write_transaction_tests;
