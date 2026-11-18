@@ -1,6 +1,6 @@
 use super::parse_vb_type_member_read;
 
-// Fork vbnet-receivers.ts:1445, :1482, :1728-1735.
+// Fork vbnet-receivers.ts:1445, :1482, :1505, :1509.
 #[test]
 fn zut_parses_and_unescapes_one_member_path() {
     assert_eq!(
@@ -13,7 +13,7 @@ fn zut_parses_and_unescapes_one_member_path() {
     );
 }
 
-// Fork vbnet-receivers.ts:1445, :1728-1735.
+// Fork vbnet-receivers.ts:1445, :1505, :1509.
 #[test]
 fn zut_rejects_non_member_paths_and_special_receivers() {
     for name in [

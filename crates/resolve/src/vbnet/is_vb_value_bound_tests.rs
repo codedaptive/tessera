@@ -40,69 +40,6 @@ fn zut_enclosing_field_binds_the_receiver() {
     ));
 }
 
-// Fork vbnet-receivers.ts:496-508, :1031 detects a module's field.
-#[test]
-fn zut_module_field_binds_the_receiver() {
-    let mut ctx = fixture();
-    ctx.add_file(
-        "G.vb",
-        "Public Module Globals\n    Public Win32 As Object\nEnd Module\n",
-    );
-    ctx.add_node(vb(
-        "module",
-        NodeKind::Class,
-        "Globals",
-        "Globals",
-        "G.vb",
-        1,
-        3,
-    ));
-    ctx.add_node(vb(
-        "global",
-        NodeKind::Field,
-        "Win32",
-        "Globals::Win32",
-        "G.vb",
-        2,
-        2,
-    ));
-    assert!(is_vb_value_bound(
-        "Win32",
-        &reference("move", "Win32.SWP_NOSIZE", "Caller.vb", 3),
-        &ctx
-    ));
-}
-
-// Fork vbnet-receivers.ts:496-508 does not see a module beyond its three-line window.
-#[test]
-fn zut_field_of_module_after_three_attribute_lines_does_not_bind() {
-    let mut ctx = fixture();
-    ctx.add_file("G.vb", "<First>\n<Second>\n<Third>\nFriend Module MySettingsProperty\n    Public Win32 As Object\nEnd Module\n");
-    ctx.add_node(vb(
-        "module",
-        NodeKind::Class,
-        "MySettingsProperty",
-        "MySettingsProperty",
-        "G.vb",
-        1,
-        6,
-    ));
-    ctx.add_node(vb(
-        "global",
-        NodeKind::Field,
-        "Win32",
-        "MySettingsProperty::Win32",
-        "G.vb",
-        5,
-        5,
-    ));
-    assert!(!is_vb_value_bound(
-        "Win32",
-        &reference("move", "Win32.SWP_NOSIZE", "Caller.vb", 3),
-        &ctx
-    ));
-}
-
 // Fork vbnet-receivers.ts:575, :1031 walks the supertypes of the type around the read, transitively.
 #[test]
 fn zut_member_of_transitive_supertype_binds_the_receiver() {

@@ -8,17 +8,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 use regex::Regex;
 
-use super::is_vb_module;
-
-/// The kinds of member a name can read as a value, or run: the fork's `VB_VALUE_KINDS` and `method`
-/// (vbnet-receivers.ts:1032).
-const VALUE_KINDS: [NodeKind; 5] = [
-    NodeKind::Field,
-    NodeKind::Property,
-    NodeKind::Constant,
-    NodeKind::Variable,
-    NodeKind::Method,
-];
+use super::{is_vb_module_member, VB_VALUE_KINDS};
 
 /// How many supertypes the walk up from a type around the read visits at most; a cycle in recorded supertypes ends it.
 const SUPERTYPE_LIMIT: usize = 64;
@@ -41,15 +31,17 @@ static KEYWORD_BINDING: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// True on any of: (a) a binding of `head` (case aside) in the reading node's lines from its start line to the
 /// reference's; (b) a field, property, constant, variable or method named `head` (case aside) declared in a VB.NET
 /// class, structure or interface of the reference's file whose lines enclose it, or in any part of one, or in a
-/// supertype of one, transitively (`typesAround` :423, `ancestry` :575, `membersNamed` :472); (c) a node of those
-/// kinds named exactly `head` whose owner is a `Module` by `is_vb_module`. Any hit declines, so it errs on the side of
-/// leaving the read unresolved.
+/// supertype of one, transitively (`typesAround` :423, `ancestry` :575, `membersNamed` :472); (c) a VB.NET node of
+/// those kinds whose owner is a `Module` by `is_vb_module`, named `head` case aside as `is_vb_module_member` finds
+/// it (`moduleMembersNamed` :511). Any hit declines, so it errs on the side of leaving the read unresolved.
 pub(crate) fn is_vb_value_bound(
     head: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> bool {
-    bound_locally(head, r, ctx) || bound_in_types_around(head, r, ctx) || bound_in_module(head, ctx)
+    bound_locally(head, r, ctx)
+        || bound_in_types_around(head, r, ctx)
+        || is_vb_module_member(head, ctx)
 }
 
 fn bound_locally(head: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
@@ -128,15 +120,5 @@ fn declares_member(owner: &Node, head: &str, ctx: &dyn ResolutionContext) -> boo
     files
         .iter()
         .flat_map(|file| ctx.get_nodes_in_file(file))
-        .any(|n| VALUE_KINDS.contains(&n.kind) && n.qualified_name.to_lowercase() == wanted)
-}
-
-fn bound_in_module(head: &str, ctx: &dyn ResolutionContext) -> bool {
-    ctx.get_nodes_by_name(head).iter().any(|n| {
-        n.language == Language::Vbnet
-            && VALUE_KINDS.contains(&n.kind)
-            && n.qualified_name
-                .rsplit_once("::")
-                .is_some_and(|(parent, _)| is_vb_module(parent, ctx))
-    })
+        .any(|n| VB_VALUE_KINDS.contains(&n.kind) && n.qualified_name.to_lowercase() == wanted)
 }

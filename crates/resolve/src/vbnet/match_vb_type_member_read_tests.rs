@@ -142,7 +142,7 @@ fn zut_type_name_is_exact_case_but_member_is_case_insensitive() {
     );
 }
 
-// Fork vbnet-receivers.ts:1445, :1728-1735, :1791-1799.
+// Fork vbnet-receivers.ts:1445, :1505, :1509, :1791-1799.
 #[test]
 fn zut_declines_shadow_methods_and_invalid_paths() {
     let ctx = fixture();
@@ -164,7 +164,7 @@ fn zut_declines_shadow_methods_and_invalid_paths() {
     }
 }
 
-// Fork vbnet-receivers.ts:1728-1735.
+// Fork vbnet-receivers.ts:1449 (`isVbMemberRead` :1448-1450).
 #[test]
 fn zut_declines_calls_and_foreign_language() {
     let ctx = fixture();
