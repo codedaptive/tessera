@@ -10,7 +10,7 @@
 //! `IndexRead`, so implementers of `IndexRead` need not answer it.
 //! The write API is `IndexWrite` and its parts (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`,
 //! `SynthesisWrites`): the writes a writer makes, naming rows by key, path or name, never by rowid, with `Store` as a
-//! single layer.
+//! single layer. `Store`'s own methods outside it may take row ids.
 //! `LayeredStore` is an overlay store file stacked over a base (`OverlayBase`: a `Store` or another `LayeredStore`),
 //! pinned to the base content revision it was built over; `StoreError::StaleLayer` refuses its reads once the base
 //! moves on.
@@ -50,6 +50,7 @@ pub use database::ReferenceKey;
 pub use database::ReferenceReads;
 pub use database::ReferenceWrites;
 pub use database::ReplaceReport;
+pub use database::ResolveBatchReport;
 pub use database::SegmentVocabReads;
 pub use database::ResolutionEdge;
 pub use database::SearchTotals;
