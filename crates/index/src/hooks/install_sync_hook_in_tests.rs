@@ -1,5 +1,5 @@
 //! Tests of `install_sync_hook_in`: the one case that replaces an older block of its own tree, which writes real hook
-//! files and stays here because its expected block is built from the crate-private `marker_block` and `root_key`. The
+//! files and stays here because its expected block is built from the `hooks`-private `marker_block` and `root_key`. The
 //! other install cases are RITs in `crates/tessera/tests/sync/index_install_sync_hook_in.rs`.
 
 mod integration {
