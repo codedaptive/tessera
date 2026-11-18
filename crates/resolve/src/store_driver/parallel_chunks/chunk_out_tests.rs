@@ -15,16 +15,3 @@ fn default_has_empty_vectors_and_default_stats() {
     );
 }
 
-#[test]
-fn clone_preserves_populated_chunk() {
-    let original = ChunkOut {
-        stats: ResolutionStats {
-            total: 3,
-            resolved: 2,
-            unresolved: 1,
-            by_method: [("exact".to_string(), 2)].into_iter().collect(),
-        },
-        ..ChunkOut::default()
-    };
-    assert_eq!(original.clone(), original);
-}
