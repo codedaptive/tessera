@@ -3,7 +3,7 @@ use super::pool_message::FromWorker;
 use std::sync::mpsc;
 
 #[test]
-fn dropping_the_guard_reports_the_exit_once() {
+fn zut_dropping_the_guard_reports_the_exit_once() {
     let (outbox, receive) = mpsc::channel();
     drop(ExitGuard { worker: 5, outbox });
     assert!(matches!(receive.recv(), Ok(FromWorker::Exited { worker: 5 })));

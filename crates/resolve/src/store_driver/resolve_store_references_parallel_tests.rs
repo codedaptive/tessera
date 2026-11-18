@@ -4,7 +4,7 @@ mod integration {
     use super::super::resolve_store_references_parallel::resolve_store_references_parallel;
 
     #[test]
-    fn zit_public_driver_falls_back_on_single_worker_or_gate_miss() {
+    fn rit_public_driver_falls_back_on_single_worker_or_gate_miss() {
         let expected_store = project("public-sequential");
         let original = pending(&expected_store);
         let expected = sequential(&expected_store, 7);

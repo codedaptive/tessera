@@ -10,7 +10,7 @@ mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
 
     #[test]
-    fn zit_persist_resolved_writes_same_rows_as_persist_batch() {
+    fn rit_persist_resolved_writes_same_rows_as_persist_batch() {
         let expected_store = project("persist-expected");
         let batch = pending(&expected_store);
         let expected_ctx = StoreContext::new(&expected_store.store, expected_store.root());
@@ -32,7 +32,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_persist_resolved_returns_written_supertype_source_ids() {
+    fn rit_persist_resolved_returns_written_supertype_source_ids() {
         let t = project("persist-forget");
         let batch = pending(&t);
         let ctx = StoreContext::new(&t.store, t.root());
@@ -47,7 +47,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_persist_batch_returns_deleted_supertype_source_ids() {
+    fn rit_persist_batch_returns_deleted_supertype_source_ids() {
         let t = project("batch-forget");
         let batch = pending(&t);
         let ctx = StoreContext::new(&t.store, t.root());

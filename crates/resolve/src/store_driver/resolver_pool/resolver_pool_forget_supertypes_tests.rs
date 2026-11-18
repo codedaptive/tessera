@@ -1,10 +1,6 @@
-use super::pool_message::{FromWorker, ToWorker};
-use super::pool_test_support::{output, reference};
-use std::sync::mpsc;
-
 mod integration {
-    use super::*;
-    use super::super::pool_test_support::{db, non_prerequisites, write_file};
+    use super::super::pool_message::{FromWorker, ToWorker};
+    use super::super::pool_test_support::{db, non_prerequisites, output, reference, write_file};
     use super::super::{ChunkOut, ResolverPool};
     use crate::driver::ReferenceResolver;
     use ::resolve_base::context::ResolutionContext;
@@ -13,6 +9,7 @@ mod integration {
     use ::resolve_base::test_support::TempStore;
     use ::shared::{Edge, EdgeKind, Language};
     use ::store::StoreBatch;
+    use std::sync::mpsc;
 
     #[test]
     fn zit_forget_is_delivered_to_each_worker_before_its_next_chunk() {
@@ -39,7 +36,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_forget_supertypes_refreshes_the_worker_answer() {
+    fn rit_forget_supertypes_refreshes_the_worker_answer() {
         let t = TempStore::new("pool-forget");
         write_file(&t, "A.swift", "class Parent { static func go() {} }\nclass Child: Parent {}\nfunc caller() { Child.go() }\n", Language::Swift);
         let root = t.root();
