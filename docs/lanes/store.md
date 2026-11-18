@@ -247,7 +247,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `store::row`:
   - `SqlValue`, `ColumnSource`, `RowError`, `ABSENT_COORDINATE`;
   - the `*_to_columns` / `*_from_row` pairs for `Node`, `Edge`, `FileRecord`, `UnresolvedReference`;
-  - `catalog_node_from_row`, the catalog's projected `nodes` row (with `rowid`) as a `CatalogNode`;
+  - `catalog_node_from_row`, the catalog's projected `nodes` row (with the declared `row_id`, never SQLite's `rowid`,
+    which the EE Kit refuses to project, S-190) as a `CatalogNode`;
   - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
 - `store::WAL_HEAL_THRESHOLD_BYTES` (`LazyLock<u64>`): 64 MiB, or `CODEGRAPH_WAL_HEAL_MB` read once per process. `store::resolve_wal_heal_bytes(Option<&str>) -> u64` follows the fork's `Number()` rules: trimmed, decimal/exponent and `0x`/`0o`/`0b` forms accepted; a finite value > 0 gives floor(n x 1 MiB) bytes, saturating at the top of `u64`; anything else gives 64 MiB.
 - `Store::wal_size_bytes() -> u64`: the WAL's size as PersistenceKit reports it (`StorageIntrospection::stats`): 32 + frames x (page_size + 24), 0 with no frames or when stats fail. `GraphCounts` is unchanged.
@@ -274,7 +275,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
   `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
   `name_segment_vocab` table, `name_segment_vocab_table.rs`; `search_terms_file_index_migration.rs`, 5 to 6, which
-  drops `idx_search_terms_file`).
+  drops `idx_search_terms_file`; `node_row_id_migration.rs`, 6 to 7, which adds `nodes.row_id`).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -567,7 +568,10 @@ the PK's inserts.
   version 4 file until a writer has opened it once. Version 6 (store-search-terms-bulk) drops `idx_search_terms_file`:
   its one reader was `delete_rows_of_file`, which now deletes a file's `search_terms` rows by its node ids through
   the `(node_id, term)` key; rows are untouched, and a reader refuses a version 5 file until a writer has opened it
-  once. Not ported: the Go `contains` retag and
+  once. Version 7 (store-ee-migration, S-190) adds the nullable `nodes.row_id`, fills it with each row's rowid and
+  indexes it unique (`idx_nodes_row_id`, made in the migration because the Kit creates declared indices before it
+  replays migrations); `insert_nodes` keeps it equal to the rowid, the catalog reads it in place of `rowid`, and a
+  reader refuses a version 6 file until a writer has opened it once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.
