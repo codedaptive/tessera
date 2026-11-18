@@ -5,7 +5,8 @@
 pub struct ParallelResolve {
     /// The workers the pool starts, at most 4 whatever is asked; below 2 no pool starts and the run is sequential.
     pub workers: usize,
-    /// The most references a chunk holds; a run of one file's references is never split (`plan_chunks`).
+    /// The most references a chunk holds, except a run of one file's references longer than this, which is one
+    /// chunk: a file's run is never split (`plan_chunks`).
     pub chunk: usize,
     /// The fewest pending references at the start of the run for the pool to start then; below it the run starts
     /// sequential and may start the pool later, once the observed rate projects enough work left.
