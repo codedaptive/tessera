@@ -15,11 +15,12 @@ use super::wrapped_component::wrapped_component;
 /// component. `component` is the component of the module a lazy declaration loads (`lazy(() => import('./Chart'))`,
 /// its default export or the export its loader picks), or the function the value wraps (`observer(function Login()
 /// {…})`). `None` when the file declares no such module-level value (a function or class component is found the
-/// usual way).
+/// usual way). The lazy module's specifier resolves through `cfg`, the caller's project config.
 pub fn declared_component(
     name: &str,
     file_path: &str,
     ctx: &dyn ResolutionContext,
+    cfg: &ProjectConfig,
 ) -> Option<DeclaredComponent> {
     let declaration = declared_value(name, file_path, ctx)?;
     let Some(loaded) = value_loader(&declaration, ctx) else {
@@ -29,17 +30,16 @@ pub fn declared_component(
             component,
         });
     };
-    let cfg = ProjectConfig::default();
     let mut reads = Vec::new();
     let id = if loaded.member == "default" {
-        lazy_route_component(&loaded.spec, file_path, ctx, &cfg, &mut reads)
+        lazy_route_component(&loaded.spec, file_path, ctx, cfg, &mut reads)
     } else {
         picked_export(
             &loaded.spec,
             &loaded.member,
             file_path,
             ctx,
-            &cfg,
+            cfg,
             &mut reads,
         )
     };

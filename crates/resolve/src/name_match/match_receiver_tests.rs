@@ -7,6 +7,7 @@ use super::ExactNameMemo;
 use crate::rust::RustMemo;
 use crate::driver::go::GoMemo;
 use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
@@ -35,7 +36,7 @@ fn method(ctx: &mut MemoryContext, owner: &str, name: &str, language: Language) 
 }
 
 fn answer(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<(String, ResolvedBy, f64)> {
-    match_receiver(r, ctx, &SwiftMemo::default(), None).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+    match_receiver(r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
 // Fork name-matcher.ts:24834: a typed receiver resolves its method as an instance edge.
@@ -315,7 +316,7 @@ mod integration {
         exact.end_line = 4;
         ctx.add_node(exact);
         assert_eq!(answer(&ctx, &r), None);
-        let got = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+        let got = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
             .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
         assert_eq!(got, Some(("exact".into(), ResolvedBy::ExactMatch, 0.9)));
     }
@@ -370,7 +371,7 @@ mod integration {
         let (mut ctx, r) = fixture("def run():\n    with lock:\n        kit = QueueKit(tmp)\n        kit.send()", "kit.send", Language::Python, 4);
         class(&mut ctx, "QueueKit", Language::Python);
         method(&mut ctx, "QueueKit", "send", Language::Python);
-        let got = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+        let got = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
             .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
         assert_eq!(got, Some(("QueueKit::send".into(), ResolvedBy::InstanceMethod, 0.9)));
     }
