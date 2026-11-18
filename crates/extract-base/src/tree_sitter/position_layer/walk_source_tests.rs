@@ -1,7 +1,7 @@
 use super::{utf16_parse_fixture::SOURCE, PositionLayer, WalkSource};
 
 #[test]
-fn deref_reads_the_original_text_and_value_is_copy_and_clone() {
+fn zut_deref_reads_the_original_text_and_value_is_copy_and_clone() {
     let source = WalkSource { text: SOURCE, layer: PositionLayer::identity() };
     let copied = source;
     let cloned = source.clone();

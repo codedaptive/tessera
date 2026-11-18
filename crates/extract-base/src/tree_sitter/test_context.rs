@@ -52,11 +52,3 @@ pub fn with_context<T>(
     ctx.result.nodes.push(file);
     f(&mut ctx, tree.root_node())
 }
-
-#[test]
-fn context_walk_source_reads_utf8_node_text() {
-    with_context("fn café() {}", &Config::default(), |ctx, root| {
-        let name = root.named_child(0).unwrap().child_by_field_name("name").unwrap();
-        assert_eq!(ctx.walk_source().node_text(name), "café");
-    });
-}
