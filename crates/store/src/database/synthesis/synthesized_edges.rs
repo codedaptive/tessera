@@ -12,7 +12,11 @@ pub(super) fn synthesized_edges(
     rows: &dyn RowStore,
     columns: &[&str],
 ) -> Result<Vec<StorageRow>, StoreError> {
-    let predicate = StoragePredicate::Like(Column::new("edges", "metadata"), "%synthesizedBy%".to_string());
+    let predicate = StoragePredicate::LikePattern(
+        Column::new("edges", "metadata"),
+        "%synthesizedBy%".to_string(),
+        None,
+    );
     let found = rows
         .query_projected("edges", columns, Some(&predicate), &[], None, None)
         .map_err(StoreError::Kit)?;
