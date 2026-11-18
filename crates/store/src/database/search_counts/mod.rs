@@ -15,7 +15,7 @@ pub(super) mod search_totals;
 pub(super) mod store_prefix_document_counts;
 pub(super) mod store_search_totals;
 pub(super) mod store_term_document_counts;
-pub(super) mod write_search_counts;
+pub(super) mod write_node_search_counts;
 pub use node_search_tokens::node_search_tokens;
 pub use search_totals::SearchTotals;
 #[cfg(test)]
@@ -37,4 +37,4 @@ mod store_search_totals_tests;
 #[cfg(test)]
 mod store_term_document_counts_tests;
 #[cfg(test)]
-mod write_search_counts_tests;
+mod write_node_search_counts_tests;

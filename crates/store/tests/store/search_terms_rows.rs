@@ -1,4 +1,5 @@
-//! Search term insertion order and document counts across batches in a real store.
+//! The `search_terms` rows `Store::write_batch` stores, and the document counts read from them, across a batch that
+//! rewrites a node into another file.
 
 use std::collections::BTreeMap;
 
@@ -29,10 +30,12 @@ fn read_only(dir: &TempDir) -> Connection {
     Connection::open_with_flags(dir.index(), OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap()
 }
 
-fn terms_after(db: &Connection, rowid: i64) -> Vec<(String, String, String)> {
-    db.prepare("SELECT term, file_path, node_id FROM search_terms WHERE rowid > ?1 ORDER BY rowid")
+/// Every `search_terms` row as `(term, file_path, node_id)`, sorted, so the check is on which rows are stored, not
+/// on the order they were inserted in.
+fn stored_terms(db: &Connection) -> Vec<(String, String, String)> {
+    db.prepare("SELECT term, file_path, node_id FROM search_terms ORDER BY term, file_path, node_id")
         .unwrap()
-        .query_map([rowid], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
         .unwrap()
         .collect::<Result<_, _>>()
         .unwrap()
@@ -43,12 +46,12 @@ fn literals(rows: &[(&str, &str, &str)]) -> Vec<(String, String, String)> {
 }
 
 #[test]
-fn search_terms_first_batch_is_globally_ordered() {
-    let dir = TempDir::new("search-terms-first-order");
+fn search_terms_hold_one_row_per_distinct_token_of_each_node() {
+    let dir = TempDir::new("search-terms-first-rows");
     let store = Store::open_writer(&dir.index()).unwrap();
     store.write_batch(&StoreBatch { nodes: &initial_nodes(), ..Default::default() }).unwrap();
     let db = read_only(&dir);
-    assert_eq!(terms_after(&db, 0), literals(&[
+    assert_eq!(stored_terms(&db), literals(&[
         ("a2", "b.rs", "a2"),
         ("apple", "b.rs", "a2"),
         ("common", "a.rs", "m3"),
@@ -62,8 +65,8 @@ fn search_terms_first_batch_is_globally_ordered() {
 }
 
 #[test]
-fn search_terms_rewrite_batch_is_ordered_and_counts_stay_correct() {
-    let dir = TempDir::new("search-terms-rewrite-order");
+fn search_terms_rewrite_batch_replaces_the_nodes_rows_and_counts_stay_correct() {
+    let dir = TempDir::new("search-terms-rewrite-rows");
     let store = Store::open_writer(&dir.index()).unwrap();
     store.write_batch(&StoreBatch { nodes: &initial_nodes(), ..Default::default() }).unwrap();
     let db = read_only(&dir);
@@ -80,20 +83,19 @@ fn search_terms_rewrite_batch_is_ordered_and_counts_stay_correct() {
     assert_eq!(store.prefix_document_counts(&prefixes, &[]).unwrap(), map(&[("", 4), ("a", 2), ("b", 2), ("ma", 1), ("z", 1)]));
     assert_eq!(store.prefix_document_counts(&prefixes, &["b.rs"]).unwrap(), map(&[("", 2), ("a", 1), ("b", 1), ("ma", 1), ("z", 0)]));
 
-    // The whole table in rowid order: batch 1's rows that survive the rewrite of `z1`, then batch 2's. SQLite
-    // reuses the rowids of `z1`'s deleted rows, so batch 2 cannot be picked out by a rowid bound.
-    assert_eq!(terms_after(&db, 0), literals(&[
+    // `z1`'s rows from batch 1 (`z1`, `zebra`, `common` in a.rs) are gone; its batch 2 rows are in b.rs.
+    assert_eq!(stored_terms(&db), literals(&[
         ("a2", "b.rs", "a2"),
-        ("apple", "b.rs", "a2"),
-        ("common", "a.rs", "m3"),
-        ("common", "b.rs", "a2"),
-        ("m3", "a.rs", "m3"),
-        ("mango", "a.rs", "m3"),
         ("apple", "a.rs", "b4"),
+        ("apple", "b.rs", "a2"),
         ("b4", "a.rs", "b4"),
         ("berry", "b.rs", "z1"),
         ("common", "a.rs", "b4"),
+        ("common", "a.rs", "m3"),
+        ("common", "b.rs", "a2"),
         ("common", "b.rs", "z1"),
+        ("m3", "a.rs", "m3"),
+        ("mango", "a.rs", "m3"),
         ("z1", "b.rs", "z1"),
     ]));
 }
