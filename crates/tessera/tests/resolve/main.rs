@@ -75,6 +75,7 @@ mod objc_indexed_rits;
 mod objc_messages;
 mod objc_typed_receivers;
 mod path_spelling;
+mod project_config_per_call;
 mod promoted_rits;
 mod python_fileexists_rits;
 mod re_export_chains;
