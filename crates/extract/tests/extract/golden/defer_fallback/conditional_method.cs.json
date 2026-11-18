@@ -1,0 +1,147 @@
+{
+ "nodes": [
+  {
+   "id": "file:conditional_method.cs",
+   "kind": "file",
+   "name": "conditional_method.cs",
+   "qualifiedName": "conditional_method.cs",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 1,
+   "endLine": 15,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "kind": "namespace",
+   "name": "A.B",
+   "qualifiedName": "A.B",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 3,
+   "endLine": 3,
+   "startColumn": 0,
+   "endColumn": 14
+  },
+  {
+   "id": "import:0745a487ad6ddd00d6d13214bd4ef2e1",
+   "kind": "import",
+   "name": "System",
+   "qualifiedName": "A.B::System",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 1,
+   "endLine": 1,
+   "startColumn": 0,
+   "endColumn": 13,
+   "signature": "using System;"
+  },
+  {
+   "id": "import:514d6d6759eb59550d76c5095aad4c53",
+   "kind": "import",
+   "name": "System.Collections.Generic",
+   "qualifiedName": "A.B::System.Collections.Generic",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 2,
+   "endLine": 2,
+   "startColumn": 0,
+   "endColumn": 33,
+   "signature": "using System.Collections.Generic;"
+  },
+  {
+   "id": "class:6356c379a05a0bd9516b7720c308ab21",
+   "kind": "class",
+   "name": "Guards",
+   "qualifiedName": "A.B::Guards",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 4,
+   "endLine": 14,
+   "startColumn": 0,
+   "endColumn": 1,
+   "visibility": "public"
+  },
+  {
+   "id": "method:c119ac4b96d3e8561df68df18a32415b",
+   "kind": "method",
+   "name": "Check",
+   "qualifiedName": "A.B::Guards::Check",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 7,
+   "endLine": 7,
+   "startColumn": 4,
+   "endColumn": 44,
+   "visibility": "public",
+   "isAsync": false,
+   "isStatic": true
+  },
+  {
+   "id": "method:d989c86bc01af16125330b7c325226e5",
+   "kind": "method",
+   "name": "Check",
+   "qualifiedName": "A.B::Guards::Check",
+   "filePath": "conditional_method.cs",
+   "language": "csharp",
+   "startLine": 9,
+   "endLine": 13,
+   "startColumn": 4,
+   "endColumn": 5,
+   "visibility": "public",
+   "isAsync": false,
+   "isStatic": true
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:conditional_method.cs",
+   "target": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "kind": "contains"
+  },
+  {
+   "source": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "target": "import:0745a487ad6ddd00d6d13214bd4ef2e1",
+   "kind": "contains"
+  },
+  {
+   "source": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "target": "import:514d6d6759eb59550d76c5095aad4c53",
+   "kind": "contains"
+  },
+  {
+   "source": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "target": "class:6356c379a05a0bd9516b7720c308ab21",
+   "kind": "contains"
+  },
+  {
+   "source": "class:6356c379a05a0bd9516b7720c308ab21",
+   "target": "method:c119ac4b96d3e8561df68df18a32415b",
+   "kind": "contains"
+  },
+  {
+   "source": "class:6356c379a05a0bd9516b7720c308ab21",
+   "target": "method:d989c86bc01af16125330b7c325226e5",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [
+  {
+   "fromNodeId": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "referenceName": "System",
+   "referenceKind": "imports",
+   "line": 1,
+   "column": 0
+  },
+  {
+   "fromNodeId": "namespace:19fdf4437294440763d2aa94bc160cb3",
+   "referenceName": "System.Collections.Generic",
+   "referenceKind": "imports",
+   "line": 2,
+   "column": 0
+  }
+ ],
+ "errors": []
+}

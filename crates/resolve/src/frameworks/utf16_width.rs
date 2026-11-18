@@ -1,5 +1,5 @@
-//! A span's width in UTF-16 units, the fork's string length (fork 4fdda779
-//! src/resolution/frameworks/express.ts:223,261).
+//! A span's width in UTF-16 units, the fork's string length, shared by Express and Spring (fork 4fdda779
+//! src/resolution/frameworks/express.ts:223,261 and java.ts:267,369,473,504).
 
 use std::ops::Range;
 

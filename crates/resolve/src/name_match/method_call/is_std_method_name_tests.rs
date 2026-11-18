@@ -30,3 +30,14 @@ fn u3_rust_names_the_shared_broad_list_and_leaves_out_the_owner_specific_ones() 
     assert!(!is_std_method_name(Language::Rust, "set"));
     assert!(!is_std_method_name(Language::Rust, "short"));
 }
+
+#[test]
+fn python_answers_from_its_list_and_the_js_family_has_none() {
+    // name-matcher.ts:6732-6739 PYTHON_STD_METHODS; :6818-6833 gives JavaScript and TypeScript no list.
+    assert!(is_std_method_name(Language::Python, "setdefault"));
+    assert!(is_std_method_name(Language::Python, "append"));
+    assert!(!is_std_method_name(Language::Python, "unwrap"));
+    assert!(!is_std_method_name(Language::Python, "to_wire"));
+    assert!(!is_std_method_name(Language::Javascript, "get"));
+    assert!(!is_std_method_name(Language::Typescript, "map"));
+}
