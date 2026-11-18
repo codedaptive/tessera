@@ -5,9 +5,9 @@ use persistence_kit::{ColumnType, SchemaOperation};
 use super::node_row_id_migration::node_row_id_migration;
 
 #[test]
-fn zut_steps_from_version_five_to_seven() {
+fn zut_steps_from_version_six_to_seven() {
     let migration = node_row_id_migration();
-    assert_eq!((migration.from_version, migration.to_version), (5, 7));
+    assert_eq!((migration.from_version, migration.to_version), (6, 7));
 }
 
 #[test]
