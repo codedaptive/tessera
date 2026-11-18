@@ -6,6 +6,8 @@ use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
 use crate::name_match::is_dart_chain_link;
+use crate::name_match::is_objc_declared_type_ref;
+use crate::name_match::match_by_exact_name;
 use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
@@ -85,9 +87,10 @@ impl ReferenceResolver<'_> {
         self.gate_answer(self.resolve_one_inner(r), r)
     }
 
-    /// A Dart chain link, authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted
-    /// function value bypasses framework resolution; other admitted references enter the framework pass before ordinary
-    /// routing. The pre-filter looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
+    /// A Dart chain link, authoritative Rust bindings, qualified Swift inheritance and the type an Objective-C struct
+    /// member or alias is declared with (exact name only) precede admission. An admitted function value bypasses
+    /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
+    /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare. The fork's typed `matchDartChainLink`
         // (name-matcher.ts:5370-5406) is not ported: a chain link links nothing here, where the fork may link a member
@@ -113,6 +116,10 @@ impl ReferenceResolver<'_> {
         {
             let found = resolve_swift_qualified_supertype(r, self.ctx, &self.swift);
             return gate_language_match(found, r, self.ctx);
+        }
+        // Fork index.ts:1697-1698: an ObjC declared type is a visible type of that name; no other strategy sees it.
+        if is_objc_declared_type_ref(r) {
+            return match_by_exact_name(r, self.ctx, &self.rust, &self.exact, &self.go);
         }
         let admitted = self.imports.is_some_and(|i| i.admits(r, self.ctx))
             || self
