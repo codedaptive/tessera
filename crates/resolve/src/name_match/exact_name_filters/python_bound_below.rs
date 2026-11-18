@@ -1,10 +1,12 @@
 //! `python_bound_below`: from which line a Python function, or its module, binds a name itself.
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use ::shared::Node;
 use regex::Regex;
+
+use crate::cached_regex::cached_regex;
 
 // Fork `name-matcher.ts:4862`: the line that ends a signature. A compile error ends none.
 static SIGNATURE_END: LazyLock<Result<Regex, regex::Error>> =
@@ -13,7 +15,7 @@ static SIGNATURE_END: LazyLock<Result<Regex, regex::Error>> =
 /// The fork's binding patterns for `name` (`name-matcher.ts:4852-4854`, `4879`), as (assigns, targets, params,
 /// top): JavaScript's ASCII `\w` and `\b` written out and its `=(?!=)` as `=(?:[^=]|$)`, the same test for a match
 /// anywhere on a line. `None` when one fails to compile.
-fn binding_patterns(name: &str) -> Option<(Regex, Regex, Regex, Regex)> {
+fn binding_patterns(name: &str) -> Option<(Arc<Regex>, Arc<Regex>, Arc<Regex>, Arc<Regex>)> {
     let n = regex::escape(name);
     let w = "A-Za-z0-9_";
     let b = r"(?-u:\b)";
@@ -22,7 +24,7 @@ fn binding_patterns(name: &str) -> Option<(Regex, Regex, Regex, Regex)> {
     let targets = format!(r"{b}for\s+[{w}\s,()]*{b}{n}{b}[{w}\s,()]*\s+in{b}|{b}as\s+{n}{b}");
     let params = format!(r"[(,]\s*\*{{0,2}}{n}\s*(?:[:=,)]|$)");
     let top = format!(r"^(?:[{w},\s]*,\s*)?{n}\s*(?:,[{w}\s,]*)?(?::[^=]+)?=(?:[^=]|$)");
-    Some((Regex::new(&assigns).ok()?, Regex::new(&targets).ok()?, Regex::new(&params).ok()?, Regex::new(&top).ok()?))
+    Some((cached_regex(&assigns)?, cached_regex(&targets)?, cached_regex(&params)?, cached_regex(&top)?))
 }
 
 /// The 0-based line below which `name` is bound in `func`, or in the module when no function holds the reference
@@ -43,7 +45,7 @@ pub(crate) fn python_bound_below(
         return None;
     }
     let (assigns, targets, params, top) = binding_patterns(name)?;
-    let below = func.and_then(|f| bound_in_function([&assigns, &targets, &params], f, code_lines, starts));
+    let below = func.and_then(|f| bound_in_function([&*assigns, &*targets, &*params], f, code_lines, starts));
     if below == Some(-1) || code_lines.iter().any(|line| top.is_match(line)) {
         return Some(-1);
     }

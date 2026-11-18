@@ -3,6 +3,25 @@ use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 use std::collections::HashMap;
 
+#[test]
+fn zut_regex_once_u2_binding_patterns_keep_names_distinct() {
+    let f = node("f", NodeKind::Function, "f", "f", "a.py", Language::Python, 1);
+    let imports = HashMap::new();
+    let params = ["def f(redder: int,", "      red: int):", "    pass"].map(String::from);
+    assert_eq!(python_bound_below("red", Some(&f), &params, &[true; 3], &imports), Some(-1));
+    assert_eq!(python_bound_below("blue", Some(&f), &params, &[true; 3], &imports), None);
+    let targets = ["def f():", "    for redder in xs: pass; for red in ys: pass"].map(String::from);
+    assert_eq!(python_bound_below("red", Some(&f), &targets, &[true; 2], &imports), Some(1));
+    assert_eq!(python_bound_below("blue", Some(&f), &targets, &[true; 2], &imports), None);
+    let assigns = ["def f():", "    redder = 0; red = 1", "    red = 2"].map(String::from);
+    assert_eq!(python_bound_below("red", Some(&f), &assigns, &[true; 3], &imports), Some(2));
+    let top = ["redder, red = (1, 2)", "blue = 3"].map(String::from);
+    assert_eq!(python_bound_below("red", None, &top, &[true; 2], &imports), Some(-1));
+    assert_eq!(python_bound_below("blue", None, &top, &[true; 2], &imports), Some(-1));
+    let escaped = ["fooXbar = 1; foo.bar = 2".to_owned()];
+    assert_eq!(python_bound_below("foo.bar", None, &escaped, &[true], &imports), None);
+}
+
 /// Fork name-matcher.ts:4854,4858-4864: a parameter in a multiline signature is bound everywhere.
 #[test]
 fn zut_python_bound_below_multiline_parameter() {

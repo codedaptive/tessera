@@ -5,6 +5,8 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use std::sync::LazyLock;
 
+use crate::cached_regex::cached_regex;
+
 /// A line-anchored `-import(Mod, [f/1, g/2]).`, the module optionally quoted. `\w` is spelled out as ASCII, as the
 /// fork's JavaScript reads it.
 static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {
@@ -25,12 +27,11 @@ pub(crate) fn erlang_imported_module(
         return None;
     }
     // The fork's trailing `\b` after the arity's digits: the next character is not an ASCII word character.
-    let listed = Regex::new(&format!(
+    let listed = cached_regex(&format!(
         r"(?:^|[\s,])'?{}'?\s*/\s*{}(?:[^A-Za-z0-9_]|$)",
         ::regex::escape(name),
         ::regex::escape(arity)
-    ))
-    .ok()?;
+    ))?;
     IMPORT
         .as_ref()?
         .captures_iter(&source)
