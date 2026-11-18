@@ -1,26 +1,28 @@
 //! `write_base_tables`: replace the sidecar's tables with a rebuild's.
 
-use persistence_kit::{RowStore, StoragePredicate};
+use persistence_kit::{Storage, StoragePredicate};
 
+use super::run_in_transaction::run_in_transaction;
+use super::transaction_failure::TransactionFailure;
 use crate::search::corpus::doc_row::doc_row;
 use crate::search::corpus::doc_tier::DocTier;
 use crate::search::corpus::search_meta::SearchMeta;
 use crate::search::corpus::write_search_meta::write_search_meta;
 
-/// In one transaction: every `search_docs` row becomes one `DocTier::Base` row per `(node id, file path, tokens)`
-/// of `docs`, and `search_meta` points at base `generation` with the new live corpus totals and a bumped delta
-/// generation (the caller empties the delta tier next). Returns the meta written. An error before the commit rolls
-/// the transaction back; a failed commit may leave it open (docs/MOOT-KIT-ISSUES.md item 4), so on any error the
-/// caller closes `rows`'s connection.
+/// In one transaction on `storage` (`run_in_transaction`): every `search_docs` row becomes one `DocTier::Base` row
+/// per `(node id, file path, tokens)` of `docs`, and `search_meta` points at base `generation` with the new live
+/// corpus totals and a bumped delta generation (the caller empties the delta tier next). Returns the meta written.
+/// An error in the writes rolls the transaction back; a failed commit may leave the connection's transaction state
+/// unknown, so on any error the caller closes `storage`'s connection.
 pub(super) fn write_base_tables(
-    rows: &dyn RowStore,
+    storage: &dyn Storage,
     docs: &[(&str, &str, Vec<String>)],
     generation: i64,
     old: SearchMeta,
 ) -> Result<SearchMeta, String> {
     let failed = |err: &dyn std::fmt::Display| format!("search sidecar: rebuild: {err}");
-    rows.begin_transaction().map_err(|err| failed(&err))?;
-    let result = (|| {
+    let mut written = SearchMeta::default();
+    let outcome = run_in_transaction(storage, &mut |rows| {
         rows.delete("search_docs", &StoragePredicate::IsTrue)
             .map_err(|err| failed(&err))?;
         let mut total_tokens = 0;
@@ -30,24 +32,18 @@ pub(super) fn write_base_tables(
                 .map_err(|err| failed(&err))?;
             total_tokens += length;
         }
-        let meta = SearchMeta {
+        written = SearchMeta {
             documents: docs.len() as i64,
             total_tokens,
             base_generation: generation,
             delta_generation: old.delta_generation + 1,
             store_revision: None,
         };
-        write_search_meta(rows, &meta)?;
-        Ok(meta)
-    })();
-    match result {
-        Ok(meta) => rows
-            .commit_transaction()
-            .map(|()| meta)
-            .map_err(|err| failed(&err)),
-        Err(err) => {
-            let _ = rows.rollback_transaction();
-            Err(err)
-        }
+        write_search_meta(rows, &written)
+    });
+    match outcome {
+        Ok(()) => Ok(written),
+        Err(TransactionFailure::Block(err)) => Err(err),
+        Err(TransactionFailure::Begin(err) | TransactionFailure::Commit(err)) => Err(failed(&err)),
     }
 }
