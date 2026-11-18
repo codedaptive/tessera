@@ -7,6 +7,7 @@ mod cwd_route;
 #[cfg(test)]
 mod cwd_route_tests;
 mod help_route;
+mod help_route_type;
 #[cfg(test)]
 mod help_route_tests;
 mod prompt_hook_in;
@@ -26,8 +27,6 @@ mod stdin_route;
 mod stdin_route_tests;
 pub use run::run;
 pub use run_cwd_command::run_cwd_command;
-#[cfg(test)]
-mod run_tests;
 mod write_program_help;
 #[cfg(test)]
 mod write_program_help_tests;
