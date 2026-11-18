@@ -5,6 +5,7 @@ mod capitalized_receiver_strategy;
 mod class_receiver_strategy;
 mod class_strategy_method;
 mod declared_supertypes;
+mod es5_prototype_method;
 mod flat_word;
 mod inherited_class_method;
 mod is_foreign_receiver_self_loop;
@@ -12,13 +13,17 @@ mod is_method_owner_kind;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
+mod js_built_ins;
 mod js_leading_identifier;
 mod keeps_type_receiver_open;
 mod match_method_call;
+mod match_new_receiver_call;
 mod method_name_candidates;
 mod method_name_strategy;
 mod names_external_type;
 mod names_owner_type;
+mod new_receiver_class;
+mod new_receiver_shape;
 mod owner_name;
 mod reachable_classes;
 mod receiver_link;
@@ -36,6 +41,7 @@ mod typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;
+pub(crate) use match_new_receiver_call::match_new_receiver_call;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_method_ref::split_method_ref;
@@ -48,6 +54,8 @@ mod class_receiver_strategy_tests;
 mod class_strategy_method_tests;
 #[cfg(test)]
 mod declared_supertypes_tests;
+#[cfg(test)]
+mod es5_prototype_method_tests;
 #[cfg(test)]
 mod flat_word_tests;
 #[cfg(test)]
@@ -69,6 +77,8 @@ mod keeps_type_receiver_open_tests;
 #[cfg(test)]
 mod match_method_call_tests;
 #[cfg(test)]
+mod match_new_receiver_call_tests;
+#[cfg(test)]
 mod method_name_candidates_tests;
 #[cfg(test)]
 mod method_name_strategy_tests;
@@ -76,6 +86,10 @@ mod method_name_strategy_tests;
 mod names_external_type_tests;
 #[cfg(test)]
 mod names_owner_type_tests;
+#[cfg(test)]
+mod new_receiver_class_tests;
+#[cfg(test)]
+mod new_receiver_shape_tests;
 #[cfg(test)]
 mod owner_name_tests;
 #[cfg(test)]
