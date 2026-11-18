@@ -17,17 +17,21 @@ fn binding(receiver: &str) -> bool {
     is_import_binding(receiver, &r, &ctx, &JsImportResolver::new())
 }
 
-#[test]
-fn a_receiver_rooted_in_an_imported_local_name_is_an_import_binding() {
-    // name-matcher.ts:25624-25627: the receiver's first segment against the file's local import names.
-    assert!(binding("CameraManager"));
-    assert!(binding("CameraManager.native"));
-    assert!(binding("b"));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn an_exported_name_under_an_alias_and_an_unimported_name_are_not() {
-    assert!(!binding("a"));
-    assert!(!binding("cameraManager"));
-    assert!(!binding("view.CameraManager"));
+    #[test]
+    fn zit_a_receiver_rooted_in_an_imported_local_name_is_an_import_binding() {
+        // name-matcher.ts:25624-25627: the receiver's first segment against the file's local import names.
+        assert!(binding("CameraManager"));
+        assert!(binding("CameraManager.native"));
+        assert!(binding("b"));
+    }
+
+    #[test]
+    fn zit_an_exported_name_under_an_alias_and_an_unimported_name_are_not() {
+        assert!(!binding("a"));
+        assert!(!binding("cameraManager"));
+        assert!(!binding("view.CameraManager"));
+    }
 }

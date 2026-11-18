@@ -11,14 +11,14 @@ fn vue(kind: NodeKind, qualified: &str, file: &str) -> bool {
 }
 
 #[test]
-fn a_method_named_after_its_vue_file_is_the_components() {
+fn zut_a_method_named_after_its_vue_file_is_the_components() {
     // name-matcher.ts:25612-25615: `<basename>::<name>` in a `.vue` file.
     assert!(vue(NodeKind::Method, "index::handleLogin", "index.vue"));
     assert!(vue(NodeKind::Method, "Login::submit", "src/views/Login.vue"));
 }
 
 #[test]
-fn another_owner_file_or_kind_is_not() {
+fn zut_another_owner_file_or_kind_is_not() {
     assert!(!vue(NodeKind::Method, "Form::handleLogin", "index.vue"));
     assert!(!vue(NodeKind::Method, "index::handleLogin", "index.js"));
     assert!(!vue(NodeKind::Function, "index::handleLogin", "index.vue"));

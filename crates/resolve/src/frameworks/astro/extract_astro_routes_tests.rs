@@ -1,6 +1,16 @@
 use super::extract_astro_routes::extract_astro_routes;
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
+// Fork frameworks.test.ts:2087-2096; astro.ts:112-126.
+#[test]
+fn zut_excludes_non_pages_underscore_segments_configs_and_other_extensions() {
+    for file in ["src/pages/_partial.astro", "src/pages/blog/_components/Card.astro", "src/pages/vite.config.ts", "src/components/Button.astro", "docs/pages/guide.astro", "src/pages/readme.md", "src/pages/a.tsx"] {
+        let result = extract_astro_routes(file, "export const GET = 1");
+        assert!(result.nodes.is_empty(), "{file}");
+        assert!(result.references.is_empty(), "{file}");
+    }
+}
+
 mod integration {
     use super::*;
 
@@ -30,16 +40,6 @@ mod integration {
             assert_eq!((&*route.id, &*route.name, route.language), (id, name, lang));
             assert_eq!(route.kind, NodeKind::Route);
             assert_eq!((route.start_line, route.end_line, route.start_column, route.end_column), (1, 1, 0, 0));
-        }
-    }
-
-    // Fork frameworks.test.ts:2087-2096; astro.ts:112-126.
-    #[test]
-    fn zit_excludes_non_pages_underscore_segments_configs_and_other_extensions() {
-        for file in ["src/pages/_partial.astro", "src/pages/blog/_components/Card.astro", "src/pages/vite.config.ts", "src/components/Button.astro", "docs/pages/guide.astro", "src/pages/readme.md", "src/pages/a.tsx"] {
-            let result = extract_astro_routes(file, "export const GET = 1");
-            assert!(result.nodes.is_empty(), "{file}");
-            assert!(result.references.is_empty(), "{file}");
         }
     }
 

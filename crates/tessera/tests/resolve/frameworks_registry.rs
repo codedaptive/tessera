@@ -92,7 +92,7 @@ fn target_ctx() -> (MemoryContext, Node) {
 }
 
 #[test]
-fn get_returns_the_named_resolver_or_nothing() {
+fn rit_get_returns_the_named_resolver_or_nothing() {
     let registry = FrameworkRegistry::default();
     assert_eq!(
         registry.get("vapor").map(|f| f.name().to_string()),
@@ -102,7 +102,7 @@ fn get_returns_the_named_resolver_or_nothing() {
 }
 
 #[test]
-fn detect_keeps_the_frameworks_that_detect_in_registry_order() {
+fn rit_detect_keeps_the_frameworks_that_detect_in_registry_order() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("first-yes")));
     registry.register(Arc::new(Fake::new("middle-no").detects(Ok(false))));
@@ -112,7 +112,7 @@ fn detect_keeps_the_frameworks_that_detect_in_registry_order() {
 }
 
 #[test]
-fn a_detect_error_leaves_only_that_framework_out() {
+fn rit_a_detect_error_leaves_only_that_framework_out() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("broken").detects(Err("no manifest".into()))));
     registry.register(Arc::new(Fake::new("fine")));
@@ -121,7 +121,7 @@ fn a_detect_error_leaves_only_that_framework_out() {
 }
 
 #[test]
-fn detection_reads_the_context_it_is_given() {
+fn rit_detection_reads_the_context_it_is_given() {
     let mut swift_project = MemoryContext::default();
     swift_project.add_file("App/Home.swift", "import SwiftUI\n");
     let registry = FrameworkRegistry::default();
@@ -130,7 +130,7 @@ fn detection_reads_the_context_it_is_given() {
 }
 
 #[test]
-fn applicable_keeps_a_framework_that_lists_no_language_but_not_one_that_lists_none() {
+fn rit_applicable_keeps_a_framework_that_lists_no_language_but_not_one_that_lists_none() {
     let found = applicable_frameworks(
         &list(vec![Fake::new("universal"), Fake::new("empty").languages(&[])]),
         Language::Swift,
@@ -139,7 +139,7 @@ fn applicable_keeps_a_framework_that_lists_no_language_but_not_one_that_lists_no
 }
 
 #[test]
-fn resolving_reads_resolve_languages_before_languages() {
+fn rit_resolving_reads_resolve_languages_before_languages() {
     let items = || {
         list(vec![Fake::new("split")
             .languages(&[Language::Swift])
@@ -150,14 +150,14 @@ fn resolving_reads_resolve_languages_before_languages() {
 }
 
 #[test]
-fn resolving_falls_back_to_languages_when_resolve_languages_is_absent() {
+fn rit_resolving_falls_back_to_languages_when_resolve_languages_is_absent() {
     let items = list(vec![Fake::new("plain").languages(&[Language::Swift])]);
     assert_eq!(names_of(&resolving_frameworks(&items, Language::Swift)), ["plain"]);
     assert!(resolving_frameworks(&items, Language::Rust).is_empty());
 }
 
 #[test]
-fn extraction_runs_only_for_languages_listed_in_languages() {
+fn rit_extraction_runs_only_for_languages_listed_in_languages() {
     let decoy = hand_node(NodeKind::Route, "GET /x", "x", "App/A.swift", Language::Swift, 1);
     let items = list(vec![Fake::new("split")
         .languages(&[Language::Rust])
@@ -168,7 +168,7 @@ fn extraction_runs_only_for_languages_listed_in_languages() {
 }
 
 #[test]
-fn extraction_concatenates_the_applicable_frameworks_in_detected_order() {
+fn rit_extraction_concatenates_the_applicable_frameworks_in_detected_order() {
     let items = list(vec![
         Fake::new("first").languages(&[Language::Swift]).extracts(hand_node(
             NodeKind::Route,
@@ -193,7 +193,7 @@ fn extraction_concatenates_the_applicable_frameworks_in_detected_order() {
 }
 
 #[test]
-fn a_framework_with_no_extraction_adds_no_nodes_or_references() {
+fn rit_a_framework_with_no_extraction_adds_no_nodes_or_references() {
     let items = list(vec![Fake::new("silent").languages(&[Language::Swift])]);
     let found = extract_frameworks("App/A.swift", "", Language::Swift, &items);
     assert!(found.nodes.is_empty());
@@ -201,7 +201,7 @@ fn a_framework_with_no_extraction_adds_no_nodes_or_references() {
 }
 
 #[test]
-fn initialize_clears_the_framework_caches_before_it_detects() {
+fn rit_initialize_clears_the_framework_caches_before_it_detects() {
     let log: Log = Arc::default();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("cached").logged(log.clone())));
@@ -213,7 +213,7 @@ fn initialize_clears_the_framework_caches_before_it_detects() {
 }
 
 #[test]
-fn clear_caches_keeps_the_detection_and_the_answers() {
+fn rit_clear_caches_keeps_the_detection_and_the_answers() {
     let (ctx, target) = target_ctx();
     let log: Log = Arc::default();
     let mut registry = FrameworkRegistry::default();
@@ -232,7 +232,7 @@ fn clear_caches_keeps_the_detection_and_the_answers() {
 }
 
 #[test]
-fn initialize_detects_again_for_the_languages_already_asked() {
+fn rit_initialize_detects_again_for_the_languages_already_asked() {
     let (ctx, target) = target_ctx();
     let flag = Arc::new(AtomicBool::new(false));
     let mut registry = FrameworkRegistry::default();
@@ -252,7 +252,7 @@ fn initialize_detects_again_for_the_languages_already_asked() {
 }
 
 #[test]
-fn a_first_framework_at_or_above_point_nine_answers_at_once() {
+fn rit_a_first_framework_at_or_above_point_nine_answers_at_once() {
     // The fork's 0.9 cutoff treats a high-confidence framework answer as sufficient to stop searching. The log shows
     // that the later framework, which would answer higher (0.95), is never asked.
     let (_, target) = target_ctx();
@@ -295,7 +295,7 @@ fn a_first_framework_at_or_above_point_nine_answers_at_once() {
 }
 
 #[test]
-fn lower_candidates_keep_the_discovery_order_on_a_tie() {
+fn rit_lower_candidates_keep_the_discovery_order_on_a_tie() {
     let (_, target) = target_ctx();
     let mut registry = FrameworkRegistry::default();
     for name in ["low-a", "low-b"] {
@@ -315,7 +315,7 @@ fn lower_candidates_keep_the_discovery_order_on_a_tie() {
 }
 
 #[test]
-fn a_strictly_higher_lower_candidate_replaces_the_earlier_one() {
+fn rit_a_strictly_higher_lower_candidate_replaces_the_earlier_one() {
     let (_, target) = target_ctx();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -340,7 +340,7 @@ fn a_strictly_higher_lower_candidate_replaces_the_earlier_one() {
 }
 
 #[test]
-fn an_import_answer_at_point_nine_is_not_displaced_by_a_lower_framework() {
+fn rit_an_import_answer_at_point_nine_is_not_displaced_by_a_lower_framework() {
     let mut registry = FrameworkRegistry::default();
     let decoy = hand_node(NodeKind::Function, "zz_imp", "zz_imp", "App/Decoy.ts", Language::Typescript, 1);
     registry.register(Arc::new(
@@ -362,7 +362,7 @@ fn an_import_answer_at_point_nine_is_not_displaced_by_a_lower_framework() {
 }
 
 #[test]
-fn a_framework_that_owns_a_reference_stops_the_ordinary_match_even_when_it_finds_nothing() {
+fn rit_a_framework_that_owns_a_reference_stops_the_ordinary_match_even_when_it_finds_nothing() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("owner").languages(&[Language::Swift]).claims("zz_owned").owns()));
     let built = Project::new()
@@ -373,7 +373,7 @@ fn a_framework_that_owns_a_reference_stops_the_ordinary_match_even_when_it_finds
 }
 
 #[test]
-fn an_owning_framework_answers_with_the_best_of_the_candidates() {
+fn rit_an_owning_framework_answers_with_the_best_of_the_candidates() {
     let (_, target) = target_ctx();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -399,7 +399,7 @@ fn an_owning_framework_answers_with_the_best_of_the_candidates() {
 }
 
 #[test]
-fn a_claimed_name_the_index_lacks_reaches_the_framework_for_its_language() {
+fn rit_a_claimed_name_the_index_lacks_reaches_the_framework_for_its_language() {
     let (_, target) = target_ctx();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -416,7 +416,7 @@ fn a_claimed_name_the_index_lacks_reaches_the_framework_for_its_language() {
 }
 
 #[test]
-fn a_claim_does_not_admit_the_name_for_another_language() {
+fn rit_a_claim_does_not_admit_the_name_for_another_language() {
     let (_, target) = target_ctx();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -433,7 +433,7 @@ fn a_claim_does_not_admit_the_name_for_another_language() {
 }
 
 #[test]
-fn a_function_value_reference_is_never_answered_by_a_framework() {
+fn rit_a_function_value_reference_is_never_answered_by_a_framework() {
     // Fork index.ts 1765–1789: a `function_ref` returns from its own branch (import, then `matchFunctionRef`) and "never
     // reach[es] the framework or fuzzy strategies". The fake would answer with the decoy at 0.95 if it were asked.
     let decoy = hand_node(NodeKind::Function, "zz_fn_decoy", "zz_fn_decoy", "App/Decoy.swift", Language::Swift, 1);
@@ -468,7 +468,7 @@ fn a_function_value_reference_is_never_answered_by_a_framework() {
 }
 
 #[test]
-fn a_framework_call_answer_may_cross_into_another_code_family() {
+fn rit_a_framework_call_answer_may_cross_into_another_code_family() {
     let rust_target = hand_node(NodeKind::Function, "zz_rust", "zz_rust", "src/lib.rs", Language::Rust, 1);
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -485,7 +485,7 @@ fn a_framework_call_answer_may_cross_into_another_code_family() {
 }
 
 #[test]
-fn a_framework_reference_answer_may_not_cross_into_another_code_family() {
+fn rit_a_framework_reference_answer_may_not_cross_into_another_code_family() {
     let rust_target = hand_node(NodeKind::Function, "zz_rust", "zz_rust", "src/lib.rs", Language::Rust, 1);
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -510,7 +510,7 @@ fn a_framework_reference_answer_may_not_cross_into_another_code_family() {
 }
 
 #[test]
-fn a_framework_answer_names_its_framework_on_the_edge() {
+fn rit_a_framework_answer_names_its_framework_on_the_edge() {
     let (_, target) = target_ctx();
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -529,7 +529,7 @@ fn a_framework_answer_names_its_framework_on_the_edge() {
 }
 
 #[test]
-fn a_framework_candidate_wins_an_equal_confidence_tie_with_the_ordinary_name_match() {
+fn rit_a_framework_candidate_wins_an_equal_confidence_tie_with_the_ordinary_name_match() {
     // Framework candidates precede the name match, and higher_confidence keeps the first on equal scores.
     // Two ordinary copies of `zz_tie`, one beside the caller and one in another directory, make the nearby copy
     // uniquely closest, which match_by_exact_name scores at 0.8. The framework-free control reads that score.
@@ -571,7 +571,7 @@ fn a_framework_candidate_wins_an_equal_confidence_tie_with_the_ordinary_name_mat
 }
 
 #[test]
-fn a_higher_ordinary_name_match_beats_a_lower_framework_candidate() {
+fn rit_a_higher_ordinary_name_match_beats_a_lower_framework_candidate() {
     // The singleton name match (0.9, match_by_exact_name.rs 126–138) against a framework answer at 0.75: the strictly
     // higher candidate wins.
     let decoy = hand_node(NodeKind::Function, "zz_low_decoy", "zz_low_decoy", "App/Decoy.swift", Language::Swift, 1);
@@ -592,7 +592,7 @@ fn a_higher_ordinary_name_match_beats_a_lower_framework_candidate() {
 }
 
 #[test]
-fn a_framework_candidate_above_the_ordinary_name_match_wins() {
+fn rit_a_framework_candidate_above_the_ordinary_name_match_wins() {
     // The ordinary name match is the closest copy of `zz_high`, at 0.8 (the tie test above), so the framework's 0.85 is
     // strictly higher. The control asks the same project with no framework, so the 0.8 is read.
     let decoy = hand_node(NodeKind::Function, "zz_high_decoy", "zz_high_decoy", "App/Decoy.swift", Language::Swift, 1);
@@ -630,7 +630,7 @@ fn a_framework_candidate_above_the_ordinary_name_match_wins() {
 }
 
 #[test]
-fn an_explicitly_empty_resolve_languages_list_answers_no_language_even_when_languages_names_one() {
+fn rit_an_explicitly_empty_resolve_languages_list_answers_no_language_even_when_languages_names_one() {
     // index.ts `frameworksByLanguage` uses `resolveLanguages` when it is given, else `languages`: an empty override is
     // given, so the framework resolves nothing.
     // The claimed spelling `zz_claimed_only` names no node, so only the framework could answer it: the empty override
@@ -710,7 +710,7 @@ fn part_a_view(registry: &FrameworkRegistry, extra: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
+fn rit_part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
     let registry = FrameworkRegistry::default();
     assert_eq!(part_a_view(&registry, &[]), ["swiftui", "uikit", "vapor"]);
     // Fork frameworks/index.ts:50,59,61,68,76,79,82,86-90: Express, Svelte, SvelteKit, Astro, Spring and Go precede Rust and Swift.
@@ -718,7 +718,7 @@ fn part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
 }
 
 #[test]
-fn part_a_register_appends_a_new_name_after_the_three_swift_resolvers() {
+fn rit_part_a_register_appends_a_new_name_after_the_three_swift_resolvers() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("part-a-custom")));
     assert_eq!(
@@ -728,7 +728,7 @@ fn part_a_register_appends_a_new_name_after_the_three_swift_resolvers() {
 }
 
 #[test]
-fn part_a_register_replaces_a_swift_resolver_by_removing_it_then_appending() {
+fn rit_part_a_register_replaces_a_swift_resolver_by_removing_it_then_appending() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("swiftui").languages(&[Language::Rust])));
     assert_eq!(part_a_view(&registry, &[]), ["uikit", "vapor", "swiftui"]);
@@ -737,7 +737,7 @@ fn part_a_register_replaces_a_swift_resolver_by_removing_it_then_appending() {
 }
 
 #[test]
-fn part_b_register_appends_a_new_name_after_the_bridge() {
+fn rit_part_b_register_appends_a_new_name_after_the_bridge() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("part-b-custom")));
     assert_eq!(
@@ -747,14 +747,14 @@ fn part_b_register_appends_a_new_name_after_the_bridge() {
 }
 
 #[test]
-fn part_b_register_replacement_of_a_swift_resolver_takes_the_newest_position_after_the_bridge() {
+fn rit_part_b_register_replacement_of_a_swift_resolver_takes_the_newest_position_after_the_bridge() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("swiftui")));
     assert_eq!(names(&registry), ["express", "svelte", "sveltekit-router", "astro", "spring", "go", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]);
 }
 
 #[test]
-fn part_a_resolve_languages_override_answers_a_reference_in_a_language_it_lists() {
+fn rit_part_a_resolve_languages_override_answers_a_reference_in_a_language_it_lists() {
     // Fork index.ts 1729–1737: `frameworksByLanguage` reads `resolveLanguages` when it is given, else `languages`.
     let decoy = hand_node(NodeKind::Function, "zz_ov_decoy", "zz_ov_decoy", "App/Decoy.swift", Language::Swift, 1);
     let log: Log = Default::default();
@@ -777,7 +777,7 @@ fn part_a_resolve_languages_override_answers_a_reference_in_a_language_it_lists(
 }
 
 #[test]
-fn part_a_resolve_languages_override_does_not_ask_the_framework_for_an_unlisted_language() {
+fn rit_part_a_resolve_languages_override_does_not_ask_the_framework_for_an_unlisted_language() {
     let decoy = hand_node(NodeKind::Function, "zz_ov_decoy", "zz_ov_decoy", "App/Decoy.swift", Language::Swift, 1);
     let log: Log = Default::default();
     let mut registry = FrameworkRegistry::default();
@@ -799,7 +799,7 @@ fn part_a_resolve_languages_override_does_not_ask_the_framework_for_an_unlisted_
 }
 
 #[test]
-fn part_a_a_framework_that_lists_no_language_answers_a_reference_in_any_language() {
+fn rit_part_a_a_framework_that_lists_no_language_answers_a_reference_in_any_language() {
     let decoy = hand_node(NodeKind::Function, "zz_uni_decoy", "zz_uni_decoy", "App/Decoy.ts", Language::Typescript, 1);
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -813,7 +813,7 @@ fn part_a_a_framework_that_lists_no_language_answers_a_reference_in_any_language
 }
 
 #[test]
-fn part_a_framework_extraction_references_keep_their_order_across_frameworks_and_their_identity() {
+fn rit_part_a_framework_extraction_references_keep_their_order_across_frameworks_and_their_identity() {
     let r1 = reference("fn:App/A.swift:one:1", "first", ReferenceKind::Edge(EdgeKind::Calls), Language::Swift, "App/A.swift", 3);
     let r2 = reference("fn:App/A.swift:one:1", "second", ReferenceKind::FunctionRef, Language::Swift, "App/A.swift", 4);
     let r3 = reference("fn:App/A.swift:two:9", "third", ReferenceKind::Edge(EdgeKind::Imports), Language::Swift, "App/A.swift", 9);
@@ -826,7 +826,7 @@ fn part_a_framework_extraction_references_keep_their_order_across_frameworks_and
 }
 
 #[test]
-fn part_a_a_framework_answer_to_an_import_stays_in_its_family_while_a_call_may_cross() {
+fn rit_part_a_a_framework_answer_to_an_import_stays_in_its_family_while_a_call_may_cross() {
     // Fork gateFrameworkLanguage (index.ts 4521–4528): a call's framework answer is the bridge exception; a non-call
     // reference's answer must stay in its own code family. The same-family import is the control.
     let rust = hand_node(NodeKind::Function, "zz_fam_rust", "zz_fam_rust", "src/lib.rs", Language::Rust, 1);
@@ -912,19 +912,19 @@ fn pair_answer(fw: f64, imp: f64) -> Option<String> {
 }
 
 #[test]
-fn part_a_a_framework_at_point_eight_beats_an_import_at_point_seven() {
+fn rit_part_a_a_framework_at_point_eight_beats_an_import_at_point_seven() {
     let (frame, _) = pair_targets();
     assert_eq!(pair_answer(0.8, 0.7), Some(frame.id));
 }
 
 #[test]
-fn part_a_an_import_at_point_eight_beats_a_framework_at_point_seven() {
+fn rit_part_a_an_import_at_point_eight_beats_a_framework_at_point_seven() {
     let (_, imported) = pair_targets();
     assert_eq!(pair_answer(0.7, 0.8), Some(imported.id));
 }
 
 #[test]
-fn part_a_a_framework_and_an_import_at_equal_point_eight_give_the_framework_the_answer() {
+fn rit_part_a_a_framework_and_an_import_at_equal_point_eight_give_the_framework_the_answer() {
     // Discovery order: the framework candidate is pushed first, and the final pick keeps the first of equal confidences.
     let (frame, _) = pair_targets();
     assert_eq!(pair_answer(0.8, 0.8), Some(frame.id));
@@ -996,7 +996,7 @@ fn rit_part_a_a4_a_configured_answer_keeps_its_override_kind_metadata_and_fan_ou
 }
 
 #[test]
-fn a_rust_use_rename_is_answered_by_the_scope_not_by_a_framework() {
+fn rit_a_rust_use_rename_is_answered_by_the_scope_not_by_a_framework() {
     let decoy = hand_node(NodeKind::Function, "page", "page", "src/decoy.rs", Language::Rust, 1);
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -1014,7 +1014,7 @@ fn a_rust_use_rename_is_answered_by_the_scope_not_by_a_framework() {
 }
 
 #[test]
-fn a_rust_local_binding_gives_no_answer_even_when_a_framework_would() {
+fn rit_a_rust_local_binding_gives_no_answer_even_when_a_framework_would() {
     let decoy = hand_node(NodeKind::Function, "render", "render", "src/decoy.rs", Language::Rust, 1);
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -1031,7 +1031,7 @@ fn a_rust_local_binding_gives_no_answer_even_when_a_framework_would() {
 }
 
 #[test]
-fn a_framework_extraction_node_joins_the_project_graph() {
+fn rit_a_framework_extraction_node_joins_the_project_graph() {
     let route = hand_node(NodeKind::Route, "GET /x", "x::route:/x", "App/A.swift", Language::Swift, 1);
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(
@@ -1087,7 +1087,7 @@ fn dotted_supertype(refs: &[UnresolvedReference], head: &str, written: &str, ctx
 }
 
 #[test]
-fn a_qualified_swift_supertype_is_the_type_its_path_names_before_any_framework_is_asked() {
+fn rit_a_qualified_swift_supertype_is_the_type_its_path_names_before_any_framework_is_asked() {
     // Fork index.ts 1695–1701: a qualified Swift inheritance entry returns the type its path names, before the pre-filter
     // and before the framework strategy. The framework's own answer, at 0.95, is a decoy that must not be taken.
     let decoy = hand_node(NodeKind::Protocol, "zz_qual_decoy", "zz_qual_decoy", "App/Decoy.swift", Language::Swift, 1);
@@ -1113,7 +1113,7 @@ fn a_qualified_swift_supertype_is_the_type_its_path_names_before_any_framework_i
 }
 
 #[test]
-fn a_qualified_swift_supertype_whose_path_names_no_type_is_no_answer_and_no_framework_is_asked() {
+fn rit_a_qualified_swift_supertype_whose_path_names_no_type_is_no_answer_and_no_framework_is_asked() {
     // The same early return: `Missing` names no type, so the entry is no answer, and a framework that claims and answers
     // `Missing.Runner` is never asked (the log is the proof, not a count of answers). The indexed `Runner` is the namesake
     // a last-segment match would take, so the absence is the qualifier's doing.
@@ -1141,7 +1141,7 @@ fn a_qualified_swift_supertype_whose_path_names_no_type_is_no_answer_and_no_fram
 const OUTER: &str = "struct Outer {\n    struct Inner {}\n    func f() { Inner() }\n}\n";
 
 #[test]
-fn a_framework_answer_to_a_nested_swift_type_is_dropped_outside_its_owner_and_kept_inside_it() {
+fn rit_a_framework_answer_to_a_nested_swift_type_is_dropped_outside_its_owner_and_kept_inside_it() {
     // swift type visibility: a nested type is named bare only from inside its owner. The caller in another file asks the
     // framework (the log), and the framework's answer for it is dropped.
     let probe = Project::new().src("App/Outer.swift", OUTER).build();
@@ -1164,7 +1164,7 @@ fn a_framework_answer_to_a_nested_swift_type_is_dropped_outside_its_owner_and_ke
 }
 
 #[test]
-fn a_framework_answer_to_a_swift_extension_is_never_the_extension_node() {
+fn rit_a_framework_answer_to_a_swift_extension_is_never_the_extension_node() {
     // Fork index.ts 1474–1481: a Swift type reference never lands on an `extension X {}` node. The extension is on line 2;
     // the answer for the reference from another file is the declared struct on line 1.
     const EXTENDED: &str = "struct Outer {}\nextension Outer {}\n";
@@ -1185,7 +1185,7 @@ fn a_framework_answer_to_a_swift_extension_is_never_the_extension_node() {
 }
 
 #[test]
-fn a_framework_answer_to_a_rust_call_outside_scope_is_dropped_and_the_same_call_in_scope_is_kept() {
+fn rit_a_framework_answer_to_a_rust_call_outside_scope_is_dropped_and_the_same_call_in_scope_is_kept() {
     // The Rust scope gate (`gate_rust_scope`): a bare name reaches only what is in scope. Without the `use` the
     // framework's answer is dropped; with it, the same answer is kept.
     let probe = Project::new().src("src/handlers.rs", "pub fn render() {}\n").build();
@@ -1203,7 +1203,7 @@ fn a_framework_answer_to_a_rust_call_outside_scope_is_dropped_and_the_same_call_
 }
 
 #[test]
-fn a_framework_answer_to_a_generic_parameter_is_dropped_inside_the_generic_and_kept_outside_it() {
+fn rit_a_framework_answer_to_a_generic_parameter_is_dropped_inside_the_generic_and_kept_outside_it() {
     // gate_type_parameter (fork index.ts 1474–1484): a name a declaration around the reference declares as a type parameter
     // is that parameter. `Item` is `Box`'s parameter inside `Box`, and the struct `Item` outside it.
     const BOX: &str = "struct Box<Item> {\n    func f(x: Item) {}\n}\n";
@@ -1236,7 +1236,7 @@ fn a_framework_answer_to_a_generic_parameter_is_dropped_inside_the_generic_and_k
 }
 
 #[test]
-fn a_swift_member_of_a_native_base_resolves_through_a_subclass_recorded_before_the_call() {
+fn rit_a_swift_member_of_a_native_base_resolves_through_a_subclass_recorded_before_the_call() {
     // The supertype edge (`Derived: Base`) is a prerequisite: `Project` records it in the context before the call
     // through `Derived`'s typed parameter is resolved, so `run` is found on the base it inherits from.
     let built = Project::new()
@@ -1261,7 +1261,7 @@ fn id_named(ctx: &MemoryContext, name: &str) -> String {
 }
 
 #[test]
-fn a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_still_answers() {
+fn rit_a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_still_answers() {
     // Answer(None): the exclusive Rust decision reads `shared: Rc<Widget>` and finds `clone` std-owned on that wrapper
     // (rust_typed_method_call, `Some(None)`), so match_reference answers None (match_reference.rs 81–83). The witness is
     // MODELLED: a node whose qualified name is `shared.clone`, not a parsed declaration. The public qualified matcher
@@ -1300,7 +1300,7 @@ fn a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework_sti
 }
 
 #[test]
-fn a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the_driver_order() {
+fn rit_a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the_driver_order() {
     // Unread: `shared` is bound by `let shared = make_shared();`, and no file declares `make_shared`, so the binding's type
     // cannot be read and its line is kept as evidence (RustCallResult::Unread, match_reference.rs 84). The shared name
     // strategy then picks the one method `tally` at 0.7, which public matching selects. That beats the applicable
@@ -1337,7 +1337,7 @@ fn a_rust_receiver_whose_binding_type_is_unread_leaves_the_shared_witness_to_the
 }
 
 #[test]
-fn a_rust_receiver_with_no_binding_ties_the_shared_witness_and_the_framework_keeps_the_tie() {
+fn rit_a_rust_receiver_with_no_binding_ties_the_shared_witness_and_the_framework_keeps_the_tie() {
     // NotApplicable: no `let` binds `shared`, so the exclusive reader has no binding to read (RustCallResult::NotApplicable,
     // match_reference.rs 85). The same shared witness `tally` answers at 0.7, and the applicable framework answers at
     // the same 0.7. The framework is the first candidate, and higher_confidence keeps the first of equal confidences.

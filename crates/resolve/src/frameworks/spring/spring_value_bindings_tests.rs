@@ -9,6 +9,14 @@ fn bindings(file: &str, src: &str, lang: Language) -> (Vec<Node>, Vec<Unresolved
     (nodes, refs)
 }
 
+// Fork java.ts:458,461-462,490-493: a key that is empty after trimming, or missing, binds nothing.
+#[test]
+fn zut_empty_keys_bind_nothing() {
+    let (nodes, refs) = bindings("A.java", "@Value(\"${ }\") int a;\n@Value(\"${:x}\") int b;\n@ConfigurationProperties(prefix = \"\")", Language::Java);
+    assert!(nodes.is_empty());
+    assert!(refs.is_empty());
+}
+
 mod integration {
     use super::*;
 
@@ -34,13 +42,5 @@ mod integration {
         assert_eq!(n.signature.as_deref(), Some("@Value(\"a.b\")"));
         let r = &refs[0];
         assert_eq!((r.reference_kind, r.line, r.column, r.language, r.file_path.as_str()), (ReferenceKind::Edge(EdgeKind::References), 2, 0, Language::Kotlin, "A.kt"));
-    }
-
-    // Fork java.ts:458,461-462,490-493: a key that is empty after trimming, or missing, binds nothing.
-    #[test]
-    fn zit_empty_keys_bind_nothing() {
-        let (nodes, refs) = bindings("A.java", "@Value(\"${ }\") int a;\n@Value(\"${:x}\") int b;\n@ConfigurationProperties(prefix = \"\")", Language::Java);
-        assert!(nodes.is_empty());
-        assert!(refs.is_empty());
     }
 }

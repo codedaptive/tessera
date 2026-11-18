@@ -10,7 +10,7 @@ fn assigns(text: &str, name: &str) -> bool {
 }
 
 #[test]
-fn a_prototype_function_assignment_names_its_member() {
+fn zut_a_prototype_function_assignment_names_its_member() {
     // name-matcher.ts:25575: `.prototype.<name> = [async] function`.
     assert!(assigns("Sha256.prototype.update = function (d) {};", "update"));
     assert!(assigns("A.prototype.$load=async function(){}", "$load"));
@@ -18,7 +18,7 @@ fn a_prototype_function_assignment_names_its_member() {
 }
 
 #[test]
-fn other_members_values_and_unread_files_do_not() {
+fn zut_other_members_values_and_unread_files_do_not() {
     assert!(!assigns("Sha256.prototype.update = function (d) {};", "digest"));
     assert!(!assigns("Sha256.prototype.update = (d) => d;", "update"));
     assert!(!assigns("Sha256.prototype.update = functional;", "update"));

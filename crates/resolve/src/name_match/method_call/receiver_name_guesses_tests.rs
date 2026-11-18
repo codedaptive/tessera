@@ -46,22 +46,7 @@ fn js_with_one(file_text: &str, owner_name: &str, method: &str) -> MemoryContext
 }
 
 #[test]
-fn a_lone_js_method_and_a_capitalized_receiver_are_guessed() {
-    // name-matcher.ts:25415-25444 (0.7) and :25242-25294 (0.8).
-    let ctx = js_with_one("topoExpansion.cancel();\n", "SemanticExpansionController", "cancel");
-    assert_eq!(
-        guess(&ctx, "app.js", Language::Javascript, "topoExpansion.cancel"),
-        Some(("SemanticExpansionController::cancel".into(), ResolvedBy::InstanceMethod, 0.7))
-    );
-    let ctx = js_with_one("store.save();\n", "Store", "save");
-    assert_eq!(
-        guess(&ctx, "app.js", Language::Javascript, "store.save"),
-        Some(("Store::save".into(), ResolvedBy::InstanceMethod, 0.8))
-    );
-}
-
-#[test]
-fn console_math_and_json_calls_take_no_guess() {
+fn zut_console_math_and_json_calls_take_no_guess() {
     // index.ts:3764-3767: the fork's driver drops them before matching.
     let ctx = js_with_one("console.log(1);\n", "Logger", "log");
     assert_eq!(guess(&ctx, "app.js", Language::Javascript, "console.log"), None);
@@ -70,36 +55,7 @@ fn console_math_and_json_calls_take_no_guess() {
 }
 
 #[test]
-fn a_js_runtime_method_is_guessed_only_on_this_or_super_or_for_a_non_call() {
-    // name-matcher.ts:25187-25189: `calls` only, and not on `this` / `super`.
-    let ctx = js_with_one("list.push(x);\n", "Stack", "push");
-    assert_eq!(guess(&ctx, "app.js", Language::Javascript, "list.push"), None);
-    assert_eq!(
-        guess(&ctx, "app.js", Language::Javascript, "this.push"),
-        Some(("Stack::push".into(), ResolvedBy::InstanceMethod, 0.7))
-    );
-    assert_eq!(
-        guess_kind(&ctx, "app.js", Language::Javascript, "list.push", EdgeKind::References.into()),
-        Some(("Stack::push".into(), ResolvedBy::InstanceMethod, 0.7))
-    );
-}
-
-#[test]
-fn a_namespace_import_receiver_takes_no_guess() {
-    // name-matcher.ts:25197-25199 with isImportedModuleReceiver (:25553-25558).
-    let ctx = js_with_one("import * as z from './zod';\nz.string();\n", "Schema", "string");
-    assert_eq!(guess(&ctx, "app.js", Language::Javascript, "z.string"), None);
-}
-
-#[test]
-fn an_outside_type_name_stops_the_guesses() {
-    // name-matcher.ts:25211-25220: `Foo` names no project node.
-    let ctx = js_with_one("Foo.bar();\n", "Svc", "bar");
-    assert_eq!(guess(&ctx, "app.js", Language::Javascript, "Foo.bar"), None);
-}
-
-#[test]
-fn a_python_built_in_dropped_call_takes_no_guess_and_another_is_guessed() {
+fn zut_a_python_built_in_dropped_call_takes_no_guess_and_another_is_guessed() {
     // index.ts:1774-1777, :3780-3818: `items.append` with no class `Items` is dropped; `a.to_wire` is not.
     let mut ctx = MemoryContext::default();
     ctx.add_file("app.py", "items.append(x)\n");
@@ -113,7 +69,7 @@ fn a_python_built_in_dropped_call_takes_no_guess_and_another_is_guessed() {
 }
 
 #[test]
-fn the_js_gates_leave_swift_alone() {
+fn zut_the_js_gates_leave_swift_alone() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("Sources/U.swift", "list.push(x)\n");
     owner(&mut ctx, "Stack", "push", "Sources/S.swift", Language::Swift);
@@ -121,4 +77,52 @@ fn the_js_gates_leave_swift_alone() {
         guess(&ctx, "Sources/U.swift", Language::Swift, "list.push"),
         Some(("Stack::push".into(), ResolvedBy::InstanceMethod, 0.7))
     );
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_a_lone_js_method_and_a_capitalized_receiver_are_guessed() {
+        // name-matcher.ts:25415-25444 (0.7) and :25242-25294 (0.8).
+        let ctx = js_with_one("topoExpansion.cancel();\n", "SemanticExpansionController", "cancel");
+        assert_eq!(
+            guess(&ctx, "app.js", Language::Javascript, "topoExpansion.cancel"),
+            Some(("SemanticExpansionController::cancel".into(), ResolvedBy::InstanceMethod, 0.7))
+        );
+        let ctx = js_with_one("store.save();\n", "Store", "save");
+        assert_eq!(
+            guess(&ctx, "app.js", Language::Javascript, "store.save"),
+            Some(("Store::save".into(), ResolvedBy::InstanceMethod, 0.8))
+        );
+    }
+
+    #[test]
+    fn zit_a_js_runtime_method_is_guessed_only_on_this_or_super_or_for_a_non_call() {
+        // name-matcher.ts:25187-25189: `calls` only, and not on `this` / `super`.
+        let ctx = js_with_one("list.push(x);\n", "Stack", "push");
+        assert_eq!(guess(&ctx, "app.js", Language::Javascript, "list.push"), None);
+        assert_eq!(
+            guess(&ctx, "app.js", Language::Javascript, "this.push"),
+            Some(("Stack::push".into(), ResolvedBy::InstanceMethod, 0.7))
+        );
+        assert_eq!(
+            guess_kind(&ctx, "app.js", Language::Javascript, "list.push", EdgeKind::References.into()),
+            Some(("Stack::push".into(), ResolvedBy::InstanceMethod, 0.7))
+        );
+    }
+
+    #[test]
+    fn zit_a_namespace_import_receiver_takes_no_guess() {
+        // name-matcher.ts:25197-25199 with isImportedModuleReceiver (:25553-25558).
+        let ctx = js_with_one("import * as z from './zod';\nz.string();\n", "Schema", "string");
+        assert_eq!(guess(&ctx, "app.js", Language::Javascript, "z.string"), None);
+    }
+
+    #[test]
+    fn zit_an_outside_type_name_stops_the_guesses() {
+        // name-matcher.ts:25211-25220: `Foo` names no project node.
+        let ctx = js_with_one("Foo.bar();\n", "Svc", "bar");
+        assert_eq!(guess(&ctx, "app.js", Language::Javascript, "Foo.bar"), None);
+    }
 }

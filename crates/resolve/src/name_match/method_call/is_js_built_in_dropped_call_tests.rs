@@ -10,7 +10,7 @@ fn dropped(name: &str, language: Language) -> bool {
 }
 
 #[test]
-fn console_math_and_json_calls_are_dropped_in_the_js_family() {
+fn zut_console_math_and_json_calls_are_dropped_in_the_js_family() {
     // index.ts:3764-3767.
     assert!(dropped("console.log", Language::Javascript));
     assert!(dropped("Math.floor", Language::Typescript));
@@ -20,7 +20,7 @@ fn console_math_and_json_calls_are_dropped_in_the_js_family() {
 }
 
 #[test]
-fn other_names_and_other_languages_are_kept() {
+fn zut_other_names_and_other_languages_are_kept() {
     assert!(!dropped("logger.log", Language::Javascript));
     assert!(!dropped("console", Language::Javascript));
     assert!(!dropped("myconsole.log", Language::Javascript));

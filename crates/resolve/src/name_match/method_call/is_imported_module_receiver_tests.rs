@@ -24,24 +24,28 @@ fn module_receiver(ctx: &MemoryContext, receiver: &str) -> bool {
     is_imported_module_receiver(receiver, &r, ctx, &JsImportResolver::new())
 }
 
-#[test]
-fn a_namespace_import_is_a_module_receiver_through_its_root() {
-    // name-matcher.ts:25554-25557: the root's binding is a namespace import.
-    let ctx = context();
-    assert!(module_receiver(&ctx, "util"));
-    assert!(module_receiver(&ctx, "util.inner"));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn a_declared_outside_package_binding_is_a_module_receiver() {
-    // name-matcher.ts:25557: `isOutOfRepoImport` of the binding's source.
-    assert!(module_receiver(&context(), "merge"));
-}
+    #[test]
+    fn zit_a_namespace_import_is_a_module_receiver_through_its_root() {
+        // name-matcher.ts:25554-25557: the root's binding is a namespace import.
+        let ctx = context();
+        assert!(module_receiver(&ctx, "util"));
+        assert!(module_receiver(&ctx, "util.inner"));
+    }
 
-#[test]
-fn a_project_default_import_and_an_unimported_name_are_not() {
-    let ctx = context();
-    assert!(!module_receiver(&ctx, "Store"));
-    assert!(!module_receiver(&ctx, "store"));
-    assert!(!module_receiver(&ctx, "other.util"));
+    #[test]
+    fn zit_a_declared_outside_package_binding_is_a_module_receiver() {
+        // name-matcher.ts:25557: `isOutOfRepoImport` of the binding's source.
+        assert!(module_receiver(&context(), "merge"));
+    }
+
+    #[test]
+    fn zit_a_project_default_import_and_an_unimported_name_are_not() {
+        let ctx = context();
+        assert!(!module_receiver(&ctx, "Store"));
+        assert!(!module_receiver(&ctx, "store"));
+        assert!(!module_receiver(&ctx, "other.util"));
+    }
 }

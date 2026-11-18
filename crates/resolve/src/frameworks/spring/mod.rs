@@ -29,6 +29,8 @@ pub(super) use spring_framework::SpringFramework;
 #[cfg(test)]
 mod annotated_method_name_tests;
 #[cfg(test)]
+mod annotation_tests;
+#[cfg(test)]
 mod canonical_config_key_tests;
 #[cfg(test)]
 mod detect_spring_tests;
