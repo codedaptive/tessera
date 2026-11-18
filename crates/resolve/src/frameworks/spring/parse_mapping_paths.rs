@@ -1,6 +1,6 @@
 //! The paths a mapping annotation's arguments declare (fork 4fdda779 src/resolution/frameworks/java.ts:541-559).
 
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 use regex::Regex;
 use std::collections::HashMap;
 use std::sync::LazyLock;

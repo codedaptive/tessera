@@ -12,10 +12,10 @@ use std::collections::BTreeSet;
 use super::chain_ends::chain_ends;
 use super::closes_list::closes_list;
 use super::group_end::group_end;
-use super::is_js_space::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 use super::list_rest_ends::list_rest_ends;
 use super::param_part::param_part;
-use super::skip_js_space::skip_js_space as ws;
+use crate::frameworks::object_literal::skip_js_space as ws;
 
 /// PARAM_MODIFIERS: a TypeScript parameter property's modifiers (name-matcher.ts:14038).
 const MODIFIERS: [&str; 5] = ["public", "private", "protected", "readonly", "override"];

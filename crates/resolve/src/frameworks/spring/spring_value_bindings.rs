@@ -5,7 +5,7 @@ use super::spring_node::spring_node;
 use crate::frameworks::line_at::line_at;
 use crate::frameworks::source_site::source_site;
 use crate::frameworks::utf16_width::utf16_width;
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, Node, NodeKind};
 use regex::Regex;

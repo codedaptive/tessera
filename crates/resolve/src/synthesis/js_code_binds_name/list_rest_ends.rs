@@ -5,7 +5,7 @@
 use super::chain_ends::chain_ends;
 use super::group_end::group_end;
 use super::param_part::param_part;
-use super::skip_js_space::skip_js_space as ws;
+use crate::frameworks::object_literal::skip_js_space as ws;
 
 /// `(?:\s*\??\s*:PART*)?(?:\s*=PART*)?(?:\s*,(?:[^()]|PAREN)*)?`: every place the name's own type, default and the
 /// rest of the list can end.

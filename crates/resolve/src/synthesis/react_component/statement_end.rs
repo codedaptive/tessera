@@ -2,7 +2,7 @@
 
 use crate::frameworks::object_literal::match_bracket;
 use crate::frameworks::object_literal::skip_string;
-use crate::synthesis::js_code_binds_name::{is_js_space, skip_js_space};
+use crate::frameworks::object_literal::{is_js_space, skip_js_space};
 
 /// What a line can end with and still go on to the next: an operator, an opener or a `.`.
 const CONTINUES_AFTER: &[u8] = b"=(,[{?:&|+-*/%<>!.";

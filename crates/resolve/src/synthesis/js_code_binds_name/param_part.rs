@@ -7,7 +7,7 @@
 //! past ASCII is stepped over a byte at a time, which every class here treats alike.
 
 use super::group_end::group_end;
-use super::is_js_space::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 
 fn js_space_at(t: &str, p: usize) -> bool {
     t.get(p..)

@@ -11,7 +11,7 @@ use super::scopes::Scopes;
 use crate::frameworks::object_literal::match_bracket;
 use super::top_level_items::top_level_items;
 use super::value_of::value_of;
-use crate::synthesis::js_code_binds_name::skip_js_space;
+use crate::frameworks::object_literal::skip_js_space;
 
 /// The value of the function `text` called with `param` for its first parameter, in a scope over `outer`: its
 /// expression body's value, or what the first `return` of its block hands back. `None` for a function this does not

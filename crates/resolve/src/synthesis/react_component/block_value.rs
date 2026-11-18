@@ -16,7 +16,7 @@ use crate::frameworks::object_literal::match_bracket;
 use crate::frameworks::object_literal::skip_string;
 use super::statement_end::statement_end;
 use super::value_of::value_of;
-use crate::synthesis::js_code_binds_name::skip_js_space;
+use crate::frameworks::object_literal::skip_js_space;
 
 /// How far past `function`/`class`, and into a declarator, a name is looked for (the fork reads 128 units).
 const NAME_REACH: usize = 128;

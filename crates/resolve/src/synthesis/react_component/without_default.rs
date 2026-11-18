@@ -1,7 +1,7 @@
 //! `without_default`: a pattern item without its default (4fdda779 frameworks/react.ts:1907). The fork's pattern
 //! uses a look-ahead, so it is read by hand.
 
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 
 /// `item` without its default: the fork's `item.replace(/\s*=(?![=>])[\s\S]*$/, '')`, cut at the blanks before the
 /// first `=` that starts no `==` or `=>`.

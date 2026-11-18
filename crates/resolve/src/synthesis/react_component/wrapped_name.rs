@@ -9,7 +9,7 @@ use super::js_regex::js_regex;
 use super::js_trim::js_trim;
 use crate::frameworks::object_literal::match_bracket;
 use super::top_level_items::top_level_items;
-use crate::synthesis::js_code_binds_name::skip_js_space;
+use crate::frameworks::object_literal::skip_js_space;
 
 // The callee up to its call's `(`. The fork's look-ahead `(?=\()` is the `\(` here, the match ending one byte later:
 // no part before it can take a `(`, so the two match the same callees.
