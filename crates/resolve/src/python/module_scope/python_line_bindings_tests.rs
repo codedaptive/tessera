@@ -9,7 +9,7 @@ mod integration {
         assert!(python_line_bindings(&["as fooX; foo".into()], 0, &[false], "foo").is_empty());
         assert!(matches!(&python_line_bindings(&["éfoo := 1".into()], 0, &[false], "foo")[..], [PythonBinding::Other]));
         assert!(matches!(&python_line_bindings(&["as baré".into()], 0, &[false], "bar")[..], [PythonBinding::Other]));
-        assert!(python_line_bindings(&["aXb := 1; a+b".into()], 0, &[false], "a+b").is_empty());
+        assert!(python_line_bindings(&["aab := 1; a+b".into()], 0, &[false], "a+b").is_empty());
     }
 
     #[test]

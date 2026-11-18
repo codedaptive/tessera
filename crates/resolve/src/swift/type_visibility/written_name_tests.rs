@@ -34,7 +34,7 @@ mod integration {
     #[test]
     fn zit_regex_once_written_names_keep_boundaries_and_distinct_patterns() {
         let mut ctx = MemoryContext::default();
-        ctx.add_file("A.swift", "Pkg.FooBar() // Pkg.Foo\nPkg.Fooé()\nPkg.Second()\nPkg.aXb() // Pkg.a+b\n");
+        ctx.add_file("A.swift", "Pkg.FooBar() // Pkg.Foo\nPkg.Fooé()\nPkg.Second()\nPkg.aab()\n");
         let memo = SwiftMemo::default();
         let types = SwiftTypes::new(&ctx, &memo);
         let mut r = uref("f", "Foo", EdgeKind::References.into(), "A.swift", Language::Swift, 1);

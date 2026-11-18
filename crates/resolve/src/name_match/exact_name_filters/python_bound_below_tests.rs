@@ -18,6 +18,14 @@ fn zut_regex_once_u2_binding_patterns_keep_names_distinct() {
     let top = ["redder, red = (1, 2)", "blue = 3"].map(String::from);
     assert_eq!(python_bound_below("red", None, &top, &[true; 2], &imports), Some(-1));
     assert_eq!(python_bound_below("blue", None, &top, &[true; 2], &imports), Some(-1));
+    let params_decoy = ["def f(redder: int):", "    pass"].map(String::from);
+    assert_eq!(python_bound_below("red", Some(&f), &params_decoy, &[true; 2], &imports), None);
+    let targets_decoy = ["def f():", "    for redder in xs: pass"].map(String::from);
+    assert_eq!(python_bound_below("red", Some(&f), &targets_decoy, &[true; 2], &imports), None);
+    let assigns_decoy = ["def f():", "    redder = 1"].map(String::from);
+    assert_eq!(python_bound_below("red", Some(&f), &assigns_decoy, &[true; 2], &imports), None);
+    let top_decoy = ["redder = 1".to_owned()];
+    assert_eq!(python_bound_below("red", None, &top_decoy, &[true], &imports), None);
     let escaped = ["fooXbar = 1; foo.bar = 2".to_owned()];
     assert_eq!(python_bound_below("foo.bar", None, &escaped, &[true], &imports), None);
 }

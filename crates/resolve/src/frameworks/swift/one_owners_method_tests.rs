@@ -3,22 +3,18 @@ use ::resolve_base::context::MemoryContext;
 use crate::frameworks::test_support::target;
 use ::shared::NodeKind;
 
-mod integration {
-    use super::*;
-
-    #[test]
-    fn zit_regex_once_u1_request_boundary_unicode_and_multiline() {
-        let mut ctx = MemoryContext::default();
-        ctx.add_file("App/Handlers.swift", "func show(req: RequestExtra) {}\nfunc show(\n req: Requesté) {}\n");
-        let mut decoy = target("show", NodeKind::Method, "App/Handlers.swift");
-        decoy.id = "decoy".into();
-        decoy.end_line = 1;
-        let mut request = decoy.clone();
-        request.id = "request".into();
-        request.start_line = 2;
-        request.end_line = 3;
-        assert_eq!(one_owners_method(&[decoy, request], |_| "Owner".into(), &ctx), Some("request".into()));
-    }
+#[test]
+fn regex_once_u1_request_boundary_unicode_and_multiline() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("App/Handlers.swift", "func show(req: RequestExtra) {}\nfunc show(\n req: Requesté) {}\n");
+    let mut decoy = target("show", NodeKind::Method, "App/Handlers.swift");
+    decoy.id = "decoy".into();
+    decoy.end_line = 1;
+    let mut request = decoy.clone();
+    request.id = "request".into();
+    request.start_line = 2;
+    request.end_line = 3;
+    assert_eq!(one_owners_method(&[decoy, request], |_| "Owner".into(), &ctx), Some("request".into()));
 }
 
 #[test]

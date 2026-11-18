@@ -30,7 +30,6 @@ mod integration {
         let r = reference("A+B.Widget@show");
         assert_eq!(resolve_vapor_handler(Some("A+B.Widget"), "show", &r, &ctx), Some("plus".into()));
         assert_eq!(resolve_vapor_handler(Some("AAB.Widget"), "show", &r, &ctx), Some("plain".into()));
-        assert_eq!(resolve_vapor_handler(Some("A+B.Widget"), "show", &r, &ctx), Some("plus".into()));
     }
 }
 
