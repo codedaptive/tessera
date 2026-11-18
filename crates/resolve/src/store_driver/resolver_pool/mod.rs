@@ -22,8 +22,8 @@ pub use pool_failed::PoolFailed;
 pub use resolver_pool::ResolverPool;
 use pool_chunk_out::PoolChunkOut;
 
-/// One chunk's output. `PoolChunkOut` stands in for P1's `ChunkOut` until P3 joins the two; everything here names
-/// this alias, so that join changes this line only.
+/// One chunk's output. `PoolChunkOut` mirrors P1's `ChunkOut` (`store_driver/parallel_chunks/chunk_out.rs`) and P3
+/// swaps this alias for it; everything here names this alias, so that swap changes this line only.
 pub type ChunkOut = PoolChunkOut;
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
-//! `PoolChunkOut`: what one chunk of a batch gives. A local stand-in for P1's `ChunkOut`
-//! (`store_driver/parallel_chunks/chunk_out.rs`, not in this tree), with the same fields in the same order and of the
-//! same types, reached only through the `ChunkOut` alias in `mod.rs`; P3 swaps that alias for P1's type.
+//! `PoolChunkOut`: what one chunk of a batch gives. A stand-in that mirrors P1's `ChunkOut`
+//! (`store_driver/parallel_chunks/chunk_out.rs`): the same fields in the same order and of the same types, reached
+//! only through the `ChunkOut` alias in `mod.rs`; P3 swaps that alias for P1's type.
 
 use ::resolve_base::types::{ResolutionStats, ResolvedRef, UnresolvedRef};
 use ::shared::Edge;

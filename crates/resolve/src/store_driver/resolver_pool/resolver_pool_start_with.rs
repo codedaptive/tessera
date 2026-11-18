@@ -15,10 +15,10 @@ const MAX_RESOLVE_WORKERS: usize = 4;
 impl<'scope> ResolverPool<'scope> {
     /// `None` below 2 workers, where the pool is not worth its start (the fork returns null below 2,
     /// resolver-pool.ts:188). Otherwise spawns `min(workers, 4)` threads in `scope`, each running `body(worker
-    /// number, its inbox, the shared outbox)` under an `ExitGuard`, and blocks until each has answered once:
-    /// `Ready` from every one gives the pool; anything else (`OpenFailed`, or `Exited` from a body that ended first)
-    /// drops it, which closes the inboxes and joins every thread spawned, and gives `None`. The guard makes every
-    /// thread answer, so the wait needs no timeout.
+    /// number, its inbox, the shared outbox)` under an `ExitGuard`, and reads their answers until the first that is
+    /// not `Ready`: `Ready` from every one gives the pool; the first other answer (`OpenFailed`, or `Exited` from a
+    /// body that ended first) stops the wait and drops the pool, which closes the inboxes and joins every thread
+    /// spawned, and gives `None`. The guard makes every thread answer, so the wait needs no timeout.
     pub(crate) fn start_with<'env, B>(scope: &'scope Scope<'scope, 'env>, workers: usize, body: B) -> Option<Self>
     where
         B: Fn(usize, Receiver<ToWorker>, Sender<FromWorker>) + Send + Sync + Clone + 'scope,
