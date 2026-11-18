@@ -13,7 +13,7 @@ use crate::path_aliases::load_project_aliases;
 /// src/resolution/index.ts:256, the tsconfig and jsconfig names this crate reads).
 const ROOT_FILES: [&str; 3] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.json"];
 
-/// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3381, :277-287), as compact JSON
+/// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3379, :278-288), as compact JSON
 /// sorted by key. Its keys are `ROOT_FILES`, every file `load_project_aliases(ctx, "")` reads (the `extends` chain,
 /// inside the root or outside it), and every key of `previous`, so a config this call did not reach still counts. Each
 /// key's entry is `module_config_digest` of the file's text, or `absent` when `ctx` cannot read it.

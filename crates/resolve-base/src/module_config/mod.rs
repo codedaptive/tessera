@@ -22,8 +22,14 @@ mod changed_module_configs_tests;
 #[cfg(test)]
 mod module_config_digest_tests;
 #[cfg(test)]
+mod module_config_entries_tests;
+#[cfg(test)]
 mod module_config_languages_tests;
+#[cfg(test)]
+mod module_config_metadata_key_tests;
 #[cfg(test)]
 mod module_config_snapshot_tests;
 #[cfg(test)]
 mod parse_module_config_snapshot_tests;
+#[cfg(test)]
+mod recording_context_tests;
