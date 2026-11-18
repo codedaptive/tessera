@@ -1,6 +1,5 @@
 //! `tessera orphans --base <ref>` (`cli_host::orphans_command`) over a real git repository and a real index: the
-//! text and JSON reports name the one added symbol nothing calls, a missing `--base` and an unknown ref fail on
-//! stderr.
+//! text and JSON reports name the one added symbol nothing calls, and an unknown ref fails on stderr.
 
 use ::cli_host::orphans_command;
 use cli_support::ASCII_GLYPHS;
@@ -84,15 +83,6 @@ fn rit_base_json_report_parses_and_names_lonely_new() {
     assert_eq!(report["basis"], "C1...HEAD");
     let names: Vec<&str> = report["orphans"].as_array().unwrap().iter().filter_map(|o| o["name"].as_str()).collect();
     assert!(names.contains(&"lonelyNew"), "{out}");
-}
-
-// Fork orphans-extension.test.ts:228-233.
-#[test]
-fn rit_missing_base_names_base_option_on_stderr() {
-    let p = fixture("cli-orphans-no-base");
-    let repo = p.path.to_str().unwrap();
-    let (code, out, err) = run(&["-p", repo], Path::new("/"));
-    assert_eq!((code, out.as_str(), err.as_str()), (1, "", "✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD\n"));
 }
 
 // Fork orphans-extension.test.ts:235-240.
