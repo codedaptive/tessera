@@ -82,6 +82,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
+| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
@@ -353,6 +354,16 @@ to both products, it brings its guards.
   project root, or one that cannot be made absolute, the middle probe is `{base}.json`.
 - `workspace_packages/` npm, yarn, bun and pnpm workspaces (globs, negations), ohpm and `file:`/`link:`/`portal:`
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
+- `module_config/` (fork 4fdda779 src/resolution/index.ts:255-358, :3368-3379): the module-config snapshot sync stores
+  under `MODULE_CONFIG_METADATA_KEY` ("module_config_snapshot"). `module_config_snapshot` keys the root `tsconfig.json`,
+  `jsconfig.json` and `tsconfig.base.json`, every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside
+  the root too), and the previous snapshot's keys. Each value is `module_config_digest` (16 hex of SHA-256 over the JS
+  JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields path-aliases.ts:252-257) or "absent".
+  `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot);
+  `module_config_languages` maps them to languages (ES-module family, Go, Rust, C/C++). There is no mtime or size
+  stamp, since `ResolutionContext` has no stat, so each sync reads the snapshot's configs. The reads are recorded by
+  wrapping the context (`RecordingContext`), so the snapshot follows `load_project_aliases`' own reading and never
+  copies it.
 - `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
   built-in or a runtime's virtual module never binds to a project file).
 - `import_text/` ES import and re-export scanners, hand-written because the regex crate has no look-around, and CommonJS
