@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 
 /// Places the binary unless `no_place`, the binary is under a package manager prefix, or the target exists and is
 /// not the file install placed there (not recorded, not a regular file, or its digest is no longer the recorded one,
-/// a file that cannot be read included); each skip is said
-/// on `out`. The file name is the unattended name: the MCP config runs it later (S-171 item 3). The copy goes to a
-/// temporary file beside the target and is renamed over it, so a running copy of the old binary keeps its file.
+/// a file that cannot be read included); each skip is said on `out`. The file name is the unattended name: the MCP
+/// config runs it later (S-171 item 3). The copy goes to a temporary file beside the target and is renamed over it,
+/// so a running copy of the old binary keeps its file.
 /// The placed file is recorded with its digest, also when it is the running binary and is kept. Returns the placed
 /// path, None when skipped.
 pub(super) fn place_binary(

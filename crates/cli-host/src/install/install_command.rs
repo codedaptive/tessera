@@ -16,8 +16,9 @@ const BOTLINK_NAME: &str = "tessera-botLink";
 /// Places `~/.local/bin/tessera`, the `tessera-botLink` and `ts` links, the skill files and the `codegraph` MCP
 /// entries, recording each in the install manifest (`install.json` in `default_state_dir`; `CODEGRAPH_STATE_DIR`
 /// is not read) as it goes, and says each step on `out`; a step that finds the target taken, or is told to skip,
-/// says so and places nothing. Never replaces what install did not place. Returns 1 for an argument error, an
-/// unreadable manifest, or when any step failed (each `error: ` on `err`; the other steps still run); else 0.
+/// says so and places nothing. Never replaces what install did not place, nor what changed since it placed it.
+/// Returns 1 for an argument error, an unreadable manifest, or when any step failed (each `error: ` on `err`; the
+/// other steps still run); else 0.
 pub fn install_command(
     args: &[String],
     env: &InstallEnv,

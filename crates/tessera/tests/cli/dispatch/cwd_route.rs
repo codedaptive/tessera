@@ -32,7 +32,7 @@ fn assert_version((code, out, err): (i32, String, String)) {
 }
 
 #[test]
-fn rit_every_version_spelling_prints_exactly_the_version() {
+fn rit_every_version_spelling_prints_the_version_and_commit() {
     // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V.
     for spelling in ["version", "-v", "-version", "--version", "-V"] {
         assert_version(routed(spelling, &[]));

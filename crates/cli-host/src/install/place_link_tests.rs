@@ -14,7 +14,7 @@ mod integration {
         out.clear();
         place_link(&link, &t.join("new-target"), &mut manifest, &mut out).unwrap();
         assert_eq!(std::fs::read_link(&link).unwrap(), t.join("user-target"));
-        assert!(String::from_utf8(out).unwrap().contains("was not placed by install"));
+        assert!(String::from_utf8(out).unwrap().contains(&format!("skipped {}: changed since install", link.display())));
     }
 
     #[test]
@@ -38,6 +38,8 @@ mod integration {
         place_link(&link, &t.join("two"), &mut manifest, &mut out).unwrap();
         assert_eq!(std::fs::read(&link).unwrap(), b"replaced");
         let text = String::from_utf8(out).unwrap();
-        assert_eq!(text.matches("was not placed by install").count(), 2);
+        assert_eq!(text.matches("was not placed by install").count(), 1);
+        assert!(text.contains(&format!("skipped {}: it exists and was not placed by install", other.display())));
+        assert!(text.contains(&format!("skipped {}: changed since install", link.display())));
     }
 }

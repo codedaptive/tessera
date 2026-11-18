@@ -13,7 +13,11 @@ use std::path::Path;
 /// with the recorded digest; otherwise it is left, never written through, and the skip is said on `out` (S-193.2).
 pub(super) fn write_skill(path: &Path, harness: Harness, manifest: &mut InstallManifest, out: &mut dyn Write) -> Result<(), String> {
     if std::fs::symlink_metadata(path).is_ok() && !is_unchanged_skill(path, manifest) {
-        let _ = writeln!(out, "skipped the {} skill: {} exists and was not written by install", harness.id(), path.display());
+        let why = match recorded_item(manifest, ItemKind::Skill, path) {
+            Some(_) => "changed since install",
+            None => "exists and was not written by install",
+        };
+        let _ = writeln!(out, "skipped the {} skill: {} {why}", harness.id(), path.display());
         return Ok(());
     }
     create_dirs(path.parent().unwrap_or(path), manifest)?;

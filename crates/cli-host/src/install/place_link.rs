@@ -13,7 +13,11 @@ use std::path::Path;
 pub(super) fn place_link(link: &Path, target: &Path, manifest: &mut InstallManifest, out: &mut dyn Write) -> Result<(), String> {
     let existing = std::fs::symlink_metadata(link).is_ok();
     if existing && !is_recorded_link(link, manifest) {
-        let _ = writeln!(out, "skipped {}: it exists and was not placed by install", link.display());
+        let why = match recorded_item(manifest, ItemKind::Link, link) {
+            Some(_) => "changed since install",
+            None => "it exists and was not placed by install",
+        };
+        let _ = writeln!(out, "skipped {}: {why}", link.display());
         return Ok(());
     }
     let fail = |e: std::io::Error| format!("cannot link {}: {e}", link.display());
