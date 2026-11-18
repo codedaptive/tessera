@@ -2,7 +2,8 @@ use super::resolve_workers_from_env::resolve_workers_from_env;
 
 #[test]
 fn from_env_missing_or_without_digits_selects_automatic_workers() {
-    for value in [None, Some(""), Some("x"), Some("-"), Some("  "), Some("+x")] {
+    // U+0085 is Unicode White_Space but not JS whitespace, so `parseInt` finds no digits.
+    for value in [None, Some(""), Some("x"), Some("-"), Some("  "), Some("+x"), Some("\u{85}3")] {
         let env = |name: &str| {
             if name == "CODEGRAPH_RESOLVE_WORKERS" {
                 value.map(str::to_owned)

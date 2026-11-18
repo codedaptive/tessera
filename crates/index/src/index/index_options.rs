@@ -40,7 +40,7 @@ pub struct IndexOptions<'a> {
     /// The kill switch for parallel resolution; `false` when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`.
     pub parallel_resolve: bool,
     /// `CODEGRAPH_RESOLVE_WORKERS`: `None` is automatic, `Some(0)` sequential, `Some(n)` at most 16 workers. The
-    /// effective count is `effective_resolve_workers`, computed when resolution runs.
+    /// effective count is `effective_resolve_workers(parallel_resolve, resolve_workers, ..)`.
     pub resolve_workers: Option<usize>,
 }
 

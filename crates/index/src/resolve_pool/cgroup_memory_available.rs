@@ -21,7 +21,7 @@ fn headroom(limit: u64, usage: u64, reclaimable: u64) -> u64 {
 }
 
 /// A cgroup value file read as JavaScript's `parseInt` reads it: trimmed, an optional sign, then the leading decimal
-/// digits. `None` when it is missing, has no digits (so `max`), or is negative.
+/// digits. `None` when it is missing, has no digits (so `max`), is negative, or overflows `u64`.
 fn read_bytes(read: &dyn Fn(&str) -> Option<String>, path: &str) -> Option<u64> {
     let text = read(path)?;
     let trimmed = text.trim();
