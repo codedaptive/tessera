@@ -1,0 +1,41 @@
+//! `remove_mcp_entry`: take a recorded `codegraph` MCP entry out of its config file.
+
+use super::{
+    harness::Harness, json_mcp_entry::remove_json_mcp_entry, manifest_item::ManifestItem,
+    toml_mcp_entry::remove_toml_mcp_entry,
+};
+use serde_json::{json, Value};
+use std::io::Write;
+
+/// Removes the entry only while its command is still the recorded one; otherwise it is left and said on `out`. A
+/// config file install created is deleted when nothing else is left in it; any other is written back with the
+/// entry gone and the rest as it was.
+pub(super) fn remove_mcp_entry(item: &ManifestItem, out: &mut dyn Write) -> Result<(), String> {
+    let path = &item.path;
+    let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    let command = item.command.as_deref().unwrap_or("");
+    let rest = if item.harness == Some(Harness::Codex) {
+        remove_toml_mcp_entry(&text, command).map(|rest| (rest.trim().is_empty(), rest))
+    } else {
+        let mut config: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+        remove_json_mcp_entry(&mut config, command).then(|| {
+            let empty = config == json!({}) || config == json!({"mcpServers": {}});
+            (empty, serde_json::to_string_pretty(&config).unwrap_or_default() + "\n")
+        })
+    };
+    let fail = |e: std::io::Error| format!("cannot update {}: {e}", path.display());
+    match rest {
+        None => {
+            let _ = writeln!(out, "skipped MCP entry in {}: changed since install", path.display());
+        }
+        Some((true, _)) if item.created_file => {
+            std::fs::remove_file(path).map_err(fail)?;
+            let _ = writeln!(out, "removed {}", path.display());
+        }
+        Some((_, rest)) => {
+            std::fs::write(path, rest).map_err(fail)?;
+            let _ = writeln!(out, "removed the codegraph entry from {}", path.display());
+        }
+    }
+    Ok(())
+}

@@ -1,0 +1,15 @@
+//! `InstallEnv`: what `install` and `uninstall` read from the process, passed in so tests use a fake home.
+
+use std::path::PathBuf;
+
+/// The process facts install and uninstall act on. `path` is `$PATH` (for the short-name lookup and the PATH note),
+/// `xdg_state_home` places the manifest, `current_exe` is the binary being installed, `cwd` is the project for
+/// `--location local`, and `interactive` is whether stdin is a terminal (else no prompt is shown).
+pub struct InstallEnv {
+    pub home: PathBuf,
+    pub path: Option<String>,
+    pub xdg_state_home: Option<String>,
+    pub current_exe: PathBuf,
+    pub cwd: PathBuf,
+    pub interactive: bool,
+}
