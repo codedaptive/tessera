@@ -48,6 +48,29 @@ fn a_ts_barrel_is_read_as_typescript_whatever_the_importers_language() {
 }
 
 #[test]
+fn zut_a_py_barrel_is_read_as_python_whatever_the_importers_language() {
+    let ctx = project(
+        &[
+            ("pkg/__init__.py", "from .impl import foo\n"),
+            ("pkg/Other.PY", "from .impl import foo\n"),
+        ],
+        vec![],
+    );
+    let resolver = JsImportResolver::new();
+    for file in ["pkg/__init__.py", "pkg/Other.PY"] {
+        assert_eq!(
+            resolver.file_re_exports(&ctx, file, Language::Typescript).as_ref(),
+            &[ReExport::Named {
+                exported_name: "foo".into(),
+                original_name: "foo".into(),
+                source: ".impl".into(),
+            }],
+            "{file}"
+        );
+    }
+}
+
+#[test]
 fn a_barrel_that_is_not_script_is_read_in_the_importers_language() {
     let ctx = project(&[("lib/x.svelte", "export { a } from './a';\n")], vec![]);
     assert!(JsImportResolver::new()
