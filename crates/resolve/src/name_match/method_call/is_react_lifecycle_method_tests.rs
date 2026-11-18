@@ -39,6 +39,7 @@ fn other_names_and_plain_classes_are_not() {
 fn the_head_ends_at_the_first_brace_and_four_lines() {
     // name-matcher.ts:25604: from the class's first line, at most four lines, cut at `{`.
     assert!(!lifecycle("class App { x = 'extends Component' ;\n  render() {}\n}\n", "render", 2));
+    assert!(lifecycle("class App\n\n\n  extends Component {\n  render() {}\n}\n", "render", 5));
     assert!(!lifecycle("class App\n\n\n\n  extends Component {\n  render() {}\n}\n", "render", 6));
 }
 
