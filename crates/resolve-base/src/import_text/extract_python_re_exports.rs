@@ -6,9 +6,9 @@ use crate::types::ReExport;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
 /// A Python module's re-exports as the fork reads them: every `from X import` statement that starts a line, indented
-/// (function-local) ones included, though only a top-level one makes the name a module attribute (`from .impl import
-/// foo` in a package `__init__.py` is how it publishes its API). Read over comment- and docstring-blanked text, so an
-/// example in a docstring binds nothing. Per statement in source order: a wildcard when
+/// ones included (in a `def`, a `class`, or a `try` or `if` block), though only one at module scope makes the name a
+/// module attribute (`from .impl import foo` in a package `__init__.py` is how it publishes its API). Read over
+/// comment- and docstring-blanked text, so an example in a docstring binds nothing. Per statement in source order: a wildcard when
 /// the list holds `*`, then one named re-export per name, exported under its alias.
 pub(super) fn extract_python_re_exports(content: &str) -> Vec<ReExport> {
     let mut out = Vec::new();
