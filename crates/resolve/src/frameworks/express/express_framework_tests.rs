@@ -5,6 +5,32 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
+mod integration {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn zit_extract_stamps_every_node_with_the_same_clock_time() {
+        let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
+        let result = ExpressFramework.extract("app.js", "app.get('/a', h); router.post('/b', h);");
+        let after = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
+        assert_eq!(result.nodes.len(), 2);
+        let timestamp = result.nodes[0].updated_at;
+        assert!(before <= timestamp && timestamp <= after);
+        for node in result.nodes {
+            assert_eq!(node.updated_at, timestamp);
+        }
+    }
+
+    // Fork express.ts:193-234.
+    #[test]
+    fn zit_extract_exposes_express_routes() {
+        let result = ExpressFramework.extract("app.js", "app.get('/hello', handler)");
+        assert_eq!(result.nodes[0].id, "route:app.js:1:GET:/hello");
+        assert_eq!(result.references[0].reference_name, "handler");
+    }
+}
+
 // Fork express.ts:113-115.
 #[test]
 fn zut_identity_and_languages() {
@@ -47,12 +73,4 @@ fn zut_resolution_is_not_ported() {
     ctx.add_node(node("list", NodeKind::Function, "list", "list", "src/user.js", Language::Javascript, 1));
     let r = uref("caller", "userController.list", ReferenceKind::Edge(EdgeKind::Calls), "src/user.js", Language::Javascript, 2);
     assert!(ExpressFramework.resolve(&r, &ctx, &RustMemo::default()).is_none());
-}
-
-// Fork express.ts:193-234.
-#[test]
-fn zut_extract_exposes_express_routes() {
-    let result = ExpressFramework.extract("app.js", "app.get('/hello', handler)");
-    assert_eq!(result.nodes[0].id, "route:app.js:1:GET:/hello");
-    assert_eq!(result.references[0].reference_name, "handler");
 }
