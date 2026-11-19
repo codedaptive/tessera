@@ -17,8 +17,7 @@ Tessera is **pre-release**, version `0.1.0`. It is still being compared with Cod
   answers `error: unknown command 'install'`. Do not tell a user to run it.
 - A fresh clone does not build until the path dependencies in the root `Cargo.toml` point at published sources
   (see [Build](#2-build)).
-- The license is not yet chosen ([`LICENSE`](LICENSE)). Say so if the user asks whether they may use or
-  redistribute it.
+- The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
 
 ## What to read, in this order
 
