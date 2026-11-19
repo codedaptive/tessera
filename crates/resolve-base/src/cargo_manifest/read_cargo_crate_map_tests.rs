@@ -16,7 +16,22 @@ fn zut_no_root_manifest_gives_an_empty_map() {
 }
 
 #[test]
-fn zut_glob_members_are_mapped_in_discovery_order() {
+fn zut_literal_members_are_mapped_in_manifest_order() {
+    let ctx = manifests(&[
+        ("Cargo.toml", "[workspace]\nmembers = ['zulu', 'crates/alpha']\n"),
+        ("zulu/Cargo.toml", "[package]\nname = 'zulu'\n"),
+        ("crates/alpha/Cargo.toml", "[package]\nname = 'alpha'\n"),
+    ]);
+    assert_eq!(
+        read_cargo_crate_map(&ctx),
+        [("zulu", "zulu"), ("alpha", "crates/alpha")]
+            .map(|(name, dir)| (name.into(), dir.into()))
+    );
+}
+
+#[test]
+fn zut_glob_members_are_mapped_in_listing_order() {
+    // MemoryContext lists directories in sorted order.
     let ctx = manifests(&[
         ("Cargo.toml", "[workspace]\nmembers = ['crates/*']\n"),
         ("crates/zulu/Cargo.toml", "[package]\nname = 'zulu'\n"),
