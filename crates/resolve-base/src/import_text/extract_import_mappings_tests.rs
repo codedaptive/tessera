@@ -241,7 +241,6 @@ fn only_a_whole_word_import_counts() {
 
 #[test]
 fn other_languages_return_nothing_for_now() {
-    assert!(mappings("import os\nfrom a import b", Language::Python).is_empty());
     assert!(mappings("import a.b.C;", Language::Java).is_empty());
 }
 

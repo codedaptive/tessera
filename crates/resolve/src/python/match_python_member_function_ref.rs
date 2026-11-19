@@ -15,8 +15,9 @@ use super::class_members::python_members;
 /// the `self`/`cls` branch). The name splits at its last `.`; only a receiver of exactly `self` or `cls` is handled,
 /// so `self.a.b` and `obj.m` give `None`. The innermost class of the reference's file around its line owns it (no
 /// class, `None`), and `python_members` of that class must give one same-family function or method that is neither
-/// the referencing node nor a property; it resolves at 0.9 by `FunctionRef`. The fork's import branch (:308-330) is
-/// not ported: Python import mappings are not extracted yet.
+/// the referencing node nor a property; it resolves at 0.9 by `FunctionRef`. The fork's import branch (:308-329, a
+/// receiver an import binds, resolved through `pythonRefClass`, the import resolver and `pythonGlobalMembers`) is not
+/// ported.
 pub(crate) fn match_python_member_function_ref(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
