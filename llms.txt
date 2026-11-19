@@ -8,7 +8,7 @@ it never edits code. This file routes humans and AI agents to the maintained sou
 ## Status
 
 Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
-`tessera install` and `tessera uninstall` are specified and not built. The license is MIT. A fresh
+Built from source, `tessera install` sets it up for the user and `tessera uninstall` removes it. The license is MIT. A fresh
 clone does not build until the path dependencies in the root Cargo.toml point at published sources.
 
 ## Start here
@@ -18,13 +18,13 @@ clone does not build until the path dependencies in the root Cargo.toml point at
 - What Tessera reads, writes and runs; reporting a vulnerability: SECURITY.md
 - Building, testing, where a fix belongs, how code is written: CONTRIBUTING.md
 - What is built and what is not: CHANGELOG.md
-- License placeholder and third-party notices: LICENSE
+- The MIT license and third-party notices: LICENSE
 - Documentation index and source map: docs/README.md
 
 ## Specifications and records
 
 - The MCP server's specification: docs/SPEC-codegraph-server-2026-10-30.md
-- The install specification (not built): docs/SPEC-install-2026-11-18.md
+- The install specification: docs/SPEC-install-2026-11-18.md
 - The parsing kernel's provenance and license: docs/KERNEL.md
 - The small-files rule the code follows: docs/CHARTER-small-code-files-2026-10-30.md
 
@@ -48,8 +48,8 @@ README.md and CHANGELOG.md, or the code.
 - `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
 - No MCP connection: `tessera botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
-- Server state: `~/.codegraph`, or the absolute path in CODEGRAPH_STATE_DIR. CodeGraph uses the same default;
-  give Tessera its own folder when both are installed.
+- Server state: `~/.local/state/tessera` ($XDG_STATE_HOME/tessera when set), or the absolute path in
+  CODEGRAPH_STATE_DIR. CodeGraph's default is `~/.codegraph`; both read CODEGRAPH_STATE_DIR, so keep them apart.
 - `tessera init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `tessera uninit` deletes `.codegraph/`.
 - `tessera grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.
@@ -88,7 +88,7 @@ Temperare can ask Tessera the questions its rules need the code graph for. Tesse
 
 ## What not to infer
 
-- Do not tell a user to run `tessera install`. It is not built.
+- Do not run `tessera install` without the user's approval. It edits their AI clients' configuration.
 - Do not present Tessera's answers as identical to CodeGraph's. The comparison is not finished.
 - Do not treat a name-matched call edge as proof. `tessera suspects` lists the edges bound by name only.
 - Do not quote speed or size figures. None is published.
