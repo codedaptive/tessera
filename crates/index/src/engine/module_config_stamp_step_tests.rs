@@ -1,3 +1,6 @@
+//! Tests of `module_config_stamp_step`: nothing runs when disabled, a read error stops it, and a snapshot is written
+//! only when it differs from the stored one or none is stored.
+
 use super::module_config_stamp_step::module_config_stamp_step;
 use ::store::StoreError;
 use std::cell::{Cell, RefCell};

@@ -44,8 +44,9 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// :1634-1656). Then every reference still pending is resolved (`sweep_step`, :1733-1777). As in a cold build,
 /// resolved rows are deleted and failures parked. A sync that wrote, removed and reopened nothing does not resolve
 /// (`NOTHING_CHANGED`). A store error during resolution is `ResolutionOutcome::Failed` and makes `success` false;
-/// the rows the sync wrote stand. A store error while reopening is returned. A successful resolving sync stamps
-/// the snapshot again last, with the configs resolution read (`module_config_stamp_step`, :1027-1033, :1875).
+/// the rows the sync wrote stand. A store error while reopening is returned. A successful sync with resolution on (even one
+/// that resolved nothing) stamps the snapshot again last, with the configs resolution read (`module_config_stamp_step`,
+/// :1027-1033, :1875).
 ///
 /// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before the sync writes anything,
 /// git state included, when `synthesis_due` (a flag left set, or references pending; :1226-1228), else before the
@@ -55,8 +56,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 ///
 /// Then, after every store commit, `search` gets the batch: a replace per file written, a remove per file removed
 /// (`notify_search`). A successful whole-tree sync closes a killed full index's `indexing` state (`close_index_state`).
-/// The git state is finished only when the sync succeeded, with the failed paths as retries; then the module-config
-/// snapshot is stamped (`module_config_stamp_step`). A refresh-only sync
+/// The git state is finished only when the sync succeeded, with the failed paths as retries; then, with resolution on, the
+/// module-config snapshot is stamped (`module_config_stamp_step`). A refresh-only sync
 /// advances `Store::revision` but sends no batch; `check_search` then rebuilds the sidecar on startup.
 pub(super) fn run_sync(
     run: &SyncRun,
