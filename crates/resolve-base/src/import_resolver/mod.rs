@@ -8,7 +8,8 @@
 //! qualified name (`jvm`).
 //!
 //! Left to later features: ambient module declarations, object-literal members, imported instance members, Python
-//! module members (a dotted name), and the imports of every other language but Java, Kotlin, C, C++ and Python.
+//! module members (a dotted name), a bare Python `import X` of a project package, and the imports of every other
+//! language but Java, Kotlin, C, C++ and Python.
 
 mod binding_kinds;
 mod blank_js_comments;

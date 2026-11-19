@@ -13,7 +13,9 @@ impl JsImportResolver {
     /// Whether `from P import N`, written in `from_file`, binds an attribute of package `P` rather than its submodule
     /// `P/N.py`: Python looks `N` up on the package first, so a def, a constant or a re-export of `N` in
     /// `P/__init__.py` wins over a submodule beside it. False for a namespace import, a `*`, a source that is no
-    /// package `__init__.py`, or a package that does not export `N`.
+    /// package `__init__.py`, or a package that does not export `N`. A package that re-exports a submodule under
+    /// another name (`from . import real as certs`) is not seen as binding it, as in the fork;
+    /// `zut_correct_python_submodule_renamed_by_the_package_reaches_it` holds the correct answer, ignored.
     pub(super) fn python_package_binds(
         &self,
         imp: &ImportMapping,

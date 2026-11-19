@@ -21,8 +21,8 @@ static COLLECTION: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// the whole rest after the dot) on a receiver the file binds as a module-scope collection (a Python variable or
 /// constant of that qualified name in the file whose signature reads as a collection), or on one whose capitalized
 /// name (`backend` → `Backend`) no Python class, struct or interface has. The fork also keeps a receiver that is a
-/// project module the file imports (:3698-3719); Tessera has no Python import mappings, so that clause is not
-/// ported and such a call is dropped: toward a missing edge, never an extra one. Only call references are asked.
+/// project module the file imports (:3698-3719); that clause is not ported, so such a call is dropped: toward a
+/// missing edge, never an extra one. Only call references are asked.
 pub(crate) fn is_python_built_in_dropped_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     if r.language != Language::Python || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
         return false;

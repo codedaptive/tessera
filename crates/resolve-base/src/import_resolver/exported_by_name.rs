@@ -9,7 +9,9 @@ use ::shared::Node;
 /// What `file` exports as `name`: the first exported declaration of that name, else the declaration a local export
 /// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's first node named `impl`, exported
 /// or not), so an importer asking for the renamed name reaches the real symbol instead of falling to the name matcher,
-/// which cannot cross the rename.
+/// which cannot cross the rename. The alias scan reads the raw text of any file, comments and Python docstrings
+/// included, as the fork's `exportedByName` does (import-resolver.ts:377-395, alias-binding.ts:115 at 4fdda779);
+/// `zut_correct_python_docstring_export_clause_binds_nothing` holds the correct answer, ignored.
 pub fn exported_by_name(file: &str, name: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
     let declared = exported_nodes(file, ctx);
     if let Some(direct) = declared.iter().find(|n| n.name == name) {

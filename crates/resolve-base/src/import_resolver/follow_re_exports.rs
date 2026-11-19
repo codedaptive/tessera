@@ -15,7 +15,9 @@ impl JsImportResolver {
     /// namespace member continuing through `export * as ns from`, then every `export * from` in turn. A wildcard into
     /// a `.py` module (`from .more import *`) forwards, for a want that is not a default, only the names its `__all__`
     /// lists, else its public ones (import-resolver.ts:4416-4417 at 4fdda779); as in the fork, the exported name is
-    /// tested even for a namespace want.
+    /// tested even for a namespace want. A named re-export of `default` is asked as a default export in every
+    /// language, Python included, as the fork does (:4382);
+    /// `zut_correct_python_default_renamed_reaches_the_def_named_default` holds the correct Python answer, ignored.
     pub(super) fn follow_re_exports(
         &self,
         ctx: &dyn ResolutionContext,
@@ -51,6 +53,7 @@ impl JsImportResolver {
             let Some(next) = self.resolve_path(ctx, source, file, language) else {
                 continue;
             };
+            // A `default` original is a default export in every language (fork :4382).
             let asked = ExportWant {
                 is_default: original_name == "default",
                 is_namespace: false,

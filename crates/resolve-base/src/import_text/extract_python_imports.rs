@@ -29,11 +29,12 @@ static ITEM: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
 static CONTINUATION: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"\\\r?\n"));
 
-/// The import mappings of Python `content`, read over comment- and docstring-blanked text. First every
-/// `from X import ...` statement that starts a line (indented ones included), one mapping per name, bound under its
-/// alias; `*` binds nothing. Then every `import a.b [as x], ...` at module level only (column 0): a function-local
-/// import binds its name in that function alone. Each binds a namespace: the alias, or else the last dotted segment,
-/// with exported name `*` and the dotted module as source.
+/// The import mappings of Python `content`, read over comment- and docstring-blanked text by the fork's rules, not
+/// Python's scoping. First every `from X import ...` statement at any indent (`pythonFromImports`' `^[ \t]*from`,
+/// :2253, read at :2283), one mapping per name, bound under its alias; `*` binds nothing. Then every
+/// `import a.b [as x], ...` at column 0 only (:2295-2298), each a namespace with exported name `*` and the dotted
+/// module as source, bound under its alias or else the last dotted segment (`split('.').pop()`, :2305): `import a.b.c`
+/// binds `c`, where Python itself binds `a`.
 pub(super) fn extract_python_imports(content: &str) -> Vec<ImportMapping> {
     let code = strip_comments_for_regex(content, CommentLang::Python);
     let mut out: Vec<ImportMapping> = python_from_imports(&code)

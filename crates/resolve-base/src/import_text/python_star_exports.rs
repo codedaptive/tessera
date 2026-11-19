@@ -1,5 +1,5 @@
-//! `python_star_exports`: the names a Python module's literal `__all__` lists (fork `pythonStarExports`,
-//! import-resolver.ts:1171-1207 at 4fdda779, without its per-context memo).
+//! `python_star_exports`: the names the string literals in a Python module's `__all__` give (fork
+//! `pythonStarExports`, import-resolver.ts:1171-1207 at 4fdda779, without its per-context memo).
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -27,12 +27,15 @@ static LITERAL: LazyLock<Result<Regex, regex::Error>> =
 static BLANK: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(&format!("^{JS_SPACE}*$")));
 
-/// The names `from <module> import *` binds when `content` builds `__all__` from literals alone: every
-/// `__all__ = [...]`, `+= (...)` or `: T = [...]` statement, found on comment- and docstring-blanked text (so a
-/// docstring mention is ignored), whose bracket closes on its line's statement with nothing after it; the identifier
-/// string literals between the brackets are read from `content` at the same offsets. `None` ("every public name") when
-/// `content` never names `__all__`, when any statement is not such a literal (`__all__ = base + [...]`,
-/// `__all__.extend(...)`), or when the literals name nothing.
+/// The names `from <module> import *` binds when `content` builds `__all__` from bracketed lists. Each `__all__`
+/// statement is found on comment- and docstring-blanked text (so a docstring mention is ignored), and must assign
+/// (`=`, `+=` or `: T =`) a `[` or `(` whose first closing bracket has nothing after it on its line. The identifier
+/// string literals between the brackets are then read from the original `content`, so a commented-out entry counts
+/// and a list mixing literals with names keeps its literals, as in the fork (Python's answers are pinned, ignored, by
+/// `zut_correct_python_all_commented_entry_is_not_exported` and `zut_correct_python_all_mixed_list_is_unknown`).
+/// Every statement's literals join one set. `None` ("every public name") when `content` never names `__all__`, when
+/// any statement is not such an assignment (`__all__.extend(...)`, `__all__ = base + [...]`), or when no literal is
+/// found.
 pub fn python_star_exports(content: &str) -> Option<HashSet<String>> {
     if !content.contains("__all__") {
         return None;
