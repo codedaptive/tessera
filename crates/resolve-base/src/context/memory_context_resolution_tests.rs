@@ -91,12 +91,12 @@ fn subdirectories_are_listed_sorted_and_once() {
 }
 
 #[test]
-fn zut_generation_is_nonzero_stable_and_unique_per_context() {
-    let first = MemoryContext::default();
-    let second = MemoryContext::default();
-    let generation = first.supertype_generation();
-    assert_ne!(generation, 0);
-    assert_eq!(first.supertype_generation(), generation);
-    assert_ne!(second.supertype_generation(), 0);
-    assert_ne!(second.supertype_generation(), generation);
+fn zut_generation_is_stable_until_a_record_call() {
+    let ctx = MemoryContext::default();
+    let before = ctx.supertype_generation();
+    assert_eq!(ctx.supertype_generation(), before);
+    ctx.record_supertype("A", "B");
+    let after = ctx.supertype_generation();
+    assert_ne!(after, before);
+    assert_eq!(ctx.supertype_generation(), after);
 }

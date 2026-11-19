@@ -6,10 +6,8 @@ use super::{MemoryContext, ResolutionContext};
 fn zut_record_unresolved_supertype_changes_generation_on_each_call() {
     let ctx = MemoryContext::default();
     let before = ctx.supertype_generation();
-    assert_ne!(before, 0);
     ctx.record_unresolved_supertype("A", "Missing");
     let after = ctx.supertype_generation();
-    assert_ne!(after, 0);
     assert_ne!(after, before);
     assert_eq!(ctx.supertype_generation(), after);
     ctx.record_unresolved_supertype("A", "Missing");

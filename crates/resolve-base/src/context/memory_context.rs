@@ -9,9 +9,9 @@ use ::shared::Node;
 /// The in-memory implementation of `ResolutionContext`, for tests and for tools that already hold the graph. Build it
 /// with `add_node`, `add_file` and `add_disk_file`; record resolved supertype edges and unresolved supertype names
 /// with `record_supertype` and `record_unresolved_supertype` (they take `&self`, so a resolver can hold the context). Directories are implied by file paths. It does not invent file
-/// nodes: add a `NodeKind::File` node where one is wanted. Its supertype generation is taken on first read and
-/// replaced at each record call; `add_node` does not replace it, though a new node can change a supertype answer (an
-/// edge to an id not yet added comes back once it is): add every node before a resolver reads the context.
+/// nodes: add a `NodeKind::File` node where one is wanted. Its supertype generation starts at 0 and goes up by one at
+/// each record call; `add_node` does not change it, though a new node can change a supertype answer (an edge to an id
+/// not yet added comes back once it is): add every node before a resolver reads the context.
 #[derive(Debug, Default)]
 pub struct MemoryContext {
     pub(super) nodes: Vec<Node>,

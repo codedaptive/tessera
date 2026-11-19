@@ -10,7 +10,9 @@ use ::shared::Node;
 
 /// The fork's `Memo`, one per context: dropped with `clear` when the graph changes (`clearSwiftTypeVisibility`).
 /// Its fields are the Swift type-visibility rules' memos, except `supertypes`, which holds `supertype_names` answers
-/// for every language.
+/// for every language. A `SwiftMemo` serves one context: its supertype answers are tagged with that context's
+/// supertype generation, which is not comparable with another context's, so whoever reuses one across contexts must
+/// `clear` it first.
 #[derive(Debug, Default)]
 pub struct SwiftMemo {
     pub(crate) extension: Memo<bool>,
@@ -25,7 +27,8 @@ pub struct SwiftMemo {
     pub(crate) seen: Memo<Arc<BTreeSet<String>>>,
     pub(crate) lines: Memo<Option<Arc<Vec<String>>>>,
     /// Per `"{language} {type_name}"`: `supertype_names`' answer and the context's supertype generation it was
-    /// computed under (the fork's `supertypeMemo`, index.ts:419-421).
+    /// computed under (the fork's `supertypeMemo`, index.ts:419-421). The generation is the one context's this memo
+    /// serves; reused for another context, the memo must be cleared first.
     pub(crate) supertypes: Memo<(u64, Vec<String>)>,
     /// The project's `@_exported import`s, read once.
     pub(crate) re_exports: Mutex<Option<Arc<ReExports>>>,

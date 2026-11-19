@@ -15,7 +15,6 @@ fn zut_record_supertype_changes_generation_on_each_call() {
     let before = ctx.supertype_generation();
     ctx.record_supertype("A", "B");
     let after = ctx.supertype_generation();
-    assert_ne!(after, 0);
     assert_ne!(after, before);
     assert_eq!(ctx.supertype_generation(), after);
     ctx.record_supertype("A", "B");

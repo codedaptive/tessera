@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::sync::atomic::Ordering;
 
-use super::{next_supertype_generation, MemoryContext, ResolutionContext};
+use super::{MemoryContext, ResolutionContext};
 use ::shared::Node;
 
 impl MemoryContext {
@@ -93,14 +93,9 @@ impl ResolutionContext for MemoryContext {
         names
     }
 
-    /// Taken on first read, so each context has its own; it stays until a record call replaces it.
+    /// This context's own count: 0 when built, one more after each `record_supertype` or
+    /// `record_unresolved_supertype`.
     fn supertype_generation(&self) -> u64 {
-        let _ = self.supertype_generation.compare_exchange(
-            0,
-            next_supertype_generation(),
-            Ordering::Relaxed,
-            Ordering::Relaxed,
-        );
         self.supertype_generation.load(Ordering::Relaxed)
     }
 }

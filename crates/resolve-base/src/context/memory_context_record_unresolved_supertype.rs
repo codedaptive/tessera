@@ -2,11 +2,11 @@
 
 use std::sync::atomic::Ordering;
 
-use super::{next_supertype_generation, MemoryContext};
+use super::MemoryContext;
 
 impl MemoryContext {
-    /// Records an `extends` or `implements` reference of `from_id` that resolved to nothing, and moves the context to
-    /// a new supertype generation.
+    /// Records an `extends` or `implements` reference of `from_id` that resolved to nothing, and advances the
+    /// context's supertype generation by one.
     pub fn record_unresolved_supertype(&self, from_id: &str, name: &str) {
         if let Ok(mut names) = self.unresolved_supertypes.lock() {
             names
@@ -14,7 +14,6 @@ impl MemoryContext {
                 .or_default()
                 .push(name.to_string());
         }
-        self.supertype_generation
-            .store(next_supertype_generation(), Ordering::Relaxed);
+        self.supertype_generation.fetch_add(1, Ordering::Relaxed);
     }
 }

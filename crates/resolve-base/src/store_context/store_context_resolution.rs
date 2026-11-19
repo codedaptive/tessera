@@ -132,7 +132,7 @@ impl ResolutionContext for StoreContext<'_> {
         Some(self.root.clone())
     }
 
-    /// Taken when the context is built; `forget_supertypes` replaces it.
+    /// This context's own count: 0 when built, one more after each `forget_supertypes` call.
     fn supertype_generation(&self) -> u64 {
         self.supertype_generation.load(Ordering::Relaxed)
     }
