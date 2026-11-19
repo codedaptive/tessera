@@ -1,11 +1,11 @@
 //! `word_positions`: where a name is written as a whole word.
 
-use super::super::is_js_word_char;
+use crate::js::is_js_word_char;
 
 /// The byte offsets, left to right and not overlapping, at which `word` is written in `text` with no `[\w$]` character
 /// on either side: the matches of the fork's global `(?<![\w$])word(?![\w$])` (`name-matcher.ts:14219`, `:14314`,
 /// `:14465`), which the `regex` crate cannot write (it has no lookaround). An empty `word` is written nowhere.
-pub(crate) fn word_positions(text: &str, word: &str) -> Vec<usize> {
+pub(super) fn word_positions(text: &str, word: &str) -> Vec<usize> {
     let mut found = Vec::new();
     if word.is_empty() {
         return found;

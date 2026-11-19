@@ -1,6 +1,6 @@
 //! `writes_class_before`: whether a `class` is written between a member's start and a call in it.
 
-use crate::name_match::word_positions;
+use super::js_words::js_words;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
@@ -10,7 +10,7 @@ use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for
 
 /// Whether `text` writes the word `class` not after a `.` (the fork's `(?<![\w$.])class(?![\w$])`).
 fn writes_class(text: &str) -> bool {
-    word_positions(text, "class").into_iter().any(|at| !text[..at].ends_with('.'))
+    js_words(text).into_iter().any(|(at, word)| word == "class" && !text[..at].ends_with('.'))
 }
 
 /// Whether a `class` is written between where `member` starts and the call `r`, outside comments and strings (fork

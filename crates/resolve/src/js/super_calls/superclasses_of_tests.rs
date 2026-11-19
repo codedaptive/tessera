@@ -49,3 +49,50 @@ fn zut_class_of_another_language_is_not_a_superclass() {
     ctx.record_supertype("Child", "Base");
     assert!(superclasses_of(&child, &ctx).is_empty());
 }
+
+const REPO: &str = "class Repo {}\nexport default Repo;\n";
+const OTHER: &str = "export default class Other {}\n";
+const KID: &str = "import Data from './repo';\nimport Other from './other';\nclass Kid extends Data implements Other {\n}\n";
+
+/// `Kid` of `KID`, with `Repo` (exported by `export default Repo;`) and `Other` (`export default class`) recorded as
+/// its supertypes, as the index resolves `extends Data` and `implements Other`.
+fn default_imports(ctx: &mut MemoryContext) -> Node {
+    ctx.add_file("repo.ts", REPO);
+    ctx.add_file("other.ts", OTHER);
+    ctx.add_file("kid.ts", KID);
+    class(ctx, "Repo", NodeKind::Class, "repo.ts", Language::Typescript, 1);
+    class(ctx, "Other", NodeKind::Class, "other.ts", Language::Typescript, 1);
+    let kid = class(ctx, "Kid", NodeKind::Class, "kid.ts", Language::Typescript, 3);
+    ctx.record_supertype("Kid", "Repo");
+    ctx.record_supertype("Kid", "Other");
+    kid
+}
+
+// A default import names its module's default export, here one an `export default Repo;` statement names.
+#[test]
+fn zut_default_import_names_a_default_export_statement() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("repo.ts", REPO);
+    ctx.add_file("users.ts", "import Data from './repo';\nclass Users extends Data {\n}\n");
+    class(&mut ctx, "Repo", NodeKind::Class, "repo.ts", Language::Typescript, 1);
+    let users = class(&mut ctx, "Users", NodeKind::Class, "users.ts", Language::Typescript, 2);
+    ctx.record_supertype("Users", "Repo");
+    assert_eq!(names(superclasses_of(&users, &ctx)), vec!["Repo".to_string()]);
+}
+
+// Tessera's answer when the header extends one default import and implements a class that is another module's
+// default export: the supertype nodes carry no edge kind and the import source is not resolved here, so both count.
+#[test]
+fn zut_default_import_beside_an_implemented_default_export_keeps_both() {
+    let mut ctx = MemoryContext::default();
+    let kid = default_imports(&mut ctx);
+    assert_eq!(names(superclasses_of(&kid, &ctx)), vec!["Repo".to_string(), "Other".to_string()]);
+}
+
+#[test]
+#[ignore = "diverges from fork index.ts:1160-1170: the fork reads only the resolved extends edge (Repo); Tessera's supertype nodes carry implements targets with no edge kind, and a default import is matched to any default export"]
+fn zut_correct_default_import_beside_an_implemented_default_export() {
+    let mut ctx = MemoryContext::default();
+    let kid = default_imports(&mut ctx);
+    assert_eq!(names(superclasses_of(&kid, &ctx)), vec!["Repo".to_string()]);
+}

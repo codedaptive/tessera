@@ -1,6 +1,6 @@
 //! `dart_import_prefix_of`: the import prefix a Dart type name is written through.
 
-use crate::name_match::is_js_word_char;
+use crate::js::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;

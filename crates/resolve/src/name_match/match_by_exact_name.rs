@@ -2,7 +2,8 @@
 
 use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::dart_scope::dart_rank;
-use super::enclosing_scope::{is_js_super_call_site, match_enclosing_scope_member};
+use super::enclosing_scope::match_enclosing_scope_member;
+use crate::js::is_js_super_call_site;
 use super::exact_name_confidence::exact_name_confidence;
 use super::exact_name_filters::{exact_name_filter, objc_declared_type_pool};
 use super::exact_name_memo::ExactNameMemo;

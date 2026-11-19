@@ -3,7 +3,7 @@
 use super::class_member_around::class_member_around;
 use super::inherited_method::inherited_method;
 use super::writes_class_before::writes_class_before;
-use crate::name_match::is_js_super_call_site;
+use super::is_js_super_call_site::is_js_super_call_site;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
