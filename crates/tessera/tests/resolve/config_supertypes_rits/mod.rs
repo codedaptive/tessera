@@ -1,6 +1,6 @@
 //! #13921/#14043: real extraction, resolution and Store persistence for declared supertypes and config sync.
-//! Supertypes use six cold-index oracles from fork 4fdda779; config covers cases 1, 3 and 5 (#14196).
-//! Outside-root config case 4 is held for resolve-outside-root-aliases, not covered here.
+//! Supertypes use six cold-index oracles from fork 4fdda779; config covers cases 1 and 3–5 (#14043/#14454).
+//! Outside-root case 4 joins the nine promoted cases after resolve-outside-root-aliases promoted.
 
 #[rustfmt::skip]
 #[path = "../promoted_rits/fixture.rs"]
