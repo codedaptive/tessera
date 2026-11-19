@@ -30,8 +30,10 @@ by name alone. The answer then passes the gates below (FO-9d).
 Right after the Dart chain-link check, `resolve_one_inner` drops a JS-family or ArkTS reference the fork's driver
 treats as built-in or external (`driver/is_js_built_in_or_external.rs`, fork index.ts:1774-1778, :3743-3771): a
 `console.`, `Math.` or `JSON.` name, a runtime global (`JS_BUILT_INS`) the file does not import, an ArkTS `$r` or
-`$rawfile`, and the ten React hooks (`is_react_hook`), for every reference kind; a name the file imports
-(`ReferenceResolver.type_imports`) is kept. No framework, import or name match sees a dropped reference.
+`$rawfile`, and the ten React hooks (`is_react_hook`), for every reference kind; a runtime global the file
+imports under that name is kept, and a React hook is dropped whether the file imports it or not
+(`ReferenceResolver.type_imports` decides the runtime-global case). No framework, import or name match sees a
+dropped reference.
 
 A VB.NET `Type.Member` read through a project type's name resolves in `vbnet/` before the frameworks
 (`match_vb_type_member_read`: the member at 0.9, plus the type only for a read outside that type, fork readThrough
