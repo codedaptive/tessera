@@ -3,6 +3,7 @@
 use super::bare_call_receiver::bare_call_receiver;
 use super::exact_name_filters::is_js_family;
 use super::is_collapsed_self_recursion::is_collapsed_self_recursion;
+use super::match_arkui_attribute::match_arkui_attribute;
 use super::exact_name_memo::ExactNameMemo;
 use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
@@ -55,7 +56,9 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
         })
 }
 
-/// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence for
+/// An ArkTS name written with a leading dot (a chained UI attribute) answers first and alone, through the language
+/// gate and the collapsed-receiver refusal (`match_arkui_attribute`, fork `name-matcher.ts:32633-32663,32270-32275`).
+/// Then Rust-exclusive decisions, including authoritative no-targets; unread binding lines remain evidence for
 /// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family,
 /// Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C,
 /// Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call
@@ -80,6 +83,9 @@ pub fn match_reference(
     go: &GoMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
+    if let Some(answer) = match_arkui_attribute(r, ctx) {
+        return gate_language_match(answer, r, ctx).filter(|f| !is_collapsed_self_target(f, r, ctx));
+    }
     let rust_binding_line = match match_rust_call(r, RustCx { ctx, memo: rust }) {
         RustCallResult::Answer(found) => {
             return gate_language_match(found, r, ctx).filter(|f| !is_collapsed_self_target(f, r, ctx));

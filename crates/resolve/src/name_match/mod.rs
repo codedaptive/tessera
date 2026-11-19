@@ -37,6 +37,7 @@ mod is_decisive_same_file_match;
 mod is_js_global_self;
 mod is_plain_identifier;
 mod java_scope;
+mod match_arkui_attribute;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
 mod match_class_method;
@@ -112,6 +113,8 @@ mod gate_language_match_tests;
 mod is_decisive_same_file_match_tests;
 #[cfg(test)]
 mod is_plain_identifier_tests;
+#[cfg(test)]
+mod match_arkui_attribute_tests;
 #[cfg(test)]
 mod match_by_exact_name_bare_call_tests;
 #[cfg(test)]
