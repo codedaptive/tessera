@@ -278,3 +278,15 @@ its own: Tessera's R-18 is still the reference pin below.
 - Reason: one way to install every team tool, with no root, and harness wiring as a choice.
 - Not chosen: no installer (MISSION "Left out" before this ruling); the fork's installer.
 - How it applies: `SPEC-install-2026-11-18.md`. The designer's readings for Tessera (the MCP entry's name, foreign entries, the state directory default, `-y`'s mode, hooks, Done) are S-193.
+
+## R-31. Going public: Tessera stays private until the Kits ship as an SDK (Bob, 2026-11-18)
+- Question: what must change before Tessera's repo goes public (TS-PUB-DEPS, -NAMES, -HISTORY, -DOCS, -LICENSE)?
+- Answer: Bob:
+  1. Dependencies: "You have to wait until we update those kits as sdk; for now you are a private repo that pulls from local." The Moot Kit path dependencies (R-3, R-20) and the release check's local paths (R-19) stay until the Kits are published as an SDK.
+  2. Names in code: comments stay as they are ("nobody cares").
+  3. History: the public repo starts from one squashed root commit.
+  4. Docs: `docs/` ships as it is ("nobody cares").
+  5. License: MIT, as upstream CodeGraph; the security contact is security@codedaptive.com.
+- Reason: going public waits on the Kits; nothing else needs scrubbing.
+- Not chosen: git-tag Kit dependencies now; scrubbing names or citations; public editions of the docs; publishing the build-log history; Apache-2.0.
+- How it applies: LICENSE gets the MIT text over the third-party notices, and the README's license line says MIT. Nothing else is ordered until the Kits ship as an SDK.
