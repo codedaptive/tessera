@@ -17,7 +17,7 @@
 //! read from a store with an undecodable file row, the module config snapshot a cold build stamps and a
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
 //! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files, and
-//! detection context's bounded file reads.
+//! detection context's bounded file reads, and named-path cancellation, sidecar and partial-git outcomes.
 
 mod build_stamp;
 mod builder_cold_build_delay;
@@ -65,6 +65,7 @@ mod sync_engine;
 mod sync_heal;
 mod sync_measurement;
 mod sync_module_config;
+mod sync_paths_outcomes;
 mod sync_rebind;
 mod sync_rebind_sequence;
 mod sync_rebind_support;
