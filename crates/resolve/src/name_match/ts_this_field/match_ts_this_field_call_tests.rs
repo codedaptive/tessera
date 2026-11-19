@@ -31,6 +31,25 @@ fn zut_missing_caller_is_declined() {
     assert!(match_ts_this_field_call("next", "register", &r, &ctx, &JsImportResolver::new()).is_none());
 }
 
+fn answer(ctx: &MemoryContext) -> Option<::resolve_base::types::ResolvedRef> {
+    let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
+    match_ts_this_field_call("next", "register", &r, ctx, &JsImportResolver::new())
+}
+// Fork :30610-30625 walks supertypes to find the inherited method.
+#[test] fn zut_base_walk_inherited_method_is_walked() {
+    let mut ownless = MemoryContext::default();
+    ownless.add_file(FILE, "class Service {\n next: Other;\n register() { this.next.register(); }\n}\nclass Other extends Base {}\nclass Base { register() {} }\n");
+    for (id, kind, name, qn, line, end) in [("service", NodeKind::Class, "Service", "Service", 1, 4), ("caller", NodeKind::Method, "register", "Service::register", 3, 3), ("other", NodeKind::Class, "Other", "Other", 5, 5), ("base", NodeKind::Class, "Base", "Base", 6, 6), ("base-method", NodeKind::Method, "register", "Base::register", 6, 6)] {
+        let mut n = node(id, kind, name, qn, FILE, Language::Typescript, line);
+        n.end_line = end;
+        ownless.add_node(n);
+    }
+    assert_eq!(
+        answer(&ownless).map(|r| (r.target_node_id, r.confidence, r.resolved_by)),
+        Some(("base-method".into(), 0.85, ResolvedBy::InstanceMethod)),
+    );
+}
+
 mod integration {
     use super::*;
 
@@ -48,10 +67,6 @@ mod integration {
         method.end_line = 12;
         ctx.add_node(method);
         ctx
-    }
-    fn answer(ctx: &MemoryContext) -> Option<::resolve_base::types::ResolvedRef> {
-        let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-        match_ts_this_field_call("next", "register", &r, ctx, &JsImportResolver::new())
     }
 
     // Fork :30821-30872,30699-30718,31041; probe c2a.
@@ -93,20 +108,6 @@ mod integration {
     // field-declaring class's file. This port declines a type declared only in another file.
     #[test] fn zit_type_only_in_another_file_is_declined() {
         assert!(answer(&setup("next: Other;", "src/other.ts")).is_none());
-    }
-    // Fork :30610-30625 walks supertypes to find the inherited method.
-    #[test] fn zit_base_walk_inherited_method_is_walked() {
-        let mut ownless = MemoryContext::default();
-        ownless.add_file(FILE, "class Service {\n next: Other;\n register() { this.next.register(); }\n}\nclass Other extends Base {}\nclass Base { register() {} }\n");
-        for (id, kind, name, qn, line, end) in [("service", NodeKind::Class, "Service", "Service", 1, 4), ("caller", NodeKind::Method, "register", "Service::register", 3, 3), ("other", NodeKind::Class, "Other", "Other", 5, 5), ("base", NodeKind::Class, "Base", "Base", 6, 6), ("base-method", NodeKind::Method, "register", "Base::register", 6, 6)] {
-            let mut n = node(id, kind, name, qn, FILE, Language::Typescript, line);
-            n.end_line = end;
-            ownless.add_node(n);
-        }
-        assert_eq!(
-            answer(&ownless).map(|r| (r.target_node_id, r.confidence, r.resolved_by)),
-            Some(("base-method".into(), 0.85, ResolvedBy::InstanceMethod)),
-        );
     }
     // Fork :30867-30880 namesake lookup is outside this port.
     #[test] fn zit_owner_only_in_another_file_is_declined() {

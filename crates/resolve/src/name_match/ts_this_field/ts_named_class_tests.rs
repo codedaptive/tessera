@@ -14,11 +14,19 @@ fn named(ctx: &MemoryContext, name: &str) -> Option<String> {
 #[test]
 fn zut_unimported_name_is_the_files_first_class() {
     let mut ctx = MemoryContext::default();
+    ctx.add_node(node("elsewhere", NodeKind::Class, "Base", "Base", "b.ts", Language::Typescript, 1));
     ctx.add_node(node("iface", NodeKind::Interface, "Base", "Base", "a.ts", Language::Typescript, 3));
     ctx.add_node(node("first", NodeKind::Class, "Base", "Base", "a.ts", Language::Typescript, 5));
     ctx.add_node(node("second", NodeKind::Class, "Base", "Base", "a.ts", Language::Typescript, 9));
-    ctx.add_node(node("elsewhere", NodeKind::Class, "Base", "Base", "b.ts", Language::Typescript, 1));
     assert_eq!(named(&ctx, "Base").as_deref(), Some("first"));
+}
+
+// Fork name-matcher.ts:30933-30934 searches only the declaring file when there is no import.
+#[test]
+fn zut_unimported_name_declared_only_in_another_file_is_none() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("elsewhere", NodeKind::Class, "Base", "Base", "b.ts", Language::Typescript, 1));
+    assert_eq!(named(&ctx, "Base"), None);
 }
 // Fork :30934 takes classes only: a component or interface of the name is no base here.
 #[test]

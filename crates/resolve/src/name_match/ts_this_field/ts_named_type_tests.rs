@@ -26,5 +26,6 @@ fn zut_unimported_name_skips_from_and_takes_an_interface() {
 fn zut_unimported_dotted_name_is_none() {
     let mut ctx = MemoryContext::default();
     ctx.add_node(node("emitter", NodeKind::Class, "lsp.Emitter", "lsp.Emitter", "a.ts", Language::Typescript, 5));
+    ctx.add_node(node("unqualified", NodeKind::Class, "Emitter", "Emitter", "a.ts", Language::Typescript, 6));
     assert_eq!(named(&ctx, "lsp.Emitter"), None);
 }
