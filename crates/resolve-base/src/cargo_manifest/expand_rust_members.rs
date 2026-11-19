@@ -2,7 +2,7 @@
 //! (fork cargo-workspace.ts at 4fdda779).
 
 use super::cargo_glob::{CargoGlob, CargoGlobError};
-use ::resolve_base::context::ResolutionContext;
+use crate::context::ResolutionContext;
 use std::collections::HashSet;
 
 // Scope and framework share the one Cargo crate map's five-level walk (fork cargo-workspace.ts at 4fdda779).
@@ -70,7 +70,7 @@ pub(super) fn expand_rust_members(members: &[String], ctx: &dyn ResolutionContex
         let norm = member.replace('\\', "/");
         // A member outside the project is neither read nor listed (fork expandMembers at 4fdda779).
         if norm.starts_with('/')
-            || ::resolve_base::paths::escapes_root(&::resolve_base::paths::normalize_path(&norm))
+            || crate::paths::escapes_root(&crate::paths::normalize_path(&norm))
         {
             continue;
         }

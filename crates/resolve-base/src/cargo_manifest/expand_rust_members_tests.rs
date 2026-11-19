@@ -1,5 +1,5 @@
 use super::expand_rust_members::expand_rust_members;
-use ::resolve_base::context::MemoryContext;
+use crate::context::MemoryContext;
 
 #[test]
 fn literal_members_clean_slashes_and_deduplicate_without_globbing() {
