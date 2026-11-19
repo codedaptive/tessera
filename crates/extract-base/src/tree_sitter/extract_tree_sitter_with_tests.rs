@@ -14,12 +14,12 @@ const FN_REF_SOURCE: &str = "fn first() { second(third); } fn second() {} fn thi
 fn zut_already_set_token_returns_cancelled() {
     let cancel = ExtractCancel::new();
     cancel.set();
-    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel, 1_700_000_000_123);
+    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel, 1_700_000_000_123, true);
     assert!(matches!(result, Err(KernelError::Cancelled)));
 }
 
 fn never_cancelled(source: &str) -> ExtractionResult {
-    extract_tree_sitter_with("src/test.rs", source, &Config::default(), &ExtractCancel::new(), 1_700_000_000_123)
+    extract_tree_sitter_with("src/test.rs", source, &Config::default(), &ExtractCancel::new(), 1_700_000_000_123, true)
         .expect("a token nobody sets never cancels")
 }
 
@@ -37,6 +37,32 @@ fn ref_list(result: &ExtractionResult) -> Vec<(ReferenceKind, &str, &str)> {
             (r.reference_kind, r.reference_name.as_str(), from)
         })
         .collect()
+}
+
+const VALUE_READ_SOURCE: &str = "const OTHER_LIMIT: u32 = 1;\nfn reader() { consume(OTHER_LIMIT); }\n";
+
+fn value_read_edges(result: &ExtractionResult) -> Vec<(&str, &str, Option<&serde_json::Value>)> {
+    result.edges.iter().filter(|edge| edge.kind == EdgeKind::References).map(|edge| {
+        let source = result.nodes.iter().find(|node| node.id == edge.source).unwrap();
+        let target = result.nodes.iter().find(|node| node.id == edge.target).unwrap();
+        (source.name.as_str(), target.name.as_str(), edge.metadata.as_ref().and_then(|m| m.get("valueRef")))
+    }).collect()
+}
+
+#[test]
+fn zut_value_switch_enabled_walk_emits_file_constant_value_read() {
+    let result = extract_tree_sitter_with(
+        "src/test.rs", VALUE_READ_SOURCE, &crate::rust::RustExtractor, &ExtractCancel::new(), 1_700_000_000_123, true,
+    ).unwrap();
+    assert_eq!(value_read_edges(&result), [("reader", "OTHER_LIMIT", Some(&serde_json::Value::Bool(true)))]);
+}
+
+#[test]
+fn zut_value_switch_disabled_walk_omits_file_constant_value_read() {
+    let result = extract_tree_sitter_with(
+        "src/test.rs", VALUE_READ_SOURCE, &crate::rust::RustExtractor, &ExtractCancel::new(), 1_700_000_000_123, false,
+    ).unwrap();
+    assert_eq!(value_read_edges(&result), []);
 }
 
 #[test]
@@ -146,7 +172,7 @@ fn zut_cancellation_during_value_ref_flush_returns_cancelled() {
         after_root_visit: Cell::new(false),
         language_calls: Cell::new(0),
     };
-    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel, 1_700_000_000_123);
+    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel, 1_700_000_000_123, true);
     assert!(matches!(result, Err(KernelError::Cancelled)), "{result:?}");
 }
 
@@ -167,7 +193,7 @@ fn zut_cancellation_in_hook_stops_the_walk_after_one_visit() {
         hooks: Box::new(CancelOnFirstVisit(Rc::clone(&calls))),
         ..Default::default()
     };
-    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &config, &ExtractCancel::new(), 1_700_000_000_123);
+    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &config, &ExtractCancel::new(), 1_700_000_000_123, true);
     assert!(matches!(result, Err(KernelError::Cancelled)));
     assert_eq!(calls.get(), 1);
 }

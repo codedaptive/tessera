@@ -1,6 +1,28 @@
 use super::super::{test_context::with_context, test_support::Config, NodeExtra};
 use ::shared::NodeKind;
 #[test]
+fn zut_value_switch_disabled_capture_has_neither_target_nor_scope() {
+    with_context("const TOKEN: u32 = 1;", &Config::default(), |ctx, root| {
+        ctx.value_refs = false;
+        ctx.capture_value_scope(NodeKind::Constant, "TOKEN", "constant:TOKEN", root);
+        assert_eq!(ctx.dependencies.targets.len(), 0);
+        assert_eq!(ctx.dependencies.scopes.len(), 0);
+    });
+}
+
+#[test]
+fn zut_value_switch_enabled_capture_has_target_and_scope() {
+    with_context("const TOKEN: u32 = 1;", &Config::default(), |ctx, root| {
+        ctx.value_refs = true;
+        ctx.capture_value_scope(NodeKind::Constant, "TOKEN", "constant:TOKEN", root);
+        assert_eq!(ctx.dependencies.targets.len(), 1);
+        assert_eq!(ctx.dependencies.targets.get("TOKEN"), Some(&("constant:TOKEN".into(), 1)));
+        assert_eq!(ctx.dependencies.scopes.len(), 1);
+        assert_eq!(ctx.dependencies.scopes[0].name, "TOKEN");
+    });
+}
+
+#[test]
 fn only_distinctive_file_values_become_targets_and_callables_become_readers() {
     with_context("fn reader() {}", &Config::default(), |ctx, root| {
         ctx.create_node(NodeKind::Variable, "TOKEN", root, NodeExtra::default());
