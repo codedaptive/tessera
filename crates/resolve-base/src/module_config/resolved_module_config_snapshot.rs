@@ -21,8 +21,9 @@ use crate::paths::{dir_of, join_path};
 /// already among `module_config_snapshot`'s root files (src/resolution/index.ts:256), and the Cargo members'
 /// manifests among its keys. Each new key's entry is `config_file_digest` of the file's path, its text and the project
 /// root, or `absent` when `ctx` cannot read it.
-/// `module_config_snapshot` is the pre-resolution check and leaves out the nested configs and the nested `go.mod`
-/// files that `previous` does not already name, so one that resolution has not read yet does not count as changed;
+/// `module_config_snapshot` is the pre-resolution check and leaves out the nested tsconfig/jsconfig files and the
+/// nested `go.mod` files that `previous` does not already name (it keys each Cargo workspace member's `Cargo.toml` on
+/// every call), so one that resolution has not read yet does not count as changed;
 /// the fork adds them to the stored snapshot only after resolution, as this does.
 pub fn resolved_module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let mut entries = parse_module_config_snapshot(Some(&module_config_snapshot(ctx, previous)));

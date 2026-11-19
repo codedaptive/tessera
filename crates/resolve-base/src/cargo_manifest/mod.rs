@@ -39,4 +39,6 @@ mod parse_target_paths_tests;
 #[cfg(test)]
 mod parse_workspace_members_tests;
 #[cfg(test)]
+mod read_cargo_crate_map_tests;
+#[cfg(test)]
 mod rust_manifest_dependencies_tests;

@@ -12,9 +12,10 @@ use crate::path_aliases::load_project_aliases;
 use crate::paths::join_path;
 use crate::project_config::CPP_COMPILE_DB_FILES;
 
-/// The root module-config files, keyed present or not so one that appears is seen, with `CPP_COMPILE_DB_FILES`
-/// after them: the fork's `MODULE_CONFIG_ROOT_FILES` (fork 4fdda779 src/resolution/index.ts:256), the tsconfig and
-/// jsconfig names the alias loader looks for, the Go module file and the root Cargo manifest.
+/// The root module-config files, keyed present or not so one that appears is seen: the tsconfig and jsconfig names the
+/// alias loader looks for, the Go module file and the root Cargo manifest. `module_config_snapshot` keys
+/// `CPP_COMPILE_DB_FILES` alongside them; together they are the fork's `MODULE_CONFIG_ROOT_FILES` (fork 4fdda779
+/// src/resolution/index.ts:256).
 const ROOT_FILES: [&str; 5] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.json", "go.mod", "Cargo.toml"];
 
 /// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3379, :278-288), as compact JSON

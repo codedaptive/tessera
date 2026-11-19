@@ -19,6 +19,8 @@ pub(crate) use cpp_compile_db_files::CPP_COMPILE_DB_FILES;
 pub use project_config::ProjectConfig;
 pub(crate) use read_compile_db_include_dirs::read_compile_db_include_dirs;
 #[cfg(test)]
+mod cpp_compile_db_files_tests;
+#[cfg(test)]
 mod cpp_include_dirs_tests;
 #[cfg(test)]
 mod is_declared_package_tests;
