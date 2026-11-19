@@ -43,19 +43,26 @@ fn basic_string(body: &str) -> Option<(String, &str)> {
     None
 }
 
+/// TOML's single-character escapes, each with the character it stands for.
+const ESCAPES: [(char, char); 7] =
+    [('b', '\u{8}'), ('t', '\t'), ('n', '\n'), ('f', '\u{c}'), ('r', '\r'), ('"', '"'), ('\\', '\\')];
+
 /// The character an escape stands for, its backslash already read; `chars` is left after the escape.
 fn escape(chars: &mut std::str::CharIndices) -> Option<char> {
-    let width = match chars.next()?.1 {
-        'b' => return Some('\u{8}'),
-        't' => return Some('\t'),
-        'n' => return Some('\n'),
-        'f' => return Some('\u{c}'),
-        'r' => return Some('\r'),
-        c @ ('"' | '\\') => return Some(c),
-        'u' => 4,
-        'U' => 8,
-        _ => return None,
-    };
+    let c = chars.next()?.1;
+    if let Some(&(_, decoded)) = ESCAPES.iter().find(|(name, _)| *name == c) {
+        return Some(decoded);
+    }
+    match c {
+        'u' => unicode(chars, 4),
+        'U' => unicode(chars, 8),
+        _ => None,
+    }
+}
+
+/// The Unicode scalar value written as the next `width` hex digits of `chars`; None when fewer follow, one is not a
+/// hex digit, or the value is not a Unicode scalar value.
+fn unicode(chars: &mut std::str::CharIndices, width: usize) -> Option<char> {
     let hex: String = chars.by_ref().take(width).map(|(_, c)| c).collect();
     if hex.len() != width || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;

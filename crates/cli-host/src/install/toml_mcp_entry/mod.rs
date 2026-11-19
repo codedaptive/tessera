@@ -8,6 +8,8 @@ mod has_toml_codegraph_entry;
 mod header;
 mod key_line;
 mod key_path;
+mod line_kind;
+mod line_kinds;
 mod remove_toml_mcp_entry;
 mod table_header;
 mod value_lines;
@@ -24,6 +26,8 @@ mod has_toml_codegraph_entry_tests;
 mod key_line_tests;
 #[cfg(test)]
 mod key_path_tests;
+#[cfg(test)]
+mod line_kinds_tests;
 #[cfg(test)]
 mod remove_toml_mcp_entry_tests;
 #[cfg(test)]

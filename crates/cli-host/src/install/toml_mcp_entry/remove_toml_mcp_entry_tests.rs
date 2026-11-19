@@ -45,3 +45,21 @@ fn zut_remove_skips_a_header_inside_a_multiline_value() {
     let text = "[other]\nnote = \"\"\"\n[mcp_servers.codegraph]\ncommand = \"/ours\"\n\"\"\"\n";
     assert_eq!(remove_toml_mcp_entry(text, "/ours"), None);
 }
+
+#[test]
+fn zut_remove_takes_a_multiline_array_with_our_block() {
+    let text = "[mcp_servers.codegraph]\ncommand = \"/ours\"\nargs = [\n  [\"x\"],\n]\n[after]\nx = 1\n";
+    assert_eq!(remove_toml_mcp_entry(text, "/ours").as_deref(), Some("[after]\nx = 1\n"));
+}
+
+#[test]
+fn zut_remove_takes_a_multiline_string_holding_a_header_with_our_block() {
+    let text = "x = 1\n\n[mcp_servers.codegraph]\ncommand = \"/ours\"\nnote = \"\"\"\n[x]\n\"\"\"\n[after]\ny = 2\n";
+    assert_eq!(remove_toml_mcp_entry(text, "/ours").as_deref(), Some("x = 1\n[after]\ny = 2\n"));
+}
+
+#[test]
+fn zut_remove_ignores_our_command_line_inside_a_multiline_string() {
+    let text = "[mcp_servers.codegraph]\ncommand = \"/foreign\"\nnote = '''\ncommand = \"/ours\"\n'''\n";
+    assert_eq!(remove_toml_mcp_entry(text, "/ours"), None);
+}

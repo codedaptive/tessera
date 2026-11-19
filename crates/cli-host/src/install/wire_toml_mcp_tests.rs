@@ -24,6 +24,23 @@ mod integration {
     }
 
     #[test]
+    fn zit_reinstall_replaces_a_recorded_entry_whose_args_span_lines() {
+        let t = TempDir::new("wire-toml-multiline");
+        let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
+        let path = t.join("config.toml");
+        std::fs::write(&path, "model = \"o3\"\n").unwrap();
+        let mut out = Vec::new();
+        wire_toml_mcp(Harness::Codex, &path, "/old", &mut manifest, &mut out).unwrap();
+        let edited = "model = \"o3\"\n\n[mcp_servers.codegraph]\ncommand = \"/old\"\nargs = [\n  [\"x\"],\n]\n[after]\nx = 1\n";
+        std::fs::write(&path, edited).unwrap();
+        wire_toml_mcp(Harness::Codex, &path, "/new", &mut manifest, &mut out).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "model = \"o3\"\n[after]\nx = 1\n\n[mcp_servers.codegraph]\ncommand = \"/new\"\nargs = [\"serve\", \"--mcp\"]\n"
+        );
+    }
+
+    #[test]
     fn zit_dangling_config_symlink_is_not_written_through() {
         let t = TempDir::new("wire-toml-dangling");
         let path = t.join("config.toml");

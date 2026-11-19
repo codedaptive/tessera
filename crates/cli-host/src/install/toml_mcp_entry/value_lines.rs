@@ -30,6 +30,9 @@ struct Open {
     string: Option<u8>,
 }
 
+/// The characters the scan of a value stops at: a comment, a string's quote, or a bracket.
+const STOPS: [char; 7] = ['#', '"', '\'', '[', ']', '{', '}'];
+
 /// `open` after reading `text`; None when the value is closed at its end.
 fn scan(mut open: Open, text: &str) -> Option<Open> {
     let mut rest = text;
@@ -38,21 +41,26 @@ fn scan(mut open: Open, text: &str) -> Option<Open> {
             let Some(after) = close_string(rest, quote, true) else { return Some(open) };
             (open.string, rest) = (None, after);
         }
-        let Some(at) = rest.find(|c| matches!(c, '#' | '"' | '\'' | '[' | ']' | '{' | '}')) else {
-            return (open.depth > 0).then_some(open);
-        };
+        let Some(at) = rest.find(STOPS) else { return (open.depth > 0).then_some(open) };
         let c = rest.as_bytes()[at];
         rest = &rest[at + 1..];
         match c {
             b'#' => return (open.depth > 0).then_some(open),
             b'[' | b'{' => open.depth += 1,
             b']' | b'}' => open.depth = open.depth.saturating_sub(1),
-            quote => match rest.strip_prefix(if quote == b'"' { "\"\"" } else { "''" }) {
-                Some(body) => (open.string, rest) = (Some(quote), body),
-                // A single-line string cannot continue on the next line: an unclosed one ends the value.
-                None => rest = close_string(rest, quote, false).unwrap_or(""),
-            },
+            quote => (open.string, rest) = open_string(rest, quote),
         }
+    }
+}
+
+/// The string `quote` opens, `rest` being the text after that quote: the quote when it opens a multi-line string,
+/// with the text after its opening quotes; else None, with the text after the single-line string. A single-line
+/// string cannot continue on the next line, so an unclosed one ends this line's scan, and brackets opened before it
+/// stay open.
+fn open_string(rest: &str, quote: u8) -> (Option<u8>, &str) {
+    match rest.strip_prefix(if quote == b'"' { "\"\"" } else { "''" }) {
+        Some(body) => (Some(quote), body),
+        None => (None, close_string(rest, quote, false).unwrap_or("")),
     }
 }
 
