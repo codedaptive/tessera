@@ -11,6 +11,30 @@ const BASE: &str = r#"{"extends":"../shared/base.json"}"#;
 const SHARED: &str = r#"{"compilerOptions":{"paths":{"@shared/*":["src/*"]}}}"#;
 
 #[test]
+fn zut_go_mod_root_snapshot_hashes_module_path_without_previous() {
+    let ctx = DiskFake::new("/w/project", &[("go.mod", "module example.com/app\n".into())], &[]);
+    let snapshot = module_config_snapshot(&ctx, None);
+    let entries = parse_module_config_snapshot(Some(&snapshot));
+    assert_eq!(entries.get("go.mod").map(String::as_str), Some("f1dcc2e54bf34dda"));
+}
+
+#[test]
+fn zut_go_mod_root_snapshot_marks_legacy_snapshot_as_changed() {
+    let ctx = DiskFake::new("/w/project", &[("go.mod", "module example.com/app\n".into())], &[]);
+    let previous = r#"{"jsconfig.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#;
+    let now = module_config_snapshot(&ctx, Some(previous));
+    assert_eq!(changed_module_configs(Some(previous), &now), ["go.mod"]);
+}
+
+#[test]
+fn zut_go_mod_root_snapshot_without_module_line_hashes_empty() {
+    let ctx = DiskFake::new("/w/project", &[("go.mod", "go 1.21\n".into())], &[]);
+    let snapshot = module_config_snapshot(&ctx, None);
+    let entries = parse_module_config_snapshot(Some(&snapshot));
+    assert_eq!(entries.get("go.mod").map(String::as_str), Some("e3b0c44298fc1c14"));
+}
+
+#[test]
 fn zut_snapshot_preserves_stamped_go_module_digests() {
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("go.mod", "module example.com/app\n\ngo 1.21\n\nrequire example.com/app/tools v0.0.0\n\nreplace example.com/app/tools => ./tools\n");
@@ -46,6 +70,7 @@ fn zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate() {
             "../shared/base.json".to_string(),
             module_config_digest(SHARED),
         ),
+        ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         ("tsconfig.base.json".to_string(), module_config_digest(BASE)),
         ("tsconfig.json".to_string(), module_config_digest(ROOT)),
@@ -64,6 +89,7 @@ fn zut_snapshot_retains_previous_keys_and_reads_their_current_values() {
     let previous = r#"{"packages/x/tsconfig.json":"old","packages/gone/tsconfig.json":"old"}"#;
     let snapshot = module_config_snapshot(&ctx, Some(previous));
     let expected = BTreeMap::from([
+        ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         (
             "packages/gone/tsconfig.json".to_string(),
@@ -122,17 +148,18 @@ fn zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent() {
 }
 
 #[test]
-fn zut_snapshot_without_configs_contains_three_absent_root_names() {
+fn zut_snapshot_without_configs_contains_four_absent_root_names() {
     let ctx = DiskFake::new("/w/project", &[], &[]);
     let snapshot = module_config_snapshot(&ctx, None);
     let expected = BTreeMap::from([
+        ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         ("tsconfig.base.json".to_string(), "absent".to_string()),
         ("tsconfig.json".to_string(), "absent".to_string()),
     ]);
     assert_eq!(
         snapshot,
-        r#"{"jsconfig.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#
+        r#"{"go.mod":"absent","jsconfig.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#
     );
     assert_eq!(parse_module_config_snapshot(Some(&snapshot)), expected);
 }

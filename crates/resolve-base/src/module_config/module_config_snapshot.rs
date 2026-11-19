@@ -9,15 +9,16 @@ use super::recording_context::RecordingContext;
 use crate::context::ResolutionContext;
 use crate::path_aliases::load_project_aliases;
 
-/// The root configs the alias loader looks for, keyed present or not so one that appears is seen (fork 4fdda779
-/// src/resolution/index.ts:256, the tsconfig and jsconfig names this crate reads).
-const ROOT_FILES: [&str; 3] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.json"];
+/// The root module-config files, keyed present or not so one that appears is seen: the fork's
+/// `MODULE_CONFIG_ROOT_FILES` (fork 4fdda779 src/resolution/index.ts:256), the tsconfig and jsconfig names the alias
+/// loader looks for and the Go module file. The fork's Cargo and compile-commands names are not keyed here.
+const ROOT_FILES: [&str; 4] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.json", "go.mod"];
 
 /// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3379, :278-288), as compact JSON
 /// sorted by key. Its keys are `ROOT_FILES`, every file `load_project_aliases(ctx, "")` reads (the `extends` chain,
 /// inside the root or outside it), and every key of `previous`, so a config this call did not reach still counts; a
-/// `go.mod` is keyed only that way, since `resolved_module_config_snapshot` alone adds the Go modules. Each key's
-/// entry is `config_file_digest` of the file's path and text, or `absent` when `ctx` cannot read it.
+/// nested `go.mod` is keyed only that way, since `resolved_module_config_snapshot` alone walks the Go modules. Each
+/// key's entry is `config_file_digest` of the file's path and text, or `absent` when `ctx` cannot read it.
 pub fn module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let recording = RecordingContext {
         inner: ctx,

@@ -16,12 +16,13 @@ use crate::paths::{dir_of, join_path};
 /// The snapshot to stamp once resolution has run (fork 4fdda779 src/index.ts:1028-1033,
 /// `stampModuleConfigSnapshotIfMoved`, called at :1875), as compact JSON sorted by key. Its keys are those of
 /// `module_config_snapshot(ctx, previous)` plus every file the nearest-config walk reads for the indexed files' folders
-/// (src/resolution/index.ts:1216-1239), a nested tsconfig or jsconfig and its `extends` chain, plus the root `go.mod`
-/// (src/resolution/index.ts:256) and each `go.mod` the Go module walk finds (`go_mod_keys`). Each new key's entry is
-/// `config_file_digest` of the file's path and text, or `absent` when `ctx` cannot read it.
-/// `module_config_snapshot` is the pre-resolution check and leaves out the nested configs and the `go.mod` files that
-/// `previous` does not already name, so one that resolution has not read yet does not count as changed; the fork adds
-/// them to the stored snapshot only after resolution, as this does.
+/// (src/resolution/index.ts:1216-1239), a nested tsconfig or jsconfig and its `extends` chain, plus each `go.mod` the
+/// Go module walk finds (`go_mod_keys`); the root `go.mod` is already one of `module_config_snapshot`'s root files
+/// (src/resolution/index.ts:256). Each new key's entry is `config_file_digest` of the file's path and text, or
+/// `absent` when `ctx` cannot read it.
+/// `module_config_snapshot` is the pre-resolution check and leaves out the nested configs and the nested `go.mod`
+/// files that `previous` does not already name, so one that resolution has not read yet does not count as changed;
+/// the fork adds them to the stored snapshot only after resolution, as this does.
 pub fn resolved_module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let mut entries = parse_module_config_snapshot(Some(&module_config_snapshot(ctx, previous)));
     for rel in nested_tsconfig_reads(ctx).into_iter().chain(go_mod_keys(ctx)) {
@@ -63,7 +64,7 @@ fn nested_tsconfig_reads(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
     recording.read.into_inner()
 }
 
-/// The root `go.mod`, present or not, and every `go.mod` the fork's Go module walk keys (src/resolution/index.ts:791-805,
+/// Every `go.mod` the fork's Go module walk keys (src/resolution/index.ts:791-805,
 /// `nearestGoModule`, over the folders of :814-828, `getGoModules`): from the root and from the folder of each indexed
 /// `.go` file, up toward the root (`walk_to_go_module`), the first `go.mod` with a `module` directive, which stops the
 /// walk; the root stops it too, as does a folder already walked (the fork's per-folder memo). A module under
@@ -71,7 +72,7 @@ fn nested_tsconfig_reads(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
 fn go_mod_keys(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
     let files = ctx.get_all_files();
     let starts = std::iter::once("").chain(files.iter().filter(|f| f.ends_with(".go")).map(|f| dir_of(f)));
-    let mut keys = BTreeSet::from(["go.mod".to_string()]);
+    let mut keys = BTreeSet::new();
     let mut visited = HashSet::new();
     for start in starts {
         let (end, walked) = walk_to_go_module(ctx, start, |dir| visited.contains(dir));
