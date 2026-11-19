@@ -1,6 +1,6 @@
 //! Slot for coordinating process-spawning tests within one test binary: tests/cli and tests/validation each
 //! include this file and hold their own lock.
-//! Server tests run alone so short spawns cannot starve their reply waits; short spawns share the slot.
+//! In tests/cli, server tests run alone so short spawns cannot starve their reply waits; short spawns share the slot.
 
 use std::sync::RwLock;
 
