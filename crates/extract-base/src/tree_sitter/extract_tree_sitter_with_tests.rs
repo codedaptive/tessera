@@ -11,7 +11,7 @@ const SOURCE: &str = "fn first() { second(); } fn second() { third(); } fn third
 const FN_REF_SOURCE: &str = "fn first() { second(third); } fn second() {} fn third() {}";
 
 #[test]
-fn already_set_token_returns_cancelled() {
+fn zut_already_set_token_returns_cancelled() {
     let cancel = ExtractCancel::new();
     cancel.set();
     let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel, 1_700_000_000_123);
@@ -55,7 +55,7 @@ fn zut_the_walk_leaves_duration_ms_zero() {
 }
 
 #[test]
-fn never_set_token_extracts_declarations_and_calls() {
+fn zut_never_set_token_extracts_declarations_and_calls() {
     let result = never_cancelled(SOURCE);
     assert_eq!(
         node_list(&result),
@@ -72,7 +72,7 @@ fn never_set_token_extracts_declarations_and_calls() {
 }
 
 #[test]
-fn never_set_token_flushes_function_value_references() {
+fn zut_never_set_token_flushes_function_value_references() {
     let result = never_cancelled(FN_REF_SOURCE);
     assert_eq!(
         ref_list(&result),
@@ -84,7 +84,7 @@ fn never_set_token_flushes_function_value_references() {
 }
 
 #[test]
-fn never_set_token_reports_a_parse_with_no_symbols() {
+fn zut_never_set_token_reports_a_parse_with_no_symbols() {
     let result = never_cancelled("let = ;");
     assert_eq!(node_list(&result), [(NodeKind::File, "test.rs")]);
     assert_eq!(
@@ -138,7 +138,7 @@ impl LanguageHooks for CancelDuringValueFlush {
 }
 
 #[test]
-fn cancellation_during_value_ref_flush_returns_cancelled() {
+fn zut_cancellation_during_value_ref_flush_returns_cancelled() {
     let cancel = ExtractCancel::new();
     let extractor = CancelDuringValueFlush {
         config: Config::default(),
@@ -161,7 +161,7 @@ impl LanguageHooks for CancelOnFirstVisit {
 }
 
 #[test]
-fn cancellation_in_hook_stops_the_walk_after_one_visit() {
+fn zut_cancellation_in_hook_stops_the_walk_after_one_visit() {
     let calls = Rc::new(Cell::new(0));
     let config = Config {
         hooks: Box::new(CancelOnFirstVisit(Rc::clone(&calls))),
