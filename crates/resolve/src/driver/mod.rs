@@ -31,11 +31,15 @@ mod resolve_all;
 mod resolve_all_with_progress;
 mod resolve_framework_or_ordinary;
 mod resolve_function_ref;
+mod resolve_function_value;
+mod resolve_member_chain;
 mod resolve_one;
+mod resolve_one_inner;
 mod swift_implicit_self_methods;
 mod unresolved_type_member_edges;
 mod via_import;
 mod via_rust_path;
+mod visible_name_match;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
