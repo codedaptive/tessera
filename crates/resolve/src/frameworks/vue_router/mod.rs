@@ -1,10 +1,10 @@
 //! Vue Router: the routes tables of a file that builds a router (`createRouter`, a `create*History`, `new VueRouter`
 //! or `new Router`), holds a `routes: [` or `routes = [` array, imports `vue-router`, or sits in a `router/` or
-//! `routes/` path (or is `router.js`, `routes.ts` and the like); a table is a `routes: [` field or a declaration named
-//! for routes or routers (`const constantRoutes = [`, `const tableRouter = {`) (fork vue-router.ts:94-111,136). And
-//! the resolver binding those routes to their components and `router.push` / `navigateTo` calls to them (fork
-//! frameworks/vue-router.ts). Nuxt's file-convention
-//! pages (the fork's `isNuxtPage`, :237-244) are not in the table: no port of `frameworks/vue.ts` emits them.
+//! `routes/` path (or is `router.js`, `routes.ts` and the like); a table is a `routes: [` or `routes = [` array or a
+//! declaration named for routes or routers (`const constantRoutes = [`, `const tableRouter = {`) (fork
+//! vue-router.ts:94-111,136). And the resolver binding those routes to their components and `router.push` /
+//! `navigateTo` calls to them (fork frameworks/vue-router.ts). Nuxt's file-convention pages (the fork's `isNuxtPage`,
+//! :237-244) are not in the table: no port of `frameworks/vue.ts` emits them.
 
 mod cached_vue_table;
 mod component_of;

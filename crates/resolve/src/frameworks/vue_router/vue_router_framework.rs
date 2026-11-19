@@ -1,8 +1,8 @@
 //! The Vue Router resolver (fork frameworks/vue-router.ts:405-556): routes declared in the tables of a file that
 //! builds a router (`createRouter`, a `create*History`, `new VueRouter` or `new Router`), holds a `routes: [` or
 //! `routes = [` array, imports `vue-router`, or sits in a `router/` or `routes/` path (or is `router.js`, `routes.ts`
-//! and the like) become route nodes bound to their components; a table is a `routes: [` field or a declaration named
-//! for routes or routers (:94-111,136). `router.push({ name })`, `router.push('/x')` and
+//! and the like) become route nodes bound to their components; a table is a `routes: [` or `routes = [` array or a
+//! declaration named for routes or routers (:94-111,136). `router.push({ name })`, `router.push('/x')` and
 //! `navigateTo('/x')` become `navigates` edges. The fork's `navigation` (:418-422) and `appDependencies` (:408)
 //! fields feed paths this port does not have, and are not ported.
 
