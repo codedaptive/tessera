@@ -37,7 +37,8 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let install = std::env::current_exe()
         .ok()
         .and_then(|exe| InstallStamp::read(&exe).ok().map(|stamp| (exe, stamp)));
-    let paths = state_dir(env.state_dir.as_deref(), env.home.as_deref()).and_then(|dir| {
+    let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref());
+    let paths = state.and_then(|dir| {
         ensure_state_dir(&dir)
             .map_err(|e| format!("Cannot create the state dir {}: {e}", dir.display()))?;
         ServerPaths::for_state_dir(&dir).ok_or(format!("The state dir {} is gone.", dir.display()))

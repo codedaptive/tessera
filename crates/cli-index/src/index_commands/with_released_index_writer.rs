@@ -20,9 +20,8 @@ pub(super) fn with_released_index_writer<T>(
     env: &ServeEnv,
     work: impl FnOnce() -> io::Result<T>,
 ) -> io::Result<T> {
-    let paths = ServerPaths::for_state_dir(
-        &state_dir(env.state_dir.as_deref(), effective_home(env).as_deref()).map_err(io::Error::other)?,
-    );
+    let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), effective_home(env).as_deref());
+    let paths = ServerPaths::for_state_dir(&state.map_err(io::Error::other)?);
     with_rebuild_locks_at_database(root, db_path, || read_index_identity_at_database(db_path), |real| {
         // The fork allows 20 s for active calls and the builder to release the project.
         paths.as_ref().map_or(ReleaseOutcome::NoServer, |paths| {

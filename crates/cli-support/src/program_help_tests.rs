@@ -73,6 +73,9 @@ Commands:
                                       (std-collision (Rust and Swift),
                                       missing-import, several-definitions,
                                       low-confidence)
+  install [options]                   Place the tessera binary in ~/.local/bin
+                                      and wire it into the detected harnesses
+  uninstall [options]                 Remove exactly what install placed
   help [command]                      display help for command
 "#;
     assert_eq!(program_help(), expected);
