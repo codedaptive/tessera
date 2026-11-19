@@ -50,6 +50,10 @@ fn zut_resolved_module_config_snapshot_identifies_nested_paths_edit() {
 fn zut_resolved_module_config_snapshot_ignores_nested_strict_edit() {
     let before = resolved_module_config_snapshot(&web_context(WEB), None);
     let after = resolved_module_config_snapshot(&web_context(WEB_STRICT_EDIT), Some(&before));
+    assert_eq!(
+        parse_module_config_snapshot(Some(&before)).get("apps/web/tsconfig.json"),
+        Some(&module_config_digest(WEB))
+    );
     assert!(changed_module_configs(Some(&before), &after).is_empty());
 }
 

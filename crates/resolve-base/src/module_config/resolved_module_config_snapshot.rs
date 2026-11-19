@@ -15,9 +15,10 @@ use crate::paths::{dir_of, join_path};
 /// `stampModuleConfigSnapshotIfMoved`, called at :1875), as compact JSON sorted by key. Its keys are those of
 /// `module_config_snapshot(ctx, previous)` plus every file the nearest-config walk reads for the indexed files' folders
 /// (src/resolution/index.ts:1216-1239): a nested tsconfig or jsconfig and its `extends` chain. Each new key's entry is
-/// `module_config_digest` of the file's text, or `absent` when `ctx` cannot read it. `module_config_snapshot` is the
-/// pre-resolution check and leaves the nested configs out, so one that resolution has not read yet does not count as
-/// changed; the fork adds them to the stored snapshot only after resolution, as this does.
+/// `module_config_digest` of the file's `extends`, `baseUrl` and `paths`, or `absent` when `ctx` cannot read it.
+/// `module_config_snapshot` is the pre-resolution check and leaves the nested configs out, so one that resolution has
+/// not read yet does not count as changed; the fork adds them to the stored snapshot only after resolution, as this
+/// does.
 pub fn resolved_module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let mut entries = parse_module_config_snapshot(Some(&module_config_snapshot(ctx, previous)));
     for rel in nested_tsconfig_reads(ctx) {
@@ -46,10 +47,11 @@ fn nested_tsconfig_reads(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
     for file in &files {
         let mut dir = dir_of(file);
         while !dir.is_empty() && visited.insert(dir) {
-            let has_config = ["tsconfig.json", "jsconfig.json"]
+            if ["tsconfig.json", "jsconfig.json"]
                 .iter()
-                .any(|name| ctx.file_exists(&join_path(dir, name)));
-            if has_config && load_project_aliases(&recording, dir).is_some() {
+                .any(|name| ctx.file_exists(&join_path(dir, name)))
+                && load_project_aliases(&recording, dir).is_some()
+            {
                 break;
             }
             dir = dir_of(dir);
