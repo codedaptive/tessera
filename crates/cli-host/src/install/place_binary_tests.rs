@@ -1,5 +1,8 @@
 mod integration {
-    use super::super::{install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, place_binary::place_binary};
+    use super::super::{
+        install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest,
+        manifest_item::ManifestItem, place_binary::place_binary,
+    };
     use shared::test_support::TempDir;
     use std::os::unix::fs::PermissionsExt;
 
@@ -28,18 +31,21 @@ mod integration {
 
     #[test]
     fn zit_running_binary_gets_a_digest() {
+        // The kept branch is reached only when the target is recorded with its current digest, so the item is
+        // pre-set in memory alone: the saved manifest can then come only from place_binary's own record.
         let t = TempDir::new("running-binary");
         let (mut env, mut manifest) = setup(&t);
         let target = t.join("home/.local/bin/tessera");
         std::fs::create_dir_all(target.parent().unwrap()).unwrap();
-        std::fs::write(&target, b"v1").unwrap();
+        std::fs::write(&target, b"foobar").unwrap();
         env.current_exe = target.clone();
+        manifest.items.push(ManifestItem { digest: Some("fnv1a64:85944171f73967e8".into()), ..ManifestItem::new(ItemKind::Binary, &target) });
         let mut out = Vec::new();
-        // The running binary is already known as an installed item.
-        manifest.items.push(super::super::manifest_item::ManifestItem { digest: Some("fnv1a64:08cf0b07b5709128".into()), ..super::super::manifest_item::ManifestItem::new(ItemKind::Binary, &target) });
-        assert_eq!(place_binary(&env, false, &mut manifest, &mut out).unwrap(), Some(target));
+        assert_eq!(place_binary(&env, false, &mut manifest, &mut out).unwrap(), Some(target.clone()));
         assert!(String::from_utf8(out).unwrap().contains("it is the running binary"));
-        assert_eq!(manifest.items.iter().find(|i| i.kind == ItemKind::Binary).unwrap().digest.as_deref(), Some("fnv1a64:08cf0b07b5709128"));
+        let saved = load_manifest(&t.join("state/install.json")).unwrap().unwrap();
+        let expected = ManifestItem { digest: Some("fnv1a64:85944171f73967e8".into()), ..ManifestItem::new(ItemKind::Binary, &target) };
+        assert_eq!(saved.items, [expected]);
     }
 
     #[test]

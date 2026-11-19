@@ -4,23 +4,15 @@ mod integration {
     use std::os::unix::fs::symlink;
 
     #[test]
-    fn zit_inaccessible_item_is_an_error_not_gone() {
-        use std::os::unix::fs::PermissionsExt;
-        let t = TempDir::new("inaccessible-item");
-        let dir = t.join("private");
-        std::fs::create_dir(&dir).unwrap();
-        let path = dir.join("binary");
-        std::fs::write(&path, b"x").unwrap();
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
-        if std::fs::symlink_metadata(&path).is_ok() {
-            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
-            return;
-        }
+    fn zit_unreadable_item_path_is_an_error_not_gone() {
+        // A path under a regular file fails with ENOTDIR for every uid, root included: not NotFound.
+        let t = TempDir::new("unreadable-item");
+        std::fs::write(t.join("file"), b"x").unwrap();
         let mut out = Vec::new();
-        let result = remove_item(&ManifestItem::new(ItemKind::Binary, &path), &mut out);
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert!(result.is_err(), "metadata permission error must not be treated as gone");
-        assert!(path.exists());
+        let result = remove_item(&ManifestItem::new(ItemKind::Binary, &t.join("file").join("binary")), &mut out);
+        assert!(result.is_err(), "a lookup error other than NotFound must not be treated as gone");
+        assert_eq!(std::fs::read(t.join("file")).unwrap(), b"x");
+        assert!(!String::from_utf8(out).unwrap().contains("it is gone"));
     }
 
     #[test]

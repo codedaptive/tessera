@@ -11,12 +11,12 @@ mod integration {
     fn zit_removes_created_empty_servers_and_preserves_other_keys() {
         let t = TempDir::new("remove-created-servers");
         let path = t.join("config.json");
-        std::fs::write(&path, r#"{"first":1,"mcpServers":{"codegraph":{"command":"/b/tessera"}},"last":2}"#).unwrap();
+        std::fs::write(&path, r#"{"zeta":1,"mcpServers":{"codegraph":{"command":"/b/tessera"}},"alpha":2}"#).unwrap();
         let item = ManifestItem { created_servers: true, ..item(&path, Harness::Claude, false) };
         remove_mcp_entry(&item, &mut Vec::new()).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(serde_json::from_str::<serde_json::Value>(&text).unwrap(), serde_json::json!({"first":1,"last":2}));
-        assert!(text.find("first").unwrap() < text.find("last").unwrap());
+        assert_eq!(serde_json::from_str::<serde_json::Value>(&text).unwrap(), serde_json::json!({"zeta":1,"alpha":2}));
+        assert!(text.find("zeta").unwrap() < text.find("alpha").unwrap(), "{text}");
     }
 
     #[test]

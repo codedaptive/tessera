@@ -28,7 +28,11 @@ fn assert_version((code, out, err): (i32, String, String)) {
     assert!(err.is_empty(), "{err}");
     let prefix = format!("{} (", env!("CARGO_PKG_VERSION"));
     let commit = out.strip_prefix(&prefix).and_then(|s| s.strip_suffix(")\n")).unwrap();
-    assert!(!commit.is_empty() && !commit.contains(char::is_whitespace), "{out:?}");
+    // build.rs stamps `git rev-parse --short=12 HEAD`; its "unknown" fallback must not pass.
+    assert!(
+        commit.len() == 12 && commit.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')),
+        "{out:?}"
+    );
 }
 
 #[test]

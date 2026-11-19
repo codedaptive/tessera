@@ -20,6 +20,7 @@ mod install_location;
 mod install_manifest;
 mod install_mode;
 mod install_options;
+mod is_link_to;
 mod item_kind;
 mod item_kind_name;
 mod json_mcp_entry;
@@ -86,6 +87,8 @@ mod harness_skill_path_tests;
 mod install_env_from_process_tests;
 #[cfg(test)]
 mod install_harness_tests;
+#[cfg(test)]
+mod is_link_to_tests;
 #[cfg(test)]
 mod item_kind_name_tests;
 #[cfg(test)]

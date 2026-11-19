@@ -6,8 +6,8 @@ mod integration {
     #[test]
     fn zit_removes_only_the_servers_object_install_created() {
         for (before, expected) in [
-            (r#"{"first":1,"last":2}"#, r#"{"first":1,"last":2}"#),
-            (r#"{"first":1,"mcpServers":{},"last":2}"#, r#"{"first":1,"mcpServers":{},"last":2}"#),
+            (r#"{"zeta":1,"alpha":2}"#, r#"{"zeta":1,"alpha":2}"#),
+            (r#"{"zeta":1,"mcpServers":{},"alpha":2}"#, r#"{"zeta":1,"mcpServers":{},"alpha":2}"#),
         ] {
             let f = Fixture::new();
             f.dir(".claude");
@@ -16,29 +16,22 @@ mod integration {
             assert_eq!(f.uninstall(&["-y"]).0, 0);
             let raw = read(f.home(".claude.json"));
             assert_eq!(serde_json::from_str::<Value>(&raw).unwrap(), serde_json::from_str::<Value>(expected).unwrap());
-            assert!(raw.find("first").unwrap() < raw.find("last").unwrap());
+            assert!(raw.find("zeta").unwrap() < raw.find("alpha").unwrap(), "{raw}");
         }
     }
 
     #[test]
-    fn zit_uninstall_retains_inaccessible_item() {
+    fn zit_uninstall_retains_an_item_it_cannot_look_at() {
+        // A path under a regular file fails with ENOTDIR for every uid, root included: not NotFound.
         let f = Fixture::new();
-        let dir = f.home("private");
-        std::fs::create_dir(&dir).unwrap();
-        let path = dir.join("binary");
-        std::fs::write(&path, b"x").unwrap();
+        f.write("file", "x");
+        let path = f.home("file").join("binary");
         f.write(".local/state/tessera/install.json", &json!({"items": [{"kind":"binary", "path": path}]}).to_string());
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
-        if std::fs::symlink_metadata(&path).is_ok() {
-            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
-            return;
-        }
         let (code, _, _) = f.uninstall(&["-y"]);
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(code, 1);
         let manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
         assert_eq!(manifest["items"][0]["path"], path.to_str().unwrap());
-        assert!(path.exists());
+        assert_eq!(read(f.home("file")), "x");
     }
 
     #[test]

@@ -1,7 +1,8 @@
 //! `remove_item`: remove one placed item if it is still what install placed.
 
 use super::{
-    file_has_digest::file_has_digest, item_kind::ItemKind, manifest_item::ManifestItem, remove_mcp_entry::remove_mcp_entry,
+    file_has_digest::file_has_digest, is_link_to::is_link_to, item_kind::ItemKind, manifest_item::ManifestItem,
+    remove_mcp_entry::remove_mcp_entry,
 };
 use std::io::{ErrorKind, Write};
 
@@ -23,7 +24,7 @@ pub(super) fn remove_item(item: &ManifestItem, out: &mut dyn Write) -> Result<()
     let ours = match item.kind {
         ItemKind::Mcp => return remove_mcp_entry(item, out),
         ItemKind::Skill | ItemKind::Binary => file_has_digest(path, item.digest.as_deref())?,
-        ItemKind::Link => meta.file_type().is_symlink() && std::fs::read_link(path).ok() == item.target,
+        ItemKind::Link => is_link_to(path, item.target.as_deref()),
         ItemKind::Dir => meta.is_dir(),
     };
     if !ours {

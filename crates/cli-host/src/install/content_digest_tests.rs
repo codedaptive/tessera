@@ -2,14 +2,6 @@ use super::content_digest::content_digest;
 use std::io::{self, Read};
 
 #[test]
-fn zut_manifest_item_defaults_new_fields() {
-    use super::{item_kind::ItemKind, manifest_item::ManifestItem};
-    let item = ManifestItem::new(ItemKind::Skill, std::path::Path::new("/a"));
-    assert_eq!(item.digest, None);
-    assert!(!item.created_servers);
-}
-
-#[test]
 fn zut_fnv1a_known_vectors() {
     for (bytes, expected) in [
         (&b""[..], "fnv1a64:cbf29ce484222325"),
