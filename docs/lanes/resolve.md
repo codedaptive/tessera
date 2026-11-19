@@ -614,7 +614,7 @@ other per-language scope rules (`isVisibleAcrossFiles`' Dart, C/C++, Lua, R, PHP
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
 `function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
-`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); of the fork's import branch a dotted module member and a bare `import X` are not ported (the bare import awaits Orc's ruling), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); of the fork's import branch a dotted module member and a bare `import X` are not ported (the bare import is S-204's follow-on, resolve-python-bare-import), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
@@ -664,7 +664,7 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import part
-   but for dotted module members, resolve-python-import-chase; dotted module members and the typed-receiver part remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
+   but for dotted module members and a bare `import X`, resolve-python-import-chase; those two and the typed-receiver part remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET (a `Type.Member` read through a project type's name done, resolve-vbnet-read-through; the receiver, typed-call, `With`-block and namespace branches of the fork's vbnet-receivers.ts are not ported), Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
