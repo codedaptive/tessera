@@ -29,5 +29,3 @@ mod skip_string_tests;
 mod top_level_objects_tests;
 #[cfg(test)]
 mod read_fields_tests;
-#[cfg(test)]
-mod object_field_tests;

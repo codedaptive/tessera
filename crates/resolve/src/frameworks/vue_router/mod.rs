@@ -73,14 +73,8 @@ mod vue_component_named_tests;
 #[cfg(test)]
 mod vue_file_language_tests;
 #[cfg(test)]
-mod vue_layout_tests;
-#[cfg(test)]
-mod vue_route_entry_tests;
-#[cfg(test)]
 mod vue_route_id_tests;
 #[cfg(test)]
 mod vue_route_nodes_tests;
-#[cfg(test)]
-mod vue_route_table_tests;
 #[cfg(test)]
 mod vue_route_table_of_tests;

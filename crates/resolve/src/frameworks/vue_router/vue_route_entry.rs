@@ -1,4 +1,5 @@
 //! `VueRouteEntry`: one route a routes table declares (fork frameworks/vue-router.ts:75-87).
+//! A type-only unit: it has no function of its own, so no sibling test (S-9, S-198).
 
 use super::vue_layout::VueLayout;
 
