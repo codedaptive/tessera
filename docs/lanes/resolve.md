@@ -309,7 +309,7 @@ to both products, it brings its guards.
   (:24648); (4) otherwise, a module-level instance of the file (`_svc = SceneService()`, :24653) gives the one method
   its classes share at 0.9; (5) otherwise `match_class_method`, then the receiver-name guesses. A no-target still lets
   exact name run. Not ported:
-  Python import mappings, so any production write to the global from another file makes its type unknown, and a
+  the fork's Python module aliases (`pythonModuleAliases`, name-matcher.ts:1198-1212), so any production write to the global from another file makes its type unknown, and a
   global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
   fallback branch, :4933-4937, is used); and the fork's memos for the attribute-type readers, and its namespace import
   mappings (`:*` keys of `python_import_keys` stand in).
