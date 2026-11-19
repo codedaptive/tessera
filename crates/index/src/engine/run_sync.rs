@@ -2,37 +2,23 @@
 
 use std::collections::HashSet;
 
-use super::close_index_state::close_index_state;
-use super::definition_delta::definition_delta;
-use super::definition_pairs::definition_pairs;
-use super::follow_sync_frameworks::follow_sync_frameworks;
-use super::module_config_step::module_config_step;
-use super::open_synthesis::open_synthesis;
-use super::rebind_step::rebind_step;
-use super::reconcile::reconcile;
-use super::reextract::reextract;
-use super::refresh_stats::refresh_stats;
-use super::refresh_step::refresh_step;
-use super::remove_files::remove_files;
-use super::sync_framework_names::sync_framework_names;
-use super::sweep_step::sweep_step;
-use super::sync_run::SyncRun;
-use super::sync_scope::SyncScope;
+use super::{
+    close_index_state::close_index_state, definition_delta::definition_delta, definition_pairs::definition_pairs,
+    follow_sync_frameworks::follow_sync_frameworks, module_config_stamp_step::module_config_stamp_step,
+    module_config_step::module_config_step, open_synthesis::open_synthesis, rebind_step::rebind_step,
+    reconcile::reconcile, reextract::reextract, refresh_stats::refresh_stats, refresh_step::refresh_step,
+    remove_files::remove_files, sweep_step::sweep_step, sync_framework_names::sync_framework_names, sync_run::SyncRun,
+    sync_scope::SyncScope,
+};
 use ::resolve::synthesis::{refresh_synthesis, synthesis_due, SYNTHESIS_PENDING_KEY};
+use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::store::StoreError;
-use crate::begin_git_index_state;
-use crate::elapsed_ms;
-use crate::finish_git_index_state;
-use crate::new_index_result;
-use crate::notify_search;
-use crate::pool_shape;
-use crate::resolve_scoped_step;
-use crate::IndexPhase;
-use crate::IndexProgress;
-use crate::ResolutionOutcome;
+use crate::{
+    begin_git_index_state, elapsed_ms, finish_git_index_state, new_index_result, notify_search, pool_shape,
+    resolve_scoped_step, IndexPhase, IndexProgress, ResolutionOutcome, SyncResult,
+};
 use ::search::SearchSink;
-use crate::SyncResult;
 
 /// Why a sync that wrote, removed and reopened nothing did not resolve. References still pending from an earlier run
 /// that did not resolve (turned off, cancelled or failed) are tried by the next sync that resolves.
@@ -58,7 +44,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// :1634-1656). Then every reference still pending is resolved (`sweep_step`, :1733-1777). As in a cold build,
 /// resolved rows are deleted and failures parked. A sync that wrote, removed and reopened nothing does not resolve
 /// (`NOTHING_CHANGED`). A store error during resolution is `ResolutionOutcome::Failed` and makes `success` false;
-/// the rows the sync wrote stand. A store error while reopening is returned.
+/// the rows the sync wrote stand. A store error while reopening is returned. A successful resolving sync stamps
+/// the snapshot again last, with the configs resolution read (`module_config_stamp_step`, :1027-1033, :1875).
 ///
 /// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before the sync writes anything,
 /// git state included, when `synthesis_due` (a flag left set, or references pending; :1226-1228), else before the
@@ -68,7 +55,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 ///
 /// Then, after every store commit, `search` gets the batch: a replace per file written, a remove per file removed
 /// (`notify_search`). A successful whole-tree sync closes a killed full index's `indexing` state (`close_index_state`).
-/// The git state is finished only when the sync succeeded, with the failed paths as retries. A refresh-only sync
+/// The git state is finished only when the sync succeeded, with the failed paths as retries; then the module-config
+/// snapshot is stamped (`module_config_stamp_step`). A refresh-only sync
 /// advances `Store::revision` but sends no batch; `check_search` then rebuilds the sidecar on startup.
 pub(super) fn run_sync(
     run: &SyncRun,
@@ -145,6 +133,14 @@ pub(super) fn run_sync(
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {
         finish_git_index_state(run.store, *git, run.root, snapshot, scope.full, &result.failed, run.indexed_at)?;
     }
+    module_config_stamp_step(
+        run.options.resolve && result.success,
+        || run.store.metadata(MODULE_CONFIG_METADATA_KEY),
+        |prev| resolved_module_config_snapshot(&StoreContext::new(run.store, run.root), prev),
+        |now| {
+            let _ = run.store.set_metadata(MODULE_CONFIG_METADATA_KEY, now, run.indexed_at);
+        },
+    );
     result.extraction.timings.total_ms = elapsed_ms(run.started.elapsed());
     Ok(result)
 }
