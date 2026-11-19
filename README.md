@@ -251,9 +251,10 @@ code structure. Nothing installs them for you today.
   or checkout. It installs them only when you agree, or when you pass `--yes`. Existing hook content is kept.
 - **Worktrees.** A git worktree with no index gets one on its first call: copied from an indexed worktree of the
   same repository, or built in the background when there is none.
-- **Server state.** The server keeps its lock, socket, logs and build queue in `~/.codegraph`, or in the
-  absolute path `CODEGRAPH_STATE_DIR` names. That is also CodeGraph's default, so to run both on one machine give
-  Tessera its own folder.
+- **Server state.** The server keeps its lock, socket, logs and build queue in `~/.local/state/tessera`
+  (`$XDG_STATE_HOME/tessera` when that is set to an absolute path), or in the absolute path `CODEGRAPH_STATE_DIR`
+  names. CodeGraph's default is `~/.codegraph`, so the two stay apart unless `CODEGRAPH_STATE_DIR` points both at
+  one folder.
 
 ## Tessera and CodeGraph
 

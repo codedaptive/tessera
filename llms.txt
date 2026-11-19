@@ -48,8 +48,8 @@ README.md and CHANGELOG.md, or the code.
 - `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
 - No MCP connection: `tessera botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
-- Server state: `~/.codegraph`, or the absolute path in CODEGRAPH_STATE_DIR. CodeGraph uses the same default;
-  give Tessera its own folder when both are installed.
+- Server state: `~/.local/state/tessera` ($XDG_STATE_HOME/tessera when set), or the absolute path in
+  CODEGRAPH_STATE_DIR. CodeGraph's default is `~/.codegraph`; both read CODEGRAPH_STATE_DIR, so keep them apart.
 - `tessera init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `tessera uninit` deletes `.codegraph/`.
 - `tessera grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.

@@ -27,7 +27,8 @@ what it touches, what it does not defend against, and how to report a problem.
 
 - **`<project>/.codegraph/`:** the index (`tessera.db` and its search files) and a `.gitignore` that keeps the
   folder out of git.
-- **The server's state folder,** `~/.codegraph` or the absolute path in `CODEGRAPH_STATE_DIR`: among other files,
+- **The server's state folder,** `~/.local/state/tessera` (`$XDG_STATE_HOME/tessera` when set) or the absolute
+  path in `CODEGRAPH_STATE_DIR`: among other files,
   the server's lock, its Unix socket, its log, the builder's log and the build queue.
 - **Git hooks, only when you agree.** Where live file watching is unavailable, `tessera init` offers to add a
   block that runs `tessera sync` to the repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is
@@ -74,8 +75,8 @@ Tessera answer as the only evidence that code is unreachable or that a change is
 **Hooks run with your privileges.** A git hook Tessera installs runs `tessera sync` as you after a commit, merge
 or checkout. It runs whichever `tessera` comes first on `PATH`.
 
-**Two tools, one folder.** Tessera's server and CodeGraph's server both default to `~/.codegraph` for their state.
-Give Tessera its own folder with `CODEGRAPH_STATE_DIR` when both are installed.
+**Two tools, two folders.** Tessera's server keeps its state in `~/.local/state/tessera`, CodeGraph's in
+`~/.codegraph`. Both read `CODEGRAPH_STATE_DIR`, so when it is set for one, give the other a different absolute path.
 
 ## Verifying your binary
 

@@ -95,8 +95,9 @@ question spans files.
 - Do not pass `--force` to `init` or `index` to get past the refusal of a home folder or filesystem root.
 - Do not run `tessera uninit`: it deletes the project's `.codegraph/` folder. Only on the user's request.
 - Do not run `tessera daemon --stop` on a machine where other sessions may be using the server, without asking.
-- If CodeGraph is installed on the same machine, do not let Tessera share its server state folder: set
-  `CODEGRAPH_STATE_DIR` to a separate absolute path for Tessera. Both default to `~/.codegraph`.
+- If CodeGraph is installed on the same machine, do not let Tessera share its server state folder. They are apart
+  by default (Tessera `~/.local/state/tessera`, CodeGraph `~/.codegraph`), but both read `CODEGRAPH_STATE_DIR`:
+  if it is set for CodeGraph, give Tessera a different absolute path.
 - In anything unattended (scripts, hooks, MCP configuration) call `tessera`, never `ts`: another program named
   `ts` may come first on `PATH`.
 - Do not claim the build or the wiring succeeded until you have verified it.
