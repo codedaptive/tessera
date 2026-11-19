@@ -12,9 +12,9 @@ const MAX_DEPTH: u32 = 12;
 
 impl RouteWalk<'_> {
     /// Reads the object whose braces are at `obj`, under the parent path `prefix` (`None` at the top level) and
-    /// inside `layouts`. Its children are walked first, then the route itself is emitted unless: it has no `path`
-    /// string, its path is relative at the top level (`*`), it names no component, or it has children and either a
-    /// child claims its address or it redirects (a layout, not a screen).
+    /// inside `layouts`. Nothing is read from an object with no `path` string or whose path is relative at the top
+    /// level (`*`). Otherwise its children are walked first, then the route itself is emitted unless: it names no
+    /// component, or it has children and either a child claims its address or it redirects (a layout, not a screen).
     pub(super) fn visit(&mut self, obj: Range<usize>, prefix: Option<&str>, layouts: &[VueLayout], depth: u32) {
         let safe = self.safe;
         let fields = read_fields(safe, obj.start, obj.end);

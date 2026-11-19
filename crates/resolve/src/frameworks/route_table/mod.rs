@@ -1,5 +1,5 @@
 //! Route tables split by app, and matching an href against them (fork frameworks/expo-router.ts:532-735 and
-//! nextjs.ts:153-202), shared by the SvelteKit resolver and the SvelteKit synthesizers.
+//! nextjs.ts:153-202), shared by the SvelteKit and Vue Router resolvers and the SvelteKit synthesizers.
 
 mod add_route_to;
 mod app_root_for;

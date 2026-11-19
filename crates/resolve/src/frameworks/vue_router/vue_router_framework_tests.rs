@@ -4,7 +4,7 @@ use crate::rust::RustMemo;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}, types::ResolvedBy};
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
-// Fork vue-router.ts:405-555; fixture modelled on the work order's routed app.
+// Fork vue-router.ts:405-555; fixture: named, lazy-import, layout-with-children and catch-all routes.
 const FILE: &str = "src/router/index.ts";
 const ROUTES: &str = "import { createRouter, createWebHistory } from 'vue-router'\nimport Home from '../views/Home.vue'\nimport Layout from '@/layout/Layout.vue'\n\nconst routes = [\n  { name: 'home', path: '/', component: Home },\n  { name: 'login', path: '/login', component: () => import('@/views/Login.vue') },\n  { name: 'profile', path: '/profile/:username', component: () => import('../views/Profile.vue') },\n  {\n    path: '/admin',\n    component: Layout,\n    redirect: '/admin/users',\n    children: [\n      { path: 'users', name: 'users', component: () => import('@/views/Users.vue') },\n    ],\n  },\n  { path: '*', component: Home },\n]\nexport default createRouter({ history: createWebHistory(), routes })";
 

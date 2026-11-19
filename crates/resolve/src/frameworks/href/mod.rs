@@ -1,6 +1,6 @@
 //! Reading a navigation destination out of source text: string and template literals, conditionals, a call's
-//! arguments and a local's initializer (fork frameworks/expo-router.ts:166-530), shared by the SvelteKit resolver and
-//! the SvelteKit link synthesizer.
+//! arguments and a local's initializer (fork frameworks/expo-router.ts:166-530), shared by the SvelteKit and Vue
+//! Router resolvers and the SvelteKit link synthesizer.
 
 mod balanced;
 mod hole;

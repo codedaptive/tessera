@@ -1,6 +1,6 @@
-//! JavaScript text helpers shared by framework resolvers and synthesis: bracket matching, string skipping and
-//! reading an object literal's own fields (4fdda779 frameworks/object-literal.ts), and JavaScript whitespace
-//! (4fdda779 name-matcher.ts).
+//! JavaScript text helpers shared by framework resolvers and synthesis: bracket matching, string skipping,
+//! the objects written in a span (`top_level_objects`) and an object literal's own fields (`read_fields`), all from
+//! 4fdda779 frameworks/object-literal.ts, and JavaScript whitespace (4fdda779 name-matcher.ts).
 
 mod is_js_space;
 mod match_bracket;

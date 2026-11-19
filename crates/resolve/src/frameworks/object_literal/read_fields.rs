@@ -4,7 +4,7 @@ use super::{match_bracket::match_bracket, object_field::ObjectField, skip_js_spa
 use crate::frameworks::utf16_width::utf16_width;
 use std::collections::HashMap;
 
-/// :97: the fork matches a key in the next 64 UTF-16 units only, so a longer `key:` is not one.
+/// :95: the fork matches a key in the next 64 UTF-16 units only, so a longer `key:` is not one.
 const KEY_WINDOW: u32 = 64;
 
 /// The depth-1 fields of the object whose braces are at byte offsets `start` and `end`, keyed by name. A field's
@@ -54,7 +54,7 @@ fn step_over(s: &str, i: usize) -> Option<Option<usize>> {
     }
 }
 
-/// :97: `^([A-Za-z_$][\w$]*)\s*:` at `i`, ASCII `\w` and JavaScript `\s`: the key and the offset after its `:`.
+/// :95: `^([A-Za-z_$][\w$]*)\s*:` at `i`, ASCII `\w` and JavaScript `\s`: the key and the offset after its `:`.
 fn key_at(s: &str, i: usize) -> Option<(&str, usize)> {
     let b = s.as_bytes();
     if !(b[i].is_ascii_alphabetic() || b[i] == b'_' || b[i] == b'$') {
