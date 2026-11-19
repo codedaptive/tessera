@@ -448,7 +448,8 @@ to both products, it brings its guards.
   `cmake-build-release/` and `out/`; fork index.ts:256, import-resolver.ts:1718-1724), each "absent" when missing,
   every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside the root too), the `Cargo.toml` of each
   Cargo workspace member `cargo_manifest::read_cargo_crate_map` names (fork index.ts:3381-3388; the fork rereads the
-  members only when the tree moved, and the context has no such signal, so they are reread on every call), and the
+  members only when the tree moved or the previous snapshot has no `Cargo.toml` key; the context has no tree-moved
+  signal, so they are reread on every call), and the
   previous snapshot's keys; it is the pre-resolution check and leaves out the nested tsconfig/jsconfig files and
   nested `go.mod` files the previous snapshot does not name (S-203; member manifests are keyed before resolution, as
   the fork keys them).
