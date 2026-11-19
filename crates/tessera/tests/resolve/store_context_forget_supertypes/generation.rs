@@ -1,4 +1,4 @@
-//! StoreContext/store generation outcomes; shared fixtures and selective-invalidation coverage stay in the parent.
+//! StoreContext generation outcomes; shared fixtures and selective-invalidation coverage stay in the parent.
 
 use super::{class, extends, ids, supertype_reference};
 use ::resolve_base::context::ResolutionContext;
