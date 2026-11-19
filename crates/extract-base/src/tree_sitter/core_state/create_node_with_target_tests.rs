@@ -113,7 +113,7 @@ impl MetadataHooks for FirstWord {
 
 // the source-reading modifiers hook is the one `create_node` merges, after the captured decorators.
 #[test]
-fn source_reading_modifiers_append_after_the_captured_decorators() {
+fn zut_source_reading_modifiers_append_after_the_captured_decorators() {
     let config = Config { metadata: Box::new(FirstWord), ..Config::default() };
     let decorators = with_context("fn f() {}", &config, |ctx, root| {
         let extra = NodeExtra { decorators: Some(vec!["@A".into()]), ..NodeExtra::default() };
