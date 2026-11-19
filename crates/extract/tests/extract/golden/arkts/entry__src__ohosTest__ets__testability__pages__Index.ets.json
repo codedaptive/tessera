@@ -1,0 +1,271 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "kind": "file",
+      "name": "Index.ets",
+      "qualifiedName": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "filePath": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 34,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:d5551df9e220ad373544ce9f33cdb82e",
+      "kind": "import",
+      "name": "@ohos.hilog",
+      "qualifiedName": "@ohos.hilog",
+      "filePath": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 32,
+      "signature": "import hilog from '@ohos.hilog';"
+    },
+    {
+      "id": "struct:c7779b06c4f2375453dfcf73494ee0f8",
+      "kind": "struct",
+      "name": "Index",
+      "qualifiedName": "Index",
+      "filePath": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 34,
+      "startColumn": 0,
+      "endColumn": 2,
+      "isExported": false,
+      "decorators": [
+        "Entry",
+        "Component"
+      ]
+    },
+    {
+      "id": "method:1cb27b813f7ea761e076fd2a24de4ac4",
+      "kind": "method",
+      "name": "aboutToAppear",
+      "qualifiedName": "Index::aboutToAppear",
+      "filePath": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "property:7a6550f824cf5b598d5b4a6d640ab03c",
+      "kind": "property",
+      "name": "message",
+      "qualifiedName": "Index::message",
+      "filePath": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 9,
+      "endLine": 9,
+      "startColumn": 1,
+      "endColumn": 39,
+      "signature": "string message",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "Index::build",
+      "filePath": "entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 10,
+      "endLine": 33,
+      "startColumn": 3,
+      "endColumn": 4,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "target": "import:d5551df9e220ad373544ce9f33cdb82e",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "target": "struct:c7779b06c4f2375453dfcf73494ee0f8",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c7779b06c4f2375453dfcf73494ee0f8",
+      "target": "method:1cb27b813f7ea761e076fd2a24de4ac4",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c7779b06c4f2375453dfcf73494ee0f8",
+      "target": "property:7a6550f824cf5b598d5b4a6d640ab03c",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c7779b06c4f2375453dfcf73494ee0f8",
+      "target": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "referenceName": "@ohos.hilog",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/pages/Index.ets",
+      "referenceName": "hilog",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:1cb27b813f7ea761e076fd2a24de4ac4",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 7,
+      "column": 4
+    },
+    {
+      "fromNodeId": "property:7a6550f824cf5b598d5b4a6d640ab03c",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 9,
+      "column": 1
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".fontWeight",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": "Button",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".fontWeight",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".type",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".margin",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:7e126b65e9a084e3f5455b2873a5c1c9",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 14
+    }
+  ],
+  "errors": []
+}

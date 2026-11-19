@@ -1,0 +1,125 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/models/stats/stats.ets",
+      "kind": "file",
+      "name": "stats.ets",
+      "qualifiedName": "entry/src/main/ets/models/stats/stats.ets",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 9,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "enum:ff83727c426ea7e2c3d81bce6da0f398",
+      "kind": "enum",
+      "name": "StatsType",
+      "qualifiedName": "StatsType",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 4,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "enum_member:efa9d822ac685b5b62f4e2055468bea5",
+      "kind": "enum_member",
+      "name": "MONTH",
+      "qualifiedName": "StatsType::MONTH",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum_member:af2c7213a5b7dcd5685d884992e3df48",
+      "kind": "enum_member",
+      "name": "YEAR",
+      "qualifiedName": "StatsType::YEAR",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 2,
+      "endColumn": 6
+    },
+    {
+      "id": "enum:b395d74691fb8ae3f6c47f96ebd0a57d",
+      "kind": "enum",
+      "name": "CategoryType",
+      "qualifiedName": "CategoryType",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 9,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "enum_member:7a2cb327071ffbb86b2009f09936cfea",
+      "kind": "enum_member",
+      "name": "DATE",
+      "qualifiedName": "CategoryType::DATE",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 7,
+      "startColumn": 2,
+      "endColumn": 6
+    },
+    {
+      "id": "enum_member:2340f713750365076f5831346ec5b472",
+      "kind": "enum_member",
+      "name": "TYPE",
+      "qualifiedName": "CategoryType::TYPE",
+      "filePath": "entry/src/main/ets/models/stats/stats.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 6
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/models/stats/stats.ets",
+      "target": "enum:ff83727c426ea7e2c3d81bce6da0f398",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:ff83727c426ea7e2c3d81bce6da0f398",
+      "target": "enum_member:efa9d822ac685b5b62f4e2055468bea5",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:ff83727c426ea7e2c3d81bce6da0f398",
+      "target": "enum_member:af2c7213a5b7dcd5685d884992e3df48",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/stats/stats.ets",
+      "target": "enum:b395d74691fb8ae3f6c47f96ebd0a57d",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:b395d74691fb8ae3f6c47f96ebd0a57d",
+      "target": "enum_member:7a2cb327071ffbb86b2009f09936cfea",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:b395d74691fb8ae3f6c47f96ebd0a57d",
+      "target": "enum_member:2340f713750365076f5831346ec5b472",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

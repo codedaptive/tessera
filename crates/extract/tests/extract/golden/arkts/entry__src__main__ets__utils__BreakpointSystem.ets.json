@@ -1,0 +1,459 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "kind": "file",
+      "name": "BreakpointSystem.ets",
+      "qualifiedName": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 42,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:ea69530fc180ac491b3fcec86281ff80",
+      "kind": "import",
+      "name": "@ohos.mediaquery",
+      "qualifiedName": "@ohos.mediaquery",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 42,
+      "signature": "import mediaQuery from '@ohos.mediaquery';"
+    },
+    {
+      "id": "import:ce1b0ea45eba9b4c2643d83ec3ceb3dd",
+      "kind": "import",
+      "name": "../common/breakpoint",
+      "qualifiedName": "../common/breakpoint",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 54,
+      "signature": "import BreakpointConstant from '../common/breakpoint';"
+    },
+    {
+      "id": "class:f4f319f8e609443559b250b40533704f",
+      "kind": "class",
+      "name": "BreakpointSystem",
+      "qualifiedName": "BreakpointSystem",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 42,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:401557e3a2de77052d35ed8178e5c827",
+      "kind": "property",
+      "name": "smListener",
+      "qualifiedName": "BreakpointSystem::smListener",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 108,
+      "signature": "mediaQuery.MediaQueryListener smListener",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "property:c66f5c0c2ecb1a3ba247f8c1442e89b2",
+      "kind": "property",
+      "name": "mdListener",
+      "qualifiedName": "BreakpointSystem::mdListener",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 2,
+      "endColumn": 108,
+      "signature": "mediaQuery.MediaQueryListener mdListener",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "property:3a602e7f7f15dabc609227836f2a53b4",
+      "kind": "property",
+      "name": "lgListener",
+      "qualifiedName": "BreakpointSystem::lgListener",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 7,
+      "startColumn": 2,
+      "endColumn": 108,
+      "signature": "mediaQuery.MediaQueryListener lgListener",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "method:0578f43a8bc8b961420f830d3449a2f9",
+      "kind": "method",
+      "name": "updateBreakpoint",
+      "qualifiedName": "BreakpointSystem::updateBreakpoint",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 9,
+      "endLine": 11,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(breakpoint: string)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:009c7ab9a6942a8aa791f50260d6cd78",
+      "kind": "method",
+      "name": "smListenerCallback",
+      "qualifiedName": "BreakpointSystem::smListenerCallback",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 13,
+      "endLine": 17,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(result: mediaQuery.MediaQueryResult)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:0993c04a18d62ce0791d3164e3c48322",
+      "kind": "method",
+      "name": "mdListenerCallback",
+      "qualifiedName": "BreakpointSystem::mdListenerCallback",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 19,
+      "endLine": 23,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(result: mediaQuery.MediaQueryResult)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:7a3b4f8b5339877d78040b9c9ff9231e",
+      "kind": "method",
+      "name": "lgListenerCallback",
+      "qualifiedName": "BreakpointSystem::lgListenerCallback",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 25,
+      "endLine": 29,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(result: mediaQuery.MediaQueryResult)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "kind": "method",
+      "name": "register",
+      "qualifiedName": "BreakpointSystem::register",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 31,
+      "endLine": 35,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "kind": "method",
+      "name": "unRegister",
+      "qualifiedName": "BreakpointSystem::unRegister",
+      "filePath": "entry/src/main/ets/utils/BreakpointSystem.ets",
+      "language": "arkts",
+      "startLine": 37,
+      "endLine": 41,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "target": "import:ea69530fc180ac491b3fcec86281ff80",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "target": "import:ce1b0ea45eba9b4c2643d83ec3ceb3dd",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "target": "class:f4f319f8e609443559b250b40533704f",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "property:401557e3a2de77052d35ed8178e5c827",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "property:c66f5c0c2ecb1a3ba247f8c1442e89b2",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "property:3a602e7f7f15dabc609227836f2a53b4",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "method:0578f43a8bc8b961420f830d3449a2f9",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "method:009c7ab9a6942a8aa791f50260d6cd78",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "method:0993c04a18d62ce0791d3164e3c48322",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "method:7a3b4f8b5339877d78040b9c9ff9231e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f4f319f8e609443559b250b40533704f",
+      "target": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "referenceName": "@ohos.mediaquery",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "referenceName": "mediaQuery",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "referenceName": "../common/breakpoint",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/BreakpointSystem.ets",
+      "referenceName": "BreakpointConstant",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:401557e3a2de77052d35ed8178e5c827",
+      "referenceName": "MediaQueryListener",
+      "referenceKind": "references",
+      "line": 5,
+      "column": 33
+    },
+    {
+      "fromNodeId": "property:401557e3a2de77052d35ed8178e5c827",
+      "referenceName": "mediaQuery.matchMediaSync",
+      "referenceKind": "calls",
+      "line": 5,
+      "column": 54
+    },
+    {
+      "fromNodeId": "property:c66f5c0c2ecb1a3ba247f8c1442e89b2",
+      "referenceName": "MediaQueryListener",
+      "referenceKind": "references",
+      "line": 6,
+      "column": 33
+    },
+    {
+      "fromNodeId": "property:c66f5c0c2ecb1a3ba247f8c1442e89b2",
+      "referenceName": "mediaQuery.matchMediaSync",
+      "referenceKind": "calls",
+      "line": 6,
+      "column": 54
+    },
+    {
+      "fromNodeId": "property:3a602e7f7f15dabc609227836f2a53b4",
+      "referenceName": "MediaQueryListener",
+      "referenceKind": "references",
+      "line": 7,
+      "column": 33
+    },
+    {
+      "fromNodeId": "property:3a602e7f7f15dabc609227836f2a53b4",
+      "referenceName": "mediaQuery.matchMediaSync",
+      "referenceKind": "calls",
+      "line": 7,
+      "column": 54
+    },
+    {
+      "fromNodeId": "method:0578f43a8bc8b961420f830d3449a2f9",
+      "referenceName": "AppStorage.SetOrCreate",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:009c7ab9a6942a8aa791f50260d6cd78",
+      "referenceName": "MediaQueryResult",
+      "referenceKind": "references",
+      "line": 13,
+      "column": 40
+    },
+    {
+      "fromNodeId": "method:009c7ab9a6942a8aa791f50260d6cd78",
+      "referenceName": "updateBreakpoint",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:0993c04a18d62ce0791d3164e3c48322",
+      "referenceName": "MediaQueryResult",
+      "referenceKind": "references",
+      "line": 19,
+      "column": 40
+    },
+    {
+      "fromNodeId": "method:0993c04a18d62ce0791d3164e3c48322",
+      "referenceName": "updateBreakpoint",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:7a3b4f8b5339877d78040b9c9ff9231e",
+      "referenceName": "MediaQueryResult",
+      "referenceKind": "references",
+      "line": 25,
+      "column": 40
+    },
+    {
+      "fromNodeId": "method:7a3b4f8b5339877d78040b9c9ff9231e",
+      "referenceName": "updateBreakpoint",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "referenceName": "on",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "referenceName": "bind",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "referenceName": "on",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "referenceName": "bind",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "referenceName": "on",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:94fa2ee4026a059d2ac6c5cddac3cca2",
+      "referenceName": "bind",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "referenceName": "off",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "referenceName": "bind",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "referenceName": "off",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "referenceName": "bind",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "referenceName": "off",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:9e60b0e3f6c2cdbfb8e0c16bb3385f71",
+      "referenceName": "bind",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 34
+    }
+  ],
+  "errors": []
+}

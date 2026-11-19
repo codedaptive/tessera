@@ -1,0 +1,183 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "kind": "file",
+      "name": "AccountTypeModel.ets",
+      "qualifiedName": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 29,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "kind": "class",
+      "name": "AccountTypeModel",
+      "qualifiedName": "AccountTypeModel",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 28,
+      "startColumn": 15,
+      "endColumn": 1,
+      "docstring": "支持类型",
+      "isExported": true
+    },
+    {
+      "id": "property:10b75a53d1079462e8aea28454302721",
+      "kind": "property",
+      "name": "id",
+      "qualifiedName": "AccountTypeModel::id",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 12,
+      "docstring": "id",
+      "signature": "number id",
+      "isStatic": false
+    },
+    {
+      "id": "property:e4f7aeb72b6e9edd8ccd050d412072c4",
+      "kind": "property",
+      "name": "name",
+      "qualifiedName": "AccountTypeModel::name",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 12,
+      "endLine": 12,
+      "startColumn": 2,
+      "endColumn": 19,
+      "docstring": "名称",
+      "signature": "ResourceStr name",
+      "isStatic": false
+    },
+    {
+      "id": "property:c376dc59fd314e9f5b7b624cfed97f39",
+      "kind": "property",
+      "name": "icon",
+      "qualifiedName": "AccountTypeModel::icon",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 16,
+      "endLine": 16,
+      "startColumn": 2,
+      "endColumn": 19,
+      "docstring": "icon",
+      "signature": "ResourceStr icon",
+      "isStatic": false
+    },
+    {
+      "id": "property:16e98be4c92da65a41bed60bb6602543",
+      "kind": "property",
+      "name": "activeColor",
+      "qualifiedName": "AccountTypeModel::activeColor",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 2,
+      "endColumn": 26,
+      "docstring": "active 激活色值",
+      "signature": "ResourceStr activeColor",
+      "isStatic": false
+    },
+    {
+      "id": "method:2d938ebfc22203a5c85f5ff872c84b42",
+      "kind": "method",
+      "name": "constructor",
+      "qualifiedName": "AccountTypeModel::constructor",
+      "filePath": "entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "language": "arkts",
+      "startLine": 22,
+      "endLine": 27,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(id: number, name: ResourceStr, icon: ResourceStr, activeColor: ResourceStr)",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/models/accountType/AccountTypeModel.ets",
+      "target": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "kind": "contains"
+    },
+    {
+      "source": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "target": "property:10b75a53d1079462e8aea28454302721",
+      "kind": "contains"
+    },
+    {
+      "source": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "target": "property:e4f7aeb72b6e9edd8ccd050d412072c4",
+      "kind": "contains"
+    },
+    {
+      "source": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "target": "property:c376dc59fd314e9f5b7b624cfed97f39",
+      "kind": "contains"
+    },
+    {
+      "source": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "target": "property:16e98be4c92da65a41bed60bb6602543",
+      "kind": "contains"
+    },
+    {
+      "source": "class:2bc47acf43f8ffeda40d215d3556c94b",
+      "target": "method:2d938ebfc22203a5c85f5ff872c84b42",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "property:e4f7aeb72b6e9edd8ccd050d412072c4",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 12,
+      "column": 8
+    },
+    {
+      "fromNodeId": "property:c376dc59fd314e9f5b7b624cfed97f39",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 16,
+      "column": 8
+    },
+    {
+      "fromNodeId": "property:16e98be4c92da65a41bed60bb6602543",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 20,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:2d938ebfc22203a5c85f5ff872c84b42",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 22,
+      "column": 32
+    },
+    {
+      "fromNodeId": "method:2d938ebfc22203a5c85f5ff872c84b42",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 22,
+      "column": 51
+    },
+    {
+      "fromNodeId": "method:2d938ebfc22203a5c85f5ff872c84b42",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 22,
+      "column": 77
+    }
+  ],
+  "errors": []
+}
