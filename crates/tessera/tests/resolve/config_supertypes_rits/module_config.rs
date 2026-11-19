@@ -1,4 +1,4 @@
-//! Cold index -> resolve-base config snapshot -> real sync -> Store, cases 1, 3 and 5 (#14043/#14196).
+//! Cold index -> resolve-base config snapshot -> real sync -> Store, handback cases 1 and 3–5 (#14043).
 
 use std::collections::BTreeMap;
 
@@ -16,12 +16,25 @@ const BASE_A_STRICT: &str =
     r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]},"strict":true}}"#;
 const BASE_B: &str =
     r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/b/*"]}}}"#;
+const OUTSIDE_A: &str =
+    r#"{"compilerOptions":{"baseUrl":"../repo","paths":{"@project/*":["packages/a/*"]}}}"#;
+const OUTSIDE_B: &str =
+    r#"{"compilerOptions":{"baseUrl":"../repo","paths":{"@project/*":["packages/b/*"]}}}"#;
 const LOGGER: &str = "export class Logger { info() {} }\n";
 const CALLER: &str = "import { Logger } from '@project/logger';\nexport function run() {\n const logger = new Logger();\n logger.info();\n}\n";
 const NOTHING_CHANGED: &str =
     "nothing changed: no file was written or removed and no module config moved";
 
-fn indexed(label: &str) -> Indexed {
+fn indexed(label: &str, outside: bool) -> Indexed {
+    let (root, base, text) = if outside {
+        (
+            r#"{"extends":"../shared/base.json"}"#,
+            "../shared/base.json",
+            OUTSIDE_A,
+        )
+    } else {
+        (ROOT, "tsconfig.base.json", BASE_A)
+    };
     Indexed::new(
         label,
         &[
@@ -35,8 +48,8 @@ fn indexed(label: &str) -> Indexed {
             ("packages/b/logger.ts", LOGGER),
             ("src/use.ts", CALLER),
             ("src/use.js", CALLER),
-            ("tsconfig.json", ROOT),
-            ("tsconfig.base.json", BASE_A),
+            ("tsconfig.json", root),
+            (base, text),
         ],
     )
 }
@@ -145,7 +158,7 @@ fn assert_not_reopened(result: &SyncResult) {
 
 #[test]
 fn rit_cold_index_stamps_both_extended_configs_and_an_absent_jsconfig() {
-    let index = indexed("config-snapshot-cold-14043");
+    let index = indexed("config-snapshot-cold-14043", false);
     assert_targets(&index, "packages/a/logger.ts");
     let entries = snapshot(&index);
     assert_eq!(
@@ -159,7 +172,7 @@ fn rit_cold_index_stamps_both_extended_configs_and_an_absent_jsconfig() {
 
 #[test]
 fn rit_strict_only_config_edit_does_not_reopen_or_change_stored_caller_edges() {
-    let index = indexed("config-strict-only-14043");
+    let index = indexed("config-strict-only-14043", false);
     assert_targets(&index, "packages/a/logger.ts");
     assert_eq!(index.store.counts().unwrap().pending_references, 0);
     let before_snapshot = snapshot(&index);
@@ -175,8 +188,28 @@ fn rit_strict_only_config_edit_does_not_reopen_or_change_stored_caller_edges() {
 }
 
 #[test]
+fn rit_outside_root_extends_paths_edit_rebinds_unchanged_ts_and_js_callers() {
+    // Indexed owns the parent TempDir; ../shared is outside the repo, but still inside this fixture's directory.
+    let index = indexed("config-outside-base-14043", true);
+    assert_targets(&index, "packages/a/logger.ts");
+    let before = snapshot(&index);
+    assert_digest(&before["../shared/base.json"]);
+    index.write("../shared/base.json", OUTSIDE_B);
+    let result = sync(&index, "../shared/base.json");
+    let ResolutionOutcome::Ran(resolution) = result.extraction.resolution else {
+        panic!("outside-root config change must run resolution: {result:?}");
+    };
+    assert!(resolution.stats.resolved > 0);
+    assert_targets(&index, "packages/b/logger.ts");
+    let after = snapshot(&index);
+    assert_ne!(after["../shared/base.json"], before["../shared/base.json"]);
+    assert_eq!(after["tsconfig.json"], before["tsconfig.json"]);
+    assert_eq!(after["jsconfig.json"], "absent");
+}
+
+#[test]
 fn rit_legacy_index_first_sync_stamps_the_new_snapshot_without_reopening() {
-    let index = indexed("config-legacy-stamp-14043");
+    let index = indexed("config-legacy-stamp-14043", false);
     assert_targets(&index, "packages/a/logger.ts");
     assert_eq!(index.store.counts().unwrap().pending_references, 0);
     let old_snapshot = snapshot(&index);
