@@ -1,15 +1,15 @@
 //! `is_js_super_call_site`: whether a TS/JS call is written on `super` where it starts (fork `isJsSuperCallSite`,
 //! `js-super-calls.ts:36-43`).
 
-use super::super::is_plain_identifier;
-use super::super::is_js_word_char;
+use super::is_js_super_call_language::is_js_super_call_language;
 use crate::cached_regex::cached_regex;
+use crate::is_plain_identifier::is_plain_identifier;
+use crate::js::is_js_word_char;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
-use ::shared::Language;
 use ::shared::ReferenceKind;
 
 /// Whether `r`'s line, from its column on, is `super.name` with the member on that line or one of the next two.
@@ -28,12 +28,12 @@ fn written_on_super(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<bo
 }
 
 /// Whether the call `r` records is written `super.name` where it starts (its column read as UTF-16 units, through
-/// `rust_byte_column`), the member on that line or one of the next two: a TypeScript, TSX, JavaScript or JSX `calls`
-/// reference to a plain identifier only. Only the call's own position counts, so a `this.run()` on a line that also
-/// calls `super.other()` is not one.
+/// `rust_byte_column`), the member on that line or one of the next two: a `calls` reference to a plain identifier in
+/// a super-call language (`is_js_super_call_language`: TypeScript, TSX, JavaScript or JSX) only. Only the call's own
+/// position counts, so a `this.run()` on a line that also calls `super.other()` is not one.
 pub(crate) fn is_js_super_call_site(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
-        && matches!(r.language, Language::Typescript | Language::Tsx | Language::Javascript | Language::Jsx)
+        && is_js_super_call_language(r.language)
         && is_plain_identifier(&r.reference_name)
         && written_on_super(r, ctx) == Some(true)
 }

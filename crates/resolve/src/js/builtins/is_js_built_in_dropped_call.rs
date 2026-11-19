@@ -1,6 +1,6 @@
 //! `is_js_built_in_dropped_call`: is a JS-family reference a library call the driver drops?
 
-use crate::name_match::is_js_family;
+use crate::js::is_js_family;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
