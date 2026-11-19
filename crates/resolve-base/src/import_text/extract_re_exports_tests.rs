@@ -17,7 +17,7 @@ fn reexports(content: &str) -> Vec<ReExport> {
 }
 
 #[test]
-fn a_re_export_names_the_whole_dollar_name() {
+fn zut_a_re_export_names_the_whole_dollar_name() {
     let got = reexports("export { a$, $b as c$, default as $store } from './x';\n");
     assert_eq!(
         got,
@@ -30,7 +30,7 @@ fn a_re_export_names_the_whole_dollar_name() {
 }
 
 #[test]
-fn wildcard_and_namespace_forms() {
+fn zut_wildcard_and_namespace_forms() {
     let got = reexports("export * from './a';\nexport type * from './b';\nexport * as ns from './c';\nexport * as \"my ns\" from './d';");
     assert_eq!(
         got,
@@ -54,7 +54,7 @@ fn wildcard_and_namespace_forms() {
 }
 
 #[test]
-fn wildcards_come_before_named_and_type_modifiers_are_dropped() {
+fn zut_wildcards_come_before_named_and_type_modifiers_are_dropped() {
     let got = reexports("export { a } from './a';\nexport * from './w';\nexport type { T } from './t';\nexport { type U as V } from './u';");
     assert_eq!(
         got,
@@ -70,13 +70,13 @@ fn wildcards_come_before_named_and_type_modifiers_are_dropped() {
 }
 
 #[test]
-fn comments_make_no_phantom_re_export() {
+fn zut_comments_make_no_phantom_re_export() {
     let got = reexports("// export { x } from './gone';\n/* export * from './old'; */\nexport { y /* , z */ } from './y';");
     assert_eq!(got, [named("y", "y", "./y")]);
 }
 
 #[test]
-fn a_local_export_or_a_longer_word_is_not_a_re_export() {
+fn zut_a_local_export_or_a_longer_word_is_not_a_re_export() {
     assert!(reexports(
         "export { a };\nexport const b = 1;\nexports * from './x';\nfoo.export { a } from './x';"
     )
@@ -112,14 +112,19 @@ fn zut_python_aliased_re_export() {
 fn zut_python_wildcard_re_export() {
     assert_eq!(
         extract_re_exports("from .impl import *\n", Language::Python),
-        [ReExport::Wildcard { source: ".impl".into() }]
+        [ReExport::Wildcard {
+            source: ".impl".into()
+        }]
     );
 }
 
 #[test]
 fn zut_python_comment_does_not_create_a_re_export() {
     assert_eq!(
-        extract_re_exports("# from .x import y\nfrom .impl import foo\n", Language::Python),
+        extract_re_exports(
+            "# from .x import y\nfrom .impl import foo\n",
+            Language::Python
+        ),
         [named("foo", "foo", ".impl")]
     );
 }
