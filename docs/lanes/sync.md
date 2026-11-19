@@ -483,7 +483,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    negative, or when, with no count given, the automatic size is below 2.
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
    `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
-   failed write is ignored, and a sync never stamps. The same build sets `index_state` to "indexing" before it
+   failed write is ignored, and a sync never stamps them. The same build sets `index_state` to "indexing" before it
    extracts and to how it ended after (`stamp_index_state`; a build that returns an error first leaves "indexing"),
    and a successful one stamps the module-config snapshot of the configs resolution read, nested ones included
    (`stamp_module_config_snapshot` over resolve-base's `resolved_module_config_snapshot`, fork
