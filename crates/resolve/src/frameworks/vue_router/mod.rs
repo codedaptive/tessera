@@ -46,3 +46,41 @@ mod route_name_in_expression_tests;
 mod vue_nav_verb_tests;
 #[cfg(test)]
 mod vue_router_framework_tests;
+#[cfg(test)]
+mod cached_vue_table_tests;
+#[cfg(test)]
+mod component_of_tests;
+#[cfg(test)]
+mod extract_vue_routes_tests;
+#[cfg(test)]
+mod field_string_tests;
+#[cfg(test)]
+mod file_by_suffix_tests;
+#[cfg(test)]
+mod resolve_vue_navigation_tests;
+#[cfg(test)]
+mod resolve_vue_router_tests;
+#[cfg(test)]
+mod route_component_tests;
+#[cfg(test)]
+mod route_languages_tests;
+#[cfg(test)]
+mod route_walk_visit_tests;
+#[cfg(test)]
+mod route_walk_visit_children_tests;
+#[cfg(test)]
+mod vue_component_named_tests;
+#[cfg(test)]
+mod vue_file_language_tests;
+#[cfg(test)]
+mod vue_layout_tests;
+#[cfg(test)]
+mod vue_route_entry_tests;
+#[cfg(test)]
+mod vue_route_id_tests;
+#[cfg(test)]
+mod vue_route_nodes_tests;
+#[cfg(test)]
+mod vue_route_table_tests;
+#[cfg(test)]
+mod vue_route_table_of_tests;

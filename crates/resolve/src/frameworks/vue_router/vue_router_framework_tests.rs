@@ -55,49 +55,6 @@ fn zut_detects_each_vue_router_dependency_and_not_an_empty_project() {
 }
 
 #[test]
-fn zut_extracts_only_addressable_routes_and_their_component_references() {
-    let result = VueRouterFramework::default().extract(FILE, ROUTES);
-    let ids: Vec<_> = result.nodes.iter().map(|n| n.id.as_str()).collect();
-    assert_eq!(ids, ["route:src/router/index.ts:6:/:vue", "route:src/router/index.ts:7:/login:vue", "route:src/router/index.ts:8:/profile/:username:vue", "route:src/router/index.ts:14:/admin/users:vue"]);
-    for (node, path) in result.nodes.iter().zip(["/", "/login", "/profile/:username", "/admin/users"]) {
-        assert_eq!(node.kind, NodeKind::Route);
-        assert_eq!(node.name, path);
-        assert_eq!(node.qualified_name, format!("src/router/index.ts::route:{path}"));
-        assert_eq!(node.language, Language::Typescript);
-    }
-    let refs: Vec<_> = result.references.iter().map(|r| (r.reference_name.as_str(), r.reference_kind, r.candidates.clone())).collect();
-    assert_eq!(refs, [
-        ("Home", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Home".into()])),
-        ("import:@/views/Login.vue#Login", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Login".into()])),
-        ("import:../views/Profile.vue#Profile", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Profile".into()])),
-        ("import:@/views/Users.vue#Users", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Users".into()])),
-        ("layout:Layout", ReferenceKind::Edge(EdgeKind::References), None),
-    ]);
-}
-
-#[test]
-fn zut_extract_language_follows_the_file_extension() {
-    for (file, lang) in [("router.vue", Language::Vue), ("router.ts", Language::Typescript), ("router.mts", Language::Typescript), ("router.cts", Language::Typescript), ("router.js", Language::Javascript)] {
-        let result = VueRouterFramework::default().extract(file, "const routes = [{ path: '/', component: Home }]");
-        assert_eq!(result.nodes[0].language, lang);
-    }
-}
-
-#[test]
-fn zut_component_and_layout_references_resolve_to_vue_nodes() {
-    let framework = VueRouterFramework::default();
-    let ctx = project("");
-    let extracted = framework.extract(FILE, ROUTES);
-    for (reference, target) in extracted.references.iter().zip(["Home", "Login", "Profile", "Users", "Layout"]) {
-        let result = framework.resolve(reference, &ctx, &RustMemo::default()).unwrap();
-        assert_eq!(result.target_node_id, target);
-        assert_eq!(result.confidence, 0.95);
-        assert_eq!(result.resolved_by, ResolvedBy::Framework);
-        if target == "Layout" { assert_eq!(result.metadata, serde_json::json!({"layout":true}).as_object().cloned()); }
-    }
-}
-
-#[test]
 fn zut_navigation_by_name_has_name_metadata() {
     let result = nav("router.push({ name: 'login' })", "router.push").unwrap();
     assert_eq!(result.target_node_id, "route:src/router/index.ts:7:/login:vue");
@@ -137,4 +94,53 @@ fn zut_local_const_navigation_resolves() {
     reference.column = 0;
     let result = VueRouterFramework::default().resolve(&reference, &ctx, &RustMemo::default()).unwrap();
     assert_eq!(result.target_node_id, "route:src/router/index.ts:7:/login:vue");
+}
+
+// Extracting a node reads the clock for updated_at.
+#[cfg(test)]
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_extracts_only_addressable_routes_and_their_component_references() {
+        let result = VueRouterFramework::default().extract(FILE, ROUTES);
+        let ids: Vec<_> = result.nodes.iter().map(|n| n.id.as_str()).collect();
+        assert_eq!(ids, ["route:src/router/index.ts:6:/:vue", "route:src/router/index.ts:7:/login:vue", "route:src/router/index.ts:8:/profile/:username:vue", "route:src/router/index.ts:14:/admin/users:vue"]);
+        for (node, path) in result.nodes.iter().zip(["/", "/login", "/profile/:username", "/admin/users"]) {
+            assert_eq!(node.kind, NodeKind::Route);
+            assert_eq!(node.name, path);
+            assert_eq!(node.qualified_name, format!("src/router/index.ts::route:{path}"));
+            assert_eq!(node.language, Language::Typescript);
+        }
+        let refs: Vec<_> = result.references.iter().map(|r| (r.reference_name.as_str(), r.reference_kind, r.candidates.clone())).collect();
+        assert_eq!(refs, [
+            ("Home", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Home".into()])),
+            ("import:@/views/Login.vue#Login", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Login".into()])),
+            ("import:../views/Profile.vue#Profile", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Profile".into()])),
+            ("import:@/views/Users.vue#Users", ReferenceKind::Edge(EdgeKind::Calls), Some(vec!["Users".into()])),
+            ("layout:Layout", ReferenceKind::Edge(EdgeKind::References), None),
+        ]);
+    }
+
+    #[test]
+    fn zit_extract_language_follows_the_file_extension() {
+        for (file, lang) in [("router.vue", Language::Vue), ("router.ts", Language::Typescript), ("router.mts", Language::Typescript), ("router.cts", Language::Typescript), ("router.js", Language::Javascript)] {
+            let result = VueRouterFramework::default().extract(file, "const routes = [{ path: '/', component: Home }]");
+            assert_eq!(result.nodes[0].language, lang);
+        }
+    }
+
+    #[test]
+    fn zit_component_and_layout_references_resolve_to_vue_nodes() {
+        let framework = VueRouterFramework::default();
+        let ctx = project("");
+        let extracted = framework.extract(FILE, ROUTES);
+        for (reference, target) in extracted.references.iter().zip(["Home", "Login", "Profile", "Users", "Layout"]) {
+            let result = framework.resolve(reference, &ctx, &RustMemo::default()).unwrap();
+            assert_eq!(result.target_node_id, target);
+            assert_eq!(result.confidence, 0.95);
+            assert_eq!(result.resolved_by, ResolvedBy::Framework);
+            if target == "Layout" { assert_eq!(result.metadata, serde_json::json!({"layout":true}).as_object().cloned()); }
+        }
+    }
 }
