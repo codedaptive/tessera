@@ -34,7 +34,7 @@ fn extract() -> ExtractionResult {
 }
 
 #[test]
-fn arkts_decorators_match_fork() {
+fn zit_arkts_decorators_match_fork() {
     let result = extract();
     let nodes: Vec<Value> = result.nodes.iter().map(|n| serde_json::to_value(n).unwrap()).collect();
     for (name, decorators) in [
@@ -52,7 +52,7 @@ fn arkts_decorators_match_fork() {
 }
 
 #[test]
-fn arkts_component_calls_match_fork() {
+fn zit_arkts_component_calls_match_fork() {
     let result = extract();
     let refs: Vec<Value> = result.unresolved_references.iter().map(|r| serde_json::to_value(r).unwrap())
         .filter(|r| r["referenceKind"] == "calls").collect();
