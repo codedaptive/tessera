@@ -80,6 +80,7 @@ mod path_spelling;
 mod project_config_per_call;
 mod promoted_rits;
 mod python_fileexists_rits;
+mod python_import_chase_rits;
 mod re_export_chains;
 mod resolve_store_references;
 mod resolve_store_references_with_progress;
