@@ -1,5 +1,5 @@
 //! `JsImportResolver::resolve_python_submodule_import`: a name a Python import binds, linked to the module file it
-//! names (fork `resolveModuleImportToFile` for Python, import-resolver.ts:3916-3962 at 4fdda779).
+//! names (fork `resolveModuleImportToFile` for Python, import-resolver.ts:3916-3964 at 4fdda779).
 
 use super::file_node_of::file_node_of;
 use super::js_import_resolver::JsImportResolver;
@@ -15,7 +15,7 @@ impl JsImportResolver {
     /// Links the `imports` reference of a name a Python import binds to the file of the module it names, taking the
     /// file's mappings in order; the first that resolves wins:
     /// - a bare `import a.b` or `import a.b as x` (a namespace mapping, local name `b` or `x`) links to module `a.b`
-    ///   itself, so `import pkg` reaches `pkg/__init__.py` (fork :3923-3931);
+    ///   itself, so `import pkg` reaches `pkg/__init__.py` (fork :3928-3936);
     /// - a name `from P import N` binds (`from . import certs`, `from lib import tool as t`) links to submodule `P.N`,
     ///   by the exported name so an alias still reaches the real module, unless package `P` itself binds `N`
     ///   (`python_package_binds`).
