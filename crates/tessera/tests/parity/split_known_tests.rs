@@ -1,7 +1,7 @@
 //! The checked-in R-1 list on rows 3 and 11: each excuses only its own corpus answers.
+use crate::missing::missing;
 use crate::read_known_differences::read_known_differences;
 use crate::split_known::split_known;
-use crate::unit::split_known_tests::missing;
 
 #[test]
 fn zit_checked_in_known_row_3_excuses_only_queuekit_corpus_answers() {

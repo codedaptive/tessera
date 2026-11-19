@@ -58,6 +58,8 @@ mod split_known;
 mod split_unchecked_correct;
 mod status_text_facts;
 #[cfg(test)]
+mod missing;
+#[cfg(test)]
 mod test_dir;
 #[cfg(test)]
 mod test_dir_drop;

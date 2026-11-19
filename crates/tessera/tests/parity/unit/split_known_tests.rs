@@ -1,8 +1,7 @@
 //! The R-1 list on hand-made differences: a difference in an answer a row names is known, anything else is a
 //! failure, and a row handled by normalising excuses nothing at comparison time.
-use crate::answer_key::AnswerKey;
-use crate::difference::Difference;
 use crate::known_difference::KnownDifference;
+use crate::missing::missing;
 use crate::split_known::split_known;
 
 fn row(id: &str, answers: &[&str], normalise: Option<(&str, &str)>) -> KnownDifference {
@@ -14,12 +13,6 @@ fn row(id: &str, answers: &[&str], normalise: Option<(&str, &str)>) -> KnownDiff
         difference: "d".into(),
         reason: "kernel".into(),
         source: "s".into(),
-    }
-}
-
-pub(crate) fn missing(tool: &str, query: &str) -> Difference {
-    Difference::MissingRight {
-        key: AnswerKey::new(tool, query),
     }
 }
 
