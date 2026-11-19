@@ -99,7 +99,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
-| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries` |
+| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
@@ -427,7 +427,11 @@ to both products, it brings its guards.
 - `module_config/` (fork 4fdda779 src/resolution/index.ts:255-358, :3368-3379): the module-config snapshot sync stores
   under `MODULE_CONFIG_METADATA_KEY` ("module_config_snapshot"). `module_config_snapshot` keys the root `tsconfig.json`,
   `jsconfig.json` and `tsconfig.base.json`, every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside
-  the root too), and the previous snapshot's keys. Each value is `module_config_digest` (16 hex of SHA-256 over the JS
+  the root too), and the previous snapshot's keys; it is the pre-resolution check and leaves nested configs out.
+  `resolved_module_config_snapshot` is the post-resolution stamp (fork src/index.ts:1028-1033, called at :1875): the
+  same keys plus every nested `tsconfig.json`/`jsconfig.json` and its `extends` chain the nearest-config walk reads for
+  the indexed files' folders (src/resolution/index.ts:1216-1239), so a nested config joins only after resolution has
+  read it. Each value is `module_config_digest` (16 hex of SHA-256 over the JS
   JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields path-aliases.ts:252-257) or "absent".
   `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot);
   `module_config_languages` maps them to languages (ES-module family, Go, Rust, C/C++). There is no mtime or size
