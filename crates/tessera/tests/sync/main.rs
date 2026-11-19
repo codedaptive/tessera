@@ -16,8 +16,8 @@
 //! full index writes into a real store (and a cancelled build, an empty one and a sync do not), light build facts
 //! read from a store with an undecodable file row, the module config snapshot a cold build stamps and a
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
-//! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files, and detection context's
-//! bounded file reads.
+//! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files, and
+//! detection context's bounded file reads.
 
 mod build_stamp;
 mod builder_cold_build_delay;

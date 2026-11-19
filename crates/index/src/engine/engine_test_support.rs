@@ -1,4 +1,5 @@
-//! Fixtures for the engine unit tests: hand-made nodes and edges, and a small project cold-built into a store.
+//! Fixtures for the engine unit tests and the sync integration tests: hand-made nodes and edges, and a small
+//! project cold-built into a store.
 
 use std::fs::{File, FileTimes};
 use std::path::Path;
