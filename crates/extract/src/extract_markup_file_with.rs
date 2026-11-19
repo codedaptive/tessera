@@ -37,7 +37,7 @@ pub(crate) fn extract_markup_file_with(
     cancel: &ExtractCancel,
 ) -> Result<ExtractionResult, KernelError> {
     match language {
-        Language::Arkts => extract_tree_sitter_with(file_path, content, &::extract_arkts::arkts::ArktsExtractor::default(), cancel),
+        Language::Arkts => extract_tree_sitter_timed(file_path, content, &::extract_arkts::arkts::ArktsExtractor::default(), cancel),
         Language::Svelte => Ok(extract_svelte(file_path, content)),
         Language::Vue => Ok(extract_vue(file_path, content)),
         Language::Astro => Ok(extract_astro(file_path, content)),

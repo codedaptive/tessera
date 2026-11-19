@@ -1,12 +1,21 @@
-//! Test-only ArkTS extraction and lookups, through the one walker the crate plugs into. The expected values in the
-//! tests are fork 4fdda779's output on the same sources (extractFromSource, language `arkts`).
+//! Test-only ArkTS extraction and lookups, through the one walker the crate plugs into: its pure walk, with a fixed
+//! `updated_at`, so no test reads the clock. The expected values in the tests are fork 4fdda779's output on the same
+//! sources (extractFromSource, language `arkts`).
 
 use super::ArktsExtractor;
-use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageExtractor};
+use ::extract_base::tree_sitter::{extract_tree_sitter_with, LanguageExtractor};
+use ::extract_base::ExtractCancel;
 use ::shared::{EdgeKind, ExtractionResult, ReferenceKind};
 
 pub fn run(source: &str) -> ExtractionResult {
-    extract_tree_sitter("entry/src/main/ets/pages/Index.ets", source, &ArktsExtractor::default())
+    extract_tree_sitter_with(
+        "entry/src/main/ets/pages/Index.ets",
+        source,
+        &ArktsExtractor::default(),
+        &ExtractCancel::new(),
+        1_700_000_000_123,
+    )
+    .expect("an uncancelled walk returns a result")
 }
 
 /// Every reference of `kind` as (name, line, column, the name of the node it is from).
