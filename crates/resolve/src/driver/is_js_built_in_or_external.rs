@@ -11,7 +11,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
 /// Whether the driver drops `r` before any matching as a built-in or external name (fork `isBuiltInOrExternal`, JS
-/// part, index.ts:3743-3773), for every reference kind. Only a JS-family or ArkTS reference qualifies, and then when
+/// part, index.ts:3743-3771), for every reference kind. Only a JS-family or ArkTS reference qualifies, and then when
 /// its name is a runtime global (`JS_BUILT_INS`) the calling file does not import under that name, an ArkTS resource
 /// call (`$r`, `$rawfile`), a `console.`, `Math.` or `JSON.` call, or a React hook (imported or not).
 pub(super) fn is_js_built_in_or_external(

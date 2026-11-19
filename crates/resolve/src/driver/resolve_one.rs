@@ -96,7 +96,7 @@ impl ReferenceResolver<'_> {
             return match_dart_chain_link(r, self.ctx, &self.exact);
         }
         // A JS-family runtime global, library call or React hook is no project symbol, whatever its kind: the
-        // reference stays unresolved (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3773).
+        // reference stays unresolved (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3771).
         if is_js_built_in_or_external(r, self.ctx, &self.type_imports) {
             return None;
         }
