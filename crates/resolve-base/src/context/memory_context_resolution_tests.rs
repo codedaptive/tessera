@@ -1,4 +1,4 @@
-//! `MemoryContext` answers the ten `ResolutionContext` reads, in insertion order.
+//! `MemoryContext` answers the twelve `ResolutionContext` reads, in insertion order.
 
 use super::{MemoryContext, ResolutionContext};
 use crate::test_support::node;
