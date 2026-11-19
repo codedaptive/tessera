@@ -282,7 +282,7 @@ its own: Tessera's R-18 is still the reference pin below.
 ## R-31. Going public: Tessera stays private until the Kits ship as an SDK (Bob, 2026-11-18)
 - Question: what must change before Tessera's repo goes public (TS-PUB-DEPS, -NAMES, -HISTORY, -DOCS, -LICENSE)?
 - Answer: Bob:
-  1. Dependencies: "You have to wait until we update those kits as sdk; for now you are a private repo that pulls from local." The Moot Kit path dependencies (R-3, R-20) and the release check's local paths (R-19) stay until the Kits are published as an SDK.
+  1. Dependencies: "You have to wait until we update those kits as sdk; for now you are a private repo that pulls from local." The Moot Kit dependencies (R-29, which overrides R-3) and the release check's local paths (R-19) stay until the Kits are published as an SDK.
   2. Names in code: comments stay as they are ("nobody cares").
   3. History: the public repo starts from one squashed root commit.
   4. Docs: `docs/` ships as it is ("nobody cares").
