@@ -20,7 +20,7 @@ const ROOT_FILES: [&str; 5] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.
 /// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3379, :278-288), as compact JSON
 /// sorted by key. Its keys are `ROOT_FILES` and `CPP_COMPILE_DB_FILES`, every file `load_project_aliases(ctx, "")`
 /// reads (the `extends` chain, inside the root or outside it), the `Cargo.toml` of each Cargo workspace member
-/// `read_cargo_crate_map` names (the fork's `readCargoCrates`, :3380-3387; the fork rereads the members only when the
+/// `read_cargo_crate_map` names (the fork's `readCargoCrates`, :3381-3388; the fork rereads the members only when the
 /// tree moved or `previous` has no `Cargo.toml` key, and the context has no tree-moved signal, so this reads them every
 /// time), and every key of `previous`, so a config this call did not reach still counts; a nested `go.mod` is keyed
 /// only that way, since `resolved_module_config_snapshot` alone walks the Go modules. Each key's entry is

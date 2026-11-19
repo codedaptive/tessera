@@ -12,7 +12,7 @@ use crate::project_config::read_compile_db_include_dirs;
 /// src/resolution/index.ts:314-320, `moduleConfigDigest`):
 /// - `go.mod`: its module path alone, `""` when it has no `module` directive, so a `go` version or `require` edit
 ///   moves nothing;
-/// - `Cargo.toml`: `cargo_manifest_fields` (members, package name, target paths, dependencies; index.ts:322-328), so
+/// - `Cargo.toml`: `cargo_manifest_fields` (members, package name, target paths, dependencies; index.ts:323-329), so
 ///   a version, edition or profile edit moves nothing;
 /// - `compile_commands.json`: the include directories it names, project-relative to `root`, one per line; none when
 ///   it cannot be read or there is no `root` (the fork's `?? []`), so a flag other than an include moves nothing;
