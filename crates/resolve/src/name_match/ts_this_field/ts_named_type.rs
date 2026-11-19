@@ -12,7 +12,7 @@ fn is_member_owner(n: &Node) -> bool {
 }
 
 /// The class or interface `written` (`Disposable`, `lsp.Emitter`) names in `from`'s file (fork `tsNamedType`,
-/// `name-matcher.ts:30551-30590`). When the file imports `written`'s first segment: the node the import resolves to
+/// `name-matcher.ts:30551-30589`). When the file imports `written`'s first segment: the node the import resolves to
 /// (`ts_imported_node`) if it is a class or interface, else the first class or interface its file declares under the
 /// node's name (a constant of the same name, as vscode's `ILogService` decorator, stands beside the interface); None
 /// when the import resolves to nothing. The fork's branch for an import from outside the project (:30570-30572,

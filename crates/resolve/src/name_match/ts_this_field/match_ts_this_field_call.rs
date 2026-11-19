@@ -9,7 +9,7 @@ use ::resolve_base::types::{same_language_family, ResolvedBy, ResolvedRef, Unres
 use ::shared::{Node, NodeKind};
 
 /// The confidence and strategy of a this-field call (fork `tsFieldCall`, `name-matcher.ts:30993`, its answer at
-/// :31041 through `tsKnownTypeCall` :30715).
+/// :31041 through `tsKnownTypeCall` :30716).
 const CONFIDENCE: f64 = 0.85;
 
 /// The type the field is declared with and the class that declares it. The owners are the classes and components
@@ -40,7 +40,8 @@ fn field_type(
 /// for a TS/JS call written `this.<field>.<method>()` (fork `matchTsThisFieldCall`, `name-matcher.ts:30821-30881`),
 /// at 0.85 as an instance method. The type is the one the field's nearest declaration names (`field_type`): it must
 /// be a plain name starting with an uppercase letter (fork `tsFieldCall` :31014-31015) and a class or interface the
-/// declaring class's file declares (:31019-31021, `tsKnownTypeCall` :30699-30718 through `tsTypeDeclaredIn` :30513),
+/// declaring class's file declares (:31028-31030,31041, `tsKnownTypeCall` :30699-30718 through `tsTypeDeclaredIn`
+/// :30513),
 /// and the method that type's own or its nearest supertype's (`ts_method_up_chain`); bases and supertypes are found
 /// through `imports`, the run's import resolver. Every other path is None, never a fallback: an empty or dotted
 /// field, a private `#f` or element `f[]` field (the shapes fork `name-matcher.ts:24448-24459` sends here, which this

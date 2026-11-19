@@ -11,10 +11,11 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Node, NodeKind};
 
 /// The method `name` of `cls`, `depth` classes up from the field's type (fork `tsMethodUpChain`,
-/// `name-matcher.ts:30600-30627`): its own (`ts_own_method`); else None when `cls` declares a property or field of
+/// `name-matcher.ts:30600-30626`): its own (`ts_own_method`); else None when `cls` declares a property or field of
 /// that name (a function-typed field is what the call calls, but no method to link) or sits at `TS_BASE_WALK_DEPTH`;
 /// else the first found up each supertype its head writes (`ts_head_supertypes`, `extends` before `implements`; None
-/// for a head that extends no name), each the class or interface `cls`'s file names by it (`ts_named_type`), a
+/// for a head whose `extends` part is not a name), each the class or interface `cls`'s file names by it
+/// (`ts_named_type`), a
 /// supertype not found or `cls` itself skipped. The fork also answers whether every supertype was found, which only
 /// steers its fallbacks after this lookup (:31031-31068, `resolveMethodOnType`); this port has none, so the method
 /// or None is the whole answer.

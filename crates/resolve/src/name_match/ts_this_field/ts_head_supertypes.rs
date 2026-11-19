@@ -10,7 +10,7 @@ const NAME: &str = r"^[A-Za-z_$][0-9A-Za-z_$]*(?:\.[A-Za-z_$][0-9A-Za-z_$]*)*$";
 
 /// What `cls`'s head (`ts_class_head`) names after `extends` (an interface may extend several), then after
 /// `implements`, each comma-separated part trimmed and as written: `Disposable`, `lsp.Emitter` (fork
-/// `tsHeadSupertypes`, `name-matcher.ts:30523-30543`). A clause runs from its keyword to the next `extends` or
+/// `tsHeadSupertypes`, `name-matcher.ts:30523-30540`). A clause runs from its keyword to the next `extends` or
 /// `implements` or the head's end, keywords matched at ASCII word boundaries as JS's `\b` does. None when an
 /// `extends` part is not a name, as a mixin call `Base(Mixin)`; an `implements` part that is not a name is skipped.
 pub(super) fn ts_head_supertypes(cls: &Node, ctx: &dyn ResolutionContext) -> Option<Vec<String>> {

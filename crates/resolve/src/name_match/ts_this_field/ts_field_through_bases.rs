@@ -11,7 +11,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// `field`'s declaration on `cls`, `depth` classes up from the calling class, with the class it is written in (fork
-/// `tsFieldThroughBases`, `name-matcher.ts:30892-30910`): `cls`'s own (`ts_field_declaration`, an `Unhandled` read
+/// `tsFieldThroughBases`, `name-matcher.ts:30892-30909`): `cls`'s own (`ts_field_declaration`, an `Unhandled` read
 /// included, which ends the walk there); else None at `TS_BASE_WALK_DEPTH`; else the first found up each class `cls`'s
 /// head extends (`declared_supertypes`), each the class `cls`'s file names by it (`ts_named_class`), a class not
 /// found or `cls` itself skipped.

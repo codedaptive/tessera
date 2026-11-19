@@ -10,7 +10,7 @@ fn owner_segment(qualified_name: &str) -> &str {
 }
 
 /// Whether `n` lies within `cls`'s lines and its owner segment is `cls`'s name (fork `tsMethodUpChain`'s members,
-/// `name-matcher.ts:30600-30602`). The caller checks that `n` is in `cls`'s file.
+/// `name-matcher.ts:30601-30603`). The caller checks that `n` is in `cls`'s file.
 pub(super) fn is_ts_class_member(n: &Node, cls: &Node) -> bool {
     n.start_line >= cls.start_line && n.end_line <= cls.end_line && owner_segment(&n.qualified_name) == cls.name
 }
