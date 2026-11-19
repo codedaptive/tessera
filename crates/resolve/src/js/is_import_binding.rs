@@ -6,7 +6,8 @@ use ::resolve_base::types::UnresolvedRef;
 
 /// Whether the root of `receiver` (`CameraManager` in `CameraManager.isAvailableAsync`) is a local name the calling
 /// file imports (fork `isImportBinding`, name-matcher.ts:25624-25627). Such a receiver is another module's value, so a
-/// by-name guess never takes a method declared in the calling file (`method_name_candidates`).
+/// by-name guess never takes a method declared in the calling file (`method_name_candidates`), and a bare runtime
+/// global the file imports is no built-in (`is_js_built_in_or_external`).
 pub(crate) fn is_import_binding(
     receiver: &str,
     r: &UnresolvedRef,

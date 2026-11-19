@@ -27,6 +27,14 @@ the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`) b
 reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherwise), or nothing, never a member found
 by name alone. The answer then passes the gates below (FO-9d).
 
+Right after the Dart chain-link check, `resolve_one_inner` drops a JS-family or ArkTS reference the fork's driver
+treats as built-in or external (`driver/is_js_built_in_or_external.rs`, fork index.ts:1774-1778, :3743-3771): a
+`console.`, `Math.` or `JSON.` name, a runtime global (`JS_BUILT_INS`) the file does not import, an ArkTS `$r` or
+`$rawfile`, and the ten React hooks (`is_react_hook`), for every reference kind; a runtime global the file
+imports under that name is kept, and a React hook is dropped whether the file imports it or not
+(`ReferenceResolver.type_imports` decides the runtime-global case). No framework, import or name match sees a
+dropped reference.
+
 A VB.NET `Type.Member` read through a project type's name resolves in `vbnet/` before the frameworks
 (`match_vb_type_member_read`: the member at 0.9, plus the type only for a read outside that type, fork readThrough
 vbnet-receivers.ts:1563-1588).
@@ -290,9 +298,9 @@ to both products, it brings its guards.
   :24793-24817), a namespace member (`new pino.Logger()`) by its namespace binding; a type imported from a package the
   project's manifest declares, with no project `declare module` for it, has no edge (`tsOutsideTypeDeclaration`
   :30952), and from an undeclared package it takes the namesake's method (S-168, amended); otherwise
-  `match_class_method`, then the receiver-name guesses, which refuse a call the fork's driver drops as built-in
-  (`console.`, `Math.`, `JSON.`; `is_js_built_in_dropped_call`, index.ts:3764-3767), and a no-target still lets exact
-  name run.
+  `match_class_method`, then the receiver-name guesses (the driver has already dropped a JS-family `console.`/`Math.`/
+  `JSON.` call, a runtime global, an ArkTS `$r`/`$rawfile` and a React hook before any matching: `js/builtins/`,
+  `driver/is_js_built_in_or_external`, index.ts:3743-3771), and a no-target still lets exact name run.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
@@ -355,8 +363,8 @@ to both products, it brings its guards.
     `match_class_method`: a typed receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
     family a type the file imports answers first from the class in the file its import resolves to,
     `method_on_type/resolve_method_on_pinned_type`); then in `receiver_name_guesses` no guess for a call the fork's
-    driver drops as built-in (Python's built-in filter; a JS-family or ArkTS name starting `console.`, `Math.` or
-    `JSON.`), a class receiver (0.85, or 0.8 for a method a supertype declares), for a JS-family call no edge when its
+    driver drops as built-in (Python's built-in filter; the JS family's built-ins are dropped earlier, by the driver's
+    `is_js_built_in_or_external`), a class receiver (0.85, or 0.8 for a method a supertype declares), for a JS-family call no edge when its
     method is a JS runtime one (`JS_BUILTIN_METHODS`) on a receiver other than `this`/`super` or its receiver is a
     namespace import or an outside package's binding (`is_imported_module_receiver`), a receiver written as an outside type (no edge, unless a same-family node of that name
     keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
@@ -380,6 +388,8 @@ to both products, it brings its guards.
   - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
+- `js/` the JS family's driver helpers: `builtins/` (`is_js_built_in_dropped_call`, `JS_BUILT_INS`, `is_react_hook`;
+  fork js-builtins.ts:2-8, index.ts:138-141) and `is_import_binding`.
 - `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
   pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
@@ -579,7 +589,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
 | `name-matcher.ts`: `matchNewReceiverCall`, `newReceiverClass`, `NEW_RECEIVER_SHAPE` (:31160-31222) | `name_match/method_call/` |
-| `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call, and a `super.` call outside TypeScript, TSX, JavaScript and JSX (Java and Scala: a bare call too), binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a TS/JS `super.` call is not bound this way (see matchJsSuperCall below) | `name_match/enclosing_scope/` |
+| `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call (Java and Scala: a bare call too) binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a `super.` call outside TypeScript, TSX, JavaScript and JSX skips the own member and binds only one the supertypes declare (`scope_search_in_scope.rs:34-38`, fork :14401-14404); a TS/JS `super.` call is not bound this way (see matchJsSuperCall below) | `name_match/enclosing_scope/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |

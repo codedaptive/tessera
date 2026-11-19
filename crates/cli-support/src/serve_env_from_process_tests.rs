@@ -9,7 +9,7 @@ fn env(vars: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
 }
 
 #[test]
-fn the_proxy_unless_this_is_the_server_or_the_server_is_opted_out() {
+fn zut_the_proxy_unless_this_is_the_server_or_the_server_is_opted_out() {
     assert_eq!(ServeEnv::from_process(&env(&[]), 5).mode, ServeMode::Proxy);
     let internal = env(&[
         ("CODEGRAPH_DAEMON_INTERNAL", "1"),
@@ -34,7 +34,7 @@ fn the_proxy_unless_this_is_the_server_or_the_server_is_opted_out() {
 }
 
 #[test]
-fn reads_each_variable_and_keeps_the_parent_pid() {
+fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     let e = env(&[
         ("CODEGRAPH_MCP_TOOLS", "node"),
         ("CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS", "100"),

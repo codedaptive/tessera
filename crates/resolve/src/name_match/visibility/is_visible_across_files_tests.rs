@@ -48,23 +48,6 @@ fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
     uref("caller", name, EdgeKind::Calls.into(), file, language, 3)
 }
 
-/// Tessera's per-`GoMemo` rule (the fork's memo is per context, name-matcher.ts:26365-26372): two calls with one
-/// `GoMemo` read the target file's clause once.
-#[test]
-fn zut_go_route_package_gate_visible_across_files_shares_the_callers_memo() {
-    let mut ctx = CountingContext::default();
-    let target_file = "pkg/target.go";
-    ctx.memory.add_file(target_file, "package example\nfunc hidden() {}\n");
-    ctx.memory.add_file("pkg/caller.go", "package example\nfunc caller() { hidden() }\n");
-    let target = decl(NodeKind::Function, "hidden", target_file, Language::Go);
-    let reference = call("hidden", "pkg/caller.go", Language::Go);
-    let memo = GoMemo::default();
-
-    assert!(is_visible_across_files(&target, &reference, &ctx, &memo));
-    assert!(is_visible_across_files(&target, &reference, &ctx, &memo));
-    assert_eq!(ctx.reads.borrow().get(target_file), Some(&1));
-}
-
 #[test]
 fn zut_go_route_package_gate_rejects_unexported_function_in_another_directory() {
     // Fork name-matcher.ts:4141.
@@ -99,6 +82,23 @@ mod integration {
         upper.column = 28;
         assert_eq!(resolver.resolve_one(&lower).map(|r| r.target_node_id), None);
         assert_eq!(resolver.resolve_one(&upper).map(|r| r.target_node_id).as_deref(), Some("TestHandler"));
+    }
+
+    /// Tessera's per-`GoMemo` rule (the fork's memo is per context, name-matcher.ts:26365-26372): two calls with one
+    /// `GoMemo` read the target file's clause once.
+    #[test]
+    fn zit_go_route_package_gate_visible_across_files_shares_the_callers_memo() {
+        let mut ctx = CountingContext::default();
+        let target_file = "pkg/target.go";
+        ctx.memory.add_file(target_file, "package example\nfunc hidden() {}\n");
+        ctx.memory.add_file("pkg/caller.go", "package example\nfunc caller() { hidden() }\n");
+        let target = decl(NodeKind::Function, "hidden", target_file, Language::Go);
+        let reference = call("hidden", "pkg/caller.go", Language::Go);
+        let memo = GoMemo::default();
+
+        assert!(is_visible_across_files(&target, &reference, &ctx, &memo));
+        assert!(is_visible_across_files(&target, &reference, &ctx, &memo));
+        assert_eq!(ctx.reads.borrow().get(target_file), Some(&1));
     }
 }
 

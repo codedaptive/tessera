@@ -506,14 +506,6 @@ mod integration {
         assert_eq!(answer(&ctx, &r), None);
     }
 
-    // Fork index.ts:3764-3767: console calls are dropped before guessing.
-    #[test]
-    fn zit_decline_js_console_log() {
-        let (mut ctx, r) = guess_case("app.js", "function f() {\n  console.log(1);\n}\n", "console.log", Language::Javascript, 1, 2);
-        guess_owner(&mut ctx, "logger.js", "export class Logger {\n  log(m) {}\n}\n", "Logger", "log", Language::Javascript, 1, 2, 3);
-        assert_eq!(answer(&ctx, &r), None);
-    }
-
     // Fork name-matcher.ts:25211-25220: an undeclared external type prevents guessing.
     #[test]
     fn zit_decline_js_external_type() {

@@ -61,5 +61,6 @@ pub fn load_project_aliases(ctx: &dyn ResolutionContext, dir: &str) -> Option<Al
         base_url,
         declares_base_url,
         patterns,
+        project_root: ctx.project_root(),
     })
 }

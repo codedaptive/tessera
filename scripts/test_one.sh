@@ -58,7 +58,7 @@ unit_targets() {
 
 # Run test target $1's `unit::` module, or say it has none.
 run_target_unit() {
-    has_unit_module "$1" || { echo "test-one: $root/tests/$1 holds integration tests; use GROUP=integration"; return 0; }
+    has_unit_module "$1" || { echo "test-one: $root/tests/$1 holds integration tests; use GROUP=integration"; echo "test-one: $root/tests/$1: no tests"; return 0; }
     $cargo test -p "$p" --test "$1" $args $sep unit::
 }
 
@@ -98,7 +98,7 @@ case "$rest" in
             validation) run_validation ;;
             unit)
                 targets=$(unit_targets)
-                [ -n "$targets" ] || { echo "test-one: $root/tests holds integration tests; use GROUP=integration"; exit 0; }
+                [ -n "$targets" ] || { echo "test-one: $root/tests holds integration tests; use GROUP=integration"; echo "test-one: $root/tests: no tests"; exit 0; }
                 $cargo test -p "$p" $targets $args $sep unit:: ;;
             *)
                 targets=$(integration_targets)
