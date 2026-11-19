@@ -2,15 +2,16 @@
 
 use std::collections::HashSet;
 
+use super::binding_kinds::BINDING_KINDS;
 use super::cache_key::cache_key;
 use super::common_js_default::CommonJsDefault;
 use super::common_js_default_export::common_js_default_export;
 use super::esm_default_export::esm_default_export;
 use super::export_want::ExportWant;
 use super::exported_by_name::exported_by_name;
-use super::first_binding::first_binding;
 use super::has_esm_default_export::has_esm_default_export;
 use super::js_import_resolver::JsImportResolver;
+use super::module_bindings_first::module_bindings_first;
 use super::nodes_in_file_named::nodes_in_file_named;
 use super::reexport_max_depth::REEXPORT_MAX_DEPTH;
 use super::stated_default::StatedDefault;
@@ -74,33 +75,25 @@ impl JsImportResolver {
                 StatedDefault::Node(node) => return Some(node),
                 StatedDefault::Unstated => {}
             }
+            // CommonJS says its default outright, so it beats the guess at a neighbour assigned to `exports.x =
+            // function`, which is flagged exported (import-resolver.ts:4317-4331 at 4fdda779).
+            if let Some(stated) =
+                self.common_js_export(ctx, file, want, language, visited, depth)
+            {
+                return Some(stated);
+            }
             if let Some(direct) = unstated_default_guess(file, ctx) {
                 return Some(direct);
-            }
-            match common_js_default_export(file, ctx) {
-                Some(CommonJsDefault::Source(source)) => {
-                    // `module.exports = require('./lib/express')` hands the module over: the answer is that module's.
-                    if let Some(next) = self.resolve_path(ctx, &source, file, language) {
-                        return self.find_exported_symbol(
-                            ctx,
-                            &next,
-                            want,
-                            language,
-                            visited,
-                            depth + 1,
-                        );
-                    }
-                }
-                Some(CommonJsDefault::Name(name)) => {
-                    if let Some(bound) = first_binding(nodes_in_file_named(file, &name, ctx)) {
-                        return Some(bound);
-                    }
-                }
-                None => {}
             }
         } else if let (true, Some(member)) = (want.is_namespace, member) {
             if let Some(direct) = exported_by_name(file, member, ctx) {
                 return Some(direct);
+            }
+            // `module.exports = require('./lib/m')` forwards the whole module (import-resolver.ts:4337-4341).
+            if let Some(forwarded) =
+                self.common_js_export(ctx, file, want, language, visited, depth)
+            {
+                return Some(forwarded);
             }
         } else {
             if let Some(direct) = exported_by_name(file, &want.exported_name, ctx) {
@@ -120,5 +113,35 @@ impl JsImportResolver {
             }
         }
         self.follow_re_exports(ctx, file, want, language, visited, depth)
+    }
+
+    /// What `module.exports = ...` in `file` gives `want`. `= require('./lib/express')` hands the module over: the
+    /// answer is that module's, when the path resolves and the module has it. `= createApplication` binds a default
+    /// only: the file's nodes of that name whose kind is in `BINDING_KINDS`, earliest (by line, then column) first,
+    /// through `module_bindings_first` (import-resolver.ts:4320-4329, 4338-4341 at 4fdda779).
+    fn common_js_export(
+        &self,
+        ctx: &dyn ResolutionContext,
+        file: &str,
+        want: &ExportWant,
+        language: Language,
+        visited: &mut HashSet<String>,
+        depth: usize,
+    ) -> Option<Node> {
+        match common_js_default_export(file, ctx)? {
+            CommonJsDefault::Source(source) => {
+                let next = self.resolve_path(ctx, &source, file, language)?;
+                self.find_exported_symbol(ctx, &next, want, language, visited, depth + 1)
+            }
+            CommonJsDefault::Name(name) if want.is_default => {
+                let mut bound: Vec<Node> = nodes_in_file_named(file, &name, ctx)
+                    .into_iter()
+                    .filter(|n| BINDING_KINDS.contains(&n.kind))
+                    .collect();
+                bound.sort_by_key(|n| (n.start_line, n.start_column));
+                module_bindings_first(file, bound).into_iter().next()
+            }
+            CommonJsDefault::Name(_) => None,
+        }
     }
 }

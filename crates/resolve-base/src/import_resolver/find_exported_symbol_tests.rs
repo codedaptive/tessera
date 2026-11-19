@@ -104,6 +104,53 @@ fn a_commonjs_default_that_forwards_a_module_follows_it() {
 }
 
 #[test]
+fn zut_parity_commonjs_name_beats_exported_function_guess() {
+    let ctx = project(
+        &[("lib.js", "exports.helper = function helper() {};\nfunction main() {}\nmodule.exports = main;\n")],
+        vec![
+            decl(NodeKind::Function, "helper", "lib.js", 1, true),
+            decl(NodeKind::Function, "main", "lib.js", 2, false),
+        ],
+    );
+    assert_eq!(find(&ctx, "lib.js", &default_want()).as_deref(), Some("main@lib.js"));
+}
+
+#[test]
+fn zut_parity_unresolved_commonjs_forward_falls_back_to_guess() {
+    let ctx = project(
+        &[("fwd.js", "exports.guess = function guess() {};\nmodule.exports = require('./empty');\n"),
+          ("empty.js", "const value = 1;\n")],
+        vec![decl(NodeKind::Function, "guess", "fwd.js", 1, true)],
+    );
+    assert_eq!(find(&ctx, "fwd.js", &default_want()).as_deref(), Some("guess@fwd.js"));
+}
+
+#[test]
+fn zut_parity_unresolved_commonjs_forward_without_guess_returns_none() {
+    let ctx = project(
+        &[("fwd.js", "exports.guess = function guess() {};\nmodule.exports = require('./missing');\n")],
+        vec![],
+    );
+    assert_eq!(find(&ctx, "fwd.js", &default_want()), None);
+}
+
+#[test]
+fn zut_parity_namespace_member_follows_commonjs_forward() {
+    let ctx = project(
+        &[("nsfwd.js", "module.exports = require('./real');\n"),
+          ("real.js", "function foo() {}\nmodule.exports = { foo };\n")],
+        vec![decl(NodeKind::Function, "foo", "real.js", 1, false)],
+    );
+    let w = ExportWant {
+        is_default: false,
+        is_namespace: true,
+        exported_name: "ns".into(),
+        member_name: Some("foo".into()),
+    };
+    assert_eq!(find(&ctx, "nsfwd.js", &w).as_deref(), Some("foo@real.js"));
+}
+
+#[test]
 fn require_default_reads_an_es_default_export_when_no_named_default_exists() {
     let ctx = project(
         &[("a.ts", "export default class Foo {}\n")],
