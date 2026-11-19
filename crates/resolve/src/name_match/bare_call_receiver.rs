@@ -4,6 +4,7 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::is_js_global_self::is_js_global_self;
+use super::is_js_word_char;
 use super::is_plain_identifier;
 use super::written_receiver::WrittenReceiver;
 use crate::cached_regex::cached_regex;
@@ -25,16 +26,11 @@ static ON_SELF: LazyLock<Result<Regex, regex::Error>> =
 static SUPER_CALL: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"(?:^|[^0-9A-Za-z_$.])super\s*\([^()]*\)$"));
 
-/// The fork's `[\w$]`: JavaScript's `\w` is ASCII-only.
-fn is_word(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_' || c == '$'
-}
-
 /// Where the fork's call pattern (`:4330`) first matches in `text`. The `regex` crate has no lookbehind, so the
 /// `(?<![\w$])` before the name is checked by hand at each place the name is written.
 fn call_at(text: &str, call: &Regex, name: &str) -> Option<usize> {
     text.match_indices(name).map(|(at, _)| at).find(|&at| {
-        !text[..at].chars().next_back().is_some_and(is_word) && call.is_match(&text[at..])
+        !text[..at].chars().next_back().is_some_and(is_js_word_char) && call.is_match(&text[at..])
     })
 }
 

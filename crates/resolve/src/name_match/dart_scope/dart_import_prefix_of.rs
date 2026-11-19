@@ -1,20 +1,16 @@
 //! `dart_import_prefix_of`: the import prefix a Dart type name is written through.
 
+use crate::name_match::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
-/// The fork's `[\w$]`.
-fn is_word_char(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_' || c == '$'
-}
-
 /// Whether `name` stands at byte `at` of `line` as a whole word.
 fn is_word_at(line: &str, name: &str, at: usize) -> bool {
     line.get(at..).is_some_and(|rest| rest.starts_with(name))
-        && !line[..at].chars().next_back().is_some_and(is_word_char)
-        && !line[at + name.len()..].chars().next().is_some_and(is_word_char)
+        && !line[..at].chars().next_back().is_some_and(is_js_word_char)
+        && !line[at + name.len()..].chars().next().is_some_and(is_js_word_char)
 }
 
 /// The import prefix a Dart type name is written through — the `p` of `p.Report`, `p.Color.red` — or `None` (fork
@@ -31,7 +27,7 @@ pub(crate) fn dart_import_prefix_of(r: &UnresolvedRef, ctx: &dyn ResolutionConte
         .filter(|&at| is_word_at(line, name, at))
         .or_else(|| line.match_indices(name).map(|(at, _)| at).find(|&at| is_word_at(line, name, at)))?;
     let head = line[..start].trim_end().strip_suffix('.')?.trim_end();
-    let word = head.len() - head.trim_end_matches(is_word_char).len();
+    let word = head.len() - head.trim_end_matches(is_js_word_char).len();
     let prefix = head[head.len() - word..].trim_start_matches(|c: char| c.is_ascii_digit());
     (!prefix.is_empty()).then(|| prefix.to_owned())
 }
