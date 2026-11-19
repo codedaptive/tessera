@@ -270,7 +270,10 @@ to both products, it brings its guards.
 
 - `types/` plain data and the small predicates that sort kinds (language families, supertype targets).
 - `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
-- `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
+- `name_match/` fork `name-matcher.ts` core: first the ArkUI attribute (`match_arkui_attribute`, fork :32220-32221,
+  :32633-32663): an ArkTS reference named `.x` binds only to the one ArkTS `function` `x` decorated `@Extend`, `@Styles`,
+  `@AnimatableExtend` or `@Builder`, at 0.85 exact-match, and with none or several it has no edge and falls through to
+  nothing; then qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
   `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
   ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
@@ -393,7 +396,8 @@ to both products, it brings its guards.
 - `js/` the JS family's driver helpers: `builtins/` (`is_js_built_in_dropped_call`, `JS_BUILT_INS`, `is_react_hook`;
   fork js-builtins.ts:2-8, index.ts:138-141) and `is_import_binding`.
 - `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
-  pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
+  pre-filter (`has_any_possible_match`, which looks up `existence_name`: an ArkTS `.x` without its dot, fork
+  index.ts:1866-1875, an Erlang reference without its arity), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
   statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
