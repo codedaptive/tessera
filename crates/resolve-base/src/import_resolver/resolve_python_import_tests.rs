@@ -32,6 +32,86 @@ fn assert_python_target(
 }
 
 #[test]
+fn zut_python_chase_default_renamed_takes_the_default_guess_as_the_fork_does() {
+    let ctx = project(
+        &[
+            ("main.py", "from pkg import renamed\nrenamed()\n"),
+            ("pkg/__init__.py", "from .impl import default as renamed\n"),
+            ("pkg/impl.py", "def first():\n    return 1\n\n\ndef default():\n    return 2\n"),
+            ("other/thing.py", "def default(): pass\n"),
+        ],
+        vec![
+            python_decl(NodeKind::Function, "first", "pkg/impl.py", 1, "first"),
+            python_decl(NodeKind::Function, "default", "pkg/impl.py", 5, "default"),
+            python_decl(NodeKind::Function, "default", "other/thing.py", 1, "default"),
+        ],
+    );
+    assert_python_target(&ctx, &python_call("main.py", "renamed", 2), "first@pkg/impl.py:1");
+}
+
+#[test]
+#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#8): fork 4fdda779 import-resolver.ts:4382 gives first (fixture case10); correct answer pinned under R-5 + S-7 item 3"]
+fn zut_correct_python_default_renamed_reaches_the_def_named_default() {
+    let ctx = project(
+        &[
+            ("main.py", "from pkg import renamed\nrenamed()\n"),
+            ("pkg/__init__.py", "from .impl import default as renamed\n"),
+            ("pkg/impl.py", "def first():\n    return 1\n\n\ndef default():\n    return 2\n"),
+            ("other/thing.py", "def default(): pass\n"),
+        ],
+        vec![
+            python_decl(NodeKind::Function, "first", "pkg/impl.py", 1, "first"),
+            python_decl(NodeKind::Function, "default", "pkg/impl.py", 5, "default"),
+            python_decl(NodeKind::Function, "default", "other/thing.py", 1, "default"),
+        ],
+    );
+    assert_python_target(&ctx, &python_call("main.py", "renamed", 2), "default@pkg/impl.py:5");
+}
+
+#[test]
+fn zut_python_chase_submodule_renamed_by_the_package_takes_the_namesake_as_the_fork_does() {
+    let ctx = project(
+        &[
+            ("main.py", "from pkg import certs\n"),
+            ("pkg/__init__.py", "from . import real as certs\n"),
+            ("pkg/real.py", "def where(): pass\n"),
+            ("pkg/certs.py", "def where(): pass\n"),
+        ],
+        vec![
+            python_decl(NodeKind::Function, "where", "pkg/real.py", 1, "where"),
+            python_decl(NodeKind::Function, "where", "pkg/certs.py", 1, "where"),
+        ],
+    );
+    assert_python_target(
+        &ctx,
+        &super::test_fixture::python_ref("main.py", "certs", 1, 0),
+        "pkg/certs.py@pkg/certs.py:1",
+    );
+}
+
+#[test]
+#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#9): fork 4fdda779 import-resolver.ts:3814-3827 gives pkg/certs.py (fixture case11); correct answer pinned under R-5 + S-7 item 3"]
+fn zut_correct_python_submodule_renamed_by_the_package_reaches_it() {
+    let ctx = project(
+        &[
+            ("main.py", "from pkg import certs\n"),
+            ("pkg/__init__.py", "from . import real as certs\n"),
+            ("pkg/real.py", "def where(): pass\n"),
+            ("pkg/certs.py", "def where(): pass\n"),
+        ],
+        vec![
+            python_decl(NodeKind::Function, "where", "pkg/real.py", 1, "where"),
+            python_decl(NodeKind::Function, "where", "pkg/certs.py", 1, "where"),
+        ],
+    );
+    assert_python_target(
+        &ctx,
+        &super::test_fixture::python_ref("main.py", "certs", 1, 0),
+        "pkg/real.py@pkg/real.py:1",
+    );
+}
+
+#[test]
 fn zut_python_chase_calls_and_imports_follow_package_reexport() {
     let ctx = project(
         &[
@@ -211,7 +291,7 @@ fn zut_python_chase_bare_package_import_does_not_bind() {
 }
 
 #[test]
-#[ignore = "fork 4fdda779 links it (fixture case5); promoted RIT rit_python_bare_and_stdlib_imports_do_not_bind_project_files pins no edge; awaiting Orc's ruling"]
+#[ignore = "S-204: the fork's answer (fixture case5); un-ignored by S-204's follow-on order resolve-python-bare-import, which ports the bare-import link and flips the promoted RIT's queuekit half"]
 fn zut_correct_fork_links_a_bare_package_import_to_its_init() {
     let ctx = project(
         &[

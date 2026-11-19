@@ -1,8 +1,27 @@
 //! `exported_by_name`: exported declarations, then local export clauses and CommonJS assignments.
 
 use super::exported_by_name::exported_by_name;
-use super::test_fixture::{decl, project};
+use super::test_fixture::{decl, project, python_decl};
 use ::shared::NodeKind;
+
+#[test]
+fn zut_python_docstring_export_clause_aliases_as_the_fork_reads_it() {
+    let ctx = project(
+        &[("mod.py", "\"\"\"\nexport { real as phantom };\n\"\"\"\n\n\ndef real():\n    return 1\n")],
+        vec![python_decl(NodeKind::Function, "real", "mod.py", 6, "real")],
+    );
+    assert_eq!(exported_by_name("mod.py", "phantom", &ctx).map(|n| n.id), Some("real@mod.py:6".into()));
+}
+
+#[test]
+#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#7): fork 4fdda779 import-resolver.ts:377-395 and alias-binding.ts:115 gives real (fixture case9); correct answer pinned under R-5 + S-7 item 3"]
+fn zut_correct_python_docstring_export_clause_binds_nothing() {
+    let ctx = project(
+        &[("mod.py", "\"\"\"\nexport { real as phantom };\n\"\"\"\n\n\ndef real():\n    return 1\n")],
+        vec![python_decl(NodeKind::Function, "real", "mod.py", 6, "real")],
+    );
+    assert_eq!(exported_by_name("mod.py", "phantom", &ctx), None);
+}
 
 #[test]
 fn an_exported_declaration_is_found_by_name_and_an_unexported_one_is_not() {

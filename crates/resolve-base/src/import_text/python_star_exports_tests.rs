@@ -3,6 +3,38 @@
 use super::python_star_exports::python_star_exports;
 
 #[test]
+fn zut_python_all_commented_entry_counts_as_the_fork_reads_it() {
+    let expected = ["shown".to_string(), "hidden".to_string()].into_iter().collect();
+    assert_eq!(python_star_exports("__all__ = [\n    \"shown\",\n    # \"hidden\",\n]\n"), Some(expected));
+}
+
+#[test]
+#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#2): fork 4fdda779 import-resolver.ts:1199-1203 gives shown and hidden (fixture case7); correct answer pinned under R-5 + S-7 item 3"]
+fn zut_correct_python_all_commented_entry_is_not_exported() {
+    let expected = ["shown".to_string()].into_iter().collect();
+    assert_eq!(python_star_exports("__all__ = [\n    \"shown\",\n    # \"hidden\",\n]\n"), Some(expected));
+}
+
+#[test]
+fn zut_python_all_mixed_list_keeps_its_literals_as_the_fork_does() {
+    let expected = ["shown".to_string()].into_iter().collect();
+    assert_eq!(python_star_exports("__all__ = [\"shown\", dynamic_name]\n"), Some(expected));
+}
+
+#[test]
+#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#3): fork 4fdda779 import-resolver.ts:1199-1203 gives shown (fixture case8); correct answer pinned under R-5 + S-7 item 3"]
+fn zut_correct_python_all_mixed_list_is_unknown() {
+    assert_eq!(python_star_exports("__all__ = [\"shown\", dynamic_name]\n"), None);
+}
+
+#[test]
+fn zut_python_all_every_assignment_adds_its_names() {
+    // import-resolver.ts:1189-1203 unions assignments; Python keeps only the last.
+    let expected = ["old".to_string(), "new".to_string()].into_iter().collect();
+    assert_eq!(python_star_exports("__all__ = [\"old\"]\n__all__ = [\"new\"]\n"), Some(expected));
+}
+
+#[test]
 fn zut_python_all_missing_is_unknown() {
     assert_eq!(python_star_exports("def shown(): pass\n"), None);
 }
