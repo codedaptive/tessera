@@ -1,13 +1,17 @@
 use super::vapor_use_routes::vapor_use_routes;
 
-#[test]
-fn zut_regex_once_u1_use_method_boundary_and_unicode_receiver() {
-    let source = "routes.getter(\"bad\", use: bad); éroutes.get(\n\"good\", use: show)";
-    let found = vapor_use_routes("routes.swift", source, source, &Default::default(), &Default::default());
-    assert_eq!(found.nodes.len(), 1);
-    assert_eq!(found.nodes[0].name, "GET /good");
-    assert_eq!(found.references.len(), 1);
-    assert_eq!(found.references[0].reference_name, "@show");
+mod integration {
+    use super::vapor_use_routes;
+
+    #[test]
+    fn zit_regex_once_u1_use_method_boundary_and_unicode_receiver() {
+        let source = "routes.getter(\"bad\", use: bad); éroutes.get(\n\"good\", use: show)";
+        let found = vapor_use_routes("routes.swift", source, source, &Default::default(), &Default::default());
+        assert_eq!(found.nodes.len(), 1);
+        assert_eq!(found.nodes[0].name, "GET /good");
+        assert_eq!(found.references.len(), 1);
+        assert_eq!(found.references[0].reference_name, "@show");
+    }
 }
 
 #[test]
