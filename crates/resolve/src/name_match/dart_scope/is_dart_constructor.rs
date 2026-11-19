@@ -1,5 +1,6 @@
 //! `is_dart_constructor`: is a Dart method a named constructor?
 
+use crate::name_match::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
@@ -44,7 +45,7 @@ fn declares(head: &str, owner: &str, name: &str) -> bool {
         .strip_prefix(owner)
         .and_then(|rest| rest.trim_start().strip_prefix('.'))
         .and_then(|rest| rest.trim_start().strip_prefix(name))
-        .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$'));
+        .is_some_and(|rest| !rest.starts_with(is_js_word_char));
     named
         || MODIFIERS.iter().any(|modifier| {
             head.strip_prefix(modifier).is_some_and(|rest| {

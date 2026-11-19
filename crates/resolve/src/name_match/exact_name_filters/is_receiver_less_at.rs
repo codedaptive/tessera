@@ -2,6 +2,7 @@
 
 use super::is_js_family::is_js_family;
 use super::opens_call::opens_call;
+use crate::name_match::is_js_word_char;
 use ::shared::Language;
 
 /// Keywords after which a name starts an expression, so a call there has no receiver (fork `BARE_CALL_KEYWORDS`,
@@ -27,7 +28,7 @@ fn peeled_callee_tail(rest: &str) -> bool {
         && ["as", "satisfies"].iter().any(|keyword| {
             trimmed
                 .strip_prefix(keyword)
-                .is_some_and(|tail| !tail.starts_with(|c: char| is_word(c) || c == '$'))
+                .is_some_and(|tail| !tail.starts_with(is_js_word_char))
         })
 }
 

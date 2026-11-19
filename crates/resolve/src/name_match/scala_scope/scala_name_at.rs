@@ -1,5 +1,7 @@
 //! `scala_name_at`: where a Scala site's line writes the referenced name.
 
+use crate::name_match::is_js_word_char;
+
 /// JavaScript's `\w`: ASCII letters, digits and `_`.
 fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
@@ -11,7 +13,7 @@ fn is_word(c: char) -> bool {
 pub(crate) fn scala_name_at(line: &str, name: &str) -> Option<usize> {
     let last_is_word = name.chars().next_back().is_some_and(is_word);
     line.match_indices(name).map(|(at, _)| at).find(|&at| {
-        !line[..at].chars().next_back().is_some_and(|c| is_word(c) || c == '$')
+        !line[..at].chars().next_back().is_some_and(is_js_word_char)
             && line[at + name.len()..].chars().next().is_some_and(is_word) != last_is_word
     })
 }

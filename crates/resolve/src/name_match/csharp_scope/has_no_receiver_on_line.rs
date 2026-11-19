@@ -1,6 +1,7 @@
 //! `has_no_receiver_on_line`: whether a bare reference has no receiver where it is written.
 
 use super::remember::remember;
+use crate::name_match::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
@@ -11,7 +12,7 @@ use ::resolve_base::types::UnresolvedRef;
 fn called_at(line: &str, name: &str) -> Option<usize> {
     (0..line.len()).filter(|&at| line.is_char_boundary(at)).find(|&at| {
         let before = line[..at].chars().next_back();
-        !before.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+        !before.is_some_and(is_js_word_char)
             && line[at..].strip_prefix(name).is_some_and(|rest| rest.trim_start().starts_with('('))
     })
 }
