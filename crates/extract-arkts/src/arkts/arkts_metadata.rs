@@ -1,5 +1,7 @@
 //! ArkTS's symbol metadata: its decorator names as modifiers (fork 4fdda779 src/extraction/languages/arkts.ts:118-127),
-//! then TypeScript's metadata, every hook forwarded, since a hook left to the trait default would drop TypeScript's.
+//! then TypeScript's metadata, every other hook forwarded, since a hook left to the trait default would drop
+//! TypeScript's. `modifiers_in` replaces `modifiers` rather than chaining it: the fork's
+//! TypeScript has no `extractModifiers`, so ArkTS's is the only one.
 
 use super::collect_decorator_names::collect_decorator_names;
 use super::ArktsExtractor;
@@ -17,9 +19,6 @@ impl MetadataHooks for ArktsExtractor {
             return Vec::new();
         }
         collect_decorator_names(node, source)
-    }
-    fn modifiers(&self, node: Node) -> Vec<String> {
-        self.inner.modifiers(node)
     }
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         self.inner.signature(node, source)
