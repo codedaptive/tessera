@@ -57,6 +57,7 @@ mod index_settle_search;
 mod index_status_writes;
 mod index_sync_project_index;
 mod index_sync_project_with_store;
+mod module_config_nested;
 mod pascal_includes;
 mod repo_state_whole_tree_candidates;
 mod support;
