@@ -1,6 +1,6 @@
-//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Astro, Spring, Go,
-//! Rust, Swift and the Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and
-//! synthesizers share.
+//! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Vue Router, Astro,
+//! Spring, Go, Rust, Swift and the Swift–Objective-C bridge, with the href readers and route tables the SvelteKit and
+//! Vue Router resolvers and the SvelteKit synthesizers share.
 
 pub mod applicable_frameworks;
 mod astro;
@@ -36,6 +36,7 @@ mod sveltekit_router;
 mod swift;
 mod swift_objc;
 mod utf16_width;
+mod vue_router;
 pub use applicable_frameworks::applicable_frameworks;
 pub use extract_frameworks::extract_frameworks;
 pub(crate) use framework_attempt::FrameworkAttempt;

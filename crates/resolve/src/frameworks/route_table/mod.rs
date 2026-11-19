@@ -1,8 +1,9 @@
 //! Route tables split by app, and matching an href against them (fork frameworks/expo-router.ts:532-735 and
-//! nextjs.ts:153-202), shared by the SvelteKit resolver and the SvelteKit synthesizers.
+//! nextjs.ts:153-202), shared by the SvelteKit and Vue Router resolvers and the SvelteKit synthesizers.
 
 mod add_route_to;
 mod app_root_for;
+mod cached_table;
 mod destinations_for_href;
 mod href_destination;
 mod insertion_map;
@@ -20,6 +21,7 @@ mod route_table;
 mod routes_for_file;
 pub(crate) use add_route_to::add_route_to;
 pub(crate) use app_root_for::app_root_for;
+pub(crate) use cached_table::cached_table;
 pub(crate) use destinations_for_href::destinations_for_href;
 pub(crate) use href_destination::HrefDestination;
 use insertion_map::InsertionMap;
@@ -32,6 +34,8 @@ pub(crate) use routes_for_file::routes_for_file;
 mod add_route_to_tests;
 #[cfg(test)]
 mod app_root_for_tests;
+#[cfg(test)]
+mod cached_table_tests;
 #[cfg(test)]
 mod destinations_for_href_tests;
 #[cfg(test)]
