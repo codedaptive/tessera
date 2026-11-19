@@ -39,3 +39,9 @@ fn zut_remove_never_removes_a_subtable_or_foreign_command() {
     assert_eq!(remove_toml_mcp_entry("[mcp_servers.codegraph.env]\ncommand = \"/ours\"\n", "/ours"), None);
     assert_eq!(remove_toml_mcp_entry("[mcp_servers.\"codegraph\"]\ncommand = \"/foreign\"\n", "/ours"), None);
 }
+
+#[test]
+fn zut_remove_skips_a_header_inside_a_multiline_value() {
+    let text = "[other]\nnote = \"\"\"\n[mcp_servers.codegraph]\ncommand = \"/ours\"\n\"\"\"\n";
+    assert_eq!(remove_toml_mcp_entry(text, "/ours"), None);
+}

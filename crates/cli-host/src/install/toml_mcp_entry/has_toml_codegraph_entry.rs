@@ -1,14 +1,18 @@
 //! `has_toml_codegraph_entry`: whether Codex's `config.toml` text defines the `codegraph` entry.
 
-use super::{entry_path::ENTRY_PATH, key_line::key_line, table_header::table_header};
+use super::{entry_path::ENTRY_PATH, key_line::key_line, table_header::table_header, value_lines::value_lines};
 
 /// True when the text defines `mcp_servers.codegraph` in any form TOML reads: a table header whose key path starts
 /// with it (its subtables too), a key line whose full path (the current table's path, then its dotted key) starts
 /// with it, or a root-level `mcp_servers = {...}` inline table, which no header can extend. Keys under an
-/// array-of-tables header `[[ ... ]]` never count. Multi-line strings are not tracked.
+/// array-of-tables header `[[ ... ]]` never count. Lines inside a multi-line array, inline table or string are part
+/// of their value, never headers or keys (as `value_lines` reads them). The text is not validated as TOML.
 pub fn has_toml_codegraph_entry(text: &str) -> bool {
     let mut table = Some(Vec::new());
-    for line in text.lines() {
+    for (line, in_value) in text.lines().zip(value_lines(text.lines())) {
+        if in_value {
+            continue;
+        }
         if line.trim_start().starts_with('[') {
             table = table_header(line);
             if table.as_deref().is_some_and(is_entry_path) {

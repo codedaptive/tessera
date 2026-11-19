@@ -24,7 +24,22 @@ fn zut_basic_and_literal_string_keys() {
 #[test]
 fn zut_basic_string_escapes() {
     assert_eq!(key_path(r#""a\"b\\c" ="#), path(&["a\"b\\c"], "="));
-    assert_eq!(key_path(r#""a\nb" ="#), path(&["a\\nb"], "="));
+    assert_eq!(key_path(r#""a\nb" ="#), path(&["a\nb"], "="));
+    assert_eq!(key_path(r#""\b\t\n\f\r" ="#), path(&["\u{8}\t\n\u{c}\r"], "="));
+}
+
+#[test]
+fn zut_basic_string_unicode_escapes() {
+    assert_eq!(key_path(r#""\u0063odegraph"]"#), path(&["codegraph"], "]"));
+    assert_eq!(key_path(r#""\U00000063odegraph"]"#), path(&["codegraph"], "]"));
+    assert_eq!(key_path(r#""\U0001F600" ="#), path(&["\u{1F600}"], "="));
+}
+
+#[test]
+fn zut_invalid_escape_is_no_key() {
+    for text in [r#""\q" ="#, r#""\u12" ="#, r#""\u00zz" ="#, r#""\uD800" ="#, r#""\U00110000" ="#, r#""\U0063" ="#] {
+        assert_eq!(key_path(text), None, "{text:?}");
+    }
 }
 
 #[test]

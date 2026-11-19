@@ -1,9 +1,9 @@
 //! `key_path`: the dotted key at the start of a TOML table header or key line.
 
 /// The keys of the dotted key at the start of `text` and the text after it, whitespace around keys and dots
-/// skipped. A key is bare (`A-Za-z0-9_-`), a basic string (`"..."`) or a literal string (`'...'`). In a basic
-/// string `\"` and `\\` are read as `"` and `\`; any other escape is kept as written, so it never equals a bare key.
-/// None when `text` does not start with a key.
+/// skipped. A key is bare (`A-Za-z0-9_-`), a basic string (`"..."`) or a literal string (`'...'`). A basic
+/// string's escapes are decoded as TOML 1.0 defines them: `\b \t \n \f \r \" \\`, `\uXXXX` and `\UXXXXXXXX` (a
+/// Unicode scalar value). None when `text` does not start with a key, or a basic string holds any other escape.
 pub(crate) fn key_path(text: &str) -> Option<(Vec<String>, &str)> {
     let mut keys = Vec::new();
     let mut rest = text;
@@ -36,15 +36,29 @@ fn basic_string(body: &str) -> Option<(String, &str)> {
     while let Some((at, c)) = chars.next() {
         match c {
             '"' => return Some((key, &body[at + 1..])),
-            '\\' => match chars.next()?.1 {
-                escaped @ ('"' | '\\') => key.push(escaped),
-                other => {
-                    key.push('\\');
-                    key.push(other);
-                }
-            },
+            '\\' => key.push(escape(&mut chars)?),
             c => key.push(c),
         }
     }
     None
+}
+
+/// The character an escape stands for, its backslash already read; `chars` is left after the escape.
+fn escape(chars: &mut std::str::CharIndices) -> Option<char> {
+    let width = match chars.next()?.1 {
+        'b' => return Some('\u{8}'),
+        't' => return Some('\t'),
+        'n' => return Some('\n'),
+        'f' => return Some('\u{c}'),
+        'r' => return Some('\r'),
+        c @ ('"' | '\\') => return Some(c),
+        'u' => 4,
+        'U' => 8,
+        _ => return None,
+    };
+    let hex: String = chars.by_ref().take(width).map(|(_, c)| c).collect();
+    if hex.len() != width || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    char::from_u32(u32::from_str_radix(&hex, 16).ok()?)
 }
