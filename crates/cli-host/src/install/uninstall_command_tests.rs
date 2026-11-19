@@ -124,9 +124,47 @@ mod integration {
     }
 
     #[test]
+    fn zit_uninstall_on_a_terminal_asks_nothing_and_removes() {
+        let mut f = Fixture::new();
+        f.dir(".claude");
+        assert_eq!(f.install(&["-y"], "").0, 0);
+        assert!(f.home(".local/bin/tessera").exists());
+        assert!(f.home(".local/state/tessera/install.json").exists());
+        f.env.interactive = true;
+        let (code, out, err) = f.uninstall(&[]);
+        assert_eq!(code, 0, "{err}");
+        assert!(!out.contains("[y/N]"), "{out}");
+        assert!(!out.contains("Nothing removed"), "{out}");
+        for path in [".local/bin/tessera", ".local/bin/tessera-botLink", ".local/bin/ts", ".claude/skills/tessera/SKILL.md", ".local/state/tessera/install.json"] {
+            assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
+        }
+    }
+
+    #[test]
+    fn zit_uninstall_yes_flags_have_the_same_result_as_no_flag() {
+        let mut results = Vec::new();
+        for args in [&[][..], &["-y"][..], &["--yes"][..]] {
+            let mut f = Fixture::new();
+            f.dir(".claude");
+            assert_eq!(f.install(&["-y"], "").0, 0);
+            f.env.interactive = true;
+            let (code, out, err) = f.uninstall(args);
+            assert_eq!(code, 0, "{err}");
+            assert!(!f.home(".local/bin/tessera").exists());
+            assert!(!f.home(".local/state/tessera/install.json").exists());
+            let home = f.env.home.to_string_lossy();
+            results.push((out.replace(home.as_ref(), "<home>"), err.replace(home.as_ref(), "<home>")));
+        }
+        assert_eq!(results[0], results[1]);
+        assert_eq!(results[0], results[2]);
+    }
+
+    #[test]
     fn zit_uninstall_help_names_options() {
         let f = Fixture::new();
         let (code, out, _) = f.uninstall(&["--help"]);
-        assert_eq!(code, 0); assert!(out.contains("uninstall")); assert!(out.contains("--yes"));
+        assert_eq!(code, 0);
+        assert!(out.contains("-y, --yes"), "{out}");
+        assert!(out.contains("never asks"), "{out}");
     }
 }

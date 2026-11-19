@@ -5,7 +5,7 @@ use std::path::PathBuf;
 /// The process facts install and uninstall act on. `path` is `$PATH` (for the short-name lookup and the PATH note),
 /// `xdg_state_home` places the manifest, `current_exe` is the binary being installed, `cwd` is the project for
 /// `--location local` and the base for PATH's empty and relative entries, and `interactive` is whether stdin is a
-/// terminal (else no prompt is shown).
+/// terminal: install shows its picker only then; uninstall never asks and does not read it.
 pub struct InstallEnv {
     pub home: PathBuf,
     pub path: Option<String>,

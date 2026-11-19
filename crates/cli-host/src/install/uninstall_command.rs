@@ -5,20 +5,19 @@ use super::{
     manifest_item::ManifestItem, parse_uninstall_args::parse_uninstall_args, remove_item::remove_item,
     save_manifest::save_manifest,
 };
-use std::io::{BufRead, Write};
+use std::io::Write;
 
 /// Removes the manifest's items in the order MCP entries, skills, links, binary, then the directories install
 /// created (deepest first, once empty). Each item goes only while it is still what install placed; otherwise it is
 /// left, said on `out`, and dropped from the record, since it is no longer install's. An item whose removal failed
 /// stays recorded, with the recorded directories that still exist: the manifest is written back with those, so a later
 /// uninstall retries them, and is deleted only when none remain. Without a manifest it says there is nothing to uninstall and touches nothing. The
-/// manifest is read from `install.json` in `default_state_dir` (`CODEGRAPH_STATE_DIR` is not read). On a terminal
-/// without `-y` it asks first. Returns 1 for an argument error, an unreadable manifest, or when a removal failed
+/// manifest is read from `install.json` in `default_state_dir` (`CODEGRAPH_STATE_DIR` is not read). It never asks
+/// (S-201), so `-y` changes nothing. Returns 1 for an argument error, an unreadable manifest, or when a removal failed
 /// (each `error: ` on `err`; the rest still run); else 0.
 pub fn uninstall_command(
     args: &[String],
     env: &InstallEnv,
-    input: &mut dyn BufRead,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -36,7 +35,7 @@ pub fn uninstall_command(
             "Usage: {program} uninstall [options]\n\n\
              Removes what `{program} install` placed and still finds as it placed it.\n\n\
              Options:\n\
-             \x20 -y, --yes    do not ask before removing\n\
+             \x20 -y, --yes    accepted; uninstall never asks\n\
              \x20 -h, --help   show this help\n"
         );
         return 0;
@@ -53,10 +52,6 @@ pub fn uninstall_command(
             return 1;
         }
     };
-    if env.interactive && !opts.yes && !confirm(manifest.items.len(), input, out) {
-        let _ = writeln!(out, "Nothing removed.");
-        return 0;
-    }
     let mut failed = Vec::new();
     for item in removal_order(&manifest.items) {
         if let Err(message) = remove_item(item, out) {
@@ -90,14 +85,6 @@ fn finish(kept: &InstallManifest, out: &mut dyn Write) -> Result<(), String> {
         let _ = writeln!(out, "kept {} with the {} items not removed", path.display(), kept.items.len());
     }
     Ok(())
-}
-
-fn confirm(count: usize, input: &mut dyn BufRead, out: &mut dyn Write) -> bool {
-    let _ = write!(out, "Remove {count} items placed by {} install? [y/N] ", shared::PROGRAM_NAME);
-    let _ = out.flush();
-    let mut line = String::new();
-    let _ = input.read_line(&mut line);
-    matches!(line.trim().to_lowercase().as_str(), "y" | "yes")
 }
 
 /// MCP entries, skills, links, the binary, then directories with the deepest first, so each is empty when reached.

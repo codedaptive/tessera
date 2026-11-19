@@ -1,7 +1,6 @@
 //! `UninstallOptions`: `uninstall`'s parsed arguments.
 
-/// `yes` is `-y`/`--yes` (no question asked), `help` is `-h`/`--help`.
+/// `help` is `-h`/`--help`. `-y`/`--yes` sets nothing: uninstall never asks.
 pub(super) struct UninstallOptions {
-    pub yes: bool,
     pub help: bool,
 }

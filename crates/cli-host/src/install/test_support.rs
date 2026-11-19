@@ -23,16 +23,20 @@ impl Fixture {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     }
-    pub fn install(&self, args: &[&str], input: &str) -> (i32, String, String) { run(install_command, &self.env, args, input) }
-    pub fn uninstall(&self, args: &[&str]) -> (i32, String, String) { run(uninstall_command, &self.env, args, "") }
+    pub fn install(&self, args: &[&str], input: &str) -> (i32, String, String) { install(&self.env, args, input) }
+    pub fn uninstall(&self, args: &[&str]) -> (i32, String, String) {
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let code = uninstall_command(&owned(args), &self.env, &mut out, &mut err);
+        (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+    }
 }
 
-type Command = fn(&[String], &InstallEnv, &mut dyn std::io::BufRead, &mut dyn std::io::Write, &mut dyn std::io::Write) -> i32;
-fn run(command: Command, env: &InstallEnv, args: &[&str], input: &str) -> (i32, String, String) {
-    let args = args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+fn owned(args: &[&str]) -> Vec<String> { args.iter().map(|s| (*s).to_owned()).collect() }
+fn install(env: &InstallEnv, args: &[&str], input: &str) -> (i32, String, String) {
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let code = command(&args, env, &mut input.as_bytes(), &mut out, &mut err);
+    let code = install_command(&owned(args), env, &mut input.as_bytes(), &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 pub(super) fn read(path: impl AsRef<Path>) -> String { std::fs::read_to_string(path).unwrap() }
