@@ -324,8 +324,9 @@ to both products, it brings its guards.
   gives no edge; an unknown type, an attribute no class mentions, or a hierarchy with a base the reader cannot find
   leaves the call to `match_class_method`, then the receiver-name guesses. An edge read from other files carries them,
   sorted, as
-  `metadata.typeFrom`; nothing in Tessera reads it yet. A class a package `__init__.py` only re-exports is not found
-  (fork-bug row 15). `import_text/` reads a `.py` barrel's `from X import` lines as its re-exports (fork
+  `metadata.typeFrom`; nothing in Tessera reads it yet. In this typed-receiver lookup, a class a package `__init__.py`
+  only re-exports is not found (fork-bug row 15); the import chase does find it (`from pkg import Job` through the
+  barrel). `import_text/` reads a `.py` barrel's `from X import` lines as its re-exports (fork
   import-resolver.ts:2635); a Python importer follows them (`import_resolver`: `from .impl import foo`, and
   `from .more import *` filtered by `__all__`).
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
@@ -445,15 +446,15 @@ to both products, it brings its guards.
   source, conventional aliases, own-config bare specifiers (`baseUrl`, catch-all `*`), path spelling; Python module specifiers
   (`resolve_python_module`: relative dots, package beats module, project, local and service roots with their reach, the
   ten stdlib heads; not ported: declared roots, script folders).
-- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order (a Python reference goes to
-  `resolve_python_import`: the module's file node (`resolve_python_module_import`), a from-imported submodule's file
-  (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with `find_exported_symbol`;
-  module file, whole-module link,
-  import loop with `find_exported_symbol`, static member, barrel `export { A } from`), re-export chains to depth 8,
-  default exports (the file's own statement, then the component or first exported function/class, then CommonJS
-  `module.exports`), local export clauses and CommonJS member assignments. A Python importer follows `.py` barrels
-  (`from .impl import foo`; `from .more import *` filtered by `__all__`); a Python module member (a dotted name) and a
-  bare `import X` are not ported.
+- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order. A Python reference goes to
+  `resolve_python_import` instead: the module's file node (`resolve_python_module_import`), a from-imported submodule's
+  file (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with
+  `find_exported_symbol`. Every other reference takes the fork's order: module file, whole-module link, import loop with
+  `find_exported_symbol`, static member, barrel `export { A } from`, re-export chains to depth 8, default exports (the
+  file's own statement, then the component or first exported function/class, then CommonJS `module.exports`), local
+  export clauses and CommonJS member assignments. A Python importer follows `.py` barrels (`from .impl import foo`;
+  `from .more import *` filtered by `__all__`); a Python module member (a dotted name) and a bare `import X` are not
+  ported.
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
   Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
   and newlines. The fork's UTF-16 offsets become byte offsets here (a blanked multi-byte character is as many spaces as
@@ -663,8 +664,10 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
-3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import part
-   but for dotted module members and a bare `import X`, resolve-python-import-chase; those two and the typed-receiver part remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
+3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import branch
+   not ported (the matcher takes only `self.` or `cls.`, so an imported class's `C.method` is not matched), and the
+   typed-receiver part not ported; of the import chase, a dotted module member and a bare `import X` remain (the bare
+   import is S-204's follow-on, resolve-python-bare-import)), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET (a `Type.Member` read through a project type's name done, resolve-vbnet-read-through; the receiver, typed-call, `With`-block and namespace branches of the fork's vbnet-receivers.ts are not ported), Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
