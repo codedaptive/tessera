@@ -12,7 +12,8 @@ use crate::types::ReExport;
 use ::shared::Node;
 
 /// Resolves a reference through its file's imports and re-exports (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte,
-/// Vue, Astro), a C or C++ `#include` to the file it includes, and a Python module import to the module's file; as an
+/// Vue, Astro), a C or C++ `#include` to the file it includes, and a Python import to the module's file or, through
+/// `.py` barrels, to the definition it binds; as an
 /// `ImportStrategy` it also tries a Java or Kotlin import by qualified name first, so a `ReferenceResolver` takes it
 /// with `with_imports`. It holds, for one resolver run, the project's configuration and what it has read: import
 /// specifiers resolved to files, each file's imports and re-exports, exported-symbol lookups, and the Python module
