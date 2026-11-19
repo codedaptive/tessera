@@ -12,22 +12,22 @@ fn only_error(language: Language) -> ExtractionError {
 }
 
 #[test]
-fn erlang_message_names_the_language() {
+fn zut_erlang_message_names_the_language() {
     assert_eq!(only_error(Language::Erlang).message, "Failed to get parser for language: erlang");
 }
 
 #[test]
-fn cpp_message_names_the_language() {
+fn zut_cpp_message_names_the_language() {
     assert_eq!(only_error(Language::Cpp).message, "Failed to get parser for language: cpp");
 }
 
 #[test]
-fn typescript_message_names_the_language() {
+fn zut_typescript_message_names_the_language() {
     assert_eq!(only_error(Language::Typescript).message, "Failed to get parser for language: typescript");
 }
 
 #[test]
-fn error_carries_path_code_and_severity_without_position() {
+fn zut_error_carries_path_code_and_severity_without_position() {
     let error = only_error(Language::Erlang);
     assert_eq!(error.file_path.as_deref(), Some("src/app.erl"));
     assert_eq!(error.code.as_deref(), Some("parser_error"));
@@ -37,7 +37,7 @@ fn error_carries_path_code_and_severity_without_position() {
 }
 
 #[test]
-fn nothing_is_extracted() {
+fn zut_nothing_is_extracted() {
     let result = parser_error_result("src/app.erl", Language::Erlang);
     assert!(result.nodes.is_empty());
     assert!(result.edges.is_empty());

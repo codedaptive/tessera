@@ -1,0 +1,6 @@
+{
+  "package.json": "{\"name\":\"mono\",\"private\":true}",
+  "apps/web/package.json": "{\"name\":\"web\",\"imports\":{\"#/*\":\"./src/*\"},\"dependencies\":{\"vue\":\"*\",\"vue-router\":\"*\"}}",
+  "apps/web/src/router/routes/modules/dashboard.ts": "import type { RouteRecordRaw } from 'vue-router';\n\nconst routes: RouteRecordRaw[] = [\n  {\n    name: 'Dashboard',\n    path: '/dashboard',\n    children: [\n      { name: 'Analytics', path: 'analytics', component: () => import('#/views/dashboard/analytics/index.vue') },\n    ],\n  },\n];\n\nexport default routes;\n",
+  "apps/web/src/views/dashboard/analytics/index.vue": "<template><div>analytics</div></template>\n<script setup lang=\"ts\">\nconst title = 'Analytics';\n</script>\n"
+}

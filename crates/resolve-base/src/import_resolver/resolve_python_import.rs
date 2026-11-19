@@ -17,7 +17,7 @@ impl JsImportResolver {
     /// 2. a dotted name stops here: the fork's scope rewrite (`pythonImportsInScope`, :3649) leaves a bare name and an
     ///    `imports` reference as they are, and its module-member chase (`resolvePythonModuleMember`, :3698) only
     ///    serves a dotted one, which is not ported yet;
-    /// 3. a name a from-import binds, as an `imports` reference, to the submodule it names
+    /// 3. a name a bare `import X` or a from-import binds, as an `imports` reference, to the module file it names
     ///    (`resolve_python_submodule_import`);
     /// 4. a name a from-import binds to the definition its module exports, through `.py` barrels (`from .impl import
     ///    foo` in a package `__init__.py`, `from .more import *` filtered by `__all__`). A bare `import X` binds a
