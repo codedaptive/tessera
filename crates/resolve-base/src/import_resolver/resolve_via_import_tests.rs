@@ -105,7 +105,7 @@ fn zut_an_unreadable_file_resolves_nothing() {
     );
 }
 
-// Edge kind is not exposed here; zit_gap4_fork_fixture_call_edges and zit_gap5_fork_fixture_call_edge pin the end-to-end edges.
+// Edge kind is not asserted here; zit_gap4_fork_fixture_call_edges and zit_gap5_fork_fixture_call_edge pin the end-to-end edges.
 
 #[test]
 fn zut_commonjs_default_selects_named_function_over_exported_neighbour() {
@@ -160,7 +160,7 @@ fn zut_namespace_member_resolves_through_commonjs_forward() {
 #[test]
 fn zut_export_alias_selects_module_function_over_prior_method() {
     // Checks alias binding; import-resolver.ts:377-395, 4316-4345 at fork 4fdda779.
-    // The pre-fix .next() would return the method inserted first.
+    // Taking the first node named impl would return the method, which is inserted first; module_bindings_first puts the module function ahead.
     let mut method = decl(NodeKind::Method, "impl", "lib.js", 2, false);
     method.qualified_name = "Box::impl".into();
     let mut function = decl(NodeKind::Function, "impl", "lib.js", 4, false);
