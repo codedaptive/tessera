@@ -8,9 +8,11 @@
 //! `import_path` and `import_resolver`. Over the index database, `store_context` supplies the read interface
 //! over the store and the project root on disk. The lane guide (docs/lanes/resolve.md) maps the resolvers
 //! to the fork. `module_config` snapshots the module-config files so a sync can tell which config edits move
-//! imports. The framework also supplies path and type-parameter helpers,
+//! imports. `cargo_manifest` reads Cargo manifests: their dependencies, targets and the workspace's crate
+//! map. The framework also supplies path and type-parameter helpers,
 //! memoization, and reference resurrection.
 
+pub mod cargo_manifest;
 pub mod context;
 pub mod driver;
 pub mod import_path;

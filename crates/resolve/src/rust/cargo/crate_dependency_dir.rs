@@ -2,7 +2,7 @@
 
 use super::add_crate::add_crate;
 use super::graph_build::GraphBuild;
-use super::manifest_dependency::ManifestDependency;
+use ::resolve_base::cargo_manifest::ManifestDependency;
 use ::resolve_base::paths::normalize_path;
 use crate::rust::RustCx;
 

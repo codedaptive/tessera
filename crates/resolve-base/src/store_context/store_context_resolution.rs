@@ -1,6 +1,7 @@
 //! `ResolutionContext` for `StoreContext`: each method through its memo (`StoreContext::memoized`).
 
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 
 use super::disk_entry_exists::disk_entry_exists;
 use super::list_subdirectories::list_subdirectories;
@@ -129,5 +130,10 @@ impl ResolutionContext for StoreContext<'_> {
     /// The root this context reads files under, as `StoreContext::new` was given it.
     fn project_root(&self) -> Option<PathBuf> {
         Some(self.root.clone())
+    }
+
+    /// This context's own count: 0 when built, one more after each `forget_supertypes` call.
+    fn supertype_generation(&self) -> u64 {
+        self.supertype_generation.load(Ordering::Relaxed)
     }
 }

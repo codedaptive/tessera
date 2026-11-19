@@ -1,6 +1,7 @@
 //! `StoreContext`: a `ResolutionContext` over the store and the project root.
 
 use std::path::PathBuf;
+use std::sync::atomic::AtomicU64;
 use std::sync::Mutex;
 
 use super::context_memo::ContextMemo;
@@ -18,7 +19,8 @@ use ::store::StoreError;
 ///
 /// Each method remembers its answers in a bounded per-run memo (`MemoBounds`), as the fork's resolver caches its
 /// context's reads. The memos hold while only the store driver writes: it writes edges and reference rows, never
-/// nodes or files, and drops the supertype answers its writes change (`forget_supertypes`). A context kept across
+/// nodes or files, and drops the supertype answers its writes change (`forget_supertypes`), which also advances
+/// `supertype_generation`, so a resolver's own supertype memo stops reusing its answers. A context kept across
 /// another writer's changes to the nodes, the files or the disk may answer from before them.
 ///
 /// The trait's reads cannot fail, so a store error makes the read answer empty and is kept: the first one waits in
@@ -30,4 +32,5 @@ pub struct StoreContext<'a> {
     pub(super) error: Mutex<Option<StoreError>>,
     pub(super) profile: Mutex<ContextProfile>,
     pub(super) memo: Mutex<ContextMemo>,
+    pub(super) supertype_generation: AtomicU64,
 }

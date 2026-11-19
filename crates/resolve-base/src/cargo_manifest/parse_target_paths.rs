@@ -20,7 +20,7 @@ enum TargetTable {
 
 /// The explicit `[lib]`, `[[bin]]`, `[[example]]`, `[[test]]` and `[[bench]]` paths as written, with backslashes
 /// changed to `/` (fork 4fdda779 `parseTargetPaths`). A `#` comment is cut from each line first.
-pub(crate) fn parse_target_paths(cargo_toml: &str) -> RustTargetPaths {
+pub fn parse_target_paths(cargo_toml: &str) -> RustTargetPaths {
     let mut out = RustTargetPaths::default();
     let mut table = None;
     for raw in cargo_toml.lines() {

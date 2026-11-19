@@ -17,19 +17,23 @@ use crate::paths::{dir_of, join_path};
 /// `stampModuleConfigSnapshotIfMoved`, called at :1875), as compact JSON sorted by key. Its keys are those of
 /// `module_config_snapshot(ctx, previous)` plus every file the nearest-config walk reads for the indexed files' folders
 /// (src/resolution/index.ts:1216-1239), a nested tsconfig or jsconfig and its `extends` chain, plus each `go.mod` the
-/// Go module walk finds (`go_mod_keys`); the root `go.mod` is already one of `module_config_snapshot`'s root files
-/// (src/resolution/index.ts:256). Each new key's entry is `config_file_digest` of the file's path and text, or
-/// `absent` when `ctx` cannot read it.
-/// `module_config_snapshot` is the pre-resolution check and leaves out the nested configs and the nested `go.mod`
-/// files that `previous` does not already name, so one that resolution has not read yet does not count as changed;
+/// Go module walk finds (`go_mod_keys`); the root `go.mod`, the root `Cargo.toml` and the compilation databases are
+/// already among `module_config_snapshot`'s root files (src/resolution/index.ts:256), and the Cargo members'
+/// manifests among its keys. Each new key's entry is `config_file_digest` of the file's path, its text and the project
+/// root, or `absent` when `ctx` cannot read it.
+/// `module_config_snapshot` is the pre-resolution check and leaves out the nested tsconfig/jsconfig files and the
+/// nested `go.mod` files that `previous` does not already name (it keys each Cargo workspace member's `Cargo.toml` on
+/// every call), so one that resolution has not read yet does not count as changed;
 /// the fork adds them to the stored snapshot only after resolution, as this does.
 pub fn resolved_module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let mut entries = parse_module_config_snapshot(Some(&module_config_snapshot(ctx, previous)));
+    let root = ctx.project_root();
     for rel in nested_tsconfig_reads(ctx).into_iter().chain(go_mod_keys(ctx)) {
         if !entries.contains_key(&rel) {
-            let entry = ctx
-                .read_file(&rel)
-                .map_or_else(|| "absent".to_string(), |text| config_file_digest(&rel, &text));
+            let entry = ctx.read_file(&rel).map_or_else(
+                || "absent".to_string(),
+                |text| config_file_digest(&rel, &text, root.as_deref()),
+            );
             entries.insert(rel, entry);
         }
     }

@@ -58,6 +58,8 @@ mod split_known;
 mod split_unchecked_correct;
 mod status_text_facts;
 #[cfg(test)]
+mod missing;
+#[cfg(test)]
 mod test_dir;
 #[cfg(test)]
 mod test_dir_drop;
@@ -126,6 +128,8 @@ mod side_substitutions_tests;
 mod skipped_from_tests;
 #[cfg(test)]
 mod split_known_tests;
+#[cfg(test)]
+mod unit;
 #[cfg(test)]
 mod split_unchecked_correct_tests;
 #[cfg(test)]

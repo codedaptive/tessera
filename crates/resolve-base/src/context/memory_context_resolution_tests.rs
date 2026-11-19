@@ -1,4 +1,4 @@
-//! `MemoryContext` answers the ten `ResolutionContext` reads, in insertion order.
+//! `MemoryContext` answers the twelve `ResolutionContext` reads, in insertion order.
 
 use super::{MemoryContext, ResolutionContext};
 use crate::test_support::node;
@@ -88,4 +88,15 @@ fn subdirectories_are_listed_sorted_and_once() {
     assert_eq!(ctx.list_directories("src"), ["ui"]);
     assert!(ctx.list_directories("src/ui").is_empty());
     assert!(ctx.list_directories("missing").is_empty());
+}
+
+#[test]
+fn zut_generation_is_stable_until_a_record_call() {
+    let ctx = MemoryContext::default();
+    let before = ctx.supertype_generation();
+    assert_eq!(ctx.supertype_generation(), before);
+    ctx.record_supertype("A", "B");
+    let after = ctx.supertype_generation();
+    assert_ne!(after, before);
+    assert_eq!(ctx.supertype_generation(), after);
 }

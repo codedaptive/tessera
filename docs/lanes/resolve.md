@@ -96,7 +96,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (13 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
+| `context` | `trait ResolutionContext` (14 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
@@ -107,6 +107,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
+| `cargo_manifest` | `read_cargo_crate_map` (the workspace's alias to member-directory pairs), `parse_package_name`, `parse_target_paths`, `rust_manifest_dependencies`, `RustTargetPaths`, `ManifestDependency`, `DependencyKind`: the Cargo manifest readers and Cargo glob matching, moved down from `resolve::rust::cargo` so `module_config` can key the members (fork frameworks/cargo-workspace.ts, name-matcher.ts) |
 | `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
@@ -131,7 +132,13 @@ index.ts:1017-1019, 1041; `MemoryContext` counts files only; on disk `StoreConte
 leaves the project root lexically, by `../` past the root or as an absolute path outside it, and does not resolve
 symlinks: fork #1631, #935), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
 `extends`/`implements` edges, in edge order) and `get_unresolved_supertype_names` (the names of its `extends`/`implements`
-references that resolved to nothing, sorted), and `project_root` (the root as an absolute path on disk, default `None`:
+references that resolved to nothing, sorted), `supertype_generation` (a number held by one context that changes when
+that context's supertype edges or unresolved supertype names are recorded, by `MemoryContext`, or forgotten, by
+`StoreContext`, the fork's `supertypeGen`; a resolver may reuse a supertype answer computed under the same number of
+the same context, and numbers from different contexts are not comparable; the node set is taken as fixed while a
+resolver reads the context, which it borrows, so `MemoryContext::add_node` cannot run meanwhile; the default 0 never
+changes, so an answer remembered under it is never invalidated, and a context whose supertype answers change must
+override it), and `project_root` (the root as an absolute path on disk, default `None`:
 the one answer outside project-relative paths, so a C/C++ compilation database's absolute include directories can be
 made project-relative; `MemoryContext` has none). The two supertype reads are read while a batch resolves, so the caller resolves and
 records the `extends`/`implements` references first (`resolve_all` puts them first; persisting their edges before the
@@ -289,9 +296,12 @@ to both products, it brings its guards.
   keeps `match_class_method` until its feature ports its guards, except that a
   TypeScript, JavaScript, TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
-  :24961-24974): the method that the type of a field the caller's own class declares (`next: Service`,
-  `child = new Service()`, `this.child = new Service()`; a type declared in the call's file) declares itself, as
-  instance-method at 0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
+  :24961-24974): the field is declared on the caller's own class or the nearest class it extends
+  (`ts_field_through_bases`, fork tsFieldThroughBases :30892-30909, at most `TS_BASE_WALK_DEPTH` = 10 classes up;
+  `next: Service`, `child = new Service()`, `this.child = new Service()`), its type is a class or interface the
+  declaring class's file declares, and the method is that type's own or its nearest supertype's, up its `extends`
+  then `implements` (`ts_method_up_chain`, fork tsMethodUpChain :30600-30626, same depth), as instance-method at
+  0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
   and element shapes, which the port does not read, have no edge. Any other dotted call in those four languages: on a
   browser host global the file uses only as a receiver, no receiver match (fork :24479); a receiver typed by its
   declaration (`js_receiver_matcher`: `new T`, `inject`/`createInstance`, `x: T`) takes `typed_receiver_call`
@@ -341,7 +351,8 @@ to both products, it brings its guards.
   import-resolver.ts:2635); a Python importer follows them (`import_resolver`: `from .impl import foo`, and
   `from .more import *` filtered by `__all__`).
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
-  (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included; bare
+  (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included, except a call whose name is not a plain
+  identifier, such as an ArkTS `.x` attribute call, which has no written receiver (fork name-matcher.ts:4325-4326); bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
   caller's class gives the caller's own type (`is_collapsed_self_recursion`, fork name-matcher.ts:4423-4427 and
   :4429-4445, FO-3, S-157):
@@ -352,7 +363,8 @@ to both products, it brings its guards.
     7 after it (fork name-matcher.ts:4325-4357).
   - `method_on_type/` `resolve_method_on_type`: methods whose qualified name ends `Type::method`, else the walk through
     the type's supertypes by name, four levels (`supertype_names`: the supertype edges of every type node of the name,
-    plus Swift's extended conformances, as the fork's context `getSupertypes`); call-site file first.
+    plus Swift's extended conformances, as the fork's context `getSupertypes`; Scala `object`s (`Module` nodes) count
+    as type nodes; answers are memoized in `SwiftMemo` while `supertype_generation` holds); call-site file first.
   - `call_chain/` `match_dotted_call_chain`: `Foo().m` on the constructed type, `Foo.make().m` on the factory's declared
     `return_type` (`lookup_callee_return_type`), 0.85.
   - `receiver_type/` a receiver's type: from a local or parameter in the enclosing function (`infer_local_receiver_type`,
@@ -397,7 +409,8 @@ to both products, it brings its guards.
   fork js-builtins.ts:2-8, index.ts:138-141) and `is_import_binding`.
 - `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
   pre-filter (`has_any_possible_match`, which looks up `existence_name`: an ArkTS `.x` without its dot, fork
-  index.ts:1866-1875, an Erlang reference without its arity), `resolve_one` (import answer from 0.9 returns;
+  index.ts:1866-1875, a C or C++ `::name` without its leading `::`, :1879-1883, an Erlang reference without its
+  arity), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
   statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
@@ -442,19 +455,30 @@ to both products, it brings its guards.
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
 - `module_config/` (fork 4fdda779 src/resolution/index.ts:255-358, :3368-3379): the module-config snapshot sync stores
   under `MODULE_CONFIG_METADATA_KEY` ("module_config_snapshot"). `module_config_snapshot` keys the root `tsconfig.json`,
-  `jsconfig.json`, `tsconfig.base.json` and `go.mod` (fork index.ts:256; the fork's Cargo and compile-commands names
-  are not keyed), every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside the root too), and the
-  previous snapshot's keys; it is the pre-resolution check and leaves out the nested configs and nested `go.mod`
-  files the previous snapshot does not name.
+  `jsconfig.json`, `tsconfig.base.json`, `go.mod`, `Cargo.toml` and the five Clang compilation-database paths
+  (`CPP_COMPILE_DB_FILES`: `compile_commands.json` at the root and under `build/`, `cmake-build-debug/`,
+  `cmake-build-release/` and `out/`; fork index.ts:256, import-resolver.ts:1718-1724), each "absent" when missing,
+  every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside the root too), the `Cargo.toml` of each
+  Cargo workspace member `cargo_manifest::read_cargo_crate_map` names (fork index.ts:3381-3388; the fork rereads the
+  members only when the tree moved or the previous snapshot has no `Cargo.toml` key; the context has no tree-moved
+  signal, so they are reread on every call), and the
+  previous snapshot's keys; it is the pre-resolution check and leaves out the nested tsconfig/jsconfig files and
+  nested `go.mod` files the previous snapshot does not name (S-203; member manifests are keyed before resolution, as
+  the fork keys them).
   `resolved_module_config_snapshot` is the post-resolution stamp (fork src/index.ts:1028-1033, called at :1875): the
   same keys plus every nested `tsconfig.json`/`jsconfig.json` and its `extends` chain the nearest-config walk reads for
   the indexed files' folders (src/resolution/index.ts:1216-1239), and each nested `go.mod` the Go module walk
   (`walk_to_go_module`) finds from the root and from each indexed `.go` file's folder (fork index.ts:791-828), so a
   nested config joins only after resolution has read it. A `go.mod` value is 16 hex of SHA-256 over its module path
-  (`""` with no `module` line), so a `go` version or `require` edit moves nothing; any other file's is
-  `module_config_digest` (16 hex of SHA-256 over the JS JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields
-  path-aliases.ts:252-257); either is "absent" when the file cannot be read.
-  `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot);
+  (`""` with no `module` line), so a `go` version or `require` edit moves nothing; a `Cargo.toml` value is 16 hex
+  of SHA-256 over `cargo_manifest_fields` (members, package name, target paths, dependencies; fork index.ts:323-329,
+  name-matcher.ts:9601), so a version, edition or profile edit moves nothing; a `compile_commands.json` value is 16 hex
+  of SHA-256 over the include directories it names, project-relative and joined by newlines (`""` with no project
+  root); any other file's is `module_config_digest` (16 hex of SHA-256 over the JS JSON of `[extends, baseUrl,
+  paths]`, fork aliasConfigFields path-aliases.ts:252-257); each is "absent" when the file cannot be read
+  (`config_file_digest`, fork index.ts:303-329).
+  `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot; when the previous
+  snapshot has no `Cargo.toml` key it predates them, so `Cargo.toml` and `compile_commands.json` keys are skipped);
   `module_config_languages` maps them to languages (ES-module family, Go, Rust, C/C++). There is no mtime or size
   stamp, since `ResolutionContext` has no stat, so each sync reads the snapshot's configs. The reads are recorded by
   wrapping the context (`RecordingContext`), so the snapshot follows `load_project_aliases`' own reading and never
@@ -612,7 +636,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |
-| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
+| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, not its outside-package branch), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
@@ -653,8 +677,10 @@ language-neutral rules; every other language's branches of `matchMethodCall`, `r
 name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
 `capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either:
 `matchJsSuperCall` (js-super-calls.ts, wired at index.ts:1746), so a TS/JS `super.m()` call is ranked by name until
-`driver/` wires it (resolve-js-super-calls); and the TS base walks `tsFieldThroughBases` / `tsClassMethods`
-(name-matcher.ts:30471-30505, :30892-30908) that `ts_this_field` lacks. Fork-bug row 11 is
+`driver/` wires it (resolve-js-super-calls); and, in `ts_this_field`, `tsClassMethods` (the wrapper check,
+`tsWrapperReturnsArgument`, name-matcher.ts:30460-30505), a field type the declaring file imports (`tsImportedTypeFile`,
+:31031), `tsNamedType`'s outside-package branch (:30570-30572) and the `resolveMethodOnType` fallback (:31031-31068);
+ignored tests hold the fork's answer for two of them (a follow-on order for them is not yet filed). Fork-bug row 11 is
 pinned: Python's sqlite `conn.execute(…)`, its receiver untyped, takes the project's lone `execute` at 0.7, as in the
 fork (S-165 (2); the correct answer, no edge, is an ignored test until after parity). Not ported in the JS family's typed-receiver step: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
@@ -708,4 +734,4 @@ paths, receiver inference and call-scope filtering are not ported: resolve-cfml-
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (13 methods, project-relative paths except `project_root`).
+document must follow the trait above (14 methods, project-relative paths except `project_root`).

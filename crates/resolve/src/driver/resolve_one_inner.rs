@@ -25,8 +25,8 @@ impl ReferenceResolver<'_> {
     /// JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
     /// authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
     /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
-    /// looks up an ArkTS attribute without its leading dot and an Erlang reference without its call-site arity
-    /// (`existence_name`).
+    /// looks up an ArkTS attribute without its leading dot, a C/C++ global-scope name without its leading `::` and an
+    /// Erlang reference without its call-site arity (`existence_name`).
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {

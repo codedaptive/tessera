@@ -10,6 +10,18 @@ fn class(id: &str) -> ::shared::Node {
 }
 
 #[test]
+fn zut_record_supertype_changes_generation_on_each_call() {
+    let ctx = MemoryContext::default();
+    let before = ctx.supertype_generation();
+    ctx.record_supertype("A", "B");
+    let after = ctx.supertype_generation();
+    assert_ne!(after, before);
+    assert_eq!(ctx.supertype_generation(), after);
+    ctx.record_supertype("A", "B");
+    assert_ne!(ctx.supertype_generation(), after);
+}
+
+#[test]
 fn supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped() {
     let mut ctx = MemoryContext::default();
     for id in ["A", "B", "C"] {
