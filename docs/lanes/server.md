@@ -71,7 +71,13 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `cli::run_cwd_command(command, args, cwd, glyphs, out, err) -> Option<i32>`: the working-directory commands
   (`status`, `checkpoint`, `unlock`, `version` and its flag spellings, `grep`, `blast`, `suspects`, `orphans`,
   `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
-  `cli::run` calls it with the process's directory, stdout and stderr.
+  `cli::run` calls it with the process's directory, stdout and stderr. `version` prints `<version> (<commit>)`, the
+  commit from `crates/cli-index/build.rs` (`TESSERA_BUILD_COMMIT`, else `git rev-parse --short=12 HEAD`, else
+  `unknown`).
+- `cli_host::{install_command, uninstall_command, InstallEnv}`: `install` places `~/.local/bin/tessera`, the
+  `tessera-botLink` and `ts` links, and wires the skills and the `codegraph` MCP entry into the detected claude, codex
+  and cursor; `uninstall` removes exactly what `install.json` in the state dir records. `cli::run` routes both words
+  to `cli::run_install(command, args, out, err) -> i32`, which reads the process's environment, terminal and stdin.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
   and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
@@ -218,7 +224,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 
 | Input | Purpose |
 |---|---|
-| `CODEGRAPH_STATE_DIR`, `HOME` | Explicit state directory, otherwise the user's `.codegraph` directory. |
+| `CODEGRAPH_STATE_DIR`, `XDG_STATE_HOME`, `HOME` | Explicit state directory; else `$XDG_STATE_HOME/tessera` when absolute; else `~/.local/state/tessera`. |
 | `CODEGRAPH_MCP_TOOLS` | Launcher's tool allowlist, carried in the client hello. |
 | `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. No engine idle-closes a pinned root (`tessera project pin`): the machine server, the proxy's in-process fallback and a direct session alike (a direct session whose state dir cannot be named has no pin check). |
 | `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS` | Machine server's housekeeping pass; default 60 s, zero runs no timer pass (fork `resolveHousekeepingIntervalMs`, teardown.ts:162-168). Read from the process env in `Daemon::start`, not through `ServeEnv`. With a builder, the start-up pinned-open pass still runs; a later pin waits for the next start. |
