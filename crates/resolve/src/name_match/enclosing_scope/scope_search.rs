@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::call_receiver_kind::ReceiverKind;
+use super::receiver_kind::ReceiverKind;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
@@ -18,29 +18,4 @@ pub(super) struct ScopeSearch<'a> {
     pub(super) by_owner: HashMap<&'a str, Vec<&'a Node>>,
     /// By the owner's simple name (`Owner` for `a::Owner::name`).
     pub(super) by_owner_name: HashMap<&'a str, Vec<&'a Node>>,
-}
-
-impl<'a> ScopeSearch<'a> {
-    /// Indexes the `candidates` whose qualified name is `<owner>::<the reference's name>`, in their order.
-    pub(super) fn new(
-        r: &'a UnresolvedRef,
-        candidates: &[&'a Node],
-        ctx: &'a dyn ResolutionContext,
-        receiver: ReceiverKind,
-    ) -> Self {
-        let mut search = ScopeSearch { r, ctx, receiver, by_owner: HashMap::new(), by_owner_name: HashMap::new() };
-        for &c in candidates {
-            let Some((owner, member)) = c.qualified_name.rsplit_once("::").filter(|(owner, _)| !owner.is_empty())
-            else {
-                continue;
-            };
-            if member != r.reference_name {
-                continue;
-            }
-            let simple = owner.rsplit_once("::").map_or(owner, |(_, simple)| simple);
-            search.by_owner.entry(owner).or_default().push(c);
-            search.by_owner_name.entry(simple).or_default().push(c);
-        }
-        search
-    }
 }
