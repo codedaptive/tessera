@@ -1,8 +1,8 @@
 //! `new_receiver_class`: the class a `new C().m` reference constructs.
 
-use super::js_built_ins::JS_BUILT_INS;
 use super::js_leading_identifier::js_leading_identifier;
 use super::new_receiver_shape::new_receiver_shape;
+use crate::js::builtins::JS_BUILT_INS;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_text::extract_import_mappings;
 use ::resolve_base::types::UnresolvedRef;
