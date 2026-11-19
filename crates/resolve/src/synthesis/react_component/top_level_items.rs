@@ -1,7 +1,7 @@
 //! `top_level_items`: a list's comma-separated entries (4fdda779 frameworks/react.ts:1489-1511).
 
 use super::js_trim::js_trim;
-use super::skip_string::skip_string;
+use crate::frameworks::object_literal::skip_string;
 
 /// The comma-separated entries of a list's inside, trimmed, nested brackets and strings kept whole, an empty entry
 /// kept for each hole (`[, second]` is `["", "second"]`); a trailing comma adds no hole. An unclosed string ends the

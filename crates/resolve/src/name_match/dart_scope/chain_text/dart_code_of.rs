@@ -9,7 +9,7 @@ use ::shared::posix_normalize;
 use super::blank_dart_code::blank_dart_code;
 use super::dart_code::DartCode;
 use crate::name_match::ExactNameMemo;
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 
 /// The code of the Dart file at `file_path` (fork `dartCodeOf`, `name-matcher.ts:5457-5477`): its source, read
 /// through `memo`, with comments and string contents blanked, where each line starts, and the files its `part`

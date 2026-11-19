@@ -37,7 +37,9 @@ use std::io::IsTerminal;
 /// forms of those tools; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the
 /// explore tool's and the context builder's answers, and `affected` lists the test files changed files reach (reading
 /// more changed files from stdin under `--stdin`). `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's
-/// `UserPromptSubmit` hook, reading its payload from stdin. `version` prints the version; `-v` and `-version`
+/// `UserPromptSubmit` hook, reading its payload from stdin. `install` places the binary, its links and the harness
+/// wiring, and `uninstall` removes what install recorded. `version` prints the version and the build commit,
+/// `<version> (<commit>)`; `-v` and `-version`
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
 /// `--no-color` token is removed before dispatch. `--help`, `-h` and a bare `help` print the program help
@@ -95,6 +97,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "serve" => run_serve(args, env),
         "prompt-hook" => run_prompt_hook(args),
         "project" => crate::run_project::run_project(args, env),
+        "install" | "uninstall" => crate::run_install::run_install(command, args, &mut std::io::stdout(), &mut std::io::stderr()),
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         _ => {
             if command.starts_with('-') {

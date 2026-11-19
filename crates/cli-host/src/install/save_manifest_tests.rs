@@ -1,0 +1,39 @@
+mod integration {
+    use super::super::{harness::Harness, install_manifest::InstallManifest, item_kind::ItemKind, manifest_item::ManifestItem, save_manifest::save_manifest};
+    use serde_json::{json, Value};
+    use shared::test_support::TempDir;
+    use std::path::Path;
+
+    #[test]
+    fn zit_saves_digest_and_created_servers_only_when_present() {
+        let t = TempDir::new("save-new-fields");
+        let manifest = InstallManifest { path: t.join("install.json"), items: vec![
+            ManifestItem { digest: Some("fnv1a64:af63dc4c8601ec8c".into()), ..ManifestItem::new(ItemKind::Skill, Path::new("/a")) },
+            ManifestItem { created_servers: true, ..ManifestItem::new(ItemKind::Mcp, Path::new("/b")) },
+            ManifestItem::new(ItemKind::Binary, Path::new("/c")),
+        ] };
+        save_manifest(&manifest).unwrap();
+        let value: Value = serde_json::from_str(&std::fs::read_to_string(&manifest.path).unwrap()).unwrap();
+        assert_eq!(value, json!({"items": [
+            {"kind":"skill", "path":"/a", "digest":"fnv1a64:af63dc4c8601ec8c"},
+            {"kind":"mcp", "path":"/b", "created_servers":true},
+            {"kind":"binary", "path":"/c"}
+        ]}));
+    }
+
+    #[test]
+    fn zit_writes_items_with_only_the_fields_each_has() {
+        let t = TempDir::new("save-manifest");
+        let mcp = ManifestItem { harness: Some(Harness::Codex), command: Some("/b/tessera".into()), created_file: true, ..ManifestItem::new(ItemKind::Mcp, Path::new("/h/.codex/config.toml")) };
+        let link = ManifestItem { target: Some("/b/tessera".into()), ..ManifestItem::new(ItemKind::Link, Path::new("/b/ts")) };
+        let manifest = InstallManifest { path: t.join("state/tessera/install.json"), items: vec![ManifestItem::new(ItemKind::Dir, Path::new("/b")), link, mcp] };
+        save_manifest(&manifest).unwrap();
+        let text = std::fs::read_to_string(t.join("state/tessera/install.json")).unwrap();
+        assert!(text.ends_with("}\n"));
+        assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), json!({"items": [
+            {"kind": "dir", "path": "/b"},
+            {"kind": "link", "path": "/b/ts", "target": "/b/tessera"},
+            {"kind": "mcp", "path": "/h/.codex/config.toml", "harness": "codex", "command": "/b/tessera", "created_file": true},
+        ]}));
+    }
+}

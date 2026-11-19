@@ -17,7 +17,7 @@ fn names(registry: &FrameworkRegistry) -> Vec<String> {
 }
 
 #[test]
-fn register_appends_a_new_name_after_the_defaults() {
+fn rit_register_appends_a_new_name_after_the_defaults() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("custom")));
     assert_eq!(
@@ -27,7 +27,7 @@ fn register_appends_a_new_name_after_the_defaults() {
 }
 
 #[test]
-fn register_replaces_a_resolver_of_the_same_name_by_removing_it_then_appending() {
+fn rit_register_replaces_a_resolver_of_the_same_name_by_removing_it_then_appending() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("swiftui").languages(&[Language::Rust])));
     assert_eq!(

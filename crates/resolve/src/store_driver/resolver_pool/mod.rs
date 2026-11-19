@@ -29,7 +29,7 @@ use super::parallel_chunks::ChunkOut;
 #[cfg(test)]
 pub(crate) mod failing_pool_test_support;
 #[cfg(test)]
-mod chunk_runner_tests;
+mod dispatch_chunks_tests;
 #[cfg(test)]
 mod exit_guard_tests;
 #[cfg(test)]
@@ -37,7 +37,7 @@ mod pick_worker_tests;
 #[cfg(test)]
 mod pool_failed_tests;
 #[cfg(test)]
-mod pool_test_support;
+pub(super) mod pool_test_support;
 #[cfg(test)]
 mod pool_worker_tests;
 #[cfg(test)]
@@ -46,6 +46,8 @@ mod resolve_chunk_tests;
 mod resolver_pool_begin_batch_tests;
 #[cfg(test)]
 mod resolver_pool_drop_tests;
+#[cfg(test)]
+mod resolver_pool_fail_tests;
 #[cfg(test)]
 mod resolver_pool_finish_batch_tests;
 #[cfg(test)]

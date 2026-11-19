@@ -6,7 +6,7 @@ use crate::types::ReExport;
 use ::shared::Language;
 
 #[test]
-fn imports_are_read_from_the_file_and_an_unreadable_file_has_none() {
+fn zut_imports_are_read_from_the_file_and_an_unreadable_file_has_none() {
     let ctx = project(&[("a.ts", "import { f } from './b';\n")], vec![]);
     let resolver = JsImportResolver::new();
     let found = resolver.file_imports(&ctx, "a.ts", Language::Typescript);
@@ -18,7 +18,7 @@ fn imports_are_read_from_the_file_and_an_unreadable_file_has_none() {
 }
 
 #[test]
-fn the_second_read_is_the_first_one() {
+fn zut_the_second_read_is_the_first_one() {
     let ctx = project(&[("a.ts", "import { f } from './b';\n")], vec![]);
     let resolver = JsImportResolver::new();
     let first = resolver.file_imports(&ctx, "a.ts", Language::Typescript);
@@ -27,7 +27,7 @@ fn the_second_read_is_the_first_one() {
 }
 
 #[test]
-fn a_ts_barrel_is_read_as_typescript_whatever_the_importers_language() {
+fn zut_a_ts_barrel_is_read_as_typescript_whatever_the_importers_language() {
     let src = "export { a } from './a';\n";
     let ctx = project(
         &[
@@ -48,7 +48,30 @@ fn a_ts_barrel_is_read_as_typescript_whatever_the_importers_language() {
 }
 
 #[test]
-fn a_barrel_that_is_not_script_is_read_in_the_importers_language() {
+fn zut_a_py_barrel_is_read_as_python_whatever_the_importers_language() {
+    let ctx = project(
+        &[
+            ("pkg/__init__.py", "from .impl import foo\n"),
+            ("pkg/Other.PY", "from .impl import foo\n"),
+        ],
+        vec![],
+    );
+    let resolver = JsImportResolver::new();
+    for file in ["pkg/__init__.py", "pkg/Other.PY"] {
+        assert_eq!(
+            resolver.file_re_exports(&ctx, file, Language::Typescript).as_ref(),
+            &[ReExport::Named {
+                exported_name: "foo".into(),
+                original_name: "foo".into(),
+                source: ".impl".into(),
+            }],
+            "{file}"
+        );
+    }
+}
+
+#[test]
+fn zut_a_barrel_that_is_not_script_is_read_in_the_importers_language() {
     let ctx = project(&[("lib/x.svelte", "export { a } from './a';\n")], vec![]);
     assert!(JsImportResolver::new()
         .file_re_exports(&ctx, "lib/x.svelte", Language::Svelte)

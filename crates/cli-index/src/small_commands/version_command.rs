@@ -7,8 +7,9 @@ use std::path::Path;
 
 /// Runs `version`: help (`-h`/`--help` before `--`) on `out`, exit 0; otherwise the first other option before `--`
 /// is commander's `error: unknown option` on `err`, and any positional argument (`-` and everything after `--`
-/// included) its too-many-arguments error, exit 1 (the command takes none); otherwise the workspace version and a
-/// newline on `out`, exit 0. A failed write to `out` is exit 1. `cwd` and `glyphs` are unused: the version is
+/// included) its too-many-arguments error, exit 1 (the command takes none); otherwise `<version> (<commit>)` and a
+/// newline on `out`, exit 0: the workspace version and the build's commit (`TESSERA_BUILD_COMMIT`, set by the
+/// build script, `unknown` when no commit could be found; R-30, spec item 13). A failed write to `out` is exit 1. `cwd` and `glyphs` are unused: the version is
 /// plain text, and the parameters keep the shape every command entry shares.
 pub fn version_command(args: &[String], _cwd: &Path, _glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let options = || args.iter().take_while(|a| a.as_str() != "--");
@@ -29,5 +30,5 @@ pub fn version_command(args: &[String], _cwd: &Path, _glyphs: &Glyphs, out: &mut
         let _ = writeln!(err, "error: too many arguments for 'version'. Expected 0 arguments but got {positionals}.");
         return 1;
     }
-    i32::from(writeln!(out, "{}", env!("CARGO_PKG_VERSION")).is_err())
+    i32::from(writeln!(out, "{} ({})", env!("CARGO_PKG_VERSION"), env!("TESSERA_BUILD_COMMIT")).is_err())
 }

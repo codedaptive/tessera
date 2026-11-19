@@ -3,7 +3,7 @@
 
 use super::chain_ends::chain_ends;
 use super::group_end::group_end;
-use super::skip_js_space::skip_js_space as ws;
+use crate::frameworks::object_literal::skip_js_space as ws;
 
 /// `\)\s*(?::(?:[^=;{}()\n]|PARAM_BRACE)*)?(?:=>|\{)`: the list closes and a body or arrow follows, past a return
 /// type that stays on its line.

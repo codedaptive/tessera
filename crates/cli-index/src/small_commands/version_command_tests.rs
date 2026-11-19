@@ -9,10 +9,19 @@ fn run(args: &[&str], glyphs: &Glyphs) -> (i32, String, String) {
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
+fn assert_version(result: (i32, String, String)) {
+    let (code, out, err) = result;
+    assert_eq!((code, err.as_str()), (0, ""));
+    let prefix = format!("{} (", env!("CARGO_PKG_VERSION"));
+    assert!(out.starts_with(&prefix) && out.ends_with(")\n"), "{out:?}");
+    let commit = &out[prefix.len()..out.len() - 2];
+    assert!(commit == "unknown" || (commit.len() == 12 && commit.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))), "{commit}");
+}
+
 #[test]
 fn zut_version_prints_workspace_version_without_colour_in_either_palette() {
     for glyphs in [ASCII_GLYPHS, Glyphs { colors: ANSI_COLORS, ..ASCII_GLYPHS }] {
-        assert_eq!(run(&[], &glyphs), (0, format!("{}\n", env!("CARGO_PKG_VERSION")), String::new()));
+        assert_version(run(&[], &glyphs));
     }
 }
 
@@ -35,5 +44,5 @@ fn zut_positionals_include_dash_and_everything_after_marker() {
 
 #[test]
 fn zut_marker_alone_prints_version() {
-    assert_eq!(run(&["--"], &ASCII_GLYPHS), (0, format!("{}\n", env!("CARGO_PKG_VERSION")), String::new()));
+    assert_version(run(&["--"], &ASCII_GLYPHS));
 }

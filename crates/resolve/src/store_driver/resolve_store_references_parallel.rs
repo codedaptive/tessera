@@ -13,8 +13,8 @@ use ::store::StoreError;
 /// :322-324 `worthParallel`): a smaller batch costs more to fan out than to resolve here.
 const FAN_OUT_FROM: usize = 1_000;
 
-/// Resolves the pending references of `store`, the index of the project at `root`, and persists each batch before
-/// reading on, as `resolve_store_references_with_progress` does over a fresh `StoreContext` with a
+/// Resolves the pending references of `store`, the index of the project at `root`, and writes each batch in batch
+/// order, as `resolve_store_references_with_progress` does over a fresh `StoreContext` with a
 /// `JsImportResolver`, and with the same result: the same edges, deleted and parked rows, and counts (the fork's
 /// `resolveAndPersistBatched` with its worker pool, resolution/index.ts:2824-3079).
 ///
@@ -24,6 +24,11 @@ const FAN_OUT_FROM: usize = 1_000;
 /// and the store holds at least `options.min_refs` pending references, or part way when the sequential batches'
 /// rate projects enough work left. Without a pool (one worker, a missed gate, a pool that cannot start or fails)
 /// the batches are resolved here, so the caller has no fallback to run.
+///
+/// In the dependents phase, a pooled batch whose edges hold no `extends` or `implements` edge has the next batch
+/// read before its own writes, and, when it is large enough to fan out, begun on the pool (`may_pipeline`,
+/// `read_ahead`). Reading ahead is safe: the writes touch only reference rows at or below the last row id read, and
+/// they add no supertype edge a worker reads.
 ///
 /// `progress` gets the number of references tried so far in the run, strictly rising, at most 100 apart while a
 /// batch resolves, the last report of each batch after its writes.

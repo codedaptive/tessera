@@ -14,8 +14,8 @@ const OPTIONS: [(&str, &str); 4] = [
 
 /// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
-/// resolution extensions); commander's own `help [command]` comes last.
-const COMMANDS: [(&str, &str); 26] = [
+/// resolution extensions), then Tessera's own install and uninstall; commander's own `help [command]` comes last.
+const COMMANDS: [(&str, &str); 28] = [
     (
         "init [options] [path]",
         "Initialize CodeGraph in a project directory and build the initial index",
@@ -80,14 +80,19 @@ const COMMANDS: [(&str, &str); 26] = [
         "List call edges the resolver bound by name only, ranked by how likely each is wrong \
          (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence)",
     ),
+    (
+        "install [options]",
+        "Place the tessera binary in ~/.local/bin and wire it into the detected harnesses",
+    ),
+    ("uninstall [options]", "Remove exactly what install placed"),
     ("help [command]", "display help for command"),
 ];
 
 /// The program help as commander prints it to a stdout that is not a TTY (help width 80): the usage line, the
 /// description, then the options and the commands, every term padded to the longest term of both sections. It
-/// lists the commands Tessera builds: the fork's install, uninstall, telemetry and upgrade rows are left out, and
-/// its serve and prompt-hook commands are hidden there, as is ui unless `CODEGRAPH_UI=1` is set. The text ends in
-/// one "\n"; the caller prints it with no added newline.
+/// lists the commands Tessera builds: the fork's telemetry and upgrade rows are left out, and its serve and
+/// prompt-hook commands are hidden there, as is ui unless `CODEGRAPH_UI=1` is set. The text ends in one "\n"; the
+/// caller prints it with no added newline.
 pub fn program_help() -> String {
     let term_width = OPTIONS
         .iter()

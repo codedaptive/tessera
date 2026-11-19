@@ -9,7 +9,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 
 #[test]
-fn a_swift_type_through_all_its_declarations() {
+fn zut_a_swift_type_through_all_its_declarations() {
     let ctx = swift_project(&[(
         "Sources/A/T.swift",
         "class Base {}\nprotocol Marker {}\nclass Leaf: Base {}\nextension Leaf: Marker {}\n",
@@ -19,7 +19,7 @@ fn a_swift_type_through_all_its_declarations() {
 }
 
 #[test]
-fn a_kotlin_head_and_a_language_not_read_yet() {
+fn zut_a_kotlin_head_and_python_not_read_yet() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("a/A.kt", "class A : Base(), Marker {\n}\n");
     ctx.add_file("a/a.py", "class A(Base):\n    pass\n");
@@ -43,4 +43,47 @@ fn a_kotlin_head_and_a_language_not_read_yet() {
     );
     assert_eq!(declared_supertypes(&kt, &ctx), ["Base", "Marker"]);
     assert!(declared_supertypes(&py, &ctx).is_empty());
+}
+
+// Fork 4fdda779 name-matcher.ts:23142-23145, 23160-23162, 23174-23188.
+fn js_supers(source: &str, name: &str, language: Language, line: u32) -> Vec<String> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/a.js", source);
+    let cls = node("cls", NodeKind::Class, name, name, "src/a.js", language, line);
+    declared_supertypes(&cls, &ctx)
+}
+
+macro_rules! js_super_test {
+    ($test:ident, $source:expr, $name:expr, $lang:expr, $line:expr, $expected:expr) => {
+        #[test]
+        fn $test() {
+            assert_eq!(js_supers($source, $name, $lang, $line), $expected);
+        }
+    };
+}
+
+js_super_test!(zut_js_supertypes_extends, "class A extends X {}", "A", Language::Javascript, 1, ["X"]);
+js_super_test!(zut_js_supertypes_qualified, "class A extends ns.X {}", "A", Language::Javascript, 1, ["X"]);
+js_super_test!(zut_js_supertypes_generics, "class EditorPane<M extends object = object> extends Composite<M> {}", "EditorPane", Language::Typescript, 1, ["Composite"]);
+js_super_test!(zut_js_supertypes_extends_and_implements, "class A extends B implements C {}", "A", Language::Typescript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_multiline, "class A\r\n  extends B\r\n{", "A", Language::Javascript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_decorator, "@decorate({x: 1})\nclass A extends B {}", "A", Language::Typescript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_second_minified_class, "class Fc extends Lr{} class Hp extends Zz{}", "Hp", Language::Javascript, 1, ["Zz"]);
+js_super_test!(zut_js_supertypes_tsx, "class A extends B {}", "A", Language::Tsx, 1, ["B"]);
+js_super_test!(zut_js_supertypes_jsx, "class A extends B {}", "A", Language::Jsx, 1, ["B"]);
+js_super_test!(zut_js_supertypes_interface, "interface A extends ns.B {}", "A", Language::Typescript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_arrow_in_generic, "class A<T extends (x: X) => Y> extends B<T> {}", "A", Language::Typescript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_arrow_then_second_constraint, "class A<T extends (x: X) => U, V extends W> extends B {}", "A", Language::Typescript, 1, ["B"]);
+js_super_test!(zut_js_supertypes_eighth_line, "class A\n\n\n\n\n\n\n extends B\n{}", "A", Language::Javascript, 1, ["B"]);
+
+#[test]
+fn zut_js_supertypes_implements_only() {
+    assert!(js_supers("class A implements B {}", "A", Language::Typescript, 1).is_empty());
+    assert_eq!(js_supers("class A extends B {}", "A", Language::Typescript, 1), ["B"]);
+}
+
+#[test]
+fn zut_js_supertypes_no_heritage() {
+    assert!(js_supers("class A {}", "A", Language::Javascript, 1).is_empty());
+    assert_eq!(js_supers("class A extends B {}", "A", Language::Javascript, 1), ["B"]);
 }

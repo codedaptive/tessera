@@ -1,7 +1,7 @@
 //! Common identity, span, metadata and containment for hook-created and default-dispatched symbols.
 
 use crate::tree_sitter::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::markup::{contains_edge, markup_node, now_ms};
+use crate::markup::{contains_edge, markup_node};
 use ::shared::{Language, NodeKind};
 use ::tree_sitter::Node;
 
@@ -33,7 +33,7 @@ impl ExtractorContext<'_> {
                 .unwrap_or_else(|| self.build_qualified_name(name)),
             self.file_path,
             self.extractor.language(),
-            now_ms(),
+            self.updated_at,
         );
         node.start_line = line;
         node.start_column = column;

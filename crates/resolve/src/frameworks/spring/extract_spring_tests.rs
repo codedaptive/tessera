@@ -1,6 +1,25 @@
 use super::extract_spring::extract_spring;
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
+// Fork frameworks.test.ts:1080-1094.
+#[test]
+fn zut_unresolved_class_or_method_paths_emit_no_route() {
+    for (base, mapping) in [("External.MISSING", "@GetMapping"), ("value = MISSING, produces = \"application/json\"", "@GetMapping(\"/ok\")"), ("\"/base\"", "@GetMapping(External.MISSING)"), ("\"/base\"", "@GetMapping(path = MISSING, produces = \"application/json\")"), ("\"/base\"", "@RequestMapping(value = MISSING, method = RequestMethod.GET)")] {
+        let src = format!("@RequestMapping({base})\npublic class UserController {{\n  // public static final String MISSING = \"/comment\";\n  {mapping}\n  public String handle() {{ return \"ok\"; }}\n}}");
+        let result = extract_spring("UserController.java", &src);
+        assert!(result.nodes.is_empty());
+        assert!(result.references.is_empty());
+    }
+}
+
+// Fork java.ts:214-230.
+#[test]
+fn zut_other_file_types_are_not_scanned_for_java_annotations() {
+    let result = extract_spring("Controller.scala", "@GetMapping(\"/x\") public String handler() {} ");
+    assert!(result.nodes.is_empty());
+    assert!(result.references.is_empty());
+}
+
 mod integration {
     use super::*;
 
@@ -49,17 +68,6 @@ mod integration {
             let src = format!("@RequestMapping(\"/base\")\npublic class UserController {{\n  @GetMapping({args})\n  public String handle() {{ return \"ok\"; }}\n}}");
             let result = extract_spring("UserController.java", &src);
             assert_eq!(result.nodes.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(), [name]);
-        }
-    }
-
-    // Fork frameworks.test.ts:1080-1094.
-    #[test]
-    fn zit_unresolved_class_or_method_paths_emit_no_route() {
-        for (base, mapping) in [("External.MISSING", "@GetMapping"), ("value = MISSING, produces = \"application/json\"", "@GetMapping(\"/ok\")"), ("\"/base\"", "@GetMapping(External.MISSING)"), ("\"/base\"", "@GetMapping(path = MISSING, produces = \"application/json\")"), ("\"/base\"", "@RequestMapping(value = MISSING, method = RequestMethod.GET)")] {
-            let src = format!("@RequestMapping({base})\npublic class UserController {{\n  // public static final String MISSING = \"/comment\";\n  {mapping}\n  public String handle() {{ return \"ok\"; }}\n}}");
-            let result = extract_spring("UserController.java", &src);
-            assert!(result.nodes.is_empty());
-            assert!(result.references.is_empty());
         }
     }
 
@@ -144,14 +152,6 @@ mod integration {
         assert_eq!(result.nodes.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["spring-value:CacheConfig.java:1:app.cache.enabled", "spring-cp:CacheConfig.java:2:app.cache"]);
         assert_eq!(result.nodes.iter().map(|n| n.signature.as_deref()).collect::<Vec<_>>(), [Some("@Value(\"app.cache.enabled\")"), Some("@ConfigurationProperties(\"app.cache\")")]);
         assert_eq!(result.references.iter().map(|r| (r.reference_name.as_str(), r.line, r.column)).collect::<Vec<_>>(), [("app.cache.enabled", 1, 0), ("app.cache:prefix", 2, 0)]);
-    }
-
-    // Fork java.ts:214-230.
-    #[test]
-    fn zit_other_file_types_are_not_scanned_for_java_annotations() {
-        let result = extract_spring("Controller.scala", "@GetMapping(\"/x\") public String handler() {} ");
-        assert!(result.nodes.is_empty());
-        assert!(result.references.is_empty());
     }
 
     // Fork java.ts:458,473: the width is the match's JavaScript length, UTF-16 units of the source as written; a

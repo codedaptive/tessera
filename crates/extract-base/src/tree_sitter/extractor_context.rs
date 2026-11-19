@@ -14,6 +14,8 @@ pub struct ExtractorContext<'a> {
     /// from it never borrows the context.
     pub layer: &'a PositionLayer,
     pub extractor: &'a dyn LanguageExtractor,
+    /// The extraction's `updated_at` stamp, supplied by the caller, for every node the walk creates.
+    pub updated_at: i64,
     pub result: ExtractionResult,
     pub node_stack: Vec<String>,
     pub ids: NodeIdAllocator,

@@ -8,13 +8,13 @@ use crate::IndexResult;
 use crate::ResolutionOutcome;
 
 /// The fork's orphan sweep (fork `4fdda779`, `src/index.ts`:1733-1777): when the store still holds pending
-/// references (`Store::counts`), `resolve_step` runs over every one of them: the ones `rebind_step` reopened and any
-/// an earlier run left pending. Its counts are added into the first pass's (`summed_resolution`: `counts` are the
-/// sweep's) and its time into `resolve_ms`; a sweep whose outcome is not `Ran` becomes the sync's outcome. A store
+/// references (`Store::counts`), `resolve_step` runs over every one of them: the ones `module_config_step` and
+/// `rebind_step` reopened and any an earlier run left pending. Its counts are added into the first pass's
+/// (`summed_resolution`: `counts` are the sweep's) and its time into `resolve_ms`; a sweep whose outcome is not `Ran` becomes the sync's outcome. A store
 /// error reading the counts, or during the sweep, makes the outcome `Failed`. With nothing pending it does nothing.
 ///
-/// Unlike the fork, it runs only after a first pass that `Ran` and a sync that was not cancelled: a sync that
-/// changed nothing, was cancelled or has resolution off does not resolve (`run_sync`'s `NOTHING_CHANGED`).
+/// Unlike the fork, it runs only after a first pass that `Ran` and a sync that was not cancelled: a sync that wrote,
+/// removed and reopened nothing, was cancelled or has resolution off does not resolve (`run_sync`'s `NOTHING_CHANGED`).
 pub(super) fn sweep_step(run: &SyncRun, result: &mut IndexResult, progress: &mut dyn FnMut(&IndexProgress)) {
     if result.cancelled || !matches!(result.resolution, ResolutionOutcome::Ran(_)) {
         return;

@@ -21,7 +21,7 @@ fn lifecycle(text: &str, name: &str, at: u32) -> bool {
 }
 
 #[test]
-fn a_lifecycle_method_of_a_component_class_is_reacts() {
+fn zut_a_lifecycle_method_of_a_component_class_is_reacts() {
     // name-matcher.ts:25582-25586 and :25605: `extends [React.](Pure)Component` in the class head.
     assert!(lifecycle("class App extends React.Component {\n  render() {}\n}\n", "render", 2));
     assert!(lifecycle("class App extends PureComponent {\n  componentDidMount() {}\n}\n", "componentDidMount", 2));
@@ -29,14 +29,14 @@ fn a_lifecycle_method_of_a_component_class_is_reacts() {
 }
 
 #[test]
-fn other_names_and_plain_classes_are_not() {
+fn zut_other_names_and_plain_classes_are_not() {
     assert!(!lifecycle("class App extends React.Component {\n  handleClick() {}\n}\n", "handleClick", 2));
     assert!(!lifecycle("class App extends Base {\n  render() {}\n}\n", "render", 2));
     assert!(!lifecycle("class App extends ComponentBase {\n  render() {}\n}\n", "render", 2));
 }
 
 #[test]
-fn the_head_ends_at_the_first_brace_and_four_lines() {
+fn zut_the_head_ends_at_the_first_brace_and_four_lines() {
     // name-matcher.ts:25604: from the class's first line, at most four lines, cut at `{`.
     assert!(!lifecycle("class App { x = 'extends Component' ;\n  render() {}\n}\n", "render", 2));
     assert!(lifecycle("class App\n\n\n  extends Component {\n  render() {}\n}\n", "render", 5));
@@ -44,7 +44,7 @@ fn the_head_ends_at_the_first_brace_and_four_lines() {
 }
 
 #[test]
-fn no_enclosing_owner_class_means_no() {
+fn zut_no_enclosing_owner_class_means_no() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("App.jsx", "class App extends React.Component {\n  render() {}\n}\n");
     let mut method = node("m", NodeKind::Method, "render", "Other::render", "App.jsx", Language::Jsx, 2);

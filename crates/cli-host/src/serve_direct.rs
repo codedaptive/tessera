@@ -34,7 +34,7 @@ pub fn serve_direct(
     output: impl Write,
 ) -> std::io::Result<()> {
     let idle = project_idle_timeout(env.project_idle.as_deref());
-    let state = state_dir(env.state_dir.as_deref(), env.home.as_deref()).ok();
+    let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()).ok();
     let engine = Arc::new(serve_engine(registry, idle, serve_builder(env), state.as_deref()));
     let closer = spawn_idle_closer(engine.projects.clone());
     let beat = engine.projects.clone();

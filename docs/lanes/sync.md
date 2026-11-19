@@ -38,9 +38,10 @@ included; the bracketed number leaves test files out. These are line counts, not
 - `crate::extract`: 54 [26]. `ScanConfig`, `load_scan_config`, `scan_directory`, `build_scope_ignore`
   (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:5`, `crates/repo-state/src/engine/whole_tree_candidates.rs:7`).
 - `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`crates/index/src/index/resolve_step.rs:8-10`,
-  `crates/index/src/engine/reattach_edges.rs:5`). A sync's first pass resolves only the changed files' pending
-  references (`crates/index/src/index/resolve_scoped_step.rs`), the rebind only reopens
-  (`crates/index/src/engine/rebind_step.rs`), and the sweep then resolves every reference still pending
+  `crates/index/src/engine/reattach_edges.rs:5`). A sync first reopens the languages whose module configs moved
+  (`crates/index/src/engine/module_config_step.rs`, over `resolve_base::module_config`), its first pass resolves
+  only the changed files' pending references (`crates/index/src/index/resolve_scoped_step.rs`), the rebind only
+  reopens (`crates/index/src/engine/rebind_step.rs`), and the sweep then resolves every reference still pending
   (`crates/index/src/engine/sweep_step.rs`). A run over every pending reference (`resolve_step`: a cold build's, and
   the sweep's) goes to `resolve::store_driver::resolve_store_references_parallel` when `IndexOptions.parallel_resolve`
   and `IndexOptions.resolve_workers` give a pool size (`crates/index/src/index/parallel_resolve_for.rs`), otherwise to
@@ -115,7 +116,9 @@ Test-only items are not listed.
   `INDEX_STATE_KEY`, `FRAMEWORKS_SINCE_INDEX_KEY`, `RESOLVER_FRAMEWORKS_AT_INDEX_KEY` and `FRAMEWORKS_AT_INDEX_KEY`
   (the fork's names; the last is also exported at the crate root). A full index sets `INDEX_STATE_KEY` to "indexing",
   then to how the build ended (`stamp_index_state`; a build that returns an error first leaves "indexing",
-  `index_repo`), and a successful one stamps the three framework keys (`stamp_indexed_frameworks`); a sync follows the
+  `index_repo`), and a successful one stamps the module-config snapshot under `MODULE_CONFIG_METADATA_KEY`
+  (`stamp_module_config_snapshot`, fork `src/index.ts`:1020-1025) and the three framework keys
+  (`stamp_indexed_frameworks`); a sync follows the
   frameworks (`follow_sync_frameworks`). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
   a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
   No caller yet: tool-status and cli-index wire it (S-134).
@@ -460,10 +463,16 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    `write_batch` (sync-resurrect-heal, ef132124); edges moved onto a replaced file's new nodes, or turned back into
    pending references when their target goes
    (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
-8. **Resolution runs in production.** A sync resolves in three steps, `resolve_scoped_step` over the changed files,
-   `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis pending and reruns it
-   after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled and resolution ran (the
-   fork gates on the flag alone, `src/index.ts:1825`); and a
+8. **Resolution runs in production.** A sync first compares the stored module-config snapshot with the
+   project's (`module_config_step`, fork `src/index.ts`:1324-1345): when a config moved it marks synthesis pending,
+   turns every resolution edge from the languages that config governs back into its pending reference, requeues
+   their parked references and stores the new snapshot, so a sync whose only change is a `tsconfig.json` still
+   resolves and does not return `NotRun` "nothing changed". With resolution off it does nothing (a Tessera choice:
+   the next resolving sync still sees the move). Only the root config chain is covered; nested configs are
+   resolve's open item (resolve-module-config-nested). It then resolves in three steps, `resolve_scoped_step` over
+   the changed files, `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis
+   pending and reruns it after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled
+   and resolution ran (the fork gates on the flag alone, `src/index.ts:1825`); and a
    cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
    build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:56`).
    `resolve_step`, in a cold build and in the sweep, runs resolve's parallel driver when `parallel_resolve_for` gives
@@ -474,7 +483,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
    failed write is ignored, and a sync never stamps. The same build sets `index_state` to "indexing" before it
    extracts and to how it ended after (`stamp_index_state`; a build that returns an error first leaves "indexing"),
-   and a successful one stamps the three framework keys (`stamp_indexed_frameworks`). A sync follows the frameworks
+   and a successful one stamps the module-config snapshot (`stamp_module_config_snapshot`, fork
+   `src/index.ts`:1020-1025; advisory, a failed write is dropped) and the three framework keys
+   (`stamp_indexed_frameworks`). A sync follows the frameworks
    (`follow_sync_frameworks`), and a successful full sync that finds the stored state still "indexing", the marker a
    killed full index leaves, sets it to "complete" (`close_index_state`, `run_sync.rs`; the fork closes it after any
    full reconcile, `src/index.ts`:1863-1868). The

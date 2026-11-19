@@ -12,6 +12,16 @@ use ::tree_sitter::Node;
 
 const TWO_FUNCTIONS: &str = "fn f() {}\n\nfn g() {\n}\n";
 
+#[test]
+fn zut_created_node_carries_context_updated_at() {
+    let updated_at = with_context("fn f() {}", &Config::default(), |ctx, root| {
+        ctx.updated_at = 1_700_000_000_123;
+        let index = ctx.create_node_with_target(NodeKind::Function, "f", root, NodeExtra::default(), true).unwrap();
+        ctx.result.nodes[index].updated_at
+    });
+    assert_eq!(updated_at, 1_700_000_000_123);
+}
+
 // an empty name is no symbol, so nothing is stored.
 #[test]
 fn an_empty_name_creates_no_node() {

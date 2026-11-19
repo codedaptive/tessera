@@ -33,7 +33,7 @@ mod integration {
     #[test]
     fn zit_relative_state_dir_is_rejected_before_registry_access() {
         let env = ServeEnv { state_dir: Some("rel".into()), ..ServeEnv::default() };
-        assert_eq!(run(&["list"], &env), (1, String::new(), "error: CODEGRAPH_STATE_DIR must be an absolute path (it is \"rel\"); set it to an absolute path, or unset it to use ~/.codegraph.\n".into()));
+        assert_eq!(run(&["list"], &env), (1, String::new(), "error: CODEGRAPH_STATE_DIR must be an absolute path (it is \"rel\"); set it to an absolute path, or unset it to use $XDG_STATE_HOME/tessera or ~/.local/state/tessera.\n".into()));
     }
 
     use ::shared::test_support::TempDir;

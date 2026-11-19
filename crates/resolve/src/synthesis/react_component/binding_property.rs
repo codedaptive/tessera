@@ -2,7 +2,7 @@
 //! frameworks/react.ts:1909-1913). That pattern uses a back-reference and look-aheads, so it is read by hand.
 
 use super::identifier_len::identifier_len;
-use crate::synthesis::js_code_binds_name::skip_js_space;
+use crate::frameworks::object_literal::skip_js_space;
 
 /// Whether `\s*(?:=(?![=>])[\s\S]*)?$` matches at `at`: only blanks are left, or a default follows them.
 fn ends_property(text: &str, at: usize) -> bool {

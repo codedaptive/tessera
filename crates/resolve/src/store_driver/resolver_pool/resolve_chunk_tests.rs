@@ -21,7 +21,7 @@ fn graph() -> ::resolve_base::context::MemoryContext {
 }
 
 #[test]
-fn a_chunk_ticks_every_64_and_gives_what_one_resolve_all_gives() {
+fn zut_a_chunk_ticks_every_64_and_gives_what_one_resolve_all_gives() {
     let ctx = graph();
     let refs: Vec<_> = (1..=130)
         .map(|line| reference(if line % 2 == 0 { "alpha" } else { "nowhere" }, line))
@@ -44,7 +44,7 @@ fn a_chunk_ticks_every_64_and_gives_what_one_resolve_all_gives() {
 }
 
 #[test]
-fn an_empty_chunk_never_ticks() {
+fn zut_an_empty_chunk_never_ticks() {
     let ctx = graph();
     let mut ticks = Vec::new();
     let out = resolve_chunk(&ReferenceResolver::new(&ctx), &[], &mut |n| ticks.push(n));

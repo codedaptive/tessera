@@ -1,5 +1,5 @@
-//! Reads the machine (cores, memory, the database file), so it has no unit test: the real reader is not a unit
-//! test's subject. The sizing it feeds is tested through `PoolMachine` values.
+//! Reads the machine (cores, memory, the database file). The `zit_` in `read_pool_machine_tests.rs` checks the
+//! database size (a missing file is 0) and that parallelism is at least 1; the memory figure is validation.
 
 use std::fs;
 use std::num::NonZero;
