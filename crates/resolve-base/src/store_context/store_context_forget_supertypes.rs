@@ -1,11 +1,16 @@
 //! `StoreContext::forget_supertypes`.
 
+use std::sync::atomic::Ordering;
+
 use super::StoreContext;
+use crate::context::next_supertype_generation;
 
 impl StoreContext<'_> {
     /// Drops the remembered `get_supertype_nodes` and `get_unresolved_supertype_names` answers of each node in
     /// `node_ids`: the store driver calls it with the sources of the `extends`/`implements` edges it wrote and the
     /// from-nodes of the `extends`/`implements` rows it deleted, so the next read of those nodes goes to the store.
+    /// Every call, with ids or none, also advances `supertype_generation`: the fork's `advanceSupertypeGeneration`
+    /// (index.ts:436-443), called where the store driver writes supertype edges.
     pub fn forget_supertypes<'n>(&self, node_ids: impl IntoIterator<Item = &'n str>) {
         if let Ok(mut memo) = self.memo.lock() {
             for id in node_ids {
@@ -13,5 +18,7 @@ impl StoreContext<'_> {
                 memo.supertype_names.remove(id);
             }
         }
+        self.supertype_generation
+            .store(next_supertype_generation(), Ordering::Relaxed);
     }
 }

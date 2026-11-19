@@ -1,10 +1,12 @@
 //! `StoreContext::with_memo_bounds`.
 
 use std::path::PathBuf;
+use std::sync::atomic::AtomicU64;
 use std::sync::Mutex;
 
 use super::context_memo::ContextMemo;
 use super::{MemoBounds, StoreContext};
+use crate::context::next_supertype_generation;
 use ::store::Store;
 
 impl<'a> StoreContext<'a> {
@@ -17,6 +19,7 @@ impl<'a> StoreContext<'a> {
             error: Default::default(),
             profile: Default::default(),
             memo: Mutex::new(ContextMemo::new(&bounds)),
+            supertype_generation: AtomicU64::new(next_supertype_generation()),
         }
     }
 }

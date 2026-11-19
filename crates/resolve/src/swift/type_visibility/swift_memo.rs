@@ -21,6 +21,9 @@ pub struct SwiftMemo {
     /// Per caller file: the module names it sees through imports and `@_exported` re-exports.
     pub(crate) seen: Memo<Arc<BTreeSet<String>>>,
     pub(crate) lines: Memo<Option<Arc<Vec<String>>>>,
+    /// Per `"{language} {type_name}"`: `supertype_names`' answer and the context's supertype generation it was
+    /// computed under (the fork's `supertypeMemo`, index.ts:419-421).
+    pub(crate) supertypes: Memo<(u64, Vec<String>)>,
     /// The project's `@_exported import`s, read once.
     pub(crate) re_exports: Mutex<Option<Arc<ReExports>>>,
 }

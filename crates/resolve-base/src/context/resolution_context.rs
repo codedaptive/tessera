@@ -38,6 +38,12 @@ pub trait ResolutionContext {
     /// The names of the node's `extends` and `implements` references that resolved to nothing, sorted (the fork's
     /// `getUnresolvedSupertypeNames`, which only lists the names Swift's walk can map; this lists all of them).
     fn get_unresolved_supertype_names(&self, node_id: &str) -> Vec<String>;
+    /// A number that changes whenever the answers of `get_supertype_nodes` or `get_unresolved_supertype_names` may
+    /// have changed (the fork's `supertypeGen`, index.ts:420): a resolver may reuse a supertype answer it computed
+    /// under the same number. 0, the default, is never a real context's value.
+    fn supertype_generation(&self) -> u64 {
+        0
+    }
     /// The project root as an absolute path on disk, for what lies outside the project-relative paths: a C/C++
     /// compilation database's absolute include directories, tsconfig `extends` and path-alias targets that leave the
     /// root, and the C# project-file listing. `None` (the default) for a context with no root on disk, such as
