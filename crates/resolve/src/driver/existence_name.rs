@@ -1,0 +1,17 @@
+//! `existence_name`: the name the resolver's pre-filter looks up for a reference.
+
+use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use std::borrow::Cow;
+
+/// The name the existence check looks up (fork index.ts:1867-1878). An ArkTS chained attribute carries one leading dot
+/// (`.titleStyle`) that routes it to the decorator-gated matcher, while the symbol is indexed under the bare name, so
+/// that one dot is removed (index.ts:1867-1872). Every other reference takes the Erlang step: an Erlang call-site arity
+/// is removed (`erlang_existence_name`), and any other name is unchanged.
+pub(super) fn existence_name(r: &UnresolvedRef) -> Cow<'_, str> {
+    match r.reference_name.strip_prefix('.') {
+        Some(bare) if r.language == Language::Arkts => Cow::Borrowed(bare),
+        _ => erlang_existence_name(r),
+    }
+}
