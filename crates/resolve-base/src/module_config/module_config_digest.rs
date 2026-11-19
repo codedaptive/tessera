@@ -1,7 +1,6 @@
 //! `module_config_digest`: a digest of what resolution reads from one tsconfig or jsconfig.
 
-use sha2::{Digest, Sha256};
-
+use super::sha256_prefix::sha256_prefix;
 use crate::jsonc::{strip_jsonc, OrderedJson};
 
 /// Writes `value` as `JSON.stringify` does: compact, object keys in file order, and a number in its shortest form, so
@@ -67,9 +66,5 @@ fn alias_config_fields(text: &str) -> String {
 /// `baseUrl` and `paths` (fork 4fdda779 src/resolution/index.ts:309-320), not its bytes, so a `strict` flag, a comment
 /// or whitespace moves nothing.
 pub fn module_config_digest(text: &str) -> String {
-    Sha256::digest(alias_config_fields(text).as_bytes())
-        .iter()
-        .take(8)
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    sha256_prefix(&alias_config_fields(text))
 }

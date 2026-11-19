@@ -39,6 +39,7 @@ mod is_collapsed_self_recursion;
 mod is_decisive_same_file_match;
 mod is_js_global_self;
 mod java_scope;
+mod match_arkui_attribute;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
 mod match_class_method;
@@ -111,6 +112,8 @@ mod find_best_match_tests;
 mod gate_language_match_tests;
 #[cfg(test)]
 mod is_decisive_same_file_match_tests;
+#[cfg(test)]
+mod match_arkui_attribute_tests;
 #[cfg(test)]
 mod match_by_exact_name_bare_call_tests;
 #[cfg(test)]

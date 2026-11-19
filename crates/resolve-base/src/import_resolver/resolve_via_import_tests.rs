@@ -32,7 +32,7 @@ fn imports(name: &str) -> crate::types::UnresolvedRef {
 }
 
 #[test]
-fn a_static_member_of_a_named_class_import_resolves_to_the_member() {
+fn zut_a_static_member_of_a_named_class_import_resolves_to_the_member() {
     let mut class = decl(NodeKind::Class, "Foo", "a.ts", 1, true);
     class.qualified_name = "Foo".into();
     let mut method = decl(NodeKind::Method, "make", "a.ts", 2, false);
@@ -52,7 +52,7 @@ fn a_static_member_of_a_named_class_import_resolves_to_the_member() {
 }
 
 #[test]
-fn a_member_of_a_namespace_import_is_an_export_of_the_module() {
+fn zut_a_member_of_a_namespace_import_is_an_export_of_the_module() {
     let ctx = project(
         &[
             ("util.ts", "export function helper() {}\n"),
@@ -67,7 +67,7 @@ fn a_member_of_a_namespace_import_is_an_export_of_the_module() {
 }
 
 #[test]
-fn a_named_import_binding_resolves_to_the_export_and_a_package_to_nothing() {
+fn zut_a_named_import_binding_resolves_to_the_export_and_a_package_to_nothing() {
     let ctx = project(
         &[
             ("a.ts", "export function f() {}\n"),
@@ -84,7 +84,7 @@ fn a_named_import_binding_resolves_to_the_export_and_a_package_to_nothing() {
 }
 
 #[test]
-fn a_python_file_without_an_import_resolves_nothing() {
+fn zut_a_python_file_without_an_import_resolves_nothing() {
     let ctx = project(&[("a.py", "")], vec![]);
     let r = uref(
         "c",
@@ -98,7 +98,7 @@ fn a_python_file_without_an_import_resolves_nothing() {
 }
 
 #[test]
-fn an_unreadable_file_resolves_nothing() {
+fn zut_an_unreadable_file_resolves_nothing() {
     let ctx = project(&[], vec![]);
     assert!(
         ImportStrategy::resolve_via_import(&JsImportResolver::new(), &calls("f"), &ctx).is_none()
@@ -106,7 +106,7 @@ fn an_unreadable_file_resolves_nothing() {
 }
 
 #[test]
-fn admits_a_path_import_a_name_the_file_imports_and_a_member_of_one() {
+fn zut_admits_a_path_import_a_name_the_file_imports_and_a_member_of_one() {
     let ctx = project(&[("use.ts", "import { f as local } from './a';\n")], vec![]);
     let resolver = JsImportResolver::new();
     assert!(resolver.admits(&imports("./gone"), &ctx));
