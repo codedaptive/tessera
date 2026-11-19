@@ -1,4 +1,5 @@
-//! Named-path sync keeps the store and sidecar untouched on cancellation, treats sidecar failure as a warning,
+//! Named-path sync leaves file rows, nodes and edges unchanged and tells the sidecar nothing on cancellation (the
+//! segment-vocabulary heal that `sync_paths` runs first is not covered), treats sidecar failure as a warning,
 //! and records failed paths alongside dirty paths while preserving the indexed commit during a partial sync.
 
 use std::path::Path;
