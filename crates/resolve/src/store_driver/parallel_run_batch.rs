@@ -11,9 +11,9 @@ impl ParallelRun<'_, '_> {
     /// Resolves `batch` (whose last row id is `last`) on the pool when it takes it (`resolve_pooled`; `begun` is the
     /// batch already begun there) and writes the outcome with `persist_resolved`, or else resolves and writes it here
     /// (`persist_sequential`). A pooled batch in the dependents phase whose edges `may_pipeline` allows has the next
-    /// batch read before it is written, and begun on the pool only when delivered with at least `fan_out_from`
-    /// references (`read_ahead`, parallel_run_read_ahead.rs:10-14, 23-26; index.ts:2976-2984), and returned for
-    /// `run_phase`.
+    /// batch read before it is written (index.ts:2976-2984), and begun on the pool only when delivered with at least
+    /// `fan_out_from` references (`read_ahead`, parallel_run_read_ahead.rs:10-14, 23-26; the fork's size gate,
+    /// index.ts:3006-3007), and returned for `run_phase`.
     ///
     /// After the writes, the node ids whose supertype answers they changed go to the writer's context (for a pooled
     /// batch; `persist_batch` does it for its own) and to every pool worker, every batch, and `progress` gets the
