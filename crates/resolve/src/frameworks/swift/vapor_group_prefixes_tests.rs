@@ -9,7 +9,7 @@ fn zut_regex_once_u1_group_boundaries_unicode_and_multiline() {
 }
 
 #[test]
-fn grouped_variables_then_group_closures_extend_their_existing_prefixes() {
+fn zut_grouped_variables_then_group_closures_extend_their_existing_prefixes() {
     let groups = vapor_group_prefixes("let api = routes.grouped(\"api\")\nlet users = api.grouped(\"users\")\nusers.group(\":id\") { user in user.get(use: show) }");
     assert_eq!(groups.get("api").map(String::as_str), Some("/api"));
     assert_eq!(groups.get("users").map(String::as_str), Some("/api/users"));
