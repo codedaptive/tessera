@@ -2,13 +2,13 @@ use super::FrameworkRegistry;
 
 // Fork src/resolution/frameworks/index.ts:50,59,61,68,76,79,82,86-90.
 #[test]
-fn zut_framework_registry_default_holds_the_eleven_resolvers_in_fork_order() {
+fn zut_framework_registry_default_holds_the_twelve_resolvers_in_fork_order() {
     assert_eq!(
         FrameworkRegistry::default()
             .all()
             .iter()
             .map(|framework| framework.name())
             .collect::<Vec<_>>(),
-        ["express", "svelte", "sveltekit-router", "astro", "spring", "go", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]
+        ["express", "svelte", "sveltekit-router", "vue-router", "astro", "spring", "go", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]
     );
 }
