@@ -54,5 +54,6 @@ fn zut_walk_to_go_module_stops_unread_at_known_folder() {
 fn zut_walk_to_go_module_known_start_reads_nothing() {
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("go.mod", "module example.com/root\n");
+    ctx.add_disk_file("x/go.mod", "module example.com/x\n");
     assert_eq!(walk_to_go_module(&ctx, "x", |_| true), (GoModWalkEnd::Known("x"), vec![]));
 }
