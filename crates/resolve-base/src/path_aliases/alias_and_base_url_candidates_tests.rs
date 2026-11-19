@@ -5,6 +5,7 @@ use super::{alias_and_base_url_candidates, AliasMap, AliasPattern};
 fn map(declares_base_url: bool) -> AliasMap {
     AliasMap {
         base_url: "src".into(),
+        project_root: None,
         declares_base_url,
         patterns: vec![AliasPattern {
             prefix: "@/".into(),
@@ -13,6 +14,43 @@ fn map(declares_base_url: bool) -> AliasMap {
             replacements: vec!["lib/*".into()],
         }],
     }
+}
+
+fn rooted_map(base_url: &str) -> AliasMap {
+    let mut aliases = map(true);
+    aliases.base_url = base_url.into();
+    aliases.project_root = Some("/tmp/repo".into());
+    aliases
+}
+
+#[test]
+fn zut_reentry_base_url_candidate_returns_inside_root() {
+    assert_eq!(
+        alias_and_base_url_candidates("packages/b/logger", &rooted_map("../repo")),
+        ["packages/b/logger"]
+    );
+}
+
+#[test]
+fn zut_reentry_base_url_candidate_refuses_real_outside_path() {
+    assert!(alias_and_base_url_candidates("packages/b/logger", &rooted_map("../shared")).is_empty());
+}
+
+#[test]
+fn zut_reentry_base_url_candidate_drops_project_root_itself() {
+    assert!(alias_and_base_url_candidates(".", &rooted_map("../repo")).is_empty());
+}
+
+#[test]
+fn zut_reentry_base_url_without_root_still_refuses_escaping_path() {
+    let mut aliases = map(true);
+    aliases.base_url = "../repo".into();
+    assert!(alias_and_base_url_candidates("packages/b/logger", &aliases).is_empty());
+}
+
+#[test]
+fn zut_reentry_base_url_preserves_in_root_candidate() {
+    assert_eq!(alias_and_base_url_candidates("packages/b/logger", &rooted_map("src")), ["src/packages/b/logger"]);
 }
 
 #[test]
