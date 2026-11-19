@@ -293,7 +293,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 
-License: not yet chosen. Until it is, no license is granted for Tessera's own code. The third-party code in this
+Tessera is licensed under the MIT License, the same license as upstream CodeGraph. The third-party code in this
 repository keeps its own licenses: the parsing kernel is MIT, Copyright (c) 2026 Colby Mchenry, and the vendored
 grammars under `kernel/grammars/` and `kernel-grammars/grammars/` carry their own `LICENSE` files.
 [`LICENSE`](LICENSE) lists each one.
