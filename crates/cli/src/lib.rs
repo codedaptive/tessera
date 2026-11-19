@@ -14,8 +14,6 @@ mod prompt_hook_in;
 #[cfg(test)]
 mod prompt_hook_in_tests;
 mod run_install;
-#[cfg(test)]
-mod run_install_tests;
 mod run_project;
 #[cfg(test)]
 mod run_project_tests;
@@ -30,6 +28,7 @@ mod stdin_route;
 mod stdin_route_tests;
 pub use run::run;
 pub use run_cwd_command::run_cwd_command;
+pub use run_install::run_install;
 mod write_program_help;
 #[cfg(test)]
 mod write_program_help_tests;

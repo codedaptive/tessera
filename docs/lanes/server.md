@@ -76,7 +76,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   `unknown`).
 - `cli_host::{install_command, uninstall_command, InstallEnv}`: `install` places `~/.local/bin/tessera`, the
   `tessera-botLink` and `ts` links, and wires the skills and the `codegraph` MCP entry into the detected claude, codex
-  and cursor; `uninstall` removes exactly what `install.json` in the state dir records. `cli::run` routes both words.
+  and cursor; `uninstall` removes exactly what `install.json` in the state dir records. `cli::run` routes both words
+  to `cli::run_install(command, args, out, err) -> i32`, which reads the process's environment, terminal and stdin.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
   and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
