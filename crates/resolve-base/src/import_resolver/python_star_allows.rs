@@ -4,8 +4,8 @@
 use crate::context::ResolutionContext;
 use crate::import_text::python_star_exports;
 
-/// Whether `from <file> import *` binds `name`: one of the names the module's literal `__all__` lists, or, when it
-/// lists none (or the file cannot be read), any name that does not start with `_`.
+/// Whether `from <file> import *` binds `name`: one of the names the module's literal `__all__` lists, or, when its
+/// `__all__` is absent, empty or not a literal list, or the file cannot be read, any name that does not start with `_`.
 pub(super) fn python_star_allows(file: &str, name: &str, ctx: &dyn ResolutionContext) -> bool {
     match ctx
         .read_file(file)

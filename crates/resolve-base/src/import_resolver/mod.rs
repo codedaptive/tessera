@@ -111,6 +111,8 @@ mod resolve_path_tests;
 #[cfg(test)]
 mod resolve_python_module_import_tests;
 #[cfg(test)]
+mod resolve_python_import_tests;
+#[cfg(test)]
 mod resolve_python_submodule_import_tests;
 #[cfg(test)]
 mod resolve_static_member_tests;

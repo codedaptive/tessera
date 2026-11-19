@@ -35,9 +35,11 @@ mod unquote_specifier;
 mod without_jsdoc_prefixes;
 pub use extract_import_mappings::extract_import_mappings;
 pub use extract_re_exports::extract_re_exports;
-pub use python_star_exports::python_star_exports;
+pub(crate) use python_star_exports::python_star_exports;
 #[cfg(test)]
 mod extract_import_mappings_tests;
+#[cfg(test)]
+mod extract_python_imports_tests;
 #[cfg(test)]
 mod extract_python_re_exports_tests;
 #[cfg(test)]
