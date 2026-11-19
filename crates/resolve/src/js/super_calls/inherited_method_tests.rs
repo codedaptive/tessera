@@ -1,4 +1,5 @@
 use super::inherited_method::inherited_method;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::{context::MemoryContext, test_support::node};
 use ::shared::{Language, Node, NodeKind};
 
@@ -30,7 +31,7 @@ fn chain(levels: u32, with_run: &[u32]) -> (MemoryContext, Node) {
 }
 
 fn found(ctx: &MemoryContext, cls: &Node, is_static: bool) -> Option<String> {
-    inherited_method(cls, "run", is_static, ctx).map(|m| m.id)
+    inherited_method(cls, "run", is_static, ctx, &JsImportResolver::new()).map(|m| m.id)
 }
 
 #[test]

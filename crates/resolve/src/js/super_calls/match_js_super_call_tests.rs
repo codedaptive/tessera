@@ -1,4 +1,5 @@
 use super::match_js_super_call::match_js_super_call;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}};
 use ::resolve_base::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, NodeKind};
@@ -37,7 +38,7 @@ fn answer(caller: &str, line: u32, written: &str, name: &str) -> Option<Option<(
     let ctx = shop();
     let mut r = uref(caller, name, EdgeKind::Calls.into(), "s.ts", Language::Typescript, line);
     r.column = SHOP.lines().nth(line as usize - 1).and_then(|l| l.find(written)).unwrap_or(0) as u32;
-    match_js_super_call(&r, &ctx).map(|found| found.map(|e| (e.target_node_id, e.confidence, e.resolved_by)))
+    match_js_super_call(&r, &ctx, &JsImportResolver::new()).map(|found| found.map(|e| (e.target_node_id, e.confidence, e.resolved_by)))
 }
 
 // Fork js-super-calls.ts:57-59: a class field's arrow uses the field's class's `super`.
@@ -111,7 +112,7 @@ fn aliased_answer(caller: &str, line: u32, name: &str) -> Option<Option<(String,
     let ctx = aliased();
     let mut r = uref(caller, name, EdgeKind::Calls.into(), "src/alias.ts", Language::Typescript, line);
     r.column = ALIAS.lines().nth(line as usize - 1).and_then(|l| l.find("super.")).unwrap_or(0) as u32;
-    match_js_super_call(&r, &ctx).map(|found| found.map(|e| (e.target_node_id, e.confidence)))
+    match_js_super_call(&r, &ctx, &JsImportResolver::new()).map(|found| found.map(|e| (e.target_node_id, e.confidence)))
 }
 
 // Fork answer on its fixture (index.ts:1160-1170 links `extends S` through `Store2 as S`): Store2::save at 0.9.

@@ -40,7 +40,7 @@ impl ReferenceResolver<'_> {
         // A TS/JS `super.name(…)` call in a class member links the method the class's ancestry declares, or nothing
         // (fork `matchJsSuperCall`, called at index.ts:1746-1747, before the built-in drop): `super.toString()` with
         // no project ancestor declaring it stays unresolved either way.
-        if let Some(answer) = match_js_super_call(r, self.ctx) {
+        if let Some(answer) = match_js_super_call(r, self.ctx, &self.type_imports) {
             return answer;
         }
         // A JS-family runtime global, library call or React hook is no project symbol, whatever its kind: the
