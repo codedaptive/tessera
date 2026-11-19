@@ -6,8 +6,8 @@ use crate::paths::join_path;
 
 /// The candidate project-relative paths for `import_path`, in tsconfig priority order, from the most specific pattern
 /// it matches; `[]` when none matches. A rewrite that escapes the project is re-rooted against the project root
-/// first, and skipped only if it still leaves the project. The caller still tries each candidate with the language's
-/// extensions.
+/// first, and skipped only if it still leaves the project; one that lands on the root itself is kept as `""`, as the
+/// fork keeps it (path-aliases.ts:395-396). The caller still tries each candidate with the language's extensions.
 pub fn apply_aliases(import_path: &str, aliases: &AliasMap) -> Vec<String> {
     for pat in &aliases.patterns {
         if !import_path.starts_with(&pat.prefix)

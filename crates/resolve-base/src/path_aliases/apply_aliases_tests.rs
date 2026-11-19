@@ -55,6 +55,14 @@ fn zut_reentry_paths_preserves_in_root_target() {
     assert_eq!(apply_aliases("@pkg/logger", &aliases), ["src/packages/b/logger"]);
 }
 
+/// The fork keeps a `paths` target that lands on the root itself as `""` (path-aliases.ts:395-396) and its resolver
+/// probes it like any candidate (import-resolver.ts:1465-1468); only the baseUrl candidate drops it (:417).
+#[test]
+fn zut_reentry_paths_target_on_the_root_itself_is_kept_empty() {
+    let aliases = rooted_map("../shared", &[("@root", "", false, &["../repo"])]);
+    assert_eq!(apply_aliases("@root", &aliases), [""]);
+}
+
 #[test]
 fn does_not_match_a_specifier_that_leaves_nothing_for_the_wildcard() {
     let aliases = map("src", &[("@x/", "/index", true, &["widgets/*/index"])]);
