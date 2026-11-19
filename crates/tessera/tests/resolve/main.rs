@@ -44,6 +44,7 @@ mod base_url_apps;
 mod catch_all;
 mod cfml_indexed;
 mod commonjs;
+mod config_supertypes_rits;
 mod cross_file_visibility;
 mod csharp_project_usings;
 mod dart_chain_link_fo9d;
