@@ -5,6 +5,7 @@
 mod changed_module_configs;
 mod config_file_digest;
 mod go_mod_module_path;
+mod go_mod_walk_end;
 mod module_config_digest;
 mod module_config_entries;
 mod module_config_languages;
@@ -14,9 +15,11 @@ mod parse_module_config_snapshot;
 mod recording_context;
 mod resolved_module_config_snapshot;
 mod sha256_prefix;
+mod walk_to_go_module;
 pub use changed_module_configs::changed_module_configs;
-pub use config_file_digest::config_file_digest;
-pub use go_mod_module_path::go_mod_module_path;
+use config_file_digest::config_file_digest;
+use go_mod_module_path::go_mod_module_path;
+pub use go_mod_walk_end::GoModWalkEnd;
 pub use module_config_digest::module_config_digest;
 pub use module_config_entries::ModuleConfigEntries;
 pub use module_config_languages::module_config_languages;
@@ -24,6 +27,7 @@ pub use module_config_metadata_key::MODULE_CONFIG_METADATA_KEY;
 pub use module_config_snapshot::module_config_snapshot;
 pub use parse_module_config_snapshot::parse_module_config_snapshot;
 pub use resolved_module_config_snapshot::resolved_module_config_snapshot;
+pub use walk_to_go_module::walk_to_go_module;
 #[cfg(test)]
 mod changed_module_configs_tests;
 #[cfg(test)]
@@ -48,3 +52,5 @@ mod recording_context_tests;
 mod resolved_module_config_snapshot_tests;
 #[cfg(test)]
 mod sha256_prefix_tests;
+#[cfg(test)]
+mod walk_to_go_module_tests;

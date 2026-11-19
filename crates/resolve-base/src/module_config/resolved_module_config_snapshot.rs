@@ -3,11 +3,12 @@
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashSet};
 
-use super::config_file_digest::config_file_digest;
-use super::go_mod_module_path::go_mod_module_path;
+use super::config_file_digest;
+use super::go_mod_walk_end::GoModWalkEnd;
 use super::module_config_snapshot::module_config_snapshot;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
 use super::recording_context::RecordingContext;
+use super::walk_to_go_module::walk_to_go_module;
 use crate::context::ResolutionContext;
 use crate::path_aliases::load_project_aliases;
 use crate::paths::{dir_of, join_path};
@@ -18,9 +19,9 @@ use crate::paths::{dir_of, join_path};
 /// (src/resolution/index.ts:1216-1239), a nested tsconfig or jsconfig and its `extends` chain, plus the root `go.mod`
 /// (src/resolution/index.ts:256) and each `go.mod` the Go module walk finds (`go_mod_keys`). Each new key's entry is
 /// `config_file_digest` of the file's path and text, or `absent` when `ctx` cannot read it.
-/// `module_config_snapshot` is the pre-resolution check and leaves the nested configs and the `go.mod` files out, so
-/// one that resolution has not read yet does not count as changed; the fork adds them to the stored snapshot only after
-/// resolution, as this does.
+/// `module_config_snapshot` is the pre-resolution check and leaves out the nested configs and the `go.mod` files that
+/// `previous` does not already name, so one that resolution has not read yet does not count as changed; the fork adds
+/// them to the stored snapshot only after resolution, as this does.
 pub fn resolved_module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let mut entries = parse_module_config_snapshot(Some(&module_config_snapshot(ctx, previous)));
     for rel in nested_tsconfig_reads(ctx).into_iter().chain(go_mod_keys(ctx)) {
@@ -64,26 +65,19 @@ fn nested_tsconfig_reads(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
 
 /// The root `go.mod`, present or not, and every `go.mod` the fork's Go module walk keys (src/resolution/index.ts:791-805,
 /// `nearestGoModule`, over the folders of :814-828, `getGoModules`): from the root and from the folder of each indexed
-/// `.go` file, up toward the root, the first `go.mod` with a `module` directive, which stops the walk; the root stops
-/// it too, as does a folder already walked (the fork's per-folder memo). A module under `testdata/` or a `_`- or
-/// `.`-prefixed folder is keyed as well: the fork filters those only after keying them.
+/// `.go` file, up toward the root (`walk_to_go_module`), the first `go.mod` with a `module` directive, which stops the
+/// walk; the root stops it too, as does a folder already walked (the fork's per-folder memo). A module under
+/// `testdata/` or a `_`- or `.`-prefixed folder is keyed as well: the fork filters those only after keying them.
 fn go_mod_keys(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
     let files = ctx.get_all_files();
     let starts = std::iter::once("").chain(files.iter().filter(|f| f.ends_with(".go")).map(|f| dir_of(f)));
     let mut keys = BTreeSet::from(["go.mod".to_string()]);
     let mut visited = HashSet::new();
     for start in starts {
-        let mut dir = start;
-        while visited.insert(dir) {
-            let go_mod = join_path(dir, "go.mod");
-            if ctx.read_file(&go_mod).and_then(|text| go_mod_module_path(&text)).is_some() {
-                keys.insert(go_mod);
-                break;
-            }
-            if dir.is_empty() {
-                break;
-            }
-            dir = dir_of(dir);
+        let (end, walked) = walk_to_go_module(ctx, start, |dir| visited.contains(dir));
+        visited.extend(walked);
+        if let GoModWalkEnd::Found { dir, .. } = end {
+            keys.insert(join_path(dir, "go.mod"));
         }
     }
     keys

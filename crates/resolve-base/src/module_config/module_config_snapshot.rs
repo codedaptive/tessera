@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 
-use super::config_file_digest::config_file_digest;
+use super::config_file_digest;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
 use super::recording_context::RecordingContext;
 use crate::context::ResolutionContext;

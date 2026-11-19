@@ -10,7 +10,7 @@ static MODULE: LazyLock<Result<Regex, regex::Error>> =
 
 /// The path of the `module` directive in `go.mod` text, without surrounding quotes; `None` when there is no directive
 /// or its path is empty (fork `src/resolution/go-module.ts:32-49`, `loadGoModule`). `// module x` is not a directive.
-pub fn go_mod_module_path(text: &str) -> Option<String> {
+pub(super) fn go_mod_module_path(text: &str) -> Option<String> {
     let stripped = text
         .split('\n')
         .map(|line| line.split_once("//").map_or(line, |(code, _)| code))
