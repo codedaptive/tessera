@@ -15,6 +15,7 @@ mod indexed_spelling;
 mod indexed_target;
 mod is_esm_language;
 mod is_external_import;
+mod is_python_external_head;
 mod is_within_dir;
 mod own_config_candidates;
 mod python_module_at;
@@ -31,6 +32,7 @@ mod try_with_extensions;
 pub use build_python_module_index::build_python_module_index;
 pub use is_esm_language::is_esm_language;
 pub use is_external_import::is_external_import;
+pub use is_python_external_head::is_python_external_head;
 pub use python_module_index::PythonModuleIndex;
 pub use resolve_import_path::resolve_import_path;
 pub use resolve_python_module::resolve_python_module;
@@ -52,6 +54,8 @@ mod indexed_spelling_tests;
 mod indexed_target_tests;
 #[cfg(test)]
 mod is_external_import_tests;
+#[cfg(test)]
+mod is_python_external_head_tests;
 #[cfg(test)]
 mod is_within_dir_tests;
 #[cfg(test)]
