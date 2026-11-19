@@ -74,19 +74,15 @@ fn rit_a_file_level_language_is_recorded_without_nodes_or_errors() {
 
 #[test]
 fn rit_a_language_no_extractor_serves_is_recorded_with_a_warning() {
-    let root = temp_dir("extract-one-arkts");
-    write(
-        &root,
-        "Index.ets",
-        b"@Entry\n@Component\nstruct Index {\n  build() {\n    Text('hello')\n  }\n}\n",
-    );
-    let bundle = one(&root, "Index.ets");
+    let root = temp_dir("extract-one-unknown");
+    write(&root, "notes.txt", b"Notes\n");
+    let bundle = one(&root, "notes.txt");
     assert_eq!(bundle.outcome, FileOutcome::Unsupported);
     assert!(bundle.nodes.is_empty());
     assert_eq!(bundle.errors.len(), 1);
     assert_eq!(bundle.errors[0].severity, Severity::Warning);
     let record = bundle.record.unwrap();
-    assert_eq!((record.language, record.node_count), (Language::Arkts, 0));
+    assert_eq!((record.language, record.node_count), (Language::Unknown, 0));
     assert_eq!(record.errors.unwrap()[0].code.as_deref(), Some("no_extractor"));
 }
 
