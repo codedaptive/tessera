@@ -27,8 +27,8 @@ pub struct SwiftMemo {
     pub(crate) seen: Memo<Arc<BTreeSet<String>>>,
     pub(crate) lines: Memo<Option<Arc<Vec<String>>>>,
     /// Per `"{language} {type_name}"`: `supertype_names`' answer and the context's supertype generation it was
-    /// computed under (the fork's `supertypeMemo`, index.ts:419-421). The generation is the one context's this memo
-    /// serves; reused for another context, the memo must be cleared first.
+    /// computed under (the fork's `supertypeMemo`, index.ts:419-421). The memo serves one context: its generation is
+    /// that context's, so a memo reused for another context must be cleared first.
     pub(crate) supertypes: Memo<(u64, Vec<String>)>,
     /// The project's `@_exported import`s, read once.
     pub(crate) re_exports: Mutex<Option<Arc<ReExports>>>,
