@@ -134,7 +134,7 @@ fn zut_correct_local_vue_path_object_resolves() {
     assert_eq!(local_object_destination().map(|r| r.target_node_id), Some("route:src/router/index.ts:7:/login:vue".into()));
 }
 
-// Extracting a node reads the clock for updated_at.
+// Each `extract` reads the clock once and stamps every node with that value as `updated_at`.
 #[cfg(test)]
 mod integration {
     use super::*;
