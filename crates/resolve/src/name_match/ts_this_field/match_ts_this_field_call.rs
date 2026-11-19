@@ -41,9 +41,10 @@ fn field_type(
 /// at 0.85 as an instance method. The type is the one the field's nearest declaration names (`field_type`): it must
 /// be a plain name starting with an uppercase letter (fork `tsFieldCall` :31014-31015) and a class or interface the
 /// declaring class's file declares (:31028-31030,31041, `tsKnownTypeCall` :30699-30718 through `tsTypeDeclaredIn`
-/// :30513),
-/// and the method that type's own or its nearest supertype's (`ts_method_up_chain`); bases and supertypes are found
-/// through `imports`, the run's import resolver. Every other path is None, never a fallback: an empty or dotted
+/// :30513), and the method that type's own or its nearest supertype's (`ts_method_up_chain`); bases and supertypes
+/// are found through `imports`, the run's import resolver. A field type the declaring file imports is not followed
+/// (fork `tsImportedTypeFile`, `name-matcher.ts:31031`, the file it picks used at :31041): the type must be declared
+/// in the declaring class's own file. Every other path is None, never a fallback: an empty or dotted
 /// field, a private `#f` or element `f[]` field (the shapes fork `name-matcher.ts:24448-24459` sends here, which this
 /// port does not read), a caller outside a class, an owner declared only in another file, a field this port cannot
 /// read, a qualified or lowercase type, a type its declaring file does not declare, or a method no type up the chain

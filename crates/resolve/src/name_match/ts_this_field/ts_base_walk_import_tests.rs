@@ -33,8 +33,8 @@ mod integration {
         ctx
     }
 
-    // New five-argument API: intentionally compile-red until the matcher accepts the import resolver.
-    // Fork :30919-30938 resolves the base import; :31019-31021 uses the base's file for Ledger.
+    // The base is resolved through its file's import; Ledger is declared beside RemoteBase.
+    // Fork :30919-30938 resolves the base import; :31028-31030 looks Ledger up from the base's file.
     #[test] fn zit_base_walk_imported_base() {
         let ctx = fixture();
         let r = uref("RemoteChild::book", "this.ledger.record", EdgeKind::Calls.into(), "src/sub_remote.ts", Language::Typescript, 6);

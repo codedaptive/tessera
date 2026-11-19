@@ -95,7 +95,7 @@ mod integration {
         );
     }
 
-    // Fork :30892-30910, :31019-31021, :31041.
+    // Fork :30892-30910, :31028-31030, :31041.
     #[test] fn zit_base_walk_typed_inherited_field() {
         is_target(answer(&same_file(), "src/same_file.ts", "Child::notify", 18, "mailer", "send"), "Mailer::send");
     }
@@ -103,7 +103,7 @@ mod integration {
     #[test] fn zit_base_walk_constructor_field() {
         is_target(answer(&same_file(), "src/same_file.ts", "Child::deliver", 21, "shipper", "ship"), "Shipper::ship");
     }
-    // Fork :30600-30627, extends is searched before implements.
+    // Fork :30892-30910 finds the field on the base; :30600-30627 finds the method on the type's base.
     #[test] fn zit_base_walk_inherited_field_and_type_method() {
         is_target(answer(&same_file(), "src/same_file.ts", "Mechanic::fix", 43, "engine", "start"), "EngineBase::start");
     }
@@ -131,12 +131,18 @@ mod integration {
     #[test] fn zit_base_walk_nearest_field_shadows_base() {
         is_target(answer(&more(), "src/more.ts", "Clerk::work", 34, "gadget", "tune"), "Phone::tune");
     }
-    // The fork finds WidgetBase::press through resolveMethodOnType fallback :31068, which this port lacks.
-    #[test] fn zit_base_walk_property_stops_method_branch() {
-        assert!(answer(&more(), "src/more.ts", "Screen::tap", 56, "button", "press").is_none());
+    // Fork :31068: past Button's `press` property, resolveMethodOnType answers WidgetBase::press.
+    #[test]
+    #[ignore = "the fork reaches WidgetBase::press only through resolveMethodOnType (name-matcher.ts:31068), which this port lacks"]
+    fn zit_base_walk_property_on_type_falls_back_to_base_method() {
+        is_target(answer(&more(), "src/more.ts", "Screen::tap", 56, "button", "press"), "WidgetBase::press");
     }
-    // Port-only decline; no fork run. An unhandled declaration must not expose the base field.
-    #[test] fn zit_base_walk_unhandled_field_stops_search() {
+    // The fork, run on this text (ts-this-field-bases/src/unhandled.ts), answers Child::run -> Tool::use: tsFieldRead
+    // :30378-30382 reads Child's unvouched `this._register(...)` wrapper as null, and tsFieldDeclaration and
+    // tsFieldThroughBases read on to Base's `x: Tool`.
+    #[test]
+    #[ignore = "the fork's tsFieldRead (:30378-30382) reads an unvouched wrapper as null (tsWrapperReturnsArgument via tsClassMethods :30474-30475) and reads on to the base; this port reads it as Unhandled and stops, and matching needs the wrapper vouch (:30460-30477, :30495, :30729) and a continue-on-null read"]
+    fn zit_base_walk_unvouched_wrapper_reads_on_to_base() {
         let mut ctx = MemoryContext::default();
         let file = "src/unhandled.ts";
         ctx.add_file(file, "class Tool {\n use() {}\n}\nclass Base {\n x: Tool;\n}\nclass Child extends Base {\n x = this._register(new Tool());\n run() { this.x.use(); }\n}\n");
@@ -145,7 +151,7 @@ mod integration {
         }
         add(&mut ctx, file, NodeKind::Method, "use", "Tool::use", 2, 2);
         add(&mut ctx, file, NodeKind::Method, "run", "Child::run", 9, 9);
-        assert!(answer(&ctx, file, "Child::run", 9, "x", "use").is_none());
+        is_target(answer(&ctx, file, "Child::run", 9, "x", "use"), "Tool::use");
     }
 }
 

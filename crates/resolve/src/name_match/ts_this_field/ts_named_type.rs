@@ -16,9 +16,10 @@ fn is_member_owner(n: &Node) -> bool {
 /// (`ts_imported_node`) if it is a class or interface, else the first class or interface its file declares under the
 /// node's name (a constant of the same name, as vscode's `ILogService` decorator, stands beside the interface); None
 /// when the import resolves to nothing. The fork's branch for an import from outside the project (:30570-30572,
-/// `tsOutsideTypeDeclaration`) is not ported, so such an import is None too. Without an import, a plain name is the
-/// first class or interface of that name in `from`'s file other than `from`; a dotted one is None. The fork's memo
-/// per context is not ported.
+/// `tsOutsideTypeDeclaration`) is not reached here: the crate's port of it
+/// (`method_call/ts_outside_type_declaration.rs`) is private to `method_call`, so an import that resolves to nothing
+/// is None. Without an import, a plain name is the first class or interface of that name in `from`'s file other than
+/// `from`; a dotted one is None. The fork's memo per context is not ported.
 pub(super) fn ts_named_type(
     written: &str,
     from: &Node,

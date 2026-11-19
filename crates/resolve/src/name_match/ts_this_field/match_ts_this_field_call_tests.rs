@@ -89,7 +89,8 @@ mod integration {
     #[test] fn zit_dotted_type_is_declined() {
         assert!(answer(&setup("next: ns.Service;", FILE)).is_none());
     }
-    // Fork :31019-31021 looks for the type in the field-declaring class's file; this port declines an elsewhere-only type.
+    // Fork :31016-31018: the declaring file names the type by an import or a declaration; :31028-31030 looks from the
+    // field-declaring class's file. This port declines a type declared only in another file.
     #[test] fn zit_type_only_in_another_file_is_declined() {
         assert!(answer(&setup("next: Other;", "src/other.ts")).is_none());
     }

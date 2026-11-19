@@ -31,11 +31,19 @@ mod ts_base_walk_tests;
 #[cfg(test)]
 mod ts_base_walk_import_tests;
 #[cfg(test)]
+mod ts_base_walk_depth_tests;
+#[cfg(test)]
 mod ts_class_lines_tests;
 #[cfg(test)]
 mod ts_field_declaration_tests;
 #[cfg(test)]
 mod ts_field_on_line_tests;
+#[cfg(test)]
+mod ts_field_through_bases_tests;
+#[cfg(test)]
+mod ts_head_supertypes_tests;
+#[cfg(test)]
+mod ts_imported_node_tests;
 #[cfg(test)]
 mod ts_method_up_chain_tests;
 #[cfg(test)]
