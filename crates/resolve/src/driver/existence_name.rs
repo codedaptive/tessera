@@ -5,13 +5,17 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use std::borrow::Cow;
 
-/// The name the existence check looks up (fork index.ts:1866-1878). An ArkTS chained attribute carries one leading dot
+/// The name the existence check looks up (fork index.ts:1866-1883). An ArkTS chained attribute carries one leading dot
 /// (`.titleStyle`) that routes it to the decorator-gated matcher, while the symbol is indexed under the bare name, so
-/// that one dot is removed (index.ts:1866-1875). Every other reference takes the Erlang step: an Erlang call-site arity
-/// is removed (`erlang_existence_name`), and any other name is unchanged.
+/// that one dot is removed (index.ts:1866-1875). A C or C++ name written from the global scope (`::memset`,
+/// `::ns::f`) exists when the name under the `::` does, so that one `::` is removed (index.ts:1879-1883). Every other
+/// reference takes the Erlang step: an Erlang call-site arity is removed (`erlang_existence_name`), and any other name
+/// is unchanged.
 pub(super) fn existence_name(r: &UnresolvedRef) -> Cow<'_, str> {
-    match r.reference_name.strip_prefix('.') {
-        Some(bare) if r.language == Language::Arkts => Cow::Borrowed(bare),
-        _ => erlang_existence_name(r),
-    }
+    let bare = match r.language {
+        Language::Arkts => r.reference_name.strip_prefix('.'),
+        Language::Cpp | Language::C => r.reference_name.strip_prefix("::"),
+        _ => None,
+    };
+    bare.map_or_else(|| erlang_existence_name(r), Cow::Borrowed)
 }

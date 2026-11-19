@@ -32,3 +32,29 @@ fn zut_typescript_leading_dot_is_unchanged() {
 fn zut_erlang_arity_is_removed() {
     assert_eq!(lookup("f/2", Language::Erlang), "f");
 }
+
+// Fork resolution/index.ts:1879-1883 defines the global-scope lookup spelling.
+#[test]
+fn zut_global_scope_cpp_memset_loses_prefix() {
+    assert_eq!(lookup("::memset", Language::Cpp), "memset");
+}
+
+#[test]
+fn zut_global_scope_cpp_namespace_loses_prefix() {
+    assert_eq!(lookup("::ns::foo", Language::Cpp), "ns::foo");
+}
+
+#[test]
+fn zut_global_scope_c_loses_prefix() {
+    assert_eq!(lookup("::foo", Language::C), "foo");
+}
+
+#[test]
+fn zut_global_scope_cpp_relative_name_is_unchanged() {
+    assert_eq!(lookup("ns::foo", Language::Cpp), "ns::foo");
+}
+
+#[test]
+fn zut_global_scope_rust_name_is_unchanged() {
+    assert_eq!(lookup("::std::mem", Language::Rust), "::std::mem");
+}
