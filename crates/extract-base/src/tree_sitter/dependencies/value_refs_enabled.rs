@@ -1,8 +1,8 @@
-//! Same-file value references use the pinned language gate and opt-out switch.
+//! Same-file value references use the pinned language gate and the caller-supplied `CODEGRAPH_VALUE_REFS` switch.
 
 use ::shared::Language;
 
-pub(crate) fn value_refs_enabled(language: Language) -> bool {
+pub(crate) fn value_refs_enabled(language: Language, value_refs: bool) -> bool {
     use ::shared::language::Language::*;
     matches!(
         language,
@@ -24,5 +24,5 @@ pub(crate) fn value_refs_enabled(language: Language) -> bool {
             | Swift
             | Dart
             | Pascal
-    ) && std::env::var_os("CODEGRAPH_VALUE_REFS").is_none_or(|value| value != "0")
+    ) && value_refs
 }

@@ -1,4 +1,4 @@
-//! `erlang_existence_name`: the name the resolver's pre-filter looks up for a reference.
+//! `erlang_existence_name`: the Erlang step of the pre-filter's lookup name (`existence_name` in the driver).
 
 use super::is_erlang_arity::is_erlang_arity;
 use ::resolve_base::types::UnresolvedRef;

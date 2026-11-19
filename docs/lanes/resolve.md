@@ -107,7 +107,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
-| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries` |
+| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
@@ -270,7 +270,10 @@ to both products, it brings its guards.
 
 - `types/` plain data and the small predicates that sort kinds (language families, supertype targets).
 - `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
-- `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
+- `name_match/` fork `name-matcher.ts` core: first the ArkUI attribute (`match_arkui_attribute`, fork :32220-32221,
+  :32633-32663): an ArkTS reference named `.x` binds only to the one ArkTS `function` `x` decorated `@Extend`, `@Styles`,
+  `@AnimatableExtend` or `@Builder`, at 0.85 exact-match, and with none or several it has no edge and falls through to
+  nothing; then qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
   `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
   ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
@@ -393,7 +396,8 @@ to both products, it brings its guards.
 - `js/` the JS family's driver helpers: `builtins/` (`is_js_built_in_dropped_call`, `JS_BUILT_INS`, `is_react_hook`;
   fork js-builtins.ts:2-8, index.ts:138-141) and `is_import_binding`.
 - `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
-  pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
+  pre-filter (`has_any_possible_match`, which looks up `existence_name`: an ArkTS `.x` without its dot, fork
+  index.ts:1866-1875, an Erlang reference without its arity), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
   statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
@@ -411,7 +415,7 @@ to both products, it brings its guards.
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
 - `driver/go/` what the Go target-kind gate reads (fork 4fdda779): the package model (`GoPackages`: the `go.mod`
-  modules, each file's imports and dot imports, an import's project directory, `bare_type_dir` for a type written
+  modules, found by `nearest_module` through `module_config::walk_to_go_module`, each file's imports and dot imports, an import's project directory, `bare_type_dir` for a type written
   bare), the package a reference is written through (`go_ref_qualification`, `GoQualification`), the two answer
   movers (`go_type_position_target`, `go_dot_imported_supertype`) and `is_go_type_kind` (struct, interface, type
   alias; `promote_edge_kind` reads it too). `scope/` is the local scope index (`GoScopes`): a function's parameters
@@ -438,13 +442,18 @@ to both products, it brings its guards.
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
 - `module_config/` (fork 4fdda779 src/resolution/index.ts:255-358, :3368-3379): the module-config snapshot sync stores
   under `MODULE_CONFIG_METADATA_KEY` ("module_config_snapshot"). `module_config_snapshot` keys the root `tsconfig.json`,
-  `jsconfig.json` and `tsconfig.base.json`, every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside
-  the root too), and the previous snapshot's keys; it is the pre-resolution check and leaves nested configs out.
+  `jsconfig.json`, `tsconfig.base.json` and `go.mod` (fork index.ts:256; the fork's Cargo and compile-commands names
+  are not keyed), every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside the root too), and the
+  previous snapshot's keys; it is the pre-resolution check and leaves out the nested configs and nested `go.mod`
+  files the previous snapshot does not name.
   `resolved_module_config_snapshot` is the post-resolution stamp (fork src/index.ts:1028-1033, called at :1875): the
   same keys plus every nested `tsconfig.json`/`jsconfig.json` and its `extends` chain the nearest-config walk reads for
-  the indexed files' folders (src/resolution/index.ts:1216-1239), so a nested config joins only after resolution has
-  read it. Each value is `module_config_digest` (16 hex of SHA-256 over the JS
-  JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields path-aliases.ts:252-257) or "absent".
+  the indexed files' folders (src/resolution/index.ts:1216-1239), and each nested `go.mod` the Go module walk
+  (`walk_to_go_module`) finds from the root and from each indexed `.go` file's folder (fork index.ts:791-828), so a
+  nested config joins only after resolution has read it. A `go.mod` value is 16 hex of SHA-256 over its module path
+  (`""` with no `module` line), so a `go` version or `require` edit moves nothing; any other file's is
+  `module_config_digest` (16 hex of SHA-256 over the JS JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields
+  path-aliases.ts:252-257); either is "absent" when the file cannot be read.
   `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot);
   `module_config_languages` maps them to languages (ES-module family, Go, Rust, C/C++). There is no mtime or size
   stamp, since `ResolutionContext` has no stat, so each sync reads the snapshot's configs. The reads are recorded by
@@ -461,13 +470,13 @@ to both products, it brings its guards.
   (`resolve_python_module`: relative dots, package beats module, project, local and service roots with their reach, the
   ten stdlib heads; not ported: declared roots, script folders).
 - `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order. A Python reference goes to
-  `resolve_python_import` instead: the module's file node (`resolve_python_module_import`), a from-imported submodule's
-  file (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with
+  `resolve_python_import` instead: the module's file node (`resolve_python_module_import`), the file of the module a bare
+  `import X` or a from-import names (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with
   `find_exported_symbol`. Every other reference takes the fork's order: module file, whole-module link, import loop with
   `find_exported_symbol`, static member, barrel `export { A } from`, re-export chains to depth 8, default exports (the
   file's own statement, then the component or first exported function/class, then CommonJS `module.exports`), local
   export clauses and CommonJS member assignments. A Python importer follows `.py` barrels (`from .impl import foo`;
-  `from .more import *` filtered by `__all__`); a Python module member (a dotted name) and a bare `import X` are not
+  `from .more import *` filtered by `__all__`); a Python module member (a dotted name) is not
   ported.
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
   Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
@@ -588,7 +597,7 @@ to both products, it brings its guards.
 | `name-matcher.ts` (core) | `name_match/` |
 | `index.ts` (core) | `driver/` |
 | `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
-| `import-resolver.ts` (ES family, Python module paths, `extractPythonReExports` and its `pythonFromImports`, `extractPythonImports`, `pythonStarExports` and `pythonStarAllows`, `pythonPackageBinds`, the Python branch of `resolveModuleImportToFile`, and the Python module-level export rule) | `import_text/`, `import_path/`, `import_resolver/` |
+| `import-resolver.ts` (ES family, Python module paths, `extractPythonReExports` and its `pythonFromImports`, `extractPythonImports`, `pythonStarExports` and `pythonStarAllows`, `pythonPackageBinds`, the Python branch of `resolveModuleImportToFile` and its namespace branch (:3928-3936), and the Python module-level export rule) | `import_text/`, `import_path/`, `import_resolver/` |
 | `strip-comments.ts`, `type-parameters.ts`, `resurrect-ref.ts` | `strip_comments/`, `type_parameters/`, `resurrect_ref/` |
 | `swift-module.ts`, `swift-builtins.ts`, `swift-type-visibility.ts` | `swift/module/`, `swift/builtins/`, `swift/type_visibility/` |
 | `name-matcher.ts` Swift: `swiftCallShape` to `isSwiftCallTarget`, `swiftArgumentLabels`/`swiftLabelsFit`/`swiftCallFitsLabels`, `retargetSelfOverload` (Swift branch) | `swift/call_shape/`, `swift/labels/` |
@@ -629,7 +638,7 @@ other per-language scope rules (`isVisibleAcrossFiles`' Dart, C/C++, Lua, R, PHP
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
 `function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
-`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); of the fork's import branch a dotted module member and a bare `import X` are not ported (the bare import is S-204's follow-on, resolve-python-bare-import), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); of the fork's import branch a dotted module member is not ported (a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
@@ -680,8 +689,7 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    ambient modules, object-literal and instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import branch
    not ported (the matcher takes only `self.` or `cls.`, so an imported class's `C.method` is not matched), and the
-   typed-receiver part not ported; of the import chase, a dotted module member and a bare `import X` remain (the bare
-   import is S-204's follow-on, resolve-python-bare-import)), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
+   typed-receiver part not ported; of the import chase, a dotted module member remains), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET (a `Type.Member` read through a project type's name done, resolve-vbnet-read-through; the receiver, typed-call, `With`-block and namespace branches of the fork's vbnet-receivers.ts are not ported), Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
