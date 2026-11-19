@@ -1,0 +1,12 @@
+{
+  "package.json": "{\"name\":\"conduit\",\"dependencies\":{\"vue\":\"3\",\"vue-router\":\"4\"}}",
+  "src/router/index.js": "import { createRouter, createWebHistory } from \"vue-router\"\nconst router = createRouter({\n  history: createWebHistory(),\n  routes: [\n    { name: \"home\", path: \"/\", component: () => import(\"@/views/Home\") },\n    { name: \"login\", path: \"/login\", component: () => import(\"@/views/Login\") },\n    { name: \"register\", path: \"/register\", component: () => import(\"@/views/Register\") },\n    { name: \"settings\", path: \"/settings\", component: () => import(\"@/views/Settings\") },\n    { name: \"profile\", path: \"/profile/:username\", component: () => import(\"@/views/Profile\") }\n  ]\n})\nexport default router\n",
+  "src/views/Home.vue": "<template>\n  <div><TheHeader /></div>\n</template>\n<script setup>\nimport { useRouter } from \"vue-router\"\nimport TheHeader from \"@/components/TheHeader.vue\"\nconst router = useRouter()\nfunction goTo(tag) {\n  router.push({ path: \"/\", query: { tag } })\n}\n</script>\n",
+  "src/views/Login.vue": "<template>\n  <form @submit=\"submit\"><router-link :to=\"{ name: 'register' }\">Need an account?</router-link></form>\n</template>\n<script setup>\nimport { useRouter } from \"vue-router\"\nconst router = useRouter()\nfunction submit() {\n  login().then(() => router.push({ name: \"home\" }))\n}\n</script>\n",
+  "src/views/Register.vue": "<template>\n  <router-link to=\"/login\">Have an account?</router-link>\n</template>\n<script setup>\nconst nothing = 1\n</script>\n",
+  "src/views/Settings.vue": "<template>\n  <button @click=\"save\">Save</button>\n</template>\n<script setup>\nimport { useRouter } from \"vue-router\"\nconst router = useRouter()\nconst target = \"/nowhere\"\nfunction save(user) {\n  router.push({ name: \"profile\", params: { username: user.username } })\n}\nfunction bail() {\n  router.push(target)\n}\n</script>\n",
+  "src/views/Profile.vue": "<template>\n  <div>Profile</div>\n</template>\n<script setup>\nconst x = 1\n</script>\n",
+  "src/components/TheHeader.vue": "<template>\n  <nav>\n    <router-link :to=\"{ name: 'home' }\">Home</router-link>\n    <router-link to=\"/settings\">Settings</router-link>\n    <a href=\"https://example.com\">Elsewhere</a>\n  </nav>\n</template>\n<script setup>\nconst y = 1\n</script>\n",
+  "src/utils/trail.js": "export function trail() {\n  const paths = []\n  paths.push(\"/login\")\n  return paths\n}\n",
+  "src/store/login.js": "export function Login() {}\n"
+}

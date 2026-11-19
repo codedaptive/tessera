@@ -17,8 +17,9 @@ use ::tree_sitter::{ParseOptions, ParseState};
 
 /// Extracts `source` with the walker, or `Err(KernelError::Cancelled)` once `cancel` is set: it is checked after
 /// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. Every
-/// node it creates carries `updated_at`, which the caller supplies. The walk reads no clock: `duration_ms` is 0.0,
-/// and a caller that wants it timed calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the
+/// node it creates carries `updated_at`, and `value_refs` (the `CODEGRAPH_VALUE_REFS` switch) gates same-file value
+/// references; the caller supplies both. The walk reads no clock and no environment: `duration_ms` is 0.0, and a
+/// caller that wants it timed calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the
 /// fork's input (S-115), so node offsets count two bytes per code unit and the walker reads them through `ctx.layer`.
 pub fn extract_tree_sitter_with(
     path: &str,
@@ -26,6 +27,7 @@ pub fn extract_tree_sitter_with(
     extractor: &dyn LanguageExtractor,
     cancel: &ExtractCancel,
     updated_at: i64,
+    value_refs: bool,
 ) -> Result<ExtractionResult, KernelError> {
     let parsed = extractor.hooks().pre_parse(source, path);
     if cancel.is_set() {
@@ -58,6 +60,7 @@ pub fn extract_tree_sitter_with(
         layer: &layer,
         extractor,
         updated_at,
+        value_refs,
         result: ExtractionResult::default(),
         node_stack: vec![format!("file:{path}")],
         ids: ::kernel::ids::NodeIdAllocator::default(),

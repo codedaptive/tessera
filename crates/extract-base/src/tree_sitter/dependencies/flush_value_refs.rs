@@ -12,7 +12,7 @@ impl ExtractorContext<'_> {
     pub fn flush_value_refs(&mut self, root: Node) {
         let mut targets = std::mem::take(&mut self.dependencies.targets);
         let scopes = std::mem::take(&mut self.dependencies.scopes);
-        if !value_refs_enabled(self.extractor.language())
+        if !value_refs_enabled(self.extractor.language(), self.value_refs)
             || is_generated_file(self.file_path)
             || targets.is_empty()
             || scopes.is_empty()
