@@ -1,5 +1,6 @@
 use super::match_ts_this_field_call::match_ts_this_field_call;
 use ::resolve_base::context::MemoryContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, NodeKind};
@@ -19,15 +20,15 @@ fn zut_private_and_element_fields_are_declined() {
     ctx.add_node(caller);
     let private = uref("caller", "this.#next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
     let element = uref("caller", "this.next[].register", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
-    assert!(match_ts_this_field_call("#next", "register", &private, &ctx).is_none());
-    assert!(match_ts_this_field_call("next[]", "register", &element, &ctx).is_none());
+    assert!(match_ts_this_field_call("#next", "register", &private, &ctx, &JsImportResolver::new()).is_none());
+    assert!(match_ts_this_field_call("next[]", "register", &element, &ctx, &JsImportResolver::new()).is_none());
 }
 // Fork :30821-30872 needs a caller.
 #[test]
 fn zut_missing_caller_is_declined() {
     let ctx = MemoryContext::default();
     let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-    assert!(match_ts_this_field_call("next", "register", &r, &ctx).is_none());
+    assert!(match_ts_this_field_call("next", "register", &r, &ctx, &JsImportResolver::new()).is_none());
 }
 
 mod integration {
@@ -50,7 +51,7 @@ mod integration {
     }
     fn answer(ctx: &MemoryContext) -> Option<::resolve_base::types::ResolvedRef> {
         let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-        match_ts_this_field_call("next", "register", &r, ctx)
+        match_ts_this_field_call("next", "register", &r, ctx, &JsImportResolver::new())
     }
 
     // Fork :30821-30872,30699-30718,31041; probe c2a.
@@ -88,12 +89,12 @@ mod integration {
     #[test] fn zit_dotted_type_is_declined() {
         assert!(answer(&setup("next: ns.Service;", FILE)).is_none());
     }
-    // Fork :31031,21300,31041 follows imports; this port declines a type not declared in the caller's file.
+    // Fork :31019-31021 looks for the type in the field-declaring class's file; this port declines an elsewhere-only type.
     #[test] fn zit_type_only_in_another_file_is_declined() {
         assert!(answer(&setup("next: Other;", "src/other.ts")).is_none());
     }
-    // Fork :30610-30625 walks supertypes; that walk is outside this port.
-    #[test] fn zit_inherited_method_is_not_walked() {
+    // Fork :30610-30625 walks supertypes to find the inherited method.
+    #[test] fn zit_base_walk_inherited_method_is_walked() {
         let mut ownless = MemoryContext::default();
         ownless.add_file(FILE, "class Service {\n next: Other;\n register() { this.next.register(); }\n}\nclass Other extends Base {}\nclass Base { register() {} }\n");
         for (id, kind, name, qn, line, end) in [("service", NodeKind::Class, "Service", "Service", 1, 4), ("caller", NodeKind::Method, "register", "Service::register", 3, 3), ("other", NodeKind::Class, "Other", "Other", 5, 5), ("base", NodeKind::Class, "Base", "Base", 6, 6), ("base-method", NodeKind::Method, "register", "Base::register", 6, 6)] {
@@ -101,8 +102,10 @@ mod integration {
             n.end_line = end;
             ownless.add_node(n);
         }
-        ownless.record_supertype("other", "base");
-        assert!(answer(&ownless).is_none());
+        assert_eq!(
+            answer(&ownless).map(|r| (r.target_node_id, r.confidence, r.resolved_by)),
+            Some(("base-method".into(), 0.85, ResolvedBy::InstanceMethod)),
+        );
     }
     // Fork :30867-30880 namesake lookup is outside this port.
     #[test] fn zit_owner_only_in_another_file_is_declined() {

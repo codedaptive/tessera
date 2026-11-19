@@ -1,0 +1,7 @@
+//! `TS_BASE_WALK_DEPTH`: how far up a TS/JS class's supertypes the this-field walks go.
+
+/// How many classes up its supertypes a TS/JS class's fields (`ts_field_through_bases`) and a field type's methods
+/// (`ts_method_up_chain`) are looked for (fork `TS_BASE_WALK_DEPTH`, `name-matcher.ts:30488`): vscode's editors
+/// reach `Disposable`, which declares `_register`, eight classes above them (`… extends EditorPane extends Composite
+/// extends Component extends Themable extends Disposable`). The class at this depth is still read; its bases are not.
+pub(super) const TS_BASE_WALK_DEPTH: usize = 10;
