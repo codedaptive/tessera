@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 
-use super::module_config_digest::module_config_digest;
+use super::config_file_digest::config_file_digest;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
 use super::recording_context::RecordingContext;
 use crate::context::ResolutionContext;
@@ -15,8 +15,9 @@ const ROOT_FILES: [&str; 3] = ["tsconfig.json", "jsconfig.json", "tsconfig.base.
 
 /// The snapshot to store with the index (fork 4fdda779 src/resolution/index.ts:3368-3379, :278-288), as compact JSON
 /// sorted by key. Its keys are `ROOT_FILES`, every file `load_project_aliases(ctx, "")` reads (the `extends` chain,
-/// inside the root or outside it), and every key of `previous`, so a config this call did not reach still counts. Each
-/// key's entry is `module_config_digest` of the file's text, or `absent` when `ctx` cannot read it.
+/// inside the root or outside it), and every key of `previous`, so a config this call did not reach still counts; a
+/// `go.mod` is keyed only that way, since `resolved_module_config_snapshot` alone adds the Go modules. Each key's
+/// entry is `config_file_digest` of the file's path and text, or `absent` when `ctx` cannot read it.
 pub fn module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str>) -> String {
     let recording = RecordingContext {
         inner: ctx,
@@ -32,7 +33,7 @@ pub fn module_config_snapshot(ctx: &dyn ResolutionContext, previous: Option<&str
         .map(|rel| {
             let entry = ctx
                 .read_file(&rel)
-                .map_or_else(|| "absent".to_string(), |text| module_config_digest(&text));
+                .map_or_else(|| "absent".to_string(), |text| config_file_digest(&rel, &text));
             (rel, serde_json::Value::String(entry))
         })
         .collect();

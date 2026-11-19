@@ -3,8 +3,9 @@
 use std::rc::Rc;
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::module_config::go_mod_module_path;
 
-use super::{go_dir_of, go_mod_module_path, GoModule, GoPackages};
+use super::{go_dir_of, GoModule, GoPackages};
 
 impl GoPackages {
     /// The module of the nearest `go.mod` at or above project-relative `dir` (`""` = the root), never above the

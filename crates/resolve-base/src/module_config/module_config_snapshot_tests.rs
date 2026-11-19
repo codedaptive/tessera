@@ -2,12 +2,32 @@ use super::{
     changed_module_configs, module_config_digest, module_config_snapshot,
     parse_module_config_snapshot,
 };
+use crate::context::MemoryContext;
 use crate::test_support::DiskFake;
 use std::collections::BTreeMap;
 
 const ROOT: &str = r#"{"extends":"./tsconfig.base.json"}"#;
 const BASE: &str = r#"{"extends":"../shared/base.json"}"#;
 const SHARED: &str = r#"{"compilerOptions":{"paths":{"@shared/*":["src/*"]}}}"#;
+
+#[test]
+fn zut_snapshot_preserves_stamped_go_module_digests() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("go.mod", "module example.com/app\n\ngo 1.21\n\nrequire example.com/app/tools v0.0.0\n\nreplace example.com/app/tools => ./tools\n");
+    ctx.add_file("main.go", "package main\n");
+    ctx.add_file("pkg/util.go", "package pkg\n");
+    ctx.add_disk_file("tools/go.mod", "module example.com/app/tools\n\ngo 1.21\n");
+    ctx.add_file("tools/greet/greet.go", "package greet\n");
+    ctx.add_disk_file("lib/go.mod", "go 1.21\n");
+    ctx.add_file("lib/lib.go", "package lib\n");
+    ctx.add_disk_file("docs/go.mod", "module example.com/docs\n");
+    let previous = r#"{"go.mod":"f1dcc2e54bf34dda","tools/go.mod":"2d7699e22710707f"}"#;
+    let now = module_config_snapshot(&ctx, Some(previous));
+    let entries = parse_module_config_snapshot(Some(&now));
+    assert_eq!(entries.get("go.mod").map(String::as_str), Some("f1dcc2e54bf34dda"));
+    assert_eq!(entries.get("tools/go.mod").map(String::as_str), Some("2d7699e22710707f"));
+    assert!(changed_module_configs(Some(previous), &now).is_empty());
+}
 
 #[test]
 fn zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate() {
