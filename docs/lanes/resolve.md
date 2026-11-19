@@ -295,9 +295,12 @@ to both products, it brings its guards.
   keeps `match_class_method` until its feature ports its guards, except that a
   TypeScript, JavaScript, TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
-  :24961-24974): the method that the type of a field the caller's own class declares (`next: Service`,
-  `child = new Service()`, `this.child = new Service()`; a type declared in the call's file) declares itself, as
-  instance-method at 0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
+  :24961-24974): the field is declared on the caller's own class or the nearest class it extends
+  (`ts_field_through_bases`, fork tsFieldThroughBases :30892-30909, at most `TS_BASE_WALK_DEPTH` = 10 classes up;
+  `next: Service`, `child = new Service()`, `this.child = new Service()`), its type is a class or interface the
+  declaring class's file declares, and the method is that type's own or its nearest supertype's, up its `extends`
+  then `implements` (`ts_method_up_chain`, fork tsMethodUpChain :30600-30626, same depth), as instance-method at
+  0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
   and element shapes, which the port does not read, have no edge. Any other dotted call in those four languages: on a
   browser host global the file uses only as a receiver, no receiver match (fork :24479); a receiver typed by its
   declaration (`js_receiver_matcher`: `new T`, `inject`/`createInstance`, `x: T`) takes `typed_receiver_call`
@@ -619,7 +622,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |
-| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the call's file declares), `tsMethodUpChain` (own members) | `name_match/ts_this_field/` |
+| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, not its outside-package branch), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
@@ -660,8 +663,10 @@ language-neutral rules; every other language's branches of `matchMethodCall`, `r
 name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
 `capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either:
 `matchJsSuperCall` (js-super-calls.ts, wired at index.ts:1746), so a TS/JS `super.m()` call is ranked by name until
-`driver/` wires it (resolve-js-super-calls); and the TS base walks `tsFieldThroughBases` / `tsClassMethods`
-(name-matcher.ts:30471-30505, :30892-30908) that `ts_this_field` lacks. Fork-bug row 11 is
+`driver/` wires it (resolve-js-super-calls); and, in `ts_this_field`, `tsClassMethods` (the wrapper check,
+`tsWrapperReturnsArgument`, name-matcher.ts:30460-30505), a field type the declaring file imports (`tsImportedTypeFile`,
+:31031), `tsNamedType`'s outside-package branch (:30570-30572) and the `resolveMethodOnType` fallback (:31031-31068);
+ignored tests hold the fork's answer for two of them (a follow-on order for them is not yet filed). Fork-bug row 11 is
 pinned: Python's sqlite `conn.execute(…)`, its receiver untyped, takes the project's lone `execute` at 0.7, as in the
 fork (S-165 (2); the correct answer, no edge, is an ignored test until after parity). Not ported in the JS family's typed-receiver step: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
