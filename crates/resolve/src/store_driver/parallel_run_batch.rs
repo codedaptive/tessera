@@ -12,7 +12,7 @@ impl ParallelRun<'_, '_> {
     /// batch already begun there) and writes the outcome with `persist_resolved`, or else resolves and writes it here
     /// (`persist_sequential`). A pooled batch in the dependents phase whose edges `may_pipeline` allows has the next
     /// batch read before it is written, and begun on the pool only when delivered with at least `fan_out_from`
-    /// references (`read_ahead`, parallel_run_read_ahead.rs:9-14, 23-27; index.ts:2976-2984), and returned for
+    /// references (`read_ahead`, parallel_run_read_ahead.rs:10-14, 23-26; index.ts:2976-2984), and returned for
     /// `run_phase`.
     ///
     /// After the writes, the node ids whose supertype answers they changed go to the writer's context (for a pooled
