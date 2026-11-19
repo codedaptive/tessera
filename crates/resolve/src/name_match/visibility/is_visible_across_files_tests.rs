@@ -108,7 +108,7 @@ fn private(mut n: Node) -> Node {
 }
 
 #[test]
-fn a_private_swift_declaration_only_from_its_own_file() {
+fn zut_a_private_swift_declaration_only_from_its_own_file() {
     let ctx = MemoryContext::default();
     let f = private(decl(
         NodeKind::Function,
@@ -143,7 +143,7 @@ fn a_private_swift_declaration_only_from_its_own_file() {
 }
 
 #[test]
-fn private_is_file_local_in_every_language_of_the_forks_set_only() {
+fn zut_private_is_file_local_in_every_language_of_the_forks_set_only() {
     let ctx = MemoryContext::default();
     for (language, file) in [
         (Language::Kotlin, "a/Prefs.kt"),
@@ -174,7 +174,7 @@ fn private_is_file_local_in_every_language_of_the_forks_set_only() {
 }
 
 #[test]
-fn a_test_suites_declaration_only_from_test_code() {
+fn zut_a_test_suites_declaration_only_from_test_code() {
     let ctx = MemoryContext::default();
     let record = decl(
         NodeKind::Class,
@@ -213,7 +213,7 @@ fn a_test_suites_declaration_only_from_test_code() {
 }
 
 #[test]
-fn a_minified_scripts_declaration_only_from_its_own_file() {
+fn zut_a_minified_scripts_declaration_only_from_its_own_file() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("static/js/vendor.min.js", "function $(e){return e}\n");
     let dollar = decl(
@@ -237,7 +237,7 @@ fn a_minified_scripts_declaration_only_from_its_own_file() {
 }
 
 #[test]
-fn an_objc_source_files_own_globals_and_c_types_stay_its_own() {
+fn zut_an_objc_source_files_own_globals_and_c_types_stay_its_own() {
     let ctx = MemoryContext::default();
     let lock = decl(
         NodeKind::Struct,
