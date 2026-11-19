@@ -68,6 +68,7 @@ mod go_method_contains;
 mod go_route_package_gate;
 mod interface_fixture;
 mod interface_override_edges;
+mod js_builtin_external_rits;
 mod js_self_target;
 mod js_typed_receivers_fo6d;
 mod member_chains;
