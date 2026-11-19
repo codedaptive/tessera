@@ -2,7 +2,8 @@
 //! `version`, `-v`, `-version`, `--version` and `-V` print the package version and build commit; the
 //! four flag spellings ignore what follows them (`src/bin/codegraph.ts:170-173`, commander's `.version()` at
 //! :225); and `index -v` reads `-v` as the subcommand's verbose flag, not the version (test lines 58-79). The
-//! fork's `--help` and `help` cases (test lines 41-56) belong to another work order.
+//! fork's `--help` and `help` cases (test lines 41-56) belong to another work order. These tests run the built
+//! binary, so they are validation (rule 11).
 
 use crate::process_slot::process_slot;
 use std::path::PathBuf;
@@ -81,7 +82,7 @@ fn assert_prints_version(dir: &TempDir, args: &[&str]) {
 
 /// Every spelling prints the package version and build commit.
 #[test]
-fn rit_every_version_spelling_prints_the_package_version_and_commit() {
+fn validation_every_version_spelling_prints_the_package_version_and_commit() {
     let _slot = process_slot(false);
     let dir = TempDir::new();
     for spelling in ["version", "-v", "-version", "--version", "-V"] {
@@ -91,7 +92,7 @@ fn rit_every_version_spelling_prints_the_package_version_and_commit() {
 
 /// Fork codegraph.ts:170-173 and commander's `.version()` (:225): a version flag ignores the arguments after it.
 #[test]
-fn rit_version_flags_ignore_trailing_arguments() {
+fn validation_version_flags_ignore_trailing_arguments() {
     let _slot = process_slot(false);
     let dir = TempDir::new();
     for flag in ["-v", "-version", "--version", "-V"] {
@@ -104,7 +105,7 @@ fn rit_version_flags_ignore_trailing_arguments() {
 
 /// Fork test lines 58-79: a trailing `-v` is `index`'s verbose flag, so the command reaches "not initialized".
 #[test]
-fn rit_index_trailing_v_is_verbose_not_the_version() {
+fn validation_index_trailing_v_is_verbose_not_the_version() {
     let _slot = process_slot(false);
     let dir = TempDir::new();
     let target = TempDir::new();
