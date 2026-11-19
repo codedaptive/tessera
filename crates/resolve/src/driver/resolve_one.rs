@@ -1,5 +1,6 @@
 //! `ReferenceResolver::resolve_one`: resolve one reference.
 
+use super::existence_name::existence_name;
 use super::go;
 use super::has_any_possible_match::has_any_possible_match;
 use super::is_js_built_in_or_external::is_js_built_in_or_external;
@@ -10,7 +11,6 @@ use crate::name_match::is_dart_chain_link;
 use crate::name_match::is_objc_declared_type_ref;
 use crate::name_match::match_by_exact_name;
 use crate::name_match::match_dart_chain_link;
-use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
 use crate::swift::type_visibility::resolve_swift_qualified_supertype;
@@ -83,7 +83,8 @@ impl ReferenceResolver<'_> {
     /// answered first; a JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
     /// authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
     /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
-    /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
+    /// looks up an ArkTS attribute without its leading dot and an Erlang reference without its call-site arity
+    /// (`existence_name`).
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {
@@ -124,7 +125,7 @@ impl ReferenceResolver<'_> {
                 .frameworks_for(r.language)
                 .iter()
                 .any(|framework| framework.claims_reference(&r.reference_name));
-        if !admitted && !has_any_possible_match(&erlang_existence_name(r), self.ctx) {
+        if !admitted && !has_any_possible_match(&existence_name(r), self.ctx) {
             return None;
         }
         if r.reference_kind == ReferenceKind::FunctionRef {

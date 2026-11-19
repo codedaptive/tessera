@@ -8,7 +8,7 @@ use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     pub fn capture_value_scope(&mut self, kind: NodeKind, name: &str, id: &str, syntax: Node) {
-        if !value_refs_enabled(self.extractor.language()) {
+        if !value_refs_enabled(self.extractor.language(), self.value_refs) {
             return;
         }
         let variable = matches!(kind, NodeKind::Constant | NodeKind::Variable);

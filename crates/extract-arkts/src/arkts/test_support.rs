@@ -1,7 +1,7 @@
 //! Test-only ArkTS extraction and lookups, through the one walker the crate plugs into: its pure walk, with a fixed
-//! `updated_at`, so no test reads the clock. The tests' expected values are written from fork 4fdda779's code
-//! (arkts.ts and extractCall's ArkTS branch); the fork's own output is compared in crates/extract/tests/extract
-//! (arkts_calls, arkts_golden).
+//! `updated_at` and the value-refs switch on, so no test reads the clock or the environment. The tests' expected
+//! values are written from fork 4fdda779's code (arkts.ts and extractCall's ArkTS branch); the fork's own output is
+//! compared in crates/extract/tests/extract (arkts_calls, arkts_golden).
 
 use super::ArktsExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter_with, LanguageExtractor};
@@ -15,6 +15,7 @@ pub fn run(source: &str) -> ExtractionResult {
         &ArktsExtractor::default(),
         &ExtractCancel::new(),
         1_700_000_000_123,
+        true,
     )
     .expect("an uncancelled walk returns a result")
 }

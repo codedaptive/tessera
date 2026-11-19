@@ -4,6 +4,7 @@
 mod clear_caches;
 mod create_edges;
 mod edge_metadata;
+mod existence_name;
 mod framework_candidates;
 mod frameworks_for;
 mod gate_answer;
@@ -45,6 +46,8 @@ mod clear_caches_tests;
 #[cfg(test)]
 mod create_edges_tests;
 #[cfg(test)]
+mod existence_name_tests;
+#[cfg(test)]
 mod framework_candidates_tests;
 #[cfg(test)]
 mod frameworks_for_tests;
@@ -84,6 +87,8 @@ mod resolve_framework_or_ordinary_tests;
 mod resolve_function_ref_tests;
 #[cfg(test)]
 mod resolve_member_chain_tests;
+#[cfg(test)]
+mod resolve_one_arkui_tests;
 #[cfg(test)]
 mod resolve_one_dart_tests;
 #[cfg(test)]

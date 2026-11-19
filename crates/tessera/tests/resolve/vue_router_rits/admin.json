@@ -1,0 +1,9 @@
+{
+  "package.json": "{\"name\":\"admin\",\"dependencies\":{\"vue\":\"^2.6.0\",\"vue-router\":\"^3.0.0\"}}",
+  "src/router/index.js": "import Vue from 'vue'\nimport Router from 'vue-router'\nimport Layout from '@/layout'\nimport tableRouter from './modules/table'\nVue.use(Router)\n\nexport const constantRoutes = [\n  { path: '/login', component: () => import('@/views/login/index'), hidden: true },\n  {\n    path: '/',\n    component: Layout,\n    redirect: '/dashboard',\n    children: [\n      { path: 'dashboard', component: () => import('@/views/dashboard/index'), name: 'Dashboard' }\n    ]\n  }\n]\n\nexport const asyncRoutes = [tableRouter, { path: '*', redirect: '/404', hidden: true }]\n\nconst createRouter = () => new Router({ routes: constantRoutes })\nexport default createRouter()\n",
+  "src/router/modules/table.js": "import Layout from '@/layout'\n\nconst tableRouter = {\n  path: '/table',\n  component: Layout,\n  redirect: '/table/complex-table',\n  name: 'Table',\n  children: [\n    { path: 'complex-table', component: () => import('@/views/table/complex-table'), name: 'ComplexTable' }\n  ]\n}\nexport default tableRouter\n",
+  "src/layout/index.vue": "<template><div>Layout</div></template>\n<script>\nexport default { name: 'Layout' }\n</script>\n",
+  "src/views/login/index.vue": "<template><button @click=\"go\">in</button></template>\n<script>\nexport default {\n  name: 'Login',\n  methods: {\n    go() { this.$router.push({ name: 'Dashboard' }) }\n  }\n}\n</script>\n",
+  "src/views/dashboard/index.vue": "<template><div>Dashboard</div></template>\n<script>\nexport default { name: 'Dashboard' }\n</script>\n",
+  "src/views/table/complex-table.vue": "<template><div>ComplexTable</div></template>\n<script>\nexport default { name: 'ComplexTable' }\n</script>\n"
+}

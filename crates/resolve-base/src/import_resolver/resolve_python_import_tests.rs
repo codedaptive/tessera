@@ -274,24 +274,6 @@ fn zut_python_chase_submodules_and_package_bound_names_resolve_distinctly() {
 }
 
 #[test]
-fn zut_python_chase_bare_package_import_does_not_bind() {
-    let ctx = project(
-        &[
-            ("main.py", "import queuekit\n"),
-            ("queuekit/__init__.py", ""),
-        ],
-        vec![],
-    );
-    assert!(JsImportResolver::new()
-        .resolve_via_import(
-            &super::test_fixture::python_ref("main.py", "queuekit", 1, 0),
-            &ctx
-        )
-        .is_none());
-}
-
-#[test]
-#[ignore = "S-204: the fork's answer; un-ignored by S-204's follow-on order resolve-python-bare-import, which ports the bare-import link and flips the promoted RIT's queuekit half"]
 fn zut_correct_fork_links_a_bare_package_import_to_its_init() {
     let ctx = project(
         &[
