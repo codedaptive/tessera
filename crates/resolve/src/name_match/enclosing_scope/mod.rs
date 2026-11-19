@@ -1,6 +1,7 @@
 //! The member a call names in the class it is written in (fork `matchEnclosingScopeMember`,
 //! `name-matcher.ts:14199-14481`), read from how the call names its receiver (`call_receiver_kind`), and the TS/JS
-//! `super` call sites that step leaves alone (`is_js_super_call_site`, fork `js-super-calls.ts:36-43`).
+//! `super` call sites that step leaves alone (`is_js_super_call_site`, fork `js-super-calls.ts:36-43`), which
+//! `crate::js`'s super-call step also reads, as it reads `word_positions`.
 
 mod call_receiver_kind;
 mod callable_first;
@@ -19,6 +20,7 @@ mod scope_search_new;
 mod word_positions;
 pub(crate) use is_js_super_call_site::is_js_super_call_site;
 pub(crate) use match_enclosing_scope_member::match_enclosing_scope_member;
+pub(crate) use word_positions::word_positions;
 #[cfg(test)]
 mod call_receiver_kind_tests;
 #[cfg(test)]

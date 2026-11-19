@@ -1,11 +1,15 @@
 //! JavaScript-family helpers shared by the driver and the name matcher: which languages are the JS family, the
-//! runtime's built-in names and calls, and whether a name is one of the calling file's imports.
+//! runtime's built-in names and calls, whether a name is one of the calling file's imports, and the method a TS/JS
+//! `super.name(…)` call runs (`super_calls`).
 
 pub(crate) mod builtins;
 mod is_import_binding;
 mod is_js_family;
+mod super_calls;
 pub(crate) use is_import_binding::is_import_binding;
 pub(crate) use is_js_family::is_js_family;
+pub(crate) use super_calls::is_js_super_call_language;
+pub(crate) use super_calls::match_js_super_call;
 #[cfg(test)]
 mod is_import_binding_tests;
 #[cfg(test)]

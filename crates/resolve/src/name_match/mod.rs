@@ -63,6 +63,8 @@ pub(crate) use call_chain::match_scoped_call_chain;
 pub(crate) use dart_scope::gate_dart_local;
 pub(crate) use dart_scope::is_dart_chain_link;
 pub(crate) use dart_scope::match_dart_chain_link;
+pub(crate) use enclosing_scope::is_js_super_call_site;
+pub(crate) use enclosing_scope::word_positions;
 pub use exact_name_memo::ExactNameMemo;
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;

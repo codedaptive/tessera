@@ -3,6 +3,7 @@
 use super::has_any_possible_match::has_any_possible_match;
 use super::is_js_built_in_or_external::is_js_built_in_or_external;
 use super::ReferenceResolver;
+use crate::js::match_js_super_call;
 use crate::name_match::gate_language_match;
 use crate::name_match::is_dart_chain_link;
 use crate::name_match::is_objc_declared_type_ref;
@@ -19,8 +20,9 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
-    /// The type an Objective-C struct member or alias is declared with (exact name only) and a Dart chain link are
-    /// answered first; a JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
+    /// The type an Objective-C struct member or alias is declared with (exact name only), a Dart chain link and a TS/JS
+    /// `super` call a class member makes (`match_js_super_call`, fork index.ts:1746-1747) are answered first; a
+    /// JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
     /// authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
     /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
     /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
@@ -34,6 +36,12 @@ impl ReferenceResolver<'_> {
         // name-matcher.ts:5382-5406, called at index.ts:1719). The answer still passes `gate_answer`.
         if is_dart_chain_link(r, self.ctx, &self.exact) {
             return match_dart_chain_link(r, self.ctx, &self.exact);
+        }
+        // A TS/JS `super.name(…)` call in a class member links the method the class's ancestry declares, or nothing
+        // (fork `matchJsSuperCall`, called at index.ts:1746-1747, before the built-in drop): `super.toString()` with
+        // no project ancestor declaring it stays unresolved either way.
+        if let Some(answer) = match_js_super_call(r, self.ctx) {
+            return answer;
         }
         // A JS-family runtime global, library call or React hook is no project symbol, whatever its kind: the
         // reference stays unresolved (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3771).

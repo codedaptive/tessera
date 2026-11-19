@@ -47,8 +47,8 @@ fn eligible(n: &Node, r: &UnresolvedRef) -> bool {
 }
 
 /// Picks among several candidates. A member of the caller's own class, or what it inherits or is nested in
-/// (`match_enclosing_scope_member`; not for a TS/JS `super` call, which the fork's `matchJsSuperCall` places and
-/// Tessera does not port yet, fork `:14714-14730`), answers at 0.9, or narrows
+/// (`match_enclosing_scope_member`; not for a TS/JS `super` call, which the driver's `match_js_super_call` answers
+/// first and which reaches here only when that step cannot place it, fork `:14714-14730`), answers at 0.9, or narrows
 /// the pool to its overloads; then the ceiling and `find_best_match` on the pool, weighed over all `candidates`.
 fn pick_among(r: &UnresolvedRef, candidates: &[&Node], ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
     let member = (!is_js_super_call_site(r, ctx)).then(|| match_enclosing_scope_member(r, candidates, ctx));
