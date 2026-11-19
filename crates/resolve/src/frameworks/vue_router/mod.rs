@@ -1,5 +1,9 @@
-//! Vue Router: routes read from a `createRouter({ routes })` table, and the resolver binding them to their
-//! components and `router.push` / `navigateTo` calls to them (fork frameworks/vue-router.ts). Nuxt's file-convention
+//! Vue Router: the routes tables of a file that builds a router (`createRouter`, a `create*History`, `new VueRouter`
+//! or `new Router`), holds a `routes: [` or `routes = [` array, imports `vue-router`, or sits in a `router/` or
+//! `routes/` path (or is `router.js`, `routes.ts` and the like); a table is a `routes: [` field or a declaration named
+//! for routes or routers (`const constantRoutes = [`, `const tableRouter = {`) (fork vue-router.ts:94-111,136). And
+//! the resolver binding those routes to their components and `router.push` / `navigateTo` calls to them (fork
+//! frameworks/vue-router.ts). Nuxt's file-convention
 //! pages (the fork's `isNuxtPage`, :237-244) are not in the table: no port of `frameworks/vue.ts` emits them.
 
 mod cached_vue_table;
@@ -27,14 +31,6 @@ mod vue_route_nodes;
 mod vue_route_table;
 mod vue_route_table_of;
 mod vue_router_framework;
-#[cfg(test)]
-use parse_vue_path_object::parse_vue_path_object;
-#[cfg(test)]
-use parse_vue_routes::parse_vue_routes;
-#[cfg(test)]
-use route_name_in_expression::route_name_in_expression;
-#[cfg(test)]
-use vue_nav_verb::vue_nav_verb;
 pub(crate) use vue_router_framework::VueRouterFramework;
 #[cfg(test)]
 mod parse_vue_path_object_tests;

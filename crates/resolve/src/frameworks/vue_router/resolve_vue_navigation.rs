@@ -15,9 +15,11 @@ use serde_json::{Map, Value};
 
 /// The `navigates` resolution of a `calls` reference named for a navigation verb, in TypeScript, JavaScript or
 /// Vue, in a file under an app with routes. The first argument is read from the source. A `{ name: … }` names the
-/// route: an unknown name is `None`, never a path. Otherwise the argument is a path (a literal, a conditional, a
-/// `{ path }` object, or a local `const` holding one), and every arm naming an app path (one starting with `/`) is a
-/// target: the first is the resolution, the rest ride as `also_targets`, each with its own `href`. Confidence 0.95.
+/// route: an unknown name is `None`, never a path. Otherwise the argument is a path: a literal, a conditional, a
+/// local `const` holding one, or a `{ path }` object, read only when it is the whole first argument (fork :529; an
+/// object inside a conditional or held by a local reads only `pathname`). Every arm naming an app path (one starting
+/// with `/`) is a target: the first is the resolution, the rest ride as `also_targets`, each with its own `href`.
+/// Confidence 0.95.
 pub(super) fn resolve_vue_navigation(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

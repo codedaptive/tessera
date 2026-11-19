@@ -7,7 +7,8 @@ use regex::Regex;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
-/// :387: leading alias segments (`@/`, `#/`, `~/`, `$lib/`) and `./` or `../` segments, ASCII `\w`.
+/// :387: leading alias segments (`@/`, `#/`, `~/`, `$lib/`; after the sigil, `[\w-]`: ASCII word characters and `-`)
+/// and `./` or `../` segments.
 static ALIAS_PREFIX: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"^(?:[@#~$][0-9A-Za-z_-]*/|\.{1,2}/)+"));
 

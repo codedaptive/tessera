@@ -1,4 +1,4 @@
-use super::route_name_in_expression;
+use super::route_name_in_expression::route_name_in_expression;
 
 // Fork vue-router.ts:312-319; __tests__/vue-router.test.ts:106-110.
 #[test]

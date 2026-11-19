@@ -10,9 +10,11 @@ use ::resolve_base::project_config::ProjectConfig;
 use ::shared::{Language, Node, NodeKind};
 
 /// The component `encoded` names from the routes file `from_file`. A lazy `import:<spec>#<Name>` names a file; an
-/// identifier's file is the one the routes file imports it from. That file is resolved as the routes file would
-/// import it, or else as the one file of the app whose path ends like the specifier, and its component is the
-/// answer. Failing that, a component by name, unless the name is `index` (which fits every `…/index.vue`).
+/// identifier's file is the one the routes file imports it from. The specifier is resolved as the routes file would
+/// import it, the project's tsconfig or jsconfig aliases loaded on first use through `ProjectConfig::default()` (as
+/// the fork's `resolveImportPath` with its context), or else as the one file of the app whose path ends like the
+/// specifier, and that file's component is the answer. Failing that, a component by name, unless the name is
+/// `index` (which fits every `…/index.vue`).
 pub(super) fn route_component(encoded: &str, from_file: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
     let lazy = encoded.strip_prefix("import:").and_then(|rest| rest.rsplit_once('#'));
     let (spec, name) = match lazy {
@@ -35,7 +37,8 @@ pub(super) fn route_component(encoded: &str, from_file: &str, ctx: &dyn Resoluti
     vue_component_named(name, from_file, ctx)
 }
 
-/// :378-381: the file's component node, else its first function named with a capital.
+/// :378-381: the file's first component node, else its first function named with a capital; the lazy import's name
+/// plays no part in the choice.
 fn component_in_file(file: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
     let nodes = ctx.get_nodes_in_file(file);
     let capitalised = |n: &&Node| n.kind == NodeKind::Function && n.name.starts_with(|c: char| c.is_ascii_uppercase());

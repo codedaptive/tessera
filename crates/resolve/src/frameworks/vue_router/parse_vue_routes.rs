@@ -30,7 +30,8 @@ static TABLE_OPENERS: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
 });
 
 /// The routes of `content`, read only from a file that builds a router, holds a `routes` array, imports
-/// `vue-router` or sits under a `router/` or `routes/` path. Comments are blanked first. Each table found is walked
+/// `vue-router` or sits under a `router/` or `routes/` path. Those gates read the raw text; the tables are read from
+/// the text with its comments blanked. Each table found is walked
 /// object by object (an object opener is one route, an array opener a list of them); the walk resumes after the
 /// table it read. Children come before the route that holds them.
 pub(super) fn parse_vue_routes(content: &str, file_path: &str) -> Vec<VueRouteEntry> {

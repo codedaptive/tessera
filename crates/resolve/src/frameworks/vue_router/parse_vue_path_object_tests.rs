@@ -1,4 +1,4 @@
-use super::parse_vue_path_object;
+use super::parse_vue_path_object::parse_vue_path_object;
 use crate::frameworks::HrefLiteral;
 
 // Fork vue-router.ts:321-328.
