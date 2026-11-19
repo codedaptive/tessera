@@ -1,15 +1,11 @@
 use super::vapor_group_prefixes::vapor_group_prefixes;
 
-mod integration {
-    use super::vapor_group_prefixes;
-
-    #[test]
-    fn zit_regex_once_u1_group_boundaries_unicode_and_multiline() {
-        let groups = vapor_group_prefixes("outlet bad = routes.grouped(\"bad\"); élet api = routes.grouped(\n\"api\")\napi.group(\"v1\") {\n v1 in");
-        assert_eq!(groups.len(), 2);
-        assert_eq!(groups.get("api").map(String::as_str), Some("/api"));
-        assert_eq!(groups.get("v1").map(String::as_str), Some("/api/v1"));
-    }
+#[test]
+fn zut_regex_once_u1_group_boundaries_unicode_and_multiline() {
+    let groups = vapor_group_prefixes("outlet bad = routes.grouped(\"bad\"); élet api = routes.grouped(\n\"api\")\napi.group(\"v1\") {\n v1 in");
+    assert_eq!(groups.len(), 2);
+    assert_eq!(groups.get("api").map(String::as_str), Some("/api"));
+    assert_eq!(groups.get("v1").map(String::as_str), Some("/api/v1"));
 }
 
 #[test]
