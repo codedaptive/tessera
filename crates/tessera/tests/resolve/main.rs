@@ -166,6 +166,7 @@ mod synthesize_callback_edges;
 mod synthesize_store;
 mod type_receiver_kinds_fo5a;
 mod vbnet_read_through;
+mod vue_router_rits;
 mod workspace_entries;
 mod workspace_nested;
 mod write_synthesized_edges;
