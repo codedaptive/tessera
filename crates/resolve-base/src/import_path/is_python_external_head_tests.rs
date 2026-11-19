@@ -1,4 +1,4 @@
-//! `is_python_external_head`: the standard-library heads of import-resolver.ts:1321-1326.
+//! `is_python_external_head`: the standard-library heads of import-resolver.ts:1322-1328.
 
 use super::is_python_external_head::is_python_external_head;
 

@@ -76,7 +76,7 @@ impl JsImportResolver {
                 StatedDefault::Unstated => {}
             }
             // CommonJS says its default outright, so it beats the guess at a neighbour assigned to `exports.x =
-            // function`, which is flagged exported (import-resolver.ts:4317-4331 at 4fdda779).
+            // function`, which is flagged exported (import-resolver.ts:4316-4329 at 4fdda779).
             if let Some(stated) =
                 self.common_js_export(ctx, file, want, language, visited, depth)
             {
@@ -89,7 +89,7 @@ impl JsImportResolver {
             if let Some(direct) = exported_by_name(file, member, ctx) {
                 return Some(direct);
             }
-            // `module.exports = require('./lib/m')` forwards the whole module (import-resolver.ts:4337-4341).
+            // `module.exports = require('./lib/m')` forwards the whole module (import-resolver.ts:4340-4344).
             if let Some(forwarded) =
                 self.common_js_export(ctx, file, want, language, visited, depth)
             {
@@ -118,7 +118,7 @@ impl JsImportResolver {
     /// What `module.exports = ...` in `file` gives `want`. `= require('./lib/express')` hands the module over: the
     /// answer is that module's, when the path resolves and the module has it. `= createApplication` binds a default
     /// only: the file's nodes of that name whose kind is in `BINDING_KINDS`, earliest (by line, then column) first,
-    /// through `module_bindings_first` (import-resolver.ts:4320-4329, 4338-4341 at 4fdda779).
+    /// through `module_bindings_first` (import-resolver.ts:4319-4329, 4340-4344 at 4fdda779).
     fn common_js_export(
         &self,
         ctx: &dyn ResolutionContext,
