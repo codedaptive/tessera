@@ -4,7 +4,7 @@ use super::dependency_kind::DependencyKind;
 
 /// A dependency as a manifest writes it (the fork's `RustManifestDependency`).
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct ManifestDependency {
+pub struct ManifestDependency {
     /// The name code writes for it (`futures_util`): the key with `-` as `_`.
     pub key: String,
     /// The package it is: its key, unless `package = "…"` renames it (also with `-` as `_`).

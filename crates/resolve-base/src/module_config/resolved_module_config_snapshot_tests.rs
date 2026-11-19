@@ -6,6 +6,14 @@ use super::{
 };
 use crate::context::MemoryContext;
 
+use super::module_config_snapshot_tests::{cargo_fixture, cargo_fixture_stamp, CARGO_CORE, CARGO_ROOT};
+
+#[test]
+fn zut_resolved_cargo_snapshot_matches_fork_stamp() {
+    let ctx = cargo_fixture(CARGO_ROOT, CARGO_CORE);
+    assert_eq!(resolved_module_config_snapshot(&ctx, None), serde_json::to_string(&cargo_fixture_stamp()).unwrap());
+}
+
 const WEB: &str = r#"{"extends":"./tsconfig.app.json","compilerOptions":{"paths":{"@/*":["src/*"]}}}"#;
 const WEB_PATHS_EDIT: &str = r#"{"extends":"./tsconfig.app.json","compilerOptions":{"paths":{"@/*":["lib/*"]}}}"#;
 const WEB_STRICT_EDIT: &str = r#"{"extends":"./tsconfig.app.json","compilerOptions":{"paths":{"@/*":["src/*"]},"strict":true}}"#;
@@ -26,6 +34,12 @@ fn zut_resolved_module_config_snapshot_records_nested_config_and_extends() {
     let expected = BTreeMap::from([
         ("apps/web/tsconfig.app.json".to_string(), module_config_digest(APP)),
         ("apps/web/tsconfig.json".to_string(), module_config_digest(WEB)),
+        ("Cargo.toml".to_string(), "absent".to_string()),
+        ("build/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-debug/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-release/compile_commands.json".to_string(), "absent".to_string()),
+        ("compile_commands.json".to_string(), "absent".to_string()),
+        ("out/compile_commands.json".to_string(), "absent".to_string()),
         ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         ("tsconfig.base.json".to_string(), "absent".to_string()),
@@ -121,6 +135,12 @@ fn go_fixture(tools_mod: &str) -> MemoryContext {
 fn zut_resolved_go_fixture_matches_fork_stamp() {
     let ctx = go_fixture("module example.com/app/tools\n\ngo 1.21\n");
     let expected = BTreeMap::from([
+        ("Cargo.toml", "absent"),
+        ("build/compile_commands.json", "absent"),
+        ("cmake-build-debug/compile_commands.json", "absent"),
+        ("cmake-build-release/compile_commands.json", "absent"),
+        ("compile_commands.json", "absent"),
+        ("out/compile_commands.json", "absent"),
         ("go.mod", "f1dcc2e54bf34dda"),
         ("jsconfig.json", "absent"),
         ("tools/go.mod", "2d7699e22710707f"),

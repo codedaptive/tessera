@@ -56,7 +56,7 @@ fn read(dep: &mut ManifestDependency, fields: &str) {
 /// A Cargo manifest's dependencies, however each is written (the fork's `rustManifestDependencies`): `foo = "1"`, an
 /// inline table, dotted keys (`foo.workspace = true`) or a `[dependencies.foo]` table of its own; in the order first
 /// named, once per table kind.
-pub(crate) fn rust_manifest_dependencies(text: &str) -> Vec<ManifestDependency> {
+pub fn rust_manifest_dependencies(text: &str) -> Vec<ManifestDependency> {
     let mut deps: Vec<ManifestDependency> = Vec::new();
     let mut kind: Option<DependencyKind> = None;
     let mut table: Option<usize> = None;

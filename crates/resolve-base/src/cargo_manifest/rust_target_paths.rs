@@ -2,7 +2,7 @@
 
 /// The manifest's explicit lib, bin, example, test and bench paths as written, with backslashes changed to `/`.
 #[derive(Debug, Clone, Default, PartialEq)]
-pub(crate) struct RustTargetPaths {
+pub struct RustTargetPaths {
     pub lib: Option<String>,
     pub bins: Vec<String>,
     /// The `[[example]]`, `[[test]]` and `[[bench]]` paths in manifest order (fork 4fdda779).

@@ -1,7 +1,8 @@
-//! The module-config snapshot: what resolution read from each tsconfig, jsconfig and `go.mod` when the index was
-//! stamped, so a later sync can tell which config edits move imports and re-resolve the languages they govern (fork
-//! 4fdda779 src/resolution/index.ts:255-358).
+//! The module-config snapshot: what resolution read from each tsconfig, jsconfig, `go.mod`, Cargo manifest and Clang
+//! compilation database when the index was stamped, so a later sync can tell which config edits move imports and
+//! re-resolve the languages they govern (fork 4fdda779 src/resolution/index.ts:255-358).
 
+mod cargo_manifest_fields;
 mod changed_module_configs;
 mod config_file_digest;
 mod go_mod_module_path;
@@ -28,6 +29,8 @@ pub use module_config_snapshot::module_config_snapshot;
 pub use parse_module_config_snapshot::parse_module_config_snapshot;
 pub use resolved_module_config_snapshot::resolved_module_config_snapshot;
 pub use walk_to_go_module::walk_to_go_module;
+#[cfg(test)]
+mod cargo_manifest_fields_tests;
 #[cfg(test)]
 mod changed_module_configs_tests;
 #[cfg(test)]
