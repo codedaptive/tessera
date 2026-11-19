@@ -2,6 +2,7 @@ use super::batch_in_flight::BatchInFlight;
 use super::dispatch_chunks::dispatch_chunks;
 use super::pool_message::ToWorker;
 use super::pool_test_support::reference;
+use ::shared::UnresolvedReference;
 use std::sync::mpsc::{self, Receiver, Sender};
 
 /// A batch of `count` one-reference chunks, none sent yet, over workers already holding `in_flight`.
@@ -14,10 +15,10 @@ fn inboxes(count: usize) -> (Vec<Sender<ToWorker>>, Vec<Receiver<ToWorker>>) {
     (0..count).map(|_| mpsc::channel()).unzip()
 }
 
-/// The chunk indexes `inbox` holds, in the order they were sent.
-fn received(inbox: &Receiver<ToWorker>) -> Vec<usize> {
+/// The chunks `inbox` holds, in the order they were sent.
+fn received(inbox: &Receiver<ToWorker>) -> Vec<(usize, Vec<UnresolvedReference>)> {
     inbox.try_iter().map(|message| match message {
-        ToWorker::Chunk { index, .. } => index,
+        ToWorker::Chunk { index, refs } => (index, refs),
         ToWorker::ForgetSupertypes(_) => panic!("only chunks are dispatched"),
     }).collect()
 }
@@ -27,10 +28,10 @@ fn zut_chunks_go_to_the_least_busy_worker_until_every_worker_holds_two() {
     let (senders, receivers) = inboxes(2);
     let mut batch = batch(5, vec![0, 0]);
     assert_eq!(dispatch_chunks(&senders, &mut batch), Ok(()));
-    assert_eq!(received(&receivers[0]), [0, 2]);
-    assert_eq!(received(&receivers[1]), [1, 3]);
+    assert_eq!(received(&receivers[0]), [(0, vec![reference("r0")]), (2, vec![reference("r2")])]);
+    assert_eq!(received(&receivers[1]), [(1, vec![reference("r1")]), (3, vec![reference("r3")])]);
     assert_eq!(batch.in_flight, [2, 2]);
-    assert_eq!(batch.waiting.map(|(index, _)| index).collect::<Vec<_>>(), [4]);
+    assert_eq!(batch.waiting.collect::<Vec<_>>(), [(4, vec![reference("r4")])]);
 }
 
 #[test]

@@ -25,10 +25,10 @@ const FAN_OUT_FROM: usize = 1_000;
 /// rate projects enough work left. Without a pool (one worker, a missed gate, a pool that cannot start or fails)
 /// the batches are resolved here, so the caller has no fallback to run.
 ///
-/// In the dependents phase, a pooled batch whose edges hold no `extends` or `implements` edge has the next batch
-/// read before its own writes, and, when it is large enough to fan out, begun on the pool (`may_pipeline`,
-/// `read_ahead`). Reading ahead is safe: the writes touch only reference rows at or below the last row id read, and
-/// they add no supertype edge a worker reads.
+/// In the dependents phase, a pooled batch whose edges and type-member edges hold no `extends` or `implements` edge
+/// has the next batch read before its own writes, and, when it is large enough to fan out, begun on the pool
+/// (`may_pipeline`, `read_ahead`). Reading ahead is safe: the writes touch only reference rows at or below the last
+/// row id read, and they add no supertype edge a worker reads.
 ///
 /// `progress` gets the number of references tried so far in the run, strictly rising, at most 100 apart while a
 /// batch resolves, the last report of each batch after its writes.

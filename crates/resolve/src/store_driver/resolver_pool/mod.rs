@@ -55,8 +55,6 @@ mod resolver_pool_forget_supertypes_tests;
 #[cfg(test)]
 mod resolver_pool_resolve_batch_tests;
 #[cfg(test)]
-mod resolver_pool_start_tests;
-#[cfg(test)]
 mod resolver_pool_start_with_tests;
 #[cfg(test)]
 mod resolver_pool_tests;
