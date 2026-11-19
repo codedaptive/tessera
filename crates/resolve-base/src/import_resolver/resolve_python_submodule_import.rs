@@ -19,8 +19,9 @@ impl JsImportResolver {
     ///
     /// A bare `import X` (a namespace mapping) is skipped. The fork links it to `X/__init__.py` (its fixture case5),
     /// but the promoted RIT `rit_python_bare_and_stdlib_imports_do_not_bind_project_files`
-    /// (crates/tessera/tests/resolve/promoted_rits/python_imports.rs) pins no edge for it; the conflict is raised to
-    /// the orchestrator, and `zut_correct_fork_links_a_bare_package_import_to_its_init` holds the fork's answer.
+    /// (crates/tessera/tests/resolve/promoted_rits/python_imports.rs) pins no edge for it; S-204 rules to follow the
+    /// fork, and `zut_correct_fork_links_a_bare_package_import_to_its_init` holds the fork's answer, ignored until the
+    /// follow-on order `resolve-python-bare-import` ports the link.
     pub(super) fn resolve_python_submodule_import(
         &self,
         r: &UnresolvedRef,

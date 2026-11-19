@@ -12,7 +12,7 @@ fn zut_python_star_allows_public_names_for_a_non_literal_all() {
 
 #[test]
 fn zut_python_star_allows_public_names_for_an_empty_all() {
-    // import-resolver.ts:1204,1209-1212 falls back to public names for an empty set.
+    // import-resolver.ts:1203,1209-1212 falls back to public names for an empty set.
     let ctx = project(&[("pkg/more.py", "__all__ = []\n")], vec![]);
     assert!(python_star_allows("pkg/more.py", "pub_name", &ctx));
     assert!(!python_star_allows("pkg/more.py", "_p", &ctx));
