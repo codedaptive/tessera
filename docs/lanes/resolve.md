@@ -107,6 +107,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
+| `cargo_manifest` | `read_cargo_crate_map` (the workspace's alias to member-directory pairs), `parse_package_name`, `parse_target_paths`, `rust_manifest_dependencies`, `RustTargetPaths`, `ManifestDependency`, `DependencyKind`: the Cargo manifest readers and Cargo glob matching, moved down from `resolve::rust::cargo` so `module_config` can key the members (fork frameworks/cargo-workspace.ts, name-matcher.ts) |
 | `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
@@ -442,19 +443,29 @@ to both products, it brings its guards.
   path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
 - `module_config/` (fork 4fdda779 src/resolution/index.ts:255-358, :3368-3379): the module-config snapshot sync stores
   under `MODULE_CONFIG_METADATA_KEY` ("module_config_snapshot"). `module_config_snapshot` keys the root `tsconfig.json`,
-  `jsconfig.json`, `tsconfig.base.json` and `go.mod` (fork index.ts:256; the fork's Cargo and compile-commands names
-  are not keyed), every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside the root too), and the
-  previous snapshot's keys; it is the pre-resolution check and leaves out the nested configs and nested `go.mod`
-  files the previous snapshot does not name.
+  `jsconfig.json`, `tsconfig.base.json`, `go.mod`, `Cargo.toml` and the five Clang compilation-database paths
+  (`CPP_COMPILE_DB_FILES`: `compile_commands.json` at the root and under `build/`, `cmake-build-debug/`,
+  `cmake-build-release/` and `out/`; fork index.ts:256, import-resolver.ts:1718-1724), each "absent" when missing,
+  every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside the root too), the `Cargo.toml` of each
+  Cargo workspace member `cargo_manifest::read_cargo_crate_map` names (fork index.ts:3381-3388; the fork rereads the
+  members only when the tree moved, and the context has no such signal, so they are reread on every call), and the
+  previous snapshot's keys; it is the pre-resolution check and leaves out the nested tsconfig/jsconfig files and
+  nested `go.mod` files the previous snapshot does not name (S-203; member manifests are keyed before resolution, as
+  the fork keys them).
   `resolved_module_config_snapshot` is the post-resolution stamp (fork src/index.ts:1028-1033, called at :1875): the
   same keys plus every nested `tsconfig.json`/`jsconfig.json` and its `extends` chain the nearest-config walk reads for
   the indexed files' folders (src/resolution/index.ts:1216-1239), and each nested `go.mod` the Go module walk
   (`walk_to_go_module`) finds from the root and from each indexed `.go` file's folder (fork index.ts:791-828), so a
   nested config joins only after resolution has read it. A `go.mod` value is 16 hex of SHA-256 over its module path
-  (`""` with no `module` line), so a `go` version or `require` edit moves nothing; any other file's is
-  `module_config_digest` (16 hex of SHA-256 over the JS JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields
-  path-aliases.ts:252-257); either is "absent" when the file cannot be read.
-  `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot);
+  (`""` with no `module` line), so a `go` version or `require` edit moves nothing; a `Cargo.toml` value is 16 hex
+  of SHA-256 over `cargo_manifest_fields` (members, package name, target paths, dependencies; fork index.ts:323-329,
+  name-matcher.ts:9601), so a version, edition or profile edit moves nothing; a `compile_commands.json` value is 16 hex
+  of SHA-256 over the include directories it names, project-relative and joined by newlines (`""` with no project
+  root); any other file's is `module_config_digest` (16 hex of SHA-256 over the JS JSON of `[extends, baseUrl,
+  paths]`, fork aliasConfigFields path-aliases.ts:252-257); each is "absent" when the file cannot be read
+  (`config_file_digest`, fork index.ts:303-329).
+  `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot; when the previous
+  snapshot has no `Cargo.toml` key it predates them, so `Cargo.toml` and `compile_commands.json` keys are skipped);
   `module_config_languages` maps them to languages (ES-module family, Go, Rust, C/C++). There is no mtime or size
   stamp, since `ResolutionContext` has no stat, so each sync reads the snapshot's configs. The reads are recorded by
   wrapping the context (`RecordingContext`), so the snapshot follows `load_project_aliases`' own reading and never
