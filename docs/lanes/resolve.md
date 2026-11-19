@@ -341,8 +341,8 @@ to both products, it brings its guards.
   import-resolver.ts:2635); a Python importer follows them (`import_resolver`: `from .impl import foo`, and
   `from .more import *` filtered by `__all__`).
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
-  (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included, except an ArkTS `.x` attribute call, whose name is not a plain
-  identifier and so has no written receiver (fork name-matcher.ts:4325-4326); bare
+  (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included, except a call whose name is not a plain
+  identifier, such as an ArkTS `.x` attribute call, which has no written receiver (fork name-matcher.ts:4325-4326); bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
   caller's class gives the caller's own type (`is_collapsed_self_recursion`, fork name-matcher.ts:4423-4427 and
   :4429-4445, FO-3, S-157):
