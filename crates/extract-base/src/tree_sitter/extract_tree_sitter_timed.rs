@@ -8,7 +8,8 @@ use ::shared::ExtractionResult;
 use std::time::Instant;
 
 /// `extract_tree_sitter_with` with `updated_at` set to now, `value_refs` on unless `CODEGRAPH_VALUE_REFS` is `0`,
-/// and `duration_ms` set to the walk's elapsed milliseconds when it returns a result. A cancel returns `Err(KernelError::Cancelled)` as the walk does.
+/// and `duration_ms` set to the walk's elapsed milliseconds when it returns a result. A cancel returns
+/// `Err(KernelError::Cancelled)` as the walk does.
 pub fn extract_tree_sitter_timed(
     path: &str,
     source: &str,
