@@ -1,5 +1,6 @@
-//! Vue Router: the routes tables of a file that builds a router (`createRouter`, a `create*History`, `new VueRouter`
-//! or `new Router`), holds a `routes: [` or `routes = [` array, imports `vue-router`, or sits in a `router/` or
+//! Vue Router: the routes tables of a file that builds a router (`createRouter`, `createWebHistory`,
+//! `createWebHashHistory`, `createMemoryHistory`, `new VueRouter` or `new Router`), holds a `routes: [` or
+//! `routes = [` array, imports `vue-router`, or sits in a `router/` or
 //! `routes/` path (or is `router.js`, `routes.ts` and the like); a table is a `routes: [` or `routes = [` array or a
 //! declaration named for routes or routers (`const constantRoutes = [`, `const tableRouter = {`) (fork
 //! vue-router.ts:94-111,136). And the resolver binding those routes to their components and `router.push` /
