@@ -1,0 +1,584 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/common/breakpoint.ets",
+      "kind": "file",
+      "name": "breakpoint.ets",
+      "qualifiedName": "entry/src/main/ets/common/breakpoint.ets",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 92,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "interface:ead1070c5603a9fc93099eefd70da9d2",
+      "kind": "interface",
+      "name": "BreakpointTypeOptions",
+      "qualifiedName": "BreakpointTypeOptions",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 5,
+      "startColumn": 8,
+      "endColumn": 1,
+      "isExported": false
+    },
+    {
+      "id": "property:c05f9a09d78654cd223d114a8ca7bc39",
+      "kind": "property",
+      "name": "sm",
+      "qualifiedName": "BreakpointTypeOptions::sm",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 2,
+      "endColumn": 8,
+      "signature": "T sm",
+      "isStatic": false
+    },
+    {
+      "id": "property:1d48c7c1bea21ef41d5c301ab81f6452",
+      "kind": "property",
+      "name": "md",
+      "qualifiedName": "BreakpointTypeOptions::md",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 2,
+      "endColumn": 8,
+      "signature": "T md",
+      "isStatic": false
+    },
+    {
+      "id": "property:2b8112d2c2fb95b5fba071299beeaa88",
+      "kind": "property",
+      "name": "lg",
+      "qualifiedName": "BreakpointTypeOptions::lg",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 8,
+      "signature": "T lg",
+      "isStatic": false
+    },
+    {
+      "id": "class:dfa351720f59292d9f8df7ed8afa9d35",
+      "kind": "class",
+      "name": "BreakpointType",
+      "qualifiedName": "BreakpointType",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 17,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:6f6071d5392eabceda94922319239a3e",
+      "kind": "property",
+      "name": "options",
+      "qualifiedName": "BreakpointType::options",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 35,
+      "signature": "BreakpointTypeOptions<T> options",
+      "isStatic": false
+    },
+    {
+      "id": "method:26e0735fb4e3b35e4ea2655b79aed20f",
+      "kind": "method",
+      "name": "constructor",
+      "qualifiedName": "BreakpointType::constructor",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 10,
+      "endLine": 12,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(options: BreakpointTypeOptions<T>)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:00a556709516a5cbf1f1a5e736c97bab",
+      "kind": "method",
+      "name": "getValue",
+      "qualifiedName": "BreakpointType::getValue",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 14,
+      "endLine": 16,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(breakpoint: string): T",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "kind": "class",
+      "name": "BreakpointConstants",
+      "qualifiedName": "BreakpointConstants",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 18,
+      "endLine": 92,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:aa166e4794b0e352e58cf3a289cef568",
+      "kind": "property",
+      "name": "BREAKPOINT_SM",
+      "qualifiedName": "BreakpointConstants::BREAKPOINT_SM",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 22,
+      "endLine": 22,
+      "startColumn": 2,
+      "endColumn": 46,
+      "docstring": "小屏幕设备的 BreakPoints 标记",
+      "signature": "string BREAKPOINT_SM",
+      "isStatic": true
+    },
+    {
+      "id": "property:e9a80100826b6d326d181628b07dc6b7",
+      "kind": "property",
+      "name": "BREAKPOINT_MD",
+      "qualifiedName": "BreakpointConstants::BREAKPOINT_MD",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 27,
+      "endLine": 27,
+      "startColumn": 2,
+      "endColumn": 46,
+      "docstring": "中等设备的 Breakpoint 标记",
+      "signature": "string BREAKPOINT_MD",
+      "isStatic": true
+    },
+    {
+      "id": "property:d42e09dc95fae888284f101c1463e0ee",
+      "kind": "property",
+      "name": "BREAKPOINT_LG",
+      "qualifiedName": "BreakpointConstants::BREAKPOINT_LG",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 32,
+      "endLine": 32,
+      "startColumn": 2,
+      "endColumn": 46,
+      "docstring": "大屏设备的 Breakpoints 标记",
+      "signature": "string BREAKPOINT_LG",
+      "isStatic": true
+    },
+    {
+      "id": "property:b2be268e41a0ec03d75980656473c975",
+      "kind": "property",
+      "name": "CURRENT_BREAKPOINT",
+      "qualifiedName": "BreakpointConstants::CURRENT_BREAKPOINT",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 37,
+      "endLine": 37,
+      "startColumn": 2,
+      "endColumn": 66,
+      "docstring": "当前设备的 Breakpoints 标记 存储的 key",
+      "signature": "string CURRENT_BREAKPOINT",
+      "isStatic": true
+    },
+    {
+      "id": "property:2e94988a63cda5450012e29ac8928d9d",
+      "kind": "property",
+      "name": "RANGE_SM",
+      "qualifiedName": "BreakpointConstants::RANGE_SM",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 42,
+      "endLine": 42,
+      "startColumn": 2,
+      "endColumn": 59,
+      "docstring": "小屏设备宽度范围",
+      "signature": "string RANGE_SM",
+      "isStatic": true
+    },
+    {
+      "id": "property:34dc796f07f181c472c3732cf409cfaa",
+      "kind": "property",
+      "name": "RANGE_MD",
+      "qualifiedName": "BreakpointConstants::RANGE_MD",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 47,
+      "endLine": 47,
+      "startColumn": 2,
+      "endColumn": 59,
+      "docstring": "中屏设备宽度范围",
+      "signature": "string RANGE_MD",
+      "isStatic": true
+    },
+    {
+      "id": "property:c91b5b0374d68de790a1cfdca5480a47",
+      "kind": "property",
+      "name": "RANGE_LG",
+      "qualifiedName": "BreakpointConstants::RANGE_LG",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 52,
+      "endLine": 52,
+      "startColumn": 2,
+      "endColumn": 53,
+      "docstring": "大屏幕设备宽度范围",
+      "signature": "string RANGE_LG",
+      "isStatic": true
+    },
+    {
+      "id": "property:c9998fa54b768480770ce83a93dad253",
+      "kind": "property",
+      "name": "bar_position",
+      "qualifiedName": "BreakpointConstants::bar_position",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 57,
+      "endLine": 61,
+      "startColumn": 2,
+      "endColumn": 4,
+      "docstring": "不同设备下的bar位置",
+      "signature": "BreakpointType<BarPosition> bar_position",
+      "isStatic": true
+    },
+    {
+      "id": "property:e1a0aa4c6292094c1e015582cee40791",
+      "kind": "property",
+      "name": "bar_vertical",
+      "qualifiedName": "BreakpointConstants::bar_vertical",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 66,
+      "endLine": 70,
+      "startColumn": 2,
+      "endColumn": 4,
+      "docstring": "不同尺寸设备的 bar 是否垂直",
+      "signature": "BreakpointType<boolean> bar_vertical",
+      "isStatic": true
+    },
+    {
+      "id": "property:c379e291eeb5dc81cf530975b71b41d8",
+      "kind": "property",
+      "name": "addBtn_stack_align",
+      "qualifiedName": "BreakpointConstants::addBtn_stack_align",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 72,
+      "endLine": 76,
+      "startColumn": 2,
+      "endColumn": 4,
+      "signature": "BreakpointType<Alignment> addBtn_stack_align",
+      "isStatic": true
+    },
+    {
+      "id": "property:3e796f800af52f695f3f2355f75ed73c",
+      "kind": "property",
+      "name": "addBtn_stack_size",
+      "qualifiedName": "BreakpointConstants::addBtn_stack_size",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 78,
+      "endLine": 82,
+      "startColumn": 2,
+      "endColumn": 4,
+      "signature": "BreakpointType<number> addBtn_stack_size",
+      "isStatic": true
+    },
+    {
+      "id": "property:563c387a04bda56b40cee74620f49da9",
+      "kind": "property",
+      "name": "max_content_size",
+      "qualifiedName": "BreakpointConstants::max_content_size",
+      "filePath": "entry/src/main/ets/common/breakpoint.ets",
+      "language": "arkts",
+      "startLine": 87,
+      "endLine": 91,
+      "startColumn": 2,
+      "endColumn": 4,
+      "docstring": "不同尺寸设备 stats 统计数据展示数量",
+      "signature": "BreakpointType<Length> max_content_size",
+      "isStatic": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/common/breakpoint.ets",
+      "target": "interface:ead1070c5603a9fc93099eefd70da9d2",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ead1070c5603a9fc93099eefd70da9d2",
+      "target": "property:c05f9a09d78654cd223d114a8ca7bc39",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ead1070c5603a9fc93099eefd70da9d2",
+      "target": "property:1d48c7c1bea21ef41d5c301ab81f6452",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ead1070c5603a9fc93099eefd70da9d2",
+      "target": "property:2b8112d2c2fb95b5fba071299beeaa88",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/common/breakpoint.ets",
+      "target": "class:dfa351720f59292d9f8df7ed8afa9d35",
+      "kind": "contains"
+    },
+    {
+      "source": "class:dfa351720f59292d9f8df7ed8afa9d35",
+      "target": "property:6f6071d5392eabceda94922319239a3e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:dfa351720f59292d9f8df7ed8afa9d35",
+      "target": "method:26e0735fb4e3b35e4ea2655b79aed20f",
+      "kind": "contains"
+    },
+    {
+      "source": "class:dfa351720f59292d9f8df7ed8afa9d35",
+      "target": "method:00a556709516a5cbf1f1a5e736c97bab",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/common/breakpoint.ets",
+      "target": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:aa166e4794b0e352e58cf3a289cef568",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:e9a80100826b6d326d181628b07dc6b7",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:d42e09dc95fae888284f101c1463e0ee",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:b2be268e41a0ec03d75980656473c975",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:2e94988a63cda5450012e29ac8928d9d",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:34dc796f07f181c472c3732cf409cfaa",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:c91b5b0374d68de790a1cfdca5480a47",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:c9998fa54b768480770ce83a93dad253",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:e1a0aa4c6292094c1e015582cee40791",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:c379e291eeb5dc81cf530975b71b41d8",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:3e796f800af52f695f3f2355f75ed73c",
+      "kind": "contains"
+    },
+    {
+      "source": "class:4b610f8d00fe59533984c89a13c7ca66",
+      "target": "property:563c387a04bda56b40cee74620f49da9",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "property:c05f9a09d78654cd223d114a8ca7bc39",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:1d48c7c1bea21ef41d5c301ab81f6452",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 3,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:2b8112d2c2fb95b5fba071299beeaa88",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 4,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:6f6071d5392eabceda94922319239a3e",
+      "referenceName": "BreakpointTypeOptions",
+      "referenceKind": "references",
+      "line": 8,
+      "column": 11
+    },
+    {
+      "fromNodeId": "property:6f6071d5392eabceda94922319239a3e",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 8,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:26e0735fb4e3b35e4ea2655b79aed20f",
+      "referenceName": "BreakpointTypeOptions",
+      "referenceKind": "references",
+      "line": 10,
+      "column": 23
+    },
+    {
+      "fromNodeId": "method:26e0735fb4e3b35e4ea2655b79aed20f",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 10,
+      "column": 45
+    },
+    {
+      "fromNodeId": "method:00a556709516a5cbf1f1a5e736c97bab",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 14,
+      "column": 32
+    },
+    {
+      "fromNodeId": "method:00a556709516a5cbf1f1a5e736c97bab",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 14,
+      "column": 32
+    },
+    {
+      "fromNodeId": "property:c9998fa54b768480770ce83a93dad253",
+      "referenceName": "BreakpointType",
+      "referenceKind": "references",
+      "line": 57,
+      "column": 32
+    },
+    {
+      "fromNodeId": "property:c9998fa54b768480770ce83a93dad253",
+      "referenceName": "BarPosition",
+      "referenceKind": "references",
+      "line": 57,
+      "column": 47
+    },
+    {
+      "fromNodeId": "property:c9998fa54b768480770ce83a93dad253",
+      "referenceName": "BreakpointType",
+      "referenceKind": "instantiates",
+      "line": 57,
+      "column": 62
+    },
+    {
+      "fromNodeId": "property:e1a0aa4c6292094c1e015582cee40791",
+      "referenceName": "BreakpointType",
+      "referenceKind": "references",
+      "line": 66,
+      "column": 32
+    },
+    {
+      "fromNodeId": "property:e1a0aa4c6292094c1e015582cee40791",
+      "referenceName": "BreakpointType",
+      "referenceKind": "instantiates",
+      "line": 66,
+      "column": 58
+    },
+    {
+      "fromNodeId": "property:c379e291eeb5dc81cf530975b71b41d8",
+      "referenceName": "BreakpointType",
+      "referenceKind": "references",
+      "line": 72,
+      "column": 38
+    },
+    {
+      "fromNodeId": "property:c379e291eeb5dc81cf530975b71b41d8",
+      "referenceName": "Alignment",
+      "referenceKind": "references",
+      "line": 72,
+      "column": 53
+    },
+    {
+      "fromNodeId": "property:c379e291eeb5dc81cf530975b71b41d8",
+      "referenceName": "BreakpointType",
+      "referenceKind": "instantiates",
+      "line": 72,
+      "column": 66
+    },
+    {
+      "fromNodeId": "property:3e796f800af52f695f3f2355f75ed73c",
+      "referenceName": "BreakpointType",
+      "referenceKind": "references",
+      "line": 78,
+      "column": 37
+    },
+    {
+      "fromNodeId": "property:3e796f800af52f695f3f2355f75ed73c",
+      "referenceName": "BreakpointType",
+      "referenceKind": "instantiates",
+      "line": 78,
+      "column": 62
+    },
+    {
+      "fromNodeId": "property:563c387a04bda56b40cee74620f49da9",
+      "referenceName": "BreakpointType",
+      "referenceKind": "references",
+      "line": 87,
+      "column": 36
+    },
+    {
+      "fromNodeId": "property:563c387a04bda56b40cee74620f49da9",
+      "referenceName": "Length",
+      "referenceKind": "references",
+      "line": 87,
+      "column": 51
+    },
+    {
+      "fromNodeId": "property:563c387a04bda56b40cee74620f49da9",
+      "referenceName": "BreakpointType",
+      "referenceKind": "instantiates",
+      "line": 87,
+      "column": 61
+    }
+  ],
+  "errors": []
+}

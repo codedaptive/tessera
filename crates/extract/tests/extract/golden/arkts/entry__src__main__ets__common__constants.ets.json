@@ -1,0 +1,59 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/common/constants.ets",
+      "kind": "file",
+      "name": "constants.ets",
+      "qualifiedName": "entry/src/main/ets/common/constants.ets",
+      "filePath": "entry/src/main/ets/common/constants.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "constant:c83e80fc1422a45d35610744bfd4332a",
+      "kind": "constant",
+      "name": "H_STORE",
+      "qualifiedName": "H_STORE",
+      "filePath": "entry/src/main/ets/common/constants.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 13,
+      "endColumn": 38,
+      "signature": "= 'account_store'",
+      "isExported": true
+    },
+    {
+      "id": "constant:a5545bc6ef8e4838551f12703e13a0d9",
+      "kind": "constant",
+      "name": "PREF_USER_FIRST_KEY",
+      "qualifiedName": "PREF_USER_FIRST_KEY",
+      "filePath": "entry/src/main/ets/common/constants.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 13,
+      "endColumn": 50,
+      "signature": "= 'userFirstUsed'",
+      "isExported": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/common/constants.ets",
+      "target": "constant:c83e80fc1422a45d35610744bfd4332a",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/common/constants.ets",
+      "target": "constant:a5545bc6ef8e4838551f12703e13a0d9",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

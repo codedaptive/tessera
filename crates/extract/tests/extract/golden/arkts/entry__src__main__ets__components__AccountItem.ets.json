@@ -1,0 +1,360 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/components/AccountItem.ets",
+      "kind": "file",
+      "name": "AccountItem.ets",
+      "qualifiedName": "entry/src/main/ets/components/AccountItem.ets",
+      "filePath": "entry/src/main/ets/components/AccountItem.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 38,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:da6e3a227f4ee406dc50343e6b07c79a",
+      "kind": "import",
+      "name": "../models/account/account",
+      "qualifiedName": "../models/account/account",
+      "filePath": "entry/src/main/ets/components/AccountItem.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 72,
+      "signature": "import { AccountType, ItemRecordInfo } from '../models/account/account';"
+    },
+    {
+      "id": "struct:0401f88ed616674eb5e201ab06e298c6",
+      "kind": "struct",
+      "name": "AccountItem",
+      "qualifiedName": "AccountItem",
+      "filePath": "entry/src/main/ets/components/AccountItem.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 38,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "Component"
+      ]
+    },
+    {
+      "id": "property:225095d387aae2c5dac638bbd5b2ada8",
+      "kind": "property",
+      "name": "account",
+      "qualifiedName": "AccountItem::account",
+      "filePath": "entry/src/main/ets/components/AccountItem.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 33,
+      "signature": "ItemRecordInfo account",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "AccountItem::build",
+      "filePath": "entry/src/main/ets/components/AccountItem.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 37,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/components/AccountItem.ets",
+      "target": "import:da6e3a227f4ee406dc50343e6b07c79a",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/components/AccountItem.ets",
+      "target": "struct:0401f88ed616674eb5e201ab06e298c6",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:0401f88ed616674eb5e201ab06e298c6",
+      "target": "property:225095d387aae2c5dac638bbd5b2ada8",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:0401f88ed616674eb5e201ab06e298c6",
+      "target": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/components/AccountItem.ets",
+      "referenceName": "../models/account/account",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/components/AccountItem.ets",
+      "referenceName": "AccountType",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/components/AccountItem.ets",
+      "referenceName": "ItemRecordInfo",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 22
+    },
+    {
+      "fromNodeId": "property:225095d387aae2c5dac638bbd5b2ada8",
+      "referenceName": "ItemRecordInfo",
+      "referenceKind": "references",
+      "line": 5,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 8,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 36,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 9,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".alignItems",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".justifyContent",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Image",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fillColor",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".lineHeight",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 23
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".alignItems",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Blank",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontWeight",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "toFixed",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 71
+    },
+    {
+      "fromNodeId": "method:baaa493b4ac0c3956c5cbfb42efc29e0",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 96
+    }
+  ],
+  "errors": []
+}

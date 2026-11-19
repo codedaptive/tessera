@@ -1,0 +1,82 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/ohosTest/ets/test/List.test.ets",
+      "kind": "file",
+      "name": "List.test.ets",
+      "qualifiedName": "entry/src/ohosTest/ets/test/List.test.ets",
+      "filePath": "entry/src/ohosTest/ets/test/List.test.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:a522f89acc6eaf1bf5a428f4b3a32050",
+      "kind": "import",
+      "name": "./Ability.test",
+      "qualifiedName": "./Ability.test",
+      "filePath": "entry/src/ohosTest/ets/test/List.test.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 40,
+      "signature": "import abilityTest from './Ability.test'"
+    },
+    {
+      "id": "function:dbfb05f70ffc2c5e72ce355c8b8549a6",
+      "kind": "function",
+      "name": "testsuite",
+      "qualifiedName": "testsuite",
+      "filePath": "entry/src/ohosTest/ets/test/List.test.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 5,
+      "startColumn": 15,
+      "endColumn": 1,
+      "signature": "()",
+      "isExported": true,
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/ohosTest/ets/test/List.test.ets",
+      "target": "import:a522f89acc6eaf1bf5a428f4b3a32050",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/test/List.test.ets",
+      "target": "function:dbfb05f70ffc2c5e72ce355c8b8549a6",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/List.test.ets",
+      "referenceName": "./Ability.test",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/List.test.ets",
+      "referenceName": "abilityTest",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "function:dbfb05f70ffc2c5e72ce355c8b8549a6",
+      "referenceName": "abilityTest",
+      "referenceKind": "calls",
+      "line": 4,
+      "column": 2
+    }
+  ],
+  "errors": []
+}

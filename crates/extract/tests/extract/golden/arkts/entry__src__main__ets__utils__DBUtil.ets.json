@@ -1,0 +1,990 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "kind": "file",
+      "name": "DBUtil.ets",
+      "qualifiedName": "entry/src/main/ets/utils/DBUtil.ets",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 142,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:631e8a5cf406400f4d3fc31c7c3e77c8",
+      "kind": "import",
+      "name": "@ohos.data.relationalStore",
+      "qualifiedName": "@ohos.data.relationalStore",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 57,
+      "signature": "import relationalStore from '@ohos.data.relationalStore';"
+    },
+    {
+      "id": "import:3ff2ab3560078067ffe5744ae95cacfc",
+      "kind": "import",
+      "name": "@ohos.app.ability.common",
+      "qualifiedName": "@ohos.app.ability.common",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 46,
+      "signature": "import common from '@ohos.app.ability.common';"
+    },
+    {
+      "id": "import:3f67a393b94f7581b260aeb4c0b1c4e0",
+      "kind": "import",
+      "name": "./Logger",
+      "qualifiedName": "./Logger",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 34,
+      "signature": "import { Logger } from './Logger';"
+    },
+    {
+      "id": "import:3e80886a853e270bb9ec3377bad4ce3b",
+      "kind": "import",
+      "name": "../models/account/account",
+      "qualifiedName": "../models/account/account",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 67,
+      "signature": "import { ColumnType, ColumnInfo } from '../models/account/account';"
+    },
+    {
+      "id": "constant:6a79dd6072788757c80e4265fa314482",
+      "kind": "constant",
+      "name": "DB_FILENAME",
+      "qualifiedName": "DB_FILENAME",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 6,
+      "endColumn": 40,
+      "signature": "= 'account.db'",
+      "isExported": false
+    },
+    {
+      "id": "class:8186af508bc036e6ab742ce41a95d68c",
+      "kind": "class",
+      "name": "DBUtil",
+      "qualifiedName": "DBUtil",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 140,
+      "startColumn": 0,
+      "endColumn": 1,
+      "isExported": false
+    },
+    {
+      "id": "property:b247ea9469e2fbbe8559e1fc715cdbc4",
+      "kind": "property",
+      "name": "rdbStore",
+      "qualifiedName": "DBUtil::rdbStore",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 36,
+      "signature": "relationalStore.RdbStore rdbStore",
+      "isStatic": false
+    },
+    {
+      "id": "method:ef4a873f03654a90effd44bf6123028a",
+      "kind": "method",
+      "name": "initDB",
+      "qualifiedName": "DBUtil::initDB",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 10,
+      "endLine": 27,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(context: common.UIAbilityContext): Promise<void>",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:16385c55e08863940b907d2039127d63",
+      "kind": "method",
+      "name": "createTable",
+      "qualifiedName": "DBUtil::createTable",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 29,
+      "endLine": 41,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(createSQL: string): Promise<void>",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "kind": "method",
+      "name": "insert",
+      "qualifiedName": "DBUtil::insert",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 43,
+      "endLine": 55,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(tableName: string, obj: any, columns: ColumnInfo[]): Promise<number>",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "kind": "method",
+      "name": "delete",
+      "qualifiedName": "DBUtil::delete",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 57,
+      "endLine": 69,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(predicates: relationalStore.RdbPredicates): Promise<number>",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:385be21289e9cbac04e21a865712f041",
+      "kind": "method",
+      "name": "update",
+      "qualifiedName": "DBUtil::update",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 71,
+      "endLine": 83,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(predicates: relationalStore.RdbPredicates, obj: any, columns: ColumnInfo[]): Promise<number>",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:992a65e77fc49dbb3791f5561330841e",
+      "kind": "method",
+      "name": "queryForList",
+      "qualifiedName": "DBUtil::queryForList",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 85,
+      "endLine": 97,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(predicates: relationalStore.RdbPredicates, columns: ColumnInfo[]): Promise<T[]>",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:03bb33dc04199263ed7eac1b09d1498b",
+      "kind": "method",
+      "name": "buildValueBucket",
+      "qualifiedName": "DBUtil::buildValueBucket",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 99,
+      "endLine": 108,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(obj: any, columns: ColumnInfo[]): relationalStore.ValuesBucket",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:fde3657bf82757f59018ca16604590bd",
+      "kind": "method",
+      "name": "parseResultSet",
+      "qualifiedName": "DBUtil::parseResultSet",
+      "filePath": "entry/src/main/ets/utils/DBUtil.ets",
+      "language": "arkts",
+      "startLine": 110,
+      "endLine": 139,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(result: relationalStore.ResultSet, columns: ColumnInfo[]): T[]",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "target": "import:631e8a5cf406400f4d3fc31c7c3e77c8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "target": "import:3ff2ab3560078067ffe5744ae95cacfc",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "target": "import:3f67a393b94f7581b260aeb4c0b1c4e0",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "target": "import:3e80886a853e270bb9ec3377bad4ce3b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "target": "constant:6a79dd6072788757c80e4265fa314482",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "target": "class:8186af508bc036e6ab742ce41a95d68c",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "property:b247ea9469e2fbbe8559e1fc715cdbc4",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:ef4a873f03654a90effd44bf6123028a",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:16385c55e08863940b907d2039127d63",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:385be21289e9cbac04e21a865712f041",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:992a65e77fc49dbb3791f5561330841e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:03bb33dc04199263ed7eac1b09d1498b",
+      "kind": "contains"
+    },
+    {
+      "source": "class:8186af508bc036e6ab742ce41a95d68c",
+      "target": "method:fde3657bf82757f59018ca16604590bd",
+      "kind": "contains"
+    },
+    {
+      "source": "method:ef4a873f03654a90effd44bf6123028a",
+      "target": "constant:6a79dd6072788757c80e4265fa314482",
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      }
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "@ohos.data.relationalStore",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "relationalStore",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "@ohos.app.ability.common",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "common",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "./Logger",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "Logger",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "../models/account/account",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "ColumnType",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "ColumnInfo",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 21
+    },
+    {
+      "fromNodeId": "property:b247ea9469e2fbbe8559e1fc715cdbc4",
+      "referenceName": "RdbStore",
+      "referenceKind": "references",
+      "line": 8,
+      "column": 28
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "UIAbilityContext",
+      "referenceKind": "references",
+      "line": 10,
+      "column": 25
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 10,
+      "column": 44
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 10,
+      "column": 44
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "StoreConfig",
+      "referenceKind": "references",
+      "line": 11,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "Promise",
+      "referenceKind": "instantiates",
+      "line": 15,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": ".catch",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": ".then",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "relationalStore.getRdbStore",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "resolve",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 23,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:ef4a873f03654a90effd44bf6123028a",
+      "referenceName": "reject",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 29,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 29,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "Promise",
+      "referenceKind": "instantiates",
+      "line": 30,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": ".catch",
+      "referenceKind": "calls",
+      "line": 36,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": ".then",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "executeSql",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "resolve",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 37,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:16385c55e08863940b907d2039127d63",
+      "referenceName": "reject",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "ColumnInfo",
+      "referenceKind": "references",
+      "line": 43,
+      "column": 47
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 43,
+      "column": 62
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 43,
+      "column": 62
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "Promise",
+      "referenceKind": "instantiates",
+      "line": 44,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "insert",
+      "referenceKind": "calls",
+      "line": 45,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "buildValueBucket",
+      "referenceKind": "calls",
+      "line": 45,
+      "column": 38
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 47,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "reject",
+      "referenceKind": "calls",
+      "line": 48,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 50,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:a523fcc4f8fda47dc960b9c730b4a5b9",
+      "referenceName": "resolve",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "RdbPredicates",
+      "referenceKind": "references",
+      "line": 57,
+      "column": 37
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 57,
+      "column": 53
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 57,
+      "column": 53
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "Promise",
+      "referenceKind": "instantiates",
+      "line": 58,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "delete",
+      "referenceKind": "calls",
+      "line": 59,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "reject",
+      "referenceKind": "calls",
+      "line": 62,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 64,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:2a97b6cf07109e2ff84c5ba546119312",
+      "referenceName": "resolve",
+      "referenceKind": "calls",
+      "line": 65,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "RdbPredicates",
+      "referenceKind": "references",
+      "line": 71,
+      "column": 37
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "ColumnInfo",
+      "referenceKind": "references",
+      "line": 71,
+      "column": 71
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 71,
+      "column": 86
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 71,
+      "column": 86
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "Promise",
+      "referenceKind": "instantiates",
+      "line": 72,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "update",
+      "referenceKind": "calls",
+      "line": 73,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "buildValueBucket",
+      "referenceKind": "calls",
+      "line": 73,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 75,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "reject",
+      "referenceKind": "calls",
+      "line": 76,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 78,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:385be21289e9cbac04e21a865712f041",
+      "referenceName": "resolve",
+      "referenceKind": "calls",
+      "line": 79,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "RdbPredicates",
+      "referenceKind": "references",
+      "line": 85,
+      "column": 46
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "ColumnInfo",
+      "referenceKind": "references",
+      "line": 85,
+      "column": 70
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 85,
+      "column": 85
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 85,
+      "column": 93
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "Promise",
+      "referenceKind": "references",
+      "line": 85,
+      "column": 85
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 85,
+      "column": 93
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "Promise",
+      "referenceKind": "instantiates",
+      "line": 86,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "query",
+      "referenceKind": "calls",
+      "line": 87,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "columns.map",
+      "referenceKind": "calls",
+      "line": 87,
+      "column": 38
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 89,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "reject",
+      "referenceKind": "calls",
+      "line": 90,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 92,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "resolve",
+      "referenceKind": "calls",
+      "line": 93,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:992a65e77fc49dbb3791f5561330841e",
+      "referenceName": "parseResultSet",
+      "referenceKind": "calls",
+      "line": 93,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:03bb33dc04199263ed7eac1b09d1498b",
+      "referenceName": "ColumnInfo",
+      "referenceKind": "references",
+      "line": 99,
+      "column": 38
+    },
+    {
+      "fromNodeId": "method:03bb33dc04199263ed7eac1b09d1498b",
+      "referenceName": "ValuesBucket",
+      "referenceKind": "references",
+      "line": 99,
+      "column": 69
+    },
+    {
+      "fromNodeId": "method:03bb33dc04199263ed7eac1b09d1498b",
+      "referenceName": "ValuesBucket",
+      "referenceKind": "references",
+      "line": 99,
+      "column": 69
+    },
+    {
+      "fromNodeId": "method:03bb33dc04199263ed7eac1b09d1498b",
+      "referenceName": "columns.forEach",
+      "referenceKind": "calls",
+      "line": 101,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "ResultSet",
+      "referenceKind": "references",
+      "line": 110,
+      "column": 44
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "ColumnInfo",
+      "referenceKind": "references",
+      "line": 110,
+      "column": 64
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 110,
+      "column": 79
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "T",
+      "referenceKind": "references",
+      "line": 110,
+      "column": 79
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.goToNextRow",
+      "referenceKind": "calls",
+      "line": 116,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "columns.forEach",
+      "referenceKind": "calls",
+      "line": 118,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getLong",
+      "referenceKind": "calls",
+      "line": 122,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getColumnIndex",
+      "referenceKind": "calls",
+      "line": 122,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getDouble",
+      "referenceKind": "calls",
+      "line": 125,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getColumnIndex",
+      "referenceKind": "calls",
+      "line": 125,
+      "column": 35
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getString",
+      "referenceKind": "calls",
+      "line": 128,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getColumnIndex",
+      "referenceKind": "calls",
+      "line": 128,
+      "column": 35
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getBlob",
+      "referenceKind": "calls",
+      "line": 131,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "result.getColumnIndex",
+      "referenceKind": "calls",
+      "line": 131,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:fde3657bf82757f59018ca16604590bd",
+      "referenceName": "arr.push",
+      "referenceKind": "calls",
+      "line": 136,
+      "column": 6
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/DBUtil.ets",
+      "referenceName": "DBUtil",
+      "referenceKind": "instantiates",
+      "line": 142,
+      "column": 15
+    }
+  ],
+  "errors": []
+}

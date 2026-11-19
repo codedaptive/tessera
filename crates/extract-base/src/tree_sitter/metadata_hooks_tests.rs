@@ -48,6 +48,22 @@ fn defer_fallback_is_abstract_in_delegates_to_legacy_hook() {
     assert!(LegacyMetadata.is_abstract_in(tree.root_node(), &WalkSource::utf8("class A {}")));
 }
 
+struct ModifierMetadata;
+impl MetadataHooks for ModifierMetadata {
+    fn modifiers(&self, _: ::tree_sitter::Node) -> Vec<String> { vec!["expect".into()] }
+}
+
+#[test]
+fn modifiers_in_delegates_to_the_node_only_hook() {
+    let tree = metadata_tree();
+    assert_eq!(ModifierMetadata.modifiers_in(tree.root_node(), &WalkSource::utf8("class A {}")), ["expect"]);
+}
+#[test]
+fn modifiers_in_is_empty_without_a_hook() {
+    let tree = metadata_tree();
+    assert!(().modifiers_in(tree.root_node(), &WalkSource::utf8("class A {}")).is_empty());
+}
+
 #[test]
 fn absent_metadata_hooks_leave_function_flags_absent_instead_of_false() {
     let result = run("fn f() {}", &Config::default());
