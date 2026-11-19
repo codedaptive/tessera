@@ -50,13 +50,14 @@ fn utf16_prefix(s: &str, units: usize) -> &str {
 }
 
 /// One file's routes so far, with what each new one needs: the file, its original and comment-blanked text, its
-/// language and the class-level path prefixes.
+/// language, the class-level path prefixes and the time every node is stamped with.
 struct Routes<'a> {
     file: &'a str,
     original: &'a str,
     safe: &'a str,
     lang: Language,
     prefixes: Vec<String>,
+    updated_at: i64,
     result: FrameworkExtractionResult,
 }
 
@@ -74,7 +75,7 @@ impl Routes<'_> {
                     name: format!("{method} {path}"),
                     qualified_name: format!("{}::route:{path}", self.file),
                     end_column: width,
-                    ..spring_node(self.file, line, self.lang, NodeKind::Route)
+                    ..spring_node(self.file, line, self.lang, NodeKind::Route, self.updated_at)
                 };
                 if let Some(handler) = handler {
                     self.result.references.push(source_site(&node, handler.to_string(), EdgeKind::References));
@@ -89,12 +90,14 @@ impl Routes<'_> {
 /// `@RequestMapping` (verb from its `method =`, else `ANY`), every path joined under every class-level prefix. A
 /// verb mapping without a method under it is still a route, with no reference; a `@RequestMapping` needs one.
 /// `safe` is `original` with comments blanked; `consts` maps the file's `static final String` names to values.
+/// Every node is stamped with `updated_at`.
 pub(super) fn spring_route_nodes(
     file: &str,
     original: &str,
     safe: &str,
     lang: Language,
     consts: &HashMap<String, String>,
+    updated_at: i64,
 ) -> FrameworkExtractionResult {
     let (Some(verb_mapping), Some(request_mapping)) = (VERB_MAPPING.as_ref(), REQUEST_MAPPING.as_ref()) else {
         return FrameworkExtractionResult::default();
@@ -104,7 +107,8 @@ pub(super) fn spring_route_nodes(
         .and_then(|re| re.captures(safe))
         .and_then(|caps| caps.get(1))
         .map_or_else(|| vec![String::new()], |args| parse_mapping_paths(args.as_str(), consts));
-    let mut routes = Routes { file, original, safe, lang, prefixes, result: FrameworkExtractionResult::default() };
+    let mut routes =
+        Routes { file, original, safe, lang, prefixes, updated_at, result: FrameworkExtractionResult::default() };
     for caps in verb_mapping.captures_iter(safe) {
         let (Some(whole), Some(verb)) = (caps.get(0), caps.get(1)) else {
             continue;

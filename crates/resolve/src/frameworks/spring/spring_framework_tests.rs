@@ -44,7 +44,21 @@ fn zut_detection_accepts_only_indexed_java_annotation_fallback() {
 mod integration {
     use super::*;
 
-    // `SpringFramework::extract` reaches `spring_node`, which stamps each node with the clock.
+    #[test]
+    fn zit_extract_stamps_every_node_with_one_clock_read() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
+        let result = SpringFramework.extract("src/main/resources/application.yml", "app:\n  cache:\n    enabled: true\n    size: 10\n");
+        let after = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
+        assert_eq!(result.nodes.len(), 2);
+        let timestamp = result.nodes[0].updated_at;
+        assert!(before <= timestamp && timestamp <= after);
+        for node in result.nodes {
+            assert_eq!(node.updated_at, timestamp);
+        }
+    }
+
+    // `SpringFramework::extract` reads the clock to stamp its nodes.
 
     // Fork java.ts:214-225; frameworks-integration.test.ts:638-692.
     #[test]

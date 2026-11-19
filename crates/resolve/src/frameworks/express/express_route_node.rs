@@ -5,7 +5,8 @@ use ::shared::Node;
 use ::shared::NodeKind;
 
 /// The route `method path` registered at 1-based `line`, spanning columns 0 to `end_column` (UTF-16 units). Its
-/// qualified name is `{file}::{METHOD}:{path}`, unlike the shared `route_node`'s `{file}::route:{path}`.
+/// qualified name is `{file}::{METHOD}:{path}`, unlike the shared `route_node`'s `{file}::route:{path}`. It is
+/// stamped with `updated_at` (epoch milliseconds), which the caller reads.
 pub(super) fn express_route_node(
     file: &str,
     line: u32,
@@ -13,6 +14,7 @@ pub(super) fn express_route_node(
     path: &str,
     end_column: u32,
     language: Language,
+    updated_at: i64,
 ) -> Node {
     let method = method.to_uppercase();
     Node {
@@ -36,10 +38,6 @@ pub(super) fn express_route_node(
         decorators: None,
         type_parameters: None,
         return_type: None,
-        updated_at: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
-            .unwrap_or_default(),
+        updated_at,
     }
 }

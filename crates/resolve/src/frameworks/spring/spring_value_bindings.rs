@@ -27,7 +27,8 @@ static CONFIGURATION_PROPERTIES: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// node is `spring-cp:{file}:{line}:{prefix}`, signature `@ConfigurationProperties("{prefix}")`, referencing
 /// `{prefix}:prefix`, the sentinel that tells `resolve_spring` to bind the whole subtree. Each node spans the whole
 /// match in UTF-16 units of `original`, the fork's width: blanking keeps byte offsets, so the match's range is the
-/// same in both texts, but a blanked non-ASCII comment character counts one space per byte in `safe`.
+/// same in both texts, but a blanked non-ASCII comment character counts one space per byte in `safe`. Every node is
+/// stamped with `updated_at`.
 pub(super) fn spring_value_bindings(
     file: &str,
     original: &str,
@@ -35,6 +36,7 @@ pub(super) fn spring_value_bindings(
     lang: Language,
     nodes: &mut Vec<Node>,
     refs: &mut Vec<UnresolvedRef>,
+    updated_at: i64,
 ) {
     let kinds = [
         (&VALUE, "spring-value", "@Value", ""),
@@ -59,7 +61,7 @@ pub(super) fn spring_value_bindings(
                 qualified_name: format!("{file}::{annotation}:{key}"),
                 end_column: utf16_width(original, whole.range()),
                 signature: Some(format!("{annotation}(\"{key}\")")),
-                ..spring_node(file, line, lang, NodeKind::Constant)
+                ..spring_node(file, line, lang, NodeKind::Constant, updated_at)
             };
             refs.push(source_site(&node, format!("{key}{sentinel}"), EdgeKind::References));
             nodes.push(node);

@@ -5,6 +5,33 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
+mod integration {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn zit_extract_stamps_every_node_with_one_clock_read() {
+        let source = "r.Get(\"/a\", a)\nr.Post(\"/b\", b)";
+        let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
+        let result = GoFramework.extract("main.go", source);
+        let after = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
+        assert!(result.nodes.len() >= 2);
+        let timestamp = result.nodes[0].updated_at;
+        assert!((before..=after).contains(&timestamp));
+        assert!(result.nodes.iter().all(|node| node.updated_at == timestamp));
+    }
+
+    // Fork go.ts:103-167.
+    #[test]
+    fn zit_extract_exposes_go_routes() {
+        let result = GoFramework.extract("main.go", "r.Get(\"/hello\", handler)");
+        assert_eq!(result.nodes.len(), 1);
+        assert_eq!(result.nodes[0].id, "route:main.go:1:GET:/hello");
+        assert_eq!(result.references.len(), 1);
+        assert_eq!(result.references[0].reference_name, "handler");
+    }
+}
+
 // Fork go.ts:13-15.
 #[test]
 fn zut_name_is_go() {
@@ -58,14 +85,4 @@ fn zut_handler_resolution_is_not_ported() {
     ctx.add_node(node("handler", NodeKind::Function, "UserHandler", "UserHandler", "main.go", Language::Go, 2));
     let r = uref("caller", "UserHandler", ReferenceKind::Edge(EdgeKind::Calls), "main.go", Language::Go, 1);
     assert!(GoFramework.resolve(&r, &ctx, &RustMemo::default()).is_none());
-}
-
-// Fork go.ts:103-167.
-#[test]
-fn zut_extract_exposes_go_routes() {
-    let result = GoFramework.extract("main.go", "r.Get(\"/hello\", handler)");
-    assert_eq!(result.nodes.len(), 1);
-    assert_eq!(result.nodes[0].id, "route:main.go:1:GET:/hello");
-    assert_eq!(result.references.len(), 1);
-    assert_eq!(result.references[0].reference_name, "handler");
 }
