@@ -1,0 +1,328 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "kind": "file",
+      "name": "PreferenceUtil.ets",
+      "qualifiedName": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 48,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:038946844b99ab45734cb017cc4a58fa",
+      "kind": "import",
+      "name": "@ohos.data.preferences",
+      "qualifiedName": "@ohos.data.preferences",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 49,
+      "signature": "import preferences from '@ohos.data.preferences';"
+    },
+    {
+      "id": "import:845ab45789838b284cc84c23e4f250ae",
+      "kind": "import",
+      "name": "../common/constants",
+      "qualifiedName": "../common/constants",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 49,
+      "signature": "import * as CONSTANTS from '../common/constants';"
+    },
+    {
+      "id": "import:896a004a9c5490a17a8b87c4f2b390c8",
+      "kind": "import",
+      "name": "./Logger",
+      "qualifiedName": "./Logger",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 34,
+      "signature": "import { Logger } from './Logger';"
+    },
+    {
+      "id": "class:47e0661fdaef5052d50ff243656e8cd2",
+      "kind": "class",
+      "name": "PreferenceUtils",
+      "qualifiedName": "PreferenceUtils",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 46,
+      "startColumn": 0,
+      "endColumn": 1,
+      "isExported": false
+    },
+    {
+      "id": "property:8d6cf81554145626f4b5f610e0c497cb",
+      "kind": "property",
+      "name": "pref",
+      "qualifiedName": "PreferenceUtils::pref",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 2,
+      "endColumn": 39,
+      "signature": "preferences.Preferences pref",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "method:0b7326bb5319b6a69be539798559d988",
+      "kind": "method",
+      "name": "loadPreference",
+      "qualifiedName": "PreferenceUtils::loadPreference",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 15,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(context)",
+      "isAsync": true,
+      "isStatic": false
+    },
+    {
+      "id": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "kind": "method",
+      "name": "putPreferenceValue",
+      "qualifiedName": "PreferenceUtils::putPreferenceValue",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 17,
+      "endLine": 31,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(key: string, value: preferences.ValueType)",
+      "isAsync": true,
+      "isStatic": false
+    },
+    {
+      "id": "method:6567b9532295239c29367fe4defb9749",
+      "kind": "method",
+      "name": "getPreferenceValue",
+      "qualifiedName": "PreferenceUtils::getPreferenceValue",
+      "filePath": "entry/src/main/ets/utils/PreferenceUtil.ets",
+      "language": "arkts",
+      "startLine": 33,
+      "endLine": 45,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(key: string, defaultValue: preferences.ValueType)",
+      "isAsync": true,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "target": "import:038946844b99ab45734cb017cc4a58fa",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "target": "import:845ab45789838b284cc84c23e4f250ae",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "target": "import:896a004a9c5490a17a8b87c4f2b390c8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "target": "class:47e0661fdaef5052d50ff243656e8cd2",
+      "kind": "contains"
+    },
+    {
+      "source": "class:47e0661fdaef5052d50ff243656e8cd2",
+      "target": "property:8d6cf81554145626f4b5f610e0c497cb",
+      "kind": "contains"
+    },
+    {
+      "source": "class:47e0661fdaef5052d50ff243656e8cd2",
+      "target": "method:0b7326bb5319b6a69be539798559d988",
+      "kind": "contains"
+    },
+    {
+      "source": "class:47e0661fdaef5052d50ff243656e8cd2",
+      "target": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "kind": "contains"
+    },
+    {
+      "source": "class:47e0661fdaef5052d50ff243656e8cd2",
+      "target": "method:6567b9532295239c29367fe4defb9749",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "@ohos.data.preferences",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "preferences",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "../common/constants",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "CONSTANTS",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 12
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "./Logger",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "Logger",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 9
+    },
+    {
+      "fromNodeId": "property:8d6cf81554145626f4b5f610e0c497cb",
+      "referenceName": "Preferences",
+      "referenceKind": "references",
+      "line": 6,
+      "column": 28
+    },
+    {
+      "fromNodeId": "method:0b7326bb5319b6a69be539798559d988",
+      "referenceName": "preferences.getPreferences",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 24
+    },
+    {
+      "fromNodeId": "method:0b7326bb5319b6a69be539798559d988",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:0b7326bb5319b6a69be539798559d988",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "referenceName": "ValueType",
+      "referenceKind": "references",
+      "line": 17,
+      "column": 59
+    },
+    {
+      "fromNodeId": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "referenceName": "put",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "referenceName": "flush",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b52167dd4a5cee51fa4ebfa668abe37b",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:6567b9532295239c29367fe4defb9749",
+      "referenceName": "ValueType",
+      "referenceKind": "references",
+      "line": 33,
+      "column": 66
+    },
+    {
+      "fromNodeId": "method:6567b9532295239c29367fe4defb9749",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:6567b9532295239c29367fe4defb9749",
+      "referenceName": "get",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:6567b9532295239c29367fe4defb9749",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:6567b9532295239c29367fe4defb9749",
+      "referenceName": "Logger.debug",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 6
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/PreferenceUtil.ets",
+      "referenceName": "PreferenceUtils",
+      "referenceKind": "instantiates",
+      "line": 48,
+      "column": 15
+    }
+  ],
+  "errors": []
+}

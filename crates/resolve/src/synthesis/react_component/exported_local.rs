@@ -9,7 +9,7 @@ use super::is_exported_component_kind::is_exported_component_kind;
 use super::max_reexport_hops::MAX_REEXPORT_HOPS;
 use super::handed_component::handed_component;
 use super::held_binding::held_binding;
-use super::import_mappings_of::import_mappings_of;
+use crate::import_scope::import_mappings_of;
 use super::script_language::script_language;
 use super::wrapped_component::wrapped_component;
 

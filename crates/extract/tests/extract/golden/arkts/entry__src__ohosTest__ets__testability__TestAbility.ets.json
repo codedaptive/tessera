@@ -1,0 +1,499 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "kind": "file",
+      "name": "TestAbility.ets",
+      "qualifiedName": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 48,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:df3457b09a6e5863f3db5cd1590c560f",
+      "kind": "import",
+      "name": "@ohos.app.ability.UIAbility",
+      "qualifiedName": "@ohos.app.ability.UIAbility",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 52,
+      "signature": "import UIAbility from '@ohos.app.ability.UIAbility';"
+    },
+    {
+      "id": "import:469d1517b9f9ccf0c87c99547a2903a3",
+      "kind": "import",
+      "name": "@ohos.app.ability.abilityDelegatorRegistry",
+      "qualifiedName": "@ohos.app.ability.abilityDelegatorRegistry",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 82,
+      "signature": "import AbilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';"
+    },
+    {
+      "id": "import:0a95ad508205e79cf276bfdb2c5404d5",
+      "kind": "import",
+      "name": "@ohos.hilog",
+      "qualifiedName": "@ohos.hilog",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 32,
+      "signature": "import hilog from '@ohos.hilog';"
+    },
+    {
+      "id": "import:b82f32c759f7505ba6831ed5773a641b",
+      "kind": "import",
+      "name": "@ohos/hypium",
+      "qualifiedName": "@ohos/hypium",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 38,
+      "signature": "import { Hypium } from '@ohos/hypium';"
+    },
+    {
+      "id": "import:e967a25251b5d4199268e92a366478db",
+      "kind": "import",
+      "name": "../test/List.test",
+      "qualifiedName": "../test/List.test",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 42,
+      "signature": "import testsuite from '../test/List.test';"
+    },
+    {
+      "id": "import:51219e7042d160372a853e6ac0e50e08",
+      "kind": "import",
+      "name": "@ohos.window",
+      "qualifiedName": "@ohos.window",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 0,
+      "endColumn": 34,
+      "signature": "import window from '@ohos.window';"
+    },
+    {
+      "id": "class:388489d7944612c13e3c1503e7fe7e20",
+      "kind": "class",
+      "name": "TestAbility",
+      "qualifiedName": "TestAbility",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 48,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "method:a82144d14e763c657e0c71e142262501",
+      "kind": "method",
+      "name": "onCreate",
+      "qualifiedName": "TestAbility::onCreate",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 9,
+      "endLine": 19,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "(want, launchParam)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:60510db44533ce1b9c409a0567026731",
+      "kind": "method",
+      "name": "onDestroy",
+      "qualifiedName": "TestAbility::onDestroy",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 21,
+      "endLine": 23,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "kind": "method",
+      "name": "onWindowStageCreate",
+      "qualifiedName": "TestAbility::onWindowStageCreate",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 25,
+      "endLine": 35,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "(windowStage: window.WindowStage)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:3b1e300f172696277b1b88ac39423e95",
+      "kind": "method",
+      "name": "onWindowStageDestroy",
+      "qualifiedName": "TestAbility::onWindowStageDestroy",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 37,
+      "endLine": 39,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:c0b7e7f6d56f880448992ed2c43dec9b",
+      "kind": "method",
+      "name": "onForeground",
+      "qualifiedName": "TestAbility::onForeground",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 41,
+      "endLine": 43,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:04517b3295a1791681d5bdfbfd429e12",
+      "kind": "method",
+      "name": "onBackground",
+      "qualifiedName": "TestAbility::onBackground",
+      "filePath": "entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "language": "arkts",
+      "startLine": 45,
+      "endLine": 47,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "import:df3457b09a6e5863f3db5cd1590c560f",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "import:469d1517b9f9ccf0c87c99547a2903a3",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "import:0a95ad508205e79cf276bfdb2c5404d5",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "import:b82f32c759f7505ba6831ed5773a641b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "import:e967a25251b5d4199268e92a366478db",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "import:51219e7042d160372a853e6ac0e50e08",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "target": "class:388489d7944612c13e3c1503e7fe7e20",
+      "kind": "contains"
+    },
+    {
+      "source": "class:388489d7944612c13e3c1503e7fe7e20",
+      "target": "method:a82144d14e763c657e0c71e142262501",
+      "kind": "contains"
+    },
+    {
+      "source": "class:388489d7944612c13e3c1503e7fe7e20",
+      "target": "method:60510db44533ce1b9c409a0567026731",
+      "kind": "contains"
+    },
+    {
+      "source": "class:388489d7944612c13e3c1503e7fe7e20",
+      "target": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "kind": "contains"
+    },
+    {
+      "source": "class:388489d7944612c13e3c1503e7fe7e20",
+      "target": "method:3b1e300f172696277b1b88ac39423e95",
+      "kind": "contains"
+    },
+    {
+      "source": "class:388489d7944612c13e3c1503e7fe7e20",
+      "target": "method:c0b7e7f6d56f880448992ed2c43dec9b",
+      "kind": "contains"
+    },
+    {
+      "source": "class:388489d7944612c13e3c1503e7fe7e20",
+      "target": "method:04517b3295a1791681d5bdfbfd429e12",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "@ohos.app.ability.UIAbility",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "UIAbility",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "@ohos.app.ability.abilityDelegatorRegistry",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "AbilityDelegatorRegistry",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "@ohos.hilog",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "hilog",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "@ohos/hypium",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "Hypium",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "../test/List.test",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "testsuite",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "@ohos.window",
+      "referenceKind": "imports",
+      "line": 6,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/testability/TestAbility.ets",
+      "referenceName": "window",
+      "referenceKind": "imports",
+      "line": 6,
+      "column": 7
+    },
+    {
+      "fromNodeId": "class:388489d7944612c13e3c1503e7fe7e20",
+      "referenceName": "UIAbility",
+      "referenceKind": "extends",
+      "line": 8,
+      "column": 41
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 68
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 68
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "AbilityDelegatorRegistry.getAbilityDelegator",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "AbilityDelegatorRegistry.getArguments",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 36
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a82144d14e763c657e0c71e142262501",
+      "referenceName": "Hypium.hypiumTest",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:60510db44533ce1b9c409a0567026731",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "WindowStage",
+      "referenceKind": "references",
+      "line": 25,
+      "column": 44
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "windowStage.loadContent",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "hilog.error",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 96
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:a3591a1c860b79a6de0f10cc8537b14d",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:3b1e300f172696277b1b88ac39423e95",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:c0b7e7f6d56f880448992ed2c43dec9b",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 42,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:04517b3295a1791681d5bdfbfd429e12",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 46,
+      "column": 8
+    }
+  ],
+  "errors": []
+}

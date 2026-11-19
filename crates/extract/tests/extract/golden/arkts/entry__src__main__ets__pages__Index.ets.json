@@ -1,0 +1,1020 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/pages/Index.ets",
+      "kind": "file",
+      "name": "Index.ets",
+      "qualifiedName": "entry/src/main/ets/pages/Index.ets",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 92,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:e52b1f2684496e9f36aa0ad0b948f350",
+      "kind": "import",
+      "name": "@ohos.router",
+      "qualifiedName": "@ohos.router",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 34,
+      "signature": "import router from '@ohos.router';"
+    },
+    {
+      "id": "import:f3b5b616e1721d0355bb7510f090ab98",
+      "kind": "import",
+      "name": "dayjs",
+      "qualifiedName": "dayjs",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 26,
+      "signature": "import dayjs from 'dayjs';"
+    },
+    {
+      "id": "import:4a040165d01ff6b30ef6c9d60a4bf305",
+      "kind": "import",
+      "name": "../views/home",
+      "qualifiedName": "../views/home",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 33,
+      "signature": "import Home from '../views/home';"
+    },
+    {
+      "id": "import:a4f63ff2df60579cf9011e434b3c77af",
+      "kind": "import",
+      "name": "../views/stats",
+      "qualifiedName": "../views/stats",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 35,
+      "signature": "import Stats from '../views/stats';"
+    },
+    {
+      "id": "import:c1d52b969b1749a09c1d7ed2bc2357b1",
+      "kind": "import",
+      "name": "../utils/PreferenceUtil",
+      "qualifiedName": "../utils/PreferenceUtil",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 53,
+      "signature": "import PreferenceUtil from '../utils/PreferenceUtil';"
+    },
+    {
+      "id": "import:235064b2b6066525234bbcf9e5d44ded",
+      "kind": "import",
+      "name": "../common/constants",
+      "qualifiedName": "../common/constants",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 0,
+      "endColumn": 49,
+      "signature": "import * as CONSTANTS from '../common/constants';"
+    },
+    {
+      "id": "import:6ad4dbbc7ba2979de960f574c8e4c25a",
+      "kind": "import",
+      "name": "../utils/BreakpointSystem",
+      "qualifiedName": "../utils/BreakpointSystem",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 7,
+      "startColumn": 0,
+      "endColumn": 57,
+      "signature": "import BreakpointSystem from '../utils/BreakpointSystem';"
+    },
+    {
+      "id": "import:c1578d07c64c856e4a65ab7e5ff9ba40",
+      "kind": "import",
+      "name": "../common/breakpoint",
+      "qualifiedName": "../common/breakpoint",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 0,
+      "endColumn": 55,
+      "signature": "import BreakpointConstants from '../common/breakpoint';"
+    },
+    {
+      "id": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "kind": "struct",
+      "name": "Index",
+      "qualifiedName": "Index",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 10,
+      "endLine": 92,
+      "startColumn": 0,
+      "endColumn": 1,
+      "isExported": false,
+      "decorators": [
+        "Entry",
+        "Component"
+      ]
+    },
+    {
+      "id": "property:c40b731093c160a65201c9c57c7af815",
+      "kind": "property",
+      "name": "currentTab",
+      "qualifiedName": "Index::currentTab",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 13,
+      "endLine": 13,
+      "startColumn": 2,
+      "endColumn": 31,
+      "signature": "number currentTab",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "property:96b917138e20ab31047c6e3f440845bd",
+      "kind": "property",
+      "name": "isPageShow",
+      "qualifiedName": "Index::isPageShow",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 14,
+      "endLine": 14,
+      "startColumn": 2,
+      "endColumn": 36,
+      "signature": "boolean isPageShow",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "property:545d8d63ddcb217c1858402faa1e6a0f",
+      "kind": "property",
+      "name": "breakpointSystem",
+      "qualifiedName": "Index::breakpointSystem",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 15,
+      "endLine": 15,
+      "startColumn": 2,
+      "endColumn": 69,
+      "signature": "BreakpointSystem breakpointSystem",
+      "visibility": "private",
+      "isStatic": false
+    },
+    {
+      "id": "property:ccc5ee7e39f339cbc14c7b0c6cce1d7b",
+      "kind": "property",
+      "name": "currentBreakpoint",
+      "qualifiedName": "Index::currentBreakpoint",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 16,
+      "endLine": 16,
+      "startColumn": 2,
+      "endColumn": 97,
+      "signature": "string currentBreakpoint",
+      "isStatic": false,
+      "decorators": [
+        "StorageProp"
+      ]
+    },
+    {
+      "id": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "kind": "method",
+      "name": "aboutToAppear",
+      "qualifiedName": "Index::aboutToAppear",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 18,
+      "endLine": 24,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": true,
+      "isStatic": false
+    },
+    {
+      "id": "method:7de95fc010367ef0858a630d90e0d58b",
+      "kind": "method",
+      "name": "aboutToDisappear",
+      "qualifiedName": "Index::aboutToDisappear",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 26,
+      "endLine": 28,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:8ce8277008cb4716eeef5e7bb32d28d9",
+      "kind": "method",
+      "name": "onPageShow",
+      "qualifiedName": "Index::onPageShow",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 30,
+      "endLine": 32,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:da36cd0e40c281c4f05cc1782a1a0694",
+      "kind": "method",
+      "name": "onPageHide",
+      "qualifiedName": "Index::onPageHide",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 34,
+      "endLine": 36,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:901923966becc28f2c918201c179612e",
+      "kind": "method",
+      "name": "TabBarBuilder",
+      "qualifiedName": "Index::TabBarBuilder",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 38,
+      "endLine": 48,
+      "startColumn": 11,
+      "endColumn": 3,
+      "signature": "(title: ResourceStr, image: ResourceStr, index: number)",
+      "isAsync": false,
+      "isStatic": false,
+      "decorators": [
+        "Builder"
+      ]
+    },
+    {
+      "id": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "Index::build",
+      "filePath": "entry/src/main/ets/pages/Index.ets",
+      "language": "arkts",
+      "startLine": 50,
+      "endLine": 91,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:e52b1f2684496e9f36aa0ad0b948f350",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:f3b5b616e1721d0355bb7510f090ab98",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:4a040165d01ff6b30ef6c9d60a4bf305",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:a4f63ff2df60579cf9011e434b3c77af",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:c1d52b969b1749a09c1d7ed2bc2357b1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:235064b2b6066525234bbcf9e5d44ded",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:6ad4dbbc7ba2979de960f574c8e4c25a",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "import:c1578d07c64c856e4a65ab7e5ff9ba40",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/Index.ets",
+      "target": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "property:c40b731093c160a65201c9c57c7af815",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "property:96b917138e20ab31047c6e3f440845bd",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "property:545d8d63ddcb217c1858402faa1e6a0f",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "property:ccc5ee7e39f339cbc14c7b0c6cce1d7b",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "method:7de95fc010367ef0858a630d90e0d58b",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "method:8ce8277008cb4716eeef5e7bb32d28d9",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "method:da36cd0e40c281c4f05cc1782a1a0694",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "method:901923966becc28f2c918201c179612e",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:bc6e63cdda8c6faa66a63099de1d7922",
+      "target": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "@ohos.router",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "router",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "dayjs",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "dayjs",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "../views/home",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "Home",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "../views/stats",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "Stats",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "../utils/PreferenceUtil",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "PreferenceUtil",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "../common/constants",
+      "referenceKind": "imports",
+      "line": 6,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "CONSTANTS",
+      "referenceKind": "imports",
+      "line": 6,
+      "column": 12
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "../utils/BreakpointSystem",
+      "referenceKind": "imports",
+      "line": 7,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "BreakpointSystem",
+      "referenceKind": "imports",
+      "line": 7,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "../common/breakpoint",
+      "referenceKind": "imports",
+      "line": 8,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/Index.ets",
+      "referenceName": "BreakpointConstants",
+      "referenceKind": "imports",
+      "line": 8,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:c40b731093c160a65201c9c57c7af815",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 13,
+      "column": 2
+    },
+    {
+      "fromNodeId": "property:96b917138e20ab31047c6e3f440845bd",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 14,
+      "column": 2
+    },
+    {
+      "fromNodeId": "property:545d8d63ddcb217c1858402faa1e6a0f",
+      "referenceName": "BreakpointSystem",
+      "referenceKind": "references",
+      "line": 15,
+      "column": 28
+    },
+    {
+      "fromNodeId": "property:545d8d63ddcb217c1858402faa1e6a0f",
+      "referenceName": "BreakpointSystem",
+      "referenceKind": "instantiates",
+      "line": 15,
+      "column": 47
+    },
+    {
+      "fromNodeId": "property:ccc5ee7e39f339cbc14c7b0c6cce1d7b",
+      "referenceName": "StorageProp",
+      "referenceKind": "decorates",
+      "line": 16,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "referenceName": "register",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "referenceName": "PreferenceUtil.getPreferenceValue",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 31
+    },
+    {
+      "fromNodeId": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "referenceName": "PreferenceUtil.putPreferenceValue",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "referenceName": ".valueOf",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 79
+    },
+    {
+      "fromNodeId": "method:fc1526b41e60f7b15f63926db4c02ef2",
+      "referenceName": "dayjs",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 71
+    },
+    {
+      "fromNodeId": "method:7de95fc010367ef0858a630d90e0d58b",
+      "referenceName": "unRegister",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 38,
+      "column": 32
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 38,
+      "column": 52
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "Builder",
+      "referenceKind": "decorates",
+      "line": 38,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "Image",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 42,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": ".fillColor",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 47
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 71
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 44,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 45,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 46,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 46,
+      "column": 47
+    },
+    {
+      "fromNodeId": "method:901923966becc28f2c918201c179612e",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 46,
+      "column": 71
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "Stack",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "Tabs",
+      "referenceKind": "calls",
+      "line": 52,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 63,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 64,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".vertical",
+      "referenceKind": "calls",
+      "line": 65,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 66,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".onChange",
+      "referenceKind": "calls",
+      "line": 67,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 52,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "TabContent",
+      "referenceKind": "calls",
+      "line": 53,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".tabBar",
+      "referenceKind": "calls",
+      "line": 56,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "Home",
+      "referenceKind": "calls",
+      "line": 54,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 55,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 55,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "TabBarBuilder",
+      "referenceKind": "calls",
+      "line": 56,
+      "column": 17
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 56,
+      "column": 36
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 56,
+      "column": 59
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "TabContent",
+      "referenceKind": "calls",
+      "line": 58,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "Stats",
+      "referenceKind": "calls",
+      "line": 59,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 60,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 60,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".tabBar",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "TabBarBuilder",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 17
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 36
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 65
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 65,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 66,
+      "column": 23
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 70,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "Image",
+      "referenceKind": "calls",
+      "line": 71,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 72,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 73,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".fillColor",
+      "referenceKind": "calls",
+      "line": 74,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 71,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 74,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 75,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 75,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 76,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 76,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 77,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 77,
+      "column": 23
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 78,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 78,
+      "column": 20
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".alignItems",
+      "referenceKind": "calls",
+      "line": 79,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".justifyContent",
+      "referenceKind": "calls",
+      "line": 80,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".margin",
+      "referenceKind": "calls",
+      "line": 81,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 85,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:14ad2b868b7fc27479ad63e476c2708c",
+      "referenceName": "router.pushUrl",
+      "referenceKind": "calls",
+      "line": 86,
+      "column": 8
+    }
+  ],
+  "errors": []
+}

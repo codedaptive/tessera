@@ -27,6 +27,14 @@ the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`) b
 reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherwise), or nothing, never a member found
 by name alone. The answer then passes the gates below (FO-9d).
 
+Right after the Dart chain-link check, `resolve_one_inner` drops a JS-family or ArkTS reference the fork's driver
+treats as built-in or external (`driver/is_js_built_in_or_external.rs`, fork index.ts:1774-1778, :3743-3771): a
+`console.`, `Math.` or `JSON.` name, a runtime global (`JS_BUILT_INS`) the file does not import, an ArkTS `$r` or
+`$rawfile`, and the ten React hooks (`is_react_hook`), for every reference kind; a runtime global the file
+imports under that name is kept, and a React hook is dropped whether the file imports it or not
+(`ReferenceResolver.type_imports` decides the runtime-global case). No framework, import or name match sees a
+dropped reference.
+
 A VB.NET `Type.Member` read through a project type's name resolves in `vbnet/` before the frameworks
 (`match_vb_type_member_read`: the member at 0.9, plus the type only for a read outside that type, fork readThrough
 vbnet-receivers.ts:1563-1588).
@@ -95,11 +103,11 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
-| `import_text` | `extract_import_mappings`, `extract_re_exports` (ES family, and Python `from X import` re-exports; every other language returns none) |
+| `import_text` | `extract_import_mappings` (ES family, and Python `from X import` and module-level `import`; every other language returns none), `extract_re_exports` (ES family, and Python `from X import` re-exports; every other language returns none) |
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
-| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries` |
+| `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
@@ -204,9 +212,9 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 
 ## Framework resolution
 
-The default registry (`framework_registry_default.rs`) holds eleven resolvers in the fork's discovery order
-(frameworks/index.ts:50, 59, 61, 68, 76, 79, 82, 86-90): Express, Svelte, sveltekit-router (FO-17), Astro, Spring,
-Go, Rust, SwiftUI, UIKit, Vapor and swift-objc-bridge. vue-router (index.ts:66) is not yet ported. Express and Go
+The default registry (`framework_registry_default.rs`) holds twelve resolvers in the fork's discovery order
+(frameworks/index.ts:50, 59, 61, 66, 68, 76, 79, 82, 86-90): Express, Svelte, sveltekit-router (FO-17), vue-router,
+Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor and swift-objc-bridge. Express and Go
 detect and extract routes; their `resolve` returns nothing. Express's
 mount-prefix pass (`postExtract`, express.ts:292-361) is not ported. Go detects on a non-empty root `go.mod` or any
 indexed `.go` file. A project that declares `@sveltejs/kit` now reports `sveltekit-router` among its detected framework
@@ -248,9 +256,9 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
   - `Astro`/`Astro.*` and known `astro:*` imports to the referencing node (1.0);
   - PascalCase component names from .astro files: the referencing folder first, else only an unambiguous name (0.8).
 - Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring), `is_truthy` (Svelte, Astro), and
-  `object_literal/` (fork 4fdda779 frameworks/object-literal.ts:20-56 and name-matcher.ts's `\s`): `match_bracket`
+  `object_literal/` (fork 4fdda779 frameworks/object-literal.ts:20-130 and name-matcher.ts's `\s`): `match_bracket`
   and `skip_string` (React component reading), `is_js_space` and `skip_js_space` (Spring, synthesis and the Dart
-  chain readers in name_match/).
+  chain readers in name_match/), `read_fields` and `top_level_objects` (Vue Router).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
@@ -290,9 +298,9 @@ to both products, it brings its guards.
   :24793-24817), a namespace member (`new pino.Logger()`) by its namespace binding; a type imported from a package the
   project's manifest declares, with no project `declare module` for it, has no edge (`tsOutsideTypeDeclaration`
   :30952), and from an undeclared package it takes the namesake's method (S-168, amended); otherwise
-  `match_class_method`, then the receiver-name guesses, which refuse a call the fork's driver drops as built-in
-  (`console.`, `Math.`, `JSON.`; `is_js_built_in_dropped_call`, index.ts:3764-3767), and a no-target still lets exact
-  name run.
+  `match_class_method`, then the receiver-name guesses (the driver has already dropped a JS-family `console.`/`Math.`/
+  `JSON.` call, a runtime global, an ArkTS `$r`/`$rawfile` and a React hook before any matching: `js/builtins/`,
+  `driver/is_js_built_in_or_external`, index.ts:3743-3771), and a no-target still lets exact name run.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
@@ -309,7 +317,7 @@ to both products, it brings its guards.
   (:24648); (4) otherwise, a module-level instance of the file (`_svc = SceneService()`, :24653) gives the one method
   its classes share at 0.9; (5) otherwise `match_class_method`, then the receiver-name guesses. A no-target still lets
   exact name run. Not ported:
-  Python import mappings, so any production write to the global from another file makes its type unknown, and a
+  the fork's Python module aliases (`pythonModuleAliases`, name-matcher.ts:1198-1212), so any production write to the global from another file makes its type unknown, and a
   global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
   fallback branch, :4933-4937, is used); and the fork's memos for the attribute-type readers, and its namespace import
   mappings (`:*` keys of `python_import_keys` stand in).
@@ -324,9 +332,11 @@ to both products, it brings its guards.
   gives no edge; an unknown type, an attribute no class mentions, or a hierarchy with a base the reader cannot find
   leaves the call to `match_class_method`, then the receiver-name guesses. An edge read from other files carries them,
   sorted, as
-  `metadata.typeFrom`; nothing in Tessera reads it yet. A class a package `__init__.py` only re-exports is not found
-  (fork-bug row 15). `import_text/` reads a `.py` barrel's `from X import` lines as its re-exports (fork
-  import-resolver.ts:2635); a Python importer does not follow them yet: the import chase is not ported.
+  `metadata.typeFrom`; nothing in Tessera reads it yet. In this typed-receiver lookup, a class a package `__init__.py`
+  only re-exports is not found (fork-bug row 15); the import chase does find it (`from pkg import Job` through the
+  barrel). `import_text/` reads a `.py` barrel's `from X import` lines as its re-exports (fork
+  import-resolver.ts:2635); a Python importer follows them (`import_resolver`: `from .impl import foo`, and
+  `from .more import *` filtered by `__all__`).
   `match_reference` refuses an answer that is the caller itself when the call is written on another receiver
   (`BGTaskScheduler.shared.register()` inside `register()`), in every language, Rust's own answers included; bare
   and `self.` recursion keep the caller, and in the JS family so does a one-link `this.<field>.m()` whose field the
@@ -355,8 +365,8 @@ to both products, it brings its guards.
     `match_class_method`: a typed receiver (0.9, or no edge for a built-in, JS built-in or TS primitive, unbounded or undeclared type; for the JS
     family a type the file imports answers first from the class in the file its import resolves to,
     `method_on_type/resolve_method_on_pinned_type`); then in `receiver_name_guesses` no guess for a call the fork's
-    driver drops as built-in (Python's built-in filter; a JS-family or ArkTS name starting `console.`, `Math.` or
-    `JSON.`), a class receiver (0.85, or 0.8 for a method a supertype declares), for a JS-family call no edge when its
+    driver drops as built-in (Python's built-in filter; the JS family's built-ins are dropped earlier, by the driver's
+    `is_js_built_in_or_external`), a class receiver (0.85, or 0.8 for a method a supertype declares), for a JS-family call no edge when its
     method is a JS runtime one (`JS_BUILTIN_METHODS`) on a receiver other than `this`/`super` or its receiver is a
     namespace import or an outside package's binding (`is_imported_module_receiver`), a receiver written as an outside type (no edge, unless a same-family node of that name
     keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
@@ -380,6 +390,8 @@ to both products, it brings its guards.
   - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
+- `js/` the JS family's driver helpers: `builtins/` (`is_js_built_in_dropped_call`, `JS_BUILT_INS`, `is_react_hook`;
+  fork js-builtins.ts:2-8, index.ts:138-141) and `is_import_binding`.
 - `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
   pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
@@ -427,7 +439,11 @@ to both products, it brings its guards.
 - `module_config/` (fork 4fdda779 src/resolution/index.ts:255-358, :3368-3379): the module-config snapshot sync stores
   under `MODULE_CONFIG_METADATA_KEY` ("module_config_snapshot"). `module_config_snapshot` keys the root `tsconfig.json`,
   `jsconfig.json` and `tsconfig.base.json`, every file `load_project_aliases(ctx, "")` read (the `extends` chain, outside
-  the root too), and the previous snapshot's keys. Each value is `module_config_digest` (16 hex of SHA-256 over the JS
+  the root too), and the previous snapshot's keys; it is the pre-resolution check and leaves nested configs out.
+  `resolved_module_config_snapshot` is the post-resolution stamp (fork src/index.ts:1028-1033, called at :1875): the
+  same keys plus every nested `tsconfig.json`/`jsconfig.json` and its `extends` chain the nearest-config walk reads for
+  the indexed files' folders (src/resolution/index.ts:1216-1239), so a nested config joins only after resolution has
+  read it. Each value is `module_config_digest` (16 hex of SHA-256 over the JS
   JSON of `[extends, baseUrl, paths]`, fork aliasConfigFields path-aliases.ts:252-257) or "absent".
   `changed_module_configs` lists the keys whose digest moved (none when there was no snapshot);
   `module_config_languages` maps them to languages (ES-module family, Go, Rust, C/C++). There is no mtime or size
@@ -437,18 +453,22 @@ to both products, it brings its guards.
 - `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
   built-in or a runtime's virtual module never binds to a project file).
 - `import_text/` ES import and re-export scanners, hand-written because the regex crate has no look-around, CommonJS
-  `require` bindings, and Python `from X import` re-exports.
+  `require` bindings, and Python `from X import` and module-level `import` mappings, `from X import` re-exports, and
+  `__all__` star exports.
 - `import_path/` the file an import specifier names: relative (suffixes and index files), emitted extensions
   (`./x.js` to `x.ts`), aliases (nearest config first, then the root's), workspace entries and build output read as its
   source, conventional aliases, own-config bare specifiers (`baseUrl`, catch-all `*`), path spelling; Python module specifiers
   (`resolve_python_module`: relative dots, package beats module, project, local and service roots with their reach, the
   ten stdlib heads; not ported: declared roots, script folders).
-- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order (a Python `imports` ref: the module's file node,
-  `resolve_python_module_import`; module file, whole-module link,
-  import loop with `find_exported_symbol`, static member, barrel `export { A } from`), re-export chains to depth 8,
-  default exports (the file's own statement, then the component or first exported function/class, then CommonJS
-  `module.exports`), local export clauses and CommonJS member assignments. A Python importer does not follow a barrel
-  yet (resolve-python-import-chase).
+- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order. A Python reference goes to
+  `resolve_python_import` instead: the module's file node (`resolve_python_module_import`), a from-imported submodule's
+  file (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with
+  `find_exported_symbol`. Every other reference takes the fork's order: module file, whole-module link, import loop with
+  `find_exported_symbol`, static member, barrel `export { A } from`, re-export chains to depth 8, default exports (the
+  file's own statement, then the component or first exported function/class, then CommonJS `module.exports`), local
+  export clauses and CommonJS member assignments. A Python importer follows `.py` barrels (`from .impl import foo`;
+  `from .more import *` filtered by `__all__`); a Python module member (a dotted name) and a bare `import X` are not
+  ported.
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
   Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
   and newlines. The fork's UTF-16 offsets become byte offsets here (a blanked multi-byte character is as many spaces as
@@ -568,7 +588,7 @@ to both products, it brings its guards.
 | `name-matcher.ts` (core) | `name_match/` |
 | `index.ts` (core) | `driver/` |
 | `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
-| `import-resolver.ts` (ES family, Python module paths, `extractPythonReExports` and its `pythonFromImports`) | `import_text/`, `import_path/`, `import_resolver/` |
+| `import-resolver.ts` (ES family, Python module paths, `extractPythonReExports` and its `pythonFromImports`, `extractPythonImports`, `pythonStarExports` and `pythonStarAllows`, `pythonPackageBinds`, the Python branch of `resolveModuleImportToFile`, and the Python module-level export rule) | `import_text/`, `import_path/`, `import_resolver/` |
 | `strip-comments.ts`, `type-parameters.ts`, `resurrect-ref.ts` | `strip_comments/`, `type_parameters/`, `resurrect_ref/` |
 | `swift-module.ts`, `swift-builtins.ts`, `swift-type-visibility.ts` | `swift/module/`, `swift/builtins/`, `swift/type_visibility/` |
 | `name-matcher.ts` Swift: `swiftCallShape` to `isSwiftCallTarget`, `swiftArgumentLabels`/`swiftLabelsFit`/`swiftCallFitsLabels`, `retargetSelfOverload` (Swift branch) | `swift/call_shape/`, `swift/labels/` |
@@ -579,7 +599,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
 | `name-matcher.ts`: `matchNewReceiverCall`, `newReceiverClass`, `NEW_RECEIVER_SHAPE` (:31160-31222) | `name_match/method_call/` |
-| `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call, and a `super.` call outside TypeScript, TSX, JavaScript and JSX (Java and Scala: a bare call too), binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a TS/JS `super.` call is not bound this way (see matchJsSuperCall below) | `name_match/enclosing_scope/` |
+| `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call (Java and Scala: a bare call too) binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a `super.` call outside TypeScript, TSX, JavaScript and JSX skips the own member and binds only one the supertypes declare (`scope_search_in_scope.rs:34-38`, fork :14401-14404); a TS/JS `super.` call is not bound this way (see matchJsSuperCall below) | `name_match/enclosing_scope/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |
@@ -609,7 +629,7 @@ other per-language scope rules (`isVisibleAcrossFiles`' Dart, C/C++, Lua, R, PHP
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
 `function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
-`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9), and the fork's import and typed-receiver branches are not ported; an ambient module declaration, an object-literal member and
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); of the fork's import branch a dotted module member and a bare `import X` are not ported (the bare import is S-204's follow-on, resolve-python-bare-import), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
@@ -658,8 +678,10 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
-3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c; import and
-   typed-receiver parts remain), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
+3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import branch
+   not ported (the matcher takes only `self.` or `cls.`, so an imported class's `C.method` is not matched), and the
+   typed-receiver part not ported; of the import chase, a dotted module member and a bare `import X` remain (the bare
+   import is S-204's follow-on, resolve-python-bare-import)), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET (a `Type.Member` read through a project type's name done, resolve-vbnet-read-through; the receiver, typed-call, `With`-block and namespace branches of the fork's vbnet-receivers.ts are not ported), Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
@@ -668,8 +690,8 @@ paths, receiver inference and call-scope filtering are not ported: resolve-cfml-
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
    (`resolve-frameworks-registry-swift`, `resolve-frameworks-swift-objc` and `resolve-sveltekit`, FO-17, done; Express and Go route extraction, FO-18, done, their `resolve` and Express's
    `postExtract` not ported yet; Spring and Astro framework resolvers (`resolve-spring-framework`) done; the fork's
-   object-literal helpers are in `frameworks/object_literal/` (`resolve-object-literal-matchers-move`), so vue-router
-   is next to port; `resolve-frameworks-rust-cargo`
+   object-literal helpers are in `frameworks/object_literal/` (`resolve-object-literal-matchers-move`); vue-router
+   done (`resolve-vue-router`); `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)

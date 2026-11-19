@@ -3,7 +3,6 @@
 use super::capitalized_receiver_strategy::capitalized_receiver_strategy;
 use super::class_receiver_strategy::class_receiver_strategy;
 use super::is_imported_module_receiver::is_imported_module_receiver;
-use super::is_js_built_in_dropped_call::is_js_built_in_dropped_call;
 use super::js_builtin_methods::JS_BUILTIN_METHODS;
 use super::keeps_type_receiver_open::keeps_type_receiver_open;
 use super::method_name_strategy::method_name_strategy;
@@ -19,12 +18,12 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 
-/// The fork's `matchMethodCall` after its typed step (name-matcher.ts:25106-25546), in its order. A call the fork's
-/// driver drops before matching takes no guess: Python's built-in calls (`is_python_built_in_dropped_call`, index.ts
-/// :1774-1777, :3780-3818) and the JS family's `console.`, `Math.` and `JSON.` calls (`is_js_built_in_dropped_call`).
-/// Then a receiver naming a class (`class_receiver_strategy`, :25106-25175). A JS-family call (`calls`) stops with no
-/// edge when its method is a runtime one (`JS_BUILTIN_METHODS`) on a receiver other than `this` or `super`
-/// (:25183-25189), or its receiver is a namespace import or an outside package's binding
+/// The fork's `matchMethodCall` after its typed step (name-matcher.ts:25106-25546), in its order. A Python built-in
+/// call the fork's driver drops before matching takes no guess (`is_python_built_in_dropped_call`, index.ts
+/// :1774-1777, :3780-3818); the driver itself drops the JS family's built-in calls before any matching
+/// (`is_js_built_in_or_external`). Then a receiver naming a class (`class_receiver_strategy`, :25106-25175). A
+/// JS-family call (`calls`) stops with no edge when its method is a runtime one (`JS_BUILTIN_METHODS`) on a receiver
+/// other than `this` or `super` (:25183-25189), or its receiver is a namespace import or an outside package's binding
 /// (`is_imported_module_receiver`, :25191-25199). A receiver written as an outside type (`JSONDecoder.decode`,
 /// `Uuid::new_v4`, `Foo.bar` with no `Foo` in the project) stops here unless a same-family node of that name passes
 /// `keeps_type_receiver_open` (for Rust, C# and Java only the fork's type kinds do, so an enum member or function
@@ -40,7 +39,7 @@ pub(crate) fn receiver_name_guesses(
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    if is_python_built_in_dropped_call(r, ctx) || is_js_built_in_dropped_call(r) {
+    if is_python_built_in_dropped_call(r, ctx) {
         return None;
     }
     if let Some(found) = class_receiver_strategy(receiver, method, r, ctx) {

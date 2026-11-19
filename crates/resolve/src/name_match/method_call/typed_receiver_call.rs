@@ -2,12 +2,12 @@
 
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::is_undeclared_type_name::is_undeclared_type_name;
-use super::js_built_ins::JS_BUILT_INS;
 use super::rust_shared_receiver_call::rust_shared_receiver_call;
 use super::ts_imported_type_file::ts_imported_type_file;
 use super::ts_outside_type_declaration::ts_outside_type_declaration;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
+use crate::js::builtins::JS_BUILT_INS;
 use crate::name_match::method_on_type::resolve_method_on_pinned_type;
 use crate::name_match::receiver_type::infer_local_receiver_type;
 use crate::name_match::receiver_type::infer_member_receiver_type;

@@ -84,7 +84,7 @@ fn a_named_import_binding_resolves_to_the_export_and_a_package_to_nothing() {
 }
 
 #[test]
-fn a_language_outside_the_es_family_is_left_alone() {
+fn a_python_file_without_an_import_resolves_nothing() {
     let ctx = project(&[("a.py", "")], vec![]);
     let r = uref(
         "c",

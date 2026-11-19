@@ -1,6 +1,7 @@
 //! Indexing end to end: a multi-language cold build resolved into a store and read back, plus root-aware scan
 //! configuration and explicit overrides across project builds, syncs and watcher scope.
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
@@ -23,7 +24,7 @@ const MAPPER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select * from users</select>\n</mapper>\n";
 
 /// Rust (a module root, two modules with a call across them, and one file recovered by the walker), Swift,
-/// TypeScript, yaml, a MyBatis mapper and an ArkTS file, which no extractor serves.
+/// TypeScript, yaml, a MyBatis mapper, extracted ArkTS, and a .txt file mapped to unknown, which no extractor serves.
 fn repository(root: &std::path::Path) {
     write(root, "src/greet.rs", "use crate::helper::helper;\npub fn greet() {\n    helper();\n}\n");
     write(root, "src/lib.rs", "mod greet;\nmod helper;\n");
@@ -46,6 +47,7 @@ fn repository(root: &std::path::Path) {
         "app/Index.ets",
         "@Entry\n@Component\nstruct Index {\n  build() {\n    Text('hello')\n  }\n}\n",
     );
+    write(root, "notes/todo.txt", "Remember this.\n");
 }
 
 #[test]
@@ -55,6 +57,10 @@ fn rit_a_multi_language_repository_reads_back_through_the_store() {
     repository(&root);
     let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
     let options = IndexOptions {
+        scan: Some(ScanConfig {
+            overrides: HashMap::from([(".txt".to_string(), Language::Unknown)]),
+            ..ScanConfig::default()
+        }),
         threads: 3,
         indexed_at: Some(1_000),
         ..IndexOptions::default()
@@ -63,14 +69,14 @@ fn rit_a_multi_language_repository_reads_back_through_the_store() {
     let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&never)).unwrap();
 
     assert!(result.success, "{result:?}");
-    assert_eq!(result.files_discovered, 9);
+    assert_eq!(result.files_discovered, 10);
     assert_eq!(
         (result.files_indexed, result.files_unsupported, result.files_errored),
-        (8, 1, 0)
+        (9, 1, 0)
     );
     assert!(matches!(result.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.resolution);
     let counts = store.counts().unwrap();
-    assert_eq!(counts.files, 9);
+    assert_eq!(counts.files, 10);
     assert_eq!(
         (counts.nodes, counts.edges),
         (result.nodes_created, result.edges_created)
@@ -91,16 +97,25 @@ fn rit_a_multi_language_repository_reads_back_through_the_store() {
         ("config/settings.yaml", Language::Yaml),
         ("res/UserMapper.xml", Language::Xml),
         ("app/Index.ets", Language::Arkts),
+        ("notes/todo.txt", Language::Unknown),
     ] {
         assert!(languages.contains(&expected), "{expected:?} in {languages:?}");
     }
     let record = |path: &str| store.file_by_path(path).unwrap().unwrap();
     let code = |path: &str| record(path).errors.unwrap()[0].code.clone();
-    assert_eq!(code("app/Index.ets").as_deref(), Some("no_extractor"));
+    assert_eq!(code("notes/todo.txt").as_deref(), Some("no_extractor"));
+    assert!(record("app/Index.ets").errors.is_none());
     assert_eq!(code("src/broken.rs").as_deref(), Some("parse_error"));
+    // app/Index.ets gives 3 nodes: its file, the `Index` struct and its `build` method. Extract's golden
+    // crates/extract/tests/extract/golden/arkts/entry__src__ohosTest__ets__testability__pages__Index.ets.json
+    // shows the same shapes.
     assert_eq!(
-        (record("src/broken.rs").node_count, record("app/Index.ets").node_count),
-        (1, 0)
+        (
+            record("src/broken.rs").node_count,
+            record("app/Index.ets").node_count,
+            record("notes/todo.txt").node_count,
+        ),
+        (1, 3, 0)
     );
     assert!(files.iter().all(|f| f.indexed_at == 1_000));
 
@@ -111,6 +126,12 @@ fn rit_a_multi_language_repository_reads_back_through_the_store() {
         (NodeKind::Function, Language::Typescript)
     );
     assert_eq!(store.nodes_by_name("Model").unwrap()[0].language, Language::Swift);
+    let index = store.nodes_by_name("Index").unwrap();
+    assert_eq!(index.len(), 1);
+    assert_eq!((index[0].kind, index[0].language), (NodeKind::Struct, Language::Arkts));
+    let build = store.nodes_by_name("build").unwrap();
+    assert_eq!(build.len(), 1);
+    assert_eq!((build[0].kind, build[0].language), (NodeKind::Method, Language::Arkts));
     assert!(!store.nodes_by_file("res/UserMapper.xml").unwrap().is_empty());
     let into_render = store.edges_in(&render[0].id, &[EdgeKind::Contains]).unwrap();
     assert_eq!(into_render.len(), 1);

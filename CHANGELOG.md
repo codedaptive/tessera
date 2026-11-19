@@ -42,5 +42,4 @@ finished, treat it as a preview.
 
 - A fresh clone does not build: the root `Cargo.toml` names the grammar crate and Moot's kits by a path on the
   build machine.
-- The license is not yet chosen.
 - CodeGraph's web UI, `telemetry` and `upgrade` are left out by design.

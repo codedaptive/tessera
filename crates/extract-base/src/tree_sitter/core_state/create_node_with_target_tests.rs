@@ -103,6 +103,26 @@ fn zut_modifiers_append_after_the_captured_decorators() {
     );
 }
 
+/// Test-only source-reading modifiers hook: the declaration's first word, as a hook reading its text would.
+struct FirstWord;
+impl MetadataHooks for FirstWord {
+    fn modifiers_in(&self, node: Node, source: &crate::tree_sitter::WalkSource<'_>) -> Vec<String> {
+        source.node_text(node).split_whitespace().take(1).map(String::from).collect()
+    }
+}
+
+// the source-reading modifiers hook is the one `create_node` merges, after the captured decorators.
+#[test]
+fn source_reading_modifiers_append_after_the_captured_decorators() {
+    let config = Config { metadata: Box::new(FirstWord), ..Config::default() };
+    let decorators = with_context("fn f() {}", &config, |ctx, root| {
+        let extra = NodeExtra { decorators: Some(vec!["@A".into()]), ..NodeExtra::default() };
+        let a = ctx.create_node_with_target(NodeKind::Function, "a", root, extra, true).unwrap();
+        ctx.result.nodes[a].decorators.clone()
+    });
+    assert_eq!(decorators, Some(vec!["@A".to_string(), "fn".to_string()]));
+}
+
 // a symbol created with `valueTarget` false is never a value-read target, yet its
 // extent is still a reader scope.
 #[test]

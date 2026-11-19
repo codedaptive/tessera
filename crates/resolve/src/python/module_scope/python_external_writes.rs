@@ -21,9 +21,9 @@ static CONFTEST: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)
 /// (outside a `__main__` block, continuation lines joined) writes it when an assignment target is `<recv>.<name>`
 /// not read further (`attribute_target`), or it calls `setattr`/`patch.object` with `<recv>, '<name>'`, or writes
 /// `<recv>.__dict__` (`[` or `.update(`); `<recv>` is any dotted name, as the fork reads a test file. A test file
-/// (`is_test_path`, or a `conftest.py`) that writes it is a writer. Tessera extracts no Python import mappings, so
-/// which module a production file's receiver names cannot be read (the fork's `pythonModuleAliases`, :1198-1212):
-/// any production write makes the type unknown, toward no edge where the fork might type it.
+/// (`is_test_path`, or a `conftest.py`) that writes it is a writer. Which module a production file's receiver names
+/// is not read (the fork's `pythonModuleAliases`, :1198-1212, is not ported): any production write makes the type
+/// unknown, toward no edge where the fork might type it.
 pub(crate) fn python_external_writes(global: &Node, ctx: &dyn ResolutionContext) -> ExternalWrites {
     let mut out = ExternalWrites::default();
     let name = global.name.as_str();

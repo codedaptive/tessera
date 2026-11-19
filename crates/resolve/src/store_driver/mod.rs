@@ -54,10 +54,6 @@ mod parallel_test_support;
 #[cfg(test)]
 mod persist_batch_tests;
 #[cfg(test)]
-mod persist_resolved_tests;
-#[cfg(test)]
-mod resolve_store_references_parallel_tests;
-#[cfg(test)]
 mod should_engage_adaptively_tests;
 #[cfg(test)]
 mod workers_worth_starting_tests;

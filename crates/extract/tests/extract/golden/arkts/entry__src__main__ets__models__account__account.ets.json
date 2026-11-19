@@ -1,0 +1,1237 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/models/account/account.ets",
+      "kind": "file",
+      "name": "account.ets",
+      "qualifiedName": "entry/src/main/ets/models/account/account.ets",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 84,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:c29cec11a93d2fb07f90bf2a7d2db449",
+      "kind": "import",
+      "name": "../accountType/AccountTypeModel",
+      "qualifiedName": "../accountType/AccountTypeModel",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 63,
+      "signature": "import AccountTypeModel from '../accountType/AccountTypeModel';"
+    },
+    {
+      "id": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "kind": "enum",
+      "name": "AccountExpensesType",
+      "qualifiedName": "AccountExpensesType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 17,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "enum_member:d5fe8a2b3f89a45645c03b4a6deacd0e",
+      "kind": "enum_member",
+      "name": "MEALS",
+      "qualifiedName": "AccountExpensesType::MEALS",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum_member:046dcbcd2e186428ae918ab2bdbf1d47",
+      "kind": "enum_member",
+      "name": "MEDICAL",
+      "qualifiedName": "AccountExpensesType::MEDICAL",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 9
+    },
+    {
+      "id": "enum_member:dc31bf82d2e73c52bae9ddb7b59d774e",
+      "kind": "enum_member",
+      "name": "TRANSPORT",
+      "qualifiedName": "AccountExpensesType::TRANSPORT",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 2,
+      "endColumn": 11
+    },
+    {
+      "id": "enum_member:0527be8faf134d6572d107d72fc9381d",
+      "kind": "enum_member",
+      "name": "HOUSE",
+      "qualifiedName": "AccountExpensesType::HOUSE",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 7,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum_member:3716b4b506840c13b883da703bb625a6",
+      "kind": "enum_member",
+      "name": "TOBACCO",
+      "qualifiedName": "AccountExpensesType::TOBACCO",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 2,
+      "endColumn": 9
+    },
+    {
+      "id": "enum_member:cb24699b636fa99a42672d74fa36241a",
+      "kind": "enum_member",
+      "name": "STUDY",
+      "qualifiedName": "AccountExpensesType::STUDY",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 9,
+      "endLine": 9,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum_member:0c803ece319d0fa704adffe3cc7c5f1e",
+      "kind": "enum_member",
+      "name": "COMMUNICATE",
+      "qualifiedName": "AccountExpensesType::COMMUNICATE",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 10,
+      "endLine": 10,
+      "startColumn": 2,
+      "endColumn": 13
+    },
+    {
+      "id": "enum_member:68ee8992de421bda2bcf3ba18c9dd706",
+      "kind": "enum_member",
+      "name": "SOCIAL",
+      "qualifiedName": "AccountExpensesType::SOCIAL",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 11,
+      "endLine": 11,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:01ce1369cf68d46d299172a26d491cb0",
+      "kind": "enum_member",
+      "name": "INVEST",
+      "qualifiedName": "AccountExpensesType::INVEST",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 12,
+      "endLine": 12,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:9b52a5ca30f8633ad8bbb6b10d523d69",
+      "kind": "enum_member",
+      "name": "SHOPPING",
+      "qualifiedName": "AccountExpensesType::SHOPPING",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 13,
+      "endLine": 13,
+      "startColumn": 2,
+      "endColumn": 10
+    },
+    {
+      "id": "enum_member:c5139fc8c73b3c666eefe355582bf279",
+      "kind": "enum_member",
+      "name": "ENTERTAINMENT",
+      "qualifiedName": "AccountExpensesType::ENTERTAINMENT",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 14,
+      "endLine": 14,
+      "startColumn": 2,
+      "endColumn": 15
+    },
+    {
+      "id": "enum_member:8cd87ef942b90f50eae26bc5a98ec1f2",
+      "kind": "enum_member",
+      "name": "LOAN",
+      "qualifiedName": "AccountExpensesType::LOAN",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 15,
+      "endLine": 15,
+      "startColumn": 2,
+      "endColumn": 6
+    },
+    {
+      "id": "enum_member:d74b3e22a1dcef5aaf484a3aaedc5232",
+      "kind": "enum_member",
+      "name": "OTHER",
+      "qualifiedName": "AccountExpensesType::OTHER",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 16,
+      "endLine": 16,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum:4fc559da38784c4d0792903c670b9779",
+      "kind": "enum",
+      "name": "AccountIncomeType",
+      "qualifiedName": "AccountIncomeType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 19,
+      "endLine": 28,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "enum_member:451305bbeee92855a6a0e3b15b639920",
+      "kind": "enum_member",
+      "name": "SALARY",
+      "qualifiedName": "AccountIncomeType::SALARY",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:401d5e54451a08a0d8015206838bbffd",
+      "kind": "enum_member",
+      "name": "BONUS",
+      "qualifiedName": "AccountIncomeType::BONUS",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 21,
+      "endLine": 21,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum_member:88b07e31ff8b9de1a24765e16955a95e",
+      "kind": "enum_member",
+      "name": "INTEREST",
+      "qualifiedName": "AccountIncomeType::INTEREST",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 22,
+      "endLine": 22,
+      "startColumn": 2,
+      "endColumn": 10
+    },
+    {
+      "id": "enum_member:33923432be1ed26da879c72d43efd5d8",
+      "kind": "enum_member",
+      "name": "INVEST",
+      "qualifiedName": "AccountIncomeType::INVEST",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 23,
+      "endLine": 23,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:b1d95c483e5a398ff7be8376c1a5d375",
+      "kind": "enum_member",
+      "name": "PART_TIME",
+      "qualifiedName": "AccountIncomeType::PART_TIME",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 24,
+      "endLine": 24,
+      "startColumn": 2,
+      "endColumn": 11
+    },
+    {
+      "id": "enum_member:b26c2aa1a216c72905e0f28a417b9369",
+      "kind": "enum_member",
+      "name": "RED_ENVELOP",
+      "qualifiedName": "AccountIncomeType::RED_ENVELOP",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 25,
+      "endLine": 25,
+      "startColumn": 2,
+      "endColumn": 13
+    },
+    {
+      "id": "enum_member:45f4b7b8fd8bff9507ec50bed86a5b05",
+      "kind": "enum_member",
+      "name": "BORROW",
+      "qualifiedName": "AccountIncomeType::BORROW",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 26,
+      "endLine": 26,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:556ded97fab7d15efd59b9c06e3e242a",
+      "kind": "enum_member",
+      "name": "OTHER",
+      "qualifiedName": "AccountIncomeType::OTHER",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 27,
+      "endLine": 27,
+      "startColumn": 2,
+      "endColumn": 7
+    },
+    {
+      "id": "enum:e92ecd65f60ce6336f762c4229295876",
+      "kind": "enum",
+      "name": "AccountType",
+      "qualifiedName": "AccountType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 30,
+      "endLine": 33,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "enum_member:ba0bb093ee2d91a369d174473d30ca68",
+      "kind": "enum_member",
+      "name": "EXPENSES",
+      "qualifiedName": "AccountType::EXPENSES",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 31,
+      "endLine": 31,
+      "startColumn": 2,
+      "endColumn": 10
+    },
+    {
+      "id": "enum_member:a9ba4f1dcc7e605d4e6ccc2a214a6f94",
+      "kind": "enum_member",
+      "name": "INCOME",
+      "qualifiedName": "AccountType::INCOME",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 32,
+      "endLine": 32,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "interface:ada8200f61ac6901f2def01e7327e221",
+      "kind": "interface",
+      "name": "AccountInfo",
+      "qualifiedName": "AccountInfo",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 35,
+      "endLine": 41,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:7f7657c66e65ce68508aa5b1f6225420",
+      "kind": "property",
+      "name": "type",
+      "qualifiedName": "AccountInfo::type",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 36,
+      "endLine": 36,
+      "startColumn": 2,
+      "endColumn": 47,
+      "signature": "AccountExpensesType | AccountIncomeType type",
+      "isStatic": false
+    },
+    {
+      "id": "property:ef49dd9319a9f9d62f54564ee64022df",
+      "kind": "property",
+      "name": "accountType",
+      "qualifiedName": "AccountInfo::accountType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 37,
+      "endLine": 37,
+      "startColumn": 2,
+      "endColumn": 26,
+      "signature": "AccountType accountType",
+      "isStatic": false
+    },
+    {
+      "id": "property:a88db91c9d6e1b9056474e45aaa5fb5a",
+      "kind": "property",
+      "name": "amount",
+      "qualifiedName": "AccountInfo::amount",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 38,
+      "endLine": 38,
+      "startColumn": 2,
+      "endColumn": 16,
+      "signature": "number amount",
+      "isStatic": false
+    },
+    {
+      "id": "property:de50e240d7aad9e353786ab2c102b747",
+      "kind": "property",
+      "name": "time",
+      "qualifiedName": "AccountInfo::time",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 39,
+      "endLine": 39,
+      "startColumn": 2,
+      "endColumn": 14,
+      "signature": "number time",
+      "isStatic": false
+    },
+    {
+      "id": "property:6cce387c2659bbeaa8a50c02a0abb6c0",
+      "kind": "property",
+      "name": "description",
+      "qualifiedName": "AccountInfo::description",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 40,
+      "endLine": 40,
+      "startColumn": 2,
+      "endColumn": 22,
+      "signature": "string description",
+      "isStatic": false
+    },
+    {
+      "id": "enum:b75acdd0b17e5dfe8d383afaba4060e9",
+      "kind": "enum",
+      "name": "ColumnType",
+      "qualifiedName": "ColumnType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 44,
+      "endLine": 49,
+      "startColumn": 7,
+      "endColumn": 1,
+      "docstring": "数据库映射字段",
+      "isExported": true
+    },
+    {
+      "id": "enum_member:c4c9d6942cc9aba2a59bb0076fc5bb9e",
+      "kind": "enum_member",
+      "name": "LONG",
+      "qualifiedName": "ColumnType::LONG",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 45,
+      "endLine": 45,
+      "startColumn": 2,
+      "endColumn": 6
+    },
+    {
+      "id": "enum_member:2a030b34e74ad573de6bb148038268d3",
+      "kind": "enum_member",
+      "name": "DOUBLE",
+      "qualifiedName": "ColumnType::DOUBLE",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 46,
+      "endLine": 46,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:a5da6ec9634ac3b6c99916917c964e70",
+      "kind": "enum_member",
+      "name": "STRING",
+      "qualifiedName": "ColumnType::STRING",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 47,
+      "endLine": 47,
+      "startColumn": 2,
+      "endColumn": 8
+    },
+    {
+      "id": "enum_member:a0a3f97ef78bff57ca2b32c6d6d84e02",
+      "kind": "enum_member",
+      "name": "BLOB",
+      "qualifiedName": "ColumnType::BLOB",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 48,
+      "endLine": 48,
+      "startColumn": 2,
+      "endColumn": 6
+    },
+    {
+      "id": "interface:4af40cdd16b7874866cfc021a2d26969",
+      "kind": "interface",
+      "name": "ColumnInfo",
+      "qualifiedName": "ColumnInfo",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 50,
+      "endLine": 54,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:61dbdf652d47ad8b159d52baa1871a8e",
+      "kind": "property",
+      "name": "name",
+      "qualifiedName": "ColumnInfo::name",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 51,
+      "endLine": 51,
+      "startColumn": 2,
+      "endColumn": 14,
+      "signature": "string name",
+      "isStatic": false
+    },
+    {
+      "id": "property:0305b8e04f6d3b5e06e21da48b005117",
+      "kind": "property",
+      "name": "columnName",
+      "qualifiedName": "ColumnInfo::columnName",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 52,
+      "endLine": 52,
+      "startColumn": 2,
+      "endColumn": 20,
+      "signature": "string columnName",
+      "isStatic": false
+    },
+    {
+      "id": "property:7a487e5420edbebbc54dc56c1fbec165",
+      "kind": "property",
+      "name": "type",
+      "qualifiedName": "ColumnInfo::type",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 53,
+      "endLine": 53,
+      "startColumn": 2,
+      "endColumn": 18,
+      "signature": "ColumnType type",
+      "isStatic": false
+    },
+    {
+      "id": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "kind": "interface",
+      "name": "ItemRecordInfo",
+      "qualifiedName": "ItemRecordInfo",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 56,
+      "endLine": 65,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:3d82793df335379f92ad1c5b503f55d5",
+      "kind": "property",
+      "name": "id",
+      "qualifiedName": "ItemRecordInfo::id",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 57,
+      "endLine": 57,
+      "startColumn": 2,
+      "endColumn": 12,
+      "signature": "number id",
+      "isStatic": false
+    },
+    {
+      "id": "property:9c9e9dc160f119a6716d345252803a31",
+      "kind": "property",
+      "name": "type",
+      "qualifiedName": "ItemRecordInfo::type",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 58,
+      "endLine": 58,
+      "startColumn": 2,
+      "endColumn": 14,
+      "signature": "number type",
+      "isStatic": false
+    },
+    {
+      "id": "property:ba09bf2b00049d8bd393439b5d2a791c",
+      "kind": "property",
+      "name": "accountType",
+      "qualifiedName": "ItemRecordInfo::accountType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 59,
+      "endLine": 59,
+      "startColumn": 2,
+      "endColumn": 21,
+      "signature": "number accountType",
+      "isStatic": false
+    },
+    {
+      "id": "property:85451557b1e24a75ea917938881bb421",
+      "kind": "property",
+      "name": "description",
+      "qualifiedName": "ItemRecordInfo::description",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 60,
+      "endLine": 60,
+      "startColumn": 2,
+      "endColumn": 22,
+      "signature": "string description",
+      "isStatic": false
+    },
+    {
+      "id": "property:9a74b9134b33557c22c9986d86840563",
+      "kind": "property",
+      "name": "createTime",
+      "qualifiedName": "ItemRecordInfo::createTime",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 61,
+      "endLine": 61,
+      "startColumn": 2,
+      "endColumn": 20,
+      "signature": "number createTime",
+      "isStatic": false
+    },
+    {
+      "id": "property:99e34d4758215fae82608d1850fec258",
+      "kind": "property",
+      "name": "amount",
+      "qualifiedName": "ItemRecordInfo::amount",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 62,
+      "endLine": 62,
+      "startColumn": 2,
+      "endColumn": 16,
+      "signature": "number amount",
+      "isStatic": false
+    },
+    {
+      "id": "property:e2a14fb2403ff26536e07f914cd55274",
+      "kind": "property",
+      "name": "time",
+      "qualifiedName": "ItemRecordInfo::time",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 63,
+      "endLine": 63,
+      "startColumn": 2,
+      "endColumn": 14,
+      "signature": "number time",
+      "isStatic": false
+    },
+    {
+      "id": "property:b7d7c411e453333a24beb5b2afce671d",
+      "kind": "property",
+      "name": "info",
+      "qualifiedName": "ItemRecordInfo::info",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 64,
+      "endLine": 64,
+      "startColumn": 2,
+      "endColumn": 24,
+      "signature": "AccountTypeModel info",
+      "isStatic": false
+    },
+    {
+      "id": "interface:5a35adf2a2bae924bf6d0a719eaace34",
+      "kind": "interface",
+      "name": "GroupByDate",
+      "qualifiedName": "GroupByDate",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 67,
+      "endLine": 72,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:5f1578e5da4b90a7796a7e31daf2d76e",
+      "kind": "property",
+      "name": "time",
+      "qualifiedName": "GroupByDate::time",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 68,
+      "endLine": 68,
+      "startColumn": 2,
+      "endColumn": 14,
+      "signature": "number time",
+      "isStatic": false
+    },
+    {
+      "id": "property:556a3799f22db336e48a35cbd6454b1e",
+      "kind": "property",
+      "name": "expenses",
+      "qualifiedName": "GroupByDate::expenses",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 69,
+      "endLine": 69,
+      "startColumn": 2,
+      "endColumn": 18,
+      "signature": "number expenses",
+      "isStatic": false
+    },
+    {
+      "id": "property:be970091e9888ff138898160b46d07ff",
+      "kind": "property",
+      "name": "income",
+      "qualifiedName": "GroupByDate::income",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 70,
+      "endLine": 70,
+      "startColumn": 2,
+      "endColumn": 16,
+      "signature": "number income",
+      "isStatic": false
+    },
+    {
+      "id": "property:0ad2f061a2dbb8357f2af3794fb84328",
+      "kind": "property",
+      "name": "records",
+      "qualifiedName": "GroupByDate::records",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 71,
+      "endLine": 71,
+      "startColumn": 2,
+      "endColumn": 27,
+      "signature": "ItemRecordInfo[] records",
+      "isStatic": false
+    },
+    {
+      "id": "interface:a17c9795623a07bb3d3f20026c6fa5d0",
+      "kind": "interface",
+      "name": "StatsByDate",
+      "qualifiedName": "StatsByDate",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 74,
+      "endLine": 78,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:775bd6d841b287ad7ffe10e341dd7c46",
+      "kind": "property",
+      "name": "time",
+      "qualifiedName": "StatsByDate::time",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 75,
+      "endLine": 75,
+      "startColumn": 2,
+      "endColumn": 14,
+      "signature": "number time",
+      "isStatic": false
+    },
+    {
+      "id": "property:287436b473c55e9fd313b613edb1a74f",
+      "kind": "property",
+      "name": "expenses",
+      "qualifiedName": "StatsByDate::expenses",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 76,
+      "endLine": 76,
+      "startColumn": 2,
+      "endColumn": 18,
+      "signature": "number expenses",
+      "isStatic": false
+    },
+    {
+      "id": "property:e531b4b607066a489e53ad6195c987ce",
+      "kind": "property",
+      "name": "income",
+      "qualifiedName": "StatsByDate::income",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 77,
+      "endLine": 77,
+      "startColumn": 2,
+      "endColumn": 16,
+      "signature": "number income",
+      "isStatic": false
+    },
+    {
+      "id": "interface:b8f0df0981561a974d8cbbf2b916541b",
+      "kind": "interface",
+      "name": "StatsByType",
+      "qualifiedName": "StatsByType",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 80,
+      "endLine": 84,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:2fafbf99a1bf19da81546464b6e22507",
+      "kind": "property",
+      "name": "amount",
+      "qualifiedName": "StatsByType::amount",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 81,
+      "endLine": 81,
+      "startColumn": 2,
+      "endColumn": 16,
+      "signature": "number amount",
+      "isStatic": false
+    },
+    {
+      "id": "property:372d935f11fffea627f944ba00dc380f",
+      "kind": "property",
+      "name": "count",
+      "qualifiedName": "StatsByType::count",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 82,
+      "endLine": 82,
+      "startColumn": 2,
+      "endColumn": 15,
+      "signature": "number count",
+      "isStatic": false
+    },
+    {
+      "id": "property:2225952f3799ebdb837574d77093288e",
+      "kind": "property",
+      "name": "info",
+      "qualifiedName": "StatsByType::info",
+      "filePath": "entry/src/main/ets/models/account/account.ets",
+      "language": "arkts",
+      "startLine": 83,
+      "endLine": 83,
+      "startColumn": 2,
+      "endColumn": 24,
+      "signature": "AccountTypeModel info",
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "import:c29cec11a93d2fb07f90bf2a7d2db449",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:d5fe8a2b3f89a45645c03b4a6deacd0e",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:046dcbcd2e186428ae918ab2bdbf1d47",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:dc31bf82d2e73c52bae9ddb7b59d774e",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:0527be8faf134d6572d107d72fc9381d",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:3716b4b506840c13b883da703bb625a6",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:cb24699b636fa99a42672d74fa36241a",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:0c803ece319d0fa704adffe3cc7c5f1e",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:68ee8992de421bda2bcf3ba18c9dd706",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:01ce1369cf68d46d299172a26d491cb0",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:9b52a5ca30f8633ad8bbb6b10d523d69",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:c5139fc8c73b3c666eefe355582bf279",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:8cd87ef942b90f50eae26bc5a98ec1f2",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:7a97ab96bf3c16224644e75dbac60d7a",
+      "target": "enum_member:d74b3e22a1dcef5aaf484a3aaedc5232",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "enum:4fc559da38784c4d0792903c670b9779",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:451305bbeee92855a6a0e3b15b639920",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:401d5e54451a08a0d8015206838bbffd",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:88b07e31ff8b9de1a24765e16955a95e",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:33923432be1ed26da879c72d43efd5d8",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:b1d95c483e5a398ff7be8376c1a5d375",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:b26c2aa1a216c72905e0f28a417b9369",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:45f4b7b8fd8bff9507ec50bed86a5b05",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:4fc559da38784c4d0792903c670b9779",
+      "target": "enum_member:556ded97fab7d15efd59b9c06e3e242a",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "enum:e92ecd65f60ce6336f762c4229295876",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:e92ecd65f60ce6336f762c4229295876",
+      "target": "enum_member:ba0bb093ee2d91a369d174473d30ca68",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:e92ecd65f60ce6336f762c4229295876",
+      "target": "enum_member:a9ba4f1dcc7e605d4e6ccc2a214a6f94",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "interface:ada8200f61ac6901f2def01e7327e221",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ada8200f61ac6901f2def01e7327e221",
+      "target": "property:7f7657c66e65ce68508aa5b1f6225420",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ada8200f61ac6901f2def01e7327e221",
+      "target": "property:ef49dd9319a9f9d62f54564ee64022df",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ada8200f61ac6901f2def01e7327e221",
+      "target": "property:a88db91c9d6e1b9056474e45aaa5fb5a",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ada8200f61ac6901f2def01e7327e221",
+      "target": "property:de50e240d7aad9e353786ab2c102b747",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:ada8200f61ac6901f2def01e7327e221",
+      "target": "property:6cce387c2659bbeaa8a50c02a0abb6c0",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "enum:b75acdd0b17e5dfe8d383afaba4060e9",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:b75acdd0b17e5dfe8d383afaba4060e9",
+      "target": "enum_member:c4c9d6942cc9aba2a59bb0076fc5bb9e",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:b75acdd0b17e5dfe8d383afaba4060e9",
+      "target": "enum_member:2a030b34e74ad573de6bb148038268d3",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:b75acdd0b17e5dfe8d383afaba4060e9",
+      "target": "enum_member:a5da6ec9634ac3b6c99916917c964e70",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:b75acdd0b17e5dfe8d383afaba4060e9",
+      "target": "enum_member:a0a3f97ef78bff57ca2b32c6d6d84e02",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "interface:4af40cdd16b7874866cfc021a2d26969",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:4af40cdd16b7874866cfc021a2d26969",
+      "target": "property:61dbdf652d47ad8b159d52baa1871a8e",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:4af40cdd16b7874866cfc021a2d26969",
+      "target": "property:0305b8e04f6d3b5e06e21da48b005117",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:4af40cdd16b7874866cfc021a2d26969",
+      "target": "property:7a487e5420edbebbc54dc56c1fbec165",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:3d82793df335379f92ad1c5b503f55d5",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:9c9e9dc160f119a6716d345252803a31",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:ba09bf2b00049d8bd393439b5d2a791c",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:85451557b1e24a75ea917938881bb421",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:9a74b9134b33557c22c9986d86840563",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:99e34d4758215fae82608d1850fec258",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:e2a14fb2403ff26536e07f914cd55274",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:89b1290c4fef9c736dd6aaab0d190746",
+      "target": "property:b7d7c411e453333a24beb5b2afce671d",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "interface:5a35adf2a2bae924bf6d0a719eaace34",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:5a35adf2a2bae924bf6d0a719eaace34",
+      "target": "property:5f1578e5da4b90a7796a7e31daf2d76e",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:5a35adf2a2bae924bf6d0a719eaace34",
+      "target": "property:556a3799f22db336e48a35cbd6454b1e",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:5a35adf2a2bae924bf6d0a719eaace34",
+      "target": "property:be970091e9888ff138898160b46d07ff",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:5a35adf2a2bae924bf6d0a719eaace34",
+      "target": "property:0ad2f061a2dbb8357f2af3794fb84328",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "interface:a17c9795623a07bb3d3f20026c6fa5d0",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:a17c9795623a07bb3d3f20026c6fa5d0",
+      "target": "property:775bd6d841b287ad7ffe10e341dd7c46",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:a17c9795623a07bb3d3f20026c6fa5d0",
+      "target": "property:287436b473c55e9fd313b613edb1a74f",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:a17c9795623a07bb3d3f20026c6fa5d0",
+      "target": "property:e531b4b607066a489e53ad6195c987ce",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/models/account/account.ets",
+      "target": "interface:b8f0df0981561a974d8cbbf2b916541b",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:b8f0df0981561a974d8cbbf2b916541b",
+      "target": "property:2fafbf99a1bf19da81546464b6e22507",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:b8f0df0981561a974d8cbbf2b916541b",
+      "target": "property:372d935f11fffea627f944ba00dc380f",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:b8f0df0981561a974d8cbbf2b916541b",
+      "target": "property:2225952f3799ebdb837574d77093288e",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/models/account/account.ets",
+      "referenceName": "../accountType/AccountTypeModel",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/models/account/account.ets",
+      "referenceName": "AccountTypeModel",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:7f7657c66e65ce68508aa5b1f6225420",
+      "referenceName": "AccountExpensesType",
+      "referenceKind": "references",
+      "line": 36,
+      "column": 8
+    },
+    {
+      "fromNodeId": "property:7f7657c66e65ce68508aa5b1f6225420",
+      "referenceName": "AccountIncomeType",
+      "referenceKind": "references",
+      "line": 36,
+      "column": 30
+    },
+    {
+      "fromNodeId": "property:ef49dd9319a9f9d62f54564ee64022df",
+      "referenceName": "AccountType",
+      "referenceKind": "references",
+      "line": 37,
+      "column": 15
+    },
+    {
+      "fromNodeId": "property:7a487e5420edbebbc54dc56c1fbec165",
+      "referenceName": "ColumnType",
+      "referenceKind": "references",
+      "line": 53,
+      "column": 8
+    },
+    {
+      "fromNodeId": "property:b7d7c411e453333a24beb5b2afce671d",
+      "referenceName": "AccountTypeModel",
+      "referenceKind": "references",
+      "line": 64,
+      "column": 8
+    },
+    {
+      "fromNodeId": "property:0ad2f061a2dbb8357f2af3794fb84328",
+      "referenceName": "ItemRecordInfo",
+      "referenceKind": "references",
+      "line": 71,
+      "column": 11
+    },
+    {
+      "fromNodeId": "property:2225952f3799ebdb837574d77093288e",
+      "referenceName": "AccountTypeModel",
+      "referenceKind": "references",
+      "line": 83,
+      "column": 8
+    }
+  ],
+  "errors": []
+}

@@ -46,15 +46,6 @@ fn js_with_one(file_text: &str, owner_name: &str, method: &str) -> MemoryContext
 }
 
 #[test]
-fn zut_console_math_and_json_calls_take_no_guess() {
-    // index.ts:3764-3767: the fork's driver drops them before matching.
-    let ctx = js_with_one("console.log(1);\n", "Logger", "log");
-    assert_eq!(guess(&ctx, "app.js", Language::Javascript, "console.log"), None);
-    let ctx = js_with_one("JSON.stringify(1);\n", "Writer", "stringify");
-    assert_eq!(guess(&ctx, "app.js", Language::Javascript, "JSON.stringify"), None);
-}
-
-#[test]
 fn zut_a_python_built_in_dropped_call_takes_no_guess_and_another_is_guessed() {
     // index.ts:1774-1777, :3780-3818: `items.append` with no class `Items` is dropped; `a.to_wire` is not.
     let mut ctx = MemoryContext::default();

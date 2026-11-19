@@ -8,7 +8,7 @@ it never edits code. This file routes humans and AI agents to the maintained sou
 ## Status
 
 Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
-`tessera install` and `tessera uninstall` are specified and not built. The license is not yet chosen. A fresh
+`tessera install` and `tessera uninstall` are specified and not built. The license is MIT. A fresh
 clone does not build until the path dependencies in the root Cargo.toml point at published sources.
 
 ## Start here

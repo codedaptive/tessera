@@ -2,6 +2,7 @@
 
 use super::go;
 use super::has_any_possible_match::has_any_possible_match;
+use super::is_js_built_in_or_external::is_js_built_in_or_external;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
@@ -78,7 +79,8 @@ impl ReferenceResolver<'_> {
         self.gate_answer(self.resolve_one_inner(r), r)
     }
 
-    /// The type an Objective-C struct member or alias is declared with (exact name only), a Dart chain link,
+    /// The type an Objective-C struct member or alias is declared with (exact name only) and a Dart chain link are
+    /// answered first; a JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
     /// authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
     /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
     /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
@@ -92,6 +94,11 @@ impl ReferenceResolver<'_> {
         // name-matcher.ts:5382-5406, called at index.ts:1719). The answer still passes `gate_answer`.
         if is_dart_chain_link(r, self.ctx, &self.exact) {
             return match_dart_chain_link(r, self.ctx, &self.exact);
+        }
+        // A JS-family runtime global, library call or React hook is no project symbol, whatever its kind: the
+        // reference stays unresolved (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3771).
+        if is_js_built_in_or_external(r, self.ctx, &self.type_imports) {
+            return None;
         }
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).

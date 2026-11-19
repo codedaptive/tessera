@@ -21,9 +21,8 @@ use ::store::StoreError;
 /// `replace_edges_with_references`) and its parked references are requeued: the fork's
 /// `resurrectResolutionEdgesForLanguage` (`src/extraction/index.ts`:3688-3703). An unstamped edge stays, as there.
 /// The sync's sweep resolves what this reopened. A snapshot that differs from the stored one, or the first one on an
-/// index without, is written here, before resolution (the fork writes it after the sync,
-/// `stampModuleConfigSnapshotIfMoved` :1875, so the files resolution read join it; this does not); that write is
-/// advisory, as the fork's stamp (:1027-1033), so its error is dropped.
+/// index without, is written here, before resolution; the files resolution read join the snapshot afterwards, in
+/// `module_config_stamp_step`. That write is advisory, as the fork's stamp (:1027-1033), so its error is dropped.
 /// With resolution off (`IndexOptions::resolve`) it does nothing, a Tessera choice: the fork's sync always resolves,
 /// and reopening or stamping here would spend the change before any sync resolves it, so the next resolving sync
 /// still sees the snapshot move.

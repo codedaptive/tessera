@@ -6,7 +6,8 @@ use std::collections::BTreeSet;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::project_config::ProjectConfig;
 
-use crate::synthesis::react_component::{exported_component, import_mappings_of};
+use crate::import_scope::import_mappings_of;
+use crate::synthesis::react_component::exported_component;
 
 use super::jsx_tags::jsx_tags;
 use super::language_for_jsx_file::language_for_jsx_file;

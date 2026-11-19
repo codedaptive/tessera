@@ -2,11 +2,14 @@
 //! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
 //! chains, default exports (ES and CommonJS) and namespace members. A C or C++ `#include` links to the file it
 //! includes, and a Python module import (`import a.b`, `from .a import x`, `from pkg import x`) to the module's file.
+//! A Python name a from-import binds links to the submodule it names, or follows the imports through `.py` barrels
+//! (`from .impl import foo`, `from .more import *` within `__all__`) to its definition.
 //! `JsImportResolver` implements the driver's `ImportStrategy`, which answers a Java or Kotlin import first, by its
 //! qualified name (`jvm`).
 //!
 //! Left to later features: ambient module declarations, object-literal members, imported instance members, Python
-//! module members, and the imports of every other language but Java, Kotlin, C, C++ and Python.
+//! module members (a dotted name), a bare Python `import X` of a project package, and the imports of every other
+//! language but Java, Kotlin, C, C++ and Python.
 
 mod binding_kinds;
 mod blank_js_comments;
@@ -39,13 +42,17 @@ mod js_module_file;
 mod jvm;
 mod local_export_aliases;
 mod nodes_in_file_named;
+mod python_package_binds;
+mod python_star_allows;
 mod re_export_source;
 mod read_default_export;
 mod reexport_max_depth;
 mod resolve_c_include;
 mod resolve_module_import_to_file;
 mod resolve_path;
+mod resolve_python_import;
 mod resolve_python_module_import;
+mod resolve_python_submodule_import;
 mod resolve_static_member;
 mod resolve_via_import;
 mod stated_default;
@@ -59,19 +66,19 @@ pub use js_import_resolver::JsImportResolver;
 pub use local_export_aliases::local_export_aliases;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
 #[cfg(test)]
-mod resolve_python_module_import_tests;
-#[cfg(test)]
-mod cpp_contract_tests;
-#[cfg(test)]
 mod blank_js_comments_tests;
 #[cfg(test)]
 mod common_js_default_export_tests;
+#[cfg(test)]
+mod cpp_contract_tests;
 #[cfg(test)]
 mod default_export_binding_tests;
 #[cfg(test)]
 mod default_export_tests;
 #[cfg(test)]
 mod exported_by_name_tests;
+#[cfg(test)]
+mod exported_nodes_tests;
 #[cfg(test)]
 mod file_imports_tests;
 #[cfg(test)]
@@ -93,9 +100,21 @@ mod local_export_aliases_tests;
 #[cfg(test)]
 mod module_refs_tests;
 #[cfg(test)]
+mod python_package_binds_tests;
+#[cfg(test)]
+mod python_star_allows_tests;
+#[cfg(test)]
 mod read_default_export_tests;
 #[cfg(test)]
 mod resolve_c_include_tests;
+#[cfg(test)]
+mod resolve_path_tests;
+#[cfg(test)]
+mod resolve_python_module_import_tests;
+#[cfg(test)]
+mod resolve_python_import_tests;
+#[cfg(test)]
+mod resolve_python_submodule_import_tests;
 #[cfg(test)]
 mod resolve_static_member_tests;
 #[cfg(test)]

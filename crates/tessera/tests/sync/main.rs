@@ -14,9 +14,10 @@
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
 //! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
 //! full index writes into a real store (and a cancelled build, an empty one and a sync do not), light build facts
-//! read from a store with an undecodable file row, the index status and framework metadata written by builds and
-//! syncs, registry project listing, pinning, unpinning and removal over real record files, and detection context's
-//! bounded file reads.
+//! read from a store with an undecodable file row, the module config snapshot a cold build stamps and a
+//! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
+//! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files,
+//! detection context's bounded file reads, and named-path cancellation, sidecar and partial-git outcomes.
 
 mod build_stamp;
 mod builder_cold_build_delay;
@@ -45,6 +46,7 @@ mod index_discard_index;
 mod index_discard_project_index;
 mod index_discovery_summary;
 mod index_measurement;
+mod index_module_config_snapshot;
 mod index_open_hold_search;
 mod index_parallel_resolution;
 mod index_pipeline;
@@ -55,6 +57,7 @@ mod index_settle_search;
 mod index_status_writes;
 mod index_sync_project_index;
 mod index_sync_project_with_store;
+mod module_config_nested;
 mod pascal_includes;
 mod repo_state_whole_tree_candidates;
 mod support;
@@ -62,6 +65,8 @@ mod support_tests;
 mod sync_engine;
 mod sync_heal;
 mod sync_measurement;
+mod sync_module_config;
+mod sync_paths_outcomes;
 mod sync_rebind;
 mod sync_rebind_sequence;
 mod sync_rebind_support;
