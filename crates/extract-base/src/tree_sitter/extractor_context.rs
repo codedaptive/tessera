@@ -16,6 +16,8 @@ pub struct ExtractorContext<'a> {
     pub extractor: &'a dyn LanguageExtractor,
     /// The extraction's `updated_at` stamp, supplied by the caller, for every node the walk creates.
     pub updated_at: i64,
+    /// The extraction's `CODEGRAPH_VALUE_REFS` switch, supplied by the caller; off means no same-file value references.
+    pub value_refs: bool,
     pub result: ExtractionResult,
     pub node_stack: Vec<String>,
     pub ids: NodeIdAllocator,
