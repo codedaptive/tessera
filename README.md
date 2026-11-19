@@ -14,8 +14,8 @@ It is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), 
 asks Tessera where it would otherwise search text and read files.
 
 > **Pre-release.** Tessera is still being compared with CodeGraph, answer for answer. Until that is finished, treat
-> it as a preview and keep using CodeGraph for daily work. There is no packaged release, and `tessera install` is
-> specified but not built yet; see [Install](#install).
+> it as a preview and keep using CodeGraph for daily work. There is no packaged release: build it from source, then
+> `tessera install` places it; see [Install](#install).
 
 ## Who it is for
 
@@ -71,24 +71,31 @@ The program is `tessera`. `ts` is a short name for the same file. moreutils also
 your shell finds (`command -v ts`), and use `tessera` in anything that runs unattended: scripts, git hooks and MCP
 configuration. Tessera itself writes `tessera` in every command line it prints or installs.
 
-### `tessera install` (specified, not built)
+### `tessera install`
 
-The planned installer is specified in [`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md). None of
-it exists in the code yet; `tessera install` today answers `error: unknown command 'install'`. The specification
-says:
+Once you have a built binary, `tessera install` sets it up for your user, without root. The full contract is
+[`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md).
 
-| Planned | What it will do |
+```bash
+target/release/tessera install -y   # the binary make bin-release built; -y takes every default
+```
+
+| Command or option | What it does |
 |---|---|
-| `tessera install` | Place the binary at `~/.local/bin/tessera` without root, link `ts` to it unless another `ts` is already on `PATH`, and offer to wire detected agent harnesses |
-| `--target <list>` | Choose the harnesses (`claude`, `codex`, `cursor`) instead of the interactive picker |
+| `tessera install` | Copies the binary to `~/.local/bin/tessera`, links `ts` and `tessera-botLink` to it, and offers to wire the agent harnesses it finds |
+| `--target <list>` | The harnesses to wire (`claude`, `codex`, `cursor`) instead of the interactive picker |
 | `--mode skill\|mcp\|both` | Write Tessera's skill file, wire its MCP server, or both |
-| `--location local` | Write the skill file into the project instead of the home folder |
-| `-y` | Install for every detected harness with no prompts |
-| `--no-place` | Leave the binary where it is |
-| `--short-name` | Link `ts` even when another program owns the name |
-| `tessera uninstall` | Remove exactly what install placed, and nothing else |
+| `--location local` | Write the skill file into this project instead of the home folder (Claude) |
+| `-y` | No prompts: every detected harness, mode both. A run with no terminal does the same |
+| `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew` or `/usr/local` |
+| `--short-name` | Link `ts` even when another program named `ts` is on `PATH` |
+| `tessera uninstall` | Remove exactly what install placed, and nothing else; it asks nothing |
 
-Until it lands, wire the MCP server by hand as [For agents](#for-agents) shows.
+Install never overwrites what it did not write. Where a harness already has an MCP entry named `codegraph` (from
+CodeGraph itself), install leaves it, skips the MCP step for that harness and says so. It records each thing it placed
+in its state folder, `~/.local/state/tessera`, and `uninstall` removes what that record names. It never touches a
+project's index or the server's state. Configuration lives in `~/.config/tessera` (`$XDG_CONFIG_HOME` and
+`$XDG_STATE_HOME` are followed when set).
 
 ## First run
 
