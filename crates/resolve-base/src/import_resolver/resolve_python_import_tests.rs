@@ -50,7 +50,7 @@ fn zut_python_chase_default_renamed_takes_the_default_guess_as_the_fork_does() {
 }
 
 #[test]
-#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#8): fork 4fdda779 import-resolver.ts:4382 gives first (fixture case10); correct answer pinned under R-5 + S-7 item 3"]
+#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:4382 gives first; correct answer pinned under R-5 + S-7 item 3"]
 fn zut_correct_python_default_renamed_reaches_the_def_named_default() {
     let ctx = project(
         &[
@@ -90,7 +90,7 @@ fn zut_python_chase_submodule_renamed_by_the_package_takes_the_namesake_as_the_f
 }
 
 #[test]
-#[ignore = "fork-faithful, disputed (Kong agent-ada29ce4be6758aac#9): fork 4fdda779 import-resolver.ts:3814-3827 gives pkg/certs.py (fixture case11); correct answer pinned under R-5 + S-7 item 3"]
+#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:3814-3827 gives pkg/certs.py; correct answer pinned under R-5 + S-7 item 3"]
 fn zut_correct_python_submodule_renamed_by_the_package_reaches_it() {
     let ctx = project(
         &[
@@ -291,7 +291,7 @@ fn zut_python_chase_bare_package_import_does_not_bind() {
 }
 
 #[test]
-#[ignore = "S-204: the fork's answer (fixture case5); un-ignored by S-204's follow-on order resolve-python-bare-import, which ports the bare-import link and flips the promoted RIT's queuekit half"]
+#[ignore = "S-204: the fork's answer; un-ignored by S-204's follow-on order resolve-python-bare-import, which ports the bare-import link and flips the promoted RIT's queuekit half"]
 fn zut_correct_fork_links_a_bare_package_import_to_its_init() {
     let ctx = project(
         &[
