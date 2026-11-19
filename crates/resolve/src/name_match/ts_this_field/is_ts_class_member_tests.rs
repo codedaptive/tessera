@@ -14,23 +14,23 @@ fn member(qualified_name: &str, start: u32, end: u32) -> Node {
     n
 }
 
-// Fork name-matcher.ts:30600-30602: inside the span, owned by the class.
+// Fork name-matcher.ts:30602-30603: inside the span, owned by the class.
 #[test]
 fn zut_member_inside_span_with_class_owner() {
     assert!(is_ts_class_member(&member("Service::register", 2, 3), &class()));
 }
-// Fork :30602 splits the qualifier on `::` and `.`: the last segment is the owner.
+// Fork :30603 splits the qualifier on `::` and `.`: the last segment is the owner.
 #[test]
 fn zut_dotted_qualifier_owner_is_last_segment() {
     assert!(is_ts_class_member(&member("src/a.ts::Service::register", 2, 3), &class()));
     assert!(is_ts_class_member(&member("ns.Service::register", 2, 3), &class()));
 }
-// Fork :30602: a nested class's member is not the outer class's.
+// Fork :30603: a nested class's member is not the outer class's.
 #[test]
 fn zut_nested_owner_is_not_member() {
     assert!(!is_ts_class_member(&member("Service::Nested::register", 2, 3), &class()));
 }
-// Fork :30601: the member must lie within the class's lines.
+// Fork :30602: the member must lie within the class's lines.
 #[test]
 fn zut_outside_span_is_not_member() {
     assert!(!is_ts_class_member(&member("Service::register", 9, 11), &class()));
@@ -38,7 +38,7 @@ fn zut_outside_span_is_not_member() {
     early.start_line = 3;
     assert!(!is_ts_class_member(&member("Service::register", 2, 4), &early));
 }
-// Fork :30602: no `::` gives an empty owner.
+// Fork :30603: no `::` gives an empty owner.
 #[test]
 fn zut_unqualified_name_has_no_owner() {
     assert!(!is_ts_class_member(&member("register", 2, 3), &class()));
