@@ -64,7 +64,7 @@ fn zut_reentry_paths_target_on_the_root_itself_is_kept_empty() {
 }
 
 #[test]
-fn does_not_match_a_specifier_that_leaves_nothing_for_the_wildcard() {
+fn zut_does_not_match_a_specifier_that_leaves_nothing_for_the_wildcard() {
     let aliases = map("src", &[("@x/", "/index", true, &["widgets/*/index"])]);
     assert!(apply_aliases("@x/index", &aliases).is_empty());
     assert_eq!(
@@ -74,7 +74,7 @@ fn does_not_match_a_specifier_that_leaves_nothing_for_the_wildcard() {
 }
 
 #[test]
-fn falls_through_to_the_next_pattern_that_does_match() {
+fn zut_falls_through_to_the_next_pattern_that_does_match() {
     let aliases = map(
         "src",
         &[
@@ -90,13 +90,13 @@ fn falls_through_to_the_next_pattern_that_does_match() {
 }
 
 #[test]
-fn still_accepts_an_empty_capture_when_the_specifier_is_exactly_the_prefix_plus_the_suffix() {
+fn zut_still_accepts_an_empty_capture_when_the_specifier_is_exactly_the_prefix_plus_the_suffix() {
     let aliases = map("src", &[("@x/", "/index", true, &["widgets/*/index"])]);
     assert_eq!(apply_aliases("@x//index", &aliases), ["src/widgets/index"]);
 }
 
 #[test]
-fn a_literal_pattern_must_match_exactly() {
+fn zut_a_literal_pattern_must_match_exactly() {
     let aliases = map(
         "",
         &[("config", "", false, &["src/config.ts", "alt/config.ts"])],
@@ -109,7 +109,7 @@ fn a_literal_pattern_must_match_exactly() {
 }
 
 #[test]
-fn a_rewrite_that_escapes_the_project_is_skipped_but_a_dotted_folder_is_not() {
+fn zut_a_rewrite_that_escapes_the_project_is_skipped_but_a_dotted_folder_is_not() {
     let aliases = map(
         "",
         &[
