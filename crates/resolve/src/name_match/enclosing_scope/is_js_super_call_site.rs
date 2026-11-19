@@ -2,7 +2,7 @@
 //! `js-super-calls.ts:36-43`).
 
 use super::super::is_plain_identifier;
-use super::word_positions::is_word;
+use super::super::is_js_word_char;
 use crate::cached_regex::cached_regex;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
@@ -23,7 +23,7 @@ fn written_on_super(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<bo
         return Some(false);
     }
     let written = cached_regex(&format!(r"^super\s*\.\s*{}", regex::escape(&r.reference_name)))?;
-    let on = |text: &str| written.find(text).is_some_and(|m| !text[m.end()..].starts_with(is_word));
+    let on = |text: &str| written.find(text).is_some_and(|m| !text[m.end()..].starts_with(is_js_word_char));
     Some(on(&line[column..]) || on(&lines[first..lines.len().min(first + 3)].join("\n")[column..]))
 }
 

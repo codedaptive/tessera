@@ -1,6 +1,7 @@
 //! `uses_name_only_as_receiver`: whether a JS/TS file writes a name only as a receiver (fork
 //! `name-matcher.ts:4387-4406`).
 
+use super::is_js_word_char;
 use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
@@ -11,11 +12,6 @@ fn is_js_space(c: char) -> bool {
         '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}'
             | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
     )
-}
-
-/// The fork's `[\w$]`: JavaScript's `\w` is ASCII-only.
-fn is_word(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_' || c == '$'
 }
 
 /// The fork's `/\btypeof\s+$/` on the 16 UTF-16 units before an occurrence (`:4402`). Its `\b` is against ASCII
@@ -66,8 +62,8 @@ pub(crate) fn uses_name_only_as_receiver(name: &str, file_path: &str, ctx: &dyn 
     while let Some(at) = code.get(from..).and_then(|rest| rest.find(name)).map(|found| from + found) {
         from = at + step;
         let end = at + name.len();
-        let named_before = code[..at].chars().next_back().is_some_and(|c| is_word(c) || c == '.' || c == '#');
-        if named_before || code[end..].chars().next().is_some_and(is_word) {
+        let named_before = code[..at].chars().next_back().is_some_and(|c| is_js_word_char(c) || c == '.' || c == '#');
+        if named_before || code[end..].chars().next().is_some_and(is_js_word_char) {
             continue;
         }
         if !is_receiver_at(&code, end) && !follows_typeof(&code[..at]) {
