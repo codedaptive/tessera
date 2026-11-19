@@ -32,13 +32,9 @@ fn conditional_bodies_client_requests_and_use_handlers_are_not_closure_routes() 
     );
 }
 
-mod integration {
-    use super::*;
-
-    #[test]
-    fn zit_on_routes_and_ascii_use_boundary_apply_across_lines() {
-        let source = "app.on(.POST,\n \"café\") { save() }\napp.get(\"ok\", reuse: handler) { save() }\napp.get(\"bad\", éuse: handler) { save() }";
-        let found = vapor_closure_routes("routes.swift", source, source, &Default::default());
-        assert_eq!(found.nodes.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(), ["POST /café", "GET /ok"]);
-    }
+#[test]
+fn zut_on_routes_and_ascii_use_boundary_apply_across_lines() {
+    let source = "app.on(.POST,\n \"café\") { save() }\napp.get(\"ok\", reuse: handler) { save() }\napp.get(\"bad\", éuse: handler) { save() }";
+    let found = vapor_closure_routes("routes.swift", source, source, &Default::default());
+    assert_eq!(found.nodes.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(), ["POST /café", "GET /ok"]);
 }
