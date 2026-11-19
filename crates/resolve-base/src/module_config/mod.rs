@@ -10,6 +10,7 @@ mod module_config_metadata_key;
 mod module_config_snapshot;
 mod parse_module_config_snapshot;
 mod recording_context;
+mod resolved_module_config_snapshot;
 pub use changed_module_configs::changed_module_configs;
 pub use module_config_digest::module_config_digest;
 pub use module_config_entries::ModuleConfigEntries;
@@ -17,6 +18,7 @@ pub use module_config_languages::module_config_languages;
 pub use module_config_metadata_key::MODULE_CONFIG_METADATA_KEY;
 pub use module_config_snapshot::module_config_snapshot;
 pub use parse_module_config_snapshot::parse_module_config_snapshot;
+pub use resolved_module_config_snapshot::resolved_module_config_snapshot;
 #[cfg(test)]
 mod changed_module_configs_tests;
 #[cfg(test)]
@@ -33,3 +35,5 @@ mod module_config_snapshot_tests;
 mod parse_module_config_snapshot_tests;
 #[cfg(test)]
 mod recording_context_tests;
+#[cfg(test)]
+mod resolved_module_config_snapshot_tests;
