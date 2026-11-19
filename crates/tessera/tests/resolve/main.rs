@@ -33,9 +33,9 @@
 //! SwiftUI and UIKit (`frameworks_swift`), Vapor (`frameworks_vapor`), the Swift–Objective-C bridge
 //! (`frameworks_bridge`), the Rust framework (`frameworks_rust`, `frameworks_rust_routes`, and its answers through the
 //! Rust gates in `frameworks_rust_scope`), its Cargo workspace crate map (`frameworks_cargo_patterns`,
-//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`), the eleven-resolver default registry
-//! (`frameworks_global_registry`) and the default detectors on the parity pin (`frameworks_detection`), using
-//! `frameworks_support` fixtures. `sveltekit_navigation` runs SvelteKit's router and its three synthesis rows through
+//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`) and the default detectors on the parity pin
+//! (`frameworks_detection`), using `frameworks_support` fixtures. The default registry's order and `register`'s
+//! contracts are unit tests in `crates/resolve/src/frameworks/framework_registry_*_tests.rs`. `sveltekit_navigation` runs SvelteKit's router and its three synthesis rows through
 //! a store index with framework extraction (`support::synth_index`). Self-inheritance namesakes are covered by the name-match unit tests, including
 //! `other_supertype_named_tests` and `owner_path_of_tests`, and by `frameworks_bridge`.
 
@@ -54,7 +54,6 @@ mod frameworks_cargo_grammar;
 mod frameworks_cargo_patterns;
 mod frameworks_cargo_walk;
 mod frameworks_detection;
-mod frameworks_global_registry;
 mod frameworks_registry;
 mod frameworks_rust;
 mod frameworks_rust_routes;

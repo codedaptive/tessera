@@ -1,9 +1,9 @@
 //! The framework registry and the driver's contract for framework answers (fork `src/resolution/frameworks/index.ts`
 //! and the framework pass of `src/resolution/index.ts`). The driver tests use `Fake` frameworks so each contract is read
-//! alone; the default registry contains Express, Svelte, SvelteKit navigation, Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
+//! alone; the default registry contains Express, Svelte, SvelteKit navigation, Vue Router, Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
 //! Svelte's answers are tested by the unit tests in `crates/resolve/src/frameworks/svelte`, the others' in their
-//! framework tests. The eleven-resolver default contract is also held
-//! by `frameworks_global_registry`.
+//! framework tests. The default registry's order and `register`'s append and replace contracts are unit tests in
+//! `crates/resolve/src/frameworks/framework_registry_*_tests.rs`.
 //!
 //! Package-dependency discovery and post-extraction/cross-file processing are outside these tests. The registry API
 //! exercised here is registration, lookup, enumeration and detection, with extraction/resolution on `FrameworkResolver`.
@@ -44,14 +44,6 @@ use ::shared::ReferenceKind;
 use ::shared::UnresolvedReference;
 
 use crate::frameworks_support::{hand_node, persist, reference, Fake, Log, Project};
-
-fn names(registry: &FrameworkRegistry) -> Vec<String> {
-    registry
-        .all()
-        .iter()
-        .map(|f| f.name().to_string())
-        .collect()
-}
 
 fn names_of(list: &[Arc<dyn FrameworkResolver>]) -> Vec<String> {
     list.iter().map(|f| f.name().to_string()).collect()
@@ -696,61 +688,6 @@ fn rit_a_fake_framework_answer_persists_with_its_kind_and_metadata_through_a_sto
         stored.metadata.as_ref().and_then(|m| m.get("framework")).and_then(|v| v.as_str()),
         Some("first")
     );
-}
-
-/// The three built-in Swift resolver names. `part_a_view` keeps these and explicitly requested extra names so scoped
-/// ordering assertions stay distinct from the separate assertion of the entire default registry.
-const PART_A: [&str; 3] = ["swiftui", "uikit", "vapor"];
-
-fn part_a_view(registry: &FrameworkRegistry, extra: &[&str]) -> Vec<String> {
-    names(registry)
-        .into_iter()
-        .filter(|n| PART_A.contains(&n.as_str()) || extra.contains(&n.as_str()))
-        .collect()
-}
-
-#[test]
-fn rit_part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
-    let registry = FrameworkRegistry::default();
-    assert_eq!(part_a_view(&registry, &[]), ["swiftui", "uikit", "vapor"]);
-    // Fork frameworks/index.ts:50,59,61,68,76,79,82,86-90: Express, Svelte, SvelteKit, Astro, Spring and Go precede Rust and Swift.
-    assert_eq!(names(&registry), ["express", "svelte", "sveltekit-router", "astro", "spring", "go", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]);
-}
-
-#[test]
-fn rit_part_a_register_appends_a_new_name_after_the_three_swift_resolvers() {
-    let mut registry = FrameworkRegistry::default();
-    registry.register(Arc::new(Fake::new("part-a-custom")));
-    assert_eq!(
-        part_a_view(&registry, &["part-a-custom"]),
-        ["swiftui", "uikit", "vapor", "part-a-custom"]
-    );
-}
-
-#[test]
-fn rit_part_a_register_replaces_a_swift_resolver_by_removing_it_then_appending() {
-    let mut registry = FrameworkRegistry::default();
-    registry.register(Arc::new(Fake::new("swiftui").languages(&[Language::Rust])));
-    assert_eq!(part_a_view(&registry, &[]), ["uikit", "vapor", "swiftui"]);
-    let replacement = registry.get("swiftui").expect("the replacement");
-    assert_eq!(replacement.languages(), Some(&[Language::Rust][..]));
-}
-
-#[test]
-fn rit_part_b_register_appends_a_new_name_after_the_bridge() {
-    let mut registry = FrameworkRegistry::default();
-    registry.register(Arc::new(Fake::new("part-b-custom")));
-    assert_eq!(
-        names(&registry),
-        ["express", "svelte", "sveltekit-router", "astro", "spring", "go", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "part-b-custom"]
-    );
-}
-
-#[test]
-fn rit_part_b_register_replacement_of_a_swift_resolver_takes_the_newest_position_after_the_bridge() {
-    let mut registry = FrameworkRegistry::default();
-    registry.register(Arc::new(Fake::new("swiftui")));
-    assert_eq!(names(&registry), ["express", "svelte", "sveltekit-router", "astro", "spring", "go", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]);
 }
 
 #[test]
