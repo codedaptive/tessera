@@ -1,4 +1,5 @@
-//! Driver witnesses for the fork's JS super-call fixture.
+//! `resolve_one_inner`: the JS super-call step's place in its order (before the JS built-in drop), witnessed on the
+//! fork's JS super-call fixture.
 
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
