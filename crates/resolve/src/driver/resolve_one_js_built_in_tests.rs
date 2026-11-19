@@ -99,60 +99,56 @@ fn zut_imported_react_hook_is_still_dropped() {
     assert_eq!(answer(Language::Jsx, "useState", EdgeKind::Calls.into(), NodeKind::Function, "useState", "useState", "import { useState } from './Map';\nuseState();\n"), None);
 }
 
-mod integration {
-    use super::*;
+#[test]
+fn zut_python_console_log_is_kept() {
+    assert_eq!(call(Language::Python, "console.log", "log", "console.log").as_deref(), Some("target"));
+}
 
-    #[test]
-    fn zit_python_console_log_is_kept() {
-        assert_eq!(call(Language::Python, "console.log", "log", "console.log").as_deref(), Some("target"));
-    }
+#[test]
+fn zut_user_log_call_is_kept() {
+    assert_eq!(answer(Language::Javascript, "log", EdgeKind::Calls.into(), NodeKind::Function, "log", "log", "\nlog();\n").as_deref(), Some("target"));
+}
 
-    #[test]
-    fn zit_user_log_call_is_kept() {
-        assert_eq!(answer(Language::Javascript, "log", EdgeKind::Calls.into(), NodeKind::Function, "log", "log", "\nlog();\n").as_deref(), Some("target"));
-    }
+#[test]
+fn zut_user_hook_is_kept() {
+    assert_eq!(answer(Language::Jsx, "useMyHook", EdgeKind::Calls.into(), NodeKind::Function, "useMyHook", "useMyHook", "\nuseMyHook();\n").as_deref(), Some("target"));
+}
 
-    #[test]
-    fn zit_user_hook_is_kept() {
-        assert_eq!(answer(Language::Jsx, "useMyHook", EdgeKind::Calls.into(), NodeKind::Function, "useMyHook", "useMyHook", "\nuseMyHook();\n").as_deref(), Some("target"));
-    }
+macro_rules! bare_map {
+    ($test:ident, $language:expr) => {
+        #[test]
+        fn $test() {
+            assert_eq!(answer($language, "Map", EdgeKind::Calls.into(), NodeKind::Class, "Map", "Map", "\nnew Map();\n"), None);
+        }
+    };
+}
 
-    macro_rules! bare_map {
-        ($test:ident, $language:expr) => {
-            #[test]
-            fn $test() {
-                assert_eq!(answer($language, "Map", EdgeKind::Calls.into(), NodeKind::Class, "Map", "Map", "\nnew Map();\n"), None);
-            }
-        };
-    }
+bare_map!(zut_unimported_map_javascript, Language::Javascript);
+bare_map!(zut_unimported_map_typescript, Language::Typescript);
+bare_map!(zut_unimported_map_tsx, Language::Tsx);
+bare_map!(zut_unimported_map_jsx, Language::Jsx);
+bare_map!(zut_unimported_map_vue, Language::Vue);
+bare_map!(zut_unimported_map_svelte, Language::Svelte);
+bare_map!(zut_unimported_map_astro, Language::Astro);
+bare_map!(zut_unimported_map_arkts, Language::Arkts);
 
-    bare_map!(zit_unimported_map_javascript, Language::Javascript);
-    bare_map!(zit_unimported_map_typescript, Language::Typescript);
-    bare_map!(zit_unimported_map_tsx, Language::Tsx);
-    bare_map!(zit_unimported_map_jsx, Language::Jsx);
-    bare_map!(zit_unimported_map_vue, Language::Vue);
-    bare_map!(zit_unimported_map_svelte, Language::Svelte);
-    bare_map!(zit_unimported_map_astro, Language::Astro);
-    bare_map!(zit_unimported_map_arkts, Language::Arkts);
+#[test]
+fn zut_imported_map_is_kept() {
+    assert_eq!(answer(Language::Javascript, "Map", EdgeKind::Calls.into(), NodeKind::Class, "Map", "Map", "import Map from './Map';\nnew Map();\n").as_deref(), Some("target"));
+}
 
-    #[test]
-    fn zit_imported_map_is_kept() {
-        assert_eq!(answer(Language::Javascript, "Map", EdgeKind::Calls.into(), NodeKind::Class, "Map", "Map", "import Map from './Map';\nnew Map();\n").as_deref(), Some("target"));
-    }
+#[test]
+fn zut_extends_error_is_dropped() {
+    assert_eq!(answer(Language::Javascript, "Error", EdgeKind::Extends.into(), NodeKind::Class, "Error", "Error", "\nclass Mine extends Error {}\n"), None);
+}
 
-    #[test]
-    fn zit_extends_error_is_dropped() {
-        assert_eq!(answer(Language::Javascript, "Error", EdgeKind::Extends.into(), NodeKind::Class, "Error", "Error", "\nclass Mine extends Error {}\n"), None);
-    }
-
-    #[test]
-    fn zit_user_my_console_log_is_kept() {
-        let mut ctx = context_of(vec![
-            node("logger", NodeKind::Class, "Logger", "Logger", "src/logger.js", Language::Javascript, 1),
-            node("method", NodeKind::Method, "log", "Logger::log", "src/logger.js", Language::Javascript, 2),
-        ]);
-        ctx.add_file("src/main.js", "const myConsole = new Logger();\nmyConsole.log();\n");
-        let r = uref("caller", "myConsole.log", EdgeKind::Calls.into(), "src/main.js", Language::Javascript, 2);
-        assert_eq!(ReferenceResolver::new(&ctx).resolve_one(&r).map(|found| found.target_node_id).as_deref(), Some("method"));
-    }
+#[test]
+fn zut_user_my_console_log_is_kept() {
+    let mut ctx = context_of(vec![
+        node("logger", NodeKind::Class, "Logger", "Logger", "src/logger.js", Language::Javascript, 1),
+        node("method", NodeKind::Method, "log", "Logger::log", "src/logger.js", Language::Javascript, 2),
+    ]);
+    ctx.add_file("src/main.js", "const myConsole = new Logger();\nmyConsole.log();\n");
+    let r = uref("caller", "myConsole.log", EdgeKind::Calls.into(), "src/main.js", Language::Javascript, 2);
+    assert_eq!(ReferenceResolver::new(&ctx).resolve_one(&r).map(|found| found.target_node_id).as_deref(), Some("method"));
 }

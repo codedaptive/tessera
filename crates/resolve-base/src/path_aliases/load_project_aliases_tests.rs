@@ -89,39 +89,39 @@ mod integration {
         assert!(apply_aliases("@pkg/logger", &aliases).is_empty());
         assert!(alias_and_base_url_candidates("packages/b/logger", &aliases).is_empty());
     }
+}
 
-    mod lexical_root_flow {
-        use super::*;
-        use crate::context::ResolutionContext;
-        use crate::test_support::DiskFake;
+mod lexical_root_flow {
+    use super::*;
+    use crate::context::ResolutionContext;
+    use crate::test_support::DiskFake;
 
-        #[test]
-        fn zit_parity_extends_absolute_base_inherits_paths() {
-            // The fork resolves absolute extends paths outside the project (path-aliases.ts:159).
-            let ctx = DiskFake::new("/w/p", &[
-                ("tsconfig.json", r#"{"extends":"/w/base.json"}"#.into()),
-                ("../base.json", r#"{"compilerOptions":{"paths":{"@shared/*":["lib/*"]}}}"#.into()),
-            ], &[]);
-            assert_eq!(
-                load_project_aliases(&ctx, "").map(|aliases| aliases.patterns.into_iter()
-                    .map(|pattern| (pattern.prefix, pattern.replacements)).collect::<Vec<_>>()),
-                Some(vec![("@shared/".to_string(), vec!["lib/*".to_string()])])
-            );
-        }
+    #[test]
+    fn zut_parity_extends_absolute_base_inherits_paths() {
+        // The fork resolves absolute extends paths outside the project (path-aliases.ts:159).
+        let ctx = DiskFake::new("/w/p", &[
+            ("tsconfig.json", r#"{"extends":"/w/base.json"}"#.into()),
+            ("../base.json", r#"{"compilerOptions":{"paths":{"@shared/*":["lib/*"]}}}"#.into()),
+        ], &[]);
+        assert_eq!(
+            load_project_aliases(&ctx, "").map(|aliases| aliases.patterns.into_iter()
+                .map(|pattern| (pattern.prefix, pattern.replacements)).collect::<Vec<_>>()),
+            Some(vec![("@shared/".to_string(), vec!["lib/*".to_string()])])
+        );
+    }
 
-        #[test]
-        fn zit_lexical_root_extends_outside_the_root_keeps_its_paths() {
-            let ctx = DiskFake::new("/w/p", &[
-                ("tsconfig.json", r#"{"extends":"../base.json"}"#.into()),
-                ("../base.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@shared/*":["lib/*"]}}}"#.into()),
-            ], &[]);
-            assert!(!ctx.file_exists("../base.json"));
-            assert_eq!(
-                load_project_aliases(&ctx, "").map(|aliases| aliases.patterns.into_iter()
-                    .map(|pattern| (pattern.prefix, pattern.replacements)).collect::<Vec<_>>()),
-                Some(vec![("@shared/".to_string(), vec!["lib/*".to_string()])])
-            );
-        }
+    #[test]
+    fn zut_lexical_root_extends_outside_the_root_keeps_its_paths() {
+        let ctx = DiskFake::new("/w/p", &[
+            ("tsconfig.json", r#"{"extends":"../base.json"}"#.into()),
+            ("../base.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@shared/*":["lib/*"]}}}"#.into()),
+        ], &[]);
+        assert!(!ctx.file_exists("../base.json"));
+        assert_eq!(
+            load_project_aliases(&ctx, "").map(|aliases| aliases.patterns.into_iter()
+                .map(|pattern| (pattern.prefix, pattern.replacements)).collect::<Vec<_>>()),
+            Some(vec![("@shared/".to_string(), vec!["lib/*".to_string()])])
+        );
     }
 }
 
@@ -130,7 +130,7 @@ fn file(path: &'static str, content: serde_json::Value) -> (&'static str, String
 }
 
 #[test]
-fn picks_up_paths_from_an_extended_tsconfig_base_json_nx_layout() {
+fn zut_picks_up_paths_from_an_extended_tsconfig_base_json_nx_layout() {
     let ctx = disk_context(&[
         file(
             "tsconfig.base.json",
@@ -154,7 +154,7 @@ fn picks_up_paths_from_an_extended_tsconfig_base_json_nx_layout() {
 }
 
 #[test]
-fn follows_a_multi_hop_chain_and_accepts_an_extensionless_relative_target() {
+fn zut_follows_a_multi_hop_chain_and_accepts_an_extensionless_relative_target() {
     let ctx = disk_context(&[
         file(
             "tsconfig.root.json",
@@ -170,7 +170,7 @@ fn follows_a_multi_hop_chain_and_accepts_an_extensionless_relative_target() {
 }
 
 #[test]
-fn resolves_an_extends_package_specifier_through_node_modules() {
+fn zut_resolves_an_extends_package_specifier_through_node_modules() {
     let ctx = disk_context(&[
         file(
             "node_modules/@acme/tsconfig/tsconfig.json",
@@ -185,7 +185,7 @@ fn resolves_an_extends_package_specifier_through_node_modules() {
 }
 
 #[test]
-fn resolves_inherited_paths_against_the_config_that_declared_them_not_the_root() {
+fn zut_resolves_inherited_paths_against_the_config_that_declared_them_not_the_root() {
     let ctx = disk_context(&[
         file(
             "config/tsconfig.base.json",
@@ -203,7 +203,7 @@ fn resolves_inherited_paths_against_the_config_that_declared_them_not_the_root()
 }
 
 #[test]
-fn honours_an_inherited_base_url_relative_to_the_file_that_declared_it() {
+fn zut_honours_an_inherited_base_url_relative_to_the_file_that_declared_it() {
     let ctx = disk_context(&[
         file(
             "config/tsconfig.base.json",
@@ -221,7 +221,7 @@ fn honours_an_inherited_base_url_relative_to_the_file_that_declared_it() {
 }
 
 #[test]
-fn lets_the_nearest_config_override_inherited_paths_and_base_url() {
+fn zut_lets_the_nearest_config_override_inherited_paths_and_base_url() {
     let ctx = disk_context(&[
         file(
             "tsconfig.base.json",
@@ -240,7 +240,7 @@ fn lets_the_nearest_config_override_inherited_paths_and_base_url() {
 }
 
 #[test]
-fn terminates_on_a_cyclic_extends_chain_and_still_uses_what_it_reached() {
+fn zut_terminates_on_a_cyclic_extends_chain_and_still_uses_what_it_reached() {
     let ctx = disk_context(&[
         file("tsconfig.json", json!({"extends": "./a.json"})),
         file(
@@ -256,7 +256,7 @@ fn terminates_on_a_cyclic_extends_chain_and_still_uses_what_it_reached() {
 }
 
 #[test]
-fn falls_back_to_tsconfig_base_json_behind_a_solution_style_root_config() {
+fn zut_falls_back_to_tsconfig_base_json_behind_a_solution_style_root_config() {
     let ctx = disk_context(&[
         file(
             "tsconfig.base.json",
@@ -275,7 +275,7 @@ fn falls_back_to_tsconfig_base_json_behind_a_solution_style_root_config() {
 }
 
 #[test]
-fn falls_back_to_tsconfig_base_json_when_no_root_tsconfig_exists() {
+fn zut_falls_back_to_tsconfig_base_json_when_no_root_tsconfig_exists() {
     let ctx = disk_context(&[file(
         "tsconfig.base.json",
         json!({"compilerOptions": {"baseUrl": ".", "paths": {"@scope/*": ["libs/*/src/index.ts"]}}}),
@@ -288,7 +288,7 @@ fn falls_back_to_tsconfig_base_json_when_no_root_tsconfig_exists() {
 }
 
 #[test]
-fn still_prefers_the_root_tsconfig_json_when_both_files_carry_paths() {
+fn zut_still_prefers_the_root_tsconfig_json_when_both_files_carry_paths() {
     let ctx = disk_context(&[
         file(
             "tsconfig.base.json",
@@ -306,7 +306,7 @@ fn still_prefers_the_root_tsconfig_json_when_both_files_carry_paths() {
 }
 
 #[test]
-fn still_returns_none_when_nothing_in_the_chain_declares_paths() {
+fn zut_still_returns_none_when_nothing_in_the_chain_declares_paths() {
     let ctx = disk_context(&[
         file(
             "tsconfig.base.json",
@@ -318,7 +318,7 @@ fn still_returns_none_when_nothing_in_the_chain_declares_paths() {
 }
 
 #[test]
-fn loads_a_jsconfig_that_sets_only_base_url() {
+fn zut_loads_a_jsconfig_that_sets_only_base_url() {
     let ctx = disk_context(&[file(
         "jsconfig.json",
         json!({"compilerOptions": {"baseUrl": "src"}}),
@@ -332,7 +332,7 @@ fn loads_a_jsconfig_that_sets_only_base_url() {
 }
 
 #[test]
-fn takes_a_base_url_inherited_through_extends_relative_to_the_file_that_set_it() {
+fn zut_takes_a_base_url_inherited_through_extends_relative_to_the_file_that_set_it() {
     let ctx = disk_context(&[
         file(
             "config/tsconfig.base.json",
@@ -352,7 +352,7 @@ fn takes_a_base_url_inherited_through_extends_relative_to_the_file_that_set_it()
 }
 
 #[test]
-fn tries_the_most_specific_paths_pattern_before_base_url() {
+fn zut_tries_the_most_specific_paths_pattern_before_base_url() {
     let ctx = disk_context(&[file(
         "tsconfig.json",
         json!({"compilerOptions": {"baseUrl": ".", "paths": {"shared/*": ["libs/shared/src/*"]}}}),
@@ -369,7 +369,7 @@ fn tries_the_most_specific_paths_pattern_before_base_url() {
 }
 
 #[test]
-fn reads_a_catch_all_pattern_without_a_base_url_but_nothing_else_from_the_config_directory() {
+fn zut_reads_a_catch_all_pattern_without_a_base_url_but_nothing_else_from_the_config_directory() {
     let ctx = disk_context(&[file(
         "jsconfig.json",
         json!({"compilerOptions": {"paths": {"*": ["./src/*"]}}}),
@@ -389,7 +389,7 @@ fn reads_a_catch_all_pattern_without_a_base_url_but_nothing_else_from_the_config
 }
 
 #[test]
-fn drops_a_candidate_that_leaves_the_project() {
+fn zut_drops_a_candidate_that_leaves_the_project() {
     let ctx = disk_context(&[file(
         "jsconfig.json",
         json!({"compilerOptions": {"baseUrl": "src"}}),
@@ -399,7 +399,7 @@ fn drops_a_candidate_that_leaves_the_project() {
 }
 
 #[test]
-fn a_config_with_comments_and_trailing_commas_loads() {
+fn zut_a_config_with_comments_and_trailing_commas_loads() {
     let text = "{\n // aliases\n \"compilerOptions\": { \"baseUrl\": \".\", \"paths\": { \"@/*\": [\"src/*\",], }, },\n}";
     let ctx = disk_context(&[("tsconfig.json", text.to_string())]);
     assert_eq!(
@@ -409,7 +409,7 @@ fn a_config_with_comments_and_trailing_commas_loads() {
 }
 
 #[test]
-fn a_config_in_a_subdirectory_is_rooted_there() {
+fn zut_a_config_in_a_subdirectory_is_rooted_there() {
     let ctx = disk_context(&[file(
         "apps/web/tsconfig.json",
         json!({"compilerOptions": {"paths": {"@/*": ["./src/*"]}}}),
@@ -420,7 +420,7 @@ fn a_config_in_a_subdirectory_is_rooted_there() {
 }
 
 #[test]
-fn equal_specificity_patterns_keep_the_order_the_config_declares_them_in() {
+fn zut_equal_specificity_patterns_keep_the_order_the_config_declares_them_in() {
     // written as text: a json! object would sort its keys
     let text = r#"{"compilerOptions": {"baseUrl": ".", "paths": {"@x/*/index": ["widgets/*/index"], "@x/*": ["lib/*"]}}}"#;
     let ctx = disk_context(&[("tsconfig.json", text.to_string())]);
@@ -430,7 +430,7 @@ fn equal_specificity_patterns_keep_the_order_the_config_declares_them_in() {
 }
 
 #[test]
-fn a_more_specific_prefix_and_a_literal_pattern_sort_first() {
+fn zut_a_more_specific_prefix_and_a_literal_pattern_sort_first() {
     let text = r#"{"compilerOptions": {"baseUrl": ".", "paths": {"*": ["a/*"], "@app/*": ["b/*"], "@app/x": ["c"]}}}"#;
     let ctx = disk_context(&[("tsconfig.json", text.to_string())]);
     let aliases = load_project_aliases(&ctx, "").unwrap();

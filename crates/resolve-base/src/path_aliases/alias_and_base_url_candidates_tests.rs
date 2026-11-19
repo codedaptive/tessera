@@ -54,7 +54,7 @@ fn zut_reentry_base_url_preserves_in_root_candidate() {
 }
 
 #[test]
-fn a_declared_base_url_adds_the_specifier_after_the_pattern_targets() {
+fn zut_a_declared_base_url_adds_the_specifier_after_the_pattern_targets() {
     assert_eq!(
         alias_and_base_url_candidates("@/a", &map(true)),
         ["src/lib/a", "src/@/a"]
@@ -62,7 +62,7 @@ fn a_declared_base_url_adds_the_specifier_after_the_pattern_targets() {
 }
 
 #[test]
-fn without_a_declared_base_url_only_the_pattern_applies() {
+fn zut_without_a_declared_base_url_only_the_pattern_applies() {
     assert_eq!(
         alias_and_base_url_candidates("@/a", &map(false)),
         ["src/lib/a"]
@@ -71,7 +71,7 @@ fn without_a_declared_base_url_only_the_pattern_applies() {
 }
 
 #[test]
-fn an_empty_or_escaping_base_url_candidate_is_dropped() {
+fn zut_an_empty_or_escaping_base_url_candidate_is_dropped() {
     let mut aliases = map(true);
     aliases.base_url = String::new();
     assert!(alias_and_base_url_candidates(".", &aliases).is_empty());
