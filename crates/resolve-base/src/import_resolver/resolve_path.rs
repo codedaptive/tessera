@@ -11,7 +11,7 @@ use ::shared::Language;
 impl JsImportResolver {
     /// The project file `source`, written in `from_file`, names (see `resolve_import_path`). Python names modules, not
     /// paths: its relative and absolute specifiers alike resolve through `resolve_python_module`, over the module index
-    /// built on first use (import-resolver.ts:453-457 at 4fdda779). Remembered per language, importing file and
+    /// built on first use (import-resolver.ts:457-461 at 4fdda779). Remembered per language, importing file and
     /// specifier: the answer depends on nothing else within a run.
     pub fn resolve_path(
         &self,

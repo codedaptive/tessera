@@ -1,5 +1,5 @@
 //! `JsImportResolver::python_package_binds`: whether a package's `__init__.py` binds what a from-import names (fork
-//! `pythonPackageBinds`, import-resolver.ts:3814-3829 at 4fdda779).
+//! `pythonPackageBinds`, import-resolver.ts:3814-3827 at 4fdda779).
 
 use std::collections::HashSet;
 

@@ -26,6 +26,6 @@ pub struct JsImportResolver {
     pub(super) imports: RefCell<HashMap<String, Rc<Vec<ImportMapping>>>>,
     pub(super) re_exports: RefCell<HashMap<String, Rc<Vec<ReExport>>>>,
     pub(super) symbols: RefCell<HashMap<String, Option<Node>>>,
-    /// The project's Python modules and roots, built on the first Python module import this run resolves.
+    /// The project's Python modules and roots, built on the first Python specifier this run resolves to a file.
     pub(super) python_modules: OnceCell<PythonModuleIndex>,
 }

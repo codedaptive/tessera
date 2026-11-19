@@ -13,8 +13,9 @@ use ::shared::Node;
 impl JsImportResolver {
     /// What `file` forwards for `want`: a named `export { x as y } from` (to chase `y`, look for `x` in the module), a
     /// namespace member continuing through `export * as ns from`, then every `export * from` in turn. A wildcard into
-    /// a `.py` module (`from .more import *`) forwards only the names its `__all__` lists, else its public ones
-    /// (import-resolver.ts:4416-4417 at 4fdda779); as in the fork, the exported name is tested even for a namespace want.
+    /// a `.py` module (`from .more import *`) forwards, for a want that is not a default, only the names its `__all__`
+    /// lists, else its public ones (import-resolver.ts:4416-4417 at 4fdda779); as in the fork, the exported name is
+    /// tested even for a namespace want.
     pub(super) fn follow_re_exports(
         &self,
         ctx: &dyn ResolutionContext,
