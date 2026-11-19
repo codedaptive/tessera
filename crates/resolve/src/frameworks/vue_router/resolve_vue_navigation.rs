@@ -6,15 +6,12 @@ use super::{
     route_languages::ROUTE_LANGUAGES, route_name_in_expression::route_name_in_expression,
     vue_nav_verb::vue_nav_verb, VueRouterFramework,
 };
-use crate::frameworks::href::{nth_argument_text, parse_href_expression, read_href_via_local};
+use crate::frameworks::href::{local_search_start, nth_argument_text, parse_href_expression, read_href_via_local};
 use crate::frameworks::route_table::{destinations_for_href, routes_for_file};
 use ::resolve_base::context::{file_lines, ResolutionContext};
 use ::resolve_base::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::EdgeKind;
 use serde_json::{Map, Value};
-
-/// :532: how far above the call its local is looked for when the enclosing node is unknown.
-const LOCAL_LOOKBACK_LINES: u32 = 40;
 
 /// The `navigates` resolution of a `calls` reference named for a navigation verb, in TypeScript, JavaScript or
 /// Vue, in a file under an app with routes. The first argument is read from the source. A `{ name: … }` names the
@@ -50,13 +47,9 @@ pub(super) fn resolve_vue_navigation(
         let by = Map::from_iter([("by".to_string(), Value::from("name"))]);
         return Some(navigates(&target.id, &name, by));
     }
-    let href = parse_href_expression(&arg).or_else(|| parse_vue_path_object(&arg)).or_else(|| {
-        let start = ctx
-            .get_node_by_id(&r.from_node_id)
-            .filter(|enclosing| enclosing.file_path == r.file_path)
-            .map_or(r.line.saturating_sub(LOCAL_LOOKBACK_LINES).max(1), |enclosing| enclosing.start_line);
-        read_href_via_local(&lines, r.line, r.column, verb, start)
-    })?;
+    let href = parse_href_expression(&arg)
+        .or_else(|| parse_vue_path_object(&arg))
+        .or_else(|| read_href_via_local(&lines, r.line, r.column, verb, local_search_start(ctx, r)))?;
     let mut destinations = destinations_for_href(&href, routes).into_iter().filter(|d| d.href.path.starts_with('/'));
     let target = destinations.next()?;
     Some(ResolvedRef {

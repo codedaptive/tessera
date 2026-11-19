@@ -3,7 +3,7 @@
 use super::{
     file_by_suffix::file_by_suffix, vue_component_named::vue_component_named, vue_file_language::vue_file_language,
 };
-use crate::synthesis::react_component::import_mappings_of;
+use crate::import_scope::import_mappings_of;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::resolve_import_path;
 use ::resolve_base::project_config::ProjectConfig;

@@ -7,6 +7,7 @@ mod hole;
 mod href_arms;
 mod href_literal;
 mod index_at_depth0;
+mod local_search_start;
 mod match_paren;
 mod max_call_lines;
 mod nth_argument_text;
@@ -19,6 +20,7 @@ mod to_href;
 pub(crate) use hole::HOLE;
 pub(crate) use href_arms::href_arms;
 pub(crate) use href_literal::HrefLiteral;
+pub(crate) use local_search_start::local_search_start;
 pub(crate) use nth_argument_text::nth_argument_text;
 pub(crate) use parse_href_expression::parse_href_expression;
 pub(crate) use read_href_via_local::read_href_via_local;
@@ -32,6 +34,8 @@ mod hole_tests;
 mod href_arms_tests;
 #[cfg(test)]
 mod index_at_depth0_tests;
+#[cfg(test)]
+mod local_search_start_tests;
 #[cfg(test)]
 mod match_paren_tests;
 #[cfg(test)]

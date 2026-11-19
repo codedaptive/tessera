@@ -2,7 +2,7 @@ use super::top_level_objects;
 
 // Fork object-literal.ts:58-75; offsets are bytes in the Rust port.
 #[test]
-fn zut_objects_have_inclusive_closing_brace_offsets() {
+fn zut_object_range_ends_at_its_closing_brace_offset() {
     let source = "é {a:{b:1}}, {x:'}'}";
     assert_eq!(top_level_objects(source, 0, source.len()), vec![3..11, 14..20]);
 }

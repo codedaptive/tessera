@@ -6,7 +6,8 @@ use ::resolve_base::types::ImportMapping;
 use ::shared::Language;
 
 /// The imports of `file_path`, read as `language`; none when the file cannot be read or is empty. The fork caches
-/// these per file; reading again gives the same answer. The jsx pass reads its files' imports through it too.
+/// these per file; reading again gives the same answer. The React component and jsx synthesis passes and the Vue
+/// Router resolver read their files' imports through it.
 pub(crate) fn import_mappings_of(
     file_path: &str,
     language: Language,

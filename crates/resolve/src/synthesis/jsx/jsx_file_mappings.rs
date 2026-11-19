@@ -2,7 +2,7 @@
 
 use ::resolve_base::types::ImportMapping;
 
-use crate::synthesis::react_component::import_mappings_of;
+use crate::import_scope::import_mappings_of;
 
 use super::jsx_file::JsxFile;
 use super::language_for_jsx_file::language_for_jsx_file;
