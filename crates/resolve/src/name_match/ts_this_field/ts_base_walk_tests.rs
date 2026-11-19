@@ -77,6 +77,8 @@ fn more() -> MemoryContext {
         ("click", "Widget::click", 39, 39, NodeKind::Property), ("press", "WidgetBase::press", 43, 43, NodeKind::Method),
         ("press", "Button::press", 47, 47, NodeKind::Property), ("tap", "Screen::tap", 55, 57, NodeKind::Method),
     ] { add(&mut ctx, file, kind, name, qn, start, end); }
+    add(&mut ctx, file, NodeKind::Method, "press", "Decoy::press", 60, 60);
+    ctx.record_supertype("Button", "WidgetBase");
     ctx
 }
 
@@ -130,7 +132,6 @@ fn is_target(found: Option<ResolvedRef>, target: &str) {
 }
 // Fork :31068: past Button's `press` property, resolveMethodOnType answers WidgetBase::press.
 #[test]
-#[ignore = "the fork reaches WidgetBase::press only through resolveMethodOnType (name-matcher.ts:31068), which this port lacks"]
 fn zut_base_walk_property_on_type_falls_back_to_base_method() {
     is_target(answer(&more(), "src/more.ts", "Screen::tap", 56, "button", "press"), "WidgetBase::press");
 }
@@ -138,7 +139,6 @@ fn zut_base_walk_property_on_type_falls_back_to_base_method() {
 // :30378-30382 reads Child's unvouched `this._register(...)` wrapper as null, and tsFieldDeclaration and
 // tsFieldThroughBases read on to Base's `x: Tool`.
 #[test]
-#[ignore = "the fork's tsFieldRead (:30378-30382) reads an unvouched wrapper as null (tsWrapperReturnsArgument via tsClassMethods :30474-30475) and reads on to the base; this port reads it as Unhandled and stops, and matching needs the wrapper vouch (:30460-30477, :30495, :30729) and a continue-on-null read"]
 fn zut_base_walk_unvouched_wrapper_reads_on_to_base() {
     let mut ctx = MemoryContext::default();
     let file = "src/unhandled.ts";

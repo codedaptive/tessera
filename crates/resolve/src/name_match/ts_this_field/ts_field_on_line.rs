@@ -1,40 +1,49 @@
 //! `ts_field_on_line`: the first declaration of a field one TS/JS class-body line holds.
 
-use super::ts_field_read::TsFieldRead;
-use regex::Regex;
+use super::ts_field_line::TsFieldLine;
+use regex::{Captures, Regex};
 use std::sync::LazyLock;
 
-/// What a pattern's match declares: the type in this capture group, or a declaration the port does not read.
+/// Which declaration a pattern matches, and so where its captures sit (fork `TsFieldPattern`, `name-matcher.ts:30261`).
 #[derive(Clone, Copy)]
-enum Reads {
-    Type(usize),
-    Unhandled,
+enum Shape {
+    /// The type in group 1; a value's type when true.
+    Plain(bool),
+    /// Holder 1, method 2, an inner `createInstance` 3, the type 4.
+    Wrapped,
+    /// The injector 1, its type argument 2, its argument 3.
+    Injected,
 }
 
-// Fork `TS_FIELD_PATTERNS_AT`, `name-matcher.ts:30129-30141`, in order: the field spelled `[\w$#]+` and tried
+// Fork `TS_FIELD_PATTERNS_AT`, `name-matcher.ts:30136-30142`, in order: the field spelled `[\w$#]+` and tried
 // anchored at a whole-token occurrence of it, where it consumes exactly the field (every pattern needs `\s`, `?`,
 // `!`, `:` or `=` next). JavaScript's ASCII `\w` is written out and its `\b` is `(?-u:\b)` (Rust's are Unicode); the
 // regex crate has no lookbehind or sticky flag, so `ts_field_on_line` finds the positions itself and each pattern
 // is anchored with `^` on the rest of the line. A compile error reads no declaration.
-static PATTERNS: LazyLock<Result<Vec<(Regex, Reads)>, regex::Error>> = LazyLock::new(|| {
+static PATTERNS: LazyLock<Result<Vec<(Regex, Shape)>, regex::Error>> = LazyLock::new(|| {
     const FIELD: &str = r"^[0-9A-Za-z_$#]+(?-u:\b)";
     [
-        (r"\s*[?!]?\s*:\s*(?:readonly\s+)?typeof\s+[A-Za-z_$][0-9A-Za-z_.$]*", Reads::Unhandled),
-        (r"\s*[?!]?\s*:\s*(?:readonly\s+)?([A-Za-z_$][0-9A-Za-z_.$]*)", Reads::Type(1)),
-        (r"\s*=\s*new\s+([A-Za-z_$][0-9A-Za-z_.$]*)", Reads::Type(1)),
+        (r"\s*[?!]?\s*:\s*(?:readonly\s+)?typeof\s+([A-Za-z_$][0-9A-Za-z_.$]*)", Shape::Plain(true)),
+        (r"\s*[?!]?\s*:\s*(?:readonly\s+)?([A-Za-z_$][0-9A-Za-z_.$]*)", Shape::Plain(false)),
+        (r"\s*=\s*new\s+([A-Za-z_$][0-9A-Za-z_.$]*)", Shape::Plain(false)),
         (
             r"\s*=\s*this\.(?:([0-9A-Za-z_$#]+)\.)?([0-9A-Za-z_$#]+)\(\s*(?:new\s+|((?:this\.)?(?:[0-9A-Za-z_$#]+\.)*createInstance)\s*\(\s*)([A-Za-z_$][0-9A-Za-z_.$]*)",
-            Reads::Unhandled,
+            Shape::Wrapped,
         ),
         (
             r"\s*=\s*(inject|(?:this\.)?(?:[0-9A-Za-z_$#]+\.)*createInstance)\s*(?:<\s*([A-Z][0-9A-Za-z_.$]*)[^;=(){}]*>)?\s*\(\s*([A-Z][0-9A-Za-z_.$]*)",
-            Reads::Unhandled,
+            Shape::Injected,
         ),
     ]
     .into_iter()
-    .map(|(rest, reads)| Regex::new(&format!("{FIELD}{rest}")).map(|re| (re, reads)))
+    .map(|(rest, shape)| Regex::new(&format!("{FIELD}{rest}")).map(|re| (re, shape)))
     .collect()
 });
+
+// Fork `TS_ARRAY_SUFFIX`, `name-matcher.ts:30089`: `[]` after the type, past any type arguments. A compile error
+// reads no array.
+static ARRAY_SUFFIX: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"^\s*(?:<[^;=(){}<>]*(?:<[^;=(){}<>]*>[^;=(){}<>]*)*>)?\s*\[\s*\]"));
 
 /// A character of a TS/JS field token (fork `TS_TOKEN_CHAR`, `name-matcher.ts:30127`).
 fn is_token_char(c: char) -> bool {
@@ -52,20 +61,41 @@ fn token_positions(line: &str, field: &str) -> Vec<usize> {
         .collect()
 }
 
+/// The declaration `found`, matched at byte `at` of `line` by a pattern of `shape`, holds (fork `tsFieldMatch`
+/// :30145-30165; the element type it also reads is not ported). None when the pattern captured no type.
+fn field_match(shape: Shape, found: &Captures, line: &str, at: usize) -> Option<TsFieldLine> {
+    let whole = found.get(0)?;
+    let group = |i: usize| found.get(i).map(|m| m.as_str().to_owned());
+    let type_name = match shape {
+        Shape::Plain(_) => group(1),
+        Shape::Wrapped => group(4),
+        Shape::Injected => group(2).or_else(|| group(3)),
+    }?;
+    let (via, injector) = match shape {
+        Shape::Plain(_) => (None, false),
+        Shape::Wrapped => (Some((group(1), group(2)?)), found.get(3).is_some()),
+        Shape::Injected => (None, true),
+    };
+    Some(TsFieldLine {
+        type_name,
+        value_type: matches!(shape, Shape::Plain(true)),
+        array: ARRAY_SUFFIX.as_ref().is_ok_and(|re| re.is_match(&line[at + whole.end()..])),
+        open: match shape {
+            Shape::Plain(_) => 0,
+            _ => at + whole.as_str().find('(').unwrap_or(0),
+        },
+        via,
+        injector,
+    })
+}
+
 /// The first declaration of `field` on `line`, each pattern in order tried at every whole-token position of the
-/// field before the next pattern (fork `tsFieldOnLine`, `name-matcher.ts:30221-30238`, reading the match as
-/// `tsFieldMatch` :30145-30165 does): a typed field `next: Service` (also `?:`, `!:`, `readonly`) or a construction
-/// `child = new Service()` gives its type; a `typeof` value type, a wrapper or an injector is `Unhandled`. None when
-/// no pattern matches.
-pub(crate) fn ts_field_on_line(line: &str, field: &str) -> Option<TsFieldRead> {
+/// field before the next pattern (fork `tsFieldOnLine`, `name-matcher.ts:30221-30238`): a typed field `next: Service`
+/// (also `?:`, `!:`, `readonly`), a `typeof` value type, a construction `child = new Service()`, a wrapper
+/// `this._register(new X())` or an injector `inject(X)`. None when no pattern matches.
+pub(crate) fn ts_field_on_line(line: &str, field: &str) -> Option<TsFieldLine> {
     let at = token_positions(line, field);
-    PATTERNS.as_ref().ok()?.iter().find_map(|(re, reads)| {
-        at.iter().find_map(|&i| {
-            let found = re.captures(&line[i..])?;
-            Some(match *reads {
-                Reads::Type(group) => TsFieldRead::Type(found.get(group)?.as_str().to_owned()),
-                Reads::Unhandled => TsFieldRead::Unhandled,
-            })
-        })
+    PATTERNS.as_ref().ok()?.iter().find_map(|(re, shape)| {
+        at.iter().find_map(|&i| field_match(*shape, &re.captures(&line[i..])?, line, i))
     })
 }

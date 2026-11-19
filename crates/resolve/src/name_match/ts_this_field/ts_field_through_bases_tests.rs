@@ -41,11 +41,18 @@ fn through(child_body: &str, field: &str, depth: usize) -> Option<(TsFieldRead, 
 #[test] fn zut_through_bases_reads_base_at_depth_nine() {
     assert_eq!(through(" run() {}", "next", 9), Some((TsFieldRead::Type("Other".into()), "Base".into())));
 }
-// The port's rule, not the fork's (its :30378-30382 read is null and the walk goes on, the ignored
-// `zut_base_walk_unvouched_wrapper_reads_on_to_base` in ts_base_walk_tests.rs): an Unhandled read on the class
-// ends the walk there, so Base's `next: Other` is never returned.
-#[test] fn zut_through_bases_unhandled_ends_walk() {
-    assert_eq!(through(" next = this._register(new Tool());", "next", 0), Some((TsFieldRead::Unhandled, "Child".into())));
+// Fork :30378-30380,30899-30906: a wrapper no class declares is not vouched for, so Child declares nothing and
+// Base's `next: Other` is read.
+#[test] fn zut_through_bases_unvouched_wrapper_reads_base() {
+    assert_eq!(through(" next = this._register(new Tool());", "next", 0), Some((TsFieldRead::Type("Other".into()), "Base".into())));
+}
+// Fork :30378-30381 (tsInjectsInstance not ported): an injector ending its statement is Unhandled, ending the walk.
+#[test] fn zut_through_bases_injector_ends_walk() {
+    assert_eq!(through(" next = inject(Tool);", "next", 0), Some((TsFieldRead::Unhandled, "Child".into())));
+}
+// Fork :30137,30899-30900: a `typeof` value type is Unhandled and ends the walk.
+#[test] fn zut_through_bases_typeof_ends_walk() {
+    assert_eq!(through(" next: typeof Tool;", "next", 0), Some((TsFieldRead::Unhandled, "Child".into())));
 }
 // Fork :30908: a field no class up the chain declares.
 #[test] fn zut_through_bases_absent_field_is_none() {

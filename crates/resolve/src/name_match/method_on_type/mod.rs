@@ -5,6 +5,7 @@ mod resolve_method_on_type;
 mod rust_inherent_methods;
 mod supertype_names;
 pub(crate) use resolve_method_on_pinned_type::resolve_method_on_pinned_type;
+pub(crate) use resolve_method_on_type::methods_of;
 pub(crate) use resolve_method_on_type::resolve_method_on_type;
 pub(crate) use supertype_names::supertype_names;
 #[cfg(test)]

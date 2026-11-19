@@ -40,7 +40,7 @@ pub(crate) fn resolve_method_on_type(
 }
 
 /// The methods of the family whose qualified name ends at `type_name::method_name`.
-pub(super) fn methods_of(
+pub(crate) fn methods_of(
     type_name: &str,
     method_name: &str,
     r: &UnresolvedRef,
