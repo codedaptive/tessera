@@ -93,9 +93,8 @@ target/release/tessera install -y   # the binary make bin-release built; -y take
 
 Install never overwrites what it did not write. Where a harness already has an MCP entry named `codegraph` (from
 CodeGraph itself), install leaves it, skips the MCP step for that harness and says so. It records each thing it placed
-in its state folder, `~/.local/state/tessera`, and `uninstall` removes what that record names. It never touches a
-project's index or the server's state. Configuration lives in `~/.config/tessera` (`$XDG_CONFIG_HOME` and
-`$XDG_STATE_HOME` are followed when set).
+in its state folder, `~/.local/state/tessera` (`$XDG_STATE_HOME` is followed when set), and `uninstall` removes what that record names. It never touches a
+project's index or the server's state.
 
 ## First run
 
