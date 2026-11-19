@@ -96,6 +96,44 @@ fn zut_local_const_navigation_resolves() {
     assert_eq!(result.target_node_id, "route:src/router/index.ts:7:/login:vue");
 }
 
+// Fork vue-router.ts:529 and expo-router.ts:369-400 retain only the string arm.
+#[test]
+fn zut_fork_bug_conditional_vue_path_object_arm_is_dropped() {
+    let result = nav("router.push(ok ? { path: '/login' } : '/')", "router.push").unwrap();
+    assert_eq!(result.target_node_id, "route:src/router/index.ts:6:/:vue");
+    assert!(result.also_targets.is_empty());
+}
+
+/// The correct answer for the fork bug above: both arms are retained in source order.
+#[test]
+#[ignore = "fork bug (conditional Vue path object arm is dropped, vue-router.ts:529 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+fn zut_correct_conditional_vue_path_object_keeps_both_arms() {
+    let result = nav("router.push(ok ? { path: '/login' } : '/')", "router.push").unwrap();
+    assert_eq!(result.target_node_id, "route:src/router/index.ts:7:/login:vue");
+    assert_eq!(result.also_targets.len(), 1);
+    assert_eq!(result.also_targets[0].target_node_id, "route:src/router/index.ts:6:/:vue");
+}
+
+fn local_object_destination() -> Option<::resolve_base::types::ResolvedRef> {
+    let ctx = project("const dest = { path: '/login' }\nrouter.push(dest)");
+    let mut reference = uref("caller", "router.push", ReferenceKind::Edge(EdgeKind::Calls), "src/views/Caller.vue", Language::Vue, 2);
+    reference.column = 0;
+    VueRouterFramework::default().resolve(&reference, &ctx, &RustMemo::default())
+}
+
+// Fork vue-router.ts:529-533 and expo-router.ts:481-511 read only pathname in a local object.
+#[test]
+fn zut_fork_bug_local_vue_path_object_does_not_resolve() {
+    assert!(local_object_destination().is_none());
+}
+
+/// The correct answer for the fork bug above: the local Vue path object reaches login.
+#[test]
+#[ignore = "fork bug (local Vue path object is unreadable, vue-router.ts:529-533 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+fn zut_correct_local_vue_path_object_resolves() {
+    assert_eq!(local_object_destination().map(|r| r.target_node_id), Some("route:src/router/index.ts:7:/login:vue".into()));
+}
+
 // Extracting a node reads the clock for updated_at.
 #[cfg(test)]
 mod integration {
@@ -135,6 +173,7 @@ mod integration {
         let framework = VueRouterFramework::default();
         let ctx = project("");
         let extracted = framework.extract(FILE, ROUTES);
+        assert_eq!(extracted.references.len(), 5);
         for (reference, target) in extracted.references.iter().zip(["Home", "Login", "Profile", "Users", "Layout"]) {
             let result = framework.resolve(reference, &ctx, &RustMemo::default()).unwrap();
             assert_eq!(result.target_node_id, target);

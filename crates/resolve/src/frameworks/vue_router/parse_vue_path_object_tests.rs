@@ -12,3 +12,16 @@ fn zut_name_and_plain_string_are_not_path_objects() {
     assert_eq!(parse_vue_path_object("{ name: 'login' }"), None);
     assert_eq!(parse_vue_path_object("'/login'"), None);
 }
+
+// Fork vue-router.ts:321-328 searches nested text as well as the destination.
+#[test]
+fn zut_fork_bug_nested_query_path_is_read_as_destination() {
+    assert_eq!(parse_vue_path_object("{ query: { path: '/login' } }"), Some(HrefLiteral { path: "/login".into(), display: "/login".into(), alternates: vec![] }));
+}
+
+/// The correct answer for the fork bug above: a query path is not the destination's path.
+#[test]
+#[ignore = "fork bug (nested query path is treated as destination, vue-router.ts:321-328 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+fn zut_correct_nested_query_path_is_not_a_destination() {
+    assert_eq!(parse_vue_path_object("{ query: { path: '/login' } }"), None);
+}

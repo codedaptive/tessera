@@ -27,4 +27,16 @@ mod integration {
         assert_eq!(result.references[0].reference_kind, ReferenceKind::Edge(EdgeKind::Calls));
         assert_eq!(result.references[0].candidates, Some(vec!["Login".into()]));
     }
+
+    // Fork vue-router.ts:216-217: the same-line, same-path id limit is kept by ruling.
+    #[test]
+    fn zit_different_names_on_same_line_and_path_share_an_id() {
+        let result = extract_vue_routes("src/router.ts", "const routes = [{ name: 'one', path: '/same', component: One }, { name: 'two', path: '/same', component: Two }]");
+        assert_eq!(result.nodes.len(), 2);
+        assert_eq!(result.nodes[0].id, "route:src/router.ts:1:/same:vue");
+        assert_eq!(result.nodes[1].id, "route:src/router.ts:1:/same:vue");
+        assert_eq!(result.references.len(), 2);
+        assert_eq!(result.references[0].from_node_id, "route:src/router.ts:1:/same:vue");
+        assert_eq!(result.references[1].from_node_id, "route:src/router.ts:1:/same:vue");
+    }
 }

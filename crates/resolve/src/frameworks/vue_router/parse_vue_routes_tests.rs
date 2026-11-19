@@ -73,3 +73,35 @@ fn zut_line_number_belongs_to_the_path_field() {
     let entries = parse_vue_routes(source, "src/router/index.ts");
     assert_eq!(entries[0].line, 3);
 }
+
+const COMMENT_GATE: &str = "// import { createRouter } from 'vue-router'\nconst appRoutes = [{ path: '/x', component: X }]";
+
+// Fork vue-router.ts:136-138 applies the gate before blanking comments.
+#[test]
+fn zut_fork_bug_commented_import_opens_router_gate() {
+    let entries = parse_vue_routes(COMMENT_GATE, "src/app.ts");
+    assert_eq!(entries.iter().map(|e| e.path.as_str()).collect::<Vec<_>>(), ["/x"]);
+}
+
+/// The correct answer for the fork bug above: a commented import does not admit a table.
+#[test]
+#[ignore = "fork bug (commented import opens router gate, vue-router.ts:136-138 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+fn zut_correct_commented_import_does_not_open_router_gate() {
+    assert!(parse_vue_routes(COMMENT_GATE, "src/app.ts").is_empty());
+}
+
+const STRING_TABLE: &str = "const example = \"const routes = [{path:'/fake', component: Fake}]\"";
+
+// Fork vue-router.ts:138,184-194 searches table openers inside strings.
+#[test]
+fn zut_fork_bug_route_table_inside_string_is_read() {
+    let entries = parse_vue_routes(STRING_TABLE, "src/router/index.ts");
+    assert_eq!(entries.iter().map(|e| e.path.as_str()).collect::<Vec<_>>(), ["/fake"]);
+}
+
+/// The correct answer for the fork bug above: a string is not a route table.
+#[test]
+#[ignore = "fork bug (table opener inside string is parsed, vue-router.ts:138,184-194 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+fn zut_correct_string_does_not_declare_a_route() {
+    assert!(parse_vue_routes(STRING_TABLE, "src/router/index.ts").is_empty());
+}

@@ -5,9 +5,9 @@ use std::sync::Mutex;
 #[test]
 fn zut_table_is_rebuilt_when_the_nodes_differ() {
     let cache = Mutex::new((vec![route("/a")], "old".to_string()));
-    let guard = cached_table(&cache, vec![route("/b")], |nodes| format!("built from {}", nodes.len()));
+    let guard = cached_table(&cache, vec![route("/b")], |nodes| format!("built from {}", nodes[0].name));
     assert_eq!(guard.0, vec![route("/b")]);
-    assert_eq!(guard.1, "built from 1");
+    assert_eq!(guard.1, "built from /b");
 }
 
 #[test]
