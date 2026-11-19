@@ -12,7 +12,7 @@
 //! (`ts_this_field`); and the fuzzy last resort (`fuzzy`).
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
-//! itself is under 85.
+//! itself is under 90.
 
 mod ambiguous_name_ceiling;
 mod bare_call_receiver;
@@ -55,6 +55,7 @@ mod prefer_call_site_file;
 mod receiver_type;
 mod scala_scope;
 mod shared_dir_depth;
+mod ts_class_head;
 mod ts_this_field;
 mod uses_name_only_as_receiver;
 mod visibility;
@@ -79,6 +80,7 @@ pub(crate) use exact_name_filters::is_objc_declared_type_ref;
 pub(crate) use exact_name_filters::is_receiver_less_at;
 use is_js_word_char::is_js_word_char;
 use is_plain_identifier::is_plain_identifier;
+use ts_class_head::ts_class_head;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
@@ -155,3 +157,5 @@ mod path_proximity_from_dirs_tests;
 mod prefer_call_site_file_tests;
 #[cfg(test)]
 mod shared_dir_depth_tests;
+#[cfg(test)]
+mod ts_class_head_tests;
