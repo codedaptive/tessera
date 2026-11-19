@@ -89,3 +89,14 @@ fn subdirectories_are_listed_sorted_and_once() {
     assert!(ctx.list_directories("src/ui").is_empty());
     assert!(ctx.list_directories("missing").is_empty());
 }
+
+#[test]
+fn zut_generation_is_nonzero_stable_and_unique_per_context() {
+    let first = MemoryContext::default();
+    let second = MemoryContext::default();
+    let generation = first.supertype_generation();
+    assert_ne!(generation, 0);
+    assert_eq!(first.supertype_generation(), generation);
+    assert_ne!(second.supertype_generation(), 0);
+    assert_ne!(second.supertype_generation(), generation);
+}

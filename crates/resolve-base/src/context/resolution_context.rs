@@ -38,9 +38,13 @@ pub trait ResolutionContext {
     /// The names of the node's `extends` and `implements` references that resolved to nothing, sorted (the fork's
     /// `getUnresolvedSupertypeNames`, which only lists the names Swift's walk can map; this lists all of them).
     fn get_unresolved_supertype_names(&self, node_id: &str) -> Vec<String>;
-    /// A number that changes whenever the answers of `get_supertype_nodes` or `get_unresolved_supertype_names` may
-    /// have changed (the fork's `supertypeGen`, index.ts:420): a resolver may reuse a supertype answer it computed
-    /// under the same number. 0, the default, is never a real context's value.
+    /// A number that changes whenever supertype edges or unresolved supertype names are recorded (`MemoryContext`)
+    /// or forgotten (`StoreContext`) (the fork's `supertypeGen`, index.ts:420): a resolver may reuse a supertype
+    /// answer it computed under the same number. The node set is taken as fixed while a resolver reads the context,
+    /// as the fork's name caches assume: the resolver borrows the context, so `MemoryContext::add_node`, which takes
+    /// `&mut self`, cannot run meanwhile. A context that overrides this never reports 0 (`next_supertype_generation`
+    /// never returns it); 0 is what a context that does not override it reports, and an answer remembered under 0 is
+    /// never invalidated, so a context whose supertype answers change must override it.
     fn supertype_generation(&self) -> u64 {
         0
     }

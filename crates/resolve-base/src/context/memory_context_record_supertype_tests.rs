@@ -10,17 +10,6 @@ fn class(id: &str) -> ::shared::Node {
 }
 
 #[test]
-fn zut_generation_is_nonzero_stable_and_unique_per_context() {
-    let first = MemoryContext::default();
-    let second = MemoryContext::default();
-    let generation = first.supertype_generation();
-    assert_ne!(generation, 0);
-    assert_eq!(first.supertype_generation(), generation);
-    assert_ne!(second.supertype_generation(), 0);
-    assert_ne!(second.supertype_generation(), generation);
-}
-
-#[test]
 fn zut_record_supertype_changes_generation_on_each_call() {
     let ctx = MemoryContext::default();
     let before = ctx.supertype_generation();

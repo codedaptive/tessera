@@ -1,4 +1,5 @@
-//! `SwiftMemo`: what the Swift type-visibility rules have worked out, kept for one resolver.
+//! `SwiftMemo`: what the Swift type-visibility rules have worked out, and the `supertype_names` answers of every
+//! language, kept for one resolver.
 
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
@@ -8,6 +9,8 @@ use super::re_exports::ReExports;
 use ::shared::Node;
 
 /// The fork's `Memo`, one per context: dropped with `clear` when the graph changes (`clearSwiftTypeVisibility`).
+/// Its fields are the Swift type-visibility rules' memos, except `supertypes`, which holds `supertype_names` answers
+/// for every language.
 #[derive(Debug, Default)]
 pub struct SwiftMemo {
     pub(crate) extension: Memo<bool>,
