@@ -96,7 +96,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (13 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
+| `context` | `trait ResolutionContext` (14 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
@@ -131,7 +131,13 @@ index.ts:1017-1019, 1041; `MemoryContext` counts files only; on disk `StoreConte
 leaves the project root lexically, by `../` past the root or as an absolute path outside it, and does not resolve
 symlinks: fork #1631, #935), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
 `extends`/`implements` edges, in edge order) and `get_unresolved_supertype_names` (the names of its `extends`/`implements`
-references that resolved to nothing, sorted), and `project_root` (the root as an absolute path on disk, default `None`:
+references that resolved to nothing, sorted), `supertype_generation` (a number held by one context that changes when
+that context's supertype edges or unresolved supertype names are recorded, by `MemoryContext`, or forgotten, by
+`StoreContext`, the fork's `supertypeGen`; a resolver may reuse a supertype answer computed under the same number of
+the same context, and numbers from different contexts are not comparable; the node set is taken as fixed while a
+resolver reads the context, which it borrows, so `MemoryContext::add_node` cannot run meanwhile; the default 0 never
+changes, so an answer remembered under it is never invalidated, and a context whose supertype answers change must
+override it), and `project_root` (the root as an absolute path on disk, default `None`:
 the one answer outside project-relative paths, so a C/C++ compilation database's absolute include directories can be
 made project-relative; `MemoryContext` has none). The two supertype reads are read while a batch resolves, so the caller resolves and
 records the `extends`/`implements` references first (`resolve_all` puts them first; persisting their edges before the
@@ -352,7 +358,8 @@ to both products, it brings its guards.
     7 after it (fork name-matcher.ts:4325-4357).
   - `method_on_type/` `resolve_method_on_type`: methods whose qualified name ends `Type::method`, else the walk through
     the type's supertypes by name, four levels (`supertype_names`: the supertype edges of every type node of the name,
-    plus Swift's extended conformances, as the fork's context `getSupertypes`); call-site file first.
+    plus Swift's extended conformances, as the fork's context `getSupertypes`; Scala `object`s (`Module` nodes) count
+    as type nodes; answers are memoized in `SwiftMemo` while `supertype_generation` holds); call-site file first.
   - `call_chain/` `match_dotted_call_chain`: `Foo().m` on the constructed type, `Foo.make().m` on the factory's declared
     `return_type` (`lookup_callee_return_type`), 0.85.
   - `receiver_type/` a receiver's type: from a local or parameter in the enclosing function (`infer_local_receiver_type`,
@@ -708,4 +715,4 @@ paths, receiver inference and call-scope filtering are not ported: resolve-cfml-
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (13 methods, project-relative paths except `project_root`).
+document must follow the trait above (14 methods, project-relative paths except `project_root`).
