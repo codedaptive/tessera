@@ -2,17 +2,12 @@
 
 use std::collections::HashSet;
 
-use super::binding_kinds::BINDING_KINDS;
 use super::cache_key::cache_key;
-use super::common_js_default::CommonJsDefault;
-use super::common_js_default_export::common_js_default_export;
 use super::esm_default_export::esm_default_export;
 use super::export_want::ExportWant;
 use super::exported_by_name::exported_by_name;
 use super::has_esm_default_export::has_esm_default_export;
 use super::js_import_resolver::JsImportResolver;
-use super::module_bindings_first::module_bindings_first;
-use super::nodes_in_file_named::nodes_in_file_named;
 use super::reexport_max_depth::REEXPORT_MAX_DEPTH;
 use super::stated_default::StatedDefault;
 use super::stated_default_export::stated_default_export;
@@ -75,8 +70,8 @@ impl JsImportResolver {
                 StatedDefault::Node(node) => return Some(node),
                 StatedDefault::Unstated => {}
             }
-            // CommonJS says its default outright, so it beats the guess at a neighbour assigned to `exports.x =
-            // function`, which is flagged exported (import-resolver.ts:4316-4329 at 4fdda779).
+            // CommonJS states its default outright, so it is tried before the guess, which reads a neighbour flagged
+            // exported by another route, such as `export function` (import-resolver.ts:4316-4329 at 4fdda779).
             if let Some(stated) =
                 self.common_js_export(ctx, file, want, language, visited, depth)
             {
@@ -113,35 +108,5 @@ impl JsImportResolver {
             }
         }
         self.follow_re_exports(ctx, file, want, language, visited, depth)
-    }
-
-    /// What `module.exports = ...` in `file` gives `want`. `= require('./lib/express')` hands the module over: the
-    /// answer is that module's, when the path resolves and the module has it. `= createApplication` binds a default
-    /// only: the file's nodes of that name whose kind is in `BINDING_KINDS`, earliest (by line, then column) first,
-    /// through `module_bindings_first` (import-resolver.ts:4319-4329, 4340-4344 at 4fdda779).
-    fn common_js_export(
-        &self,
-        ctx: &dyn ResolutionContext,
-        file: &str,
-        want: &ExportWant,
-        language: Language,
-        visited: &mut HashSet<String>,
-        depth: usize,
-    ) -> Option<Node> {
-        match common_js_default_export(file, ctx)? {
-            CommonJsDefault::Source(source) => {
-                let next = self.resolve_path(ctx, &source, file, language)?;
-                self.find_exported_symbol(ctx, &next, want, language, visited, depth + 1)
-            }
-            CommonJsDefault::Name(name) if want.is_default => {
-                let mut bound: Vec<Node> = nodes_in_file_named(file, &name, ctx)
-                    .into_iter()
-                    .filter(|n| BINDING_KINDS.contains(&n.kind))
-                    .collect();
-                bound.sort_by_key(|n| (n.start_line, n.start_column));
-                module_bindings_first(file, bound).into_iter().next()
-            }
-            CommonJsDefault::Name(_) => None,
-        }
     }
 }

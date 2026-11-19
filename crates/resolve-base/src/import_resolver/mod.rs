@@ -15,6 +15,7 @@ mod blank_js_comments;
 mod cache_key;
 mod common_js_default;
 mod common_js_default_export;
+mod common_js_export;
 mod default_export_binding;
 mod default_value;
 mod esm_default_export;

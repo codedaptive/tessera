@@ -4,10 +4,9 @@ use super::is_js_family_file::is_js_family_file;
 use ::shared::Node;
 
 /// `nodes` with the module's own bindings (`qualified_name == name`) first, then the members of something else in the
-/// file (`Box::one`), each group in input order; a file outside the JS family keeps `nodes` as given. Extraction marks
-/// an object's member exported, so it can share a name with what an export clause or default export means; it stays
-/// the last answer because `const { f } = d` gives `f` no node but `d::f` (fork `moduleBindingsFirst`,
-/// import-resolver.ts:323-327 at 4fdda779).
+/// file (`Box::one`), each group in input order; a file outside the JS family keeps `nodes` as given. A member can share
+/// its name with a module binding, so the binding comes first; the member stays the last answer because `const { f } =
+/// d` gives `f` no node but `d::f` (fork `moduleBindingsFirst`, import-resolver.ts:323-327 at 4fdda779).
 pub fn module_bindings_first(file_path: &str, nodes: Vec<Node>) -> Vec<Node> {
     if !is_js_family_file(file_path) {
         return nodes;
