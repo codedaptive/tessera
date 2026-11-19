@@ -650,7 +650,7 @@ name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`clas
 `driver/` wires it (resolve-js-super-calls); and, in `ts_this_field`, `tsClassMethods` (the wrapper check,
 `tsWrapperReturnsArgument`, name-matcher.ts:30460-30505), a field type the declaring file imports (`tsImportedTypeFile`,
 :31031), `tsNamedType`'s outside-package branch (:30570-30572) and the `resolveMethodOnType` fallback (:31031-31068);
-ignored tests hold the fork's answer for two of them (resolve-ts-this-field-gaps). Fork-bug row 11 is
+ignored tests hold the fork's answer for two of them (a follow-on order for them is not yet filed). Fork-bug row 11 is
 pinned: Python's sqlite `conn.execute(…)`, its receiver untyped, takes the project's lone `execute` at 0.7, as in the
 fork (S-165 (2); the correct answer, no edge, is an ignored test until after parity). Not ported in the JS family's typed-receiver step: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
