@@ -68,11 +68,15 @@ mod integration {
     }
 
     #[test]
-    fn zit_bare_import_calls_and_stdlib_do_not_resolve() {
-        // import-resolver.ts:1321-1326,3971-3985
+    fn zit_bare_import_targets_package_but_calls_and_stdlib_do_not_resolve() {
+        // import-resolver.ts:1321-1326,3923-3931,3971-3985
         let ctx = project(&[("pkg/__init__.py", ""), ("os/path.py", ""), ("use.py", "import pkg\nfrom os.path import join\n")], vec![]);
         let resolver = JsImportResolver::new();
-        assert!(resolver.resolve_via_import(&reference("use.py", "pkg", 1, 0), &ctx).is_none());
+        let found = resolver.resolve_via_import(&reference("use.py", "pkg", 1, 0), &ctx);
+        assert_eq!(
+            found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)),
+            Some(("pkg/__init__.py@pkg/__init__.py:1".to_string(), 0.9, ResolvedBy::Import))
+        );
         assert!(resolver.resolve_via_import(&reference("use.py", "os.path", 2, 0), &ctx).is_none());
         let mut call = reference("use.py", "pkg.x", 1, 0);
         call.reference_kind = ReferenceKind::Edge(EdgeKind::Calls);
