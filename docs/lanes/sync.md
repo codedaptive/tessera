@@ -466,10 +466,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 8. **Resolution runs in production.** A sync first compares the stored module-config snapshot with the
    project's (`module_config_step`, fork `src/index.ts`:1324-1345): when a config moved it marks synthesis pending,
    turns every resolution edge from the languages that config governs back into its pending reference, requeues
-   their parked references and stores the new snapshot (a successful sync stamps it again at its end with the configs
-   resolution read, nested ones included: `module_config_stamp_step`, fork :1027-1033, :1875), so a sync whose only change is a `tsconfig.json` still
+   their parked references and stores the new snapshot, so a sync whose only change is a `tsconfig.json` still
    resolves and does not return `NotRun` "nothing changed". With resolution off it does nothing (a Tessera choice:
-   the next resolving sync still sees the move). It then resolves in three steps, `resolve_scoped_step` over
+   the next resolving sync still sees the move). Only the root config chain is covered; nested configs are
+   resolve's open item (resolve-module-config-nested). It then resolves in three steps, `resolve_scoped_step` over
    the changed files, `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis
    pending and reruns it after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled
    and resolution ran (the fork gates on the flag alone, `src/index.ts:1825`); and a
