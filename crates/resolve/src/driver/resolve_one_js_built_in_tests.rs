@@ -42,18 +42,34 @@ fn zut_json_parse_call_is_dropped_before_qualified_match() {
 }
 
 #[test]
-fn zut_python_console_log_is_kept() {
-    assert_eq!(call(Language::Python, "console.log", "log", "console.log").as_deref(), Some("target"));
+fn zut_gate_before_claiming_framework_resolves() {
+    use crate::frameworks::{test_support::Stub, FrameworkRegistry};
+    use ::resolve_base::types::{ResolvedBy, ResolvedRef};
+    use std::sync::Arc;
+
+    let r = uref("caller", "console.log", EdgeKind::Calls.into(), "src/main.js", Language::Javascript, 2);
+    let ctx = context_of(vec![node("target", NodeKind::Method, "log", "console.log", "src/main.js", Language::Javascript, 1)]);
+    let framework = Arc::new(Stub {
+        languages: Some(vec![Language::Javascript]),
+        claims: true,
+        answer: Some(ResolvedRef::new(&r, "target", 1.0, ResolvedBy::Framework)),
+        ..Default::default()
+    });
+    let mut registry = FrameworkRegistry::default();
+    registry.register(framework.clone());
+    let resolver = ReferenceResolver::new(&ctx).with_frameworks(registry);
+    framework.log.lock().unwrap().clear();
+
+    assert_eq!(resolver.resolve_one(&r), None);
+    assert!(framework.log.lock().unwrap().is_empty());
 }
 
 #[test]
-fn zut_user_log_call_is_kept() {
-    assert_eq!(answer(Language::Javascript, "log", EdgeKind::Calls.into(), NodeKind::Function, "log", "log", "\nlog();\n").as_deref(), Some("target"));
-}
-
-#[test]
-fn zut_user_hook_is_kept() {
-    assert_eq!(answer(Language::Jsx, "useMyHook", EdgeKind::Calls.into(), NodeKind::Function, "useMyHook", "useMyHook", "\nuseMyHook();\n").as_deref(), Some("target"));
+fn zut_gate_before_function_value_resolution() {
+    let mut ctx = context_of(vec![node("target", NodeKind::Function, "useState", "useState", "src/main.js", Language::Jsx, 1)]);
+    ctx.add_file("src/main.js", "function useState() {}\nconsume(useState);\n");
+    let r = uref("caller", "useState", ReferenceKind::FunctionRef, "src/main.js", Language::Jsx, 2);
+    assert_eq!(ReferenceResolver::new(&ctx).resolve_one(&r), None);
 }
 
 macro_rules! dropped_function {
@@ -85,6 +101,21 @@ fn zut_imported_react_hook_is_still_dropped() {
 
 mod integration {
     use super::*;
+
+    #[test]
+    fn zit_python_console_log_is_kept() {
+        assert_eq!(call(Language::Python, "console.log", "log", "console.log").as_deref(), Some("target"));
+    }
+
+    #[test]
+    fn zit_user_log_call_is_kept() {
+        assert_eq!(answer(Language::Javascript, "log", EdgeKind::Calls.into(), NodeKind::Function, "log", "log", "\nlog();\n").as_deref(), Some("target"));
+    }
+
+    #[test]
+    fn zit_user_hook_is_kept() {
+        assert_eq!(answer(Language::Jsx, "useMyHook", EdgeKind::Calls.into(), NodeKind::Function, "useMyHook", "useMyHook", "\nuseMyHook();\n").as_deref(), Some("target"));
+    }
 
     macro_rules! bare_map {
         ($test:ident, $language:expr) => {
