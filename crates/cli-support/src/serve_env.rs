@@ -15,7 +15,9 @@ pub struct ServeEnv {
     pub project_idle: Option<String>,
     /// `CODEGRAPH_STATE_DIR`: where the machine server lives.
     pub state_dir: Option<String>,
-    /// `HOME`: the default state dir is under it.
+    /// `XDG_STATE_HOME`: the default state dir is `<it>/tessera` when absolute.
+    pub xdg_state_home: Option<String>,
+    /// `HOME`: the default state dir is `~/.local/state/tessera` when `XDG_STATE_HOME` is not absolute.
     pub home: Option<PathBuf>,
     /// `CODEGRAPH_HOST_PPID`: the MCP host's pid past a launcher shim.
     pub host_ppid: Option<String>,

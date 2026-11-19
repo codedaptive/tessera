@@ -19,7 +19,8 @@ use super::synthesis_step::synthesis_step;
 use super::with_cancel_mirror::with_cancel_mirror;
 use super::{
     detect_framework_names, frameworks_named, index_state_value, run_watched_pool, stamp_indexed_frameworks,
-    write_bundles, FileBundle, IndexOptions, IndexProgress, IndexResult, ResolutionOutcome,
+    stamp_module_config_snapshot, write_bundles, FileBundle, IndexOptions, IndexProgress, IndexResult,
+    ResolutionOutcome,
 };
 use crate::{IndexState, INDEX_STATE_KEY};
 use ::extract_base::ExtractCancel;
@@ -37,8 +38,9 @@ use ::search::SearchSink;
 /// on `seams.clock`; `index_repo` passes `IndexSeams::default()`. Every file gets the run's one cancel token, set
 /// from `cancel` while the pool runs (`with_cancel_mirror`). Sets `INDEX_STATE_KEY` to "indexing" before discovery
 /// (on a store with no nodes, clearing the segment vocabulary beside it) and, when the run succeeded, prunes an
-/// existing store's vocabulary before the search rebuild and stamps the frameworks (`stamp_indexed_frameworks`)
-/// before finishing the git state; all of these writes are advisory.
+/// existing store's vocabulary before the search rebuild and stamps the module-config snapshot
+/// (`stamp_module_config_snapshot`) and the frameworks (`stamp_indexed_frameworks`) before finishing the git state;
+/// all of these writes are advisory.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
@@ -126,6 +128,7 @@ pub(crate) fn index_repo_with(
     let _ = (!fresh && result.success).then(|| store.prune_name_segment_vocab());
     result.warnings.extend(rebuild_search(store, search));
     if result.success {
+        stamp_module_config_snapshot(store, root, indexed_at);
         stamp_frameworks(store, root, &frameworks, indexed_at);
     }
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {

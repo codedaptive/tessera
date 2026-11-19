@@ -63,7 +63,11 @@ pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_method_ref::split_method_ref;
 pub(crate) use typed_receiver_call::typed_receiver_call;
 #[cfg(test)]
+mod capitalized_receiver_strategy_supertypes_tests;
+#[cfg(test)]
 mod capitalized_receiver_strategy_tests;
+#[cfg(test)]
+mod class_receiver_strategy_supertypes_tests;
 #[cfg(test)]
 mod class_receiver_strategy_tests;
 #[cfg(test)]

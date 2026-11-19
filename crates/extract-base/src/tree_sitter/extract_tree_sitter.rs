@@ -1,11 +1,11 @@
 //! The grammar-driven walker under a cancel token no caller holds.
 
-use super::{extract_tree_sitter_with, LanguageExtractor};
+use super::{extract_tree_sitter_timed, LanguageExtractor};
 use crate::{ExtractCancel, KernelError};
 use ::shared::{ExtractionError, ExtractionResult, Severity};
 use std::time::Instant;
 
-/// `extract_tree_sitter_with` under a token no caller holds, so only a language hook can set it (through
+/// `extract_tree_sitter_timed` under a token no caller holds, so only a language hook can set it (through
 /// `ctx.cancel`). When one does, the result is a parse error: no nodes, and one `parse_error` error naming the file
 /// with the message "Parse error: extraction cancelled". A cancel does not panic.
 pub fn extract_tree_sitter(
@@ -14,7 +14,7 @@ pub fn extract_tree_sitter(
     extractor: &dyn LanguageExtractor,
 ) -> ExtractionResult {
     let start = Instant::now();
-    extract_tree_sitter_with(path, source, extractor, &ExtractCancel::new())
+    extract_tree_sitter_timed(path, source, extractor, &ExtractCancel::new())
         .unwrap_or_else(|err| cancelled(path, &err, start))
 }
 

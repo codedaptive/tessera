@@ -1,4 +1,4 @@
-//! `ReExport`: a file's `export ... from` declaration, followed to chase symbols through barrels.
+//! `ReExport`: a file's re-export (JS/TS `export ... from`, Python `from X import`), followed through barrels.
 
 /// A re-export declared by a file.
 #[derive(Debug, Clone, PartialEq)]

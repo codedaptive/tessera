@@ -8,7 +8,7 @@ use super::detection_context::DetectionContext;
 use ::resolve_base::context::ResolutionContext;
 
 #[test]
-fn graph_queries_are_empty() {
+fn zut_graph_queries_are_empty() {
     let context = DetectionContext::new(Path::new("/nonexistent/detect-context-nodes"), &[]);
     assert!(context.get_nodes_in_file("a").is_empty());
     assert!(context.get_nodes_by_name("a").is_empty());

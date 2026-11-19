@@ -8,7 +8,7 @@ use super::conditional_loader::conditional_loader;
 use super::function_parts::function_parts;
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
-use super::match_bracket::match_bracket;
+use crate::frameworks::object_literal::match_bracket;
 use super::object_entries::object_entries;
 use super::top_level_items::top_level_items;
 

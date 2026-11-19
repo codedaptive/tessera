@@ -1,39 +1,14 @@
 //! Resolve an encoded Vapor handler without guessing across unrelated owners.
 
+use super::enclosing_type::enclosing_type;
 use super::named_handler::named_handler;
 use super::one_owners_method::one_owners_method;
+use super::owner_of::owner_of;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-
-pub(super) fn owner_of(node: &Node) -> String {
-    node.qualified_name
-        .rsplit_once("::")
-        .map_or("", |(owner, _)| owner)
-        .to_string()
-}
-
-pub(super) fn enclosing_type(
-    file: &str,
-    start: u32,
-    end: u32,
-    name: Option<&str>,
-    ctx: &dyn ResolutionContext,
-) -> Option<Node> {
-    ctx.get_nodes_in_file(file)
-        .into_iter()
-        .filter(|node| {
-            matches!(
-                node.kind,
-                NodeKind::Class | NodeKind::Struct | NodeKind::Enum | NodeKind::Protocol
-            ) && node.start_line <= start
-                && node.end_line >= end
-                && name.is_none_or(|name| node.name == name)
-        })
-        .max_by_key(|node| node.start_line)
-}
 
 fn bare_handler(
     method: &str,

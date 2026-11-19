@@ -14,19 +14,23 @@ fn chunk_out() -> ChunkOut {
     out
 }
 
-#[test]
-fn a_done_and_a_failure_cross_a_thread_intact() {
-    let (outbox, receive) = mpsc::channel();
-    std::thread::scope(|scope| {
-        scope
-            .spawn(move || {
-                outbox.send(FromWorker::Done { worker: 1, index: 3, out: chunk_out() }).unwrap();
-                outbox.send(FromWorker::Failed { worker: 2, index: 4, reason: "disk gone".into() }).unwrap();
-            })
-            .join()
-            .unwrap();
-    });
-    assert!(matches!(receive.recv(), Ok(FromWorker::Done { worker: 1, index: 3, out }) if out == chunk_out()));
-    assert!(matches!(receive.recv(), Ok(FromWorker::Failed { worker: 2, index: 4, reason }) if reason == "disk gone"));
-    assert!(receive.recv().is_err());
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_a_done_and_a_failure_cross_a_thread_intact() {
+        let (outbox, receive) = mpsc::channel();
+        std::thread::scope(|scope| {
+            scope
+                .spawn(move || {
+                    outbox.send(FromWorker::Done { worker: 1, index: 3, out: chunk_out() }).unwrap();
+                    outbox.send(FromWorker::Failed { worker: 2, index: 4, reason: "disk gone".into() }).unwrap();
+                })
+                .join()
+                .unwrap();
+        });
+        assert!(matches!(receive.recv(), Ok(FromWorker::Done { worker: 1, index: 3, out }) if out == chunk_out()));
+        assert!(matches!(receive.recv(), Ok(FromWorker::Failed { worker: 2, index: 4, reason }) if reason == "disk gone"));
+        assert!(receive.recv().is_err());
+    }
 }

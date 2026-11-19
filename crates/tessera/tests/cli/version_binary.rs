@@ -1,5 +1,5 @@
 //! The binary's version spellings end to end, ported from the fork's `__tests__/cli-version.test.ts` at 4fdda779:
-//! `version`, `-v`, `-version`, `--version` and `-V` print exactly the package version (test lines 35-39); the
+//! `version`, `-v`, `-version`, `--version` and `-V` print the package version and build commit; the
 //! four flag spellings ignore what follows them (`src/bin/codegraph.ts:170-173`, commander's `.version()` at
 //! :225); and `index -v` reads `-v` as the subcommand's verbose flag, not the version (test lines 58-79). The
 //! fork's `--help` and `help` cases (test lines 41-56) belong to another work order.
@@ -38,6 +38,12 @@ fn run(dir: &TempDir, args: &[&str]) -> Output {
         .args(args)
         .current_dir(&dir.0)
         .stdin(Stdio::null())
+        .env("HOME", &dir.0)
+        .env("XDG_STATE_HOME", dir.0.join("xdg-state"))
+        .env("XDG_CONFIG_HOME", dir.0.join("xdg-config"))
+        .env("XDG_CACHE_HOME", dir.0.join("xdg-cache"))
+        .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
+        .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
         .env("CODEGRAPH_STATE_DIR", dir.0.join("state"))
         .env("CODEGRAPH_NO_DAEMON", "1")
         .env("NO_COLOR", "1")
@@ -46,17 +52,36 @@ fn run(dir: &TempDir, args: &[&str]) -> Output {
         .unwrap()
 }
 
-/// Asserts `args` printed exactly the package version and a newline to stdout, nothing to stderr, and exited 0.
+/// Asserts the version and build commit, an empty stderr, and exit 0.
 fn assert_prints_version(dir: &TempDir, args: &[&str]) {
     let out = run(dir, args);
-    assert_eq!(String::from_utf8_lossy(&out.stdout), format!("{}\n", env!("CARGO_PKG_VERSION")), "{args:?}: stdout");
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    let prefix = format!("{} (", env!("CARGO_PKG_VERSION"));
+    assert!(stdout.starts_with(&prefix) && stdout.ends_with(")\n"), "{args:?}: {stdout:?}");
+    let commit = &stdout[prefix.len()..stdout.len() - 2];
+    assert!(commit == "unknown" || (commit.len() == 12 && commit.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))), "{args:?}: {commit}");
+    // The binary is built from this checkout, so its commit must be HEAD's; a git that cannot say fails the test
+    // rather than letting a build stamped `unknown` pass.
+    let git = Command::new("git")
+        .args(["rev-parse", "--short=12", "HEAD"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .env("HOME", &dir.0)
+        .env("XDG_CONFIG_HOME", dir.0.join("xdg-config"))
+        .env("XDG_CACHE_HOME", dir.0.join("xdg-cache"))
+        .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
+        .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
+        .env("XDG_STATE_HOME", dir.0.join("xdg-state"))
+        .output()
+        .expect("git rev-parse could not be run");
+    assert!(git.status.success(), "git rev-parse --short=12 HEAD failed: {}", String::from_utf8_lossy(&git.stderr));
+    assert_eq!(commit, String::from_utf8(git.stdout).unwrap().trim(), "{args:?}");
     assert_eq!(String::from_utf8_lossy(&out.stderr), "", "{args:?}: stderr");
     assert_eq!(out.status.code(), Some(0), "{args:?}: exit code");
 }
 
-/// Fork test lines 35-39: every spelling prints exactly the package version.
+/// Every spelling prints the package version and build commit.
 #[test]
-fn rit_every_version_spelling_prints_exactly_the_package_version() {
+fn rit_every_version_spelling_prints_the_package_version_and_commit() {
     let _slot = process_slot(false);
     let dir = TempDir::new();
     for spelling in ["version", "-v", "-version", "--version", "-V"] {

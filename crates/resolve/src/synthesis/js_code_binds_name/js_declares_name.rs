@@ -3,7 +3,7 @@
 //! The fork's pattern is `\b(?:const|let|var)\s+NAME(?![\w$])(?!\s*[,\]}])`; Rust's `regex` has no look-around, so
 //! the word boundary before and both look-aheads are checked by hand around each match, trying every start.
 
-use super::skip_js_space::skip_js_space;
+use crate::frameworks::object_literal::skip_js_space;
 
 fn is_word_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'

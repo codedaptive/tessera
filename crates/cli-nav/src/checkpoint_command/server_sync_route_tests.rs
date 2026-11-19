@@ -6,7 +6,7 @@ use std::{cell::Cell, path::Path, time::Duration};
 #[test]
 fn zut_relative_state_dir_has_no_server_and_makes_no_request() {
     let calls = Cell::new(0);
-    let outcome = server_sync_route_with(Path::new("/project/root"), Some("relative/state"), None, &|_, _, _| {
+    let outcome = server_sync_route_with(Path::new("/project/root"), Some("relative/state"), None, None, &|_, _, _| {
         calls.set(calls.get() + 1);
         SyncRouteOutcome::Synced
     });
@@ -17,7 +17,7 @@ fn zut_relative_state_dir_has_no_server_and_makes_no_request() {
 #[test]
 fn zut_missing_state_dir_and_home_has_no_server_and_makes_no_request() {
     let calls = Cell::new(0);
-    let outcome = server_sync_route_with(Path::new("/project/root"), None, None, &|_, _, _| {
+    let outcome = server_sync_route_with(Path::new("/project/root"), None, None, None, &|_, _, _| {
         calls.set(calls.get() + 1);
         SyncRouteOutcome::Synced
     });
@@ -33,7 +33,7 @@ mod integration {
         let dir = TempDir::new("fresh-route-missing");
         let missing = dir.join("missing");
         let calls = Cell::new(0);
-        let outcome = server_sync_route_with(Path::new("/project/root"), Some(missing.to_str().unwrap()), None, &|_, _, _| {
+        let outcome = server_sync_route_with(Path::new("/project/root"), Some(missing.to_str().unwrap()), None, None, &|_, _, _| {
             calls.set(calls.get() + 1);
             SyncRouteOutcome::Synced
         });
@@ -54,7 +54,7 @@ mod integration {
             SyncRouteOutcome::Failed("boom".into()),
         ] {
             let calls = Cell::new(0);
-            let outcome = server_sync_route_with(root, Some(raw.to_str().unwrap()), None, &|paths, received, timeout| {
+            let outcome = server_sync_route_with(root, Some(raw.to_str().unwrap()), None, None, &|paths, received, timeout| {
                 calls.set(calls.get() + 1);
                 assert_eq!(paths.state_dir, dir.path);
                 assert_eq!(received, root);

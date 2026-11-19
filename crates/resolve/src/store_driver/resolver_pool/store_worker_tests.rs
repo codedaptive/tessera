@@ -12,7 +12,7 @@ mod integration {
     use std::sync::mpsc;
 
     #[test]
-    fn zit_a_missing_database_sends_open_failed_and_nothing_else() {
+    fn rit_a_missing_database_sends_open_failed_and_nothing_else() {
         let t = TempStore::new("worker-missing");
         let missing = t.root().join("missing.db");
         let expected = Store::open_reader(&missing).err().unwrap().to_string();
@@ -24,7 +24,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_a_real_store_sends_ready_then_serves_a_chunk() {
+    fn rit_a_real_store_sends_ready_then_serves_a_chunk() {
         let t = TempStore::new("worker-ready");
         write_file(&t, "B.rs", "fn alpha() {}\nfn caller() { alpha(); }\n", Language::Rust);
         let refs = non_prerequisites(&t);

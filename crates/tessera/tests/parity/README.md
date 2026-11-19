@@ -308,9 +308,9 @@ The two fresh runs used for this set had empty diffs against each other and the 
   enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body
   or one whose type name an earlier function declares, kernel-only, R-1, fork kernel f4366f6d and 705b5307); an
   `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. S-188 accepts this one
-  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Rows 2, 4, 6, 15 and 16
-  name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns when
-  Tessera's answers show where they land.
+  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Rows 2, 4, 6, 15, 16, 19
+  and 20 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns
+  when Tessera's answers show where they land.
 
 A difference no row covers is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
 (`PARITY_LANGUAGE` overrides it).

@@ -5,9 +5,11 @@ mod closure_call_names;
 mod detect_swiftui;
 mod detect_uikit;
 mod detect_vapor;
+mod enclosing_type;
 mod extract_vapor;
 mod named_handler;
 mod one_owners_method;
+mod owner_of;
 mod resolve_swiftui;
 mod resolve_uikit;
 mod resolve_vapor;
@@ -36,11 +38,15 @@ mod detect_uikit_tests;
 #[cfg(test)]
 mod detect_vapor_tests;
 #[cfg(test)]
+mod enclosing_type_tests;
+#[cfg(test)]
 mod extract_vapor_tests;
 #[cfg(test)]
 mod named_handler_tests;
 #[cfg(test)]
 mod one_owners_method_tests;
+#[cfg(test)]
+mod owner_of_tests;
 #[cfg(test)]
 mod resolve_swiftui_tests;
 #[cfg(test)]

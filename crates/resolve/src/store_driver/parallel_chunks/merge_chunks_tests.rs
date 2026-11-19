@@ -35,12 +35,12 @@ fn edge(source: &str) -> Edge {
 }
 
 #[test]
-fn empty_input_returns_default() {
+fn zut_empty_input_returns_default() {
     assert_eq!(merge_chunks(vec![]), ChunkOut::default());
 }
 
 #[test]
-fn every_arrival_order_concatenates_each_field_by_index_and_sums_stats() {
+fn zut_every_arrival_order_concatenates_each_field_by_index_and_sums_stats() {
     let chunks = [
         ChunkOut {
             resolved: vec![resolved("r0")],

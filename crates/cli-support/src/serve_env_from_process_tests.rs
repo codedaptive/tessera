@@ -39,6 +39,7 @@ fn reads_each_variable_and_keeps_the_parent_pid() {
         ("CODEGRAPH_MCP_TOOLS", "node"),
         ("CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS", "100"),
         ("CODEGRAPH_STATE_DIR", "/s"),
+        ("XDG_STATE_HOME", "/xdg"),
         ("HOME", "/h"),
         ("CODEGRAPH_HOST_PPID", "9"),
         ("CODEGRAPH_PPID_POLL_MS", "0"),
@@ -54,6 +55,7 @@ fn reads_each_variable_and_keeps_the_parent_pid() {
     assert_eq!(got.tools.as_deref(), Some("node"));
     assert_eq!(got.project_idle.as_deref(), Some("100"));
     assert_eq!(got.state_dir.as_deref(), Some("/s"));
+    assert_eq!(got.xdg_state_home.as_deref(), Some("/xdg"));
     assert_eq!(got.home, Some("/h".into()));
     assert_eq!(got.host_ppid.as_deref(), Some("9"));
     assert_eq!(got.ppid_poll.as_deref(), Some("0"));
@@ -65,4 +67,10 @@ fn reads_each_variable_and_keeps_the_parent_pid() {
     assert_eq!(got.daemon_retry.as_deref(), Some("4"));
     assert_eq!(got.daemon_retry_max.as_deref(), Some("5"));
     assert_eq!(got.parent_pid, 77);
+}
+
+#[test]
+fn zut_xdg_state_home_preserves_absent_and_empty_values() {
+    assert_eq!(ServeEnv::from_process(&env(&[]), 5).xdg_state_home, None);
+    assert_eq!(ServeEnv::from_process(&env(&[("XDG_STATE_HOME", "")]), 5).xdg_state_home.as_deref(), Some(""));
 }

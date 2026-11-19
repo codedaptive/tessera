@@ -4,7 +4,7 @@
 use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;
 use super::sfc::{extract_astro, extract_razor, extract_svelte, extract_vue};
-use ::extract_base::tree_sitter::extract_tree_sitter_with;
+use ::extract_base::tree_sitter::extract_tree_sitter_timed;
 use ::extract_base::{ExtractCancel, KernelError, FILE_LEVEL_LANGUAGES};
 use ::extract_erlang::erlang::ErlangExtractor;
 use ::shared::{ExtractionResult, Language};
@@ -43,16 +43,16 @@ pub(crate) fn extract_markup_file_with(
         Language::Razor => Ok(extract_razor(file_path, content)),
         Language::Liquid => Ok(extract_liquid(file_path, content)),
         Language::Xml => Ok(extract_mybatis(file_path, content)),
-        Language::Cobol => extract_tree_sitter_with(file_path, content, &super::cobol::CobolExtractor, cancel),
-        Language::Erlang => extract_tree_sitter_with(file_path, content, &ErlangExtractor::default(), cancel),
-        Language::Nix => extract_tree_sitter_with(file_path, content, &::extract_nix::nix::NixExtractor::default(), cancel),
+        Language::Cobol => extract_tree_sitter_timed(file_path, content, &super::cobol::CobolExtractor, cancel),
+        Language::Erlang => extract_tree_sitter_timed(file_path, content, &ErlangExtractor::default(), cancel),
+        Language::Nix => extract_tree_sitter_timed(file_path, content, &::extract_nix::nix::NixExtractor::default(), cancel),
         Language::Pascal if ::extract_pascal::dfm::is_form_path(file_path) => Ok(::extract_pascal::dfm::extract_dfm(file_path, content)),
-        Language::Pascal => extract_tree_sitter_with(file_path, content, &::extract_pascal::pascal::PascalExtractor, cancel),
-        Language::Solidity => extract_tree_sitter_with(file_path, content, &::extract_solidity::solidity::SolidityExtractor::default(), cancel),
-        Language::Terraform => extract_tree_sitter_with(file_path, content, &::extract_terraform::terraform::TerraformExtractor::default(), cancel),
-        Language::Vbnet => extract_tree_sitter_with(file_path, content, &super::vbnet::VbnetExtractor, cancel),
-        Language::Objc => extract_tree_sitter_with(file_path, content, &::extract_objc::objc::ObjcExtractor::default(), cancel),
-        Language::Cfquery => extract_tree_sitter_with(file_path, content, &::extract_cfml::cfquery::CfqueryExtractor::default(), cancel),
+        Language::Pascal => extract_tree_sitter_timed(file_path, content, &::extract_pascal::pascal::PascalExtractor, cancel),
+        Language::Solidity => extract_tree_sitter_timed(file_path, content, &::extract_solidity::solidity::SolidityExtractor::default(), cancel),
+        Language::Terraform => extract_tree_sitter_timed(file_path, content, &::extract_terraform::terraform::TerraformExtractor::default(), cancel),
+        Language::Vbnet => extract_tree_sitter_timed(file_path, content, &super::vbnet::VbnetExtractor, cancel),
+        Language::Objc => extract_tree_sitter_timed(file_path, content, &::extract_objc::objc::ObjcExtractor::default(), cancel),
+        Language::Cfquery => extract_tree_sitter_timed(file_path, content, &::extract_cfml::cfquery::CfqueryExtractor::default(), cancel),
         Language::Cfml | Language::Cfscript => Ok(::extract_cfml::cfml::extract_cfml(file_path, content, language)),
         _ if FILE_LEVEL_LANGUAGES.contains(&language) => Ok(ExtractionResult::default()),
         _ => Err(KernelError::NotMarkup(language)),

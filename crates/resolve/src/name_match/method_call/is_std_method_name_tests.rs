@@ -5,14 +5,14 @@ use crate::name_match::is_std_method_name as public_is_std_method_name;
 use ::shared::Language;
 
 #[test]
-fn is_std_method_name_public_path_dispatches_by_language() {
+fn zut_is_std_method_name_public_path_dispatches_by_language() {
     assert!(public_is_std_method_name(Language::Rust, "unwrap"));
     assert!(public_is_std_method_name(Language::Swift, "sorted"));
     assert!(!public_is_std_method_name(Language::Kotlin, "sorted"));
 }
 
 #[test]
-fn swifts_list_and_none_yet_for_the_others() {
+fn zut_swifts_list_and_none_yet_for_the_others() {
     assert!(is_std_method_name(Language::Swift, "sorted"));
     assert!(is_std_method_name(Language::Swift, "map"));
     assert!(!is_std_method_name(Language::Swift, "imageCachedType"));
@@ -20,7 +20,7 @@ fn swifts_list_and_none_yet_for_the_others() {
 }
 
 #[test]
-fn u3_rust_names_the_shared_broad_list_and_leaves_out_the_owner_specific_ones() {
+fn zut_u3_rust_names_the_shared_broad_list_and_leaves_out_the_owner_specific_ones() {
     // fork name-matcher.ts:6875-6889 RUST_STD_METHODS: the Option/Result/iterator/collection names a project type
     // rarely carries itself. `get` and `set` are left out (serde's `Attr::set`, clap's own `get`).
     assert!(is_std_method_name(Language::Rust, "unwrap"));
@@ -32,7 +32,7 @@ fn u3_rust_names_the_shared_broad_list_and_leaves_out_the_owner_specific_ones() 
 }
 
 #[test]
-fn python_answers_from_its_list_and_the_js_family_has_none() {
+fn zut_python_answers_from_its_list_and_the_js_family_has_none() {
     // name-matcher.ts:6732-6739 PYTHON_STD_METHODS; :6818-6833 gives JavaScript and TypeScript no list.
     assert!(is_std_method_name(Language::Python, "setdefault"));
     assert!(is_std_method_name(Language::Python, "append"));

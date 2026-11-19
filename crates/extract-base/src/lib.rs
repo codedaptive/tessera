@@ -11,7 +11,6 @@ mod extract_cancel;
 mod extract_cancel_is_set;
 mod extract_cancel_new;
 mod extract_cancel_set;
-mod extract_cancel_with_deadline;
 mod extraction_version;
 mod file_level_languages;
 mod generated;
@@ -44,8 +43,6 @@ mod extract_cancel_is_set_tests;
 mod extract_cancel_new_tests;
 #[cfg(test)]
 mod extract_cancel_set_tests;
-#[cfg(test)]
-mod extract_cancel_with_deadline_tests;
 #[cfg(test)]
 mod extraction_version_tests;
 #[cfg(test)]

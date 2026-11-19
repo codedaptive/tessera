@@ -9,6 +9,7 @@ mod effective_resolve_workers;
 mod meminfo_available;
 mod memory_budget;
 mod memory_budget_bytes;
+mod memory_budget_from_sources;
 mod pool_machine;
 mod read_pool_machine;
 pub use effective_resolve_workers::effective_resolve_workers;
@@ -26,3 +27,7 @@ mod cgroup_memory_available_tests;
 mod darwin_memory_available_tests;
 #[cfg(test)]
 mod meminfo_available_tests;
+#[cfg(test)]
+mod memory_budget_from_sources_tests;
+#[cfg(test)]
+mod read_pool_machine_tests;

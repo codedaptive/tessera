@@ -28,7 +28,7 @@ fn pick(targets: Vec<Node>, receiver: &str, std_name: bool, caller_text: &str) -
 }
 
 #[test]
-fn the_owner_sharing_most_of_the_receivers_words() {
+fn zut_the_owner_sharing_most_of_the_receivers_words() {
     let targets = vec![
         method("rule", "PermissionRuleEngine::run", "a.swift"),
         method("job", "JobRunner::run", "b.swift"),
@@ -41,7 +41,7 @@ fn the_owner_sharing_most_of_the_receivers_words() {
 }
 
 #[test]
-fn a_whole_name_beats_a_shared_last_word() {
+fn zut_a_whole_name_beats_a_shared_last_word() {
     let targets = vec![
         method("redis", "RedisCacheClient::run", "a.swift"),
         method("client", "Client::run", "b.swift"),
@@ -53,7 +53,7 @@ fn a_whole_name_beats_a_shared_last_word() {
 }
 
 #[test]
-fn a_std_name_needs_the_owner_named_and_a_double_needs_naming() {
+fn zut_a_std_name_needs_the_owner_named_and_a_double_needs_naming() {
     let targets = vec![
         method("heap", "TopKHeap::run", "a.swift"),
         method("bag", "Bag::run", "b.swift"),
@@ -71,7 +71,7 @@ fn a_std_name_needs_the_owner_named_and_a_double_needs_naming() {
 }
 
 #[test]
-fn never_the_caller_itself() {
+fn zut_never_the_caller_itself() {
     let targets = vec![
         method("caller", "JobRunner::run", "a.swift"),
         method("y", "Other::run", "b.swift"),
@@ -98,7 +98,7 @@ fn chain_pick(targets: Vec<Node>, receiver: &str) -> Option<String> {
 }
 
 #[test]
-fn a_python_chain_scores_its_last_segment_through_the_head_noun() {
+fn zut_a_python_chain_scores_its_last_segment_through_the_head_noun() {
     // name-matcher.ts:25462,25485-25486: `self.session` names a SessionStore, not a CacheStore.
     let targets = vec![
         py_method("cache", "CacheStore::flush_all"),
@@ -108,7 +108,7 @@ fn a_python_chain_scores_its_last_segment_through_the_head_noun() {
 }
 
 #[test]
-fn a_python_chain_head_matches_with_a_trailing_s_dropped_or_the_whole_link() {
+fn zut_a_python_chain_head_matches_with_a_trailing_s_dropped_or_the_whole_link() {
     let lists = vec![py_method("list", "ShoppingList::flush_all")];
     assert_eq!(chain_pick(lists, "db.shopping_lists").as_deref(), Some("list"));
     let whole = vec![py_method("nl", "NodeList::flush_all")];
@@ -116,7 +116,7 @@ fn a_python_chain_head_matches_with_a_trailing_s_dropped_or_the_whole_link() {
 }
 
 #[test]
-fn a_python_chain_owner_sharing_only_another_word_is_no_guess() {
+fn zut_a_python_chain_owner_sharing_only_another_word_is_no_guess() {
     // name-matcher.ts:25481-25486: mealie's `database.group_shopping_lists` is no GroupRepositoryAIProvider.
     let targets = vec![py_method("g", "GroupRepositoryAIProvider::flush_all")];
     assert_eq!(chain_pick(targets, "database.group_shopping_lists"), None);

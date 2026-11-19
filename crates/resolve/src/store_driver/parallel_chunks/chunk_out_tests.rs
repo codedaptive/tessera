@@ -2,7 +2,7 @@ use super::chunk_out::ChunkOut;
 use ::resolve_base::types::ResolutionStats;
 
 #[test]
-fn default_has_empty_vectors_and_default_stats() {
+fn zut_default_has_empty_vectors_and_default_stats() {
     assert_eq!(
         ChunkOut::default(),
         ChunkOut {

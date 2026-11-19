@@ -1,7 +1,7 @@
 //! `jsx_tags`: the fork's `JSX_TAG_RE` scan, `/<([A-Z][A-Za-z0-9_]*)(?=[\s/><])/g` (4fdda779
 //! callback-synthesizer.ts:67-71).
 
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 
 /// Each `<Name` the fork's pattern matches in `src`, in order: the byte offset of its `<` and the name. A name ends
 /// at whitespace, `/`, `>` or `<`, and that char is not consumed (the `regex` crate has no lookahead, so this scans

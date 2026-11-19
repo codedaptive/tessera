@@ -4,7 +4,7 @@
 use super::spring_node::spring_node;
 use crate::frameworks::utf16_width::utf16_width;
 use crate::frameworks::FrameworkExtractionResult;
-use crate::synthesis::js_code_binds_name::is_js_space;
+use crate::frameworks::object_literal::is_js_space;
 use ::shared::{Language, Node, NodeKind};
 
 /// A leaf: its dotted key, 1-based line and value text (measured for the node's width, never stored).
