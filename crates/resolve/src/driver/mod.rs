@@ -18,6 +18,7 @@ mod has_any_possible_match;
 mod higher_confidence;
 mod initialize;
 mod is_chain_call;
+mod is_js_built_in_or_external;
 mod is_prerequisite;
 mod is_unresolved_js_member_call;
 mod match_name;
@@ -66,6 +67,8 @@ mod higher_confidence_tests;
 #[cfg(test)]
 mod initialize_tests;
 #[cfg(test)]
+mod is_js_built_in_or_external_tests;
+#[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
 mod match_name_tests;
@@ -89,6 +92,8 @@ mod resolve_one_define_gate_tests;
 mod resolve_one_erlang_tests;
 #[cfg(test)]
 mod resolve_one_imports_target_tests;
+#[cfg(test)]
+mod resolve_one_js_built_in_tests;
 #[cfg(test)]
 mod resolve_one_go_gate_tests;
 #[cfg(test)]
