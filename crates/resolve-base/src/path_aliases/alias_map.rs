@@ -14,4 +14,7 @@ pub struct AliasMap {
     /// Patterns by specificity: longer prefix first, then literal before wildcard. Empty for a config that sets
     /// only `baseUrl`.
     pub patterns: Vec<AliasPattern>,
+    /// The project root the map was loaded under, against which a target that climbs out with `../` and comes back
+    /// is re-rooted. `None` when the context knows no root: an escaping target is then dropped.
+    pub project_root: Option<std::path::PathBuf>,
 }
