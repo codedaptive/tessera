@@ -1,5 +1,6 @@
 //! `StoreContext::forget_supertypes`: a remembered supertype answer outlives a store write until it is forgotten,
-//! and only the named nodes' answers go.
+//! and only the named nodes' answers go. These RITs join resolve's StoreContext with the real store, including
+//! its generation contract (pinned fork resolution/index.ts:436-443, :1106-1145).
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::StoreContext;
@@ -84,3 +85,5 @@ fn rit_a_supertype_answer_is_read_again_once_forgotten() {
         "C was not forgotten"
     );
 }
+
+mod generation;
