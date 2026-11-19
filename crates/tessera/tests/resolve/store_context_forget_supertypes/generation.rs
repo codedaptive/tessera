@@ -1,4 +1,5 @@
-//! StoreContext generation outcomes; shared fixtures and selective-invalidation coverage stay in the parent.
+//! StoreContext generation and name-memo invalidation outcomes across resolve and the real store.
+//! Shared fixtures and selective-invalidation coverage stay in the parent.
 
 use super::{class, extends, ids, supertype_reference};
 use ::resolve_base::context::ResolutionContext;
@@ -84,6 +85,47 @@ fn rit_store_context_forget_exposes_new_supertype_edge() {
         let mut targets = ids(ctx.get_supertype_nodes("A"));
         targets.sort();
         assert_eq!(targets, ["B", "C"], "the new edge joins the existing edge");
+        assert_eq!(ctx.supertype_generation(), after);
+    }
+}
+
+#[test]
+fn rit_store_context_forget_exposes_new_supertype_name() {
+    let t = TempStore::new("supertype-generation-new-name");
+    let nodes = [class("A")];
+    let refs = [supertype_reference("A", "Missing")];
+    t.store
+        .write_batch(&StoreBatch {
+            nodes: &nodes,
+            references: &refs,
+            ..StoreBatch::default()
+        })
+        .expect("write the initial extends reference");
+    let ctx = StoreContext::new(&t.store, t.root());
+    let before = ctx.supertype_generation();
+    assert_eq!(ctx.get_unresolved_supertype_names("A"), ["Missing"]);
+
+    let mut next = supertype_reference("A", "Next");
+    next.reference_kind = ::shared::EdgeKind::Implements.into();
+    let new_refs = [next];
+    t.store
+        .write_batch(&StoreBatch {
+            references: &new_refs,
+            ..StoreBatch::default()
+        })
+        .expect("persist the next batch's implements reference");
+    assert_eq!(
+        ctx.get_unresolved_supertype_names("A"),
+        ["Missing"],
+        "a store write alone leaves the warmed names memo unchanged"
+    );
+    assert_eq!(ctx.supertype_generation(), before);
+
+    ctx.forget_supertypes(["A"]);
+    let after = ctx.supertype_generation();
+    assert_ne!(after, before);
+    for _ in 0..2 {
+        assert_eq!(ctx.get_unresolved_supertype_names("A"), ["Missing", "Next"]);
         assert_eq!(ctx.supertype_generation(), after);
     }
 }
