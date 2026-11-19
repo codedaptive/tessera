@@ -15,7 +15,7 @@ const DETACHED: &str = "struct S {
 // a chain starting on the line after a nested component's `}` is dotted at each detached name, and the event
 // attribute's handler comes from the next statement's parentheses.
 #[test]
-fn a_detached_chain_is_dotted_with_its_handlers_from_the_next_statement() {
+fn zut_a_detached_chain_is_dotted_with_its_handlers_from_the_next_statement() {
     assert_eq!(
         calls(DETACHED),
         [

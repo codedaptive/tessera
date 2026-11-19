@@ -8,25 +8,25 @@ fn names(source: &str, kind: &str) -> Vec<String> {
 
 // decorators written on the declaration itself, in order.
 #[test]
-fn direct_decorators_are_collected_in_order() {
+fn zut_direct_decorators_are_collected_in_order() {
     assert_eq!(names("@Entry\n@Component\nstruct Screen {}\n", "struct_declaration"), ["Entry", "Component"]);
 }
 
 // a call decorator is named by its callee.
 #[test]
-fn a_call_decorator_is_named_by_its_callee() {
+fn zut_a_call_decorator_is_named_by_its_callee() {
     assert_eq!(names("struct S { @Prop @Watch('x') v: string = '' }\n", "public_field_definition"), ["Prop", "Watch"]);
 }
 
 // `@Component` before `export struct X` sits on the export statement, so it is a preceding sibling.
 #[test]
-fn a_preceding_sibling_decorator_is_collected() {
+fn zut_a_preceding_sibling_decorator_is_collected() {
     assert_eq!(names("@Component export struct Exported {}\n", "struct_declaration"), ["Component"]);
 }
 
 // an earlier declaration's decorators never leak into an undecorated one after it.
 #[test]
-fn an_earlier_declarations_decorators_never_leak_in() {
+fn zut_an_earlier_declarations_decorators_never_leak_in() {
     let source = "struct S {\n  @Builder renderItem() {}\n  plain() {}\n}\n";
     let per_method = with_first(source, "struct_body", |body| {
         body.named_children(&mut body.walk())

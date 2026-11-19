@@ -4,7 +4,7 @@ use ::shared::Language;
 
 // a struct has class_declaration's `name:` (a type identifier) and `body:` fields (arkts.ts:16-19).
 #[test]
-fn the_grammar_parses_a_component_struct() {
+fn zut_the_grammar_parses_a_component_struct() {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&ArktsExtractor::default().grammar()).unwrap();
     let tree = parser.parse("struct S {}", None).unwrap();
@@ -12,22 +12,22 @@ fn the_grammar_parses_a_component_struct() {
 }
 
 #[test]
-fn the_grammar_is_abi_14() {
+fn zut_the_grammar_is_abi_14() {
     assert_eq!(ArktsExtractor::default().grammar().abi_version(), 14);
 }
 
 #[test]
-fn the_language_is_arkts() {
+fn zut_the_language_is_arkts() {
     assert_eq!(ArktsExtractor::default().language(), Language::Arkts);
 }
 
 #[test]
-fn structs_are_the_struct_declarations() {
+fn zut_structs_are_the_struct_declarations() {
     assert_eq!(ArktsExtractor::default().struct_types(), ["struct_declaration"]);
 }
 
 #[test]
-fn components_and_detached_chains_are_calls() {
+fn zut_components_and_detached_chains_are_calls() {
     assert_eq!(
         ArktsExtractor::default().call_types(),
         ["call_expression", "arkui_component_expression", "leading_dot_expression"]
@@ -36,7 +36,7 @@ fn components_and_detached_chains_are_calls() {
 
 // every other mapping is TypeScript's (arkts.ts:98, `...typescriptExtractor`).
 #[test]
-fn the_other_mappings_are_typescripts() {
+fn zut_the_other_mappings_are_typescripts() {
     let arkts = ArktsExtractor::default();
     assert_eq!(
         arkts.function_types(),

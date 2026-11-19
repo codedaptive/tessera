@@ -20,7 +20,7 @@ fn owned(names: &[&str]) -> Option<Vec<String>> {
 
 // structs, fields, methods and functions carry their decorator names; an undecorated method carries none.
 #[test]
-fn decorated_declarations_carry_their_decorator_names() {
+fn zut_decorated_declarations_carry_their_decorator_names() {
     let result = run(DECORATED);
     for (name, expected) in [
         ("Screen", owned(&["Entry", "Component"])),
@@ -38,7 +38,7 @@ fn decorated_declarations_carry_their_decorator_names() {
 
 // TypeScript's metadata hooks: signature, export, async, static and visibility.
 #[test]
-fn typescripts_metadata_comes_through() {
+fn zut_typescripts_metadata_comes_through() {
     let source = "export async function load(x: number): Promise<void> {}\nclass Svc {\n  private n: number = 1\n  static make() {}\n}\n";
     let result = run(source);
     let node = |name: &str| result.nodes.iter().find(|n| n.name == name).unwrap();
@@ -53,7 +53,7 @@ fn typescripts_metadata_comes_through() {
 
 // TypeScript's `decorates` references still come through, and a struct gets none.
 #[test]
-fn typescripts_decorates_references_are_kept() {
+fn zut_typescripts_decorates_references_are_kept() {
     let decorates: Vec<_> = refs(&run(DECORATED), EdgeKind::Decorates)
         .into_iter()
         .map(|(name, line, column, from)| format!("{name}@{line}:{column}<{from}"))
