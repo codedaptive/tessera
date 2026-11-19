@@ -11,6 +11,18 @@ fn zut_every_node_carries_the_given_time() {
     }
 }
 
+#[test]
+fn zut_value_and_configuration_properties_nodes_carry_the_given_time() {
+    let src = "@ConfigurationProperties(\"app\")\n@RequestMapping(\"/base\")\npublic class UserController {\n  @Value(\"${db.url}\") String url;\n  @GetMapping(\"/x\")\n  public String handle() { return \"ok\"; }\n}";
+    let result = extract_spring("UserController.java", src, 1_234_567);
+    let ids: Vec<&str> = result.nodes.iter().map(|n| n.id.as_str()).collect();
+    assert!(ids.contains(&"spring-value:UserController.java:4:db.url"), "{ids:?}");
+    assert!(ids.contains(&"spring-cp:UserController.java:1:app"), "{ids:?}");
+    for node in &result.nodes {
+        assert_eq!(node.updated_at, 1_234_567, "{}", node.id);
+    }
+}
+
 // Fork frameworks.test.ts:1080-1094.
 #[test]
 fn zut_unresolved_class_or_method_paths_emit_no_route() {
