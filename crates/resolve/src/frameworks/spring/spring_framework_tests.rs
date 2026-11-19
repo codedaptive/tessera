@@ -45,7 +45,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn zit_extract_stamps_every_node_with_one_clock_read() {
+    fn zit_extract_stamps_every_node_with_the_same_clock_time() {
         use std::time::{SystemTime, UNIX_EPOCH};
         let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
         let result = SpringFramework.extract("src/main/resources/application.yml", "app:\n  cache:\n    enabled: true\n    size: 10\n");
@@ -57,8 +57,6 @@ mod integration {
             assert_eq!(node.updated_at, timestamp);
         }
     }
-
-    // `SpringFramework::extract` reads the clock to stamp its nodes.
 
     // Fork java.ts:214-225; frameworks-integration.test.ts:638-692.
     #[test]

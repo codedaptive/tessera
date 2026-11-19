@@ -10,7 +10,7 @@ mod integration {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
-    fn zit_extract_stamps_every_node_with_one_clock_read() {
+    fn zit_extract_stamps_every_node_with_the_same_clock_time() {
         let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
         let result = ExpressFramework.extract("app.js", "app.get('/a', h); router.post('/b', h);");
         let after = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();

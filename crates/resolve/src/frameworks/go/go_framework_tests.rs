@@ -10,7 +10,7 @@ mod integration {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
-    fn zit_extract_stamps_every_node_with_one_clock_read() {
+    fn zit_extract_stamps_every_node_with_the_same_clock_time() {
         let source = "r.Get(\"/a\", a)\nr.Post(\"/b\", b)";
         let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
         let result = GoFramework.extract("main.go", source);

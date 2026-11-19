@@ -6,7 +6,7 @@ mod integration {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
-    fn zit_extract_stamps_every_node_with_one_clock_read() {
+    fn zit_extract_stamps_its_node_with_the_clock_time() {
         let before = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
         let result = AstroFramework.extract("src/pages/about.astro", "");
         let after = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis()).unwrap();
