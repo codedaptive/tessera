@@ -73,7 +73,7 @@ fn zut_decorated_function_wins_over_undecorated_namesake() {
 }
 
 #[test]
-fn zut_same_file_does_not_resolve_two_decorated_functions() {
+fn zut_a_call_site_file_helper_does_not_break_a_two_way_tie() {
     let r = reference(".twinStyle", Language::Arkts);
     let ctx = context_of(vec![
         helper("other", "twinStyle", "other.ets", Some("Styles")),
