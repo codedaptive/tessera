@@ -20,6 +20,7 @@ pub use dependency_kind::DependencyKind;
 pub use manifest_dependency::ManifestDependency;
 pub use parse_package_name::parse_package_name;
 pub use parse_target_paths::parse_target_paths;
+pub(crate) use parse_workspace_members::parse_workspace_members;
 pub use read_cargo_crate_map::read_cargo_crate_map;
 pub use rust_manifest_dependencies::rust_manifest_dependencies;
 pub use rust_target_paths::RustTargetPaths;

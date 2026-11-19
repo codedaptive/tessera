@@ -3,6 +3,7 @@
 //! resolver owns.
 
 mod aliases;
+mod cpp_compile_db_files;
 mod cpp_include_dirs;
 mod is_declared_package;
 mod manifest_scope;
@@ -14,7 +15,9 @@ mod read_manifest_scope;
 mod relative_to_root;
 mod shlex_split;
 mod workspace;
+pub(crate) use cpp_compile_db_files::CPP_COMPILE_DB_FILES;
 pub use project_config::ProjectConfig;
+pub(crate) use read_compile_db_include_dirs::read_compile_db_include_dirs;
 #[cfg(test)]
 mod cpp_include_dirs_tests;
 #[cfg(test)]

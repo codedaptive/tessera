@@ -70,6 +70,12 @@ fn zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate() {
             "../shared/base.json".to_string(),
             module_config_digest(SHARED),
         ),
+        ("Cargo.toml".to_string(), "absent".to_string()),
+        ("build/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-debug/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-release/compile_commands.json".to_string(), "absent".to_string()),
+        ("compile_commands.json".to_string(), "absent".to_string()),
+        ("out/compile_commands.json".to_string(), "absent".to_string()),
         ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         ("tsconfig.base.json".to_string(), module_config_digest(BASE)),
@@ -89,6 +95,12 @@ fn zut_snapshot_retains_previous_keys_and_reads_their_current_values() {
     let previous = r#"{"packages/x/tsconfig.json":"old","packages/gone/tsconfig.json":"old"}"#;
     let snapshot = module_config_snapshot(&ctx, Some(previous));
     let expected = BTreeMap::from([
+        ("Cargo.toml".to_string(), "absent".to_string()),
+        ("build/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-debug/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-release/compile_commands.json".to_string(), "absent".to_string()),
+        ("compile_commands.json".to_string(), "absent".to_string()),
+        ("out/compile_commands.json".to_string(), "absent".to_string()),
         ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         (
@@ -148,10 +160,16 @@ fn zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent() {
 }
 
 #[test]
-fn zut_snapshot_without_configs_contains_four_absent_root_names() {
+fn zut_snapshot_without_configs_contains_ten_absent_root_names() {
     let ctx = DiskFake::new("/w/project", &[], &[]);
     let snapshot = module_config_snapshot(&ctx, None);
     let expected = BTreeMap::from([
+        ("Cargo.toml".to_string(), "absent".to_string()),
+        ("build/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-debug/compile_commands.json".to_string(), "absent".to_string()),
+        ("cmake-build-release/compile_commands.json".to_string(), "absent".to_string()),
+        ("compile_commands.json".to_string(), "absent".to_string()),
+        ("out/compile_commands.json".to_string(), "absent".to_string()),
         ("go.mod".to_string(), "absent".to_string()),
         ("jsconfig.json".to_string(), "absent".to_string()),
         ("tsconfig.base.json".to_string(), "absent".to_string()),
@@ -159,7 +177,77 @@ fn zut_snapshot_without_configs_contains_four_absent_root_names() {
     ]);
     assert_eq!(
         snapshot,
-        r#"{"go.mod":"absent","jsconfig.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#
+        r#"{"Cargo.toml":"absent","build/compile_commands.json":"absent","cmake-build-debug/compile_commands.json":"absent","cmake-build-release/compile_commands.json":"absent","compile_commands.json":"absent","go.mod":"absent","jsconfig.json":"absent","out/compile_commands.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#
     );
     assert_eq!(parse_module_config_snapshot(Some(&snapshot)), expected);
+}
+
+pub(super) const CARGO_ROOT: &str = "[workspace]\nmembers = [\"crates/*\"]\n\n[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\ncore = { path = \"crates/core\" }\n";
+pub(super) const CARGO_CORE: &str = "[package]\nname = \"core\"\nversion = \"0.1.0\"\n\n[dependencies]\nserde = \"1\"\n";
+
+pub(super) fn cargo_fixture(root: &str, core: &str) -> MemoryContext {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", root);
+    ctx.add_disk_file("crates/core/Cargo.toml", core);
+    ctx.add_file("src/main.rs", "fn main() {}\n");
+    ctx.add_file("crates/core/src/lib.rs", "pub fn core() {}\n");
+    ctx
+}
+
+pub(super) fn cargo_fixture_stamp() -> BTreeMap<&'static str, &'static str> {
+    // Fork 4fdda779: cargoManifestFields and readCargoWorkspaceCrateMap called from Node,
+    // then the compact fields were SHA-256 hashed and truncated to 16 hexadecimal digits.
+    BTreeMap::from([
+        ("Cargo.toml", "031c8c83a2fd16dd"),
+        ("build/compile_commands.json", "absent"),
+        ("cmake-build-debug/compile_commands.json", "absent"),
+        ("cmake-build-release/compile_commands.json", "absent"),
+        ("compile_commands.json", "absent"),
+        ("crates/core/Cargo.toml", "69c51ad71b2993a6"),
+        ("go.mod", "absent"),
+        ("jsconfig.json", "absent"),
+        ("out/compile_commands.json", "absent"),
+        ("tsconfig.base.json", "absent"),
+        ("tsconfig.json", "absent"),
+    ])
+}
+
+#[test]
+fn zut_cargo_snapshot_matches_fork_stamp() {
+    let ctx = cargo_fixture(CARGO_ROOT, CARGO_CORE);
+    assert_eq!(module_config_snapshot(&ctx, None), serde_json::to_string(&cargo_fixture_stamp()).unwrap());
+}
+
+#[test]
+fn zut_cargo_snapshot_nested_dependency_changes_nested_digest() {
+    let before = module_config_snapshot(&cargo_fixture(CARGO_ROOT, CARGO_CORE), None);
+    let edited = format!("{CARGO_CORE}other = \"1\"\n");
+    let after = module_config_snapshot(&cargo_fixture(CARGO_ROOT, &edited), Some(&before));
+    assert_eq!(changed_module_configs(Some(&before), &after), ["crates/core/Cargo.toml"]);
+}
+
+#[test]
+fn zut_cargo_snapshot_workspace_member_changes_root_digest() {
+    let before = module_config_snapshot(&cargo_fixture(CARGO_ROOT, CARGO_CORE), None);
+    let edited = CARGO_ROOT.replace("crates/*", "crates/core");
+    let after = module_config_snapshot(&cargo_fixture(&edited, CARGO_CORE), Some(&before));
+    assert_eq!(changed_module_configs(Some(&before), &after), ["Cargo.toml"]);
+}
+
+#[test]
+fn zut_cargo_snapshot_ignores_version_edition_and_profile() {
+    let before = module_config_snapshot(&cargo_fixture(CARGO_ROOT, CARGO_CORE), None);
+    assert_eq!(before, serde_json::to_string(&cargo_fixture_stamp()).unwrap());
+    let root = CARGO_ROOT.replace("version = \"0.1.0\"", "version = \"0.2.0\"\nedition = \"2024\"") + "\n[profile.release]\nopt-level = 3\n";
+    let core = CARGO_CORE.replace("version = \"0.1.0\"", "version = \"0.2.0\"\nedition = \"2024\"");
+    assert_eq!(module_config_snapshot(&cargo_fixture(&root, &core), None), before);
+}
+
+#[test]
+fn zut_cargo_snapshot_omits_member_without_package_name() {
+    let ctx = cargo_fixture(CARGO_ROOT, "[workspace]\nmembers = []\n");
+    let snapshot = module_config_snapshot(&ctx, None);
+    let entries = parse_module_config_snapshot(Some(&snapshot));
+    assert!(!entries.contains_key("crates/core/Cargo.toml"));
+    assert_eq!(entries.len(), 10);
 }
