@@ -23,7 +23,7 @@ fn zut_value_switch_enabled_capture_has_target_and_scope() {
 }
 
 #[test]
-fn only_distinctive_file_values_become_targets_and_callables_become_readers() {
+fn zut_only_distinctive_file_values_become_targets_and_callables_become_readers() {
     with_context("fn reader() {}", &Config::default(), |ctx, root| {
         ctx.create_node(NodeKind::Variable, "TOKEN", root, NodeExtra::default());
         ctx.create_node(NodeKind::Variable, "low", root, NodeExtra::default());
@@ -37,7 +37,7 @@ fn only_distinctive_file_values_become_targets_and_callables_become_readers() {
 // Fork 4fdda779 tree-sitter.ts:1348-1349 retains the exact createNode syntax node;
 // the generic variable path passes its identifier child (4412), not the const_item parent.
 #[test]
-fn an_identifier_reader_keeps_its_own_extent() {
+fn zut_an_identifier_reader_keeps_its_own_extent() {
     with_context("const LIMIT: u32 = OTHER;", &Config::default(), |ctx, root| {
         let name = root.named_child(0).unwrap().child_by_field_name("name").unwrap();
         ctx.create_node(NodeKind::Variable, "LIMIT", name, NodeExtra::default());
