@@ -106,7 +106,9 @@ fn rit_a_multi_language_repository_reads_back_through_the_store() {
     assert_eq!(code("notes/todo.txt").as_deref(), Some("no_extractor"));
     assert!(record("app/Index.ets").errors.is_none());
     assert_eq!(code("src/broken.rs").as_deref(), Some("parse_error"));
-    // ArkTS golden entry__src__ohosTest__ets__testability__pages__Index.ets.json has a file, struct and member methods.
+    // app/Index.ets gives 3 nodes: its file, the `Index` struct and its `build` method. Extract's golden
+    // crates/extract/tests/extract/golden/arkts/entry__src__ohosTest__ets__testability__pages__Index.ets.json
+    // shows the same shapes.
     assert_eq!(
         (
             record("src/broken.rs").node_count,
