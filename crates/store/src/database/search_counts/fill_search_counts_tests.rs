@@ -1,6 +1,33 @@
 use crate::database::test_store::{node, writer};
 use crate::{Store, StoreBatch, StoreError};
 
+/// Every `search_lengths` row as (node_id, file_path, length), sorted.
+fn length_rows(db: &rusqlite::Connection) -> Vec<(String, String, i64)> {
+    let mut query = db.prepare("SELECT node_id, file_path, length FROM search_lengths ORDER BY node_id").unwrap();
+    query.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().collect::<Result<_, _>>().unwrap()
+}
+
+/// Every `search_terms` row as (node_id, term, file_path), sorted.
+fn term_rows(db: &rusqlite::Connection) -> Vec<(String, String, String)> {
+    let mut query = db.prepare("SELECT node_id, term, file_path FROM search_terms ORDER BY node_id, term").unwrap();
+    query.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().collect::<Result<_, _>>().unwrap()
+}
+
+/// The rows `node("a", "alpha", "x.ts", 1)` and `node("b", "beta", "y.ts", 1)` must leave, worked out by hand: each
+/// node's tokens are its id, its name and its qualified name `<file>::<name>` (a: a, alpha, x, ts, alpha), so 5
+/// tokens and 4 distinct terms each.
+fn expected_lengths() -> Vec<(String, String, i64)> {
+    vec![("a".into(), "x.ts".into(), 5), ("b".into(), "y.ts".into(), 5)]
+}
+
+fn expected_terms() -> Vec<(String, String, String)> {
+    [("a", "a", "x.ts"), ("a", "alpha", "x.ts"), ("a", "ts", "x.ts"), ("a", "x", "x.ts")]
+        .into_iter()
+        .chain([("b", "b", "y.ts"), ("b", "beta", "y.ts"), ("b", "ts", "y.ts"), ("b", "y", "y.ts")])
+        .map(|(id, term, file)| (id.into(), term.into(), file.into()))
+        .collect()
+}
+
 #[test]
 fn fill_search_counts_rebuilds_all_nodes_and_clears_pending() {
     let (_dir, store) = writer("fill-search-counts");
@@ -10,11 +37,8 @@ fn fill_search_counts_rebuilds_all_nodes_and_clears_pending() {
     db.execute_batch("DELETE FROM search_terms; DELETE FROM search_lengths; INSERT INTO search_lengths (node_id, file_path, length) VALUES ('ghost', 'g.ts', 7);").unwrap();
     store.set_metadata("search_counts_pending", "1", 0).unwrap();
     store.fill_search_counts().unwrap();
-    let mut query = db.prepare("SELECT node_id, length FROM search_lengths ORDER BY node_id").unwrap();
-    let lengths = query.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
-    assert_eq!(lengths, [("a".into(), 5), ("b".into(), 5)]);
-    let terms: i64 = db.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
-    assert_eq!(terms, 8);
+    assert_eq!(length_rows(&db), expected_lengths());
+    assert_eq!(term_rows(&db), expected_terms());
     assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
 }
 
@@ -72,11 +96,8 @@ fn fill_search_counts_replaces_stale_lengths() {
     raw.execute_batch("DELETE FROM search_terms; UPDATE search_lengths SET length = 99 WHERE node_id = 'a'; INSERT INTO search_lengths (node_id, file_path, length) VALUES ('ghost', 'g.ts', 7);").unwrap();
     store.set_metadata("search_counts_pending", "1", 0).unwrap();
     store.fill_search_counts().unwrap();
-    let mut lengths = raw.prepare("SELECT node_id, length FROM search_lengths ORDER BY node_id").unwrap();
-    let rows = lengths.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
-    // a: a, alpha, x, ts, alpha; b: b, beta, y, ts, beta. The ghost row is gone.
-    assert_eq!(rows, [("a".into(), 5), ("b".into(), 5)]);
-    let terms: i64 = raw.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
-    assert_eq!(terms, 8);
+    // The ghost row and a's stale length are gone.
+    assert_eq!(length_rows(&raw), expected_lengths());
+    assert_eq!(term_rows(&raw), expected_terms());
     assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
 }
