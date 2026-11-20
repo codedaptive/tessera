@@ -28,7 +28,6 @@ mod is_constructor_head;
 mod is_dart_locally_bound;
 mod is_declaration_type;
 mod is_ident_start;
-mod is_js_space;
 mod is_space;
 mod is_type_body;
 mod is_word_char;
@@ -101,8 +100,6 @@ mod is_constructor_head_tests;
 mod is_declaration_type_tests;
 #[cfg(test)]
 mod is_ident_start_tests;
-#[cfg(test)]
-mod is_js_space_tests;
 #[cfg(test)]
 mod is_space_tests;
 #[cfg(test)]
