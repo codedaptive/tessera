@@ -37,6 +37,16 @@ fn json_without_fresh_writes_no_note() {
 }
 
 #[test]
+fn json_without_fresh_writes_dirty_hash_and_no_note() {
+    let mut cp = timed_out();
+    cp.dirty = Dirty::Hash("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_string());
+    assert_eq!(
+        print(&cp, false, true),
+        (Ok(3), "{\"head\":\"abc123\",\"dirtyHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true}\n".into(), String::new())
+    );
+}
+
+#[test]
 fn rit_fresh_text_is_the_golden_line_and_exit_zero() {
     let cp = AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None };
     assert_eq!(
