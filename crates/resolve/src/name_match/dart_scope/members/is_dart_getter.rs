@@ -3,6 +3,7 @@
 use std::sync::PoisonError;
 
 use super::accessor_tails::accessor_tails;
+use crate::js::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
@@ -25,7 +26,7 @@ pub(crate) fn is_dart_getter(n: &Node, ctx: &dyn ResolutionContext, memo: &Exact
     let next = lines.get(n.start_line as usize).map_or("", String::as_str);
     let head = format!("{} {next}", &line[rust_byte_column(line, n.start_column)..]);
     let getter = accessor_tails(&head, "get", &n.name)
-        .any(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$'));
+        .any(|rest| !rest.starts_with(is_js_word_char));
     memo.dart.chain.lock().unwrap_or_else(PoisonError::into_inner).getters.insert(n.id.clone(), getter);
     getter
 }

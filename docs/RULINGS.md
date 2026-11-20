@@ -310,3 +310,18 @@ its own: Tessera's R-18 is still the reference pin below.
   - The Backporter runs `develop` to `candidate` to `main`. It fixes and cleans things in `develop` as they appear, and does not worry about `develop`'s history.
   - A hard boundary, if one is ever needed, adapts the "-ce" pattern used for codeteam-ce (a separate scrubbed repo). Until then, no scrubbing.
   - Where this amendment differs from the answer above, the amendment holds: it replaces item 2's periodic cleanup (the Backporter cleans `develop` as things appear) and item 3's scope (the Backporter also fixes things in `develop`), and it supersedes "cleaning `develop`'s history" under Not chosen (we may squash or delete `develop`'s history).
+
+## R-33. Every answer that replaces reading opens with a tokens-saved estimate, as graft's did (Bob, 2026-11-20, creator #15056)
+- Question: should Tessera show the agent, and through it the user, what each answer saved against reading the files it covers?
+- Answer: Bob: "add a tokens-saved estimate to your tool, as graft had it". It is in the agent's context so users see why they want the tool.
+  1. The line: the first line of every answer that replaces reading, in this form: `[<tool>] tokens saved ≈ N (P%) — this output ≈ X tok vs <baseline> ≈ B tok (estimate)`. Tokens are characters divided by 4.
+  2. The ask: the line ends with graft's ask: at the end of its reply, the agent tells the user the total saved this turn, summed across that tool's calls.
+  3. JSON output carries the same numbers in a `saved` object: what was counted and its character total.
+  4. An off switch in the tool's user configuration, documented in its help, turns the line and the ask off; the JSON field stays.
+  5. Each answer appends one line to `~/.local/state/<tool>/savings.jsonl`: time, folder, verb, output tokens and baseline tokens, so the deck can total it per team and day.
+  6. The help text says the number is an upper bound against reading everything whole.
+  7. The baseline, for Tessera: every search, callers, node and explore answer, against reading whole each file the answer covers (exactly graft's).
+  8. It is a milestone after Done, not part of Done.
+- Reason: the saving is the reason to use the tool; the line puts it where the user sees it.
+- Reference: graft 0.16's outputs at `/Volumes/llm_models/archive/replay-bench/cases/gs002/wt/fleet/golden/graft-0.16/grep/*.txt` (the line and the ask) and `*.json` (`"saved": {"files": 81, "baselineChars": 2161007}`).
+- How it applies: Orc-Tessera cuts the work order once Done is met. `<tool>`'s folders follow R-30 (`~/.config/tessera`, `~/.local/state/tessera`, `$XDG_*` when set).
