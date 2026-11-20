@@ -298,7 +298,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
     `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share;
     `persist_resolve_batch` runs `write_rows` too), `delete_reference_rows` and `park_reference_rows` (the bodies of
-    `delete_references_by_row_id` and `park_references`, which `persist_resolve_batch` runs too),
+    `delete_references_by_row_id` and `park_references`, which `persist_resolve_batch` runs too;
+    `park_reference_rows` updates the references sharing one tail together, one `UPDATE ... WHERE id IN (...)` per
+    tail per `IN_CHUNK` ids, since each Kit update call costs a pre-read, and a repeated row id gets its own update
+    in input order), `reference_ids_in` (`unresolved_refs.id IN (ids)`, the row-id predicate `delete_reference_rows`,
+    `park_reference_rows`, `requeue_parked_references_by_language` and `requeue_retryable_parked_references` build
+    each chunk with),
     `delete_edge_rows`, `insert_nodes` (with the search counts and segment vocabulary of each node), `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
     `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
