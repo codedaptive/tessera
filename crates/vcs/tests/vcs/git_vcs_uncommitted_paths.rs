@@ -14,6 +14,24 @@ fn entry(path: &str, content: PathContent) -> UncommittedPath {
     UncommittedPath { path: path.as_bytes().to_vec(), content }
 }
 
+/// `git <args>` in `cwd` with `input` on stdin, its stdout trimmed; args are OS strings so a name may be any bytes.
+#[cfg(unix)]
+fn git_os(cwd: &std::path::Path, args: &[&std::ffi::OsStr], input: &[u8]) -> String {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("git")
+        .args(args)
+        .current_dir(cwd)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("git runs");
+    child.stdin.take().expect("stdin piped").write_all(input).expect("stdin written");
+    let out = child.wait_with_output().expect("git ends");
+    assert!(out.status.success(), "git {args:?} failed in {}", cwd.display());
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
 #[test]
 fn uncommitted_paths_in_a_repository_whose_folder_name_ends_in_a_space_hashes_the_files() {
     let tmp = TempDir::new("vcs-uncommitted-space-top");
@@ -93,5 +111,57 @@ fn uncommitted_paths_come_back_in_the_fork_order() {
             entry("\u{10000}.ts", id.clone()),
             entry("\u{FF61}.ts", id),
         ])
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn uncommitted_paths_keep_the_bytes_of_a_non_utf8_name_only_in_the_index() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    let tmp = TempDir::new("vcs-uncommitted-non-utf8-index");
+    let repo = init_repo(&tmp.join("repo"));
+    fs::write(repo.join("b.ts"), "export const b = 1;\n").unwrap();
+    // The name goes into the index alone, never onto disk, so no file system has to hold it.
+    let blob = git_os(&repo, &[OsStr::new("hash-object"), OsStr::new("-w"), OsStr::new("--stdin")], b"x\n");
+    let mut cacheinfo = format!("100644,{blob},").into_bytes();
+    cacheinfo.extend_from_slice(b"caf\xe9.ts");
+    let update = [OsStr::new("update-index"), OsStr::new("--add"), OsStr::new("--cacheinfo")];
+    git_os(&repo, &[&update[..], &[OsStr::from_bytes(&cacheinfo)]].concat(), b"");
+    git(&repo, &["add", "b.ts"]);
+    git(&repo, &["commit", "-q", "-m", "a name that is not UTF-8"]);
+    fs::write(repo.join("b.ts"), "export const b = 2;\n").unwrap();
+    let b = PathContent::Id(git_out(&repo, &["hash-object", "b.ts"]));
+    // git status lists the name as deleted, its file never having been on disk; node orders the decodes
+    // "b.ts" < "caf\u{FFFD}.ts". A lossy read would give the bytes "caf\xef\xbf\xbd.ts".
+    assert_eq!(
+        GitVcs::default().uncommitted_paths(&repo),
+        Ok(vec![
+            entry("b.ts", b),
+            UncommittedPath { path: b"caf\xe9.ts".to_vec(), content: PathContent::Missing },
+        ])
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn uncommitted_paths_hash_an_untracked_file_whose_name_is_not_utf8() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    // EILSEQ, "Illegal byte sequence": macOS 92, Linux 84.
+    const EILSEQ: i32 = if cfg!(target_os = "macos") { 92 } else { 84 };
+    let tmp = TempDir::new("vcs-uncommitted-non-utf8-file");
+    let repo = init_repo(&tmp.join("repo"));
+    let name = OsStr::from_bytes(b"caf\xe9.ts");
+    match fs::write(repo.join(name), "x\n") {
+        // This file system cannot hold the name (APFS refuses it); the index-only test above and
+        // path_of_bytes_tests carry the proof here.
+        Err(error) if error.raw_os_error() == Some(EILSEQ) => return,
+        written => written.unwrap(),
+    }
+    let id = PathContent::Id(git_os(&repo, &[OsStr::new("hash-object"), name], b""));
+    assert_eq!(
+        GitVcs::default().uncommitted_paths(&repo),
+        Ok(vec![UncommittedPath { path: b"caf\xe9.ts".to_vec(), content: id }])
     );
 }

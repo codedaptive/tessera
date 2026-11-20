@@ -2,11 +2,12 @@
 
 use super::git_run_with_input::git_run_with_input;
 use super::hash_ids_reply::hash_ids_reply;
+use super::path_of_bytes::path_of_bytes;
 use super::reply_text::reply_text;
 use super::stdin_path_line::stdin_path_line;
 use super::unhashed_content::unhashed_content;
 use super::{GitEnvPolicy, PathContent, VcsError};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// For each of `paths` (raw bytes, relative to `top`), in the order given: Missing or Folder as `unhashed_content`
 /// finds it at `top` joined with the path, else the id `git hash-object --stdin-paths` prints for it, run at `top`
@@ -20,7 +21,7 @@ pub(crate) fn path_contents_at(
     paths: &[&[u8]],
 ) -> Result<Vec<PathContent>, VcsError> {
     let mut answers: Vec<Option<PathContent>> =
-        paths.iter().map(|path| unhashed_content(&top.join(path_of(path)))).collect();
+        paths.iter().map(|path| unhashed_content(&top.join(path_of_bytes(path)))).collect();
     let count = answers.iter().filter(|answer| answer.is_none()).count();
     if count > 0 {
         let input: Vec<u8> = paths
@@ -37,16 +38,4 @@ pub(crate) fn path_contents_at(
         }
     }
     Ok(answers.into_iter().flatten().collect())
-}
-
-/// The path git printed as `bytes`: those very bytes, since a unix file name is any bytes but NUL and `/`.
-#[cfg(unix)]
-fn path_of(bytes: &[u8]) -> PathBuf {
-    PathBuf::from(<std::ffi::OsStr as std::os::unix::ffi::OsStrExt>::from_bytes(bytes))
-}
-
-/// The path git printed as `bytes`, decoded as lossy UTF-8: off unix a path is not raw bytes.
-#[cfg(not(unix))]
-fn path_of(bytes: &[u8]) -> PathBuf {
-    PathBuf::from(String::from_utf8_lossy(bytes).into_owned())
 }

@@ -132,7 +132,7 @@ impl Vcs for GitVcs {
         git_content_ids(self.policy, dir, paths)
     }
 
-    /// `git_uncommitted_paths`; call sites on `Vcs::uncommitted_paths`.
+    /// `git_uncommitted_paths`; no production code asks it yet: tools' `read_dirty` is to move onto it.
     fn uncommitted_paths(&self, dir: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
         git_uncommitted_paths(self.policy, dir)
     }

@@ -1,4 +1,4 @@
-//! Expected values are the fork's gitTopLevel (4fdda779 src/extensions/host/fresh/checkpoint.ts:162-167) on the
+//! Expected values are the fork's gitTopLevel (4fdda779 src/extensions/host/fresh/checkpoint.ts:170-175) on the
 //! same stdout, written out by hand; the lossy case is node's `Buffer.toString('utf8')` output.
 
 use crate::top_level_line::top_level_line;

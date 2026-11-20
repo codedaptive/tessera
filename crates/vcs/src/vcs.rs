@@ -7,8 +7,9 @@ use std::path::{Path, PathBuf};
 /// The questions of R-24.5 / S-98: eight questions plus questions 9 to 12; a question may have more than one method.
 /// Every method runs in `dir` as given (no walk up to the nearest existing folder; `content_ids` takes its paths,
 /// and `uncommitted_paths` gives them, relative to the root of `dir`'s working copy) and returns paths as the
-/// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
-/// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
+/// version-control system prints them, not canonicalized (`working_copy_root` and `shared_store` trim surrounding
+/// whitespace, as the fork's worktree-lifecycle `gitAsync` does; `shared_store`'s answer is joined onto `dir`):
+/// callers keep their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
 /// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N;
 /// `blast/diff.ts`, `orphans/index.ts` and `shared/git.ts` are under 4fdda779 src/extensions/queries/).
 pub trait Vcs {
@@ -111,8 +112,9 @@ pub trait Vcs {
     /// (src/extensions/host/worktree-lifecycle/git.ts:228-231).
     fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>;
 
-    /// 8. The root of the working copy `dir` is in, as git prints it (not joined onto `dir`); Failed when the answer is
-    /// not valid UTF-8, since such a path cannot be given back faithfully. Asked at
+    /// 8. The root of the working copy `dir` is in, as git prints it trimmed of surrounding whitespace (the fork's
+    /// `gitAsync`, src/extensions/host/worktree-lifecycle/git.ts:126-140; not joined onto `dir`); Failed when the
+    /// answer is not valid UTF-8, since such a path cannot be given back faithfully. Asked at
     /// crates/repo-state/src/worktree/git_worktree_root.rs:12, crates/shared/src/git/git_worktree_root.rs:12,
     /// crates/source-files/src/discover/git/git_visible_files.rs:20 and
     /// crates/index/src/hooks/block_owner_owns.rs:14, and by tools' `read_dirty`

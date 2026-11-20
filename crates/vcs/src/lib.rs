@@ -68,6 +68,7 @@ mod parse_staged_entries;
 mod parse_worktree_list;
 mod path_content;
 mod path_contents_at;
+mod path_of_bytes;
 mod read_child_activity;
 mod read_dot_git_entry;
 mod release_tags_reply;
@@ -189,3 +190,5 @@ mod status_paths_tests;
 mod fork_path_order_tests;
 #[cfg(test)]
 mod reply_bytes_tests;
+#[cfg(test)]
+mod path_of_bytes_tests;
