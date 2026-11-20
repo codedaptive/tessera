@@ -2,6 +2,7 @@
 
 use super::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
 use super::is_std_method_name::is_std_method_name;
+use super::is_swift_std_name_kept::is_swift_std_name_kept;
 use super::is_unnamed_test_double::is_unnamed_test_double;
 use super::js_file_assigns_member::js_file_assigns_member;
 use super::method_name_candidates::method_name_candidates;
@@ -10,7 +11,6 @@ use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
 use crate::js::is_js_family;
-use crate::swift::call_shape::is_swift_std_name_kept;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;

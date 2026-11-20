@@ -14,7 +14,7 @@ use ::shared::NodeKind;
 const MAX_SEEN: usize = 40;
 
 /// Whether `method`'s owner (its qualified name before the last `::`) is the receiver's type or one of its
-/// superclasses (fork `objcReceiverReaches`, name-matcher.ts:8431-8452): the receiver names a project Objective-C
+/// superclasses (fork `objcReceiverReaches`, name-matcher.ts:8431-8449): the receiver names a project Objective-C
 /// class (`[AllTypesObject objectsInRealm:…]`, a class method inherited from RLMObject), or is dotted and its last
 /// link is a property whose `@property … Type *name` declarations give such a type (`managed.anyDataObj` to RLMSet,
 /// `objc_declared_property_types`). The superclasses come from `objc_supertypes_of`, breadth first, over at most 40

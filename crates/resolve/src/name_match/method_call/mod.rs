@@ -16,6 +16,7 @@ mod is_foreign_receiver_self_loop;
 mod is_imported_module_receiver;
 mod is_method_owner_kind;
 mod is_react_lifecycle_method;
+mod is_swift_std_name_kept;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
@@ -89,6 +90,8 @@ mod is_imported_module_receiver_tests;
 mod is_method_owner_kind_tests;
 #[cfg(test)]
 mod is_react_lifecycle_method_tests;
+#[cfg(test)]
+mod is_swift_std_name_kept_tests;
 #[cfg(test)]
 mod is_std_method_name_tests;
 #[cfg(test)]

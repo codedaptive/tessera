@@ -2,19 +2,15 @@
 
 use ::resolve_base::context::ResolutionContext;
 
+use super::call_site_text::call_site_text;
 use crate::cached_regex::cached_regex;
 
-/// The `( … )` that follows `name` in `text`, from byte `column` on, without its parentheses (fork `cppParenListIn`):
-/// `name`, an optional generic argument list, then `(`; `None` when no such `(` or it never closes.
-fn paren_list_in(text: &str, column: usize, name: &str) -> Option<String> {
-    let mut from = column.min(text.len());
-    while !text.is_char_boundary(from) {
-        from -= 1;
-    }
+/// The `( … )` that first follows `name` in `text`, without its parentheses (fork `cppParenListIn`): `name`, an
+/// optional generic argument list, then `(`; `None` when no such `(` or it never closes.
+fn paren_list_in(text: &str, name: &str) -> Option<String> {
     // Built from the name, compiled once per pattern through `cached_regex`.
     let pattern = format!(r"(?-u:\b){}\s*(?:<[^<>()]*>)?\s*\(", regex::escape(name));
-    let at = cached_regex(&pattern)?.find(&text[from..])?;
-    let open = from + at.end() - 1;
+    let open = cached_regex(&pattern)?.find(text)?.end() - 1;
     let mut depth = 0usize;
     for (i, ch) in text[open..].char_indices() {
         if ch == '(' {
@@ -38,13 +34,5 @@ pub(crate) fn paren_list_after(
     name: &str,
     ctx: &dyn ResolutionContext,
 ) -> Option<String> {
-    let text = ctx.read_file(file)?;
-    let start = (line as usize).saturating_sub(1);
-    let window: Vec<&str> = text
-        .split('\n')
-        .map(|l| l.strip_suffix('\r').unwrap_or(l))
-        .skip(start)
-        .take(12)
-        .collect();
-    paren_list_in(&window.join("\n"), column as usize, name)
+    paren_list_in(&call_site_text(file, line, column, ctx)?, name)
 }

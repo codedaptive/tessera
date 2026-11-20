@@ -9,7 +9,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 
 /// The classes the project's Objective-C `@property … Type *name` declarations of `name` give, each once, in node
-/// order (fork `objcPropertyTypes`, name-matcher.ts:8454-8462): each property node named `name` has its declaration
+/// order (fork `objcPropertyTypes`, name-matcher.ts:8452-8462): each property node named `name` has its declaration
 /// line read for `@property`, an optional attribute list, a capitalized type, optional protocol or generic arguments,
 /// `*`, an optional `_Nullable` / `_Nonnull`, then `name` as a whole word. Separate from `objc_property_type`, which reads
 /// a property of the class around a call.

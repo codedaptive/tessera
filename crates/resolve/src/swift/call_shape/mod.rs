@@ -1,12 +1,11 @@
 //! How a bare Swift call is written, and what that lets it mean (fork name-matcher `swiftCallShape` through
-//! `isSwiftCallTarget`, with `isSwiftStdNameKept` and `rustGoReceiverName`;
-//! `sharesReceiverWord` is `name_match::shares_receiver_word`): the extractor keeps one receiver level, so the site is
-//! read back to tell `min(a, b)`, `self.reset()`, `super.init()` and `axis.entries.removeAll()` apart.
+//! `isSwiftCallTarget`, with `rustGoReceiverName`; `sharesReceiverWord` is `name_match::shares_receiver_word`): the
+//! extractor keeps one receiver level, so the site is read back to tell `min(a, b)`, `self.reset()`, `super.init()` and
+//! `axis.entries.removeAll()` apart.
 
 mod is_swift_call_target;
 mod is_swift_member_kind;
 mod is_swift_owner_kind;
-mod is_swift_std_name_kept;
 mod is_swift_target_visible;
 mod max_swift_types;
 mod nearest_swift_members;
@@ -25,7 +24,6 @@ mod swift_head_of;
 mod swift_hierarchy_at;
 mod swift_std_supers;
 mod swift_type_closure;
-pub(crate) use is_swift_std_name_kept::is_swift_std_name_kept;
 pub use read_swift_call::read_swift_call;
 pub use swift_call::SwiftCall;
 pub use swift_call_kind::SwiftCallKind;
@@ -37,8 +35,6 @@ mod is_swift_call_target_tests;
 mod is_swift_member_kind_tests;
 #[cfg(test)]
 mod is_swift_owner_kind_tests;
-#[cfg(test)]
-mod is_swift_std_name_kept_tests;
 #[cfg(test)]
 mod is_swift_target_visible_tests;
 #[cfg(test)]

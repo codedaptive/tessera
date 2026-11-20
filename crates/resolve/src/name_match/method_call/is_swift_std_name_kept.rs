@@ -1,6 +1,8 @@
 //! `is_swift_std_name_kept`: is a standard-library method name on an untyped Swift receiver the project's own?
 
-use super::swift_decl_of::swift_decl_of;
+use super::owner_name::owner_name;
+use crate::swift::call_shape::swift_decl_of;
+use crate::swift::labels::call_site_text;
 use crate::swift::labels::swift_call_fits_labels;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -17,33 +19,16 @@ pub(crate) fn is_swift_std_name_kept(n: &Node, r: &UnresolvedRef, ctx: &dyn Reso
     if n.language != Language::Swift {
         return false;
     }
-    let Some(owner) = n
-        .qualified_name
-        .rfind("::")
-        .filter(|&cut| cut > 0)
-        .and_then(|cut| n.qualified_name[..cut].split("::").flat_map(|s| s.split('.')).last())
-    else {
+    let Some(owner) = owner_name(n) else {
         return false;
     };
     if swift_decl_of(owner, ctx).1 {
         return false;
     }
-    let Some(file) = ctx.read_file(&r.file_path) else {
+    let Some(text) = call_site_text(&r.file_path, r.line, r.column, ctx) else {
         return false;
     };
-    let window: Vec<&str> = file
-        .split('\n')
-        .map(|l| l.strip_suffix('\r').unwrap_or(l))
-        .skip((r.line as usize).saturating_sub(1))
-        .take(12)
-        .collect();
-    let text = window.join("\n");
-    // The column is a byte offset here, moved back to a character boundary as `paren_list_after` reads it.
-    let mut from = (r.column as usize).min(text.len());
-    while !text.is_char_boundary(from) {
-        from -= 1;
-    }
-    access_opens_call(&text[from..], &n.name) && swift_call_fits_labels(r, n, ctx) == Some(true)
+    access_opens_call(&text, &n.name) && swift_call_fits_labels(r, n, ctx) == Some(true)
 }
 
 /// Whether the first `.` + optional whitespace + `name` in `text` that no word character or `$` follows is itself
