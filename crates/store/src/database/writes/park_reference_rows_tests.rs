@@ -1,4 +1,5 @@
-//! `park_reference_rows`: failed by row id under the tail; a reference without a row id is skipped.
+//! `park_reference_rows`: failed by row id under the tail; a reference without a row id is skipped; unique ids update
+//! once per tail per `IN_CHUNK` ids, a repeated id updates each reference by id.
 
 #[cfg(test)]
 mod unit {
