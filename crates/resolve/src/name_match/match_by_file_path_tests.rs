@@ -152,3 +152,59 @@ fn a_trailing_slash_has_no_basename() {
     let nodes = vec![file("decoy", "lib", "lib", "lib", Language::C)];
     assert_eq!(result("lib/", "main.c", Language::C, nodes), None);
 }
+
+#[test]
+fn objc_header_import_prefers_the_same_directory() {
+    let nodes = vec![
+        file("far", "X.h", "Pods/Vendor/X.h", "Pods/Vendor/X.h", Language::Objc),
+        file("local", "X.h", "App/Views/X.h", "App/Views/X.h", Language::Objc),
+    ];
+    assert_eq!(result("X.h", "App/Views/ViewController.m", Language::Objc, nodes), Some(("local".into(), 0.85, ResolvedBy::FilePath)));
+}
+
+#[test]
+fn objc_header_import_prefers_the_closest_nonlocal_directory() {
+    let nodes = vec![
+        file("far", "X.h", "Pods/Vendor/X.h", "Pods/Vendor/X.h", Language::Objc),
+        file("near", "X.h", "App/X.h", "App/X.h", Language::Objc),
+    ];
+    assert_eq!(result("X.h", "App/Views/ViewController.m", Language::Objc, nodes), Some(("near".into(), 0.85, ResolvedBy::FilePath)));
+}
+
+#[test]
+fn objc_header_import_ignores_a_non_file_with_the_same_name() {
+    let nodes = vec![
+        node("class", NodeKind::Class, "X.h", "X.h", "X.h", Language::Objc, 1),
+        file("header", "X.h", "Lib/X.h", "Lib/X.h", Language::Objc),
+    ];
+    assert_eq!(result("X.h", "App/Views/ViewController.m", Language::Objc, nodes), Some(("header".into(), 0.85, ResolvedBy::FilePath)));
+}
+
+#[test]
+fn objc_extensionless_import_does_not_match_a_file() {
+    let nodes = vec![file("decoy", "X", "X", "X", Language::Objc)];
+    assert_eq!(result("X", "App/Views/ViewController.m", Language::Objc, nodes), None);
+}
+
+#[test]
+fn objc_import_with_ambiguous_near_miss_paths_does_not_resolve() {
+    let nodes = vec![
+        file("other", "X.h", "Other/X.h", "Other/X.h", Language::Objc),
+        file("more", "X.h", "More/X.h", "More/X.h", Language::Objc),
+    ];
+    assert_eq!(result("Sub/X.h", "App/Views/ViewController.m", Language::Objc, nodes), None);
+}
+
+#[test]
+fn objc_system_import_without_indexed_header_does_not_resolve() {
+    assert_eq!(result("UIKit/UIKit.h", "App/Views/ViewController.m", Language::Objc, vec![]), None);
+}
+
+#[test]
+fn objc_system_import_does_not_match_ambiguous_near_miss_paths() {
+    let nodes = vec![
+        file("extras", "UIKit.h", "UIKitExtras/UIKit.h", "UIKitExtras/UIKit.h", Language::Objc),
+        file("other", "UIKit.h", "Other/UIKit.h", "Other/UIKit.h", Language::Objc),
+    ];
+    assert_eq!(result("UIKit/UIKit.h", "App/Views/ViewController.m", Language::Objc, nodes), None);
+}
