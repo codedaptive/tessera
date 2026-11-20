@@ -66,6 +66,14 @@ fn arm_pattern_after_block_starting_with_path_keyword() {
 }
 
 #[test]
+fn arm_pattern_after_block_starting_with_dollar_crate() {
+    assert_eq!(
+        pattern_text("A => {} $crate::V(x) => f(x)"),
+        "A $crate :: V (x)"
+    );
+}
+
+#[test]
 fn arm_pattern_excludes_if_else_body_calls() {
     assert_eq!(
         pattern_text("A => if c() { g() } else { h() }, _ => k()"),

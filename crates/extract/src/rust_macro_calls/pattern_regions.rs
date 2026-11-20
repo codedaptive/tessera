@@ -45,7 +45,7 @@ pub(crate) fn pattern_regions(source: &str, items: &[RustToken]) -> Vec<bool> {
 /// Whether an arm starts at `items[at]` right after a `{ .. }` block that ends the previous arm's body without a
 /// comma: `A => {} B(x)`, `A => if c { 1 } else { 2 } B(x)`, `A => match w { .. } B(x)`. A `=>` must come before the
 /// block with no `,` or `;` between them, and `items[at]` must start a pattern (a name other than `else`, `_`
-/// included; a path keyword `self`, `Self`, `super` or `crate`; `ref` or `mut`; a literal; a `(` or `[` group; `&`,
+/// included; a path keyword `self`, `Self`, `super`, `crate` or `$crate`; `ref` or `mut`; a literal; a `(` or `[` group; `&`,
 /// `|` or `::`; `as` is a keyword, never a name), so `{ 1 } else` and `{ x }.m()` start nothing.
 fn after_block_arm(source: &str, items: &[RustToken], at: usize) -> bool {
     let is = |index: usize, texts: &[&str]| {
@@ -59,6 +59,7 @@ fn after_block_arm(source: &str, items: &[RustToken], at: usize) -> bool {
     let starts_pattern = match items[at].kind {
         TokenKind::Ident => !is(at, &["else"]),
         TokenKind::Keyword => is(at, PATH_KEYWORDS) || is(at, &["ref", "mut"]),
+        TokenKind::Meta => is(at, &["$crate"]),
         TokenKind::Literal | TokenKind::Group(b'(') | TokenKind::Group(b'[') => true,
         _ => is(at, &["&", "&&", "|", "::"]),
     };
