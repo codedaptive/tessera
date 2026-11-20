@@ -23,6 +23,7 @@ pub(super) fn vapor_use_routes(
     safe: &str,
     groups: &HashMap<String, String>,
     receivers: &HashMap<String, String>,
+    updated_at: i64,
 ) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Ok(pattern) = USE_ROUTE.as_ref() else {
@@ -43,6 +44,7 @@ pub(super) fn vapor_use_routes(
             matched.range(),
             &capture[2].to_uppercase(),
             &path,
+            updated_at,
         );
         if let Some(handler) = vapor_handler_ref(&capture[4], receivers) {
             result

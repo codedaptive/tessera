@@ -3,9 +3,9 @@
 
 use ::shared::{Language, Node, NodeKind};
 
-/// A one-line node of `kind` at `line` of `file`, columns 0 to 0, stamped with the current time in epoch
-/// milliseconds (the fork's `Date.now()`). Callers fill in its id, names, end column and signature.
-pub(super) fn spring_node(file: &str, line: u32, language: Language, kind: NodeKind) -> Node {
+/// A one-line node of `kind` at `line` of `file`, columns 0 to 0, stamped with `updated_at` in epoch milliseconds
+/// (the fork's `Date.now()`, passed in by the caller). Callers fill in its id, names, end column and signature.
+pub(super) fn spring_node(file: &str, line: u32, language: Language, kind: NodeKind, updated_at: i64) -> Node {
     Node {
         id: String::new(),
         kind,
@@ -27,10 +27,6 @@ pub(super) fn spring_node(file: &str, line: u32, language: Language, kind: NodeK
         decorators: None,
         type_parameters: None,
         return_type: None,
-        updated_at: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
-            .unwrap_or_default(),
+        updated_at,
     }
 }

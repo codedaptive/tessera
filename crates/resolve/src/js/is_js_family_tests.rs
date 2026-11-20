@@ -1,4 +1,4 @@
-use super::is_js_family::is_js_family;
+use crate::js::is_js_family;
 use ::shared::Language;
 
 /// Fork name-matcher.ts:4298: typescript, tsx, javascript, jsx, vue, svelte, astro.
