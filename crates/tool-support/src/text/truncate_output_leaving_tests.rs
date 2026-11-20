@@ -25,6 +25,24 @@ fn zut_truncate_output_leaving_cuts_at_a_late_newline() {
 }
 
 #[test]
+fn zut_truncate_output_leaving_late_newline_threshold_uses_the_lowered_cap() {
+    let text = format!("{}\n{}", "a".repeat(11_500), "b".repeat(3_000));
+    let out = truncate_output_leaving(&text, 1_000);
+    assert_eq!(out.len(), 11_524);
+    assert!(out.starts_with(&"a".repeat(11_500)));
+    assert!(out.ends_with("\n\n... (output truncated)"));
+}
+
+#[test]
+fn zut_truncate_output_leaving_ignores_a_newline_past_the_lowered_cap() {
+    let text = format!("{}\n{}", "a".repeat(14_200), "b".repeat(800));
+    let out = truncate_output_leaving(&text, 1_000);
+    assert_eq!(out.len(), 14_024);
+    assert!(out.starts_with(&"a".repeat(14_000)));
+    assert!(out.ends_with("\n\n... (output truncated)"));
+}
+
+#[test]
 fn zut_truncate_output_leaving_zero_reserve_uses_the_original_cap() {
     let text = "x".repeat(15_001);
     let out = truncate_output_leaving(&text, 0);
