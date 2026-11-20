@@ -48,6 +48,28 @@ fn zut_holder_type_method_vouched() {
     assert!(vouched(" _store: Store;", Some("_store"), "add"));
     assert!(!vouched(" _store: Store;", Some("_store"), "_register"));
 }
+// Fork :30474-30475: every overload on the nearest owner must return its argument.
+#[test]
+fn zut_mixed_overloads_not_vouched() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file(FILE, "class Store {\n add<T>(o: T): T;\n add<T>(o: T): Box;\n}\nclass Child {\n _store: Store;\n}\n");
+    let mut store = node("Store", NodeKind::Class, "Store", "Store", FILE, Language::Typescript, 1);
+    store.end_line = 4;
+    ctx.add_node(store);
+    let mut child = node("Child", NodeKind::Class, "Child", "Child", FILE, Language::Typescript, 5);
+    child.end_line = 7;
+    ctx.add_node(child.clone());
+    for (id, line, signature) in [("pass", 2, "(o: T): T"), ("box", 3, "(o: T): Box")] {
+        let mut method = node(id, NodeKind::Method, "add", "Store::add", FILE, Language::Typescript, line);
+        method.end_line = line;
+        method.signature = Some(signature.into());
+        ctx.add_node(method);
+    }
+    let r = uref("Child::run", "this.x.go", EdgeKind::Calls.into(), FILE, Language::Typescript, 6);
+    let via = (Some("_store".to_string()), "add".to_string());
+    assert!(!ts_wrapper_returns_argument(&child, &via, &r, &ctx, &JsImportResolver::new(), &mut HashSet::new()));
+}
+
 // Fork :30472: a holder of a value's type or an array has no owner; nor one that is not declared.
 #[test]
 fn zut_holder_not_plain_type_not_vouched() {

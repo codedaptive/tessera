@@ -135,20 +135,20 @@ fn is_target(found: Option<ResolvedRef>, target: &str) {
 fn zut_base_walk_property_on_type_falls_back_to_base_method() {
     is_target(answer(&more(), "src/more.ts", "Screen::tap", 56, "button", "press"), "WidgetBase::press");
 }
-// The fork, run on this text (ts-this-field-bases/src/unhandled.ts), answers Child::run -> Tool::use: tsFieldRead
-// :30378-30382 reads Child's unvouched `this._register(...)` wrapper as null, and tsFieldDeclaration and
-// tsFieldThroughBases read on to Base's `x: Tool`.
+// Fork :30378-30382 reads Child's unvouched `this._register(...)` wrapper as null, so tsFieldDeclaration and
+// tsFieldThroughBases read on to Base's `x: Decoy`.
 #[test]
 fn zut_base_walk_unvouched_wrapper_reads_on_to_base() {
     let mut ctx = MemoryContext::default();
     let file = "src/unhandled.ts";
-    ctx.add_file(file, "class Tool {\n use() {}\n}\nclass Base {\n x: Tool;\n}\nclass Child extends Base {\n x = this._register(new Tool());\n run() { this.x.use(); }\n}\n");
-    for (name, start, end) in [("Tool", 1, 3), ("Base", 4, 6), ("Child", 7, 10)] {
+    ctx.add_file(file, "class Tool {\n use() {}\n}\nclass Base {\n x: Decoy;\n}\nclass Child extends Base {\n x = this._register(new Tool());\n run() { this.x.use(); }\n}\nclass Decoy {\n use() {}\n}\n");
+    for (name, start, end) in [("Tool", 1, 3), ("Base", 4, 6), ("Child", 7, 10), ("Decoy", 11, 13)] {
         add(&mut ctx, file, NodeKind::Class, name, name, start, end);
     }
     add(&mut ctx, file, NodeKind::Method, "use", "Tool::use", 2, 2);
+    add(&mut ctx, file, NodeKind::Method, "use", "Decoy::use", 12, 12);
     add(&mut ctx, file, NodeKind::Method, "run", "Child::run", 9, 9);
-    is_target(answer(&ctx, file, "Child::run", 9, "x", "use"), "Tool::use");
+    is_target(answer(&ctx, file, "Child::run", 9, "x", "use"), "Decoy::use");
 }
 
 const SAME_FILE: &str = r#"export class Mailer {

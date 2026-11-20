@@ -1,6 +1,6 @@
 //! `resolve_method_on_pinned_type`: a method of a known type, preferring the class declared in the pinned file.
 
-use super::resolve_method_on_type::methods_of;
+use super::methods_of::methods_of;
 use super::resolve_method_on_type::resolve_method_on_type;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;

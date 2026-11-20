@@ -121,14 +121,17 @@ mod integration {
         match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
     }
 
-    // Fork :30382 records array but :30993-31069 ignores it for an ordinary field call.
+    // Parity pin, the fork's answer now: fork :30382 records array but :30993-31069 ignores it for an ordinary field
+    // call. Its twin `zit_array_field_call_is_not_an_element_method` (ignored) holds the correct answer, the fix
+    // after parity.
     #[test] fn zit_array_field_call_follows_fork_element_type() {
         let found = array_field_answer().unwrap();
         assert_eq!(found.target_node_id, "item-register");
         assert_eq!(found.confidence, 0.85);
         assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
     }
-    // Fork :30382,30993-31069: the array, not its element, receives this call.
+    // The fix after parity: the array, not its element, receives this call (fork :30382,30993-31069). Its twin
+    // `zit_array_field_call_follows_fork_element_type` pins the fork's answer until then.
     #[test]
     #[ignore = "fork bug, fix after parity: an array field's call is the array's, not its element type's (name-matcher.ts:30993-31069 ignores array, :30382)"]
     fn zit_array_field_call_is_not_an_element_method() {

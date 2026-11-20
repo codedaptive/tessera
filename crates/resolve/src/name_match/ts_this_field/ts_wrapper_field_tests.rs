@@ -17,17 +17,19 @@ fn add(ctx: &mut MemoryContext, kind: NodeKind, name: &str, qn: &str, start: u32
 fn fixture(fields: &str, register_signature: &str, angular: bool) -> (MemoryContext, u32) {
     let store = if fields.contains("_store =") { "" } else { " _store: Store;" };
     let import = if angular { "import { inject } from '@angular/core';\n" } else { "" };
-    let source = format!("class Emitter {{\n ping() {{}}\n}}\nclass Decoy {{\n ping() {{}}\n}}\nclass Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n x: Decoy;\n _a: Decoy;\n a: Decoy;\n _register<T>(o: T): T {{ return o; }}\n}}\nclass Child extends Base {{\n{store}\n{fields}\n run() {{ this.x.ping(); }}\n}}\n{import}");
+    let source = format!("class Emitter {{\n ping() {{}}\n}}\nclass Decoy {{\n ping() {{}}\n}}\nclass Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n x: Decoy;\n _a: Decoy;\n a: Decoy;\n _register<T>(o: T): T {{ return o; }}\n}}\nclass Child extends Base {{\n{store}\n{fields}\n run() {{ this.x.ping(); }}\n}}\n{import}class Later {{\n ping() {{}}\n}}\n");
     let lines: Vec<&str> = source.lines().collect();
     let line = |text: &str| -> u32 { (lines.iter().position(|l| l.contains(text)).unwrap() + 1) as u32 };
     let mut ctx = MemoryContext::default();
     ctx.add_file(FILE, &source);
     for (name, start, end) in [
         ("Emitter", 1, 3), ("Decoy", 4, 6), ("Store", 7, 9),
-        ("Base", 10, 15), ("Child", 16, (lines.len() - usize::from(angular)) as u32),
+        ("Base", 10, 15), ("Child", 16, line("run()") + 1),
+        ("Later", line("class Later"), line("class Later") + 2),
     ] { add(&mut ctx, NodeKind::Class, name, name, start, end, None); }
     for (name, qn, start, sig) in [
         ("ping", "Emitter::ping", 2, None), ("ping", "Decoy::ping", 5, None),
+        ("ping", "Later::ping", line("class Later") + 1, None),
         ("add", "Store::add", 8, Some("(o: T): T")),
         ("_register", "Base::_register", 14, Some(register_signature)),
         ("run", "Child::run", line("run()"), None),
@@ -79,7 +81,7 @@ fn zut_wrapper_holder_type_method_returns_argument() {
 // Fork :30336-30342,30378-30380,30474-30475,30729-30731.
 #[test]
 fn zut_unvouched_wrapper_reads_later_line() {
-    is_target(answer(" x = this._register(new Emitter());\n x: Decoy;", "(o: T): Box", "x"), "Decoy::ping");
+    is_target(answer(" x = this._register(new Emitter());\n x: Later;", "(o: T): Box", "x"), "Later::ping");
 }
 
 // Fork :30378-30380,30474-30475,30892-30910.
@@ -91,13 +93,13 @@ fn zut_unvouched_wrapper_reads_base() {
 // Fork :30378-30380,30420-30438.
 #[test]
 fn zut_wrapper_member_same_line_reads_on() {
-    is_target(answer(" x = this._register(new Emitter()).event;\n x: Decoy;", "(o: T): T", "x"), "Decoy::ping");
+    is_target(answer(" x = this._register(new Emitter()).event;\n x: Later;", "(o: T): T", "x"), "Later::ping");
 }
 
 // Fork :30378-30380,30420-30438.
 #[test]
 fn zut_wrapper_member_next_line_reads_on() {
-    is_target(answer(" x = this._register(new Emitter())\n  .event;\n x: Decoy;", "(o: T): T", "x"), "Decoy::ping");
+    is_target(answer(" x = this._register(new Emitter())\n  .event;\n x: Later;", "(o: T): T", "x"), "Later::ping");
 }
 
 // Fork :30378-30382,30396-30399: an unimported injector reads on.
@@ -163,5 +165,5 @@ fn zut_typeof_stops_before_base_decoy() {
 // Fork :30378-30379,30420-30438: an injector member access is not a declaration.
 #[test]
 fn zut_injector_member_reads_on() {
-    is_target(answer(" x = inject(Emitter).event;\n x: Decoy;", "(o: T): T", "x"), "Decoy::ping");
+    is_target(angular_answer(" x = inject(Emitter).event;\n x: Decoy;"), "Decoy::ping");
 }
