@@ -40,7 +40,8 @@ fn field_read(
 /// initializer gives its type, a constructor's `this.child = new Service()` included; a vouched wrapper gives the
 /// type it is passed, a vouched injector the type it is given (its type argument when written). None when no line
 /// gives one, so the walk up the bases goes on only then. `reading` holds the pairs of class id and field being
-/// read (fork :30325-30326): a wrapper's holder field can lead back to one, which then gives none. The fork's memo per context is not ported.
+/// read (fork :30325-30326): a wrapper's holder field can lead back to one, which then gives none. The fork's memo
+/// per context is not ported.
 pub(super) fn ts_field_declaration(
     cls: &Node,
     field: &str,

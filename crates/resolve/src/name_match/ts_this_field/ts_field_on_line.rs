@@ -73,7 +73,7 @@ fn field_match(shape: Shape, found: &Captures, line: &str, at: usize) -> Option<
     let (via, injector) = match shape {
         Shape::Plain(_) => (None, None),
         Shape::Wrapped => (Some((group(1), group(2)?)), found.get(3).map(|_| TsInjector::CreateInstance)),
-        Shape::Injected if group(1).as_deref() == Some("inject") =>(None, Some(TsInjector::Inject)),
+        Shape::Injected if group(1).as_deref() == Some("inject") => (None, Some(TsInjector::Inject)),
         Shape::Injected => (None, Some(TsInjector::CreateInstance)),
     };
     Some(TsFieldLine {
