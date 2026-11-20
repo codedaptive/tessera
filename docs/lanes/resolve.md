@@ -305,11 +305,18 @@ to both products, it brings its guards.
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
   :24961-24974): the field is declared on the caller's own class or the nearest class it extends
   (`ts_field_through_bases`, fork tsFieldThroughBases :30892-30909, at most `TS_BASE_WALK_DEPTH` = 10 classes up;
-  `next: Service`, `child = new Service()`, `this.child = new Service()`), its type is a class or interface the
-  declaring class's file declares, and the method is that type's own or its nearest supertype's, up its `extends`
-  then `implements` (`ts_method_up_chain`, fork tsMethodUpChain :30600-30626, same depth), as instance-method at
-  0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
-  and element shapes, which the port does not read, have no edge. Any other dotted call in those four languages: on a
+  `next: Service`, `child = new Service()`, `this.child = new Service()`; a wrapper `this._register(new X())` or an
+  injector `inject(X)`/`createInstance(X)` gives its type only when its call ends the statement, the wrapper returns
+  its argument and the injector hands back an instance, fork :30371-30477, :30495-30507, else that line is read past,
+  `ts_field_declaration`). The field's type is read from the declaring class's file (`ts_field_call`, fork
+  tsFieldCall :31012-31068): the file it imports the type from, else for a package import the project file declaring
+  that package's module (none: no edge), else the declaring file. The method is that type's own or its nearest
+  supertype's, up its `extends` then `implements` (`ts_method_up_chain`, fork tsMethodUpChain :30600-30626, same
+  depth; a supertype from a package outside the project is passed over, :30570-30572), or no edge when the whole
+  chain is known and lacks it (`ts_known_type_call`, :30699-30718); a lookup left incomplete takes the method several
+  same-named types declare (`ts_declared_method`, :31043-31066), then `resolve_method_on_pinned_type` (:31068). The
+  answer is instance-method at 0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so
+  the private and element shapes, which the port does not read, have no edge. Any other dotted call in those four languages: on a
   browser host global the file uses only as a receiver, no receiver match (fork :24479); a receiver typed by its
   declaration (`js_receiver_matcher`: `new T`, `inject`/`createInstance`, `x: T`) takes `typed_receiver_call`
   (instance-method 0.9, or no edge for a JS built-in or TS primitive type without the method, :24868-24873, or an
@@ -647,7 +654,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/visible_name_match` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |
-| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, not its outside-package branch), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
+| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, its outside-package branch included), `tsClassMethods`/`tsWrapperReturnsArgument`/`tsInjectsInstance` and the call-ends-statement check (:30371-30507, :30724-30731), the `resolveMethodOnType` fallback (:31043-31068), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
@@ -687,10 +694,10 @@ language-neutral rules; every other language's branches of `matchMethodCall`, `r
 `declaredSupertypes` reader is not ported (the JS family's reads its class head's `extends`, not `implements`, fork
 name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
 `capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either,
-in `ts_this_field`: `tsClassMethods` (the wrapper check,
-`tsWrapperReturnsArgument`, name-matcher.ts:30460-30505), a field type the declaring file imports (`tsImportedTypeFile`,
-:31031), `tsNamedType`'s outside-package branch (:30570-30572) and the `resolveMethodOnType` fallback (:31031-31068);
-ignored tests hold the fork's answer for two of them (a follow-on order for them is not yet filed). Fork-bug row 11 is
+in `ts_this_field`: `tsAliasedType` (:30712, a type alias standing for a class), `isMergedAmbientDeclaration`, the
+lookup of a same-named calling class in another file (:30867-30880), a `typeof` value type (:31000-31011, the walk
+ends there with no edge), an array field's element type, and the fork's per-context memos (none changes an answer).
+Fork-bug row 11 is
 pinned: Python's sqlite `conn.execute(…)`, its receiver untyped, takes the project's lone `execute` at 0.7, as in the
 fork (S-165 (2); the correct answer, no edge, is an ignored test until after parity). Not ported in the JS family's typed-receiver step: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
