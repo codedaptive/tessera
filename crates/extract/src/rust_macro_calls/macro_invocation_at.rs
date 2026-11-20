@@ -7,7 +7,8 @@ use super::{token_is, RustToken, TokenKind};
 /// - `macro_rules!`: the right-hand side (transcriber) of each rule, never its left-hand pattern;
 /// - `matches!`: the scrutinee before the first top-level comma, and the guard after a top-level `if`; the pattern
 ///   between them names constructors, not calls;
-/// - `routes!` and `catchers!`: nothing, since the kernel reads their handlers as `references` (the walker too);
+/// - `routes!` and `catchers!`: nothing. The kernel reads a bare `routes!`/`catchers!` inside a function body; this
+///   reader reads none of them, so no handler is counted twice;
 /// - any other macro: its whole token tree.
 pub(crate) fn macro_invocation_at<'t>(
     source: &str,

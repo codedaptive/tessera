@@ -114,6 +114,25 @@ fn appended_refs_keep_kernel_shape_order_and_original_results() {
 }
 
 #[test]
+fn excessive_macro_nesting_leaves_result_unchanged() {
+    let mut result =
+        crate::extract_file("clean.rs", "fn clean() { existing(); }", Language::Rust).unwrap();
+    assert!(!result.unresolved_references.is_empty());
+    let original = result.clone();
+    let source = format!(
+        "fn f() {{ m!({}g(){}); }}",
+        "(".repeat(200_000),
+        ")".repeat(200_000)
+    );
+
+    append_rust_macro_calls(&mut result, &source);
+
+    assert_eq!(result.unresolved_references, original.unresolved_references);
+    assert_eq!(result.nodes, original.nodes);
+    assert_eq!(result.edges, original.edges);
+}
+
+#[test]
 fn missing_file_node_prevents_all_appends() {
     let source = "fn owner() { m!(call()); }";
     let mut result = crate::extract_file("no_file.rs", source, Language::Rust).unwrap();

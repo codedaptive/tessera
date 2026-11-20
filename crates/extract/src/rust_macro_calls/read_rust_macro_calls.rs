@@ -2,12 +2,26 @@
 
 use ::kernel::textutil::{col16, line_starts};
 
-use super::{find_macro_bodies, group_rust_tokens, lex_rust_tokens, read_macro_calls, MacroCall};
+use super::{
+    bracket_depth, find_macro_bodies, group_rust_tokens, lex_rust_tokens, read_macro_calls,
+    MacroCall,
+};
 
-/// The calls read from every macro body in `source`, ordered by `byte`, named and placed as the kernel names and
-/// places calls outside macros. One lexing pass over the text; the file is not parsed again.
+/// Real code nests brackets a few dozen levels deep. The readers recurse once per level and the grouped tree is
+/// dropped recursively, so a deeper source is not grouped at all: this keeps every recursion far inside any
+/// thread's stack.
+const MAX_BRACKET_DEPTH: usize = 256;
+
+/// The calls read from every macro body in `source`, in source order, named and placed as the kernel names and
+/// places calls outside macros. One lexing pass over the text; the file is not parsed again. A source whose
+/// brackets nest deeper than `MAX_BRACKET_DEPTH` gives none. Not read, besides what the contract excludes: a
+/// parenthesized callee `(f)(x)`, which the kernel names `f`.
 pub(crate) fn read_rust_macro_calls(source: &str) -> Vec<MacroCall> {
-    let tree = group_rust_tokens(lex_rust_tokens(source));
+    let tokens = lex_rust_tokens(source);
+    if bracket_depth(&tokens) > MAX_BRACKET_DEPTH {
+        return Vec::new();
+    }
+    let tree = group_rust_tokens(tokens);
     let mut bodies = Vec::new();
     find_macro_bodies(source, &tree, &mut bodies);
     let mut calls = Vec::new();
@@ -24,7 +38,6 @@ pub(crate) fn read_rust_macro_calls(source: &str) -> Vec<MacroCall> {
                 name,
                 line: row as u32 + 1,
                 column: col16(source, &starts, row, byte),
-                byte,
             }
         })
         .collect()

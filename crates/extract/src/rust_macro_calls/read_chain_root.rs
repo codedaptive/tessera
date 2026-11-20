@@ -2,24 +2,26 @@
 
 use super::{
     macro_invocation_at, read_macro_calls, skip_generic, token_is, CallReceiver, RustToken,
-    TokenKind,
+    TokenKind, PATH_KEYWORDS,
 };
 
 /// Trait sugar `Fn(u8) -> u8` takes the shape of a call but names a trait.
 const FN_TRAITS: &[&str] = &["Fn", "FnMut", "FnOnce"];
-/// Path segments a path may hold besides names.
-const PATH_KEYWORDS: &[&str] = &["self", "Self", "super", "crate"];
 
 /// Reads the chain head at `items[at]` and what makes it a receiver: a path (turbofish dropped, `$crate` read as
 /// `crate`) and the call of it, a nested macro, a literal, or a bracket group. Adds the path call, if any, to `out`
 /// at the head's byte, and reads every group it consumes. Returns the receiver for a method written next, and the
-/// index just past the head.
+/// index just past the head. When the thread's stack runs low (`::kernel::stack`) it reads nothing and returns the
+/// end of `items`; the guard then discards the whole reading.
 pub(crate) fn read_chain_root(
     source: &str,
     items: &[RustToken],
     at: usize,
     out: &mut Vec<(usize, String)>,
 ) -> (CallReceiver, usize) {
+    if ::kernel::stack::exhausted() {
+        return (CallReceiver::Other, items.len());
+    }
     let head = &items[at];
     match head.kind {
         TokenKind::Group(_) => {
@@ -53,7 +55,9 @@ pub(crate) fn read_chain_root(
     let called = path
         .as_deref()
         .filter(|name| name.contains("::") || !is_pattern(source, items, at, next))
-        .filter(|name| !FN_TRAITS.contains(&name.rsplit("::").next().unwrap_or(name)));
+        .filter(|name| {
+            !FN_TRAITS.contains(&name.rsplit_once("::").map_or(*name, |(_, last)| last))
+        });
     if let Some(name) = called {
         out.push((head.start, name.to_string()));
     }

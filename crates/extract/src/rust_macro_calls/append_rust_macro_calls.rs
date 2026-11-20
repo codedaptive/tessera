@@ -6,8 +6,9 @@ use super::read_rust_macro_calls;
 
 /// Appends the calls read from `source`'s macro bodies to `result` as unresolved `calls` references, in the shape
 /// the kernel gives its own Rust refs (no file path, language or candidates; index fills the first two). Each comes
-/// from the innermost function or method whose span holds it, else from the file node, as the kernel's scope stack
-/// would place it. A result with no file node gets nothing. Nodes, edges and existing refs are left as they are.
+/// from the innermost function or method whose span holds it, else from the file node. A result with no file node
+/// gets nothing, and so does a source whose reading runs out of stack (`::kernel::stack`). Nodes, edges and existing
+/// refs are left as they are.
 pub(crate) fn append_rust_macro_calls(result: &mut ExtractionResult, source: &str) {
     let Some(file) = result.nodes.iter().find(|node| node.kind == NodeKind::File) else {
         return;
@@ -17,7 +18,10 @@ pub(crate) fn append_rust_macro_calls(result: &mut ExtractionResult, source: &st
         .iter()
         .filter(|node| matches!(node.kind, NodeKind::Function | NodeKind::Method))
         .collect();
-    let appended: Vec<UnresolvedReference> = read_rust_macro_calls(source)
+    let Ok(calls) = ::kernel::stack::run_guarded(|| Ok(read_rust_macro_calls(source))) else {
+        return;
+    };
+    let appended: Vec<UnresolvedReference> = calls
         .into_iter()
         .map(|call| {
             let at = (call.line, call.column);
