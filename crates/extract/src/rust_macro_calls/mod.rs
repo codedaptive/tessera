@@ -1,5 +1,6 @@
 //! Calls written inside Rust macro bodies, which the kernel leaves as raw token trees.
 
+mod append_rust_macro_calls;
 mod call_receiver;
 mod extend_receiver;
 mod find_macro_bodies;
@@ -18,6 +19,7 @@ mod rust_token;
 mod skip_generic;
 mod token_is;
 mod token_kind;
+pub(crate) use append_rust_macro_calls::append_rust_macro_calls;
 use call_receiver::CallReceiver;
 use extend_receiver::extend_receiver;
 use find_macro_bodies::find_macro_bodies;
@@ -36,6 +38,8 @@ use rust_token::RustToken;
 use skip_generic::skip_generic;
 use token_is::token_is;
 use token_kind::TokenKind;
+#[cfg(test)]
+mod append_rust_macro_calls_tests;
 #[cfg(test)]
 mod extend_receiver_tests;
 #[cfg(test)]
