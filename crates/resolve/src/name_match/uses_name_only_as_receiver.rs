@@ -1,18 +1,10 @@
 //! `uses_name_only_as_receiver`: whether a JS/TS file writes a name only as a receiver (fork
 //! `name-matcher.ts:4387-4406`).
 
+use crate::frameworks::object_literal::is_js_space;
 use crate::js::is_js_word_char;
 use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
-
-/// JavaScript's `\s`.
-fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}'
-            | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
-    )
-}
 
 /// The fork's `/\btypeof\s+$/` on the 16 UTF-16 units before an occurrence (`:4402`). Its `\b` is against ASCII
 /// `\w`, which has no `$`, so `$typeof self` counts.
