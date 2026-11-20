@@ -62,9 +62,11 @@ fn ends_in_short_extension(name: &str) -> bool {
 ///
 /// Candidates in the referencing file's own directory are preferred, since a C/C++ `#include "X.h"` resolves
 /// relative to the including file; with none there, all candidates compete. Each scores its directory proximity plus
-/// 5 when its language shares the reference's family: 5 is a third of one shared directory (15 points), so the family
-/// breaks ties between equally close candidates and never outweighs a shared directory. Only at the cap (75 plus 5
-/// equals 80) can it draw level with a candidate one directory closer. The first strictly highest score wins.
+/// 5 when its language shares the reference's family: 5 is a third of one shared directory (15 points), so below the
+/// cap the family breaks ties between equally close candidates and never outweighs a shared directory (five shared
+/// plus 5 equals 80, level with six shared). The proximity caps at 80 from six shared directories, so there the family
+/// can outrank a candidate one directory closer: six shared plus 5 is 85, seven shared without the family is 80. The
+/// first strictly highest score wins.
 fn pick_closest_file_node<'a>(candidates: &[&'a Node], r: &UnresolvedRef) -> Option<&'a Node> {
     let ref_dir = dir_of(&r.file_path);
     let same_dir: Vec<&'a Node> = candidates.iter().copied().filter(|c| dir_of(&c.file_path) == ref_dir).collect();

@@ -50,6 +50,7 @@ mod csharp_project_usings;
 mod dart_chain_link_fo9d;
 mod default_imports;
 mod export_bindings;
+mod file_path_match;
 mod frameworks_bridge;
 mod frameworks_cargo_grammar;
 mod frameworks_cargo_patterns;

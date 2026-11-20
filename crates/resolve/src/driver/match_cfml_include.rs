@@ -12,7 +12,8 @@ use ::shared::ReferenceKind;
 /// A CFML or CFScript include (fork index.ts:1806-1819): `None` when the reference is not one; `Some(answer)` when it
 /// is, the answer being the template file or nothing.
 ///
-/// The include is matched by its file name only (`match_by_file_path`), and only to a file: a path no file matches
+/// The include is matched as a path (`match_by_file_path`: the whole path, a path ending in the written one, or the
+/// only file of that name), and only to a file: a path no file matches
 /// stays unresolved rather than falling to the symbol strategies, which would bind another template's import of the
 /// same path. A match on the including file itself is refused (Wheels' `views/wheels/wheels.cfm` including
 /// `../../wheels/public/wheels.cfm`). The fork first resolves the written path from the including file's directory
