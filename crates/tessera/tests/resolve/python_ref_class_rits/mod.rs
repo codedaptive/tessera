@@ -28,28 +28,28 @@ const SHADOW: &str = "from pkg.base import Base\n\nclass Base:\n    def helper(s
 
 // name-matcher.ts:295-305, 349-354, 486-510: a self member value walks the imported base.
 #[test]
-fn zit_gap1_imported_base_member_reference() {
+fn rit_gap1_imported_base_member_reference() {
     let graph = fixture(CHILD);
     assert_eq!(targets(&graph, "run", EdgeKind::References, 6), [(NodeKind::Method, "pkg/base.py".into(), "Base::helper".into(), 2)]);
     assert_eq!(targets(&graph, "Child", EdgeKind::Extends, 4), [(NodeKind::Class, "pkg/base.py".into(), "Base".into(), 1)]);
 }
 
 #[test]
-fn zit_gap1_imported_base_member_call() {
+fn rit_gap1_imported_base_member_call() {
     let graph = fixture(CHILD);
     assert_eq!(targets(&graph, "call", EdgeKind::Calls, 9), [(NodeKind::Method, "pkg/base.py".into(), "Base::helper".into(), 2)]);
 }
 
 // name-matcher.ts:395-410: an import binding takes precedence over a same-named local class.
 #[test]
-fn zit_gap1_import_beats_local_class_for_member_reference() {
+fn rit_gap1_import_beats_local_class_for_member_reference() {
     let graph = fixture(SHADOW);
     assert_eq!(targets(&graph, "run", EdgeKind::References, 9), [(NodeKind::Method, "pkg/base.py".into(), "Base::helper".into(), 2)]);
     assert_eq!(targets(&graph, "Child", EdgeKind::Extends, 7), [(NodeKind::Class, "pkg/base.py".into(), "Base".into(), 1)]);
 }
 
 #[test]
-fn zit_gap1_import_beats_local_class_for_member_call() {
+fn rit_gap1_import_beats_local_class_for_member_call() {
     let graph = fixture(SHADOW);
     assert_eq!(targets(&graph, "call", EdgeKind::Calls, 12), [(NodeKind::Method, "pkg/base.py".into(), "Base::helper".into(), 2)]);
 }

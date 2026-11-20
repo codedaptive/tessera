@@ -38,27 +38,27 @@ fn typed_call() -> [(NodeKind, String, String, u32, Option<f64>, Option<String>)
 
 // Fork name-matcher.ts:1173-1212,1266-1302: a constructor through an imported module supplies the global's type.
 #[test]
-fn zit_gap2_external_constructor_types_global() {
+fn rit_gap2_external_constructor_types_global() {
     assert_eq!(go_calls(&fixture(None)), typed_call());
 }
 
 // Fork name-matcher.ts:1271-1278: an unrelated production module's same-named write is skipped.
 #[test]
-fn zit_gap2_unrelated_module_write_is_skipped() {
+fn rit_gap2_unrelated_module_write_is_skipped() {
     let graph = fixture(Some(("pkg/noise.py", "import pkg.other as o\n\n\ndef alter():\n    o.conn = 5\n")));
     assert_eq!(go_calls(&graph), typed_call());
 }
 
 // Fork name-matcher.ts:1295-1301: assigning None contributes no type and does not invalidate the constructor.
 #[test]
-fn zit_gap2_none_write_preserves_constructor_type() {
+fn rit_gap2_none_write_preserves_constructor_type() {
     let graph = fixture(Some(("pkg/clear.py", "from pkg import settings\n\n\ndef clear():\n    settings.conn = None\n")));
     assert_eq!(go_calls(&graph), typed_call());
 }
 
 // Fork name-matcher.ts:1295-1301: a non-constructor production write makes the type unknown.
 #[test]
-fn zit_gap2_unknown_write_suppresses_typed_edge() {
+fn rit_gap2_unknown_write_suppresses_typed_edge() {
     let graph = fixture(Some(("pkg/breaker.py", "from pkg import settings\n\n\ndef alter():\n    settings.conn = 5\n")));
     assert_eq!(go_calls(&graph), []);
     // Control: without that write the same graph has a typed edge, not a guessed decoy.
