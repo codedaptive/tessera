@@ -1,5 +1,6 @@
 //! `resolve_python_module`: a Python import specifier to the file of the module it names (import-resolver.ts:867-946).
 
+use super::is_python_external_head::is_python_external_head;
 use super::is_within_dir::is_within_dir;
 use super::python_module_at::python_module_at;
 use super::python_module_index::PythonModuleIndex;
@@ -8,25 +9,11 @@ use super::python_root_heads::python_root_heads;
 use crate::paths::dir_of;
 use crate::paths::join_path;
 
-/// The standard-library heads the fork's `isExternalImport` treats as external for Python (import-resolver.ts:1321-1326).
-const PYTHON_EXTERNAL_HEADS: &[&str] = &[
-    "os",
-    "sys",
-    "json",
-    "re",
-    "math",
-    "datetime",
-    "collections",
-    "typing",
-    "pathlib",
-    "logging",
-];
-
 /// The file of the module `specifier` names, seen from `from_file`: `pkg.sub.mod` -> `pkg/sub/mod.py`, `pkg` ->
 /// `pkg/__init__.py`, `..sibling` relative to the importer's package. `None` for a specifier that is not a dotted name
-/// (`^\.*[\w.]*$`, non-empty), an absolute one headed by a standard-library name above, a module the index does not
-/// hold, a relative import that climbs out of its top-level package, or two roots outside the importer that both
-/// provide it. Not ported: the fork's last fall-back, a module only a script's own folder provides
+/// (`^\.*[\w.]*$`, non-empty), an absolute one headed by a standard-library name (`is_python_external_head`), a
+/// module the index does not hold, a relative import that climbs out of its top-level package, or two roots outside
+/// the importer that both provide it. Not ported: the fork's last fall-back, a module only a script's own folder provides
 /// (`pythonModuleOfScript`, import-resolver.ts:964-985).
 pub fn resolve_python_module(specifier: &str, from_file: &str, index: &PythonModuleIndex) -> Option<String> {
     let well_formed = specifier
@@ -42,10 +29,10 @@ pub fn resolve_python_module(specifier: &str, from_file: &str, index: &PythonMod
     if dots > 0 {
         return relative_module(dots, rest, importer_dir, index);
     }
-    let head = specifier.split('.').next().unwrap_or(specifier);
-    if PYTHON_EXTERNAL_HEADS.contains(&head) {
+    if is_python_external_head(specifier) {
         return None;
     }
+    let head = specifier.split('.').next().unwrap_or(specifier);
     absolute_module(&specifier.replace('.', "/"), head, importer_dir, index)
 }
 

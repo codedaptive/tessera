@@ -2,14 +2,16 @@
 
 use super::exported_nodes::exported_nodes;
 use super::local_export_aliases::local_export_aliases;
+use super::module_bindings_first::module_bindings_first;
 use super::nodes_in_file_named::nodes_in_file_named;
 use crate::context::ResolutionContext;
 use ::shared::Node;
 
 /// What `file` exports as `name`: the first exported declaration of that name, else the declaration a local export
-/// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's first node named `impl`, exported
-/// or not), so an importer asking for the renamed name reaches the real symbol instead of falling to the name matcher,
-/// which cannot cross the rename. The alias scan reads the raw text of any file, comments and Python docstrings
+/// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's nodes named `impl`, exported or
+/// not, through `module_bindings_first`, so in a JS-family file a module binding beats a class member of that name),
+/// so an importer asking for the renamed name reaches the real symbol instead of falling to the name matcher, which
+/// cannot cross the rename. The alias scan reads the raw text of any file, comments and Python docstrings
 /// included, as the fork's `exportedByName` does (import-resolver.ts:377-395, alias-binding.ts:115 at 4fdda779);
 /// `zut_correct_python_docstring_export_clause_binds_nothing` holds the correct answer, ignored.
 pub fn exported_by_name(file: &str, name: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
@@ -22,5 +24,9 @@ pub fn exported_by_name(file: &str, name: &str, ctx: &dyn ResolutionContext) -> 
     local_export_aliases(&content)
         .into_iter()
         .filter(|(exported, _)| exported == name)
-        .find_map(|(_, local)| nodes_in_file_named(file, &local, ctx).into_iter().next())
+        .find_map(|(_, local)| {
+            module_bindings_first(file, nodes_in_file_named(file, &local, ctx))
+                .into_iter()
+                .next()
+        })
 }

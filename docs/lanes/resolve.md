@@ -498,8 +498,10 @@ to both products, it brings its guards.
   `import X` or a from-import names (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with
   `find_exported_symbol`. Every other reference takes the fork's order: module file, whole-module link, import loop with
   `find_exported_symbol`, static member, barrel `export { A } from`, re-export chains to depth 8, default exports (the
-  file's own statement, then the component or first exported function/class, then CommonJS `module.exports`), local
-  export clauses and CommonJS member assignments. A Python importer follows `.py` barrels (`from .impl import foo`;
+  file's own statement, then CommonJS `module.exports`, then the component or first exported function/class; fork
+  import-resolver.ts:4316-4329), a namespace member through a module `module.exports = require(…)` forwards
+  (:4340-4344), local export clauses and CommonJS member assignments. A JS-family file's own bindings come before the
+  members that share their name (`module_bindings_first`, :323-327). A Python importer follows `.py` barrels (`from .impl import foo`;
   `from .more import *` filtered by `__all__`); a Python module member (a dotted name) is not
   ported.
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,

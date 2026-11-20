@@ -15,6 +15,7 @@ mod blank_js_comments;
 mod cache_key;
 mod common_js_default;
 mod common_js_default_export;
+mod common_js_export;
 mod default_export_binding;
 mod default_value;
 mod esm_default_export;
@@ -40,6 +41,7 @@ mod js_import_resolver_new;
 mod js_module_file;
 mod jvm;
 mod local_export_aliases;
+mod module_bindings_first;
 mod nodes_in_file_named;
 mod python_package_binds;
 mod python_star_allows;
@@ -96,6 +98,8 @@ mod is_python_from_import_module_tests;
 mod js_import_resolver_config_tests;
 #[cfg(test)]
 mod local_export_aliases_tests;
+#[cfg(test)]
+mod module_bindings_first_tests;
 #[cfg(test)]
 mod module_refs_tests;
 #[cfg(test)]

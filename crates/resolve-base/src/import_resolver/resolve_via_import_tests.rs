@@ -105,6 +105,78 @@ fn zut_an_unreadable_file_resolves_nothing() {
     );
 }
 
+// Edge kind is not asserted here; zit_gap4_fork_fixture_call_edges and zit_gap5_fork_fixture_call_edge pin the end-to-end edges.
+
+#[test]
+fn zut_commonjs_default_selects_named_function_over_exported_neighbour() {
+    // Checks default selection; import-resolver.ts:377-395, 4316-4345 at fork 4fdda779.
+    // The flagged neighbour is hypothetical: the fork's gap4 fixture does not flag exports.helper.
+    let ctx = project(
+        &[
+            ("lib.js", "exports.helper = function helper() {};\nfunction main() {}\nmodule.exports = main;\n"),
+            ("use.mjs", "import main from './lib.js';\nmain();\n"),
+        ],
+        vec![
+            decl(NodeKind::Function, "helper", "lib.js", 1, true),
+            decl(NodeKind::Function, "main", "lib.js", 2, false),
+        ],
+    );
+    let reference = uref("use.mjs", "main", ReferenceKind::Edge(EdgeKind::Calls), "use.mjs", Language::Javascript, 2);
+    let resolved = JsImportResolver::new().resolve_via_import(&reference, &ctx);
+    assert_eq!(resolved.map(|r| r.target_node_id), Some("main@lib.js:2".into()));
+}
+
+#[test]
+fn zut_missing_commonjs_forward_resolves_no_target() {
+    // Checks a missing forward; import-resolver.ts:377-395, 4316-4345 at fork 4fdda779.
+    // Pins the fork's absent fwd() edge only.
+    let ctx = project(
+        &[
+            ("fwd.js", "exports.guess = function guess() {};\nmodule.exports = require('./missing');\n"),
+            ("use.mjs", "import fwd from './fwd.js';\nfwd();\n"),
+        ],
+        vec![],
+    );
+    let reference = uref("use.mjs", "fwd", ReferenceKind::Edge(EdgeKind::Calls), "use.mjs", Language::Javascript, 2);
+    assert!(JsImportResolver::new().resolve_via_import(&reference, &ctx).is_none());
+}
+
+#[test]
+fn zut_namespace_member_resolves_through_commonjs_forward() {
+    // Checks namespace forwarding; import-resolver.ts:377-395, 4316-4345 at fork 4fdda779.
+    let ctx = project(
+        &[
+            ("nsfwd.js", "module.exports = require('./real');\n"),
+            ("real.js", "function foo() {}\nmodule.exports = { foo };\n"),
+            ("use.mjs", "import * as ns from './nsfwd.js';\nns.foo();\n"),
+        ],
+        vec![decl(NodeKind::Function, "foo", "real.js", 1, false)],
+    );
+    let reference = uref("use.mjs", "ns.foo", ReferenceKind::Edge(EdgeKind::Calls), "use.mjs", Language::Javascript, 2);
+    let resolved = JsImportResolver::new().resolve_via_import(&reference, &ctx);
+    assert_eq!(resolved.map(|r| r.target_node_id), Some("foo@real.js:1".into()));
+}
+
+#[test]
+fn zut_export_alias_selects_module_function_over_prior_method() {
+    // Checks alias binding; import-resolver.ts:377-395, 4316-4345 at fork 4fdda779.
+    // Taking the first node named impl would return the method, which is inserted first; module_bindings_first puts the module function ahead.
+    let mut method = decl(NodeKind::Method, "impl", "lib.js", 2, false);
+    method.qualified_name = "Box::impl".into();
+    let mut function = decl(NodeKind::Function, "impl", "lib.js", 4, false);
+    function.qualified_name = "impl".into();
+    let ctx = project(
+        &[
+            ("lib.js", "class Box {\n  impl() {}\n}\nfunction impl() {}\nexport { impl as alias, Box };\n"),
+            ("use.js", "import { alias } from './lib.js';\nalias();\n"),
+        ],
+        vec![method, function],
+    );
+    let reference = uref("use.js", "alias", ReferenceKind::Edge(EdgeKind::Calls), "use.js", Language::Javascript, 2);
+    let resolved = JsImportResolver::new().resolve_via_import(&reference, &ctx);
+    assert_eq!(resolved.map(|r| r.target_node_id), Some("impl@lib.js:4".into()));
+}
+
 #[test]
 fn zut_admits_a_path_import_a_name_the_file_imports_and_a_member_of_one() {
     let ctx = project(&[("use.ts", "import { f as local } from './a';\n")], vec![]);
