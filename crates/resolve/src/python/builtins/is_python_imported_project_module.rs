@@ -4,7 +4,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::{
     build_python_module_index, is_python_external_head, resolve_python_module, PythonModuleIndex,
 };
-use ::resolve_base::python::{python_function_module_alias, python_imports_in_scope};
+use ::resolve_base::python::{python_function_module_alias, python_import_module_path, python_imports_in_scope};
 use ::resolve_base::types::UnresolvedRef;
 
 use crate::import_scope::import_mappings_of;
@@ -13,8 +13,8 @@ use crate::import_scope::import_mappings_of;
 /// index.ts:3698-3719). False unless one of the file's import mappings has `receiver` as its local name. Then the
 /// binding `r` reads decides: a function-local `import a.b as receiver` (`python_function_module_alias`) is a project
 /// module when `a.b` resolves to a project file; otherwise each mapping of `receiver` still in scope
-/// (`python_imports_in_scope`) names the module `source` (`import pkg.mod [as m]`), `source` + name after a trailing
-/// `.` (`from . import mod`), or `source.name` (`from pkg import mod`), and the first that resolves answers true.
+/// (`python_imports_in_scope`) names the module `python_import_module_path` gives (`pkg.mod` for `import pkg.mod
+/// [as m]` and `from pkg import mod`, `.mod` for `from . import mod`), and the first that resolves answers true.
 /// A module resolves as the fork's `resolveImportPath` resolves Python (import-resolver.ts:453-461): a
 /// standard-library head is external first, before the module index is built; then `resolve_python_module`.
 pub(crate) fn is_python_imported_project_module(
@@ -42,14 +42,5 @@ pub(crate) fn is_python_imported_project_module(
     python_imports_in_scope(r, &imports, ctx)
         .iter()
         .filter(|m| m.local_name == receiver)
-        .any(|m| {
-            let specifier = if m.is_namespace {
-                m.source.clone()
-            } else if m.source.ends_with('.') {
-                format!("{}{}", m.source, m.exported_name)
-            } else {
-                format!("{}.{}", m.source, m.exported_name)
-            };
-            resolves(&specifier)
-        })
+        .any(|m| resolves(&python_import_module_path(m)))
 }

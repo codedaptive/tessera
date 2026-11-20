@@ -6,6 +6,7 @@ use ::regex::Regex;
 
 use super::python_top_level_parts;
 use crate::cached_regex::cached_regex;
+use crate::python::is_python_word_char;
 use crate::python::text::{python_assign_targets, python_bracket_depth, python_target_binds};
 
 // The fork's patterns (name-matcher.ts:952-992), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
@@ -88,17 +89,16 @@ fn case_captures(statement: &str, name: &str) -> bool {
 }
 
 /// The end of each place `name` (a Python identifier) is written bare in `text`: not after `.` or a word character,
-/// not followed by a word character (the fork's `(?<![.\w])name\b`, `\w` ASCII).
+/// not followed by a word character (the fork's `(?<![.\w])name\b`, `\w` ASCII: `is_python_word_char`).
 fn bare_ends(text: &str, name: &str) -> Vec<usize> {
-    let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     text.match_indices(name)
         .filter_map(|(at, _)| {
             let end = at + name.len();
             let before = text[..at].chars().next_back();
             let after = text[end..].chars().next();
             let bare = !name.is_empty()
-                && !before.is_some_and(|c| is_word(c) || c == '.')
-                && !after.is_some_and(is_word);
+                && !before.is_some_and(|c| is_python_word_char(c) || c == '.')
+                && !after.is_some_and(is_python_word_char);
             bare.then_some(end)
         })
         .collect()

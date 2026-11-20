@@ -5,13 +5,13 @@ use std::sync::LazyLock;
 use ::regex::Regex;
 use crate::context::ResolutionContext;
 use crate::types::UnresolvedRef;
-use ::shared::NodeKind;
 
 use super::{
     python_line_bindings, python_member_lines, python_own_lines, python_statement_starts,
     PythonBinding,
 };
 use crate::cached_regex::cached_regex;
+use crate::python::python_enclosing_functions;
 
 /// Fork `^\s*(?:async\s+)?def\b` (name-matcher.ts:706), `\b` ASCII as in JavaScript.
 static DEF: LazyLock<Option<Regex>> =
@@ -19,7 +19,7 @@ static DEF: LazyLock<Option<Regex>> =
 
 /// Whether `name`, read at `r`, is bound by the calling function or one that encloses it rather than being the
 /// module global (fork `pythonBindsLocally`, name-matcher.ts:695-712). The functions and methods around the ref's
-/// line are read innermost first, each over its own lines (`python_own_lines`): a `global name` there means the
+/// line are read innermost first (`python_enclosing_functions`), each over its own lines (`python_own_lines`): a `global name` there means the
 /// global, `false`; a parameter of that name in its header (the node's signature, then the `def` line and its
 /// continuation lines) or any other binding means `true`. With `imports_bind` false an import of the name is no
 /// shadow: it binds the same module the file imports. No function binding it means `false`.
@@ -37,17 +37,7 @@ pub fn python_binds_locally(
     )) else {
         return false;
     };
-    let mut scopes: Vec<_> = ctx
-        .get_nodes_in_file(&r.file_path)
-        .into_iter()
-        .filter(|n| {
-            matches!(n.kind, NodeKind::Function | NodeKind::Method)
-                && n.start_line <= r.line
-                && n.end_line >= r.line
-        })
-        .collect();
-    scopes.sort_by(|a, b| b.start_line.cmp(&a.start_line));
-    for scope in &scopes {
+    for scope in &python_enclosing_functions(r, ctx) {
         let own = python_own_lines(Some(scope), &r.file_path, ctx);
         let bindings: Vec<PythonBinding> = own
             .iter()

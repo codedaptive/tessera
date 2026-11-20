@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::is_python_word_char;
 use ::resolve_base::python::module_scope::{
     python_assignment, python_main_block_lines, python_member_lines, python_statement_starts,
     PythonAssignmentParts,
@@ -166,7 +167,8 @@ fn attribute_target(target: &str, name: &str, receivers: Option<&[String]>) -> b
     target.match_indices(attribute.as_str()).any(|(at, _)| {
         let rest = &target[at + attribute.len()..];
         receiver_ends_at(target, at, receivers)
-            && name.chars().next_back().is_some_and(is_word) != rest.chars().next().is_some_and(is_word)
+            && name.chars().next_back().is_some_and(is_python_word_char)
+                != rest.chars().next().is_some_and(is_python_word_char)
             && !matches!(rest.trim_start().chars().next(), Some('.' | '[' | '('))
     })
 }
@@ -175,7 +177,7 @@ fn attribute_target(target: &str, name: &str, receivers: Option<&[String]>) -> b
 /// `(?<![\w.])`). With `receivers` it is one of them; without, any dotted run of word characters and `.`, so one
 /// word character or `.` right before `at` is enough.
 fn receiver_ends_at(text: &str, at: usize, receivers: Option<&[String]>) -> bool {
-    let dotted = |c: char| is_word(c) || c == '.';
+    let dotted = |c: char| is_python_word_char(c) || c == '.';
     let head = &text[..at];
     match receivers {
         None => head.chars().next_back().is_some_and(dotted),
@@ -183,9 +185,4 @@ fn receiver_ends_at(text: &str, at: usize, receivers: Option<&[String]>) -> bool
             head.strip_suffix(r.as_str()).is_some_and(|before| !before.chars().next_back().is_some_and(dotted))
         }),
     }
-}
-
-/// JavaScript's ASCII `\w`.
-fn is_word(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_'
 }

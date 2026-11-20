@@ -6,6 +6,7 @@ use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ImportMapping;
 use ::resolve_base::python::module_scope::python_member_lines;
+use ::resolve_base::python::{is_python_word_char, python_import_module_path};
 use ::shared::Language;
 
 use super::{blank_python_strings, python_module_files, ModuleAliases};
@@ -16,7 +17,8 @@ use crate::import_scope::import_mappings_of;
 static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?-u:\b)import\s").ok());
 
 /// How `file_path` spells the module file `module_file` (fork `pythonModuleAliases`, name-matcher.ts:1198-1212):
-/// for each of its Python import mappings whose module (`python_module_files`, fork `pythonImportedFiles`
+/// for each of its Python import mappings whose module (`python_import_module_path` read by `python_module_files`,
+/// fork `pythonImportedFiles`
 /// :1220-1230, not memoized here) includes `module_file`, the spelling goes to `aliases` when the import names that
 /// file alone and to `ambiguous` when it could name another file sharing the dotted tail. The spelling is the
 /// mapping's local name, except for a plain `import a.b`: Python binds `a`, so the module is spelled `a.b`. The
@@ -30,7 +32,7 @@ pub(crate) fn python_module_aliases(
     let mut out = ModuleAliases::default();
     let lines = python_member_lines(file_path, ctx);
     for m in import_mappings_of(file_path, Language::Python, ctx) {
-        let files = python_module_files(&imported_module(&m), file_path, ctx);
+        let files = python_module_files(&python_import_module_path(&m), file_path, ctx);
         if !files.iter().any(|f| f == module_file) {
             continue;
         }
@@ -49,18 +51,6 @@ pub(crate) fn python_module_aliases(
         }
     }
     out
-}
-
-/// The dotted module an import names (fork :1226-1227): a namespace import's source, else the imported name in the
-/// source (`..` + `x`, or `pkg` + `.` + `x`).
-fn imported_module(m: &ImportMapping) -> String {
-    if m.is_namespace {
-        m.source.clone()
-    } else if !m.source.is_empty() && m.source.chars().all(|c| c == '.') {
-        format!("{}{}", m.source, m.exported_name)
-    } else {
-        format!("{}.{}", m.source, m.exported_name)
-    }
 }
 
 /// Whether `line` matches the fork's `\bimport\s[^\n]*(?<![\w.])<source>\s+as\s+<local>\b` (:1206), `\w` and `\b`
@@ -84,7 +74,7 @@ fn explicit_alias(line: &str, m: &ImportMapping) -> bool {
         let free = !line[..at]
             .chars()
             .next_back()
-            .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.');
+            .is_some_and(|c| is_python_word_char(c) || c == '.');
         free && alias.is_match(&line[at + source.len()..])
     })
 }

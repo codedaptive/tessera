@@ -3,14 +3,16 @@
 
 use super::js_import_resolver::JsImportResolver;
 use crate::context::ResolutionContext;
+use crate::python::python_import_module_path;
 use crate::types::ImportMapping;
 use crate::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, Node, ReferenceKind};
 
 impl JsImportResolver {
     /// The member `r` names through one mapping `imp`, when `imp` binds the receiver to a module file (:3724-3800).
-    /// The module's dotted path joins the source with the EXPORTED name (`from pkg import mod as alias` is `pkg.mod`,
-    /// #1626); a namespace import names the module by its source. A from-import whose package binds the name itself
+    /// The module's dotted path (`python_import_module_path`) joins the source with the EXPORTED name
+    /// (`from pkg import mod as alias` is `pkg.mod`, #1626); a namespace import names the module by its source. A
+    /// from-import whose package binds the name itself
     /// (`python_package_binds`, :3751) names no submodule.
     pub(super) fn module_member_through(
         &self,
@@ -29,14 +31,7 @@ impl JsImportResolver {
         if imp.local_name != receiver && !spelled_out {
             return None;
         }
-        let module_name = if imp.exported_name == "*" { &imp.local_name } else { &imp.exported_name };
-        let module_path = if imp.is_namespace {
-            imp.source.clone()
-        } else if imp.source.ends_with('.') {
-            format!("{}{module_name}", imp.source)
-        } else {
-            format!("{}.{module_name}", imp.source)
-        };
+        let module_path = python_import_module_path(imp);
         let skip = if spelled_out { imp.source.len() } else { receiver.len() } + 1;
         let rest: Vec<&str> = r.reference_name[skip..].split('.').collect();
         if !imp.is_namespace && self.python_package_binds(imp, &r.file_path, ctx) {

@@ -7,13 +7,10 @@ use crate::context::ResolutionContext;
 use ::shared::Node;
 
 use super::{python_import_binds, python_param_names, python_statement_binds, PythonReceiverBinding};
-use crate::python::text::{python_blank_string_contents, python_bracket_depth};
+use crate::python::text::python_statement_lines;
 use crate::python::module_scope::python_member_lines;
 
-// The fork's patterns (name-matcher.ts:863, 874, 921), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
-/// Fork `^(?:async\s+)?(?:def|class)\s+(\w+)`: a nested definition's header.
-static NESTED: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"^(?:async\s+)?(?:def|class)\s+([A-Za-z0-9_]+)").ok());
+// The fork's patterns (name-matcher.ts:874, 921), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
 /// Fork `\bdef\s+\w+\s*(?:\[[^\]]*\]\s*)?\(`: the open of a `def`'s parameter list, type parameters skipped.
 static DEF_OPEN: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"(?-u:\b)def\s+[A-Za-z0-9_]+\s*(?:\[[^\]]*\]\s*)?\(").ok());
@@ -62,59 +59,25 @@ struct ScopeText {
 
 /// The parameter names of `scope`, the statements of its own body (continuation lines joined with a space, strings
 /// blanked, split on `;`), and the names its nested `def`s and `class`es bind, whose bodies are not its own (fork
-/// `pythonScopeText`, name-matcher.ts:824-878). The first statement is the scope's header.
+/// `pythonScopeText`, name-matcher.ts:824-878): `python_statement_lines` over the scope's lines, its first line its
+/// own header, reading each line's `joined` text. The first statement is the scope's header, whose parameters are
+/// read; it is never split into the body's statements, so a body on the header's own line (`def run(): ledger = []`)
+/// gives no statement (the fork's `flush`, name-matcher.ts:836-840).
 fn scope_text(scope: &Node, ctx: &dyn ResolutionContext) -> ScopeText {
     let lines = python_member_lines(&scope.file_path, ctx);
-    let indent = |l: &str| l.chars().count() - l.trim_start().chars().count();
+    let start = scope.start_line as usize;
+    let last = (scope.end_line as usize).min(lines.len());
     let mut out = ScopeText { params: Vec::new(), statements: Vec::new(), nested: Vec::new() };
     let mut header: Option<String> = None;
-    let mut current: Option<String> = None;
-    let mut flush = |current: &mut Option<String>, out: &mut ScopeText| {
-        let Some(text) = current.take() else { return };
-        if header.is_none() {
-            header = Some(text);
-        } else {
-            out.statements.extend(text.split(';').map(str::trim).filter(|s| !s.is_empty()).map(String::from));
+    for entry in python_statement_lines(&lines, start..=last, Some(start)) {
+        match entry.nested {
+            Some(name) => out.nested.push(name),
+            None if header.is_none() => header = Some(entry.joined),
+            None => out
+                .statements
+                .extend(entry.joined.split(';').map(str::trim).filter(|s| !s.is_empty()).map(String::from)),
         }
-    };
-    let (mut depth, mut continued, mut nested_indent) = (0, false, None);
-    let last = (scope.end_line as usize).min(lines.len());
-    for k in scope.start_line as usize..=last {
-        let raw = k.checked_sub(1).and_then(|i| lines.get(i)).map_or("", String::as_str);
-        let blanked = python_blank_string_contents(raw);
-        let inside = depth > 0 || continued;
-        depth = blanked.chars().fold(depth, |d, c| python_bracket_depth(c, d));
-        continued = blanked.trim_end().ends_with('\\');
-        let text = blanked.trim();
-        let text = text.strip_suffix('\\').unwrap_or(text);
-        if inside {
-            if let Some(c) = current.as_mut() {
-                c.push(' ');
-                c.push_str(text);
-            }
-            continue;
-        }
-        if blanked.trim().is_empty() {
-            continue;
-        }
-        flush(&mut current, &mut out);
-        if let Some(n) = nested_indent {
-            if indent(raw) > n {
-                continue;
-            }
-            nested_indent = None;
-        }
-        let def = (k != scope.start_line as usize)
-            .then(|| NESTED.as_ref()?.captures(text))
-            .flatten();
-        if let Some(d) = def {
-            out.nested.push(d[1].to_string());
-            nested_indent = Some(indent(raw));
-            continue;
-        }
-        current = Some(text.to_string());
     }
-    flush(&mut current, &mut out);
     let head = header.unwrap_or_default();
     if let Some(open) = DEF_OPEN.as_ref().and_then(|re| re.find(&head)) {
         out.params = python_param_names(&head[open.end()..closing_paren(&head, open.end() - 1)]);

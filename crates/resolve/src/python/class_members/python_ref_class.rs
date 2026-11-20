@@ -1,6 +1,7 @@
 //! The Python class a name refers to from a given file.
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::is_python_word_char;
 use ::resolve_base::types::ImportMapping;
 use ::shared::{Language, Node, NodeKind};
 
@@ -50,7 +51,7 @@ pub(crate) fn python_ref_class(name: &str, file_path: &str, ctx: &dyn Resolution
 fn spells_module_class(m: &ImportMapping, name: &str) -> bool {
     m.is_namespace
         && name.strip_prefix(m.source.as_str()).and_then(|rest| rest.strip_prefix('.')).is_some_and(|rest| {
-            !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            !rest.is_empty() && rest.chars().all(is_python_word_char)
         })
 }
 
