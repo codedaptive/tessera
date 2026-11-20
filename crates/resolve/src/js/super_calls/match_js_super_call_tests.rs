@@ -72,8 +72,9 @@ fn zut_unknown_caller_is_left_alone() {
 const PARENTS: &str = "export class Store2 {\n  save(): void {}\n}\n\nexport default class Repo {\n  load(): void {}\n}\n\nexport class Peer2 {\n  extra(): void {}\n}\n\nexport class Base2 {\n  run(): void {}\n}\n";
 const ALIAS: &str = "import Data, { Store2 as S, Peer2 as P, Base2 } from './parents';\n\nclass Cached2 extends S {\n  save(): void { super.save(); }\n}\n\nclass Users extends Data {\n  load(): void { super.load(); }\n}\n\nclass Kid extends Base2 implements P {\n  extra(): void { super.extra(); }\n}\n";
 
-/// `parents.ts` and `alias.ts`, written for this test, indexed, each class's resolved supertypes recorded as the
-/// fork's extends edges (resolution/index.ts:1160-1170) would link them through the import aliases.
+/// `parents.ts` and `alias.ts`, written for this test, indexed, each class's resolved supertype nodes (extends and
+/// implements targets alike) recorded through the import aliases; the fork's extends edges
+/// (resolution/index.ts:1160-1170) are the subset the superclass query keeps.
 fn aliased() -> MemoryContext {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/parents.ts", PARENTS);
