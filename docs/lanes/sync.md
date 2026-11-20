@@ -91,9 +91,9 @@ Test-only items are not listed.
   `FileBundle`, `FileOutcome`; `extract_one` (the never-cancelled wrapper over `extract_one_with`), `run_extraction_pool`,
   `write_bundles`, `kernel_error_entry`; `new_index_result` (`new_index_result.rs`), the result a build or a sync's
   re-extraction starts from; `now_ms` (`now_ms.rs`), the clock reading rows are stamped with (`with_cancel_mirror`
-  is crate-internal); `index_state_value` (`index_state_value.rs`), the name
-  stored under `INDEX_STATE_KEY` for an `IndexState` (indexing, complete, partial, failed), exported at the crate
-  root; the inverse of the status reader's crate-private `parse_index_state`.
+  is crate-internal); `index_state_value` (`index_state_value.rs`, crate-internal), the name
+  stored under `INDEX_STATE_KEY` for an `IndexState` (indexing, complete, partial, failed); the inverse of the
+  status reader's crate-private `parse_index_state`.
   `FileOutcome` follows the fork's per-file count (sync-files-errored-count, fork 4fdda779 index.ts:2702-2720): a
   `parser_error` is `Errored`; a `KernelError::Cancelled` is `Failed` with code `kernel_cancelled` (S-123,
   `kernel_error_outcome.rs`, `kernel_error_entry.rs`); nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
