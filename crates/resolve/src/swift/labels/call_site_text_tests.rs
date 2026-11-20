@@ -34,10 +34,22 @@ fn zut_a_column_past_the_end_reads_nothing() {
 }
 
 #[test]
-fn zut_a_column_inside_a_character_moves_back_to_its_start() {
-    // `é` is bytes 1 and 2; byte 2 is inside it.
+fn zut_contract_utf16_column_after_a_bmp_character() {
     let c = ctx_with("aé(b)");
-    assert_eq!(call_site_text("A.swift", 1, 2, &c).as_deref(), Some("é(b)"));
+    assert_eq!(call_site_text("A.swift", 1, 2, &c).as_deref(), Some("(b)"));
+}
+
+#[test]
+fn zut_contract_utf16_column_inside_a_surrogate_pair_moves_back() {
+    // Rust moves back to the character boundary; the fork would yield a lone surrogate.
+    let c = ctx_with("a😀(b)");
+    assert_eq!(call_site_text("A.swift", 1, 2, &c).as_deref(), Some("😀(b)"));
+}
+
+#[test]
+fn zut_contract_utf16_column_after_non_ascii_prefix() {
+    let c = ctx_with("let s = \"漢漢\"; xs.sorted(limit: 1)");
+    assert_eq!(call_site_text("A.swift", 1, 14, &c).as_deref(), Some("xs.sorted(limit: 1)"));
 }
 
 #[test]

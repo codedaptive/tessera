@@ -25,8 +25,9 @@ fn paren_list_in(text: &str, name: &str) -> Option<String> {
     None
 }
 
-/// The balanced `( … )` after `name`, read from line `line` (1-based) at byte `column` of `file` over up to a dozen
-/// lines, without its parentheses (fork `cppParenListAfter`); `None` when the file cannot be read or holds no such list.
+/// The balanced `( … )` after `name`, read from line `line` (1-based) at UTF-16 column `column` of `file` over up to a
+/// dozen lines (`call_site_text`), without its parentheses (fork `cppParenListAfter`); `None` when the file cannot be
+/// read or holds no such list.
 pub(crate) fn paren_list_after(
     file: &str,
     line: u32,

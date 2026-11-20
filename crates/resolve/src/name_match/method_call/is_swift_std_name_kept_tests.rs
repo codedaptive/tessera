@@ -71,6 +71,14 @@ fn zut_the_access_is_read_from_the_calls_column() {
 }
 
 #[test]
+fn zut_contract_utf16_column_keeps_the_later_extension_call() {
+    let call = "let s = \"漢漢漢漢漢漢漢漢\"; a.sorted { $0 }; xs.sorted(limit: 1)";
+    let (ctx, target, mut r) = fixture(EXTENSION, NodeKind::Class, call, Language::Swift);
+    r.column = 37;
+    assert!(is_swift_std_name_kept(&target, &r, &ctx));
+}
+
+#[test]
 fn zut_a_member_of_another_language_keeps_nothing() {
     let (ctx, target, r) = fixture(EXTENSION, NodeKind::Class, "xs.sorted(limit: 1)", Language::Kotlin);
     assert!(!is_swift_std_name_kept(&target, &r, &ctx));

@@ -1,11 +1,14 @@
 //! `call_site_text`: the text of a call site, from its column over up to a dozen lines.
 
+use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 
 /// The lines of `file` from line `line` (1-based) over up to a dozen, joined by `\n` with each line's `\r` dropped, read
-/// from `column`, read here as a byte offset moved back to a character boundary (fork name-matcher
-/// `lines.slice(line - 1, line + 11).join('\n')` in `cppParenListAfter` (:33130), the column applied in
-/// `cppOpeningParenAfter` (:33139)); `None` when the file cannot be read.
+/// from `column` UTF-16 units into the joined window, as the fork reads it (name-matcher
+/// `lines.slice(line - 1, line + 11).join('\n')` in `cppParenListAfter` (:33130), indexed from the column in
+/// `cppOpeningParenAfter` (:33139), and `isSwiftStdNameKept`'s `.slice(ref.column)` (:7619)); a column inside a
+/// surrogate pair moves back to the character's start, where the fork would cut a lone surrogate, and one past the end
+/// reads the empty string. `None` when the file cannot be read.
 pub(crate) fn call_site_text(file: &str, line: u32, column: u32, ctx: &dyn ResolutionContext) -> Option<String> {
     let text = ctx.read_file(file)?;
     let mut window = text
@@ -15,9 +18,5 @@ pub(crate) fn call_site_text(file: &str, line: u32, column: u32, ctx: &dyn Resol
         .take(12)
         .collect::<Vec<&str>>()
         .join("\n");
-    let mut from = (column as usize).min(window.len());
-    while !window.is_char_boundary(from) {
-        from -= 1;
-    }
-    Some(window.split_off(from))
+    Some(window.split_off(rust_byte_column(&window, column)))
 }

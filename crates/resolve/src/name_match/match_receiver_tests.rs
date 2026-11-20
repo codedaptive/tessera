@@ -80,9 +80,22 @@ fn zut_untyped_objc_database_method_receiver_uses_word_score() {
 }
 
 #[test]
-fn zut_untyped_objc_database_no_matching_owner_word_is_no_edge() {
+fn zut_untyped_objc_database_unrelated_owner_and_self_candidate_give_no_edge() {
     let (ctx, r) = untyped_objc_database("Widget");
     assert_eq!(answer(&ctx, &r), None);
+}
+
+#[test]
+fn zut_contract_shared_owner_word_lifts_objc_candidate_over_decoy() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Reader.m", "- (void)read {\n[database checkpoint:nil name:nil];\n}\n");
+    let mut caller = node("caller", NodeKind::Method, "read", "Reader::read", "Reader.m", Language::Objc, 1);
+    caller.end_line = 3;
+    ctx.add_node(caller);
+    ctx.add_node(node("decoy", NodeKind::Method, "checkpoint:name:", "Widget::checkpoint:name:", "Widget.m", Language::Objc, 1));
+    ctx.add_node(node("target", NodeKind::Method, "checkpoint:name:", "FMDatabaseStore::checkpoint:name:", "Store.m", Language::Objc, 1));
+    let r = uref("caller", "database.checkpoint:name:", EdgeKind::Calls.into(), "Reader.m", Language::Objc, 2);
+    assert_eq!(answer(&ctx, &r), Some(("target".into(), ResolvedBy::InstanceMethod, 0.65)));
 }
 
 #[test]
