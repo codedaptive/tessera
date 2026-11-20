@@ -1,9 +1,9 @@
-//! `park_reference_rows`: failed by row id under the tail; a reference without a row id is skipped; unique ids update
-//! once per tail per `IN_CHUNK` ids, a repeated id updates each reference by id.
+//! `park_reference_rows`: park by tail and row id, skip absent ids, and count matched rows across grouped,
+//! chunked and per-reference updates.
 
 #[cfg(test)]
 mod unit {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::sync::Mutex;
 
     use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
@@ -23,8 +23,19 @@ mod unit {
         predicate: StoragePredicate,
     }
 
-    #[derive(Default)]
-    struct RecordingRows(Mutex<Vec<Update>>);
+    struct RecordingRows {
+        calls: Mutex<Vec<Update>>,
+        existing: BTreeSet<i64>,
+    }
+
+    impl RecordingRows {
+        fn with_existing(ids: impl IntoIterator<Item = i64>) -> Self {
+            Self {
+                calls: Mutex::new(Vec::new()),
+                existing: ids.into_iter().collect(),
+            }
+        }
+    }
 
     impl RowStore for RecordingRows {
         fn insert(&self, _: &str, _: BTreeMap<String, TypedValue>) -> StorageResult<RowHandle> {
@@ -46,12 +57,16 @@ mod unit {
             values: BTreeMap<String, TypedValue>,
             predicate: &StoragePredicate,
         ) -> StorageResult<usize> {
+            let exists = |id: &TypedValue| match id {
+                Int(id) => self.existing.contains(id),
+                _ => panic!("unexpected id: {id:?}"),
+            };
             let count = match predicate {
-                StoragePredicate::In(_, ids) => ids.len(),
-                StoragePredicate::Eq(_, _) => 1,
+                StoragePredicate::In(_, ids) => ids.iter().filter(|id| exists(id)).count(),
+                StoragePredicate::Eq(_, id) => usize::from(exists(id)),
                 _ => panic!("unexpected predicate: {predicate:?}"),
             };
-            self.0.lock().unwrap().push(Update {
+            self.calls.lock().unwrap().push(Update {
                 table: table.into(),
                 values,
                 predicate: predicate.clone(),
@@ -120,7 +135,7 @@ mod unit {
 
     #[test]
     fn zut_unique_ids_park_one_update_per_tail() {
-        let rows = RecordingRows::default();
+        let rows = RecordingRows::with_existing([11, 12, 13, 14, 15, 16]);
         let refs = [
             row("a.foo", Some(11)),
             module_row(12),
@@ -130,7 +145,7 @@ mod unit {
             row("c.foo", Some(16)),
         ];
         assert_eq!(park_reference_rows(&rows, &refs).unwrap(), 6);
-        let calls = rows.0.lock().unwrap();
+        let calls = rows.calls.lock().unwrap();
         assert_eq!(calls.len(), 3);
         assert_update(&calls[0], "foo", 0, &[Int(11), Int(13), Int(16)], true);
         assert_update(&calls[1], "module:Bar", 1, &[Int(12), Int(15)], true);
@@ -138,8 +153,65 @@ mod unit {
     }
 
     #[test]
+    fn zut_grouped_park_counts_matched_rows_not_requested_ids() {
+        let rows = RecordingRows::with_existing([11, 14, 16]);
+        let refs = [
+            row("a.foo", Some(11)),
+            module_row(12),
+            row("b.foo", Some(13)),
+            row("baz", Some(14)),
+            module_row(15),
+            row("c.foo", Some(16)),
+        ];
+        assert_eq!(park_reference_rows(&rows, &refs).unwrap(), 3);
+        let calls = rows.calls.lock().unwrap();
+        assert_eq!(calls.len(), 3);
+        assert_update(&calls[0], "foo", 0, &[Int(11), Int(13), Int(16)], true);
+        assert_update(&calls[1], "module:Bar", 1, &[Int(12), Int(15)], true);
+        assert_update(&calls[2], "baz", 0, &[Int(14)], true);
+    }
+
+    #[test]
+    fn zut_repeated_row_id_counts_only_matched_rows() {
+        let rows = RecordingRows::with_existing([32]);
+        let refs = [row("a.foo", Some(31)), row("baz", Some(32)), module_row(31)];
+        assert_eq!(park_reference_rows(&rows, &refs).unwrap(), 1);
+        let calls = rows.calls.lock().unwrap();
+        assert_eq!(calls.len(), 3);
+        assert_update(&calls[0], "foo", 0, &[Int(31)], false);
+        assert_update(&calls[1], "baz", 0, &[Int(32)], false);
+        assert_update(&calls[2], "module:Bar", 1, &[Int(31)], false);
+    }
+
+    #[test]
+    fn zut_chunked_group_counts_matched_rows() {
+        let rows = RecordingRows::with_existing(
+            (0..IN_CHUNK)
+                .filter(|id| *id != 5)
+                .map(|id| i64::try_from(id).unwrap()),
+        );
+        let refs: Vec<_> = (0..=IN_CHUNK)
+            .map(|id| row("a.foo", Some(i64::try_from(id).unwrap())))
+            .collect();
+        assert_eq!(park_reference_rows(&rows, &refs).unwrap(), 29_999);
+        let calls = rows.calls.lock().unwrap();
+        assert_eq!(calls.len(), 2);
+        let ids: Vec<_> = (0..IN_CHUNK)
+            .map(|id| Int(i64::try_from(id).unwrap()))
+            .collect();
+        assert_update(&calls[0], "foo", 0, &ids, true);
+        assert_update(
+            &calls[1],
+            "foo",
+            0,
+            &[Int(i64::try_from(IN_CHUNK).unwrap())],
+            true,
+        );
+    }
+
+    #[test]
     fn zut_reference_without_row_id_is_skipped_in_groups() {
-        let rows = RecordingRows::default();
+        let rows = RecordingRows::with_existing([21, 22]);
         let refs = [
             row("ignored.foo", None),
             row("a.foo", Some(21)),
@@ -147,17 +219,17 @@ mod unit {
             row("b.foo", Some(22)),
         ];
         assert_eq!(park_reference_rows(&rows, &refs).unwrap(), 2);
-        let calls = rows.0.lock().unwrap();
+        let calls = rows.calls.lock().unwrap();
         assert_eq!(calls.len(), 1);
         assert_update(&calls[0], "foo", 0, &[Int(21), Int(22)], true);
     }
 
     #[test]
     fn zut_repeated_row_id_keeps_per_reference_updates() {
-        let rows = RecordingRows::default();
+        let rows = RecordingRows::with_existing([31, 32]);
         let refs = [row("a.foo", Some(31)), row("baz", Some(32)), module_row(31)];
         assert_eq!(park_reference_rows(&rows, &refs).unwrap(), 3);
-        let calls = rows.0.lock().unwrap();
+        let calls = rows.calls.lock().unwrap();
         assert_eq!(calls.len(), 3);
         assert_update(&calls[0], "foo", 0, &[Int(31)], false);
         assert_update(&calls[1], "baz", 0, &[Int(32)], false);
@@ -166,12 +238,12 @@ mod unit {
 
     #[test]
     fn zut_group_larger_than_in_chunk_splits() {
-        let rows = RecordingRows::default();
+        let rows = RecordingRows::with_existing((0..=IN_CHUNK).map(|id| i64::try_from(id).unwrap()));
         let refs: Vec<_> = (0..=IN_CHUNK)
             .map(|id| row("a.foo", Some(i64::try_from(id).unwrap())))
             .collect();
         assert_eq!(park_reference_rows(&rows, &refs).unwrap(), IN_CHUNK + 1);
-        let calls = rows.0.lock().unwrap();
+        let calls = rows.calls.lock().unwrap();
         assert_eq!(calls.len(), 2);
         let ids: Vec<_> = (0..IN_CHUNK)
             .map(|id| Int(i64::try_from(id).unwrap()))
@@ -194,6 +266,55 @@ mod integration {
     use crate::database::test_store::{reference, writer};
     use crate::database::writes::park_reference_rows::park_reference_rows;
     use crate::database::StoreBatch;
+
+    #[test]
+    fn zit_grouped_park_counts_only_existing_rows() {
+        let (_dir, store) = writer("resolve-park-missing-row");
+        let refs = [
+            reference("a", "a.greet", "a.ts"),
+            reference("a", "b.greet", "a.ts"),
+        ];
+        store
+            .write_batch(&StoreBatch {
+                references: &refs,
+                ..StoreBatch::default()
+            })
+            .unwrap();
+        let mut failed = store.pending_references_after(0, 10, None).unwrap();
+        assert_eq!(failed.len(), 2);
+        let missing_id = failed.iter().map(|r| r.row_id.unwrap()).max().unwrap() + 1000;
+        let mut missing = reference("a", "c.greet", "a.ts");
+        missing.row_id = Some(missing_id);
+        failed.push(missing);
+        assert_eq!(
+            store
+                .write_transaction(|rows| park_reference_rows(rows, &failed))
+                .unwrap(),
+            2
+        );
+        let rows = store
+            .rows()
+            .query_projected(
+                "unresolved_refs",
+                &["id", "reference_name", "status", "name_tail", "module_parked"],
+                None,
+                &[],
+                None,
+                None,
+            )
+            .unwrap();
+        assert_eq!(rows.len(), 2);
+        assert!(rows.iter().all(|r| r.get("id") != Some(&Int(missing_id))));
+        for name in ["a.greet", "b.greet"] {
+            let row = rows
+                .iter()
+                .find(|r| r.get("reference_name") == Some(&Text(name.into())))
+                .unwrap();
+            assert_eq!(row.get("status"), Some(&Text("failed".into())));
+            assert_eq!(row.get("name_tail"), Some(&Text("greet".into())));
+            assert_eq!(row.get("module_parked"), Some(&Int(0)));
+        }
+    }
 
     #[test]
     fn zit_resolve_batch_park_rows_marks_tails_and_skips_missing_row_id() {
