@@ -21,7 +21,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Public surface
 - `store::Store`:
   - `open_writer(path)`: creates the file and its folder if missing, runs the Kit's `open` (tables, indexes,
-    migrations, version); waits up to 30 s for SQLite's lock.
+    migrations, version); waits up to 30 s for SQLite's lock. A new file (no store version recorded) gets its BM25
+    counts flagged pending, with no revision moved (S-630).
+  - `fill_search_counts()`: writer only; in one write transaction, deletes every count row, writes every stored
+    node's counts and clears the pending flag; an error rolls all of it back and keeps the flag. Its caller is
+    milestone 2's builder step; until then a new or version-3-migrated index keeps its counts pending.
   - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
     sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
   - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
@@ -204,7 +208,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
   one layer's live nodes outside the `shadowed` files, so layers add up. Phrase document frequency is search's (S-94).
-  While the count backfill is pending they return `StoreError::Unreadable`. `store::node_search_tokens(&Node)` gives
+  While the counts are pending (a new index from its writer open, a migrated one from its version-3 step, until
+  `fill_search_counts` commits) they return `StoreError::Unreadable`. `store::node_search_tokens(&Node)` gives
   the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from; search's writer uses it too (charter
   rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
@@ -314,8 +319,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     by `base/write_transaction`), `revision_key`, `content_revision_key`;
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
     and deleted with its file (`delete_rows_of_file`: `search_lengths` by file path, `search_terms` by the file's node
-    ids) or a rewritten id; the writer open's one-time backfill
-    (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
+    ids) or a rewritten id, except while the flag `search_counts_pending` is set, when `insert_nodes` writes none;
+    the flag's marking (`mark_search_counts_pending`, at a new file's writer open), reading (`search_counts_pending`)
+    and clearing (`clear_search_counts_pending`); `Store::fill_search_counts`; `Store`'s three `StatsReads` reads
+    and `SearchTotals`;
   - `segment_vocab/`: the `name_segment_vocab` rows, written with each segmentable node (`insert_name_segments`, from
     `insert_nodes`, with `name-segments`' `split_identifier_segments`; `is_segmentable_kind`); `clear_name_segment_vocab`,
     `prune_name_segment_vocab`, `is_name_segment_vocab_empty`, `name_segment_vocab_after` and `heal_segment_vocab_if_empty`
@@ -553,10 +560,9 @@ the PK's inserts.
   S-166): when a release has `Storage::with_bulk_writes`, the store wraps it as a writer-only cold-build bracket.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
-  id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; the next writer open
-  builds every node's counts and clears the flag in one write transaction, before the WAL heal, moving both
-  revisions. A failed backfill fails the open and keeps the flag. That open holds the write lock for the whole
-  backfill, so another writer may fail as busy meanwhile. Readers
+  id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; no open builds the counts:
+  they stay pending, and the count reads refuse, until `Store::fill_search_counts` builds them and clears the flag
+  (store-cold-build-defer-counts, S-630; a writer open no longer backfills). Readers
   never migrate, as in the fork; the builder's writer open does, so a reader refuses a version 2 file until a writer
   has opened it once. Version 4 (store-overlay-schema, R-24) adds the overlay tables `path_tombstones` (path),
   `edge_overrides` (source, target, kind, line, col) and `reference_overrides` (from_node_id, reference_name,
