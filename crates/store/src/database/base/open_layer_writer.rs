@@ -12,7 +12,6 @@ use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::database::search_counts::backfill_search_counts::backfill_search_counts;
 use crate::database::search_counts::search_counts_pending_key::SEARCH_COUNTS_PENDING_KEY;
 use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
 use crate::database::wal::wal_heal_thread::WalHealThread;
@@ -26,7 +25,9 @@ impl Store {
     /// `require_layer_kind`: `overlay: false` (that open) refuses an overlay, `overlay: true` (`LayeredStore::open`)
     /// refuses anything that is not one. The check runs after the too-new version check and before the Kit's
     /// `open`, so a refused file is never written: no table, migration or version is recorded in it. A file with no
-    /// store version recorded has no kind yet.
+    /// store version recorded has no kind yet. Without `overlay`, such a file is a new index: after the version
+    /// checks its BM25 counts are flagged pending (`SEARCH_COUNTS_PENDING_KEY`) with a direct metadata write, which
+    /// moves no revision; an existing file's flag is left as it is.
     pub(in crate::database) fn open_layer_writer(
         path: &Path,
         busy_timeout: Duration,
@@ -69,8 +70,8 @@ impl Store {
             busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
         };
-        if store.metadata(SEARCH_COUNTS_PENDING_KEY)?.is_some() {
-            store.write_transaction(backfill_search_counts)?;
+        if !overlay && recorded == 0 {
+            store.set_metadata(SEARCH_COUNTS_PENDING_KEY, "1", 0)?;
         }
         let wal_bytes = storage_wal_bytes(&store.lock_connection().storage);
         store.wal_heal = WalHealThread::start(path, *WAL_HEAL_THRESHOLD_BYTES, wal_bytes);

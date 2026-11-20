@@ -1,9 +1,10 @@
-//! `Store::open_layer_writer`: an overlay open needs an overlay, and a refused file is left unwritten.
+//! `Store::open_layer_writer`: an overlay open needs an overlay, a refused file is left unwritten, and a new index's
+//! BM25 counts are flagged pending while an existing file's flag is left as it is.
 
 use std::time::Duration;
 
-use crate::database::test_store::{seeded, writer};
-use crate::database::{Store, StoreError};
+use crate::database::test_store::{node, seeded, writer};
+use crate::database::{Store, StoreBatch, StoreError};
 use crate::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use crate::test_dir::TestDir;
 
@@ -39,4 +40,38 @@ fn a_refused_new_file_gets_no_store_tables() {
         .query_row("SELECT count(*) FROM sqlite_master WHERE name = 'project_metadata'", [], |r| r.get(0))
         .unwrap();
     assert_eq!(tables, 0);
+}
+
+#[test]
+fn new_index_writer_sets_pending_flag() {
+    let dir = TestDir::new("open-cold-index");
+    let store = Store::open_layer_writer(&dir.join("index.db"), Duration::from_secs(1), false).unwrap();
+    assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
+}
+
+#[test]
+fn existing_ready_index_writer_does_not_set_pending_flag() {
+    let (_dir, store) = writer("open-ready-index");
+    let path = store.path().to_path_buf();
+    rusqlite::Connection::open(&path).unwrap().execute("DELETE FROM project_metadata WHERE key = 'search_counts_pending'", []).unwrap();
+    drop(store);
+    let store = Store::open_layer_writer(&path, Duration::from_secs(1), false).unwrap();
+    assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
+}
+
+#[test]
+fn reopening_pending_writer_leaves_flag_and_empty_counts() {
+    let (_dir, store) = writer("open-pending-index");
+    let path = store.path().to_path_buf();
+    let nodes = [node("n", "alpha", "a.ts", 1)];
+    store.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
+    let db = rusqlite::Connection::open(&path).unwrap();
+    db.execute_batch("DELETE FROM search_terms; DELETE FROM search_lengths;").unwrap();
+    store.set_metadata("search_counts_pending", "1", 0).unwrap();
+    drop(store);
+    let store = Store::open_layer_writer(&path, Duration::from_secs(1), false).unwrap();
+    assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
+    let lengths: i64 = db.query_row("SELECT count(*) FROM search_lengths", [], |r| r.get(0)).unwrap();
+    let terms: i64 = db.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
+    assert_eq!((lengths, terms), (0, 0));
 }

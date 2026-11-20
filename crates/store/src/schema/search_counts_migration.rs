@@ -6,9 +6,9 @@ use persistence_kit::{Migration, SchemaOperation};
 const SQL: &str = "INSERT OR REPLACE INTO project_metadata (key, value, updated_at) SELECT 'search_counts_pending', '1', 0 WHERE EXISTS (SELECT 1 FROM nodes);";
 
 /// Version 2 to 3. The count tables `search_lengths` and `search_terms` are declared, so the Kit creates them before
-/// it runs migrations; this step only marks an index that already holds nodes, whose counts the writer open then
-/// builds (`backfill_search_counts`) and whose flag it clears. A fresh file replays this step with no nodes and gets
-/// no flag.
+/// it runs migrations; this step only marks an index that already holds nodes, whose counts the count reads then
+/// refuse until `Store::fill_search_counts` builds them and clears the flag. A fresh file replays this step with no
+/// nodes and gets no flag from it; the writer open flags a new file itself.
 pub(super) fn search_counts_migration() -> Migration {
     Migration {
         from_version: 2,
