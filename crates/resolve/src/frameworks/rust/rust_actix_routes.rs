@@ -45,7 +45,12 @@ fn chain_end(safe: &str, after: usize) -> usize {
     end
 }
 
-pub(super) fn rust_actix_routes(file: &str, original: &str, safe: &str) -> FrameworkExtractionResult {
+pub(super) fn rust_actix_routes(
+    file: &str,
+    original: &str,
+    safe: &str,
+    updated_at: i64,
+) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Ok(resources) = RESOURCES.as_ref() else { return result; };
     let Ok(methods) = METHODS.as_ref() else { return result; };
@@ -64,20 +69,20 @@ pub(super) fn rust_actix_routes(file: &str, original: &str, safe: &str) -> Frame
                     .map_or(matched.start(), |(i, _)| matched.start() + i + 1)
             };
             push_rust_route(&mut result, file, original, at, &method[1], &resource[1],
-                after + handler.start()..after + handler.end());
+                after + handler.start()..after + handler.end(), updated_at);
             found = true;
         }
         if !found {
             if let Some(handler) = direct.captures(chain).and_then(|c| c.get(1)) {
                 push_rust_route(&mut result, file, original, matched.start(), "ANY", &resource[1],
-                    after + handler.start()..after + handler.end());
+                    after + handler.start()..after + handler.end(), updated_at);
             }
         }
     }
     let Ok(app_routes) = APP_ROUTES.as_ref() else { return result; };
     for route in app_routes.captures_iter(safe) {
         let (Some(matched), Some(handler)) = (route.get(0), route.get(3)) else { continue; };
-        push_rust_route(&mut result, file, original, matched.start(), &route[2], &route[1], handler.range());
+        push_rust_route(&mut result, file, original, matched.start(), &route[2], &route[1], handler.range(), updated_at);
     }
     result
 }

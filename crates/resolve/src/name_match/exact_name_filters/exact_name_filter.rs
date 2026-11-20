@@ -8,7 +8,7 @@ use super::super::ExactNameMemo;
 use super::is_bare_php_call::is_bare_php_call;
 use super::is_bare_r_call::is_bare_r_call;
 use super::is_define_constant::is_define_constant;
-use super::is_js_family::is_js_family;
+use crate::js::is_js_family;
 use super::is_receiver_less_call::is_receiver_less_call;
 use super::python_exact_name_filter;
 use crate::type_member_kinds::TYPE_MEMBER_KINDS;

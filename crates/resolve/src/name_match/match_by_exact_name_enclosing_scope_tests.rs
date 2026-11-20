@@ -107,8 +107,8 @@ fn zut_guard_js_bare_call_keeps_ordinary_ranking() {
 #[test]
 fn zut_guard_js_super_skips_enclosing_member_selection() {
     // Guard: fork name-matcher.ts:14714-14719, js-super-calls.ts:36-43. The step skips a `super.` call site, so ordinary
-    // ranking answers here. The fork places such a call earlier, through `matchJsSuperCall` (index.ts:1746), which
-    // Tessera does not port yet: when it does, this expectation changes to that strategy's answer.
+    // ranking answers here. The driver places such a call earlier, through `match_js_super_call` (fork index.ts:1746),
+    // so ordinary ranking is reached only for a call that step cannot place; this test calls the matcher directly.
     let mut ctx = MemoryContext::default();
     ctx.add_file("app.js", "class Other { add(){} }\nclass Owner extends Base {\n run(){ super.add(x); }\n\n\n\n\n\n\n\n add(){}\n}\n");
     add(&mut ctx, "owner", NodeKind::Class, "Owner", "Owner", "app.js", Language::Javascript, 2, 12);

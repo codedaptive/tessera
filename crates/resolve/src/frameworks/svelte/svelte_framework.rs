@@ -7,6 +7,7 @@ use super::{
     detect_svelte::detect_svelte, resolve_svelte_lib_alias::resolve_svelte_lib_alias,
     resolve_sveltekit_module::resolve_sveltekit_module, svelte_route_node::svelte_route_node,
 };
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use crate::rust::RustMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -41,7 +42,7 @@ impl FrameworkResolver for SvelteFramework {
     }
     fn extract(&self, file: &str, _content: &str) -> FrameworkExtractionResult {
         FrameworkExtractionResult {
-            nodes: svelte_route_node(file).into_iter().collect(),
+            nodes: svelte_route_node(file, now_millis()).into_iter().collect(),
             ..FrameworkExtractionResult::default()
         }
     }

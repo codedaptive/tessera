@@ -6,6 +6,7 @@
 use super::{
     detect_astro::detect_astro, extract_astro_routes::extract_astro_routes, resolve_astro::resolve_astro,
 };
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use crate::rust::RustMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -30,6 +31,6 @@ impl FrameworkResolver for AstroFramework {
         resolve_astro(r, ctx)
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        extract_astro_routes(file, content)
+        extract_astro_routes(file, content, now_millis())
     }
 }

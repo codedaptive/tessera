@@ -25,8 +25,15 @@ const LINK_WINDOW: usize = 64;
 
 /// One route per `.method(...)` link after each `(app|router).route('/path')`, until the first text that is not
 /// such a link or a call that never closes. Each sits at the line of its link's `(` and spans the link's text;
-/// its handler's references follow it. `safe` is `content` with comments blanked, byte for byte.
-pub(super) fn chain_routes(file: &str, content: &str, safe: &str, language: Language) -> FrameworkExtractionResult {
+/// its handler's references follow it. `safe` is `content` with comments blanked, byte for byte. Every node is
+/// stamped with `updated_at`.
+pub(super) fn chain_routes(
+    file: &str,
+    content: &str,
+    safe: &str,
+    language: Language,
+    updated_at: i64,
+) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let (Some(chain_head), Some(link)) = (CHAIN_HEAD.as_ref(), LINK.as_ref()) else {
         return result;
@@ -45,7 +52,8 @@ pub(super) fn chain_routes(file: &str, content: &str, safe: &str, language: Lang
                 break;
             };
             let width = utf16_width(content, at..at + link_text.end());
-            let node = express_route_node(file, line_at(safe, open), method.as_str(), path.as_str(), width, language);
+            let line = line_at(safe, open);
+            let node = express_route_node(file, line, method.as_str(), path.as_str(), width, language, updated_at);
             let args = call.structure.get(1..call.structure.len() - 1).unwrap_or_default();
             result.references.extend(handler_refs(content, safe, open + 1, args, &node));
             result.nodes.push(node);

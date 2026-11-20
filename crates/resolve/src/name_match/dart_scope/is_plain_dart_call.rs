@@ -1,6 +1,6 @@
 //! `is_plain_dart_call`: is a Dart reference a call by a plain name?
 
-use crate::name_match::is_plain_identifier;
+use crate::is_plain_identifier::is_plain_identifier;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::Language;

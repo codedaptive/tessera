@@ -3,6 +3,7 @@
 //! (go.ts:29-101) are not ported, so `resolve` finds nothing.
 
 use super::go_routes::go_routes;
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use crate::rust::RustMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -33,6 +34,6 @@ impl FrameworkResolver for GoFramework {
         None
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        go_routes(file, content)
+        go_routes(file, content, now_millis())
     }
 }

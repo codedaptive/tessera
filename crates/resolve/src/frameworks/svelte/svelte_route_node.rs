@@ -7,7 +7,9 @@ use ::shared::{Language, Node, NodeKind};
 /// svelte.ts:167: of the route files (svelte.ts:243-258), only a page is a URL.
 const PAGE_FILE: &str = "+page.svelte";
 
-pub(super) fn svelte_route_node(file_path: &str) -> Option<Node> {
+/// The route node of a `+page.svelte` at `file_path`, stamped with `updated_at` (epoch milliseconds); `None` for any
+/// other file.
+pub(super) fn svelte_route_node(file_path: &str, updated_at: i64) -> Option<Node> {
     if file_path.rsplit(['/', '\\']).next() != Some(PAGE_FILE) {
         return None;
     }
@@ -34,10 +36,6 @@ pub(super) fn svelte_route_node(file_path: &str) -> Option<Node> {
         decorators: None,
         type_parameters: None,
         return_type: None,
-        updated_at: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
-            .unwrap_or_default(),
+        updated_at,
     })
 }
