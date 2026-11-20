@@ -27,7 +27,14 @@ the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`) b
 reaches, at 0.85 (`qualified-name` for a static member, `instance-method` otherwise), or nothing, never a member found
 by name alone. The answer then passes the gates below (FO-9d).
 
-Right after the Dart chain-link check, `resolve_one_inner` drops a JS-family or ArkTS reference the fork's driver
+Right after the Dart chain-link check, a TS/JS `super.name(…)` call a class member makes is answered by
+`js::match_js_super_call` (fork `matchJsSuperCall`, js-super-calls.ts:46-60, called at index.ts:1746-1747): the
+nearest method of that name, static or instance as the calling member is, among the ancestors the class `extends`
+(an imported parent is the node its import resolves to, else the class of that name; `implements` is no parent), at
+0.9 instance-method, or nothing when no project ancestor declares it. A call the index cannot place in a class member
+(an object literal's method, a class expression's) goes on to the steps below.
+
+Next, `resolve_one_inner` drops a JS-family or ArkTS reference the fork's driver
 treats as built-in or external (`driver/is_js_built_in_or_external.rs`, fork index.ts:1774-1778, :3743-3771): a
 `console.`, `Math.` or `JSON.` name, a runtime global (`JS_BUILT_INS`) the file does not import, an ArkTS `$r` or
 `$rawfile`, and the ten React hooks (`is_react_hook`), for every reference kind; a runtime global the file
@@ -298,11 +305,18 @@ to both products, it brings its guards.
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
   :24961-24974): the field is declared on the caller's own class or the nearest class it extends
   (`ts_field_through_bases`, fork tsFieldThroughBases :30892-30909, at most `TS_BASE_WALK_DEPTH` = 10 classes up;
-  `next: Service`, `child = new Service()`, `this.child = new Service()`), its type is a class or interface the
-  declaring class's file declares, and the method is that type's own or its nearest supertype's, up its `extends`
-  then `implements` (`ts_method_up_chain`, fork tsMethodUpChain :30600-30626, same depth), as instance-method at
-  0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so the private
-  and element shapes, which the port does not read, have no edge. Any other dotted call in those four languages: on a
+  `next: Service`, `child = new Service()`, `this.child = new Service()`; a wrapper `this._register(new X())` or an
+  injector `inject(X)`/`createInstance(X)` gives its type only when its call ends the statement, the wrapper returns
+  its argument and the injector hands back an instance, fork :30371-30477, :30495-30507, else that line is read past,
+  `ts_field_declaration`). The field's type is read from the declaring class's file (`ts_field_call`, fork
+  tsFieldCall :31012-31068): the file it imports the type from, else for a package import the project file declaring
+  that package's module (none: no edge), else the declaring file. The method is that type's own or its nearest
+  supertype's, up its `extends` then `implements` (`ts_method_up_chain`, fork tsMethodUpChain :30600-30626, same
+  depth; a supertype from a package outside the project is passed over, :30570-30572), or no edge when the whole
+  chain is known and lacks it (`ts_known_type_call`, :30699-30718); a lookup left incomplete takes the method several
+  same-named types declare (`ts_declared_method`, :31043-31066), then `resolve_method_on_pinned_type` (:31068). The
+  answer is instance-method at 0.85, or no edge. It never falls through to receiver, exact-name or fuzzy matching, so
+  the private and element shapes, which the port does not read, have no edge. Any other dotted call in those four languages: on a
   browser host global the file uses only as a receiver, no receiver match (fork :24479); a receiver typed by its
   declaration (`js_receiver_matcher`: `new T`, `inject`/`createInstance`, `x: T`) takes `typed_receiver_call`
   (instance-method 0.9, or no edge for a JS built-in or TS primitive type without the method, :24868-24873, or an
@@ -406,7 +420,9 @@ to both products, it brings its guards.
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
 - `js/` the JS family's driver helpers: `builtins/` (`is_js_built_in_dropped_call`, `JS_BUILT_INS`, `is_react_hook`;
-  fork js-builtins.ts:2-8, index.ts:138-141) and `is_import_binding`.
+  fork js-builtins.ts:2-8, index.ts:138-141), `is_import_binding`, `is_js_family`, `is_js_word_char` (the fork's
+  `[\w$]`), and `super_calls/` (`match_js_super_call`, `is_js_super_call_site`; fork js-super-calls.ts:21-139). At
+  the crate root, `is_plain_identifier`.
 - `driver/` fork `index.ts` core: the Dart chain-link answer (`match_dart_chain_link`: the typed receiver's member or nothing, before everything below; FO-9d), the
   pre-filter (`has_any_possible_match`, which looks up `existence_name`: an ArkTS `.x` without its dot, fork
   index.ts:1866-1875, a C or C++ `::name` without its leading `::`, :1879-1883, an Erlang reference without its
@@ -498,8 +514,10 @@ to both products, it brings its guards.
   `import X` or a from-import names (`resolve_python_submodule_import`), then the name's definition through `.py` barrels with
   `find_exported_symbol`. Every other reference takes the fork's order: module file, whole-module link, import loop with
   `find_exported_symbol`, static member, barrel `export { A } from`, re-export chains to depth 8, default exports (the
-  file's own statement, then the component or first exported function/class, then CommonJS `module.exports`), local
-  export clauses and CommonJS member assignments. A Python importer follows `.py` barrels (`from .impl import foo`;
+  file's own statement, then CommonJS `module.exports`, then the component or first exported function/class; fork
+  import-resolver.ts:4316-4329), a namespace member through a module `module.exports = require(…)` forwards
+  (:4340-4344), local export clauses and CommonJS member assignments. A JS-family file's own bindings come before the
+  members that share their name (`module_bindings_first`, :323-327). A Python importer follows `.py` barrels (`from .impl import foo`;
   `from .more import *` filtered by `__all__`); a Python module member (a dotted name) is not
   ported.
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
@@ -632,11 +650,11 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
 | `name-matcher.ts`: `matchNewReceiverCall`, `newReceiverClass`, `NEW_RECEIVER_SHAPE` (:31160-31222) | `name_match/method_call/` |
-| `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call (Java and Scala: a bare call too) binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a `super.` call outside TypeScript, TSX, JavaScript and JSX skips the own member and binds only one the supertypes declare (`scope_search_in_scope.rs:34-38`, fork :14401-14404); a TS/JS `super.` call is not bound this way (see matchJsSuperCall below). How the call is written (bare, `this`/`self`/`cls`, `super`) is `ReceiverKind` (`receiver_kind.rs`); `ScopeSearch::new` (`scope_search_new.rs`) indexes the candidates by declaring type. The JS `[\w$]` word check is one file, `name_match/is_js_word_char.rs`, shared by `bare_call_receiver`, `uses_name_only_as_receiver`, `dart_scope/dart_import_prefix_of`, `enclosing_scope/word_positions` and `enclosing_scope/is_js_super_call_site` | `name_match/enclosing_scope/`, `name_match/is_js_word_char.rs` |
-| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
+| `name-matcher.ts`: `matchEnclosingScopeMember` (:14251-14481) and `js-super-calls.ts` `isJsSuperCallSite` (:36-43). In exact-name matching, a `this.`/`self.` call (Java and Scala: a bare call too) binds the caller's own class member, else one its resolved supertypes declare, at 0.9 exact-match; a `super.` call outside TypeScript, TSX, JavaScript and JSX skips the own member and binds only one the supertypes declare (`scope_search_in_scope.rs:34-38`, fork :14401-14404); a TS/JS `super.` call is not bound this way: the driver answers it first (`js::match_js_super_call`). How the call is written (bare, `this`/`self`/`cls`, `super`) is `ReceiverKind` (`receiver_kind.rs`); `ScopeSearch::new` (`scope_search_new.rs`) indexes the candidates by declaring type. The JS `[\w$]` word check is one file, `js/is_js_word_char.rs`, shared by `bare_call_receiver`, `uses_name_only_as_receiver`, `dart_scope/dart_import_prefix_of`, `enclosing_scope/word_positions` and `js/super_calls/` | `name_match/enclosing_scope/`, `js/is_js_word_char.rs`, `js/super_calls/is_js_super_call_site.rs` |
+| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C, Go and `PRIVATE_IS_FILE_LOCAL` clauses), `isGoNameVisible`, `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/visible_name_match` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `pythonCallShape` (bare), `fitsPythonCallShape` (bare branch), `isPythonNameImportedFromOutside`, `isPythonProjectModule`, `isPythonLocallyBound`, `pythonLocalBinding`, `pythonBoundBelow`, `pythonFromImports` (a second port, for re-exports, is resolve-base `import_text/python_from_imports.rs`), `pythonStatementStarts` | `name_match/exact_name_filters/` |
-| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, not its outside-package branch), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
+| `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, its outside-package branch included), `tsClassMethods`/`tsWrapperReturnsArgument`/`tsInjectsInstance` and the call-ends-statement check (:30371-30507, :30724-30731), the `resolveMethodOnType` fallback (:31043-31068), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
@@ -675,12 +693,11 @@ language-neutral rules; every other language's branches of `matchMethodCall`, `r
 `isStdMethodName` is ported for Python too (the JS family has no list in the fork). The Python
 `declaredSupertypes` reader is not ported (the JS family's reads its class head's `extends`, not `implements`, fork
 name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
-`capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either:
-`matchJsSuperCall` (js-super-calls.ts, wired at index.ts:1746), so a TS/JS `super.m()` call is ranked by name until
-`driver/` wires it (resolve-js-super-calls); and, in `ts_this_field`, `tsClassMethods` (the wrapper check,
-`tsWrapperReturnsArgument`, name-matcher.ts:30460-30505), a field type the declaring file imports (`tsImportedTypeFile`,
-:31031), `tsNamedType`'s outside-package branch (:30570-30572) and the `resolveMethodOnType` fallback (:31031-31068);
-ignored tests hold the fork's answer for two of them (a follow-on order for them is not yet filed). Fork-bug row 11 is
+`capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either,
+in `ts_this_field`: `tsAliasedType` (:30712, a type alias standing for a class), `isMergedAmbientDeclaration`, the
+lookup of a same-named calling class in another file (:30867-30880), a `typeof` value type (:31000-31011, the walk
+ends there with no edge), an array field's element type, and the fork's per-context memos (none changes an answer).
+Fork-bug row 11 is
 pinned: Python's sqlite `conn.execute(…)`, its receiver untyped, takes the project's lone `execute` at 0.7, as in the
 fork (S-165 (2); the correct answer, no edge, is an ignored test until after parity). Not ported in the JS family's typed-receiver step: array and
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
@@ -711,7 +728,7 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
 
 1. `resolve-shared-helpers` (done: strip-comments, type-parameters, resurrect-ref; `override-parameters.ts` and `synth-utils.ts`
    serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
-2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
+2. `resolve-js-ts` (JS parts of name matching, js-builtins, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import branch
    not ported (the matcher takes only `self.` or `cls.`, so an imported class's `C.method` is not matched), and the
