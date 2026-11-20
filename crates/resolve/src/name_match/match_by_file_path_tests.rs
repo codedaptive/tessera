@@ -1,6 +1,6 @@
 //! Path-like references resolve to file nodes, with exact and suffix matches ranked first.
 
-use super::match_by_file_path;
+use super::match_by_file_path::match_by_file_path;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::resolve_base::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, Node, NodeKind};

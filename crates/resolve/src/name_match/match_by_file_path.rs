@@ -1,6 +1,6 @@
 //! `match_by_file_path`: resolve a path-like reference to the file node it names.
 
-use crate::name_match::compute_path_proximity::compute_path_proximity;
+use super::compute_path_proximity::compute_path_proximity;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::paths::dir_of;
 use ::resolve_base::types::same_language_family;
@@ -79,7 +79,3 @@ fn pick_closest_file_node<'a>(candidates: &[&'a Node], r: &UnresolvedRef) -> Opt
     }
     best.map(|(node, _)| node)
 }
-
-#[cfg(test)]
-#[path = "match_by_file_path_tests.rs"]
-mod tests;

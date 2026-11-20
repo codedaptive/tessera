@@ -1,4 +1,5 @@
-//! Name matching (fork `name-matcher.ts`, the language-neutral core): qualified name, `Receiver.method`, exact name,
+//! Name matching (fork `name-matcher.ts`, the language-neutral core): file path (`match_by_file_path`, a path-like
+//! reference to the file node it names), qualified name, `Receiver.method`, exact name,
 //! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
 //! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`, which
 //! Rust, Python and the JS family also read), member calls through their receiver (`method_call`, which they also
@@ -41,6 +42,7 @@ mod is_js_global_self;
 mod java_scope;
 mod match_arkui_attribute;
 mod match_by_exact_name;
+mod match_by_file_path;
 pub mod match_by_qualified_name;
 mod match_class_method;
 mod match_receiver;
@@ -126,6 +128,8 @@ mod match_by_exact_name_java_tests;
 mod match_by_exact_name_scala_dart_tests;
 #[cfg(test)]
 mod match_by_exact_name_tests;
+#[cfg(test)]
+mod match_by_file_path_tests;
 #[cfg(test)]
 mod match_by_qualified_name_tests;
 #[cfg(test)]

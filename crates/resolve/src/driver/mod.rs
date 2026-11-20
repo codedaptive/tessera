@@ -106,6 +106,8 @@ mod resolve_one_imports_target_tests;
 #[cfg(test)]
 mod resolve_one_inner_tests;
 #[cfg(test)]
+mod resolve_one_file_path_tests;
+#[cfg(test)]
 mod resolve_one_js_built_in_tests;
 #[cfg(test)]
 mod resolve_one_go_gate_tests;

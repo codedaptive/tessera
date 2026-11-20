@@ -9,6 +9,7 @@ use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
 use super::gate_language_match::gate_language_match;
 use super::match_by_exact_name::match_by_exact_name;
+use super::match_by_file_path::match_by_file_path;
 use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_receiver::match_receiver;
 use super::other_supertype_named::other_supertype_named;
@@ -59,11 +60,12 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// An ArkTS name written with a leading dot (a chained UI attribute) answers first and alone, through the language
 /// gate and the collapsed-receiver refusal (`match_arkui_attribute`, fork `name-matcher.ts:32633-32663,32270-32275`).
 /// Then Rust-exclusive decisions, including authoritative no-targets; unread binding lines remain evidence for
-/// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family,
-/// Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C,
-/// Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call
-/// named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after qualified name,
-/// only the method on the type the caller's class, or a class it extends, declares the field with, its own or up its
+/// shared inference. Then file path (`match_by_file_path`, a path-like reference to its file node; fork
+/// `name-matcher.ts:32850-32853`), qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a
+/// JS-family, Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift,
+/// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript,
+/// TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after
+/// file path and qualified name, only the method on the type the caller's class, or a class it extends, declares the field with, its own or up its
 /// supertypes (`match_ts_this_field_call`, fork
 /// `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy match follows, so a field call the port
 /// cannot read (the private and element shapes among them) has no edge. All shared answers cross the language gate.
@@ -94,7 +96,10 @@ pub fn match_reference(
         RustCallResult::Unread(line) => Some(line),
         RustCallResult::NotApplicable => None,
     };
-    let found = match_by_qualified_name(r, ctx).or_else(|| match_chain(r, ctx, swift));
+    // Fork name-matcher.ts:32850-32853: strategy 0, a path-like reference binds the file node it names.
+    let found = match_by_file_path(r, ctx)
+        .or_else(|| match_by_qualified_name(r, ctx))
+        .or_else(|| match_chain(r, ctx, swift));
     // Fork `name-matcher.ts:24448-24459,24961-24974`: a JS-family `this` field call has the field's type or nothing.
     let found = match ts_this_field_parts(&r.reference_name, r.language) {
         Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx, imports)),
