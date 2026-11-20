@@ -59,10 +59,11 @@ fn ends_in_short_extension(name: &str) -> bool {
 /// The suffix match closest to the referencing file (fork `pickClosestFileNode`, `name-matcher.ts:135-155`); `None`
 /// when there are no candidates.
 ///
-/// Candidates in the reference's own directory are preferred, since a C/C++ `#include "X.h"` resolves relative to
-/// the including file; with none there, all candidates compete. Each scores its directory proximity plus 5 when its
-/// language shares the reference's family: 5 is a third of one shared directory (15 points), so the family only
-/// breaks ties between equally close candidates. The first strictly highest score wins.
+/// Candidates in the referencing file's own directory are preferred, since a C/C++ `#include "X.h"` resolves
+/// relative to the including file; with none there, all candidates compete. Each scores its directory proximity plus
+/// 5 when its language shares the reference's family: 5 is a third of one shared directory (15 points), so the family
+/// breaks ties between equally close candidates and never outweighs a shared directory. Only at the cap (75 plus 5
+/// equals 80) can it draw level with a candidate one directory closer. The first strictly highest score wins.
 fn pick_closest_file_node<'a>(candidates: &[&'a Node], r: &UnresolvedRef) -> Option<&'a Node> {
     let ref_dir = dir_of(&r.file_path);
     let same_dir: Vec<&'a Node> = candidates.iter().copied().filter(|c| dir_of(&c.file_path) == ref_dir).collect();
