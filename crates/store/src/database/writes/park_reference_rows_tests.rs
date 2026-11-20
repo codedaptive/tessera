@@ -1,5 +1,6 @@
-//! `park_reference_rows`: park by tail and row id, skip absent ids, and count matched rows across grouped,
-//! chunked and per-reference updates.
+//! `park_reference_rows`: park by tail and row id; a reference without a row id is skipped; an id with no stored
+//! row is still sent and counts 0, so the count is the rows matched across grouped, chunked and per-reference
+//! updates.
 
 #[cfg(test)]
 mod unit {
@@ -238,7 +239,8 @@ mod unit {
 
     #[test]
     fn zut_group_larger_than_in_chunk_splits() {
-        let rows = RecordingRows::with_existing((0..=IN_CHUNK).map(|id| i64::try_from(id).unwrap()));
+        let rows =
+            RecordingRows::with_existing((0..=IN_CHUNK).map(|id| i64::try_from(id).unwrap()));
         let refs: Vec<_> = (0..=IN_CHUNK)
             .map(|id| row("a.foo", Some(i64::try_from(id).unwrap())))
             .collect();
