@@ -65,7 +65,7 @@ fn edges(from: &Node, reference: &str, files: &[(&str, &str)], nodes: &[Node]) -
     resolver.create_edges(&resolved)
 }
 
-// Removing strategy 0 can leave no edge or link the class instead of the file.
+// Without strategy 0 the edge's target, resolvedBy or confidence differs, and the assertions fail.
 #[test]
 fn zit_js_path_import_targets_file_not_class() {
     let from = file("DashboardAssets/app.js", Language::Javascript);
