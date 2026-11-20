@@ -120,8 +120,8 @@ fn zut_default_import_names_a_default_export_statement() {
     assert_eq!(names(superclasses_of(&users, &ctx, &JsImportResolver::new())), vec!["Repo".to_string()]);
 }
 
-// Fork index.ts:1025-1034 reads only the resolved extends edge: the default import `Data` names `./repo`'s default
-// export, Repo; Other, another module's default export that the class `implements`, is no parent.
+// Fork resolution/index.ts:1160-1170 reads only the resolved extends edge: the default import `Data` names `./repo`'s
+// default export, Repo; Other, another module's default export that the class `implements`, is no parent.
 #[test]
 fn zut_default_import_beside_an_implemented_default_export() {
     let mut ctx = MemoryContext::default();

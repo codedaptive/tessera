@@ -73,7 +73,7 @@ const PARENTS: &str = "export class Store2 {\n  save(): void {}\n}\n\nexport def
 const ALIAS: &str = "import Data, { Store2 as S, Peer2 as P, Base2 } from './parents';\n\nclass Cached2 extends S {\n  save(): void { super.save(); }\n}\n\nclass Users extends Data {\n  load(): void { super.load(); }\n}\n\nclass Kid extends Base2 implements P {\n  extra(): void { super.extra(); }\n}\n";
 
 /// `parents.ts` and `alias.ts`, written for this test, indexed, each class's resolved supertypes recorded as the
-/// fork's extends edges (index.ts:1025-1034) would link them through the import aliases.
+/// fork's extends edges (resolution/index.ts:1160-1170) would link them through the import aliases.
 fn aliased() -> MemoryContext {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/parents.ts", PARENTS);
@@ -127,8 +127,8 @@ fn zut_default_imported_parent_links_its_method() {
     assert_eq!(aliased_answer("Users::load", 8, "load"), Some(Some(("Repo::load".into(), 0.9))));
 }
 
-// The fork's extends edge (index.ts:1025-1034) leaves `implements P` (Peer2, which has `extra`) out, and Base2 has no
-// `extra`: no edge.
+// The fork's extends edge (resolution/index.ts:1160-1170) leaves `implements P` (Peer2, which has `extra`) out, and
+// Base2 has no `extra`: no edge.
 #[test]
 fn zut_aliased_implemented_class_is_not_a_parent() {
     assert_eq!(aliased_answer("Kid::extra", 12, "extra"), Some(None));
