@@ -3,6 +3,7 @@
 use super::extends_clause::extends_clause;
 use super::is_js_super_call_language::is_js_super_call_language;
 use super::js_words::js_words;
+use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::ExportWant;
@@ -42,14 +43,21 @@ fn imported(m: &ImportMapping, cls: &Node, ctx: &dyn ResolutionContext, imports:
         )
 }
 
-/// The `extends` clause of `cls`'s own declaration (`extends_clause`), read from its first line through at most the
-/// 30 after it and its last: each word that is a local name of one of the file's imports is what that import names
-/// (`imported`), any other word a class by that name; `None` when its file or its `class` keyword cannot be read.
+/// The `extends` clause of `cls`'s own declaration (`extends_clause`), read from its start column on its first line
+/// (UTF-16 units, through `rust_byte_column`) through at most the 30 lines after it and its last, so a class declared
+/// after another on the same line reads its own header: each word that is a local name of one of the file's imports is
+/// what that import names (`imported`), any other word a class by that name; `None` when its file, its first line or
+/// its `class` keyword cannot be read.
 fn own_extends_clause(cls: &Node, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<Vec<Wanted>> {
     let lines = file_lines(ctx, &cls.file_path)?;
     let first = cls.start_line.saturating_sub(1) as usize;
     let end = lines.len().min(cls.end_line as usize).min(first + HEADER_LINES);
-    let clause = extends_clause(&lines.get(first..end)?.join("\n"))?;
+    let (head, rest) = lines.get(first..end)?.split_first()?;
+    let decl = std::iter::once(&head[rust_byte_column(head, cls.start_column)..])
+        .chain(rest.iter().map(String::as_str))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let clause = extends_clause(&decl)?;
     let mappings = imports.file_imports(ctx, &cls.file_path, cls.language);
     let wanted = js_words(&clause)
         .into_iter()

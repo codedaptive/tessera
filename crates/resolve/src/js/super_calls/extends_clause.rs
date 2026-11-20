@@ -35,7 +35,7 @@ fn top_level_header(rest: &str) -> String {
     out
 }
 
-/// What the `extends` clause of the class declared in `decl` (its text from its first line) is written in: the text
+/// What the `extends` clause of the class declared in `decl` (its text from its start column) is written in: the text
 /// after the top-level `extends` keyword up to `implements` or the body's `{`, type lists blanked (see
 /// `top_level_header`); empty when the class extends nothing. `None` when `decl` writes no `class` keyword outside a
 /// decorator's arguments. The fork reads a class's superclasses from its resolved `extends` edges (`getSuperclassNodes`,
