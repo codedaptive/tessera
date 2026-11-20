@@ -183,7 +183,7 @@ Folders:
 
 Taken from each module's doc comment.
 
-| Fork (`f2b04c92`) | Rust |
+| Fork (`4fdda779`, R-18) | Rust |
 |---|---|
 | `src/extraction/index.ts` (discovery half: `scanDirectory`, ignore rules) | `discover/` |
 | `src/extraction/index.ts` `buildFileRecord`, `hashContent`, `readSourceOrStamp` | `build_file_record.rs`, `content/` |
