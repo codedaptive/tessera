@@ -3,9 +3,8 @@
 Thank you for your interest in Tessera. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Tessera is a pre-release and its license is not yet chosen
-([`LICENSE`](LICENSE)), so the terms a code contribution would be accepted under are not settled. Open an issue
-before you write code for a pull request.
+The short version: **issues are welcome now.** Tessera is a pre-release under the MIT License
+([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
 
 ---
 

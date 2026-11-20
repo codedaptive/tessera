@@ -1,4 +1,4 @@
-use super::call_receiver_kind::ReceiverKind;
+use super::receiver_kind::ReceiverKind;
 use super::scope_search::ScopeSearch;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}};
 use ::shared::{EdgeKind, Language, Node, NodeKind};

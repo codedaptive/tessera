@@ -47,6 +47,11 @@ pub trait MetadataHooks {
     fn modifiers(&self, _node: Node) -> Vec<String> {
         Vec::new()
     }
+    /// The symbol-level modifiers `create_node` appends after the captured decorators, for a hook that reads the
+    /// node's text or its neighbours; defaults to `modifiers`.
+    fn modifiers_in(&self, node: Node, _source: &WalkSource<'_>) -> Vec<String> {
+        self.modifiers(node)
+    }
     fn decorators(&self, _node: Node, _source: &WalkSource<'_>) -> Option<Vec<String>> {
         None
     }

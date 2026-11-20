@@ -3,19 +3,10 @@
 
 use std::collections::BTreeSet;
 
+use super::cpp_compile_db_files::CPP_COMPILE_DB_FILES;
 use super::project_config::ProjectConfig;
 use super::read_compile_db_include_dirs::read_compile_db_include_dirs;
 use crate::context::ResolutionContext;
-
-/// The Clang compilation databases a project can have, from its root; the first one on disk is the one read (fork
-/// `CPP_COMPILE_DB_FILES`, import-resolver.ts:1718-1724).
-const CPP_COMPILE_DB_FILES: [&str; 5] = [
-    "compile_commands.json",
-    "build/compile_commands.json",
-    "cmake-build-debug/compile_commands.json",
-    "cmake-build-release/compile_commands.json",
-    "out/compile_commands.json",
-];
 
 /// Root directories searched by name alone, compared lowercased (import-resolver.ts:1831,1839).
 const CONVENTION_DIRS: [&str; 5] = ["include", "src", "lib", "api", "inc"];

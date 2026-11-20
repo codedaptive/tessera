@@ -657,6 +657,7 @@ dependencies = [
 name = "extract"
 version = "0.1.0"
 dependencies = [
+ "extract-arkts",
  "extract-base",
  "extract-cfml",
  "extract-erlang",
@@ -674,6 +675,17 @@ dependencies = [
  "serde_json",
  "shared",
  "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-arkts"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
  "tree-sitter",
  "tree-sitter-language",
 ]

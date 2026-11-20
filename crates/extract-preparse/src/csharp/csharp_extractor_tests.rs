@@ -3,7 +3,7 @@ use ::extract_base::{tree_sitter::extract_tree_sitter_with, ExtractCancel};
 use ::shared::{ExtractionResult, NodeKind};
 
 fn extract(source: &str) -> ExtractionResult {
-    extract_tree_sitter_with("example.cs", source, &CsharpExtractor, &ExtractCancel::new(), 0).unwrap()
+    extract_tree_sitter_with("example.cs", source, &CsharpExtractor, &ExtractCancel::new(), 0, true).unwrap()
 }
 
 #[test]

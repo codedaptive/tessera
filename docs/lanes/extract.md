@@ -1,6 +1,6 @@
 # Lane guide: extract
 
-Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform` and `extract` (`rules/product.md`, R-22). Ports the extraction half of
+Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `extract-objc`, `extract-arkts`, `extract-cfml` and `extract` (`rules/product.md`, R-22). Ports the extraction half of
 CodeGraph's `src/extraction` (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92`
 lines stay true for that commit) to Rust, around the parsing kernel mounted from `kernel/`.
 
@@ -27,7 +27,7 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 
 ## Boundary
 
-- **Owns:** `crates/{extract,extract-base,extract-erlang,extract-nix,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
+- **Owns:** `crates/{extract,extract-arkts,extract-base,extract-cfml,extract-erlang,extract-nix,extract-objc,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
   `crates/extract/tests/extract/golden`).
 - **`kernel/` (the orchestrator's):** upstream's walkers, used unchanged and reached as `crate::<module>` (the crate
   root mounts them). Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its
@@ -78,7 +78,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
-| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); and the extract-base walk entries and VB.NET helper: `strip_vb_type_args(&str) -> String` (its VB.NET code), `extract_tree_sitter_with` (the cancellable walk; it reads no clock: the caller passes `updated_at`, and `duration_ms` is 0) and `extract_tree_sitter_timed` (the same walk stamped with `now_ms` and timed; what `extract_tree_sitter`, the walker fallback and the markup dispatch call); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
+| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); and the extract-base walk entries and VB.NET helper: `strip_vb_type_args(&str) -> String` (its VB.NET code), `extract_tree_sitter_with` (the cancellable walk; it reads no clock and no environment: the caller passes `updated_at` and the `value_refs` switch, and `duration_ms` is 0) and `extract_tree_sitter_timed` (the same walk stamped with `now_ms` and timed, and the one place extract-base reads `CODEGRAPH_VALUE_REFS`; what `extract_tree_sitter`, the walker fallback and the markup dispatch call); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
@@ -87,7 +87,7 @@ Grammar crates: `crates/extract-erlang` (`erlang::ErlangExtractor`), `crates/ext
 `crates/extract-pascal` (`pascal::{PascalExtractor, pascal_grammar}`, `preparse::pre_parse_pascal`,
 `dfm::{extract_dfm, is_form_path}`),
 `crates/extract-solidity` (`solidity::SolidityExtractor`), `crates/extract-terraform` (`terraform::TerraformExtractor`),
-`crates/extract-objc` (`objc::ObjcExtractor`) and `crates/extract-cfml` (`cfml::{extract_cfml, is_bare_script_cfml}`,
+`crates/extract-objc` (`objc::ObjcExtractor`), `crates/extract-arkts` (`arkts::ArktsExtractor`) and `crates/extract-cfml` (`cfml::{extract_cfml, is_bare_script_cfml}`,
 `cfscript::CfscriptExtractor`, `cfquery::CfqueryExtractor`). A
 grammar crate `crates/extract-<lang>` holds `<Lang>Extractor` (impl `LanguageExtractor` + `LanguageHooks`), dispatched
 by one arm in `extract_markup_file_with` (CFML and CFScript instead go through the function `extract_cfml`); its language stays on `TS_SIDE_LANGUAGES` ("not the kernel's"). `TerraformExtractor` has empty type lists and its
@@ -253,18 +253,18 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 | objc | extracted through the generic walker with the Objective-C hooks (`ObjcExtractor`) | `extract_markup_file_with.rs` (`Language::Objc` arm), `tree_sitter/`, `crates/extract-objc` |
 | cfml, cfscript | extracted by `extract_cfml`: a bare-script file goes to the cfscript walker; a tag file is walked tag by tag, and its `<cfscript>` and `<cfquery>` bodies and tag expressions go through their own grammars | `extract_markup_file_with.rs` (`Language::Cfml \| Language::Cfscript` arm), `crates/extract-cfml` |
 | cfquery | extracted through the generic walker with `CfqueryExtractor` (calls in `#hash#` expressions only) | `extract_markup_file_with.rs` (`Language::Cfquery` arm), `crates/extract-cfml` |
-| arkts | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
+| arkts | extracted through the generic walker with TypeScript's mappings and hooks plus the ArkTS struct, decorator and `build()`-DSL call hooks (`ArktsExtractor`) | `extract_markup_file_with.rs` (`Language::Arkts` arm), `tree_sitter/`, `crates/extract-arkts` |
 
 In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
 erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
 `TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
-as `tree_sitter/` (grammar-walker, S-36): COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and
+as `tree_sitter/` (grammar-walker, S-36): ArkTS, COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and
 CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the thirteen walker-fallback languages (Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau) use it on supported
 kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
-(`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`). Until then, the walker branches that only
-ArkTS reaches are unproved. Erlang is not done until parity's R-5 sample run
+(`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`); `crates/extract/tests/extract/arkts_golden.rs` proves
+the walker branches only ArkTS reaches. Erlang is not done until parity's R-5 sample run
 passes. Detection already names them (`EXTENSION_MAP`:
 `.ets`, `.pas`, `.m`, `.sol`, `.nix`, `.cfc`, `.cobol`, `.vb`, `.erl`, `.tf` and the rest); `cfquery` has no extension of
 its own (the fork reaches it through the CFML dialect switch). Ruling R-5 (`docs/RULINGS.md`) asks for all of them before
@@ -335,13 +335,13 @@ Tessera replaces the fork.
 
 | Purpose | Command |
 |---|---|
-| The whole zone | `make zone-test-one DIR=crates/<crate>` for each of `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `extract` (each runs its lib and integration tests) |
+| The whole zone | `make zone-test-one DIR=crates/<crate>` for each of `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `extract-objc`, `extract-arkts`, `extract-cfml`, `extract` (each runs its lib and integration tests) |
 | One module's unit tests | `make zone-test-one DIR=crates/<crate>/src/<module>` (filter: `CARGO_TEST_ARGS=<name>`) |
 | Integration tests (fixtures, goldens, discovery over throwaway git repos) | `make zone-test-one DIR=crates/extract/tests` |
 | Records | `make zone-test-status` |
 | Type check (the push gate) | `make check` |
 | Format | `make fmt` |
-| File length | `find crates/{extract,extract-base,extract-erlang,extract-nix,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
+| File length | `find crates/{extract,extract-arkts,extract-base,extract-cfml,extract-erlang,extract-nix,extract-objc,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
 
 The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewrite `crates/extract/tests/extract/golden` when run by name.
 

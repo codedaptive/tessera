@@ -290,3 +290,16 @@ its own: Tessera's R-18 is still the reference pin below.
 - Reason: going public waits on the Kits; nothing else needs scrubbing.
 - Not chosen: git-tag Kit dependencies now; scrubbing names or citations; public editions of the docs; publishing the build-log history; Apache-2.0.
 - How it applies: LICENSE gets the MIT text over the third-party notices, and the README's license line says MIT. Nothing else is ordered until the Kits ship as an SDK.
+- Amended by R-32 (2026-11-19): (3) is replaced; the public repo carries the full history.
+
+## R-32. Publishing: as it is, history included; the Backporter owns a clean `main` (Bob, 2026-11-19)
+- Question: the 11-19 Backporter scrubs private names and citations from each public release, while R-31 (2)/(4) keep them (S-208, Orc #14615). Which governs, and what does the public repo carry?
+- Answer: Bob:
+  1. Tessera publishes as it is, history included. Names, citations and paths are not scrubbed; the Backporter no longer keeps anything private.
+  2. Our `main` becomes `develop`: the top of the sandbox, messy, with its full history. The Backporter devises a periodic cleanup of it but never cleans its history. Anyone tracking `develop` who loses the connection after a squash or reset deals with that themselves. Something that leaks into `develop` gets a GitHub delete request.
+  3. The Backporter creates a new, clean `main`, the stable origin. It tidies only what goes onto `main`, and does any prep for `main` in the branch `candidate`.
+  4. The Backporter makes the repo public and owns its security settings and GitHub repo adjustments at large.
+  5. R-31 (1) stands: nothing publishes until the Kits ship as an SDK.
+- Reason: "nobody cares" about names in the sandbox; `main` is the stable line, `develop` is where we get messy.
+- Not chosen: scrubbing names or citations (the Backporter's step 4); one squashed public root (R-31 (3)); cleaning `develop`'s history.
+- How it applies: Orc-Tessera sends this to Orc-Codeteam for the Backporter's orders and the branch rename; S-208 is closed.

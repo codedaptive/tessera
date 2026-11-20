@@ -3,8 +3,9 @@
 
 use std::ops::ControlFlow;
 
-use super::call_receiver_kind::{call_receiver_kind, ReceiverKind};
+use super::call_receiver_kind::call_receiver_kind;
 use super::is_member_owner_kind::is_member_owner_kind;
+use super::receiver_kind::ReceiverKind;
 use super::scope_search::ScopeSearch;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;

@@ -1,4 +1,4 @@
-//! `extract_markup_file_with`: markup/file-level routes, CFML and grammar-driven COBOL, Erlang, Nix, Objective-C,
+//! `extract_markup_file_with`: markup/file-level routes, CFML and grammar-driven ArkTS, COBOL, Erlang, Nix, Objective-C,
 //! Pascal, Solidity, Terraform, VB.NET and CFQuery extraction beside the kernel, stopped by a cancel token.
 
 use super::liquid::extract_liquid;
@@ -19,13 +19,13 @@ use ::shared::{ExtractionResult, Language};
 /// sections they render, their schema blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
 /// MyBatis extractor (a file node, and for a mapper file its statements, includes and `contains` edges); yaml, twig
 /// and properties (`FILE_LEVEL_LANGUAGES`) as an empty result with `duration_ms` 0, as the fork's file-level branch
-/// returns. COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and CFQuery use the native grammar-driven walker with their language
+/// returns. ArkTS, COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and CFQuery use the native grammar-driven walker with their language
 /// hooks, except a Delphi form (a `.dfm` or `.fmx` extension in any case, `is_form_path`), which goes through the
 /// form extractor (`extract_dfm`: its components, their nesting and event handlers). CFML and CFScript go through
 /// the CFML extractor (`extract_cfml`). This sits beside `extract_file`,
 /// which keeps the kernel's languages. The fork's framework extractors that run after either route are not applied here.
 ///
-/// Only the grammar-walker arms (COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and CFQuery) honour
+/// Only the grammar-walker arms (ArkTS, COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and CFQuery) honour
 /// `cancel`: once it is set that walk returns `KernelError::Cancelled`. The Delphi form route and the CFML route do not
 /// check it.
 ///
@@ -37,6 +37,7 @@ pub(crate) fn extract_markup_file_with(
     cancel: &ExtractCancel,
 ) -> Result<ExtractionResult, KernelError> {
     match language {
+        Language::Arkts => extract_tree_sitter_timed(file_path, content, &::extract_arkts::arkts::ArktsExtractor::default(), cancel),
         Language::Svelte => Ok(extract_svelte(file_path, content)),
         Language::Vue => Ok(extract_vue(file_path, content)),
         Language::Astro => Ok(extract_astro(file_path, content)),

@@ -1,8 +1,8 @@
 //! `add_crate`: add the crate a directory's manifest declares to the graph being read.
 
 use super::graph_build::GraphBuild;
-use super::parse_package_name::parse_package_name;
-use super::parse_target_paths::parse_target_paths;
+use ::resolve_base::cargo_manifest::parse_package_name;
+use ::resolve_base::cargo_manifest::parse_target_paths;
 use super::rust_crate::RustCrate;
 use ::resolve_base::paths::{escapes_root, normalize_path};
 use crate::rust::RustCx;

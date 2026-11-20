@@ -11,6 +11,7 @@ mod load_effective_options;
 mod load_nearest_aliases;
 mod load_project_aliases;
 mod resolve_extends_target;
+mod root_relative_candidate;
 mod split_wildcard;
 mod walk_up_steps;
 pub use alias_and_base_url_candidates::alias_and_base_url_candidates;
@@ -31,6 +32,8 @@ mod load_nearest_aliases_tests;
 mod load_project_aliases_tests;
 #[cfg(test)]
 mod resolve_extends_target_tests;
+#[cfg(test)]
+mod root_relative_candidate_tests;
 #[cfg(test)]
 mod split_wildcard_tests;
 #[cfg(test)]

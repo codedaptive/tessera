@@ -1,4 +1,5 @@
-use super::call_receiver_kind::{call_receiver_kind, ReceiverKind};
+use super::call_receiver_kind::call_receiver_kind;
+use super::receiver_kind::ReceiverKind;
 use ::resolve_base::{context::MemoryContext, test_support::uref};
 use ::shared::{EdgeKind, Language};
 

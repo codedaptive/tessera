@@ -1,0 +1,295 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/components/DatePickerDialog.ets",
+      "kind": "file",
+      "name": "DatePickerDialog.ets",
+      "qualifiedName": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "filePath": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 35,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "struct:c06a24dd124fb900e5ed4fb2318288f3",
+      "kind": "struct",
+      "name": "DatePickerDialog",
+      "qualifiedName": "DatePickerDialog",
+      "filePath": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 35,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "CustomDialog"
+      ]
+    },
+    {
+      "id": "property:c7c8a577b5f50601192513962c41d22b",
+      "kind": "property",
+      "name": "controller",
+      "qualifiedName": "DatePickerDialog::controller",
+      "filePath": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 2,
+      "endColumn": 36,
+      "signature": "CustomDialogController controller",
+      "isStatic": false
+    },
+    {
+      "id": "property:e0d1d4dbdd03b018e9081e7d734cb547",
+      "kind": "property",
+      "name": "selectedDate",
+      "qualifiedName": "DatePickerDialog::selectedDate",
+      "filePath": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 33,
+      "signature": "Date selectedDate",
+      "isStatic": false
+    },
+    {
+      "id": "property:8fc53be40eed0822742a030bf0e2b311",
+      "kind": "property",
+      "name": "onChange",
+      "qualifiedName": "DatePickerDialog::onChange",
+      "filePath": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 35,
+      "signature": "(date: number) => void onChange",
+      "isStatic": false
+    },
+    {
+      "id": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "DatePickerDialog::build",
+      "filePath": "entry/src/main/ets/components/DatePickerDialog.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 34,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/components/DatePickerDialog.ets",
+      "target": "struct:c06a24dd124fb900e5ed4fb2318288f3",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c06a24dd124fb900e5ed4fb2318288f3",
+      "target": "property:c7c8a577b5f50601192513962c41d22b",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c06a24dd124fb900e5ed4fb2318288f3",
+      "target": "property:e0d1d4dbdd03b018e9081e7d734cb547",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c06a24dd124fb900e5ed4fb2318288f3",
+      "target": "property:8fc53be40eed0822742a030bf0e2b311",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:c06a24dd124fb900e5ed4fb2318288f3",
+      "target": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "property:c7c8a577b5f50601192513962c41d22b",
+      "referenceName": "CustomDialogController",
+      "referenceKind": "references",
+      "line": 3,
+      "column": 14
+    },
+    {
+      "fromNodeId": "property:e0d1d4dbdd03b018e9081e7d734cb547",
+      "referenceName": "Date",
+      "referenceKind": "references",
+      "line": 4,
+      "column": 16
+    },
+    {
+      "fromNodeId": "property:e0d1d4dbdd03b018e9081e7d734cb547",
+      "referenceName": "Date",
+      "referenceKind": "instantiates",
+      "line": 4,
+      "column": 23
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 8,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".onChange",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "DatePicker",
+      "referenceKind": "calls",
+      "line": 9,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "Date",
+      "referenceKind": "instantiates",
+      "line": 10,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "Date",
+      "referenceKind": "instantiates",
+      "line": 11,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "setFullYear",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "Button",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "close",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "Button",
+      "referenceKind": "calls",
+      "line": 23,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "onChange",
+      "referenceKind": "calls",
+      "line": 28,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "getTime",
+      "referenceKind": "calls",
+      "line": 28,
+      "column": 28
+    },
+    {
+      "fromNodeId": "method:25b8ccb95bdb0a7ab2b06982bd2bc750",
+      "referenceName": "close",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 12
+    }
+  ],
+  "errors": []
+}

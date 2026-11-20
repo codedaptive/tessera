@@ -74,6 +74,21 @@ mod integration {
     }
 
     #[test]
+    fn zit_arkts_dispatch_honours_cancellation() {
+        let cancel = ExtractCancel::new();
+        cancel.set();
+        let source = "@Entry\n@Component\nstruct Index {\n  build() {\n    Text('hello')\n  }\n}\n";
+        assert_eq!(extract_markup_file_with("Index.ets", source, Language::Arkts, &cancel), Err(KernelError::Cancelled));
+    }
+
+    #[test]
+    fn zit_arkts_dispatch_extracts_with_unset_cancellation() {
+        let source = "@Entry\n@Component\nstruct Index {\n  build() {\n    Text('hello')\n  }\n}\n";
+        let result = extract_markup_file_with("Index.ets", source, Language::Arkts, &ExtractCancel::new()).unwrap();
+        assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Struct && n.name == "Index"));
+    }
+
+    #[test]
     fn zit_cfquery_dispatch_honours_cancellation() {
         let cancel = ExtractCancel::new();
         cancel.set();

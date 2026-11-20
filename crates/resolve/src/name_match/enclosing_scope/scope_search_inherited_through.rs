@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use super::call_receiver_kind::ReceiverKind;
+use super::receiver_kind::ReceiverKind;
 use super::callable_first::callable_first;
 use super::header_of::header_of;
 use super::scope_search::ScopeSearch;

@@ -2,6 +2,7 @@
 //! `name-matcher.ts:14210-14235`).
 
 use super::super::is_browser_host_global::is_browser_host_global;
+use super::receiver_kind::ReceiverKind;
 use super::word_positions::word_positions;
 use crate::cached_regex::cached_regex;
 use crate::rust::rust_byte_column;
@@ -20,14 +21,6 @@ const SELF: &str = r"(?:^|[^0-9A-Za-z_$.])self\s*\??\.\s*$";
 const CLS: &str = r"(?:^|[^0-9A-Za-z_$.])cls\s*\.\s*$";
 /// Any other member access ending it.
 const MEMBER_ACCESS: &str = r"(?:\.|->|::)\s*$";
-
-/// What a call is written on: bare (`render()`), the instance (`this.`, `self.`, Python's `cls.`), or `super`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ReceiverKind {
-    Bare,
-    This,
-    Super,
-}
 
 /// How `r` names its receiver, read back from its line: the extractor records `render()`, `this.render()`,
 /// `self.render()` and `super.render()` all as `render`. The name is taken at its first whole-word place at or after

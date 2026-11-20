@@ -1,7 +1,7 @@
 use super::crate_dependency_dir::crate_dependency_dir;
-use super::dependency_kind::DependencyKind;
+use ::resolve_base::cargo_manifest::DependencyKind;
 use super::graph_build::GraphBuild;
-use super::manifest_dependency::ManifestDependency;
+use ::resolve_base::cargo_manifest::ManifestDependency;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

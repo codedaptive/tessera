@@ -4,8 +4,8 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 #[test]
-fn references_are_anchored_to_the_route_not_the_body_call() {
-    let route = route_node("routes.swift", "\napp.get", 1..8, "GET", "/");
+fn zut_references_are_anchored_to_the_route_not_the_body_call() {
+    let route = route_node("routes.swift", "\napp.get", 1..8, "GET", "/", 0);
     let reference = source_site(&route, "Greeter.audit".into(), EdgeKind::Calls);
     assert_eq!(reference.from_node_id, route.id);
     assert_eq!(reference.reference_name, "Greeter.audit");

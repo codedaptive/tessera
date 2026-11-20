@@ -1,12 +1,13 @@
 //! `apply_aliases`: rewrite an import path through an alias map.
 
 use super::alias_map::AliasMap;
-use crate::paths::escapes_root;
+use super::root_relative_candidate::root_relative_candidate;
 use crate::paths::join_path;
 
 /// The candidate project-relative paths for `import_path`, in tsconfig priority order, from the most specific pattern
-/// it matches; `[]` when none matches. A rewrite that escapes the project is skipped. The caller still tries each
-/// candidate with the language's extensions.
+/// it matches; `[]` when none matches. A rewrite that escapes the project is re-rooted against the project root
+/// first, and skipped only if it still leaves the project; one that lands on the root itself is kept as `""`, as the
+/// fork keeps it (path-aliases.ts:395-396). The caller still tries each candidate with the language's extensions.
 pub fn apply_aliases(import_path: &str, aliases: &AliasMap) -> Vec<String> {
     for pat in &aliases.patterns {
         if !import_path.starts_with(&pat.prefix)
@@ -37,7 +38,7 @@ pub fn apply_aliases(import_path: &str, aliases: &AliasMap) -> Vec<String> {
                 }
             })
             .map(|filled| join_path(&aliases.base_url, &filled))
-            .filter(|path| !escapes_root(path))
+            .filter_map(|path| root_relative_candidate(&path, aliases.project_root.as_deref()))
             .collect();
     }
     Vec::new()

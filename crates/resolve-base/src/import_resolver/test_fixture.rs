@@ -25,6 +25,19 @@ pub(super) fn decl(kind: NodeKind, name: &str, path: &str, line: u32, exported: 
     n
 }
 
+pub(super) fn python_decl(
+    kind: NodeKind,
+    name: &str,
+    file: &str,
+    line: u32,
+    qualified: &str,
+) -> Node {
+    let mut node = decl(kind, name, file, line, false);
+    node.language = Language::Python;
+    node.qualified_name = qualified.into();
+    node
+}
+
 /// A context of indexed files `(path, content)` and the given nodes; every file also gets a `File` node.
 pub(super) fn project(files: &[(&str, &str)], nodes: Vec<Node>) -> MemoryContext {
     let mut ctx = MemoryContext::default();
@@ -40,7 +53,14 @@ pub(super) fn project(files: &[(&str, &str)], nodes: Vec<Node>) -> MemoryContext
 
 /// A Python `imports` reference from `file` to `name` at a 1-based line and a UTF-16 column.
 pub(super) fn python_ref(file: &str, name: &str, line: u32, column: u32) -> UnresolvedRef {
-    let mut r = uref("source", name, ReferenceKind::Edge(EdgeKind::Imports), file, Language::Python, line);
+    let mut r = uref(
+        "source",
+        name,
+        ReferenceKind::Edge(EdgeKind::Imports),
+        file,
+        Language::Python,
+        line,
+    );
     r.column = column;
     r
 }

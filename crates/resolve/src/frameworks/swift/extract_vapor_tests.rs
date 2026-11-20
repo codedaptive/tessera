@@ -1,9 +1,17 @@
 use super::extract_vapor::extract_vapor;
 
 #[test]
-fn extraction_blanks_comments_preserves_original_widths_and_keeps_pass_order() {
+fn zut_every_node_carries_the_given_time() {
+    let source = "app.get(\"closure\") { invoke() }\napp.on(.POST, \"on\", use: onHandler)\napp.get(\"use\", use: useHandler)";
+    let found = extract_vapor("routes.swift", source, 1_234_567);
+    assert!(found.nodes.len() >= 2);
+    assert!(found.nodes.iter().all(|node| node.updated_at == 1_234_567));
+}
+
+#[test]
+fn zut_extraction_blanks_comments_preserves_original_widths_and_keeps_pass_order() {
     let source = "app.get(\"closure\") { invoke() }\napp.on(.POST, \"on\", use: onHandler)\napp.get(\"🙂\", /* 🦀 */ use: useHandler)\n// app.get(\"fake\", use: fake)\n";
-    let found = extract_vapor("routes.swift", source);
+    let found = extract_vapor("routes.swift", source, 0);
     assert_eq!(
         found
             .nodes
@@ -25,5 +33,5 @@ fn extraction_blanks_comments_preserves_original_widths_and_keeps_pass_order() {
             .collect::<Vec<_>>(),
         ["@useHandler", "@onHandler", "invoke"]
     );
-    assert!(extract_vapor("routes.ts", source).nodes.is_empty());
+    assert!(extract_vapor("routes.ts", source, 0).nodes.is_empty());
 }
