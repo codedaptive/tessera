@@ -28,8 +28,8 @@ fn written_at(lower: &str, name: &str, at: u32) -> bool {
 }
 
 /// The fork's `/\.\s*$/.test(line.slice(0, start))`: whether the first `start` UTF-16 units of `line` end in a `.`
-/// and JS `\s` whitespace. A cut inside a surrogate pair leaves a lone high surrogate last, which is neither, so the
-/// answer is false there; anywhere else `rust_byte_column` is an exact character boundary.
+/// followed only by JS `\s` whitespace. A cut inside a surrogate pair leaves a lone high surrogate last, which is
+/// neither, so the answer is false there; anywhere else `rust_byte_column` is an exact character boundary.
 fn dot_before(line: &str, start: u32) -> bool {
     let cuts_a_pair = start
         .checked_sub(1)
