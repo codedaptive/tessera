@@ -1,5 +1,6 @@
-//! The text of a call site. Expected values from fork name-matcher.ts:33130-33133 and 7618-7619
-//! (`lines.slice(line - 1, line + 11).join('\n').slice(column)` over `split(/\r?\n/)`).
+//! The text of a call site. Expected values from fork name-matcher.ts: the window
+//! `lines.slice(line - 1, line + 11).join('\n')` over `split(/\r?\n/)` in `cppParenListAfter` (:33130) and
+//! `isSwiftStdNameKept` (:7618), the column applied in `cppOpeningParenAfter` (:33139) and by `.slice(column)` (:7619).
 
 use super::call_site_text::call_site_text;
 use ::resolve_base::context::MemoryContext;
