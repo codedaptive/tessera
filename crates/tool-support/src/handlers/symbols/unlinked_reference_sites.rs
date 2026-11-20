@@ -2,23 +2,20 @@
 //! note.
 
 use ::store::ReferenceReads;
+use ::store::StoreError;
 
+use super::failed_reference_sites::failed_reference_sites;
 use crate::project::IndexedProject;
 
-/// The file path and line of every failed reference whose name tail is one of `names`, sorted by path then line.
-/// The path is the reference's own file, or its from-node's when that is absent or empty. No names reads nothing.
-/// A store read error gives an empty list: the note is advisory, so the answer it would join stays as it is.
-pub(crate) fn unlinked_reference_sites(project: &IndexedProject, names: &[&str]) -> Vec<(String, u32)> {
+/// The sites (`failed_reference_sites`) of every failed reference whose name tail is one of `names`. No names reads
+/// nothing. A store read error is returned for the answer to report.
+pub(crate) fn unlinked_reference_sites(
+    project: &IndexedProject,
+    names: &[&str],
+) -> Result<Vec<(String, u32)>, StoreError> {
     if names.is_empty() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
-    let Ok(rows) = ReferenceReads::failed_references_named(project.graph().store(), names) else {
-        return Vec::new();
-    };
-    let mut sites: Vec<(String, u32)> = rows
-        .into_iter()
-        .map(|(r, from)| (r.file_path.filter(|p| !p.is_empty()).unwrap_or(from.file_path), r.line))
-        .collect();
-    sites.sort();
-    sites
+    let rows = ReferenceReads::failed_references_named(project.graph().store(), names)?;
+    Ok(failed_reference_sites(rows))
 }

@@ -2,11 +2,12 @@
 //! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
 //! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`), and the note a
 //! callers answer without linked callers carries about failed references of the asked name
-//! (`unlinked_reference_sites`, `unlinked_callers_note`).
+//! (`unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`).
 
 mod call_site_location;
 mod definition_heading;
 mod edge_label;
+mod failed_reference_sites;
 pub mod file_filter_note;
 pub mod find_all_symbols;
 pub mod find_symbol_matches;
@@ -44,6 +45,8 @@ mod call_site_location_tests;
 mod definition_heading_tests;
 #[cfg(test)]
 mod edge_label_tests;
+#[cfg(test)]
+mod failed_reference_sites_tests;
 #[cfg(test)]
 mod file_filter_note_tests;
 #[cfg(test)]

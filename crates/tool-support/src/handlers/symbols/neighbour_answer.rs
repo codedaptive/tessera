@@ -67,7 +67,7 @@ pub fn neighbour_answer(
             format!(
                 "No {word} found for \"{symbol}\"{}{filter_note}{}",
                 matches.note,
-                unlinked_suffix(project, side, &matches.nodes)
+                unlinked_suffix(project, side, true, &matches.nodes)
             )
         } else {
             let narrowed = file.is_some_and(|f| !f.is_empty()) && !grouped.filtered_out;
@@ -131,11 +131,7 @@ pub fn neighbour_answer(
                 lines.push(outside_focus_lines(&outside, &found.labels, limit));
             }
         }
-        let tail = if bare {
-            unlinked_suffix(project, side, &matches.nodes)
-        } else {
-            String::new()
-        };
+        let tail = unlinked_suffix(project, side, bare, &matches.nodes);
         truncate_output(&format!("{}{filter_note}{tail}", lines.join("\n")))
     };
     if let Some(err) = project.graph().take_error() {
@@ -144,10 +140,11 @@ pub fn neighbour_answer(
     ToolResult::text(text)
 }
 
-/// The unlinked-callers note for the distinct names of `nodes`, after a blank line; empty for callees or when no
-/// failed reference carries those names.
-fn unlinked_suffix(project: &IndexedProject, side: NeighbourSide, nodes: &[Node]) -> String {
-    if side == NeighbourSide::Callees {
+/// The unlinked-callers note for the distinct names of `nodes`, after a blank line, when the answer printed no
+/// callers for a definition (`bare`); empty for callees, when not `bare`, or when no failed reference carries those
+/// names. A failed read goes to the graph's error slot, which the answer reports as its failure.
+fn unlinked_suffix(project: &IndexedProject, side: NeighbourSide, bare: bool, nodes: &[Node]) -> String {
+    if side == NeighbourSide::Callees || !bare {
         return String::new();
     }
     let mut names: Vec<&str> = Vec::new();
@@ -156,7 +153,11 @@ fn unlinked_suffix(project: &IndexedProject, side: NeighbourSide, nodes: &[Node]
             names.push(&node.name);
         }
     }
-    let note = unlinked_callers_note(&names.join(", "), &unlinked_reference_sites(project, &names));
+    let sites = unlinked_reference_sites(project, &names).unwrap_or_else(|error| {
+        project.graph().record_error(error);
+        Vec::new()
+    });
+    let note = unlinked_callers_note(&names.join(", "), &sites);
     if note.is_empty() {
         note
     } else {
