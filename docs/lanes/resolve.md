@@ -119,6 +119,8 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
+| `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers), `python_imports_in_scope`, `python_function_module_alias`; moved down from `resolve::python` so the import resolver can read them (S-209) |
+| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (512 per thread); `resolve` re-exports it for now |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -271,8 +273,8 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
   - PascalCase component names from .astro files: the referencing folder first, else only an unambiguous name (0.8).
 - Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring), `is_truthy` (Svelte, Astro), and
   `object_literal/` (fork 4fdda779 frameworks/object-literal.ts:20-130 and name-matcher.ts's `\s`): `match_bracket`
-  and `skip_string` (React component reading), `is_js_space` and `skip_js_space` (Spring, synthesis and the Dart
-  chain readers in name_match/), `read_fields` and `top_level_objects` (Vue Router).
+  and `skip_string` (React component reading), `is_js_space` (Spring, synthesis, Vue Router, the Dart
+  chain readers and the Dart members readers `accessor_tails` and `is_dart_setter` in name_match/) and `skip_js_space` (Spring, synthesis and `read_fields`), `read_fields` and `top_level_objects` (Vue Router).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
@@ -331,10 +333,11 @@ to both products, it brings its guards.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
-  module-level collection. A dropped call keeps `match_class_method` and takes no receiver-name guess. The fork's way
-  back for it
-  (`matchPythonTypedLocalCall` :28892) and its project-module keep (index.ts:3698-3719) are not ported, so
-  `backend.write` on a class a package re-exports has no edge, as in the fork (S-172, fork-bug row 12). Otherwise,
+  module-level collection, unless the receiver is a project module the file imports (`is_python_imported_project_module`,
+  index.ts:3698-3719: `ledger.append` after `from pkg import ledger` is a call into the project). A dropped call keeps
+  `match_class_method` and takes no receiver-name guess. The fork's way back for it (`matchPythonTypedLocalCall`
+  :28892) is not ported, so `backend.write` on a class a package re-exports has no edge, as in the fork (S-172,
+  fork-bug row 12). Otherwise,
   in this order:
   (1) a type its declaration in the enclosing function gives (`python_receiver_matcher`: `x = M.objects.create(…)`,
   `x = T(…)` as its own statement, `x: "T"`, `x: T`; :22783-22798) takes `typed_receiver_call`; the quoted form reads
@@ -343,8 +346,10 @@ to both products, it brings its guards.
   class (:24896); (3) otherwise, a receiver the file binds only by importing an outside module has no receiver edge
   (:24648); (4) otherwise, a module-level instance of the file (`_svc = SceneService()`, :24653) gives the one method
   its classes share at 0.9; (5) otherwise `match_class_method`, then the receiver-name guesses. A no-target still lets
-  exact name run. Not ported:
-  the fork's Python module aliases (`pythonModuleAliases`, name-matcher.ts:1198-1212), so any production write to the global from another file makes its type unknown, and a
+  exact name run. Another file's writes to a module global count as the fork's do (`python_external_writes`,
+  name-matcher.ts:1266-1306): a test file that writes it is a writer; a production file reads only its own spellings
+  of the global's module (`python_module_aliases`, fork `pythonModuleAliases` :1198-1212), where a lone
+  `<alias>.<name> = T(…)` adds `T`, `None` adds nothing, and any other write makes the type unknown. Not ported: a
   global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
   fallback branch, :4933-4937, is used); and the fork's memos for the attribute-type readers, and its namespace import
   mappings (`:*` keys of `python_import_keys` stand in).
@@ -518,8 +523,12 @@ to both products, it brings its guards.
   import-resolver.ts:4316-4329), a namespace member through a module `module.exports = require(…)` forwards
   (:4340-4344), local export clauses and CommonJS member assignments. A JS-family file's own bindings come before the
   members that share their name (`module_bindings_first`, :323-327). A Python importer follows `.py` barrels (`from .impl import foo`;
-  `from .more import *` filtered by `__all__`); a Python module member (a dotted name) is not
-  ported.
+  `from .more import *` filtered by `__all__`). A dotted Python name whose receiver names an imported module resolves
+  to that module's member at 0.85 (`resolve_python_module_member`, fork `resolvePythonModuleMember` :3698-3803:
+  `mod.func()` after `import mod` or `from pkg import mod`, `pkg.mod.func()` after `import pkg.mod`), reading the
+  imports the receiver means where it is used (`python_imports_in_scope`, :3349-3351); an `import a.b as x` inside the
+  calling function decides alone (`python_function_module_alias`). On a miss it stops, where the fork goes on to
+  `resolvePythonAbsoluteModule` (:3357) and its generic import loop (not ported).
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
   Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
   and newlines. The fork's UTF-16 offsets become byte offsets here (a blanked multi-byte character is as many spaces as
@@ -613,7 +622,8 @@ to both products, it brings its guards.
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
-  through `cached_regex`, a per-thread cache of the escaped per-name patterns (at most 512). Some sites, literal and
+  through `cached_regex` (resolve-base's, which `resolve` re-exports until the trees that call `crate::cached_regex`
+  land), a per-thread cache of the escaped per-name patterns (at most 512). Some sites, literal and
   name-built, still compile per call (for example `rust_axum_routes`, Vapor's `claims_reference`,
   `bare_call_receiver`, `is_collapsed_self_recursion`); resolve-regex-once-2 and -3 move them.
 
@@ -657,8 +667,9 @@ to both products, it brings its guards.
 | `name-matcher.ts`: the `this.` branches of `matchMethodCall` (:24448-24459, :24961-24974), `matchTsThisFieldCall` (same-file calling class, :30821-30853), `tsClassDecl`, `TS_FIELD_PATTERNS_AT`/`tsFieldOnLine`/`tsFieldMatch`, `tsFieldDeclaration` (token branch), `tsFieldThroughBases` (:30892-30909), `tsNamedClass` (:30919-30938), `tsFieldCall`/`tsKnownTypeCall`/`tsTypeDeclaredIn` (a type the declaring class's file declares), `tsMethodUpChain` (own members, then supertypes, :30600-30626), `tsHeadSupertypes` (:30523-30540), `tsNamedType` (:30551-30589, its outside-package branch included), `tsClassMethods`/`tsWrapperReturnsArgument`/`tsInjectsInstance` and the call-ends-statement check (:30371-30507, :30420-30443, :30723-30736), the `resolveMethodOnType` fallback (:31043-31068), `TS_BASE_WALK_DEPTH` (:30488) | `name_match/ts_this_field/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language), with the JS family's `isCollapsedSelfRecursion` (:4429-4445) and `isJsGlobalSelf` | `name_match/bare_call_receiver`, `name_match/written_receiver`, `name_match/is_collapsed_self_recursion`, `name_match/is_js_global_self`, `name_match/is_browser_host_global`, `name_match/uses_name_only_as_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
-| `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file branch), `isPythonProperty` | `python/` |
-| `name-matcher.ts`: Python module scope (:486-1476), the outside-module check (:4918-4985) | `python/module_scope/` |
+| `name-matcher.ts`: `matchMemberFunctionRef`'s Python `self`/`cls` branch (:296-307, :349-355), `pythonMembers`, `pythonBases`, `pythonBaseList`, `pythonRefClass` (in-file and import branches, :395-413), `isPythonProperty` | `python/` |
+| `name-matcher.ts`: Python module scope (:486-1476, `pythonModuleAliases` and `pythonExternalWrites` included), the outside-module check (:4918-4985) | `python/module_scope/`; its shared scans in resolve-base `python/{module_scope,text,receiver_binding}` (S-209) |
+| `import-resolver.ts`: `pythonImportsInScope` (:3349-3351), `resolvePythonModuleMember` (:3698-3803); `index.ts`: the project-module keep (:3698-3719) | resolve-base `python/`, `import_resolver/`; `python/builtins/` |
 | `name-matcher.ts`: pytest fixtures (:4690-4789): `isPytestFixture`, `isFixtureInReach`, `pluggedFixtureModules`, `pythonFixtureReturnType`, `isDecoratedFixture` | `python/fixtures/` |
 | `name-matcher.ts`: Python attribute calls (:27839-28876): `matchPythonAttrCall` and its attribute-type readers | `python/attr_call/` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
@@ -680,7 +691,7 @@ other per-language scope rules (`isVisibleAcrossFiles`' Dart, C/C++, Lua, R, PHP
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Go dotted
 `function_ref` members and `this.` members return nothing; a Python dotted `function_ref` member resolves only for a
-`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); of the fork's import branch a dotted module member is not ported (a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); a dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
@@ -732,7 +743,8 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
    ambient modules, object-literal and instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import branch
    not ported (the matcher takes only `self.` or `cls.`, so an imported class's `C.method` is not matched), and the
-   typed-receiver part not ported; of the import chase, a dotted module member remains), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
+   typed-receiver part not ported; the import chase done, its dotted module member included, but for the fork's
+   fallback after a member miss), 4. `resolve-go` (with its Go half; the target-kind gate done, FO-10), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done; function values and the own-caller gate done too, FO-3), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET (a `Type.Member` read through a project type's name done, resolve-vbnet-read-through; the receiver, typed-call, `With`-block and namespace branches of the fork's vbnet-receivers.ts are not ported), Ruby, PHP, CFML (`cfml_indexed` tests the negative inheritance and include cases, the method include, the negative
