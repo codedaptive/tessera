@@ -176,12 +176,15 @@ fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
     writer
         .set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, "27", 1)
         .unwrap();
-    writer.set_metadata(INDEXED_WITH_VERSION_KEY, "1.2.3", 1).unwrap();
+    writer
+        .set_metadata(INDEXED_WITH_VERSION_KEY, "1.2.3", 1)
+        .unwrap();
     writer.close().unwrap();
     let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
     assert!(
-        text.lines().any(|line| line == "**Index built with:** CodeGraph v1.2.3 (extraction 27)"),
+        text.lines()
+            .any(|line| line == "**Index built with:** CodeGraph v1.2.3 (extraction 27)"),
         "{text}"
     );
     assert!(
