@@ -220,7 +220,8 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 - **Rust source, after the kernel or its walker:** `extract_language_source_with` appends the calls written inside
   macro bodies (`assert!(set.is_match(..))`, `macro_rules!` transcribers), which the kernel and the walker both leave
   as unread token trees, as `calls` references in the kernel's naming (`rust_macro_calls/append_rust_macro_calls.rs`).
-  It lexes the source once more and parses nothing; a source nesting brackets deeper than 256 levels gets none.
+  It lexes the source once more and parses nothing; a source nesting brackets deeper than 256 levels gets none, and
+  a parenthesized callee `(f)(x)`, which the kernel names `f`, is not read (one lost edge, never a false one).
   Tessera's own pass, not the fork's (R-5; D3 Rust edges above the fork are a parity known-difference row). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
   it.
