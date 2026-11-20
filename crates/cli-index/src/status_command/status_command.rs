@@ -8,9 +8,11 @@ use super::render_status_json::render_status_json;
 use super::render_status_text::render_status_text;
 use super::status_args::StatusArgs;
 use super::status_facts::StatusFacts;
+use super::with_index_facts::with_index_facts;
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::extract_base::EXTRACTION_VERSION;
+use ::index::read_index_status_facts;
 use ::host_lock::writer::is_rebuild_in_progress;
 use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, GitVcs};
 use ::server_core::projects::ProjectHandle;
@@ -54,7 +56,9 @@ pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Wri
 /// The fork's resolution: the index is the nearest initialized ancestor of the path, and the worktree mismatch is
 /// judged from the path as given, before that walk. Opens the index once (`open_status_project`), takes the sizes,
 /// the changes since the index (the fork's unbounded `getChangedFiles`), the sidecar, rebuild lock and the extraction version,
-/// then has `read_status_facts` fill the graph statistics from the open store. A store error is its Display text.
+/// then has `read_status_facts` fill the graph statistics from the open store and `with_index_facts` fold in the
+/// index's status facts (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health).
+/// A store error is its Display text.
 fn run_status(args: &StatusArgs, cwd: &Path, g: &Glyphs, out: &mut dyn Write) -> Result<(), String> {
     let project_path = resolve_project_path(args.path.as_deref(), cwd);
     if !is_initialized(&project_path) {
@@ -76,10 +80,12 @@ fn run_status(args: &StatusArgs, cwd: &Path, g: &Glyphs, out: &mut dyn Write) ->
             rebuild_in_progress: is_rebuild_in_progress(&project_path),
             mismatch,
             current_extraction_version: EXTRACTION_VERSION,
+            version: env!("CARGO_PKG_VERSION").to_string(),
             project_path: project_path.clone(),
             ..Default::default()
         };
-        read_status_facts(store, facts)
+        let facts = read_status_facts(store, facts)?;
+        Ok(with_index_facts(facts, read_index_status_facts(store, project.root())?))
     };
     let facts = read().map_err(|e| e.to_string())?;
     let written = if args.json {
