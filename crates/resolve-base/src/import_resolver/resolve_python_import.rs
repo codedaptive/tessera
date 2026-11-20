@@ -13,11 +13,12 @@ use crate::types::UnresolvedRef;
 use ::shared::Language;
 
 impl JsImportResolver {
-    /// Resolves a Python reference in the fork's order:
+    /// Resolves a Python reference in the fork's order, up to where the port stops:
     /// 1. a module import to the module's file (`resolve_python_module_import`);
     /// 2. a dotted name, through the imports its receiver means where it is read (`python_imports_in_scope`, fork
     ///    `pythonImportsInScope`, :3349-3351), to the member of the module the receiver names
-    ///    (`resolve_python_module_member`); a dotted name stops here either way, never reaching the steps below;
+    ///    (`resolve_python_module_member`); a dotted name stops here, never reaching the steps below (on a miss the
+    ///    fork goes on to `resolvePythonAbsoluteModule`, :3357, and its generic import loop, neither ported);
     /// 3. a name a bare `import X` or a from-import binds, as an `imports` reference, to the module file it names
     ///    (`resolve_python_submodule_import`);
     /// 4. a name a from-import binds to the definition its module exports, through `.py` barrels (`from .impl import

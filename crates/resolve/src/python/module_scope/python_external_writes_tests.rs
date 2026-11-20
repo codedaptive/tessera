@@ -146,7 +146,7 @@ fn zut_external_other_production_write_is_unknown() {
 
 // Fork name-matcher.ts:1281: the dynamic write's name is escaped, and matched whole.
 #[test]
-fn zut_pin_external_dynamic_escapes_names_and_cache_keys() {
+fn zut_pin_external_dynamic_escapes_names() {
     assert!(!unknown("a.b", "setattr(svc, 'axb', C()) + 'a.b'\n"));
     assert!(unknown("a.b", "setattr(svc, 'a.b', C())\n"));
     assert!(!unknown("other", "setattr(svc, 'a.b', C()) + 'other'\n"));

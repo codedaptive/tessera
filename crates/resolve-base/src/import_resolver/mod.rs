@@ -15,6 +15,7 @@
 mod binding_kinds;
 mod blank_js_comments;
 mod cache_key;
+mod call_through_modules;
 mod common_js_default;
 mod common_js_default_export;
 mod common_js_export;
@@ -44,7 +45,9 @@ mod js_module_file;
 mod jvm;
 mod local_export_aliases;
 mod module_bindings_first;
+mod module_member_through;
 mod nodes_in_file_named;
+mod python_bound;
 mod python_package_binds;
 mod python_star_allows;
 mod re_export_source;
