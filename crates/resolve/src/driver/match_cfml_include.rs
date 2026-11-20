@@ -17,8 +17,8 @@ use ::shared::ReferenceKind;
 /// stays unresolved rather than falling to the symbol strategies, which would bind another template's import of the
 /// same path. A match on the including file itself is refused (Wheels' `views/wheels/wheels.cfm` including
 /// `../../wheels/public/wheels.cfm`). The fork first resolves the written path from the including file's directory
-/// or the web root (`resolveCfmlIncludePath`); that step is not ported yet, so a relative include whose file name
-/// several templates share stays unresolved here.
+/// or the web root (`resolveCfmlIncludePath`); that step is not ported yet, so a written path that no file path
+/// ends with (one with `../`) and whose file name several templates share stays unresolved here.
 pub(super) fn match_cfml_include(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Option<ResolvedRef>> {
     if !matches!(r.language, Language::Cfml | Language::Cfscript)
         || r.reference_kind != ReferenceKind::Edge(EdgeKind::Imports)
