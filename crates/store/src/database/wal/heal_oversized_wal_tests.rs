@@ -30,148 +30,6 @@ fn assert_spaced_passes(path: &Path, count: usize) {
     }
 }
 
-#[test]
-fn leaves_a_small_wal_alone() {
-    let dir = TestDir::new("heal-small");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB / 4);
-    let before = wal_len(&path);
-    let report = heal_oversized_wal(&path, MIB);
-    assert_eq!(
-        report,
-        WalHealReport {
-            healed: false,
-            before_bytes: before,
-            after_bytes: before,
-        }
-    );
-    assert!(report.before_bytes <= MIB);
-    assert_eq!(wal_len(&path), before);
-}
-
-#[test]
-fn a_missing_database_is_left_alone() {
-    let dir = TestDir::new("heal-missing");
-    let path = dir.join("index.db");
-    let report = heal_oversized_wal(&path, MIB);
-    assert!(!report.healed);
-    assert_eq!((report.before_bytes, report.after_bytes), (0, 0));
-    assert!(!path.exists());
-}
-
-#[test]
-fn a_busy_pass_leaves_the_wal_for_the_next_open() {
-    // slow: the worker's 2 s checkpoint busy timeout, three passes
-    let dir = TestDir::new("heal-busy");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB + MIB / 4);
-    let _reader = pinning_reader(&path);
-    let before = wal_len(&path);
-    let report = heal_oversized_wal(&path, MIB);
-    assert!(!report.healed);
-    assert_eq!(report.before_bytes, before);
-    assert!(report.after_bytes > MIB);
-    assert_spaced_passes(&path, 3);
-}
-
-#[test]
-fn transient_contention_is_healed_on_the_second_pass_after_backoff() {
-    let dir = TestDir::new("heal-transient-contention");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB + MIB / 4);
-    let (reached, release) = pause_after_first_pass(&path);
-    let reader = pinning_reader(&path);
-    let worker_path = path.clone();
-    let worker = std::thread::spawn(move || heal_oversized_wal(&worker_path, MIB));
-    assert_eq!(reached.recv_timeout(Duration::from_secs(10)), Ok(0));
-    // The worker is held after its busy first pass; COMMIT but keep the reader open, so its close is not the last.
-    reader.execute_batch("COMMIT").unwrap();
-    release.send(()).unwrap();
-    let report = worker.join().unwrap();
-    assert!(report.healed);
-    assert!(report.after_bytes <= MIB);
-    assert_eq!(flight_waiters(&path), None);
-    assert_spaced_passes(&path, 2);
-}
-
-#[test]
-fn a_refused_pass_leaves_the_heal_unhealed_without_panicking() {
-    let dir = TestDir::new("heal-refused");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB + MIB / 4);
-    let before = wal_len(&path);
-    // Refuse this path's next heal without manufacturing a disk-full filesystem or racing Kit state.
-    refuse_next_heal(&path);
-    assert_eq!(
-        heal_oversized_wal(&path, MIB),
-        WalHealReport {
-            healed: false,
-            before_bytes: before,
-            after_bytes: before,
-        }
-    );
-    assert_spaced_passes(&path, 3);
-    assert_eq!(wal_len(&path), before);
-}
-
-#[test]
-fn concurrent_callers_share_one_pass() {
-    let dir = TestDir::new("heal-single-flight");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB + MIB / 4);
-    // Hold the first caller's worker at the gate until the second caller is known to wait on its flight.
-    let (reached, release) = pause_after_first_pass(&path);
-    let reader = pinning_reader(&path);
-    let first_path = path.clone();
-    let first = std::thread::spawn(move || heal_oversized_wal(&first_path, MIB));
-    assert_eq!(reached.recv_timeout(Duration::from_secs(10)), Ok(0));
-    let second_path = path.clone();
-    let second = std::thread::spawn(move || heal_oversized_wal(&second_path, MIB));
-    wait_for_flight(&path, 1);
-    reader.execute_batch("COMMIT").unwrap();
-    release.send(()).unwrap();
-    let first = first.join().unwrap();
-    let second = second.join().unwrap();
-    assert_eq!(first, second);
-    assert!(first.healed);
-    assert!(first.after_bytes <= MIB);
-}
-
-#[test]
-fn a_finished_flight_does_not_cache_its_report() {
-    let dir = TestDir::new("heal-fresh-measurement");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB + MIB / 4);
-    let first = heal_oversized_wal(&path, MIB);
-    assert!(first.healed);
-    assert_eq!(flight_waiters(&path), None);
-
-    let measured = wal_len(&path);
-    let next = heal_oversized_wal(&path, MIB);
-    assert_eq!(
-        next,
-        WalHealReport {
-            healed: false,
-            before_bytes: measured,
-            after_bytes: measured,
-        }
-    );
-    assert_ne!(next, first);
-}
-
-#[test]
-fn a_heal_does_not_vacuum() {
-    let dir = TestDir::new("heal-no-vacuum");
-    let path = dir.join("index.db");
-    let holder = holder_with_freelist(&path, MIB + MIB / 4);
-    let before = freelist_and_pages(&holder);
-    assert!(before.0 > 0, "the fixture left no freelist pages");
-    let report = heal_oversized_wal(&path, MIB);
-    assert!(report.healed);
-    assert!(wal_len(&path) <= MIB);
-    assert_eq!(freelist_and_pages(&holder), before);
-}
-
 // This test uses a child process.
 mod integration {
     use super::*;
@@ -199,5 +57,147 @@ mod integration {
             .query_row("SELECT COUNT(*) FROM junk", [], |row| row.get(0))
             .unwrap();
         assert!(rows > 0);
+    }
+
+    #[test]
+    fn zit_leaves_a_small_wal_alone() {
+        let dir = TestDir::new("heal-small");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB / 4);
+        let before = wal_len(&path);
+        let report = heal_oversized_wal(&path, MIB);
+        assert_eq!(
+            report,
+            WalHealReport {
+                healed: false,
+                before_bytes: before,
+                after_bytes: before,
+            }
+        );
+        assert!(report.before_bytes <= MIB);
+        assert_eq!(wal_len(&path), before);
+    }
+
+    #[test]
+    fn zit_a_missing_database_is_left_alone() {
+        let dir = TestDir::new("heal-missing");
+        let path = dir.join("index.db");
+        let report = heal_oversized_wal(&path, MIB);
+        assert!(!report.healed);
+        assert_eq!((report.before_bytes, report.after_bytes), (0, 0));
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn zit_a_busy_pass_leaves_the_wal_for_the_next_open() {
+        // slow: the worker's 2 s checkpoint busy timeout, three passes
+        let dir = TestDir::new("heal-busy");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB + MIB / 4);
+        let _reader = pinning_reader(&path);
+        let before = wal_len(&path);
+        let report = heal_oversized_wal(&path, MIB);
+        assert!(!report.healed);
+        assert_eq!(report.before_bytes, before);
+        assert!(report.after_bytes > MIB);
+        assert_spaced_passes(&path, 3);
+    }
+
+    #[test]
+    fn zit_transient_contention_is_healed_on_the_second_pass_after_backoff() {
+        let dir = TestDir::new("heal-transient-contention");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB + MIB / 4);
+        let (reached, release) = pause_after_first_pass(&path);
+        let reader = pinning_reader(&path);
+        let worker_path = path.clone();
+        let worker = std::thread::spawn(move || heal_oversized_wal(&worker_path, MIB));
+        assert_eq!(reached.recv_timeout(Duration::from_secs(10)), Ok(0));
+        // The worker is held after its busy first pass; COMMIT but keep the reader open, so its close is not the last.
+        reader.execute_batch("COMMIT").unwrap();
+        release.send(()).unwrap();
+        let report = worker.join().unwrap();
+        assert!(report.healed);
+        assert!(report.after_bytes <= MIB);
+        assert_eq!(flight_waiters(&path), None);
+        assert_spaced_passes(&path, 2);
+    }
+
+    #[test]
+    fn zit_a_refused_pass_leaves_the_heal_unhealed_without_panicking() {
+        let dir = TestDir::new("heal-refused");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB + MIB / 4);
+        let before = wal_len(&path);
+        // Refuse this path's next heal without manufacturing a disk-full filesystem or racing Kit state.
+        refuse_next_heal(&path);
+        assert_eq!(
+            heal_oversized_wal(&path, MIB),
+            WalHealReport {
+                healed: false,
+                before_bytes: before,
+                after_bytes: before,
+            }
+        );
+        assert_spaced_passes(&path, 3);
+        assert_eq!(wal_len(&path), before);
+    }
+
+    #[test]
+    fn zit_concurrent_callers_share_one_pass() {
+        let dir = TestDir::new("heal-single-flight");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB + MIB / 4);
+        // Hold the first caller's worker at the gate until the second caller is known to wait on its flight.
+        let (reached, release) = pause_after_first_pass(&path);
+        let reader = pinning_reader(&path);
+        let first_path = path.clone();
+        let first = std::thread::spawn(move || heal_oversized_wal(&first_path, MIB));
+        assert_eq!(reached.recv_timeout(Duration::from_secs(10)), Ok(0));
+        let second_path = path.clone();
+        let second = std::thread::spawn(move || heal_oversized_wal(&second_path, MIB));
+        wait_for_flight(&path, 1);
+        reader.execute_batch("COMMIT").unwrap();
+        release.send(()).unwrap();
+        let first = first.join().unwrap();
+        let second = second.join().unwrap();
+        assert_eq!(first, second);
+        assert!(first.healed);
+        assert!(first.after_bytes <= MIB);
+    }
+
+    #[test]
+    fn zit_a_finished_flight_does_not_cache_its_report() {
+        let dir = TestDir::new("heal-fresh-measurement");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB + MIB / 4);
+        let first = heal_oversized_wal(&path, MIB);
+        assert!(first.healed);
+        assert_eq!(flight_waiters(&path), None);
+
+        let measured = wal_len(&path);
+        let next = heal_oversized_wal(&path, MIB);
+        assert_eq!(
+            next,
+            WalHealReport {
+                healed: false,
+                before_bytes: measured,
+                after_bytes: measured,
+            }
+        );
+        assert_ne!(next, first);
+    }
+
+    #[test]
+    fn zit_a_heal_does_not_vacuum() {
+        let dir = TestDir::new("heal-no-vacuum");
+        let path = dir.join("index.db");
+        let holder = holder_with_freelist(&path, MIB + MIB / 4);
+        let before = freelist_and_pages(&holder);
+        assert!(before.0 > 0, "the fixture left no freelist pages");
+        let report = heal_oversized_wal(&path, MIB);
+        assert!(report.healed);
+        assert!(wal_len(&path) <= MIB);
+        assert_eq!(freelist_and_pages(&holder), before);
     }
 }

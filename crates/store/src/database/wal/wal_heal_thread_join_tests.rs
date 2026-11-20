@@ -1,7 +1,6 @@
 //! `WalHealThread::join`: deliver the worker's report, but never propagate a worker panic; `Store::close`, its user,
 //! waits through it for a heal blocked by a pinned reader.
 
-use super::test_wal::{assert_store_end_waits_for_heal, is_heal_child, run_heal_child};
 use super::wal_heal_report::WalHealReport;
 use super::wal_heal_thread::WalHealThread;
 
@@ -26,15 +25,19 @@ fn a_worker_panic_has_no_report() {
     assert!(worker.join().is_none());
 }
 
-#[test]
-fn closing_a_writer_store_waits_for_its_heal() {
-    run_heal_child("database::wal::wal_heal_thread_join_tests::store_close_child");
-}
+mod integration {
+    use super::super::test_wal::{assert_store_end_waits_for_heal, is_heal_child, run_heal_child};
 
-#[test]
-fn store_close_child() {
-    if !is_heal_child() {
-        return;
+    #[test]
+    fn zit_closing_a_writer_store_waits_for_its_heal() {
+        run_heal_child("database::wal::wal_heal_thread_join_tests::integration::zit_store_close_child");
     }
-    assert_store_end_waits_for_heal("heal-store-close", |store| store.close().unwrap());
+
+    #[test]
+    fn zit_store_close_child() {
+        if !is_heal_child() {
+            return;
+        }
+        assert_store_end_waits_for_heal("heal-store-close", |store| store.close().unwrap());
+    }
 }
