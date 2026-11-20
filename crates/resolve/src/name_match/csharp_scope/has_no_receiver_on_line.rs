@@ -17,8 +17,9 @@ fn called_at(line: &str, name: &str) -> Option<usize> {
     })
 }
 
-/// JS `lower.startsWith(name, at)` at the UTF-16 index `at`: for a non-empty name, false past the end of `lower` or
-/// inside a surrogate pair, where `rust_byte_column` would clamp to an earlier boundary; an empty name matches anywhere.
+/// JS `lower.startsWith(name, at)` at the UTF-16 index `at`: for a non-empty name, false past the end of `lower`, and
+/// inside a surrogate pair, where `rust_byte_column` clamps to the start of that character; an empty name matches
+/// anywhere.
 fn written_at(lower: &str, name: &str, at: u32) -> bool {
     let byte = rust_byte_column(lower, at);
     name.is_empty()
