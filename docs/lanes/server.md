@@ -12,7 +12,7 @@ The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; mission and 
 
 ## Boundary
 
-- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`.
+- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`; since TS-WALLS (Bob, 2026-11-20) also `crates/cli/`, `crates/tessera/src/`, `crates/tessera/Cargo.toml`, `crates/tessera/tests/validation/main.rs`, `crates/tessera/tests/validation/install_check.rs` and `crates/tessera/tests/validation/server/`.
 - **Tools seam:** `server::protocol::Tool` supplies a descriptor and handler; the tools lane supplies
   the registry and concrete indexed-project handles. Session admission and listing belong here.
 - **Builder seam:** `server::builder::ProjectBuilder` is the server-facing interface; the concrete
@@ -385,7 +385,8 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds single-operation transport and argument handling.
 Sibling unit-test files are declared in the bridges. `crates/tessera/tests/server/` exercises session policy,
-real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands and process behavior.
+real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands in process;
+`crates/tessera/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -468,7 +469,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
-- **Load flake:** `crates/tessera/tests/cli/server_process.rs:54` (reconnect wait, 10 s per reply) can fail under heavy load; a lane follow-up.
+- **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (reconnect wait, 10 s per reply) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
@@ -482,19 +483,20 @@ These are responsibility mappings, not claims that every fork feature is registe
 ## Validation commands
 
 Run narrow commands from the worktree through make. These are reference commands; this guide is not
-itself a test receipt. Each completed index-command landing requires the lane's crates, its two test folders and `make check`.
+itself a test receipt. Each completed index-command landing requires the lane's crates, its two landing test folders and `make check`.
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of host-lock, server-core, server-host, cli-support, cli-index, cli-nav, cli-host, cli-botlink
 make zone-test-one DIR=crates/tessera/tests/server
 make zone-test-one DIR=crates/tessera/tests/cli
+make zone-test-one DIR=crates/tessera/tests/validation   # the binary-run tests; Stage 6 runs them after landing
 make zone-test-status
 make check
 ```
 
 `crates/tessera/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
 builder startup/shutdown. `crates/tessera/tests/server/machine_server.rs` covers shared clients, idle/release and
-shutdown over a socket. `crates/tessera/tests/cli/index_commands.rs` ports the fork's explicit-index-path,
+shutdown over a socket. `crates/tessera/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
 noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
 Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
 Their existence is not a receipt. No whole-product suite is run by the server lane.
