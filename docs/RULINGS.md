@@ -309,3 +309,4 @@ its own: Tessera's R-18 is still the reference pin below.
   - `develop`: "a hive of scum and villainy". Nobody but us bases work on it. We cut our work trees from it and break things; we may leave a mess, squash or delete history, and anyone outside who forks it does so at their own peril.
   - The Backporter runs `develop` to `candidate` to `main`. It fixes and cleans things in `develop` as they appear, and does not worry about `develop`'s history.
   - A hard boundary, if one is ever needed, adapts the "-ce" pattern used for codeteam-ce (a separate scrubbed repo). Until then, no scrubbing.
+  - Where this amendment differs from the answer above, the amendment holds: it replaces item 2's periodic cleanup (the Backporter cleans `develop` as things appear) and item 3's scope (the Backporter also fixes things in `develop`), and it supersedes "cleaning `develop`'s history" under Not chosen (we may squash or delete `develop`'s history).
