@@ -1,7 +1,7 @@
 //! How a bare Swift call is written, and what that lets it mean (fork name-matcher `swiftCallShape` through
-//! `isSwiftCallTarget`, with `rustGoReceiverName`; `sharesReceiverWord` is `name_match::shares_receiver_word`): the
-//! extractor keeps one receiver level, so the site is read back to tell `min(a, b)`, `self.reset()`, `super.init()` and
-//! `axis.entries.removeAll()` apart.
+//! `isSwiftCallTarget`, with `isSwiftStdNameKept` and `rustGoReceiverName`;
+//! `sharesReceiverWord` is `name_match::shares_receiver_word`): the extractor keeps one receiver level, so the site is
+//! read back to tell `min(a, b)`, `self.reset()`, `super.init()` and `axis.entries.removeAll()` apart.
 
 mod is_swift_call_target;
 mod is_swift_member_kind;
