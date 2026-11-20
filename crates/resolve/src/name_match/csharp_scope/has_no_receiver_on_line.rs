@@ -1,6 +1,7 @@
 //! `has_no_receiver_on_line`: whether a bare reference has no receiver where it is written.
 
 use super::remember::remember;
+use crate::frameworks::object_literal::is_js_space;
 use crate::js::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
@@ -13,7 +14,7 @@ fn called_at(line: &str, name: &str) -> Option<usize> {
     (0..line.len()).filter(|&at| line.is_char_boundary(at)).find(|&at| {
         let before = line[..at].chars().next_back();
         !before.is_some_and(is_js_word_char)
-            && line[at..].strip_prefix(name).is_some_and(|rest| rest.trim_start().starts_with('('))
+            && line[at..].strip_prefix(name).is_some_and(|rest| rest.trim_start_matches(is_js_space).starts_with('('))
     })
 }
 
@@ -26,10 +27,22 @@ fn written_at(lower: &str, name: &str, at: u32) -> bool {
         || (lower[..byte].encode_utf16().count() == at as usize && lower[byte..].starts_with(name))
 }
 
+/// The fork's `/\.\s*$/.test(line.slice(0, start))`: whether the first `start` UTF-16 units of `line` end in a `.`
+/// and JS `\s` whitespace. A cut inside a surrogate pair leaves a lone high surrogate last, which is neither, so the
+/// answer is false there; anywhere else `rust_byte_column` is an exact character boundary.
+fn dot_before(line: &str, start: u32) -> bool {
+    let cuts_a_pair = start
+        .checked_sub(1)
+        .and_then(|last| line.encode_utf16().nth(usize::try_from(last).ok()?))
+        .is_some_and(|unit| (0xD800..=0xDBFF).contains(&unit));
+    !cuts_a_pair && line[..rust_byte_column(line, start)].trim_end_matches(is_js_space).ends_with('.')
+}
+
 /// Fork `readNoReceiverOnLine` (`name-matcher.ts:8839-8851`), on the file read through `memo`. Line and name are
 /// lower-cased as JS `toLowerCase` does (Unicode). Positions are UTF-16 indexes, as in the fork: one found in the
 /// lower-cased line is used on the original line unchanged, so where lower-casing changes a character's length
-/// (`İ` becomes `i` and U+0307) the line is cut where the fork cuts it.
+/// (`İ` becomes `i` and U+0307) the line is cut where the fork cuts it. The line is cut on UTF-16 units, so a cut
+/// inside a surrogate pair keeps the lone high surrogate and finds no receiver; whitespace is JS's `\s`.
 fn read_no_receiver_on_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     let file = memo.file(ctx, &r.file_path);
     let Some(line) = r.line.checked_sub(1).and_then(|i| file.as_deref()?.lines.get(usize::try_from(i).ok()?)) else {
@@ -46,7 +59,7 @@ fn read_no_receiver_on_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo
         called_at(&lower, &name).and_then(|byte| u32::try_from(lower[..byte].encode_utf16().count()).ok())
     };
     // Not on its line at all: a link of a chain written across lines.
-    start.is_some_and(|start| !line[..rust_byte_column(line, start)].trim_end().ends_with('.'))
+    start.is_some_and(|start| !dot_before(line, start))
 }
 
 /// Fork `hasNoReceiverOnLine` (`name-matcher.ts:8828-8837`): whether `r` is receiver-less where it is written, name
