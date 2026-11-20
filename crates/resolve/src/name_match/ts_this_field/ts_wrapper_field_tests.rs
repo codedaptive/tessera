@@ -118,7 +118,7 @@ fn zut_angular_injector_reads_argument_type() {
     is_target(angular_answer(" x = inject(Emitter);"), "Emitter::ping");
 }
 
-// Fork :30148,30396-30399: a type argument wins over the token argument.
+// Fork :30146-30147,30396-30399: a type argument wins over the token argument.
 #[test]
 fn zut_angular_injector_reads_type_argument() {
     is_target(angular_answer(" x = inject<Emitter>(Decoy);"), "Emitter::ping");

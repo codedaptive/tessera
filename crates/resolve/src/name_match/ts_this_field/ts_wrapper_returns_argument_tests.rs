@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 const FILE: &str = "src/vouch.ts";
 
-/// Whether Child (after Store and Base in `SOURCE`, its body `child_body`) has `this.<holder>.<method>` vouched for.
+/// Whether Child (after Store and Base in `source`, its body `child_body`) has `this.<holder>.<method>` vouched for.
 fn vouched(child_body: &str, holder: Option<&str>, method: &str) -> bool {
     let source = format!(
         "class Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n _register<T>(o: T): T {{ return o; }} add<T>(o: T): T {{ return o; }}\n wrap<T>(o: T): Box {{}}\n}}\nclass Child extends Base {{\n{child_body}\n}}\n"

@@ -40,7 +40,8 @@ fn field_type(
 /// path, for an empty or dotted field, a private `#f` or element `f[]` field (the shapes fork
 /// `name-matcher.ts:24448-24459` sends here, which this port does not read), a caller outside a class, an owner
 /// declared only in another file (the fork's lookup of a same-named class elsewhere, :30867-30880, is not ported), or
-/// a field this port cannot read (`TsFieldRead::Unhandled`).
+/// a field whose declaration in every same-file owner this port cannot read (`TsFieldRead::Unhandled`; an Unhandled
+/// first owner passes to the next).
 pub(crate) fn match_ts_this_field_call(
     field: &str,
     method: &str,
