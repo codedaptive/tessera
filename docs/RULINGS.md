@@ -303,3 +303,10 @@ its own: Tessera's R-18 is still the reference pin below.
 - Reason: "nobody cares" about names in the sandbox; `main` is the stable line, `develop` is where we get messy.
 - Not chosen: scrubbing names or citations (the Backporter's step 4); one squashed public root (R-31 (3)); cleaning `develop`'s history.
 - How it applies: Orc-Tessera sends this to Orc-Codeteam for the Backporter's orders and the branch rename; S-208 is closed.
+- Amended by Bob's premise for every tool repo (Bob, 2026-11-19, creator #14684), by these branch names:
+  - `main`: clean and public facing, polite and well behaved.
+  - `candidate`: where the next `main` is prepared.
+  - `develop`: "a hive of scum and villainy". Nobody but us bases work on it. We cut our work trees from it and break things; we may leave a mess, squash or delete history, and anyone outside who forks it does so at their own peril.
+  - The Backporter runs `develop` to `candidate` to `main`. It fixes and cleans things in `develop` as they appear, and does not worry about `develop`'s history.
+  - A hard boundary, if one is ever needed, adapts the "-ce" pattern used for codeteam-ce (a separate scrubbed repo). Until then, no scrubbing.
+  - Where this amendment differs from the answer above, the amendment holds: it replaces item 2's periodic cleanup (the Backporter cleans `develop` as things appear) and item 3's scope (the Backporter also fixes things in `develop`), and it supersedes "cleaning `develop`'s history" under Not chosen (we may squash or delete `develop`'s history).
