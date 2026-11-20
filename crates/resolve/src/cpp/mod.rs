@@ -8,6 +8,7 @@ mod cpp_declared_named;
 mod cpp_parent_scope;
 mod cpp_scopes_within;
 mod cpp_using_memo;
+mod cpp_using_memo_clear;
 mod declaration_node;
 mod has_prior_using;
 mod includer_may_define;
@@ -28,6 +29,8 @@ mod cpp_declared_named_tests;
 mod cpp_parent_scope_tests;
 #[cfg(test)]
 mod cpp_scopes_within_tests;
+#[cfg(test)]
+mod cpp_using_memo_clear_tests;
 #[cfg(test)]
 mod cpp_using_memo_tests;
 #[cfg(test)]

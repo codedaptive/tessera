@@ -72,6 +72,9 @@ fn zut_cpp_o5b_objc_member_links_c_typedef_before_struct() {
     let header = "src/extra/fts3/fts3_tokenizer.h";
     let source = "src/extra/fts3/FMDatabase+FTS3.m";
     let mut ctx = MemoryContext::default();
+    // The two C candidates tie on score and differ in kind, so the first one given wins. The store hands a name's
+    // nodes ordered by file path, start line and id (crates/store/src/database/reads/nodes_by_name.rs:16), so in the
+    // indexed project the typedef @48 comes before the struct @146; they are added in that order here.
     ctx.add_node(node("struct:FMDBTokenizer", NodeKind::Struct, "FMDBTokenizer", "FMDBTokenizer", source, Language::Objc, 26));
     ctx.add_node(node("typedef", NodeKind::TypeAlias, "sqlite3_tokenizer", "sqlite3_tokenizer", header, Language::C, 48));
     ctx.add_node(node("struct", NodeKind::Struct, "sqlite3_tokenizer", "sqlite3_tokenizer", header, Language::C, 146));

@@ -24,9 +24,4 @@ impl CppUsingMemo {
         self.lines.borrow_mut().insert(file.to_owned(), Rc::clone(&found));
         found
     }
-
-    /// Forgets every file's lines, so the next ask reads the file again.
-    pub(crate) fn clear(&mut self) {
-        self.lines.get_mut().clear();
-    }
 }
