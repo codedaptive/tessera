@@ -1,4 +1,4 @@
-// Excerpts from ripgrep crates/globset/src/lib.rs:1191-1209,1262-1269 and glob.rs:1170-1230; Unlicense OR MIT.
+// Excerpts from ripgrep crates/globset/src/lib.rs:1191-1209,1253-1254,1262-1269 and glob.rs:1170-1230; Unlicense OR MIT.
 mod tests {
     #[test]
     fn set_works() {

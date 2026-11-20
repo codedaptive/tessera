@@ -3,7 +3,7 @@
 use super::{RustToken, TokenKind};
 
 /// `tokens` with each `Open` and everything up to its `Close` folded into one `Group`. A stray `Close` is dropped
-/// and a group left open runs to the end, so unbalanced source still yields a tree.
+/// and a group left open holds the tokens to the end, so unbalanced source still yields a tree.
 pub(crate) fn group_rust_tokens(tokens: Vec<RustToken>) -> Vec<RustToken> {
     let mut top = Vec::new();
     let mut open: Vec<RustToken> = Vec::new();
