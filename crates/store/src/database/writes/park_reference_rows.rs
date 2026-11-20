@@ -18,7 +18,8 @@ type ParkedValues = BTreeMap<String, TypedValue>;
 /// together, one `UPDATE ... WHERE id IN (...)` per tail per `IN_CHUNK` ids, tails in first-appearance order and
 /// ids in input order, since each update call costs the store a pre-read. When a row id repeats, a later
 /// reference must overwrite an earlier one, so each reference gets its own update by id, in input order.
-/// Returns the number of rows changed. `Store::park_references` and `Store::persist_resolve_batch` run it.
+/// Returns the number of rows the updates matched; a repeated row id counts twice.
+/// `Store::park_references` and `Store::persist_resolve_batch` run it.
 pub(in crate::database) fn park_reference_rows(
     rows: &dyn RowStore,
     references: &[UnresolvedReference],
