@@ -14,7 +14,7 @@ fn calls_at(graph: &Graph, source: &str, line: u32) -> Vec<(NodeKind, String, St
         .collect()
 }
 
-// Fork import-resolver.ts:3649-3680, 3698-3800; fixture indexed with fork 4fdda779.
+// Fork import-resolver.ts:3649-3680, 3698-3803; fixture indexed with fork 4fdda779.
 #[test]
 fn zit_u3b_module_member_and_shadowed_parameter() {
     let graph = Graph::index_with_imports(&[

@@ -17,7 +17,7 @@ use crate::cached_regex::cached_regex;
 
 /// Fork `(?:^|\/)conftest\.py$` (name-matcher.ts:1255): pytest's `conftest.py`, wherever it sits.
 static CONFTEST: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)conftest\.py$").ok());
-/// What follows `<recv>.__dict__` in the fork's dynamic write (:1281): `[` or `.update(`.
+/// What follows `<recv>.__dict__` in the fork's dynamic write (:1282): `[` or `.update(`.
 static DICT_WRITE: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^\s*(?:\[|\.\s*update\s*\()").ok());
 
@@ -139,7 +139,7 @@ fn write_candidates(name: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
     files
 }
 
-/// Whether `statement` writes `name` dynamically (fork :1280-1281): `setattr(<recv>, '<name>'` or
+/// Whether `statement` writes `name` dynamically (fork :1281-1282): `setattr(<recv>, '<name>'` or
 /// `patch.object(<recv>, '<name>'` after a word boundary, or `<recv>.__dict__` followed by `[` or `.update(`.
 fn dynamic_write(statement: &str, name: &str, receivers: Option<&[String]>) -> bool {
     let receiver = receivers.map_or_else(

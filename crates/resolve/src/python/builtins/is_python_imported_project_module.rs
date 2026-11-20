@@ -15,7 +15,7 @@ use crate::import_scope::import_mappings_of;
 /// module when `a.b` resolves to a project file; otherwise each mapping of `receiver` still in scope
 /// (`python_imports_in_scope`) names the module `source` (`import pkg.mod [as m]`), `source` + name after a trailing
 /// `.` (`from . import mod`), or `source.name` (`from pkg import mod`), and the first that resolves answers true.
-/// A module resolves as the fork's `resolveImportPath` resolves Python (import-resolver.ts:451-461): a
+/// A module resolves as the fork's `resolveImportPath` resolves Python (import-resolver.ts:453-461): a
 /// standard-library head is external first, before the module index is built; then `resolve_python_module`.
 pub(crate) fn is_python_imported_project_module(
     r: &UnresolvedRef,

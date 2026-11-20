@@ -10,7 +10,7 @@ use super::{python_import_binds, python_param_names, python_statement_binds, Pyt
 use crate::python::text::{python_blank_string_contents, python_bracket_depth};
 use crate::python::module_scope::python_member_lines;
 
-// The fork's patterns (name-matcher.ts:824-878), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
+// The fork's patterns (name-matcher.ts:863, 874, 921), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
 /// Fork `^(?:async\s+)?(?:def|class)\s+(\w+)`: a nested definition's header.
 static NESTED: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"^(?:async\s+)?(?:def|class)\s+([A-Za-z0-9_]+)").ok());

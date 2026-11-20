@@ -22,8 +22,8 @@ impl JsImportResolver {
     /// and C++ only for an `imports` reference, and Python, below) or a reference no import explains. A C or C++ `imports`
     /// reference (an `#include`) is answered by `resolve_c_include` alone, as a file-to-file link
     /// (import-resolver.ts:3207-3239). A Python reference is answered by `resolve_python_import` alone: a module
-    /// import to the module's file, a from-imported submodule to its file, and a from-imported name to the definition,
-    /// through `.py` barrels.
+    /// import to the module's file, a dotted name to the member of the module its receiver imports, a from-imported
+    /// submodule to its file, and a from-imported name to the definition, through `.py` barrels.
     /// Otherwise, in the fork's order:
     /// 1. A module specifier (`import './polyfills'`, `require('./app')`) names a FILE, found as the runtime finds it:
     ///    extensions, `index` files, aliases.

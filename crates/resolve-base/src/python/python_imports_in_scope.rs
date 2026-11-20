@@ -71,7 +71,7 @@ pub fn python_imports_in_scope(
     }
 }
 
-/// Whether the receiver's mapping `m` binds it as the function-local `binding` does (import-resolver.ts:3670-3678).
+/// Whether the receiver's mapping `m` binds it as the function-local `binding` does (import-resolver.ts:3671-3678).
 fn binds_alike(binding: &PythonReceiverBinding, m: &ImportMapping, receiver: &str) -> bool {
     match binding {
         PythonReceiverBinding::Namespace { module } => {

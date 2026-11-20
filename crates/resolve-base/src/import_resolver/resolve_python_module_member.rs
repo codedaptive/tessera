@@ -1,5 +1,5 @@
 //! `JsImportResolver::resolve_python_module_member`: a dotted Python name whose receiver is an imported module (fork
-//! `resolvePythonModuleMember`, import-resolver.ts:3698-3800 at 4fdda779).
+//! `resolvePythonModuleMember`, import-resolver.ts:3698-3803 at 4fdda779).
 
 use std::collections::HashSet;
 
@@ -16,9 +16,9 @@ use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 impl JsImportResolver {
     /// Resolves `receiver.member…` when the receiver names a module (a file), not a symbol: `certs.where()` after
     /// `from . import certs`, `mod.func()` after `import mod` or `from pkg import mod`, `pkg.mod.func()` after
-    /// `import pkg.mod`. An `import a.b as receiver` inside the calling function decides alone (:3711-3721);
+    /// `import pkg.mod`. An `import a.b as receiver` inside the calling function decides alone (:3710-3721);
     /// otherwise the first of `imports` that binds the receiver to a module file holding the member wins
-    /// (:3723-3796). `None` when no module file is found, so attribute access on an imported value (`helper.attr`
+    /// (:3723-3801). `None` when no module file is found, so attribute access on an imported value (`helper.attr`
     /// where `helper` is a function) is no edge here.
     pub(super) fn resolve_python_module_member(
         &self,
@@ -45,10 +45,10 @@ impl JsImportResolver {
         Some(ResolvedRef::new(r, &target.id, 0.85, ResolvedBy::Import))
     }
 
-    /// The member `r` names through one mapping `imp`, when `imp` binds the receiver to a module file (:3724-3796).
+    /// The member `r` names through one mapping `imp`, when `imp` binds the receiver to a module file (:3724-3800).
     /// The module's dotted path joins the source with the EXPORTED name (`from pkg import mod as alias` is `pkg.mod`,
     /// #1626); a namespace import names the module by its source. A from-import whose package binds the name itself
-    /// (`python_package_binds`, :3750) names no submodule.
+    /// (`python_package_binds`, :3751) names no submodule.
     fn module_member_through(
         &self,
         r: &UnresolvedRef,
@@ -88,7 +88,7 @@ impl JsImportResolver {
         self.python_bound(ctx, &path, rest[0])
     }
 
-    /// A call through a longer path (`utils.helpers.do_x()`, `mod.Klass.run()`, :3767-3792): descends while the next
+    /// A call through a longer path (`utils.helpers.do_x()`, `mod.Klass.run()`, :3767-3795): descends while the next
     /// segment, spelled from the importer, is a module file; what is left must be a top-level function or class, or
     /// a class and one of its methods. Anything else is no edge, never the first segment's symbol.
     fn call_through_modules(

@@ -66,7 +66,7 @@ fn zut_c8_twelve_module_imports_target_file_nodes() {
 
 #[test]
 fn zut_bare_import_targets_package_but_calls_and_stdlib_do_not_resolve() {
-    // import-resolver.ts:1321-1326,3928-3936,3971-3985
+    // import-resolver.ts:1322-1327,3928-3936,3971-3985
     let ctx = project(&[("pkg/__init__.py", ""), ("os/path.py", ""), ("use.py", "import pkg\nfrom os.path import join\n")], vec![]);
     let resolver = JsImportResolver::new();
     let found = resolver.resolve_via_import(&reference("use.py", "pkg", 1, 0), &ctx);

@@ -12,7 +12,7 @@ use super::{blank_python_strings, python_module_files, ModuleAliases};
 use crate::cached_regex::cached_regex;
 use crate::import_scope::import_mappings_of;
 
-/// The fork's `\bimport\s` (name-matcher.ts:1207), `\b` ASCII as in JavaScript.
+/// The fork's `\bimport\s` (name-matcher.ts:1206), `\b` ASCII as in JavaScript.
 static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?-u:\b)import\s").ok());
 
 /// How `file_path` spells the module file `module_file` (fork `pythonModuleAliases`, name-matcher.ts:1198-1212):
@@ -63,7 +63,7 @@ fn imported_module(m: &ImportMapping) -> String {
     }
 }
 
-/// Whether `line` matches the fork's `\bimport\s[^\n]*(?<![\w.])<source>\s+as\s+<local>\b` (:1207), `\w` and `\b`
+/// Whether `line` matches the fork's `\bimport\s[^\n]*(?<![\w.])<source>\s+as\s+<local>\b` (:1206), `\w` and `\b`
 /// ASCII. Rust's regex has no look-behind, so each spelling of the source after the first `import` is checked by
 /// hand to start where no word character or `.` precedes it.
 fn explicit_alias(line: &str, m: &ImportMapping) -> bool {
