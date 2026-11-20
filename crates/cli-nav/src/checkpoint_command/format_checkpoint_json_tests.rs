@@ -16,9 +16,9 @@ fn rit_clean_fresh_text_matches_golden() {
 }
 
 #[test]
-fn unknown_nulls_and_escaped_strings_are_serialized_in_order() {
-    let cp = AnswerCheckpoint { head: None, dirty: Dirty::Unknown, pending: None, fresh: false, waited_ms: 17, timed_out: true, sync_error: Some("say \"no\"\n".into()) };
-    assert_eq!(format_checkpoint_json(&cp), "{\"head\":null,\"dirtyHash\":\"unknown\",\"pending\":null,\"fresh\":false,\"waitedMs\":17,\"timedOut\":true,\"syncError\":\"say \\\"no\\\"\\n\"}");
+fn dirty_hash_nulls_and_escaped_strings_are_serialized_in_order() {
+    let cp = AnswerCheckpoint { head: None, dirty: Dirty::Hash("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_string()), pending: None, fresh: false, waited_ms: 17, timed_out: true, sync_error: Some("say \"no\"\n".into()) };
+    assert_eq!(format_checkpoint_json(&cp), "{\"head\":null,\"dirtyHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"pending\":null,\"fresh\":false,\"waitedMs\":17,\"timedOut\":true,\"syncError\":\"say \\\"no\\\"\\n\"}");
 }
 
 #[test]
