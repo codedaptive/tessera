@@ -1,5 +1,4 @@
-#[path = "nav/support.rs"]
-mod support;
+use crate::nav::support;
 
 #[test]
 fn rit_status_json_reports_the_real_index_facts() {
