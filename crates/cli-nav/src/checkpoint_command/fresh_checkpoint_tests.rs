@@ -14,7 +14,8 @@ fn rit_copies_wait_fields_and_passes_through_checkpoint_fields() {
     assert_eq!(cp.waited_ms, 42);
     assert!(cp.timed_out);
     assert_eq!(cp.sync_error.as_deref(), Some("boom"));
-    // The hash value is tool-support's contract, tested there.
+    // Pass-through only: FakeVcs answers no content ids, so the hash value (and whether this fixture yields one) is
+    // tool-support's read_checkpoint contract (tools-checkpoint-dirty-hash), not this test's.
     assert_eq!(cp.dirty, read_checkpoint(Path::new("/project"), &vcs, || Some(2)).dirty);
 }
 
