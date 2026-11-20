@@ -12,7 +12,8 @@ Turn a repo into what the index stores, one file at a time:
 2. read each within the size limit, decide the text indexed and its hash (`read_bounded_source`, `indexed_text`,
    `hash_content`);
 3. extract nodes, edges and unresolved references: `extract_language_source` routes kernel languages through
-   `extract_file`, with a walker fallback for supported deferrals, and other languages through `extract_markup_file`.
+   `extract_file`, with a walker fallback for supported deferrals, and other languages through `extract_markup_file`;
+   for Rust it then appends the calls written in macro bodies (`rust_macro_calls/`).
    Sync still calls the two lower-level entries directly;
 4. describe the file (`build_file_record`, with the `generated` flag).
 
@@ -63,7 +64,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 
 | Module | What it exports |
 |---|---|
-| `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback; no frameworks) |
+| `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback, Rust macro-body calls; no frameworks) |
 | `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages) |
 | `extract_markup_file` | `extract_markup_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (hand-written extractors, file-level languages) |
 | `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`, `Cancelled`; `Display`, `Error`). `Cancelled`: the caller's `ExtractCancel` was set, or a kernel message started `cancel:`; sync records the file as Failed (S-123) |
@@ -216,13 +217,21 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 - **Rust, after the kernel:** the decode of the five tables; CommonJS `require` references (JavaScript, JSX,
   TypeScript, TSX), read from the source as written; for C++, `append_cpp_macro_methods` on the source and the
   pre-parsed text.
+- **Rust source, after the kernel or its walker:** `extract_language_source_with` appends the calls written inside
+  macro bodies (`assert!(set.is_match(..))`, `macro_rules!` transcribers), which the kernel and the walker both leave
+  as unread token trees, as `calls` references in the kernel's naming (`rust_macro_calls/append_rust_macro_calls.rs`).
+  It lexes the source once more and parses nothing; a source nesting brackets deeper than 256 levels gets none.
+  Tessera's own pass, not the fork's (R-5; D3 Rust edges above the fork are a parity known-difference row). It costs
+  about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
+  it.
 - **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless
   `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT=1`, `kernel/src/ccpp/mod.rs`), and the stack guard returns
   `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
   Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
-  (S-77). Sync reaches it through `extract_language_source_with`, and records a deferral the walker fallback does not
+  (S-77). A Rust file the walker recovers still gets its macro-body calls (above). Sync reaches it through
+  `extract_language_source_with`, and records a deferral the walker fallback does not
   take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
