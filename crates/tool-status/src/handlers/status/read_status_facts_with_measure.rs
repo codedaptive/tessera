@@ -2,10 +2,10 @@
 
 use std::path::Path;
 
-use ::store::Store;
-use ::store::StoreError;
 use ::repo_state::ChangesSinceIndexOptions;
 use ::repo_state::PendingChangeCounts;
+use ::store::Store;
+use ::store::StoreError;
 use ::tool_support::project::stat_index;
 use ::tool_support::project::IndexedProject;
 
@@ -14,7 +14,8 @@ use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
 
 /// Read counts, named groups, files with symbols per language, database size, latest indexing time and sidecar
-/// availability from `project`, with the running binary's package version and extraction version.
+/// availability from `project`, with the running binary's package version and extraction version, and the index build
+/// stamps (the version and extraction version it was built with, and whether a re-index is recommended).
 /// The measurement receives the open project's root, reader, the project's codegraph.json scan and the default bound
 /// and clock through `read_status_changes`; its errors mean unknown changes, while other store errors keep their text.
 pub(super) fn read_status_facts_with_measure(
@@ -42,6 +43,9 @@ pub(super) fn read_status_facts_with_measure(
         files_by_language.sort();
         // Project only the latest timestamp: status must not scan or decode whole file records for this value.
         let last_indexed_ms = store.last_indexed_at()?;
+        // The light read: metadata stamps only, as the fork's MCP status reads `getIndexBuildInfo` and
+        // `isIndexStale` (`4fdda779`, `src/mcp/tools.ts`:9532-9533).
+        let build = ::index::read_index_build_facts(store)?;
         Ok(StatusFacts {
             files: counts.files,
             nodes: counts.nodes,
@@ -56,6 +60,9 @@ pub(super) fn read_status_facts_with_measure(
             running_version: env!("CARGO_PKG_VERSION").to_string(),
             running_extraction_version: ::extract_base::EXTRACTION_VERSION,
             parsed_by_language: parsed_by_language(store.parsed_file_counts()?),
+            built_with_version: build.built_with_version,
+            built_with_extraction_version: build.built_with_extraction_version,
+            reindex_recommended: build.stale,
         })
     };
     read().map_err(|err| err.to_string())
