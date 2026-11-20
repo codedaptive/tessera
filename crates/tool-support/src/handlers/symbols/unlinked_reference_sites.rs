@@ -1,5 +1,5 @@
-//! `unlinked_reference_sites`: where the index holds failed references with given names: the shared read behind
-//! the callers' unlinked-references note, for the MCP answer and the CLI alike.
+//! `unlinked_reference_sites`: where the index holds failed references with given names, for the callers'
+//! unlinked-references note.
 
 use ::store::ReferenceReads;
 use ::store::StoreError;
@@ -8,9 +8,9 @@ use super::failed_reference_sites::failed_reference_sites;
 use crate::project::IndexedProject;
 
 /// The sites (`failed_reference_sites`) of every failed reference whose name tail is one of `names`, for
-/// `unlinked_callers_note`: the one read the callers' note uses, in the MCP answer (`neighbour_answer`) and the CLI,
-/// so the path rule and order live here only. No names reads nothing. A store read error is returned for the caller
-/// to report.
+/// `unlinked_callers_note`. The MCP callers answer (`neighbour_answer`) reads it; it is public so that a CLI printer
+/// of the same note can read it too rather than copy the path rule. No names reads nothing. A store read error is
+/// returned for the caller to report.
 pub fn unlinked_reference_sites(
     project: &IndexedProject,
     names: &[&str],
