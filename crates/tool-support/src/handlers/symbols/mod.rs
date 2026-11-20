@@ -38,7 +38,7 @@ pub use node_list_line::node_list_line;
 pub(crate) use outside_focus_lines::outside_focus_lines;
 pub use symbol_matches::SymbolMatches;
 pub use unlinked_callers_note::unlinked_callers_note;
-pub(crate) use unlinked_reference_sites::unlinked_reference_sites;
+pub use unlinked_reference_sites::unlinked_reference_sites;
 #[cfg(test)]
 mod call_site_location_tests;
 #[cfg(test)]
