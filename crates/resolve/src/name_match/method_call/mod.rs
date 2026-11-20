@@ -59,6 +59,8 @@ pub(crate) use receiver_name_guesses::receiver_name_guesses;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_method_ref::split_method_ref;
+pub(crate) use ts_imported_type_file::ts_imported_type_file;
+pub(crate) use ts_outside_type_declaration::ts_outside_type_declaration;
 pub(crate) use typed_receiver_call::typed_receiver_call;
 #[cfg(test)]
 mod capitalized_receiver_strategy_supertypes_tests;
