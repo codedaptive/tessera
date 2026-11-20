@@ -119,8 +119,8 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
-| `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers), `python_imports_in_scope`, `python_function_module_alias`; moved down from `resolve::python` so the import resolver can read them (S-209) |
-| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (512 per thread); `resolve` re-exports it for now |
+| `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers), `python_imports_in_scope`, `python_function_module_alias`; `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the last two are new) so the import resolver can read them (S-209) |
+| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (512 per thread); `resolve` imports it for now |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -349,8 +349,8 @@ to both products, it brings its guards.
   exact name run. Another file's writes to a module global count as the fork's do (`python_external_writes`,
   name-matcher.ts:1266-1306): a test file that writes it is a writer; a production file reads only its own spellings
   of the global's module (`python_module_aliases`, fork `pythonModuleAliases` :1198-1212), where a lone
-  `<alias>.<name> = T(…)` adds `T`, `None` adds nothing, and any other write makes the type unknown. Not ported: a
-  global holding an imported class gives no edge; the fork's module resolver in the outside-module check (its own
+  `<alias>.<name> = T(…)` adds `T`, `None` adds nothing, and any other write makes the type unknown. Not ported:
+  the fork's module resolver in the outside-module check (its own
   fallback branch, :4933-4937, is used); and the fork's memos for the attribute-type readers, and its namespace import
   mappings (`:*` keys of `python_import_keys` stand in).
   A Python dotted call whose receiver has a `.` of its own (`self.h.execute`) stays open for `match_class_method`, with
@@ -622,7 +622,7 @@ to both products, it brings its guards.
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
-  through `cached_regex` (resolve-base's, which `resolve` re-exports until the trees that call `crate::cached_regex`
+  through `cached_regex` (resolve-base's, which `resolve` imports until the trees that call `crate::cached_regex`
   land), a per-thread cache of the escaped per-name patterns (at most 512). Some sites, literal and
   name-built, still compile per call (for example `rust_axum_routes`, Vapor's `claims_reference`,
   `bare_call_receiver`, `is_collapsed_self_recursion`); resolve-regex-once-2 and -3 move them.
