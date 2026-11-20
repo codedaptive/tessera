@@ -5,7 +5,7 @@ use super::{opens_generic, token_is, RustToken};
 /// `Fn(u8) -> u8` and its kin take the shape of a call but name a trait where a type is written.
 const FN_TRAITS: &[&str] = &["Fn", "FnMut", "FnOnce"];
 /// Tokens a type follows: `dyn Fn(..)`, `impl Fn(..)`, `x: Fn(..)`, `A + Fn(..)`, `-> Fn(..)`, `&Fn(..)`. A `<`
-/// counts too, when it opens generic arguments (`Box<Fn(u8)>`).
+/// counts too, when it opens generic arguments (`x: Box<Fn(u8)>`).
 const BEFORE_TYPE: &[&str] = &["dyn", "impl", ":", "+", "->", "&"];
 
 /// True when the path `name` heading `items[at]` ends in `Fn`, `FnMut` or `FnOnce` and stands where a type is

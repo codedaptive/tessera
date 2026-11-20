@@ -435,6 +435,14 @@ fn macro_arm_after_nested_match_block_skips_pattern() {
 }
 
 #[test]
+fn macro_arm_after_block_skips_path_keyword_and_binding_patterns() {
+    for pattern in ["Self::V(x)", "super::V(x)", "crate::V(x)", "ref x", "mut x"] {
+        let source = format!("m!(match v {{ A => {{}} {pattern} => f(x) }})");
+        assert_names(&source, &["f"]);
+    }
+}
+
+#[test]
 fn macro_arm_if_else_body_reads_all_calls() {
     assert_names(
         "m!(match v { A => if c() { g() } else { h() }, _ => k() })",

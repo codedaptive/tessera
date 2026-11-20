@@ -58,6 +58,14 @@ fn arm_pattern_after_nested_match_block_without_comma() {
 }
 
 #[test]
+fn arm_pattern_after_block_starting_with_path_keyword() {
+    assert_eq!(
+        pattern_text("A => {} Self::V(x) => f(x)"),
+        "A Self :: V (x)"
+    );
+}
+
+#[test]
 fn arm_pattern_excludes_if_else_body_calls() {
     assert_eq!(
         pattern_text("A => if c() { g() } else { h() }, _ => k()"),
