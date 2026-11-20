@@ -52,6 +52,173 @@ fn result(file: &str, text: &str, language: Language, caller: &str, line: u32, w
     resolve(file, text, language, caller, line, written, name).map(|r| (r.target_node_id, r.confidence, r.resolved_by))
 }
 
+#[test]
+fn zut_cpp_o5a_route_prefers_typedef_above_reference() {
+    let file = "src/extra/fts3/fts3_tokenizer.h";
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("typedef", NodeKind::TypeAlias, "sqlite3_tokenizer_cursor", "sqlite3_tokenizer_cursor", file, Language::C, 49));
+    ctx.add_node(node("holder", NodeKind::Struct, "sqlite3_tokenizer_module", "sqlite3_tokenizer_module", file, Language::C, 51));
+    ctx.add_node(node("below", NodeKind::Struct, "sqlite3_tokenizer_cursor", "sqlite3_tokenizer_cursor", file, Language::C, 151));
+    for line in [102, 129, 143] {
+        let r = uref("holder", "sqlite3_tokenizer_cursor", EdgeKind::References.into(), file, Language::C, line);
+        let got = ReferenceResolver::new(&ctx).resolve_one(&r).unwrap();
+        assert_eq!((got.target_node_id.as_str(), got.confidence, got.resolved_by), ("typedef", 0.9, ResolvedBy::QualifiedName), "reference at line {line}");
+    }
+}
+
+fn cpp_ref(holder: &str, name: &str, file: &str, language: Language, line: u32) -> ::resolve_base::types::UnresolvedRef {
+    uref(holder, name, EdgeKind::References.into(), file, language, line)
+}
+
+fn cpp_target(ctx: &MemoryContext, r: &::resolve_base::types::UnresolvedRef) -> Option<(String, f64, ResolvedBy)> {
+    crate::cpp::match_cpp_declared_type(r, ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()).flatten().map(|edge| (edge.target_node_id, edge.confidence, edge.resolved_by))
+}
+
+#[test]
+fn zut_cpp_declared_nearest_above_changes_with_reference_line() {
+    let mut ctx = MemoryContext::default();
+    let file = "a.h";
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", file, Language::C, 1));
+    ctx.add_node(node("early", NodeKind::TypeAlias, "T", "T", file, Language::C, 10));
+    ctx.add_node(node("late", NodeKind::TypeAlias, "T", "T", file, Language::C, 30));
+    for (line, expected) in [(40, "late"), (20, "early")] {
+        assert_eq!(cpp_target(&ctx, &cpp_ref("holder", "T", file, Language::C, line)), Some((expected.into(), 0.9, ResolvedBy::QualifiedName)));
+    }
+}
+
+#[test]
+fn zut_cpp_declared_own_file_above_beats_other_header() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
+    ctx.add_node(node("own", NodeKind::Struct, "T", "T", "a.h", Language::C, 10));
+    ctx.add_node(node("other", NodeKind::Struct, "T", "T", "b.h", Language::C, 39));
+    assert_eq!(cpp_target(&ctx, &cpp_ref("holder", "T", "a.h", Language::C, 40)), Some(("own".into(), 0.9, ResolvedBy::QualifiedName)));
+}
+
+#[test]
+fn zut_cpp_declared_inner_scope_beats_global() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Outer", "ns::Outer", "a.hpp", Language::Cpp, 1));
+    ctx.add_node(node("inner", NodeKind::Struct, "Inner", "ns::Outer::Inner", "a.hpp", Language::Cpp, 2));
+    ctx.add_node(node("global", NodeKind::Struct, "Inner", "Inner", "a.hpp", Language::Cpp, 3));
+    assert_eq!(cpp_target(&ctx, &cpp_ref("holder", "Inner", "a.hpp", Language::Cpp, 4)), Some(("inner".into(), 0.9, ResolvedBy::QualifiedName)));
+}
+
+#[test]
+fn zut_cpp_declared_self_is_a_decided_no_edge() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "node", "node", "a.h", Language::C, 1));
+    assert!(matches!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "node", "a.h", Language::C, 2), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()), Some(None)));
+}
+
+#[test]
+fn zut_cpp_declared_function_is_not_a_type_candidate() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
+    ctx.add_node(node("function", NodeKind::Function, "T", "T", "a.h", Language::C, 2));
+    assert!(matches!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "T", "a.h", Language::C, 3), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()), None | Some(None)));
+}
+
+#[test]
+fn zut_cpp_declared_gate_c_struct_reference_is_admitted() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
+    assert!(crate::cpp::is_cpp_declared_type_ref(&cpp_ref("holder", "T", "a.h", Language::C, 2), &ctx));
+}
+
+#[test]
+fn zut_cpp_declared_gate_objc_holder_is_rejected() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::Objc, 1));
+    assert!(!crate::cpp::is_cpp_declared_type_ref(&cpp_ref("holder", "T", "a.h", Language::C, 2), &ctx));
+}
+
+#[test]
+fn zut_cpp_declared_gate_calls_are_rejected() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
+    let r = uref("holder", "T", EdgeKind::Calls.into(), "a.h", Language::C, 2);
+    assert!(!crate::cpp::is_cpp_declared_type_ref(&r, &ctx));
+}
+
+#[test]
+fn zut_cpp_declared_gate_function_holder_is_rejected() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Function, "Owner", "Owner", "a.h", Language::C, 1));
+    assert!(!crate::cpp::is_cpp_declared_type_ref(&cpp_ref("holder", "T", "a.h", Language::C, 2), &ctx));
+}
+
+#[test]
+fn zut_cpp_declared_qualified_spelling_is_undecided() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.hpp", Language::Cpp, 1));
+    ctx.add_node(node("decoy", NodeKind::Struct, "T", "ns::T", "a.hpp", Language::Cpp, 2));
+    assert!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "ns::T", "a.hpp", Language::Cpp, 3), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()).is_none());
+}
+
+#[test]
+fn zut_cpp_declared_prior_using_is_undecided() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("a.hpp", "using ns::T;\nstruct Owner { T *p; };\n");
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.hpp", Language::Cpp, 2));
+    ctx.add_node(node("decoy", NodeKind::Struct, "T", "T", "a.hpp", Language::Cpp, 1));
+    assert!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "T", "a.hpp", Language::Cpp, 2), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()).is_none());
+}
+
+#[test]
+fn zut_cpp_declared_alias_with_other_file_definition_is_undecided() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
+    ctx.add_node(node("alias", NodeKind::TypeAlias, "T", "T", "a.h", Language::C, 2));
+    ctx.add_node(node("definition", NodeKind::Struct, "T", "T", "b.h", Language::C, 3));
+    assert!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "T", "a.h", Language::C, 4), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()).is_none());
+}
+
+#[test]
+fn zut_cpp_declared_inherited_scope_miss_is_undecided() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Class, "Child", "Child", "a.hpp", Language::Cpp, 2));
+    ctx.add_node(node("base", NodeKind::Class, "Base", "Base", "a.hpp", Language::Cpp, 1));
+    ctx.add_node(node("global", NodeKind::Struct, "T", "T", "a.hpp", Language::Cpp, 1));
+    ctx.record_supertype("holder", "base");
+    assert!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "T", "a.hpp", Language::Cpp, 3), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()).is_none());
+}
+
+#[test]
+fn zut_cpp_declared_alias_uses_parent_scope() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::TypeAlias, "Alias", "ns::Alias", "a.hpp", Language::Cpp, 2));
+    ctx.add_node(node("parent", NodeKind::Enum, "T", "ns::T", "a.hpp", Language::Cpp, 1));
+    ctx.add_node(node("nested", NodeKind::Struct, "T", "ns::Alias::T", "a.hpp", Language::Cpp, 1));
+    assert_eq!(cpp_target(&ctx, &cpp_ref("holder", "T", "a.hpp", Language::Cpp, 3)), Some(("parent".into(), 0.9, ResolvedBy::QualifiedName)));
+}
+
+#[test]
+fn zut_cpp_declared_other_source_file_is_invisible() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.c", Language::C, 1));
+    ctx.add_node(node("header", NodeKind::Struct, "T", "T", "a.h", Language::C, 1));
+    ctx.add_node(node("source", NodeKind::Struct, "T", "T", "other.CPP", Language::C, 2));
+    assert_eq!(cpp_target(&ctx, &cpp_ref("holder", "T", "a.c", Language::C, 3)), Some(("header".into(), 0.9, ResolvedBy::QualifiedName)));
+}
+
+#[test]
+fn zut_cpp_declared_c_sole_tail_fallback() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.c", Language::C, 1));
+    ctx.add_node(node("c_type", NodeKind::Struct, "T", "unrelated::T", "a.h", Language::C, 1));
+    ctx.add_node(node("function", NodeKind::Function, "T", "T", "a.c", Language::C, 2));
+    assert_eq!(cpp_target(&ctx, &cpp_ref("holder", "T", "a.c", Language::C, 3)), Some(("c_type".into(), 0.7, ResolvedBy::ExactMatch)));
+}
+
+#[test]
+fn zut_cpp_declared_cpp_does_not_use_c_only_tail_fallback() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.hpp", Language::Cpp, 1));
+    ctx.add_node(node("decoy", NodeKind::Struct, "T", "unrelated::T", "a.hpp", Language::Cpp, 2));
+    assert!(crate::cpp::match_cpp_declared_type(&cpp_ref("holder", "T", "a.hpp", Language::Cpp, 3), &ctx, &::resolve_base::type_parameters::TypeParameterMemo::default()).is_none());
+}
+
 macro_rules! super_case {
     ($test:ident, $file:expr, $text:expr, $lang:expr, $caller:expr, $line:expr, $written:expr, $name:expr, $target:expr) => {
         #[test]

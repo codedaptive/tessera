@@ -2,6 +2,7 @@
 
 mod cached_bytes_regex;
 mod cached_regex;
+pub(crate) mod cpp;
 pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;
