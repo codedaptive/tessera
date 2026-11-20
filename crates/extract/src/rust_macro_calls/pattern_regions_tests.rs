@@ -74,6 +74,12 @@ fn arm_pattern_after_block_starting_with_dollar_crate() {
 }
 
 #[test]
+fn arm_pattern_after_block_starting_with_ref_or_mut() {
+    assert_eq!(pattern_text("A => {} ref x => f(x)"), "A ref x");
+    assert_eq!(pattern_text("A => {} mut x => f(x)"), "A mut x");
+}
+
+#[test]
 fn arm_pattern_excludes_if_else_body_calls() {
     assert_eq!(
         pattern_text("A => if c() { g() } else { h() }, _ => k()"),
