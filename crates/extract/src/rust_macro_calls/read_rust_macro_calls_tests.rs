@@ -108,6 +108,26 @@ fn reads_nested_macros_at_all_depths_and_all_delimiters() {
 }
 
 #[test]
+fn reads_call_at_256_bracket_levels() {
+    let source = format!(
+        "fn f() {{ m!({}g(){}); }}",
+        "(".repeat(253),
+        ")".repeat(253)
+    );
+    assert_names(&source, &["g"]);
+}
+
+#[test]
+fn skips_calls_at_257_bracket_levels() {
+    let source = format!(
+        "fn f() {{ m!({}g(){}); }}",
+        "(".repeat(254),
+        ")".repeat(254)
+    );
+    assert_names(&source, &[]);
+}
+
+#[test]
 fn reads_ripgrep_invocations_and_transcribers() {
     assert_names("assert!(!set.is_match(\"foo.rs\"));", &["set.is_match"]);
     assert_names(
