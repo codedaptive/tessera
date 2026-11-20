@@ -10,7 +10,8 @@ use super::Dirty;
 
 /// `Dirty::Hash` of the changed paths below `root`, each named relative to the working copy's root (so a subdir
 /// project hashes only its own changes, in the form git prints them) and paired with its working-tree content.
-/// `Dirty::None` when nothing changed or any vcs answer fails, as the fork's null hash.
+/// `Dirty::None` when nothing changed, any vcs answer fails, or `root` cannot be named below the working copy's root,
+/// as the fork's null hash.
 pub(crate) fn read_dirty(root: &Path, vcs: &dyn Vcs) -> Dirty {
     let paths = match vcs.dirty_paths(root) {
         Ok(paths) if !paths.is_empty() => paths,
