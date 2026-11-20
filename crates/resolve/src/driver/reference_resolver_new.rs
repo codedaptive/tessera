@@ -3,6 +3,7 @@
 use super::ReferenceResolver;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
+use crate::cpp::CppUsingMemo;
 use crate::frameworks::FrameworkRegistry;
 use crate::name_match::ExactNameMemo;
 use super::go::GoMemo;
@@ -17,6 +18,7 @@ impl<'a> ReferenceResolver<'a> {
             ctx,
             imports: None,
             type_parameters: TypeParameterMemo::default(),
+            cpp_usings: CppUsingMemo::default(),
             swift: SwiftMemo::default(),
             rust: RustMemo::default(),
             exact: ExactNameMemo::default(),

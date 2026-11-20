@@ -10,6 +10,7 @@ impl ReferenceResolver<'_> {
     /// when changed files or graph data may change which frameworks detect.
     pub fn clear_caches(&mut self) {
         self.type_parameters.clear();
+        self.cpp_usings.clear();
         self.swift.clear();
         self.rust.clear();
         self.exact.clear();

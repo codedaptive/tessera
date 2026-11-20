@@ -3,7 +3,10 @@
 use super::cpp_declared_named::cpp_declared_named;
 use super::cpp_parent_scope::cpp_parent_scope;
 use super::cpp_scopes_within::cpp_scopes_within;
+use super::cpp_using_memo::CppUsingMemo;
 use super::has_prior_using::has_prior_using;
+use super::includer_may_define::includer_may_define;
+use super::scope_has_bases::scope_has_bases;
 use super::seen_from::seen_from;
 use super::sole_c_tail::sole_c_tail;
 use crate::is_plain_identifier::is_plain_identifier;
@@ -18,22 +21,26 @@ use ::shared::{Language, Node, NodeKind};
 ///
 /// A plain name only (a qualified spelling is not ported). A template parameter in scope at a C++ holder names no
 /// type. Otherwise the holder's scope (an alias's enclosing scope) and each one around it short of the global scope
-/// are looked in, the innermost first; a miss with a class holder that has bases, or with a `using` or namespace alias
-/// written earlier in the holder's file, is undecided (base members and `using` lookups are not ported). Then the
-/// global scope; then, in C only, the sole visible type of that name by its qualified tail (0.7). Only types count, so
-/// a function or macro of the name is never a candidate, and the holder itself is no edge (a list's own `next`).
-/// Not ported: a `#define` that renames the type (`cMacroRename`) and the includer step (`definedByIncluder`).
+/// are looked in, the innermost first; a miss in a scope that is a class with bases is undecided (base members are not
+/// ported), and so is a miss with a `using` or namespace alias written earlier in the holder's file (`using` lookups
+/// are not ported). Then the global scope; then, in C only, the sole visible type of that name by its qualified tail
+/// (0.7). Only types count, so a function or macro of the name is never a candidate, and the holder itself is no edge
+/// (a list's own `next`). When nothing is found the answer is no edge, as the fork's, unless a type of one of the
+/// looked-up spellings exists out of sight: the fork's includer step (`definedByIncluder`) could find that one and is
+/// not ported, so it is undecided. Not ported either: a `#define` that renames the type (`cMacroRename`).
 pub(crate) fn match_cpp_declared_type(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     memo: &TypeParameterMemo,
+    usings: &CppUsingMemo,
 ) -> Option<Option<ResolvedRef>> {
     let holder = ctx.get_node_by_id(&r.from_node_id)?;
     let name = r.reference_name.as_str();
     if name.contains("::") || !is_plain_identifier(name) {
         return None;
     }
-    // Fork `cppTemplateParameters` (cpp-type-aliases.ts:494-513): C has no templates.
+    // Fork `cppTemplateParameters` (cpp-type-aliases.ts:791-793, body `templateParametersAround` :494-513): C has no
+    // templates.
     if holder.language == Language::Cpp
         && type_parameters_in_scope(&holder, ctx, memo).contains(name)
     {
@@ -52,19 +59,18 @@ pub(crate) fn match_cpp_declared_type(
         if let Some(found) = look_in(&format!("{enclosing}::{name}")) {
             return found.map(|node| edge(node, 0.9, ResolvedBy::QualifiedName));
         }
+        if scope_has_bases(enclosing, ctx) {
+            return None;
+        }
     }
-    let has_bases = || {
-        !ctx.get_supertype_nodes(&holder.id).is_empty()
-            || !ctx.get_unresolved_supertype_names(&holder.id).is_empty()
-    };
-    if holder.kind != NodeKind::TypeAlias && has_bases() {
-        return None;
-    }
-    if has_prior_using(&holder.file_path, r.line, ctx) {
+    if has_prior_using(&holder.file_path, r.line, ctx, usings) {
         return None;
     }
     if let Some(found) = look_in(name) {
         return found.map(|node| edge(node, 0.9, ResolvedBy::QualifiedName));
     }
-    sole_c_tail(name, &holder, ctx, visible).map(|node| edge(node, 0.7, ResolvedBy::ExactMatch))
+    if let Some(node) = sole_c_tail(name, &holder, ctx, visible) {
+        return Some(edge(node, 0.7, ResolvedBy::ExactMatch));
+    }
+    (!includer_may_define(name, scope, ctx)).then_some(None)
 }

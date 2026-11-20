@@ -34,10 +34,11 @@ impl ReferenceResolver<'_> {
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // Fork src/resolution/index.ts:1693-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
         // finds from the holder. Ported: unqualified names through the holder's scopes, the global scope and C's sole
-        // visible type; a lookup that does not decide (qualified names, bases, `using`s) continues to ordinary routing.
-        // Not ported: macro renames and the includer step.
+        // visible type; a lookup that finds nothing is no edge. A lookup that does not decide (qualified names, a class
+        // scope with bases, `using`s, a type only an includer could define) continues to ordinary routing. Not ported:
+        // macro renames and the includer step.
         if is_cpp_declared_type_ref(r, self.ctx) {
-            if let Some(answer) = match_cpp_declared_type(r, self.ctx, &self.type_parameters) {
+            if let Some(answer) = match_cpp_declared_type(r, self.ctx, &self.type_parameters, &self.cpp_usings) {
                 return answer;
             }
         }

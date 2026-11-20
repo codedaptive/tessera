@@ -61,9 +61,9 @@ fn score(r: &UnresolvedRef, dirs: &[&str], c: &Node) -> f64 {
 
 /// Picks the best of several candidates: same file (+100), directory proximity (up to +80), language (+51 for the
 /// reference's own, +50 for one ranked with it by `same_ranking_language`, else -80), a kind that suits the reference
-/// (+25, +15 for a decorated class), exported (+10), and the line distance in the same file (up to +20). A
-/// same-ranking candidate always outscores any other, so the others are skipped when any same-ranking candidate
-/// exists. A tie between copies of one symbol goes to the caller's own copy.
+/// (+25, +15 for a decorated class), exported (+10), and the line distance in the same file (up to +20). When any
+/// same-ranking candidate exists, the others are skipped before scoring. A tie between copies of one symbol goes to the
+/// caller's own copy.
 pub(crate) fn find_best_match<'a>(r: &UnresolvedRef, candidates: &[&'a Node]) -> Option<&'a Node> {
     let dirs = dir_segments(&r.file_path);
     let has_same_language = candidates

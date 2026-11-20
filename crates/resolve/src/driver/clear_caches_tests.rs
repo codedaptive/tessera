@@ -131,3 +131,27 @@ fn the_resolvers_file_reads_are_shared_until_its_caches_clear() {
     assert_eq!(php_call(&resolver, "view", 3).as_deref(), Some("view"));
     assert_eq!(ctx.reads("main.php"), 2);
 }
+
+/// The type a C struct in `a.h` declares a member with, written on `line`.
+fn c_member_type(resolver: &ReferenceResolver<'_>, name: &str, line: u32) -> Option<String> {
+    let r = uref("holder", name, ReferenceKind::Edge(EdgeKind::References), "a.h", Language::C, line);
+    resolver.resolve_one(&r).map(|m| m.target_node_id)
+}
+
+// Fork cpp-supertypes.ts:466-473, :484-510: a file's `using`s are read once per context until
+// `clearCppSupertypeMemos`. Two member types of one struct read `a.h` once; `clear_caches` forgets it.
+#[test]
+fn the_cpp_using_lines_are_read_once_until_its_caches_clear() {
+    let mut ctx = CountingContext::default();
+    ctx.memory.add_file("a.h", "struct T;\nstruct U;\nstruct Owner { struct T *t; struct U *u; };\n");
+    ctx.memory.add_node(node("T", NodeKind::Struct, "T", "T", "a.h", Language::C, 1));
+    ctx.memory.add_node(node("U", NodeKind::Struct, "U", "U", "a.h", Language::C, 2));
+    ctx.memory.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 3));
+    let mut resolver = ReferenceResolver::new(&ctx);
+    assert_eq!(c_member_type(&resolver, "T", 3).as_deref(), Some("T"));
+    assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
+    assert_eq!(ctx.reads("a.h"), 1);
+    resolver.clear_caches();
+    assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
+    assert_eq!(ctx.reads("a.h"), 2);
+}
