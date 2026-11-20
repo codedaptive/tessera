@@ -5,10 +5,12 @@ use super::is_std_method_name::is_std_method_name;
 use super::is_unnamed_test_double::is_unnamed_test_double;
 use super::js_file_assigns_member::js_file_assigns_member;
 use super::method_name_candidates::method_name_candidates;
+use super::objc_lone_guess_allowed::objc_lone_guess_allowed;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
 use crate::js::is_js_family;
+use crate::swift::call_shape::is_swift_std_name_kept;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;
@@ -27,9 +29,9 @@ fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
 /// their chance: the one method of the name (`method_name_candidates`) when nothing narrowed or scoped the set
 /// (`is_lone_guess`) and the receiver is no untyped Python attribute chain (`self.a.b.go`, a receiver with a `.`;
 /// :25407): 0.7, instance-method, by name. Among several, or one left after the lexical scope ruled others out or
-/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. The fork's
-/// untyped-receiver languages (Ruby, CFML, Objective-C, PHP), Lua library and C++ namespace rules come with those
-/// languages.
+/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. Of the fork's
+/// untyped-receiver languages (:25432-25435) Objective-C is gated here; its Ruby, CFML and PHP gates, Lua library and
+/// C++ namespace rules come with those languages.
 pub(crate) fn method_name_strategy(
     receiver: &str,
     method: &str,
@@ -56,8 +58,10 @@ pub(crate) fn method_name_strategy(
 /// Whether the one method of the name may be guessed (name-matcher.ts:25415-25435): it is of the reference's
 /// language; for the JS family, the calling file does not assign a function member of that name itself when the
 /// method is elsewhere (`js_file_assigns_member`: the bundle's own `Sha256.prototype.update`); it is no unnamed test
-/// double's; and it is not a standard-library name (`sorted`, `map`, `setdefault`) on a receiver that does not name
-/// its owner.
+/// double's; it is not a standard-library name (`sorted`, `map`, `setdefault`) on a receiver that does not name
+/// its owner, unless a Swift member of an outside type the project extends fits the call's labels
+/// (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); and an Objective-C receiver, which nothing types, is the sender
+/// itself, named after the owner or of a type that reaches it (`objc_lone_guess_allowed`, :25432-25434).
 fn is_lone_guess(
     only: &Node,
     receiver: &str,
@@ -71,5 +75,6 @@ fn is_lone_guess(
             && only.file_path != r.file_path
             && js_file_assigns_member(&r.file_path, method, ctx))
         && !is_unnamed_test_double(only, receiver, r, ctx)
-        && !(std_name && !receiver_names_owner(receiver_link(receiver), only))
+        && !(std_name && !receiver_names_owner(receiver_link(receiver), only) && !is_swift_std_name_kept(only, r, ctx))
+        && (r.language != Language::Objc || objc_lone_guess_allowed(receiver, only, ctx))
 }

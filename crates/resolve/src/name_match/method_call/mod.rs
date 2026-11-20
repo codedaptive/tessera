@@ -32,6 +32,7 @@ mod names_external_type;
 mod names_owner_type;
 mod new_receiver_class;
 mod new_receiver_shape;
+mod objc_lone_guess_allowed;
 mod objc_receiver_call;
 mod owner_name;
 mod python_std_method_name;
@@ -120,6 +121,8 @@ mod names_owner_type_tests;
 mod new_receiver_class_tests;
 #[cfg(test)]
 mod new_receiver_shape_tests;
+#[cfg(test)]
+mod objc_lone_guess_allowed_tests;
 #[cfg(test)]
 mod objc_receiver_call_tests;
 #[cfg(test)]

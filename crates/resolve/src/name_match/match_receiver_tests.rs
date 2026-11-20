@@ -57,6 +57,68 @@ fn zut_python_match_receiver_preserves_js_dispatch() {
     assert_eq!(answer(&ctx, &r), Some(("QueueKit::send".into(), ResolvedBy::InstanceMethod, 0.9)));
 }
 
+// Fork name-matcher.ts:25446-25537: an open Objective-C receiver can be scored by its final word.
+fn untyped_objc_database(other_owner: &str) -> (MemoryContext, UnresolvedRef) {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("FMDatabaseQueue.m", "@implementation FMDatabaseQueue\n- (FMDatabase *)database { return nil; }\n- (void)checkpoint:(id)x name:(id)y {\n[self.database checkpoint:x name:y];\n}\n@end\n");
+    let mut class = node("queue", NodeKind::Class, "FMDatabaseQueue", "FMDatabaseQueue", "FMDatabaseQueue.m", Language::Objc, 1);
+    class.end_line = 6;
+    ctx.add_node(class);
+    ctx.add_node(node("database-accessor", NodeKind::Method, "database", "FMDatabaseQueue::database", "FMDatabaseQueue.m", Language::Objc, 2));
+    let mut caller = node("caller", NodeKind::Method, "checkpoint:name:", "FMDatabaseQueue::checkpoint:name:", "FMDatabaseQueue.m", Language::Objc, 3);
+    caller.end_line = 5;
+    ctx.add_node(caller);
+    ctx.add_node(node("other", NodeKind::Method, "checkpoint:name:", &format!("{other_owner}::checkpoint:name:"), "Other.m", Language::Objc, 1));
+    let r = uref("caller", "self.database.checkpoint:name:", EdgeKind::Calls.into(), "FMDatabaseQueue.m", Language::Objc, 4);
+    (ctx, r)
+}
+
+#[test]
+fn zut_untyped_objc_database_method_receiver_uses_word_score() {
+    let (ctx, r) = untyped_objc_database("FMDatabase");
+    assert_eq!(answer(&ctx, &r), Some(("other".into(), ResolvedBy::InstanceMethod, 0.65)));
+}
+
+#[test]
+fn zut_untyped_objc_database_no_matching_owner_word_is_no_edge() {
+    let (ctx, r) = untyped_objc_database("Widget");
+    assert_eq!(answer(&ctx, &r), None);
+}
+
+#[test]
+fn zut_untyped_objc_protocol_ivar_tie_prefers_earlier_same_file_method() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("FMTokenizers.m", "@implementation FMSimpleTokenizer\n- (void)openTokenizerCursor:(id)x {}\n@end\n@implementation FMStopWordTokenizer\n{\nid<FMTokenizerDelegate> m_baseTokenizer;\n}\n- (void)openTokenizerCursor:(id)x {\n[m_baseTokenizer openTokenizerCursor:x];\n}\n@end\n");
+    let mut simple = node("simple", NodeKind::Class, "FMSimpleTokenizer", "FMSimpleTokenizer", "FMTokenizers.m", Language::Objc, 1);
+    simple.end_line = 3;
+    ctx.add_node(simple);
+    ctx.add_node(node("target", NodeKind::Method, "openTokenizerCursor:", "FMSimpleTokenizer::openTokenizerCursor:", "FMTokenizers.m", Language::Objc, 2));
+    let mut stop = node("stop", NodeKind::Class, "FMStopWordTokenizer", "FMStopWordTokenizer", "FMTokenizers.m", Language::Objc, 4);
+    stop.end_line = 11;
+    ctx.add_node(stop);
+    let mut caller = node("caller", NodeKind::Method, "openTokenizerCursor:", "FMStopWordTokenizer::openTokenizerCursor:", "FMTokenizers.m", Language::Objc, 8);
+    caller.end_line = 10;
+    ctx.add_node(caller);
+    let r = uref("caller", "m_baseTokenizer.openTokenizerCursor:", EdgeKind::Calls.into(), "FMTokenizers.m", Language::Objc, 9);
+    assert_eq!(answer(&ctx, &r), Some(("target".into(), ResolvedBy::InstanceMethod, 0.65)));
+}
+
+#[test]
+fn zut_untyped_objc_outside_typed_ivar_stops_word_guess() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Reader.m", "@implementation Reader\n{\nOutsideDatabase *_database;\n}\n- (void)read {\n[_database checkpoint:nil name:nil];\n}\n@end\n");
+    let mut class = node("reader", NodeKind::Class, "Reader", "Reader", "Reader.m", Language::Objc, 1);
+    class.end_line = 8;
+    ctx.add_node(class);
+    let mut caller = node("caller", NodeKind::Method, "read", "Reader::read", "Reader.m", Language::Objc, 5);
+    caller.end_line = 7;
+    ctx.add_node(caller);
+    ctx.add_node(node("target", NodeKind::Method, "checkpoint:name:", "FMDatabase::checkpoint:name:", "FMDatabase.m", Language::Objc, 1));
+    ctx.add_node(node("decoy", NodeKind::Method, "checkpoint:name:", "Widget::checkpoint:name:", "Widget.m", Language::Objc, 1));
+    let r = uref("caller", "_database.checkpoint:name:", EdgeKind::Calls.into(), "Reader.m", Language::Objc, 6);
+    assert_eq!(answer(&ctx, &r), None);
+}
+
 mod integration {
     use super::*;
 
