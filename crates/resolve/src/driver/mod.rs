@@ -49,6 +49,8 @@ mod config_per_run_tests;
 #[cfg(test)]
 mod clear_caches_tests;
 #[cfg(test)]
+mod create_edges_file_path_tests;
+#[cfg(test)]
 mod create_edges_tests;
 #[cfg(test)]
 mod existence_name_tests;

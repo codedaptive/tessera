@@ -1,8 +1,8 @@
-//! resolve-file-path-match: hand-made indexed nodes and references exercise file-path matching through the real
-//! resolution driver and edge creation, including the JS import strategy. The fork's matcher is in
+//! resolve-file-path-match: hand-made nodes and references in a `MemoryContext` exercise file-path matching through
+//! `resolve_one` and `create_edges`, including the JS import strategy. The fork's matcher is in
 //! name-matcher.ts:63-126 and strategy 0 is at :32850-32853. Extractor-driven RIT cases belong to Nagatha.
 
-use ::resolve::driver::ReferenceResolver;
+use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::UnresolvedRef;
@@ -67,7 +67,7 @@ fn edges(from: &Node, reference: &str, files: &[(&str, &str)], nodes: &[Node]) -
 
 // Without strategy 0 the edge's target, resolvedBy or confidence differs, and the assertions fail.
 #[test]
-fn zit_js_path_import_targets_file_not_class() {
+fn zut_js_path_import_targets_file_not_class() {
     let from = file("DashboardAssets/app.js", Language::Javascript);
     let target = file("DashboardAssets/OrbitControls.js", Language::Javascript);
     let class = node(NodeKind::Class, "OrbitControls", "OrbitControls", "DashboardAssets/OrbitControls.js", Language::Javascript);
@@ -85,7 +85,7 @@ fn zit_js_path_import_targets_file_not_class() {
 
 // Matching by basename despite multiple non-suffix candidates would create an edge to a decoy.
 #[test]
-fn zit_non_suffix_near_miss_does_not_match() {
+fn zut_non_suffix_near_miss_does_not_match() {
     let from = file("DashboardAssets/app.js", Language::Javascript);
     let edges = edges(&from, "/lib/Orbit.js", &[
         ("DashboardAssets/app.js", "import '/lib/Orbit.js';\n"),
@@ -97,7 +97,7 @@ fn zit_non_suffix_near_miss_does_not_match() {
 
 // Choosing the first basename match instead of the nearest header would target the Pods decoy.
 #[test]
-fn zit_objc_import_prefers_same_directory_header() {
+fn zut_objc_import_prefers_same_directory_header() {
     let from = file("App/Views/ViewController.m", Language::Objc);
     let edges = edges(&from, "X.h", &[
         ("App/Views/ViewController.m", "#import \"X.h\"\n"),
