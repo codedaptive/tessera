@@ -70,7 +70,7 @@ fn own_extends_clause(cls: &Node, ctx: &dyn ResolutionContext, imports: &JsImpor
 }
 
 /// The classes of the super-call languages that `cls` `extends` (fork `superclassesOf` over `getSuperclassNodes`,
-/// `js-super-calls.ts:125-127`, `index.ts:1160-1170`): of its resolved supertype nodes, those its own header's
+/// `js-super-calls.ts:125-127`, `index.ts:1025-1034`): of its resolved supertype nodes, those its own header's
 /// `extends` clause names, an imported word by the node its import resolves to and any other word by name; so a class
 /// it `implements` is none. When the header cannot be read, every class among them, since the supertype nodes alone
 /// cannot tell `extends` from `implements`. `imports` resolves the file's imports, remembered across calls.
