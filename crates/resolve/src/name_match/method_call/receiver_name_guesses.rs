@@ -7,7 +7,7 @@ use super::js_builtin_methods::JS_BUILTIN_METHODS;
 use super::keeps_type_receiver_open::keeps_type_receiver_open;
 use super::method_name_strategy::method_name_strategy;
 use super::names_external_type::names_external_type;
-use crate::name_match::exact_name_filters::is_js_family;
+use crate::js::is_js_family;
 use crate::python::builtins::is_python_built_in_dropped_call;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;

@@ -63,6 +63,7 @@ pub(super) fn vapor_closure_routes(
     original: &str,
     safe: &str,
     groups: &HashMap<String, String>,
+    updated_at: i64,
 ) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Ok(pattern) = ROUTE_CALL.as_ref() else {
@@ -83,7 +84,7 @@ pub(super) fn vapor_closure_routes(
             &args,
             false,
         );
-        let node = route_node(file, original, matched.range(), &verb, &path);
+        let node = route_node(file, original, matched.range(), &verb, &path, updated_at);
         let open = matched.end() - 1;
         if let Some(close) = closing_brace(safe, open) {
             for name in closure_call_names(&safe[open + 1..close]) {

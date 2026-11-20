@@ -21,8 +21,8 @@ static ROUTE: LazyLock<Option<Regex>> = LazyLock::new(|| {
 });
 
 /// One route per registration whose path is URL-shaped ("/..." or a Go 1.22 "METHOD /..." pattern), each with a
-/// reference to its handler's last identifier when it has one.
-pub(super) fn go_routes(file: &str, content: &str) -> FrameworkExtractionResult {
+/// reference to its handler's last identifier when it has one, each stamped with `updated_at`.
+pub(super) fn go_routes(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Some(route) = ROUTE.as_ref().filter(|_| file.ends_with(".go")) else {
         return result;
@@ -45,7 +45,7 @@ pub(super) fn go_routes(file: &str, content: &str) -> FrameworkExtractionResult 
             None if raw == "Handle" || raw == "HandleFunc" => ("ANY".to_string(), path),
             None => (raw.to_uppercase(), path),
         };
-        let mut node = route_node(file, content, whole.range(), &method, path);
+        let mut node = route_node(file, content, whole.range(), &method, path, updated_at);
         node.language = Language::Go;
         if let Some(name) = extract_tail_ident(handler.as_str()) {
             result.references.push(source_site(&node, name, EdgeKind::References));
