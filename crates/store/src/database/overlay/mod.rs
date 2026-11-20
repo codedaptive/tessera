@@ -30,7 +30,6 @@ mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
-mod layered_failed_references_with_full_name;
 mod layered_file_reads;
 mod layered_file_writes;
 mod layered_hidden_rows;
@@ -123,8 +122,6 @@ mod layered_edge_reads_tests;
 mod layered_edge_writes_tests;
 #[cfg(test)]
 mod layered_failed_references_named_tests;
-#[cfg(test)]
-mod layered_failed_references_with_full_name_tests;
 #[cfg(test)]
 mod layered_failed_references_from_nodes_tests;
 #[cfg(test)]
