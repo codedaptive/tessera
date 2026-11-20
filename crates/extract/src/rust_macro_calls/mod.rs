@@ -13,6 +13,7 @@ mod macro_call;
 mod macro_call_name;
 mod macro_invocation_at;
 mod mark_shadowed_matches;
+mod opens_generic;
 mod path_keywords;
 mod pattern_regions;
 mod quoted_literal_end;
@@ -38,6 +39,7 @@ pub(crate) use macro_call::MacroCall;
 use macro_call_name::macro_call_name;
 use macro_invocation_at::macro_invocation_at;
 use mark_shadowed_matches::mark_shadowed_matches;
+use opens_generic::opens_generic;
 use path_keywords::PATH_KEYWORDS;
 use pattern_regions::pattern_regions;
 use quoted_literal_end::quoted_literal_end;
@@ -72,6 +74,8 @@ mod macro_call_name_tests;
 mod macro_invocation_at_tests;
 #[cfg(test)]
 mod mark_shadowed_matches_tests;
+#[cfg(test)]
+mod opens_generic_tests;
 #[cfg(test)]
 mod pattern_regions_tests;
 #[cfg(test)]

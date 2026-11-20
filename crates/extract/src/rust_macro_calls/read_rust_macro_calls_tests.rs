@@ -346,6 +346,59 @@ fn skips_fnmut_trait_in_dyn_reference_type() {
 }
 
 #[test]
+fn r2_rework_unit_block_arm_without_comma() {
+    assert_names("m!(match v { A => {} B(x) => f(x) })", &["f"]);
+}
+
+#[test]
+fn r2_rework_unit_block_arm_with_call_without_comma() {
+    assert_names(
+        "m!(match o { Some(x) => { a() } Other(y) => b() })",
+        &["a", "b"],
+    );
+}
+
+#[test]
+fn r2_rework_unit_comma_separated_calls_unchanged() {
+    assert_names("m!(f(a), g(b))", &["f", "g"]);
+}
+
+#[test]
+fn r2_rework_unit_block_without_arrow_unchanged() {
+    assert_names("m!({ g() } h())", &["g", "h"]);
+}
+
+#[test]
+fn r2_rework_unit_matches_comparison_scrutinee() {
+    assert_names("m!(matches!(a < b, Some(_)))", &[]);
+}
+
+#[test]
+fn r2_rework_unit_matches_turbofish_scrutinee() {
+    assert_names("m!(matches!(f::<A, B>(), Some(_)))", &["f"]);
+}
+
+#[test]
+fn r2_rework_unit_matches_cast_scrutinee() {
+    assert_names("m!(matches!(x as Vec<u8>, _))", &[]);
+}
+
+#[test]
+fn r2_rework_unit_matches_shift_scrutinee() {
+    assert_names("m!(matches!(a << g(), Some(_)))", &["g"]);
+}
+
+#[test]
+fn r2_rework_unit_fn_after_comparison_is_call() {
+    assert_names("m!(a < b, Fn(x))", &["Fn"]);
+}
+
+#[test]
+fn r2_rework_unit_fn_in_cast_generic_is_type() {
+    assert_names("m!(Box::new(x) as Box<dyn Fn(u8)>)", &["Box::new"]);
+}
+
+#[test]
 fn ignores_qualified_path_calls() {
     assert_names("m!(<T as Tr>::f())", &[]);
 }

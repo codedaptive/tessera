@@ -34,6 +34,14 @@ fn no_arm_without_an_arrow_before_the_next_separator() {
 }
 
 #[test]
+fn r2_rework_unit_arm_after_block_without_comma() {
+    assert_eq!(
+        pattern_text("Some(x) => { a() } Other(y) => b()"),
+        "Some (x) Other (y)"
+    );
+}
+
+#[test]
 fn a_let_pattern_runs_to_its_equals_sign_or_semicolon() {
     assert_eq!(
         pattern_text("if let Self::V(x) = e() { l(x) }"),

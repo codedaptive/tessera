@@ -3,7 +3,8 @@
 use super::{token_is, RustToken, TokenKind};
 
 /// For each token of `items` (one group's direct children), whether it lies in a pattern:
-/// - a match arm's pattern: from an arm start (the list start, or right after a `,` or `;`) up to the arm's `=>`,
+/// - a match arm's pattern: from an arm start (the list start, right after a `,` or `;`, or right after a block arm
+///   body `=> { .. }` written without a comma) up to the arm's `=>`,
 ///   ending early at an `if`, whose guard is code. An arm exists only when its `=>` comes before the next `,` or
 ///   `;`, so `f(a), g(b)` holds no pattern;
 /// - a `let` pattern (`let`, `if let`, `while let`): from `let` up to the first `=` or `;`. The lexer reads `==`,
@@ -17,7 +18,10 @@ pub(crate) fn pattern_regions(source: &str, items: &[RustToken]) -> Vec<bool> {
             .iter()
             .any(|text| token_is(source, items.get(at), text))
     };
-    let arm_starts = (0..items.len()).filter(|&at| at == 0 || is(at - 1, &[",", ";"]));
+    let after_block_arm =
+        |at: usize| at >= 2 && items[at - 1].kind == TokenKind::Group(b'{') && is(at - 2, &["=>"]);
+    let arm_starts =
+        (0..items.len()).filter(|&at| at == 0 || is(at - 1, &[",", ";"]) || after_block_arm(at));
     for start in arm_starts {
         let Some(end) = (start..items.len()).find(|&at| is(at, &["=>", ",", ";"])) else {
             continue;

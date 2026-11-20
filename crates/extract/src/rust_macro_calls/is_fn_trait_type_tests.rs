@@ -20,7 +20,7 @@ fn fn_traits_after_type_tokens_are_types() {
         "dyn Fn(u8)",
         "x: FnMut(u8)",
         "A + FnOnce()",
-        "Box<Fn(u8)>",
+        "x as Box<Fn(u8)>",
         "-> Fn(u8)",
         "&Fn(u8)",
     ] {
@@ -33,7 +33,7 @@ fn fn_traits_after_type_tokens_are_types() {
         };
         assert!(type_at(source, name), "source: {source}");
     }
-    assert!(type_at("HashMap<K, Fn(u8)>", "Fn"));
+    assert!(type_at("x: HashMap<K, Fn(u8)>", "Fn"));
 }
 
 #[test]
@@ -42,6 +42,7 @@ fn fn_traits_elsewhere_are_calls() {
     assert!(!type_at("a; FnMut(u8)", "FnMut"));
     assert!(!type_at("a, Fn(u8)", "Fn"));
     assert!(!type_at("Vec<u8>, Fn(u8)", "Fn"));
+    assert!(!type_at("a < b, Fn(x)", "Fn"));
 }
 
 #[test]

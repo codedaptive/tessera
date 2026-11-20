@@ -4,6 +4,55 @@ mod integration {
     use super::super::read_rust_macro_calls;
     use ::shared::{EdgeKind, Language, ReferenceKind};
 
+    fn assert_r2_oracle(expression: &str) {
+        let macro_source = format!("fn f() {{ m!({expression}); }}");
+        let kernel_source = format!("fn f() {{    {expression}; }}");
+        let mut actual: Vec<_> = read_rust_macro_calls(&macro_source)
+            .into_iter()
+            .map(|call| (call.name, call.line, call.column))
+            .collect();
+        let mut expected: Vec<_> = crate::extract_file("t.rs", &kernel_source, Language::Rust)
+            .unwrap_or_else(|error| panic!("kernel could not parse {expression}: {error}"))
+            .unresolved_references
+            .into_iter()
+            .filter(|reference| reference.reference_kind == ReferenceKind::Edge(EdgeKind::Calls))
+            .map(|reference| (reference.reference_name, reference.line, reference.column))
+            .collect();
+        actual.sort();
+        expected.sort();
+        assert_eq!(actual, expected, "expression: {expression}");
+    }
+
+    #[test]
+    fn macro_calls_match_kernel_r2_fn_statements() {
+        assert_r2_oracle("Fn(u8); FnMut(u8); FnOnce(u8)");
+    }
+
+    #[test]
+    fn macro_calls_match_kernel_r2_box_dyn_fn() {
+        assert_r2_oracle("Box::new(x) as Box<dyn Fn(u8)>");
+    }
+
+    #[test]
+    fn macro_calls_match_kernel_r2_dyn_fnmut_reference() {
+        assert_r2_oracle("where_(f) as &dyn FnMut(u8)");
+    }
+
+    #[test]
+    fn macro_calls_match_kernel_r2_qualified_match_pattern() {
+        assert_r2_oracle("match v { Self::V(x) => f(x), _ => g() }");
+    }
+
+    #[test]
+    fn macro_calls_match_kernel_r2_qualified_if_let_pattern() {
+        assert_r2_oracle("if let Self::V(x) = e() { l(x) }");
+    }
+
+    #[test]
+    fn macro_calls_match_kernel_r2_block_arm_without_comma() {
+        assert_r2_oracle("match v { A => {} B(x) => f(x) }");
+    }
+
     #[test]
     fn macro_calls_match_kernel_names_and_positions_for_clean_expressions() {
         for expression in [

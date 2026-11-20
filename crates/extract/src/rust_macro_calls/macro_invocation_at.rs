@@ -1,11 +1,11 @@
 //! `macro_invocation_at`: the token-tree parts of a macro invocation that hold calls to read.
 
-use super::{token_is, RustToken, TokenKind};
+use super::{opens_generic, token_is, RustToken, TokenKind};
 
 /// When `items[bang]` is the `!` of a macro invocation (`name!(..)`, `name![..]`, `name!{..}`) or of
 /// `macro_rules! name {..}`, the token slices whose calls are read, and the index just past the invocation.
 /// - `macro_rules!`: the right-hand side (transcriber) of each rule, never its left-hand pattern;
-/// - std's `matches!`: the scrutinee before the first comma outside any group and any `<...>`, and the guard after
+/// - std's `matches!`: the scrutinee before the first comma outside any group and any generic arguments, and the guard after
 ///   a top-level `if`; the pattern between them names constructors, not calls. A `matches!` the source defines
 ///   itself (its name marked `ShadowedMacro`) is an ordinary macro;
 /// - `routes!` and `catchers!`: nothing. The kernel reads a bare `routes!`/`catchers!` inside a function body; this
@@ -54,13 +54,16 @@ fn transcribers<'t>(source: &str, rules: &'t [RustToken]) -> Vec<&'t [RustToken]
         .collect()
 }
 
-/// The scrutinee ends at the first comma outside `<...>` too, so `f::<A, B>()` stays whole.
+/// The scrutinee ends at the first comma outside generic arguments too, so `f::<A, B>()` stays whole. Only a `<`
+/// that `opens_generic` opens one; a comparison or shift (`a < b`, `a << g()`) does not, and a `>` closes only
+/// what was opened.
 fn matches_parts<'t>(source: &str, body: &'t [RustToken]) -> Vec<&'t [RustToken]> {
     let mut depth = 0i32;
-    let Some(comma) = body.iter().position(|token| {
-        match &source[token.start..token.end] {
-            "<" => depth += 1,
-            "<<" => depth += 2,
+    let Some(comma) = (0..body.len()).find(|&at| {
+        let opens = || opens_generic(source, body, at);
+        match &source[body[at].start..body[at].end] {
+            "<" if opens() => depth += 1,
+            "<<" if opens() => depth += 2,
             ">" => depth = (depth - 1).max(0),
             ">>" => depth = (depth - 2).max(0),
             "," => return depth == 0,
