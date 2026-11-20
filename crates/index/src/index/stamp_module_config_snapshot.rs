@@ -14,12 +14,12 @@ use ::store::Store;
 /// `go.mod` and `Cargo.toml` (each keyed present or `absent`); the five compilation-database paths
 /// `compile_commands.json`, `build/compile_commands.json`, `cmake-build-debug/compile_commands.json`,
 /// `cmake-build-release/compile_commands.json` and `out/compile_commands.json`; the files the root alias loader reads
-/// (its `extends` chain, inside the root or outside it); and the `Cargo.toml` of each Cargo workspace member that has a
-/// package name. A later sync's `module_config_step` compares against it; an index whose root has a `go.mod` but whose
-/// stored snapshot lacks that key re-resolves Go once on its next resolving sync (accepted, as the fork does). A stored
-/// snapshot without a `Cargo.toml` key does not re-resolve anything for Cargo manifests or compilation databases:
-/// `changed_module_configs` skips them then. Advisory: a failed read of the stored snapshot counts as none (the
-/// fork's try block skips the stamp instead), and a failed write is dropped, as the fork's is.
+/// (its `extends` chain, inside the root or outside it); and the `Cargo.toml` of each member directory
+/// `read_cargo_crate_map` returns. A later sync's `module_config_step` compares against it; an index whose root has a
+/// `go.mod` but whose stored snapshot lacks that key re-resolves Go once on its next resolving sync (accepted, as the
+/// fork does). A stored snapshot without a `Cargo.toml` key does not re-resolve anything for Cargo manifests or
+/// compilation databases: `changed_module_configs` skips them then. Advisory: a failed read of the stored snapshot
+/// counts as none (the fork's try block skips the stamp instead), and a failed write is dropped, as the fork's is.
 pub(crate) fn stamp_module_config_snapshot(store: &Store, root: &Path, indexed_at: i64) {
     let stored = store.metadata(MODULE_CONFIG_METADATA_KEY).ok().flatten();
     let _ = store.set_metadata(
