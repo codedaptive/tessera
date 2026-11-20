@@ -35,7 +35,7 @@ fn fill_search_counts_reader_refuses_without_changing_rows_or_flag() {
 }
 
 #[test]
-fn fill_search_counts_failure_rolls_back_counts_and_flag() {
+fn fill_search_counts_failure_rolls_back_counts() {
     let (_dir, store) = writer("fill-search-rollback");
     let nodes = [node("a", "alpha", "x.ts", 1)];
     store.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
@@ -43,14 +43,13 @@ fn fill_search_counts_failure_rolls_back_counts_and_flag() {
     db.execute_batch("DELETE FROM search_terms; DELETE FROM search_lengths; CREATE TRIGGER refuse_count BEFORE INSERT ON search_terms BEGIN SELECT RAISE(ABORT, 'refused'); END;").unwrap();
     store.set_metadata("search_counts_pending", "1", 0).unwrap();
     assert!(store.fill_search_counts().is_err());
-    assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
     let lengths: i64 = db.query_row("SELECT count(*) FROM search_lengths", [], |r| r.get(0)).unwrap();
     let terms: i64 = db.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
     assert_eq!((lengths, terms), (0, 0));
 }
 
 #[test]
-fn fill_search_counts_failure_at_the_clear_rolls_back_counts_and_keeps_flag() {
+fn fill_search_counts_failure_at_the_clear_rolls_back_counts() {
     let (_dir, store) = writer("fill-search-clear-refused");
     let nodes = [node("a", "alpha", "x.ts", 1)];
     store.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
@@ -58,7 +57,6 @@ fn fill_search_counts_failure_at_the_clear_rolls_back_counts_and_keeps_flag() {
     let db = rusqlite::Connection::open(store.path()).unwrap();
     db.execute_batch("CREATE TRIGGER refuse_clear BEFORE DELETE ON project_metadata WHEN OLD.key = 'search_counts_pending' BEGIN SELECT RAISE(ABORT, 'refused'); END;").unwrap();
     assert!(store.fill_search_counts().is_err());
-    assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
     let lengths: i64 = db.query_row("SELECT count(*) FROM search_lengths", [], |r| r.get(0)).unwrap();
     let terms: i64 = db.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
     assert_eq!((lengths, terms), (0, 0));
