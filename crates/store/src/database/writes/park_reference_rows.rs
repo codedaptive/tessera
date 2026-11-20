@@ -7,6 +7,7 @@ use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 use crate::database::base::store_error::StoreError;
 use crate::database::query::text_in_chunks::IN_CHUNK;
 use crate::database::writes::parked_values::parked_values;
+use crate::database::writes::reference_ids_in::reference_ids_in;
 use ::shared::UnresolvedReference;
 
 type ParkedValues = BTreeMap<String, TypedValue>;
@@ -61,10 +62,8 @@ fn park_by_tail(
     let mut changed = 0;
     for (values, row_ids) in groups {
         for chunk in row_ids.chunks(IN_CHUNK) {
-            let ids = chunk.iter().map(|id| TypedValue::Int(*id)).collect();
-            let by_ids = StoragePredicate::In(Column::new("unresolved_refs", "id"), ids);
             changed += rows
-                .update("unresolved_refs", values.clone(), &by_ids)
+                .update("unresolved_refs", values.clone(), &reference_ids_in(chunk))
                 .map_err(StoreError::Kit)?;
         }
     }
