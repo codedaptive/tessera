@@ -13,9 +13,8 @@ use crate::row::unresolved_reference_from_row;
 
 impl Store {
     /// The `unresolved_refs` rows with status `failed` whose `reference_name` is exactly any of `names` (any kind, any
-    /// language), each with its `row_id`, whether or not its from-node is stored here: an overlay holds failed
-    /// references whose from-node lives only in its base, so a merged read pairs them with the merged view's nodes
-    /// itself. Ordered by reference name, then row id. One query per `IN_CHUNK` distinct names; `text_in_chunks`
+    /// language), each with its `row_id`, whether or not its from-node is stored here: it pairs no node, which
+    /// `failed_references_with_full_name` does. Ordered by reference name, then row id. One query per `IN_CHUNK` distinct names; `text_in_chunks`
     /// sorts and deduplicates the names before chunking, so concatenating the chunks keeps the order and a repeated
     /// name gives its rows once. No names give no rows.
     pub(in crate::database) fn failed_references_by_full_name(
