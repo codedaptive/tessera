@@ -38,8 +38,6 @@ mod is_browser_host_global;
 mod is_collapsed_self_recursion;
 mod is_decisive_same_file_match;
 mod is_js_global_self;
-mod is_js_word_char;
-mod is_plain_identifier;
 mod java_scope;
 mod match_arkui_attribute;
 mod match_by_exact_name;
@@ -76,11 +74,9 @@ pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
-pub(crate) use exact_name_filters::{is_define_constant, is_js_family};
+pub(crate) use exact_name_filters::is_define_constant;
 pub(crate) use exact_name_filters::is_objc_declared_type_ref;
 pub(crate) use exact_name_filters::is_receiver_less_at;
-use is_js_word_char::is_js_word_char;
-use is_plain_identifier::is_plain_identifier;
 use ts_class_head::ts_class_head;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
@@ -88,8 +84,6 @@ pub(crate) use visibility::is_visible_across_files;
 mod is_collapsed_self_recursion_tests;
 #[cfg(test)]
 mod is_js_global_self_tests;
-#[cfg(test)]
-mod is_js_word_char_tests;
 #[cfg(test)]
 mod is_browser_host_global_tests;
 #[cfg(test)]
@@ -120,8 +114,6 @@ mod find_best_match_tests;
 mod gate_language_match_tests;
 #[cfg(test)]
 mod is_decisive_same_file_match_tests;
-#[cfg(test)]
-mod is_plain_identifier_tests;
 #[cfg(test)]
 mod match_arkui_attribute_tests;
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! `scala_exact_name_filter`: the candidates a Scala reference may keep in exact-name matching.
 
 use super::scala_site::ScalaSite;
-use crate::name_match::is_plain_identifier;
+use crate::is_plain_identifier::is_plain_identifier;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
