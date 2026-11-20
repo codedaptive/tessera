@@ -4,6 +4,7 @@ mod cached_bytes_regex;
 pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;
+mod is_plain_identifier;
 pub(crate) mod js;
 pub mod name_match;
 pub mod objc;
@@ -19,5 +20,7 @@ use ::resolve_base::cached_regex;
 
 #[cfg(test)]
 mod cached_bytes_regex_tests;
+#[cfg(test)]
+mod is_plain_identifier_tests;
 #[cfg(test)]
 mod test_support;

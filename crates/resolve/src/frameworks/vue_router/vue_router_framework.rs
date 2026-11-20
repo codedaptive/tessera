@@ -11,6 +11,7 @@ use super::{
     extract_vue_routes::extract_vue_routes, resolve_vue_router::resolve_vue_router, route_languages::ROUTE_LANGUAGES,
     vue_nav_verb::vue_nav_verb, vue_route_table::VueRouteTable,
 };
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::package_deps::depends_on;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use crate::rust::RustMemo;
@@ -46,7 +47,7 @@ impl FrameworkResolver for VueRouterFramework {
         vue_nav_verb(name).is_some() || name.starts_with("import:") || name.starts_with("layout:")
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        extract_vue_routes(file, content)
+        extract_vue_routes(file, content, now_millis())
     }
     fn clear_caches(&self) {
         *self.table_cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Default::default();

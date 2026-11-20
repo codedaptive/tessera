@@ -96,8 +96,9 @@ fn yaml_leaves(content: &str) -> Vec<Leaf<'_>> {
 /// The leaf keys of `file` as `Constant` nodes: id `spring-config:{file}:{line}:{key}`, name the key's last part,
 /// qualified name and signature the dotted key, language `Properties` for a `.properties` file (any case) and `Yaml`
 /// otherwise, end column the value's UTF-16 length. The value itself is never stored (#383): config files hold
-/// secrets, and a docstring would put them in agents' context. No references.
-pub(super) fn spring_config_nodes(file: &str, content: &str) -> FrameworkExtractionResult {
+/// secrets, and a docstring would put them in agents' context. No references. Every node is stamped with
+/// `updated_at`.
+pub(super) fn spring_config_nodes(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     let properties = file.to_ascii_lowercase().ends_with(".properties");
     let (language, leaves) = if properties {
         (Language::Properties, properties_leaves(content))
@@ -113,7 +114,7 @@ pub(super) fn spring_config_nodes(file: &str, content: &str) -> FrameworkExtract
             signature: Some(key.clone()),
             end_column: utf16_width(value, 0..value.len()),
             qualified_name: key,
-            ..spring_node(file, line, language, NodeKind::Constant)
+            ..spring_node(file, line, language, NodeKind::Constant, updated_at)
         })
         .collect();
     FrameworkExtractionResult { nodes, ..FrameworkExtractionResult::default() }
