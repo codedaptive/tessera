@@ -8,7 +8,7 @@ use ::vcs::PathContent;
 const DELETED_BLOB: &str = "0000000000000000000000000000000000000000";
 
 /// sha256 hex over `{path}\0{blob}\n` for each entry, sorted by path. Paths compare by UTF-16 code units, as the
-/// fork's JavaScript `<` does (:220), so the order matches the fork's for every name. The blob is the content id,
+/// fork's JavaScript `<` does (:220), so the order matches the fork's for every UTF-8 name. The blob is the content id,
 /// forty zeros for a missing path, and `submodule` for a folder (a changed nested repository, :209-211).
 pub(crate) fn uncommitted_hash(entries: &[(String, PathContent)]) -> String {
     let mut sorted: Vec<&(String, PathContent)> = entries.iter().collect();

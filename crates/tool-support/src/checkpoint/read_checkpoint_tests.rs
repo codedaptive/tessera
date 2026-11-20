@@ -161,7 +161,7 @@ fn zut_working_copy_root_failure_is_clean() {
 }
 
 #[test]
-fn trims_head_hashes_dirty_and_passes_root_to_revision_and_dirty_paths() {
+fn zut_trims_head_hashes_dirty_and_passes_root_to_revision_and_dirty_paths() {
     let mut vcs = fake(
         Ok(Revision("  abc123 \n".into())),
         Ok(vec!["file.rs".into()]),

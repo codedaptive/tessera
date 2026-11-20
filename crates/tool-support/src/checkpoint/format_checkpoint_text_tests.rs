@@ -54,7 +54,7 @@ fn formats_fresh_checkpoint_with_full_head() {
 }
 
 #[test]
-fn no_head_clean_and_unknown_pending_without_wait_have_no_note() {
+fn zut_no_head_clean_and_unknown_pending_without_wait_have_no_note() {
     assert_eq!(
         format_checkpoint_text(&checkpoint()),
         "Checkpoint: head=none dirty=none pending=unknown fresh=no"

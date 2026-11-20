@@ -43,18 +43,17 @@ pub(crate) fn read_dirty(root: &Path, vcs: &dyn Vcs) -> Dirty {
 /// `root` is not below `top` or is not UTF-8. git prints the top as the real path, so when `root` reaches it through
 /// a link (macOS's `/var` for `/private/var`) both are resolved and compared again.
 fn top_prefix(root: &Path, top: &Path) -> Option<String> {
-    let relative: PathBuf = match root.strip_prefix(top) {
-        Ok(relative) => relative.into(),
+    match root.strip_prefix(top) {
+        Ok(relative) => PathBuf::from(relative),
         Err(_) => root
             .canonicalize()
             .ok()?
             .strip_prefix(top.canonicalize().ok()?)
             .ok()?
             .into(),
-    };
-    relative
-        .components()
-        .map(|part| part.as_os_str().to_str())
-        .collect::<Option<Vec<_>>>()
-        .map(|parts| parts.join("/"))
+    }
+    .components()
+    .map(|part| part.as_os_str().to_str())
+    .collect::<Option<Vec<_>>>()
+    .map(|parts| parts.join("/"))
 }
