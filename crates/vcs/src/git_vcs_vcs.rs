@@ -19,11 +19,12 @@ use super::git_revision_distance::git_revision_distance;
 use super::git_shared_store::git_shared_store;
 use super::git_sibling_working_copies::git_sibling_working_copies;
 use super::git_tracked_changes::git_tracked_changes;
+use super::git_uncommitted_paths::git_uncommitted_paths;
 use super::git_untracked_folders::git_untracked_folders;
 use super::git_working_copy_root::git_working_copy_root;
 use super::{
-    ChangedPath, Changes, ChangesSince, GitVcs, OwnRepository, PathContent, Revision, SiblingWorkingCopy, Vcs, VcsError,
-    WorkingCopyFiles,
+    ChangedPath, Changes, ChangesSince, GitVcs, OwnRepository, PathContent, Revision, SiblingWorkingCopy,
+    UncommittedPath, Vcs, VcsError, WorkingCopyFiles,
 };
 use std::path::{Path, PathBuf};
 
@@ -126,9 +127,14 @@ impl Vcs for GitVcs {
         Ok(git_mid_rewrite(dir))
     }
 
-    /// `git_content_ids`; no call site yet (S-112).
+    /// `git_content_ids`; tools' `read_dirty` asks it (crates/tool-support/src/checkpoint/read_dirty.rs).
     fn content_ids(&self, dir: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
         git_content_ids(self.policy, dir, paths)
+    }
+
+    /// `git_uncommitted_paths`; call sites on `Vcs::uncommitted_paths`.
+    fn uncommitted_paths(&self, dir: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
+        git_uncommitted_paths(self.policy, dir)
     }
 
     /// `git_file_at_revision`; tools' orphans reads pre-images through it (S-121).

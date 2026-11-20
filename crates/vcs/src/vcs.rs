@@ -1,12 +1,12 @@
 //! `Vcs`: the questions Tessera asks the version-control system.
 
 use super::{ChangedPath, Changes, ChangesSince, OwnRepository, PathContent, Revision, SiblingWorkingCopy};
-use super::{VcsError, WorkingCopyFiles};
+use super::{UncommittedPath, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
 /// The questions of R-24.5 / S-98: eight questions plus questions 9 to 12; a question may have more than one method.
-/// Every method runs in `dir` as given (no walk up to the nearest existing folder; `content_ids` takes its paths
-/// relative to the root of `dir`'s working copy) and returns paths as the
+/// Every method runs in `dir` as given (no walk up to the nearest existing folder; `content_ids` takes its paths,
+/// and `uncommitted_paths` gives them, relative to the root of `dir`'s working copy) and returns paths as the
 /// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
 /// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
 /// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N;
@@ -38,7 +38,8 @@ pub trait Vcs {
 
     /// 3. The paths below `dir`, relative to it, that differ from the checked-out revision (modified, staged,
     /// deleted, renamed from and to, unmerged, untracked), in the system's order without repeats.
-    /// Asked at crates/index/src/git_state/git_changed_paths.rs:13; the fork's `gitRepoPrefix` and `collectGitStatus`
+    /// Asked at crates/index/src/git_state/git_changed_paths.rs:13 and by tools' `read_dirty`
+    /// (crates/tool-support/src/checkpoint/read_dirty.rs); the fork's `gitRepoPrefix` and `collectGitStatus`
     /// (fork :1510-1523, :1718-1734).
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
@@ -114,7 +115,8 @@ pub trait Vcs {
     /// not valid UTF-8, since such a path cannot be given back faithfully. Asked at
     /// crates/repo-state/src/worktree/git_worktree_root.rs:12, crates/shared/src/git/git_worktree_root.rs:12,
     /// crates/source-files/src/discover/git/git_visible_files.rs:20 and
-    /// crates/index/src/hooks/block_owner_owns.rs:14; the fork's `gitWorktreeRootAsync`
+    /// crates/index/src/hooks/block_owner_owns.rs:14, and by tools' `read_dirty`
+    /// (crates/tool-support/src/checkpoint/read_dirty.rs); the fork's `gitWorktreeRootAsync`
     /// (src/extensions/host/worktree-lifecycle/git.ts:193-196) and `getGitVisibleFiles` (fork :1536).
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
@@ -141,10 +143,22 @@ pub trait Vcs {
 
     /// 11. What the working tree holds at each of `paths`, which are relative to the root of `dir`'s working copy
     /// (unlike `dirty_paths`' answer, relative to `dir`): one answer per path, in the order given. A system that cannot
-    /// answer keeps this default, Unavailable. No call site yet: tools' checkpoint dirty hash will ask it (S-112). The
-    /// fork's `computeUncommittedHash` (src/extensions/host/fresh/checkpoint.ts:196-230), which sorts its entries for
-    /// the hash itself, so the order the hash needs is the caller's to set.
+    /// answer keeps this default, Unavailable. Asked by tools' checkpoint dirty hash
+    /// (crates/tool-support/src/checkpoint/read_dirty.rs). The fork's `computeUncommittedHash`
+    /// (src/extensions/host/fresh/checkpoint.ts:196-230), which sorts its entries for the hash itself, so the order
+    /// the hash needs is the caller's to set.
     fn content_ids(&self, _dir: &Path, _paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+
+    /// 11. The paths the system lists as uncommitted below `dir` (changed, staged, deleted, untracked), each as the
+    /// raw bytes it printed, relative to the top level of `dir`'s working copy, with what the working tree holds
+    /// there, sorted in the order the fork hashes them; repeats kept. The byte-faithful read the checkpoint dirty
+    /// hash needs (tools' `read_dirty`, crates/tool-support/src/checkpoint/read_dirty.rs, still builds it from
+    /// `dirty_paths`, `working_copy_root` and `content_ids`). A system that cannot answer keeps this default,
+    /// Unavailable. The fork's `computeUncommittedHash` (src/extensions/host/fresh/checkpoint.ts:196-230) less its
+    /// sha256.
+    fn uncommitted_paths(&self, _dir: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
         Err(VcsError::Unavailable)
     }
 
