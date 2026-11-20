@@ -42,8 +42,8 @@ pub(crate) fn read_dirty(root: &Path, vcs: &dyn Vcs) -> Dirty {
 /// `root` relative to `top`, its components joined with `/` (empty when they are the same folder); `None` when
 /// `root` is not below `top` or is not UTF-8. Both are resolved to their physical paths first, because git names
 /// changed paths from the real top: a root reached through a link (macOS's `/var` for `/private/var`, or an in-repo
-/// `alias -> sub`) must give the real folder's prefix. Only when either path cannot be resolved (it does not exist)
-/// are they compared as written.
+/// `alias -> sub`) must give the real folder's prefix. Only when either path cannot be resolved (it does not exist, or
+/// cannot be read) are they compared as written.
 fn top_prefix(root: &Path, top: &Path) -> Option<String> {
     match (root.canonicalize(), top.canonicalize()) {
         (Ok(root), Ok(top)) => PathBuf::from(root.strip_prefix(top).ok()?),
