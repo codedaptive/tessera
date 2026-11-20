@@ -304,8 +304,8 @@ Each item says where the difference is recorded.
    with Tessera's own workspace version (`v<CARGO_PKG_VERSION> (extraction N)`, S-132; parity maps the version,
    known-differences row 18, and compares the extraction number as is), and each language line carries the fork's
    `(N with symbols)` when its files with symbols differ from its files. The fork's `Index built with` and `Re-index
-   recommended` lines are not printed until sync's light index-status read (index-status-light) promotes (S-153),
-   nor is its `No symbols from` section.
+   recommended` lines print from the light index-status read (`index::read_index_build_facts`); its `No symbols from`
+   section is not printed.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
