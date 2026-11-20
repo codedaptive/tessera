@@ -122,7 +122,7 @@ Test-only items are not listed.
   (`stamp_indexed_frameworks`); a sync follows the
   frameworks (`follow_sync_frameworks`). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
   a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
-  Called by cli-index's `status --json` (`status_command.rs`); tool-status does not read it yet (S-134).
+  Called by cli-index's `status`, in both output formats (`status_command.rs`); tool-status does not read it yet (S-134).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
