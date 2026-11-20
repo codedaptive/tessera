@@ -1,9 +1,10 @@
 //! Whether a Python file binds a name only by importing a module from outside the project.
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::module_scope::{python_global_bindings, PythonBinding};
 use ::shared::NodeKind;
 
-use super::{is_python_project_module_any_root, python_global_bindings, python_import_keys, PythonBinding};
+use super::{is_python_project_module_any_root, python_import_keys};
 
 /// Whether `file_path` binds `name` only by importing it from outside the project and never rebinds it at module
 /// scope (fork `isPythonOutsideModuleName`, name-matcher.ts:4961-4975, without its memo): the name is ASCII word

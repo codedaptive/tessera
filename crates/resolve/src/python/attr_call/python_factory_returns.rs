@@ -5,9 +5,10 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::text::python_blank_string_contents;
 use ::shared::{Node, NodeKind};
 
-use super::text::{python_blank_string_contents, python_bound_in_def, python_joined_value, python_line_at};
+use super::text::{python_bound_in_def, python_joined_value, python_line_at};
 use super::{
     python_agree, python_evidence_class, python_value_callees, python_value_evidence, PythonEvidence,
     PythonTypeAnswer,

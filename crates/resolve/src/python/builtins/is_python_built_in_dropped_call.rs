@@ -7,7 +7,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
-use super::{PYTHON_BUILT_IN_METHODS, PYTHON_BUILT_IN_TYPES};
+use super::{is_python_imported_project_module, PYTHON_BUILT_IN_METHODS, PYTHON_BUILT_IN_TYPES};
 
 /// Fork `^=\s*(?:[\[{]|(?:dict|list|set|tuple|frozenset)\s*\(|\(\s*\)|\([^()]*,)` (index.ts:3804): a signature
 /// that binds a collection literal or constructor.
@@ -20,9 +20,9 @@ static COLLECTION: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// receiver that is a built-in type (`PYTHON_BUILT_IN_TYPES`); or a built-in method name (`PYTHON_BUILT_IN_METHODS`,
 /// the whole rest after the dot) on a receiver the file binds as a module-scope collection (a Python variable or
 /// constant of that qualified name in the file whose signature reads as a collection), or on one whose capitalized
-/// name (`backend` → `Backend`) no Python class, struct or interface has. The fork also keeps a receiver that is a
-/// project module the file imports (:3698-3719); that clause is not ported, so such a call is dropped: toward a
-/// missing edge, never an extra one. Only call references are asked.
+/// name (`backend` → `Backend`) no Python class, struct or interface has, unless the receiver is a project module
+/// the file imports (`is_python_imported_project_module`, :3698-3719): `ledger.append` after `from pkg import
+/// ledger` is a call into the project, not `list.append`. Only call references are asked.
 pub(crate) fn is_python_built_in_dropped_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     if r.language != Language::Python || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
         return false;
@@ -37,7 +37,8 @@ pub(crate) fn is_python_built_in_dropped_call(r: &UnresolvedRef, ctx: &dyn Resol
     if !PYTHON_BUILT_IN_METHODS.contains(&method) {
         return false;
     }
-    is_module_collection(receiver, r, ctx) || !names_project_class(receiver, ctx)
+    is_module_collection(receiver, r, ctx)
+        || (!names_project_class(receiver, ctx) && !is_python_imported_project_module(r, receiver, ctx))
 }
 
 /// Fork index.ts:3797-3806: only this file's binding counts, since another module may reuse the name.

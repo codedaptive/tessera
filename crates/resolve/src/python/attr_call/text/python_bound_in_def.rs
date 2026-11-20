@@ -3,8 +3,9 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::python::text::{python_assign_targets, python_target_binds};
 
-use super::{python_assign_targets, python_def_statements, python_target_binds};
+use super::python_def_statements;
 use crate::cached_regex::cached_regex;
 
 /// Fork `\((.*)\)` (name-matcher.ts:28218).

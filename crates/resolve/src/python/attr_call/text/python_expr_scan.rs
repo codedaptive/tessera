@@ -1,6 +1,8 @@
 //! The top-level shape of a Python expression.
 
-use super::{python_string_close, PythonExprOpen};
+use ::resolve_base::python::text::python_string_close;
+
+use super::PythonExprOpen;
 
 /// The top-level shape of an expression and whether it is complete (fork `pythonExprScan`,
 /// name-matcher.ts:27936-27963). A string literal reads `S` (its `r`/`b`/`f`/`u` prefix, up to two letters, dropped)

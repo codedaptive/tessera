@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use super::export_want::ExportWant;
 use super::js_import_resolver::JsImportResolver;
 use crate::context::ResolutionContext;
+use crate::python::python_imports_in_scope;
 use crate::types::ResolvedBy;
 use crate::types::ResolvedRef;
 use crate::types::UnresolvedRef;
@@ -14,9 +15,9 @@ use ::shared::Language;
 impl JsImportResolver {
     /// Resolves a Python reference in the fork's order:
     /// 1. a module import to the module's file (`resolve_python_module_import`);
-    /// 2. a dotted name stops here: the fork's scope rewrite (`pythonImportsInScope`, :3649) leaves a bare name and an
-    ///    `imports` reference as they are, and its module-member chase (`resolvePythonModuleMember`, :3698) only
-    ///    serves a dotted one, which is not ported yet;
+    /// 2. a dotted name, through the imports its receiver means where it is read (`python_imports_in_scope`, fork
+    ///    `pythonImportsInScope`, :3349-3351), to the member of the module the receiver names
+    ///    (`resolve_python_module_member`); a dotted name stops here either way, never reaching the steps below;
     /// 3. a name a bare `import X` or a from-import binds, as an `imports` reference, to the module file it names
     ///    (`resolve_python_submodule_import`);
     /// 4. a name a from-import binds to the definition its module exports, through `.py` barrels (`from .impl import
@@ -31,7 +32,9 @@ impl JsImportResolver {
             return Some(module);
         }
         if r.reference_name.contains('.') {
-            return None;
+            let imports =
+                python_imports_in_scope(r, &self.file_imports(ctx, &r.file_path, Language::Python), ctx);
+            return self.resolve_python_module_member(r, &imports, ctx);
         }
         if let Some(submodule) = self.resolve_python_submodule_import(r, ctx) {
             return Some(submodule);

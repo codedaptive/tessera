@@ -3,11 +3,9 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::python::text::{python_blank_string_contents, python_bracket_depth};
 
-use super::{
-    python_blank_string_contents, python_bracket_depth, python_indent, python_line_at, PythonDefStatement,
-    PYTHON_HEADER_END,
-};
+use super::{python_indent, python_line_at, PythonDefStatement, PYTHON_HEADER_END};
 
 /// Fork `^(?:async\s+)?(?:def|class)\s+(\w+)` (name-matcher.ts:28160), `\w` ASCII.
 static NESTED: LazyLock<Option<Regex>> =

@@ -4,12 +4,12 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::module_scope::{
+    python_assignment, python_main_block_lines, python_member_lines, python_statement_starts,
+};
 use ::shared::{is_test_path, Node};
 
-use super::{
-    python_assignment, python_main_block_lines, python_member_lines, python_statement_starts,
-    python_statement_text, ExternalWrites,
-};
+use super::{python_statement_text, ExternalWrites};
 use crate::cached_regex::cached_regex;
 
 /// Fork `(?:^|\/)conftest\.py$` (name-matcher.ts:1255): pytest's `conftest.py`, wherever it sits.
