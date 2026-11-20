@@ -8,7 +8,7 @@ use ::store::NameSubstringOptions;
 use ::store::Store;
 use ::store::StoreBatch;
 
-// slow: thousands of exact full-row SQL comparisons cover every pattern/filter/limit under two native plans.
+// Thousands of exact full-row SQL comparisons cover every pattern/filter/limit under two native plans.
 #[test]
 fn substring_index_matches_full_row_sql_for_each_filter_shape_and_native_plan() {
     let dir = TempDir::new("substring-index-oracle");

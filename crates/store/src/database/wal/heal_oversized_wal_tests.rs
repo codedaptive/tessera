@@ -30,10 +30,10 @@ fn assert_spaced_passes(path: &Path, count: usize) {
     }
 }
 
-// This test uses a child process.
 mod integration {
     use super::*;
 
+    // This test uses a child process.
     #[test]
     fn heals_the_ratchet_killed_sessions_leave() {
         let dir = TestDir::new("heal-ratchet");
@@ -90,7 +90,7 @@ mod integration {
 
     #[test]
     fn zit_a_busy_pass_leaves_the_wal_for_the_next_open() {
-        // slow: the worker's 2 s checkpoint busy timeout, three passes
+        // The worker's 2 s checkpoint busy timeout, three passes
         let dir = TestDir::new("heal-busy");
         let path = dir.join("index.db");
         let _holder = holder(&path, MIB + MIB / 4);

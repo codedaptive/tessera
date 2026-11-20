@@ -113,7 +113,7 @@ mod integration {
         assert_eq!(reader.counts().expect("counts").nodes, 0);
     }
 
-    // slow: waits out the reader's 5 s busy timeout, which is what it pins.
+    // Waits out the reader's 5 s busy timeout, which is what it pins.
     #[test]
     fn zit_contention_past_the_readers_busy_timeout_is_a_retryable_kit_error() {
         use std::time::Duration;

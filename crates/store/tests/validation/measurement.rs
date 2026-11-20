@@ -211,7 +211,7 @@ fn kit(path: &std::path::Path, busy: f64) -> SqliteStorage {
     SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), backend)).expect("kit")
 }
 
-// slow: bulk measurement by design (200,000 nodes, 600,000 edges); ignored, run once on request.
+// Bulk measurement by design (200,000 nodes, 600,000 edges); ignored, run once on request.
 #[test]
 #[ignore]
 fn measure_the_store_at_mootx01_scale() {
@@ -335,21 +335,21 @@ fn measure_opens_during_a_write(path: &std::path::Path, node_id: &str) {
     );
 }
 
-// slow: bulk measurement by design (the full 200,000-node write); ignored, run once on request.
+// Bulk measurement by design (the full 200,000-node write); ignored, run once on request.
 #[test]
 #[ignore]
 fn measure_writes_10_files_per_batch() {
     measure_grouped(10);
 }
 
-// slow: bulk measurement by design (the full 200,000-node write); ignored, run once on request.
+// Bulk measurement by design (the full 200,000-node write); ignored, run once on request.
 #[test]
 #[ignore]
 fn measure_writes_50_files_per_batch() {
     measure_grouped(50);
 }
 
-// slow: bulk measurement by design (the full 200,000-node write); ignored, run once on request.
+// Bulk measurement by design (the full 200,000-node write); ignored, run once on request.
 #[test]
 #[ignore]
 fn measure_writes_200_files_per_batch() {
@@ -417,7 +417,7 @@ fn measure_catalog(path: &std::path::Path, nodes: usize) {
     );
 }
 
-// slow: bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
+// Bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
 #[test]
 #[ignore]
 fn measure_the_revision_bump() {
@@ -459,7 +459,7 @@ fn replace_one_file(store: &Store, seq: &mut Sequence) {
     );
 }
 
-// slow: bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
+// Bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
 #[test]
 #[ignore]
 fn measure_the_one_file_replace() {
