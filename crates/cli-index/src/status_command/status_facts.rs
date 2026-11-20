@@ -3,7 +3,8 @@
 use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use std::path::PathBuf;
 
-/// The facts `status` prints: `run_status` assembles them, and `read_status_facts` fills the graph statistics.
+/// The facts `status` prints: `run_status` assembles them, `read_status_facts` fills the graph statistics and
+/// `with_index_facts` folds in the index's own status facts (build stamps, state, re-index advice, health).
 /// Reading the store's public reads is calling the owner, not copying tool-status, whose facts are MCP-shaped, use the bounded count and have no WAL or threshold.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct StatusFacts {
@@ -38,4 +39,18 @@ pub(crate) struct StatusFacts {
     pub mismatch: Option<WorktreeIndexMismatch>,
     /// The extraction version this build writes.
     pub current_extraction_version: u32,
+    /// The running build's version.
+    pub version: String,
+    /// The version of the build that wrote the index, as stamped.
+    pub built_with_version: Option<String>,
+    /// The extraction version the index was written with, as stamped.
+    pub built_with_extraction_version: Option<i64>,
+    /// Whether a full re-index is advised: the index is stale or its frameworks changed.
+    pub reindex_recommended: bool,
+    /// Frameworks found or lost since the last full index; `None` when none changed.
+    pub frameworks_changed: Option<::index::FrameworkChanges>,
+    /// How the last full index run ended; `None` when no known marker is stored.
+    pub index_state: Option<::index::IndexState>,
+    /// Files stored without their symbols, needing a re-index or carrying a parse error.
+    pub health: ::shared::IndexHealth,
 }
