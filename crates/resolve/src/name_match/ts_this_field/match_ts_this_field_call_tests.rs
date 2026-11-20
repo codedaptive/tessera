@@ -50,9 +50,6 @@ fn answer(ctx: &MemoryContext) -> Option<::resolve_base::types::ResolvedRef> {
     );
 }
 
-mod integration {
-    use super::*;
-
     fn setup(declaration: &str, other_file: &str) -> MemoryContext {
         let mut ctx = MemoryContext::default();
         ctx.add_file(FILE, &format!("class Service {{\n {declaration}\n register() {{\n this.next.register();\n }}\n}}\n"));
@@ -70,26 +67,26 @@ mod integration {
     }
 
     // Fork :30821-30872,30699-30718,31041; probe c2a.
-    #[test] fn zit_typed_self_method() {
+    #[test] fn zut_typed_self_method() {
         let found = answer(&setup("next: Service;", FILE)).unwrap();
         assert_eq!(found.target_node_id, "caller");
         assert_eq!(found.confidence, 0.85);
         assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
     }
     // Fork :30821-30872,30699-30718,31041; probe c2b.
-    #[test] fn zit_typed_other_method() {
+    #[test] fn zut_typed_other_method() {
         let found = answer(&setup("next: Other;", FILE)).unwrap();
         assert_eq!(found.target_node_id, "other-method");
         assert_eq!(found.confidence, 0.85);
         assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
     }
     // Fork :30139,30821-30872; probe c3 constructor assignment.
-    #[test] fn zit_constructed_self_method() {
+    #[test] fn zut_constructed_self_method() {
         let found = answer(&setup("this.next = new Service();", FILE)).unwrap();
         assert_eq!(found.target_node_id, "caller");
     }
     // Fork :31014-31015: a type name not starting with an uppercase letter is not a type target, even one the file declares.
-    #[test] fn zit_lowercase_type_is_declined() {
+    #[test] fn zut_lowercase_type_is_declined() {
         let mut ctx = setup("next: service;", FILE);
         ctx.add_file(FILE, "class Service {\n next: service;\n register() {\n this.next.register();\n }\n}\nclass service {\n register() {}\n}\n");
         let mut cls = node("lowercase", NodeKind::Class, "service", "service", FILE, Language::Typescript, 7);
@@ -100,17 +97,24 @@ mod integration {
         ctx.add_node(method);
         assert!(answer(&ctx).is_none());
     }
-    // Fork :31014 reads `ns.Service` as `Service`; this port declines qualified type names.
-    #[test] fn zit_dotted_type_is_declined() {
-        assert!(answer(&setup("next: ns.Service;", FILE)).is_none());
+    // Fork :31014 and :30699-30718 resolve the last segment in the local file.
+    #[test] fn zut_dotted_type_resolves_local_class() {
+        let mut ctx = setup("next: ns.Service;", FILE);
+        let mut decoy = node("decoy", NodeKind::Method, "register", "Other::register", "src/decoy.ts", Language::Typescript, 2);
+        decoy.end_line = 2;
+        ctx.add_node(decoy);
+        assert_eq!(answer(&ctx).map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("caller".into(), 0.85, ResolvedBy::InstanceMethod)));
     }
-    // Fork :31016-31018: the declaring file names the type by an import or a declaration; :31028-31030 looks from the
-    // field-declaring class's file. This port declines a type declared only in another file.
-    #[test] fn zit_type_only_in_another_file_is_declined() {
-        assert!(answer(&setup("next: Other;", "src/other.ts")).is_none());
+    // Fork :31068 falls through to resolveMethodOnType for the other file.
+    #[test] fn zut_type_only_in_another_file_resolves_method() {
+        let mut ctx = setup("next: Other;", "src/other.ts");
+        let mut decoy = node("decoy", NodeKind::Method, "register", "Unrelated::register", FILE, Language::Typescript, 20);
+        decoy.end_line = 20;
+        ctx.add_node(decoy);
+        assert_eq!(answer(&ctx).map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("other-method".into(), 0.85, ResolvedBy::InstanceMethod)));
     }
     // Fork :30867-30880 namesake lookup is outside this port.
-    #[test] fn zit_owner_only_in_another_file_is_declined() {
+    #[test] fn zut_owner_only_in_another_file_is_declined() {
         let mut ctx = MemoryContext::default();
         ctx.add_file("src/other.ts", "class Service {\n next: Service;\n register() {}\n}\n");
         let mut caller = node("caller", NodeKind::Method, "register", "Service::register", FILE, Language::Typescript, 3);
@@ -124,4 +128,3 @@ mod integration {
         ctx.add_node(method);
         assert!(answer(&ctx).is_none());
     }
-}
