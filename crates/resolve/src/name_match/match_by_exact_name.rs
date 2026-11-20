@@ -2,7 +2,8 @@
 
 use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::dart_scope::dart_rank;
-use super::enclosing_scope::{is_js_super_call_site, match_enclosing_scope_member};
+use super::enclosing_scope::match_enclosing_scope_member;
+use crate::js::is_js_super_call_site;
 use super::exact_name_confidence::exact_name_confidence;
 use super::exact_name_filters::{exact_name_filter, objc_declared_type_pool};
 use super::exact_name_memo::ExactNameMemo;
@@ -47,8 +48,8 @@ fn eligible(n: &Node, r: &UnresolvedRef) -> bool {
 }
 
 /// Picks among several candidates. A member of the caller's own class, or what it inherits or is nested in
-/// (`match_enclosing_scope_member`; not for a TS/JS `super` call, which the fork's `matchJsSuperCall` places and
-/// Tessera does not port yet, fork `:14714-14730`), answers at 0.9, or narrows
+/// (`match_enclosing_scope_member`; not for a TS/JS `super` call, which the driver's `match_js_super_call` answers
+/// first and which reaches here only when that step cannot place it, fork `:14714-14730`), answers at 0.9, or narrows
 /// the pool to its overloads; then the ceiling and `find_best_match` on the pool, weighed over all `candidates`.
 fn pick_among(r: &UnresolvedRef, candidates: &[&Node], ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
     let member = (!is_js_super_call_site(r, ctx)).then(|| match_enclosing_scope_member(r, candidates, ctx));

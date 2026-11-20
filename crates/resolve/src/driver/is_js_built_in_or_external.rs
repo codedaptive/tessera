@@ -4,7 +4,7 @@ use crate::js::builtins::is_js_built_in_dropped_call;
 use crate::js::builtins::is_react_hook;
 use crate::js::builtins::JS_BUILT_INS;
 use crate::js::is_import_binding;
-use crate::name_match::is_js_family;
+use crate::js::is_js_family;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::UnresolvedRef;

@@ -1,6 +1,6 @@
 //! `is_dart_type_ref`: does a Dart reference name a type by a plain name?
 
-use crate::name_match::is_plain_identifier;
+use crate::is_plain_identifier::is_plain_identifier;
 use ::resolve_base::types::is_inheritance_ref;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;

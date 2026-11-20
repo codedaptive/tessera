@@ -4,6 +4,7 @@ use super::{
     detect_vapor::detect_vapor, extract_vapor::extract_vapor, resolve_vapor::resolve_vapor,
 };
 use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::FrameworkExtractionResult;
 use crate::frameworks::FrameworkResolver;
 use crate::rust::RustMemo;
@@ -46,6 +47,6 @@ impl FrameworkResolver for VaporFramework {
         resolve_vapor(r, ctx)
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        extract_vapor(file, content)
+        extract_vapor(file, content, now_millis())
     }
 }

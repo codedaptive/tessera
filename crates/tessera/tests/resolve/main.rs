@@ -168,6 +168,7 @@ mod synthesis_store_entry;
 mod synthesize_callback_edges;
 mod synthesize_store;
 mod type_receiver_kinds_fo5a;
+mod ts_this_field_bases_rits;
 mod vbnet_read_through;
 mod vue_router_rits;
 mod workspace_entries;

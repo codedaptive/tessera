@@ -1,7 +1,7 @@
 //! `match_reference`: resolve one reference by name.
 
 use super::bare_call_receiver::bare_call_receiver;
-use super::exact_name_filters::is_js_family;
+use crate::js::is_js_family;
 use super::is_collapsed_self_recursion::is_collapsed_self_recursion;
 use super::match_arkui_attribute::match_arkui_attribute;
 use super::exact_name_memo::ExactNameMemo;

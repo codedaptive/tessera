@@ -4,8 +4,8 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::is_js_global_self::is_js_global_self;
-use super::is_js_word_char;
-use super::is_plain_identifier;
+use crate::js::is_js_word_char;
+use crate::is_plain_identifier::is_plain_identifier;
 use super::written_receiver::WrittenReceiver;
 use crate::cached_regex::cached_regex;
 use crate::rust::rust_byte_column;
