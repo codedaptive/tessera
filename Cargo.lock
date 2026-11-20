@@ -346,6 +346,7 @@ dependencies = [
  "tool-nav",
  "tool-node",
  "tool-support",
+ "vcs",
 ]
 
 [[package]]
