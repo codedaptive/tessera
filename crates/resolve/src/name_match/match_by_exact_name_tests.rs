@@ -139,6 +139,24 @@ fn zut_cpp_ranking_objc_reference_resolves_c_typedef_before_struct() {
 }
 
 #[test]
+fn zut_exact_name_family_objc_reference_to_c_header_declaration_gets_point_nine() {
+    let r = uref(
+        "struct:Holder", "tokenizer", EdgeKind::References.into(), "src/Holder.m", Language::Objc, 28,
+    );
+    let declaration = node(
+        "c-type", NodeKind::TypeAlias, "tokenizer", "tokenizer", "include/tokenizer.h", Language::C, 48,
+    );
+    assert_eq!(target(&r, vec![declaration]), Some(("c-type".into(), 0.9)));
+}
+
+#[test]
+fn zut_exact_name_family_objc_call_to_python_candidate_gets_half() {
+    let r = call("process", "src/Holder.m", Language::Objc);
+    let declaration = func("python-function", "process", "src/process.py", Language::Python, 1);
+    assert_eq!(target(&r, vec![declaration]), Some(("python-function".into(), 0.5)));
+}
+
+#[test]
 fn a_lone_candidate_resolves_at_point_nine() {
     let got = target(
         &call("myFunction", "main.ts", Language::Typescript),
@@ -237,7 +255,7 @@ fn an_imports_reference_never_targets_a_member() {
 }
 
 #[test]
-fn a_value_reference_stays_in_its_language_family() {
+fn zut_exact_name_family_a_value_reference_stays_in_its_language_family() {
     let r = uref(
         "c",
         "go",
@@ -250,10 +268,10 @@ fn a_value_reference_stays_in_its_language_family() {
         target(&r, vec![func("py", "go", "x.py", Language::Python, 1)]),
         None
     );
-    // the same family is eligible, but a lone candidate in another language still scores 0.5
+    // TypeScript and JavaScript share a family, so a lone JavaScript candidate scores 0.9.
     assert_eq!(
         target(&r, vec![func("js", "go", "x.js", Language::Javascript, 1)]),
-        Some(("js".into(), 0.5))
+        Some(("js".into(), 0.9))
     );
 }
 

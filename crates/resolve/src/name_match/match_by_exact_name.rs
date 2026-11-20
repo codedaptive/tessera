@@ -76,7 +76,7 @@ fn pick_among(r: &UnresolvedRef, candidates: &[&Node], ctx: &dyn ResolutionConte
 
 /// Resolves by exact name (fork `matchByExactName`: the language-neutral part, Objective-C's site filters, `ObjcSite`,
 /// and Swift's, `SwiftCallSite`, which also keeps a bare call's nearest members): one candidate gets 0.9 (0.5 from
-/// another language); among several, the caller's own class member, inherited or enclosing one wins at 0.9, or keeps only
+/// another language family, `same_language_family`); among several, the caller's own class member, inherited or enclosing one wins at 0.9, or keeps only
 /// its overloads (`pick_among`, fork `:14700-14745`); the rest are ranked by `find_best_match` (C, C++ and Objective-C
 /// count as one language, `same_ranking_language`; a candidate in another language is skipped only when one ranks with
 /// the reference's own language), with 0.9 for a decisive
@@ -127,7 +127,8 @@ pub fn match_by_exact_name(
     match candidates.as_slice() {
         [] => None,
         [only] => {
-            let by_language = if only.language != r.language {
+            // Fork `name-matcher.ts:14702-14710`: half confidence only across language families (`sameLanguageFamily`).
+            let by_language = if !same_language_family(only.language, r.language) {
                 0.5
             } else {
                 0.9
