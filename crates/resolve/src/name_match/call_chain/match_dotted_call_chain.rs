@@ -11,7 +11,7 @@ use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
-/// The confidence of a method resolved on an Objective-C class-message factory's receiver class: the type is inferred
+/// The confidence of a method resolved on an Objective-C class-message factory's receiver class: the type is a guess
 /// from the `instancetype` convention, not declared, so it sits below the 0.85 of a declared return type (the fork's
 /// value).
 const OBJC_FACTORY_RECEIVER_CONFIDENCE: f64 = 0.8;
@@ -19,13 +19,14 @@ const OBJC_FACTORY_RECEIVER_CONFIDENCE: f64 = 0.8;
 /// A dotted chained call, `inner().method` (fork `matchDottedCallChain`, #645/#608): the receiver's type is the
 /// class a bare capitalized `Foo()` constructs (where `constructs_via_bare_call`), or the return type
 /// `Receiver.factory` declares (`lookup_callee_return_type`); the method is then looked up on that type
-/// (`resolve_method_on_type`, 0.85, instance-method), so a wrong type gives no edge, never a namesake's. A declared
-/// return type that lacks the method gives nothing, with no fallback. A lowercase bare inner (`factory().m`) has no
-/// type to read: nothing.
+/// (`resolve_method_on_type`, 0.85, instance-method), so on these paths a wrong type gives no edge, never a
+/// namesake's. A declared return type that lacks the method gives nothing, with no fallback. A lowercase bare inner
+/// (`factory().m`) has no type to read: nothing.
 ///
 /// An Objective-C class-message factory (`[[X alloc] init]`, encoded `X.alloc().init`; also `[X new]`,
-/// `[X sharedFoo]`) returns an instance of its receiver class by the `instancetype` convention: when the factory has
-/// no declared return type and `X` is capitalized, the method is looked up on `X` and its supertypes at 0.8.
+/// `[X sharedFoo]`) with no recorded return type (`instancetype`, `id`, or a type not captured) is guessed to return
+/// its receiver class `X`: when `X` is capitalized, the method is looked up on `X` and its supertypes at 0.8. The
+/// method must exist there, but it can bind where the factory really returns another type (`+ (id<Foo>)makeFoo`).
 ///
 /// The fork's Go (bare package factory), Dart (generic factory) and Pascal (constructor without a return type)
 /// branches come with those languages. The caller (`match_chain`) asks this for Swift only until the Objective-C
