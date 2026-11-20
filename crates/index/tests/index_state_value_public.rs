@@ -1,5 +1,5 @@
 // Pure: it calls only `index::index_state_value`, so it is a unit test. It sits in `tests/` because only an
-// outside crate can prove the function is reachable at the crate root; `mod unit` puts it in the unit group.
+// outside crate can prove the function is public at the crate root; `mod unit` puts it in the unit group.
 mod unit {
     #[test]
     fn index_state_value_is_reachable_from_the_crate_root() {
