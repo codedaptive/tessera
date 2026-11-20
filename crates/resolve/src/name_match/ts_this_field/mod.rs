@@ -6,8 +6,9 @@
 //! extends (`ts_field_line_through_bases`, `ts_field_through_bases`, `TsFieldRead`, `ts_named_class`), and the
 //! method looked up from the declaring class's file (`ts_field_call`): on the type that file imports, declares or
 //! names (`ts_known_type_call`, `ts_type_declared_in`, `ts_named_type`, `TsNamed`) or up its supertypes
-//! (`ts_own_method`, `ts_method_up_chain`, `ts_head_supertypes`), both walks at most `TS_BASE_WALK_DEPTH` classes up,
-//! else among the method's declarations on same-named types (`ts_declared_method`) (`match_ts_this_field_call`).
+//! (`ts_own_method`, `ts_method_up_chain`, `ts_head_supertypes`), each walk at most `TS_BASE_WALK_DEPTH` classes up,
+//! else among the method's declarations on same-named types (`ts_declared_method`), else
+//! `resolve_method_on_pinned_type` (`match_ts_this_field_call`).
 
 mod is_ts_class_member;
 mod match_ts_this_field_call;

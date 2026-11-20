@@ -39,7 +39,8 @@ pub(crate) fn resolve_method_on_type(
     on_type(type_name, method_name, r, ctx, swift, confidence, by, 0)
 }
 
-/// The methods of the family whose qualified name ends at `type_name::method_name`.
+/// The methods named `method_name` of `r`'s language family whose qualified name is `type_name::method_name` or ends
+/// `::type_name::method_name`.
 pub(crate) fn methods_of(
     type_name: &str,
     method_name: &str,

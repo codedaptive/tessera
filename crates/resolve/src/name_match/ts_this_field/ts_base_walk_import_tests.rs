@@ -122,14 +122,14 @@ fn outside_supertype(ambient: bool) -> MemoryContext {
     ctx
 }
 
-// Fork :30563-30566 and :30610-30626 skip an outside supertype without making the chain incomplete.
+// Fork :30570-30572 and :30616 skip an outside supertype without making the chain incomplete.
 #[test] fn zut_base_walk_outside_supertype_is_complete() {
     let ctx = outside_supertype(false);
     let r = uref("Owner::run", "this.service.go", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 6);
     assert!(match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new()).is_none());
 }
 
-// Fork :30563-30566, :30965-30974 use the ambient declaration for the supertype.
+// Fork :30570-30572, :30965-30974 use the ambient declaration for the supertype.
 #[test] fn zut_base_walk_outside_supertype_uses_ambient_interface() {
     let ctx = outside_supertype(true);
     let r = uref("Owner::run", "this.service.go", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 6);
@@ -137,7 +137,7 @@ fn outside_supertype(ambient: bool) -> MemoryContext {
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("ambient-go".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
-// Fork :31048-31065 chooses the nearest declared method when neither type is local.
+// Fork :31054-31066 chooses the nearest declared method when neither type is local.
 #[test] fn zut_base_walk_multiple_declared_methods_choose_nearest() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/app/use.ts", "class Owner {\n service: Service;\n run() { this.service.go(); }\n}\n");
@@ -153,7 +153,7 @@ fn outside_supertype(ambient: bool) -> MemoryContext {
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("near".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
-// Fork :31048-31058 prefers the imported file even when another candidate is nearer.
+// Fork :31052-31053 prefers the imported file even when another candidate is nearer.
 #[test] fn zut_base_walk_multiple_declared_methods_choose_imported() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/app/use.ts", "import { Service } from '../remote/service';\nclass Owner {\n service: Service;\n run() { this.service.go(); }\n}\n");

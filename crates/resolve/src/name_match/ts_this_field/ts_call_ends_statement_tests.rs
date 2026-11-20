@@ -13,7 +13,7 @@ fn zut_semicolon_or_line_end_ends() {
     assert!(ends("x = wrap(new A())"));
     assert!(ends("x = wrap(new A())\r"));
 }
-// Fork :30436: a member of what the call returns.
+// Fork :30438: a member of what the call returns.
 #[test]
 fn zut_member_after_call_does_not_end() {
     assert!(!ends("x = wrap(new A()).event;"));

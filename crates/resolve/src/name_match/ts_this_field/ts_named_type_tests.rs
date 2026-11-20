@@ -34,7 +34,7 @@ fn runners() -> MemoryContext {
 fn zut_unimported_name_skips_from_and_takes_an_interface() {
     assert_eq!(named(&runners(), "Runner").as_deref(), Some("iface"));
 }
-// Fork :30556,30710: with no id to skip (`tsKnownTypeCall`'s `id: ''`), `from` itself is a candidate.
+// Fork :30585,30710: with no id to skip (`tsKnownTypeCall`'s `id: ''`), `from` itself is a candidate.
 #[test]
 fn zut_no_skip_id_takes_from_itself() {
     assert_eq!(answer(&runners(), "Runner", None).as_deref(), Some("from"));
@@ -61,13 +61,13 @@ fn outside(ambient: bool) -> MemoryContext {
     ctx
 }
 
-// Fork :30563-30566: a head imported from a package outside the project, whose module no project file declares, is
+// Fork :30570-30572: a head imported from a package outside the project, whose module no project file declares, is
 // outside, not the file's own class of the last segment's name.
 #[test]
 fn zut_package_import_without_declaration_is_outside() {
     assert_eq!(named(&outside(false), "lsp.Emitter").as_deref(), Some("outside"));
 }
-// Fork :30565 with tsTypeDeclaredIn :30513: the class or interface named by the last segment in the file declaring
+// Fork :30572 with tsTypeDeclaredIn :30512-30515: the class or interface named by the last segment in the file declaring
 // the package's module, past a constant of that name.
 #[test]
 fn zut_package_import_takes_the_ambient_declaration() {

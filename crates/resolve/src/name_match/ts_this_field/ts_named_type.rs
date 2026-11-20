@@ -12,13 +12,13 @@ use ::shared::{Node, NodeKind};
 /// What `written` (`Disposable`, `lsp.Emitter`) names in `from`'s file, read in `from`'s language (fork
 /// `tsNamedType`, `name-matcher.ts:30551-30589`, its `at` moved to that file and language), in three branches:
 /// - the file imports `written`'s first segment from a package outside the project (`ts_outside_type_declaration`,
-///   :30563-30566): `Outside` when no project file declares that package's module, else the class or interface named
+///   :30570-30572): `Outside` when no project file declares that package's module, else the class or interface named
 ///   by `written`'s last segment in the file that does (`ts_type_declared_in`), else `Missing`;
-/// - the file imports it otherwise (`ts_imported_node`, :30567-30580): the node the import resolves to if it is a
+/// - the file imports it otherwise (`ts_imported_node`, :30573-30583): the node the import resolves to if it is a
 ///   class or interface, else the first class or interface its file declares under the node's name (a constant of
 ///   the same name, as vscode's `ILogService` decorator, stands beside the interface); `Missing` when the import
 ///   resolves to nothing;
-/// - no import (:30581-30582): a plain name is the first class or interface of that name in `from`'s file other than
+/// - no import (:30584-30585): a plain name is the first class or interface of that name in `from`'s file other than
 ///   the node whose id is `skip` (the fork's `from.id`; `ts_known_type_call` passes none, as the fork's `id: ''`); a
 ///   dotted name is `Missing`.
 ///

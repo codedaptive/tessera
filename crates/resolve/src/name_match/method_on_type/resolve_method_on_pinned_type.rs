@@ -14,8 +14,8 @@ use ::shared::ReferenceKind;
 /// language family), those in the `pinned` file answer first; a function value needs exactly one of them. With no
 /// pin, or none of those methods in the pinned file, the answer is `resolve_method_on_type`'s. The fork's
 /// `tsKnownTypeCall` (:30699-30718) also walks the pinned class's supertypes (`tsMethodUpChain`) and gives no edge
-/// when the whole chain is known and lacks the method; neither is ported, so an inherited method takes
-/// `resolve_method_on_type`'s order.
+/// when the whole chain is known and lacks the method; neither is ported here (the this-field path does both first,
+/// `ts_known_type_call`), so an inherited method takes `resolve_method_on_type`'s order.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn resolve_method_on_pinned_type(
     type_name: &str,

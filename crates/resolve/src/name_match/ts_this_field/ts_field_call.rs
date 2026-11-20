@@ -15,7 +15,7 @@ const CONFIDENCE: f64 = 0.85;
 
 /// The method `method` on a field whose declaration in `declaring` names the type `written` (`Service`,
 /// `ns.Service`), at 0.85 as an instance method (fork `tsFieldCall`'s path for a named type,
-/// `name-matcher.ts:31012-31068`; the fork's value-type path :30999-31011 is not reached, as `TsFieldRead` says).
+/// `name-matcher.ts:31012-31068`; the fork's value-type path :31000-31011 is not reached, as `TsFieldRead` says).
 /// The type is `written`'s last `.` segment and must start with an ASCII uppercase letter (:31013-31015). It is read
 /// from `declaring`'s file and language when that is not `r`'s file (:31028-31030). The file that names it is the one
 /// that file imports it from (`ts_imported_type_file`), else, for a package import, the project file declaring the
@@ -25,8 +25,8 @@ const CONFIDENCE: f64 = 0.85;
 ///   whole supertype chain is known and lacks one (:31041-31042);
 /// - among several same-named types' declarations of the method, the imported file's or the nearest
 ///   (`ts_declared_method`, :31043-31066);
-/// - `resolve_method_on_pinned_type` with that file pinned (:31068). The off-limits caller passes no `SwiftMemo`, so
-///   a fresh one is made: this call's supertype lookups are not shared with the rest of the run.
+/// - `resolve_method_on_pinned_type` with that file pinned (:31068). `match_ts_this_field_call`'s caller passes no
+///   `SwiftMemo`, so a fresh one is made: this call's supertype lookups are not shared with the rest of the run.
 pub(super) fn ts_field_call(
     written: &str,
     declaring: &Node,
