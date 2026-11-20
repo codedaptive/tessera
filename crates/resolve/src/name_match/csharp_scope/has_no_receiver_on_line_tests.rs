@@ -49,6 +49,24 @@ fn csharp_cut_inside_a_surrogate_pair_keeps_the_high_surrogate() {
 }
 
 #[test]
+fn csharp_call_search_start_is_a_utf16_index() {
+    // The call starts at UTF-16 index 2, not byte index 3, leaving `é.` before it.
+    assert!(!no_receiver("é.Helper();", "Helper", 0));
+}
+
+#[test]
+fn csharp_column_after_a_non_ascii_name_steps_back_utf16_units() {
+    // Subtracting five UTF-16 units finds the dotted name, not the earlier bare call.
+    assert!(!no_receiver("Ärger(); x.Ärger()", "Ärger", 16));
+}
+
+#[test]
+fn csharp_column_inside_a_surrogate_pair_does_not_match() {
+    // Column 3 splits the pair, so searching finds the name after `x.` instead.
+    assert!(!no_receiver("x.\u{10400}()", "\u{10400}", 3));
+}
+
+#[test]
 fn csharp_dot_followed_by_bom_has_a_receiver() {
     assert!(!no_receiver("x.\u{FEFF}Helper();", "Helper", 3));
 }
