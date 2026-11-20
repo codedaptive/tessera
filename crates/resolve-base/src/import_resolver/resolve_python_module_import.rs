@@ -19,9 +19,9 @@ const CONFIDENCE: f64 = 0.9;
 impl JsImportResolver {
     /// Links a Python `imports` reference that carries a full module path to the `file` node of that module: a dotted
     /// name (`import a.b.c`, `from .a import x`), or the module of a `from X import`, dotted or not. A bare `import x`
-    /// is left alone: the fork leaves it to other paths. `None` when the module is not in the index, is the
-    /// reference's own file, or has no file node. The module index is built on first use and kept for this resolver's
-    /// run.
+    /// is left to `resolve_python_submodule_import` (fork `resolveModuleImportToFile`). `None` when the module is not
+    /// in the index, is the reference's own file, or has no file node. The module index is built on first use and kept
+    /// for this resolver's run.
     pub fn resolve_python_module_import(
         &self,
         r: &UnresolvedRef,

@@ -61,7 +61,7 @@ fn include_flags(args: &[Value]) -> Option<Vec<&str>> {
 /// is read from the root. A directory outside the root, a system one (`/usr/include`) or the root itself is left out.
 /// `None` wherever the fork's read throws and answers null: content that is not a JSON array, a `null` entry, a word
 /// that is not a string, or a truthy `directory` or flag directory that is not a string where it is read.
-pub(super) fn read_compile_db_include_dirs(content: &str, project_root: &Path) -> Option<Vec<String>> {
+pub(crate) fn read_compile_db_include_dirs(content: &str, project_root: &Path) -> Option<Vec<String>> {
     let parsed: Value = serde_json::from_str(content).ok()?;
     let mut dirs: Vec<String> = Vec::new();
     for entry in parsed.as_array()? {

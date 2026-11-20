@@ -163,7 +163,18 @@ fn rit_cold_index_stamps_both_extended_configs_and_an_absent_jsconfig() {
     let entries = snapshot(&index);
     assert_eq!(
         entries.keys().map(String::as_str).collect::<Vec<_>>(),
-        ["jsconfig.json", "tsconfig.base.json", "tsconfig.json"]
+        [
+            "Cargo.toml",
+            "build/compile_commands.json",
+            "cmake-build-debug/compile_commands.json",
+            "cmake-build-release/compile_commands.json",
+            "compile_commands.json",
+            "go.mod",
+            "jsconfig.json",
+            "out/compile_commands.json",
+            "tsconfig.base.json",
+            "tsconfig.json",
+        ]
     );
     assert_eq!(entries["jsconfig.json"], "absent");
     assert_digest(&entries["tsconfig.json"]);

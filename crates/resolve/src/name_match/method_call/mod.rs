@@ -49,6 +49,7 @@ mod split_method_ref;
 mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
+pub(crate) use declared_supertypes::declared_supertypes;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;

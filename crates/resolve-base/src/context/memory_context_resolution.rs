@@ -1,6 +1,7 @@
 //! `ResolutionContext` for `MemoryContext`.
 
 use std::collections::BTreeSet;
+use std::sync::atomic::Ordering;
 
 use super::{MemoryContext, ResolutionContext};
 use ::shared::Node;
@@ -90,5 +91,11 @@ impl ResolutionContext for MemoryContext {
         let mut names = names.unwrap_or_default();
         names.sort();
         names
+    }
+
+    /// This context's own count: 0 when built, one more after each `record_supertype` or
+    /// `record_unresolved_supertype`.
+    fn supertype_generation(&self) -> u64 {
+        self.supertype_generation.load(Ordering::Relaxed)
     }
 }

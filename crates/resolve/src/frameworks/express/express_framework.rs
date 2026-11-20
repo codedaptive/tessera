@@ -4,6 +4,7 @@
 //! (`postExtract`, express.ts:292-361), so route names keep the path written in their own file.
 
 use super::express_routes::express_routes;
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::package_deps::depends_on;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use crate::rust::RustMemo;
@@ -43,6 +44,6 @@ impl FrameworkResolver for ExpressFramework {
         None
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        express_routes(file, content)
+        express_routes(file, content, now_millis())
     }
 }

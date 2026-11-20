@@ -1,4 +1,5 @@
 use super::ts_field_declaration::ts_field_declaration;
+use super::ts_field_read::TsFieldRead;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
@@ -11,7 +12,10 @@ mod integration {
         ctx.add_file("a.ts", source);
         let mut cls = node("a", NodeKind::Class, "Service", "Service", "a.ts", Language::Typescript, 1);
         cls.end_line = 8;
-        ts_field_declaration(&cls, field, &ctx)
+        match ts_field_declaration(&cls, field, &ctx)? {
+            TsFieldRead::Type(type_name) => Some(type_name),
+            TsFieldRead::Unhandled => None,
+        }
     }
 
     // Fork name-matcher.ts:30312-30357,30371-30383; probe c2a.

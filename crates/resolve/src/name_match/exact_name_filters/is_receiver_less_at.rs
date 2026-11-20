@@ -1,8 +1,7 @@
 //! `is_receiver_less_at`: whether a call written at a place on its line has no receiver.
 
-use super::is_js_family::is_js_family;
 use super::opens_call::opens_call;
-use crate::name_match::is_js_word_char;
+use crate::js::{is_js_family, is_js_word_char};
 use ::shared::Language;
 
 /// Keywords after which a name starts an expression, so a call there has no receiver (fork `BARE_CALL_KEYWORDS`,

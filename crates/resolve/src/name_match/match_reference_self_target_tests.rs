@@ -216,3 +216,17 @@ mod integration {
         assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
     }
 }
+
+// Fork name-matcher.ts:4325-4326, :4423-4427, :32270-32275 keeps this self-target.
+#[test]
+fn zut_arkts_attribute_self_call_through_receiver_keeps_its_caller() {
+    let file = "entry/src/main/ets/pages/Index.ets";
+    let source = "@Extend(Text)\nfunction x() {\n  Text().x()\n}\n";
+    let mut caller = node("x", NodeKind::Function, "x", "x", file, Language::Arkts, 2);
+    caller.decorators = Some(vec!["Extend".into()]);
+    let mut ctx = context_of(vec![caller]);
+    ctx.add_file(file, source);
+    let mut r = uref("x", ".x", EdgeKind::Calls.into(), file, Language::Arkts, 3);
+    r.column = 8;
+    assert_eq!(target(&ctx, &r).as_deref(), Some("x"));
+}

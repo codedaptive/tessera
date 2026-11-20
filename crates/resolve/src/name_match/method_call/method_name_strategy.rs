@@ -8,7 +8,7 @@ use super::method_name_candidates::method_name_candidates;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
-use crate::name_match::exact_name_filters::is_js_family;
+use crate::js::is_js_family;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;

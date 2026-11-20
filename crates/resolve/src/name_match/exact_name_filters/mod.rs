@@ -6,7 +6,6 @@ mod is_bare_php_call;
 mod is_bare_python_call;
 mod is_bare_r_call;
 mod is_define_constant;
-mod is_js_family;
 mod is_objc_declared_type_ref;
 mod is_python_locally_bound;
 mod is_python_name_imported_from_outside;
@@ -28,7 +27,6 @@ pub(crate) use exact_name_filter::exact_name_filter;
 pub(crate) use fits_bare_python_call::fits_bare_python_call;
 pub(crate) use is_bare_python_call::is_bare_python_call;
 pub(crate) use is_define_constant::is_define_constant;
-pub(crate) use is_js_family::is_js_family;
 pub(crate) use is_objc_declared_type_ref::is_objc_declared_type_ref;
 pub(crate) use is_python_locally_bound::is_python_locally_bound;
 pub(crate) use is_python_name_imported_from_outside::is_python_name_imported_from_outside;
@@ -56,8 +54,6 @@ mod is_bare_php_call_tests;
 mod is_bare_r_call_tests;
 #[cfg(test)]
 mod is_define_constant_tests;
-#[cfg(test)]
-mod is_js_family_tests;
 #[cfg(test)]
 mod is_receiver_less_at_tests;
 #[cfg(test)]

@@ -32,7 +32,12 @@ fn matching_paren(text: &str, open: usize) -> Option<usize> {
     None
 }
 
-pub(super) fn rust_axum_routes(file: &str, original: &str, safe: &str) -> FrameworkExtractionResult {
+pub(super) fn rust_axum_routes(
+    file: &str,
+    original: &str,
+    safe: &str,
+    updated_at: i64,
+) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Ok(routes) = ROUTES.as_ref() else { return result; };
     let Ok(paths) = PATHS.as_ref() else { return result; };
@@ -55,7 +60,7 @@ pub(super) fn rust_axum_routes(file: &str, original: &str, safe: &str) -> Framew
             scanned = matched.start();
             if depth > 0 { continue; }
             push_rust_route(&mut result, file, original, route.start(), &method[1], &path[1],
-                body_at + handler.start()..body_at + handler.end());
+                body_at + handler.start()..body_at + handler.end(), updated_at);
         }
     }
     result

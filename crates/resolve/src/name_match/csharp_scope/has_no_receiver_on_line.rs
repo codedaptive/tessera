@@ -1,7 +1,7 @@
 //! `has_no_receiver_on_line`: whether a bare reference has no receiver where it is written.
 
 use super::remember::remember;
-use crate::name_match::is_js_word_char;
+use crate::js::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;

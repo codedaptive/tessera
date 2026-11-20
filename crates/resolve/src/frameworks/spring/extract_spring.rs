@@ -19,9 +19,10 @@ static STRING_CONSTANT: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// A Spring config file's leaf keys; for a `.java` or `.kt` file, its routes with their handler references and then
 /// its `@Value` / `@ConfigurationProperties` bindings, all read with comments blanked; nothing for any other file.
 /// The file's `static final String` constants (the last of a name wins) stand in for mapping paths that name them.
-pub(super) fn extract_spring(file: &str, content: &str) -> FrameworkExtractionResult {
+/// Every node is stamped with `updated_at`.
+pub(super) fn extract_spring(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     if is_spring_config_file(file) {
-        return spring_config_nodes(file, content);
+        return spring_config_nodes(file, content, updated_at);
     }
     let lang = if file.ends_with(".kt") {
         Language::Kotlin
@@ -36,7 +37,7 @@ pub(super) fn extract_spring(file: &str, content: &str) -> FrameworkExtractionRe
             .filter_map(|caps| Some((caps.get(1)?.as_str().to_string(), caps.get(2)?.as_str().to_string())))
             .collect()
     });
-    let mut result = spring_route_nodes(file, content, &safe, lang, &consts);
-    spring_value_bindings(file, content, &safe, lang, &mut result.nodes, &mut result.references);
+    let mut result = spring_route_nodes(file, content, &safe, lang, &consts, updated_at);
+    spring_value_bindings(file, content, &safe, lang, &mut result.nodes, &mut result.references, updated_at);
     result
 }

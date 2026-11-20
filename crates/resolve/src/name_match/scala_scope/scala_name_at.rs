@@ -1,6 +1,6 @@
 //! `scala_name_at`: where a Scala site's line writes the referenced name.
 
-use crate::name_match::is_js_word_char;
+use crate::js::is_js_word_char;
 
 /// JavaScript's `\w`: ASCII letters, digits and `_`.
 fn is_word(c: char) -> bool {

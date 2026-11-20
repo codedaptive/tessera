@@ -2,20 +2,20 @@
 //! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
 //! chains, default exports (ES and CommonJS) and namespace members. A C or C++ `#include` links to the file it
 //! includes, and a Python module import (`import a.b`, `from .a import x`, `from pkg import x`) to the module's file.
-//! A Python name a from-import binds links to the submodule it names, or follows the imports through `.py` barrels
-//! (`from .impl import foo`, `from .more import *` within `__all__`) to its definition.
+//! A Python name a bare `import X` or a from-import binds links to the module file it names, or follows the imports
+//! through `.py` barrels (`from .impl import foo`, `from .more import *` within `__all__`) to its definition.
 //! `JsImportResolver` implements the driver's `ImportStrategy`, which answers a Java or Kotlin import first, by its
 //! qualified name (`jvm`).
 //!
 //! Left to later features: ambient module declarations, object-literal members, imported instance members, Python
-//! module members (a dotted name), a bare Python `import X` of a project package, and the imports of every other
-//! language but Java, Kotlin, C, C++ and Python.
+//! module members (a dotted name), and the imports of every other language but Java, Kotlin, C, C++ and Python.
 
 mod binding_kinds;
 mod blank_js_comments;
 mod cache_key;
 mod common_js_default;
 mod common_js_default_export;
+mod common_js_export;
 mod default_export_binding;
 mod default_value;
 mod esm_default_export;
@@ -41,6 +41,7 @@ mod js_import_resolver_new;
 mod js_module_file;
 mod jvm;
 mod local_export_aliases;
+mod module_bindings_first;
 mod nodes_in_file_named;
 mod python_package_binds;
 mod python_star_allows;
@@ -97,6 +98,8 @@ mod is_python_from_import_module_tests;
 mod js_import_resolver_config_tests;
 #[cfg(test)]
 mod local_export_aliases_tests;
+#[cfg(test)]
+mod module_bindings_first_tests;
 #[cfg(test)]
 mod module_refs_tests;
 #[cfg(test)]

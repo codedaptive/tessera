@@ -1,8 +1,8 @@
 //! `uses_name_only_as_receiver`: whether a JS/TS file writes a name only as a receiver (fork
 //! `name-matcher.ts:4387-4406`).
 
-use super::is_js_word_char;
 use crate::frameworks::object_literal::is_js_space;
+use crate::js::is_js_word_char;
 use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
