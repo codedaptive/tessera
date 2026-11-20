@@ -27,7 +27,8 @@ use serde_json::{Map, Value};
 /// Callers show call sites then partition by focus; callees show declarations and ignore focus. Both mark
 /// recursion. Lookup and traversal failures are reported on this call. A callers answer that prints no callers for
 /// a definition (the single "No callers found" or a section's `- (no callers)`) ends with the unlinked-callers note
-/// when failed references carry the definitions' name; callees never read them.
+/// when failed references carry the definitions' name; the note follows the length cap, so a truncated answer keeps
+/// it. Callees never read them.
 pub fn neighbour_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -132,7 +133,7 @@ pub fn neighbour_answer(
             }
         }
         let tail = unlinked_suffix(project, side, bare, &matches.nodes);
-        truncate_output(&format!("{}{filter_note}{tail}", lines.join("\n")))
+        format!("{}{tail}", truncate_output(&format!("{}{filter_note}", lines.join("\n"))))
     };
     if let Some(err) = project.graph().take_error() {
         return tool_failure(&err.to_string());
