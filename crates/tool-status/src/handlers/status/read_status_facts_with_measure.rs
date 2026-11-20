@@ -43,8 +43,8 @@ pub(super) fn read_status_facts_with_measure(
         files_by_language.sort();
         // Project only the latest timestamp: status must not scan or decode whole file records for this value.
         let last_indexed_ms = store.last_indexed_at()?;
-        // The light read: metadata stamps only, as the fork's MCP status reads `getIndexBuildInfo` and
-        // `isIndexStale` (`4fdda779`, `src/mcp/tools.ts`:9532-9533).
+        // The light read: the index's metadata stamps and its last-indexed time, no file records, as the fork's MCP
+        // status reads `getIndexBuildInfo` and `isIndexStale` (`4fdda779`, `src/mcp/tools.ts`:9532-9533).
         let build = ::index::read_index_build_facts(store)?;
         Ok(StatusFacts {
             files: counts.files,

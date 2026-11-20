@@ -164,6 +164,8 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     assert_eq!(lines[languages + 1..], ["- python: 1", "- rust: 3"]);
 }
 
+/// No golden holds a stale index; the two lines are the fork's MCP `handleStatus` text (`4fdda779`,
+/// `src/mcp/tools.ts`:9577-9579) for an index built with extraction 27.
 #[test]
 fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
     let repo = indexed("stale-status");
