@@ -1,4 +1,4 @@
-//! `c_macro_header_renames`: the fork's header pass (c-macro-renames.ts:58-74) reads headers only.
+//! `c_macro_header_renames`: the fork's header pass (c-macro-renames.ts:58-73) reads headers only.
 
 use std::collections::BTreeSet;
 

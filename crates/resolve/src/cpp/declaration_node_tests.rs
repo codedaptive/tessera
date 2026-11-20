@@ -1,4 +1,4 @@
-//! `declaration_node`: which of one qualified name's declarations code at a line means, or undecided (fork
+//! `declaration_node`: which of one qualified name's declarations code at a line means, or None when only an includer could tell (fork
 //! `declarationNode`, cpp-supertypes.ts:398-415, without its includer step).
 
 use super::declaration_node::declaration_node;

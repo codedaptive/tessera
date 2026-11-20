@@ -12,7 +12,7 @@ use ::resolve_base::context::ResolutionContext;
 const HEADER_SCAN_BUDGET: usize = 16_000_000;
 
 /// The macro names the indexed headers rename, read in the context's file order until the budget is spent (the fork's
-/// header pass in `memoFor`, c-macro-renames.ts:58-74). A header that cannot be read costs nothing.
+/// header pass in `memoFor`, c-macro-renames.ts:58-73). A header that cannot be read costs nothing.
 pub(super) fn c_macro_header_renames(ctx: &dyn ResolutionContext) -> HashSet<String> {
     let mut names = HashSet::new();
     let mut budget = HEADER_SCAN_BUDGET;

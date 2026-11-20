@@ -8,7 +8,7 @@ use super::strip_cpp_template_arguments::strip_cpp_template_arguments;
 use regex::Regex;
 
 /// A `template <…>` header running to the end of the text, with what may come between it and the declaration:
-/// attributes, specifiers and macros (`PROTOBUF_NDEBUG_INLINE static`), the fork's pattern (cpp-type-aliases.ts:413).
+/// attributes, specifiers and macros (`PROTOBUF_NDEBUG_INLINE static`), the fork's pattern (cpp-type-aliases.ts:411).
 static HEADER: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(
         r"^template\s*<([\s\S]*)>(?:\s*(?:\[\[[^\]]*\]\]|(?:static|inline|constexpr|consteval|virtual|explicit|friend|extern)\b|[A-Z][A-Z0-9]*_[A-Z0-9_]*\b(?:\s*\([^()]*\))?))*\s*$",
@@ -16,13 +16,13 @@ static HEADER: LazyLock<Option<Regex>> = LazyLock::new(|| {
     .ok()
 });
 
-/// The last identifier of a parameter's declaration (fork `/([A-Za-z_]\w*)\s*$/`, cpp-type-aliases.ts:422, `\w`
+/// The last identifier of a parameter's declaration (fork `/([A-Za-z_]\w*)\s*$/`, cpp-type-aliases.ts:420, `\w`
 /// spelled ASCII as JavaScript's is).
 static LAST_NAME: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"([A-Za-z_][A-Za-z0-9_]*)\s*$").ok());
 
 /// Adds the name one header parameter declares: `T` of `typename T = int`, `Policy` of `template <typename> class
-/// Policy`, `Ts` of `typename... Ts`, `N` of `int N` (fork `addTemplateParameter`, cpp-type-aliases.ts:417-424). An
+/// Policy`, `Ts` of `typename... Ts`, `N` of `int N` (fork `addTemplateParameter`, cpp-type-aliases.ts:417-422). An
 /// unnamed `typename` or `class` declares none.
 fn add_template_parameter(item: &str, names: &mut HashSet<String>) {
     let stripped = strip_cpp_template_arguments(item);
@@ -34,7 +34,7 @@ fn add_template_parameter(item: &str, names: &mut HashSet<String>) {
 }
 
 /// Adds to `names` the parameters of the `template <…>` header that ends where a declaration starts, at 1-based
-/// `start_line` and `start_column` of `lines` (fork `collectTemplateHeader`, cpp-type-aliases.ts:404-415). The header
+/// `start_line` and 0-based `start_column` of `lines` (fork `collectTemplateHeader`, cpp-type-aliases.ts:404-414). The header
 /// is looked for in the eight lines above and the start line up to the column: a header can take several lines (fmt's
 /// `join` spends four on its parameters' defaults).
 pub(super) fn collect_template_header(

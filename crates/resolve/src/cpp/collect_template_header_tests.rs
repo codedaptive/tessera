@@ -1,5 +1,5 @@
 //! `collect_template_header`: the fork's `collectTemplateHeader` and `addTemplateParameter`
-//! (cpp-type-aliases.ts:404-424) on headers written out by hand.
+//! (cpp-type-aliases.ts:404-422) on headers written out by hand.
 
 use std::collections::{BTreeSet, HashSet};
 

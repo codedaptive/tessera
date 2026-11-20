@@ -139,7 +139,7 @@ fn c_member_type(resolver: &ReferenceResolver<'_>, name: &str, line: u32) -> Opt
 }
 
 // Fork cpp-supertypes.ts:466-473 (`USINGS`), cpp-type-aliases.ts:393-401 (`TEMPLATE_PARAMETERS`) and
-// c-macro-renames.ts:31-35, :58-74 (the header pass): each is read once per context until its clear. Two member types
+// c-macro-renames.ts:31-35, :58-73 (the header pass): each is read once per context until its clear. Two member types
 // of one struct read `a.h` three times, once for each memo (its `using` lines, the holder's template parameters, the
 // header pass for macro renames); `clear_caches` forgets all three, so one more member type reads it three times again.
 #[test]

@@ -32,7 +32,7 @@ impl ReferenceResolver<'_> {
     /// looks up an ArkTS attribute without its leading dot, a C/C++ global-scope name without its leading `::` and an
     /// Erlang reference without its call-site arity (`existence_name`).
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        // Fork src/resolution/index.ts:1694-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
+        // Fork src/resolution/index.ts:1693-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
         // finds from the holder, or nothing; it never reaches ordinary routing. Ported: unqualified names through the
         // holder's scopes, the global scope and C's sole visible type, with template parameters naming no type. The
         // fork steps not ported (qualified lookup, the rename-first lookup through macro renames, the includer step,

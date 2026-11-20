@@ -11,7 +11,7 @@ use ::shared::{Node, NodeKind};
 /// one, the innermost first (the lexical step of the fork's `lookUpCppClass`, cpp-supertypes.ts:274-278), for code at
 /// `line` that `visible` admits. None: no such scope declares it, and lookup goes on. `Some(None)`: no edge, either
 /// because the scope that declares it cannot tell which declaration is meant (`cpp_declared_named`), or because a
-/// scope missed is a class with bases, whose members the fork looks in next (`memberOf`, cpp-type-aliases.ts:578-614)
+/// scope missed is a class with bases, whose members the fork looks in next (`memberOf`, cpp-type-aliases.ts:577-597)
 /// and this port does not. Else `Some(Some(node))`, the type found.
 pub(super) fn cpp_enclosing_lookup(
     name: &str,

@@ -76,8 +76,8 @@ fn pick_among(r: &UnresolvedRef, candidates: &[&Node], ctx: &dyn ResolutionConte
 
 /// Resolves by exact name (fork `matchByExactName`: the language-neutral part, Objective-C's site filters, `ObjcSite`,
 /// and Swift's, `SwiftCallSite`, which also keeps a bare call's nearest members): one candidate gets 0.9 (0.5 from
-/// another language family, `same_language_family`); among several, the caller's own class member, inherited or enclosing one wins at 0.9, or keeps only
-/// its overloads (`pick_among`, fork `:14700-14745`); the rest are ranked by `find_best_match` (C, C++ and Objective-C
+/// another language family, `same_language_family`); among several, the caller's own class member, inherited or
+/// enclosing one wins at 0.9, or keeps only its overloads (`pick_among`, fork `:14700-14745`); the rest are ranked by `find_best_match` (C, C++ and Objective-C
 /// count as one language, `same_ranking_language`; a candidate in another language is skipped only when one ranks with
 /// the reference's own language), with 0.9 for a decisive
 /// same-file match, 0.8 for the uniquely closest copy, 0.7 for a near directory and 0.4 otherwise (`exact_name_confidence`).
