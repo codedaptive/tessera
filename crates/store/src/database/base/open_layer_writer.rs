@@ -12,7 +12,7 @@ use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::database::search_counts::search_counts_pending_key::SEARCH_COUNTS_PENDING_KEY;
+use crate::database::search_counts::mark_search_counts_pending::mark_search_counts_pending;
 use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 use crate::database::wal::WAL_HEAL_THRESHOLD_BYTES;
@@ -26,8 +26,10 @@ impl Store {
     /// refuses anything that is not one. The check runs after the too-new version check and before the Kit's
     /// `open`, so a refused file is never written: no table, migration or version is recorded in it. A file with no
     /// store version recorded has no kind yet. Without `overlay`, such a file is a new index: after the version
-    /// checks its BM25 counts are flagged pending (`SEARCH_COUNTS_PENDING_KEY`) with a direct metadata write, which
-    /// moves no revision; an existing file's flag is left as it is.
+    /// checks its BM25 counts are flagged pending (`mark_search_counts_pending`) with a direct metadata write, which
+    /// moves no revision; an existing file's flag is left as it is. No `Store` is returned until that write succeeds,
+    /// so an open that stops before it leaves a version, no flag, no nodes and no count rows: a correct built index,
+    /// whose later batches write their nodes' counts.
     pub(in crate::database) fn open_layer_writer(
         path: &Path,
         busy_timeout: Duration,
@@ -71,7 +73,7 @@ impl Store {
             wal_heal: WalHealThread::idle(),
         };
         if !overlay && recorded == 0 {
-            store.set_metadata(SEARCH_COUNTS_PENDING_KEY, "1", 0)?;
+            mark_search_counts_pending(store.rows().as_ref())?;
         }
         let wal_bytes = storage_wal_bytes(&store.lock_connection().storage);
         store.wal_heal = WalHealThread::start(path, *WAL_HEAL_THRESHOLD_BYTES, wal_bytes);

@@ -1,15 +1,16 @@
 //! The BM25 counts the store keeps beside the nodes (S-90, D4): each node's search tokens (`node_search_tokens`),
 //! its length in `search_lengths` and its distinct terms in `search_terms`, written and deleted with the node once
 //! the counts are built; the pending flag a new index starts with, under which a batch writes no counts
-//! (`search_counts_pending`, `clear_search_counts_pending`); the one build that fills them and clears
-//! it (`Store::fill_search_counts`); and the reads `StatsReads` answers through (`Store::search_totals`,
-//! `Store::term_document_counts`, `Store::prefix_document_counts`), each net of the files a layer above shadows and
-//! refused while the flag is set.
+//! (`search_counts_pending`, `mark_search_counts_pending`, `clear_search_counts_pending`); the one build that fills
+//! them and clears it (`Store::fill_search_counts`); and the reads `StatsReads` answers through
+//! (`Store::search_totals`, `Store::term_document_counts`, `Store::prefix_document_counts`), each net of the files a
+//! layer above shadows and refused while the flag is set.
 
 pub(super) mod clear_search_counts_pending;
 pub(super) mod count_net_of_shadowed;
 pub(super) mod delete_node_search_counts;
 pub(super) mod fill_search_counts;
+pub(super) mod mark_search_counts_pending;
 pub(super) mod node_search_tokens;
 pub(super) mod prefix_upper_bound;
 pub(super) mod require_search_counts;
@@ -30,6 +31,8 @@ mod count_net_of_shadowed_tests;
 mod delete_node_search_counts_tests;
 #[cfg(test)]
 mod fill_search_counts_tests;
+#[cfg(test)]
+mod mark_search_counts_pending_tests;
 #[cfg(test)]
 mod node_search_tokens_tests;
 #[cfg(test)]
