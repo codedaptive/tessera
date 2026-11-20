@@ -181,10 +181,10 @@ fn rit_js_super_call_step_persists_fork_targets_and_declines_implements_only_met
     ] {
         assert_eq!(symbol(&index, file, decoy).kind, NodeKind::Method);
     }
-    for (file, caller, name) in [
-        ("src/shapes.js", "B::n", "missing"),
-        ("src/typed.ts", "Child::extra", "extra"),
-        ("src/alias.ts", "Kid::extra", "extra"),
+    for (file, caller, name, line) in [
+        ("src/shapes.js", "B::n", "missing", 8),
+        ("src/typed.ts", "Child::extra", "extra", 12),
+        ("src/alias.ts", "Kid::extra", "extra", 12),
     ] {
         let source = symbol(&index, file, caller);
         let failed = index
@@ -198,6 +198,7 @@ fn rit_js_super_call_step_persists_fork_targets_and_declines_implements_only_met
             "real extracted {caller} call was parked: {failed:?}"
         );
         assert_eq!(matching[0].file_path.as_deref(), Some(file));
+        assert_eq!(matching[0].line, line, "fork-pinned decline site for {caller}");
         assert!(
             index
                 .store
