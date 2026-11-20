@@ -7,7 +7,7 @@ use ::shared::test_repo::TempDir;
 use std::time::Duration;
 
 // A server is never stopped here: the only servers this process can run are in this process. Stopping a real
-// one is tests/cli's `daemon_command` test.
+// one is `validation_daemon_shows_the_server_and_stop_ends_it` in tests/validation/server/server_process.rs.
 
 const GRACE: Duration = Duration::from_millis(200);
 
