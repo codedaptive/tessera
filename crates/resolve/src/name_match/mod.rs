@@ -68,6 +68,7 @@ pub(crate) use dart_scope::match_dart_chain_link;
 pub use exact_name_memo::ExactNameMemo;
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;
+pub(crate) use match_by_file_path::match_by_file_path;
 pub use match_by_qualified_name::match_by_qualified_name;
 pub use match_class_method::match_class_method;
 pub use match_reference::match_reference;
