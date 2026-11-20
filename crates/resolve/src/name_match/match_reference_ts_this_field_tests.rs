@@ -121,22 +121,26 @@ mod integration {
         match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new())
     }
 
-    // Fork :30382 records array but :30993-31069 ignores it for an ordinary field call.
+    // Parity pin, the fork's answer now: fork :30382 records array but :30993-31069 ignores it for an ordinary field
+    // call. Its twin `zit_array_field_call_is_not_an_element_method` (ignored) holds the correct answer, the fix
+    // after parity.
     #[test] fn zit_array_field_call_follows_fork_element_type() {
         let found = array_field_answer().unwrap();
         assert_eq!(found.target_node_id, "item-register");
         assert_eq!(found.confidence, 0.85);
         assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
     }
-    // Fork :30382,30993-31069: the array, not its element, receives this call.
+    // The fix after parity: the array, not its element, receives this call (fork :30382,30993-31069). Its twin
+    // `zit_array_field_call_follows_fork_element_type` pins the fork's answer until then.
     #[test]
     #[ignore = "fork bug, fix after parity: an array field's call is the array's, not its element type's (name-matcher.ts:30993-31069 ignores array, :30382)"]
     fn zit_array_field_call_is_not_an_element_method() {
         assert!(array_field_answer().is_none());
     }
 
-    // Fork :24974,30513 and :30821-30872: a type missing from the caller file has no fallback.
-    #[test] fn zit_missing_type_does_not_fall_through_to_namesake() {
+    // Fork :24974, :30821-30872 and :31031-31068: a type neither declared nor imported by the declaring file leaves
+    // tsKnownTypeCall undefined, and resolveMethodOnType (:31068) answers the one `Missing::register`.
+    #[test] fn zit_missing_type_falls_back_to_method_on_type() {
         let mut ctx = MemoryContext::default();
         ctx.add_file(FILE, "class Service {\n next: Missing;\n register() { this.next.register(); }\n}\n");
         let mut cls = node("service", NodeKind::Class, "Service", "Service", FILE, Language::Typescript, 1);
@@ -150,6 +154,7 @@ mod integration {
         method.end_line = 2;
         ctx.add_node(method);
         let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 3);
-        assert!(match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new()).is_none());
+        let found = match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new());
+        assert_eq!(found.map(|f| (f.target_node_id, f.confidence, f.resolved_by)), Some(("method".to_string(), 0.85, ResolvedBy::InstanceMethod)));
     }
 }

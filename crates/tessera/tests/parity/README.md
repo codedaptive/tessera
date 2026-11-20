@@ -141,7 +141,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 
 - Fork: `FORK_SOURCE` at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
 - Corpus: `codedaptive/mootx01-ce` at `4e076e80da2779acfb84086b17f6173b0df5568e` (2,852 indexed files, Swift and
-  Rust), cloned from `CORPUS_SOURCE` (a local clone) or `CORPUS_URL`.
+  Rust), cloned from `CORPUS_SOURCE` (a local clone; by default an earlier fork run's corpus cache) or `CORPUS_URL`.
 
 ## Layout
 
@@ -284,21 +284,23 @@ The two fresh runs used for this set had empty diffs against each other and the 
 `known-differences.tsv` is Orc-Tessera's table of differences caused only by the kernel or by a ruling
 (docs/RULINGS.md R-1), as data. Each row is handled one of two ways (`known_difference.rs`):
 
-- `normalise:<from>=><to>`: the normaliser maps Tessera's spelling to the fork's in Tessera's answers only
+- `normalise:<from>=><to>`: the normaliser maps Tessera's spelling or count to the fork's in Tessera's answers only
   (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (two lines, `tessera ` and
   `\<ts `, both to `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
   `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31; two
   more rows with id 10 map the CLI `status` text line `Backend:   PersistenceKit (SQLite) — full WAL + search sidecar`
   to `Backend:   node:sqlite — built-in (full WAL)` and the `status -j` value
-  `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`, S-134), and
+  `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`, S-134),
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
   `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line, with the workspace version,
-  and does not print the `Index built with` line, which the row applies to once it is printed). An answer that
-  differs only there compares equal. Row 1 maps only `tessera` followed by a space, anywhere in the answer, or `ts`
-  followed by a space at a word start (every command hint's form); other spellings stay differences until
-  Tessera's real output shows what the row must cover.
+  and does not print the `Index built with` line, which the row applies to once it is printed), and row 21, the
+  Rust sample's status edge total (`**Total edges:** 952` to `**Total edges:** 951`, Tessera better under
+  docs/RULINGS.md R-5: it resolves `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork
+  declines; parity-d3-edge-diff R1). An answer that differs only there compares equal. Row 1 maps only `tessera`
+  followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command hint's
+  form); other spellings stay differences until Tessera's real output shows what the row must cover.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
   or `(`. The `\<` itself is not part of the text matched. Row 1's `\<ts ` therefore maps `ts ` in a command hint and
   never touches a `.ts` file name or a word ending in `ts`.
