@@ -62,6 +62,16 @@ impl Drop for Repo {
     }
 }
 
+#[cfg(unix)]
+struct Link(PathBuf);
+
+#[cfg(unix)]
+impl Drop for Link {
+    fn drop(&mut self) {
+        std::fs::remove_file(&self.0).unwrap();
+    }
+}
+
 fn footer(root: &Path) -> String {
     let vcs = GitVcs {
         policy: GitEnvPolicy::Lifecycle,
@@ -93,4 +103,31 @@ fn zit_subproject_hashes_only_top_relative_paths() {
     repo.write("outside.txt", "world\n");
     // Input: sub/tracked.txt\0ce013625030ba8dba906f756967f9e9ca394464a\n
     assert_eq!(footer(&repo.0.join("sub")), format!("Checkpoint: head={head} dirty=f95537113720031806b419746f77b7d99c167f7244a404dcbe1da2706f0e855b pending=0 fresh=yes"));
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_a_root_reached_through_an_in_repo_symlink_hashes_the_real_paths() {
+    let repo = Repo::new();
+    std::fs::create_dir(repo.0.join("sub")).unwrap();
+    repo.write("sub/x.rs", "old\n");
+    std::os::unix::fs::symlink("sub", repo.0.join("alias")).unwrap();
+    let head = repo.commit();
+    repo.write("sub/x.rs", "hello\n");
+    // Input: sub/x.rs\0ce013625030ba8dba906f756967f9e9ca394464a\n
+    assert_eq!(footer(&repo.0.join("alias")), format!("Checkpoint: head={head} dirty=3417e47ac4a6c270347d5541dc71de3c8b7eb42a1c9a9377de95b814f63bae0d pending=0 fresh=yes"));
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_a_root_spelled_through_a_link_to_the_top_hashes_as_the_top() {
+    let repo = Repo::new();
+    repo.write("top.txt", "old\n");
+    let head = repo.commit();
+    repo.write("top.txt", "world\n");
+    let link_path = repo.0.with_extension("link");
+    std::os::unix::fs::symlink(&repo.0, &link_path).unwrap();
+    let link = Link(link_path);
+    // Input: top.txt\0cc628ccd10742baea8241c5924df992b5c019f71\n
+    assert_eq!(footer(&link.0), format!("Checkpoint: head={head} dirty=d6b6605db922c150772293f6b3e83952126cc3ae74bfbda3f052590f030faafa pending=0 fresh=yes"));
 }
