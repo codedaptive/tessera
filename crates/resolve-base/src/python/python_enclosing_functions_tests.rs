@@ -14,7 +14,7 @@ fn ids_at(ctx: &MemoryContext, file: &str, line: u32) -> Vec<String> {
     python_enclosing_functions(&r, ctx).into_iter().map(|n| n.id).collect()
 }
 
-// Fork name-matcher.ts:699-701, 726-728: functions and methods holding the line, latest start first.
+// Fork name-matcher.ts:699-701, 727-729: functions and methods holding the line, latest start first.
 #[test]
 fn zut_nested_functions_come_innermost_first() {
     let mut ctx = MemoryContext::default();

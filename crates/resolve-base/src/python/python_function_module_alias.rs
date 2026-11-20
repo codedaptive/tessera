@@ -20,7 +20,7 @@ use crate::python::{is_python_word_char, python_enclosing_functions};
 /// way, to several modules, or to an undotted module (an optional dependency's name can match any project file's
 /// basename). A parameter or other non-import binding of `name` in that function or any function enclosing it also
 /// gives `None` (`python_binds_locally`, imports not counting, walks every enclosing function as the fork's
-/// `pythonBindsLocally` does, :695-711).
+/// `pythonBindsLocally` does, :695-712).
 pub fn python_function_module_alias(
     name: &str,
     r: &UnresolvedRef,
