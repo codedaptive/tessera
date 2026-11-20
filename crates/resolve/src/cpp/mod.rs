@@ -45,6 +45,8 @@ pub(crate) use match_cpp_declared_type::match_cpp_declared_type;
 #[cfg(test)]
 mod c_macro_header_renames_tests;
 #[cfg(test)]
+mod c_macro_rename_memo_tests;
+#[cfg(test)]
 mod c_macro_rename_memo_clear_tests;
 #[cfg(test)]
 mod c_macro_rename_memo_may_rename_tests;
@@ -61,9 +63,13 @@ mod cpp_parent_scope_tests;
 #[cfg(test)]
 mod cpp_scopes_within_tests;
 #[cfg(test)]
+mod cpp_template_memo_tests;
+#[cfg(test)]
 mod cpp_template_memo_clear_tests;
 #[cfg(test)]
 mod cpp_template_memo_parameters_tests;
+#[cfg(test)]
+mod cpp_using_memo_tests;
 #[cfg(test)]
 mod cpp_using_memo_clear_tests;
 #[cfg(test)]

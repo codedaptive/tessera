@@ -1,6 +1,8 @@
 //! `match_cpp_declared_type`: C++ name lookup from a C or C++ holder and its no-edge cases.
-//! Expected answers follow the fork's `matchCppDeclaredType`/`lookUpCppClass` (cpp-supertypes.ts:168-206, :263-334)
-//! and `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614).
+//! Where this port ports a step, the expected answers follow the fork's `matchCppDeclaredType`/`lookUpCppClass`
+//! (cpp-supertypes.ts:168-206, :263-334) and `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614). The
+//! no-edge cases for the steps not ported (macro renames, base members, includers, qualified and `using` lookups;
+//! `match_cpp_declared_type.rs`) assert this port's answer, where the fork may link.
 
 use super::c_macro_rename_memo::CMacroRenameMemo;
 use super::cpp_template_memo::CppTemplateMemo;
