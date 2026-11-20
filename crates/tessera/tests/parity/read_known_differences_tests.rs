@@ -1,8 +1,13 @@
 //! The checked-in R-1 list carrying Orc-Tessera's rows.
+use crate::answer_key::AnswerKey;
+use crate::answer_set::AnswerSet;
+use crate::compare_answer_sets::compare_answer_sets;
+use crate::normalise_text::normalise_text;
 use crate::read_known_differences::read_known_differences;
+use crate::side_substitutions::side_substitutions;
 
 #[test]
-fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
+fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_and_21_normalised() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -12,7 +17,8 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised(
     assert_eq!(
         ids,
         [
-            "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19", "20"
+            "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19", "20",
+            "21"
         ]
     );
     assert_eq!(
@@ -67,10 +73,46 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised(
         Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
     );
     assert!(rows[13].answers.is_empty());
+    assert_eq!(
+        rows[16].normalise,
+        Some(("**Total edges:** 952".into(), "**Total edges:** 951".into()))
+    );
+    assert!(rows[16].answers.is_empty());
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));
+}
+
+#[test]
+fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
+    let tessera_subs = side_substitutions("", "tessera").unwrap();
+    let fork_subs = side_substitutions("", "fork").unwrap();
+    assert_eq!(
+        normalise_text("**Total edges:** 953\n", &tessera_subs),
+        "**Total edges:** 953\n"
+    );
+    assert_eq!(
+        normalise_text("**Total edges:** 952\n", &fork_subs),
+        "**Total edges:** 952\n"
+    );
+    let tessera = normalise_text(
+        "**Total nodes:** 278\n**Total edges:** 952\n",
+        &tessera_subs,
+    );
+    assert_eq!(tessera, "**Total nodes:** 278\n**Total edges:** 951\n");
+    let set = |text: &str| -> AnswerSet {
+        [(AnswerKey::new("status", "text"), text.to_string())]
+            .into_iter()
+            .collect()
+    };
+    assert_eq!(
+        compare_answer_sets(
+            &set("**Total nodes:** 278\n**Total edges:** 951\n"),
+            &set(&tessera),
+        ),
+        vec![]
+    );
 }
 
 #[test]
