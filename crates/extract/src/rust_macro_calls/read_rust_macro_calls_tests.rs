@@ -182,7 +182,7 @@ fn ignores_definition_names_but_reads_bodies() {
 }
 
 #[test]
-fn ignores_patterns_but_reads_expression_constructors_and_inner_groups() {
+fn ignores_patterns_but_reads_expression_constructors() {
     for source in [
         "m!(if let Some(c) = o {})",
         "m!(let Foo(a) = b;)",
@@ -193,7 +193,7 @@ fn ignores_patterns_but_reads_expression_constructors_and_inner_groups() {
     }
     assert_names("m!(Some(1) == other())", &["Some", "other"]);
     assert_names("m!(Some(1) || other())", &["Some", "other"]);
-    assert_names("m!(let Foo(inner()) = value;)", &["inner"]);
+    assert_names("m!(let Foo(inner()) = value;)", &[]);
 }
 
 #[test]
@@ -206,8 +206,11 @@ fn ignores_matches_patterns_but_reads_scrutinee_and_guard() {
 }
 
 #[test]
-fn ignores_fn_trait_sugar() {
-    assert_names("m!(Fn(u8); FnMut(u8); FnOnce(u8));", &[]);
+fn reads_fn_names_in_statement_position() {
+    assert_names(
+        "m!(Fn(u8); FnMut(u8); FnOnce(u8));",
+        &["Fn", "FnMut", "FnOnce"],
+    );
 }
 
 #[test]
@@ -221,6 +224,125 @@ fn ignores_routes_and_catchers_with_or_without_path_prefix() {
     ] {
         assert_names(source, &[]);
     }
+}
+
+#[test]
+fn skips_qualified_match_arm_pattern() {
+    assert_names("m!(match v { Self::V(x) => f(x), _ => g() })", &["f", "g"]);
+}
+
+#[test]
+fn reads_match_arm_guard() {
+    assert_names(
+        "m!(match o { Some(x) if c(x) => h(), None => i() })",
+        &["c", "h", "i"],
+    );
+}
+
+#[test]
+fn skips_nested_tuple_match_arm_pattern() {
+    assert_names(
+        "m!(match p { (Some(a), _) => j(a), _ => k() })",
+        &["j", "k"],
+    );
+}
+
+#[test]
+fn skips_alternative_match_arm_patterns() {
+    assert_names("m!(match v { A(x) | B(x) => f(x), _ => {} })", &["f"]);
+}
+
+#[test]
+fn skips_qualified_if_let_pattern() {
+    assert_names("m!(if let Self::V(x) = e() { l(x) })", &["e", "l"]);
+}
+
+#[test]
+fn skips_qualified_let_pattern() {
+    assert_names("m!(let Foo::Bar(a) = b();)", &["b"]);
+}
+
+#[test]
+fn reads_call_before_standalone_pipe() {
+    assert_names("m!(a(x) | b)", &["a"]);
+}
+
+#[test]
+fn reads_call_before_equality_comparison() {
+    assert_names("m!(Foo::new(1) == x)", &["Foo::new"]);
+}
+
+#[test]
+fn reads_constructor_in_expression_position() {
+    assert_names("m!(Some(1))", &["Some"]);
+}
+
+#[test]
+fn reads_calls_before_assignment_and_pipe() {
+    assert_names("m!(Some(g()) = o)", &["Some", "g"]);
+    assert_names("m!(A(g()) | B)", &["A", "g"]);
+}
+
+#[test]
+fn reads_comma_separated_arguments_without_match_arm() {
+    assert_names("m!(f(a), g(b))", &["f", "g"]);
+}
+
+#[test]
+fn skips_enum_variant_fields_but_reads_function_body() {
+    assert_names(
+        "macro_rules! m { () => { enum E { A(u8), B(String) } fn f() { g() } }; }",
+        &["g"],
+    );
+}
+
+#[test]
+fn reads_all_arguments_of_locally_defined_matches_macro() {
+    assert_names(
+        "macro_rules! matches { () => {} } fn f() { matches!(name, pat(), Options::default()); }",
+        &["pat", "Options::default"],
+    );
+}
+
+#[test]
+fn std_matches_reads_generic_argument_before_top_level_comma() {
+    assert_names("matches!(f::<A, B>(), Some(_))", &["f"]);
+}
+
+#[test]
+fn matches_definition_in_comment_does_not_shadow_std_macro() {
+    assert_names(
+        "// macro_rules! matches {}\nmatches!(f(), Some(g()))",
+        &["f"],
+    );
+}
+
+#[test]
+fn matches_definition_in_string_does_not_shadow_std_macro() {
+    assert_names(
+        "m!(\"macro_rules! matches {}\"); matches!(f(), Some(g()))",
+        &["f"],
+    );
+}
+
+#[test]
+fn reads_const_block_inside_turbofish() {
+    assert_names("m!(f::<{ g() }>())", &["f", "g"]);
+}
+
+#[test]
+fn reads_qualified_fn_call() {
+    assert_names("m!(custom::Fn())", &["custom::Fn"]);
+}
+
+#[test]
+fn skips_fn_trait_in_dyn_generic_type() {
+    assert_names("m!(Box::new(x) as Box<dyn Fn(u8)>)", &["Box::new"]);
+}
+
+#[test]
+fn skips_fnmut_trait_in_dyn_reference_type() {
+    assert_names("m!(where_(f) as &dyn FnMut(u8))", &["where_"]);
 }
 
 #[test]

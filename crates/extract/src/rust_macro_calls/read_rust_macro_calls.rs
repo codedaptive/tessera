@@ -3,8 +3,8 @@
 use ::kernel::textutil::{col16, line_starts};
 
 use super::{
-    bracket_depth, find_macro_bodies, group_rust_tokens, lex_rust_tokens, read_macro_calls,
-    MacroCall,
+    bracket_depth, find_macro_bodies, group_rust_tokens, lex_rust_tokens, mark_shadowed_matches,
+    read_macro_calls, MacroCall,
 };
 
 /// Real code nests brackets a few dozen levels deep. The readers recurse once per level and the grouped tree is
@@ -18,10 +18,11 @@ const MAX_BRACKET_DEPTH: usize = 256;
 /// brackets nest deeper than `MAX_BRACKET_DEPTH` gives none. Not read, besides what the contract excludes: a
 /// parenthesized callee `(f)(x)`, which the kernel names `f`.
 pub(crate) fn read_rust_macro_calls(source: &str) -> Vec<MacroCall> {
-    let tokens = lex_rust_tokens(source);
+    let mut tokens = lex_rust_tokens(source);
     if bracket_depth(&tokens) > MAX_BRACKET_DEPTH {
         return Vec::new();
     }
+    mark_shadowed_matches(source, &mut tokens);
     let tree = group_rust_tokens(tokens);
     let mut bodies = Vec::new();
     find_macro_bodies(source, &tree, &mut bodies);

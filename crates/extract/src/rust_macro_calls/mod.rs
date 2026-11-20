@@ -7,14 +7,18 @@ mod extend_receiver;
 mod find_macro_bodies;
 mod group_rust_tokens;
 mod is_attribute_at;
+mod is_fn_trait_type;
 mod lex_rust_tokens;
 mod macro_call;
 mod macro_call_name;
 mod macro_invocation_at;
+mod mark_shadowed_matches;
 mod path_keywords;
+mod pattern_regions;
 mod quoted_literal_end;
 mod read_call_chain;
 mod read_chain_root;
+mod read_enum;
 mod read_macro_calls;
 mod read_rust_macro_calls;
 mod rust_token;
@@ -28,14 +32,18 @@ use extend_receiver::extend_receiver;
 use find_macro_bodies::find_macro_bodies;
 use group_rust_tokens::group_rust_tokens;
 use is_attribute_at::is_attribute_at;
+use is_fn_trait_type::is_fn_trait_type;
 use lex_rust_tokens::lex_rust_tokens;
 pub(crate) use macro_call::MacroCall;
 use macro_call_name::macro_call_name;
 use macro_invocation_at::macro_invocation_at;
+use mark_shadowed_matches::mark_shadowed_matches;
 use path_keywords::PATH_KEYWORDS;
+use pattern_regions::pattern_regions;
 use quoted_literal_end::quoted_literal_end;
 use read_call_chain::read_call_chain;
 use read_chain_root::read_chain_root;
+use read_enum::read_enum;
 use read_macro_calls::read_macro_calls;
 pub(crate) use read_rust_macro_calls::read_rust_macro_calls;
 use rust_token::RustToken;
@@ -55,17 +63,25 @@ mod group_rust_tokens_tests;
 #[cfg(test)]
 mod is_attribute_at_tests;
 #[cfg(test)]
+mod is_fn_trait_type_tests;
+#[cfg(test)]
 mod lex_rust_tokens_tests;
 #[cfg(test)]
 mod macro_call_name_tests;
 #[cfg(test)]
 mod macro_invocation_at_tests;
 #[cfg(test)]
+mod mark_shadowed_matches_tests;
+#[cfg(test)]
+mod pattern_regions_tests;
+#[cfg(test)]
 mod quoted_literal_end_tests;
 #[cfg(test)]
 mod read_call_chain_tests;
 #[cfg(test)]
 mod read_chain_root_tests;
+#[cfg(test)]
+mod read_enum_tests;
 #[cfg(test)]
 mod read_macro_calls_tests;
 #[cfg(test)]

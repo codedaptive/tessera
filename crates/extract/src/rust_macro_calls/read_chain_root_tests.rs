@@ -75,16 +75,12 @@ fn literals_groups_macros_and_metavariables() {
 }
 
 #[test]
-fn patterns_and_fn_trait_sugar_name_no_call_but_read_their_groups() {
-    for source in ["Some(g()) = o", "Ok(g()) => 1", "A(g()) | B"] {
-        assert_eq!(
-            root(source).2,
-            vec![call(source.find('g').unwrap_or(0), "g")],
-            "source: {source}"
-        );
-    }
+fn root_calls_are_named_even_before_pattern_like_punctuation() {
+    assert_eq!(root("Some(g()) = o").2, vec![call(0, "Some"), call(5, "g")]);
+    assert_eq!(root("Ok(g()) => 1").2, vec![call(0, "Ok"), call(3, "g")]);
+    assert_eq!(root("A(g()) | B").2, vec![call(0, "A"), call(2, "g")]);
     assert_eq!(root("Some(1) == x").2, vec![call(0, "Some")]);
     assert_eq!(root("Some(1) || x").2, vec![call(0, "Some")]);
-    assert_eq!(root("FnMut(u8)").2, Vec::<(usize, String)>::new());
-    assert_eq!(root("std::ops::Fn(u8)").2, Vec::<(usize, String)>::new());
+    assert_eq!(root("FnMut(u8)").2, vec![call(0, "FnMut")]);
+    assert_eq!(root("std::ops::Fn(u8)").2, vec![call(0, "std::ops::Fn")]);
 }

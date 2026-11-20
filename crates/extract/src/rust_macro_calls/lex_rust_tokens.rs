@@ -36,7 +36,10 @@ pub(crate) fn lex_rust_tokens(source: &str) -> Vec<RustToken> {
             at = block_comment_end(source, at);
             continue;
         }
-        let (kind, end) = token_at(source, at);
+        let after_dot = tokens
+            .last()
+            .is_some_and(|token: &RustToken| &source[token.start..token.end] == ".");
+        let (kind, end) = token_at(source, at, after_dot);
         tokens.push(RustToken {
             kind,
             start: at,
@@ -70,7 +73,8 @@ fn block_comment_end(source: &str, at: usize) -> usize {
     source.len()
 }
 
-fn token_at(source: &str, at: usize) -> (TokenKind, usize) {
+/// The token starting at `at`; `after_dot` when the token before it is a `.`, where digits are a tuple index.
+fn token_at(source: &str, at: usize, after_dot: bool) -> (TokenKind, usize) {
     if let Some(end) = quoted_literal_end(source, at) {
         return (TokenKind::Literal, end);
     }
@@ -88,7 +92,7 @@ fn token_at(source: &str, at: usize) -> (TokenKind, usize) {
         );
     }
     if first.is_ascii_digit() {
-        return (TokenKind::Literal, number_end(bytes, at));
+        return (TokenKind::Literal, number_end(bytes, at, after_dot));
     }
     if first == b'$' {
         let end = name_end(bytes, at + 1);
@@ -136,12 +140,14 @@ fn name_end(bytes: &[u8], from: usize) -> usize {
 }
 
 /// Digits, suffixes and hex letters (`0xFFu8`), and a decimal point only when a digit follows it, so `42.len()`
-/// and `0..2` keep their dots.
-fn number_end(bytes: &[u8], at: usize) -> usize {
+/// and `0..2` keep their dots. Right after a `.` (`tuple_index`) the digits are a tuple index and take no decimal
+/// point, so `x.0.1` is two links, not the number `0.1`.
+fn number_end(bytes: &[u8], at: usize, tuple_index: bool) -> usize {
     let mut end = at;
     while end < bytes.len() {
-        let decimal_point =
-            bytes[end] == b'.' && bytes.get(end + 1).is_some_and(u8::is_ascii_digit);
+        let decimal_point = !tuple_index
+            && bytes[end] == b'.'
+            && bytes.get(end + 1).is_some_and(u8::is_ascii_digit);
         if !(bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_' || decimal_point) {
             break;
         }

@@ -1,0 +1,44 @@
+//! Tests for `pattern_regions`.
+
+use super::{group_rust_tokens, lex_rust_tokens, pattern_regions};
+
+/// The text of the tokens of `source`'s top-level list that lie in a pattern, joined by spaces.
+fn pattern_text(source: &str) -> String {
+    let tree = group_rust_tokens(lex_rust_tokens(source));
+    let pattern = pattern_regions(source, &tree);
+    tree.iter()
+        .zip(pattern)
+        .filter(|(_, inside)| *inside)
+        .map(|(token, _)| &source[token.start..token.end])
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[test]
+fn an_arm_pattern_runs_to_its_arrow_and_stops_at_a_guard() {
+    assert_eq!(
+        pattern_text("Self::V(x) => f(x), _ => g()"),
+        "Self :: V (x) _"
+    );
+    assert_eq!(
+        pattern_text("Some(x) if c(x) => h(), None => i()"),
+        "Some (x) None"
+    );
+    assert_eq!(pattern_text("A(x) | B(x) => f(x)"), "A (x) | B (x)");
+}
+
+#[test]
+fn no_arm_without_an_arrow_before_the_next_separator() {
+    assert_eq!(pattern_text("f(a), g(b)"), "");
+    assert_eq!(pattern_text("a(x) | b; Some(g()) = o"), "");
+}
+
+#[test]
+fn a_let_pattern_runs_to_its_equals_sign_or_semicolon() {
+    assert_eq!(
+        pattern_text("if let Self::V(x) = e() { l(x) }"),
+        "let Self :: V (x)"
+    );
+    assert_eq!(pattern_text("let a; b(c) == d"), "let a");
+    assert_eq!(pattern_text("let x: u8 = y"), "let x : u8");
+}

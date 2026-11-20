@@ -37,6 +37,12 @@ fn rust_macro_calls_globset_candidate_constructor_belongs_to_test_function() {
 }
 
 #[test]
+fn rust_macro_calls_globset_recursive_matches_default_belongs_to_file() {
+    let result = result();
+    assert_call(&result, "Options::default", 36, NodeKind::File, PATH);
+}
+
+#[test]
 fn rust_macro_calls_globset_transcriber_calls_belong_to_file() {
     let result = result();
     for line in [57, 88] {

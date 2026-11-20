@@ -5,8 +5,9 @@ use super::{token_is, RustToken, TokenKind};
 /// When `items[bang]` is the `!` of a macro invocation (`name!(..)`, `name![..]`, `name!{..}`) or of
 /// `macro_rules! name {..}`, the token slices whose calls are read, and the index just past the invocation.
 /// - `macro_rules!`: the right-hand side (transcriber) of each rule, never its left-hand pattern;
-/// - `matches!`: the scrutinee before the first top-level comma, and the guard after a top-level `if`; the pattern
-///   between them names constructors, not calls;
+/// - std's `matches!`: the scrutinee before the first comma outside any group and any `<...>`, and the guard after
+///   a top-level `if`; the pattern between them names constructors, not calls. A `matches!` the source defines
+///   itself (its name marked `ShadowedMacro`) is an ordinary macro;
 /// - `routes!` and `catchers!`: nothing. The kernel reads a bare `routes!`/`catchers!` inside a function body; this
 ///   reader reads none of them, so no handler is counted twice;
 /// - any other macro: its whole token tree.
@@ -17,7 +18,7 @@ pub(crate) fn macro_invocation_at<'t>(
 ) -> Option<(Vec<&'t [RustToken]>, usize)> {
     let name = items
         .get(bang.checked_sub(1)?)
-        .filter(|token| token.kind == TokenKind::Ident)?;
+        .filter(|token| matches!(token.kind, TokenKind::Ident | TokenKind::ShadowedMacro))?;
     if !token_is(source, items.get(bang), "!") {
         return None;
     }
@@ -31,9 +32,9 @@ pub(crate) fn macro_invocation_at<'t>(
         return Some((transcribers(source, &rules.children), rules_at + 1));
     }
     let body = &items.get(bang + 1).filter(is_group)?.children;
-    let parts = match &source[name.start..name.end] {
-        "routes" | "catchers" => Vec::new(),
-        "matches" => matches_parts(source, body),
+    let parts = match (&source[name.start..name.end], name.kind) {
+        ("routes" | "catchers", _) => Vec::new(),
+        ("matches", TokenKind::Ident) => matches_parts(source, body),
         _ => vec![body.as_slice()],
     };
     Some((parts, bang + 2))
@@ -53,11 +54,20 @@ fn transcribers<'t>(source: &str, rules: &'t [RustToken]) -> Vec<&'t [RustToken]
         .collect()
 }
 
+/// The scrutinee ends at the first comma outside `<...>` too, so `f::<A, B>()` stays whole.
 fn matches_parts<'t>(source: &str, body: &'t [RustToken]) -> Vec<&'t [RustToken]> {
-    let Some(comma) = body
-        .iter()
-        .position(|token| token_is(source, Some(token), ","))
-    else {
+    let mut depth = 0i32;
+    let Some(comma) = body.iter().position(|token| {
+        match &source[token.start..token.end] {
+            "<" => depth += 1,
+            "<<" => depth += 2,
+            ">" => depth = (depth - 1).max(0),
+            ">>" => depth = (depth - 2).max(0),
+            "," => return depth == 0,
+            _ => {}
+        }
+        false
+    }) else {
         return vec![body];
     };
     let guard = body[comma..]

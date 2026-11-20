@@ -63,7 +63,7 @@ fn read_link(
     if token_is(source, items.get(arguments), "::")
         && token_is(source, items.get(arguments + 1), "<")
     {
-        arguments = skip_generic(source, items, arguments + 1);
+        arguments = skip_generic(source, items, arguments + 1, out);
     }
     let Some(group) = items
         .get(arguments)
