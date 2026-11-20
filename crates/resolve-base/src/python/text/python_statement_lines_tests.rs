@@ -71,6 +71,17 @@ fn zut_own_header_is_not_nested() {
     assert_eq!(python_statement_lines(&lines, 1..=4, None), vec![entry(1, "def f():", "def f():", Some("f"))]);
 }
 
+// Fork :828, :28140: a nested header's indent counts characters, so the 1-character U+3000 indent of `def g():` is
+// below the 2-space line after it, which lies in `g`'s body (3 bytes would leave it outside).
+#[test]
+fn zut_nested_indent_counts_characters() {
+    let lines = ["def f():", "\u{3000}def g():", "  x = 1"].map(String::from);
+    assert_eq!(python_statement_lines(&lines, 1..=3, Some(1)), vec![
+        entry(1, "def f():", "def f():", None),
+        entry(2, "def g():", "def g():", Some("g")),
+    ]);
+}
+
 // Fork :28166: a line's statements split on `;`, strings blanked first so a `;` in a string splits nothing.
 #[test]
 fn zut_def_shape_splits_on_semicolons_outside_strings() {

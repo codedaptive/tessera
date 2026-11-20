@@ -13,7 +13,9 @@ static NESTED: LazyLock<Option<Regex>> =
 
 /// The statement-level lines among the 1-based lines `numbers`, in order. Every line steps the bracket depth and the
 /// trailing-`\` flag, strings blanked. A line that continues an earlier one (an open bracket or a trailing `\`) is
-/// appended to the open entry's `joined`, or dropped when no entry is open; a blank line is skipped; a line deeper
+/// appended to the open entry's `joined` after a space, or dropped when no entry is open; a blank line continuing one
+/// is appended too (a lone space) and, having no trailing `\`, ends a `\` continuation; any other blank line is
+/// skipped; a line deeper
 /// than the header of a nested `def` or `class` lies in that body and is skipped; every other line is an entry, a
 /// nested header (its name in `nested`, never for the line `own_header`) or a statement line, which stays open for
 /// the lines continuing it.

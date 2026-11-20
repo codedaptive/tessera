@@ -34,6 +34,8 @@ mod python_blank_string_contents_tests;
 #[cfg(test)]
 mod python_def_statements_tests;
 #[cfg(test)]
+mod python_indent_tests;
+#[cfg(test)]
 mod python_statement_lines_tests;
 #[cfg(test)]
 mod python_target_binds_tests;

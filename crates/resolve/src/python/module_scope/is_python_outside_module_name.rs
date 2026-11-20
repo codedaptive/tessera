@@ -1,6 +1,7 @@
 //! Whether a Python file binds a name only by importing a module from outside the project.
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::is_python_word_char;
 use ::resolve_base::python::module_scope::{python_global_bindings, PythonBinding};
 use ::shared::NodeKind;
 
@@ -13,7 +14,7 @@ use super::{is_python_project_module_any_root, python_import_keys};
 /// module (`a.b` of `a.b:*`, `a` of `a:x`) is absolute and no project file from any root
 /// (`is_python_project_module_any_root`).
 pub(crate) fn is_python_outside_module_name(name: &str, file_path: &str, ctx: &dyn ResolutionContext) -> bool {
-    if name.is_empty() || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
+    if name.is_empty() || !name.chars().all(is_python_word_char) {
         return false;
     }
     let keys = python_import_keys(name, file_path, ctx);

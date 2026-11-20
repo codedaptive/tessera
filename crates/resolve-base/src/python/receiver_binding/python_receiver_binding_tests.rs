@@ -13,7 +13,7 @@ fn binding(content: &str, receiver: &str, line: u32) -> PythonReceiverBinding {
     python_receiver_binding(receiver, &r, &ctx)
 }
 
-// Fork name-matcher.ts:766-777, 799-816, 824-840: the header is not split on semicolons.
+// Fork name-matcher.ts:766-777, 800-817, 824-840: the header is not split on semicolons.
 #[test]
 fn zut_stage3_inline_header_body_is_not_a_scope_statement() {
     let mut ctx = MemoryContext::default();
@@ -26,7 +26,7 @@ fn zut_stage3_inline_header_body_is_not_a_scope_statement() {
     assert!(matches!(binding("def run():\n    ledger = []; ledger.append(1)\n", "ledger", 2), PythonReceiverBinding::Local));
 }
 
-// Fork name-matcher.ts:799-816: differently bound local imports are ambiguous.
+// Fork name-matcher.ts:800-817: differently bound local imports are ambiguous.
 #[test]
 fn zut_stage3_disagreeing_function_imports_are_local() {
     assert!(matches!(binding("def run():\n    from pkg import ledger\n    from other import ledger\n    ledger.append(1)\n", "ledger", 4), PythonReceiverBinding::Local));

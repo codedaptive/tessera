@@ -5,6 +5,8 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use ::resolve_base::python::is_python_word_char;
+
 // Fork `name-matcher.ts:4900`, JavaScript's ASCII `\w` written out. A compile error finds nothing.
 static FROM_IMPORT: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"(?m)^\s*from\s+([A-Za-z0-9_.]+)\s+import\s+(\([^)]*\)|[^\n#]+)"));
@@ -23,9 +25,7 @@ pub(crate) fn python_from_imports(text: &str) -> HashMap<String, String> {
         for item in items.split(',') {
             // The fork's `(\w+)\s*$` on the trimmed item: its last word, if it ends in one.
             let item = item.trim();
-            let start = item
-                .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .map_or(0, |at| at + 1);
+            let start = item.rfind(|c: char| !is_python_word_char(c)).map_or(0, |at| at + 1);
             if start < item.len() {
                 names.insert(item[start..].to_owned(), m[1].to_owned());
             }
