@@ -8,9 +8,10 @@
 //! type rule; the port calls `cancel`, which OrderService declares, so it can (S-174 (3)).
 //!
 //! Dotted and relative component paths, construction, inferred receivers, component-scope call filtering and include
-//! paths beyond the cases above need resolver code not yet ported; in particular a method's missing mapped include
-//! can target another file's import. Runtime-built paths and extraction-only node, reference and warning assertions
-//! belong to extract; index health belongs to sync. Extraction and a real store cross zone boundaries.
+//! paths beyond the cases above need resolver code not yet ported; in particular the fork's resolution of an include's
+//! written path from the including file's directory or the web root. Runtime-built paths and extraction-only node,
+//! reference and warning assertions belong to extract; index health belongs to sync. Extraction and a real
+//! store cross zone boundaries.
 
 use ::resolve::driver::ReferenceResolver;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
