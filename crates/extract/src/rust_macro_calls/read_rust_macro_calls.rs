@@ -8,8 +8,9 @@ use super::{
 };
 
 /// Real code nests brackets a few dozen levels deep. The readers recurse once per level and the grouped tree is
-/// dropped recursively, so a deeper source is not grouped at all: this keeps every recursion far inside any
-/// thread's stack.
+/// dropped recursively, so a deeper source is not grouped at all: this bounds the recursion to 256 bracket
+/// levels. A reading that still overflows the stack is covered by `kernel::stack`, which the readers check
+/// (`read_macro_calls`, `read_chain_root`).
 const MAX_BRACKET_DEPTH: usize = 256;
 
 /// The calls read from every macro body in `source`, in source order, named and placed as the kernel names and

@@ -2,8 +2,8 @@
 
 use super::TokenKind;
 
-/// A token spanning `start..end` bytes of the source. A `Group` spans its delimiters and holds the tokens between
-/// them in `children`; every other kind has none.
+/// A token spanning `start..end` bytes of the source. A closed `Group` spans its delimiters and holds the tokens
+/// between them in `children`; an unclosed one spans only its opening delimiter. Every other kind has no children.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct RustToken {
     pub(crate) kind: TokenKind,

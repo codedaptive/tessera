@@ -19,6 +19,7 @@ use ::shared::{ExtractionResult, Language};
 /// (`extract_tree_sitter_with`) for the fallback, ArkTS, COBOL, Erlang, Nix, Objective-C, Pascal source, Solidity, Terraform,
 /// VB.NET and CFQuery.
 /// The kernel's own parse is not stoppable, so a kernel-language file stops at the next of these points.
+/// The Rust macro-call pass after the kernel or walker is not a cancel point: it is bounded, and checks no cancel.
 ///
 /// This entry does not append framework contributions. Sync's `extract_from_source` owns that step;
 /// `extract_one` reaches it through that function, which calls this entry with the run's token.
