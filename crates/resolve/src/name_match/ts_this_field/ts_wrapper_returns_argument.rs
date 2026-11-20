@@ -14,9 +14,9 @@ use std::collections::HashSet;
 /// its argument (fork `tsWrapperReturnsArgument`, `name-matcher.ts:30455-30479`). The owner of the method is `cls`
 /// without a holder; with one, the class the holder field is declared as, read through `cls` and its bases
 /// (`ts_field_line_through_bases`, the pairs in `reading` giving no declaration) and named from the class it is
-/// written in (`ts_named_class`), when it is a plain type: no value's type, no array, and no injector (the fork asks
-/// `tsInjectsInstance` :30396-30410, not ported). True when the owner's methods of that name (`ts_class_methods`) are
-/// at least one and each `ts_returns_its_argument`. The fork's memo per context is not ported.
+/// written in (`ts_named_class`), when it is a plain type: no value's type and no array (a holder declared by a
+/// wrapper or an injector is read only once vouched for). True when the owner's methods of that name
+/// (`ts_class_methods`) are at least one and each `ts_returns_its_argument`. The fork's memo per context is not ported.
 pub(super) fn ts_wrapper_returns_argument(
     cls: &Node,
     via: &(Option<String>, String),
@@ -29,7 +29,7 @@ pub(super) fn ts_wrapper_returns_argument(
     let owner = match holder {
         None => Some(cls.clone()),
         Some(holder) => ts_field_line_through_bases(cls, holder, r, ctx, imports, 0, reading)
-            .filter(|(held, _)| !held.value_type && !held.array && !held.injector)
+            .filter(|(held, _)| !held.value_type && !held.array)
             .and_then(|(held, declaring)| ts_named_class(&held.type_name, &declaring, r, ctx, imports)),
     };
     let Some(owner) = owner else {

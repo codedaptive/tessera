@@ -12,7 +12,7 @@ fn declaration(source: &str, field: &str) -> Option<String> {
     cls.end_line = 8;
     let r = uref("Service::run", "this.next.go", EdgeKind::Calls.into(), "a.ts", Language::Typescript, 2);
     let line = ts_field_declaration(&cls, field, &r, &ctx, &JsImportResolver::new(), &mut HashSet::new())?;
-    (!line.value_type && !line.injector).then_some(line.type_name)
+    (!line.value_type).then_some(line.type_name)
 }
 
 // Fork name-matcher.ts:30312-30357,30371-30383; probe c2a.

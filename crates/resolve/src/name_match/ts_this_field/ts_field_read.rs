@@ -4,11 +4,10 @@
 /// declares it (`TsFieldLine`, fork `tsFieldRead` :30371-30383).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum TsFieldRead {
-    /// A named type: `next: Service`, `child = new Service()`, or a wrapper's argument
-    /// `this._register(new Service())` when the wrapper returns it.
+    /// A named type: `next: Service`, `child = new Service()`, a wrapper's argument `this._register(new Service())`
+    /// when the wrapper returns it, or an injector's `inject(Service)` when it hands back an instance.
     Type(String),
     /// A declaration this port does not read: a `typeof` value type (the fork resolves an object literal's member,
-    /// `tsFieldCall` :31000-31011), or an injector `inject(X)` or `createInstance(X)`, bare or inside a wrapper that
-    /// returns its argument (the fork asks `tsInjectsInstance` :30396-30410).
+    /// `tsFieldCall` :31000-31011).
     Unhandled,
 }

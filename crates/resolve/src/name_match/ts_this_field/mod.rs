@@ -1,9 +1,10 @@
 //! TypeScript and JavaScript calls on a field of the caller's own class, `this.<field>.<method>()` (fork
 //! `name-matcher.ts:24961-24974`, `matchTsThisFieldCall` :30821-30881): the reference's name split into field and
 //! method (`ts_this_field_parts`), the field's type read off the class body (`ts_class_lines`, `ts_field_on_line`,
-//! `TsFieldLine`, `ts_field_declaration`, a wrapper's call vouched by `ts_call_ends_statement`,
-//! `ts_wrapper_returns_argument`, `ts_class_methods` and `ts_returns_its_argument`) or a base's up the classes it
-//! extends (`ts_field_line_through_bases`, `ts_field_through_bases`, `TsFieldRead`, `ts_named_class`), and the
+//! `is_ts_token_char`, `TsFieldLine`, `ts_field_declaration`, a wrapper's or an injector's call vouched by
+//! `ts_call_ends_statement`, `ts_wrapper_returns_argument`, `ts_class_methods`, `ts_returns_its_argument`,
+//! `TsInjector`, `ts_injects_instance` and `ts_declaration_head`) or a base's up the classes it extends
+//! (`ts_field_line_through_bases`, `ts_field_through_bases`, `TsFieldRead`, `ts_named_class`), and the
 //! method looked up from the declaring class's file (`ts_field_call`): on the type that file imports, declares or
 //! names (`ts_known_type_call`, `ts_type_declared_in`, `ts_named_type`, `TsNamed`) or up its supertypes
 //! (`ts_own_method`, `ts_method_up_chain`, `ts_head_supertypes`), each walk at most `TS_BASE_WALK_DEPTH` classes up,
@@ -11,11 +12,13 @@
 //! `resolve_method_on_pinned_type` (`match_ts_this_field_call`).
 
 mod is_ts_class_member;
+mod is_ts_token_char;
 mod match_ts_this_field_call;
 mod ts_base_walk_depth;
 mod ts_call_ends_statement;
 mod ts_class_lines;
 mod ts_class_methods;
+mod ts_declaration_head;
 mod ts_declared_method;
 mod ts_field_call;
 mod ts_field_declaration;
@@ -26,6 +29,8 @@ mod ts_field_read;
 mod ts_field_through_bases;
 mod ts_head_supertypes;
 mod ts_imported_node;
+mod ts_injector;
+mod ts_injects_instance;
 mod ts_known_type_call;
 mod ts_method_up_chain;
 mod ts_named;
@@ -41,6 +46,8 @@ pub(crate) use ts_this_field_parts::ts_this_field_parts;
 #[cfg(test)]
 mod is_ts_class_member_tests;
 #[cfg(test)]
+mod is_ts_token_char_tests;
+#[cfg(test)]
 mod match_ts_this_field_call_tests;
 #[cfg(test)]
 mod ts_base_walk_tests;
@@ -54,6 +61,8 @@ mod ts_call_ends_statement_tests;
 mod ts_class_lines_tests;
 #[cfg(test)]
 mod ts_class_methods_tests;
+#[cfg(test)]
+mod ts_declaration_head_tests;
 #[cfg(test)]
 mod ts_declared_method_tests;
 #[cfg(test)]
@@ -70,6 +79,8 @@ mod ts_field_through_bases_tests;
 mod ts_head_supertypes_tests;
 #[cfg(test)]
 mod ts_imported_node_tests;
+#[cfg(test)]
+mod ts_injects_instance_tests;
 #[cfg(test)]
 mod ts_known_type_call_tests;
 #[cfg(test)]

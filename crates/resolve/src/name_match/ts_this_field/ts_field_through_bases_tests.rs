@@ -46,9 +46,9 @@ fn through(child_body: &str, field: &str, depth: usize) -> Option<(TsFieldRead, 
 #[test] fn zut_through_bases_unvouched_wrapper_reads_base() {
     assert_eq!(through(" next = this._register(new Tool());", "next", 0), Some((TsFieldRead::Type("Other".into()), "Base".into())));
 }
-// Fork :30378-30381 (tsInjectsInstance not ported): an injector ending its statement is Unhandled, ending the walk.
-#[test] fn zut_through_bases_injector_ends_walk() {
-    assert_eq!(through(" next = inject(Tool);", "next", 0), Some((TsFieldRead::Unhandled, "Child".into())));
+// Fork :30378-30381,30396-30399: an unimported injector reads on to Base.
+#[test] fn zut_through_bases_unvouched_injector_reads_base() {
+    assert_eq!(through(" next = inject(Tool);", "next", 0), Some((TsFieldRead::Type("Other".into()), "Base".into())));
 }
 // Fork :30137,30899-30900: a `typeof` value type is Unhandled and ends the walk.
 #[test] fn zut_through_bases_typeof_ends_walk() {

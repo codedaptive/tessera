@@ -14,15 +14,17 @@ fn add(ctx: &mut MemoryContext, kind: NodeKind, name: &str, qn: &str, start: u32
     ctx.add_node(n);
 }
 
-fn fixture(fields: &str, register_signature: &str) -> (MemoryContext, u32) {
-    let source = format!("class Emitter {{\n ping() {{}}\n}}\nclass Decoy {{\n ping() {{}}\n}}\nclass Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n x: Decoy;\n _a: Decoy;\n a: Decoy;\n _register<T>(o: T): T {{ return o; }}\n}}\nclass Child extends Base {{\n _store: Store;\n{fields}\n run() {{ this.x.ping(); }}\n}}\n");
+fn fixture(fields: &str, register_signature: &str, angular: bool) -> (MemoryContext, u32) {
+    let store = if fields.contains("_store =") { "" } else { " _store: Store;" };
+    let import = if angular { "import { inject } from '@angular/core';\n" } else { "" };
+    let source = format!("class Emitter {{\n ping() {{}}\n}}\nclass Decoy {{\n ping() {{}}\n}}\nclass Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n x: Decoy;\n _a: Decoy;\n a: Decoy;\n _register<T>(o: T): T {{ return o; }}\n}}\nclass Child extends Base {{\n{store}\n{fields}\n run() {{ this.x.ping(); }}\n}}\n{import}");
     let lines: Vec<&str> = source.lines().collect();
     let line = |text: &str| -> u32 { (lines.iter().position(|l| l.contains(text)).unwrap() + 1) as u32 };
     let mut ctx = MemoryContext::default();
     ctx.add_file(FILE, &source);
     for (name, start, end) in [
         ("Emitter", 1, 3), ("Decoy", 4, 6), ("Store", 7, 9),
-        ("Base", 10, 15), ("Child", 16, lines.len() as u32),
+        ("Base", 10, 15), ("Child", 16, (lines.len() - usize::from(angular)) as u32),
     ] { add(&mut ctx, NodeKind::Class, name, name, start, end, None); }
     for (name, qn, start, sig) in [
         ("ping", "Emitter::ping", 2, None), ("ping", "Decoy::ping", 5, None),
@@ -33,10 +35,28 @@ fn fixture(fields: &str, register_signature: &str) -> (MemoryContext, u32) {
     (ctx, line("run()"))
 }
 
-fn answer(fields: &str, signature: &str, field: &str) -> Option<ResolvedRef> {
-    let (ctx, line) = fixture(fields, signature);
+fn resolve(ctx: &MemoryContext, line: u32, field: &str) -> Option<ResolvedRef> {
     let r = uref("Child::run", &format!("this.{field}.ping"), EdgeKind::Calls.into(), FILE, Language::Typescript, line);
-    match_ts_this_field_call(field, "ping", &r, &ctx, &JsImportResolver::new())
+    match_ts_this_field_call(field, "ping", &r, ctx, &JsImportResolver::new())
+}
+
+fn answer(fields: &str, signature: &str, field: &str) -> Option<ResolvedRef> {
+    let (ctx, line) = fixture(fields, signature, false);
+    resolve(&ctx, line, field)
+}
+
+fn angular_answer(fields: &str) -> Option<ResolvedRef> {
+    let (ctx, line) = fixture(fields, "(o: T): T", true);
+    resolve(&ctx, line, "x")
+}
+
+fn create_instance_answer(declaration: &str) -> Option<ResolvedRef> {
+    let (mut ctx, line) = fixture(" x = this.service.createInstance(Emitter);", "(o: T): T", false);
+    ctx.add_file("src/factory.ts", declaration);
+    let mut factory = node("createInstance", NodeKind::Function, "createInstance", "createInstance", "src/factory.ts", Language::Typescript, 1);
+    factory.end_line = 1;
+    ctx.add_node(factory);
+    resolve(&ctx, line, "x")
 }
 
 fn is_target(found: Option<ResolvedRef>, target: &str) {
@@ -80,16 +100,46 @@ fn zut_wrapper_member_next_line_reads_on() {
     is_target(answer(" x = this._register(new Emitter())\n  .event;\n x: Decoy;", "(o: T): T", "x"), "Decoy::ping");
 }
 
-// Fork :30378-30382; tsInjectsInstance is deliberately not ported.
+// Fork :30378-30382,30396-30399: an unimported injector reads on.
 #[test]
-fn zut_injector_stops_before_base_decoy() {
-    assert!(answer(" x = inject(Emitter);", "(o: T): T", "x").is_none());
+fn zut_unvouched_injector_reads_base() {
+    is_target(answer(" x = inject(Emitter);", "(o: T): T", "x"), "Decoy::ping");
 }
 
-// Fork :30378-30382; the inner createInstance remains unhandled in this port.
+// Fork :30378-30382,30400-30408: the inner unvouched createInstance reads on.
 #[test]
-fn zut_vouched_wrapper_create_instance_stops_before_base_decoy() {
-    assert!(answer(" x = this._register(this.service.createInstance(Emitter));", "(o: T): T", "x").is_none());
+fn zut_wrapper_unvouched_create_instance_reads_base() {
+    is_target(answer(" x = this._register(this.service.createInstance(Emitter));", "(o: T): T", "x"), "Decoy::ping");
+}
+
+// Fork :30378-30382,30396-30399: Angular's imported injector returns its argument type.
+#[test]
+fn zut_angular_injector_reads_argument_type() {
+    is_target(angular_answer(" x = inject(Emitter);"), "Emitter::ping");
+}
+
+// Fork :30148,30396-30399: a type argument wins over the token argument.
+#[test]
+fn zut_angular_injector_reads_type_argument() {
+    is_target(angular_answer(" x = inject<Emitter>(Decoy);"), "Emitter::ping");
+}
+
+// Fork :30396-30408: an InstanceType-returning declaration vouches for createInstance.
+#[test]
+fn zut_create_instance_vouched_by_instance_type() {
+    is_target(create_instance_answer("function createInstance<T>(c: T): InstanceType<T> {}\n"), "Emitter::ping");
+}
+
+// Fork :30400-30408: a declaration without InstanceType does not vouch for createInstance.
+#[test]
+fn zut_create_instance_without_instance_type_reads_base() {
+    is_target(create_instance_answer("function createInstance<T>(c: T): Box<T> {}\n"), "Decoy::ping");
+}
+
+// Fork :30396-30399,30470-30475: an injected Store can own the add wrapper.
+#[test]
+fn zut_injected_holder_vouches_for_wrapper() {
+    is_target(angular_answer(" _store = inject(Store);\n x = this._store.add(new Emitter());"), "Emitter::ping");
 }
 
 // Fork :30324-30326,30336-30342,30469-30475.

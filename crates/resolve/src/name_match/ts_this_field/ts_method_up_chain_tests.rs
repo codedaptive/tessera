@@ -12,6 +12,17 @@ fn add(ctx: &mut MemoryContext, id: &str, kind: NodeKind, qn: &str, start: u32, 
     ctx.add_node(n);
 }
 
+fn add_namesake(ctx: &mut MemoryContext, name: &str) {
+    let source = format!("export class {name} {{\n go() {{}}\n}}\n");
+    ctx.add_file("other.ts", &source);
+    let mut class = node("other-class", NodeKind::Class, name, name, "other.ts", Language::Typescript, 1);
+    class.end_line = 3;
+    ctx.add_node(class);
+    let mut method = node("other-go", NodeKind::Method, "go", &format!("{name}::go"), "other.ts", Language::Typescript, 2);
+    method.end_line = 2;
+    ctx.add_node(method);
+}
+
 fn chain(ctx: &MemoryContext, cls: &str, method: &str) -> (Option<String>, bool) {
     let cls = ctx.get_node_by_id(cls).expect("fixture class");
     let r = uref("caller", "this.x.go", EdgeKind::Calls.into(), "a.ts", Language::Typescript, 1);
@@ -65,8 +76,10 @@ fn zut_property_of_the_name_is_incomplete() {
 #[test]
 fn zut_mixin_head_is_incomplete() {
     let mut ctx = MemoryContext::default();
-    ctx.add_file("a.ts", "class A extends Mixin(B) {\n}\n");
+    ctx.add_file("a.ts", "class A extends Mixin(B) {\n}\nclass B {\n go() {}\n}\n");
     add(&mut ctx, "a", NodeKind::Class, "A", 1, 2);
+    add(&mut ctx, "b", NodeKind::Class, "B", 3, 5);
+    add(&mut ctx, "b-go", NodeKind::Method, "B::go", 4, 4);
     assert_eq!(chain(&ctx, "a", "go"), (None, false));
 }
 
@@ -87,6 +100,7 @@ fn zut_missing_supertype_is_incomplete() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("a.ts", "class A extends Gone {\n}\n");
     add(&mut ctx, "a", NodeKind::Class, "A", 1, 2);
+    add_namesake(&mut ctx, "Gone");
     assert_eq!(chain(&ctx, "a", "go"), (None, false));
 }
 
@@ -108,16 +122,18 @@ fn zut_incomplete_sub_walk_is_incomplete() {
     ctx.add_file("a.ts", "class A extends B {\n}\nclass B extends Gone {\n}\n");
     add(&mut ctx, "a", NodeKind::Class, "A", 1, 2);
     add(&mut ctx, "b", NodeKind::Class, "B", 3, 4);
+    add_namesake(&mut ctx, "Gone");
     assert_eq!(chain(&ctx, "a", "go"), (None, false));
 }
 
-// Fork :30616: a supertype imported from a package outside the project that no project file declares is skipped
-// and leaves the chain complete.
+// Fork :30616: a supertype imported from a package outside the project is skipped, even when a project class has
+// the same name, and leaves the chain complete.
 #[test]
 fn zut_outside_supertype_is_skipped_and_complete() {
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("package.json", r#"{"dependencies":{"pkg":"1"}}"#);
     ctx.add_file("a.ts", "import { External } from 'pkg';\nclass A extends External {\n}\n");
     add(&mut ctx, "a", NodeKind::Class, "A", 2, 3);
+    add_namesake(&mut ctx, "External");
     assert_eq!(chain(&ctx, "a", "go"), (None, true));
 }

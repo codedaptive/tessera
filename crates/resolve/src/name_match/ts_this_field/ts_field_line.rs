@@ -1,5 +1,7 @@
 //! `TsFieldLine`: what one TS/JS class-body line declares about a field.
 
+use super::ts_injector::TsInjector;
+
 /// The declaration of a field one line holds (fork `TsFieldOnLine`, `name-matcher.ts:30087`, built by `tsFieldMatch`
 /// :30145-30165). `ts_field_declaration` reads it as the fork's `tsFieldRead` :30371-30383 does.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,9 +17,8 @@ pub(crate) struct TsFieldLine {
     /// The wrapper the value is passed through, as `(holder, method)`: `(None, "_register")` of
     /// `this._register(new X())`, `(Some("_store"), "add")` of `this._store.add(new X())`.
     pub(crate) via: Option<(Option<String>, String)>,
-    /// An injector hands back the value: `inject(X)` or a `createInstance(X)`, bare or inside a wrapper. The fork
-    /// tells the two apart for `tsInjectsInstance` (:30396-30410), which this port does not read.
-    pub(crate) injector: bool,
+    /// The injector that hands back the value: `inject(X)` or a `createInstance(X)`, bare or inside a wrapper.
+    pub(crate) injector: Option<TsInjector>,
     /// The byte offset on the line of the wrapper's or the injector's `(`, the first after the field (:30161-30163);
     /// 0 for a declaration with neither.
     pub(crate) open: usize,

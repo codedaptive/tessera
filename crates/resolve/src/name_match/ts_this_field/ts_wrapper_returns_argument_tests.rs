@@ -10,7 +10,7 @@ const FILE: &str = "src/vouch.ts";
 /// Whether Child (after Store and Base in `SOURCE`, its body `child_body`) has `this.<holder>.<method>` vouched for.
 fn vouched(child_body: &str, holder: Option<&str>, method: &str) -> bool {
     let source = format!(
-        "class Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n _register<T>(o: T): T {{ return o; }}\n wrap<T>(o: T): Box {{}}\n}}\nclass Child extends Base {{\n{child_body}\n}}\n"
+        "class Store {{\n add<T>(o: T): T {{ return o; }}\n}}\nclass Base {{\n _register<T>(o: T): T {{ return o; }} add<T>(o: T): T {{ return o; }}\n wrap<T>(o: T): Box {{}}\n}}\nclass Child extends Base {{\n{child_body}\n}}\n"
     );
     let mut ctx = MemoryContext::default();
     ctx.add_file(FILE, &source);
@@ -19,7 +19,7 @@ fn vouched(child_body: &str, holder: Option<&str>, method: &str) -> bool {
         n.end_line = end;
         ctx.add_node(n);
     }
-    for (name, qn, line, sig) in [("add", "Store::add", 2, "(o: T): T"), ("_register", "Base::_register", 5, "(o: T): T"), ("wrap", "Base::wrap", 6, "(o: T): Box")] {
+    for (name, qn, line, sig) in [("add", "Store::add", 2, "(o: T): T"), ("add", "Base::add", 5, "(o: T): T"), ("_register", "Base::_register", 5, "(o: T): T"), ("wrap", "Base::wrap", 6, "(o: T): Box")] {
         let mut n = node(qn, NodeKind::Method, name, qn, FILE, Language::Typescript, line);
         n.end_line = line;
         n.signature = Some(sig.into());
@@ -55,7 +55,7 @@ fn zut_holder_not_plain_type_not_vouched() {
     assert!(!vouched(" _store: Store[];", Some("_store"), "add"));
     assert!(!vouched(" run() {}", Some("_store"), "add"));
 }
-// The port's rule (tsInjectsInstance :30396-30410 not ported): a holder an injector hands back has no owner.
+// Fork :30396-30399,30470-30475: an unimported injector gives its holder no owner.
 #[test]
 fn zut_injected_holder_not_vouched() {
     assert!(!vouched(" _store = inject(Store);", Some("_store"), "add"));

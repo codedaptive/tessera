@@ -1,8 +1,9 @@
 use super::ts_field_line::TsFieldLine;
 use super::ts_field_on_line::ts_field_on_line;
+use super::ts_injector::TsInjector;
 
 fn plain(type_name: &str) -> TsFieldLine {
-    TsFieldLine { type_name: type_name.into(), value_type: false, array: false, via: None, injector: false, open: 0 }
+    TsFieldLine { type_name: type_name.into(), value_type: false, array: false, via: None, injector: None, open: 0 }
 }
 
 fn type_of(line: &str, field: &str) -> Option<String> {
@@ -65,7 +66,7 @@ fn zut_wrapper_names_holder() {
 fn zut_wrapper_with_create_instance_is_injected() {
     assert_eq!(
         ts_field_on_line("x = this._register(this.svc.createInstance(Emitter));", "x"),
-        Some(TsFieldLine { via: Some((None, "_register".into())), injector: true, open: 18, ..plain("Emitter") })
+        Some(TsFieldLine { via: Some((None, "_register".into())), injector: Some(TsInjector::CreateInstance), open: 18, ..plain("Emitter") })
     );
 }
 // Fork :30141,30159,30163.
@@ -73,7 +74,15 @@ fn zut_wrapper_with_create_instance_is_injected() {
 fn zut_injector_is_injected() {
     assert_eq!(
         ts_field_on_line("http = inject(HttpClient)", "http"),
-        Some(TsFieldLine { injector: true, open: 13, ..plain("HttpClient") })
+        Some(TsFieldLine { injector: Some(TsInjector::Inject), open: 13, ..plain("HttpClient") })
+    );
+}
+// Fork :30141,30159: a bare `createInstance` on a receiver is that injector.
+#[test]
+fn zut_bare_create_instance_is_injected() {
+    assert_eq!(
+        ts_field_on_line("f = this._insta.createInstance(Filter);", "f"),
+        Some(TsFieldLine { injector: Some(TsInjector::CreateInstance), open: 30, ..plain("Filter") })
     );
 }
 // Fork :30146-30147,30163: an injector's type argument is its type, and its `(` follows the type arguments.
@@ -81,7 +90,7 @@ fn zut_injector_is_injected() {
 fn zut_injector_type_argument_is_type() {
     assert_eq!(
         ts_field_on_line("p = inject<Params>(DIALOG_DATA);", "p"),
-        Some(TsFieldLine { injector: true, open: 18, ..plain("Params") })
+        Some(TsFieldLine { injector: Some(TsInjector::Inject), open: 18, ..plain("Params") })
     );
 }
 // Fork :30125-30127,30223-30227 enforce whole field tokens.

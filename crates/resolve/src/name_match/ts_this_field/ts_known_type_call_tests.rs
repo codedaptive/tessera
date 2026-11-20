@@ -68,5 +68,8 @@ fn zut_outside_type_falls_through() {
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("package.json", r#"{"dependencies":{"pkg":"1"}}"#);
     ctx.add_file("a.ts", "import { Service } from 'pkg';\nclass Owner {\n service: Service;\n}\n");
+    ctx.add_file("project.ts", "export class Service {\n go() {}\n}\n");
+    add(&mut ctx, "project.ts", NodeKind::Class, "Service", 1, 3);
+    add(&mut ctx, "project.ts", NodeKind::Method, "Service::go", 2, 2);
     assert_eq!(known(&ctx, "a.ts"), None);
 }

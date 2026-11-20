@@ -1,6 +1,8 @@
 //! `ts_field_on_line`: the first declaration of a field one TS/JS class-body line holds.
 
+use super::is_ts_token_char::is_ts_token_char;
 use super::ts_field_line::TsFieldLine;
+use super::ts_injector::TsInjector;
 use regex::{Captures, Regex};
 use std::sync::LazyLock;
 
@@ -45,19 +47,14 @@ static PATTERNS: LazyLock<Result<Vec<(Regex, Shape)>, regex::Error>> = LazyLock:
 static ARRAY_SUFFIX: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"^\s*(?:<[^;=(){}<>]*(?:<[^;=(){}<>]*>[^;=(){}<>]*)*>)?\s*\[\s*\]"));
 
-/// A character of a TS/JS field token (fork `TS_TOKEN_CHAR`, `name-matcher.ts:30127`).
-fn is_token_char(c: char) -> bool {
-    c.is_ascii_alphanumeric() || matches!(c, '_' | '$' | '#')
-}
-
 /// The byte offsets where `field` stands on `line` as a whole token: no token character right before or right after
 /// it (fork `name-matcher.ts:30223-30227`).
 fn token_positions(line: &str, field: &str) -> Vec<usize> {
     line.char_indices()
         .map(|(i, _)| i)
         .filter(|&i| line[i..].starts_with(field))
-        .filter(|&i| !line[..i].chars().next_back().is_some_and(is_token_char))
-        .filter(|&i| !line[i + field.len()..].chars().next().is_some_and(is_token_char))
+        .filter(|&i| !line[..i].chars().next_back().is_some_and(is_ts_token_char))
+        .filter(|&i| !line[i + field.len()..].chars().next().is_some_and(is_ts_token_char))
         .collect()
 }
 
@@ -71,10 +68,13 @@ fn field_match(shape: Shape, found: &Captures, line: &str, at: usize) -> Option<
         Shape::Wrapped => group(4),
         Shape::Injected => group(2).or_else(|| group(3)),
     }?;
+    // Fork :30157-30159: a wrapped call's inner injector is a `createInstance`; a bare one is `inject` only when
+    // written so.
     let (via, injector) = match shape {
-        Shape::Plain(_) => (None, false),
-        Shape::Wrapped => (Some((group(1), group(2)?)), found.get(3).is_some()),
-        Shape::Injected => (None, true),
+        Shape::Plain(_) => (None, None),
+        Shape::Wrapped => (Some((group(1), group(2)?)), found.get(3).map(|_| TsInjector::CreateInstance)),
+        Shape::Injected if group(1).as_deref() == Some("inject") =>(None, Some(TsInjector::Inject)),
+        Shape::Injected => (None, Some(TsInjector::CreateInstance)),
     };
     Some(TsFieldLine {
         type_name,
