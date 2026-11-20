@@ -1,4 +1,4 @@
-//! Fork `hasNoReceiverOnLine` / `readNoReceiverOnLine` (`name-matcher.ts:8828-8850`).
+//! Fork `hasNoReceiverOnLine` / `readNoReceiverOnLine` (`name-matcher.ts:8828-8851`).
 
 use super::has_no_receiver_on_line::has_no_receiver_on_line;
 use crate::name_match::ExactNameMemo;
@@ -23,7 +23,7 @@ fn csharp_name_at_its_column_without_a_dot_has_no_receiver() {
 
 #[test]
 fn csharp_column_at_the_name_end_or_elsewhere_finds_the_call() {
-    // The column after the name (8845-8846).
+    // The column after the name (8846).
     assert!(!no_receiver("x.Helper()", "Helper", 8));
     // Neither: the first `name(` not inside a longer name (8847), case aside.
     assert!(no_receiver("var a = MyHelper(); helper ();", "Helper", 0));
