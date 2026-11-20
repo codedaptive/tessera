@@ -23,6 +23,7 @@ pub fn with_context<T>(
         layer: PositionLayer::identity(),
         extractor: config,
         updated_at: 0,
+        value_refs: true,
         result: ExtractionResult::default(),
         node_stack: Vec::new(),
         ids: Default::default(),

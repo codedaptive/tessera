@@ -33,9 +33,9 @@
 //! SwiftUI and UIKit (`frameworks_swift`), Vapor (`frameworks_vapor`), the Swift–Objective-C bridge
 //! (`frameworks_bridge`), the Rust framework (`frameworks_rust`, `frameworks_rust_routes`, and its answers through the
 //! Rust gates in `frameworks_rust_scope`), its Cargo workspace crate map (`frameworks_cargo_patterns`,
-//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`), the eleven-resolver default registry
-//! (`frameworks_global_registry`) and the default detectors on the parity pin (`frameworks_detection`), using
-//! `frameworks_support` fixtures. `sveltekit_navigation` runs SvelteKit's router and its three synthesis rows through
+//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`) and the default detectors on the parity pin
+//! (`frameworks_detection`), using `frameworks_support` fixtures. The default registry's order and `register`'s
+//! contracts are unit tests in `crates/resolve/src/frameworks/framework_registry_*_tests.rs`. `sveltekit_navigation` runs SvelteKit's router and its three synthesis rows through
 //! a store index with framework extraction (`support::synth_index`). Self-inheritance namesakes are covered by the name-match unit tests, including
 //! `other_supertype_named_tests` and `owner_path_of_tests`, and by `frameworks_bridge`.
 
@@ -44,6 +44,7 @@ mod base_url_apps;
 mod catch_all;
 mod cfml_indexed;
 mod commonjs;
+mod config_supertypes_rits;
 mod cross_file_visibility;
 mod csharp_project_usings;
 mod dart_chain_link_fo9d;
@@ -54,7 +55,6 @@ mod frameworks_cargo_grammar;
 mod frameworks_cargo_patterns;
 mod frameworks_cargo_walk;
 mod frameworks_detection;
-mod frameworks_global_registry;
 mod frameworks_registry;
 mod frameworks_rust;
 mod frameworks_rust_routes;
@@ -67,6 +67,8 @@ mod go_method_contains;
 mod go_route_package_gate;
 mod interface_fixture;
 mod interface_override_edges;
+mod js_builtin_external_rits;
+mod js_default_export_parity;
 mod js_self_target;
 mod js_typed_receivers_fo6d;
 mod member_chains;
@@ -75,10 +77,12 @@ mod objc_indexed_rits;
 mod objc_messages;
 mod objc_typed_receiver_rits;
 mod objc_typed_receivers;
+mod parallel_store_outcomes;
 mod path_spelling;
 mod project_config_per_call;
 mod promoted_rits;
 mod python_fileexists_rits;
+mod python_import_chase_rits;
 mod re_export_chains;
 mod resolve_store_references;
 mod resolve_store_references_with_progress;
@@ -164,7 +168,9 @@ mod synthesis_store_entry;
 mod synthesize_callback_edges;
 mod synthesize_store;
 mod type_receiver_kinds_fo5a;
+mod ts_this_field_bases_rits;
 mod vbnet_read_through;
+mod vue_router_rits;
 mod workspace_entries;
 mod workspace_nested;
 mod write_synthesized_edges;

@@ -12,13 +12,12 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 Tessera is **pre-release**, version `0.1.0`. It is still being compared with CodeGraph, answer for answer.
 
 - There is no packaged release. The only way to get it is to build this repository.
-- `tessera install` and `tessera uninstall` are specified
-  ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md)) and **not built**. `tessera install`
-  answers `error: unknown command 'install'`. Do not tell a user to run it.
+- Once built, `tessera install` sets the binary up for the user without root, and `tessera uninstall` removes
+  exactly what it placed ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
+  README). It edits the user's AI client configuration, so run it only with the user's approval.
 - A fresh clone does not build until the path dependencies in the root `Cargo.toml` point at published sources
   (see [Build](#2-build)).
-- The license is not yet chosen ([`LICENSE`](LICENSE)). Say so if the user asks whether they may use or
-  redistribute it.
+- The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
 
 ## What to read, in this order
 
@@ -78,7 +77,8 @@ question spans files.
 
 ## What not to promise
 
-- That `tessera install` exists, or that any harness is wired automatically.
+- That a harness is wired before `tessera install` has run for it, or that install replaced an existing `codegraph`
+  MCP entry: it leaves one it did not write, and says so.
 - That Tessera's answers equal CodeGraph's in every case. That comparison is not finished.
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
@@ -95,8 +95,9 @@ question spans files.
 - Do not pass `--force` to `init` or `index` to get past the refusal of a home folder or filesystem root.
 - Do not run `tessera uninit`: it deletes the project's `.codegraph/` folder. Only on the user's request.
 - Do not run `tessera daemon --stop` on a machine where other sessions may be using the server, without asking.
-- If CodeGraph is installed on the same machine, do not let Tessera share its server state folder: set
-  `CODEGRAPH_STATE_DIR` to a separate absolute path for Tessera. Both default to `~/.codegraph`.
+- If CodeGraph is installed on the same machine, do not let Tessera share its server state folder. They are apart
+  by default (Tessera `~/.local/state/tessera`, CodeGraph `~/.codegraph`), but both read `CODEGRAPH_STATE_DIR`:
+  if it is set for CodeGraph, give Tessera a different absolute path.
 - In anything unattended (scripts, hooks, MCP configuration) call `tessera`, never `ts`: another program named
   `ts` may come first on `PATH`.
 - Do not claim the build or the wiring succeeded until you have verified it.
@@ -127,7 +128,7 @@ manifest unless they ask.
     tessera --version
     tessera --help
 
-`--version` prints `0.1.0`. If `tessera` is not found, the release folder is not on `PATH`; say so and let the user
+`--version` prints `0.1.0 (<commit>)`, the build's commit in brackets. If `tessera` is not found, the release folder is not on `PATH`; say so and let the user
 choose how to add it.
 
 ### 4. Index a project
@@ -147,7 +148,8 @@ choose how to add it.
 
 ### 6. Wire an MCP client, if the user wants one
 
-Add this entry to the client's MCP configuration, with the user's approval:
+With the user's approval, `tessera install --target <claude|codex|cursor> --mode mcp` writes the entry for you. By
+hand, add this entry to the client's MCP configuration:
 
     {
       "mcpServers": {
@@ -201,7 +203,7 @@ After a successful setup, tell the user:
 | What you see | What to do |
 |---|---|
 | `tessera: command not found` | The release folder is not on `PATH` |
-| `error: unknown command 'install'` | Expected: install is not built. Build from source |
+| `error: unknown command 'install'` | The binary is older than install. Rebuild from source |
 | `ts` does something else | Another `ts` (moreutils) is first on `PATH`. Use `tessera` |
 | `missing argument: root path to the code you wish to query` | Add `projectPath` to the tool call |
 | `ripgrep not found ... install rg or set CODEGRAPH_RG to its path` | `grep` needs ripgrep |
@@ -221,4 +223,4 @@ Before you say Tessera is set up:
 - One question (`query`, `callers` or an `explore` call) returned an answer from the project's own code.
 - Any client configuration was changed only where the user agreed.
 - The user knows about `.codegraph/`, any git hooks, and the background server.
-- The user has heard that this is a pre-release with no chosen license.
+- The user has heard that this is a pre-release, licensed MIT.

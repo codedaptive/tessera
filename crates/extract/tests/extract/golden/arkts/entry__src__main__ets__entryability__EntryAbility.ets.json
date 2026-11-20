@@ -1,0 +1,471 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "kind": "file",
+      "name": "EntryAbility.ets",
+      "qualifiedName": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 51,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:ce6679d05e9652371831d9d9f0195aa9",
+      "kind": "import",
+      "name": "@ohos.app.ability.UIAbility",
+      "qualifiedName": "@ohos.app.ability.UIAbility",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 52,
+      "signature": "import UIAbility from '@ohos.app.ability.UIAbility';"
+    },
+    {
+      "id": "import:7fdd62df2204d87110fde561437c6ff4",
+      "kind": "import",
+      "name": "@ohos.hilog",
+      "qualifiedName": "@ohos.hilog",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 32,
+      "signature": "import hilog from '@ohos.hilog';"
+    },
+    {
+      "id": "import:38301b35176d6aad0771e12656806716",
+      "kind": "import",
+      "name": "@ohos.window",
+      "qualifiedName": "@ohos.window",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 34,
+      "signature": "import window from '@ohos.window';"
+    },
+    {
+      "id": "import:51eec4fa0556def0c0db18706c1f9eaf",
+      "kind": "import",
+      "name": "../utils/PreferenceUtil",
+      "qualifiedName": "../utils/PreferenceUtil",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 53,
+      "signature": "import PreferenceUtil from '../utils/PreferenceUtil';"
+    },
+    {
+      "id": "import:e20b8a3c987e58f98104f07c6a27512b",
+      "kind": "import",
+      "name": "../utils/DBUtil",
+      "qualifiedName": "../utils/DBUtil",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 37,
+      "signature": "import DBUtil from '../utils/DBUtil';"
+    },
+    {
+      "id": "import:6b39b8cc8ee0c59225872d66a4c9b80b",
+      "kind": "import",
+      "name": "../models/account/accountModel",
+      "qualifiedName": "../models/account/accountModel",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 0,
+      "endColumn": 58,
+      "signature": "import AccountModel from '../models/account/accountModel';"
+    },
+    {
+      "id": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "kind": "class",
+      "name": "EntryAbility",
+      "qualifiedName": "EntryAbility",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 8,
+      "endLine": 50,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "kind": "method",
+      "name": "onCreate",
+      "qualifiedName": "EntryAbility::onCreate",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 9,
+      "endLine": 17,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(want, launchParam)",
+      "isAsync": true,
+      "isStatic": false
+    },
+    {
+      "id": "method:15709c168c6c6cf06fc3a62316d5acfa",
+      "kind": "method",
+      "name": "onDestroy",
+      "qualifiedName": "EntryAbility::onDestroy",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 19,
+      "endLine": 21,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "kind": "method",
+      "name": "onWindowStageCreate",
+      "qualifiedName": "EntryAbility::onWindowStageCreate",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 23,
+      "endLine": 34,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(windowStage: window.WindowStage)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:2bfcdff8d40d3994dc7c98559c030545",
+      "kind": "method",
+      "name": "onWindowStageDestroy",
+      "qualifiedName": "EntryAbility::onWindowStageDestroy",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 36,
+      "endLine": 39,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:729599ac8d288d12c9507983f1d5e107",
+      "kind": "method",
+      "name": "onForeground",
+      "qualifiedName": "EntryAbility::onForeground",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 41,
+      "endLine": 44,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:d04b4b5493a9402025add751cba84f2c",
+      "kind": "method",
+      "name": "onBackground",
+      "qualifiedName": "EntryAbility::onBackground",
+      "filePath": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "language": "arkts",
+      "startLine": 46,
+      "endLine": 49,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "import:ce6679d05e9652371831d9d9f0195aa9",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "import:7fdd62df2204d87110fde561437c6ff4",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "import:38301b35176d6aad0771e12656806716",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "import:51eec4fa0556def0c0db18706c1f9eaf",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "import:e20b8a3c987e58f98104f07c6a27512b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "import:6b39b8cc8ee0c59225872d66a4c9b80b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "target": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "target": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "target": "method:15709c168c6c6cf06fc3a62316d5acfa",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "target": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "target": "method:2bfcdff8d40d3994dc7c98559c030545",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "target": "method:729599ac8d288d12c9507983f1d5e107",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "target": "method:d04b4b5493a9402025add751cba84f2c",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "@ohos.app.ability.UIAbility",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "UIAbility",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "@ohos.hilog",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "hilog",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "@ohos.window",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "window",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "../utils/PreferenceUtil",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "PreferenceUtil",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "../utils/DBUtil",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "DBUtil",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "../models/account/accountModel",
+      "referenceKind": "imports",
+      "line": 6,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/entryability/EntryAbility.ets",
+      "referenceName": "AccountModel",
+      "referenceKind": "imports",
+      "line": 6,
+      "column": 7
+    },
+    {
+      "fromNodeId": "class:cd614482ee922cfd6d86e393d1d829bf",
+      "referenceName": "UIAbility",
+      "referenceKind": "extends",
+      "line": 8,
+      "column": 42
+    },
+    {
+      "fromNodeId": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "referenceName": "PreferenceUtil.loadPreference",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "referenceName": "DBUtil.initDB",
+      "referenceKind": "calls",
+      "line": 13,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "referenceName": "DBUtil.createTable",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "referenceName": "AccountModel.getCreateTableSql",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 29
+    },
+    {
+      "fromNodeId": "method:324ba7cd3a9c9b0539e0f82a6c87c78e",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:15709c168c6c6cf06fc3a62316d5acfa",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "WindowStage",
+      "referenceKind": "references",
+      "line": 23,
+      "column": 42
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "windowStage.loadContent",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "hilog.error",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 88
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:4c504b3db6e6c01780f104dd2ecd5d80",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 90
+    },
+    {
+      "fromNodeId": "method:2bfcdff8d40d3994dc7c98559c030545",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:729599ac8d288d12c9507983f1d5e107",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:d04b4b5493a9402025add751cba84f2c",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 48,
+      "column": 4
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,520 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/components/ToastDialog.ets",
+      "kind": "file",
+      "name": "ToastDialog.ets",
+      "qualifiedName": "entry/src/main/ets/components/ToastDialog.ets",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 76,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "struct:24c62657b9673558f41a61b370221b7b",
+      "kind": "struct",
+      "name": "ToastDialog",
+      "qualifiedName": "ToastDialog",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 43,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "CustomDialog"
+      ]
+    },
+    {
+      "id": "property:10e9ebf4e5154894fa2c4686189676a8",
+      "kind": "property",
+      "name": "controller",
+      "qualifiedName": "ToastDialog::controller",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 2,
+      "endColumn": 36,
+      "signature": "CustomDialogController controller",
+      "isStatic": false
+    },
+    {
+      "id": "property:b6c49e1ba3a98775ebe29e4cb26db6c5",
+      "kind": "property",
+      "name": "message",
+      "qualifiedName": "ToastDialog::message",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 22,
+      "signature": "string message",
+      "isStatic": false
+    },
+    {
+      "id": "property:88d7b8b27975f2fad2f8b8f72c9bd3e0",
+      "kind": "property",
+      "name": "type",
+      "qualifiedName": "ToastDialog::type",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 39,
+      "signature": "'error' | 'success' type",
+      "isStatic": false
+    },
+    {
+      "id": "method:1da364dcd31a90acd0ed54e4200e7792",
+      "kind": "method",
+      "name": "getTypeImage",
+      "qualifiedName": "ToastDialog::getTypeImage",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 14,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:91a9d3bdf00d610ac66968f8c7deec1e",
+      "kind": "method",
+      "name": "getTypeColor",
+      "qualifiedName": "ToastDialog::getTypeColor",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 16,
+      "endLine": 23,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "ToastDialog::build",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 25,
+      "endLine": 42,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "struct:74233044f488c38cd842c2780eb51285",
+      "kind": "struct",
+      "name": "Toast",
+      "qualifiedName": "Toast",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 46,
+      "endLine": 76,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "Component"
+      ]
+    },
+    {
+      "id": "method:961388a4281915d4f2af7dbf3aef02c3",
+      "kind": "method",
+      "name": "createDialog",
+      "qualifiedName": "Toast::createDialog",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 47,
+      "endLine": 57,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(message: string, type: 'success' | 'error' = 'success'): CustomDialogController",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:395b77dfe41a0f0322337d88305ecdd9",
+      "kind": "method",
+      "name": "success",
+      "qualifiedName": "Toast::success",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 59,
+      "endLine": 65,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(message: string, duration = 2000)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:37a26404cef0ea1cb797426083d76e67",
+      "kind": "method",
+      "name": "error",
+      "qualifiedName": "Toast::error",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 67,
+      "endLine": 73,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(message: string, duration = 2000)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:ea24493e44d6adfa475c76c2017c0ec0",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "Toast::build",
+      "filePath": "entry/src/main/ets/components/ToastDialog.ets",
+      "language": "arkts",
+      "startLine": 75,
+      "endLine": 75,
+      "startColumn": 2,
+      "endColumn": 12,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/components/ToastDialog.ets",
+      "target": "struct:24c62657b9673558f41a61b370221b7b",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:24c62657b9673558f41a61b370221b7b",
+      "target": "property:10e9ebf4e5154894fa2c4686189676a8",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:24c62657b9673558f41a61b370221b7b",
+      "target": "property:b6c49e1ba3a98775ebe29e4cb26db6c5",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:24c62657b9673558f41a61b370221b7b",
+      "target": "property:88d7b8b27975f2fad2f8b8f72c9bd3e0",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:24c62657b9673558f41a61b370221b7b",
+      "target": "method:1da364dcd31a90acd0ed54e4200e7792",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:24c62657b9673558f41a61b370221b7b",
+      "target": "method:91a9d3bdf00d610ac66968f8c7deec1e",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:24c62657b9673558f41a61b370221b7b",
+      "target": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/components/ToastDialog.ets",
+      "target": "struct:74233044f488c38cd842c2780eb51285",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:74233044f488c38cd842c2780eb51285",
+      "target": "method:961388a4281915d4f2af7dbf3aef02c3",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:74233044f488c38cd842c2780eb51285",
+      "target": "method:395b77dfe41a0f0322337d88305ecdd9",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:74233044f488c38cd842c2780eb51285",
+      "target": "method:37a26404cef0ea1cb797426083d76e67",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:74233044f488c38cd842c2780eb51285",
+      "target": "method:ea24493e44d6adfa475c76c2017c0ec0",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "property:10e9ebf4e5154894fa2c4686189676a8",
+      "referenceName": "CustomDialogController",
+      "referenceKind": "references",
+      "line": 3,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:1da364dcd31a90acd0ed54e4200e7792",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:1da364dcd31a90acd0ed54e4200e7792",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:91a9d3bdf00d610ac66968f8c7deec1e",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:91a9d3bdf00d610ac66968f8c7deec1e",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "Image",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 28,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".fillColor",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "getTypeImage",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "getTypeColor",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".lineHeight",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".textAlign",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".maxLines",
+      "referenceKind": "calls",
+      "line": 36,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": ".textOverflow",
+      "referenceKind": "calls",
+      "line": 37,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:b6eda1cd35b1716de3c7ecaaaef0f317",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:961388a4281915d4f2af7dbf3aef02c3",
+      "referenceName": "CustomDialogController",
+      "referenceKind": "references",
+      "line": 47,
+      "column": 72
+    },
+    {
+      "fromNodeId": "method:961388a4281915d4f2af7dbf3aef02c3",
+      "referenceName": "CustomDialogController",
+      "referenceKind": "references",
+      "line": 47,
+      "column": 72
+    },
+    {
+      "fromNodeId": "method:961388a4281915d4f2af7dbf3aef02c3",
+      "referenceName": "CustomDialogController",
+      "referenceKind": "instantiates",
+      "line": 48,
+      "column": 29
+    },
+    {
+      "fromNodeId": "method:961388a4281915d4f2af7dbf3aef02c3",
+      "referenceName": "ToastDialog",
+      "referenceKind": "calls",
+      "line": 49,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:395b77dfe41a0f0322337d88305ecdd9",
+      "referenceName": "createDialog",
+      "referenceKind": "calls",
+      "line": 60,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:395b77dfe41a0f0322337d88305ecdd9",
+      "referenceName": "dialog.open",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:395b77dfe41a0f0322337d88305ecdd9",
+      "referenceName": "setTimeout",
+      "referenceKind": "calls",
+      "line": 62,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:395b77dfe41a0f0322337d88305ecdd9",
+      "referenceName": "dialog.close",
+      "referenceKind": "calls",
+      "line": 63,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:37a26404cef0ea1cb797426083d76e67",
+      "referenceName": "createDialog",
+      "referenceKind": "calls",
+      "line": 68,
+      "column": 19
+    },
+    {
+      "fromNodeId": "method:37a26404cef0ea1cb797426083d76e67",
+      "referenceName": "dialog.open",
+      "referenceKind": "calls",
+      "line": 69,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:37a26404cef0ea1cb797426083d76e67",
+      "referenceName": "setTimeout",
+      "referenceKind": "calls",
+      "line": 70,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:37a26404cef0ea1cb797426083d76e67",
+      "referenceName": "dialog.close",
+      "referenceKind": "calls",
+      "line": 71,
+      "column": 6
+    }
+  ],
+  "errors": []
+}

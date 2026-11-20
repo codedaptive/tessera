@@ -1,8 +1,9 @@
 //! `match_reference`: resolve one reference by name.
 
 use super::bare_call_receiver::bare_call_receiver;
-use super::exact_name_filters::is_js_family;
+use crate::js::is_js_family;
 use super::is_collapsed_self_recursion::is_collapsed_self_recursion;
+use super::match_arkui_attribute::match_arkui_attribute;
 use super::exact_name_memo::ExactNameMemo;
 use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
@@ -55,12 +56,15 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
         })
 }
 
-/// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence for
+/// An ArkTS name written with a leading dot (a chained UI attribute) answers first and alone, through the language
+/// gate and the collapsed-receiver refusal (`match_arkui_attribute`, fork `name-matcher.ts:32633-32663,32270-32275`).
+/// Then Rust-exclusive decisions, including authoritative no-targets; unread binding lines remain evidence for
 /// shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a JS-family,
 /// Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift, Objective-C,
 /// Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript, TSX or JSX call
 /// named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after qualified name,
-/// only the method on the type the caller's class declares the field with (`match_ts_this_field_call`, fork
+/// only the method on the type the caller's class, or a class it extends, declares the field with, its own or up its
+/// supertypes (`match_ts_this_field_call`, fork
 /// `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy match follows, so a field call the port
 /// cannot read (the private and element shapes among them) has no edge. All shared answers cross the language gate.
 /// After the gate, a call that matched its own caller is refused when it is written on another receiver
@@ -80,6 +84,9 @@ pub fn match_reference(
     go: &GoMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
+    if let Some(answer) = match_arkui_attribute(r, ctx) {
+        return gate_language_match(answer, r, ctx).filter(|f| !is_collapsed_self_target(f, r, ctx));
+    }
     let rust_binding_line = match match_rust_call(r, RustCx { ctx, memo: rust }) {
         RustCallResult::Answer(found) => {
             return gate_language_match(found, r, ctx).filter(|f| !is_collapsed_self_target(f, r, ctx));
@@ -90,7 +97,7 @@ pub fn match_reference(
     let found = match_by_qualified_name(r, ctx).or_else(|| match_chain(r, ctx, swift));
     // Fork `name-matcher.ts:24448-24459,24961-24974`: a JS-family `this` field call has the field's type or nothing.
     let found = match ts_this_field_parts(&r.reference_name, r.language) {
-        Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx)),
+        Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx, imports)),
         None => found
             .or_else(|| match_receiver(r, ctx, swift, rust_binding_line, imports))
             .or_else(|| match_by_exact_name(r, ctx, rust, exact, go))

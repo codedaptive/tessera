@@ -10,6 +10,9 @@
 //! kept per resolver in `ExactNameMemo`); the member of the caller's own class, or what it inherits or is nested in,
 //! that an exact-name call means (`enclosing_scope`); TypeScript and JavaScript calls on a field of the caller's class
 //! (`ts_this_field`); and the fuzzy last resort (`fuzzy`).
+//!
+//! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
+//! itself is under 90.
 
 mod ambiguous_name_ceiling;
 mod bare_call_receiver;
@@ -35,8 +38,8 @@ mod is_browser_host_global;
 mod is_collapsed_self_recursion;
 mod is_decisive_same_file_match;
 mod is_js_global_self;
-mod is_plain_identifier;
 mod java_scope;
+mod match_arkui_attribute;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
 mod match_class_method;
@@ -51,6 +54,7 @@ mod prefer_call_site_file;
 mod receiver_type;
 mod scala_scope;
 mod shared_dir_depth;
+mod ts_class_head;
 mod ts_this_field;
 mod uses_name_only_as_receiver;
 mod visibility;
@@ -73,7 +77,7 @@ pub(crate) use shared_dir_depth::shared_dir_depth;
 pub(crate) use exact_name_filters::is_define_constant;
 pub(crate) use exact_name_filters::is_objc_declared_type_ref;
 pub(crate) use exact_name_filters::is_receiver_less_at;
-use is_plain_identifier::is_plain_identifier;
+use ts_class_head::ts_class_head;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
@@ -111,7 +115,7 @@ mod gate_language_match_tests;
 #[cfg(test)]
 mod is_decisive_same_file_match_tests;
 #[cfg(test)]
-mod is_plain_identifier_tests;
+mod match_arkui_attribute_tests;
 #[cfg(test)]
 mod match_by_exact_name_bare_call_tests;
 #[cfg(test)]
@@ -148,3 +152,5 @@ mod path_proximity_from_dirs_tests;
 mod prefer_call_site_file_tests;
 #[cfg(test)]
 mod shared_dir_depth_tests;
+#[cfg(test)]
+mod ts_class_head_tests;

@@ -60,8 +60,8 @@ impl ExtractorContext<'_> {
         node.decorators = extra.decorators;
         node.type_parameters = extra.type_parameters;
         node.return_type = extra.return_type;
-        // Symbol-level modifiers append after the captured decorators, in order.
-        let modifiers = self.extractor.metadata().modifiers(syntax);
+        // Symbol-level modifiers append after the captured decorators, in order (tree-sitter.ts:2146-2149).
+        let modifiers = self.extractor.metadata().modifiers_in(syntax, &self.walk_source());
         if !modifiers.is_empty() {
             node.decorators
                 .get_or_insert_with(Vec::new)

@@ -1,0 +1,599 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "kind": "file",
+      "name": "AddAccount.ets",
+      "qualifiedName": "entry/src/main/ets/pages/AddAccount.ets",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 51,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:ae175f81b1a024d610fd92f05b88c35a",
+      "kind": "import",
+      "name": "../components/Navigator",
+      "qualifiedName": "../components/Navigator",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 55,
+      "signature": "import AccountNavigator from '../components/Navigator';"
+    },
+    {
+      "id": "import:4db591be932dd846183e0bf993b0c747",
+      "kind": "import",
+      "name": "../components/addAccount/AccountForm",
+      "qualifiedName": "../components/addAccount/AccountForm",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 63,
+      "signature": "import AccountForm from '../components/addAccount/AccountForm';"
+    },
+    {
+      "id": "import:f176d624eced1aa2e9cf6e8d07b984fe",
+      "kind": "import",
+      "name": "../models/accountType/accountType",
+      "qualifiedName": "../models/accountType/accountType",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 70,
+      "signature": "import { expenses, incomes } from '../models/accountType/accountType';"
+    },
+    {
+      "id": "import:3f05219507b83ae777a40aaaf74c3e77",
+      "kind": "import",
+      "name": "../models/account/account",
+      "qualifiedName": "../models/account/account",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 56,
+      "signature": "import { AccountType } from '../models/account/account';"
+    },
+    {
+      "id": "import:14284156d09be80d09ed7c74c6c41736",
+      "kind": "import",
+      "name": "../common/breakpoint",
+      "qualifiedName": "../common/breakpoint",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 55,
+      "signature": "import BreakpointConstants from '../common/breakpoint';"
+    },
+    {
+      "id": "struct:7bdaaaf4d3b32ddf0acb08deffbea588",
+      "kind": "struct",
+      "name": "AddAccount",
+      "qualifiedName": "AddAccount",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 51,
+      "startColumn": 0,
+      "endColumn": 1,
+      "isExported": false,
+      "decorators": [
+        "Entry",
+        "Component"
+      ]
+    },
+    {
+      "id": "property:04f9a62dbf603a564443ae90d6250010",
+      "kind": "property",
+      "name": "currentIndex",
+      "qualifiedName": "AddAccount::currentIndex",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 10,
+      "endLine": 10,
+      "startColumn": 2,
+      "endColumn": 33,
+      "signature": "number currentIndex",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "property:7169c6895c56684ae0ceca9e366fd9a5",
+      "kind": "property",
+      "name": "currentBreakpoint",
+      "qualifiedName": "AddAccount::currentBreakpoint",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 11,
+      "endLine": 11,
+      "startColumn": 2,
+      "endColumn": 97,
+      "signature": "string currentBreakpoint",
+      "isStatic": false,
+      "decorators": [
+        "StorageProp"
+      ]
+    },
+    {
+      "id": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "kind": "method",
+      "name": "TabBuilder",
+      "qualifiedName": "AddAccount::TabBuilder",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 13,
+      "endLine": 25,
+      "startColumn": 11,
+      "endColumn": 3,
+      "signature": "(name: ResourceStr, index: number)",
+      "isAsync": false,
+      "isStatic": false,
+      "decorators": [
+        "Builder"
+      ]
+    },
+    {
+      "id": "method:049dedf280caf630f6acb198434d436f",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "AddAccount::build",
+      "filePath": "entry/src/main/ets/pages/AddAccount.ets",
+      "language": "arkts",
+      "startLine": 27,
+      "endLine": 50,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "target": "import:ae175f81b1a024d610fd92f05b88c35a",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "target": "import:4db591be932dd846183e0bf993b0c747",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "target": "import:f176d624eced1aa2e9cf6e8d07b984fe",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "target": "import:3f05219507b83ae777a40aaaf74c3e77",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "target": "import:14284156d09be80d09ed7c74c6c41736",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "target": "struct:7bdaaaf4d3b32ddf0acb08deffbea588",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:7bdaaaf4d3b32ddf0acb08deffbea588",
+      "target": "property:04f9a62dbf603a564443ae90d6250010",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:7bdaaaf4d3b32ddf0acb08deffbea588",
+      "target": "property:7169c6895c56684ae0ceca9e366fd9a5",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:7bdaaaf4d3b32ddf0acb08deffbea588",
+      "target": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:7bdaaaf4d3b32ddf0acb08deffbea588",
+      "target": "method:049dedf280caf630f6acb198434d436f",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "../components/Navigator",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "AccountNavigator",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "../components/addAccount/AccountForm",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "AccountForm",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "../models/accountType/accountType",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "expenses",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "incomes",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 19
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "../models/account/account",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "AccountType",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "../common/breakpoint",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/pages/AddAccount.ets",
+      "referenceName": "BreakpointConstants",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 7
+    },
+    {
+      "fromNodeId": "property:04f9a62dbf603a564443ae90d6250010",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 10,
+      "column": 2
+    },
+    {
+      "fromNodeId": "property:7169c6895c56684ae0ceca9e366fd9a5",
+      "referenceName": "StorageProp",
+      "referenceKind": "decorates",
+      "line": 11,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "ResourceStr",
+      "referenceKind": "references",
+      "line": 13,
+      "column": 28
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "Builder",
+      "referenceKind": "decorates",
+      "line": 13,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 14,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 24,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 15,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 17,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".lineHeight",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".margin",
+      "referenceKind": "calls",
+      "line": 19,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 49
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 74
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "Divider",
+      "referenceKind": "calls",
+      "line": 20,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".strokeWidth",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".color",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": ".opacity",
+      "referenceKind": "calls",
+      "line": 23,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:b9fa2ca537cf5c5d4ffc09200e6d31e6",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 28,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 47,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 48,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 49,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "AccountNavigator",
+      "referenceKind": "calls",
+      "line": 29,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "Tabs",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "TabContent",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".tabBar",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "AccountForm",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 33,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 34,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "TabBuilder",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 17
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "TabContent",
+      "referenceKind": "calls",
+      "line": 36,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "AccountForm",
+      "referenceKind": "calls",
+      "line": 37,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 38,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 39,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".tabBar",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "TabBuilder",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 17
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "getValue",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 42,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": ".onChange",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:049dedf280caf630f6acb198434d436f",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 49,
+      "column": 21
+    }
+  ],
+  "errors": []
+}

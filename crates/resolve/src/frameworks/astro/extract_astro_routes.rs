@@ -24,8 +24,9 @@ static ENDPOINT_EXPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {
 });
 
 /// The route node and its references for `file`, or nothing when it is not a route: outside `src/pages/`, another
-/// extension, under an `_`-prefixed segment (Astro excludes those from routing), or a stray `*.config.*`.
-pub(super) fn extract_astro_routes(file: &str, content: &str) -> FrameworkExtractionResult {
+/// extension, under an `_`-prefixed segment (Astro excludes those from routing), or a stray `*.config.*`. The node is
+/// stamped with `updated_at`.
+pub(super) fn extract_astro_routes(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     // Backslashes become slashes byte for byte, so offsets into `normalized` hold for `file` too.
     let normalized = file.replace('\\', "/");
@@ -44,7 +45,7 @@ pub(super) fn extract_astro_routes(file: &str, content: &str) -> FrameworkExtrac
     let path = astro_route_path(after_pages);
     let is_page = normalized.ends_with(".astro");
     let language = if is_page { Language::Astro } else { Language::Typescript };
-    let route = route_node(file, path, language);
+    let route = route_node(file, path, language, updated_at);
     if is_page {
         result.references.push(page_component_ref(&route, ".astro", Language::Astro));
     } else if let Some(endpoint_export) = ENDPOINT_EXPORT.as_ref() {
@@ -71,8 +72,9 @@ pub(super) fn extract_astro_routes(file: &str, content: &str) -> FrameworkExtrac
     result
 }
 
-/// The route at line 1, columns 0/0, keyed by the original (unnormalized) file path (astro.ts:130-142).
-fn route_node(file: &str, path: String, language: Language) -> Node {
+/// The route at line 1, columns 0/0, keyed by the original (unnormalized) file path (astro.ts:130-142), stamped with
+/// `updated_at`.
+fn route_node(file: &str, path: String, language: Language, updated_at: i64) -> Node {
     Node {
         id: format!("route:{file}:{path}:1"),
         kind: NodeKind::Route,
@@ -94,10 +96,6 @@ fn route_node(file: &str, path: String, language: Language) -> Node {
         decorators: None,
         type_parameters: None,
         return_type: None,
-        updated_at: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
-            .unwrap_or_default(),
+        updated_at,
     }
 }

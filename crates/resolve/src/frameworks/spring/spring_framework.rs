@@ -3,6 +3,7 @@
 use super::detect_spring::detect_spring;
 use super::extract_spring::extract_spring;
 use super::resolve_spring::resolve_spring;
+use crate::frameworks::now_millis::now_millis;
 use crate::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use crate::rust::RustMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -30,6 +31,6 @@ impl FrameworkResolver for SpringFramework {
         resolve_spring(r, ctx)
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        extract_spring(file, content)
+        extract_spring(file, content, now_millis())
     }
 }

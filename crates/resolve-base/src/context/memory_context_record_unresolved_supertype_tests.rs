@@ -3,6 +3,18 @@
 use super::{MemoryContext, ResolutionContext};
 
 #[test]
+fn zut_record_unresolved_supertype_changes_generation_on_each_call() {
+    let ctx = MemoryContext::default();
+    let before = ctx.supertype_generation();
+    ctx.record_unresolved_supertype("A", "Missing");
+    let after = ctx.supertype_generation();
+    assert_ne!(after, before);
+    assert_eq!(ctx.supertype_generation(), after);
+    ctx.record_unresolved_supertype("A", "Missing");
+    assert_ne!(ctx.supertype_generation(), after);
+}
+
+#[test]
 fn unresolved_names_are_sorted_per_node() {
     let ctx = MemoryContext::default();
     ctx.record_unresolved_supertype("A", "View");

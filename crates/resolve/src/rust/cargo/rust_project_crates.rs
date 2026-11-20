@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use super::cargo_workspace_crate_map::cargo_workspace_crate_map;
-use super::parse_package_name::parse_package_name;
+use ::resolve_base::cargo_manifest::parse_package_name;
 use crate::rust::RustCx;
 
 /// The project's own crate names as code writes them (`tokio`, `tokio_util`): the root manifest's package and the

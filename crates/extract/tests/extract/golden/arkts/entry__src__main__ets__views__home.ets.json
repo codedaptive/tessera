@@ -1,0 +1,1323 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/views/home.ets",
+      "kind": "file",
+      "name": "home.ets",
+      "qualifiedName": "entry/src/main/ets/views/home.ets",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 135,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:f6cc3fb7804e6e1b21461be7f9832ad4",
+      "kind": "import",
+      "name": "dayjs",
+      "qualifiedName": "dayjs",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 26,
+      "signature": "import dayjs from 'dayjs';"
+    },
+    {
+      "id": "import:00dd8c4ad16bc33860027011956fe0b2",
+      "kind": "import",
+      "name": "../models/account/account",
+      "qualifiedName": "../models/account/account",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 56,
+      "signature": "import { GroupByDate } from '../models/account/account';"
+    },
+    {
+      "id": "import:4525d4d731ab770c4b45c2cb36fe11d8",
+      "kind": "import",
+      "name": "../service/account",
+      "qualifiedName": "../service/account",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 0,
+      "endColumn": 48,
+      "signature": "import AccountService from '../service/account';"
+    },
+    {
+      "id": "import:d4d00d813530fb91065acc5554e88fb1",
+      "kind": "import",
+      "name": "../components/ToastDialog",
+      "qualifiedName": "../components/ToastDialog",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 50,
+      "signature": "import { Toast } from '../components/ToastDialog';"
+    },
+    {
+      "id": "import:f8c413d396c8de0cf4a994ed6e62cac2",
+      "kind": "import",
+      "name": "../components/AccountItem",
+      "qualifiedName": "../components/AccountItem",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 52,
+      "signature": "import AccountItem from '../components/AccountItem';"
+    },
+    {
+      "id": "function:c40319a1a6a497f86e901d70d7c90055",
+      "kind": "function",
+      "name": "infoFont",
+      "qualifiedName": "infoFont",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 11,
+      "startColumn": 0,
+      "endColumn": 1,
+      "signature": "(fontSize: number, lineHeight: number)",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": false,
+      "decorators": [
+        "Extend"
+      ]
+    },
+    {
+      "id": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "kind": "struct",
+      "name": "Home",
+      "qualifiedName": "Home",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 14,
+      "endLine": 135,
+      "startColumn": 15,
+      "endColumn": 1,
+      "isExported": true,
+      "decorators": [
+        "Component"
+      ]
+    },
+    {
+      "id": "property:37b37c2d66826a52cf534d401a95c6e5",
+      "kind": "property",
+      "name": "isPageShow",
+      "qualifiedName": "Home::isPageShow",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 15,
+      "endLine": 15,
+      "startColumn": 2,
+      "endColumn": 52,
+      "signature": "boolean isPageShow",
+      "isStatic": false,
+      "decorators": [
+        "Prop",
+        "Watch"
+      ]
+    },
+    {
+      "id": "property:c37e8a85b995f03c58b561f6588f69ba",
+      "kind": "property",
+      "name": "accountList",
+      "qualifiedName": "Home::accountList",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 16,
+      "endLine": 16,
+      "startColumn": 2,
+      "endColumn": 40,
+      "signature": "GroupByDate[] accountList",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "property:fea3e97b23ba2ed7c45f68cc7d622f25",
+      "kind": "property",
+      "name": "expenses",
+      "qualifiedName": "Home::expenses",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 17,
+      "endLine": 17,
+      "startColumn": 2,
+      "endColumn": 29,
+      "signature": "number expenses",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "property:9e3ec45dfc2ab4e8dd275e95215620ae",
+      "kind": "property",
+      "name": "income",
+      "qualifiedName": "Home::income",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 18,
+      "endLine": 18,
+      "startColumn": 2,
+      "endColumn": 27,
+      "signature": "number income",
+      "isStatic": false,
+      "decorators": [
+        "State"
+      ]
+    },
+    {
+      "id": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "kind": "method",
+      "name": "queryCurrentMonthAccountRecords",
+      "qualifiedName": "Home::queryCurrentMonthAccountRecords",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 20,
+      "endLine": 28,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": true,
+      "isStatic": false
+    },
+    {
+      "id": "method:1be484b4eb36e415035c34c8126a9665",
+      "kind": "method",
+      "name": "handlePageShow",
+      "qualifiedName": "Home::handlePageShow",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 30,
+      "endLine": 34,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:c21db28cd6f466001ca85fcc8611291c",
+      "kind": "method",
+      "name": "aboutToAppear",
+      "qualifiedName": "Home::aboutToAppear",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 36,
+      "endLine": 38,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:853dea469274b384725acb8e8d70e32e",
+      "kind": "method",
+      "name": "deleteRecord",
+      "qualifiedName": "Home::deleteRecord",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 40,
+      "endLine": 46,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(id: number)",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:312e810d97a04117a4cf068110c7e098",
+      "kind": "method",
+      "name": "GroupHeader",
+      "qualifiedName": "Home::GroupHeader",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 48,
+      "endLine": 65,
+      "startColumn": 11,
+      "endColumn": 3,
+      "signature": "(item: GroupByDate)",
+      "isAsync": false,
+      "isStatic": false,
+      "decorators": [
+        "Builder"
+      ]
+    },
+    {
+      "id": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "kind": "method",
+      "name": "AccountItemOperate",
+      "qualifiedName": "Home::AccountItemOperate",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 67,
+      "endLine": 78,
+      "startColumn": 11,
+      "endColumn": 3,
+      "signature": "(record: GroupByDate['records'][number])",
+      "isAsync": false,
+      "isStatic": false,
+      "decorators": [
+        "Builder"
+      ]
+    },
+    {
+      "id": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "kind": "method",
+      "name": "build",
+      "qualifiedName": "Home::build",
+      "filePath": "entry/src/main/ets/views/home.ets",
+      "language": "arkts",
+      "startLine": 80,
+      "endLine": 134,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "()",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "import:f6cc3fb7804e6e1b21461be7f9832ad4",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "import:00dd8c4ad16bc33860027011956fe0b2",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "import:4525d4d731ab770c4b45c2cb36fe11d8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "import:d4d00d813530fb91065acc5554e88fb1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "import:f8c413d396c8de0cf4a994ed6e62cac2",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "function:c40319a1a6a497f86e901d70d7c90055",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/views/home.ets",
+      "target": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "property:37b37c2d66826a52cf534d401a95c6e5",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "property:c37e8a85b995f03c58b561f6588f69ba",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "property:fea3e97b23ba2ed7c45f68cc7d622f25",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "property:9e3ec45dfc2ab4e8dd275e95215620ae",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:1be484b4eb36e415035c34c8126a9665",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:c21db28cd6f466001ca85fcc8611291c",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:853dea469274b384725acb8e8d70e32e",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:312e810d97a04117a4cf068110c7e098",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:e4d3d8d8d21bc7ec372b428ffa715433",
+      "target": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "dayjs",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "dayjs",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "../models/account/account",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "GroupByDate",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "../service/account",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "AccountService",
+      "referenceKind": "imports",
+      "line": 3,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "../components/ToastDialog",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "Toast",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "../components/AccountItem",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/views/home.ets",
+      "referenceName": "AccountItem",
+      "referenceKind": "imports",
+      "line": 5,
+      "column": 7
+    },
+    {
+      "fromNodeId": "function:c40319a1a6a497f86e901d70d7c90055",
+      "referenceName": "Extend",
+      "referenceKind": "decorates",
+      "line": 7,
+      "column": 0
+    },
+    {
+      "fromNodeId": "function:c40319a1a6a497f86e901d70d7c90055",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 3
+    },
+    {
+      "fromNodeId": "function:c40319a1a6a497f86e901d70d7c90055",
+      "referenceName": ".lineHeight",
+      "referenceKind": "calls",
+      "line": 9,
+      "column": 3
+    },
+    {
+      "fromNodeId": "function:c40319a1a6a497f86e901d70d7c90055",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 8,
+      "column": 3
+    },
+    {
+      "fromNodeId": "function:c40319a1a6a497f86e901d70d7c90055",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 13
+    },
+    {
+      "fromNodeId": "property:37b37c2d66826a52cf534d401a95c6e5",
+      "referenceName": "Prop",
+      "referenceKind": "decorates",
+      "line": 15,
+      "column": 2
+    },
+    {
+      "fromNodeId": "property:37b37c2d66826a52cf534d401a95c6e5",
+      "referenceName": "Watch",
+      "referenceKind": "decorates",
+      "line": 15,
+      "column": 8
+    },
+    {
+      "fromNodeId": "property:c37e8a85b995f03c58b561f6588f69ba",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 16,
+      "column": 2
+    },
+    {
+      "fromNodeId": "property:c37e8a85b995f03c58b561f6588f69ba",
+      "referenceName": "GroupByDate",
+      "referenceKind": "references",
+      "line": 16,
+      "column": 22
+    },
+    {
+      "fromNodeId": "property:fea3e97b23ba2ed7c45f68cc7d622f25",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 17,
+      "column": 2
+    },
+    {
+      "fromNodeId": "property:9e3ec45dfc2ab4e8dd275e95215620ae",
+      "referenceName": "State",
+      "referenceKind": "decorates",
+      "line": 18,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "referenceName": ".valueOf",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 32
+    },
+    {
+      "fromNodeId": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "referenceName": "dayjs",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 24
+    },
+    {
+      "fromNodeId": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "referenceName": "AccountService.getAccountByMonth",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 22
+    },
+    {
+      "fromNodeId": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "referenceName": "AccountService.groupByDate",
+      "referenceKind": "calls",
+      "line": 23,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:daa1d484826e9463e45c69f6b9c93b30",
+      "referenceName": "AccountService.statsConsume",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:1be484b4eb36e415035c34c8126a9665",
+      "referenceName": "queryCurrentMonthAccountRecords",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:c21db28cd6f466001ca85fcc8611291c",
+      "referenceName": "queryCurrentMonthAccountRecords",
+      "referenceKind": "calls",
+      "line": 37,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:853dea469274b384725acb8e8d70e32e",
+      "referenceName": ".catch",
+      "referenceKind": "calls",
+      "line": 43,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:853dea469274b384725acb8e8d70e32e",
+      "referenceName": ".then",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 34
+    },
+    {
+      "fromNodeId": "method:853dea469274b384725acb8e8d70e32e",
+      "referenceName": "AccountService.deleteById",
+      "referenceKind": "calls",
+      "line": 41,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:853dea469274b384725acb8e8d70e32e",
+      "referenceName": "queryCurrentMonthAccountRecords",
+      "referenceKind": "calls",
+      "line": 42,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:853dea469274b384725acb8e8d70e32e",
+      "referenceName": "error",
+      "referenceKind": "calls",
+      "line": 44,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:853dea469274b384725acb8e8d70e32e",
+      "referenceName": "Toast",
+      "referenceKind": "instantiates",
+      "line": 44,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "GroupByDate",
+      "referenceKind": "references",
+      "line": 48,
+      "column": 29
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Builder",
+      "referenceKind": "decorates",
+      "line": 48,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 49,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 64,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 50,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 61,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 62,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 52,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 53,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".format",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 30
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "dayjs",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 53,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Blank",
+      "referenceKind": "calls",
+      "line": 54,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 55,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 56,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 57,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "toFixed",
+      "referenceKind": "calls",
+      "line": 55,
+      "column": 22
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 56,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 58,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 59,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 60,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "toFixed",
+      "referenceKind": "calls",
+      "line": 58,
+      "column": 22
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 59,
+      "column": 21
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "Divider",
+      "referenceKind": "calls",
+      "line": 63,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": ".color",
+      "referenceKind": "calls",
+      "line": 63,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:312e810d97a04117a4cf068110c7e098",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 63,
+      "column": 22
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": "GroupByDate",
+      "referenceKind": "references",
+      "line": 67,
+      "column": 38
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": "Builder",
+      "referenceKind": "decorates",
+      "line": 67,
+      "column": 2
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 68,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 76,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": ".margin",
+      "referenceKind": "calls",
+      "line": 77,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": "Button",
+      "referenceKind": "calls",
+      "line": 69,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": ".type",
+      "referenceKind": "calls",
+      "line": 70,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 71,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 72,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": ".onClick",
+      "referenceKind": "calls",
+      "line": 73,
+      "column": 9
+    },
+    {
+      "fromNodeId": "method:5f89ca6647fc14ccd76190b8549474c1",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 72,
+      "column": 25
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 81,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 129,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".height",
+      "referenceKind": "calls",
+      "line": 130,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 131,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".alignItems",
+      "referenceKind": "calls",
+      "line": 132,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".justifyContent",
+      "referenceKind": "calls",
+      "line": 133,
+      "column": 5
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 82,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".infoFont",
+      "referenceKind": "calls",
+      "line": 82,
+      "column": 44
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 82,
+      "column": 11
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 84,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".infoFont",
+      "referenceKind": "calls",
+      "line": 84,
+      "column": 46
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "toFixed",
+      "referenceKind": "calls",
+      "line": 84,
+      "column": 20
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 86,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".infoFont",
+      "referenceKind": "calls",
+      "line": 86,
+      "column": 49
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 86,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Row",
+      "referenceKind": "calls",
+      "line": 88,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 89,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".infoFont",
+      "referenceKind": "calls",
+      "line": 89,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 91,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".infoFont",
+      "referenceKind": "calls",
+      "line": 91,
+      "column": 46
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "toFixed",
+      "referenceKind": "calls",
+      "line": 91,
+      "column": 22
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 93,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".infoFont",
+      "referenceKind": "calls",
+      "line": 93,
+      "column": 49
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 93,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".alignItems",
+      "referenceKind": "calls",
+      "line": 95,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 96,
+      "column": 6
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "List",
+      "referenceKind": "calls",
+      "line": 98,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".divider",
+      "referenceKind": "calls",
+      "line": 110,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "ForEach",
+      "referenceKind": "calls",
+      "line": 99,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "ListItemGroup",
+      "referenceKind": "calls",
+      "line": 100,
+      "column": 14
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".divider",
+      "referenceKind": "calls",
+      "line": 108,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "GroupHeader",
+      "referenceKind": "calls",
+      "line": 101,
+      "column": 24
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "ForEach",
+      "referenceKind": "calls",
+      "line": 103,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "ListItem",
+      "referenceKind": "calls",
+      "line": 104,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".swipeAction",
+      "referenceKind": "calls",
+      "line": 106,
+      "column": 20
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "AccountItem",
+      "referenceKind": "calls",
+      "line": 105,
+      "column": 20
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "AccountItemOperate",
+      "referenceKind": "calls",
+      "line": 106,
+      "column": 39
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 108,
+      "column": 49
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 110,
+      "column": 45
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Divider",
+      "referenceKind": "calls",
+      "line": 111,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".color",
+      "referenceKind": "calls",
+      "line": 111,
+      "column": 20
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 111,
+      "column": 26
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Column",
+      "referenceKind": "calls",
+      "line": 113,
+      "column": 10
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 121,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".margin",
+      "referenceKind": "calls",
+      "line": 122,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Image",
+      "referenceKind": "calls",
+      "line": 114,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 115,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".objectFit",
+      "referenceKind": "calls",
+      "line": 116,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 114,
+      "column": 18
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "Text",
+      "referenceKind": "calls",
+      "line": 117,
+      "column": 12
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".fontSize",
+      "referenceKind": "calls",
+      "line": 118,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".lineHeight",
+      "referenceKind": "calls",
+      "line": 119,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".fontColor",
+      "referenceKind": "calls",
+      "line": 120,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 117,
+      "column": 17
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 120,
+      "column": 25
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".width",
+      "referenceKind": "calls",
+      "line": 124,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".backgroundColor",
+      "referenceKind": "calls",
+      "line": 125,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": "$r",
+      "referenceKind": "calls",
+      "line": 125,
+      "column": 23
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".layoutWeight",
+      "referenceKind": "calls",
+      "line": 126,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".borderRadius",
+      "referenceKind": "calls",
+      "line": 127,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:937c9f94895ebe6ce14a15d5b8dd9081",
+      "referenceName": ".padding",
+      "referenceKind": "calls",
+      "line": 128,
+      "column": 7
+    }
+  ],
+  "errors": []
+}

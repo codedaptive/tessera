@@ -89,20 +89,24 @@ fn rit_python_parenthesized_package_import_targets_the_package_file() {
 }
 
 #[test]
-fn rit_python_bare_and_stdlib_imports_do_not_bind_project_files() {
+fn rit_python_bare_package_import_targets_the_package_file_and_stdlib_binds_none() {
     let index = queuekit();
+    assert_import(
+        &index,
+        "packages/kits/QueueKit/python/tests/test_external.py",
+        "queuekit",
+        "packages/kits/QueueKit/python/queuekit/__init__.py",
+    );
     assert!(index.store.file_by_path("os/path.py").unwrap().is_some());
-    for module in ["queuekit", "os.path"] {
-        assert!(
-            index
-                .module_imports(
-                    "packages/kits/QueueKit/python/tests/test_external.py",
-                    module
-                )
-                .is_empty(),
-            "{module} must not bind a project file"
-        );
-    }
+    assert!(
+        index
+            .module_imports(
+                "packages/kits/QueueKit/python/tests/test_external.py",
+                "os.path"
+            )
+            .is_empty(),
+        "os.path must not bind a project file"
+    );
 }
 
 #[test]

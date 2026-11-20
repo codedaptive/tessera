@@ -100,9 +100,11 @@ mod integration {
     fn zit_a_begun_batch_is_finished_whatever_its_size() {
         std::thread::scope(|scope| {
             let pool = ResolverPool::start_with(scope, 2, ticking_worker).unwrap();
-            let begun = pool.begin_batch(vec![three()]).unwrap();
+            let begun_refs = vec![reference("begun-a"), reference("begun-b")];
+            let begun = pool.begin_batch(vec![begun_refs.clone()]).unwrap();
             let (answer, kept, _) = resolve_pooled(Some(pool), 100, 0, &three(), Some(begun));
-            assert_eq!(answer, Some(output(&three())));
+            assert_eq!(answer, Some(output(&begun_refs)));
+            assert_ne!(answer, Some(output(&three())));
             assert!(kept);
         });
     }

@@ -2,7 +2,7 @@
 
 use std::ops::ControlFlow;
 
-use super::call_receiver_kind::ReceiverKind;
+use super::receiver_kind::ReceiverKind;
 use super::callable_first::callable_first;
 use super::declares_supertype::declares_supertype;
 use super::direct_supertypes::direct_supertypes;

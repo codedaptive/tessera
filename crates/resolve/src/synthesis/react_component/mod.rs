@@ -21,7 +21,6 @@ mod function_parts_type;
 mod handed_component;
 mod held_binding;
 mod identifier_len;
-mod import_mappings_of;
 mod initializer_at;
 mod is_component_kind;
 mod is_exported_component_kind;
@@ -64,7 +63,6 @@ pub use declared_component_type::DeclaredComponent;
 pub use exported_component::exported_component;
 pub use lazy_value_modules::lazy_value_modules;
 pub use wrapped_component_name::wrapped_component_name;
-pub(crate) use import_mappings_of::import_mappings_of;
 
 #[cfg(test)]
 mod bind_pattern_tests;
@@ -96,8 +94,6 @@ mod handed_component_tests;
 mod held_binding_tests;
 #[cfg(test)]
 mod identifier_len_tests;
-#[cfg(test)]
-mod import_mappings_of_tests;
 #[cfg(test)]
 mod initializer_at_tests;
 #[cfg(test)]

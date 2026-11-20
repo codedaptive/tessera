@@ -1,0 +1,394 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/main/ets/utils/Logger.ets",
+      "kind": "file",
+      "name": "Logger.ets",
+      "qualifiedName": "entry/src/main/ets/utils/Logger.ets",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 32,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:f7d13dd0a585b61ddae025980e85910c",
+      "kind": "import",
+      "name": "@ohos.hilog",
+      "qualifiedName": "@ohos.hilog",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 32,
+      "signature": "import hilog from '@ohos.hilog';"
+    },
+    {
+      "id": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "kind": "class",
+      "name": "Logger",
+      "qualifiedName": "Logger",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 3,
+      "endLine": 32,
+      "startColumn": 7,
+      "endColumn": 1,
+      "isExported": true
+    },
+    {
+      "id": "property:87d5237538890b2e3e9196d0fe672b0a",
+      "kind": "property",
+      "name": "domain",
+      "qualifiedName": "Logger::domain",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 2,
+      "endColumn": 40,
+      "signature": "number domain",
+      "visibility": "private",
+      "isStatic": true
+    },
+    {
+      "id": "property:fe69e0f8e13695b9af55107b94599d62",
+      "kind": "property",
+      "name": "prefix",
+      "qualifiedName": "Logger::prefix",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 2,
+      "endColumn": 49,
+      "signature": "string prefix",
+      "visibility": "private",
+      "isStatic": true
+    },
+    {
+      "id": "property:a2836cff31e1cc4be000da633468dbb6",
+      "kind": "property",
+      "name": "format",
+      "qualifiedName": "Logger::format",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 2,
+      "endColumn": 46,
+      "signature": "string format",
+      "visibility": "private",
+      "isStatic": true
+    },
+    {
+      "id": "method:3eda33d1116643d7497d9af0a4b8ad19",
+      "kind": "method",
+      "name": "formatLogs",
+      "qualifiedName": "Logger::formatLogs",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 7,
+      "endLine": 15,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(args: any[]): string[]",
+      "visibility": "private",
+      "isAsync": false,
+      "isStatic": true
+    },
+    {
+      "id": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "kind": "method",
+      "name": "debug",
+      "qualifiedName": "Logger::debug",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 17,
+      "endLine": 19,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(...args: any[]): void",
+      "isAsync": false,
+      "isStatic": true
+    },
+    {
+      "id": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "kind": "method",
+      "name": "info",
+      "qualifiedName": "Logger::info",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 21,
+      "endLine": 23,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(...args: any[]): void",
+      "isAsync": false,
+      "isStatic": true
+    },
+    {
+      "id": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "kind": "method",
+      "name": "warn",
+      "qualifiedName": "Logger::warn",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 25,
+      "endLine": 27,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(...args: any[]): void",
+      "isAsync": false,
+      "isStatic": true
+    },
+    {
+      "id": "method:214d5a5737e04d5246275a18efd9b780",
+      "kind": "method",
+      "name": "error",
+      "qualifiedName": "Logger::error",
+      "filePath": "entry/src/main/ets/utils/Logger.ets",
+      "language": "arkts",
+      "startLine": 29,
+      "endLine": 31,
+      "startColumn": 2,
+      "endColumn": 3,
+      "signature": "(...args: any[]): void",
+      "isAsync": false,
+      "isStatic": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/main/ets/utils/Logger.ets",
+      "target": "import:f7d13dd0a585b61ddae025980e85910c",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/main/ets/utils/Logger.ets",
+      "target": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "property:87d5237538890b2e3e9196d0fe672b0a",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "property:fe69e0f8e13695b9af55107b94599d62",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "property:a2836cff31e1cc4be000da633468dbb6",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "method:3eda33d1116643d7497d9af0a4b8ad19",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cbe31cd37fd5697855cb8390d86c8dce",
+      "target": "method:214d5a5737e04d5246275a18efd9b780",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/Logger.ets",
+      "referenceName": "@ohos.hilog",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/main/ets/utils/Logger.ets",
+      "referenceName": "hilog",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "method:3eda33d1116643d7497d9af0a4b8ad19",
+      "referenceName": "args.map",
+      "referenceKind": "calls",
+      "line": 8,
+      "column": 17
+    },
+    {
+      "fromNodeId": "method:3eda33d1116643d7497d9af0a4b8ad19",
+      "referenceName": "JSON.stringify",
+      "referenceKind": "calls",
+      "line": 10,
+      "column": 15
+    },
+    {
+      "fromNodeId": "method:3eda33d1116643d7497d9af0a4b8ad19",
+      "referenceName": "arg.toString",
+      "referenceKind": "calls",
+      "line": 12,
+      "column": 13
+    },
+    {
+      "fromNodeId": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "referenceName": "hilog.debug",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "referenceName": ".join",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 85
+    },
+    {
+      "fromNodeId": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "referenceName": ".fill",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 65
+    },
+    {
+      "fromNodeId": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "referenceName": "Array",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 46
+    },
+    {
+      "fromNodeId": "method:612c8702c92f32832828daaa6c1e2c3e",
+      "referenceName": "Logger.formatLogs",
+      "referenceKind": "calls",
+      "line": 18,
+      "column": 97
+    },
+    {
+      "fromNodeId": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "referenceName": ".join",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 84
+    },
+    {
+      "fromNodeId": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "referenceName": ".fill",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 64
+    },
+    {
+      "fromNodeId": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "referenceName": "Array",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 45
+    },
+    {
+      "fromNodeId": "method:e46acec0d61d6ccbb158e67a8677d423",
+      "referenceName": "Logger.formatLogs",
+      "referenceKind": "calls",
+      "line": 22,
+      "column": 96
+    },
+    {
+      "fromNodeId": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "referenceName": "hilog.warn",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "referenceName": ".join",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 84
+    },
+    {
+      "fromNodeId": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "referenceName": ".fill",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 64
+    },
+    {
+      "fromNodeId": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "referenceName": "Array",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 45
+    },
+    {
+      "fromNodeId": "method:73e9049328738e4222fd2fad9c5d6cb1",
+      "referenceName": "Logger.formatLogs",
+      "referenceKind": "calls",
+      "line": 26,
+      "column": 96
+    },
+    {
+      "fromNodeId": "method:214d5a5737e04d5246275a18efd9b780",
+      "referenceName": "hilog.error",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 4
+    },
+    {
+      "fromNodeId": "method:214d5a5737e04d5246275a18efd9b780",
+      "referenceName": ".join",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 85
+    },
+    {
+      "fromNodeId": "method:214d5a5737e04d5246275a18efd9b780",
+      "referenceName": ".fill",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 65
+    },
+    {
+      "fromNodeId": "method:214d5a5737e04d5246275a18efd9b780",
+      "referenceName": "Array",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 46
+    },
+    {
+      "fromNodeId": "method:214d5a5737e04d5246275a18efd9b780",
+      "referenceName": "Logger.formatLogs",
+      "referenceKind": "calls",
+      "line": 30,
+      "column": 97
+    }
+  ],
+  "errors": []
+}

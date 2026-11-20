@@ -1,4 +1,4 @@
-//! Eleven framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,68,76,79,82,86-90).
+//! Twelve framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,66,68,76,79,82,86-90).
 
 use super::astro::AstroFramework;
 use super::express::ExpressFramework;
@@ -11,6 +11,7 @@ use super::swift::SwiftuiFramework;
 use super::swift::UikitFramework;
 use super::swift::VaporFramework;
 use super::swift_objc::SwiftObjcFramework;
+use super::vue_router::VueRouterFramework;
 use super::FrameworkRegistry;
 use std::sync::Arc;
 
@@ -21,6 +22,7 @@ impl Default for FrameworkRegistry {
                 Arc::new(ExpressFramework),
                 Arc::new(SvelteFramework),
                 Arc::new(SveltekitRouterFramework::default()),
+                Arc::new(VueRouterFramework::default()),
                 Arc::new(AstroFramework),
                 Arc::new(SpringFramework),
                 Arc::new(GoFramework),

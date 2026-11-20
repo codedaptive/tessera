@@ -1,0 +1,226 @@
+{
+  "nodes": [
+    {
+      "id": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "kind": "file",
+      "name": "Ability.test.ets",
+      "qualifiedName": "entry/src/ohosTest/ets/test/Ability.test.ets",
+      "filePath": "entry/src/ohosTest/ets/test/Ability.test.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 35,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:a42e2ac7ec209a2b0d138c9a569207bd",
+      "kind": "import",
+      "name": "@ohos.hilog",
+      "qualifiedName": "@ohos.hilog",
+      "filePath": "entry/src/ohosTest/ets/test/Ability.test.ets",
+      "language": "arkts",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 32,
+      "signature": "import hilog from '@ohos.hilog';"
+    },
+    {
+      "id": "import:041960d26e15a88f5b111fba924fd097",
+      "kind": "import",
+      "name": "@ohos/hypium",
+      "qualifiedName": "@ohos/hypium",
+      "filePath": "entry/src/ohosTest/ets/test/Ability.test.ets",
+      "language": "arkts",
+      "startLine": 2,
+      "endLine": 2,
+      "startColumn": 0,
+      "endColumn": 95,
+      "signature": "import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium'"
+    },
+    {
+      "id": "function:873a6ac913112b49d225404c64630831",
+      "kind": "function",
+      "name": "abilityTest",
+      "qualifiedName": "abilityTest",
+      "filePath": "entry/src/ohosTest/ets/test/Ability.test.ets",
+      "language": "arkts",
+      "startLine": 4,
+      "endLine": 35,
+      "startColumn": 15,
+      "endColumn": 1,
+      "signature": "()",
+      "isExported": true,
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "target": "import:a42e2ac7ec209a2b0d138c9a569207bd",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "target": "import:041960d26e15a88f5b111fba924fd097",
+      "kind": "contains"
+    },
+    {
+      "source": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "target": "function:873a6ac913112b49d225404c64630831",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "@ohos.hilog",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "hilog",
+      "referenceKind": "imports",
+      "line": 1,
+      "column": 7
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "@ohos/hypium",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "describe",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 9
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "beforeAll",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 19
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "beforeEach",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 30
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "afterEach",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 42
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "afterAll",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 53
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "it",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 63
+    },
+    {
+      "fromNodeId": "file:entry/src/ohosTest/ets/test/Ability.test.ets",
+      "referenceName": "expect",
+      "referenceKind": "imports",
+      "line": 2,
+      "column": 67
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "describe",
+      "referenceKind": "calls",
+      "line": 5,
+      "column": 2
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "beforeAll",
+      "referenceKind": "calls",
+      "line": 7,
+      "column": 4
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "beforeEach",
+      "referenceKind": "calls",
+      "line": 11,
+      "column": 4
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "afterEach",
+      "referenceKind": "calls",
+      "line": 16,
+      "column": 4
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "afterAll",
+      "referenceKind": "calls",
+      "line": 21,
+      "column": 4
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "it",
+      "referenceKind": "calls",
+      "line": 25,
+      "column": 4
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "hilog.info",
+      "referenceKind": "calls",
+      "line": 27,
+      "column": 6
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": ".assertContain",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 16
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "expect",
+      "referenceKind": "calls",
+      "line": 31,
+      "column": 6
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": ".assertEqual",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 16
+    },
+    {
+      "fromNodeId": "function:873a6ac913112b49d225404c64630831",
+      "referenceName": "expect",
+      "referenceKind": "calls",
+      "line": 32,
+      "column": 6
+    }
+  ],
+  "errors": []
+}

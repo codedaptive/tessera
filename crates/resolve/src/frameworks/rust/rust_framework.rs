@@ -2,6 +2,7 @@
 
 use super::extract_rust::extract_rust;
 use super::resolve_rust::resolve_rust;
+use crate::frameworks::now_millis::now_millis;
 use ::resolve_base::context::ResolutionContext;
 use crate::frameworks::FrameworkExtractionResult;
 use crate::frameworks::FrameworkResolver;
@@ -32,6 +33,6 @@ impl FrameworkResolver for RustFramework {
         resolve_rust(r, RustCx { ctx, memo: rust })
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
-        extract_rust(file, content)
+        extract_rust(file, content, now_millis())
     }
 }

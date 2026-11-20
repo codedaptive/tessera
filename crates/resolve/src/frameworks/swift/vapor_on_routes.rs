@@ -22,6 +22,7 @@ pub(super) fn vapor_on_routes(
     safe: &str,
     groups: &HashMap<String, String>,
     receivers: &HashMap<String, String>,
+    updated_at: i64,
 ) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Ok(pattern) = ON_ROUTE.as_ref() else {
@@ -36,7 +37,7 @@ pub(super) fn vapor_on_routes(
             &capture[3],
             true,
         );
-        let node = route_node(file, original, matched.range(), &capture[2], &path);
+        let node = route_node(file, original, matched.range(), &capture[2], &path, updated_at);
         if let Some(handler) = vapor_handler_ref(&capture[4], receivers) {
             result
                 .references

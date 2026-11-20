@@ -13,16 +13,13 @@ mod es5_prototype_method;
 mod flat_word;
 mod inherited_class_method;
 mod is_foreign_receiver_self_loop;
-mod is_import_binding;
 mod is_imported_module_receiver;
-mod is_js_built_in_dropped_call;
 mod is_method_owner_kind;
 mod is_react_lifecycle_method;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
 mod is_vue_component_method;
-mod js_built_ins;
 mod js_builtin_methods;
 mod js_file_assigns_member;
 mod js_leading_identifier;
@@ -52,6 +49,7 @@ mod split_method_ref;
 mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
+pub(crate) use declared_supertypes::declared_supertypes;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use match_method_call::match_method_call;
@@ -83,11 +81,7 @@ mod inherited_class_method_tests;
 #[cfg(test)]
 mod is_foreign_receiver_self_loop_tests;
 #[cfg(test)]
-mod is_import_binding_tests;
-#[cfg(test)]
 mod is_imported_module_receiver_tests;
-#[cfg(test)]
-mod is_js_built_in_dropped_call_tests;
 #[cfg(test)]
 mod is_method_owner_kind_tests;
 #[cfg(test)]

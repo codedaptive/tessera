@@ -1,7 +1,7 @@
 //! `is_browser_host_global`: whether a JS/TS name is one of the browser's own objects where it is written (fork
 //! `name-matcher.ts:4369-4372`).
 
-use super::exact_name_filters::is_js_family;
+use crate::js::is_js_family;
 use super::uses_name_only_as_receiver::uses_name_only_as_receiver;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;

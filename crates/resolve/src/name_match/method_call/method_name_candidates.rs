@@ -1,11 +1,11 @@
 //! `method_name_candidates`: the methods a by-name guess for a member call chooses among.
 
-use super::is_import_binding::is_import_binding;
 use super::is_react_lifecycle_method::is_react_lifecycle_method;
 use super::is_vue_component_method::is_vue_component_method;
 use super::owner_name::owner_name;
+use crate::js::is_import_binding;
 use crate::name_match::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
-use crate::name_match::exact_name_filters::is_js_family;
+use crate::js::is_js_family;
 use crate::name_match::visibility::is_lexically_reachable;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;

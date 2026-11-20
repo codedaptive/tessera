@@ -116,8 +116,9 @@ Test-only items are not listed.
   `INDEX_STATE_KEY`, `FRAMEWORKS_SINCE_INDEX_KEY`, `RESOLVER_FRAMEWORKS_AT_INDEX_KEY` and `FRAMEWORKS_AT_INDEX_KEY`
   (the fork's names; the last is also exported at the crate root). A full index sets `INDEX_STATE_KEY` to "indexing",
   then to how the build ended (`stamp_index_state`; a build that returns an error first leaves "indexing",
-  `index_repo`), and a successful one stamps the module-config snapshot under `MODULE_CONFIG_METADATA_KEY`
-  (`stamp_module_config_snapshot`, fork `src/index.ts`:1020-1025) and the three framework keys
+  `index_repo`), and a successful one stamps the module-config snapshot under `MODULE_CONFIG_METADATA_KEY`, nested
+  configs resolution read included (`stamp_module_config_snapshot`, fork `src/index.ts`:1020-1025) and the three
+  framework keys
   (`stamp_indexed_frameworks`); a sync follows the
   frameworks (`follow_sync_frameworks`). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
   a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
@@ -466,10 +467,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 8. **Resolution runs in production.** A sync first compares the stored module-config snapshot with the
    project's (`module_config_step`, fork `src/index.ts`:1324-1345): when a config moved it marks synthesis pending,
    turns every resolution edge from the languages that config governs back into its pending reference, requeues
-   their parked references and stores the new snapshot, so a sync whose only change is a `tsconfig.json` still
-   resolves and does not return `NotRun` "nothing changed". With resolution off it does nothing (a Tessera choice:
-   the next resolving sync still sees the move). Only the root config chain is covered; nested configs are
-   resolve's open item (resolve-module-config-nested). It then resolves in three steps, `resolve_scoped_step` over
+   their parked references and stores the new snapshot (a successful sync stamps it again at its end with the
+   configs resolution read, nested ones included: `module_config_stamp_step`, fork :1027-1033, :1875), so a sync
+   whose only change is a `tsconfig.json` still resolves and does not return `NotRun` "nothing changed". With
+   resolution off it does nothing (a Tessera choice: the next resolving sync still sees the move). It then resolves
+   in three steps, `resolve_scoped_step` over
    the changed files, `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis
    pending and reruns it after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled
    and resolution ran (the fork gates on the flag alone, `src/index.ts:1825`); and a
@@ -481,9 +483,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    negative, or when, with no count given, the automatic size is below 2.
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
    `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
-   failed write is ignored, and a sync never stamps. The same build sets `index_state` to "indexing" before it
+   failed write is ignored, and a sync never stamps them. The same build sets `index_state` to "indexing" before it
    extracts and to how it ended after (`stamp_index_state`; a build that returns an error first leaves "indexing"),
-   and a successful one stamps the module-config snapshot (`stamp_module_config_snapshot`, fork
+   and a successful one stamps the module-config snapshot of the configs resolution read, nested ones included
+   (`stamp_module_config_snapshot` over resolve-base's `resolved_module_config_snapshot`, fork
    `src/index.ts`:1020-1025; advisory, a failed write is dropped) and the three framework keys
    (`stamp_indexed_frameworks`). A sync follows the frameworks
    (`follow_sync_frameworks`), and a successful full sync that finds the stored state still "indexing", the marker a

@@ -5,6 +5,8 @@ mod cached_regex;
 pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;
+mod is_plain_identifier;
+pub(crate) mod js;
 pub mod name_match;
 pub mod objc;
 pub(crate) mod python;
@@ -19,5 +21,7 @@ mod type_member_kinds;
 mod cached_bytes_regex_tests;
 #[cfg(test)]
 mod cached_regex_tests;
+#[cfg(test)]
+mod is_plain_identifier_tests;
 #[cfg(test)]
 mod test_support;

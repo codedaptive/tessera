@@ -4,6 +4,7 @@
 mod clear_caches;
 mod create_edges;
 mod edge_metadata;
+mod existence_name;
 mod framework_candidates;
 mod frameworks_for;
 mod gate_answer;
@@ -18,6 +19,7 @@ mod has_any_possible_match;
 mod higher_confidence;
 mod initialize;
 mod is_chain_call;
+mod is_js_built_in_or_external;
 mod is_prerequisite;
 mod is_unresolved_js_member_call;
 mod match_name;
@@ -30,11 +32,15 @@ mod resolve_all;
 mod resolve_all_with_progress;
 mod resolve_framework_or_ordinary;
 mod resolve_function_ref;
+mod resolve_function_value;
+mod resolve_member_chain;
 mod resolve_one;
+mod resolve_one_inner;
 mod swift_implicit_self_methods;
 mod unresolved_type_member_edges;
 mod via_import;
 mod via_rust_path;
+mod visible_name_match;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
@@ -43,6 +49,8 @@ mod config_per_run_tests;
 mod clear_caches_tests;
 #[cfg(test)]
 mod create_edges_tests;
+#[cfg(test)]
+mod existence_name_tests;
 #[cfg(test)]
 mod framework_candidates_tests;
 #[cfg(test)]
@@ -66,6 +74,8 @@ mod higher_confidence_tests;
 #[cfg(test)]
 mod initialize_tests;
 #[cfg(test)]
+mod is_js_built_in_or_external_tests;
+#[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
 mod match_name_tests;
@@ -80,7 +90,11 @@ mod resolve_framework_or_ordinary_tests;
 #[cfg(test)]
 mod resolve_function_ref_tests;
 #[cfg(test)]
+mod resolve_function_value_tests;
+#[cfg(test)]
 mod resolve_member_chain_tests;
+#[cfg(test)]
+mod resolve_one_arkui_tests;
 #[cfg(test)]
 mod resolve_one_dart_tests;
 #[cfg(test)]
@@ -89,6 +103,10 @@ mod resolve_one_define_gate_tests;
 mod resolve_one_erlang_tests;
 #[cfg(test)]
 mod resolve_one_imports_target_tests;
+#[cfg(test)]
+mod resolve_one_inner_tests;
+#[cfg(test)]
+mod resolve_one_js_built_in_tests;
 #[cfg(test)]
 mod resolve_one_go_gate_tests;
 #[cfg(test)]
@@ -100,8 +118,6 @@ mod resolve_one_tests;
 #[cfg(test)]
 mod resolve_one_type_parameter_tests;
 #[cfg(test)]
-mod resolve_one_visibility_tests;
-#[cfg(test)]
 mod swift_implicit_self_methods_tests;
 #[cfg(test)]
 mod unresolved_type_member_edges_tests;
@@ -109,5 +125,7 @@ mod unresolved_type_member_edges_tests;
 mod via_import_tests;
 #[cfg(test)]
 mod via_rust_path_tests;
+#[cfg(test)]
+mod visible_name_match_tests;
 #[cfg(test)]
 mod with_frameworks_tests;

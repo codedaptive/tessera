@@ -18,6 +18,9 @@ finished, treat it as a preview.
 - **Server commands:** `serve --mcp` (with `--focus` and `-p, --path`), `daemon` (with `--stop`), `project`
   (`list`, `pin`, `unpin`, `remove`), `botlink` (`ping`, `list`, `call`, `rpc`).
 - **Hook commands:** `worktree-hook` and `prompt-hook`, for Claude Code.
+- **Setup commands:** `install` places the built binary in `~/.local/bin` without root, links `ts` and
+  `tessera-botLink`, and wires Claude, Codex or Cursor (skill file, MCP entry or both); `uninstall` removes exactly
+  what install recorded. `--version` prints the version and the build's commit.
 - **MCP tools,** under CodeGraph's names: `codegraph_explore`, `codegraph_search`, `codegraph_callers`,
   `codegraph_callees`, `codegraph_impact`, `codegraph_node`, `codegraph_status`, `codegraph_files`,
   `codegraph_grep`, `codegraph_blast`, `codegraph_orphans`, `codegraph_suspects`. `codegraph_explore` is the one
@@ -33,8 +36,6 @@ finished, treat it as a preview.
 
 ### Not built yet
 
-- `tessera install` and `tessera uninstall`, specified in `docs/SPEC-install-2026-11-18.md`.
-- `tessera --version` prints the version only; the specification asks for the commit as well.
 - `--help` on `grep`, `blast`, `orphans`, `suspects`, `daemon` and `botlink`.
 - A packaged or signed release.
 
@@ -42,5 +43,4 @@ finished, treat it as a preview.
 
 - A fresh clone does not build: the root `Cargo.toml` names the grammar crate and Moot's kits by a path on the
   build machine.
-- The license is not yet chosen.
 - CodeGraph's web UI, `telemetry` and `upgrade` are left out by design.

@@ -19,6 +19,8 @@
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 //! VB.NET tests exercise grammar-driven extraction and scanner-backed syntax.
 
+mod arkts_calls;
+mod arkts_golden;
 mod c_statement_macro_names;
 mod cobol_copybooks;
 mod cobol_format;
