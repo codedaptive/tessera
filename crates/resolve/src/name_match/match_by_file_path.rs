@@ -2,6 +2,7 @@
 
 use crate::name_match::compute_path_proximity::compute_path_proximity;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::paths::dir_of;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{Node, NodeKind};
@@ -77,11 +78,6 @@ fn pick_closest_file_node<'a>(candidates: &[&'a Node], r: &UnresolvedRef) -> Opt
         }
     }
     best.map(|(node, _)| node)
-}
-
-/// The text before the last `/` of `path`, or `""` when it has none.
-fn dir_of(path: &str) -> &str {
-    path.rsplit_once('/').map_or("", |(dir, _)| dir)
 }
 
 #[cfg(test)]

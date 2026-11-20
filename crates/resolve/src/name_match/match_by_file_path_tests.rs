@@ -52,6 +52,12 @@ fn a_five_character_extension_does_not_pass_the_gate() {
 }
 
 #[test]
+fn a_four_character_extension_passes_the_gate() {
+    let nodes = vec![file("json", "data.json", "data.json", "data.json", Language::Javascript)];
+    assert_eq!(result("data.json", "app.js", Language::Javascript, nodes), Some(("json".into(), 0.95, ResolvedBy::FilePath)));
+}
+
+#[test]
 fn a_short_extension_passes_the_gate() {
     let nodes = vec![file("header", "Foo.h", "inc/Foo.h", "inc/Foo.h", Language::C)];
     assert_eq!(result("Foo.h", "src/main.c", Language::C, nodes), Some(("header".into(), 0.85, ResolvedBy::FilePath)));
@@ -85,7 +91,7 @@ fn the_first_exact_match_wins() {
 }
 
 #[test]
-fn a_suffix_in_the_reference_directory_wins() {
+fn the_closer_suffix_wins() {
     let nodes = vec![
         file("apple", "RNCAsyncStorage.h", "apple/RNCAsyncStorage.h", "apple/RNCAsyncStorage.h", Language::C),
         file("windows", "RNCAsyncStorage.h", "windows/code/RNCAsyncStorage.h", "windows/code/RNCAsyncStorage.h", Language::Cpp),
@@ -100,6 +106,15 @@ fn a_same_directory_suffix_beats_a_higher_language_score() {
         file("local", "Foo.h", "qualified/Foo.h", "Foo.h", Language::Python),
     ];
     assert_eq!(result("/Foo.h", "main.c", Language::C, nodes), Some(("local".into(), 0.85, ResolvedBy::FilePath)));
+}
+
+#[test]
+fn objc_same_directory_suffix_beats_an_earlier_equal_score() {
+    let nodes = vec![
+        file("other", "X.h", "Pods/X.h", "Pods/X.h", Language::Objc),
+        file("local", "X.h", "qualified/X.h", "X.h", Language::Objc),
+    ];
+    assert_eq!(result("/X.h", "main.m", Language::Objc, nodes), Some(("local".into(), 0.85, ResolvedBy::FilePath)));
 }
 
 #[test]
@@ -136,7 +151,8 @@ fn a_qualified_name_suffix_matches_even_when_the_file_path_does_not() {
 }
 
 #[test]
-fn suffix_matching_does_not_require_a_directory_boundary() {
+fn suffix_matching_is_a_plain_string_suffix_as_in_the_fork() {
+    // Fork parity: name-matcher.ts:103-104 uses a plain string suffix.
     let nodes = vec![file("suffix", "Foo.h", "prefixinc/Foo.h", "prefixinc/Foo.h", Language::C)];
     assert_eq!(result("inc/Foo.h", "main.c", Language::C, nodes), Some(("suffix".into(), 0.85, ResolvedBy::FilePath)));
 }
@@ -154,7 +170,7 @@ fn a_trailing_slash_has_no_basename() {
 }
 
 #[test]
-fn objc_header_import_prefers_the_same_directory() {
+fn objc_header_import_prefers_the_closer_header() {
     let nodes = vec![
         file("far", "X.h", "Pods/Vendor/X.h", "Pods/Vendor/X.h", Language::Objc),
         file("local", "X.h", "App/Views/X.h", "App/Views/X.h", Language::Objc),
@@ -196,8 +212,9 @@ fn objc_import_with_ambiguous_near_miss_paths_does_not_resolve() {
 }
 
 #[test]
-fn objc_system_import_without_indexed_header_does_not_resolve() {
-    assert_eq!(result("UIKit/UIKit.h", "App/Views/ViewController.m", Language::Objc, vec![]), None);
+fn objc_system_import_does_not_resolve_a_matching_non_file() {
+    let nodes = vec![node("decoy", NodeKind::Variable, "UIKit.h", "UIKit/UIKit.h", "UIKit/UIKit.h", Language::Objc, 1)];
+    assert_eq!(result("UIKit/UIKit.h", "App/Views/ViewController.m", Language::Objc, nodes), None);
 }
 
 #[test]
