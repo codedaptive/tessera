@@ -319,7 +319,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     by `base/write_transaction`), `revision_key`, `content_revision_key`;
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
     and deleted with its file (`delete_rows_of_file`: `search_lengths` by file path, `search_terms` by the file's node
-    ids) or a rewritten id, except while the flag `search_counts_pending` is set, when `insert_nodes` writes none;
+    ids), and for a rewritten id; while the flag `search_counts_pending` is set, `insert_nodes` writes none and deletes
+    no rewritten id's counts;
     the flag's marking (`mark_search_counts_pending`, at a new file's writer open), reading (`search_counts_pending`)
     and clearing (`clear_search_counts_pending`); `Store::fill_search_counts`; `Store`'s three `StatsReads` reads
     and `SearchTotals`;
