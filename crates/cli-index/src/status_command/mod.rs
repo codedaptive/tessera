@@ -3,6 +3,7 @@ mod status_facts;
 mod parse_status_args;
 mod open_status_project;
 mod read_status_facts;
+mod with_index_facts;
 mod render_status_text;
 mod render_status_json;
 mod render_not_initialized;
@@ -22,6 +23,8 @@ mod parse_status_args_tests;
 mod render_status_text_tests;
 #[cfg(test)]
 mod render_status_json_tests;
+#[cfg(test)]
+mod with_index_facts_tests;
 #[cfg(test)]
 mod render_not_initialized_tests;
 #[cfg(test)]
