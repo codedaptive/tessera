@@ -42,6 +42,35 @@ fn r2_rework_unit_arm_after_block_without_comma() {
 }
 
 #[test]
+fn arm_pattern_after_if_else_block_without_comma() {
+    assert_eq!(
+        pattern_text("A => if c { 1 } else { 2 } B(x) => f(x)"),
+        "A B (x)"
+    );
+}
+
+#[test]
+fn arm_pattern_after_nested_match_block_without_comma() {
+    assert_eq!(
+        pattern_text("A => match w { _ => 0 } B(x) => f(x)"),
+        "A B (x)"
+    );
+}
+
+#[test]
+fn arm_pattern_excludes_if_else_body_calls() {
+    assert_eq!(
+        pattern_text("A => if c() { g() } else { h() }, _ => k()"),
+        "A _"
+    );
+}
+
+#[test]
+fn arm_pattern_does_not_start_at_method_after_block() {
+    assert_eq!(pattern_text("A => { x }.m(), B(x) => f(x)"), "A B (x)");
+}
+
+#[test]
 fn a_let_pattern_runs_to_its_equals_sign_or_semicolon() {
     assert_eq!(
         pattern_text("if let Self::V(x) = e() { l(x) }"),

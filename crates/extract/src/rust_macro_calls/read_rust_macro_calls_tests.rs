@@ -399,6 +399,50 @@ fn r2_rework_unit_fn_in_cast_generic_is_type() {
 }
 
 #[test]
+fn macro_matches_sum_comparison_skips_pattern() {
+    assert_names("m!(matches!(a + b < c, Some(_)))", &[]);
+}
+
+#[test]
+fn macro_matches_reference_comparison_skips_pattern() {
+    assert_names("m!(matches!(&a < &b, Some(_)))", &[]);
+}
+
+#[test]
+fn macro_matches_associated_constant_comparison_skips_pattern() {
+    assert_names("m!(matches!(Self::MAX < x, Some(_)))", &[]);
+}
+
+#[test]
+fn macro_matches_turbofish_reads_scrutinee_not_pattern() {
+    assert_names("m!(matches!(f::<A, B>(), Some(_)))", &["f"]);
+}
+
+#[test]
+fn macro_arm_after_if_else_block_skips_pattern() {
+    assert_names(
+        "m!(match v { A => if c { 1 } else { 2 } B(x) => f(x) })",
+        &["f"],
+    );
+}
+
+#[test]
+fn macro_arm_after_nested_match_block_skips_pattern() {
+    assert_names(
+        "m!(match v { A => match w { _ => 0 } B(x) => f(x) })",
+        &["f"],
+    );
+}
+
+#[test]
+fn macro_arm_if_else_body_reads_all_calls() {
+    assert_names(
+        "m!(match v { A => if c() { g() } else { h() }, _ => k() })",
+        &["c", "g", "h", "k"],
+    );
+}
+
+#[test]
 fn ignores_qualified_path_calls() {
     assert_names("m!(<T as Tr>::f())", &[]);
 }
