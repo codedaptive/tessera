@@ -133,7 +133,8 @@ fn uncommitted_paths_keep_the_bytes_of_a_non_utf8_name_only_in_the_index() {
     fs::write(repo.join("b.ts"), "export const b = 2;\n").unwrap();
     let b = PathContent::Id(git_out(&repo, &["hash-object", "b.ts"]));
     // git status lists the name as deleted, its file never having been on disk; node orders the decodes
-    // "b.ts" < "caf\u{FFFD}.ts". A lossy read would give the bytes "caf\xef\xbf\xbd.ts".
+    // "b.ts" < "caf\u{FFFD}.ts". Guards the status read: decoding git's status output lossily would give the
+    // bytes "caf\xef\xbf\xbd.ts". The file is Missing either way, so `path_of_bytes` is pinned by its own tests.
     assert_eq!(
         GitVcs::default().uncommitted_paths(&repo),
         Ok(vec![
