@@ -1,124 +1,28 @@
-//! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
-//! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
-//! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
-//! `botlink` runs the binary's `botlink` operations against a machine server; `nav` runs the binary's `node`,
-//! `files`, `callers`, `callees` and `impact` commands. `process_slot` coordinates process-spawning tests;
-//! `stop_servers` cleans up discoverable detached servers. `affected_route` runs `affected --help` through `cli::run`.
+//! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool (`echo`) in a git repository
+//! fixture (`repo`): launch settings (the anchor from `-p` or the working directory, `--focus`) reach the session
+//! and the tool. `process_slot` coordinates the tests that start processes; `affected_route` runs `affected --help`
+//! through `cli::run`. Tests that run the built binary are in tests/validation's `server`, which includes
+//! `process_slot`, `hold_slot`, `repo` and `echo` by path.
 
 mod affected_route;
-mod botlink;
 mod cli_support_resolve_project_path;
 mod dispatch;
+mod echo;
 mod hold_slot;
-mod index_commands;
-mod nav;
 mod process_slot;
 mod process_slot_tests;
-mod server_process;
-mod stop_servers;
-mod stop_servers_tests;
-mod status_json;
-mod version_binary;
-mod worktree_hook;
+mod repo;
 
+use crate::echo::Echo;
 use crate::process_slot::process_slot;
+use crate::repo::Repo;
 use serde_json::{json, Value};
 use std::io::Cursor;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::path::Path;
 use ::cli_support::glyphs_for_terminal;
 use ::cli_host::serve_command;
 use ::cli_support::ServeEnv;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::ToolResult;
-use ::shared::PROGRAM_NAME;
-
-#[test]
-fn rit_executable_hints_use_program_name_in_top_level_usage() {
-    let _slot = process_slot(false);
-    let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
-        .stdin(Stdio::null())
-        .output()
-        .unwrap();
-    assert_eq!(out.status.code(), Some(1));
-    assert!(out.stdout.is_empty());
-    assert_eq!(
-        String::from_utf8(out.stderr).unwrap(),
-        format!(
-            "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
-             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path] \
-             | {PROGRAM_NAME} node|files|callers|callees|impact [args]\n"
-        )
-    );
-}
-
-struct Echo;
-
-impl Tool for Echo {
-    fn name(&self) -> &str {
-        "codegraph_explore"
-    }
-    fn definition(&self) -> Value {
-        json!({"name": "codegraph_explore", "description": "Echo.", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string", "description": "p"}}}})
-    }
-    fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
-        Ok(ToolResult::text(
-            json!({"projectPath": call.project_path, "focus": call.focus}).to_string(),
-        ))
-    }
-}
-
-/// A canonical temp dir holding a one-commit git repository at `repo/`, removed on drop.
-struct Repo {
-    dir: PathBuf,
-}
-
-impl Repo {
-    fn new(tag: &str) -> Repo {
-        let raw = std::env::temp_dir().join(format!("tessera-cli-{tag}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raw);
-        std::fs::create_dir_all(raw.join("repo/src/app")).unwrap();
-        let dir = std::fs::canonicalize(&raw).unwrap();
-        std::fs::write(dir.join("repo/src/app/a.ts"), "export const a = 1;\n").unwrap();
-        for a in [
-            &["init", "-q"][..],
-            &["add", "-A"],
-            &["commit", "-q", "-m", "init"],
-        ] {
-            let ok = Command::new("git")
-                .args([
-                    "-c",
-                    "user.name=t",
-                    "-c",
-                    "user.email=t@t",
-                    "-c",
-                    "commit.gpgsign=false",
-                ])
-                .args(a)
-                .current_dir(dir.join("repo"))
-                .env_remove("GIT_DIR")
-                .env_remove("GIT_WORK_TREE")
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status()
-                .unwrap()
-                .success();
-            assert!(ok);
-        }
-        Repo { dir }
-    }
-    fn repo(&self) -> PathBuf {
-        self.dir.join("repo")
-    }
-}
-
-impl Drop for Repo {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
-    }
-}
 
 /// Serves `requests` (one JSON value per line) with `args` from `cwd`; returns the exit code and the replies.
 fn serve(args: &[&str], cwd: &Path, requests: &[Value]) -> (i32, Vec<Value>, String) {
