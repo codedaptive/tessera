@@ -17,6 +17,7 @@ mod process_slot_tests;
 mod server_process;
 mod stop_servers;
 mod stop_servers_tests;
+mod status_json;
 mod version_binary;
 mod worktree_hook;
 

@@ -273,8 +273,8 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
   - PascalCase component names from .astro files: the referencing folder first, else only an unambiguous name (0.8).
 - Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring), `is_truthy` (Svelte, Astro), and
   `object_literal/` (fork 4fdda779 frameworks/object-literal.ts:20-130 and name-matcher.ts's `\s`): `match_bracket`
-  and `skip_string` (React component reading), `is_js_space` and `skip_js_space` (Spring, synthesis and the Dart
-  chain readers in name_match/), `read_fields` and `top_level_objects` (Vue Router).
+  and `skip_string` (React component reading), `is_js_space` (Spring, synthesis, Vue Router, the Dart
+  chain readers and the Dart members readers `accessor_tails` and `is_dart_setter` in name_match/) and `skip_js_space` (Spring, synthesis and `read_fields`), `read_fields` and `top_level_objects` (Vue Router).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
