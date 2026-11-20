@@ -19,7 +19,8 @@ mod integration {
         let expected = f.oracle.failed_references_with_full_name(&names).unwrap();
         assert_eq!(rows.iter().map(|(r, n)| (r.reference_name.as_str(), n.id.as_str())).collect::<Vec<_>>(), [("pkg.copied", "b"), ("pkg.keep", "b"), ("pkg.new", "new"), ("pkg.replace", "b")]);
         assert_eq!(rows[1].0.row_id, Some(f.base_id));
-        assert!(rows[2].0.row_id.unwrap() >= (1_i64 << 40));
+        let overlay_id = f.layer.overlay.failed_references_by_full_name(&["pkg.new"]).unwrap()[0].row_id.unwrap();
+        assert_eq!(rows[2].0.row_id, Some((1_i64 << 40) | overlay_id));
         assert_eq!(without_ids(rows), without_ids(expected));
         assert!(f.layer.failed_references_with_full_name(&[]).unwrap().is_empty());
     }
@@ -45,7 +46,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_layered_full_name_omits_base_orphan_even_if_overlay_has_node() {
+    fn zit_layered_full_name_known_limit_omits_base_row_with_overlay_only_node() {
         let (dir, base) = writer("layered-full-name-base-orphan");
         let row = reference("missing", "pkgs.foo.bar", "base.ts");
         base.write_batch(&StoreBatch { references: &[row.clone()], ..Default::default() }).unwrap();

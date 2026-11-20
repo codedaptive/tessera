@@ -12,11 +12,12 @@ mod integration {
             ..Default::default()
         }).unwrap();
         let pending = store.pending_references_after(0, 10, None).unwrap();
+        let stored_id = pending[0].row_id.expect("pending row id");
         assert_eq!(store.park_references(&pending).unwrap(), 1);
         let rows = store.failed_references_by_full_name(&["pkg.alpha"]).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!((rows[0].from_node_id.as_str(), rows[0].reference_name.as_str()), ("missing", "pkg.alpha"));
-        assert!(rows[0].row_id.is_some());
+        assert_eq!(rows[0].row_id, Some(stored_id));
     }
 
     #[test]
