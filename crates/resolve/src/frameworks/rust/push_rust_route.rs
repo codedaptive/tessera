@@ -15,6 +15,7 @@ pub(super) fn push_rust_route(
     method: &str,
     path: &str,
     expression: Range<usize>,
+    updated_at: i64,
 ) {
     let text = &original[expression.clone()];
     let Some(handler) = text.rsplit("::").find(|s| !s.is_empty()) else {
@@ -22,7 +23,7 @@ pub(super) fn push_rust_route(
     };
     let offset = expression.end - text.len() + text.rfind(handler).unwrap_or_default();
     let before = &original[..offset];
-    let mut route = route_node(file, original, at..at, &method.to_uppercase(), path);
+    let mut route = route_node(file, original, at..at, &method.to_uppercase(), path, updated_at);
     route.language = Language::Rust;
     let mut reference = source_site(&route, handler.to_string(), EdgeKind::References);
     reference.line = u32::try_from(before.bytes().filter(|c| *c == b'\n').count())

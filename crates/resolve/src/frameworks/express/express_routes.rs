@@ -26,8 +26,8 @@ static HEAD: LazyLock<Option<Regex>> = LazyLock::new(|| {
 /// One route per `(app|router).METHOD('/path', ...)` call, then one per link of each `(app|router).route('/path')`
 /// chain, with the references of each route's handler in the same order. `use` counts only with a path starting
 /// with `/`. Comments are ignored; a `.ts` or `.tsx` file is TypeScript, any other matched one JavaScript
-/// (express.ts:746-751).
-pub(super) fn express_routes(file: &str, content: &str) -> FrameworkExtractionResult {
+/// (express.ts:746-751). Every node is stamped with `updated_at`.
+pub(super) fn express_routes(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     let Some(head) = HEAD.as_ref().filter(|_| EXTENSIONS.iter().any(|ext| file.ends_with(ext))) else {
         return result;
@@ -47,7 +47,7 @@ pub(super) fn express_routes(file: &str, content: &str) -> FrameworkExtractionRe
         }
         let line = line_at(&safe, whole.start());
         let width = utf16_width(content, whole.range());
-        let node = express_route_node(file, line, method.as_str(), path.as_str(), width, language);
+        let node = express_route_node(file, line, method.as_str(), path.as_str(), width, language, updated_at);
         // express.ts:229-233: the head's first `(` opens the call, whose arguments hold the handler.
         let open = whole.as_str().find('(').map(|at| whole.start() + at);
         if let Some((open, call)) = open.and_then(|open| Some((open, scan_call(&safe, open)?))) {
@@ -56,7 +56,7 @@ pub(super) fn express_routes(file: &str, content: &str) -> FrameworkExtractionRe
         }
         result.nodes.push(node);
     }
-    let chains = chain_routes(file, content, &safe, language);
+    let chains = chain_routes(file, content, &safe, language, updated_at);
     result.nodes.extend(chains.nodes);
     result.references.extend(chains.references);
     result

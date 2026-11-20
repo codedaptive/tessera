@@ -12,12 +12,13 @@ use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 /// One `route` node per route `parse_vue_routes` reads, named by its path at its `path` field's line. A route
 /// naming a component gets a `calls` reference to it (`Home`, or `import:<spec>#<Tail>` for a lazy import) with the
 /// component as its candidate: a `calls` candidate is not narrowed to the router file's language, so a `.vue`
-/// component survives it (:447-452). Each layout around the route gets a `references` reference `layout:<…>`.
-pub(super) fn extract_vue_routes(file_path: &str, content: &str) -> FrameworkExtractionResult {
+/// component survives it (:447-452). Each layout around the route gets a `references` reference `layout:<…>`. Every
+/// node is stamped with `updated_at`.
+pub(super) fn extract_vue_routes(file_path: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     let language = vue_file_language(file_path);
     let mut result = FrameworkExtractionResult::default();
     for entry in parse_vue_routes(content, file_path) {
-        let node = route_node(file_path, &entry, language);
+        let node = route_node(file_path, &entry, language, updated_at);
         let reference = |name: String, kind: EdgeKind, candidates: Option<Vec<String>>| UnresolvedRef {
             from_node_id: node.id.clone(),
             reference_name: name,
@@ -48,8 +49,8 @@ fn component_ref_name(component: &str, spec: Option<&str>) -> String {
     spec.map_or_else(|| component.to_string(), |spec| format!("import:{spec}#{component}"))
 }
 
-/// :432-444: the route at its line, columns 0/0.
-fn route_node(file_path: &str, entry: &VueRouteEntry, language: Language) -> Node {
+/// :432-444: the route at its line, columns 0/0, stamped with `updated_at`.
+fn route_node(file_path: &str, entry: &VueRouteEntry, language: Language, updated_at: i64) -> Node {
     Node {
         id: vue_route_id(file_path, entry.line, &entry.path),
         kind: NodeKind::Route,
@@ -71,10 +72,6 @@ fn route_node(file_path: &str, entry: &VueRouteEntry, language: Language) -> Nod
         decorators: None,
         type_parameters: None,
         return_type: None,
-        updated_at: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
-            .unwrap_or_default(),
+        updated_at,
     }
 }

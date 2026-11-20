@@ -1,4 +1,5 @@
-//! Construct a route with its original source line and UTF-16 match width; columns start at zero.
+//! Construct a route with its original source line and UTF-16 match width; columns start at zero. The caller stamps
+//! `updated_at`.
 
 use ::shared::Language;
 use ::shared::Node;
@@ -11,6 +12,7 @@ pub(super) fn route_node(
     matched: Range<usize>,
     verb: &str,
     path: &str,
+    updated_at: i64,
 ) -> Node {
     let line = u32::try_from(
         original[..matched.start]
@@ -43,10 +45,6 @@ pub(super) fn route_node(
         decorators: None,
         type_parameters: None,
         return_type: None,
-        updated_at: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .ok()
-            .and_then(|elapsed| i64::try_from(elapsed.as_millis()).ok())
-            .unwrap_or_default(),
+        updated_at,
     }
 }

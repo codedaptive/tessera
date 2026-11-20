@@ -22,6 +22,7 @@ mod href;
 mod is_name_pick_eligible;
 mod is_truthy;
 mod line_at;
+pub(crate) mod now_millis;
 pub(crate) mod object_literal;
 mod package_deps;
 mod pick_by_name_and_kind;
@@ -73,6 +74,8 @@ mod is_name_pick_eligible_tests;
 mod is_truthy_tests;
 #[cfg(test)]
 mod line_at_tests;
+#[cfg(test)]
+mod now_millis_tests;
 #[cfg(test)]
 mod pick_by_name_and_kind_tests;
 #[cfg(test)]
