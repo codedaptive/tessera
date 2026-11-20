@@ -57,6 +57,18 @@ fn zut_python_match_receiver_preserves_js_dispatch() {
     assert_eq!(answer(&ctx, &r), Some(("QueueKit::send".into(), ResolvedBy::InstanceMethod, 0.9)));
 }
 
+// Fork name-matcher.ts:1186-1188,1266-1306: an imported module's unknown production write leaves class fallback open.
+#[test]
+fn zut_python_global_unknown_external_write_leaves_class_fallback() {
+    let (mut ctx, r) = integration::module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef run():\n    _svc.delete(x)\n", 4, 5);
+    ctx.add_node(node("svc.py", NodeKind::File, "svc.py", "svc.py", "svc.py", Language::Python, 1));
+    ctx.add_file("other.py", "import svc\nsvc._svc = make()\n");
+    class(&mut ctx, "_svc", Language::Python);
+    method(&mut ctx, "_svc", "delete", Language::Python);
+    assert_eq!(match_class_method(&r, &ctx).map(|m| (m.target_node_id, m.resolved_by, m.confidence)), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
+    assert_eq!(answer(&ctx, &r), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
+}
+
 mod integration {
     use super::*;
 
@@ -151,7 +163,7 @@ mod integration {
         assert_eq!(got, None);
     }
 
-    fn module_case(source: &str, caller_line: u32, call_line: u32) -> (MemoryContext, UnresolvedRef) {
+    pub(super) fn module_case(source: &str, caller_line: u32, call_line: u32) -> (MemoryContext, UnresolvedRef) {
         let mut ctx = MemoryContext::default();
         ctx.add_file("svc.py", source);
         let mut cls = node("SceneService", NodeKind::Class, "SceneService", "SceneService", "svc.py", Language::Python, 1);
@@ -173,17 +185,6 @@ mod integration {
     fn zit_python_global_constructor_resolves_method() {
         let (ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef run():\n    _svc.delete(x)\n", 4, 5);
         assert_eq!(answer(&ctx, &r), Some(("SceneService::delete".into(), ResolvedBy::InstanceMethod, 0.9)));
-    }
-
-    // Fork name-matcher.ts:1266-1306; the port reads no import aliases, so a production attribute write makes the type unknown.
-    #[test]
-    fn zit_python_global_external_production_write_leaves_class_fallback() {
-        let (mut ctx, r) = module_case("class SceneService:\n    def delete(self, x): pass\n_svc = SceneService()\ndef run():\n    _svc.delete(x)\n", 4, 5);
-        ctx.add_file("other.py", "import svc\nsvc._svc = make()\n");
-        class(&mut ctx, "_svc", Language::Python);
-        method(&mut ctx, "_svc", "delete", Language::Python);
-        assert_eq!(super::match_class_method(&r, &ctx).map(|m| (m.target_node_id, m.resolved_by, m.confidence)), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
-        assert_eq!(answer(&ctx, &r), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
     }
 
     // Fork name-matcher.ts:1092-1109,1145-1165: explicit global writes supply the type.
