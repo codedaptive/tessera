@@ -16,6 +16,45 @@ fn names(nodes: Vec<Node>) -> Vec<String> {
     nodes.into_iter().map(|n| n.id).collect()
 }
 
+fn one_line_class(ctx: &mut MemoryContext, name: &str, column: u32) -> Node {
+    let mut n = node(name, NodeKind::Class, name, name, "t.js", Language::Javascript, 1);
+    n.start_column = column;
+    n.end_line = 1;
+    ctx.add_node(n.clone());
+    n
+}
+
+#[test]
+fn zut_same_line_classes_read_their_own_extends_clause() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("t.js", "class A extends X{}class B extends Y{}\n");
+    one_line_class(&mut ctx, "X", 0);
+    one_line_class(&mut ctx, "Y", 0);
+    let a = one_line_class(&mut ctx, "A", 0);
+    let b = one_line_class(&mut ctx, "B", 19);
+    for child in ["A", "B"] {
+        ctx.record_supertype(child, "X");
+        ctx.record_supertype(child, "Y");
+    }
+    let imports = JsImportResolver::new();
+    assert_eq!(names(superclasses_of(&a, &ctx, &imports)), vec!["X".to_string()]);
+    assert_eq!(names(superclasses_of(&b, &ctx, &imports)), vec!["Y".to_string()]);
+}
+
+#[test]
+fn zut_same_line_classes_use_utf16_columns() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("t.js", "const s=\"😀😀😀😀😀😀😀😀😀😀\";class A extends X{}class B extends Y{}\n");
+    one_line_class(&mut ctx, "X", 0);
+    one_line_class(&mut ctx, "Y", 0);
+    one_line_class(&mut ctx, "A", 31);
+    let b = one_line_class(&mut ctx, "B", 50);
+    ctx.record_supertype("B", "X");
+    ctx.record_supertype("B", "Y");
+    // B starts at UTF-16 column 50, but byte 50 is before A, whose header is the decoy.
+    assert_eq!(names(superclasses_of(&b, &ctx, &JsImportResolver::new())), vec!["Y".to_string()]);
+}
+
 #[test]
 fn zut_implemented_class_is_not_a_superclass() {
     let mut ctx = MemoryContext::default();
@@ -81,8 +120,8 @@ fn zut_default_import_names_a_default_export_statement() {
     assert_eq!(names(superclasses_of(&users, &ctx, &JsImportResolver::new())), vec!["Repo".to_string()]);
 }
 
-// Fork index.ts:1160-1170 reads only the resolved extends edge: the default import `Data` names `./repo`'s default
-// export, Repo; Other, another module's default export that the class `implements`, is no parent.
+// Fork resolution/index.ts:1160-1170 reads only the resolved extends edge: the default import `Data` names `./repo`'s
+// default export, Repo; Other, another module's default export that the class `implements`, is no parent.
 #[test]
 fn zut_default_import_beside_an_implemented_default_export() {
     let mut ctx = MemoryContext::default();
