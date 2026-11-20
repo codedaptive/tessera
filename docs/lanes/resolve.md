@@ -9,6 +9,14 @@ commit; about 81k lines) to Rust, a feature at a time.
 Link what the extractor could not: an unresolved reference (a call, an import, an `extends`, a type use) to the node it
 names, and turn each link into an edge. Strategies run in the fork's order, and the highest confidence wins:
 
+0. file path (`name_match/match_by_file_path`, fork `matchByFilePath` name-matcher.ts:63-126, strategy 0 at
+   :32850-32853): a reference containing `/` or ending in a short extension (`Foo.h`, an ObjC `#import`) resolves to a
+   file node. Exact path or qualified name 0.95; a path ending in the reference 0.85, the closest to the importing
+   file (same directory, then shared directories, then language family; fork `pickClosestFileNode` :135-155); the
+   only file of that name 0.7. A plain string suffix, as the fork's. It runs before qualified name, behind the
+   language gate. A CFML or CFScript include (`driver/match_cfml_include`, fork index.ts:1806-1819,
+   `isCfmlTemplatePath` :4845-4847) takes only this step and never binds the including file; the fork's written-path
+   resolution, `resolveCfmlIncludePath`, is not ported.
 1. the import strategy (what the file imports, re-export chains, default exports, static members), returning at once from 0.9;
 2. name matching (qualified name; for Swift a chained call and a member call through its receiver, for Rust the same
    member call, for TypeScript, JavaScript, TSX, JSX and Python its typed-receiver step, then `match_class_method`,
@@ -106,7 +114,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `context` | `trait ResolutionContext` (14 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path`, `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -639,6 +647,7 @@ to both products, it brings its guards.
 | `name-matcher.ts` Objective-C: `objcCallShape`, `objcHierarchyAt`, `isObjcSelfSendTarget`, `objcSupertypesOf`, `OBJC_SYSTEM_SUPERS`, `isObjcFileLocalElsewhere`, `objcMemberReceiverType`, `objcFileMembers`, `objcClassFiles` | `objc/` |
 | `name-matcher.ts` Objective-C declared types: `isObjcDeclaredTypeRef`, `OBJC_DECLARED_TYPE_KINDS`, `objcTypeDeclarations`, `C_SOURCE_EXT` | `name_match/exact_name_filters/` |
 | `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
+| `name-matcher.ts`: `matchByFilePath` (:63-126, strategy 0 at :32850-32853), `pickClosestFileNode` (:135-155); `index.ts` CFML include step (:1806-1819) and `isCfmlTemplatePath` (:4845-4847) | `name_match/match_by_file_path.rs`, `driver/match_cfml_include.rs` |
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift, Rust, JS-family and Python patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, the Rust lowercase `module::fn` refusal (:25221-25225), and the browser-host-global refusal (:24479, `name_match/is_browser_host_global.rs`) | `name_match/method_call/` |
