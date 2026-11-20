@@ -5,7 +5,7 @@ use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
 use vcs::{ChangedPath, PathContent, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 
 #[test]
-fn rit_copies_wait_fields_and_head() {
+fn zut_copies_wait_fields_and_head() {
     let vcs = FakeVcs { revision: Box::new(|_| Ok(Revision("abc123".into()))), dirty_paths: Box::new(|_| Ok(vec!["file.rs".into()])), ..FakeVcs::default() };
     let outcome = FreshOutcome { pending: Some(2), waited_ms: 42, timed_out: true, sync_error: Some("boom".into()), settled: None };
     let cp = fresh_checkpoint(Path::new("/project"), &vcs, &outcome);
@@ -85,7 +85,7 @@ impl ::repo_state::Vcs for DirtyVcs {
 fn zut_fresh_checkpoint_reports_fork_dirty_hash_for_dirty_tree() {
     let outcome = FreshOutcome { pending: Some(0), waited_ms: 42, timed_out: true, sync_error: Some("boom".into()), settled: None };
     let cp = fresh_checkpoint(Path::new("/project"), &DirtyVcs, &outcome);
-    // The fork's computeUncommittedHash (fork 4fdda779 checkpoint.ts:196-226): entries sorted by path (:220), each
+    // The fork's computeUncommittedHash (fork 4fdda779 checkpoint.ts:196-230): entries sorted by path (:220), each
     // `${path}\0${blob}\n`, a gone file's blob forty zeros (DELETED_BLOB, :59), sha256 hex. Input:
     // a.rs\0ce013625030ba8dba906f756967f9e9ca394464a\nb.rs\0<40 zeros>\n
     assert_eq!(cp.dirty, Dirty::Hash("ea3b0999671945a5cfced03494c4bdd2fdb7e67ae5f76c675c0648e570e3a69a".into()));
@@ -97,7 +97,7 @@ fn zut_fresh_checkpoint_reports_fork_dirty_hash_for_dirty_tree() {
 }
 
 #[test]
-fn rit_zero_pending_is_fresh_even_when_wait_metadata_is_present() {
+fn zut_zero_pending_is_fresh_even_when_wait_metadata_is_present() {
     let vcs = FakeVcs { revision: Box::new(|_| Ok(Revision("abc123".into()))), dirty_paths: Box::new(|_| Ok(vec![])), ..FakeVcs::default() };
     let outcome = FreshOutcome { pending: Some(0), waited_ms: 3, timed_out: true, sync_error: None, settled: None };
     assert_eq!(fresh_checkpoint(Path::new("/project"), &vcs, &outcome), AnswerCheckpoint { head: Some("abc123".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 3, timed_out: true, sync_error: None });
