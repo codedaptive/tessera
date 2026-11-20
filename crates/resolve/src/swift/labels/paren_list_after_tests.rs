@@ -10,6 +10,13 @@ fn ctx() -> MemoryContext {
     c
 }
 
+#[test]
+fn zut_contract_utf16_column_selects_the_later_argument_list() {
+    let mut c = MemoryContext::default();
+    c.add_file("A.swift", "let s = \"漢漢漢漢漢漢漢漢\"; a.sorted(wrong); xs.sorted(limit: 1)");
+    assert_eq!(paren_list_after("A.swift", 1, 37, "sorted", &c).as_deref(), Some("limit: 1"));
+}
+
 mod integration {
     use super::*;
 
