@@ -13,6 +13,8 @@ pub(super) fn facts() -> StatusFacts {
         files_by_language: vec![("rust".into(), 2)],
         changes: PendingChangeCounts::default(), search_sidecar: true,
         rebuild_in_progress: false, mismatch: None, current_extraction_version: 28,
+        version: "1.6.2".into(),
+        ..Default::default()
     }
 }
 
