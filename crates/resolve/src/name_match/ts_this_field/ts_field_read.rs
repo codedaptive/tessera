@@ -1,13 +1,13 @@
-//! `TsFieldRead`: what one class-body line declares about a field.
+//! `TsFieldRead`: what a TS/JS class or one of its bases declares a field as, for a this-field call.
 
-/// The declaration of a field one line holds (fork `TsFieldOnLine`, `name-matcher.ts:30087`, built by `tsFieldMatch`
-/// :30145-30165, read as `tsFieldRead` :30371-30383 would use it).
+/// A field's declaration as `ts_field_through_bases` hands it to `match_ts_this_field_call`, read from the line that
+/// declares it (`TsFieldLine`, fork `tsFieldRead` :30371-30383).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum TsFieldRead {
-    /// A named type: `next: Service`, `child = new Service()`.
+    /// A named type: `next: Service`, `child = new Service()`, a wrapper's argument `this._register(new Service())`
+    /// when the wrapper returns it, or an injector's `inject(Service)` when it hands back an instance.
     Type(String),
     /// A declaration this port does not read: a `typeof` value type (the fork resolves an object literal's member,
-    /// `tsFieldCall` :31000-31011), a wrapper `this._register(new X())` or an injector `inject(X)` (:30140-30141,
-    /// checked by `tsWrapperReturnsArgument` and `tsInjectsInstance`).
+    /// `tsFieldCall` :31000-31011).
     Unhandled,
 }

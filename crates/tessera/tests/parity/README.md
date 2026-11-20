@@ -141,7 +141,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 
 - Fork: `FORK_SOURCE` at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
 - Corpus: `codedaptive/mootx01-ce` at `4e076e80da2779acfb84086b17f6173b0df5568e` (2,852 indexed files, Swift and
-  Rust), cloned from `CORPUS_SOURCE` (a local clone) or `CORPUS_URL`.
+  Rust), cloned from `CORPUS_SOURCE` (a local clone; by default an earlier fork run's corpus cache) or `CORPUS_URL`.
 
 ## Layout
 
