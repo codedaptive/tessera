@@ -29,7 +29,7 @@ use serde_json::{Map, Value};
 /// recursion. Lookup and traversal failures are reported on this call. A callers answer that prints no callers for
 /// a definition (the single "No callers found" or a section's `- (no callers)`) ends with the unlinked-callers note
 /// when failed references carry the definitions' name. The note is kept whole: the body is cut shorter to leave it
-/// room, so the answer stays within the length cap plus the truncation marker. Callees never read them.
+/// room, so the answer keeps the bound `truncate_output_leaving` states. Callees never read them.
 pub fn neighbour_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
