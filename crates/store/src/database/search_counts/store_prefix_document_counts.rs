@@ -17,7 +17,7 @@ impl Store {
     /// once, and an unmatched prefix maps to 0. The empty prefix counts the nodes with any token (`length > 0`).
     /// Each other prefix is one range read of `(node_id, file_path)` on `idx_search_terms_term`
     /// (`prefix_upper_bound`), counted distinct by node in memory with shadowed files left out. `StoreError::Unreadable`
-    /// while the count backfill is pending (`require_search_counts`).
+    /// while the counts are not built (`require_search_counts`).
     pub fn prefix_document_counts(
         &self,
         prefixes: &[&str],
