@@ -86,6 +86,7 @@ mod tool_nav_impact_focus;
 mod tool_nav_project_tool_call_with_answer;
 mod tool_nav_rework;
 mod tool_nav_search_hits;
+mod tool_nav_unlinked_callers;
 mod tool_node;
 mod tool_node_container_outline;
 mod tool_node_format_trail;

@@ -1,0 +1,130 @@
+//! `codegraph_callers` over references the resolver could not link: a small Rust crate in the shape of ripgrep's
+//! globset (`use self::Strategy::*;` and match arms `Literal(ref s) => s.is_match(x)`), indexed by sync's
+//! `index_repo`. Its `s.is_match` calls end as failed references, so the callers answer names them in a note.
+
+use serde_json::json;
+
+use crate::indexed_repo::IndexedRepo;
+
+const LIB: &str = "pub enum Strategy {
+    Literal(LiteralStrategy),
+    Prefix(PrefixStrategy),
+    Suffix(SuffixStrategy),
+}
+
+use self::Strategy::*;
+
+pub struct LiteralStrategy;
+impl LiteralStrategy {
+    pub fn is_match(&self, x: &str) -> bool { x.is_empty() }
+}
+pub struct PrefixStrategy;
+impl PrefixStrategy {
+    pub fn is_match(&self, x: &str) -> bool { x.len() > 1 }
+}
+pub struct SuffixStrategy;
+impl SuffixStrategy {
+    pub fn is_match(&self, x: &str) -> bool { x.len() > 2 }
+}
+
+pub fn matches(strategy: &Strategy, x: &str) -> bool {
+    match *strategy {
+        Literal(ref s) => s.is_match(x),
+        Prefix(ref s) => s.is_match(x),
+        Suffix(ref s) => s.is_match(x),
+    }
+}
+
+pub fn lonely() {}
+";
+
+fn repo(label: &str) -> IndexedRepo {
+    IndexedRepo::new(label, &[("src/lib.rs", LIB)])
+}
+
+#[test]
+fn rit_unlinked_callers_fixture_leaves_failed_is_match_references() {
+    let repo = repo("unlinked-rows");
+    let project = repo.project();
+    let rows = project
+        .graph()
+        .store()
+        .failed_references_named(&["is_match"])
+        .unwrap();
+    let sites: Vec<(&str, Option<&str>, u32)> = rows
+        .iter()
+        .map(|(r, _)| (r.reference_name.as_str(), r.file_path.as_deref(), r.line))
+        .collect();
+    assert_eq!(
+        sites,
+        [
+            ("s.is_match", Some("src/lib.rs"), 24),
+            ("s.is_match", Some("src/lib.rs"), 25),
+            ("s.is_match", Some("src/lib.rs"), 26),
+        ]
+    );
+}
+
+#[test]
+fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
+    let text = repo("unlinked-several").text("codegraph_callers", json!({"symbol": "is_match"}));
+    assert_eq!(
+        text,
+        "**Callers of is_match — 3 distinct definitions (narrow with `file`)**\n\
+         \n\
+         **LiteralStrategy::is_match** (method) — src/lib.rs:11\n\
+         - (no callers)\n\
+         \n\
+         **PrefixStrategy::is_match** (method) — src/lib.rs:15\n\
+         - (no callers)\n\
+         \n\
+         **SuffixStrategy::is_match** (method) — src/lib.rs:19\n\
+         - (no callers)\n\
+         \n\
+         > 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
+         > - src/lib.rs:24\n\
+         > - src/lib.rs:25\n\
+         > - src/lib.rs:26"
+    );
+}
+
+#[test]
+fn rit_unlinked_callers_note_follows_a_single_definition_without_callers() {
+    let text = repo("unlinked-single").text(
+        "codegraph_callers",
+        json!({"symbol": "LiteralStrategy::is_match"}),
+    );
+    assert_eq!(
+        text,
+        "No callers found for \"LiteralStrategy::is_match\"\n\
+         \n\
+         > 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
+         > - src/lib.rs:24\n\
+         > - src/lib.rs:25\n\
+         > - src/lib.rs:26"
+    );
+}
+
+#[test]
+fn rit_unlinked_callers_no_note_without_failed_references_of_the_name() {
+    let text = repo("unlinked-none").text("codegraph_callers", json!({"symbol": "lonely"}));
+    assert_eq!(text, "No callers found for \"lonely\"");
+}
+
+#[test]
+fn rit_unlinked_callers_callees_carry_no_note() {
+    let text = repo("unlinked-callees").text("codegraph_callees", json!({"symbol": "is_match"}));
+    assert_eq!(
+        text,
+        "**Callees of is_match — 3 distinct definitions (narrow with `file`)**\n\
+         \n\
+         **LiteralStrategy::is_match** (method) — src/lib.rs:11\n\
+         - (no callees)\n\
+         \n\
+         **PrefixStrategy::is_match** (method) — src/lib.rs:15\n\
+         - (no callees)\n\
+         \n\
+         **SuffixStrategy::is_match** (method) — src/lib.rs:19\n\
+         - (no callees)"
+    );
+}

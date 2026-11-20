@@ -8,6 +8,9 @@ use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::node_list_line::node_list_line;
 use super::outside_focus_lines;
+use super::unlinked_callers_note::unlinked_callers_note;
+use super::unlinked_reference_sites;
+use ::shared::Node;
 use ::server_core::protocol::ToolResult;
 use ::graph::graph::symbol_lookup::group_definitions;
 use crate::handlers::focus::focus_prefixes_of_call;
@@ -22,7 +25,9 @@ use serde_json::{Map, Value};
 /// The fork's callers/callees answers (src/mcp/tools.ts, 4fdda779). Required `symbol`, optional definition
 /// `file`, limit default 20 clamped to 1..=100. Slices use its integer part; notices retain the numeric value.
 /// Callers show call sites then partition by focus; callees show declarations and ignore focus. Both mark
-/// recursion. Lookup and traversal failures are reported on this call.
+/// recursion. Lookup and traversal failures are reported on this call. A callers answer that prints no callers for
+/// a definition (the single "No callers found" or a section's `- (no callers)`) ends with the unlinked-callers note
+/// when failed references carry the definitions' name; callees never read them.
 pub fn neighbour_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -60,8 +65,9 @@ pub fn neighbour_answer(
         let found = neighbour_nodes(project, group, side);
         if found.nodes.is_empty() {
             format!(
-                "No {word} found for \"{symbol}\"{}{filter_note}",
-                matches.note
+                "No {word} found for \"{symbol}\"{}{filter_note}{}",
+                matches.note,
+                unlinked_suffix(project, side, &matches.nodes)
             )
         } else {
             let narrowed = file.is_some_and(|f| !f.is_empty()) && !grouped.filtered_out;
@@ -92,12 +98,14 @@ pub fn neighbour_answer(
             "**{title} of {symbol} — {} distinct definitions (narrow with `file`)**",
             grouped.groups.len()
         )];
+        let mut bare = false;
         for group in &grouped.groups {
             let found = neighbour_nodes(project, group, side);
             lines.push(String::new());
             lines.push(definition_heading(group));
             if found.nodes.is_empty() {
                 lines.push(format!("- (no {word})"));
+                bare = true;
                 continue;
             }
             let (inside, outside) = split_by_focus(&found.nodes, prefixes.as_deref());
@@ -123,10 +131,35 @@ pub fn neighbour_answer(
                 lines.push(outside_focus_lines(&outside, &found.labels, limit));
             }
         }
-        truncate_output(&format!("{}{filter_note}", lines.join("\n")))
+        let tail = if bare {
+            unlinked_suffix(project, side, &matches.nodes)
+        } else {
+            String::new()
+        };
+        truncate_output(&format!("{}{filter_note}{tail}", lines.join("\n")))
     };
     if let Some(err) = project.graph().take_error() {
         return tool_failure(&err.to_string());
     }
     ToolResult::text(text)
+}
+
+/// The unlinked-callers note for the distinct names of `nodes`, after a blank line; empty for callees or when no
+/// failed reference carries those names.
+fn unlinked_suffix(project: &IndexedProject, side: NeighbourSide, nodes: &[Node]) -> String {
+    if side == NeighbourSide::Callees {
+        return String::new();
+    }
+    let mut names: Vec<&str> = Vec::new();
+    for node in nodes {
+        if !names.contains(&node.name.as_str()) {
+            names.push(&node.name);
+        }
+    }
+    let note = unlinked_callers_note(&names.join(", "), &unlinked_reference_sites(project, &names));
+    if note.is_empty() {
+        note
+    } else {
+        format!("\n\n{note}")
+    }
 }
