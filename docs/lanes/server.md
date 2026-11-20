@@ -469,7 +469,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
-- **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (reconnect wait, 10 s per reply) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
+- **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
