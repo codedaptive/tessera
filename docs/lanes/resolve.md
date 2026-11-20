@@ -558,8 +558,8 @@ to both products, it brings its guards.
   alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports); a static call
   whose member is external gives a `references` edge to the type (`unresolved_type_member_edges`).
 - `swift/labels/` argument labels: a call's labels against a parameter list, the overload a `Type.member(…)` or a
-  self-call's labels pick (`retarget_swift_overload`); `call_site_text`, a call site's text from its column over up to
-  a dozen lines.
+  self-call's labels pick (`retarget_swift_overload`); `call_site_text`, a call site's text from its column (UTF-16 units,
+  as references store it) over up to a dozen lines.
 - `swift/call_shape/` a bare Swift call's site (`SwiftCallSite`): bare, `self.`, `super.` or chained; a member reached
   bare or through self stays in the types around the call and what they inherit (nearest first); a member down a chain
   on a typed property (`var cache: ImageCache!`) is that type's or its supertypes'; a std-named member down a chain needs
