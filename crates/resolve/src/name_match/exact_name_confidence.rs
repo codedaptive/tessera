@@ -8,7 +8,7 @@ use ::resolve_base::types::same_ranking_language;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
-/// The confidence of `best`, picked for `r` among `candidates` (fork `name-matcher.ts:14753-14766`): 0.9 for a
+/// The confidence of `best`, picked for `r` among `candidates` (fork `name-matcher.ts:14752-14766`): 0.9 for a
 /// decisive same-file match, 0.8 for the uniquely closest copy (weighed among the candidates whose language
 /// `same_ranking_language` ranks with the reference's when there are any; never the caller itself), 0.7 for a near
 /// directory and 0.4 otherwise.

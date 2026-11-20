@@ -1,5 +1,5 @@
-//! `resolve_one_inner`: the JS super-call step's place in its order (before the JS built-in drop); the fixtures are
-//! written for this test, in the shape of the fork's `__tests__/js-super-calls.test.ts`.
+//! `resolve_one_inner`: the JS super-call step's place in its order (before the JS built-in drop) and the C/C++
+//! declared-type route's gate and lookup; the JS fixtures are written for this test, in the shape of the fork's `__tests__/js-super-calls.test.ts`.
 
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;

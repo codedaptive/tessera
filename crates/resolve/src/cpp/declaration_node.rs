@@ -4,7 +4,7 @@ use super::pick::pick;
 use ::shared::{Node, NodeKind};
 
 /// The one of `all` (every C/C++ type declared under one qualified name) that code at `line` of `file` means
-/// (fork `declarationNode`, cpp-supertypes.ts:398-418); None when it cannot be told here. Of the declarations `seen`
+/// (fork `declarationNode`, cpp-supertypes.ts:398-415); None when it cannot be told here. Of the declarations `seen`
 /// (`visible`), the nearest one above `line` in `file` is the one in force (the `#if` arms of one type, a template's
 /// specializations); else any in `file`; else those `seen` when they are all in one file. Another file that includes
 /// this one could decide among several, and the fork's includer step is not ported: undecided. A definition beats an

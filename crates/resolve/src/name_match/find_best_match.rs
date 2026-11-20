@@ -30,7 +30,7 @@ fn kind_bonus(r: &UnresolvedRef, n: &Node) -> f64 {
 }
 
 /// +51 for the reference's own language, +50 for a language ranked with it (C, C++ and Objective-C), -80 otherwise
-/// (fork `findBestMatch`, `name-matcher.ts:31920-31973`): the extra point lets the reference's own language win a tie.
+/// (fork `findBestMatch`, `name-matcher.ts:31969-31976`): the extra point lets the reference's own language win a tie.
 fn language_score(r: &UnresolvedRef, c: &Node) -> f64 {
     if c.language == r.language {
         51.0

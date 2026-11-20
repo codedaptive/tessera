@@ -14,7 +14,7 @@ fn is_source_file(path: &str) -> bool {
 }
 
 /// The function or method `n` is local to: one named by `n`'s parent scope, in `n`'s file, whose lines hold `n`'s
-/// first line (fork `cppFunctionAround`, cpp-supertypes.ts:125-140). None for a type of a namespace or a class.
+/// first line (fork `cppFunctionAround`, cpp-supertypes.ts:125-136). None for a type of a namespace or a class.
 fn function_around(n: &Node, ctx: &dyn ResolutionContext) -> Option<Node> {
     let scope = cpp_parent_scope(&n.qualified_name);
     if scope.is_empty() {

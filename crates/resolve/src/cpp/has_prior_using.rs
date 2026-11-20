@@ -6,7 +6,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 
-/// The fork's `USING` (cpp-supertypes.ts:475-482): a `using namespace` directive, a `using a::b;` declaration or a
+/// The fork's `USING` (cpp-supertypes.ts:475-481): a `using namespace` directive, a `using a::b;` declaration or a
 /// `namespace x = a::b;` alias. `\w` is spelled ASCII, as JavaScript's is.
 static USING: LazyLock<Option<Regex>> = LazyLock::new(|| {
     const PATH: &str = r"(?:::\s*)?[A-Za-z_][A-Za-z0-9_]*(?:\s*::\s*[A-Za-z_][A-Za-z0-9_]*)*";

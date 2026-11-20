@@ -6,7 +6,7 @@ use ::shared::{Language, Node};
 
 /// The one visible C type named `name` (its qualified name `name` or ending `::name`) other than `holder`, preferring
 /// those in `holder`'s own file; None when there are none or several (fork `lookUpCppClass`'s tail for a declared
-/// type, cpp-supertypes.ts:323-333). Only C: a C++ name no lookup found is outside the project far more often than it
+/// type, cpp-supertypes.ts:324-333). Only C: a C++ name no lookup found is outside the project far more often than it
 /// is a type of some other scope.
 pub(super) fn sole_c_tail(
     name: &str,

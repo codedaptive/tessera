@@ -13,7 +13,7 @@ use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{Language, Node, NodeKind};
 
 /// The type `r` names from inside its holder (fork `matchCppDeclaredType` with the declared path of `lookUpCppClass`,
-/// cpp-supertypes.ts:168-189, :263-335). None: this lookup does not decide, and the reference goes on to ordinary
+/// cpp-supertypes.ts:168-187, :263-334). None: this lookup does not decide, and the reference goes on to ordinary
 /// routing. `Some(None)`: no edge. `Some(Some(edge))`: the type found.
 ///
 /// A plain name only (a qualified spelling is not ported). A template parameter in scope at a C++ holder names no
@@ -22,6 +22,7 @@ use ::shared::{Language, Node, NodeKind};
 /// written earlier in the holder's file, is undecided (base members and `using` lookups are not ported). Then the
 /// global scope; then, in C only, the sole visible type of that name by its qualified tail (0.7). Only types count, so
 /// a function or macro of the name is never a candidate, and the holder itself is no edge (a list's own `next`).
+/// Not ported: a `#define` that renames the type (`cMacroRename`) and the includer step (`definedByIncluder`).
 pub(crate) fn match_cpp_declared_type(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

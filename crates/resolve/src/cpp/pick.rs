@@ -21,7 +21,7 @@ fn shared_directories(path: &str, file: &str) -> usize {
         .count()
 }
 
-/// One of `nodes` for code in `file` (fork `pick`, cpp-supertypes.ts:422-438): the one in `file` itself, then one in a
+/// One of `nodes` for code in `file` (fork `pick`, cpp-supertypes.ts:422-437): the one in `file` itself, then one in a
 /// file of the same stem (its header), then the one sharing the most leading directories with `file`, the first on a
 /// tie. None only for no nodes.
 pub(super) fn pick<'a>(nodes: &[&'a Node], file: &str) -> Option<&'a Node> {

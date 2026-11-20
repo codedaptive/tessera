@@ -1,5 +1,5 @@
 //! `declaration_node`: which of one qualified name's declarations code at a line means, or undecided (fork
-//! `declarationNode`, cpp-supertypes.ts:398-418, without its includer step).
+//! `declarationNode`, cpp-supertypes.ts:398-415, without its includer step).
 
 use super::declaration_node::declaration_node;
 use ::resolve_base::test_support::node;
