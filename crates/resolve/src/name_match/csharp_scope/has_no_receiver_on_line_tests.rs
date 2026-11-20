@@ -48,7 +48,8 @@ fn csharp_lowercase_does_not_case_fold_sharp_s() {
 
 #[test]
 fn csharp_unicode_lowercase_match_behind_dot_has_a_receiver() {
-    assert!(!no_receiver("x.äRGER();", "Ärger", 0));
+    // Column 11 is the dotted `äRGER`; ASCII lowering misses it there and finds the bare `Ärger(` at 0 instead.
+    assert!(!no_receiver("Ärger(); x.äRGER();", "Ärger", 11));
 }
 
 #[test]
