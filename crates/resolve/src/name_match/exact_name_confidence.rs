@@ -4,24 +4,23 @@ use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::same_ranking_language;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// The confidence of `best`, picked for `r` among `candidates` (fork `name-matcher.ts:14753-14766`): 0.9 for a
-/// decisive same-file match, 0.8 for the uniquely closest copy (weighed among the candidates of the reference's own
-/// language when there are any; never the caller itself), 0.7 for a near directory and 0.4 otherwise.
+/// decisive same-file match, 0.8 for the uniquely closest copy (weighed among the candidates whose language
+/// `same_ranking_language` ranks with the reference's when there are any; never the caller itself), 0.7 for a near
+/// directory and 0.4 otherwise.
 pub(crate) fn exact_name_confidence(
     best: &Node,
     r: &UnresolvedRef,
     candidates: &[&Node],
     ctx: &dyn ResolutionContext,
 ) -> f64 {
-    let weighed: Vec<&Node> = if candidates.iter().any(|c| c.language == r.language) {
-        candidates
-            .iter()
-            .copied()
-            .filter(|c| c.language == r.language)
-            .collect()
+    let ranked_with = |c: &&Node| same_ranking_language(c.language, r.language);
+    let weighed: Vec<&Node> = if candidates.iter().any(ranked_with) {
+        candidates.iter().copied().filter(ranked_with).collect()
     } else {
         candidates.to_vec()
     };

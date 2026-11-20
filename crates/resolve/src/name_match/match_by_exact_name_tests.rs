@@ -128,6 +128,17 @@ fn zut_go_exported_foreign_node_remains_visible() {
 }
 
 #[test]
+fn zut_cpp_ranking_objc_reference_resolves_c_typedef_before_struct() {
+    let path = "src/extra/fts3/fts3_tokenizer.h";
+    let mut typedef = node("typedef", NodeKind::TypeAlias, "sqlite3_tokenizer", "sqlite3_tokenizer", path, Language::C, 48);
+    typedef.is_exported = Some(false);
+    let mut structure = node("struct", NodeKind::Struct, "sqlite3_tokenizer", "sqlite3_tokenizer", path, Language::C, 146);
+    structure.is_exported = Some(false);
+    let r = uref("struct:FMDBTokenizer", "sqlite3_tokenizer", EdgeKind::References.into(), "src/extra/fts3/FMDatabase+FTS3.m", Language::Objc, 28);
+    assert_eq!(target(&r, vec![typedef, structure]), Some(("typedef".into(), 0.7)));
+}
+
+#[test]
 fn a_lone_candidate_resolves_at_point_nine() {
     let got = target(
         &call("myFunction", "main.ts", Language::Typescript),
