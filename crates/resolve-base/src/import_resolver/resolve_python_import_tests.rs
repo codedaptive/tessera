@@ -420,6 +420,37 @@ fn zut_u3b_function_local_module_alias() {
     assert_module_member(&ctx, &python_call("main.py", "lg.append", 3), "append@pkg/ledger.py:1");
 }
 
+// Fork import-resolver.ts:3703-3720: the local-alias branch returns the first member.
+#[test]
+fn zut_stage3_local_alias_dotted_call_returns_class() {
+    let ctx = project(&[
+        ("main.py", "def run():\n    import pkg.ledger as lg\n    lg.Klass.run()\n"),
+        ("pkg/__init__.py", ""),
+        ("pkg/ledger.py", "class Klass:\n    def run(self): pass\nclass Other:\n    def run(self): pass\n"),
+    ], vec![
+        scoped_function("run", "main.py", 1, 3),
+        python_decl(NodeKind::Class, "Klass", "pkg/ledger.py", 1, "Klass"),
+        python_decl(NodeKind::Method, "run", "pkg/ledger.py", 2, "Klass::run"),
+        python_decl(NodeKind::Method, "run", "pkg/ledger.py", 4, "Other::run"),
+    ]);
+    assert_module_member(&ctx, &python_call("main.py", "lg.Klass.run", 3), "Klass@pkg/ledger.py:1");
+}
+
+// Fork import-resolver.ts:3683-3693, 3731-3743, 3797-3800.
+#[test]
+fn zut_stage3_bare_import_module_function() {
+    let ctx = project(&[
+        ("main.py", "import mod\n\n\ndef run():\n    mod.func()\n"),
+        ("mod.py", "def func(): pass\n"),
+        ("other.py", "def func(): pass\n"),
+    ], vec![
+        scoped_function("run", "main.py", 4, 5),
+        python_decl(NodeKind::Function, "func", "mod.py", 1, "func"),
+        python_decl(NodeKind::Function, "func", "other.py", 1, "func"),
+    ]);
+    assert_module_member(&ctx, &python_call("main.py", "mod.func", 5), "func@mod.py:1");
+}
+
 // Fork import-resolver.ts:3767-3774, 3797-3800.
 #[test]
 fn zut_u3b_non_call_uses_immediate_member() {

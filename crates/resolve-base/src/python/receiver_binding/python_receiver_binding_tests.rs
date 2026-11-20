@@ -13,6 +13,26 @@ fn binding(content: &str, receiver: &str, line: u32) -> PythonReceiverBinding {
     python_receiver_binding(receiver, &r, &ctx)
 }
 
+// Fork name-matcher.ts:766-777, 799-816, 824-840: the header is not split on semicolons.
+#[test]
+fn zut_stage3_inline_header_body_is_not_a_scope_statement() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("main.py", "from pkg import ledger\ndef run(): ledger = []; ledger.append(1)\n");
+    let mut function = node("run", NodeKind::Function, "run", "run", "main.py", Language::Python, 2);
+    function.end_line = 2;
+    ctx.add_node(function);
+    let r = uref("run", "ledger.append", EdgeKind::Calls.into(), "main.py", Language::Python, 2);
+    assert!(matches!(python_receiver_binding("ledger", &r, &ctx), PythonReceiverBinding::Module));
+    assert!(matches!(binding("def run():\n    ledger = []; ledger.append(1)\n", "ledger", 2), PythonReceiverBinding::Local));
+}
+
+// Fork name-matcher.ts:799-816: differently bound local imports are ambiguous.
+#[test]
+fn zut_stage3_disagreeing_function_imports_are_local() {
+    assert!(matches!(binding("def run():\n    from pkg import ledger\n    from other import ledger\n    ledger.append(1)\n", "ledger", 4), PythonReceiverBinding::Local));
+    assert!(matches!(binding("def run():\n    from pkg import ledger\n    from pkg import ledger\n    ledger.append(1)\n", "ledger", 4), PythonReceiverBinding::Import { source, exported_name } if source == "pkg" && exported_name == "ledger"));
+}
+
 #[test]
 fn zut_gap3_unbound_receiver_reads_module() {
     assert!(matches!(binding("def run():\n    ledger.append(1)\n", "ledger", 2), PythonReceiverBinding::Module));
