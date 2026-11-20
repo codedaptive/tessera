@@ -18,7 +18,7 @@ fn go_calls_at(graph: &Graph, file: &str, line: u32) -> Vec<(NodeKind, String, S
 }
 
 #[test]
-fn zit_gap4_fork_fixture_call_edges() {
+fn rit_gap4_fork_fixture_call_edges() {
     let graph = Graph::index_with_imports(&[
         ("fwd.js", "exports.guess = function guess() {};\nmodule.exports = require(\"./missing\");\n"),
         ("lib.js", "exports.helper = function helper() {};\nfunction main() {}\nmodule.exports = main;\n"),
@@ -32,7 +32,7 @@ fn zit_gap4_fork_fixture_call_edges() {
 }
 
 #[test]
-fn zit_gap5_fork_fixture_call_edge() {
+fn rit_gap5_fork_fixture_call_edge() {
     let graph = Graph::index_with_imports(&[
         ("lib.js", "class Box {\n  impl() {}\n}\nfunction impl() {}\nexport { impl as alias, Box };\n"),
         ("use.js", "import { alias } from \"./lib.js\";\n\nexport function go() {\n  alias();\n}\n"),
