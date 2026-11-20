@@ -58,10 +58,11 @@ pub(crate) fn method_name_strategy(
 /// Whether the one method of the name may be guessed (name-matcher.ts:25415-25435): it is of the reference's
 /// language; for the JS family, the calling file does not assign a function member of that name itself when the
 /// method is elsewhere (`js_file_assigns_member`: the bundle's own `Sha256.prototype.update`); it is no unnamed test
-/// double's; it is not a standard-library name (`sorted`, `map`, `setdefault`) on a receiver that does not name
-/// its owner, unless a Swift member of an outside type the project extends fits the call's labels
-/// (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); and an Objective-C receiver, which nothing types, is the sender
-/// itself, named after the owner or of a type that reaches it (`objc_lone_guess_allowed`, :25432-25434).
+/// double's; it is not a standard-library name (`sorted`, `map`, `setdefault`) on a receiver other than
+/// `self`, `Self`, `this` or `base` that does not name its owner, unless a Swift member of an outside type the
+/// project extends fits the call's labels (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); and an Objective-C
+/// receiver, which nothing types, is the sender itself, named after the owner or of a type that reaches it
+/// (`objc_lone_guess_allowed`, :25432-25434).
 fn is_lone_guess(
     only: &Node,
     receiver: &str,

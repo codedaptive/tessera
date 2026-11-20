@@ -141,7 +141,7 @@ fn untyped_swift(decl: &str, owner: &str, kind: NodeKind, name: &str, call: &str
 
 fn untyped_guess(ctx: &MemoryContext, file: &str, lang: Language, receiver: &str, name: &str) -> Option<(String, ResolvedBy, bool, f64)> {
     let mut r = uref("caller", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), file, lang, 2);
-    // The call starts its line: Swift's keep reads the call site from the ref's column (fork :7620).
+    // The call starts its line: Swift's keep reads the call site from the ref's column (fork :7619).
     r.column = 0;
     let m = method_name_strategy(receiver, name, &r, ctx, &JsImportResolver::new())?;
     Some((m.target_node_id, m.resolved_by, m.by_name, m.confidence))
