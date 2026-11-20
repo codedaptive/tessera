@@ -138,10 +138,12 @@ fn c_member_type(resolver: &ReferenceResolver<'_>, name: &str, line: u32) -> Opt
     resolver.resolve_one(&r).map(|m| m.target_node_id)
 }
 
-// Fork cpp-supertypes.ts:466-473, :484-510: a file's `using`s are read once per context until
-// `clearCppSupertypeMemos`. Two member types of one struct read `a.h` once; `clear_caches` forgets it.
+// Fork cpp-supertypes.ts:466-473 (`USINGS`), cpp-type-aliases.ts:393-401 (`TEMPLATE_PARAMETERS`) and
+// c-macro-renames.ts:31-35, :58-74 (the header pass): each is read once per context until its clear. Two member types
+// of one struct read `a.h` three times, once for each memo (its `using` lines, the holder's template parameters, the
+// header pass for macro renames); `clear_caches` forgets all three, so one more member type reads it three times again.
 #[test]
-fn the_cpp_using_lines_are_read_once_until_its_caches_clear() {
+fn the_cpp_file_reads_are_kept_until_its_caches_clear() {
     let mut ctx = CountingContext::default();
     ctx.memory.add_file("a.h", "struct T;\nstruct U;\nstruct Owner { struct T *t; struct U *u; };\n");
     ctx.memory.add_node(node("T", NodeKind::Struct, "T", "T", "a.h", Language::C, 1));
@@ -150,8 +152,8 @@ fn the_cpp_using_lines_are_read_once_until_its_caches_clear() {
     let mut resolver = ReferenceResolver::new(&ctx);
     assert_eq!(c_member_type(&resolver, "T", 3).as_deref(), Some("T"));
     assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
-    assert_eq!(ctx.reads("a.h"), 1);
+    assert_eq!(ctx.reads("a.h"), 3);
     resolver.clear_caches();
     assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
-    assert_eq!(ctx.reads("a.h"), 2);
+    assert_eq!(ctx.reads("a.h"), 6);
 }

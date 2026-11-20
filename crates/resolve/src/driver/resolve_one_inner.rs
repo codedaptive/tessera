@@ -22,8 +22,8 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
-    /// The type a C or C++ class member or alias is declared with is answered first when C++ name lookup decides it
-    /// (`match_cpp_declared_type`; an undecided lookup goes on below). The type an Objective-C struct member or alias is
+    /// The type a C or C++ class member or alias is declared with is answered first, by C++ name lookup alone
+    /// (`match_cpp_declared_type`: a type or no edge). The type an Objective-C struct member or alias is
     /// declared with (exact name only), a Dart chain link and a TS/JS `super` call a class member makes
     /// (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a
     /// JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
@@ -32,15 +32,13 @@ impl ReferenceResolver<'_> {
     /// looks up an ArkTS attribute without its leading dot, a C/C++ global-scope name without its leading `::` and an
     /// Erlang reference without its call-site arity (`existence_name`).
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        // Fork src/resolution/index.ts:1693-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
-        // finds from the holder. Ported: unqualified names through the holder's scopes, the global scope and C's sole
-        // visible type; a lookup that finds nothing is no edge. A lookup that does not decide (qualified names, a class
-        // scope with bases, `using`s, a type only an includer could define) continues to ordinary routing. Not ported:
-        // macro renames and the includer step.
+        // Fork src/resolution/index.ts:1694-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
+        // finds from the holder, or nothing; it never reaches ordinary routing. Ported: unqualified names through the
+        // holder's scopes, the global scope and C's sole visible type, with template parameters naming no type. The
+        // fork steps not ported (qualified lookup, the rename-first lookup through macro renames, the includer step,
+        // base members, `using` lookups) give no edge here where the fork may link.
         if is_cpp_declared_type_ref(r, self.ctx) {
-            if let Some(answer) = match_cpp_declared_type(r, self.ctx, &self.type_parameters, &self.cpp_usings) {
-                return answer;
-            }
+            return match_cpp_declared_type(r, self.ctx, &self.cpp_templates, &self.cpp_usings, &self.c_macro_renames);
         }
         // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {

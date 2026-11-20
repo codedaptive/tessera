@@ -1,76 +1,59 @@
 //! `match_cpp_declared_type`: the type a C or C++ member or alias is declared with, by C++ name lookup.
 
+use super::c_macro_rename_memo::CMacroRenameMemo;
+use super::cpp_declared_name_refused::cpp_declared_name_refused;
 use super::cpp_declared_named::cpp_declared_named;
-use super::cpp_parent_scope::cpp_parent_scope;
-use super::cpp_scopes_within::cpp_scopes_within;
+use super::cpp_enclosing_lookup::cpp_enclosing_lookup;
+use super::cpp_template_memo::CppTemplateMemo;
 use super::cpp_using_memo::CppUsingMemo;
 use super::has_prior_using::has_prior_using;
-use super::includer_may_define::includer_may_define;
-use super::scope_has_bases::scope_has_bases;
 use super::seen_from::seen_from;
 use super::sole_c_tail::sole_c_tail;
-use crate::is_plain_identifier::is_plain_identifier;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::type_parameters::{type_parameters_in_scope, TypeParameterMemo};
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Language, Node, NodeKind};
+use ::shared::Node;
 
-/// The type `r` names from inside its holder (fork `matchCppDeclaredType` with the declared path of `lookUpCppClass`,
-/// cpp-supertypes.ts:168-187, :263-334). None: this lookup does not decide, and the reference goes on to ordinary
-/// routing. `Some(None)`: no edge. `Some(Some(edge))`: the type found.
+/// The type `r` names from inside its holder, or None for no edge (fork `matchCppDeclaredType` with the declared path
+/// of `lookUpCppClass`, cpp-supertypes.ts:168-187, :263-334). Every declared-type reference is answered here; ordinary
+/// name matching never sees one. The memos are the resolver's: template parameters by holder, `using` lines and macro
+/// renames by file.
 ///
-/// A plain name only (a qualified spelling is not ported). A template parameter in scope at a C++ holder names no
-/// type. Otherwise the holder's scope (an alias's enclosing scope) and each one around it short of the global scope
-/// are looked in, the innermost first; a miss in a scope that is a class with bases is undecided (base members are not
-/// ported), and so is a miss with a `using` or namespace alias written earlier in the holder's file (`using` lookups
-/// are not ported). Then the global scope; then, in C only, the sole visible type of that name by its qualified tail
-/// (0.7). Only types count, so a function or macro of the name is never a candidate, and the holder itself is no edge
-/// (a list's own `next`). When nothing is found the answer is no edge, as the fork's, unless a type of one of the
-/// looked-up spellings exists out of sight: the fork's includer step (`definedByIncluder`) could find that one and is
-/// not ported, so it is undecided. Not ported either: a `#define` that renames the type (`cMacroRename`).
+/// Ported: a name in the fork's identifier domain that is neither a template parameter in scope at the holder (any
+/// language: a C-labelled header can hold C++ templates) nor a name a macro may rename (`cpp_declared_name_refused`) is
+/// looked up in the holder's scopes short of the global one (`cpp_enclosing_lookup`), then the global scope, then, in
+/// C only, as the sole visible type of that name by its qualified tail (0.7). Only types count, so a function or macro
+/// of the name is never a candidate, and the holder itself is no edge (a list's own `next`).
+///
+/// Not ported, each giving no edge where the fork may link: qualified lookup (a qualified spelling); the rename-first
+/// lookup (`cMacroRename`, which needs `cppIncluders` and `isCppMacroDefinedAt`), so a name any header or the holder's
+/// own source file renames gets no edge, both where the fork follows the rename and where the rename is in a header
+/// the file does not include; base members (a miss in a class scope with bases); `using` lookups (a `using` or
+/// namespace alias written earlier in the holder's file); the includer step (`definedByIncluder`, and the choice among
+/// declarations only an including file could make).
 pub(crate) fn match_cpp_declared_type(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    memo: &TypeParameterMemo,
+    templates: &CppTemplateMemo,
     usings: &CppUsingMemo,
-) -> Option<Option<ResolvedRef>> {
+    renames: &CMacroRenameMemo,
+) -> Option<ResolvedRef> {
     let holder = ctx.get_node_by_id(&r.from_node_id)?;
     let name = r.reference_name.as_str();
-    if name.contains("::") || !is_plain_identifier(name) {
+    if cpp_declared_name_refused(name, &holder, ctx, templates, renames) {
         return None;
-    }
-    // Fork `cppTemplateParameters` (cpp-type-aliases.ts:791-793, body `templateParametersAround` :494-513): C has no
-    // templates.
-    if holder.language == Language::Cpp
-        && type_parameters_in_scope(&holder, ctx, memo).contains(name)
-    {
-        return Some(None);
     }
     let edge = |node: Node, confidence: f64, by: ResolvedBy| {
         (node.id != holder.id).then(|| ResolvedRef::new(r, &node.id, confidence, by))
     };
     let visible = |n: &Node| seen_from(n, &holder.file_path, &r.file_path, r.line, ctx);
-    let look_in = |qualified: &str| cpp_declared_named(qualified, &holder.file_path, r.line, ctx, visible);
-    let scope = match holder.kind {
-        NodeKind::TypeAlias => cpp_parent_scope(&holder.qualified_name),
-        _ => holder.qualified_name.as_str(),
-    };
-    for enclosing in cpp_scopes_within(scope).iter().filter(|s| !s.is_empty()) {
-        if let Some(found) = look_in(&format!("{enclosing}::{name}")) {
-            return found.map(|node| edge(node, 0.9, ResolvedBy::QualifiedName));
-        }
-        if scope_has_bases(enclosing, ctx) {
-            return None;
-        }
+    if let Some(found) = cpp_enclosing_lookup(name, &holder, r.line, ctx, &visible) {
+        return edge(found?, 0.9, ResolvedBy::QualifiedName);
     }
     if has_prior_using(&holder.file_path, r.line, ctx, usings) {
         return None;
     }
-    if let Some(found) = look_in(name) {
-        return found.map(|node| edge(node, 0.9, ResolvedBy::QualifiedName));
+    if let Some(found) = cpp_declared_named(name, &holder.file_path, r.line, ctx, &visible) {
+        return edge(found?, 0.9, ResolvedBy::QualifiedName);
     }
-    if let Some(node) = sole_c_tail(name, &holder, ctx, visible) {
-        return Some(edge(node, 0.7, ResolvedBy::ExactMatch));
-    }
-    (!includer_may_define(name, scope, ctx)).then_some(None)
+    edge(sole_c_tail(name, &holder, ctx, visible)?, 0.7, ResolvedBy::ExactMatch)
 }

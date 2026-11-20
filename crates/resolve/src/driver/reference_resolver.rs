@@ -1,6 +1,8 @@
 //! `ReferenceResolver`: resolves unresolved references against a `ResolutionContext`.
 
 use ::resolve_base::driver::import_strategy::ImportStrategy;
+use crate::cpp::CMacroRenameMemo;
+use crate::cpp::CppTemplateMemo;
 use crate::cpp::CppUsingMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -22,7 +24,9 @@ pub struct ReferenceResolver<'a> {
     pub(super) ctx: &'a dyn ResolutionContext,
     pub(super) imports: Option<&'a dyn ImportStrategy>,
     pub(super) type_parameters: TypeParameterMemo,
+    pub(super) cpp_templates: CppTemplateMemo,
     pub(super) cpp_usings: CppUsingMemo,
+    pub(super) c_macro_renames: CMacroRenameMemo,
     pub(super) swift: SwiftMemo,
     pub(super) rust: RustMemo,
     pub(super) exact: ExactNameMemo,

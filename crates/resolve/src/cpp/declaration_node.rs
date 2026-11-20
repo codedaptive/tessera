@@ -7,8 +7,8 @@ use ::shared::{Node, NodeKind};
 /// (fork `declarationNode`, cpp-supertypes.ts:398-415); None when it cannot be told here. Of the declarations `seen`
 /// (`visible`), the nearest one above `line` in `file` is the one in force (the `#if` arms of one type, a template's
 /// specializations); else any in `file`; else those `seen` when they are all in one file. Another file that includes
-/// this one could decide among several, and the fork's includer step is not ported: undecided. A definition beats an
-/// alias of its name, and an alias whose name some other file defines is left undecided for the same reason.
+/// this one could decide among several, and the fork's includer step is not ported: None. A definition beats an
+/// alias of its name, and an alias whose name some other file defines is None for the same reason.
 pub(super) fn declaration_node(
     all: &[Node],
     file: &str,
