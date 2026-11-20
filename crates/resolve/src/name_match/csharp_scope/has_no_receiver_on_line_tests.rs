@@ -23,11 +23,32 @@ fn csharp_name_at_its_column_without_a_dot_has_no_receiver() {
 
 #[test]
 fn csharp_column_at_the_name_end_or_elsewhere_finds_the_call() {
-    // The column after the name (8844).
+    // The column after the name (8845-8846).
     assert!(!no_receiver("x.Helper()", "Helper", 8));
-    // Neither: the first `name(` not inside a longer name (8845), case aside.
+    // Neither: the first `name(` not inside a longer name (8847), case aside.
     assert!(no_receiver("var a = MyHelper(); helper ();", "Helper", 0));
     assert!(!no_receiver("var a = b.HELPER(1);", "Helper", 0));
+}
+
+#[test]
+fn csharp_unicode_lowercase_matches_at_the_column() {
+    assert!(no_receiver("äRGER();", "Ärger", 0));
+}
+
+#[test]
+fn csharp_lowercase_expansion_uses_lowered_index_on_original_line() {
+    // The fork finds index 4 in the lowered line, then slices the original at 4.
+    assert!(no_receiver("İx.Helper()", "Helper", 3));
+}
+
+#[test]
+fn csharp_lowercase_does_not_case_fold_sharp_s() {
+    assert!(!no_receiver("STRASSE();", "Straße", 0));
+}
+
+#[test]
+fn csharp_unicode_lowercase_match_behind_dot_has_a_receiver() {
+    assert!(!no_receiver("x.äRGER();", "Ärger", 0));
 }
 
 #[test]

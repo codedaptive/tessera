@@ -17,26 +17,35 @@ fn called_at(line: &str, name: &str) -> Option<usize> {
     })
 }
 
-/// Fork `readNoReceiverOnLine` (`name-matcher.ts:8839-8850`), on the file read through `memo`. Lower-casing is ASCII
-/// only, so byte offsets in the lower-cased line are offsets in the line.
+/// JS `lower.startsWith(name, at)` at the UTF-16 index `at`: false past the end of `lower` or inside a surrogate pair,
+/// where `rust_byte_column` would clamp to an earlier boundary.
+fn written_at(lower: &str, name: &str, at: u32) -> bool {
+    let byte = rust_byte_column(lower, at);
+    name.is_empty()
+        || (lower[..byte].encode_utf16().count() == at as usize && lower[byte..].starts_with(name))
+}
+
+/// Fork `readNoReceiverOnLine` (`name-matcher.ts:8839-8851`), on the file read through `memo`. Line and name are
+/// lower-cased as JS `toLowerCase` does (Unicode). Positions are UTF-16 indexes, as in the fork: one found in the
+/// lower-cased line is used on the original line unchanged, so where lower-casing changes a character's length
+/// (`İ` becomes `i` and U+0307) the line is cut where the fork cuts it.
 fn read_no_receiver_on_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     let file = memo.file(ctx, &r.file_path);
     let Some(line) = r.line.checked_sub(1).and_then(|i| file.as_deref()?.lines.get(usize::try_from(i).ok()?)) else {
         return true;
     };
-    let lower = line.to_ascii_lowercase();
-    let name = r.reference_name.to_ascii_lowercase();
-    let column = rust_byte_column(line, r.column);
-    let written_at = |at: usize| lower.get(at..).is_some_and(|rest| rest.starts_with(&name));
-    let start = if written_at(column) {
-        Some(column)
-    } else if column >= name.len() && written_at(column - name.len()) {
-        Some(column - name.len())
+    let lower = line.to_lowercase();
+    let name = r.reference_name.to_lowercase();
+    let before = u32::try_from(name.encode_utf16().count()).ok().and_then(|len| r.column.checked_sub(len));
+    let start = if written_at(&lower, &name, r.column) {
+        Some(r.column)
+    } else if let Some(before) = before.filter(|&at| written_at(&lower, &name, at)) {
+        Some(before)
     } else {
-        called_at(&lower, &name)
+        called_at(&lower, &name).and_then(|byte| u32::try_from(lower[..byte].encode_utf16().count()).ok())
     };
     // Not on its line at all: a link of a chain written across lines.
-    start.is_some_and(|start| !line[..start].trim_end().ends_with('.'))
+    start.is_some_and(|start| !line[..rust_byte_column(line, start)].trim_end().ends_with('.'))
 }
 
 /// Fork `hasNoReceiverOnLine` (`name-matcher.ts:8828-8837`): whether `r` is receiver-less where it is written, name
