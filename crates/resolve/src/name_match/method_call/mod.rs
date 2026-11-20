@@ -3,7 +3,7 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
-//! itself is 65 lines or under.
+//! itself is 66 lines or under.
 
 mod capitalized_receiver_strategy;
 mod class_receiver_strategy;
