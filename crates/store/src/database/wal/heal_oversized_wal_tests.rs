@@ -30,6 +30,16 @@ fn assert_spaced_passes(path: &Path, count: usize) {
     }
 }
 
+#[test]
+fn a_missing_database_is_left_alone() {
+    let dir = TestDir::new("heal-missing");
+    let path = dir.join("index.db");
+    let report = heal_oversized_wal(&path, MIB);
+    assert!(!report.healed);
+    assert_eq!((report.before_bytes, report.after_bytes), (0, 0));
+    assert!(!path.exists());
+}
+
 mod integration {
     use super::*;
 
@@ -76,16 +86,6 @@ mod integration {
         );
         assert!(report.before_bytes <= MIB);
         assert_eq!(wal_len(&path), before);
-    }
-
-    #[test]
-    fn zit_a_missing_database_is_left_alone() {
-        let dir = TestDir::new("heal-missing");
-        let path = dir.join("index.db");
-        let report = heal_oversized_wal(&path, MIB);
-        assert!(!report.healed);
-        assert_eq!((report.before_bytes, report.after_bytes), (0, 0));
-        assert!(!path.exists());
     }
 
     #[test]

@@ -19,16 +19,6 @@ fn a_missing_file_or_a_directory_is_unknown_and_nothing_is_created() {
     assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 1);
 }
 
-#[test]
-fn nonempty_files_that_are_not_sqlite_are_not_sqlite() {
-    let root = TestDir::new("probe-not-sqlite");
-    let path = root.join("fixture.db");
-    for bytes in [b"hello".to_vec(), vec![b'x'; 4096]] {
-        std::fs::write(&path, &bytes).unwrap();
-        assert_eq!(probe_schema(&path), SchemaProbeResult::NotSqlite);
-    }
-}
-
 mod integration {
     use super::super::probe_schema::probe_schema;
     use super::super::schema_probe_result::SchemaProbeResult;
@@ -164,5 +154,15 @@ mod integration {
         assert_eq!(live.counts().unwrap().nodes, 0);
         drop(live);
         check_from_another_process(false);
+    }
+
+    #[test]
+    fn zit_nonempty_files_that_are_not_sqlite_are_not_sqlite() {
+        let root = TestDir::new("probe-not-sqlite");
+        let path = root.join("fixture.db");
+        for bytes in [b"hello".to_vec(), vec![b'x'; 4096]] {
+            std::fs::write(&path, &bytes).unwrap();
+            assert_eq!(probe_schema(&path), SchemaProbeResult::NotSqlite);
+        }
     }
 }
