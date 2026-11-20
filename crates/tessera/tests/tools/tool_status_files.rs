@@ -15,6 +15,7 @@ use ::cli::registry::tool_registry;
 use ::index::index_repo;
 use ::index::IndexOptions;
 use ::index::INDEXED_WITH_EXTRACTION_VERSION_KEY;
+use ::index::INDEXED_WITH_VERSION_KEY;
 use ::search::search::corpus::SearchWriter;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::OpenProjects;
@@ -164,8 +165,10 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     assert_eq!(lines[languages + 1..], ["- python: 1", "- rust: 3"]);
 }
 
-/// No golden holds a stale index; the two lines are the fork's MCP `handleStatus` text (`4fdda779`,
-/// `src/mcp/tools.ts`:9577-9579) for an index built with extraction 27.
+/// No golden holds a stale index; the asserted lines are the fork's MCP `handleStatus` text (`4fdda779`,
+/// `src/mcp/tools.ts`:9577-9579) for an index stamped as built by v1.2.3 with extraction 27, with the program name in
+/// the re-index hint replaced by `PROGRAM_NAME` (`tessera`). The stored version differs from the running one, so the
+/// `Index built with` line can only pass when it is read from the stamp.
 #[test]
 fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
     let repo = indexed("stale-status");
@@ -173,13 +176,18 @@ fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
     writer
         .set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, "27", 1)
         .unwrap();
+    writer.set_metadata(INDEXED_WITH_VERSION_KEY, "1.2.3", 1).unwrap();
     writer.close().unwrap();
     let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
     assert!(
+        text.lines().any(|line| line == "**Index built with:** CodeGraph v1.2.3 (extraction 27)"),
+        "{text}"
+    );
+    assert!(
         text.lines().any(|line| line
             == format!(
-                "**Index built with:** CodeGraph v{} (extraction 27)",
+                "**Running CodeGraph:** v{} (extraction 28)",
                 env!("CARGO_PKG_VERSION")
             )),
         "{text}"
