@@ -20,6 +20,7 @@ use crate::handlers::required_string;
 use crate::handlers::tool_failure;
 use crate::project::IndexedProject;
 use crate::text::truncate_output;
+use crate::text::truncate_output_leaving;
 use serde_json::{Map, Value};
 
 /// The fork's callers/callees answers (src/mcp/tools.ts, 4fdda779). Required `symbol`, optional definition
@@ -27,8 +28,8 @@ use serde_json::{Map, Value};
 /// Callers show call sites then partition by focus; callees show declarations and ignore focus. Both mark
 /// recursion. Lookup and traversal failures are reported on this call. A callers answer that prints no callers for
 /// a definition (the single "No callers found" or a section's `- (no callers)`) ends with the unlinked-callers note
-/// when failed references carry the definitions' name; the note follows the length cap, so a truncated answer keeps
-/// it. Callees never read them.
+/// when failed references carry the definitions' name. The note is kept within the length cap: the body is cut
+/// shorter to leave it room. Callees never read them.
 pub fn neighbour_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -133,7 +134,8 @@ pub fn neighbour_answer(
             }
         }
         let tail = unlinked_suffix(project, side, bare, &matches.nodes);
-        format!("{}{tail}", truncate_output(&format!("{}{filter_note}", lines.join("\n"))))
+        let body = format!("{}{filter_note}", lines.join("\n"));
+        format!("{}{tail}", truncate_output_leaving(&body, tail.encode_utf16().count()))
     };
     if let Some(err) = project.graph().take_error() {
         return tool_failure(&err.to_string());

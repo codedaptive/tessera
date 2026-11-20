@@ -224,19 +224,22 @@ fn rit_unlinked_read_failure_is_a_tool_failure() {
 fn rit_unlinked_note_survives_truncated_sectioned_callers() {
     let mut nodes = vec![
         symbol("bare", NodeKind::Function, "target", "src/a.rs", 1),
-        symbol("busy", NodeKind::Function, "target", "src/b.rs", 1),
+        symbol("busy-0", NodeKind::Function, "target", "src/b.rs", 1),
+        symbol("busy-1", NodeKind::Function, "target", "src/d.rs", 1),
     ];
     let mut edges = Vec::new();
-    for i in 0..100 {
-        let id = format!("caller-{i}");
-        let name = format!("caller_{i:03}_{}", "long_name_".repeat(20));
-        nodes.push(symbol(&id, NodeKind::Function, &name, "src/c.rs", i + 1));
-        edges.push(edge(&id, "busy", EdgeKind::Calls));
+    for group in 0..2 {
+        for i in 0..100 {
+            let id = format!("caller-{group}-{i}");
+            let name = format!("caller_{group}_{i:03}_{}", "long_name_".repeat(8));
+            nodes.push(symbol(&id, NodeKind::Function, &name, "src/c.rs", i + 1));
+            edges.push(edge(&id, &format!("busy-{group}"), EdgeKind::Calls));
+        }
     }
     let fixture = graph_project("unlinked-long-answer", &nodes, &edges);
     let db = ::store::location::database_path(fixture.root());
     let references: Vec<_> = [24, 25, 26].into_iter().map(|line| ::shared::UnresolvedReference {
-        from_node_id: "caller-0".into(),
+        from_node_id: "caller-0-0".into(),
         reference_name: "module.target".into(),
         reference_kind: ::shared::ReferenceKind::Edge(EdgeKind::Calls),
         line,
@@ -263,6 +266,8 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
     assert!(text.contains("- (no callers)"));
     assert!(text.contains("... (output truncated)"));
     assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26"), "unlinked note missing after truncation");
+    let units = text.encode_utf16().count();
+    assert!(units <= 15_024, "answer has {units} UTF-16 units; maximum is 15024");
 }
 
 #[test]
