@@ -22,7 +22,7 @@ static ACCESS: LazyLock<Option<Regex>> =
 /// The qualified names of the classes `cls` derives from, each once, in the order its declarations' base clauses
 /// write them, each looked up as a class from the scope `cls` is declared in (`::Base` from the global scope alone).
 /// A base the project declares no class of, and `cls` itself, are left out (fork `baseClassesOf`,
-/// cpp-type-aliases.ts:520-547).
+/// cpp-type-aliases.ts:520-549).
 fn bases_of(cls: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
     let Some(access) = ACCESS.as_ref() else {
         return Vec::new();

@@ -32,10 +32,11 @@ use ::shared::{Node, NodeKind};
 /// (a list's own `next`).
 ///
 /// Not ported, each giving no edge where the fork may link: an alias in the middle of a qualified name
-/// (`Alias::Inner`, the fork's `classFound`); the namespace a macro opens (`macroQualifiedName`); the rename-first
-/// lookup (`cMacroRename`, which needs `cppIncluders` and `isCppMacroDefinedAt`), so a name any header or the holder's
-/// own source file renames gets no edge, both where the fork follows the rename and where the rename is in a header
-/// the file does not include; the includer step (`definedByIncluder`, and the choice among declarations only an
+/// (`Alias::Inner`, the fork's `classFound`); the namespace a macro opens (`macroQualifiedName`); the sole type found
+/// by its qualified tail, which a name of several segments never gets (the fork tries it for C); the rename-first
+/// lookup (`cMacroRename`, which needs `cppIncluders` and `isCppMacroDefinedAt`), so a name any header or the
+/// holder's own source file renames gets no edge, both where the fork follows the rename and where the rename is in a
+/// header the file does not include; the includer step (`definedByIncluder`, and the choice among declarations only an
 /// including file could make).
 pub(crate) fn match_cpp_declared_type(
     r: &UnresolvedRef,

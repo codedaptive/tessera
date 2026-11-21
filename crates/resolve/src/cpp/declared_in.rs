@@ -5,7 +5,7 @@ use super::is_cpp_class::is_cpp_class;
 use ::shared::{Node, NodeKind};
 
 /// What `scope` (`""` the global one) declares as `name` among `named`, the declarations of that name a lookup sees;
-/// None when none of them is `scope`'s (fork `declaredIn`, cpp-type-aliases.ts:348-365). A class wins over the rest
+/// None when none of them is `scope`'s (fork `declaredIn`, cpp-type-aliases.ts:348-368). A class wins over the rest
 /// of the name's declarations there (`typedef struct Node Node;` declares the struct as well), then an enum.
 pub(super) fn declared_in(scope: &str, name: &str, named: &[Node]) -> Option<CppDeclared> {
     let qualified = match scope {

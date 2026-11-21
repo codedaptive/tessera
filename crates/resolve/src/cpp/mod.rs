@@ -3,9 +3,9 @@
 //! by C++ name lookup from the holder's scope among the declarations its translation unit can see: the scopes around
 //! it with class bases, qualified names, the `using`s and namespace aliases before it, the global scope. Every such
 //! reference is answered here, a type or no edge; none goes on to ordinary routing. The fork steps not ported give no
-//! edge where the fork may link: an alias in the middle of a qualified name, the namespace a macro opens, the
-//! rename-first lookup through macro renames and the includer step (`match_cpp_declared_type` says where each
-//! applies).
+//! edge where the fork may link: an alias in the middle of a qualified name, the namespace a macro opens, the sole
+//! type found by its qualified tail for a name of several segments (in C), the rename-first lookup through macro
+//! renames and the includer step (`match_cpp_declared_type` says where each applies).
 
 mod c_macro_header_renames;
 mod c_macro_rename_memo;

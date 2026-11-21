@@ -2,7 +2,7 @@
 
 use super::cpp_using_kind::CppUsingKind;
 
-/// One `using` a file writes (fork `CppUsing`, cpp-supertypes.ts:454-462).
+/// One `using` a file writes (fork `CppUsing`, cpp-supertypes.ts:456-464).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct CppUsing {
     /// The 1-based line it starts on.

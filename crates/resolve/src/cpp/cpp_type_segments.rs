@@ -7,7 +7,7 @@ use crate::is_js_space::is_js_space;
 use regex::Regex;
 
 /// The keywords a written type may carry around its name, each read as a space (fork `readCppTypeName`,
-/// cpp-type-aliases.ts:93). `\b` is ASCII, as JavaScript's is.
+/// cpp-type-aliases.ts:103). `\b` is ASCII, as JavaScript's is.
 static KEYWORDS: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(
         r"(?-u:\b)(?:const|volatile|mutable|typename|template|class|struct|union|enum)(?-u:\b)",

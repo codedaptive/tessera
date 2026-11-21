@@ -5,7 +5,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
 /// The site a declared type is written at and what its lookup reads (the fork's `CppNameSite` with `site.declared`,
-/// cpp-supertypes.ts:217-247, and the `visible` it looks through): the graph, the resolver's memo of class bases, the
+/// cpp-supertypes.ts:208-233, and the `visible` it looks through): the graph, the resolver's memo of class bases, the
 /// holder's file and the reference's line, and which declarations code there can see.
 pub(super) struct CppLookup<'a> {
     pub(super) ctx: &'a dyn ResolutionContext,

@@ -26,7 +26,7 @@ fn first_segment_len(written: &str) -> usize {
 }
 
 /// `spelled` looked up from `scopes`, or from the global scope alone when it starts with `::`; a name that names no
-/// particular type is a miss (the fork's `lookUp`, cpp-supertypes.ts:288-291).
+/// particular type is a miss (the fork's `lookUp`, cpp-supertypes.ts:287-290).
 fn look_up(spelled: &str, scopes: &[String], lookup: &CppLookup) -> Option<Node> {
     let global = [String::new()];
     let from = if spelled.starts_with("::") { &global[..] } else { scopes };
@@ -36,10 +36,10 @@ fn look_up(spelled: &str, scopes: &[String], lookup: &CppLookup) -> Option<Node>
 /// What `written` (its `segments`, `global` when written from the global scope) names through the `using`s and
 /// namespace aliases the holder's file writes on lines before the reference's, the nearest first, each standing for
 /// the name's first segment with the rest as written, then from the global scope (fork `lookUpCppClass`,
-/// cpp-supertypes.ts:282-316, with `site.declared`): a namespace alias of the first segment, the file's own before
-/// the project's; then, short of a global name, the nearest `using a::B;` of the first segment, which decides alone
-/// (a miss: the file says where the name comes from, and it is nothing the project declares); each `using namespace
-/// P;`; the global scope. `scopes` are the holder's, innermost first, the global one last. None when none of them
+/// cpp-supertypes.ts:282-316, with `site.declared`): for a qualified name, a namespace alias of the first segment, the
+/// file's own before the project's; then, short of a global name, the nearest `using a::B;` of the first segment, which
+/// decides alone (a miss: the file says where the name comes from, and it is nothing the project declares); each
+/// `using namespace P;`; the global scope. `scopes` are the holder's, innermost first, the global one last. None when none of them
 /// finds it; `Some(None)` for no edge.
 pub(super) fn cpp_using_lookup(
     written: &str,

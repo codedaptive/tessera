@@ -21,7 +21,7 @@ fn lookup_unqualified(name: &str, scopes: &[String], lookup: &CppLookup) -> Opti
 
 /// The longest spelled prefix of `names` (at least two segments) some scope of `scopes` declares, innermost scope
 /// first, and how many segments it took. Namespaces are not indexed, so `detail::buffer_t` from inside `fmt` is found
-/// by its spelling (fork `lookupSegments`, cpp-type-aliases.ts:808-821).
+/// by its spelling (fork `lookupSegments`, cpp-type-aliases.ts:810-823).
 fn spelled_prefix(
     names: &[String],
     scopes: &[String],
