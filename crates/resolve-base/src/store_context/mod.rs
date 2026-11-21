@@ -36,6 +36,7 @@ mod store_context_resolution;
 mod store_context_take_error;
 mod store_context_with_memo_bounds;
 pub use context_profile::ContextProfile;
+pub(crate) use lru_memo::LruMemo;
 pub use memo_bounds::MemoBounds;
 pub use read_counts::ReadCounts;
 pub use store_context::StoreContext;

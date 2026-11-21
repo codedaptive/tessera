@@ -4,7 +4,7 @@ use super::{match_rust_self_call, rust_field_declaration, rust_lent_call, rust_s
 use crate::rust::modules::rust_ref_offset;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::scopes::rust_binding_at;
-use crate::rust::types::rust_captures;
+use crate::rust::types::rust_name_captures;
 use crate::rust::types::RustCallResult;
 use crate::rust::types::RustWrittenType;
 use crate::rust::RustCx;
@@ -18,13 +18,11 @@ pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> Rus
     let Some(text) = scopes.code.get(at..) else {
         return RustCallResult::NotApplicable;
     };
-    let Some(m) = rust_captures(
-        &format!(
-            r"^(self|[a-z_]\w*)(?:\s*\.\s*([a-z_]\w*))?\s*\.\s*as_(?:mut|ref)\s*\(\s*\)\s*(\?)?\s*\.\s*{}\s*(?:\(|::<)",
-            regex::escape(&r.reference_name)
-        ),
-        text,
-    ) else {
+    let Some(m) = rust_name_captures(&r.reference_name, text, |name| {
+        format!(
+            r"^(self|[a-z_]\w*)(?:\s*\.\s*([a-z_]\w*))?\s*\.\s*as_(?:mut|ref)\s*\(\s*\)\s*(\?)?\s*\.\s*{name}\s*(?:\(|::<)"
+        )
+    }) else {
         return RustCallResult::NotApplicable;
     };
     let tried = !m[3].is_empty();

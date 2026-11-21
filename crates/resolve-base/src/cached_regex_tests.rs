@@ -1,4 +1,5 @@
 use crate::cached_regex::cached_regex;
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 #[test]
@@ -25,14 +26,33 @@ fn zut_regex_once_cached_same_pattern_shares_arc_on_one_thread() {
 
 #[test]
 fn zut_cached_regex_evicts_after_capacity() {
-    let first = cached_regex("^eviction_early$").unwrap();
-    for i in 0..600 {
-        cached_regex(&format!("^eviction_distinct_{i}$")).unwrap();
-    }
-    let early_again = cached_regex("^eviction_early$").unwrap();
-    assert!(!Arc::ptr_eq(&first, &early_again));
-    assert!(first.is_match("eviction_early"));
-    assert!(early_again.is_match("eviction_early"));
+    std::thread::spawn(|| {
+        let first = "^eviction_first$".to_string();
+        let mut entries = VecDeque::from([(first.clone(), cached_regex(&first).unwrap())]);
+
+        // Probe the oldest entry after each insertion, rotating hits to the MRU end.
+        for i in 0..65_536 {
+            let hot = entries.back().unwrap().clone();
+            let pattern = format!("^eviction_distinct_{i}$");
+            entries.push_back((pattern.clone(), cached_regex(&pattern).unwrap()));
+            let oldest = entries.pop_front().unwrap();
+            let again = cached_regex(&oldest.0).unwrap();
+            if Arc::ptr_eq(&oldest.1, &again) {
+                entries.push_back(oldest);
+                continue;
+            }
+
+            assert!(Arc::ptr_eq(&hot.1, &cached_regex(&hot.0).unwrap()), "recent hit was evicted: {}", hot.0);
+            // Re-inserting the evicted entry displaces the next-oldest one.
+            for (pattern, original) in entries.iter().skip(1) {
+                assert!(Arc::ptr_eq(original, &cached_regex(pattern).unwrap()), "retained entry was evicted: {pattern}");
+            }
+            return;
+        }
+        panic!("cache did not evict an entry within the test's fill limit");
+    })
+    .join()
+    .unwrap();
 }
 
 #[test]

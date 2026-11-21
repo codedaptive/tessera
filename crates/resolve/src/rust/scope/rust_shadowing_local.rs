@@ -15,17 +15,13 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::NodeKind;
 
 /// Whether the name is written, as a word, between the caller's first line and the reference: a local is written
-/// before the reference, in the function.
+/// before the reference, in the function. The word pattern needs `name` literally, so a line without it is skipped
+/// unmatched, and the pattern is built only once some line holds the name.
 fn written_before(name: &str, r: &UnresolvedRef, start_line: u32, cx: RustCx) -> bool {
     let Some(lines) = rust_lines_of(&r.file_path, cx) else {
         return false;
     };
-    let Some(word) = cached_regex(&format!(
-        r"(?:^|[^\w$]){}(?:[^\w$]|$)",
-        regex::escape(name)
-    )) else {
-        return false;
-    };
+    let mut word = None;
     (start_line..=r.line).any(|l| {
         let text = lines
             .get((l as usize).wrapping_sub(1))
@@ -35,7 +31,16 @@ fn written_before(name: &str, r: &UnresolvedRef, start_line: u32, cx: RustCx) ->
         } else {
             text
         };
-        word.is_match(text)
+        text.contains(name)
+            && word
+                .get_or_insert_with(|| {
+                    cached_regex(&format!(
+                        r"(?:^|[^\w$]){}(?:[^\w$]|$)",
+                        regex::escape(name)
+                    ))
+                })
+                .as_ref()
+                .is_some_and(|word| word.is_match(text))
     })
 }
 
