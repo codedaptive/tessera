@@ -623,9 +623,8 @@ to both products, it brings its guards.
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
   through `cached_regex` (resolve-base's, which `resolve` imports until the trees that call `crate::cached_regex`
-  land), a per-thread cache of the escaped per-name patterns (at most 512). Some sites, literal and
-  name-built, still compile per call (for example `rust_axum_routes`, Vapor's `claims_reference`,
-  `bare_call_receiver`, `is_collapsed_self_recursion`); resolve-regex-once-2 and -3 move them.
+  land), a per-thread cache of the escaped per-name patterns (at most 512). Any site that still compiles per call is
+  moved by resolve-regex-once-2 and -3.
 
 ## Dependencies and consumers
 
