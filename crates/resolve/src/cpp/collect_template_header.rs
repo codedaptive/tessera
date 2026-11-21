@@ -9,17 +9,18 @@ use regex::Regex;
 
 /// A `template <…>` header running to the end of the text, with what may come between it and the declaration:
 /// attributes, specifiers and macros (`PROTOBUF_NDEBUG_INLINE static`), the fork's pattern (cpp-type-aliases.ts:411).
+/// Its `\s` is JavaScript's, spelled `[\s\x{FEFF}&&[^\x{85}]]` (U+FEFF is a space, U+0085 is not); `[\s\S]` is any char.
 static HEADER: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(
-        r"^template\s*<([\s\S]*)>(?:\s*(?:\[\[[^\]]*\]\]|(?:static|inline|constexpr|consteval|virtual|explicit|friend|extern)\b|[A-Z][A-Z0-9]*_[A-Z0-9_]*\b(?:\s*\([^()]*\))?))*\s*$",
+        r"^template[\s\x{FEFF}&&[^\x{85}]]*<([\s\S]*)>(?:[\s\x{FEFF}&&[^\x{85}]]*(?:\[\[[^\]]*\]\]|(?:static|inline|constexpr|consteval|virtual|explicit|friend|extern)\b|[A-Z][A-Z0-9]*_[A-Z0-9_]*\b(?:[\s\x{FEFF}&&[^\x{85}]]*\([^()]*\))?))*[\s\x{FEFF}&&[^\x{85}]]*$",
     )
     .ok()
 });
 
 /// The last identifier of a parameter's declaration (fork `/([A-Za-z_]\w*)\s*$/`, cpp-type-aliases.ts:420, `\w`
-/// spelled ASCII as JavaScript's is).
+/// spelled ASCII and `\s` as JavaScript's, as `HEADER` spells it).
 static LAST_NAME: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"([A-Za-z_][A-Za-z0-9_]*)\s*$").ok());
+    LazyLock::new(|| Regex::new(r"([A-Za-z_][A-Za-z0-9_]*)[\s\x{FEFF}&&[^\x{85}]]*$").ok());
 
 /// Adds the name one header parameter declares: `T` of `typename T = int`, `Policy` of `template <typename> class
 /// Policy`, `Ts` of `typename... Ts`, `N` of `int N` (fork `addTemplateParameter`, cpp-type-aliases.ts:417-422). An
@@ -35,8 +36,9 @@ fn add_template_parameter(item: &str, names: &mut HashSet<String>) {
 
 /// Adds to `names` the parameters of the `template <…>` header that ends where a declaration starts, at 1-based
 /// `start_line` and 0-based `start_column` of `lines` (fork `collectTemplateHeader`, cpp-type-aliases.ts:404-414). The header
-/// is looked for in the eight lines above and the start line up to the column: a header can take several lines (fmt's
-/// `join` spends four on its parameters' defaults).
+/// is looked for in the eight lines above and the start line up to the column, counted in UTF-16 units as the kernel
+/// writes it and the fork's `slice` cuts: a header can take several lines (fmt's `join` spends four on its parameters'
+/// defaults).
 pub(super) fn collect_template_header(
     lines: &[&str],
     start_line: u32,
@@ -45,7 +47,7 @@ pub(super) fn collect_template_header(
 ) {
     let end = (start_line as usize).saturating_sub(1).min(lines.len());
     let mut window: Vec<String> = lines[end.saturating_sub(8)..end].iter().map(|l| l.to_string()).collect();
-    window.push(lines.get(end).map(|l| l.chars().take(start_column as usize).collect()).unwrap_or_default());
+    window.push(lines.get(end).map_or_else(String::new, |l| utf16_prefix(l, start_column as usize).to_owned()));
     let before = window.join("\n");
     let header = before
         .rfind("template")
@@ -54,4 +56,14 @@ pub(super) fn collect_template_header(
     for item in header.map_or_else(Vec::new, |m| split_cpp_top_level(m.as_str())) {
         add_template_parameter(item, names);
     }
+}
+
+/// The start of `line` up to `units` UTF-16 units; a cut inside a surrogate pair stops before the pair.
+fn utf16_prefix(line: &str, units: usize) -> &str {
+    let mut count = 0;
+    let end = line.char_indices().find(|&(_, c)| {
+        count += c.len_utf16();
+        count > units
+    });
+    &line[..end.map_or(line.len(), |(at, _)| at)]
 }

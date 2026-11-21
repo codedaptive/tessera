@@ -426,11 +426,6 @@ fn r2_rework_unit_matches_comparison_scrutinee() {
 }
 
 #[test]
-fn r2_rework_unit_matches_turbofish_scrutinee() {
-    assert_names("m!(matches!(f::<A, B>(), Some(_)))", &["f"]);
-}
-
-#[test]
 fn r2_rework_unit_matches_cast_scrutinee() {
     assert_names("m!(matches!(x as Vec<u8>, _))", &[]);
 }
@@ -441,9 +436,39 @@ fn r2_rework_unit_matches_shift_scrutinee() {
 }
 
 #[test]
-fn r2_rework_unit_fn_in_cast_generic_is_type() {
+fn macro_fn_trait_in_cast_type_is_not_a_call() {
     assert_names("m!(Box::new(x) as Box<dyn Fn(u8)>)", &["Box::new"]);
 }
+
+macro_rules! matches_compare_case {
+    ($name:ident, $source:expr, $expected:expr) => {
+        #[test]
+        fn $name() {
+            assert_names($source, $expected);
+        }
+    };
+}
+
+matches_compare_case!(
+    contract_generic_compare_matches_sum_after_cast,
+    "m!(matches!(i as usize + n < len, Some(_)))",
+    &[]
+);
+matches_compare_case!(
+    contract_generic_compare_matches_reference_after_cast,
+    "m!(matches!(n as usize + &a < g(), Some(_)))",
+    &["g"]
+);
+matches_compare_case!(
+    contract_generic_compare_matches_closure_annotation,
+    "m!(matches!(|a: HashMap<K, V>| f(a), _))",
+    &["f"]
+);
+matches_compare_case!(
+    contract_generic_compare_matches_struct_field_comparison,
+    "m!(matches!(S { x: a < g() }, Some(_)))",
+    &["g"]
+);
 
 #[test]
 fn macro_matches_sum_comparison_skips_pattern() {

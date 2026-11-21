@@ -1,7 +1,8 @@
 //! `callers`, `callees` and `impact` end to end through the binary (fork `codegraph.ts` at 4fdda779:2578-2865;
 //! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and S-45: every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
-//! same index; the text around them is the fork's, written out.
+//! same index; the text around them is the fork's, written out, except the unlinked-callers note of the `callers`
+//! text answer, which is the MCP callers answer's.
 
 use super::support::{tessera, Outcome, Project};
 use crate::process_slot::process_slot;
@@ -130,6 +131,44 @@ fn small() -> &'static Project {
         files.push(("chain.ts".into(), chain));
         let refs: Vec<(&str, &str)> = files.iter().map(|(p, t)| (p.as_str(), t.as_str())).collect();
         Project::indexed_once("cli-nav-graph-small", &refs)
+    })
+}
+
+fn unlinked_callers() -> &'static Project {
+    static P: OnceLock<Project> = OnceLock::new();
+    P.get_or_init(|| {
+        let lib = "pub enum Strategy {
+    Literal(LiteralStrategy),
+    Prefix(PrefixStrategy),
+    Suffix(SuffixStrategy),
+}
+
+use self::Strategy::*;
+
+pub struct LiteralStrategy;
+impl LiteralStrategy {
+    pub fn is_match(&self, x: &str) -> bool { x.is_empty() }
+}
+pub struct PrefixStrategy;
+impl PrefixStrategy {
+    pub fn is_match(&self, x: &str) -> bool { x.len() > 1 }
+}
+pub struct SuffixStrategy;
+impl SuffixStrategy {
+    pub fn is_match(&self, x: &str) -> bool { x.len() > 2 }
+}
+
+pub fn matches(strategy: &Strategy, x: &str) -> bool {
+    match *strategy {
+        Literal(ref s) => s.is_match(x),
+        Prefix(ref s) => s.is_match(x),
+        Suffix(ref s) => s.is_match(x),
+    }
+}
+
+pub fn lonely() {}
+";
+        Project::indexed_once("cli-nav-unlinked-callers", &[("src/lib.rs", lib)])
     })
 }
 
@@ -539,6 +578,49 @@ fn validation_definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_n
     let narrowed = json(p, "callees", "crowded", &["--file", "crowd/def-54.js"]);
     assert_eq!(array(&narrowed["definitions"]).len(), 1);
     assert_eq!(narrowed["definitions"][0]["definition"]["filePath"], "crowd/def-54.js");
+}
+
+#[test]
+fn validation_callers_text_reports_unlinked_references() {
+    let _slot = process_slot(false);
+    let p = unlinked_callers();
+    let qualified_expected = "\nCallers of \"LiteralStrategy::is_match\" (0):\n\n\
+         method LiteralStrategy::is_match (rust) — src/lib.rs:11\nℹ No callers found for \"LiteralStrategy::is_match\"\n\
+         \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
+         > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n";
+    let cases = [
+        (None, "callers", "is_match", "\nCallers of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
+         \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callers)\n\
+         \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callers)\n\
+         \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callers)\n\
+         \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
+         > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n"),
+        (None, "callers", "LiteralStrategy::is_match", qualified_expected),
+        (Some("UPDATE unresolved_refs SET reference_name='is_match', name_tail='' WHERE status='failed' AND line=24"), "callers", "LiteralStrategy::is_match", qualified_expected),
+        (None, "callers", "lonely", "\nCallers of \"lonely\" (0):\n\nfunction lonely (rust) — src/lib.rs:30\nℹ No callers found for \"lonely\"\n"),
+        (None, "callees", "is_match", "\nCallees of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
+         \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callees)\n\
+         \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callees)\n\
+         \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callees)\n"),
+    ];
+    let mut failures = Vec::new();
+    for (update, command, symbol, expected) in cases {
+        let isolated = update.map(|sql| {
+            let source = std::fs::read_to_string(p.repo().join("src/lib.rs")).unwrap();
+            let project = Project::indexed_once("cli-nav-unlinked-callers-exact-name-only", &[("src/lib.rs", &source)]);
+            let conn = rusqlite::Connection::open(database_path(&project.repo())).unwrap();
+            assert_eq!(conn.execute(sql, []).unwrap(), 1, "exact-name-only");
+            project
+        });
+        let label = if update.is_some() { "exact-name-only" } else { "shared" };
+        let got = run(isolated.as_ref().unwrap_or(p), command, symbol, &[]);
+        if got.code == 0 && got.err.is_empty() && got.out == expected {
+            eprintln!("PASS {label} {command} {symbol}");
+        } else {
+            failures.push(format!("FAIL {label} {command} {symbol}: expected stdout {expected:?}; got {got:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
