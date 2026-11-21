@@ -7,9 +7,9 @@ use crate::is_js_space::is_js_space;
 impl MacroWalk<'_> {
     /// The truth after the conditional `op` with `expression` (fork cpp-macro-visibility.ts:342-359). `frames` holds,
     /// per open conditional, the truth around it and whether a branch of it is taken. `#if`, `#ifdef` and `#ifndef`
-    /// open one, an undecided include guard (`guard`) taken as true; `#endif` closes it, back to the truth around it
-    /// (`inherited` when none is open); `#elif` and `#else` are active where no earlier branch is taken. An `#elif` or
-    /// `#else` with nothing open changes nothing.
+    /// open one, an undecided include guard (`guard`) taken as true; `#endif` closes it, back to the truth around it,
+    /// or to `inherited` when none is open or the truth around it is unknown; `#elif` and `#else` are active where no
+    /// earlier branch is taken. An `#elif` or `#else` with nothing open changes nothing.
     pub(super) fn branch(
         &self,
         op: &str,
@@ -34,7 +34,7 @@ impl MacroWalk<'_> {
                 frames.push((active, selected));
                 MacroTruth::and(active, selected)
             }
-            "endif" => frames.pop().map_or(inherited, |(parent, _)| parent),
+            "endif" => frames.pop().and_then(|(parent, _)| parent).or(inherited),
             _ => {
                 let Some((parent, taken)) = frames.last_mut() else {
                     return active;

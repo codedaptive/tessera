@@ -37,6 +37,7 @@ cases! {
     u2_contract_before_undef: (&[("a.c", "#define N 1\n\n#undef N\n")], 2, true),
     u2_contract_if_zero: (&[("a.c", "#if 0\n#define N 1\n#endif\n")], 4, false),
     u2_contract_if_one: (&[("a.c", "#if 1\n#define N 1\n#endif\n")], 4, true),
+    zut_endif_unknown_parent_inherits: (&[("a.c", "#ifdef FLAG\n#if 1\n#endif\n#define N robj\n#endif\nN x\n")], 6, true),
     u2_contract_else_inactive: (&[("a.c", "#define F\n#ifdef F\n#else\n#define N x\n#endif\n")], 6, false),
     u2_contract_commented_define: (&[("a.c", "/*\n#define N 1\n*/\n")], 4, false),
     u2_contract_define_inline_comment: (&[("a.c", "#define N x /* note */\n")], 2, true),
