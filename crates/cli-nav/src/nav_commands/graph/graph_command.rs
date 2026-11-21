@@ -3,7 +3,7 @@
 use super::super::support::{js_parse_int, NavArgs};
 use super::{
     collect_graph_definitions, format_symbol_not_found, graph_json, impact_depth, print_graph_json,
-    print_graph_text, GraphAnswer,
+    print_graph_text, unlinked_callers_text, GraphAnswer,
 };
 use ::cli_support::Glyphs;
 use ::graph::graph::go_package::GoPackageReader;
@@ -70,10 +70,14 @@ pub(crate) fn graph_command(
         collected, union, number,
     };
     if options.options.contains_key("--json") {
-        print_graph_json(&graph_json(&answer), out)
-    } else {
-        print_graph_text(&answer, glyphs, out)
+        print_graph_json(&graph_json(&answer), out).map_err(|error| error.to_string())?;
+        return Ok(0);
     }
-    .map_err(|error| error.to_string())?;
+    // Read before printing, so a failed read fails the command with nothing half printed.
+    let unlinked = unlinked_callers_text(project, command, &targets, &answer.collected)?;
+    print_graph_text(&answer, glyphs, out).map_err(|error| error.to_string())?;
+    if !unlinked.is_empty() {
+        write!(out, "\n{unlinked}\n").map_err(|error| error.to_string())?;
+    }
     Ok(0)
 }
