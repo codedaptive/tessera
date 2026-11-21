@@ -63,6 +63,12 @@ fn is_fn_trait_type_cases() {
         ("type Cb: Fn(u8);", "Fn", true),
         ("S { a: x < y, f: custom::Fn(1) }", "custom::Fn", false),
         ("a < b, c: custom::Fn(1)", "custom::Fn", false),
+        ("x: y < z, f: custom::Fn(1)", "custom::Fn", false),
+        ("impl Iterator<Item: Fn(u8)>", "Fn", true),
+        ("dyn Iterator<Item: Fn(u8)>", "Fn", true),
+        ("where T: Iterator<Item: Fn()>", "Fn", true),
+        ("impl Tr<A, B: Fn()>", "Fn", true),
+        ("<T: Tr<Item: Fn()>>", "Fn", true),
     ] {
         assert_eq!(type_at(source, name), expected, "source: {source}");
     }

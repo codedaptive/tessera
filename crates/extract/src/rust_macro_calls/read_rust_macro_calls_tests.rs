@@ -225,6 +225,7 @@ fn reads_fn_names_by_position() {
         ),
         ("m!(trait Tr: Fn(u8) { fn m(&self) { h() } })", &["h"]),
         ("m!(S { a: x < y, f: custom::Fn(1) })", &["custom::Fn"]),
+        ("m!(fn f(x: impl Iterator<Item: Fn(u8)>) { h() })", &["h"]),
     ] {
         assert_names(source, expected);
     }

@@ -27,6 +27,10 @@ fn colons_after_bounded_names_start_bounds() {
         "<A, F:",
         "fn g<T:",
         "struct S<A, T:",
+        "enum E<A, F:",
+        "union U<A, F:",
+        "trait Tr<A, F:",
+        "type T<A, F:",
         "impl<F:",
     ] {
         assert!(last_colon_bounds(source), "source: {source}");
@@ -41,8 +45,8 @@ fn other_colons_start_no_bounds() {
         "a, x:",
         "a: x < y, f:",
         "a < b, c:",
-        "where A: B; x:",
-        "where A: B { } x:",
+        "where A: B; C, x:",
+        "where A: B { } C, x:",
         ":",
     ] {
         assert!(!last_colon_bounds(source), "source: {source}");

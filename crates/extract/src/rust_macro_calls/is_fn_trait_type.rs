@@ -1,7 +1,7 @@
 //! `is_fn_trait_type`: whether a call-shaped `Fn(..)` is the trait sugar written as a type.
 
 use super::{
-    is_bound_colon, is_path_segment, opens_generic, token_is, unclosed_angle, RustToken, TokenKind,
+    bound_chain_start, is_bound_colon, opens_generic, token_is, unclosed_angle, RustToken,
 };
 
 /// `Fn(u8) -> u8` and its kin take the shape of a call but name a trait where a type is written.
@@ -42,46 +42,4 @@ fn type_position(source: &str, items: &[RustToken], at: usize) -> bool {
             && unclosed_angle(source, &items[..previous])
                 .is_some_and(|open| opens_generic(source, items, open)))
         || (is(":") && is_bound_colon(source, items, previous))
-}
-
-/// The first token of the bound list that the `+` at `items[plus]` continues: back over `Bound +` links, each bound a
-/// path (with `::` and generic arguments), a lifetime, or a `?`-marked name (`?Sized`).
-fn bound_chain_start(source: &str, items: &[RustToken], plus: usize) -> usize {
-    let mut plus = plus;
-    loop {
-        let start = bound_start(source, items, plus);
-        match start.checked_sub(1) {
-            Some(previous) if start < plus && token_is(source, items.get(previous), "+") => {
-                plus = previous
-            }
-            _ => return start,
-        }
-    }
-}
-
-/// The first token of the bound that ends right before `items[end]`; `end` itself when no bound is written there.
-fn bound_start(source: &str, items: &[RustToken], end: usize) -> usize {
-    let mut start = end;
-    while let Some(previous) = start.checked_sub(1) {
-        let token = &items[previous];
-        start = if is_path_segment(source, token)
-            || token.kind == TokenKind::Lifetime
-            || ["::", "?"]
-                .iter()
-                .any(|text| token_is(source, Some(token), text))
-        {
-            previous
-        } else if [">", ">>"]
-            .iter()
-            .any(|text| token_is(source, Some(token), text))
-        {
-            match unclosed_angle(source, &items[..previous]) {
-                Some(open) => open,
-                None => return start,
-            }
-        } else {
-            return start;
-        };
-    }
-    start
 }

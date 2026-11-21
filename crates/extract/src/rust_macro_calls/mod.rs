@@ -1,6 +1,7 @@
 //! Calls written inside Rust macro bodies, which the kernel leaves as raw token trees.
 
 mod append_rust_macro_calls;
+mod bound_chain_start;
 mod bracket_depth;
 mod call_receiver;
 mod extend_receiver;
@@ -30,6 +31,7 @@ mod token_is;
 mod token_kind;
 mod unclosed_angle;
 pub(crate) use append_rust_macro_calls::append_rust_macro_calls;
+use bound_chain_start::bound_chain_start;
 use bracket_depth::bracket_depth;
 use call_receiver::CallReceiver;
 use extend_receiver::extend_receiver;
@@ -60,6 +62,8 @@ use token_kind::TokenKind;
 use unclosed_angle::unclosed_angle;
 #[cfg(test)]
 mod append_rust_macro_calls_tests;
+#[cfg(test)]
+mod bound_chain_start_tests;
 #[cfg(test)]
 mod bracket_depth_tests;
 #[cfg(test)]
