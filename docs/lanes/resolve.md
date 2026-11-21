@@ -17,8 +17,16 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
+A C or C++ class member's or alias's declared type (`cpp::is_cpp_declared_type_ref` / `match_cpp_declared_type`, fork
+index.ts:1693-1695) is answered first in `resolve_one_inner`, before the Objective-C route, and the route returns at
+once: no other strategy sees the reference. It ports a plain name through the holder's scopes and the global scope, the
+nearest declaration above, C's only visible type of that name (0.7), template parameters in scope (any C-family holder,
+so a C-labelled header's C++ template head counts) and the refusal after an earlier `using`. A name a macro may rename
+gets no edge. Whatever the route cannot decide gives no edge, never ordinary routing: a qualified name, a walked class
+with bases, an earlier `using`, a type only an including file could define.
+
 An Objective-C member's or alias's declared type (`is_objc_declared_type_ref`: a `references` edge from a struct, union
-or type_alias node) is answered first in `resolve_one_inner`, by `match_by_exact_name` alone (fork index.ts:1697-1698):
+or type_alias node) is answered next in `resolve_one_inner`, by `match_by_exact_name` alone (fork index.ts:1697-1698):
 no framework, import or fuzzy match sees it. The answer then passes the gates below.
 
 A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) is answered before
@@ -104,7 +112,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | Module | What it exports |
 |---|---|
 | `context` | `trait ResolutionContext` (14 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
-| `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
+| `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
@@ -117,7 +125,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `cargo_manifest` | `read_cargo_crate_map` (the workspace's alias to member-directory pairs), `parse_package_name`, `parse_target_paths`, `rust_manifest_dependencies`, `RustTargetPaths`, `ManifestDependency`, `DependencyKind`: the Cargo manifest readers and Cargo glob matching, moved down from `resolve::rust::cargo` so `module_config` can key the members (fork frameworks/cargo-workspace.ts, name-matcher.ts) |
 | `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
-| `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
+| `type_parameters` | `gate_type_parameter`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
 | `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (512 per thread); `resolve` imports it for now |
@@ -296,7 +304,11 @@ to both products, it brings its guards.
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; a bare Python call no method, and no other file's node when the calling file imports the name from outside the project, nor when it binds the name itself (in the calling function or at module level) unless that node is a pytest fixture in reach; the fixture exemption is for the binding clause only (fork `fitsPythonCallShape` bare branch, :4661-4669, FO-6b; not ported: the receiver-chain branch :4671-4683; `self.`/`cls.` calls get no filter, as in the fork); Dart and Scala
   scope in `dart_scope/` and `scala_scope/`; the C# and Dart library filters, FO-9b; and an Objective-C struct member's or
   alias's declared type keeps only class, protocol, struct, union, enum and type_alias candidates, its own header's
-  first, and is resolved by exact name alone, fork name-matcher.ts:2738-2760, 14584, 14693, index.ts:1697-1698), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
+  first, and is resolved by exact name alone, fork name-matcher.ts:2738-2760, 14584, 14693, index.ts:1697-1698), a single candidate at 0.9, or 0.5 only across language families (`same_language_family`, fork
+  name-matcher.ts:14702-14710; the fork's cross-file reach check there is not ported, follow-up
+  resolve-single-candidate-cross-file-reach), `find_best_match` scoring among several (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4; C, C++ and
+  Objective-C rank as one language there, +51 for the reference's own, +50 for a linked one, -80 otherwise, and other
+  languages are skipped before scoring when a linked candidate exists; fork name-matcher.ts:31945-31976), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
   `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in their typed-receiver step, then
   `match_class_method`, then the receiver-name guesses (`receiver_name_guesses`; the JS family first sends a
@@ -537,8 +549,9 @@ to both products, it brings its guards.
   that graph can call them too (S-149).
 - `type_parameters/` a name an enclosing declaration declares as a type parameter (read from declaration heads: after
   the name, before it, a Go receiver, a C++ `template <...>` head) is that parameter: `resolve_one` returns nothing for
-  it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates and its C++ gate for a
-  name qualified by a template parameter come with resolve-jvm and resolve-c-cpp.
+  it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates come with resolve-jvm.
+  The C/C++ declared-type route reads template heads itself (`cpp/`, `CppTemplateMemo`): the eight lines above a
+  declaration and its own line up to its column, as the fork's `collectTemplateHeader` (cpp-type-aliases.ts:404-414).
 - `resurrect_ref/` the reference behind an edge whose target is going away (from the `refName`/`refKind` stamp).
 - `swift/module/`, `swift/builtins/` a file's SwiftPM module (the directory after the last `Sources`/`Tests`, as a c99
   name) and the stdlib method and raw-value-type lists.
@@ -554,6 +567,15 @@ to both products, it brings its guards.
   bare or through self stays in the types around the call and what they inherit (nearest first); a member down a chain
   on a typed property (`var cache: ImageCache!`) is that type's or its supertypes'; a std-named member down a chain needs
   its owner named or a label it declares; a test target or playground is seen only from inside.
+- `cpp/` a C or C++ class member's or alias's declared type (fork cpp-supertypes.ts, `isCppDeclaredTypeRef` and the
+  declared path of `matchCppDeclaredType`): `is_cpp_declared_type_ref`, `match_cpp_declared_type` and the resolver's
+  three memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (`using` lines by file) and
+  `CMacroRenameMemo` (macro renames by file), all cleared by `clear_caches`. Not ported (B8), each giving no edge where
+  the fork may link: qualified lookup (`cppTypeNamed`), base-class members, `using` and namespace-alias lookups, the
+  includer step (`cppIncluders`/`definedByIncluder`), and the rename-first lookup (`cMacroRename`, which needs
+  `cppIncluders` and `isCppMacroDefinedAt`): a name any project header or the holder's own file renames with
+  `#define` gets no edge (follow-up resolve-cpp-includers-rename-first). Only plain identifiers (`[A-Za-z_]\w*`) are
+  looked up.
 - `objc/` an Objective-C bare name's site (`ObjcSite`): `[self m]`/`[super m]` stay in the sender's class hierarchy
   (`@interface X : Y`, UIKit/AppKit table), `m()` C call syntax never names a method, and a `.m` file's own C types and
   globals are never another file's. It also reads the class a receiver is declared as when it is an ivar, a synthesized
