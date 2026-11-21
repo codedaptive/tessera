@@ -11,9 +11,9 @@ const DEFINITION_KEYWORDS: &[&str] = &[
 ];
 
 /// Adds to `out` every call in `items`, at any depth of its groups, each at its head's byte. Attributes, the names
-/// of definitions, enum variants and patterns (`pattern_regions`) are skipped; macros nested in the tree are not
-/// calls, but their token trees are read. Stops when the thread's stack runs low (`::kernel::stack`), whose guard
-/// then discards the whole reading.
+/// of definitions, enum variants and patterns (`pattern_regions`: match arms, `let`, `for` bindings, closure and fn
+/// parameters) are skipped; macros nested in the tree are not calls, but their token trees are read. Stops when the
+/// thread's stack runs low (`::kernel::stack`), whose guard then discards the whole reading.
 pub(crate) fn read_macro_calls(source: &str, items: &[RustToken], out: &mut Vec<(usize, String)>) {
     if ::kernel::stack::exhausted() {
         return;
@@ -39,7 +39,7 @@ pub(crate) fn read_macro_calls(source: &str, items: &[RustToken], out: &mut Vec<
             // A leading `::` (`::std::f()`) starts a path, as the kernel names it.
             TokenKind::Punct if leading_path => read_call_chain(source, items, at, out),
             TokenKind::Group(_) if is_attribute_at(source, items, at) => at + 1,
-            TokenKind::Ident if after_previous(DEFINITION_KEYWORDS) => at + 1,
+            TokenKind::Ident | TokenKind::Meta if after_previous(DEFINITION_KEYWORDS) => at + 1,
             TokenKind::Keyword if text == "enum" => read_enum(source, items, at, out),
             TokenKind::Keyword if !PATH_KEYWORDS.contains(&text) => at + 1,
             TokenKind::Ident
