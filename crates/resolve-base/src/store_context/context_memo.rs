@@ -10,9 +10,9 @@ use ::shared::Node;
 ///
 /// Why they stay right: during a run the store driver writes edges, deletes resolved reference rows and parks the
 /// failed ones; it writes no node and no file record, and a run does not write the project's files. So every memo
-/// but the two supertype ones holds for the whole run; the lines memo is split from the file text, so it holds too. The supertype answers read `extends`/`implements` edges and
-/// reference rows, which a batch's writes change: the driver calls `StoreContext::forget_supertypes` with the
-/// nodes whose rows it wrote or deleted, before the next batch reads.
+/// but the two supertype ones holds for the whole run (the lines memo is split from the file text). The supertype
+/// answers read `extends`/`implements` edges and reference rows, which a batch's writes change: the driver calls
+/// `StoreContext::forget_supertypes` with the nodes whose rows it wrote or deleted, before the next batch reads.
 #[derive(Debug)]
 pub(super) struct ContextMemo {
     pub(super) nodes_by_name: LruMemo<Vec<Node>>,

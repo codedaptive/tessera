@@ -13,7 +13,7 @@ pub struct MemoBounds {
     pub nodes_by_qualified_name: usize,
     /// `get_node_by_id` answers, by id; an id with no node is remembered too.
     pub node_by_id: usize,
-    /// `read_file` answers (a file's whole text), by path.
+    /// `read_file` answers (a file's whole text) and `read_lines` answers, by path.
     pub file_text: usize,
     /// Each of `file_exists`, `is_directory` and `list_directories`: answers by path, per method.
     pub disk_probes: usize,

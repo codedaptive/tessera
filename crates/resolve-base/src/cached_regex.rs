@@ -6,9 +6,9 @@ use std::cell::RefCell;
 use std::sync::Arc;
 
 /// Patterns one thread keeps; past it the least recently used pattern is evicted. A hit costs a lookup and a miss a
-/// compile. Name-built patterns (one per name and pattern shape, several shapes per name) outnumber 512 on a large
-/// repository, so a cache emptied whole at 512 kept missing its hot names; 4096 keeps the recent names of a batch
-/// compiled while still capping what a thread retains, and an evicted pattern costs only its compile again.
+/// compile. Name-built patterns (one per name and pattern shape, several shapes per name) are many on a large
+/// repository, so 4096 keeps the recent names of a batch compiled while still capping what a thread retains, and an
+/// evicted pattern costs only its compile again.
 const CAPACITY: usize = 4096;
 
 /// The compiled `pattern`, from this thread's cache when it is there. Patterns built from a name (a reference's, a
