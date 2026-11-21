@@ -83,6 +83,16 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `codegraph_node` trail lists callers at their call sites (up to 3) and shows a recursive symbol once among its callers
   with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
   CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
+- Unlinked callers (tools-callers-unlinked, Tessera's own, a known difference from the fork): a `codegraph_callers`
+  answer that prints no callers for a definition (`No callers found for "X"`, or a section's `- (no callers)`) ends,
+  after a blank line, with `unlinked_callers_note(name, sites)`: `> 1 reference named "X" was not linked to any
+  definition; it may be a caller:` or `> N references named "X" were not linked to any definition; callers may be
+  among them:`, then up to five `> - path:line` sites and `> - … +N more` (`handlers/symbols/unlinked_callers_note.rs`).
+  The name is the definition's own (`Foo::is_match` asks for `is_match`); the sites are
+  `unlinked_reference_sites(project, names)`: the failed references whose name tail (`failed_references_named`) or
+  full name (`Store::failed_references_with_full_name`) is one of the names, each row once, sorted by path then line.
+  Both are public for the CLI printer (server's). A failed read fails the call. In the sectioned answer the body is
+  cut shorter so the note stays whole (`truncate_output_leaving`). Callees never read them.
 
 **Handlers** (`handlers/`)
 
