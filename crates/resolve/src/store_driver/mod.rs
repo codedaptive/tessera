@@ -6,6 +6,7 @@
 mod add_stats;
 mod drive_parallel;
 mod drive_phases;
+mod idle_every_batches;
 mod keep_stored_endpoints;
 mod may_pipeline;
 mod owned_chunks;

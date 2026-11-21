@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 /// first one in `order` (eviction is O(log n), with no linked list to keep).
 #[derive(Debug)]
 pub(crate) struct LruMemo<V> {
-    pub(super) capacity: usize,
+    pub(crate) capacity: usize,
     pub(super) clock: u64,
     pub(super) entries: HashMap<String, (V, u64)>,
     pub(super) order: BTreeMap<u64, String>,

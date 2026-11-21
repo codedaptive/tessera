@@ -29,6 +29,8 @@ pub(super) struct ParallelRun<'r, 'scope> {
     /// Wall time and references of the sequential batches before any start was tried, for the projection.
     pub(super) sequential_time: Duration,
     pub(super) sequential_refs: usize,
+    /// Batches run while a pool lived since the last one held it idle, counted to `IDLE_EVERY_BATCHES`.
+    pub(super) batches_since_idle: usize,
     pub(super) out: StoreResolution,
     pub(super) progress: &'r mut dyn FnMut(usize),
 }

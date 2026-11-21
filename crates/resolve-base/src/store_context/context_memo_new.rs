@@ -1,7 +1,7 @@
 //! `ContextMemo::new`.
 
 use super::context_memo::ContextMemo;
-use super::lru_memo::LruMemo;
+use crate::lru_memo::LruMemo;
 use super::MemoBounds;
 
 impl ContextMemo {

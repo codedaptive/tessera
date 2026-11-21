@@ -1,5 +1,6 @@
 //! `ParallelRun::run_batch`: one batch resolved, on the pool or here, and written.
 
+use super::idle_every_batches::IDLE_EVERY_BATCHES;
 use super::may_pipeline::may_pipeline;
 use super::parallel_run::ParallelRun;
 use super::resolver_pool::BatchInFlight;
@@ -50,19 +51,23 @@ impl ParallelRun<'_, '_> {
         };
         if let Some(pool) = &self.pool {
             pool.forget_supertypes(&ids);
+            self.batches_since_idle = (self.batches_since_idle + 1) % IDLE_EVERY_BATCHES;
         }
         // The pool-idle boundary: this batch written and no later batch begun on the pool. It is reached here after
         // every batch but a dependents batch whose next batch was begun ahead and kept: after a sequential batch, a
         // prerequisites batch, a dependents batch whose next one was not begun (too small, not delivered, the phase's
-        // end) and one whose ahead run was discarded (finished in `persist_pooled`, begun again by the next
-        // `run_batch`). The fork runs its WAL backstop at this boundary (index.ts:3014-3025); this driver calls no WAL
-        // fold. A WAL fold on the writer is not yet ruled on (store's note #13016: readers never pin the WAL, a fold
-        // later; tracked as resolve-parallel-fold-wal); if it comes, it would run here, outside any write
-        // transaction, when `ahead` holds no begun run.
+        // end, or held back because this batch is the one in every `IDLE_EVERY_BATCHES` that ends with the pool
+        // idle) and one whose ahead run was discarded (finished in `persist_pooled`, begun again by the next
+        // `run_batch`). The counter above makes that cadence (the fork's index.ts:2982, 3040), so even a run of
+        // kept ahead starts reaches the boundary at least every `IDLE_EVERY_BATCHES` batches. The fork runs its WAL
+        // backstop at this boundary (index.ts:3014-3025); this driver calls no WAL fold. A WAL fold on the writer is
+        // not yet ruled on (store's note #13016: readers never pin the WAL, a fold later; tracked as
+        // resolve-parallel-fold-wal); if it comes, it would run here, outside any write transaction, when `ahead`
+        // holds no begun run.
         // The pool's readers (`Store::open_reader`) hold no read transaction between calls, so they never pin the
-        // WAL and the pool has no reader reopen; the fork recycles its workers' connections for that reason
-        // (resolver-pool.ts:387-422, index.ts:3027-3048), and skips its ahead start when a recycle is due
-        // (index.ts:2982), which this driver therefore never does.
+        // WAL and the pool has no reader reopen; the fork recycles its workers' connections at this boundary for that
+        // reason (resolver-pool.ts:387-422, index.ts:3027-3048). With no recycle here, the cadence exists for the
+        // boundary alone.
         (self.progress)(self.out.stats.total);
         Ok(ahead)
     }

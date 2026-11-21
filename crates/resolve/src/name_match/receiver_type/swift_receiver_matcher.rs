@@ -23,11 +23,10 @@ fn chained(rest: &str) -> bool {
 /// first:
 /// `receiver = Type(…)` (type arguments allowed), `let|var receiver = try|try!|try?|await Type(…)` with no member
 /// after the call (`try! Realm().write {…}` is a value of what `write` returns, and a bare assignment through `try`
-/// may be followed by more chain on the lines below), and `receiver: Type` (a binding or a parameter). Always `Some`,
-/// the shape the other receiver matchers share: the escaped receiver always forms a pattern. Each pattern needs the
-/// receiver literally, so a line without it declares nothing, and the patterns compile once, on the first line that
-/// holds it; one that does not compile (past the regex size limit) leaves every line declaring nothing. Each capture
-/// is the written type (`DiskStorage.Backend`), not yet normalized.
+/// may be followed by more chain on the lines below), and `receiver: Type` (a binding or a parameter). Always `Some`.
+/// Each pattern needs the receiver literally, so a line without it declares nothing, and the patterns compile once, on
+/// the first line that holds it; one that does not compile (past the regex size limit) leaves every line declaring
+/// nothing. Each capture is the written type (`DiskStorage.Backend`), not yet normalized.
 pub(crate) fn swift_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> Vec<String>> {
     let receiver = receiver.to_string();
     let patterns = OnceCell::new();

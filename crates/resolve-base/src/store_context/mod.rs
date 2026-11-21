@@ -9,11 +9,6 @@ mod disk_entry_exists;
 mod is_known_path;
 mod lexical_path_within_root;
 mod list_subdirectories;
-mod lru_memo;
-mod lru_memo_get;
-mod lru_memo_insert;
-mod lru_memo_new;
-mod lru_memo_remove;
 mod memo_bounds;
 mod memo_bounds_default;
 mod memo_bounds_none;
@@ -36,7 +31,6 @@ mod store_context_resolution;
 mod store_context_take_error;
 mod store_context_with_memo_bounds;
 pub use context_profile::ContextProfile;
-pub(crate) use lru_memo::LruMemo;
 pub use memo_bounds::MemoBounds;
 pub use read_counts::ReadCounts;
 pub use store_context::StoreContext;
@@ -50,14 +44,6 @@ mod is_known_path_tests;
 mod lexical_path_within_root_tests;
 #[cfg(test)]
 mod list_subdirectories_tests;
-#[cfg(test)]
-mod lru_memo_get_tests;
-#[cfg(test)]
-mod lru_memo_insert_tests;
-#[cfg(test)]
-mod lru_memo_new_tests;
-#[cfg(test)]
-mod lru_memo_remove_tests;
 #[cfg(test)]
 mod memo_bounds_default_tests;
 #[cfg(test)]

@@ -1,6 +1,6 @@
 //! `cached_regex`: compiled regexes shared by pattern text, so a pattern built from a name compiles once per thread.
 
-use crate::store_context::LruMemo;
+use crate::lru_memo::LruMemo;
 use regex::Regex;
 use std::cell::RefCell;
 use std::sync::Arc;
