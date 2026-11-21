@@ -34,7 +34,8 @@ fn match_chain(
 ) -> Option<ResolvedRef> {
     match r.language {
         Language::Rust => match_scoped_call_chain(r, ctx, swift),
-        Language::Swift => match_dotted_call_chain(r, ctx, swift),
+        // Fork name-matcher.ts:32891-32906, strategy 1d: Objective-C's `[[X alloc] init]` is `X.alloc().init`.
+        Language::Swift | Language::Objc => match_dotted_call_chain(r, ctx, swift),
         _ => None,
     }
 }
@@ -61,9 +62,9 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// gate and the collapsed-receiver refusal (`match_arkui_attribute`, fork `name-matcher.ts:32633-32663,32270-32275`).
 /// Then Rust-exclusive decisions, including authoritative no-targets; unread binding lines remain evidence for
 /// shared inference. Then file path (`match_by_file_path`, a path-like reference to its file node; fork
-/// `name-matcher.ts:32850-32853`), qualified name, Rust scoped or Swift dotted chain, receiver (`match_receiver`; a
-/// JS-family, Python or Objective-C typed receiver's no-target still lets exact name run), exact name, and (Swift,
-/// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. A TypeScript, JavaScript,
+/// `name-matcher.ts:32850-32853`), qualified name, Rust scoped or Swift and Objective-C dotted chain, receiver
+/// (`match_receiver`; a JS-family, Python or Objective-C typed receiver's no-target still lets exact name run), exact
+/// name, and (Swift, Objective-C, Rust) fuzzy. Rust never takes the dotted-chain strategy. A TypeScript, JavaScript,
 /// TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after
 /// file path and qualified name, only the method on the type the caller's class, or a class it extends, declares the
 /// field with, its own or up its supertypes (`match_ts_this_field_call`, fork
