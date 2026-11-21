@@ -23,7 +23,7 @@ fn zut_js_whitespace_and_utf16_column() {
         ("0085 after template", "template\u{85}<typename T>\nstruct Box {", 2, 0, &[]),
         ("0085 after name", "template <typename T\u{85}>\nstruct Box {", 2, 0, &[]),
         ("feff after name", "template <typename T\u{FEFF}>\nstruct Box {", 2, 0, &["T"]),
-        ("astral prefix", "/*🦀*/ template <typename T> struct Box { T *p; };", 1, 29, &["T"]),
+        ("astral prefix", "/*🦀*/ template <typename T>struct Box { T *p; };", 1, 28, &["T"]),
     ];
     let mut failed = 0;
     for &(label, text, line, column, expected) in cases {
