@@ -7,7 +7,6 @@ mod handle_status_result;
 pub mod handle_status_with_measure;
 mod index_build_label;
 mod language_line;
-mod parsed_by_language;
 mod read_status_changes;
 mod read_status_facts;
 mod read_status_facts_with_measure;
@@ -29,8 +28,6 @@ mod handle_status_result_tests;
 mod index_build_label_tests;
 #[cfg(test)]
 mod language_line_tests;
-#[cfg(test)]
-mod parsed_by_language_tests;
 #[cfg(test)]
 mod read_status_changes_tests;
 #[cfg(test)]

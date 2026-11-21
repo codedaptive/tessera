@@ -1,6 +1,6 @@
 //! `parse_vue_path_object`: the href of a `{ path: '/', query }` destination (fork frameworks/vue-router.ts:321-328).
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 use crate::frameworks::{read_string_at, to_href, HrefLiteral};
 use regex::Regex;
 use std::sync::LazyLock;

@@ -1,7 +1,7 @@
 //! `is_swift_std_name_kept`: is a standard-library method name on an untyped Swift receiver the project's own?
 
 use super::owner_name::owner_name;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 use crate::swift::call_shape::swift_decl_of;
 use crate::swift::labels::call_site_text;
 use crate::swift::labels::swift_call_fits_labels;

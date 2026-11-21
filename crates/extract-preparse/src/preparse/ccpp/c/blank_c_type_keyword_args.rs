@@ -1,7 +1,7 @@
 //! `blank_c_type_keyword_args`: the fork's `blankCTypeKeywordArgs`.
 
-use super::super::mask::RawStrings;
 use super::blank_code_points;
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::is_word;
 use ::source_files::js::js_view;
 use ::source_files::js::word_end;

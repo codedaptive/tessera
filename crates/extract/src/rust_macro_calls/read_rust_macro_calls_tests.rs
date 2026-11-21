@@ -357,6 +357,18 @@ fn reads_all_arguments_of_locally_defined_matches_macro() {
 }
 
 #[test]
+fn keyword_before_absolute_std_matches_reads_no_pattern_call() {
+    assert_names(
+        "macro_rules! matches { ($e:expr) => { $e } } fn f(o: Option<u8>) -> bool { return ::core::matches!(o, Some(_)) }",
+        &[],
+    );
+    assert_names(
+        "macro_rules! matches { ($e:expr) => { $e } } fn f(o: Option<u8>) { if ::std::matches!(o, Some(_)) {} }",
+        &[],
+    );
+}
+
+#[test]
 fn std_matches_reads_generic_argument_before_top_level_comma() {
     assert_names("matches!(f::<A, B>(), Some(_))", &["f"]);
 }

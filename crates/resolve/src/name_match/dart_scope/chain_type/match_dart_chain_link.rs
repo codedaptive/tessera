@@ -5,7 +5,7 @@ use super::super::members::{dart_member_of, dart_static_member, is_dart_setter};
 use super::dart_owner_of::dart_owner_of;
 use super::type_dart_chain::type_dart_chain;
 use crate::name_match::ExactNameMemo;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{Language, Node, NodeKind};

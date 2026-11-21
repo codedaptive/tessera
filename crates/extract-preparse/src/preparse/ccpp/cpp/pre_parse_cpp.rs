@@ -1,6 +1,5 @@
 //! `pre_parse_cpp`: the fork's `preParseCppSource`, C++'s `preParse`.
 
-use super::super::mask::RawStrings;
 use super::super::shared::{
     blank_annotation_macro_calls, blank_c_leading_attr_macros, blank_cuda_constructs, blank_lone_macro_lines,
     looks_like_cuda_source, restore_directive_lines, rewrite_foundation_enum_macros, LoneMacroRules,
@@ -11,6 +10,7 @@ use super::{
     blank_cpp_pointer_annotation_macros, blank_cpp_trailing_attribute_macros, blank_metal_attributes,
     flatten_mid_statement_conditionals, normalize_cpp_com_interfaces, rewrite_cpp_access_macros,
 };
+use ::source_files::cpp::RawStrings;
 
 /// The C++ source tree-sitter parses, in the fork's order: raw strings masked; Foundation enums, access macros and
 /// mid-statement conditionals rewritten; then the macro blanks (COM interfaces, class-head export macros, inline

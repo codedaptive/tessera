@@ -1,7 +1,8 @@
 //! `blank_c_statement_macro_calls`: the fork's `blankCStatementMacroCalls` (fork 4fdda779).
 
-use super::super::mask::{mask_cpp_code, RawStrings};
+use super::super::mask::mask_cpp_code;
 use super::{c_statement_lines, statement_macro_close, statement_macro_head};
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::js_trim;
 use ::source_files::js::js_view;
 use ::source_files::js::line_ranges;
