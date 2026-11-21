@@ -15,9 +15,8 @@ use super::{token_is, RustToken, TokenKind, PATH_KEYWORDS};
 ///   group or `;`. With none (`impl Tr for S { .. }`, `for<'a>`) there is no binding;
 /// - closure parameters: a `|` that does not follow an operand (`follows_operand`) opens the list, which ends at the
 ///   next `|`. `||` is one token, an empty list;
-/// - fn parameters: the first `( .. )` group after `fn <name>` (a name or a metavariable, `fn $name(..)`), past any
-///   `<..>` generics. A `fn` with no name after
-///   it (the pointer type `fn(u8)`) has none.
+/// - fn parameters: the `( .. )` group right after `fn <name>` (a name or a metavariable, `fn $name(..)`) and any
+///   `<..>` generics. A `fn` with no name after it (the pointer type `fn(u8)`) has none.
 ///
 /// A group inside a pattern is pattern too: `(Some(a), _)` names no call. Accepted limits: a `for` binding written
 /// with a struct pattern (`for S { f: Wrap(x) } in v()`) is not seen, since its `{ .. }` ends the search; a call

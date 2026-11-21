@@ -6,8 +6,9 @@ use super::{opens_generic, token_is, RustToken, TokenKind};
 /// `macro_rules! name {..}`, the token slices whose calls are read, and the index just past the invocation.
 /// - `macro_rules!`: the right-hand side (transcriber) of each rule, never its left-hand pattern;
 /// - std's `matches!`: the scrutinee before the first comma outside any group and any generic arguments, and the guard after
-///   a top-level `if`; the pattern between them names constructors, not calls. A `matches!` the source defines
-///   itself (its name marked `ShadowedMacro`) is an ordinary macro;
+///   a top-level `if`; the pattern between them names constructors, not calls. A `matches!` that names the source's
+///   own `macro_rules! matches` in scope (its name marked `ShadowedMacro`; `mark_shadowed_matches` has the scope
+///   rule) is an ordinary macro;
 /// - `routes!` and `catchers!`: nothing. The kernel reads a bare `routes!`/`catchers!` inside a function body; this
 ///   reader reads none of them, so no handler is counted twice;
 /// - any other macro: its whole token tree.
