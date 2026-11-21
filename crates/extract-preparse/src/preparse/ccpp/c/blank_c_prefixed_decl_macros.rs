@@ -1,6 +1,6 @@
 //! `blank_c_prefixed_decl_macros`: the fork's `blankCFileScopePrefixedDeclMacros`.
 
-use super::super::mask::RawStrings;
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::js_trim;
 use ::source_files::js::js_view;
 use ::source_files::js::line_ranges;

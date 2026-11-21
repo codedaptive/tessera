@@ -1,6 +1,5 @@
 //! `pre_parse_c`: the fork's `preParseCSource`, C's `preParse`.
 
-use super::super::mask::RawStrings;
 use super::super::shared::{
     blank_annotation_macro_calls, blank_c_leading_attr_macros, blank_cuda_constructs, blank_lone_macro_lines,
     looks_like_cuda_source, restore_directive_lines, rewrite_foundation_enum_macros, LoneMacroRules,
@@ -12,6 +11,7 @@ use super::{
     blank_c_type_keyword_args, blank_c_unbalanced_conditional_branches, blank_c_va_arg_type_args,
     rewrite_c_prefixed_decl_macro_initializers,
 };
+use ::source_files::cpp::RawStrings;
 
 /// The C source tree-sitter parses, in the fork's order: raw strings masked; Foundation enums rewritten;
 /// `__cplusplus` guard bodies, kernel annotations and designated macro arguments blanked; then sandwiched

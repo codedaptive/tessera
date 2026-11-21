@@ -1,6 +1,6 @@
 //! `blank_c_designated_macro_args`: the fork's `blankCDesignatedMacroArgs`.
 
-use super::super::mask::RawStrings;
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::is_js_space;
 use ::source_files::js::is_line_start;
 use ::source_files::js::js_view;
