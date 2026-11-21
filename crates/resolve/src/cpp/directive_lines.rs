@@ -19,7 +19,6 @@ pub(super) fn directive_lines(source: &str) -> Vec<String> {
                 continue;
             };
             text.replace_range(..end + 2, "");
-            in_block = false;
         }
         let directive = text.trim_start_matches(is_js_space).starts_with('#');
         let cut = cut_comments(&mut text);
