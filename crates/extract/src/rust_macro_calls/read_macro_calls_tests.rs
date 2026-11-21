@@ -37,6 +37,7 @@ fn pattern_positions_are_not_calls() {
         ("m!(a | b(c))", &["b"]),
         ("m!(a as Mask<u8> | f(b) | g(c))", &["f", "g"]),
         ("m!(a as Mask<<u8 as Bits>::Repr> | f(b) | g(c))", &["f", "g"]),
+        ("m!(a as Vec<Mask<<u8 as Bits>::Repr>> | f(b) | g(c))", &["f", "g"]),
         ("m!(a as *const Mask<u8> | f(b) | g(c))", &["f", "g"]),
         ("m!(a as ::core::Mask<u8> | f(b) | g(c))", &["f", "g"]),
         ("m!(a as $crate::Mask<u8> | f(b) | g(c))", &["f", "g"]),
