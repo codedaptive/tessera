@@ -40,9 +40,16 @@ fn on_windows_a_carriage_return_before_the_line_feed_is_line_end() {
     assert_eq!(top_level_line(b"C:/x/r\r\n"), "C:/x/r");
 }
 
+#[cfg(unix)]
 #[test]
-fn a_carriage_return_without_a_line_feed_is_kept() {
+fn on_unix_a_carriage_return_without_a_line_feed_is_kept() {
     assert_eq!(top_level_line(b"/x/r\r"), "/x/r\r");
+}
+
+#[cfg(windows)]
+#[test]
+fn on_windows_a_carriage_return_without_a_line_feed_is_line_end() {
+    assert_eq!(top_level_line(b"/x/r\r"), "/x/r");
 }
 
 #[test]
