@@ -81,8 +81,8 @@ fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool 
             .is_some_and(|before| keyword_at(source, items, before, "as"))
 }
 
-/// The angles `tokens` close net of those they open: `>` counts 1, `>>` 2, `<` -1, `<<` -2. Positive between a `<<`
-/// and a `>>` means the tokens close one half of the `<<`.
+/// The angles `tokens` close net of those they open: `>` counts 1, `>>` 2, `<` -1, `<<` -2. In the span after a `<<`
+/// that `unclosed_angle` returned, positive means the tokens close one of its halves, leaving the other open.
 fn net_closes(source: &str, tokens: &[RustToken]) -> isize {
     tokens
         .iter()
