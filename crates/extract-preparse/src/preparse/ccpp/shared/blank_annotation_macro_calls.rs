@@ -1,7 +1,7 @@
 //! `blank_annotation_macro_calls`: the fork's `blankCppAnnotationMacroCalls`.
 
-use super::super::mask::RawStrings;
 use super::is_c_return_type_macro;
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::blank_units;
 use ::source_files::js::is_js_space;
 use ::source_files::js::is_line_start;
