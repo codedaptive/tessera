@@ -69,6 +69,9 @@ fn is_fn_trait_type_cases() {
         ("where T: Iterator<Item: Fn()>", "Fn", true),
         ("impl Tr<A, B: Fn()>", "Fn", true),
         ("<T: Tr<Item: Fn()>>", "Fn", true),
+        ("where T: Clone + Tr<Item: Fn()>", "Fn", true),
+        ("impl Tr<X<B: Fn()>>", "Fn", true),
+        ("impl Tr<A, X<B: Fn()>>", "Fn", true),
     ] {
         assert_eq!(type_at(source, name), expected, "source: {source}");
     }
