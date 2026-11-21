@@ -4,9 +4,7 @@
 
 use std::ops::Range;
 
-use super::{
-    is_path_segment, keyword_at, token_in, unclosed_angle, RustToken, TokenKind, PATH_KEYWORDS,
-};
+use super::{keyword_at, token_in, type_start, unclosed_angle, RustToken, TokenKind, PATH_KEYWORDS};
 
 /// The parameter lists of the closures written in `items`: a `|` that does not follow an operand
 /// (`follows_operand`) opens a list, which ends at the next `|`. `||` is one token, an empty list. A closure
@@ -52,9 +50,11 @@ fn follows_operand(source: &str, items: &[RustToken], at: usize) -> bool {
 }
 
 /// Whether the `>` or `>>` at `items[close]` closes the generic arguments of a type written right after `as`: its
-/// matching `<` (a `>>` closes two, so `a as Vec<Vec<u8>>` matches the outer `<`) follows a path of segments
-/// joined by `::`, and `as` comes right before that path. Only after `as`: a type after `:`, `->` or `,` does not
-/// end an expression operand, and a `>` with no such `<` compares (`a > b | c`).
+/// matching `<` (a `>>` closes two, so `a as Vec<Vec<u8>>` matches the outer `<`) follows a name, and walking back
+/// over the rest of that type (`type_start`: its `seg::` path prefix, a leading `::`, `$crate`, pointer and
+/// reference markers, lifetimes) the token before it is `as` (`a as *const ::core::Mask<u8> | b`). Only after
+/// `as`: a type after `:`, `->` or `,` does not end an expression operand, and a `>` with no such `<` compares
+/// (`a > b | c`).
 fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool {
     let inner = match &source[items[close].start..items[close].end] {
         ">" | ">>" => unclosed_angle(source, &items[..close]),
@@ -69,19 +69,11 @@ fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool 
         }
         _ => inner,
     };
-    let Some(mut start) = open.and_then(|open| open.checked_sub(1)) else {
+    let Some(name) = open.and_then(|open| open.checked_sub(1)) else {
         return false;
     };
-    if !is_path_segment(source, &items[start]) {
-        return false;
-    }
-    while start >= 2
-        && token_in(source, items, start - 1, &["::"])
-        && is_path_segment(source, &items[start - 2])
-    {
-        start -= 2;
-    }
-    start
-        .checked_sub(1)
-        .is_some_and(|before| keyword_at(source, items, before, "as"))
+    items[name].kind == TokenKind::Ident
+        && type_start(source, items, name)
+            .checked_sub(1)
+            .is_some_and(|before| keyword_at(source, items, before, "as"))
 }

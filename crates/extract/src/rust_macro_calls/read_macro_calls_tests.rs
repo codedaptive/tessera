@@ -36,6 +36,9 @@ fn pattern_positions_are_not_calls() {
         ("m!(impl Tr for S { fn f() { g() } })", &["g"]),
         ("m!(a | b(c))", &["b"]),
         ("m!(a as Mask<u8> | f(b) | g(c))", &["f", "g"]),
+        ("m!(a as *const Mask<u8> | f(b) | g(c))", &["f", "g"]),
+        ("m!(a as ::core::Mask<u8> | f(b) | g(c))", &["f", "g"]),
+        ("m!(a as $crate::Mask<u8> | f(b) | g(c))", &["f", "g"]),
         ("m!(x.await | y(z) | w())", &["y", "w"]),
         (
             "macro_rules! m { ($n:ident) => { fn $n(Wrap(x): Wrap) { g(x) } } }",
