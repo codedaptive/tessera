@@ -1,5 +1,5 @@
 //! `match_cpp_declared_type`: C++ name lookup from a C or C++ holder and its no-edge cases. The expected answers
-//! follow the fork's `matchCppDeclaredType`/`lookUpCppClass` (cpp-supertypes.ts:168-206, :263-334) and
+//! follow the fork's `matchCppDeclaredType`/`lookUpCppClass` (cpp-supertypes.ts:168-205, :263-334) and
 //! `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614). No file includes another here; what an includer
 //! decides is the integration tests'.
 
@@ -150,7 +150,7 @@ fn zut_cpp_declared_other_source_file_is_invisible() {
 }
 
 /// The only `T` is defined in another source file, which only a file including the holder's could see, and none does
-/// (the fork's `definedByIncluder`, cpp-supertypes.ts:194-206).
+/// (the fork's `definedByIncluder`, cpp-supertypes.ts:194-205).
 #[test]
 fn zut_unit_c_type_only_an_includer_could_see_no_edge() {
     let mut ctx = MemoryContext::default();
