@@ -1,4 +1,4 @@
-//! Rows 1, 5, 10, 18 and 21 normalise Tessera's program name, index file name, backend, status version and edge total to the fork's.
+//! Rows 1, 5, 10, 18, 21 and 22 normalise Tessera answers to the fork's.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::compare_answer_sets::compare_answer_sets;
@@ -15,7 +15,7 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn zut_checked_in_normalise_rows_give_eight_mappings_in_order() {
+fn zut_checked_in_normalise_rows_give_nine_mappings_in_order_row_22() {
     assert_eq!(
         checked_in_mappings(),
         vec![
@@ -41,6 +41,10 @@ fn zut_checked_in_normalise_rows_give_eight_mappings_in_order() {
             (
                 "**Total edges:** 952".to_string(),
                 "**Total edges:** 951".to_string(),
+            ),
+            (
+                r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:\n> - [^\n]+:[0-9]+){2,5}(?:\n> - … \+[0-9]+ more)?)"#.to_string(),
+                "".to_string(),
             )
         ]
     );
