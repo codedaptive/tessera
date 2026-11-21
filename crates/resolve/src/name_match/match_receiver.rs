@@ -37,8 +37,9 @@ use ::shared::ReferenceKind;
 /// :24985-25001), an edge or no edge. A Python call left open goes on to `match_class_method`, then the receiver-name
 /// guesses, which refuse a call the driver drops as built-in. A Python name holding `().` (`Handler().execute`,
 /// `make_client().send`) takes `match_python_factory_chain` alone, and its answer, an edge or none, ends the
-/// receiver step, as the fork's gate (:32915-32930) returns for it on every outcome; the fork's store-accessor
-/// fallback for it (`matchStoreAccessorChain`, :31144-31160, `get().m` and `getState().m`) is not ported. Objective-C takes `objc_receiver_call` for a dotted call
+/// receiver step, as the fork's gate (:32915-32929) returns for it on every outcome; the fork's store-accessor
+/// fallback for it (`matchStoreAccessorChain`, :31144-31160, `get().m` and `getState().m`) is not ported.
+/// Objective-C takes `objc_receiver_call` for a dotted call
 /// (a local, parameter, ivar or property's class decides as the typed-receiver step does, a no-target included);
 /// otherwise `match_class_method`, then the receiver-name guesses (the fork runs `matchMethodCall`'s strategies for it,
 /// :32932, :25099-25546). Other languages take `match_class_method`.

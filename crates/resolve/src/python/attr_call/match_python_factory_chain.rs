@@ -12,7 +12,7 @@ use crate::python::builtins::is_python_built_in_dropped_call;
 
 /// `callee().method` at `r` (fork `matchPythonFactoryChain`, name-matcher.ts:29135-29156), for a name
 /// `^([A-Za-z_][A-Za-z0-9_.]*)\(\)\.([A-Za-z0-9_]+)$` in ASCII; any other name, or a call the fork's driver drops
-/// as built-in (`is_python_built_in_dropped_call`, index.ts:1770-1776 and :3774-3818), gives `None`. A callee whose
+/// as built-in (`is_python_built_in_dropped_call`, index.ts:1774-1777 and :3774-3818), gives `None`. A callee whose
 /// first segment the innermost function around `r` binds (`python_bound_in_def`, its parameters included) is a
 /// local, not the module's class or factory: `None`. A callee whose last segment is capitalised is the class it
 /// names (`python_class_named`); any other is a factory, and only a project class it is typed to return
