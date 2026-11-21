@@ -170,11 +170,15 @@ Folders:
 - `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`), Objective-C (`ccpp/objc/`, `pre_parse_objc`), C#
   (`csharp/`) and Kotlin (`kotlin/`).
 - `commonjs/` CommonJS `require('…')` as an `imports` reference.
-- `cppmacro/` C++ methods a file's own function-like macros define (`methods/`: `heads/`, `lex/`, `macros/`), placed
-  by the file's braces (`scopes/`); `text/` the comment and raw-string lexing both share.
+- `cppmacro/` C++ methods a file's own function-like macros define (extract-preparse's `methods/`: `heads/`, `lex/`,
+  `macros/`), placed by the file's braces (extract-base's `scopes/`); extract-base's `text/` holds the comment and
+  raw-string lexing both share.
 - `cfnptr_sweep/` the C function-pointer sweep's input and output types around the kernel's `crate::cfnptr::scan_file`.
 - `js/` JavaScript string semantics for the ported TypeScript passes: a source as UTF-16 units, scanned through
   `js_view` (one byte per unit), with JavaScript's `\s`, `\w`, `trim`, `indexOf`, regex reading and number printing.
+- `cpp/` (source-files, public for resolve's C++ macro walk) C and C++ source text the passes share: `RawStrings`
+  (`mask` turns each raw string literal to NUL units, line endings kept; `restore` puts them back) and
+  `literal_end` (the end of a string or character literal); extract-preparse's `ccpp/` passes call both.
 - `markup/` what every hand-written extractor shares: file node, node, `contains` edge, bare reference, `now_ms`.
 - `mybatis/` the XML extractor (MyBatis 3 and iBatis 2 mappers; any other XML file gives its file node alone).
 - `sfc/` the component extractors (`svelte/`, `vue/` with `options/` and `template/`, `astro/`, `razor/`) and the
@@ -198,6 +202,7 @@ Taken from each module's doc comment.
 | `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `preparse/pre_parse.rs` |
 | `src/extraction/kernel/decode.ts` (`decodeExtractBuffers`) | `decode/` |
 | `src/extraction/languages/c-cpp.ts` (preParse), `languages/csharp.ts` (preParse) | `preparse/ccpp/`, `preparse/csharp/` |
+| `src/extraction/languages/c-cpp.ts` `maskCppRawStrings` | `cpp/` (source-files) |
 | `src/extraction/languages/kotlin.ts` (preParse, `preParseKotlin`) | `preparse/kotlin/` |
 | `src/extraction/commonjs-requires.ts` | `commonjs/` |
 | `languages/cpp-macro-methods.ts`, `languages/cpp-brace-scopes.ts` | `cppmacro/methods/`, `cppmacro/scopes/`, `cppmacro/text/` |
