@@ -6,6 +6,7 @@
 mod add_stats;
 mod drive_parallel;
 mod drive_phases;
+mod idle_every_batches;
 mod keep_stored_endpoints;
 mod may_pipeline;
 mod owned_chunks;
@@ -13,6 +14,8 @@ mod parallel_chunks;
 mod parallel_resolve;
 mod parallel_run;
 mod parallel_run_batch;
+mod parallel_run_begin_pooled;
+mod parallel_run_persist_pooled;
 mod parallel_run_persist_sequential;
 mod parallel_run_phase;
 mod parallel_run_read_ahead;

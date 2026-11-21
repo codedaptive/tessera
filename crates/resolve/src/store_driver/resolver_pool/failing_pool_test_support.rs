@@ -21,9 +21,9 @@ pub(crate) fn start_failing<'scope, 'env>(
         std::thread::scope(|scope| {
             scope.spawn(move || store_worker(worker, &db, &root, receive, worker_outbox));
             while let Ok(message) = inbox.recv() {
-                if let ToWorker::Chunk { index, .. } = &message {
+                if let ToWorker::Chunk { batch, index, .. } = &message {
                     if seen.fetch_add(1, Ordering::SeqCst) + 1 == fail_at {
-                        let _ = outbox.send(FromWorker::Failed { worker, index: *index, reason: "injected failure".into() });
+                        let _ = outbox.send(FromWorker::Failed { worker, batch: *batch, index: *index, reason: "injected failure".into() });
                         continue;
                     }
                 }

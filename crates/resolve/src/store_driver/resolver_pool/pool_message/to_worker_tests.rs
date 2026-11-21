@@ -20,13 +20,13 @@ mod integration {
             scope
                 .spawn(move || {
                     send.send(ToWorker::ForgetSupertypes(vec!["Child".into()])).unwrap();
-                    send.send(ToWorker::Chunk { index: 6, refs: vec![reference("alpha")] }).unwrap();
+                    send.send(ToWorker::Chunk { batch: 3, index: 6, refs: vec![reference("alpha")] }).unwrap();
                 })
                 .join()
                 .unwrap();
         });
         assert!(matches!(inbox.recv(), Ok(ToWorker::ForgetSupertypes(ids)) if ids == ["Child"]));
-        assert!(matches!(inbox.recv(), Ok(ToWorker::Chunk { index: 6, refs }) if refs == [reference("alpha")]));
+        assert!(matches!(inbox.recv(), Ok(ToWorker::Chunk { batch: 3, index: 6, refs }) if refs == [reference("alpha")]));
         assert!(inbox.recv().is_err());
     }
 }

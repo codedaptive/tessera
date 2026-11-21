@@ -1,7 +1,7 @@
 //! `StoreContext::memoized`: a counted method answered from its memo, or read and remembered.
 
 use super::context_memo::ContextMemo;
-use super::lru_memo::LruMemo;
+use crate::lru_memo::LruMemo;
 use super::StoreContext;
 use ::store::StoreError;
 

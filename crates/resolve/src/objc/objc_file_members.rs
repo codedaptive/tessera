@@ -20,8 +20,8 @@ use ::resolve_base::context::ResolutionContext;
 /// every call.
 pub(crate) fn objc_file_members(file_path: &str, ctx: &dyn ResolutionContext) -> HashMap<String, ObjcClassMembers> {
     let mut scan = ObjcMemberScan::default();
-    for raw in file_lines(ctx, file_path).unwrap_or_default() {
-        objc_scan_line(&mut scan, &raw);
+    for raw in file_lines(ctx, file_path).unwrap_or_default().iter() {
+        objc_scan_line(&mut scan, raw);
     }
     scan.tables
 }

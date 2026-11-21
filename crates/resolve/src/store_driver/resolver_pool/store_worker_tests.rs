@@ -36,13 +36,13 @@ mod integration {
         let result = resolver.resolve_all(&refs);
         let expected = ChunkOut { edges: resolver.create_edges(&result.resolved), type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved), resolved: result.resolved, unresolved: result.unresolved, stats: result.stats };
         let (send, inbox) = mpsc::channel();
-        send.send(ToWorker::Chunk { index: 4, refs: refs.clone() }).unwrap();
+        send.send(ToWorker::Chunk { batch: 2, index: 4, refs: refs.clone() }).unwrap();
         drop(send);
         let (outbox, receive) = mpsc::channel();
         store_worker(1, &db(&t), &root, inbox, outbox);
         assert!(matches!(receive.recv(), Ok(FromWorker::Ready { worker: 1 })));
-        assert!(matches!(receive.recv(), Ok(FromWorker::Tick { worker: 1, resolved }) if resolved == refs.len()));
-        assert!(matches!(receive.recv(), Ok(FromWorker::Done { worker: 1, index: 4, out }) if out == expected));
+        assert!(matches!(receive.recv(), Ok(FromWorker::Tick { worker: 1, batch: 2, resolved }) if resolved == refs.len()));
+        assert!(matches!(receive.recv(), Ok(FromWorker::Done { worker: 1, batch: 2, index: 4, out }) if out == expected));
         assert!(receive.recv().is_err(), "the closed inbox ended the worker");
     }
 }

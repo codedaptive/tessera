@@ -77,10 +77,17 @@ fn rit_store_context_reads_project_disk_paths_under_the_root() {
     let t = TempStore::new("base-rooted-disk");
     t.write("src/a.ts", "x");
     t.write("top.txt", "y");
+    t.write("lines.txt", "one\r\ntwo\nthree\n");
     let ctx = StoreContext::new(&t.store, t.root());
 
     assert_eq!(ctx.read_file("src/a.ts").as_deref(), Some("x"));
     assert_eq!(ctx.read_file("top.txt").as_deref(), Some("y"));
+    for (path, expected) in [("lines.txt", &["one", "two", "three", ""][..])] {
+        let first = ::resolve_base::context::file_lines(&ctx, path).unwrap();
+        let second = ::resolve_base::context::file_lines(&ctx, path).unwrap();
+        assert_eq!(&*first, expected);
+        assert!(std::sync::Arc::ptr_eq(&first, &second));
+    }
     assert!(ctx.is_directory(""));
     assert_eq!(ctx.list_directories(""), ["src"]);
 }

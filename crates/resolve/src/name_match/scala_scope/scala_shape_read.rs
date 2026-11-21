@@ -13,7 +13,7 @@ impl ScalaShape {
     pub(crate) fn read(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> ScalaShape {
         let line = file_lines(ctx, &r.file_path)
             .zip((r.line as usize).checked_sub(1))
-            .and_then(|(lines, index)| lines.into_iter().nth(index));
+            .and_then(|(lines, index)| lines.get(index).cloned());
         let Some((line, at)) = line.and_then(|l| scala_name_at(&l, &r.reference_name).map(|at| (l, at))) else {
             return ScalaShape::Unread;
         };

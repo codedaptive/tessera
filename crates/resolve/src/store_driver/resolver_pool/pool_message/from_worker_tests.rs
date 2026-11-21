@@ -23,14 +23,14 @@ mod integration {
         std::thread::scope(|scope| {
             scope
                 .spawn(move || {
-                    outbox.send(FromWorker::Done { worker: 1, index: 3, out: chunk_out() }).unwrap();
-                    outbox.send(FromWorker::Failed { worker: 2, index: 4, reason: "disk gone".into() }).unwrap();
+                    outbox.send(FromWorker::Done { worker: 1, batch: 5, index: 3, out: chunk_out() }).unwrap();
+                    outbox.send(FromWorker::Failed { worker: 2, batch: 6, index: 4, reason: "disk gone".into() }).unwrap();
                 })
                 .join()
                 .unwrap();
         });
-        assert!(matches!(receive.recv(), Ok(FromWorker::Done { worker: 1, index: 3, out }) if out == chunk_out()));
-        assert!(matches!(receive.recv(), Ok(FromWorker::Failed { worker: 2, index: 4, reason }) if reason == "disk gone"));
+        assert!(matches!(receive.recv(), Ok(FromWorker::Done { worker: 1, batch: 5, index: 3, out }) if out == chunk_out()));
+        assert!(matches!(receive.recv(), Ok(FromWorker::Failed { worker: 2, batch: 6, index: 4, reason }) if reason == "disk gone"));
         assert!(receive.recv().is_err());
     }
 }

@@ -21,6 +21,7 @@ pub mod import_path;
 pub mod import_resolver;
 pub mod import_text;
 pub mod jsonc;
+pub(crate) mod lru_memo;
 pub mod memo;
 pub mod module_config;
 pub mod path_aliases;

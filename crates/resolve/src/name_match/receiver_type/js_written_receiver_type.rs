@@ -22,9 +22,7 @@ pub(crate) fn js_written_receiver_type(
     if name != type_name {
         return None;
     }
-    let text = file_lines(ctx, &r.file_path)?
-        .into_iter()
-        .nth(line.checked_sub(1)?)?;
+    let text = file_lines(ctx, &r.file_path)?.get(line.checked_sub(1)?)?.clone();
     js_receiver_matcher(receiver)?(&text)
         .into_iter()
         .find(|raw| normalize_inferred_type_name(raw).as_deref() == Some(type_name))

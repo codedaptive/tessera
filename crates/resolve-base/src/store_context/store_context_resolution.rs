@@ -2,10 +2,12 @@
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 use super::disk_entry_exists::disk_entry_exists;
 use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
+use crate::context::split_lines::split_lines;
 use crate::context::ResolutionContext;
 use ::shared::EdgeKind;
 use ::shared::Node;
@@ -69,6 +71,15 @@ impl ResolutionContext for StoreContext<'_> {
     fn read_file(&self, path: &str) -> Option<String> {
         self.memoized("read_file", path, |m| &mut m.file_text, || {
             Ok(self.read("disk:read_file", || std::fs::read_to_string(self.disk_path(path)).ok()))
+        })
+    }
+
+    /// The file's lines, split from its text (`read_file`) and remembered beside it: a second call for the same path
+    /// returns the same `Arc` while the memo holds the entry (an LRU bounded by `MemoBounds::file_text`, off under
+    /// `MemoBounds::none`).
+    fn read_lines(&self, path: &str) -> Option<Arc<[String]>> {
+        self.memoized("read_lines", path, |m| &mut m.file_lines, || {
+            Ok(self.read_file(path).as_deref().map(split_lines))
         })
     }
 

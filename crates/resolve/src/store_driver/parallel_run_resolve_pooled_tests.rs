@@ -40,6 +40,7 @@ fn resolve_pooled<'scope>(
         engage_tried: true,
         sequential_time: Duration::ZERO,
         sequential_refs: 0,
+        batches_since_idle: 0,
         out,
         progress: &mut progress,
     };
