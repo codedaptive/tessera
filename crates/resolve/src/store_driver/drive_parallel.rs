@@ -66,6 +66,7 @@ where
             engage_tried: false,
             sequential_time: Duration::ZERO,
             sequential_refs: 0,
+            batches_since_idle: 0,
             out: StoreResolution::default(),
             progress: &mut report,
         };

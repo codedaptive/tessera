@@ -164,7 +164,7 @@ Test-only items are not listed.
   relative to the top level, each with its content
   (`PathContent`), sorted as the fork hashes them: lossy UTF-8 decode compared by UTF-16 code units, ties by bytes. The
   top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on Windows, then one CR) (`git_top_level.rs`,
-  `top_level_line.rs`; `content_ids` reads it the same way). `working_copy_root` and `shared_store` trim all
+  `top_level_line.rs`; `uncommitted_paths` reads it the same way). `working_copy_root` and `shared_store` trim all
   whitespace, as the fork's `gitAsync` does.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,

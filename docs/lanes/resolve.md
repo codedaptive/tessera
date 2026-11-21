@@ -23,11 +23,11 @@ File path (`match_by_file_path`, the first part of step 2; fork `matchByFilePath
 
 A C or C++ class member's or alias's declared type (`cpp::is_cpp_declared_type_ref` / `match_cpp_declared_type`, fork
 index.ts:1693-1695) is answered first in `resolve_one_inner`, before the Objective-C route, and the route returns at
-once: no other strategy sees the reference. It ports a plain name through the holder's scopes and the global scope, the
-nearest declaration above, C's only visible type of that name (0.7), template parameters in scope (any C-family holder,
-so a C-labelled header's C++ template head counts) and the refusal after an earlier `using`. A name a macro may rename
-gets no edge. Whatever the route cannot decide gives no edge, never ordinary routing: a qualified name, a walked class
-with bases, an earlier `using`, a type only an including file could define.
+once: no other strategy sees the reference. It ports a plain or qualified name through the holder's scopes with
+their class bases, the `using`s and namespace aliases written before the reference, and the global scope, the nearest
+declaration above, C's only visible type of that name (0.7), and template parameters in scope (any C-family holder, so
+a C-labelled header's C++ template head counts). A name a macro may rename gets no edge. Whatever the route cannot
+decide gives no edge, never ordinary routing: a type only an including file could define.
 
 An Objective-C member's or alias's declared type (`is_objc_declared_type_ref`: a `references` edge from a struct, union
 or type_alias node) is answered next in `resolve_one_inner`, by `match_by_exact_name` alone (fork index.ts:1697-1698):
@@ -115,7 +115,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (14 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
+| `context` | `trait ResolutionContext` (15 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
@@ -132,7 +132,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `type_parameters` | `gate_type_parameter`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
-| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (512 per thread); `resolve` imports it for now |
+| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (an LRU of 1024 per thread; least recently used evicted); `resolve` imports it for now |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -209,7 +209,8 @@ Rust shared method matching (`resolve-rust-shared`) is implemented and independe
 marker and resolving its method or a supertype’s at 0.85. Rust does not use Swift’s dotted-chain strategy.
 
 Shared receiver routing (`match_method_call`) is enabled for Swift and Rust; TypeScript, JavaScript, TSX, JSX and Python take
-their typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`), then `match_class_method`,
+their typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`, and a Python name holding
+`().` through `match_python_factory_chain` alone), then `match_class_method`,
 then the receiver-name guesses `match_method_call` also ends with (`receiver_name_guesses`, fork :25106-25546), the JS
 family after its
 constructor-receiver step (`match_new_receiver_call`, fork `matchNewReceiverCall` :31199-31222: `new C().m` on the
@@ -284,13 +285,16 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
   - a page's component (0.95);
   - `Astro`/`Astro.*` and known `astro:*` imports to the referencing node (1.0);
   - PascalCase component names from .astro files: the referencing folder first, else only an unambiguous name (0.8).
-- Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring), `is_truthy` (Svelte, Astro), and
-  `object_literal/` (fork 4fdda779 frameworks/object-literal.ts:20-130 and name-matcher.ts's `\s`): `match_bracket`
-  and `skip_string` (React component reading), `is_js_space` (Spring, synthesis, Vue Router, the Dart
-  chain readers and the Dart members readers `accessor_tails` and `is_dart_setter`, the Dart local-scope reader
-  (`dart_scope/local_scope/` `is_space`, `gate_dart_local`, `lexer_in_code`), `uses_name_only_as_receiver` and
-  `access_opens_call` (`method_call/is_swift_std_name_kept.rs`) in name_match/; `objc_declared_property_types`'
-  `declared_type` matches the same `\s` in its pattern as `[\s\x{FEFF}&&[^\x{85}]]`) and `skip_js_space` (Spring, synthesis and `read_fields`), `read_fields` and `top_level_objects` (Vue Router).
+- Shared at the crate root: `is_js_space` (`crate::is_js_space`; fork name-matcher.ts's `\s`), used by Spring,
+  synthesis, Vue Router, the Dart chain readers and the Dart members readers `accessor_tails` and `is_dart_setter`, the
+  Dart local-scope reader (`dart_scope/local_scope/` `is_space`, `gate_dart_local`, `lexer_in_code`), and
+  `uses_name_only_as_receiver` and `access_opens_call` (`method_call/is_swift_std_name_kept.rs`) in name_match/.
+  `objc_declared_property_types`' `declared_type` matches the same `\s` in its pattern as `[\s\x{FEFF}&&[^\x{85}]]`,
+  and so do the C++ readers `cpp/collect_template_header.rs` (`HEADER`, `LAST_NAME`) and `cpp/cpp_usings_in.rs`
+  (`USING`).
+- Shared in frameworks/: `line_at`, `utf16_width` (Express, Spring), `is_truthy` (Svelte, Astro), and `object_literal/`
+  (fork 4fdda779 frameworks/object-literal.ts:20-130): `match_bracket` and `skip_string` (React component reading),
+  `skip_js_space` (Spring, synthesis and `read_fields`), `read_fields` and `top_level_objects` (Vue Router).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
@@ -318,7 +322,8 @@ to both products, it brings its guards.
   Objective-C rank as one language there, +51 for the reference's own, +50 for a linked one, -80 otherwise, and other
   languages are skipped before scoring when a linked candidate exists; fork name-matcher.ts:31945-31976), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
-  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in their typed-receiver step, then
+  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in their typed-receiver step (a Python name
+  holding `().` takes `match_python_factory_chain`, whose answer ends the receiver step), then
   `match_class_method`, then the receiver-name guesses (`receiver_name_guesses`; the JS family first sends a
   `new C().m` call to `match_new_receiver_call`, whose answer ends the receiver step), and for Objective-C, after its class-message chain (`match_dotted_call_chain`), a dotted call's typed
   receiver (`objc_receiver_call`), then for a call it leaves open `match_class_method` and the receiver-name guesses;
@@ -351,6 +356,11 @@ to both products, it brings its guards.
   `match_class_method`, then the receiver-name guesses (the driver has already dropped a JS-family `console.`/`Math.`/
   `JSON.` call, a runtime global, an ArkTS `$r`/`$rawfile` and a React hook before any matching: `js/builtins/`,
   `driver/is_js_built_in_or_external`, index.ts:3743-3771), and a no-target still lets exact name run.
+  A Python name holding `().` (`Handler().execute`, `make_client().send`) takes `match_python_factory_chain` alone
+  (`python/attr_call/`, fork name-matcher.ts:29135-29157, gate :32915-32929), and its answer ends the receiver step.
+  The callee is the class it names if capitalised, otherwise a factory typed to return a project class. The method is
+  bound at 0.85 (own) or 0.8 (inherited); a call the driver drops as built-in (`Handler().get`), or a callee rebound
+  locally, gets no edge. The fork's store-accessor fallback (`get().m`, `getState().m`, :31144-31160) is not ported.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
@@ -376,7 +386,7 @@ to both products, it brings its guards.
   mappings (`:*` keys of `python_import_keys` stand in).
   A Python dotted call whose receiver has a `.` of its own (`self.h.execute`) stays open for `match_class_method`, with
   no receiver-name guess, when the driver's built-in filter drops it (receiver's first segment, index.ts:1774-1777,
-  :3780-3818). Otherwise
+  :3780-3818; the same drop covers the `X().get` shape). Otherwise
   `python/attr_call/match_python_attr_call` (fork `matchPythonAttrCall`, :28781-28822, branch :24985-25001) decides: a
   chain rooted at an outside or namespace-imported module has no edge; a chain deeper than `head.attr` stays open; the
   owner class is the innermost class holding the line for `self`/`cls`, the class a capitalized head names, or the
@@ -566,7 +576,8 @@ to both products, it brings its guards.
   the name, before it, a Go receiver, a C++ `template <...>` head) is that parameter: `resolve_one` returns nothing for
   it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates come with resolve-jvm.
   The C/C++ declared-type route reads template heads itself (`cpp/`, `CppTemplateMemo`): the eight lines above a
-  declaration and its own line up to its column, as the fork's `collectTemplateHeader` (cpp-type-aliases.ts:404-414).
+  declaration and its own line up to its UTF-16 column (the kernel's column, cut as the fork's `.slice(0, startColumn)`),
+  as the fork's `collectTemplateHeader` (cpp-type-aliases.ts:404-422).
 - `resurrect_ref/` the reference behind an edge whose target is going away (from the `refName`/`refKind` stamp).
 - `swift/module/`, `swift/builtins/` a file's SwiftPM module (the directory after the last `Sources`/`Tests`, as a c99
   name) and the stdlib method and raw-value-type lists.
@@ -585,13 +596,17 @@ to both products, it brings its guards.
   its owner named or a label it declares; a test target or playground is seen only from inside.
 - `cpp/` a C or C++ class member's or alias's declared type (fork cpp-supertypes.ts, `isCppDeclaredTypeRef` and the
   declared path of `matchCppDeclaredType`): `is_cpp_declared_type_ref`, `match_cpp_declared_type` and the resolver's
-  three memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (`using` lines by file) and
-  `CMacroRenameMemo` (macro renames by file), all cleared by `clear_caches`. Not ported (B8), each giving no edge where
-  the fork may link: qualified lookup (`cppTypeNamed`), base-class members, `using` and namespace-alias lookups, the
-  includer step (`cppIncluders`/`definedByIncluder`), and the rename-first lookup (`cMacroRename`, which needs
-  `cppIncluders` and `isCppMacroDefinedAt`): a name any project header or the holder's own file renames with
-  `#define` gets no edge (follow-up resolve-cpp-includers-rename-first). Only plain identifiers (`[A-Za-z_]\w*`) are
-  looked up.
+  four memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
+  project's namespace aliases), `CppBaseMemo` (class bases by class) and `CMacroRenameMemo` (macro renames by file),
+  all cleared by `clear_caches`. Not ported (B8), each giving no edge where the fork may link: an alias in the middle
+  of a qualified name (`Alias::Inner`, `classFound`), the namespace a macro opens (`macroQualifiedName`), the includer
+  step (`cppIncluders`/`definedByIncluder`), and the rename-first lookup (`cMacroRename`, which needs `cppIncluders`
+  and `isCppMacroDefinedAt`): a name any project header or the holder's own file renames with `#define` gets no edge
+  (follow-up resolve-cpp-declared-type-includer). Only plain, possibly qualified, type names (`::`-separated
+  `[A-Za-z_]\w*` segments, a leading `::` for the global scope) are looked up: through the holder's scopes with class
+  bases (depth 4), a qualified name by its longest spelled prefix then a segment at a time, then the `using`s and
+  namespace aliases written before the reference, then the global scope, then (C only) the sole type by qualified
+  tail.
 - `objc/` an Objective-C bare name's site (`ObjcSite`): `[self m]`/`[super m]` stay in the sender's class hierarchy
   (`@interface X : Y`, UIKit/AppKit table), `m()` C call syntax never names a method, and a `.m` file's own C types and
   globals are never another file's. It also reads the class a receiver is declared as when it is an ivar, a synthesized
@@ -615,6 +630,10 @@ to both products, it brings its guards.
   Both run their phases through `drive_phases`. `resolve_store_references_parallel` reports the same way; inside a
   batch the pool resolves, it reports the run's count plus the batch's references the workers have resolved so far,
   which each worker reports after every slice of at most 64 (`resolver_pool/resolve_chunk.rs`).
+  The resolver pool holds up to two batches in flight. In the dependents phase the next batch is begun before the
+  current one finishes (fork index.ts:2960-2990), and is discarded and redone if the current one writes an extends or
+  implements edge; the pool is left idle at least every 8th batch (`IDLE_EVERY_BATCHES`), which is the boundary for
+  resolve-parallel-fold-wal.
   `store_driver/parallel_chunks` holds the pure halves of resolving a batch on several workers. `plan_chunks` cuts a
   batch into contiguous chunks of at most `max` references that never split a run of references from one file (a
   longer run is a chunk of its own). `merge_chunks` joins the chunk results in chunk order, keeping every resolved
@@ -663,7 +682,8 @@ to both products, it brings its guards.
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
   through `cached_regex` (resolve-base's, which `resolve` imports until the trees that call `crate::cached_regex`
-  land), a per-thread cache of the escaped per-name patterns (at most 512). Any site that still compiles per call is
+  land), a per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
+  Rust name-built pattern is built and compiled only when the text holds the name (`rust_name_captures`). Any site that still compiles per call is
   moved by resolve-regex-once-2 and -3.
 
 ## Dependencies and consumers
@@ -805,4 +825,4 @@ paths, receiver inference and call-scope filtering are not ported: resolve-cfml-
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (14 methods, project-relative paths except `project_root`).
+document must follow the trait above (15 methods, project-relative paths except `project_root`).

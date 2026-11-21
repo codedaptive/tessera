@@ -72,6 +72,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `extract_cancel` | `ExtractCancel` (`new`, `set`, `is_set`): the token `extract_language_source_with` (crate `extract`) checks before the kernel, after it (so no walker fallback runs after a cancel), and inside the grammar walker (after pre-parse, in tree-sitter's progress callback, at each `visit_node`, before each reference flush). `extract_language_source`, `extract_markup_file` and `extract_tree_sitter` are the never-cancelled wrappers |
 | `kernel_languages`, `ts_side_languages`, `file_level_languages` | `KERNEL_LANGUAGES` (20), `TS_SIDE_LANGUAGES` (21), `FILE_LEVEL_LANGUAGES` (3) |
 | `yields_symbols` | `yields_symbols(language: Language) -> bool` (the fork's `yieldsSymbols`: not file-level, not xml, not unknown) |
+| `parsed_by_language` | `parsed_by_language(counts: Vec<(Language, usize, usize)>) -> Vec<(String, usize)>` (the store's `(language, files, parsed)` counts as `(language name, parsed)` for the languages `yields_symbols` accepts, in input order; copied from tool-status, which keeps its own copy) |
 | `extraction_version` | `EXTRACTION_VERSION` (28, the fork's) |
 | `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
@@ -170,11 +171,15 @@ Folders:
 - `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`), Objective-C (`ccpp/objc/`, `pre_parse_objc`), C#
   (`csharp/`) and Kotlin (`kotlin/`).
 - `commonjs/` CommonJS `require('…')` as an `imports` reference.
-- `cppmacro/` C++ methods a file's own function-like macros define (`methods/`: `heads/`, `lex/`, `macros/`), placed
-  by the file's braces (`scopes/`); `text/` the comment and raw-string lexing both share.
+- `cppmacro/` C++ methods a file's own function-like macros define (extract-preparse's `methods/`: `heads/`, `lex/`,
+  `macros/`), placed by the file's braces (extract-base's `scopes/`); extract-base's `text/` holds the comment and
+  raw-string lexing both share.
 - `cfnptr_sweep/` the C function-pointer sweep's input and output types around the kernel's `crate::cfnptr::scan_file`.
 - `js/` JavaScript string semantics for the ported TypeScript passes: a source as UTF-16 units, scanned through
   `js_view` (one byte per unit), with JavaScript's `\s`, `\w`, `trim`, `indexOf`, regex reading and number printing.
+- `cpp/` (source-files, public for resolve's C++ macro walk) C and C++ source text the passes share: `RawStrings`
+  (`mask` turns each raw string literal to NUL units, line endings kept; `restore` puts them back) and
+  `literal_end` (the end of a string or character literal); extract-preparse's `ccpp/` passes call both.
 - `markup/` what every hand-written extractor shares: file node, node, `contains` edge, bare reference, `now_ms`.
 - `mybatis/` the XML extractor (MyBatis 3 and iBatis 2 mappers; any other XML file gives its file node alone).
 - `sfc/` the component extractors (`svelte/`, `vue/` with `options/` and `template/`, `astro/`, `razor/`) and the
@@ -198,6 +203,7 @@ Taken from each module's doc comment.
 | `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `preparse/pre_parse.rs` |
 | `src/extraction/kernel/decode.ts` (`decodeExtractBuffers`) | `decode/` |
 | `src/extraction/languages/c-cpp.ts` (preParse), `languages/csharp.ts` (preParse) | `preparse/ccpp/`, `preparse/csharp/` |
+| `src/extraction/languages/c-cpp.ts` `maskCppRawStrings` | `cpp/` (source-files) |
 | `src/extraction/languages/kotlin.ts` (preParse, `preParseKotlin`) | `preparse/kotlin/` |
 | `src/extraction/commonjs-requires.ts` | `commonjs/` |
 | `languages/cpp-macro-methods.ts`, `languages/cpp-brace-scopes.ts` | `cppmacro/methods/`, `cppmacro/scopes/`, `cppmacro/text/` |
@@ -228,8 +234,9 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   The Fn-trait sugar is told apart by name, not position: a bare `Fn`, `FnMut` or `FnOnce` followed by `(` is never a
   call, and a longer path ending in one is a call unless it is `std::ops::`, `core::ops::`, `::std::ops::` or `::core::ops::` (Orc
   #15389); so a bare value call of a user item named `Fn` inside a macro body is not read.
-  Tessera's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork get a parity known-difference row, ordered in
-  parity-rust-macro-body-rows and not yet landed: on semver Tessera has 1,059 edges against the fork's 951). It costs
+  Tessera's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork are parity known-difference rows
+  21, the semver edge total 1,059 against the fork's 951, and 23, the five Rust answers those edges change:
+  `crates/tessera/tests/parity/known-differences.tsv`). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
   it.
 - **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless

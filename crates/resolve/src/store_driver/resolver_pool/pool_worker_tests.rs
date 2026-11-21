@@ -34,12 +34,12 @@ fn zut_serve_reports_ticks_then_done_and_respects_forget_order() {
     let (send, inbox) = mpsc::channel();
     let (outbox, receive) = mpsc::channel();
     send.send(ToWorker::ForgetSupertypes(vec!["base".into()])).unwrap();
-    send.send(ToWorker::Chunk { index: 7, refs: vec![reference("call")] }).unwrap();
+    send.send(ToWorker::Chunk { batch: 5, index: 7, refs: vec![reference("call")] }).unwrap();
     drop(send);
     serve(3, &runner, inbox, &outbox);
-    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 3, resolved: 1 }));
-    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 3, resolved: 2 }));
-    assert!(matches!(receive.recv().unwrap(), FromWorker::Done { worker: 3, index: 7, out } if out == ChunkOut::default()));
+    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 3, batch: 5, resolved: 1 }));
+    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 3, batch: 5, resolved: 2 }));
+    assert!(matches!(receive.recv().unwrap(), FromWorker::Done { worker: 3, batch: 5, index: 7, out } if out == ChunkOut::default()));
     assert!(receive.try_recv().is_err());
     assert_eq!(*runner.events.borrow(), ["forget:base", "run:call"]);
 }
@@ -49,10 +49,10 @@ fn zut_serve_reports_the_runner_error_with_worker_and_chunk() {
     let runner = Runner { fail: true, ..Runner::default() };
     let (send, inbox) = mpsc::channel();
     let (outbox, receive) = mpsc::channel();
-    send.send(ToWorker::Chunk { index: 9, refs: vec![reference("bad")] }).unwrap();
+    send.send(ToWorker::Chunk { batch: 8, index: 9, refs: vec![reference("bad")] }).unwrap();
     drop(send);
     serve(2, &runner, inbox, &outbox);
-    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 2, resolved: 1 }));
-    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 2, resolved: 2 }));
-    assert!(matches!(receive.recv().unwrap(), FromWorker::Failed { worker: 2, index: 9, reason } if reason == "runner broke"));
+    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 2, batch: 8, resolved: 1 }));
+    assert!(matches!(receive.recv().unwrap(), FromWorker::Tick { worker: 2, batch: 8, resolved: 2 }));
+    assert!(matches!(receive.recv().unwrap(), FromWorker::Failed { worker: 2, batch: 8, index: 9, reason } if reason == "runner broke"));
 }

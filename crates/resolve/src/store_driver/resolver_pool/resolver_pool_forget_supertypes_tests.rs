@@ -13,10 +13,10 @@ mod integration {
                 while let Ok(msg) = inbox.recv() {
                     match msg {
                         ToWorker::ForgetSupertypes(ids) => forgot = ids == ["type"],
-                        ToWorker::Chunk { index, refs } => {
-                            if !forgot { let _ = out.send(FromWorker::Failed { worker, index, reason: "not forgotten".into() }); continue; }
-                            out.send(FromWorker::Tick { worker, resolved: refs.len() }).unwrap();
-                            out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
+                        ToWorker::Chunk { batch, index, refs } => {
+                            if !forgot { let _ = out.send(FromWorker::Failed { worker, batch, index, reason: "not forgotten".into() }); continue; }
+                            out.send(FromWorker::Tick { worker, batch, resolved: refs.len() }).unwrap();
+                            out.send(FromWorker::Done { worker, batch, index, out: output(&refs) }).unwrap();
                         }
                     }
                 }

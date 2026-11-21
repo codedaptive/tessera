@@ -1,6 +1,6 @@
 //! `blank_c_parameterized_annotation_macros`: the fork's `blankCParameterizedAnnotationMacros`.
 
-use super::super::mask::RawStrings;
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::blank_units;
 use ::source_files::js::is_word;
 use ::source_files::js::js_view;

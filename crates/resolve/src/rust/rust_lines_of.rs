@@ -7,10 +7,9 @@ use crate::rust::RustCx;
 
 /// The lines of `file_path` as written (the fork's `getFileLines`), read once per memo; `None` for a file the context
 /// cannot read.
-pub(crate) fn rust_lines_of(file_path: &str, cx: RustCx) -> Option<Arc<Vec<String>>> {
+pub(crate) fn rust_lines_of(file_path: &str, cx: RustCx) -> Option<Arc<[String]>> {
     if let Some(hit) = cx.memo.lines.get(file_path) {
         return hit;
     }
-    let lines = file_lines(cx.ctx, file_path).map(Arc::new);
-    cx.memo.lines.put(file_path.to_string(), lines)
+    cx.memo.lines.put(file_path.to_string(), file_lines(cx.ctx, file_path))
 }

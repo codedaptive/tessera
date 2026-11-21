@@ -21,6 +21,7 @@ fn each_memo_takes_its_bound() {
     assert_eq!(memo.nodes_by_qualified_name.capacity, 3);
     assert_eq!(memo.node_by_id.capacity, 4);
     assert_eq!(memo.file_text.capacity, 5);
+    assert_eq!(memo.file_lines.capacity, 5);
     let probes = [&memo.file_exists.capacity, &memo.is_directory.capacity, &memo.list_directories.capacity];
     assert!(probes.iter().all(|&&c| c == 6));
     assert_eq!(memo.supertype_nodes.capacity, 7);

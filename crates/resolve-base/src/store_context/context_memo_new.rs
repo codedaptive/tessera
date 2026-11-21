@@ -1,7 +1,7 @@
 //! `ContextMemo::new`.
 
 use super::context_memo::ContextMemo;
-use super::lru_memo::LruMemo;
+use crate::lru_memo::LruMemo;
 use super::MemoBounds;
 
 impl ContextMemo {
@@ -13,6 +13,7 @@ impl ContextMemo {
             nodes_by_qualified_name: LruMemo::new(bounds.nodes_by_qualified_name),
             node_by_id: LruMemo::new(bounds.node_by_id),
             file_text: LruMemo::new(bounds.file_text),
+            file_lines: LruMemo::new(bounds.file_text),
             file_exists: LruMemo::new(bounds.disk_probes),
             is_directory: LruMemo::new(bounds.disk_probes),
             list_directories: LruMemo::new(bounds.disk_probes),

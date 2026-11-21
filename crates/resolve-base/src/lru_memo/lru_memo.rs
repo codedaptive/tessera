@@ -8,8 +8,8 @@ use std::collections::{BTreeMap, HashMap};
 /// Recency is a counter stamped on each use; `order` maps each live stamp to its key, so the oldest entry is the
 /// first one in `order` (eviction is O(log n), with no linked list to keep).
 #[derive(Debug)]
-pub(super) struct LruMemo<V> {
-    pub(super) capacity: usize,
+pub(crate) struct LruMemo<V> {
+    pub(crate) capacity: usize,
     pub(super) clock: u64,
     pub(super) entries: HashMap<String, (V, u64)>,
     pub(super) order: BTreeMap<u64, String>,

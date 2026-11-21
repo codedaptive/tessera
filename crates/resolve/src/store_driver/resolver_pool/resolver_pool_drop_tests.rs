@@ -14,8 +14,8 @@ mod integration {
             let body = { let exits = exits.clone(); move |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
                 out.send(FromWorker::Ready { worker }).unwrap();
                 while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { index, refs } = msg {
-                        out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
+                    if let ToWorker::Chunk { batch, index, refs } = msg {
+                        out.send(FromWorker::Done { worker, batch, index, out: output(&refs) }).unwrap();
                     }
                 }
                 exits.fetch_add(1, Ordering::SeqCst);

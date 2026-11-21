@@ -78,10 +78,9 @@ fn walked_receiver(s: &RustScopes, start: usize, method: &str) -> Option<String>
                 return None;
             }
             let after = s.code.get(end..).unwrap_or_default();
-            if crate::rust::types::rust_captures(
-                &format!(r"^\s*\.\s*{}\s*\(", regex::escape(name)),
-                after,
-            )
+            if crate::rust::types::rust_name_captures(name, after, |name| {
+                format!(r"^\s*\.\s*{name}\s*\(")
+            })
             .is_some()
             {
                 return None;

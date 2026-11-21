@@ -1,4 +1,5 @@
-//! `PathContent`: what the working tree holds at one path, as `Vcs::content_ids` answers it.
+//! `PathContent`: what the working tree holds at one path, as `Vcs::uncommitted_paths` answers it
+//! (`UncommittedPath.content`).
 
 /// The content at one working-copy path.
 #[derive(Debug, Clone, PartialEq, Eq)]
