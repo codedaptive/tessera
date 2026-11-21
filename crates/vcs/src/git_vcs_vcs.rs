@@ -3,7 +3,6 @@
 use super::git_changed_between::git_changed_between;
 use super::git_changes::git_changes;
 use super::git_common_ancestor::git_common_ancestor;
-use super::git_content_ids::git_content_ids;
 use super::git_dirty_paths::git_dirty_paths;
 use super::git_file_at_revision::git_file_at_revision;
 use super::git_files::git_files;
@@ -23,7 +22,7 @@ use super::git_uncommitted_paths::git_uncommitted_paths;
 use super::git_untracked_folders::git_untracked_folders;
 use super::git_working_copy_root::git_working_copy_root;
 use super::{
-    ChangedPath, Changes, ChangesSince, GitVcs, OwnRepository, PathContent, Revision, SiblingWorkingCopy,
+    ChangedPath, Changes, ChangesSince, GitVcs, OwnRepository, Revision, SiblingWorkingCopy,
     UncommittedPath, Vcs, VcsError, WorkingCopyFiles,
 };
 use std::path::{Path, PathBuf};
@@ -127,12 +126,7 @@ impl Vcs for GitVcs {
         Ok(git_mid_rewrite(dir))
     }
 
-    /// `git_content_ids`; tools' `read_dirty` asks it (crates/tool-support/src/checkpoint/read_dirty.rs).
-    fn content_ids(&self, dir: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
-        git_content_ids(self.policy, dir, paths)
-    }
-
-    /// `git_uncommitted_paths`; no production code asks it yet: tools' `read_dirty` is to move onto it.
+    /// `git_uncommitted_paths`; tools' `read_dirty` asks it (crates/tool-support/src/checkpoint/read_dirty.rs).
     fn uncommitted_paths(&self, dir: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
         git_uncommitted_paths(self.policy, dir)
     }

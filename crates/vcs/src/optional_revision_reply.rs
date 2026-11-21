@@ -1,7 +1,6 @@
 //! `optional_revision_reply`: a git reply that names one revision or, by exiting 1, none.
 
 use super::git_reply::GitReply;
-use super::reply_error::reply_error;
 use super::reply_line::reply_line;
 use super::{Revision, VcsError};
 

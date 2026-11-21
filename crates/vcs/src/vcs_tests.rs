@@ -59,11 +59,6 @@ fn own_repository_variants_are_copyable_comparable_and_debuggable() {
 }
 
 #[test]
-fn content_ids_defaults_to_unavailable() {
-    assert_eq!(UnsupportedVcs.content_ids(Path::new("/any"), &["file".into()]), Err(VcsError::Unavailable));
-}
-
-#[test]
 fn uncommitted_paths_defaults_to_unavailable() {
     let answer: Result<Vec<crate::UncommittedPath>, VcsError> = UnsupportedVcs.uncommitted_paths(Path::new("/any"));
     assert_eq!(answer, Err(VcsError::Unavailable));
