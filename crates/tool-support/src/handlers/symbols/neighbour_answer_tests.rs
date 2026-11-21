@@ -203,6 +203,74 @@ fn rit_neighbour_recursive_label_precedes_calls_itself() {
 }
 
 #[test]
+fn rit_unlinked_read_failure_is_a_tool_failure() {
+    let fixture = graph_project(
+        "unlinked-read-failure",
+        &[symbol("target", NodeKind::Function, "target", "src/target.rs", 1)],
+        &[],
+    );
+    let project = fixture.open();
+    let db = ::store::location::database_path(fixture.root());
+    let connection = rusqlite::Connection::open(db).unwrap();
+    connection.execute("DROP TABLE unresolved_refs", []).unwrap();
+    let args = json!({"symbol": "target"}).as_object().unwrap().clone();
+
+    let result = neighbour_answer(&project, &args, NeighbourSide::Callers);
+    assert!(result.is_error, "{}", result.content[0].text);
+    assert!(result.content[0].text.starts_with("Error: Tool execution failed:"), "{}", result.content[0].text);
+}
+
+#[test]
+fn rit_unlinked_note_survives_truncated_sectioned_callers() {
+    let mut nodes = vec![
+        symbol("bare", NodeKind::Function, "target", "src/a.rs", 1),
+        symbol("busy-0", NodeKind::Function, "target", "src/b.rs", 1),
+        symbol("busy-1", NodeKind::Function, "target", "src/d.rs", 1),
+    ];
+    let mut edges = Vec::new();
+    for group in 0..2 {
+        for i in 0..100 {
+            let id = format!("caller-{group}-{i}");
+            let name = format!("caller_{group}_{i:03}_{}", "long_name_".repeat(8));
+            nodes.push(symbol(&id, NodeKind::Function, &name, "src/c.rs", i + 1));
+            edges.push(edge(&id, &format!("busy-{group}"), EdgeKind::Calls));
+        }
+    }
+    let fixture = graph_project("unlinked-long-answer", &nodes, &edges);
+    let db = ::store::location::database_path(fixture.root());
+    let references: Vec<_> = [24, 25, 26].into_iter().map(|line| ::shared::UnresolvedReference {
+        from_node_id: "caller-0-0".into(),
+        reference_name: "module.target".into(),
+        reference_kind: ::shared::ReferenceKind::Edge(EdgeKind::Calls),
+        line,
+        column: 1,
+        file_path: Some("src/lib.rs".into()),
+        language: None,
+        candidates: None,
+        row_id: None,
+    }).collect();
+    let writer = ::store::Store::open_writer(&db).unwrap();
+    writer.write_batch(&::store::StoreBatch { references: &references, ..Default::default() }).unwrap();
+    writer.close().unwrap();
+    let connection = rusqlite::Connection::open(db).unwrap();
+    assert_eq!(connection.execute("UPDATE unresolved_refs SET status = 'failed', name_tail = 'target'", []).unwrap(), 3);
+    let count: i64 = connection.query_row(
+        "SELECT count(*) FROM unresolved_refs WHERE status = 'failed' AND name_tail = 'target'",
+        [],
+        |row| row.get(0),
+    ).unwrap();
+    assert_eq!(count, 3);
+    drop(connection);
+
+    let text = answer(&fixture, NeighbourSide::Callers, json!({"symbol": "target", "limit": 100}));
+    assert!(text.contains("- (no callers)"));
+    assert!(text.contains("... (output truncated)"));
+    assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26"), "unlinked note missing after truncation");
+    let units = text.encode_utf16().count();
+    assert!(units <= 15_024, "answer has {units} UTF-16 units; maximum is 15024");
+}
+
+#[test]
 fn rit_neighbour_multi_definition_sections_show_call_sites() {
     let nodes = [
         symbol("a", NodeKind::Function, "target", "src/a.ts", 1),
