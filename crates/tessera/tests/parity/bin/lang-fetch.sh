@@ -24,7 +24,8 @@ for lang in "$@"; do
     echo "lang-fetch: $lang: $dir exists and is not a clone of $url; not touching it" >&2; failed=1; continue
   fi
   [ -d "$dir/.git" ] || { git init --quiet "$dir" && git -C "$dir" remote add origin "$url"; }
-  if git -C "$dir" fetch --quiet --depth "$depth" origin "$commit" && git -C "$dir" checkout --quiet --detach "$commit"; then
+  # Auto maintenance off: a background run holding objects/maintenance.lock breaks a later local clone of $dir.
+  if git -C "$dir" -c maintenance.auto=false -c gc.auto=0 fetch --quiet --depth "$depth" origin "$commit" && git -C "$dir" checkout --quiet --detach "$commit"; then
     echo "lang-fetch: $lang: fetched $url at $commit into $dir"
   else
     echo "lang-fetch: $lang: could not fetch $url at $commit" >&2; failed=1
