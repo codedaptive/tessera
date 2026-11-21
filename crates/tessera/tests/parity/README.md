@@ -235,8 +235,8 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 8. Other temp dirs (`/var/folders/...`, `/tmp/...`) become `<TMP>`.
 9. Trailing blanks go; the text ends in exactly one newline.
 
-On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a literal
-replace; a `<from>` beginning `\<` matches only at a word start, and one beginning `\R` is a regex whose every
+On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a replace;
+a `<from>` beginning `\<` matches only at a word start, and one beginning `\R` is a regex whose every
 match is replaced by the token taken literally ("Known differences (R-1)").
 
 Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
