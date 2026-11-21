@@ -42,20 +42,22 @@ const TEMPLATE_NODES: Nodes = &[
 const DICT_FILES: Files = &[
     ("deps/hiredis/dict.h", "struct dict {};\n"),
     ("src/dict.h", "struct dict {};\n"),
-    ("src/server.c", "#include \"dict.h\"\nstruct server {\n  dict *d;\n};\n"),
+    ("src/server.c", "#include \"../deps/hiredis/dict.h\"\nstruct server {\n  dict *d;\n};\n"),
 ];
 const DICT_NODES: Nodes = &[
     ("hiredis_dict", NodeKind::Struct, "dict", "deps/hiredis/dict.h", 1),
     ("src_dict", NodeKind::Struct, "dict", "src/dict.h", 1),
     ("server", NodeKind::Struct, "server", "src/server.c", 2),
 ];
-const ENTRY_FILES: Files = &[
+const ENTRY_COMPETING_FILES: Files = &[
     ("src/dict.h", "typedef struct dictEntry dictEntry;\nstruct dict {\n  dictEntry **table;\n};\n"),
-    ("src/dict.c", "#include \"dict.h\"\nstruct dictEntry {};\n"),
+    ("src/dict.c", "struct dictEntry {};\n"),
+    ("src/internal/entry.c", "#include \"../dict.h\"\nstruct dictEntry {};\n"),
 ];
-const ENTRY_NODES: Nodes = &[
+const ENTRY_COMPETING_NODES: Nodes = &[
     ("entry_alias", NodeKind::TypeAlias, "dictEntry", "src/dict.h", 1),
-    ("entry_struct", NodeKind::Struct, "dictEntry", "src/dict.c", 2),
+    ("near_struct", NodeKind::Struct, "dictEntry", "src/dict.c", 1),
+    ("includer_struct", NodeKind::Struct, "dictEntry", "src/internal/entry.c", 2),
     ("dict", NodeKind::Struct, "dict", "src/dict.h", 2),
 ];
 const KV_FILES: Files = &[
@@ -121,10 +123,10 @@ declared_type_cases! {
     // cpp-supertypes.ts:180-186, 263-267: a renamed parameter falls back to the written name;
     // index.ts:1617-1621 and type-parameters.ts:90-95 gate the written name, not the rename.
     renamed_to_template_parameter_falls_back: (TEMPLATE_FILES, TEMPLATE_NODES, Language::Cpp, "box", "R", "src/box.hpp", 5, ("written_r", 0.9, ResolvedBy::QualifiedName)),
-    // cpp-supertypes.ts:398-411, 422-437: the including file selects its header.
-    multiple_declarations: (DICT_FILES, DICT_NODES, Language::C, "server", "dict", "src/server.c", 3, ("src_dict", 0.9, ResolvedBy::QualifiedName)),
-    // cpp-supertypes.ts:398-415: an alias's includer supplies its definition.
-    alias_defined_by_includer: (ENTRY_FILES, ENTRY_NODES, Language::C, "dict", "dictEntry", "src/dict.h", 3, ("entry_struct", 0.9, ResolvedBy::QualifiedName)),
+    // cpp-supertypes.ts:398-411, 422-437: the included header wins over the nearer one.
+    multiple_declarations: (DICT_FILES, DICT_NODES, Language::C, "server", "dict", "src/server.c", 3, ("hiredis_dict", 0.9, ResolvedBy::QualifiedName)),
+    // cpp-supertypes.ts:412-414: only the definition in an includer is eligible, not the nearer source.
+    alias_defined_by_its_includer_not_the_nearest: (ENTRY_COMPETING_FILES, ENTRY_COMPETING_NODES, Language::C, "dict", "dictEntry", "src/dict.h", 3, ("includer_struct", 0.9, ResolvedBy::QualifiedName)),
     // cpp-supertypes.ts:182-186, 194-205: the source-only definition is an exact-match fallback.
     header_alias_source_struct: (KV_FILES, KV_NODES, Language::C, "kv_alias", "_kvstore", "src/kvstore.h", 1, ("kv_struct", 0.7, ResolvedBy::ExactMatch)),
     // c-macro-renames.ts:93-104; cpp-supertypes.ts:180-186: disagreement leaves the written name.
