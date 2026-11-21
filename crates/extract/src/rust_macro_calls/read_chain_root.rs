@@ -8,9 +8,9 @@ use super::{
 /// Reads the chain head at `items[at]` and what makes it a receiver: a path (turbofish dropped, const blocks in it
 /// read, `$crate` read as `crate`, a leading `::` kept as the kernel keeps it) and the call of it, a nested macro, a
 /// literal, or a bracket group. Adds the path call, if any, to `out` at the head's byte, unless its name is the `Fn`
-/// trait family (`is_fn_trait_name`, by name alone), and reads every group it consumes. Returns the receiver for a method written next, and
-/// the index just past the head. When the thread's stack runs low (`::kernel::stack`) it reads nothing and returns
-/// the end of `items`; the guard then discards the whole reading.
+/// trait family (`is_fn_trait_name`, by name alone), and reads every group it consumes. Returns the receiver for a
+/// method written next, and the index just past the head. When the thread's stack runs low (`::kernel::stack`) it
+/// reads nothing and returns the end of `items`; the guard then discards the whole reading.
 pub(crate) fn read_chain_root(
     source: &str,
     items: &[RustToken],
