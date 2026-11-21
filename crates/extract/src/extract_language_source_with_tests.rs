@@ -65,3 +65,73 @@ fn unset_token_preserves_python_defer() {
     assert!(matches!(expected, Err(KernelError::Defer(_))), "{expected:?}");
     assert_eq!(extract_language_source_with("broken.py", "def f(:\n", Language::Python, &ExtractCancel::new()), expected);
 }
+
+fn assert_same_extraction(mut actual: ExtractionResult, mut expected: ExtractionResult) {
+    for node in actual.nodes.iter_mut().chain(expected.nodes.iter_mut()) {
+        node.updated_at = 0;
+    }
+    assert_eq!(actual.nodes, expected.nodes);
+    assert_eq!(actual.edges, expected.edges);
+    assert_eq!(actual.unresolved_references, expected.unresolved_references);
+    assert_eq!(actual.errors, expected.errors);
+}
+
+#[test]
+fn clean_rust_appends_macro_calls_after_kernel_refs() {
+    let source = "fn owner() {\n    outside();\n    m!(inside());\n}\n";
+    let kernel = crate::extract_file("clean.rs", source, Language::Rust).unwrap();
+    let actual = extract_language_source_with("clean.rs", source, Language::Rust, &ExtractCancel::new()).unwrap();
+    assert_eq!(&actual.unresolved_references[..kernel.unresolved_references.len()], kernel.unresolved_references);
+    let appended = &actual.unresolved_references[kernel.unresolved_references.len()..];
+    assert_eq!(appended.len(), 1);
+    assert_eq!((appended[0].reference_name.as_str(), appended[0].line, appended[0].column), ("inside", 3, 7));
+}
+
+#[test]
+fn deferred_rust_walker_also_appends_macro_calls() {
+    let source = "fn owner() { m!(recovered()); }\nfn broken( {\n";
+    assert!(matches!(crate::extract_file("deferred.rs", source, Language::Rust), Err(KernelError::Defer(_))));
+    let result = extract_language_source_with("deferred.rs", source, Language::Rust, &ExtractCancel::new()).unwrap();
+    let calls: Vec<_> = result.unresolved_references.iter().filter(|r| r.reference_name == "recovered").collect();
+    assert_eq!(calls.len(), 1);
+    assert_eq!((calls[0].line, calls[0].column), (1, 16));
+}
+
+fn assert_route_handlers_once(source: &str) {
+    let result = extract_language_source("routes.rs", source, Language::Rust).unwrap();
+    for name in ["index_h", "health_h", "not_found_h"] {
+        let refs: Vec<_> = result.unresolved_references.iter().filter(|r| r.reference_name == name).collect();
+        assert_eq!(refs.len(), 1, "{name}: {:?}", result.unresolved_references);
+        assert_eq!(refs[0].reference_kind, ::shared::ReferenceKind::Edge(::shared::EdgeKind::References));
+    }
+}
+
+#[test]
+fn clean_rust_route_and_catcher_handlers_appear_once() {
+    let source = "fn mount() { routes![index_h, health_h]; catchers![not_found_h]; }";
+    assert!(crate::extract_file("routes.rs", source, Language::Rust).is_ok());
+    assert_route_handlers_once(source);
+}
+
+#[test]
+fn deferred_rust_route_and_catcher_handlers_appear_once() {
+    let source = "fn mount() { routes![index_h, health_h]; catchers![not_found_h]; }\nfn broken( {";
+    assert!(matches!(crate::extract_file("routes.rs", source, Language::Rust), Err(KernelError::Defer(_))));
+    assert_route_handlers_once(source);
+}
+
+#[test]
+fn ruby_macro_shaped_syntax_is_unchanged() {
+    let source = "def f\n  foo!(bar())\nend\n";
+    let kernel = crate::extract_file("sample.rb", source, Language::Ruby).unwrap();
+    let actual = extract_language_source_with("sample.rb", source, Language::Ruby, &ExtractCancel::new()).unwrap();
+    assert_same_extraction(actual, kernel);
+}
+
+#[test]
+fn rust_without_macro_calls_is_unchanged() {
+    let source = "fn owner() { outside(); }\n";
+    let kernel = crate::extract_file("plain.rs", source, Language::Rust).unwrap();
+    let actual = extract_language_source_with("plain.rs", source, Language::Rust, &ExtractCancel::new()).unwrap();
+    assert_same_extraction(actual, kernel);
+}

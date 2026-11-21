@@ -157,6 +157,7 @@ mod rust_impl_type_name_tests;
 mod rust_receiver_chain;
 #[cfg(test)]
 mod rust_receiver_chain_tests;
+mod rust_receiver_chain_max_links;
 mod scala_base_type_name;
 #[cfg(test)]
 mod scala_base_type_name_tests;
@@ -208,7 +209,7 @@ pub(crate) use is_dart_type_name::is_dart_type_name;
 pub(crate) use is_js_member_chain::is_js_member_chain;
 pub(crate) use is_literal_receiver::is_literal_receiver;
 pub(crate) use is_unresolved_ts_js_chain::is_unresolved_ts_js_chain;
-pub(crate) use is_word_name::is_word_name;
+pub use is_word_name::is_word_name;
 pub(crate) use keeps_bare_ts_js_receiver::keeps_bare_ts_js_receiver;
 pub(crate) use member_call_name::member_call_name;
 pub(crate) use method_invocation_name::method_invocation_name;
@@ -221,6 +222,7 @@ pub(crate) use react_hook_bound_name::react_hook_bound_name;
 pub(crate) use receiver_call_name::receiver_call_name;
 pub(crate) use rust_impl_type_name::rust_impl_type_name;
 pub(crate) use rust_receiver_chain::rust_receiver_chain;
+pub use rust_receiver_chain_max_links::RUST_RECEIVER_CHAIN_MAX_LINKS;
 pub(crate) use scala_base_type_name::scala_base_type_name;
 pub(crate) use strip_rust_turbofish::strip_rust_turbofish;
 pub use strip_vb_type_args::strip_vb_type_args;

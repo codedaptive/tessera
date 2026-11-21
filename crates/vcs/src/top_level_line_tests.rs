@@ -48,7 +48,7 @@ fn on_unix_a_carriage_return_without_a_line_feed_is_kept() {
 
 #[cfg(windows)]
 #[test]
-fn on_windows_a_carriage_return_without_a_line_feed_is_line_end() {
+fn zut_on_windows_a_carriage_return_without_a_line_feed_is_line_end() {
     assert_eq!(top_level_line(b"/x/r\r"), "/x/r");
 }
 

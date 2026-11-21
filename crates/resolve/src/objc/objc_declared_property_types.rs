@@ -11,7 +11,8 @@ use ::shared::NodeKind;
 /// The classes the project's Objective-C `@property … Type *name` declarations of `name` give, each once, in node
 /// order (fork `objcPropertyTypes`, name-matcher.ts:8452-8462): each property node named `name` has its declaration
 /// line read for `@property`, an optional attribute list, a capitalized type, optional protocol or generic arguments,
-/// `*`, an optional `_Nullable` / `_Nonnull`, then `name` as a whole word. Separate from `objc_property_type`, which reads
+/// `*`, an optional `_Nullable` / `_Nonnull`, then `name` as a whole word, the whitespace between them being
+/// JavaScript's `\s` (U+FEFF counts, U+0085 does not). Separate from `objc_property_type`, which reads
 /// a property of the class around a call.
 pub(crate) fn objc_declared_property_types(name: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
     let mut types: Vec<String> = Vec::new();
@@ -39,13 +40,15 @@ pub(crate) fn objc_declared_property_types(name: &str, ctx: &dyn ResolutionConte
 /// one compiled pattern, anchored at the end, is tried on the text before each whole-word `name` in the line, and the
 /// match that starts first wins, as the fork's leftmost match does. A capture of the word after `*` compared with
 /// `name` would differ where the fork backtracks (a property named `_Nullable`, or a later `@property` on the line).
+/// Whitespace is JavaScript's `\s` (U+FEFF counts, U+0085 does not).
 fn declared_type(line: &str, name: &str) -> Option<String> {
     static DECL: OnceLock<Regex> = OnceLock::new();
     let decl = DECL.get_or_init(|| {
-        Regex::new(
-            r"@property\s*(?:\([^)]*\)\s*)?([A-Z][A-Za-z0-9_]*)\s*(?:<[^;]*>\s*)?\*\s*(?:_Nullable\s+|_Nonnull\s+)?\z",
-        )
-        .expect("the property declaration pattern is a valid regex")
+        // The fork's `\s` is JavaScript's (as `is_js_space` in frameworks/object_literal/is_js_space.rs): U+FEFF is a
+        // space and U+0085 is not, where the `regex` crate's `\s` is Unicode White_Space.
+        let pattern = r"@property\s*(?:\([^)]*\)\s*)?([A-Z][A-Za-z0-9_]*)\s*(?:<[^;]*>\s*)?\*\s*(?:_Nullable\s+|_Nonnull\s+)?\z"
+            .replace(r"\s", r"[\s\x{FEFF}&&[^\x{85}]]");
+        Regex::new(&pattern).expect("the property declaration pattern is a valid regex")
     });
     let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     // Every start, overlapping ones included: in `aaa` the fork's `aa\b` matches at the second `a`.

@@ -1,6 +1,7 @@
 //! `is_swift_std_name_kept`: is a standard-library method name on an untyped Swift receiver the project's own?
 
 use super::owner_name::owner_name;
+use crate::frameworks::object_literal::is_js_space;
 use crate::swift::call_shape::swift_decl_of;
 use crate::swift::labels::call_site_text;
 use crate::swift::labels::swift_call_fits_labels;
@@ -33,17 +34,17 @@ pub(crate) fn is_swift_std_name_kept(n: &Node, r: &UnresolvedRef, ctx: &dyn Reso
 
 /// Whether the first `.` + optional whitespace + `name` in `text` that no word character or `$` follows is itself
 /// followed by optional whitespace and `(` (fork `\.\s*NAME(?![\w$])` then `^\s*\(`, scanned rather than compiled
-/// from the name).
+/// from the name). Whitespace is JS `\s` (`is_js_space`): U+FEFF counts, U+0085 does not.
 fn access_opens_call(text: &str, name: &str) -> bool {
     for (dot, _) in text.match_indices('.') {
-        let after = text[dot + 1..].trim_start();
+        let after = text[dot + 1..].trim_start_matches(is_js_space);
         let Some(rest) = after.strip_prefix(name) else {
             continue;
         };
         if rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$') {
             continue;
         }
-        return rest.trim_start().starts_with('(');
+        return rest.trim_start_matches(is_js_space).starts_with('(');
     }
     false
 }

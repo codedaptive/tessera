@@ -13,6 +13,8 @@ mod constructs_via_bare_call_tests;
 #[cfg(test)]
 mod lookup_callee_return_type_tests;
 #[cfg(test)]
+mod match_dotted_call_chain_objc_tests;
+#[cfg(test)]
 mod match_dotted_call_chain_tests;
 #[cfg(test)]
 mod match_scoped_call_chain_tests;
