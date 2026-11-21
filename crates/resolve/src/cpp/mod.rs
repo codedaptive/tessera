@@ -56,6 +56,7 @@ mod is_cpp_class;
 mod is_cpp_declared_type_ref;
 mod is_cpp_identifier;
 mod is_cpp_type;
+mod js_space_class;
 mod lookup_segments;
 mod macro_directive_calls_itself;
 mod macro_directive_event;

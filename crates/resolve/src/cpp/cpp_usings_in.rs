@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 
 use super::cpp_using::CppUsing;
 use super::cpp_using_kind::CppUsingKind;
+use super::js_space_class::JS_SPACE_CLASS;
 use crate::is_js_space::is_js_space;
 use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
@@ -13,14 +14,13 @@ use regex::{Captures, Regex};
 /// declaration (group 2) or a `namespace x = a::b;` alias (groups 3 and 4). It is spelled as JavaScript reads it:
 /// `\s` takes U+FEFF and not U+0085, `\w` and `\b` are ASCII.
 static USING: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";
     const ID: &str = "[A-Za-z_][A-Za-z0-9_]*";
     const B: &str = r"(?-u:\b)";
-    let path = format!("(?:::{S}*)?{ID}(?:{S}*::{S}*{ID})*");
+    let path = format!("(?:::{JS_SPACE_CLASS}*)?{ID}(?:{JS_SPACE_CLASS}*::{JS_SPACE_CLASS}*{ID})*");
     Regex::new(&format!(
-        "{B}using{S}+namespace{S}+({path}){S}*;\
-         |{B}using{S}+({path}{S}*::{S}*{ID}){S}*;\
-         |{B}namespace{S}+({ID}){S}*={S}*({path}){S}*;"
+        "{B}using{JS_SPACE_CLASS}+namespace{JS_SPACE_CLASS}+({path}){JS_SPACE_CLASS}*;\
+         |{B}using{JS_SPACE_CLASS}+({path}{JS_SPACE_CLASS}*::{JS_SPACE_CLASS}*{ID}){JS_SPACE_CLASS}*;\
+         |{B}namespace{JS_SPACE_CLASS}+({ID}){JS_SPACE_CLASS}*={JS_SPACE_CLASS}*({path}){JS_SPACE_CLASS}*;"
     ))
     .ok()
 });

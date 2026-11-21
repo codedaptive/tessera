@@ -4,20 +4,18 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use super::js_space_class::JS_SPACE_CLASS;
 use crate::is_js_space::is_js_space;
-
-/// JavaScript's `\s`: White_Space without U+0085, plus U+FEFF.
-const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";
 
 /// `!defined(X)` or `!defined X` (fork cpp-macro-visibility.ts:238, JavaScript's `\s` and ASCII `\w`).
 static NOT_DEFINED: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(&format!(r"^{S}*!{S}*defined{S}*(?:\({S}*([A-Za-z0-9_]+){S}*\)|([A-Za-z0-9_]+)){S}*$")).ok()
+    Regex::new(&format!(r"^{JS_SPACE_CLASS}*!{JS_SPACE_CLASS}*defined{JS_SPACE_CLASS}*(?:\({JS_SPACE_CLASS}*([A-Za-z0-9_]+){JS_SPACE_CLASS}*\)|([A-Za-z0-9_]+)){JS_SPACE_CLASS}*$")).ok()
 });
 
 /// `#define NAME` with only whitespace after it, or `#define NAME(`: the fork's per-name pattern (:243) with the name
 /// captured, which matches the same lines since a name is followed by no word character in either form.
 static DEFINES: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(&format!(r"^{S}*#{S}*define{S}+([A-Za-z0-9_]+)(?:{S}*$|\()")).ok());
+    LazyLock::new(|| Regex::new(&format!(r"^{JS_SPACE_CLASS}*#{JS_SPACE_CLASS}*define{JS_SPACE_CLASS}+([A-Za-z0-9_]+)(?:{JS_SPACE_CLASS}*$|\()")).ok());
 
 /// Whether the conditional `op` with `expression` at `lines[index]` is `#ifndef X` or `#if !defined(X)` whose next
 /// directive defines `X` with no value (fork `guardsItself`, cpp-macro-visibility.ts:225-246): the first inclusion

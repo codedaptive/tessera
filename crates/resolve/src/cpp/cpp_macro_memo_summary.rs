@@ -7,28 +7,26 @@ use regex::Regex;
 
 use super::cpp_macro_memo::CppMacroMemo;
 use super::directive_lines::directive_lines;
+use super::js_space_class::JS_SPACE_CLASS;
 use super::macro_directive_calls_itself::macro_directive_calls_itself;
 use super::macro_directive_event::MacroDirectiveEvent;
 use super::macro_directive_guards_itself::macro_directive_guards_itself;
 use ::resolve_base::context::ResolutionContext;
 
-/// JavaScript's `\s`: White_Space without U+0085, plus U+FEFF.
-const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";
-
 /// The fork's directive patterns (cpp-macro-visibility.ts:139, :145, :152, :154) with JavaScript's `\s`, ASCII `\w`
 /// and `\b`, and `.` matching no line terminator.
 static BRANCH: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(&format!(
-        r"^{S}*#{S}*(ifdef|ifndef|if|elif|else|endif)(?-u:\b)([^\n\r\x{{2028}}\x{{2029}}]*)$"
+        r"^{JS_SPACE_CLASS}*#{JS_SPACE_CLASS}*(ifdef|ifndef|if|elif|else|endif)(?-u:\b)([^\n\r\x{{2028}}\x{{2029}}]*)$"
     ))
     .ok()
 });
 static DEFINITION: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(&format!(r"^{S}*#{S}*(define|undef){S}+([A-Za-z0-9_]+)(\(?)")).ok());
+    LazyLock::new(|| Regex::new(&format!(r"^{JS_SPACE_CLASS}*#{JS_SPACE_CLASS}*(define|undef){JS_SPACE_CLASS}+([A-Za-z0-9_]+)(\(?)")).ok());
 static INCLUDE: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(&format!(r#"^{S}*#{S}*include{S}*([<"])([^>"]+)[>"]"#)).ok());
+    LazyLock::new(|| Regex::new(&format!(r#"^{JS_SPACE_CLASS}*#{JS_SPACE_CLASS}*include{JS_SPACE_CLASS}*([<"])([^>"]+)[>"]"#)).ok());
 static ONCE: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(&format!(r"^{S}*#{S}*pragma{S}+once(?-u:\b)")).ok());
+    LazyLock::new(|| Regex::new(&format!(r"^{JS_SPACE_CLASS}*#{JS_SPACE_CLASS}*pragma{JS_SPACE_CLASS}+once(?-u:\b)")).ok());
 
 impl CppMacroMemo {
     /// `file`'s directives in line order, read once per memo (fork `summarize`, cpp-macro-visibility.ts:131-158). Only

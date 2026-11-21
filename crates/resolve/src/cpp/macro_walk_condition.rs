@@ -4,12 +4,10 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use super::js_space_class::JS_SPACE_CLASS;
 use super::macro_truth::MacroTruth;
 use super::macro_walk::MacroWalk;
 use crate::is_js_space::is_js_space;
-
-/// JavaScript's `\s`: White_Space without U+0085, plus U+FEFF.
-const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";
 
 /// A decimal or `0x` hex literal with integer suffixes (fork cpp-macro-visibility.ts:311, ASCII `\d`).
 static NUMBER: LazyLock<Option<Regex>> =
@@ -17,7 +15,7 @@ static NUMBER: LazyLock<Option<Regex>> =
 
 /// `defined(X)`, `defined X`, or either negated with `!` (:312, JavaScript's `\s` and ASCII `\w`).
 static DEFINED: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(&format!(r"^(!)?{S}*defined{S}*(?:\({S}*([A-Za-z0-9_]+){S}*\)|([A-Za-z0-9_]+))$")).ok()
+    Regex::new(&format!(r"^(!)?{JS_SPACE_CLASS}*defined{JS_SPACE_CLASS}*(?:\({JS_SPACE_CLASS}*([A-Za-z0-9_]+){JS_SPACE_CLASS}*\)|([A-Za-z0-9_]+))$")).ok()
 });
 
 impl MacroWalk<'_> {
