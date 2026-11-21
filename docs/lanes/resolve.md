@@ -668,7 +668,7 @@ to both products, it brings its guards.
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
   through `cached_regex` (resolve-base's, which `resolve` imports until the trees that call `crate::cached_regex`
   land), a per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
-  name-built pattern is built and compiled only when the text holds the name (`rust_name_captures`). Any site that still compiles per call is
+  Rust name-built pattern is built and compiled only when the text holds the name (`rust_name_captures`). Any site that still compiles per call is
   moved by resolve-regex-once-2 and -3.
 
 ## Dependencies and consumers
