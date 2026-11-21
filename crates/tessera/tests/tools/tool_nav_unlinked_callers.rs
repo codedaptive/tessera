@@ -109,6 +109,42 @@ fn rit_unlinked_callers_note_follows_a_single_definition_without_callers() {
 }
 
 #[test]
+fn rit_unlinked_callers_note_lists_exact_name_references_once() {
+    let expected = "No callers found for \"LiteralStrategy::is_match\"\n\
+         \n\
+         > 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
+         > - src/lib.rs:24\n\
+         > - src/lib.rs:25\n\
+         > - src/lib.rs:26";
+    let cases = [
+        (
+            "exact-name-only",
+            "UPDATE unresolved_refs SET reference_name='is_match', name_tail='' WHERE status='failed' AND line=24",
+        ),
+        (
+            "both-reads",
+            "UPDATE unresolved_refs SET reference_name='is_match' WHERE status='failed' AND line=25",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (label, update) in cases {
+        let repo = repo(label);
+        let conn = rusqlite::Connection::open(database_path(repo.root())).unwrap();
+        assert_eq!(conn.execute(update, []).unwrap(), 1, "{label}");
+        let text = repo.text(
+            "codegraph_callers",
+            json!({"symbol": "LiteralStrategy::is_match"}),
+        );
+        if text == expected {
+            eprintln!("{label}: passed");
+        } else {
+            failures.push(format!("{label}: expected {expected:?}, got {text:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
 fn rit_unlinked_callers_no_note_without_failed_references_of_the_name() {
     let text = repo("unlinked-none").text("codegraph_callers", json!({"symbol": "lonely"}));
     assert_eq!(text, "No callers found for \"lonely\"");
