@@ -80,7 +80,7 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
     assert!(rows[16].answers.is_empty());
     assert_eq!(
         rows[17].normalise,
-        Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:\n> - [^\n]+:[0-9]+){2,5}(?:\n> - … \+[0-9]+ more)?)"#.into(), "".into()))
+        Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#.into(), "".into()))
     );
     assert!(rows[17].answers.is_empty());
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
@@ -129,6 +129,7 @@ fn zit_row_22_unlinked_callers_notes_compare_with_bare_answers() {
         ("extra line", "No callers found for \"parse\"\n\n> 1 reference named \"parse\" was not linked to any definition; it may be a caller:\n> - src/a.rs:12\nsee also\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", false),
         ("singular two sites", "No callers found for \"parse\"\n\n> 1 reference named \"parse\" was not linked to any definition; it may be a caller:\n> - src/a.rs:12\n> - src/b.rs:23\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", false),
         ("plural one site", "No callers found for \"parse\"\n\n> 2 references named \"parse\" were not linked to any definition; callers may be among them:\n> - src/a.rs:12\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", false),
+        ("plural three sites and more", "No callers found for \"parse\"\n\n> 5 references named \"parse\" were not linked to any definition; callers may be among them:\n> - src/a.rs:12\n> - src/b.rs:23\n> - src/c.rs:34\n> - … +2 more\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", false),
     ];
     let tessera_subs = side_substitutions("", "tessera").unwrap();
     let fork_subs = side_substitutions("", "fork").unwrap();

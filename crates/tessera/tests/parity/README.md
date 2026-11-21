@@ -300,10 +300,12 @@ The two fresh runs used for this set had empty diffs against each other and the 
   Rust sample's status edge total (`**Total edges:** 952` to `**Total edges:** 951`, Tessera better under
   docs/RULINGS.md R-5: it resolves `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork
   declines; parity-d3-edge-diff R1), and row 22, the unlinked-callers note Tessera appends after a blank line to a
-  `callers` answer with no callers (a `\R` regex on the note's fixed text, to nothing: a singular head with one site
-  or a plural head with two to five sites and an optional `> - … +N more` line; Tessera better under
-  docs/RULINGS.md R-5, the fork prints the bare answer; any other shape, or text after the note, stays a
-  difference). An answer that differs only there compares equal. Row 1 maps only `tessera`
+  `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
+  tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
+  answers (MCP text, and the CLI `callers` text once server's cli-nav prints it). The shapes are exactly: a singular
+  head with one site; or a plural head with 2 to 5 sites, or with exactly 5 sites and a `> - … +N more` line. The
+  head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
+  difference (Tessera better under docs/RULINGS.md R-5; the fork prints the bare answer). An answer that differs only there compares equal. Row 1 maps only `tessera`
   followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command hint's
   form); other spellings stay differences until Tessera's real output shows what the row must cover.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
