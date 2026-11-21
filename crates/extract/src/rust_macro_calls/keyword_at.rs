@@ -1,4 +1,5 @@
 //! `keyword_at`: whether the token at an index of a token list is the given keyword.
+//! No sibling tests file: a one-line predicate, tested through `pattern_regions`' callers' tests.
 
 use super::{token_in, RustToken, TokenKind};
 

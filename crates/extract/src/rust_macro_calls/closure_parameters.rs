@@ -1,4 +1,6 @@
 //! `closure_parameters`: the closure parameter lists of one token list, where no call is written.
+//! No sibling tests file: it is a part of `pattern_regions`, tested through the calls the reader reads
+//! (`read_macro_calls_tests::pattern_positions_are_not_calls`), as the zone tests through its interface.
 
 use std::ops::Range;
 

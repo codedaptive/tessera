@@ -11,8 +11,8 @@ const TYPE_MARKERS: &[&str] = &["&", "&&", "*", "const", "mut", "dyn", "impl"];
 /// `::`), the markers in `TYPE_MARKERS` and lifetimes, the first other token is `as`, `:` or `->` (a cast, a
 /// closure parameter's annotation, a return type: `x as &'a Vec<u8>`, `|a: HashMap<K, V>|`, `-> Box<u8>`), or a
 /// `<` this rule opened, or a `,` inside one (`x as HashMap<K, Vec<u8>>`). There are no `+` bound links: at the
-/// top level of an expression a `+` is addition (a cast type takes no `+` bound, and a bound list after `:` or `->`
-/// there needs parentheses, a group), so `x as usize + n < len` and `impl A + B<u8>` compare. Anywhere else the
+/// top level of an expression a `+` is almost always addition (a cast type takes no `+` bound; a `+` bound list
+/// after `:` or `->` is not followed, an accepted limit), so `x as usize + n < len` and `impl A + B<u8>` compare. Anywhere else the
 /// `<` compares or shifts: `a < b`, `&a < &b`, `Self::MAX < x`, `dyn Tr < u8`, `a << g()`. Iterative, so a long
 /// run of `<` costs no stack.
 pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> bool {
