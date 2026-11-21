@@ -73,7 +73,7 @@ mod integration {
     }
 
     #[test]
-    fn insert_nodes_with_pending_flag_does_not_write_counts() {
+    fn zit_insert_nodes_with_pending_flag_does_not_write_counts() {
         let (_dir, store) = writer("insert-nodes-cold");
         store.set_metadata("search_counts_pending", "1", 0).unwrap();
         let rows = store.rows();
@@ -88,7 +88,7 @@ mod integration {
     }
 
     #[test]
-    fn insert_nodes_ready_replaces_previous_terms() {
+    fn zit_insert_nodes_ready_replaces_previous_terms() {
         let (_dir, store) = writer("insert-nodes-ready");
         let db = rusqlite::Connection::open(store.path()).unwrap();
         db.execute("DELETE FROM project_metadata WHERE key = 'search_counts_pending'", []).unwrap();

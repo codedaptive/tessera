@@ -2,7 +2,7 @@
 //! `Sequence` the data comes from, node ids and file paths drawn from it, and `Spent`, the wall time, CPU time and
 //! instructions retired of one phase.
 //!
-//! Uses `unsafe` twice, for the process's CPU time (`getrusage`) and instructions retired (`proc_pid_rusage`):
+//! Uses `unsafe` in four blocks, for the process's CPU time (`getrusage`) and instructions retired (`proc_pid_rusage`):
 //! std reads neither, and wall time alone cannot judge a change on a shared machine.
 
 use std::time::{Duration, Instant};

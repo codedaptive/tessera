@@ -17,7 +17,7 @@ use crate::Store;
 
 pub(super) const MIB: u64 = 1024 * 1024;
 
-const GROW_CHILD: &str = "database::wal::test_wal::grow_wal_child";
+const GROW_CHILD: &str = "database::wal::test_wal::integration::zit_grow_wal_child";
 
 /// Set in a lifecycle child, so its test body runs only there.
 const HEAL_CHILD: &str = "TESSERA_WAL_HEAL_CHILD";
@@ -138,21 +138,6 @@ pub(super) fn grow_wal_then_kill(path: &Path, target_bytes: u64) {
     assert!(wal_len(path) >= target_bytes, "the child left {} bytes", wal_len(path));
 }
 
-#[test]
-fn grow_wal_child() {
-    let (Some(path), Ok(target)) = (
-        std::env::var_os("TESSERA_WAL_GROW_PATH"),
-        std::env::var("TESSERA_WAL_GROW_TARGET"),
-    ) else {
-        return;
-    };
-    let path = PathBuf::from(path);
-    let connection = Connection::open(&path).unwrap();
-    grow_wal(&connection, &path, target.parse().unwrap());
-    std::mem::forget(connection);
-    std::process::exit(0);
-}
-
 /// Whether this process is a child `run_heal_child` started.
 pub(super) fn is_heal_child() -> bool {
     std::env::var_os(HEAL_CHILD).is_some()
@@ -214,4 +199,27 @@ pub(super) fn assert_store_end_waits_for_heal(label: &str, end: impl FnOnce(Stor
     ender.join().unwrap();
     assert_eq!(flight_waiters(&path), None);
     assert!(wal_len(&path) <= MIB, "the heal left {} bytes", wal_len(&path));
+}
+
+mod integration {
+    use std::path::PathBuf;
+
+    use rusqlite::Connection;
+
+    use super::grow_wal;
+
+    #[test]
+    fn zit_grow_wal_child() {
+        let (Some(path), Ok(target)) = (
+            std::env::var_os("TESSERA_WAL_GROW_PATH"),
+            std::env::var("TESSERA_WAL_GROW_TARGET"),
+        ) else {
+            return;
+        };
+        let path = PathBuf::from(path);
+        let connection = Connection::open(&path).unwrap();
+        grow_wal(&connection, &path, target.parse().unwrap());
+        std::mem::forget(connection);
+        std::process::exit(0);
+    }
 }
