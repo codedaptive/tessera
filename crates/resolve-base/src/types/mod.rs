@@ -16,6 +16,7 @@ mod resolved_by;
 mod resolved_ref;
 mod resolved_ref_new;
 pub mod same_language_family;
+mod same_ranking_language;
 mod unresolved_ref;
 pub use also_target::AlsoTarget;
 pub use crosses_code_boundary::crosses_code_boundary;
@@ -29,6 +30,7 @@ pub use resolution_stats::ResolutionStats;
 pub use resolved_by::ResolvedBy;
 pub use resolved_ref::ResolvedRef;
 pub use same_language_family::same_language_family;
+pub use same_ranking_language::same_ranking_language;
 pub use unresolved_ref::UnresolvedRef;
 #[cfg(test)]
 mod crosses_code_boundary_tests;
@@ -46,3 +48,5 @@ mod resolved_by_tests;
 mod resolved_ref_new_tests;
 #[cfg(test)]
 mod same_language_family_tests;
+#[cfg(test)]
+mod same_ranking_language_tests;

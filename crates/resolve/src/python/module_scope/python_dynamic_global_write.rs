@@ -4,11 +4,12 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
-
-use super::{
-    blank_python_strings, python_assignment, python_main_block_lines, python_member_lines,
-    python_own_lines, python_statement_starts, python_statement_text,
+use ::resolve_base::python::module_scope::{
+    python_assignment, python_main_block_lines, python_member_lines, python_own_lines,
+    python_statement_starts,
 };
+
+use super::{blank_python_strings, python_statement_text};
 
 /// Fork `\bglobals\(\s*\)|\bvars\(\s*\)|\bsys\.modules\s*\[\s*__name__\s*\]` (name-matcher.ts:1361), `\b` ASCII.
 static MODULE_NAMESPACE: LazyLock<Option<Regex>> = LazyLock::new(|| {

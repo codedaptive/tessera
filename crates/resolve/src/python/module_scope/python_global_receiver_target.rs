@@ -1,12 +1,13 @@
 //! What `receiver.member` reaches through a Python module-level instance.
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::module_scope::python_binds_locally;
 use ::resolve_base::types::{same_language_family, UnresolvedRef};
 use ::shared::{Node, NodeKind};
 
 use super::{
-    is_python_module_global, python_binds_locally, python_external_writes, python_global_classes,
-    python_global_members, python_own_global_writes, GlobalTarget,
+    is_python_module_global, python_external_writes, python_global_classes, python_global_members,
+    python_own_global_writes, GlobalTarget,
 };
 use crate::python::class_members::{is_python_property, python_members};
 

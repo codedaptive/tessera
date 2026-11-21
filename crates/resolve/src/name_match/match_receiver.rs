@@ -25,8 +25,8 @@ use ::shared::ReferenceKind;
 /// object the file neither binds nor imports takes no receiver match (:24479); a dotted receiver typed by its
 /// declaration decides when it can (`typed_receiver_call`), a no-target included; otherwise `match_class_method`,
 /// then the receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
-/// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend`;
-/// index.ts:3780-3818, the project-module keep not ported) takes none of its steps and goes on to
+/// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend` and no imported
+/// project module `backend`; index.ts:3780-3818) takes none of its steps and goes on to
 /// `match_class_method`, the fork's way back for it (name-matcher.ts:28892) not being ported; else a local type read
 /// decides as the typed-receiver step does; else a pytest fixture's class (:24639), a receiver naming an outside
 /// module (no edge, :24648) and a module-level instance of the file (:24653-24656, an edge only when it reaches one

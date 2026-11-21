@@ -5,7 +5,7 @@ use super::test_fixture::python_index as index;
 
 #[test]
 fn zut_specifier_shape_and_stdlib_heads() {
-    // import-resolver.ts:877,1321-1326
+    // import-resolver.ts:877,1322-1327
     let i = index(&["pkg/main.py", "pkg/os.py", "os/path.py", "sys.py", "json.py", "re.py", "math.py", "datetime.py", "collections.py", "typing.py", "pathlib.py", "logging.py"], &[]);
     for bad in ["", "a/b", "a-b", "a b"] { assert_eq!(resolve_python_module(bad, "pkg/main.py", &i), None, "{bad}"); }
     // A slash path naming an indexed module (`pkg/main.py`) is still not a dotted module name.

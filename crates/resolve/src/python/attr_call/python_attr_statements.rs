@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use ::regex::Regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::text::{python_indent, python_line_at};
 use ::shared::{Node, NodeKind};
 
-use super::text::{python_indent, python_line_at};
 use super::{
     python_attr_assignment, python_attr_statement_evidence, python_lines, python_scope_line, PythonEvidence,
     PythonMethodScope,

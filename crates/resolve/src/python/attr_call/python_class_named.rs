@@ -1,6 +1,7 @@
 //! The project class (or function) a Python type name means in a file.
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::python_module_path;
 use ::shared::Node;
 
 use super::{python_def_node, python_module_class, python_unique, PythonDefKind};
@@ -9,7 +10,7 @@ use crate::python::module_scope::python_import_keys;
 /// The project class `type_name` means in `from_file`, or with `PythonDefKind::Function` the module-level function
 /// (fork `pythonClassNamed`, name-matcher.ts:28383-28423). When the file imports the name's first segment, each
 /// import gives one candidate through `python_module_class`, and all must agree on one node: `from m import X [as
-/// N]` gives `X` in `m` for a bare name and the module `m.X` (`m` + `X` when `m` ends in `.`) plus the middle
+/// N]` gives `X` in `m` for a bare name and the module `m.X` (`m` + `X` when `m` is only dots) plus the middle
 /// segments for a dotted one (`models.User`); a namespace import (`import m`, `import a.b as m`) gives nothing for a
 /// bare name and the module `m` plus the middle segments for a dotted one (`m.User`, `pkg.models.User`). An import
 /// of a module outside the project is `None`, never a same-named project class. With no import, a dotted name is
@@ -45,7 +46,7 @@ pub(crate) fn python_class_named(
 
 /// The node one import key gives the name `segs` (fork name-matcher.ts:28394-28408): a bare name is `exported` in
 /// the from-import's module (nothing for a namespace import); a dotted one is its last segment in the module the
-/// import names (`m`, or `m.X` / `m` + `X` for a from-import) followed by the middle segments.
+/// import names (`python_module_path`: `m`, or `m.X` / `m` + `X` for a from-import) followed by the middle segments.
 fn import_candidate(
     key: &str,
     segs: &[&str],
@@ -58,11 +59,7 @@ fn import_candidate(
     if segs.len() == 1 {
         return (!namespace).then(|| python_module_class(source, exported, from_file, ctx, kind)).flatten();
     }
-    let base = match (namespace, source.ends_with('.')) {
-        (true, _) => source.to_string(),
-        (false, true) => format!("{source}{exported}"),
-        (false, false) => format!("{source}.{exported}"),
-    };
+    let base = python_module_path(source, exported, namespace);
     let module = [&[base.as_str()], &segs[1..segs.len() - 1]].concat().join(".");
     python_module_class(&module, segs[segs.len() - 1], from_file, ctx, kind)
 }
