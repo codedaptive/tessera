@@ -1,6 +1,6 @@
 //! `directive_lines`: a C or C++ file's lines with comments removed as far as the preprocessor needs.
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 /// The fork's `directiveLines` (cpp-macro-visibility.ts:168-215): a line inside a block comment is blank, a directive
 /// line loses its trailing `//` and its `/* … */` comments, and every other line is kept verbatim (only whether a block

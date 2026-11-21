@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::macro_truth::MacroTruth;
 use super::macro_walk::MacroWalk;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 /// JavaScript's `\s`: White_Space without U+0085, plus U+FEFF.
 const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";

@@ -2,7 +2,7 @@
 
 use super::is_word_char::is_word_char;
 use super::lexer::Lexer;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 impl Lexer<'_> {
     /// One step in code at `i`; the offset to read next (`:583-627`).

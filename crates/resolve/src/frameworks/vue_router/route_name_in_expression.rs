@@ -1,7 +1,7 @@
 //! `route_name_in_expression`: the route a `{ name: 'login' }` destination names (fork
 //! frameworks/vue-router.ts:312-319).
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 use crate::frameworks::read_string_at;
 use regex::Regex;
 use std::sync::LazyLock;
