@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_and_21_normalis
         ids,
         [
             "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21"
+            "20", "21", "23"
         ]
     );
     assert_eq!(
@@ -78,6 +78,17 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_and_21_normalis
         Some(("**Total edges:** 1059".into(), "**Total edges:** 951".into()))
     );
     assert!(rows[16].answers.is_empty());
+    assert_eq!(rows[17].normalise, None);
+    assert_eq!(
+        rows[17].answers,
+        [
+            "grep/type@rust",
+            "grep/type-strict@rust",
+            "impact/type-depth1@rust",
+            "suspects/top10@rust",
+            "suspects/top5-json@rust",
+        ]
+    );
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()

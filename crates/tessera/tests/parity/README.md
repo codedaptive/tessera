@@ -311,7 +311,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
   enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body
   or one whose type name an earlier function declares, kernel-only, R-1, fork kernel f4366f6d and 705b5307); an
   `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. S-188 accepts this one
-  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Rows 2, 4, 6, 15, 16, 19
+  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Row 23 excuses
+  `grep/type@rust`, `grep/type-strict@rust`, `impact/type-depth1@rust`, `suspects/top10@rust` and
+  `suspects/top5-json@rust` (the answers the macro-body edges of row 21 change, R-5, Orc #15601), whole answers as
+  with row 11. Rows 2, 4, 6, 15, 16, 19
   and 20 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns
   when Tessera's answers show where they land.
 
