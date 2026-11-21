@@ -58,7 +58,7 @@ impl ParallelRun<'_, '_> {
         // prerequisites batch, a dependents batch whose next one was not begun (too small, not delivered, the phase's
         // end, or held back because this batch is the one in every `IDLE_EVERY_BATCHES` that ends with the pool
         // idle) and one whose ahead run was discarded (finished in `persist_pooled`, begun again by the next
-        // `run_batch`). The counter above makes that cadence (the fork's index.ts:2982, 3040), so even a run of
+        // `run_batch`). The counter above makes that cadence (the fork's index.ts:2982, 3037), so even a run of
         // kept ahead starts reaches the boundary at least every `IDLE_EVERY_BATCHES` batches. The fork runs its WAL
         // backstop at this boundary (index.ts:3014-3025); this driver calls no WAL fold. A WAL fold on the writer is
         // not yet ruled on (store's note #13016: readers never pin the WAL, a fold later; tracked as
