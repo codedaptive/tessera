@@ -29,9 +29,10 @@ declaration above, C's only visible type of that name (0.7), and template parame
 a C-labelled header's C++ template head counts). A declared-type name is looked up first under the one name an
 object-like `#define` renames it to, where that macro is certainly defined at the reference's line in its translation
 unit (fork `cMacroRename`, c-macro-renames.ts:76-105; `isCppMacroDefinedAt`, cpp-macro-visibility.ts:106-120), then as
-written. When nothing is found, the one type that a source file including the holder's file defines is linked at 0.7
-(`definedByIncluder`, cpp-supertypes.ts:194-205). Only an alias in the middle of a qualified name and the namespace a
-macro opens give no edge; whatever the route cannot decide gives no edge, never ordinary routing.
+written. When nothing is found, the one type that a file including the holder's file, directly or through others,
+defines is linked at 0.7 (`definedByIncluder`, cpp-supertypes.ts:194-205). Only an alias in the middle of a qualified
+name and the namespace a macro opens give no edge; whatever the route cannot decide gives no edge, never ordinary
+routing.
 
 An Objective-C member's or alias's declared type (`is_objc_declared_type_ref`: a `references` edge from a struct, union
 or type_alias node) is answered next in `resolve_one_inner`, by `match_by_exact_name` alone (fork index.ts:1697-1698):
@@ -603,10 +604,11 @@ to both products, it brings its guards.
   six memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
   project's namespace aliases), `CppBaseMemo` (class bases by class), `CMacroRenameMemo` (macro renames by file),
   `CppIncluderMemo` (who includes a file) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
-  Among several declarations, the one in a header the file includes; an alias is the definition in a file that
-  includes it (`declaration_node`, fork `declarationNode` cpp-supertypes.ts:398-415). Not ported (B8), each giving no
-  edge where the fork may link: an alias in the middle of a qualified name (`Alias::Inner`, `classFound`) and the
-  namespace a macro opens (`macroQualifiedName`). Only plain, possibly qualified, type names (`::`-separated
+  Among several declarations, the nearest one above the reference in its own file, else any in its own file, else one in
+  a header the file includes; an alias is the definition in a file that includes the alias's own file
+  (`declaration_node`, fork `declarationNode` cpp-supertypes.ts:398-415). Not ported (B8), each giving no edge where the
+  fork may link: an alias in the middle of a qualified name (`Alias::Inner`, `classFound`) and the namespace a macro
+  opens (`macroQualifiedName`). Only plain, possibly qualified, type names (`::`-separated
   `[A-Za-z_]\w*` segments, a leading `::` for the global scope) are looked up: through the holder's scopes with class
   bases (depth 4), a qualified name by its longest spelled prefix then a segment at a time, then the `using`s and
   namespace aliases written before the reference, then the global scope, then (C only) the sole type by qualified
