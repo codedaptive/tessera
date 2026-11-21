@@ -5,6 +5,7 @@ pub(crate) mod cpp;
 pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;
+mod is_js_space;
 mod is_plain_identifier;
 pub(crate) mod js;
 pub mod name_match;
@@ -21,6 +22,8 @@ use ::resolve_base::cached_regex;
 
 #[cfg(test)]
 mod cached_bytes_regex_tests;
+#[cfg(test)]
+mod is_js_space_tests;
 #[cfg(test)]
 mod is_plain_identifier_tests;
 #[cfg(test)]

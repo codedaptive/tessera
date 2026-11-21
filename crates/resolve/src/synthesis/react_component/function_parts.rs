@@ -11,7 +11,7 @@ use super::js_regex::js_regex;
 use super::js_trim::js_trim;
 use crate::frameworks::object_literal::match_bracket;
 use crate::frameworks::object_literal::skip_string;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 static ASYNC: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| js_regex(r"^async\b\s*"));
 static FUNCTION: LazyLock<Result<Regex, regex::Error>> =

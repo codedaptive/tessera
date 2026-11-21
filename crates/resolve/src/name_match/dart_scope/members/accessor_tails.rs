@@ -1,6 +1,6 @@
 //! `accessor_tails`: where a Dart accessor declaration's name ends.
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 /// The text after each `<keyword> <name>` in `head` that the fork's `^[^={;]*?\b<keyword>\s+<name>` matches (its
 /// getter and setter tests, `name-matcher.ts:6272` and `:6287`): the keyword starts a word, whitespace follows it,
