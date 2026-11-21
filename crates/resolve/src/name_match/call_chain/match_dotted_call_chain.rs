@@ -29,8 +29,7 @@ const OBJC_FACTORY_RECEIVER_CONFIDENCE: f64 = 0.8;
 /// method must exist there, but it can bind where the factory really returns another type (`+ (id<Foo>)makeFoo`).
 ///
 /// The fork's Go (bare package factory), Dart (generic factory) and Pascal (constructor without a return type)
-/// branches come with those languages. The caller (`match_chain`) asks this for Swift only until the Objective-C
-/// route is wired.
+/// branches come with those languages. The caller (`match_chain`) asks this for Swift and Objective-C.
 pub(crate) fn match_dotted_call_chain(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
