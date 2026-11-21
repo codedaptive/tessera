@@ -14,6 +14,8 @@ impl ReferenceResolver<'_> {
         self.cpp_usings.clear();
         self.cpp_bases.clear();
         self.c_macro_renames.clear();
+        self.cpp_includers.clear();
+        self.cpp_macros.clear();
         self.swift.clear();
         self.rust.clear();
         self.exact.clear();

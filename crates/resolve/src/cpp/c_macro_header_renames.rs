@@ -1,6 +1,6 @@
-//! `c_macro_header_renames`: the names the project's headers rename by macro, read in one pass.
+//! `c_macro_header_renames`: the headers that rename each name by macro, read in one pass.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use super::index_c_macro_renames::index_c_macro_renames;
 use super::is_c_header_file::is_c_header_file;
@@ -11,20 +11,26 @@ use ::resolve_base::context::ResolutionContext;
 /// counts UTF-16 units; the two agree on ASCII source.
 const HEADER_SCAN_BUDGET: usize = 16_000_000;
 
-/// The macro names the indexed headers rename, read in the context's file order until the budget is spent (the fork's
-/// header pass in `memoFor`, c-macro-renames.ts:58-73). A header that cannot be read costs nothing.
-pub(super) fn c_macro_header_renames(ctx: &dyn ResolutionContext) -> HashSet<String> {
-    let mut names = HashSet::new();
+/// Each macro name the indexed headers rename, with the headers that rename it, each once, read in the context's file
+/// order until the budget is spent (the fork's `byName` from the header pass in `memoFor`, c-macro-renames.ts:58-73).
+/// A header that cannot be read costs nothing.
+pub(super) fn c_macro_header_renames(ctx: &dyn ResolutionContext) -> HashMap<String, Vec<String>> {
+    let mut by_name: HashMap<String, Vec<String>> = HashMap::new();
     let mut budget = HEADER_SCAN_BUDGET;
-    for file in ctx.get_all_files().iter().filter(|f| is_c_header_file(f)) {
+    for file in ctx.get_all_files().into_iter().filter(|f| is_c_header_file(f)) {
         if budget == 0 {
             break;
         }
-        let Some(source) = ctx.read_file(file) else {
+        let Some(source) = ctx.read_file(&file) else {
             continue;
         };
-        index_c_macro_renames(&source, &mut names);
+        for (name, _) in index_c_macro_renames(&source) {
+            let files = by_name.entry(name).or_default();
+            if files.last() != Some(&file) {
+                files.push(file.clone());
+            }
+        }
         budget = budget.saturating_sub(source.len());
     }
-    names
+    by_name
 }
