@@ -4,8 +4,9 @@ use super::status_facts::StatusFacts;
 use ::store::{CountReads, IndexLayer, StoreError};
 
 /// Returns `facts` with the graph statistics read from `reader`: the file, node, edge and pending-reference counts,
-/// the last index time, and the node counts by kind and file counts by language (`as_str()` names, in name order).
-/// Every other field passes through unchanged. A reader error is returned as is.
+/// the last index time, the node counts by kind and file counts by language (`as_str()` names, in name order), and
+/// the parsed-file counts of the languages expected to yield symbols (`extract_base::yields_symbols`), in the
+/// reader's order. Every other field passes through unchanged. A reader error is returned as is.
 pub(crate) fn read_status_facts<R: CountReads + IndexLayer + ?Sized>(
     reader: &R,
     facts: StatusFacts,
@@ -23,6 +24,12 @@ pub(crate) fn read_status_facts<R: CountReads + IndexLayer + ?Sized>(
         .map(|(language, n)| (language.as_str().to_string(), n))
         .collect();
     files_by_language.sort();
+    let parsed_by_language = reader
+        .parsed_file_counts()?
+        .into_iter()
+        .filter(|(language, _, _)| ::extract_base::yields_symbols(*language))
+        .map(|(language, _, parsed)| (language.as_str().to_string(), parsed))
+        .collect();
     Ok(StatusFacts {
         files: counts.files,
         nodes: counts.nodes,
@@ -31,6 +38,7 @@ pub(crate) fn read_status_facts<R: CountReads + IndexLayer + ?Sized>(
         last_indexed_ms: reader.last_indexed_at()?,
         nodes_by_kind,
         files_by_language,
+        parsed_by_language,
         ..facts
     })
 }
