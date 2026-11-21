@@ -1,4 +1,8 @@
 //! Every git that `git()` runs has automatic maintenance and garbage collection off.
+//!
+//! The cases read the settings back, not a trace of a commit: trace2 ignores `-c` settings, and `git()` passes the
+//! test process's environment on, so tracing a commit through it would need `GIT_TRACE2_EVENT` set for the whole
+//! test binary while other tests run in parallel.
 use crate::test_dir::TestDir;
 
 use super::git::git;

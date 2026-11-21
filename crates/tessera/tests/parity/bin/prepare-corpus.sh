@@ -2,7 +2,8 @@
 # Makes PARITY_WORK/corpus, the local cache every run clones its throwaway corpus from: a clone of CORPUS_SOURCE
 # (or, when that path is missing or lacks the commit, CORPUS_URL) that holds CORPUS_COMMIT. Does nothing when the
 # cache already holds the commit.
-# The fetch runs with auto maintenance off: no background run holds objects/maintenance.lock while a run clones it.
+# The fetch runs with auto maintenance off, so this script starts no background run that could hold
+# objects/maintenance.lock while a run clones the cache.
 set -eu
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$PARITY_DIR/harness.conf"
