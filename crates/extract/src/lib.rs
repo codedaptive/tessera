@@ -9,6 +9,7 @@ mod extract_markup_file_with;
 mod kernel_message_error;
 mod liquid;
 mod mybatis;
+mod rust_macro_calls;
 mod sfc;
 mod vbnet;
 mod walker_fallback;

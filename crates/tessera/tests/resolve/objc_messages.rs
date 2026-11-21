@@ -7,6 +7,7 @@
 //! `Class::selector` per declaration and definition, and a `calls` reference named by the selector at the send.
 //!
 //! Typed receivers (objc-typed-receivers, and `[rs next]` in objc-message-scope) are in `objc_typed_receivers`.
+//! Chained class-message sends `[[X alloc] init]`: fork :21029-21042, routed at :32891-32906.
 //!
 //! Not ported: every extraction half (objc-implementation-docs, objc-lone-macro-lines' blanking, the declaration-type
 //! and file-scope-variable extraction cases): the extract lane's. objc-same-name-protocol (a class implementing its
@@ -100,6 +101,56 @@ fn target_id(
 
 fn call(ctx: &MemoryContext, from: &Node, name: &str, line: u32) -> Option<String> {
     target(ctx, from, name, EdgeKind::Calls, line)
+}
+
+macro_rules! objc_alloc_init_chain_cases {
+    ($( $case:ident: ($name:literal, $line:literal, $binds:literal) ),+ $(,)?) => {
+        $(
+            #[test]
+            fn $case() {
+                let caller = objc(NodeKind::Method, "Caller::make", "Caller.m", 2, 5);
+                let ctx = project(
+                    &[
+                        ("Widget.h", "@interface Widget : NSObject\n- (instancetype)init;\n@end\n"),
+                        ("Gadget.h", "@interface Gadget : NSObject\n@end\n"),
+                        ("Caller.m", "@implementation Caller\n- (void)make {\n  [[Widget alloc] init];\n  [[Gadget alloc] init];\n}\n@end\n"),
+                    ],
+                    vec![
+                        objc(NodeKind::Class, "Widget", "Widget.h", 1, 3),
+                        objc(NodeKind::Method, "Widget::init", "Widget.h", 2, 2),
+                        objc(NodeKind::Class, "Gadget", "Gadget.h", 1, 2),
+                        objc(NodeKind::Class, "Caller", "Caller.m", 1, 6),
+                        caller.clone(),
+                    ],
+                );
+                let r = UnresolvedRef {
+                    from_node_id: caller.id.clone(),
+                    reference_name: $name.into(),
+                    reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+                    line: $line,
+                    column: 2,
+                    file_path: caller.file_path.clone(),
+                    language: Language::Objc,
+                    candidates: None,
+                    row_id: None,
+                    name_tail: None,
+                };
+                let found = ReferenceResolver::new(&ctx).resolve_one(&r);
+                let target = found.as_ref().and_then(|f| ctx.get_node_by_id(&f.target_node_id));
+                if $binds {
+                    assert_eq!(target.as_ref().map(|n| n.qualified_name.as_str()), Some("Widget::init"));
+                    assert_eq!(found.map(|f| f.confidence), Some(0.8));
+                } else {
+                    assert_ne!(target.as_ref().map(|n| n.qualified_name.as_str()), Some("Widget::init"));
+                }
+            }
+        )+
+    };
+}
+
+objc_alloc_init_chain_cases! {
+    objc_alloc_init_chain_binds: ("Widget.alloc().init", 3, true),
+    objc_alloc_init_chain_decoy: ("Gadget.alloc().init", 4, false),
 }
 
 const BASE_H: &str =

@@ -232,20 +232,16 @@ fn zut_untyped_swift_non_std_lone_guess_is_unaffected() {
     assert_eq!(untyped_guess(&ctx, "Use.swift", Language::Swift, "widget", "reload"), Some(("target".into(), ResolvedBy::InstanceMethod, true, 0.7)));
 }
 
-mod integration {
-    use super::*;
-
-    #[test]
-    fn zit_a_js_file_assigning_the_member_itself_takes_no_lone_guess_from_elsewhere() {
-        // name-matcher.ts:25416: the bundle's own `Sha256.prototype.update` beats the one `update` in another file.
-        let mut ctx = MemoryContext::default();
-        ctx.add_file("bundle.js", "Sha256.prototype.update = function (d) {};\nbuffer.update(d);\n");
-        ctx.add_node(owned("h", "History::update", "history.js", Language::Javascript));
-        assert_eq!(guess_in(&ctx, "bundle.js", Language::Javascript, "buffer", "update"), None);
-        ctx.add_file("plain.js", "buffer.update(d);\n");
-        assert_eq!(
-            guess_in(&ctx, "plain.js", Language::Javascript, "buffer", "update"),
-            Some(("History::update".into(), 0.7))
-        );
-    }
+#[test]
+fn zut_a_js_file_assigning_the_member_itself_takes_no_lone_guess_from_elsewhere() {
+    // name-matcher.ts:25416: the bundle's own `Sha256.prototype.update` beats the one `update` in another file.
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("bundle.js", "Sha256.prototype.update = function (d) {};\nbuffer.update(d);\n");
+    ctx.add_node(owned("h", "History::update", "history.js", Language::Javascript));
+    assert_eq!(guess_in(&ctx, "bundle.js", Language::Javascript, "buffer", "update"), None);
+    ctx.add_file("plain.js", "buffer.update(d);\n");
+    assert_eq!(
+        guess_in(&ctx, "plain.js", Language::Javascript, "buffer", "update"),
+        Some(("History::update".into(), 0.7))
+    );
 }
