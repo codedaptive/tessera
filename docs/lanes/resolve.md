@@ -115,7 +115,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (14 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
+| `context` | `trait ResolutionContext` (15 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift or Python; every other language answers false; public so tool-suspects can call it, #8528) |
@@ -132,7 +132,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `type_parameters` | `gate_type_parameter`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
-| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (512 per thread); `resolve` imports it for now |
+| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (an LRU of 1024 per thread; least recently used evicted); `resolve` imports it for now |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -615,6 +615,10 @@ to both products, it brings its guards.
   Both run their phases through `drive_phases`. `resolve_store_references_parallel` reports the same way; inside a
   batch the pool resolves, it reports the run's count plus the batch's references the workers have resolved so far,
   which each worker reports after every slice of at most 64 (`resolver_pool/resolve_chunk.rs`).
+  The resolver pool holds up to two batches in flight. In the dependents phase the next batch is begun before the
+  current one finishes (fork index.ts:2960-2990), and is discarded and redone if the current one writes an extends or
+  implements edge; the pool is left idle at least every 8th batch (`IDLE_EVERY_BATCHES`), which is the boundary for
+  resolve-parallel-fold-wal.
   `store_driver/parallel_chunks` holds the pure halves of resolving a batch on several workers. `plan_chunks` cuts a
   batch into contiguous chunks of at most `max` references that never split a run of references from one file (a
   longer run is a chunk of its own). `merge_chunks` joins the chunk results in chunk order, keeping every resolved
@@ -663,7 +667,8 @@ to both products, it brings its guards.
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
   through `cached_regex` (resolve-base's, which `resolve` imports until the trees that call `crate::cached_regex`
-  land), a per-thread cache of the escaped per-name patterns (at most 512). Any site that still compiles per call is
+  land), a per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
+  name-built pattern is built and compiled only when the text holds the name (`rust_name_captures`). Any site that still compiles per call is
   moved by resolve-regex-once-2 and -3.
 
 ## Dependencies and consumers
@@ -805,4 +810,4 @@ paths, receiver inference and call-scope filtering are not ported: resolve-cfml-
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (14 methods, project-relative paths except `project_root`).
+document must follow the trait above (15 methods, project-relative paths except `project_root`).
