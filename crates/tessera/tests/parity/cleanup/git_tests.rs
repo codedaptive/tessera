@@ -1,4 +1,4 @@
-//! Every git invocation disables automatic maintenance and garbage collection.
+//! Every git that `git()` runs has automatic maintenance and garbage collection off.
 use crate::test_dir::TestDir;
 
 use super::git::git;
