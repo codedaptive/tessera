@@ -116,7 +116,7 @@ fn uncommitted_paths_come_back_in_the_fork_order() {
 
 #[cfg(unix)]
 #[test]
-fn uncommitted_paths_preserve_quoted_names_and_ids() {
+fn zit_uncommitted_paths_preserve_quoted_names_and_ids() {
     use std::ffi::OsStr;
     let tmp = TempDir::new("vcs-uncommitted-quoted");
     let repo = init_repo(&tmp.join("repo"));
@@ -138,7 +138,7 @@ fn uncommitted_paths_preserve_quoted_names_and_ids() {
 
 #[cfg(unix)]
 #[test]
-fn uncommitted_paths_preserve_unreadable_file_failure() {
+fn zit_uncommitted_paths_preserve_unreadable_file_failure() {
     use std::os::unix::fs::PermissionsExt;
     let tmp = TempDir::new("vcs-uncommitted-unreadable");
     let repo = init_repo(&tmp.join("repo"));
@@ -156,7 +156,7 @@ fn uncommitted_paths_preserve_unreadable_file_failure() {
 }
 
 #[test]
-fn uncommitted_paths_preserve_not_a_working_copy_error() {
+fn zit_uncommitted_paths_preserve_not_a_working_copy_error() {
     let tmp = TempDir::new("vcs-uncommitted-outside");
     let outside = tmp.join("plain");
     fs::create_dir(&outside).unwrap();
