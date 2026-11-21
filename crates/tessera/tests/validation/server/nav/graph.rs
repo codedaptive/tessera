@@ -584,30 +584,40 @@ fn validation_definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_n
 fn validation_callers_text_reports_unlinked_references() {
     let _slot = process_slot(false);
     let p = unlinked_callers();
+    let qualified_expected = "\nCallers of \"LiteralStrategy::is_match\" (0):\n\n\
+         method LiteralStrategy::is_match (rust) — src/lib.rs:11\nℹ No callers found for \"LiteralStrategy::is_match\"\n\
+         \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
+         > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n";
     let cases = [
-        ("callers", "is_match", "\nCallers of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
+        (None, "callers", "is_match", "\nCallers of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
          \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callers)\n\
          \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callers)\n\
          \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callers)\n\
          \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
          > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n"),
-        ("callers", "LiteralStrategy::is_match", "\nCallers of \"LiteralStrategy::is_match\" (0):\n\n\
-         method LiteralStrategy::is_match (rust) — src/lib.rs:11\nℹ No callers found for \"LiteralStrategy::is_match\"\n\
-         \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
-         > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n"),
-        ("callers", "lonely", "\nCallers of \"lonely\" (0):\n\nfunction lonely (rust) — src/lib.rs:30\nℹ No callers found for \"lonely\"\n"),
-        ("callees", "is_match", "\nCallees of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
+        (None, "callers", "LiteralStrategy::is_match", qualified_expected),
+        (Some("UPDATE unresolved_refs SET reference_name='is_match', name_tail='' WHERE status='failed' AND line=24"), "callers", "LiteralStrategy::is_match", qualified_expected),
+        (None, "callers", "lonely", "\nCallers of \"lonely\" (0):\n\nfunction lonely (rust) — src/lib.rs:30\nℹ No callers found for \"lonely\"\n"),
+        (None, "callees", "is_match", "\nCallees of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
          \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callees)\n\
          \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callees)\n\
          \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callees)\n"),
     ];
     let mut failures = Vec::new();
-    for (command, symbol, expected) in cases {
-        let got = run(p, command, symbol, &[]);
+    for (update, command, symbol, expected) in cases {
+        let isolated = update.map(|sql| {
+            let source = std::fs::read_to_string(p.repo().join("src/lib.rs")).unwrap();
+            let project = Project::indexed_once("cli-nav-unlinked-callers-exact-name-only", &[("src/lib.rs", &source)]);
+            let conn = rusqlite::Connection::open(database_path(&project.repo())).unwrap();
+            assert_eq!(conn.execute(sql, []).unwrap(), 1, "exact-name-only");
+            project
+        });
+        let label = if update.is_some() { "exact-name-only" } else { "shared" };
+        let got = run(isolated.as_ref().unwrap_or(p), command, symbol, &[]);
         if got.code == 0 && got.err.is_empty() && got.out == expected {
-            eprintln!("PASS {command} {symbol}");
+            eprintln!("PASS {label} {command} {symbol}");
         } else {
-            failures.push(format!("FAIL {command} {symbol}: expected stdout {expected:?}; got {got:?}"));
+            failures.push(format!("FAIL {label} {command} {symbol}: expected stdout {expected:?}; got {got:?}"));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
