@@ -91,11 +91,10 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   The name is the definition's own (`Foo::is_match` asks for `is_match`); the sites are
   `unlinked_reference_sites(project, names)`: the failed references whose name tail (`failed_references_named`) or
   full name (`Store::failed_references_with_full_name`) is one of the names, each row once, sorted by path then line.
-  The MCP answer builds the note with `::tool_support::handlers::symbols::unlinked_names_note(project, nodes)`
-  -> `Result<String, StoreError>` (`handlers/symbols/unlinked_names_note.rs`): the definitions' distinct names in
-  first-seen order, joined with `, `, then the bare note (no leading blank line), empty when no failed reference
-  carries them. The CLI graph printer (`nav_commands/graph/unlinked_callers_text.rs`) builds the same note from
-  `unlinked_callers_note` and `unlinked_reference_sites` itself; it does not call `unlinked_names_note`.
+  The MCP answer and the CLI graph printer (`nav_commands/graph/unlinked_callers_text.rs`) both build the note with
+  `::tool_support::handlers::symbols::unlinked_names_note(project, nodes)` -> `Result<String, StoreError>`
+  (`handlers/symbols/unlinked_names_note.rs`): the definitions' distinct names in first-seen order, joined with
+  `, `, then the bare note (no leading blank line), empty when no failed reference carries them.
   `unlinked_callers_note` and `unlinked_reference_sites` stay public. A failed read fails the call. In the sectioned answer the body is
   cut shorter so the note stays whole (`truncate_output_leaving`). Callees never read them.
 
