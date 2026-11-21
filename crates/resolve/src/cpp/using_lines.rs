@@ -7,12 +7,14 @@ use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 
 /// The fork's `USING` (cpp-supertypes.ts:475-481): a `using namespace` directive, a `using a::b;` declaration or a
-/// `namespace x = a::b;` alias. `\w` is spelled ASCII, as JavaScript's is.
+/// `namespace x = a::b;` alias. `\w` is spelled ASCII, as JavaScript's is, and `\s` is JavaScript's too (U+FEFF is a
+/// space, U+0085 is not), where the `regex` crate's `\s` is Unicode White_Space.
 static USING: LazyLock<Option<Regex>> = LazyLock::new(|| {
     const PATH: &str = r"(?:::\s*)?[A-Za-z_][A-Za-z0-9_]*(?:\s*::\s*[A-Za-z_][A-Za-z0-9_]*)*";
     Regex::new(&format!(
         r"\busing\s+namespace\s+{PATH}\s*;|\busing\s+{PATH}\s*::\s*[A-Za-z_][A-Za-z0-9_]*\s*;|\bnamespace\s+[A-Za-z_][A-Za-z0-9_]*\s*=\s*{PATH}\s*;"
-    ))
+    )
+    .replace(r"\s", r"[\s\x{FEFF}&&[^\x{85}]]"))
     .ok()
 });
 
