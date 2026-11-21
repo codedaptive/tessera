@@ -39,7 +39,7 @@ fn zut_checked_in_normalise_rows_give_eight_mappings_in_order() {
                 "v1.6.2 (extraction ".to_string(),
             ),
             (
-                "**Total edges:** 952".to_string(),
+                "**Total edges:** 1059".to_string(),
                 "**Total edges:** 951".to_string(),
             )
         ]

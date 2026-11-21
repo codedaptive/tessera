@@ -296,9 +296,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
   `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line with the workspace version and the `Index built with` line with the
   version that stamped the index, the workspace version when this binary built it), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 952` to `**Total edges:** 951`, Tessera better under
-  docs/RULINGS.md R-5: it resolves `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork
-  declines; parity-d3-edge-diff R1). An answer that differs only there compares equal. Row 1 maps only `tessera`
+  Rust sample's status edge total (`**Total edges:** 1059` to `**Total edges:** 951`, Tessera better under
+  docs/RULINGS.md R-5: it keeps the calls inside macro bodies that extract's Tessera-side reader adds
+  (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it resolves
+  `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines; parity-d3-edge-diff R1). An answer that differs only there compares equal. Row 1 maps only `tessera`
   followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command hint's
   form); other spellings stay differences until Tessera's real output shows what the row must cover.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote

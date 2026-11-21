@@ -75,7 +75,7 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_and_21_normalis
     assert!(rows[13].answers.is_empty());
     assert_eq!(
         rows[16].normalise,
-        Some(("**Total edges:** 952".into(), "**Total edges:** 951".into()))
+        Some(("**Total edges:** 1059".into(), "**Total edges:** 951".into()))
     );
     assert!(rows[16].answers.is_empty());
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
@@ -88,19 +88,25 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_and_21_normalis
 fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
     let tessera_subs = side_substitutions("", "tessera").unwrap();
     let fork_subs = side_substitutions("", "fork").unwrap();
-    assert_eq!(
-        normalise_text("**Total edges:** 953\n", &tessera_subs),
-        "**Total edges:** 953\n"
-    );
-    assert_eq!(
-        normalise_text("**Total edges:** 952\n", &fork_subs),
-        "**Total edges:** 952\n"
-    );
+    for (side, input, expected) in [
+        (
+            &tessera_subs,
+            "**Total nodes:** 278\n**Total edges:** 1059\n",
+            "**Total nodes:** 278\n**Total edges:** 951\n",
+        ),
+        (&tessera_subs, "**Total edges:** 952\n", "**Total edges:** 952\n"),
+        (&fork_subs, "**Total edges:** 1059\n", "**Total edges:** 1059\n"),
+    ] {
+        assert_eq!(normalise_text(input, side), expected, "input: {input}");
+    }
     let tessera = normalise_text(
-        "**Total nodes:** 278\n**Total edges:** 952\n",
+        "**Total nodes:** 278\n**Total edges:** 1059\n",
         &tessera_subs,
     );
-    assert_eq!(tessera, "**Total nodes:** 278\n**Total edges:** 951\n");
+    let fork = normalise_text(
+        "**Total nodes:** 278\n**Total edges:** 951\n",
+        &fork_subs,
+    );
     let set = |text: &str| -> AnswerSet {
         [(AnswerKey::new("status", "text"), text.to_string())]
             .into_iter()
@@ -108,7 +114,7 @@ fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
     };
     assert_eq!(
         compare_answer_sets(
-            &set("**Total nodes:** 278\n**Total edges:** 951\n"),
+            &set(&fork),
             &set(&tessera),
         ),
         vec![]
