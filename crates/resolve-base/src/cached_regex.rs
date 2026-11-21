@@ -7,9 +7,9 @@ use std::sync::Arc;
 
 /// Patterns one thread keeps; past it the least recently used pattern is evicted. A hit costs a lookup and a miss a
 /// compile. Name-built patterns (one per name and pattern shape, several shapes per name) are many on a large
-/// repository, and a compiled pattern with Unicode classes is tens of kilobytes, held once per resolver thread: on
-/// a 2,853-file cold index, 4096 per thread raised peak RSS by about 1.3 GB over 512 for some 6 s of CPU, so 1024
-/// keeps a batch's hot names compiled at a bounded size, and an evicted pattern costs only its compile again.
+/// repository, and every resolver thread keeps its own. On one 2,853-file cold index, peak RSS was 1.82 GB at 512,
+/// 2.10 GB at 1024 and 3.12 GB at 4096, with user CPU within a few seconds across the three; 1024 is the judgement
+/// between them: a batch's hot names stay compiled at a bounded size, and an evicted pattern costs only its compile.
 const CAPACITY: usize = 1024;
 
 /// The compiled `pattern`, from this thread's cache when it is there. Patterns built from a name (a reference's, a
