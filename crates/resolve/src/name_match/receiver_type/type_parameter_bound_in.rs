@@ -1,6 +1,5 @@
 //! `type_parameter_bound_in`: what a type parameter of some declarations is bounded by.
 
-
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;

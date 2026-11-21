@@ -9,7 +9,6 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-
 /// Whether `line` declares the class itself (fork `@interface\s+Name\b(?!\s*\()`, name-matcher.ts:8605): an
 /// `@interface` head that is no category's or class extension's `(…)`.
 fn declares_itself(own: &Regex, line: &str) -> bool {

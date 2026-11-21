@@ -6,7 +6,6 @@ use ::regex::Regex;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::python::text::{python_assign_targets, python_def_statements, python_target_binds};
 
-
 /// Fork `\((.*)\)` (name-matcher.ts:28218).
 static PARAMS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\((.*)\)").ok());
 /// Fork `^(?:from|import)\b` (name-matcher.ts:28230), `\b` ASCII.

@@ -6,7 +6,6 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use std::sync::LazyLock;
 
-
 /// A line-anchored `-import(Mod, [f/1, g/2]).`, the module optionally quoted. `\w` is spelled out as ASCII, as the
 /// fork's JavaScript reads it.
 static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {

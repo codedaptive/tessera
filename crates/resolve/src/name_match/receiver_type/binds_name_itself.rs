@@ -1,6 +1,5 @@
 //! `binds_name_itself`: does a function body bind a name of its own?
 
-
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;

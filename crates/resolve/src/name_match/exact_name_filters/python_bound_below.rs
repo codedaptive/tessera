@@ -7,7 +7,6 @@ use ::resolve_base::cached_regex::cached_regex;
 use ::shared::Node;
 use regex::Regex;
 
-
 // Fork `name-matcher.ts:4862`: the line that ends a signature. A compile error ends none.
 static SIGNATURE_END: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r"\)\s*(?:->[^:]*)?:\s*(?:#.*)?$"));

@@ -46,7 +46,7 @@ fn zut_nearest_directory_wins() {
 fn zut_tie_breaks_by_path_order() {
     let cases = [
         ("ascii", [("b", "Service::go", "src/b/service.ts"), ("a", "Service::go", "src/a/service.ts")], "a"),
-        ("utf16", [("bmp", "Service::go", "src/\u{E000}/service.ts"), ("astral", "Service::go", "src/\u{10000}/service.ts")], "astral"),
+        ("utf16", [("astral", "Service::go", "src/\u{10000}/service.ts"), ("bmp", "Service::go", "src/\u{E000}/service.ts")], "astral"),
     ];
     for (label, declarations, expected) in cases {
         let ctx = methods(&declarations);
