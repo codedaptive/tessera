@@ -72,17 +72,6 @@ impl ::repo_state::Vcs for DirtyVcs {
         Err(VcsError::Unavailable)
     }
 
-    fn content_ids(&self, _: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
-        paths.iter().map(|path| match path.as_str() {
-            "a.rs" => Ok(PathContent::Id("ce013625030ba8dba906f756967f9e9ca394464a".into())),
-            "b.rs" => Ok(PathContent::Missing),
-            _ => Err(VcsError::Unavailable),
-        }).collect()
-    }
-
-    // The same two paths and contents as dirty_paths and content_ids above, in the fork's hash order (sorted by path,
-    // checkpoint.ts:220), so the test below expects one hash whether read_dirty reads dirty_paths and content_ids or
-    // reads uncommitted_paths.
     fn uncommitted_paths(&self, _: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
         Ok(vec![
             UncommittedPath { path: b"a.rs".to_vec(), content: PathContent::Id("ce013625030ba8dba906f756967f9e9ca394464a".into()) },
