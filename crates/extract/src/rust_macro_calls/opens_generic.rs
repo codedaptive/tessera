@@ -2,18 +2,19 @@
 
 use super::{is_path_segment, token_is, unclosed_angle, RustToken, TokenKind};
 
-/// Reference, pointer and trait-object markers written between `as` and the cast type's name: `&`, `&&`, `*const`,
-/// `*mut`, `mut`, `dyn`.
-const TYPE_MARKERS: &[&str] = &["&", "&&", "*", "const", "mut", "dyn"];
+/// Reference, pointer and trait markers written between a type's context and its name: `&`, `&&`, `*const`,
+/// `*mut`, `mut`, `dyn`, `impl`.
+const TYPE_MARKERS: &[&str] = &["&", "&&", "*", "const", "mut", "dyn", "impl"];
 
-/// True when the `<` or `<<` at `items[at]` opens generic arguments. The caller scans an expression, where a type
-/// is written only after `::` or `as`, so the rule is: the `<` opens generics only (a) right after `::` (a
-/// turbofish, `f::<A, B>`); (b) right after the name ending a cast type, that is, walking back from that name over
-/// its `seg::` path prefix (and a leading `::`), the markers in `TYPE_MARKERS` and lifetimes, the first other token
-/// is `as` (`x as &'a std::vec::Vec<u8>`); or (c) after a name in type position inside generics this rule already
-/// opened: the first other token is such a `<`, or a `,` inside one (`x as HashMap<K, Vec<u8>>`). A cast type
-/// takes no `+` bounds, so `x as usize + n < len` compares. Anywhere else the `<` compares or shifts: `a < b`,
-/// `x: a < b`, `&a < &b`, `Self::MAX < x`, `dyn Tr < u8`, `a << g()`. Iterative, so a long run of `<` costs no stack.
+/// True when the `<` or `<<` at `items[at]` opens generic arguments: right after `::` (a turbofish, `f::<A, B>`),
+/// or right after a name in type position. Walking back from that name over its `seg::` path prefix (and a leading
+/// `::`), the markers in `TYPE_MARKERS` and lifetimes, the first other token is `as`, `:` or `->` (a cast, a
+/// closure parameter's annotation, a return type: `x as &'a Vec<u8>`, `|a: HashMap<K, V>|`, `-> Box<u8>`), or a
+/// `<` this rule opened, or a `,` inside one (`x as HashMap<K, Vec<u8>>`). There are no `+` bound links: at the
+/// top level of an expression a `+` is addition (a cast type takes no `+` bound, and a bound list after `:` or `->`
+/// there needs parentheses, a group), so `x as usize + n < len` and `impl A + B<u8>` compare. Anywhere else the
+/// `<` compares or shifts: `a < b`, `&a < &b`, `Self::MAX < x`, `dyn Tr < u8`, `a << g()`. Iterative, so a long
+/// run of `<` costs no stack.
 pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> bool {
     let mut open = at;
     loop {
@@ -32,7 +33,7 @@ pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> boo
             return false;
         };
         match &source[items[context].start..items[context].end] {
-            "as" => return true,
+            "as" | ":" | "->" => return true,
             "<" | "<<" => open = context,
             "," => match unclosed_angle(source, &items[..context]) {
                 Some(angle) => open = angle,

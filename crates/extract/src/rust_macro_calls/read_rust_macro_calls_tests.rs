@@ -459,6 +459,16 @@ matches_compare_case!(
     "m!(matches!(n as usize + &a < g(), Some(_)))",
     &["g"]
 );
+matches_compare_case!(
+    contract_generic_compare_matches_closure_annotation,
+    "m!(matches!(|a: HashMap<K, V>| f(a), _))",
+    &["f"]
+);
+matches_compare_case!(
+    contract_generic_compare_matches_struct_field_comparison,
+    "m!(matches!(S { x: a < g() }, Some(_)))",
+    &["g"]
+);
 
 #[test]
 fn macro_matches_sum_comparison_skips_pattern() {

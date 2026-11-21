@@ -31,7 +31,7 @@ fn a_name_after_a_path_separator_starts_no_chain() {
 }
 
 #[test]
-fn pattern_bindings_regression_calls() {
+fn pattern_positions_are_not_calls() {
     let cases: &[(&str, &[&str])] = &[
         ("m!(impl Tr for S { fn f() { g() } })", &["g"]),
         ("m!(a | b(c))", &["b"]),
@@ -44,6 +44,15 @@ fn pattern_bindings_regression_calls() {
             "tokio::select! { v = rx.recv() => g(v), _ = sleep(d) => h() }",
             &["rx.recv", "g", "sleep", "h"],
         ),
+        (
+            "tokio::select! { Some(m) = rx.recv(), if on => g(m), _ = sleep(d) => h() }",
+            &["rx.recv", "g", "sleep", "h"],
+        ),
+        ("m!(match x { | A => f(a), | B => g() })", &["f", "g"]),
+        ("m!(match x { | A => f(), _ => |y| y })", &["f"]),
+        ("m!(for P(x) in v() { g(x) })", &["v", "g"]),
+        ("m!(v.map(|Wrap(x)| x))", &["v.map"]),
+        ("macro_rules! m { () => { fn g(Wrap(x): Wrap) {} } }", &[]),
     ];
     let failures: Vec<_> = cases
         .iter()

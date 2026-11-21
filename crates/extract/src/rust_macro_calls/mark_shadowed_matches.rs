@@ -9,7 +9,7 @@ use super::{RustToken, TokenKind};
 /// - A bare `matches!` is marked only after a `macro_rules! matches` and before the bracket enclosing that
 ///   definition closes: `macro_rules!` textual scope. `#[macro_use]`, which carries the scope past the end of a
 ///   module, is not followed.
-/// - Any other path (`crate::matches!`, `self::m::matches!`) is marked when the source defines
+/// - Any other path (`crate::matches!`, `$crate::matches!`, `self::m::matches!`) is marked when the source defines
 ///   `macro_rules! matches` anywhere: path-based scope does not depend on order.
 pub(crate) fn mark_shadowed_matches(source: &str, tokens: &mut [RustToken]) {
     let text = |token: &RustToken| &source[token.start..token.end];
@@ -55,12 +55,18 @@ pub(crate) fn mark_shadowed_matches(source: &str, tokens: &mut [RustToken]) {
 }
 
 /// The index of the first segment of the path that ends at `tokens[name]`: `name` itself when it is not
-/// qualified. A leading `::` is not a segment, so `::std::matches` has root `std`.
+/// qualified. A leading `::` is not a segment, so `::std::matches` has root `std`. `$crate` lexes as `Meta` but is
+/// a segment like `crate`; other metavariables are not.
 fn path_root(source: &str, tokens: &[RustToken], name: usize) -> usize {
+    let text = |at: usize| &source[tokens[at].start..tokens[at].end];
     let mut root = name;
     while root >= 2
-        && &source[tokens[root - 1].start..tokens[root - 1].end] == "::"
-        && matches!(tokens[root - 2].kind, TokenKind::Ident | TokenKind::Keyword)
+        && text(root - 1) == "::"
+        && match tokens[root - 2].kind {
+            TokenKind::Ident | TokenKind::Keyword => true,
+            TokenKind::Meta => text(root - 2) == "$crate",
+            _ => false,
+        }
     {
         root -= 2;
     }

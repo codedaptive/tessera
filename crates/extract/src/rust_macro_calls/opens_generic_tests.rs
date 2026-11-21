@@ -32,28 +32,18 @@ macro_rules! generic_case {
 generic_case!(detects_generic_turbofish, "f::<A, B>()", 0, true);
 generic_case!(detects_generic_after_cast, "x as Vec<u8>", 0, true);
 generic_case!(contract_generic_compare_bare_dyn, "dyn Tr<u8>", 0, false);
+generic_case!(detects_generic_in_annotation, "x: HashMap<K, V>", 0, true);
+generic_case!(detects_generic_in_return_type, "-> Box<u8>", 0, true);
+generic_case!(detects_generic_in_reference_type, "x: &Vec<u8>", 0, true);
 generic_case!(
-    contract_generic_compare_cast_map,
-    "x as HashMap<K, V>",
-    0,
-    true
-);
-generic_case!(contract_generic_compare_cast_box, "x as Box<u8>", 0, true);
-generic_case!(
-    contract_generic_compare_cast_reference,
-    "x as &Vec<u8>",
+    detects_generic_in_lifetime_reference_type,
+    "-> &'a Vec<u8>",
     0,
     true
 );
 generic_case!(
-    contract_generic_compare_cast_lifetime_reference,
-    "x as &'a Vec<u8>",
-    0,
-    true
-);
-generic_case!(
-    contract_generic_compare_cast_qualified,
-    "x as std::vec::Vec<u8>",
+    detects_generic_in_qualified_annotation,
+    "x: std::vec::Vec<u8>",
     0,
     true
 );
@@ -63,24 +53,24 @@ generic_case!(
     0,
     true
 );
+generic_case!(detects_generic_nested_type, "x: Vec<Vec<u8>>", 1, true);
 generic_case!(
-    contract_generic_compare_nested_cast_type,
-    "x as Vec<Vec<u8>>",
+    detects_generic_after_type_argument_comma,
+    "x: HashMap<K, Vec<u8>>",
     1,
     true
 );
 generic_case!(
-    contract_generic_compare_cast_type_argument_comma,
-    "x as HashMap<K, Vec<u8>>",
-    1,
-    true
-);
-generic_case!(contract_generic_compare_field_value, "x: a < b", 0, false);
-generic_case!(
-    contract_generic_compare_field_reference_value,
-    "x: &a < b",
+    contract_generic_compare_impl_bound_link,
+    "impl A + B<u8>",
     0,
     false
+);
+generic_case!(
+    contract_generic_compare_closure_annotation,
+    "|a: HashMap<K, V>|",
+    0,
+    true
 );
 generic_case!(
     contract_generic_compare_sum_after_cast,

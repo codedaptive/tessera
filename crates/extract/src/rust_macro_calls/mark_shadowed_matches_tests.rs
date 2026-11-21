@@ -52,6 +52,9 @@ shadowing_scope_cases! {
     shadowing_scope_crate_path_with_later_definition_is_marked:
         "fn f() { crate::matches!(o, Some(V)) } macro_rules! matches { ($e:expr) => { $e } }"
         => [ShadowedMacro, Ident];
+    shadowing_scope_dollar_crate_path_with_later_definition_is_marked:
+        "fn f() { $crate::matches!(o, Some(V)) } macro_rules! matches { ($e:expr) => { $e } }"
+        => [ShadowedMacro, Ident];
 }
 
 #[test]
