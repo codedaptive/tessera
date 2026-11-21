@@ -60,7 +60,8 @@ fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool 
         ">" | ">>" => unclosed_angle(source, &items[..close]),
         _ => return false,
     };
-    // A `>>` closes the `<` `unclosed_angle` found and the one before it, unless that was a `<<`, which opens both.
+    // A `>>` closes the `<` `unclosed_angle` found and the one before it; over a `<<` it closes only that `<<`, so a
+    // half-open one (`a as Vec<Mask<<u8 as Bits>::Repr>> | b`) is not read as a cast generic.
     let open = match inner {
         Some(inner)
             if token_in(source, items, close, &[">>"]) && token_in(source, items, inner, &["<"]) =>
