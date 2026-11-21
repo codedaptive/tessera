@@ -26,8 +26,13 @@ index.ts:1693-1695) is answered first in `resolve_one_inner`, before the Objecti
 once: no other strategy sees the reference. It ports a plain or qualified name through the holder's scopes with
 their class bases, the `using`s and namespace aliases written before the reference, and the global scope, the nearest
 declaration above, C's only visible type of that name (0.7), and template parameters in scope (any C-family holder, so
-a C-labelled header's C++ template head counts). A name a macro may rename gets no edge. Whatever the route cannot
-decide gives no edge, never ordinary routing: a type only an including file could define.
+a C-labelled header's C++ template head counts). A declared-type name is looked up first under the one name an
+object-like `#define` renames it to, where that macro is certainly defined at the reference's line in its translation
+unit (fork `cMacroRename`, c-macro-renames.ts:76-105; `isCppMacroDefinedAt`, cpp-macro-visibility.ts:106-120), then as
+written. When nothing is found, the one type that a file including the holder's file, directly or through others,
+defines is linked at 0.7 (`definedByIncluder`, cpp-supertypes.ts:194-205). Only an alias in the middle of a qualified
+name and the namespace a macro opens give no edge; whatever the route cannot decide gives no edge, never ordinary
+routing.
 
 An Objective-C member's or alias's declared type (`is_objc_declared_type_ref`: a `references` edge from a struct, union
 or type_alias node) is answered next in `resolve_one_inner`, by `match_by_exact_name` alone (fork index.ts:1697-1698):
@@ -596,17 +601,19 @@ to both products, it brings its guards.
   its owner named or a label it declares; a test target or playground is seen only from inside.
 - `cpp/` a C or C++ class member's or alias's declared type (fork cpp-supertypes.ts, `isCppDeclaredTypeRef` and the
   declared path of `matchCppDeclaredType`): `is_cpp_declared_type_ref`, `match_cpp_declared_type` and the resolver's
-  four memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
-  project's namespace aliases), `CppBaseMemo` (class bases by class) and `CMacroRenameMemo` (macro renames by file),
-  all cleared by `clear_caches`. Not ported (B8), each giving no edge where the fork may link: an alias in the middle
-  of a qualified name (`Alias::Inner`, `classFound`), the namespace a macro opens (`macroQualifiedName`), the includer
-  step (`cppIncluders`/`definedByIncluder`), and the rename-first lookup (`cMacroRename`, which needs `cppIncluders`
-  and `isCppMacroDefinedAt`): a name any project header or the holder's own file renames with `#define` gets no edge
-  (follow-up resolve-cpp-declared-type-includer). Only plain, possibly qualified, type names (`::`-separated
+  six memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
+  project's namespace aliases), `CppBaseMemo` (class bases by class), `CMacroRenameMemo` (macro renames by file),
+  `CppIncluderMemo` (who includes a file) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
+  Among several declarations, the nearest one above the reference in its own file, else any in its own file, else one in
+  a header the file includes; an alias is the definition in a file that includes the alias's own file
+  (`declaration_node`, fork `declarationNode` cpp-supertypes.ts:398-415). Not ported (B8), each giving no edge where the
+  fork may link: an alias in the middle of a qualified name (`Alias::Inner`, `classFound`) and the namespace a macro
+  opens (`macroQualifiedName`). Only plain, possibly qualified, type names (`::`-separated
   `[A-Za-z_]\w*` segments, a leading `::` for the global scope) are looked up: through the holder's scopes with class
   bases (depth 4), a qualified name by its longest spelled prefix then a segment at a time, then the `using`s and
   namespace aliases written before the reference, then the global scope, then (C only) the sole type by qualified
-  tail.
+  tail. The name is looked up first as a `#define` certainly in force renames it, then as written; when neither
+  finds it, the one type a file including the holder's file defines is linked at 0.7.
 - `objc/` an Objective-C bare name's site (`ObjcSite`): `[self m]`/`[super m]` stay in the sender's class hierarchy
   (`@interface X : Y`, UIKit/AppKit table), `m()` C call syntax never names a method, and a `.m` file's own C types and
   globals are never another file's. It also reads the class a receiver is declared as when it is an ivar, a synthesized
@@ -689,8 +696,9 @@ to both products, it brings its guards.
 ## Dependencies and consumers
 
 - Uses: `crate::shared` (`Node`, `NodeKind`, `Edge`, `EdgeKind`, `Language`, `ReferenceKind`, `UnresolvedReference`,
-  `is_test_path`), `crate::store` (the reads and writes `StoreContext` and `resolve_store_references` call), crates
-  `regex`, `serde_json` (with `preserve_order`), `sha2`.
+  `is_test_path`), `crate::store` (the reads and writes `StoreContext` and `resolve_store_references` call),
+  `crate::source_files`, `crate::resolve_base`, `crate::strip_comments`, crates `regex`, `serde_json` (with
+  `preserve_order`).
 - Consumers (the server's use is planned): the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
   `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's
   `resolve_scoped_step` (`crates/index/src/index/resolve_scoped_step.rs`) makes the calls: with no file list
