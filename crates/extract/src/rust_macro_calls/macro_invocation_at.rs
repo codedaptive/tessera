@@ -54,9 +54,10 @@ fn transcribers<'t>(source: &str, rules: &'t [RustToken]) -> Vec<&'t [RustToken]
         .collect()
 }
 
-/// The scrutinee ends at the first comma outside generic arguments too, so `f::<A, B>()` stays whole. Only a `<`
-/// that `opens_generic` opens one; a comparison or shift (`a < b`, `a << g()`) does not, and a `>` closes only
-/// what was opened.
+/// The scrutinee ends at the first comma outside generic arguments too, so `f::<A, B>()` stays whole. The
+/// scrutinee is an expression, so only a `<` that `opens_generic` opens one: after `::`, after a cast type's name
+/// (`x as Vec<u8>`), or inside generics already opened. A comparison or shift (`a < b`, `x as usize + n < len`,
+/// `a << g()`) does not, and a `>` closes only what was opened.
 fn matches_parts<'t>(source: &str, body: &'t [RustToken]) -> Vec<&'t [RustToken]> {
     let mut depth = 0i32;
     let Some(comma) = (0..body.len()).find(|&at| {

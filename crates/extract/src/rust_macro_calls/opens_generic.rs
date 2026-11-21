@@ -2,19 +2,18 @@
 
 use super::{is_path_segment, token_is, unclosed_angle, RustToken, TokenKind};
 
-/// Tokens a type is written right after: `x as Vec<u8>`, `x: Vec<u8>`, `-> Vec<u8>`, `dyn Tr<u8>`, `impl Tr<u8>`.
-/// A `<` that opens generics, and a `,` inside such a `<...>`, are type positions too; they are followed in
-/// `opens_generic`.
-const TYPE_CONTEXTS: &[&str] = &["as", ":", "->", "dyn", "impl"];
-/// Reference and pointer markers written between a type context and the type: `&`, `&&`, `*const`, `*mut`, `mut`.
-const TYPE_MARKERS: &[&str] = &["&", "&&", "*", "const", "mut"];
+/// Reference, pointer and trait-object markers written between `as` and the cast type's name: `&`, `&&`, `*const`,
+/// `*mut`, `mut`, `dyn`.
+const TYPE_MARKERS: &[&str] = &["&", "&&", "*", "const", "mut", "dyn"];
 
-/// True when the `<` or `<<` at `items[at]` opens generic arguments: right after `::` (a turbofish, `f::<A, B>`),
-/// or right after a name in type position. Walking back from that name over its path prefix (`std::vec::Vec`, a
-/// leading `::`), reference and pointer markers, lifetimes (`&'a`) and `Bound +` links (`impl A + B<u8>`), the
-/// first other token must be one of `TYPE_CONTEXTS`, a `<` that itself opens generics, or a `,` inside one. Anywhere
-/// else the `<` compares or shifts: `a < b`, `a + b < c`, `&a < &b`, `Self::MAX < x`, `a << g()`. Iterative, so a
-/// long run of `<` costs no stack.
+/// True when the `<` or `<<` at `items[at]` opens generic arguments. The caller scans an expression, where a type
+/// is written only after `::` or `as`, so the rule is: the `<` opens generics only (a) right after `::` (a
+/// turbofish, `f::<A, B>`); (b) right after the name ending a cast type, that is, walking back from that name over
+/// its `seg::` path prefix (and a leading `::`), the markers in `TYPE_MARKERS` and lifetimes, the first other token
+/// is `as` (`x as &'a std::vec::Vec<u8>`); or (c) after a name in type position inside generics this rule already
+/// opened: the first other token is such a `<`, or a `,` inside one (`x as HashMap<K, Vec<u8>>`). A cast type
+/// takes no `+` bounds, so `x as usize + n < len` compares. Anywhere else the `<` compares or shifts: `a < b`,
+/// `x: a < b`, `&a < &b`, `Self::MAX < x`, `dyn Tr < u8`, `a << g()`. Iterative, so a long run of `<` costs no stack.
 pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> bool {
     let mut open = at;
     loop {
@@ -33,7 +32,7 @@ pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> boo
             return false;
         };
         match &source[items[context].start..items[context].end] {
-            text if TYPE_CONTEXTS.contains(&text) => return true,
+            "as" => return true,
             "<" | "<<" => open = context,
             "," => match unclosed_angle(source, &items[..context]) {
                 Some(angle) => open = angle,
@@ -45,18 +44,15 @@ pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> boo
 }
 
 /// The index of the first token of the type whose last name is `items[name]`: back over `seg ::` pairs and a
-/// leading `::`, markers, lifetimes and `Bound +` links.
+/// leading `::`, `TYPE_MARKERS` and lifetimes.
 fn type_start(source: &str, items: &[RustToken], name: usize) -> usize {
     let is = |index: usize, text: &str| token_is(source, items.get(index), text);
-    let segment = |index: usize| {
-        items
-            .get(index)
-            .is_some_and(|token| is_path_segment(source, token))
-    };
     let mut start = name;
     while let Some(previous) = start.checked_sub(1) {
-        let linked = is(previous, "::") || is(previous, "+");
-        start = if linked && previous > 0 && segment(previous - 1) {
+        start = if is(previous, "::")
+            && previous > 0
+            && is_path_segment(source, &items[previous - 1])
+        {
             previous - 1
         } else if is(previous, "::")
             || items[previous].kind == TokenKind::Lifetime
