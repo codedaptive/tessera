@@ -40,6 +40,7 @@ fn zut_member_access_uses_js_whitespace() {
     let cases = [
         ("U+FEFF is whitespace", "xs.\u{FEFF}sorted(limit: 1)", true),
         ("U+0085 is not whitespace", "xs.\u{85}sorted(limit: 1)", false),
+        ("U+0085 before the paren is not whitespace", "xs.sorted\u{85}(limit: 1)", false),
     ];
     let mut failures = Vec::new();
     for (name, call, expected) in cases {

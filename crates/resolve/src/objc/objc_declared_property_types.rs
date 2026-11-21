@@ -40,6 +40,7 @@ pub(crate) fn objc_declared_property_types(name: &str, ctx: &dyn ResolutionConte
 /// one compiled pattern, anchored at the end, is tried on the text before each whole-word `name` in the line, and the
 /// match that starts first wins, as the fork's leftmost match does. A capture of the word after `*` compared with
 /// `name` would differ where the fork backtracks (a property named `_Nullable`, or a later `@property` on the line).
+/// Whitespace is JavaScript's `\s` (U+FEFF counts, U+0085 does not).
 fn declared_type(line: &str, name: &str) -> Option<String> {
     static DECL: OnceLock<Regex> = OnceLock::new();
     let decl = DECL.get_or_init(|| {
