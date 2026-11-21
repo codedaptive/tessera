@@ -12,9 +12,11 @@ mod fresh_wait;
 mod measure_pending;
 mod measure_pending_with;
 mod read_checkpoint;
+mod read_dirty;
 mod read_only_sync_error;
 mod resolve_fresh_timeout_ms;
 mod synced_fresh_wait;
+mod uncommitted_hash;
 mod wait_for_fresh;
 mod with_answer_checkpoint_properties;
 pub use answer_checkpoint::AnswerCheckpoint;
@@ -48,9 +50,13 @@ mod measure_pending_with_tests;
 #[cfg(test)]
 mod read_checkpoint_tests;
 #[cfg(test)]
+mod read_dirty_tests;
+#[cfg(test)]
 mod resolve_fresh_timeout_ms_tests;
 #[cfg(test)]
 mod synced_fresh_wait_tests;
+#[cfg(test)]
+mod uncommitted_hash_tests;
 #[cfg(test)]
 mod wait_for_fresh_tests;
 #[cfg(test)]

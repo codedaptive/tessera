@@ -11,7 +11,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use ::cli::registry::tool_registry;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::index::INDEXED_WITH_EXTRACTION_VERSION_KEY;
+use ::index::INDEXED_WITH_VERSION_KEY;
+use ::search::search::corpus::SearchWriter;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
@@ -22,11 +27,8 @@ use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
 use ::store::location::database_path;
 use ::store::Store;
-use ::index::index_repo;
-use ::index::IndexOptions;
 use ::tool_support::project::open_indexed_project;
-use ::cli::registry::tool_registry;
-use ::search::search::corpus::SearchWriter;
+use serde_json::{json, Value};
 
 use super::tool_status_changes::status_calls::status_calls;
 
@@ -129,9 +131,20 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     );
     assert_eq!(
         lines[9],
-        format!("**Running CodeGraph:** v{} (extraction {})", env!("CARGO_PKG_VERSION"), 28)
+        format!(
+            "**Index built with:** CodeGraph v{} (extraction 28)",
+            env!("CARGO_PKG_VERSION")
+        )
     );
-    assert_eq!(lines[10], "**Journal mode:** wal (concurrent reads safe)");
+    assert_eq!(
+        lines[10],
+        format!(
+            "**Running CodeGraph:** v{} (extraction 28)",
+            env!("CARGO_PKG_VERSION")
+        )
+    );
+    assert_eq!(lines[11], "**Re-index recommended:** no");
+    assert_eq!(lines[12], "**Journal mode:** wal (concurrent reads safe)");
     let kinds = lines
         .iter()
         .position(|l| *l == "**Nodes by Kind:**")
@@ -150,6 +163,43 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     sorted.sort();
     assert_eq!(names, sorted);
     assert_eq!(lines[languages + 1..], ["- python: 1", "- rust: 3"]);
+}
+
+/// No golden holds a stale index; the asserted lines are the fork's MCP `handleStatus` text (`4fdda779`,
+/// `src/mcp/tools.ts`:9577-9579) for an index stamped as built by v1.2.3 with extraction 27, with the program name in
+/// the re-index hint replaced by `PROGRAM_NAME` (`tessera`). The stored version differs from the running one, so the
+/// `Index built with` line can only pass when it is read from the stamp.
+#[test]
+fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
+    let repo = indexed("stale-status");
+    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+    writer
+        .set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, "27", 1)
+        .unwrap();
+    writer
+        .set_metadata(INDEXED_WITH_VERSION_KEY, "1.2.3", 1)
+        .unwrap();
+    writer.close().unwrap();
+    let _status = status_calls();
+    let text = repo.text("codegraph_status", json!({}));
+    assert!(
+        text.lines()
+            .any(|line| line == "**Index built with:** CodeGraph v1.2.3 (extraction 27)"),
+        "{text}"
+    );
+    assert!(
+        text.lines().any(|line| line
+            == format!(
+                "**Running CodeGraph:** v{} (extraction 28)",
+                env!("CARGO_PKG_VERSION")
+            )),
+        "{text}"
+    );
+    assert!(
+        text.lines()
+            .any(|line| line == "**Re-index recommended:** yes — the user can run `tessera index`"),
+        "{text}"
+    );
 }
 
 #[test]

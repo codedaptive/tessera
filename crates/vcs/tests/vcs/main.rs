@@ -13,6 +13,7 @@ mod git_vcs_history;
 mod git_vcs_listing;
 mod git_vcs_release_tags;
 mod git_vcs_skip_worktree;
+mod git_vcs_uncommitted_paths;
 mod git_vcs_worktrees;
 mod read_child_activity;
 mod shared_git_common_dir;

@@ -4,10 +4,11 @@ use std::path::Path;
 
 use ::repo_state::Vcs;
 
-use super::{AnswerCheckpoint, Dirty};
+use super::read_dirty::read_dirty;
+use super::AnswerCheckpoint;
 
-/// head is the trimmed revision of `root`, `None` when vcs fails or answers blank; any dirty path makes `dirty`
-/// `Unknown`, and a vcs failure counts as clean, as the fork's null hash does. `measure_pending` gives `pending`.
+/// head is the trimmed revision of `root`, `None` when vcs fails or answers blank; `dirty` is the hash of the
+/// uncommitted changes under `root` (`read_dirty`). `measure_pending` gives `pending`.
 pub fn read_checkpoint(
     root: &Path,
     vcs: &dyn Vcs,
@@ -19,13 +20,9 @@ pub fn read_checkpoint(
         .ok()
         .map(|revision| revision.0.trim().to_string())
         .filter(|head| !head.is_empty());
-    let dirty = match vcs.dirty_paths(root) {
-        Ok(paths) if !paths.is_empty() => Dirty::Unknown,
-        Ok(_) | Err(_) => Dirty::None,
-    };
     AnswerCheckpoint {
         head,
-        dirty,
+        dirty: read_dirty(root, vcs),
         pending,
         fresh: pending == Some(0),
         waited_ms: 0,

@@ -1,5 +1,6 @@
-//! `resolve_one_inner`: the JS super-call step's place in its order (before the JS built-in drop); the fixtures are
-//! written for this test, in the shape of the fork's `__tests__/js-super-calls.test.ts`.
+//! `resolve_one_inner`: the JS super-call step's place in its order (before the JS built-in drop), and the C/C++ and
+//! Objective-C declared-type routes through the resolver (the C/C++ lookup's own tests are beside it in `cpp/`); the JS
+//! fixtures are written for this test, in the shape of the fork's `__tests__/js-super-calls.test.ts`.
 
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
@@ -50,6 +51,36 @@ fn resolve(file: &str, text: &str, language: Language, caller: &str, line: u32, 
 
 fn result(file: &str, text: &str, language: Language, caller: &str, line: u32, written: &str, name: &str) -> Option<(String, f64, ResolvedBy)> {
     resolve(file, text, language, caller, line, written, name).map(|r| (r.target_node_id, r.confidence, r.resolved_by))
+}
+
+#[test]
+fn zut_cpp_o5a_route_prefers_typedef_above_reference() {
+    let file = "src/extra/fts3/fts3_tokenizer.h";
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("typedef", NodeKind::TypeAlias, "sqlite3_tokenizer_cursor", "sqlite3_tokenizer_cursor", file, Language::C, 49));
+    ctx.add_node(node("holder", NodeKind::Struct, "sqlite3_tokenizer_module", "sqlite3_tokenizer_module", file, Language::C, 51));
+    ctx.add_node(node("below", NodeKind::Struct, "sqlite3_tokenizer_cursor", "sqlite3_tokenizer_cursor", file, Language::C, 151));
+    for line in [102, 129, 143] {
+        let r = uref("holder", "sqlite3_tokenizer_cursor", EdgeKind::References.into(), file, Language::C, line);
+        let got = ReferenceResolver::new(&ctx).resolve_one(&r).unwrap();
+        assert_eq!((got.target_node_id.as_str(), got.confidence, got.resolved_by), ("typedef", 0.9, ResolvedBy::QualifiedName), "reference at line {line}");
+    }
+}
+
+#[test]
+fn zut_cpp_o5b_objc_member_links_c_typedef_before_struct() {
+    let header = "src/extra/fts3/fts3_tokenizer.h";
+    let source = "src/extra/fts3/FMDatabase+FTS3.m";
+    let mut ctx = MemoryContext::default();
+    // The two C candidates tie on score and differ in kind, so the first one given wins. The store hands a name's
+    // nodes ordered by file path, start line and id (crates/store/src/database/reads/nodes_by_name.rs:16), so in the
+    // indexed project the typedef @48 comes before the struct @146; they are added in that order here.
+    ctx.add_node(node("struct:FMDBTokenizer", NodeKind::Struct, "FMDBTokenizer", "FMDBTokenizer", source, Language::Objc, 26));
+    ctx.add_node(node("typedef", NodeKind::TypeAlias, "sqlite3_tokenizer", "sqlite3_tokenizer", header, Language::C, 48));
+    ctx.add_node(node("struct", NodeKind::Struct, "sqlite3_tokenizer", "sqlite3_tokenizer", header, Language::C, 146));
+    let r = uref("struct:FMDBTokenizer", "sqlite3_tokenizer", EdgeKind::References.into(), source, Language::Objc, 28);
+    let got = ReferenceResolver::new(&ctx).resolve_one(&r).unwrap();
+    assert_eq!((got.target_node_id.as_str(), got.confidence, got.resolved_by), ("typedef", 0.7, ResolvedBy::ExactMatch));
 }
 
 macro_rules! super_case {

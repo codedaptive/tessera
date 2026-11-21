@@ -1,6 +1,7 @@
 //! Reference resolution drivers, name matching, language-specific strategies and callback-edge synthesis.
 
 mod cached_bytes_regex;
+pub(crate) mod cpp;
 pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;

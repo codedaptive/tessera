@@ -70,6 +70,7 @@ fn search_terms_schema_v5_migration_preserves_counts() {
 fn search_terms_schema_delete_after_node_moves_between_files() {
     let dir = TempDir::new("search-schema-move");
     let store = Store::open_writer(&dir.index()).unwrap();
+    store.fill_search_counts().unwrap();
     let initial = [search_node("x", "apple", "a.rs"), search_node("y", "pear", "b.rs")];
     store.write_batch(&StoreBatch { nodes: &initial, ..Default::default() }).unwrap();
     let moved = [search_node("x", "berry", "b.rs")];
@@ -87,6 +88,7 @@ fn search_terms_schema_delete_after_node_moves_between_files() {
 fn search_terms_schema_replace_file_preserves_other_counts() {
     let dir = TempDir::new("search-schema-replace");
     let store = Store::open_writer(&dir.index()).unwrap();
+    store.fill_search_counts().unwrap();
     let initial = [search_node("x", "apple", "a.rs"), search_node("y", "pear", "b.rs")];
     store.write_batch(&StoreBatch { nodes: &initial, ..Default::default() }).unwrap();
     let replacement = [search_node("z", "berry", "a.rs")];

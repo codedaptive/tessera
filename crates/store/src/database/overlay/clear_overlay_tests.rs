@@ -18,6 +18,7 @@ mod integration {
 #[test]
 fn clear_removes_overlay_rows_and_the_pin() {
     let (dir, base) = seeded("overlay-clear");
+    base.fill_search_counts().unwrap();
     let base_path = base.path().to_path_buf();
     let path = dir.join("overlay.db");
     let layer = LayeredStore::create(&path, Box::new(base)).unwrap();

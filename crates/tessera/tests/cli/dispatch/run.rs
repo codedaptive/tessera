@@ -21,7 +21,7 @@ fn rit_botlink_runs_the_botlink_command() {
 
 #[test]
 fn rit_color_flags_are_removed_before_dispatch() {
-    // An unknown option also gives 1; crates/tessera/tests/cli/nav/listing.rs compares the full outcome with no arguments.
+    // An unknown option also gives 1; crates/tessera/tests/validation/server/nav/listing.rs compares the full outcome with no arguments.
     assert_eq!(run(vec!["--no-color".to_string()]), 1);
     assert_eq!(
         run(vec!["--color".to_string(), "--no-color".to_string()]),
