@@ -40,6 +40,12 @@ shadowing_scope_cases! {
     shadowing_scope_absolute_core_is_never_marked:
         "macro_rules! matches { ($e:expr) => { $e } } fn f() { ::core::matches!(o, Some(V)) }"
         => [Ident, Ident];
+    shadowing_scope_keyword_root_after_return_absolute_core_is_never_marked:
+        "macro_rules! matches { ($e:expr) => { $e } } fn f(o: Option<u8>) -> bool { return ::core::matches!(o, Some(_)) }"
+        => [Ident, Ident];
+    shadowing_scope_keyword_root_after_if_absolute_std_is_never_marked:
+        "macro_rules! matches { ($e:expr) => { $e } } fn f(o: Option<u8>) { if ::std::matches!(o, Some(_)) {} }"
+        => [Ident, Ident];
     shadowing_scope_bare_before_definition_is_not_marked:
         "fn f() { matches!(o, Some(V)) } macro_rules! matches { ($e:expr) => { $e } }"
         => [Ident, Ident];

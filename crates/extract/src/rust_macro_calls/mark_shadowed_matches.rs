@@ -1,6 +1,6 @@
 //! `mark_shadowed_matches`: tells a source's own `matches!` apart from std's.
 
-use super::{RustToken, TokenKind};
+use super::{is_path_segment, RustToken, TokenKind};
 
 /// Marks the name of each `matches!` invocation that names the source's own `macro_rules! matches`
 /// `ShadowedMacro`: its arguments are all code, not std's scrutinee-pattern-guard. Runs on the flat lexed tokens,
@@ -55,18 +55,17 @@ pub(crate) fn mark_shadowed_matches(source: &str, tokens: &mut [RustToken]) {
 }
 
 /// The index of the first segment of the path that ends at `tokens[name]`: `name` itself when it is not
-/// qualified. A leading `::` is not a segment, so `::std::matches` has root `std`. `$crate` lexes as `Meta` but is
-/// a segment like `crate`; other metavariables are not.
+/// qualified. A leading `::` is not a segment, so `::std::matches` has root `std`. A keyword is a segment only when
+/// it is a path keyword (`crate`, `self`, `super`, `Self`); any other keyword before `::` ends the path, so
+/// `return ::core::matches` has root `core`. `$crate` lexes as `Meta` but is a segment like `crate`; other
+/// metavariables are not.
 fn path_root(source: &str, tokens: &[RustToken], name: usize) -> usize {
     let text = |at: usize| &source[tokens[at].start..tokens[at].end];
     let mut root = name;
     while root >= 2
         && text(root - 1) == "::"
-        && match tokens[root - 2].kind {
-            TokenKind::Ident | TokenKind::Keyword => true,
-            TokenKind::Meta => text(root - 2) == "$crate",
-            _ => false,
-        }
+        && (is_path_segment(source, &tokens[root - 2])
+            || (tokens[root - 2].kind == TokenKind::Meta && text(root - 2) == "$crate"))
     {
         root -= 2;
     }
