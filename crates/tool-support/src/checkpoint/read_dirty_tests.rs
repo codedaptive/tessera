@@ -1,13 +1,11 @@
 use super::read_dirty::read_dirty;
 use super::Dirty;
 use ::repo_state::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-use ::vcs::PathContent;
-use std::cell::RefCell;
+use ::vcs::{PathContent, UncommittedPath};
 use std::path::{Path, PathBuf};
 
 struct FakeVcs {
-    top: PathBuf,
-    content_calls: RefCell<Vec<Vec<String>>>,
+    entries: Result<Vec<UncommittedPath>, VcsError>,
 }
 
 impl Vcs for FakeVcs {
@@ -50,46 +48,38 @@ impl Vcs for FakeVcs {
         Err(VcsError::Unavailable)
     }
     fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Ok(self.top.clone())
+        Ok(PathBuf::from("/elsewhere"))
     }
-    fn content_ids(&self, _: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
-        self.content_calls.borrow_mut().push(paths.to_vec());
-        Ok(vec![PathContent::Id(
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into(),
-        )])
+    fn uncommitted_paths(&self, _: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
+        self.entries.clone()
     }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> {
         Err(VcsError::Unavailable)
     }
 }
 
-fn fake(top: &str) -> FakeVcs {
-    FakeVcs {
-        top: top.into(),
-        content_calls: RefCell::new(vec![]),
-    }
+macro_rules! dirty_cases {
+    ($( $name:ident: $entries:expr => $expected:expr ),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                let vcs = FakeVcs { entries: $entries };
+                assert_eq!(read_dirty(Path::new("/project"), &vcs), $expected);
+            }
+        )+
+    };
 }
 
-#[test]
-fn zut_a_root_two_levels_down_prefixes_both_folders_with_slashes() {
-    let vcs = fake("/project");
-    // Input: a/b/x.rs\0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n
-    assert_eq!(
-        read_dirty(Path::new("/project/a/b"), &vcs),
-        Dirty::Hash("3f1c6292f98a6acc617f48eca47f24aeb4ac470330602443978447422a9b0caf".into())
-    );
-    assert_eq!(
-        *vcs.content_calls.borrow(),
-        vec![vec!["a/b/x.rs".to_string()]]
-    );
-}
-
-#[test]
-fn zut_a_root_outside_the_top_that_does_not_resolve_is_clean() {
-    let vcs = fake("/no-such-top-for-read-dirty");
-    assert_eq!(
-        read_dirty(Path::new("/no-such-root-for-read-dirty/sub"), &vcs),
-        Dirty::None
-    );
-    assert!(vcs.content_calls.borrow().is_empty());
+dirty_cases! {
+    // Input: b.rs\0bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\na.rs\0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n
+    zut_read_dirty_preserves_entry_order: Ok(vec![
+        UncommittedPath { path: b"b.rs".to_vec(), content: PathContent::Id("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb".into()) },
+        UncommittedPath { path: b"a.rs".to_vec(), content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()) },
+    ]) => Dirty::Hash("b1ed209e37b43e5ab1bef5e8ddd04c444edd1d494f8310e2c637cc409b4a6c51".into()),
+    // Input: \xff.rs\0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n
+    zut_read_dirty_preserves_non_utf8_path: Ok(vec![
+        UncommittedPath { path: b"\xff.rs".to_vec(), content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()) },
+    ]) => Dirty::Hash("7012faa7652be8c25c06da7dc3e243f8374d2c6a41167f9377529f02340ec5af".into()),
+    zut_read_dirty_empty: Ok(vec![]) => Dirty::None,
+    zut_read_dirty_unavailable: Err(VcsError::Unavailable) => Dirty::None,
 }
