@@ -6,10 +6,15 @@ use super::call_site_text::call_site_text;
 use crate::cached_regex::cached_regex;
 
 /// The `( … )` that first follows `name` in `text`, without its parentheses (fork `cppParenListIn`): `name`, an
-/// optional generic argument list, then `(`; `None` when no such `(` or it never closes.
+/// optional generic argument list, then `(`; `None` when no such `(` or it never closes. The gaps are JavaScript `\s`
+/// (U+FEFF counts, U+0085 does not).
 fn paren_list_in(text: &str, name: &str) -> Option<String> {
-    // Built from the name, compiled once per pattern through `cached_regex`.
-    let pattern = format!(r"(?-u:\b){}\s*(?:<[^<>()]*>)?\s*\(", regex::escape(name));
+    // Built from the name, compiled once per pattern through `cached_regex`. The fork's `\s` is JavaScript's (as
+    // `is_js_space` in frameworks/object_literal/is_js_space.rs), so the gaps add U+FEFF and drop U+0085.
+    let pattern = format!(
+        r"(?-u:\b){}[\s\x{{FEFF}}&&[^\x{{85}}]]*(?:<[^<>()]*>)?[\s\x{{FEFF}}&&[^\x{{85}}]]*\(",
+        regex::escape(name)
+    );
     let open = cached_regex(&pattern)?.find(text)?.end() - 1;
     let mut depth = 0usize;
     for (i, ch) in text[open..].char_indices() {
