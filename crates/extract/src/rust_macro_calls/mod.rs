@@ -1,15 +1,13 @@
 //! Calls written inside Rust macro bodies, which the kernel leaves as raw token trees.
 
 mod append_rust_macro_calls;
-mod bound_chain_start;
 mod bracket_depth;
 mod call_receiver;
 mod extend_receiver;
 mod find_macro_bodies;
 mod group_rust_tokens;
 mod is_attribute_at;
-mod is_bound_colon;
-mod is_fn_trait_type;
+mod is_fn_trait_name;
 mod is_path_segment;
 mod lex_rust_tokens;
 mod macro_call;
@@ -31,15 +29,13 @@ mod token_is;
 mod token_kind;
 mod unclosed_angle;
 pub(crate) use append_rust_macro_calls::append_rust_macro_calls;
-use bound_chain_start::bound_chain_start;
 use bracket_depth::bracket_depth;
 use call_receiver::CallReceiver;
 use extend_receiver::extend_receiver;
 use find_macro_bodies::find_macro_bodies;
 use group_rust_tokens::group_rust_tokens;
 use is_attribute_at::is_attribute_at;
-use is_bound_colon::is_bound_colon;
-use is_fn_trait_type::is_fn_trait_type;
+use is_fn_trait_name::is_fn_trait_name;
 use is_path_segment::is_path_segment;
 use lex_rust_tokens::lex_rust_tokens;
 pub(crate) use macro_call::MacroCall;
@@ -63,8 +59,6 @@ use unclosed_angle::unclosed_angle;
 #[cfg(test)]
 mod append_rust_macro_calls_tests;
 #[cfg(test)]
-mod bound_chain_start_tests;
-#[cfg(test)]
 mod bracket_depth_tests;
 #[cfg(test)]
 mod extend_receiver_tests;
@@ -75,9 +69,7 @@ mod group_rust_tokens_tests;
 #[cfg(test)]
 mod is_attribute_at_tests;
 #[cfg(test)]
-mod is_bound_colon_tests;
-#[cfg(test)]
-mod is_fn_trait_type_tests;
+mod is_fn_trait_name_tests;
 #[cfg(test)]
 mod is_path_segment_tests;
 #[cfg(test)]

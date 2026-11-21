@@ -81,6 +81,7 @@ fn root_calls_are_named_even_before_pattern_like_punctuation() {
     assert_eq!(root("A(g()) | B").2, vec![call(0, "A"), call(2, "g")]);
     assert_eq!(root("Some(1) == x").2, vec![call(0, "Some")]);
     assert_eq!(root("Some(1) || x").2, vec![call(0, "Some")]);
-    assert_eq!(root("FnMut(u8)").2, vec![call(0, "FnMut")]);
-    assert_eq!(root("std::ops::Fn(u8)").2, vec![call(0, "std::ops::Fn")]);
+    assert_eq!(root("FnMut(u8)").2, vec![]);
+    assert_eq!(root("std::ops::Fn(u8)").2, vec![]);
+    assert_eq!(root("custom::Fn(u8)").2, vec![call(0, "custom::Fn")]);
 }

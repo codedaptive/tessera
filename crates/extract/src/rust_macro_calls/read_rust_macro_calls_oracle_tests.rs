@@ -4,7 +4,7 @@ mod integration {
     use super::super::read_rust_macro_calls;
     use ::shared::{EdgeKind, Language, ReferenceKind};
 
-    fn assert_r2_oracle(source: &str) {
+    fn assert_r2_oracle_with_omissions(source: &str, omitted: &[&str]) {
         let macro_source = format!("fn f() {{ m!({source}); }}");
         let kernel_source = format!("fn f() {{    {source}; }}");
         let mut actual: Vec<_> = read_rust_macro_calls(&macro_source)
@@ -20,18 +20,33 @@ mod integration {
             .collect();
         actual.sort();
         expected.sort();
+        let removed: Vec<_> = expected
+            .iter()
+            .filter(|(name, _, _)| omitted.contains(&name.as_str()))
+            .map(|(name, _, _)| name.as_str())
+            .collect();
+        assert_eq!(removed, omitted, "kernel names: {source}");
+        expected.retain(|(name, _, _)| !omitted.contains(&name.as_str()));
         assert_eq!(actual, expected, "source: {source}");
+    }
+
+    fn assert_r2_oracle(source: &str) {
+        assert_r2_oracle_with_omissions(source, &[]);
     }
 
     #[test]
     fn macro_calls_match_kernel_r2_fn_statements() {
-        for source in [
-            "Fn(u8); FnMut(u8); FnOnce(u8)",
-            "x + custom::Fn(1)",
-            "&custom::Fn(1)",
-            "S { f: custom::Fn(1) }",
+        for (source, omitted) in [
+            // Orc #15389: the kernel names bare Fn calls; the reader omits them.
+            (
+                "Fn(u8); FnMut(u8); FnOnce(u8)",
+                &["Fn", "FnMut", "FnOnce"][..],
+            ),
+            ("x + custom::Fn(1)", &[]),
+            ("&custom::Fn(1)", &[]),
+            ("S { f: custom::Fn(1) }", &[]),
         ] {
-            assert_r2_oracle(source);
+            assert_r2_oracle_with_omissions(source, omitted);
         }
     }
 

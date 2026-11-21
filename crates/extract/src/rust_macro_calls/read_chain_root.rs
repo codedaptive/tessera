@@ -1,14 +1,14 @@
 //! `read_chain_root`: the first part of an expression chain, a path, its call, a nested macro, a literal or a group.
 
 use super::{
-    is_fn_trait_type, is_path_segment, macro_invocation_at, read_macro_calls, skip_generic,
+    is_fn_trait_name, is_path_segment, macro_invocation_at, read_macro_calls, skip_generic,
     token_is, CallReceiver, RustToken, TokenKind,
 };
 
 /// Reads the chain head at `items[at]` and what makes it a receiver: a path (turbofish dropped, const blocks in it
 /// read, `$crate` read as `crate`, a leading `::` kept as the kernel keeps it) and the call of it, a nested macro, a
-/// literal, or a bracket group. Adds the path call, if any, to `out` at the head's byte, unless it is `Fn` trait
-/// sugar written as a type, and reads every group it consumes. Returns the receiver for a method written next, and
+/// literal, or a bracket group. Adds the path call, if any, to `out` at the head's byte, unless its name is the `Fn`
+/// trait family (`is_fn_trait_name`, by name alone), and reads every group it consumes. Returns the receiver for a method written next, and
 /// the index just past the head. When the thread's stack runs low (`::kernel::stack`) it reads nothing and returns
 /// the end of `items`; the guard then discards the whole reading.
 pub(crate) fn read_chain_root(
@@ -50,10 +50,7 @@ pub(crate) fn read_chain_root(
         };
         return (receiver, next);
     };
-    if let Some(name) = path
-        .as_deref()
-        .filter(|name| !is_fn_trait_type(source, items, at, name))
-    {
+    if let Some(name) = path.as_deref().filter(|name| !is_fn_trait_name(name)) {
         out.push((head.start, name.to_string()));
     }
     read_macro_calls(source, &arguments.children, out);

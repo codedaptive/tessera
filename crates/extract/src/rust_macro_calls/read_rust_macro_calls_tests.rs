@@ -206,12 +206,42 @@ fn ignores_matches_patterns_but_reads_scrutinee_and_guard() {
 }
 
 #[test]
-fn reads_fn_names_by_position() {
+fn reads_fn_names_by_path() {
+    let mut failed = false;
     for (source, expected) in [
+        ("m!(Fn(u8); FnMut(u8); FnOnce(u8));", &[][..]),
+        ("m!(custom::Fn())", &["custom::Fn"]),
+        ("m!(let x: Fn(u8) = h();)", &["h"]),
+        ("m!(S { x: Fn(u8), y: h() })", &["h"]),
+        ("m!(&Fn(u8); h())", &["h"]),
+        ("m!(a < b, Fn(x), h())", &["h"]),
+        ("m!(fn g<T: Fn(u8) + Send + FnMut()>(t: T) { h() })", &["h"]),
+        ("m!(let b: Box<dyn for<'a> Fn(&'a u8)> = h();)", &["h"]),
         (
-            "m!(Fn(u8); FnMut(u8); FnOnce(u8));",
-            &["Fn", "FnMut", "FnOnce"][..],
+            "m!(fn g<F>(f: F) where F: for<'a> Fn(&'a u8) { h() })",
+            &["h"],
         ),
+        ("m!(fn g(f: impl for<'a> Fn(&'a u8)) { h() })", &["h"]),
+        (
+            "m!(fn g<F>(f: F) where F: Fn(u8) -> (u8, u8) + FnOnce() { h() })",
+            &["h"],
+        ),
+        (
+            "m!(fn g<F>(f: F) where F: Fn() -> [u8; 2] + FnOnce() { h() })",
+            &["h"],
+        ),
+        (
+            "m!(fn g<F>(f: F) where F: Fn() -> &u8 + FnOnce() { h() })",
+            &["h"],
+        ),
+        (
+            "m!(fn g<F>(f: F) where F: Fn() -> ! + FnOnce() { h() })",
+            &["h"],
+        ),
+        ("m!(std::ops::Fn(u8); h())", &["h"]),
+        ("m!(core::ops::FnMut(); h())", &["h"]),
+        ("m!(::std::ops::FnOnce(); h())", &["h"]),
+        ("m!(::core::ops::Fn(u8); h())", &["h"]),
         ("m!(S { f: custom::Fn(1) })", &["custom::Fn"]),
         ("m!(x + custom::Fn(1))", &["custom::Fn"]),
         ("m!(&custom::Fn(1))", &["custom::Fn"]),
@@ -232,8 +262,11 @@ fn reads_fn_names_by_position() {
         ),
         ("m!(x + f(a) + custom::Fn(1))", &["f", "custom::Fn"]),
     ] {
-        assert_names(source, expected);
+        if std::panic::catch_unwind(|| assert_names(source, expected)).is_err() {
+            failed = true;
+        }
     }
+    assert!(!failed, "one or more Fn-name rows failed");
 }
 
 #[test]
@@ -409,11 +442,6 @@ fn r2_rework_unit_matches_cast_scrutinee() {
 #[test]
 fn r2_rework_unit_matches_shift_scrutinee() {
     assert_names("m!(matches!(a << g(), Some(_)))", &["g"]);
-}
-
-#[test]
-fn r2_rework_unit_fn_after_comparison_is_call() {
-    assert_names("m!(a < b, Fn(x))", &["Fn"]);
 }
 
 #[test]
