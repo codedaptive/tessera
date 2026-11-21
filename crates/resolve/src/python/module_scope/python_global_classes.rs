@@ -14,9 +14,7 @@ use crate::python::class_members::python_ref_class;
 /// (`python_own_global_writes`), each resolved by `python_ref_class` in the file that wrote it. `None` when its own
 /// module leaves the type unknown, another file's write does (`python_external_writes`), or a written type names no
 /// one class there. The reference is the fork's (`{ ...ref, filePath: write.file }`); `python_ref_class` reads only
-/// the file, so it is not read here. `python_ref_class` finds a class declared in that file only, so a global holding
-/// an imported class is `None`, and the receiver step gives no edge through it. `external.writes` is always empty
-/// (see `ExternalWrites`), so the types come from the global's own module.
+/// the file, so it is not read here. A written type the writing file imports is the class that import gives.
 pub(crate) fn python_global_classes(
     global: &Node,
     _r: &UnresolvedRef,

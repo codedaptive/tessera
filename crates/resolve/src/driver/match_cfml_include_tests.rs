@@ -22,7 +22,7 @@ fn result(
 }
 
 #[test]
-fn match_cfml_include_refuses_the_including_file() {
+fn zut_match_cfml_include_refuses_the_including_file() {
     let path = "app/views/wheels/wheels.cfm";
     assert_eq!(
         result(
@@ -37,7 +37,7 @@ fn match_cfml_include_refuses_the_including_file() {
 }
 
 #[test]
-fn match_cfml_include_selects_the_same_directory_file_not_an_import() {
+fn zut_match_cfml_include_selects_the_same_directory_file_not_an_import() {
     let name = "formlistshared.cfm";
     assert_eq!(
         result(
@@ -55,7 +55,7 @@ fn match_cfml_include_selects_the_same_directory_file_not_an_import() {
 }
 
 #[test]
-fn match_cfml_include_claims_a_missing_file_despite_a_symbol_decoy() {
+fn zut_match_cfml_include_claims_a_missing_file_despite_a_symbol_decoy() {
     assert_eq!(
         result(
             "missing/helpers.cfm",
@@ -69,7 +69,7 @@ fn match_cfml_include_claims_a_missing_file_despite_a_symbol_decoy() {
 }
 
 #[test]
-fn match_cfml_include_does_not_claim_a_colon_name_even_with_a_slash() {
+fn zut_match_cfml_include_does_not_claim_a_colon_name_even_with_a_slash() {
     assert_eq!(
         result(
             "cfc:foo/bar.cfm",
@@ -83,7 +83,7 @@ fn match_cfml_include_does_not_claim_a_colon_name_even_with_a_slash() {
 }
 
 #[test]
-fn match_cfml_include_does_not_claim_calls() {
+fn zut_match_cfml_include_does_not_claim_calls() {
     assert_eq!(
         result(
             "helpers.cfm",
@@ -97,7 +97,7 @@ fn match_cfml_include_does_not_claim_calls() {
 }
 
 #[test]
-fn match_cfml_include_does_not_claim_javascript_imports() {
+fn zut_match_cfml_include_does_not_claim_javascript_imports() {
     assert_eq!(
         result(
             "lib/x.cfm",
@@ -111,7 +111,7 @@ fn match_cfml_include_does_not_claim_javascript_imports() {
 }
 
 #[test]
-fn match_cfml_include_claims_an_uppercase_extension() {
+fn zut_match_cfml_include_claims_an_uppercase_extension() {
     assert_eq!(
         result(
             "Upper.CFM",
@@ -125,7 +125,7 @@ fn match_cfml_include_claims_an_uppercase_extension() {
 }
 
 #[test]
-fn match_cfml_include_claims_cfscript_imports() {
+fn zut_match_cfml_include_claims_cfscript_imports() {
     assert_eq!(
         result(
             "helpers.cfm",
@@ -139,7 +139,7 @@ fn match_cfml_include_claims_cfscript_imports() {
 }
 
 #[test]
-fn match_cfml_include_applies_the_language_gate() {
+fn zut_match_cfml_include_applies_the_language_gate() {
     assert_eq!(
         result(
             "helpers.cfm",
@@ -153,7 +153,7 @@ fn match_cfml_include_applies_the_language_gate() {
 }
 
 #[test]
-fn match_cfml_include_claims_slash_and_backslash_paths_without_extensions() {
+fn zut_match_cfml_include_claims_slash_and_backslash_paths_without_extensions() {
     for name in ["missing/helpers", "missing\\helpers"] {
         assert_eq!(
             result(
@@ -170,7 +170,7 @@ fn match_cfml_include_claims_slash_and_backslash_paths_without_extensions() {
 }
 
 #[test]
-fn match_cfml_include_claims_each_trimmed_template_extension() {
+fn zut_match_cfml_include_claims_each_trimmed_template_extension() {
     for name in [" x.cfm ", " x.cfml ", " x.cfc ", " x.cfs "] {
         assert_eq!(
             result(
@@ -187,7 +187,7 @@ fn match_cfml_include_claims_each_trimmed_template_extension() {
 }
 
 #[test]
-fn match_cfml_include_does_not_claim_an_ordinary_component_name() {
+fn zut_match_cfml_include_does_not_claim_an_ordinary_component_name() {
     assert_eq!(
         result(
             "com.example.Widget",

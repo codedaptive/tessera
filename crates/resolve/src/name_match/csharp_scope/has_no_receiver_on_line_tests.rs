@@ -31,68 +31,68 @@ fn csharp_column_at_the_name_end_or_elsewhere_finds_the_call() {
 }
 
 #[test]
-fn csharp_unicode_lowercase_matches_at_the_column() {
+fn zut_csharp_unicode_lowercase_matches_at_the_column() {
     assert!(no_receiver("äRGER();", "Ärger", 0));
 }
 
 #[test]
-fn csharp_lowercase_expansion_uses_lowered_index_on_original_line() {
+fn zut_csharp_lowercase_expansion_uses_lowered_index_on_original_line() {
     // The fork finds index 4 in the lowered line, then slices the original at 4.
     assert!(no_receiver("İx.Helper()", "Helper", 3));
 }
 
 #[test]
-fn csharp_cut_inside_a_surrogate_pair_keeps_the_high_surrogate() {
+fn zut_csharp_cut_inside_a_surrogate_pair_keeps_the_high_surrogate() {
     // Lowered, the name starts at UTF-16 index 3 in "i̇.\u{10428}()". The fork
     // slices the original there, retaining "İ." and a lone high surrogate, not a trailing dot.
     assert!(no_receiver("İ.\u{10400}()", "\u{10400}", 2));
 }
 
 #[test]
-fn csharp_call_search_start_is_a_utf16_index() {
+fn zut_csharp_call_search_start_is_a_utf16_index() {
     // The call starts at UTF-16 index 2, not byte index 3, leaving `é.` before it.
     assert!(!no_receiver("é.Helper();", "Helper", 0));
 }
 
 #[test]
-fn csharp_column_after_a_non_ascii_name_steps_back_utf16_units() {
+fn zut_csharp_column_after_a_non_ascii_name_steps_back_utf16_units() {
     // Subtracting five UTF-16 units finds the dotted name, not the earlier bare call.
     assert!(!no_receiver("Ärger(); x.Ärger()", "Ärger", 16));
 }
 
 #[test]
-fn csharp_column_inside_a_surrogate_pair_does_not_match() {
+fn zut_csharp_column_inside_a_surrogate_pair_does_not_match() {
     // Column 3 splits the pair, so searching finds the name after `x.` instead.
     assert!(!no_receiver("x.\u{10400}()", "\u{10400}", 3));
 }
 
 #[test]
-fn csharp_dot_followed_by_bom_has_a_receiver() {
+fn zut_csharp_dot_followed_by_bom_has_a_receiver() {
     assert!(!no_receiver("x.\u{FEFF}Helper();", "Helper", 3));
 }
 
 #[test]
-fn csharp_dot_followed_by_next_line_has_no_receiver() {
+fn zut_csharp_dot_followed_by_next_line_has_no_receiver() {
     assert!(no_receiver("x.\u{85}Helper();", "Helper", 3));
 }
 
 #[test]
-fn csharp_call_search_accepts_bom_before_parenthesis() {
+fn zut_csharp_call_search_accepts_bom_before_parenthesis() {
     assert!(no_receiver("a = Helper\u{FEFF}();", "Helper", 0));
 }
 
 #[test]
-fn csharp_call_search_rejects_next_line_before_parenthesis() {
+fn zut_csharp_call_search_rejects_next_line_before_parenthesis() {
     assert!(!no_receiver("a = Helper\u{85}();", "Helper", 0));
 }
 
 #[test]
-fn csharp_lowercase_does_not_case_fold_sharp_s() {
+fn zut_csharp_lowercase_does_not_case_fold_sharp_s() {
     assert!(!no_receiver("STRASSE();", "Straße", 0));
 }
 
 #[test]
-fn csharp_unicode_lowercase_match_behind_dot_has_a_receiver() {
+fn zut_csharp_unicode_lowercase_match_behind_dot_has_a_receiver() {
     // Column 11 is the dotted `äRGER`; ASCII lowering misses it there and finds the bare `Ärger(` at 0 instead.
     assert!(!no_receiver("Ärger(); x.äRGER();", "Ärger", 11));
 }

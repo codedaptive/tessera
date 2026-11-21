@@ -8,9 +8,8 @@ use super::PythonGlobalWrite;
 /// name-matcher.ts:1266).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct ExternalWrites {
-    /// Production writes that add a type (the fork's `<module>.<name> = Cls(…)` through an import alias). Always
-    /// empty here: `python_external_writes` does not read which module a production write lands on, so every
-    /// production write sets `unknown` instead. Test files never add one in the fork either.
+    /// Production writes that add a type: `<module>.<name> = Cls(…)` through an unambiguous import spelling of the
+    /// global's module, each with the file that wrote it. Test files never add one.
     pub(crate) writes: Vec<PythonGlobalWrite>,
     /// A production write leaves the global's type unknown.
     pub(crate) unknown: bool,

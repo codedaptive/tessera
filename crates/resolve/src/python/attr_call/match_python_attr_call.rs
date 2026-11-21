@@ -3,11 +3,12 @@
 use std::collections::BTreeSet;
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::module_scope::python_binds_locally;
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
 use ::shared::{Node, NodeKind};
 
 use super::{python_attr_call_on, python_class_named, PythonDefKind};
-use crate::python::module_scope::{is_python_outside_module_receiver, python_binds_locally, python_import_keys};
+use crate::python::module_scope::{is_python_outside_module_receiver, python_import_keys};
 
 /// `receiver.method` at `r` for a Python receiver with a `.` of its own (fork `matchPythonAttrCall`,
 /// name-matcher.ts:28781-28822). A chain whose root is a module is the module's, never a project method: a root

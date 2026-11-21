@@ -1,6 +1,8 @@
 //! The evidence one Python attribute statement gives.
 
-use super::text::{python_bound_in_def, python_joined_value, PYTHON_IDENTIFIER};
+use ::resolve_base::python::text::PYTHON_IDENTIFIER;
+
+use super::text::{python_bound_in_def, python_joined_value};
 use super::{
     python_annotation_evidence, python_value_callees, python_value_evidence, PythonEvidence, PythonMethodScope,
 };

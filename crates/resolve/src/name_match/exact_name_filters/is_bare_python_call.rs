@@ -3,6 +3,7 @@
 use super::super::ExactNameMemo;
 use super::ref_line::ref_line;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::is_python_word_char;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -20,7 +21,7 @@ pub(crate) fn is_bare_python_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext
     if r.language != Language::Python
         || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls)
         || !name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        || !name.chars().all(is_python_word_char)
     {
         return false;
     }

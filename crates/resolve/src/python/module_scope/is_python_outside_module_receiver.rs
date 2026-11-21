@@ -1,10 +1,11 @@
 //! Whether a Python receiver names a module from outside the project.
 
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::python::module_scope::python_binds_locally;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
-use super::{is_python_outside_module_name, python_binds_locally};
+use super::is_python_outside_module_name;
 
 /// Whether `name`, read at `r`, is a module the file imports from outside the project (`import subprocess`, `import
 /// numpy as np`) and rebinds neither at module scope nor in the calling function (fork

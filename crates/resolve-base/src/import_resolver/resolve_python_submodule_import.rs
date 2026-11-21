@@ -4,6 +4,7 @@
 use super::file_node_of::file_node_of;
 use super::js_import_resolver::JsImportResolver;
 use crate::context::ResolutionContext;
+use crate::python::python_import_module_path;
 use crate::types::ResolvedBy;
 use crate::types::ResolvedRef;
 use crate::types::UnresolvedRef;
@@ -39,16 +40,10 @@ impl JsImportResolver {
             if imp.local_name != r.reference_name {
                 continue;
             }
-            let module_path = if imp.is_namespace {
-                imp.source.clone()
-            } else if self.python_package_binds(imp, &r.file_path, ctx) {
+            if !imp.is_namespace && self.python_package_binds(imp, &r.file_path, ctx) {
                 continue;
-            } else {
-                // The exported-name join is the from-import case only: a from-import mapping never exports `*` (only
-                // a namespace mapping does), so the fork's `*` to local-name case cannot arise here.
-                let separator = if imp.source.ends_with('.') { "" } else { "." };
-                format!("{}{separator}{}", imp.source, imp.exported_name)
-            };
+            }
+            let module_path = python_import_module_path(imp);
             let Some(file) = self.resolve_path(ctx, &module_path, &r.file_path, Language::Python)
             else {
                 continue;
