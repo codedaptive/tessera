@@ -14,6 +14,8 @@ fn validation_status_json_reports_the_real_index_facts() {
         "filesNeedingReindex", "filesWithParseErrors",
     ]);
     assert_eq!(value["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(value["parsedFilesByLanguage"], serde_json::json!({"typescript": 1}));
+    assert_eq!(value["unparsedLanguages"], serde_json::json!([]));
     assert_eq!(index["state"], "complete");
     assert_eq!(index["builtWithVersion"], env!("CARGO_PKG_VERSION"));
     assert_eq!(index["builtWithExtractionVersion"], extract_base::EXTRACTION_VERSION);
