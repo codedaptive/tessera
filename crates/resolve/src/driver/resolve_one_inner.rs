@@ -38,9 +38,8 @@ impl ReferenceResolver<'_> {
         // finds from the holder, or nothing; it never reaches ordinary routing. Ported: plain and qualified names
         // through the holder's scopes with class bases, the `using`s and namespace aliases before them, the global
         // scope and C's sole visible type, with template parameters naming no type. The fork steps not ported (an
-        // alias in the middle of a qualified name, the namespace a macro opens, the sole type found by its qualified
-        // tail for a name of several segments in C, the rename-first lookup through macro renames, the includer step)
-        // give no edge here where the fork may link.
+        // alias in the middle of a qualified name, the namespace a macro opens, the rename-first lookup through macro
+        // renames, the includer step) give no edge here where the fork may link.
         if is_cpp_declared_type_ref(r, self.ctx) {
             let (templates, usings, bases) = (&self.cpp_templates, &self.cpp_usings, &self.cpp_bases);
             return match_cpp_declared_type(r, self.ctx, templates, usings, bases, &self.c_macro_renames);

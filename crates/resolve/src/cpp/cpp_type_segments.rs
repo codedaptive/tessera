@@ -15,14 +15,15 @@ static KEYWORDS: LazyLock<Option<Regex>> = LazyLock::new(|| {
     .ok()
 });
 
-/// The `::` segments of `raw` with its keywords, `&`, `*` and template arguments dropped, and whether it is written
-/// from the global scope: `(["ns", "Foo"], false)` for `const ns::Foo<T>&`, `(["Foo"], true)` for `::Foo`. None when
-/// what is written is not a plain, possibly qualified, type name: a segment outside `[A-Za-z_][A-Za-z0-9_]*` (fork
-/// `cppTypeSegments` and `readCppTypeName`, cpp-type-aliases.ts:87-131, :152). A `<` or `>` inside parentheses in
-/// template arguments compares (`Bits<(N > 8)>`).
-pub(super) fn cpp_type_segments(raw: &str) -> Option<(Vec<String>, bool)> {
-    let keywords = KEYWORDS.as_ref()?;
-    let text = keywords.replace_all(raw, " ").replace(['&', '*'], " ");
+/// `raw` with its keywords, `&` and `*` read as spaces (the fork's first `replace`s in `readCppTypeName`,
+/// cpp-type-aliases.ts:103).
+fn plain_text(raw: &str) -> Option<String> {
+    Some(KEYWORDS.as_ref()?.replace_all(raw, " ").replace(['&', '*'], " "))
+}
+
+/// `text` cut at each `::` outside template arguments, each piece trimmed and its template arguments dropped. A `<`
+/// or `>` inside parentheses in template arguments compares (`Bits<(N > 8)>`).
+fn top_level_parts(text: &str) -> Vec<String> {
     let (mut parts, mut part) = (Vec::new(), String::new());
     let (mut depth, mut parens) = (0usize, 0usize);
     let mut chars = text.chars().peekable();
@@ -42,6 +43,15 @@ pub(super) fn cpp_type_segments(raw: &str) -> Option<(Vec<String>, bool)> {
         }
     }
     parts.push(part.trim_matches(is_js_space).to_owned());
+    parts
+}
+
+/// The `::` segments of `raw` with its keywords, `&`, `*` and template arguments dropped, and whether it is written
+/// from the global scope: `(["ns", "Foo"], false)` for `const ns::Foo<T>&`, `(["Foo"], true)` for `::Foo`. None when
+/// what is written is not a plain, possibly qualified, type name: a segment outside `[A-Za-z_][A-Za-z0-9_]*` (fork
+/// `cppTypeSegments` and `readCppTypeName`, cpp-type-aliases.ts:87-131, :152).
+pub(super) fn cpp_type_segments(raw: &str) -> Option<(Vec<String>, bool)> {
+    let mut parts = top_level_parts(&plain_text(raw)?);
     let global = parts[0].is_empty();
     if global {
         parts.remove(0);

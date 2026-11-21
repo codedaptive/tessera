@@ -27,13 +27,13 @@ use ::shared::{Node, NodeKind};
 /// alias's enclosing scope) and each scope around it short of the global one, a `::`-global name from the global
 /// scope alone, a class scope with its bases, a qualified name by its longest spelled prefix and then a segment at a
 /// time (`cpp_type_named`); then through the `using`s and namespace aliases written before it, and the global scope
-/// (`cpp_using_lookup`); then, for one segment in C only, as the sole visible type of that name by its qualified tail
+/// (`cpp_using_lookup`); then, in C only, as the sole visible type whose qualified name ends with the name as written
 /// (0.7). Only types count, so a function or macro of the name is never a candidate, and the holder itself is no edge
 /// (a list's own `next`).
 ///
 /// Not ported, each giving no edge where the fork may link: an alias in the middle of a qualified name
-/// (`Alias::Inner`, the fork's `classFound`); the namespace a macro opens (`macroQualifiedName`); the sole type found
-/// by its qualified tail, which a name of several segments never gets (the fork tries it for C); the rename-first
+/// (`Alias::Inner`, the fork's `classFound`); the namespace a macro opens (`macroQualifiedName`; for a C type the
+/// tail step stands in, as C has no namespaces and the global step finds a type of the exact path); the rename-first
 /// lookup (`cMacroRename`, which needs `cppIncluders` and `isCppMacroDefinedAt`), so a name any header or the
 /// holder's own source file renames gets no edge, both where the fork follows the rename and where the rename is in a
 /// header the file does not include; the includer step (`definedByIncluder`, and the choice among declarations only an
@@ -70,8 +70,5 @@ pub(crate) fn match_cpp_declared_type(
     if let Some(found) = cpp_using_lookup(written, &segments, global, &scopes, usings, &lookup) {
         return edge(found?, 0.9, ResolvedBy::QualifiedName);
     }
-    match segments.as_slice() {
-        [name] => edge(sole_c_tail(name, &holder, ctx, &visible)?, 0.7, ResolvedBy::ExactMatch),
-        _ => None,
-    }
+    edge(sole_c_tail(&segments, &holder, ctx, &visible)?, 0.7, ResolvedBy::ExactMatch)
 }

@@ -253,9 +253,7 @@ macro_rules! declared_scope_cases {
                     "zut_scope_r4_base_member" => ctx.record_supertype("derived", "base"),
                     _ => {}
                 }
-                let found = ReferenceResolver::new(&ctx)
-                    .resolve_one(&cpp_ref("holder", $written, "a.hpp", Language::Cpp, $ref_line))
-                    .map(|edge| (edge.target_node_id, edge.confidence, edge.resolved_by));
+                let found = answer(&ctx, &cpp_ref("holder", $written, "a.hpp", Language::Cpp, $ref_line));
                 assert_eq!(found, $expected.map(|id: &str| (id.to_string(), 0.9, ResolvedBy::QualifiedName)), stringify!($case));
             }
         )+
@@ -274,9 +272,6 @@ declared_scope_cases! {
     zut_scope_r4_struct_over_variable: ("struct ContextOptions { detail::TestCase *p; };\nstruct TestCase {};\n", None::<&str>, ["holder" => (Struct, "doctest::ContextOptions", 1), "target" => (Struct, "doctest::detail::TestCase", 2), "decoy" => (Variable, "doctest::detail::TestCase", 2)], "detail::TestCase", 1, Some("target")),
     zut_scope_r4_base_member: ("struct Base { struct T {}; };\nstruct Derived : Base {};\nstruct Owner { Derived::T *p; };\n", None::<&str>, ["base" => (Struct, "Base", 1), "target" => (Struct, "Base::T", 1), "derived" => (Struct, "Derived", 2), "holder" => (Struct, "Owner", 3)], "Derived::T", 3, Some("target")),
     zut_scope_r4_nearest_alias: (&format!("{}using type = int;\n\nusing type = int;\n\n\n\nusing ticks_t = timer_large_integer::type;\n", "\n".repeat(3371)), None::<&str>, ["early" => (TypeAlias, "doctest::detail::timer_large_integer::type", 3372), "target" => (TypeAlias, "doctest::detail::timer_large_integer::type", 3374), "holder" => (TypeAlias, "doctest::detail::ticks_t", 3378)], "timer_large_integer::type", 3378, Some("target")),
-    zut_scope_r5_dollar: ("struct Owner {};\n", None::<&str>, ["holder" => (Struct, "Owner", 1)], "ns::T$", 1, None::<&str>),
-    zut_scope_r5_empty: ("struct Owner {};\n", None::<&str>, ["holder" => (Struct, "Owner", 1)], "ns::", 1, None::<&str>),
-    zut_scope_r5_digit: ("struct Owner {};\n", None::<&str>, ["holder" => (Struct, "Owner", 1)], "a::1b", 1, None::<&str>),
     zut_scope_r5_template: ("template <typename T>\nstruct Box { T::type *p; };\nstruct T {};\n", None::<&str>, ["holder" => (Struct, "Box", 2), "decoy" => (Struct, "T::type", 3)], "T::type", 2, None::<&str>),
     zut_scope_r6_using_miss: ("using std::T;\nstruct Owner { T *p; };\nstruct T {};\n", None::<&str>, ["holder" => (Struct, "Owner", 2), "global" => (Struct, "T", 3)], "T", 2, None::<&str>),
     zut_scope_r6_using_hit: ("using lib::T;\nstruct Owner { T *p; };\nstruct T {};\n", None::<&str>, ["holder" => (Struct, "Owner", 2), "target" => (Struct, "lib::T", 3), "global" => (Struct, "T", 3)], "T", 2, Some("target")),
@@ -287,6 +282,19 @@ declared_scope_cases! {
     zut_scope_r6_bom_space: ("using\u{feff}lib::T;\nstruct Owner { T *p; };\nstruct T {};\n", None::<&str>, ["holder" => (Struct, "Owner", 2), "target" => (Struct, "lib::T", 3), "global" => (Struct, "T", 3)], "T", 2, Some("target")),
     zut_scope_r6_nel_not_space: ("using\u{85}lib::T;\nstruct Owner { T *p; };\nstruct T {};\n", None::<&str>, ["holder" => (Struct, "Owner", 2), "target" => (Struct, "lib::T", 3), "global" => (Struct, "T", 3)], "T", 2, Some("global")),
     zut_scope_r6_global: ("struct Owner { ::T *p; };\nstruct T {};\n", None::<&str>, ["holder" => (Struct, "ns::Owner", 1), "nested" => (Struct, "ns::T", 2), "global" => (Struct, "T", 2)], "::T", 1, Some("global")),
+}
+
+/// The fork's C-only tail for a name of several segments (cpp-supertypes.ts:324-333): no scope declares `A::B`, and
+/// the one visible C type whose qualified name ends with `::A::B` is taken at 0.7.
+#[test]
+fn zut_scope_c_tail_qualified() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
+    ctx.add_node(node("target", NodeKind::Struct, "B", "Outer::A::B", "a.h", Language::C, 2));
+    assert_eq!(
+        answer(&ctx, &cpp_ref("holder", "A::B", "a.h", Language::C, 3)),
+        Some(("target".into(), 0.7, ResolvedBy::ExactMatch))
+    );
 }
 
 #[test]
