@@ -8,8 +8,7 @@ use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::node_list_line::node_list_line;
 use super::outside_focus_lines;
-use super::unlinked_callers_note::unlinked_callers_note;
-use super::unlinked_reference_sites;
+use super::unlinked_names_note::unlinked_names_note;
 use ::shared::Node;
 use ::server_core::protocol::ToolResult;
 use ::graph::graph::symbol_lookup::group_definitions;
@@ -144,24 +143,18 @@ pub fn neighbour_answer(
     ToolResult::text(text)
 }
 
-/// The unlinked-callers note for the distinct names of `nodes`, after a blank line, when the answer printed no
-/// callers for a definition (`bare`); empty for callees, when not `bare`, or when no failed reference carries those
-/// names. A failed read goes to the graph's error slot, which the answer reports as its failure.
+/// The unlinked-callers note for the distinct names of `nodes` (`unlinked_names_note`), after a blank line, when the
+/// answer printed no callers for a definition (`bare`); empty for callees, when not `bare`, or when no failed
+/// reference carries those names. A failed read goes to the graph's error slot, which the answer reports as its
+/// failure.
 fn unlinked_suffix(project: &IndexedProject, side: NeighbourSide, bare: bool, nodes: &[Node]) -> String {
     if side == NeighbourSide::Callees || !bare {
         return String::new();
     }
-    let mut names: Vec<&str> = Vec::new();
-    for node in nodes {
-        if !names.contains(&node.name.as_str()) {
-            names.push(&node.name);
-        }
-    }
-    let sites = unlinked_reference_sites(project, &names).unwrap_or_else(|error| {
+    let note = unlinked_names_note(project, nodes).unwrap_or_else(|error| {
         project.graph().record_error(error);
-        Vec::new()
+        String::new()
     });
-    let note = unlinked_callers_note(&names.join(", "), &sites);
     if note.is_empty() {
         note
     } else {
