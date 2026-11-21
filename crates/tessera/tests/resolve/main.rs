@@ -76,6 +76,7 @@ mod js_self_target;
 mod js_typed_receivers_fo6d;
 mod member_chains;
 mod named_re_exports;
+mod objc_alloc_init_chain_rits;
 mod objc_indexed_rits;
 mod objc_messages;
 mod objc_typed_receiver_rits;
