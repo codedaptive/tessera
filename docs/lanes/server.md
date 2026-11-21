@@ -193,9 +193,6 @@ An MCP number beyond f64 (an `offset` of `1e400`) is a JSON-RPC parse error, kno
 - **`--json` rows.** Every row, in `definitions[].<direction>` and in the top-level union, is the cliNode fields plus `relationships`, `lines` (every call-site line, uncapped) and `recursive`.
 - **Edges.** Rows carry no `edges`. Each site's edge is in `definitions[].edges`, filtered to the rows shown (K-40).
 - **The union.** Its `lines` and `recursive` combine every definition.
-- **Unlinked callers.** When a definition shows no callers, the text answer ends with a blank line and the MCP
-  callers answer's note on failed references with the definitions' name (`unlinked_reference_sites`,
-  `unlinked_callers_note` from tool-support); none when no failed reference carries it. Not in `--json`.
 - **Unchanged.** Impact.
 
 Full index holds `rebuild.pid`, asks the existing machine server to release the canonical project root,
