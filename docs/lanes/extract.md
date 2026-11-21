@@ -14,7 +14,8 @@ Turn a repo into what the index stores, one file at a time:
 3. extract nodes, edges and unresolved references: `extract_language_source` routes kernel languages through
    `extract_file`, with a walker fallback for supported deferrals, and other languages through `extract_markup_file`;
    for Rust it then appends the calls written in macro bodies (`rust_macro_calls/`).
-   Sync still calls the two lower-level entries directly;
+   Sync's index calls `extract_language_source_with` (the same route, with its cancel; macro calls included), then
+   adds its framework contributions (`index`'s `extract_from_source`, `append_frameworks`);
 4. describe the file (`build_file_record`, with the `generated` flag).
 
 Built so far (one request each): `kernel-entry` (the kernel entry, the table decoder, the cfnptr sweep, the two
@@ -227,7 +228,8 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   The Fn-trait sugar is told apart by name, not position: a bare `Fn`, `FnMut` or `FnOnce` followed by `(` is never a
   call, and a longer path ending in one is a call unless it is `std::ops::`, `core::ops::`, `::std::ops::` or `::core::ops::` (Orc
   #15389); so a bare value call of a user item named `Fn` inside a macro body is not read.
-  Tessera's own pass, not the fork's (R-5; D3 Rust edges above the fork are a parity known-difference row). It costs
+  Tessera's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork, 1,059 against 951 on semver, get a parity known-difference row in
+  parity-rust-macro-body-rows, ordered and not yet landed). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
   it.
 - **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless
