@@ -14,6 +14,7 @@ mod extract_cancel_set;
 mod extraction_version;
 mod file_level_languages;
 mod yields_symbols;
+mod parsed_by_language;
 mod generated;
 mod kernel_error;
 mod kernel_languages;
@@ -32,6 +33,7 @@ pub use extract_cancel::ExtractCancel;
 pub use extraction_version::EXTRACTION_VERSION;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use yields_symbols::yields_symbols;
+pub use parsed_by_language::parsed_by_language;
 pub use generated::*;
 pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
@@ -51,6 +53,8 @@ mod extraction_version_tests;
 mod file_level_languages_tests;
 #[cfg(test)]
 mod yields_symbols_tests;
+#[cfg(test)]
+mod parsed_by_language_tests;
 #[cfg(test)]
 mod kernel_error_tests;
 #[cfg(test)]
