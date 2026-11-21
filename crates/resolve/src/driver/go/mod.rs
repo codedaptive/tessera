@@ -17,7 +17,6 @@ mod go_package_dir;
 mod go_package_types;
 mod go_packages;
 mod go_packages_bare_type_dir;
-mod go_packages_clear;
 mod go_packages_dot_imports;
 mod go_packages_imports;
 mod go_packages_lines;
@@ -98,8 +97,6 @@ mod go_package_dir_tests;
 mod go_package_types_tests;
 #[cfg(test)]
 mod go_packages_bare_type_dir_tests;
-#[cfg(test)]
-mod go_packages_clear_tests;
 #[cfg(test)]
 mod go_packages_dot_imports_tests;
 #[cfg(test)]
