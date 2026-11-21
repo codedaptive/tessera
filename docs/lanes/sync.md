@@ -155,10 +155,11 @@ Test-only items are not listed.
   none. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
   progress, 60 s in all.
 - **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): `Vcs`, `GitVcs` and the git questions they answer. It answers
-  the checkpoint dirty hash's reads byte-faithfully through `Vcs::uncommitted_paths` (default `Unavailable`): the paths
-  `git status --porcelain=v1 -z --no-renames -- .` lists, as raw bytes relative to the top level, each with its content
+  the byte-faithful read the checkpoint dirty hash will take, with no caller yet (`Vcs::uncommitted_paths`, default
+  `Unavailable`): the paths `git status --porcelain=v1 -z --untracked-files=all --no-renames -- .` lists, as raw bytes
+  relative to the top level, each with its content
   (`PathContent`), sorted as the fork hashes them: lossy UTF-8 decode compared by UTF-16 code units, ties by bytes. The
-  top level is read as the fork's `gitTopLevel` reads it, with exactly one LF dropped (`git_top_level.rs`,
+  top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on Windows, then one CR) (`git_top_level.rs`,
   `top_level_line.rs`; `content_ids` reads it the same way). `working_copy_root` and `shared_store` trim all
   whitespace, as the fork's `gitAsync` does.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
