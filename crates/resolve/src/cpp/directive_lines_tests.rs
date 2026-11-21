@@ -20,4 +20,16 @@ cases! {
     u2_contract_quoted_line_comment: ("#define URL \"https://example.test/a\"", &["#define URL \"https://example.test/a\""]),
     u2_contract_crlf: ("#define N 1\r\nint n;\r\n", &["#define N 1", "int n;", ""]),
     u2_contract_lf: ("#define N 1\nint n;\n", &["#define N 1", "int n;", ""]),
+    raw_block_marker_before_define: (
+        "const char *s = R\"(/*)\";\n#define N 1",
+        &["const char *s = \0\0\0\0\0\0\0;", "#define N 1"]
+    ),
+    raw_quote_and_block_marker_before_if: (
+        "R\"(\n\"hello\" /*\n)\"\n#if 1 // c",
+        &["\0\0\0", "\0\0\0\0\0\0\0\0\0\0", "\0\0", "#if 1 "]
+    ),
+    raw_body_directive_is_masked: (
+        "R\"(\n#define X 1\n)\"",
+        &["\0\0\0", "\0\0\0\0\0\0\0\0\0\0\0", "\0\0"]
+    ),
 }

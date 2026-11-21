@@ -1,16 +1,19 @@
 //! `directive_lines`: a C or C++ file's lines with comments removed as far as the preprocessor needs.
 
 use crate::is_js_space::is_js_space;
+use source_files::cpp::RawStrings;
 
 /// The fork's `directiveLines` (cpp-macro-visibility.ts:168-215): a line inside a block comment is blank, a directive
 /// line loses its trailing `//` and its `/* … */` comments, and every other line is kept verbatim (only whether a block
-/// comment opens on it is read). Lines split at `\n` with an `\r` before it dropped. Unlike the fork, C++ raw strings
-/// are not masked first (`maskCppRawStrings` is the extractor's, not reachable from resolve), so a `/*` inside a raw
-/// string opens a block comment here.
+/// comment opens on it is read). C++ raw string literals are masked first (`RawStrings::mask`: their units NUL, line
+/// endings kept), so every line, verbatim ones too, comes from the masked text. Lines split at `\n` with an `\r`
+/// before it dropped.
 pub(super) fn directive_lines(source: &str) -> Vec<String> {
+    let units: Vec<u16> = source.encode_utf16().collect();
+    let masked = String::from_utf16_lossy(&RawStrings::mask(&units).masked);
     let mut out = Vec::new();
     let mut in_block = false;
-    for raw in source.split('\n') {
+    for raw in masked.split('\n') {
         let raw = raw.strip_suffix('\r').unwrap_or(raw);
         let mut text = raw.to_owned();
         if in_block {
