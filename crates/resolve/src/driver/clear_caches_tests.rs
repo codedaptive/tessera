@@ -59,11 +59,17 @@ fn a_changed_graph_is_read_again_after_clearing() {
 struct CountingContext {
     memory: MemoryContext,
     reads: RefCell<HashMap<String, usize>>,
+    listings: RefCell<usize>,
 }
 
 impl CountingContext {
     fn reads(&self, path: &str) -> usize {
         self.reads.borrow().get(path).copied().unwrap_or(0)
+    }
+
+    /// Every path's `read_file` calls so far, and the `get_all_files` calls.
+    fn counts(&self) -> (HashMap<String, usize>, usize) {
+        (self.reads.borrow().clone(), *self.listings.borrow())
     }
 }
 
@@ -81,6 +87,7 @@ impl ResolutionContext for CountingContext {
         self.memory.get_node_by_id(id)
     }
     fn get_all_files(&self) -> Vec<String> {
+        *self.listings.borrow_mut() += 1;
         self.memory.get_all_files()
     }
     fn is_indexed_file(&self, path: &str) -> bool {
@@ -157,4 +164,43 @@ fn zut_the_cpp_file_reads_are_kept_until_its_caches_clear() {
     resolver.clear_caches();
     assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
     assert_eq!(ctx.reads("a.h"), 8);
+}
+
+// Fork cpp-includers.ts:46-48 and cpp-macro-visibility.ts:63-65: the includer index and the preprocessor walk are kept
+// for the context until their clear, beside the memos above. A member type a header's macro renames, through the
+// header its file includes, reads them all; asking again reads nothing, and after `clear_caches` the same ask reads
+// each file and lists the files exactly as often as the first ask did.
+#[test]
+fn zut_the_cpp_include_and_macro_reads_are_kept_until_its_caches_clear() {
+    let mut ctx = CountingContext::default();
+    let files = [("m.h", "#define T Real\nstruct Real {};\n"), ("a.c", "#include \"m.h\"\nstruct Box {\n  T *p;\n};\n")];
+    for (path, text) in files {
+        ctx.memory.add_file(path, text);
+        ctx.memory.add_node(node(path, NodeKind::File, path, path, path, Language::C, 1));
+    }
+    let mut include = node("a.c:0", NodeKind::Import, "m.h", "m.h", "a.c", Language::C, 1);
+    include.signature = Some("#include \"m.h\"".into());
+    ctx.memory.add_node(include);
+    ctx.memory.add_node(node("real", NodeKind::Struct, "Real", "Real", "m.h", Language::C, 2));
+    ctx.memory.add_node(node("holder", NodeKind::Struct, "Box", "Box", "a.c", Language::C, 2));
+    let r = uref("holder", "T", ReferenceKind::Edge(EdgeKind::References), "a.c", Language::C, 3);
+    // The target, each path's reads and the listings one resolve makes (framework detection in `new` is not one).
+    let resolve = |resolver: &ReferenceResolver<'_>| {
+        let (before, listed_before) = ctx.counts();
+        let target = resolver.resolve_one(&r).map(|m| m.target_node_id);
+        let (after, listed_after) = ctx.counts();
+        let reads: HashMap<String, usize> = after
+            .into_iter()
+            .map(|(path, n)| (n - before.get(&path).copied().unwrap_or(0), path))
+            .filter_map(|(read, path)| (read > 0).then_some((path, read)))
+            .collect();
+        (target, reads, listed_after - listed_before)
+    };
+    let mut resolver = ReferenceResolver::new(&ctx);
+    let first = resolve(&resolver);
+    assert_eq!(first.0.as_deref(), Some("real"));
+    assert!(first.1.contains_key("m.h") && first.1.contains_key("a.c") && first.2 > 0);
+    assert_eq!(resolve(&resolver), (first.0.clone(), HashMap::new(), 0));
+    resolver.clear_caches();
+    assert_eq!(resolve(&resolver), first);
 }

@@ -1,6 +1,7 @@
 //! `defined_by_includer`.
 
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use super::defined_by_includer::defined_by_includer;
 use ::resolve_base::context::MemoryContext;
@@ -35,7 +36,7 @@ fn u3_contract_includer(
         ctx.add_node(node(id, kind.clone(), name, qualified, file, language.clone(), 1));
     }
     let includers: HashSet<String> = includers.iter().map(|s| (*s).to_owned()).collect();
-    let actual = defined_by_includer(path, scope, &ctx, &includers);
+    let actual = defined_by_includer(path, scope, &ctx, || Rc::new(includers));
     assert_eq!(actual.as_ref().map(|n| n.id.as_str()), expected);
 }
 

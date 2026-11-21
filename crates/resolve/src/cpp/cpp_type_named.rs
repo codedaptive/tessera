@@ -11,9 +11,10 @@ use ::shared::Node;
 /// `lookup`'s site (fork `classNode` of `cppTypeNamed` with `site.declared`, cpp-supertypes.ts:374-415,
 /// cpp-type-aliases.ts:705-720). None: no scope declares it, and lookup goes on. `Some(None)`: it names no
 /// particular type (the scope steps stop there with no edge; a `using` step counts it a miss): `written` is not a
-/// plain type name, it names a namespace or other kind, it has an alias in the middle (`Alias::Inner`, whose aliased
-/// type the fork follows and this port does not), or `declaration_node` cannot tell which of several declarations is
-/// meant. Else the class, the enum or the alias the name ends on, not followed to the type it names.
+/// plain type name, it names a namespace or other kind, or it has an alias in the middle (`Alias::Inner`, whose
+/// aliased type the fork follows and this port does not). Else the declaration `cpp_declared_named` chooses: the
+/// class, the enum or the alias the name ends on, or for an alias the definition of its name in a file that includes
+/// the alias's, when there is one.
 pub(super) fn cpp_type_named(
     written: &str,
     scopes: &[String],
@@ -28,5 +29,5 @@ pub(super) fn cpp_type_named(
         CppDeclared::Alias(qualified) if next == names.len() => qualified,
         CppDeclared::Alias(_) | CppDeclared::Other => return Some(None),
     };
-    cpp_declared_named(&qualified, lookup.file, lookup.line, lookup.ctx, lookup.visible)
+    cpp_declared_named(&qualified, lookup)
 }

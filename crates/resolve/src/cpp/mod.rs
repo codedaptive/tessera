@@ -1,16 +1,15 @@
 //! C and C++ declared types (fork `src/resolution/cpp-supertypes.ts`, `isCppDeclaredTypeRef` and the declared path of
 //! `matchCppDeclaredType`/`lookUpCppClass`): the type a member of a C or C++ class or an alias is declared with, found
-//! by C++ name lookup from the holder's scope among the declarations its translation unit can see: the scopes around
-//! it with class bases, qualified names, the `using`s and namespace aliases before it, the global scope. Every such
-//! reference is answered here, a type or no edge; none goes on to ordinary routing. The fork steps not ported give no
-//! edge where the fork may link: an alias in the middle of a qualified name, the namespace a macro opens, the
-//! rename-first lookup through macro renames and the includer step (`match_cpp_declared_type` says where each
-//! applies).
+//! by C++ name lookup from the holder's scope among the declarations its translation unit can see: the name a macro
+//! renames it to there first, then the name as written, through the scopes around it with class bases, qualified
+//! names, the `using`s and namespace aliases before it, the global scope, and the files that include the holder's.
+//! Every such reference is answered here, a type or no edge; none goes on to ordinary routing. The fork steps not
+//! ported give no edge where the fork may link: an alias in the middle of a qualified name and the namespace a macro
+//! opens.
 
 mod c_macro_header_renames;
 mod c_macro_rename_memo;
 mod c_macro_rename_memo_clear;
-mod c_macro_rename_memo_may_rename;
 mod c_macro_rename_memo_rename;
 mod collect_template_header;
 mod cpp_base_clause;
@@ -19,6 +18,8 @@ mod cpp_base_memo_bases;
 mod cpp_base_memo_clear;
 mod cpp_class_named;
 mod cpp_declared;
+mod cpp_declared_lookup;
+mod cpp_declared_memos;
 mod cpp_declared_name_refused;
 mod cpp_declared_named;
 mod cpp_includer_memo;
@@ -82,6 +83,9 @@ mod template_parameters_around;
 mod type_declarations;
 pub(crate) use c_macro_rename_memo::CMacroRenameMemo;
 pub(crate) use cpp_base_memo::CppBaseMemo;
+pub(crate) use cpp_declared_memos::CppDeclaredMemos;
+pub(crate) use cpp_includer_memo::CppIncluderMemo;
+pub(crate) use cpp_macro_memo::CppMacroMemo;
 pub(crate) use cpp_template_memo::CppTemplateMemo;
 pub(crate) use cpp_using_memo::CppUsingMemo;
 pub(crate) use is_cpp_declared_type_ref::is_cpp_declared_type_ref;
@@ -92,8 +96,6 @@ mod c_macro_header_renames_tests;
 mod c_macro_rename_memo_tests;
 #[cfg(test)]
 mod c_macro_rename_memo_clear_tests;
-#[cfg(test)]
-mod c_macro_rename_memo_may_rename_tests;
 #[cfg(test)]
 mod c_macro_rename_memo_rename_tests;
 #[cfg(test)]

@@ -55,7 +55,7 @@ impl CMacroRenameMemo {
     /// The files whose `#define`s rename `name` that `file` may see: each header that does, then `file` itself when it
     /// is a source file that does (the fork's `byName` entry, c-macro-renames.ts:84-89, with a source file's renames
     /// kept to itself). The header pass and the source file's read are made once.
-    pub(super) fn rename_candidates(&self, name: &str, file: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
+    fn rename_candidates(&self, name: &str, file: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
         let mut files = self
             .headers
             .borrow_mut()

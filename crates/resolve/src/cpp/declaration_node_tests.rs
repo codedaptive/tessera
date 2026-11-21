@@ -1,7 +1,12 @@
-//! `declaration_node`: which of one qualified name's declarations code at a line means, or None when only an includer could tell (fork
-//! `declarationNode`, cpp-supertypes.ts:398-415, without its includer step).
+//! `declaration_node`: which of one qualified name's declarations code at a line means (fork `declarationNode`,
+//! cpp-supertypes.ts:398-415). No file includes another here; what an includer decides is the integration tests'.
 
+use super::cpp_base_memo::CppBaseMemo;
+use super::cpp_includer_memo::CppIncluderMemo;
+use super::cpp_lookup::CppLookup;
 use super::declaration_node::declaration_node;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};
 
@@ -10,7 +15,12 @@ fn decl(id: &str, kind: NodeKind, file: &str, line: u32) -> Node {
 }
 
 fn chosen(all: &[Node], line: u32) -> Option<String> {
-    declaration_node(all, "a.h", line, |n: &Node| n.file_path != "hidden.c").map(|n| n.id)
+    let (ctx, bases, includers, imports) =
+        (MemoryContext::default(), CppBaseMemo::default(), CppIncluderMemo::default(), JsImportResolver::new());
+    let visible = |n: &Node| n.file_path != "hidden.c";
+    let lookup =
+        CppLookup { ctx: &ctx, bases: &bases, includers: &includers, imports: &imports, file: "a.h", line, visible: &visible };
+    declaration_node(all, &lookup).map(|n| n.id)
 }
 
 #[test]
@@ -49,16 +59,16 @@ fn zut_seen_in_one_other_file_is_picked() {
 }
 
 #[test]
-fn zut_seen_in_several_other_files_is_undecided() {
+fn zut_seen_in_several_other_files_picks_the_first() {
     let all = [decl("b", NodeKind::Struct, "b.h", 1), decl("c", NodeKind::Struct, "c.h", 1)];
-    assert_eq!(chosen(&all, 5), None);
+    assert_eq!(chosen(&all, 5).as_deref(), Some("b"));
 }
 
 #[test]
-fn zut_alias_defined_in_another_file_is_undecided() {
+fn zut_alias_defined_in_a_file_not_including_it_is_the_alias() {
     let all = [
         decl("alias", NodeKind::TypeAlias, "a.h", 1),
         decl("def", NodeKind::Struct, "hidden.c", 1),
     ];
-    assert_eq!(chosen(&all, 5), None);
+    assert_eq!(chosen(&all, 5).as_deref(), Some("alias"));
 }

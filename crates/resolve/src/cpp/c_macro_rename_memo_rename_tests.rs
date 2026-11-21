@@ -29,6 +29,7 @@ const AGREE: &[(&str, &str)] = &[
     ("src/main.c", "#include \"a.h\"\n#include \"b.h\"\n"),
 ];
 const LOCAL: &[(&str, &str)] = &[("src/a.c", "\n\n#define T U\n")];
+const SOURCE_ONLY: &[(&str, &str)] = &[("a.c", "#define U Other\n"), ("b.c", "int x;\n"), ("c.h", "#define V W\n")];
 const TRANSITIVE: &[(&str, &str)] = &[
     ("src/base.h", "#define T U\n"),
     ("src/middle.h", "#include \"base.h\"\n"),
@@ -77,4 +78,8 @@ rename_cases! {
     u3_contract_rename_before_definition: (LOCAL, "T", "src/a.c", 1, None),
     u3_contract_rename_unknown: (HIREDIS, "unknown", "src/redis-cli.c", 10, None),
     u3_contract_rename_transitive: (TRANSITIVE, "T", "src/main.c", 10, Some("U")),
+    // A source file's rename counts only in that file.
+    u3_contract_rename_source_own: (SOURCE_ONLY, "U", "a.c", 10, Some("Other")),
+    u3_contract_rename_source_other_source: (SOURCE_ONLY, "U", "b.c", 10, None),
+    u3_contract_rename_source_header: (SOURCE_ONLY, "U", "c.h", 10, None),
 }
