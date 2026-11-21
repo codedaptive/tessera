@@ -36,6 +36,7 @@ mod reference_kind;
 pub mod sensitive_path;
 mod severity;
 mod unresolved_reference;
+pub mod utf16_prefix;
 mod visibility;
 pub mod git;
 #[cfg(any(test, feature = "test-support"))]
@@ -75,6 +76,7 @@ pub use sensitive_path::{
 };
 pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
+pub use utf16_prefix::utf16_prefix;
 pub use visibility::Visibility;
 #[cfg(test)]
 mod edge_kind_tests;
@@ -138,5 +140,7 @@ mod severity_tests;
 mod string_enum_tests;
 #[cfg(test)]
 mod unresolved_reference_tests;
+#[cfg(test)]
+mod utf16_prefix_tests;
 #[cfg(test)]
 mod visibility_tests;
