@@ -49,7 +49,7 @@ fn is_type_name(name: &str) -> bool {
 ///
 /// The fork's Scala value-parameter and member-scope gates come with resolve-jvm. Its C++ gate on a name qualified by
 /// a template parameter is not ported: the C/C++ declared-type route (`resolve/src/cpp`) reads template heads itself
-/// and ports no qualified lookup.
+/// and refuses a name whose first segment is one.
 pub fn gate_type_parameter(
     resolved: Option<ResolvedRef>,
     r: &UnresolvedRef,

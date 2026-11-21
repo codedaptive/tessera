@@ -35,12 +35,14 @@ impl ReferenceResolver<'_> {
     /// Erlang reference without its call-site arity (`existence_name`).
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // Fork src/resolution/index.ts:1693-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
-        // finds from the holder, or nothing; it never reaches ordinary routing. Ported: unqualified names through the
-        // holder's scopes, the global scope and C's sole visible type, with template parameters naming no type. The
-        // fork steps not ported (qualified lookup, the rename-first lookup through macro renames, the includer step,
-        // base members, `using` lookups) give no edge here where the fork may link.
+        // finds from the holder, or nothing; it never reaches ordinary routing. Ported: plain and qualified names
+        // through the holder's scopes with class bases, the `using`s and namespace aliases before them, the global
+        // scope and C's sole visible type, with template parameters naming no type. The fork steps not ported (an
+        // alias in the middle of a qualified name, the namespace a macro opens, the rename-first lookup through macro
+        // renames, the includer step) give no edge here where the fork may link.
         if is_cpp_declared_type_ref(r, self.ctx) {
-            return match_cpp_declared_type(r, self.ctx, &self.cpp_templates, &self.cpp_usings, &self.c_macro_renames);
+            let (templates, usings, bases) = (&self.cpp_templates, &self.cpp_usings, &self.cpp_bases);
+            return match_cpp_declared_type(r, self.ctx, templates, usings, bases, &self.c_macro_renames);
         }
         // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {

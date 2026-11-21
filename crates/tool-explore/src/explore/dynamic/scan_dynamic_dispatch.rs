@@ -12,7 +12,7 @@ pub fn scan_dynamic_dispatch(
     file_start_line: u32,
 ) -> Result<Vec<BoundaryMatch>, regex::Error> {
     // A 60,000-UTF-16-unit prefix bounds regex work on large bodies; sites beyond that prefix are not scanned.
-    let original = ::source_files::utf16_prefix(body, 60000);
+    let original = ::shared::utf16_prefix(body, 60000);
     let comments =
         boundary_comment_lang(language).map(|lang| strip_comments_for_regex(original, lang));
     let stripped = blank_string_contents(comments.as_deref().unwrap_or(original), None);
@@ -35,7 +35,7 @@ pub fn scan_dynamic_dispatch(
             {
                 continue;
             }
-            let extra = ::source_files::utf16_prefix(&original[m.end()..], spec.key_window);
+            let extra = ::shared::utf16_prefix(&original[m.end()..], spec.key_window);
             let extra = extra.split('\n').next().unwrap_or("");
             let slice = &original[m.start()..m.end() + extra.len()];
             let derived = derive_boundary_key(spec.form, slice)?;

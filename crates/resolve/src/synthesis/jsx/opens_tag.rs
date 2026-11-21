@@ -1,6 +1,6 @@
 //! `opens_tag`: whether a `<Name` opens a JSX tag (4fdda779 callback-synthesizer.ts:2248-2260).
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 use super::byte_at::byte_at;
 use super::is_id_char::is_id_char;

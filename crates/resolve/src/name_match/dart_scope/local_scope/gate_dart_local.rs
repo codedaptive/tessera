@@ -3,7 +3,7 @@
 use super::file_scopes::file_scopes;
 use super::name_column::name_column;
 use super::scope::Scope;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 use crate::is_plain_identifier::is_plain_identifier;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;

@@ -7,7 +7,7 @@ impl RawStrings {
     /// literal's span becomes the original unit again, so a blank that removed a whole annotation around a raw
     /// argument stays. A text the passes left as masked gives the original; so does one whose length changed, which
     /// can no longer be restored at the original offsets. With no raw literal, `blanked` is returned as it is.
-    pub(crate) fn restore(&self, blanked: Vec<u16>) -> Vec<u16> {
+    pub fn restore(&self, blanked: Vec<u16>) -> Vec<u16> {
         if self.spans.is_empty() {
             return blanked;
         }

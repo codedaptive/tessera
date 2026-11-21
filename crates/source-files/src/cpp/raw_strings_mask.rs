@@ -1,15 +1,15 @@
 //! `RawStrings::mask`: the fork's `maskCppRawStrings`.
 
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
 use super::{literal_end, RawStrings};
+use crate::js::is_word;
+use crate::js::js_view;
 
 impl RawStrings {
     /// Mask the raw string literals of `units`. The scan skips `//` and `/* */` comments and ordinary string and
     /// character literals before looking for a raw opener (`u8R"x(`, `LR"(`, … with a delimiter of at most 16
     /// units, none a space, parenthesis or backslash), as the fork's regex does; a literal runs to its `)x"` closer,
     /// or to the end of the text when it has none.
-    pub(crate) fn mask(units: &[u16]) -> RawStrings {
+    pub fn mask(units: &[u16]) -> RawStrings {
         let original = units.to_vec();
         if !units.windows(2).any(|w| w == [u16::from(b'R'), u16::from(b'"')]) {
             return RawStrings { masked: original.clone(), original, spans: Vec::new() };

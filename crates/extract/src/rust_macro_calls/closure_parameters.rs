@@ -4,7 +4,7 @@
 
 use std::ops::Range;
 
-use super::{token_in, RustToken, TokenKind, PATH_KEYWORDS};
+use super::{keyword_at, token_in, type_start, unclosed_angle, RustToken, TokenKind, PATH_KEYWORDS};
 
 /// The parameter lists of the closures written in `items`: a `|` that does not follow an operand
 /// (`follows_operand`) opens a list, which ends at the next `|`. `||` is one token, an empty list. A closure
@@ -30,7 +30,8 @@ pub(super) fn closure_parameters(source: &str, items: &[RustToken]) -> Vec<Range
 }
 
 /// Whether the token before `items[at]` ends an operand, so a `|` there is a bitwise or: a name, literal, group,
-/// metavariable, path keyword (`self`, `Self`, `super`, `crate`), `await` (`x.await | y`) or `?`.
+/// metavariable, path keyword (`self`, `Self`, `super`, `crate`), `await` (`x.await | y`), `?`, or a `>` or `>>`
+/// closing the generic arguments of a type cast with `as` (`a as Mask<u8> | b`, `closes_cast_generic`).
 fn follows_operand(source: &str, items: &[RustToken], at: usize) -> bool {
     let Some(previous) = at.checked_sub(1) else {
         return false;
@@ -41,6 +42,38 @@ fn follows_operand(source: &str, items: &[RustToken], at: usize) -> bool {
             token_in(source, items, previous, PATH_KEYWORDS)
                 || token_in(source, items, previous, &["await"])
         }
-        _ => token_in(source, items, previous, &["?"]),
+        _ => {
+            token_in(source, items, previous, &["?"])
+                || closes_cast_generic(source, items, previous)
+        }
     }
+}
+
+/// Whether the `>` or `>>` at `items[close]` closes the generic arguments of a type written right after `as`: its
+/// matching `<` (a `>>` closes two, so `a as Vec<Vec<u8>>` matches the outer `<`) follows a name, and walking back
+/// over the rest of that type (`type_start`: its `seg::` path prefix, a leading `::`, `$crate`, pointer and
+/// reference markers, lifetimes) the token before it is `as` (`a as *const ::core::Mask<u8> | b`). Only after
+/// `as`: a type after `:`, `->` or `,` does not end an expression operand, and a `>` with no such `<` compares
+/// (`a > b | c`).
+fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool {
+    let inner = match &source[items[close].start..items[close].end] {
+        ">" | ">>" => unclosed_angle(source, &items[..close]),
+        _ => return false,
+    };
+    // A `>>` closes the `<` `unclosed_angle` found and the one before it, unless that was a `<<`, which opens both.
+    let open = match inner {
+        Some(inner)
+            if token_in(source, items, close, &[">>"]) && token_in(source, items, inner, &["<"]) =>
+        {
+            unclosed_angle(source, &items[..inner])
+        }
+        _ => inner,
+    };
+    let Some(name) = open.and_then(|open| open.checked_sub(1)) else {
+        return false;
+    };
+    items[name].kind == TokenKind::Ident
+        && type_start(source, items, name)
+            .checked_sub(1)
+            .is_some_and(|before| keyword_at(source, items, before, "as"))
 }
