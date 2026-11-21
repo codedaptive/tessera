@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
         ids,
         [
             "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21", "22"
+            "20", "21", "22", "23"
         ]
     );
     assert_eq!(
@@ -75,7 +75,7 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
     assert!(rows[13].answers.is_empty());
     assert_eq!(
         rows[16].normalise,
-        Some(("**Total edges:** 952".into(), "**Total edges:** 951".into()))
+        Some(("**Total edges:** 1059".into(), "**Total edges:** 951".into()))
     );
     assert!(rows[16].answers.is_empty());
     assert_eq!(
@@ -83,6 +83,17 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
         Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#.into(), "".into()))
     );
     assert!(rows[17].answers.is_empty());
+    assert_eq!(rows[18].normalise, None);
+    assert_eq!(
+        rows[18].answers,
+        [
+            "grep/type@rust",
+            "grep/type-strict@rust",
+            "impact/type-depth1@rust",
+            "suspects/top10@rust",
+            "suspects/top5-json@rust",
+        ]
+    );
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()
@@ -93,19 +104,25 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
 fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
     let tessera_subs = side_substitutions("", "tessera").unwrap();
     let fork_subs = side_substitutions("", "fork").unwrap();
-    assert_eq!(
-        normalise_text("**Total edges:** 953\n", &tessera_subs),
-        "**Total edges:** 953\n"
-    );
-    assert_eq!(
-        normalise_text("**Total edges:** 952\n", &fork_subs),
-        "**Total edges:** 952\n"
-    );
+    for (side, input, expected) in [
+        (
+            &tessera_subs,
+            "**Total nodes:** 278\n**Total edges:** 1059\n",
+            "**Total nodes:** 278\n**Total edges:** 951\n",
+        ),
+        (&tessera_subs, "**Total edges:** 952\n", "**Total edges:** 952\n"),
+        (&fork_subs, "**Total edges:** 1059\n", "**Total edges:** 1059\n"),
+    ] {
+        assert_eq!(normalise_text(input, side), expected, "input: {input}");
+    }
     let tessera = normalise_text(
-        "**Total nodes:** 278\n**Total edges:** 952\n",
+        "**Total nodes:** 278\n**Total edges:** 1059\n",
         &tessera_subs,
     );
-    assert_eq!(tessera, "**Total nodes:** 278\n**Total edges:** 951\n");
+    let fork = normalise_text(
+        "**Total nodes:** 278\n**Total edges:** 951\n",
+        &fork_subs,
+    );
     let set = |text: &str| -> AnswerSet {
         [(AnswerKey::new("status", "text"), text.to_string())]
             .into_iter()
@@ -113,7 +130,7 @@ fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
     };
     assert_eq!(
         compare_answer_sets(
-            &set("**Total nodes:** 278\n**Total edges:** 951\n"),
+            &set(&fork),
             &set(&tessera),
         ),
         vec![]
