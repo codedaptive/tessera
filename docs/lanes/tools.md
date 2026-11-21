@@ -191,8 +191,9 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
 `Checkpoint: head=<sha> dirty=<..> pending=<n> fresh=<..>` (`checkpoint/`, fork checkpoint.ts:415-423). A dirty tree
-prints the fork's content hash (`checkpoint/read_dirty.rs`, `uncommitted_hash.rs`: each changed path's working-tree
-blob id through `vcs::Vcs::content_ids`, fork checkpoint.ts:196-230); a clean tree, or any git failure, prints `none`. `fresh: true` is served (tools-fresh): before
+prints the fork's content hash (`checkpoint/read_dirty.rs`, `uncommitted_hash.rs`: sha256 hex over each path
+`vcs::Vcs::uncommitted_paths` reports, in its order, as the raw path bytes then `\0<blob>\n`, fork computeUncommittedHash);
+a clean tree, or any git failure, prints `none`. `fresh: true` is served (tools-fresh): before
 the answer, `checkpoint/fresh_checkpoint.rs` waits until nothing is pending, bounded by `CODEGRAPH_FRESH_TIMEOUT_MS`
 (default 30000, cap 600000; `resolve_fresh_timeout_ms.rs`), syncing through the session's `SessionCall` fresh-sync
 handle and polling every 250 ms (`wait_for_fresh.rs`, fork checkpoint.ts:320-376). Each sync is passed the time left
@@ -403,4 +404,4 @@ tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-te
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (on main, 2026-11-13: blast, diff,
-   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans` (on main, 2026-11-14), and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::content_ids`).
+   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans` (on main, 2026-11-14), and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::uncommitted_paths`).
