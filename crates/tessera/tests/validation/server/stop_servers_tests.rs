@@ -1,9 +1,9 @@
 //! Parsing process arguments and finding servers of an unused state directory.
 
-use crate::stop_servers::{environment_bytes_from_procargs2, servers_of};
+use crate::server::stop_servers::{environment_bytes_from_procargs2, servers_of};
 
 #[test]
-fn procargs2_returns_exact_environment_entries() {
+fn validation_procargs2_returns_exact_environment_entries() {
     let mut buf = 2_i32.to_ne_bytes().to_vec();
     buf.extend_from_slice(b"/usr/bin/tessera\0\0\0tessera\0serve\0");
     buf.extend_from_slice(
@@ -20,14 +20,14 @@ fn procargs2_returns_exact_environment_entries() {
 }
 
 #[test]
-fn procargs2_rejects_truncated_arguments() {
+fn validation_procargs2_rejects_truncated_arguments() {
     let mut buf = 2_i32.to_ne_bytes().to_vec();
     buf.extend_from_slice(b"/usr/bin/tessera\0\0tessera\0serv");
     assert_eq!(environment_bytes_from_procargs2(&buf), None);
 }
 
 #[test]
-fn procargs2_keeps_non_utf8_entries_byte_exact() {
+fn validation_procargs2_keeps_non_utf8_entries_byte_exact() {
     let mut buf = 1_i32.to_ne_bytes().to_vec();
     buf.extend_from_slice(b"/usr/bin/tessera\0\0tessera\0");
     buf.extend_from_slice(b"X=\xff\0CODEGRAPH_DAEMON_INTERNAL=1\0CODEGRAPH_STATE_DIR=/tmp/s\0");
@@ -42,8 +42,8 @@ fn procargs2_keeps_non_utf8_entries_byte_exact() {
 }
 
 #[test]
-fn unused_state_directory_has_no_servers() {
-    let repo = super::Repo::new("unused-server-state");
+fn validation_unused_state_directory_has_no_servers() {
+    let repo = crate::repo::Repo::new("unused-server-state");
     let state = repo.dir.join("unused-state");
     assert!(!state.exists());
     assert!(servers_of(&state).is_empty());

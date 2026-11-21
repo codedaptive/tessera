@@ -21,7 +21,7 @@ use ::server_core::protocol::ToolRegistry;
 fn start_server(state: &Path) -> Daemon {
     std::fs::create_dir_all(state).unwrap();
     let mut registry = ToolRegistry::new();
-    registry.register(Box::new(super::Echo));
+    registry.register(Box::new(crate::echo::Echo));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
     let paths = ServerPaths::for_state_dir(state).unwrap();
     Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap()
@@ -63,9 +63,9 @@ fn tessera() -> PathBuf {
 }
 
 #[test]
-fn rit_ping_list_call_and_rpc_reach_the_machine_server() {
+fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     let _slot = process_slot(true);
-    let r = super::Repo::new("botlink-ops");
+    let r = crate::repo::Repo::new("botlink-ops");
     let state = r.dir.join("state");
     let daemon = start_server(&state);
     let bot = |args: &[&str], extra: &[(&str, &str)]| {
@@ -122,9 +122,9 @@ fn rit_ping_list_call_and_rpc_reach_the_machine_server() {
 }
 
 #[test]
-fn rit_a_non_local_address_is_refused_with_64_and_nothing_starts() {
+fn validation_a_non_local_address_is_refused_with_64_and_nothing_starts() {
     let _slot = process_slot(true);
-    let r = super::Repo::new("botlink-refused");
+    let r = crate::repo::Repo::new("botlink-refused");
     let state = r.dir.join("state");
     let _server = StopServer {
         state: state.clone(),
@@ -144,9 +144,9 @@ fn rit_a_non_local_address_is_refused_with_64_and_nothing_starts() {
 
 // slow: waiting for the detached server to exit during teardown can exceed 5 s under machine load.
 #[test]
-fn rit_invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
+fn validation_invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
     let _slot = process_slot(true);
-    let r = super::Repo::new("botlink-argv0");
+    let r = crate::repo::Repo::new("botlink-argv0");
     let state = r.dir.join("state");
     let link = r.dir.join("tessera-botLink");
     std::os::unix::fs::symlink(tessera(), &link).unwrap();
@@ -179,6 +179,6 @@ struct StopServer {
 
 impl Drop for StopServer {
     fn drop(&mut self) {
-        crate::stop_servers::stop_servers_of(&self.state, self.created);
+        crate::server::stop_servers::stop_servers_of(&self.state, self.created);
     }
 }
