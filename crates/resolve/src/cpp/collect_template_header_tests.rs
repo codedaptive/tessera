@@ -17,6 +17,24 @@ fn set(names: &[&str]) -> BTreeSet<String> {
 }
 
 #[test]
+fn zut_js_whitespace_and_utf16_column() {
+    let cases: &[(&str, &str, u32, u32, &[&str])] = &[
+        ("feff after template", "template\u{FEFF}<typename T>\nstruct Box {", 2, 0, &["T"]),
+        ("0085 after template", "template\u{85}<typename T>\nstruct Box {", 2, 0, &[]),
+        ("0085 after name", "template <typename T\u{85}>\nstruct Box {", 2, 0, &[]),
+        ("feff after name", "template <typename T\u{FEFF}>\nstruct Box {", 2, 0, &["T"]),
+        ("astral prefix", "/*🦀*/ template <typename T> struct Box { T *p; };", 1, 29, &["T"]),
+    ];
+    let mut failed = 0;
+    for &(label, text, line, column, expected) in cases {
+        let result = std::panic::catch_unwind(|| assert_eq!(collected(text, line, column), set(expected), "{label}"));
+        eprintln!("{label}: {}", if result.is_ok() { "ok" } else { "FAILED" });
+        failed += usize::from(result.is_err());
+    }
+    assert_eq!(failed, 0, "table rows failed");
+}
+
+#[test]
 fn zut_header_on_the_line_above() {
     assert_eq!(collected("template <typename T>\nstruct Box {", 2, 0), set(&["T"]));
 }
