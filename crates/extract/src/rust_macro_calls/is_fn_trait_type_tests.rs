@@ -2,7 +2,7 @@
 
 use super::{group_rust_tokens, is_fn_trait_type, lex_rust_tokens};
 
-/// Whether the last occurrence of the path `name` in `source` heads an `Fn` trait type.
+/// Whether the path `name`, found by its first segment's last occurrence in `source`, heads an `Fn` trait type.
 fn type_at(source: &str, name: &str) -> bool {
     let tree = group_rust_tokens(lex_rust_tokens(source));
     let at = tree
