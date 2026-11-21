@@ -291,6 +291,7 @@ fn zut_scope_c_tail_qualified() {
     let mut ctx = MemoryContext::default();
     ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
     ctx.add_node(node("target", NodeKind::Struct, "B", "Outer::A::B", "a.h", Language::C, 2));
+    ctx.add_node(node("decoy", NodeKind::Struct, "B", "Other::B", "a.h", Language::C, 3));
     assert_eq!(
         answer(&ctx, &cpp_ref("holder", "A::B", "a.h", Language::C, 3)),
         Some(("target".into(), 0.7, ResolvedBy::ExactMatch))

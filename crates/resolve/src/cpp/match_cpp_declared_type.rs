@@ -27,9 +27,9 @@ use ::shared::{Node, NodeKind};
 /// alias's enclosing scope) and each scope around it short of the global one, a `::`-global name from the global
 /// scope alone, a class scope with its bases, a qualified name by its longest spelled prefix and then a segment at a
 /// time (`cpp_type_named`); then through the `using`s and namespace aliases written before it, and the global scope
-/// (`cpp_using_lookup`); then, in C only, as the sole visible type whose qualified name ends with the name as written
-/// (0.7). Only types count, so a function or macro of the name is never a candidate, and the holder itself is no edge
-/// (a list's own `next`).
+/// (`cpp_using_lookup`); then, in C only, as the sole visible type whose qualified name equals or ends with the name's
+/// segments joined by `::` (0.7). Only types count, so a function or macro of the name is never a candidate, and the
+/// holder itself is no edge (a list's own `next`).
 ///
 /// Not ported, each giving no edge where the fork may link: an alias in the middle of a qualified name
 /// (`Alias::Inner`, the fork's `classFound`); the namespace a macro opens (`macroQualifiedName`); the rename-first
