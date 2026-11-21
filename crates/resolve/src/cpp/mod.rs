@@ -9,10 +9,19 @@ mod c_macro_header_renames;
 mod c_macro_rename_memo;
 mod c_macro_rename_memo_clear;
 mod c_macro_rename_memo_may_rename;
+mod c_macro_rename_memo_rename;
 mod collect_template_header;
 mod cpp_declared_name_refused;
 mod cpp_declared_named;
 mod cpp_enclosing_lookup;
+mod cpp_includer_memo;
+mod cpp_includer_memo_clear;
+mod cpp_includer_memo_includers;
+mod cpp_macro_memo;
+mod cpp_macro_memo_clear;
+mod cpp_macro_memo_defined_at;
+mod cpp_macro_memo_include;
+mod cpp_macro_memo_summary;
 mod cpp_parent_scope;
 mod cpp_scopes_within;
 mod cpp_template_memo;
@@ -22,12 +31,27 @@ mod cpp_using_memo;
 mod cpp_using_memo_clear;
 mod cpp_using_memo_using_lines;
 mod declaration_node;
+mod defined_by_includer;
+mod directive_lines;
 mod has_prior_using;
 mod index_c_macro_renames;
 mod is_c_header_file;
 mod is_cpp_declared_type_ref;
 mod is_cpp_identifier;
 mod is_cpp_type;
+mod macro_directive_calls_itself;
+mod macro_directive_event;
+mod macro_directive_guards_itself;
+mod macro_timeline;
+mod macro_truth;
+mod macro_walk;
+mod macro_walk_branch;
+mod macro_walk_condition;
+mod macro_walk_define;
+mod macro_walk_definition;
+mod macro_walk_scan;
+mod macro_walk_translation_unit;
+mod macro_walk_visit;
 mod match_cpp_declared_type;
 mod pick;
 mod scope_has_bases;
@@ -51,6 +75,8 @@ mod c_macro_rename_memo_clear_tests;
 #[cfg(test)]
 mod c_macro_rename_memo_may_rename_tests;
 #[cfg(test)]
+mod c_macro_rename_memo_rename_tests;
+#[cfg(test)]
 mod collect_template_header_tests;
 #[cfg(test)]
 mod cpp_declared_name_refused_tests;
@@ -58,6 +84,10 @@ mod cpp_declared_name_refused_tests;
 mod cpp_declared_named_tests;
 #[cfg(test)]
 mod cpp_enclosing_lookup_tests;
+#[cfg(test)]
+mod cpp_includer_memo_includers_tests;
+#[cfg(test)]
+mod cpp_macro_memo_defined_at_tests;
 #[cfg(test)]
 mod cpp_parent_scope_tests;
 #[cfg(test)]
@@ -76,6 +106,10 @@ mod cpp_using_memo_clear_tests;
 mod cpp_using_memo_using_lines_tests;
 #[cfg(test)]
 mod declaration_node_tests;
+#[cfg(test)]
+mod defined_by_includer_tests;
+#[cfg(test)]
+mod directive_lines_tests;
 #[cfg(test)]
 mod has_prior_using_tests;
 #[cfg(test)]
