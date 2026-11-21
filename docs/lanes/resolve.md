@@ -209,7 +209,8 @@ Rust shared method matching (`resolve-rust-shared`) is implemented and independe
 marker and resolving its method or a supertype’s at 0.85. Rust does not use Swift’s dotted-chain strategy.
 
 Shared receiver routing (`match_method_call`) is enabled for Swift and Rust; TypeScript, JavaScript, TSX, JSX and Python take
-their typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`), then `match_class_method`,
+their typed-receiver step (`typed_receiver_call`; Python's through `python_receiver_call`, and a Python name holding
+`().` through `match_python_factory_chain` alone), then `match_class_method`,
 then the receiver-name guesses `match_method_call` also ends with (`receiver_name_guesses`, fork :25106-25546), the JS
 family after its
 constructor-receiver step (`match_new_receiver_call`, fork `matchNewReceiverCall` :31199-31222: `new C().m` on the
@@ -319,7 +320,8 @@ to both products, it brings its guards.
   Objective-C rank as one language there, +51 for the reference's own, +50 for a linked one, -80 otherwise, and other
   languages are skipped before scoring when a linked candidate exists; fork name-matcher.ts:31945-31976), the
   language gate; and the shared instance-method machinery, wired for Swift and Rust (`match_reference`'s
-  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in their typed-receiver step, then
+  `match_receiver`), and for TypeScript, JavaScript, TSX, JSX and Python in their typed-receiver step (a Python name
+  holding `().` takes `match_python_factory_chain`, whose answer ends the receiver step), then
   `match_class_method`, then the receiver-name guesses (`receiver_name_guesses`; the JS family first sends a
   `new C().m` call to `match_new_receiver_call`, whose answer ends the receiver step), and for Objective-C, after its class-message chain (`match_dotted_call_chain`), a dotted call's typed
   receiver (`objc_receiver_call`), then for a call it leaves open `match_class_method` and the receiver-name guesses;
@@ -352,6 +354,11 @@ to both products, it brings its guards.
   `match_class_method`, then the receiver-name guesses (the driver has already dropped a JS-family `console.`/`Math.`/
   `JSON.` call, a runtime global, an ArkTS `$r`/`$rawfile` and a React hook before any matching: `js/builtins/`,
   `driver/is_js_built_in_or_external`, index.ts:3743-3771), and a no-target still lets exact name run.
+  A Python name holding `().` (`Handler().execute`, `make_client().send`) takes `match_python_factory_chain` alone
+  (`python/attr_call/`, fork name-matcher.ts:29135-29157, gate :32915-32929), and its answer ends the receiver step.
+  The callee is the class it names if capitalised, otherwise a factory typed to return a project class. The method is
+  bound at 0.85 (own) or 0.8 (inherited); a call the driver drops as built-in (`Handler().get`), or a callee rebound
+  locally, gets no edge. The fork's store-accessor fallback (`get().m`, `getState().m`, :31144-31160) is not ported.
   A Python dotted call whose receiver is one name takes `python_receiver_call` (fork :24588-24656), unless the fork's
   driver built-in filter drops it (index.ts:3780-3818, `python/builtins/`): a built-in type receiver, or a built-in
   method name (`write`, `get`, ...) on a receiver no project class is named after, or one the file binds as a
@@ -377,7 +384,7 @@ to both products, it brings its guards.
   mappings (`:*` keys of `python_import_keys` stand in).
   A Python dotted call whose receiver has a `.` of its own (`self.h.execute`) stays open for `match_class_method`, with
   no receiver-name guess, when the driver's built-in filter drops it (receiver's first segment, index.ts:1774-1777,
-  :3780-3818). Otherwise
+  :3780-3818; the same drop covers the `X().get` shape). Otherwise
   `python/attr_call/match_python_attr_call` (fork `matchPythonAttrCall`, :28781-28822, branch :24985-25001) decides: a
   chain rooted at an outside or namespace-imported module has no edge; a chain deeper than `head.attr` stays open; the
   owner class is the innermost class holding the line for `self`/`cls`, the class a capitalized head names, or the
