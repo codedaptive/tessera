@@ -10,8 +10,12 @@ struct Repo(PathBuf);
 
 impl Repo {
     fn new() -> Self {
+        Self::with_suffix("")
+    }
+
+    fn with_suffix(suffix: &str) -> Self {
         let path = std::env::temp_dir().join(format!(
-            "checkpoint-dirty-{}-{}",
+            "checkpoint-dirty-{}-{}{suffix}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -103,6 +107,16 @@ fn zit_subproject_hashes_only_top_relative_paths() {
     repo.write("outside.txt", "world\n");
     // Input: sub/tracked.txt\0ce013625030ba8dba906f756967f9e9ca394464a\n
     assert_eq!(footer(&repo.0.join("sub")), format!("Checkpoint: head={head} dirty=f95537113720031806b419746f77b7d99c167f7244a404dcbe1da2706f0e855b pending=0 fresh=yes"));
+}
+
+#[test]
+fn zit_a_repository_whose_folder_name_ends_in_a_space_hashes_its_changes() {
+    let repo = Repo::with_suffix(" ");
+    repo.write("space.txt", "old\n");
+    let head = repo.commit();
+    repo.write("space.txt", "hello\n");
+    // Input: space.txt\0ce013625030ba8dba906f756967f9e9ca394464a\n
+    assert_eq!(footer(&repo.0), format!("Checkpoint: head={head} dirty=9d46111f0f5d3d231d5be2dbc846873a5a28feb4de38960106dcfb76d205703c pending=0 fresh=yes"));
 }
 
 #[cfg(unix)]
