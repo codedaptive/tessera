@@ -1,4 +1,4 @@
-//! `ParallelRun::read_ahead`: the next dependents batch read, and begun on the pool, before this one is written.
+//! `ParallelRun::read_ahead`: the next dependents batch read, and begun on the pool, before this one is finished.
 
 use super::owned_chunks::owned_chunks;
 use super::parallel_run::ParallelRun;
@@ -9,9 +9,11 @@ use ::store::StoreError;
 impl ParallelRun<'_, '_> {
     /// The dependents phase's next batch, at most `limit` rows above row id `after`, and, when it is one `run_phase`
     /// delivers (its last row has a row id) and holds at least `fan_out_from` references, its `owned_chunks` begun
-    /// on the pool, so the workers resolve it while this thread writes the batch before (index.ts:2976-2984). Read
-    /// now, it is the batch `run_phase` would read after the writes: those touch rows at or below `after` only.
-    /// A pool that fails to begin it is dropped for good; the batch is then returned not begun.
+    /// on the pool behind the batch before, which is begun and not yet finished, so the workers take this one's
+    /// chunks as the earlier one's last chunks free their slots and keep resolving while this thread writes the
+    /// earlier batch (index.ts:2960-2990). Read now, it is the batch `run_phase` would read after the writes: those
+    /// touch rows at or below `after` only. A pool that fails to begin it is dropped for good; the batch is then
+    /// returned not begun.
     ///
     /// Errors: the store error of the read.
     pub(super) fn read_ahead(

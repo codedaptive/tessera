@@ -7,8 +7,9 @@ impl ParallelRun<'_, '_> {
     /// Walks one phase's pending references, prerequisites (imports, extends, implements) when `dependents` is false
     /// and every other kind when true, as `drive_phases` does: the cursor starts at row id 0, each batch holds at
     /// most `batch_size` (at least 1) rows above it, and the phase ends on an empty batch or on one whose last row has
-    /// no row id, which is not delivered. Each batch goes to `run_batch`; a batch it read ahead (and may have begun
-    /// on the pool) is the next one, read no more.
+    /// no row id, which is not delivered. Each batch goes to `run_batch`; a batch it read ahead, in the dependents
+    /// phase while the one before was still on the pool (and may have begun there behind it), is the next one, read
+    /// no more.
     ///
     /// Errors: the first store error, after the batches before it were persisted and reported.
     pub(super) fn run_phase(&mut self, dependents: bool, batch_size: usize) -> Result<(), StoreError> {

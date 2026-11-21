@@ -5,6 +5,7 @@ mod chunk_runner;
 mod dispatch_chunks;
 mod exit_guard;
 mod pick_worker;
+mod pool_batch;
 mod pool_failed;
 mod pool_message;
 mod pool_worker;

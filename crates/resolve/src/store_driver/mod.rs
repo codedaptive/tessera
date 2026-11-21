@@ -13,6 +13,8 @@ mod parallel_chunks;
 mod parallel_resolve;
 mod parallel_run;
 mod parallel_run_batch;
+mod parallel_run_begin_pooled;
+mod parallel_run_persist_pooled;
 mod parallel_run_persist_sequential;
 mod parallel_run_phase;
 mod parallel_run_read_ahead;

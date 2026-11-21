@@ -17,10 +17,10 @@ mod integration {
             let body = move |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
                 out.send(FromWorker::Ready { worker }).unwrap();
                 while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { index, refs } = msg {
-                        out.send(FromWorker::Tick { worker, resolved: 1 }).unwrap();
-                        out.send(FromWorker::Tick { worker, resolved: 2 }).unwrap();
-                        out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
+                    if let ToWorker::Chunk { batch, index, refs } = msg {
+                        out.send(FromWorker::Tick { worker, batch, resolved: 1 }).unwrap();
+                        out.send(FromWorker::Tick { worker, batch, resolved: 2 }).unwrap();
+                        out.send(FromWorker::Done { worker, batch, index, out: output(&refs) }).unwrap();
                         sent.send(()).unwrap();
                     }
                 }
@@ -42,8 +42,8 @@ mod integration {
             let body = |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
                 out.send(FromWorker::Ready { worker }).unwrap();
                 while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { index, .. } = msg {
-                        out.send(FromWorker::Failed { worker, index, reason: "broken".into() }).unwrap();
+                    if let ToWorker::Chunk { batch, index, .. } = msg {
+                        out.send(FromWorker::Failed { worker, batch, index, reason: "broken".into() }).unwrap();
                     }
                 }
             };

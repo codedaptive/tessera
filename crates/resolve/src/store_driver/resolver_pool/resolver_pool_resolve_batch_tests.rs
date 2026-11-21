@@ -20,10 +20,10 @@ mod integration {
             let body = move |worker, inbox: mpsc::Receiver<ToWorker>, out: mpsc::Sender<FromWorker>| {
                 out.send(FromWorker::Ready { worker }).unwrap();
                 while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { index, refs } = msg {
+                    if let ToWorker::Chunk { batch, index, refs } = msg {
                         if index == 0 { wait.lock().unwrap().recv().unwrap(); }
-                        out.send(FromWorker::Tick { worker, resolved: refs.len() }).unwrap();
-                        out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
+                        out.send(FromWorker::Tick { worker, batch, resolved: refs.len() }).unwrap();
+                        out.send(FromWorker::Done { worker, batch, index, out: output(&refs) }).unwrap();
                         if index == 1 { release.send(()).unwrap(); }
                     }
                 }
@@ -50,7 +50,7 @@ mod integration {
                 out.send(FromWorker::Ready { worker }).unwrap();
                 while let Ok(msg) = inbox.recv() {
                     match msg {
-                        ToWorker::Chunk { index, .. } => { let _ = out.send(FromWorker::Failed { worker, index, reason: "broken".into() }); }
+                        ToWorker::Chunk { batch, index, .. } => { let _ = out.send(FromWorker::Failed { worker, batch, index, reason: "broken".into() }); }
                         ToWorker::ForgetSupertypes(_) => { forgotten.fetch_add(1, Ordering::SeqCst); }
                     }
                 }

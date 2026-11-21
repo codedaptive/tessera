@@ -2,9 +2,10 @@
 
 use super::super::ChunkOut;
 
-/// Every worker shares one outbox; each message names its worker. The pool acts on `Ready`, `OpenFailed` and `Tick`
-/// by their variant and count alone; their other fields are there for whoever reads the message in a test or a
-/// `{:?}`, hence the `dead_code` allowances on them.
+/// Every worker shares one outbox; each message names its worker, and each answer to a chunk names the batch the
+/// chunk came with, so the pool gives it to that batch even while a later batch is begun. The pool acts on `Ready`
+/// and `OpenFailed` by their variant alone, and on `Tick` by its batch and count; their other fields are there for
+/// whoever reads the message in a test or a `{:?}`, hence the `dead_code` allowances on them.
 #[derive(Debug)]
 pub(crate) enum FromWorker {
     /// The worker opened its reader and built its resolver.
@@ -19,16 +20,17 @@ pub(crate) enum FromWorker {
         #[allow(dead_code)]
         reason: String,
     },
-    /// `resolved` more references of the current chunk are done.
+    /// `resolved` more references of the worker's current chunk, of batch `batch`, are done.
     Tick {
         #[allow(dead_code)]
         worker: usize,
+        batch: u64,
         resolved: usize,
     },
-    /// Chunk `index` is resolved.
-    Done { worker: usize, index: usize, out: ChunkOut },
-    /// Chunk `index` met a store error.
-    Failed { worker: usize, index: usize, reason: String },
+    /// Chunk `index` of batch `batch` is resolved.
+    Done { worker: usize, batch: u64, index: usize, out: ChunkOut },
+    /// Chunk `index` of batch `batch` met a store error.
+    Failed { worker: usize, batch: u64, index: usize, reason: String },
     /// The worker's thread is ending, normally or by a panic.
     Exited { worker: usize },
 }

@@ -1,6 +1,7 @@
 //! `ResolverPool::start_with`: start a pool around any worker body.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::VecDeque;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::Scope;
 
@@ -35,6 +36,9 @@ impl<'scope> ResolverPool<'scope> {
             outbox,
             handles: Vec::with_capacity(count),
             failed: Cell::new(false),
+            next_batch: Cell::new(0),
+            in_flight: RefCell::new(vec![0; count]),
+            open: RefCell::new(VecDeque::new()),
         };
         for worker in 0..count {
             let (inbox_sender, inbox) = mpsc::channel();
