@@ -1,6 +1,6 @@
 //! `opens_generic`: whether a `<` opens generic arguments rather than comparing or shifting.
 
-use super::{token_is, RustToken, TokenKind, PATH_KEYWORDS};
+use super::{token_is, unclosed_angle, RustToken, TokenKind, PATH_KEYWORDS};
 
 /// Tokens a type is written right after: `x as Vec<u8>`, `x: Vec<u8>`, `-> Vec<u8>`, `dyn Tr<u8>`, `impl Tr<u8>`.
 /// A `<` that opens generics, and a `,` inside such a `<...>`, are type positions too; they are followed in
@@ -70,20 +70,4 @@ fn type_start(source: &str, items: &[RustToken], name: usize) -> usize {
         };
     }
     start
-}
-
-/// The last `<` or `<<` in `before` that no later `>` closes.
-fn unclosed_angle(source: &str, before: &[RustToken]) -> Option<usize> {
-    let mut closes = 0usize;
-    for index in (0..before.len()).rev() {
-        match &source[before[index].start..before[index].end] {
-            ">" => closes += 1,
-            ">>" => closes += 2,
-            "<" | "<<" if closes == 0 => return Some(index),
-            "<" => closes -= 1,
-            "<<" => closes = closes.saturating_sub(2),
-            _ => {}
-        }
-    }
-    None
 }

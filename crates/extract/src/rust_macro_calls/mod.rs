@@ -26,6 +26,7 @@ mod rust_token;
 mod skip_generic;
 mod token_is;
 mod token_kind;
+mod unclosed_angle;
 pub(crate) use append_rust_macro_calls::append_rust_macro_calls;
 use bracket_depth::bracket_depth;
 use call_receiver::CallReceiver;
@@ -52,6 +53,7 @@ use rust_token::RustToken;
 use skip_generic::skip_generic;
 use token_is::token_is;
 use token_kind::TokenKind;
+use unclosed_angle::unclosed_angle;
 #[cfg(test)]
 mod append_rust_macro_calls_tests;
 #[cfg(test)]
@@ -98,3 +100,5 @@ mod read_rust_macro_calls_tests;
 mod skip_generic_tests;
 #[cfg(test)]
 mod token_is_tests;
+#[cfg(test)]
+mod unclosed_angle_tests;

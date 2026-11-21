@@ -25,7 +25,21 @@ mod integration {
 
     #[test]
     fn macro_calls_match_kernel_r2_fn_statements() {
-        assert_r2_oracle("Fn(u8); FnMut(u8); FnOnce(u8)");
+        let mut failed = 0;
+        for expression in [
+            "Fn(u8); FnMut(u8); FnOnce(u8)",
+            "x + custom::Fn(1)",
+            "&custom::Fn(1)",
+            "S { f: custom::Fn(1) }",
+        ] {
+            let result = std::panic::catch_unwind(|| assert_r2_oracle(expression));
+            eprintln!(
+                "{}: {expression}",
+                if result.is_ok() { "PASS" } else { "FAIL" }
+            );
+            failed += usize::from(result.is_err());
+        }
+        assert_eq!(failed, 0, "kernel-oracle cases failed");
     }
 
     #[test]
