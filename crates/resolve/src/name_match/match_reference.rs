@@ -67,8 +67,8 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// name, and (Swift, Objective-C, Rust) fuzzy. Rust never takes the dotted-chain strategy. A TypeScript, JavaScript,
 /// TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or `this.<field>[].<method>` takes, after
 /// file path and qualified name, only the method on the type the caller's class, or a class it extends, declares the
-/// field with: its own or up its supertypes; when that type's chain is not fully known, the nearest of several
-/// same-named types' declarations of it (`ts_declared_method`), else `resolve_method_on_pinned_type`
+/// field with: its own or up its supertypes; when that type's chain is not fully known, the imported or nearest of
+/// several same-named types' declarations of it (`ts_declared_method`), else `resolve_method_on_pinned_type`
 /// (`match_ts_this_field_call`, fork `name-matcher.ts:24448-24459,24961-24974`): no receiver, exact-name or fuzzy
 /// match follows, so a field call the port cannot read (the private and element shapes among them) has no edge. All
 /// shared answers cross the language gate.

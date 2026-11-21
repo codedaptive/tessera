@@ -1,4 +1,4 @@
-//! `rust_captures`: owned captures of a source-reader regex, compiled through the crate's shared regex cache.
+//! `rust_captures`: owned captures of a source-reader regex, compiled through `resolve_base`'s shared regex cache.
 
 use ::resolve_base::cached_regex::cached_regex;
 
