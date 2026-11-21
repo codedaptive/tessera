@@ -36,19 +36,6 @@ static REQUEST_MAPPING: LazyLock<Option<Regex>> = LazyLock::new(|| compile(r"@Re
 static METHOD_ARG: LazyLock<Option<Regex>> =
     LazyLock::new(|| compile(r"method\s*=\s*[{\[]?\s*(?:RequestMethod\.)?([A-Za-z0-9_]+)"));
 
-/// The start of `s` up to `units` UTF-16 units, the fork's `slice(end, end + 600)` (a surrogate pair the cut
-/// would split is left out whole).
-fn utf16_prefix(s: &str, units: usize) -> &str {
-    let mut count = 0;
-    for (at, c) in s.char_indices() {
-        count += c.len_utf16();
-        if count > units {
-            return &s[..at];
-        }
-    }
-    s
-}
-
 /// One file's routes so far, with what each new one needs: the file, its original and comment-blanked text, its
 /// language, the class-level path prefixes and the time every node is stamped with.
 struct Routes<'a> {
@@ -127,7 +114,7 @@ pub(super) fn spring_route_nodes(
             continue;
         };
         // A class-level mapping is the prefix, not a route.
-        let after = utf16_prefix(&safe[annotation.end..], 600);
+        let after = ::shared::utf16_prefix(&safe[annotation.end..], 600);
         if ON_CLASS.as_ref().is_some_and(|re| re.is_match(after)) {
             continue;
         }
