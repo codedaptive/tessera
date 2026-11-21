@@ -6,8 +6,8 @@
 pub(crate) enum TokenKind {
     /// A name, raw names (`r#type`) and `union`/`macro_rules` included.
     Ident,
-    /// The name `matches` at an invocation (`matches!`) in a source that defines its own `macro_rules! matches`,
-    /// so the invocation is not std's. Set after lexing; the lexer itself gives `Ident`.
+    /// The name `matches` at an invocation (`matches!`) that names the source's own `macro_rules! matches` in
+    /// scope, not std's (`mark_shadowed_matches` has the scope rule). Set after lexing; the lexer gives `Ident`.
     ShadowedMacro,
     /// A strict keyword (`fn`, `let`, `self`, `await`, ...).
     Keyword,
