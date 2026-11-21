@@ -1,5 +1,6 @@
 //! `pick`: one of several declarations of a C or C++ type, by where it is written.
 
+use crate::name_match::shared_dir_depth;
 use ::shared::Node;
 
 /// `path` without its last extension (fork `stem`, `/\.[^./\\]+$/`).
@@ -8,17 +9,6 @@ fn stem(path: &str) -> &str {
         Some(dot) if dot + 1 < path.len() && !path[dot + 1..].contains(['/', '\\']) => &path[..dot],
         _ => path,
     }
-}
-
-/// How many leading directories `path` shares with `file` (fork `shared`; the file names themselves never count).
-fn shared_directories(path: &str, file: &str) -> usize {
-    let a: Vec<&str> = path.split('/').collect();
-    let b: Vec<&str> = file.split('/').collect();
-    a.iter()
-        .zip(&b)
-        .take(a.len().min(b.len()) - 1)
-        .take_while(|(x, y)| x == y)
-        .count()
 }
 
 /// One of `nodes` for code in `file` (fork `pick`, cpp-supertypes.ts:422-437): the one in `file` itself, then one in a
@@ -35,7 +25,7 @@ pub(super) fn pick<'a>(nodes: &[&'a Node], file: &str) -> Option<&'a Node> {
         return Some(header);
     }
     nodes.iter().copied().fold(None, |best: Option<&Node>, n| match best {
-        Some(b) if shared_directories(&n.file_path, file) <= shared_directories(&b.file_path, file) => Some(b),
+        Some(b) if shared_dir_depth(&n.file_path, file) <= shared_dir_depth(&b.file_path, file) => Some(b),
         _ => Some(n),
     })
 }
