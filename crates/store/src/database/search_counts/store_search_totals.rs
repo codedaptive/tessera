@@ -15,7 +15,7 @@ impl Store {
     /// The live nodes whose file is not in `shadowed` (empty: every live node) and the sum of their token counts,
     /// from `search_lengths`. `documents` is a `COUNT(*)`; `tokens` reads `length` of every such row (the Kit has
     /// no `SUM`), so it costs one row per live node. Shadowed files are counted out per chunk of paths; repeated
-    /// and unknown paths change nothing. `StoreError::Unreadable` while the count backfill is pending
+    /// and unknown paths change nothing. `StoreError::Unreadable` while the counts are not built
     /// (`require_search_counts`).
     pub fn search_totals(&self, shadowed: &[&str]) -> Result<SearchTotals, StoreError> {
         self.require_search_counts()?;

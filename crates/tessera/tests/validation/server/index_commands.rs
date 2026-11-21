@@ -54,7 +54,7 @@ fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
 }
 
 #[test]
-fn rit_ansi_uninit_warning_and_no_color_override() {
+fn validation_ansi_uninit_warning_and_no_color_override() {
     let _slot = process_slot(false);
     let p = Project::new();
     let plain = color_output(&p, &["--no-color", "uninit"]);
@@ -66,7 +66,7 @@ fn rit_ansi_uninit_warning_and_no_color_override() {
 }
 
 #[test]
-fn rit_ansi_index_error_and_default_pipe() {
+fn validation_ansi_index_error_and_default_pipe() {
     let _slot = process_slot(false);
     let p = Project::new();
     let plain = color_output(&p, &["index"]);
@@ -78,7 +78,7 @@ fn rit_ansi_index_error_and_default_pipe() {
 }
 
 #[test]
-fn rit_ansi_daemon_info_and_no_color_override() {
+fn validation_ansi_daemon_info_and_no_color_override() {
     let _slot = process_slot(false);
     let p = Project::new();
     let plain = color_output(&p, &["--no-color", "daemon"]);
@@ -90,7 +90,7 @@ fn rit_ansi_daemon_info_and_no_color_override() {
 }
 
 #[test]
-fn rit_init_with_closed_stdin_builds_by_default_and_legacy_index_is_ignored() {
+fn validation_init_with_closed_stdin_builds_by_default_and_legacy_index_is_ignored() {
     let _slot = process_slot(false);
     for flags in [vec!["init", "--yes"], vec!["init", "-yi"]] {
         let p = Project::new(); p.source("alpha");
@@ -104,7 +104,7 @@ fn rit_init_with_closed_stdin_builds_by_default_and_legacy_index_is_ignored() {
 }
 
 #[test]
-fn rit_explicit_uninitialized_index_path_never_rebuilds_its_initialized_parent() {
+fn validation_explicit_uninitialized_index_path_never_rebuilds_its_initialized_parent() {
     let _slot = process_slot(false);
     let p = Project::new(); p.init();
     let child = p.0.join("child"); std::fs::create_dir_all(&child).unwrap();
@@ -118,7 +118,7 @@ fn rit_explicit_uninitialized_index_path_never_rebuilds_its_initialized_parent()
 }
 
 #[test]
-fn rit_explicit_initialized_and_bare_index_rebuild_the_selected_project() {
+fn validation_explicit_initialized_and_bare_index_rebuild_the_selected_project() {
     let _slot = process_slot(false);
     let p = Project::new(); p.init(); p.source("replacement");
     let r = p.run(&["index", p.0.to_str().unwrap(), "--quiet"]);
@@ -133,7 +133,7 @@ fn rit_explicit_initialized_and_bare_index_rebuild_the_selected_project() {
 }
 
 #[test]
-fn rit_schema_less_ancestor_never_hijacks_cli_guidance_and_init_repairs_empty_file() {
+fn validation_schema_less_ancestor_never_hijacks_cli_guidance_and_init_repairs_empty_file() {
     let _slot = process_slot(false);
     let p = Project::new(); p.source("alpha");
     let db = database_path(&p.0); std::fs::create_dir_all(db.parent().unwrap()).unwrap();
@@ -150,7 +150,7 @@ fn rit_schema_less_ancestor_never_hijacks_cli_guidance_and_init_repairs_empty_fi
 }
 
 #[test]
-fn rit_init_refuses_foreign_file_without_modifying_it_and_refuses_filesystem_root() {
+fn validation_init_refuses_foreign_file_without_modifying_it_and_refuses_filesystem_root() {
     let _slot = process_slot(false);
     let p = Project::new(); let db = database_path(&p.0);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap(); std::fs::write(&db, b"hello").unwrap();
@@ -164,7 +164,7 @@ fn rit_init_refuses_foreign_file_without_modifying_it_and_refuses_filesystem_roo
 }
 
 #[test]
-fn rit_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
+fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let _slot = process_slot(false);
     let p = Project::new(); p.init(); p.source("updated");
     let child = p.0.join("child"); std::fs::create_dir_all(&child).unwrap();
@@ -182,7 +182,7 @@ fn rit_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
 }
 
 #[test]
-fn rit_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialized_message() {
+fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialized_message() {
     let _slot = process_slot(false);
     let p = Project::new(); p.source("alpha"); let db = database_path(&p.0);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
@@ -195,7 +195,7 @@ fn rit_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_initialize
 }
 
 #[test]
-fn rit_index_fences_then_requests_release_and_never_recreates_without_confirmation() {
+fn validation_index_fences_then_requests_release_and_never_recreates_without_confirmation() {
     let _slot = process_slot(false);
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::{UnixListener, UnixStream};
@@ -239,7 +239,7 @@ fn rit_index_fences_then_requests_release_and_never_recreates_without_confirmati
 }
 
 #[test]
-fn rit_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_only_its_blocks() {
+fn validation_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_only_its_blocks() {
     let _slot = process_slot(false);
     for already_initialized in [false, true] {
         let p = Project::new(); p.source("alpha");
@@ -264,7 +264,7 @@ fn rit_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_only_it
 }
 
 #[test]
-fn rit_init_help_documents_yes_and_legacy_index() {
+fn validation_init_help_documents_yes_and_legacy_index() {
     let _slot = process_slot(false);
     let p = Project::new(); let r = p.run(&["init", "--help"]);
     assert_eq!(r.0, 0, "{}", r.1);
@@ -322,7 +322,7 @@ fn assert_no_locks(root: &Path) {
 }
 
 #[test]
-fn rit_recovery_cli_sync_requests_the_release_then_syncs_when_it_is_confirmed() {
+fn validation_recovery_cli_sync_requests_the_release_then_syncs_when_it_is_confirmed() {
     let _slot = process_slot(false);
     use std::os::unix::fs::MetadataExt;
     let p = Project::new(); p.init(); p.source("updated");
@@ -343,7 +343,7 @@ fn rit_recovery_cli_sync_requests_the_release_then_syncs_when_it_is_confirmed() 
 }
 
 #[test]
-fn rit_recovery_cli_sync_fails_closed_when_the_release_is_not_confirmed() {
+fn validation_recovery_cli_sync_fails_closed_when_the_release_is_not_confirmed() {
     let _slot = process_slot(false);
     let p = Project::new(); p.init(); p.source("updated");
     let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
@@ -361,7 +361,7 @@ fn rit_recovery_cli_sync_fails_closed_when_the_release_is_not_confirmed() {
 }
 
 #[test]
-fn rit_recovery_cli_sync_asks_for_the_release_before_refusing_a_live_foreign_writer() {
+fn validation_recovery_cli_sync_asks_for_the_release_before_refusing_a_live_foreign_writer() {
     let _slot = process_slot(false);
     let p = Project::new(); p.init();
     let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
@@ -398,7 +398,7 @@ fn resolution_failing_project() -> Project {
 }
 
 #[test]
-fn rit_recovery_cli_sync_exits_one_when_the_owner_resolution_fails() {
+fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails() {
     let _slot = process_slot(false);
     let p = resolution_failing_project();
     let r = p.run(&["sync"]);
@@ -407,7 +407,7 @@ fn rit_recovery_cli_sync_exits_one_when_the_owner_resolution_fails() {
 }
 
 #[test]
-fn rit_recovery_cli_sync_exits_one_when_the_owner_resolution_fails_quiet() {
+fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails_quiet() {
     let _slot = process_slot(false);
     let p = resolution_failing_project();
     let r = p.run(&["sync", "--quiet"]);
@@ -416,7 +416,7 @@ fn rit_recovery_cli_sync_exits_one_when_the_owner_resolution_fails_quiet() {
 }
 
 #[test]
-fn rit_recovery_cli_sync_refuses_a_live_writer_in_the_owner_data_directory() {
+fn validation_recovery_cli_sync_refuses_a_live_writer_in_the_owner_data_directory() {
     let _slot = process_slot(false);
     let p = Project::new(); p.source("alpha");
     let state = p.0.join("state");
@@ -432,7 +432,7 @@ fn rit_recovery_cli_sync_refuses_a_live_writer_in_the_owner_data_directory() {
 }
 
 #[test]
-fn rit_selected_target_rebuild_from_a_child_writes_the_custom_target() {
+fn validation_selected_target_rebuild_from_a_child_writes_the_custom_target() {
     let _slot = process_slot(false);
     // The custom folder is selected once for the nearest project root, and the rebuild scans that root's files,
     // not the child folder the command ran from.
@@ -452,7 +452,7 @@ fn rit_selected_target_rebuild_from_a_child_writes_the_custom_target() {
 }
 
 #[test]
-fn rit_selected_target_rebuild_then_sync_reuses_the_database_file() {
+fn validation_selected_target_rebuild_then_sync_reuses_the_database_file() {
     let _slot = process_slot(false);
     use std::os::unix::fs::MetadataExt;
     let p = Project::new(); p.init(); p.source("replacement");

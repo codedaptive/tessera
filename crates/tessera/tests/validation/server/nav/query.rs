@@ -9,7 +9,7 @@ use ::tool_support::project::IndexedProject;
 use ::search::search::rank::search_results_json;
 
 #[test]
-fn rit_text_answer_shows_kind_location_and_signature() {
+fn validation_text_answer_shows_kind_location_and_signature() {
     let _slot = process_slot(false);
     let p = fixture();
     let r = p.run(&["query", "util"]);
@@ -26,7 +26,7 @@ fn rit_text_answer_shows_kind_location_and_signature() {
 }
 
 #[test]
-fn rit_json_answer_matches_the_owner_search_results() {
+fn validation_json_answer_matches_the_owner_search_results() {
     let _slot = process_slot(false);
     let p = fixture();
     let r = p.run(&["query", "util", "--json"]);
@@ -42,7 +42,7 @@ fn rit_json_answer_matches_the_owner_search_results() {
 }
 
 #[test]
-fn rit_text_limit_cuts_hits_and_reports_truncation_on_stdout() {
+fn validation_text_limit_cuts_hits_and_reports_truncation_on_stdout() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "setState", "--limit", "1"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
@@ -51,7 +51,7 @@ fn rit_text_limit_cuts_hits_and_reports_truncation_on_stdout() {
 }
 
 #[test]
-fn rit_json_limit_cuts_hits_and_reports_truncation_on_stderr() {
+fn validation_json_limit_cuts_hits_and_reports_truncation_on_stderr() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "setState", "--limit", "1", "--json"]);
     assert_eq!(r.code, 0, "{r:?}");
@@ -61,14 +61,14 @@ fn rit_json_limit_cuts_hits_and_reports_truncation_on_stderr() {
 }
 
 #[test]
-fn rit_no_hit_prints_the_info_message() {
+fn validation_no_hit_prints_the_info_message() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "unlikely_missing_symbol_92837"]);
     assert_eq!((r.code, r.out.as_str(), r.err.as_str()), (0, "ℹ No results found for \"unlikely_missing_symbol_92837\"\n", ""));
 }
 
 #[test]
-fn rit_unknown_kind_does_not_override_a_kind_in_the_query_text() {
+fn validation_unknown_kind_does_not_override_a_kind_in_the_query_text() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "kind:function util", "--kind", "bogus"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
@@ -76,7 +76,7 @@ fn rit_unknown_kind_does_not_override_a_kind_in_the_query_text() {
 }
 
 #[test]
-fn rit_unknown_kind_without_a_text_kind_returns_no_results() {
+fn validation_unknown_kind_without_a_text_kind_returns_no_results() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "zzz", "--kind", "bogus"]);
     assert_eq!((r.code, r.out.as_str(), r.err.as_str()), (0, "ℹ No results found for \"zzz\"\n", ""));
@@ -85,7 +85,7 @@ fn rit_unknown_kind_without_a_text_kind_returns_no_results() {
 }
 
 #[test]
-fn rit_search_error_is_reported_on_stderr() {
+fn validation_search_error_is_reported_on_stderr() {
     let _slot = process_slot(false);
     let p = fixture();
     let project = IndexedProject::open(&p.repo()).unwrap();
@@ -99,7 +99,7 @@ fn rit_search_error_is_reported_on_stderr() {
 }
 
 #[test]
-fn rit_uninitialized_project_is_reported_on_stderr() {
+fn validation_uninitialized_project_is_reported_on_stderr() {
     let _slot = process_slot(false);
     let tmp = TempDir::new("nav-query-uninitialized");
     let r = tessera(&tmp.path, &tmp.join("state"), &[], &["query", "util"]);
@@ -109,7 +109,7 @@ fn rit_uninitialized_project_is_reported_on_stderr() {
 }
 
 #[test]
-fn rit_query_help_is_printed_without_an_index() {
+fn validation_query_help_is_printed_without_an_index() {
     let _slot = process_slot(false);
     let tmp = TempDir::new("nav-query-help");
     let r = tessera(&tmp.path, &tmp.join("state"), &[], &["query", "-h"]);
@@ -121,7 +121,7 @@ fn rit_query_help_is_printed_without_an_index() {
 
 #[test]
 #[ignore = "S-68, tools-search-raw-kind: fork sends the unknown kind to search with NaN"]
-fn rit_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch() {
+fn validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "zzz", "--kind", "bogus", "--limit", "abc"]);
     assert_eq!(r.code, 1, "{r:?}");
@@ -130,7 +130,7 @@ fn rit_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch() {
 
 #[test]
 #[ignore = "S-68, tools-search-raw-kind: fork sends the unknown kind to search with Infinity"]
-fn rit_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch() {
+fn validation_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch() {
     let _slot = process_slot(false);
     let huge = "9".repeat(400);
     let r = fixture().run(&["query", "zzz", "--kind", "bogus", "--limit", &huge]);

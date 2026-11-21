@@ -23,6 +23,7 @@
 mod blast_changed_files;
 mod blast_repo;
 mod blast_store_over;
+mod checkpoint_dirty_hash;
 mod copybook_rits;
 mod deprioritize_config;
 mod deprioritize_fixture;

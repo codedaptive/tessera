@@ -32,4 +32,10 @@ pub struct StatusFacts {
     pub running_extraction_version: u32,
     /// Files with symbols per language, by language name, for the languages expected to yield symbols.
     pub parsed_by_language: Vec<(String, usize)>,
+    /// The index's `indexed_with_version` stamp as stored; `None` when the index carries none.
+    pub built_with_version: Option<String>,
+    /// The index's `indexed_with_extraction_version` stamp, read as the fork's `parseInt` reads it.
+    pub built_with_extraction_version: Option<i64>,
+    /// The fork's `isIndexStale`: an index exists and its extraction stamp is absent or older than this build's.
+    pub reindex_recommended: bool,
 }

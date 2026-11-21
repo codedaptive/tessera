@@ -22,6 +22,7 @@ mod is_chain_call;
 mod is_js_built_in_or_external;
 mod is_prerequisite;
 mod is_unresolved_js_member_call;
+mod match_cfml_include;
 mod match_name;
 mod match_rust_scoped_fallback;
 mod promote_edge_kind;
@@ -47,6 +48,8 @@ pub use reference_resolver::ReferenceResolver;
 mod config_per_run_tests;
 #[cfg(test)]
 mod clear_caches_tests;
+#[cfg(test)]
+mod create_edges_file_path_tests;
 #[cfg(test)]
 mod create_edges_tests;
 #[cfg(test)]
@@ -78,6 +81,8 @@ mod is_js_built_in_or_external_tests;
 #[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
+mod match_cfml_include_tests;
+#[cfg(test)]
 mod match_name_tests;
 #[cfg(test)]
 mod match_rust_scoped_fallback_tests;
@@ -105,6 +110,8 @@ mod resolve_one_erlang_tests;
 mod resolve_one_imports_target_tests;
 #[cfg(test)]
 mod resolve_one_inner_tests;
+#[cfg(test)]
+mod resolve_one_file_path_tests;
 #[cfg(test)]
 mod resolve_one_js_built_in_tests;
 #[cfg(test)]
