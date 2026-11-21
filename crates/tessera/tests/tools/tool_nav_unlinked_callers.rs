@@ -135,9 +135,7 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
             "codegraph_callers",
             json!({"symbol": "LiteralStrategy::is_match"}),
         );
-        if text == expected {
-            eprintln!("{label}: passed");
-        } else {
+        if text != expected {
             failures.push(format!("{label}: expected {expected:?}, got {text:?}"));
         }
     }

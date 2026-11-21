@@ -28,8 +28,8 @@ pub fn unlinked_reference_sites(
     Ok(failed_reference_sites(each_reference_once(by_tail.into_iter().chain(by_full_name))))
 }
 
-/// The rows with any row whose `row_id` was already seen dropped; rows without a row id are all kept, since nothing
-/// says two of them are the same reference.
+/// The rows in order, less each row whose `row_id` an earlier row already had. Both store reads set `row_id`; a row
+/// without one is kept, since nothing says it repeats another.
 fn each_reference_once(
     rows: impl Iterator<Item = (UnresolvedReference, Node)>,
 ) -> Vec<(UnresolvedReference, Node)> {
