@@ -1,19 +1,17 @@
 //! The field and method-call chain a Rust method call is written on (f2b04c92 tree-sitter.ts:558-594).
 
-use super::is_word_name;
+use super::{is_word_name, RUST_RECEIVER_CHAIN_MAX_LINKS};
 use ::tree_sitter::Node;
 use crate::tree_sitter::WalkSource;
 
-/// The most links a receiver chain is kept with; a longer chain keeps the bare method name.
-const MAX_LINKS: usize = 16;
-
 /// `self.services.store`, `self.store()`, `vis.map`, `self.0`, `x.get::<u8>(1)`: each field by its name or index,
 /// each call as `name()` with its arguments and turbofish dropped, rooted at `self` or a name. None for any other
-/// receiver (a path's call, a literal, parentheses, `?`, `.await`, an index, a macro) and past `MAX_LINKS` links.
+/// receiver (a path's call, a literal, parentheses, `?`, `.await`, an index, a macro) and past
+/// `RUST_RECEIVER_CHAIN_MAX_LINKS` links (a longer chain keeps the bare method name).
 pub(crate) fn rust_receiver_chain(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let mut links: Vec<String> = Vec::new();
     let mut cur = Some(node);
-    while let Some(link) = cur.filter(|_| links.len() <= MAX_LINKS) {
+    while let Some(link) = cur.filter(|_| links.len() <= RUST_RECEIVER_CHAIN_MAX_LINKS) {
         if matches!(link.kind(), "self" | "identifier") {
             let root = source.node_text(link);
             if links.is_empty() || !is_word_name(root) {

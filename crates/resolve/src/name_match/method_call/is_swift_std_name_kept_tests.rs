@@ -36,6 +36,24 @@ fn zut_an_extended_outside_type_with_fitting_labels_is_kept() {
 }
 
 #[test]
+fn zut_member_access_uses_js_whitespace() {
+    let cases = [
+        ("U+FEFF is whitespace", "xs.\u{FEFF}sorted(limit: 1)", true),
+        ("U+0085 is not whitespace", "xs.\u{85}sorted(limit: 1)", false),
+        ("U+0085 before the paren is not whitespace", "xs.sorted\u{85}(limit: 1)", false),
+    ];
+    let mut failures = Vec::new();
+    for (name, call, expected) in cases {
+        let (ctx, target, r) = fixture(EXTENSION, NodeKind::Class, call, Language::Swift);
+        let actual = is_swift_std_name_kept(&target, &r, &ctx);
+        if actual != expected {
+            failures.push((name, expected, actual));
+        }
+    }
+    assert!(failures.is_empty(), "failed rows (name, expected, actual): {failures:?}");
+}
+
+#[test]
 fn zut_a_project_type_of_the_owner_name_keeps_nothing() {
     let decl = "class Array {\nfunc sorted(limit: Int) -> [Int] { [] }\n}\n";
     let (ctx, target, r) = fixture(decl, NodeKind::Class, "xs.sorted(limit: 1)", Language::Swift);
