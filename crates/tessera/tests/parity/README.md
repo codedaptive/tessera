@@ -294,8 +294,7 @@ The two fresh runs used for this set had empty diffs against each other and the 
   `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`, S-134),
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
-  `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line, with the workspace version,
-  and does not print the `Index built with` line, which the row applies to once it is printed), and row 21, the
+  `read_known_differences_tests` checks; Tessera prints both lines with the workspace version), and row 21, the
   Rust sample's status edge total (`**Total edges:** 952` to `**Total edges:** 951`, Tessera better under
   docs/RULINGS.md R-5: it resolves `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork
   declines; parity-d3-edge-diff R1). An answer that differs only there compares equal. Row 1 maps only `tessera`
