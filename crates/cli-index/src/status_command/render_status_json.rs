@@ -2,17 +2,18 @@
 
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
-use ::index::IndexState;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
 
-/// The JSON line, keys in the fork's order and without a trailing newline. `nodesByKind` and `languages` hold only
-/// the names with a count above zero, `filesByLanguage` every language read (as the fork's). The only fork keys left
-/// out are `parsedFilesByLanguage` and `unparsedLanguages`: they need the fork's `yieldsSymbols` filter
-/// (`src/extraction/grammars.ts:850`), which has no public port to call (tool-status's is private).
+/// The JSON line, every key of the fork's in its order, without a trailing newline. `nodesByKind` holds the node
+/// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
+/// the file count of every language read; `parsedFilesByLanguage` how many files yielded a symbol, per language
+/// expected to yield symbols; `unparsedLanguages` those of them where no file did.
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
         facts.files_by_language.iter().filter(|(_, n)| *n > 0).map(|(name, _)| name.as_str()).collect();
+    let unparsed: Vec<&str> =
+        facts.parsed_by_language.iter().filter(|(_, n)| *n == 0).map(|(name, _)| name.as_str()).collect();
     let frameworks = facts.frameworks_changed.as_ref().map(|c| json!({ "added": c.added, "removed": c.removed }));
     let mismatch = facts.mismatch.as_ref().map(|m| {
         json!({ "worktreeRoot": m.worktree_root.display().to_string(), "indexRoot": m.index_root.display().to_string() })
@@ -33,6 +34,8 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
         "nodesByKind": counts_object(facts.nodes_by_kind.iter().filter(|(_, n)| *n > 0)),
         "languages": languages,
         "filesByLanguage": counts_object(facts.files_by_language.iter()),
+        "parsedFilesByLanguage": counts_object(facts.parsed_by_language.iter()),
+        "unparsedLanguages": unparsed,
         "pendingChanges": {
             "added": facts.changes.added,
             "modified": facts.changes.modified,
@@ -46,7 +49,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "currentExtractionVersion": facts.current_extraction_version,
             "reindexRecommended": facts.reindex_recommended,
             "frameworksChangedSinceIndex": frameworks,
-            "state": facts.index_state.map(index_state_name),
+            "state": facts.index_state.map(::index::index_state_value),
             "pendingRefs": facts.pending_refs,
             "filesNeedingReindex": facts.health.needs_reindex.len(),
             "filesWithParseErrors": facts.health.parse_errors.len(),
@@ -57,14 +60,4 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
 
 fn counts_object<'a>(rows: impl Iterator<Item = &'a (String, usize)>) -> Value {
     Value::Object(rows.map(|(name, n)| (name.clone(), Value::from(*n))).collect::<Map<_, _>>())
-}
-
-/// The fork's name for an index state (`src/index.ts`:2175-2189).
-fn index_state_name(state: IndexState) -> &'static str {
-    match state {
-        IndexState::Indexing => "indexing",
-        IndexState::Complete => "complete",
-        IndexState::Partial => "partial",
-        IndexState::Failed => "failed",
-    }
 }
