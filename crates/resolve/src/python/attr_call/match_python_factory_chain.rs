@@ -3,14 +3,14 @@
 use std::collections::BTreeSet;
 
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::python_enclosing_functions;
+use ::resolve_base::python::{is_python_word_char, python_enclosing_functions};
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
 
 use super::text::python_bound_in_def;
 use super::{python_class_named, python_factory_type, python_lines, python_method_on_class, PythonDefKind, PythonTypeAnswer};
 use crate::python::builtins::is_python_built_in_dropped_call;
 
-/// `callee().method` at `r` (fork `matchPythonFactoryChain`, name-matcher.ts:29135-29156), for a name
+/// `callee().method` at `r` (fork `matchPythonFactoryChain`, name-matcher.ts:29135-29157), for a name
 /// `^([A-Za-z_][A-Za-z0-9_.]*)\(\)\.([A-Za-z0-9_]+)$` in ASCII; any other name, or a call the fork's driver drops
 /// as built-in (`is_python_built_in_dropped_call`, index.ts:1774-1777 and :3774-3818), gives `None`. A callee whose
 /// first segment the innermost function around `r` binds (`python_bound_in_def`, its parameters included) is a
@@ -53,9 +53,9 @@ pub(crate) fn match_python_factory_chain(r: &UnresolvedRef, ctx: &dyn Resolution
 /// letters, digits, `_` and `.`; the method one or more letters, digits and `_`.
 fn split_factory_chain(name: &str) -> Option<(&str, &str)> {
     let (callee, method) = name.split_once("().")?;
-    let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
-    let first = *callee.as_bytes().first()?;
-    let callee_ok = (first.is_ascii_alphabetic() || first == b'_') && callee.bytes().all(|c| word(c) || c == b'.');
-    let method_ok = !method.is_empty() && method.bytes().all(word);
+    let first = callee.chars().next()?;
+    let callee_ok =
+        (first.is_ascii_alphabetic() || first == '_') && callee.chars().all(|c| is_python_word_char(c) || c == '.');
+    let method_ok = !method.is_empty() && method.chars().all(is_python_word_char);
     (callee_ok && method_ok).then_some((callee, method))
 }

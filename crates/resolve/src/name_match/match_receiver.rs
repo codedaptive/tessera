@@ -61,15 +61,7 @@ pub(super) fn match_receiver(
                 None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
             }
         }
-        Language::Python => {
-            if r.reference_name.contains("().") {
-                return match_python_factory_chain(r, ctx);
-            }
-            match python_typed_receiver(r, ctx, swift, imports) {
-                Some(answer) => answer,
-                None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
-            }
-        }
+        Language::Python => python_receiver(r, ctx, swift, imports),
         Language::Objc => match split_method_ref(&r.reference_name)
             .filter(|(_, _, dotted)| *dotted)
             .and_then(|(receiver, method, _)| objc_receiver_call(receiver, method, r, ctx, swift))
@@ -78,6 +70,23 @@ pub(super) fn match_receiver(
             None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
         },
         _ => match_class_method(r, ctx),
+    }
+}
+
+/// The Python receiver step: a name holding `().` takes `match_python_factory_chain` alone; any other takes
+/// `python_typed_receiver`, and a call it leaves open `match_class_method`, then the receiver-name guesses.
+fn python_receiver(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    imports: &JsImportResolver,
+) -> Option<ResolvedRef> {
+    if r.reference_name.contains("().") {
+        return match_python_factory_chain(r, ctx);
+    }
+    match python_typed_receiver(r, ctx, swift, imports) {
+        Some(answer) => answer,
+        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
     }
 }
 
