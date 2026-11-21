@@ -49,6 +49,20 @@ fn zut_absent_index_facts_are_explicit_nulls() {
 }
 
 #[test]
+fn parsed_languages_are_rendered_in_order_before_pending_changes() {
+    for (name, rows, expected) in [
+        ("mixed", vec![("go", 2), ("rust", 0)], "\"parsedFilesByLanguage\":{\"go\":2,\"rust\":0},\"unparsedLanguages\":[\"rust\"]"),
+        ("empty", vec![], "\"parsedFilesByLanguage\":{},\"unparsedLanguages\":[]"),
+        ("all parsed", vec![("go", 1)], "\"parsedFilesByLanguage\":{\"go\":1},\"unparsedLanguages\":[]"),
+    ] {
+        let mut f = facts();
+        f.parsed_by_language = rows.into_iter().map(|(language, count)| (language.into(), count)).collect();
+        let output = render_status_json(&f);
+        assert!(output.contains(&format!("\"filesByLanguage\":{{\"rust\":2}},{expected},\"pendingChanges\":")), "{name}: {output}");
+    }
+}
+
+#[test]
 fn ordered_json_has_null_mismatch_and_filters_zero_kind_and_language_names() {
     let mut f = facts();
     f.nodes_by_kind = vec![("function".into(), 3), ("zero".into(), 0)];
@@ -60,6 +74,7 @@ fn ordered_json_has_null_mismatch_and_filters_zero_kind_and_language_names() {
         "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\",\"journalMode\":\"wal\",",
         "\"nodesByKind\":{\"function\":3},\"languages\":[\"rust\"],",
         "\"filesByLanguage\":{\"rust\":2,\"zero\":0},",
+        "\"parsedFilesByLanguage\":{},\"unparsedLanguages\":[],",
         "\"pendingChanges\":{\"added\":0,\"modified\":0,\"removed\":0},",
         "\"worktreeMismatch\":null,\"rebuildInProgress\":false,",
         "\"index\":{\"builtWithVersion\":null,\"builtWithExtractionVersion\":null,\"currentExtractionVersion\":28,",
@@ -83,6 +98,7 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
         "\"dbSizeBytes\":1048576,\"walSizeBytes\":0,",
         "\"backend\":\"PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\",\"journalMode\":\"wal\",",
         "\"nodesByKind\":{\"function\":3},\"languages\":[\"rust\"],\"filesByLanguage\":{\"rust\":2},",
+        "\"parsedFilesByLanguage\":{},\"unparsedLanguages\":[],",
         "\"pendingChanges\":{\"added\":1,\"modified\":2,\"removed\":3},",
         "\"worktreeMismatch\":{\"worktreeRoot\":\"/work\",\"indexRoot\":\"/repo\"},",
         "\"rebuildInProgress\":true,\"index\":{\"builtWithVersion\":null,\"builtWithExtractionVersion\":null,",
