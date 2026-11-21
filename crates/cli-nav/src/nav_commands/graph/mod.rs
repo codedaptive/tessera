@@ -18,6 +18,7 @@ mod print_graph_json;
 mod print_graph_text;
 mod print_impact_text;
 mod relationships;
+mod unlinked_callers_text;
 pub(crate) use graph_command::graph_command;
 pub(crate) use graph_options::graph_options;
 pub(super) use cli_definition::cli_definition;
@@ -36,6 +37,7 @@ use print_graph_json::print_graph_json;
 use print_graph_text::print_graph_text;
 use print_impact_text::print_impact_text;
 use relationships::relationships;
+use unlinked_callers_text::unlinked_callers_text;
 #[cfg(test)]
 mod cli_definition_tests;
 #[cfg(test)]
