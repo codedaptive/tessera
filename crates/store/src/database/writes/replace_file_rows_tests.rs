@@ -14,6 +14,7 @@ mod integration {
     #[test]
     fn zit_bm25_replace_removes_old_counts_and_keeps_other_files() {
         let (_dir, store) = seeded("bm25-replace");
+        store.fill_search_counts().unwrap();
         let nodes = [node("b9", "gamma", "b.ts", 3)];
         store.replace_file_rows(&["b.ts"], &StoreBatch { nodes: &nodes, ..StoreBatch::default() }).unwrap();
         let raw = rusqlite::Connection::open(store.path()).unwrap();

@@ -84,7 +84,7 @@ fn stop_launcher(child: &mut Child) {
 /// A one-commit repository and state path. Cleanup kills and reaps launchers, then waits for discoverable
 /// servers before Repo deletes the state dir; it also runs when a test unwinds.
 struct Fixture {
-    r: super::Repo,
+    r: crate::repo::Repo,
     created: SystemTime,
     launchers: RefCell<Vec<Rc<RefCell<Child>>>>,
 }
@@ -93,7 +93,7 @@ impl Fixture {
     fn new(tag: &str) -> Fixture {
         Fixture {
             created: SystemTime::now(),
-            r: super::Repo::new(&format!("proc-{tag}")),
+            r: crate::repo::Repo::new(&format!("proc-{tag}")),
             launchers: RefCell::new(Vec::new()),
         }
     }
@@ -117,7 +117,7 @@ impl Drop for Fixture {
         for child in self.launchers.get_mut() {
             stop_launcher(&mut child.borrow_mut());
         }
-        crate::stop_servers::stop_servers_of(&self.state(), self.created);
+        crate::server::stop_servers::stop_servers_of(&self.state(), self.created);
     }
 }
 
@@ -139,7 +139,7 @@ fn alive(pid: i64) -> bool {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
+fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     let _slot = process_slot(true);
     let f = Fixture::new("share");
     let mut first = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
@@ -196,7 +196,7 @@ fn rit_launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() 
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_no_daemon_serves_the_session_directly_without_a_server() {
+fn validation_no_daemon_serves_the_session_directly_without_a_server() {
     let _slot = process_slot(true);
     let f = Fixture::new("direct");
     let mut direct = Launcher::start(&f, &[("CODEGRAPH_NO_DAEMON", "1")]);
@@ -209,7 +209,7 @@ fn rit_no_daemon_serves_the_session_directly_without_a_server() {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_the_server_outlives_the_launcher_that_started_it() {
+fn validation_the_server_outlives_the_launcher_that_started_it() {
     let _slot = process_slot(true);
     let f = Fixture::new("outlive");
     let mut first = Launcher::start(&f, &[]);
@@ -228,7 +228,7 @@ fn rit_the_server_outlives_the_launcher_that_started_it() {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_a_launch_that_never_hears_a_byte_shuts_itself_down() {
+fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
     let _slot = process_slot(true);
     let f = Fixture::new("abandoned");
     let extra = [
@@ -243,7 +243,7 @@ fn rit_a_launch_that_never_hears_a_byte_shuts_itself_down() {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
+fn validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
     let _slot = process_slot(true);
     let f = Fixture::new("reattach");
     let mut client = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "50")]);
@@ -282,7 +282,7 @@ fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_daemon_shows_the_server_and_stop_ends_it() {
+fn validation_daemon_shows_the_server_and_stop_ends_it() {
     let _slot = process_slot(true);
     let f = Fixture::new("control");
     let mut client = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
@@ -319,7 +319,7 @@ fn rit_daemon_shows_the_server_and_stop_ends_it() {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_a_launcher_replaces_a_server_of_an_older_release() {
+fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     let _slot = process_slot(true);
     use std::os::unix::fs::MetadataExt;
     use std::os::unix::net::UnixListener;
@@ -365,7 +365,7 @@ fn rit_a_launcher_replaces_a_server_of_an_older_release() {
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn rit_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
+fn validation_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
     let _slot = process_slot(true);
     use std::os::unix::fs::MetadataExt;
     let f = Fixture::new("takeover");
@@ -396,7 +396,7 @@ fn rit_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
 
 // slow: real process startup and the exit hang guard can exceed 5 s.
 #[test]
-fn rit_a_server_that_lost_its_state_dir_exits_on_sigterm() {
+fn validation_a_server_that_lost_its_state_dir_exits_on_sigterm() {
     let _slot = process_slot(true);
     let f = Fixture::new("lost-state");
     let mut launcher = Launcher::start(&f, &[]);
@@ -422,7 +422,7 @@ fn rit_a_server_that_lost_its_state_dir_exits_on_sigterm() {
 
 // slow: real process startup and replies can exceed 5 s under machine load.
 #[test]
-fn rit_a_test_that_panics_after_its_server_started_leaves_no_process() {
+fn validation_a_test_that_panics_after_its_server_started_leaves_no_process() {
     let _slot = process_slot(true);
     let mut server_pid = None;
     let mut launcher_pid = None;
@@ -552,7 +552,7 @@ fn server_log(f: &Fixture) -> String {
 
 // slow: the shutdown backstop deliberately waits eight seconds.
 #[test]
-fn rit_a_server_whose_stop_hangs_exits_within_the_backstop() {
+fn validation_a_server_whose_stop_hangs_exits_within_the_backstop() {
     let _slot = process_slot(true);
     let f = Fixture::new("stop-backstop");
     let (mut client, pid) = indexed_server(&f);
@@ -575,7 +575,7 @@ fn rit_a_server_whose_stop_hangs_exits_within_the_backstop() {
 
 // slow: real process startup and shutdown waiting on held discovery.
 #[test]
-fn rit_a_second_sigterm_ends_a_server_whose_stop_hangs() {
+fn validation_a_second_sigterm_ends_a_server_whose_stop_hangs() {
     let _slot = process_slot(true);
     let f = Fixture::new("stop-repeat");
     let (mut client, pid) = indexed_server(&f);
@@ -598,7 +598,7 @@ fn rit_a_second_sigterm_ends_a_server_whose_stop_hangs() {
 
 // slow: real process startup and cleanup can exceed 5 s under machine load.
 #[test]
-fn rit_a_test_that_panics_before_its_server_published_leaves_no_process() {
+fn validation_a_test_that_panics_before_its_server_published_leaves_no_process() {
     let _slot = process_slot(true);
     let mut state = None;
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -609,5 +609,5 @@ fn rit_a_test_that_panics_before_its_server_published_leaves_no_process() {
     }));
     assert!(result.is_err());
     // A fork not yet exec'd when the launcher is killed cannot be seen by the guard: an accepted leftover.
-    assert!(crate::stop_servers::servers_of(&state.unwrap()).is_empty());
+    assert!(crate::server::stop_servers::servers_of(&state.unwrap()).is_empty());
 }

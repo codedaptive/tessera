@@ -14,6 +14,7 @@ mod integration {
     #[test]
     fn zit_bm25_batch_records_repeated_length_and_distinct_terms() {
         let (_dir, store) = writer("bm25-batch-counts");
+        store.fill_search_counts().unwrap();
         let mut item = node("id", "Alpha", "a.ts", 1);
         item.qualified_name = "alpha::Alpine".into();
         item.docstring = Some("alpha alpha".into());
@@ -32,6 +33,7 @@ mod integration {
     #[test]
     fn zit_bm25_upsert_replaces_old_terms_and_file() {
         let (_dir, store) = writer("bm25-upsert");
+        store.fill_search_counts().unwrap();
         let mut old = node("id", "Old", "old.ts", 1);
         old.qualified_name = "Old".into();
         old.docstring = Some("obsolete".into());

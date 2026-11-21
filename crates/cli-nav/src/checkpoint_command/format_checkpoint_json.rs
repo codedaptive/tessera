@@ -8,7 +8,7 @@ use ::tool_support::checkpoint::{AnswerCheckpoint, Dirty};
 #[serde(rename_all = "camelCase")]
 struct CheckpointJson<'a> {
     head: Option<&'a str>,
-    dirty_hash: Option<&'static str>,
+    dirty_hash: Option<&'a str>,
     pending: Option<usize>,
     fresh: bool,
     waited_ms: u64,
@@ -18,14 +18,14 @@ struct CheckpointJson<'a> {
 }
 
 /// `{"head":..,"dirtyHash":..,"pending":..,"fresh":..,"waitedMs":..,"timedOut":..[,"syncError":..]}` without a
-/// newline. A missing head or pending count is `null`; a clean tree's `dirtyHash` is `null` and a dirty one's is
-/// `"unknown"` (S-131 (2)); `syncError` appears only when a sync failed.
+/// newline. A missing head or pending count is `null`; `dirtyHash` is `null` when the tree is clean (or git could
+/// not tell) and the hash of the uncommitted changes otherwise; `syncError` appears only when a sync failed.
 pub fn format_checkpoint_json(cp: &AnswerCheckpoint) -> String {
     serde_json::to_string(&CheckpointJson {
         head: cp.head.as_deref(),
-        dirty_hash: match cp.dirty {
+        dirty_hash: match &cp.dirty {
             Dirty::None => None,
-            Dirty::Unknown => Some("unknown"),
+            Dirty::Hash(hash) => Some(hash.as_str()),
         },
         pending: cp.pending,
         fresh: cp.fresh,

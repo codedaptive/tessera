@@ -189,6 +189,13 @@ its own: Tessera's R-18 is still the reference pin below.
   5. `product.md`'s "one Rust crate" and its make table change to the workspace (harness text, Bob's to change; the text is in `design/Designer-Tessera/ledger/reports/product-md-r22.md`); the charter's "`lib.rs` is the crate's bridge" reads "each crate's".
 - Reason: an edit rebuilds its crate and the crates above it, never the rest. The read side depends on neither extract nor resolve, so the indexing engine (about 50k lines) rebuilds no tool, and an explore edit rebuilds `tool-explore`, `cli` and the binary only; each crate's tests build alone.
 - Not chosen: one crate per lane (the first answer: it keeps every tool and the indexing engine rebuilding together, and leaves shared functions in commands' folders); keeping one crate and tuning the harness alone; a partial split leaving sync, tools and server as one crate; splitting `resolve` and the tree-sitter core per language now (the name matcher branches into Rust and Swift inline, and language behaviour is methods on `ExtractorContext`: both need code changes, after parity).
+- Amended (Bob, 2026-11-20, TS-WALLS, creator #15275): item 2's owners change, each crate going to the lane whose job it serves, option (a). codeteam's D587 had taken `shared`, `kernel`, `cli` and the binary crate from the orchestrator, and `vcs`, `fts-tokens`, `name-segments` and `crates/tessera/tests/validation` had no owner (`design/Designer-Tessera/ledger/reports/walls-unowned-crates.md`). Now:
+  - server: `cli`, the binary crate (`crates/tessera/src` and its `Cargo.toml`), and the validation harness's `main.rs` and `install_check.rs`;
+  - store: `shared`, `fts-tokens`, `name-segments`, and `validation/store_perf.rs` (Orc-Tessera may move it to a lane that fits better);
+  - sync: `vcs`;
+  - extract: `crates/kernel`, the `kernel/` subtree and `kernel-grammars`;
+  - each lane: its own `crates/tessera/tests/validation/<lane>/`.
+  The manifest (`teams/tessera.toml`, codeteam 51e5cbe) is the record. Not chosen: (b), the server lane taking all of validation.
 
 ## R-23. A test never fails for load: one that cannot pass on a busy machine is in the wrong group and is moved (Bob, 2026-11-09, codeteam #6573)
 - Question: what is done with a test that fails, times out or runs slowly because the machine is busy? Until now it bounced the landing and went back to the coder: S-34 (a test passes on this machine as it is; fix the fixture), S-57, S-84 and R-21's defence list.

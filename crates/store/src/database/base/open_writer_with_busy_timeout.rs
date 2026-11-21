@@ -20,11 +20,12 @@ impl Store {
     /// its base. Otherwise the Kit's `open` creates the store's tables and indexes, replays any pending migrations
     /// and records the version.
     ///
-    /// After both version checks and the Kit open succeed, one primary-key read looks for `search_counts_pending`
-    /// (set by the version 3 migration on an index with nodes). Only when it is set, `backfill_search_counts` builds
-    /// every node's BM25 counts and clears the flag in one `Store::write_transaction`, which moves the revision and
-    /// the content revision; an open without the flag moves neither. A failed read or backfill fails this open and
-    /// leaves the flag, so the next open retries.
+    /// After both version checks and the Kit open succeed, a new file (no store version recorded before the Kit
+    /// open) gets `search_counts_pending` set with one metadata write outside any write transaction, so neither
+    /// revision moves: its batches then write no BM25 counts and the count reads refuse until
+    /// `Store::fill_search_counts` builds them. An existing file is never flagged here, and a flag already set (a new
+    /// index not filled yet, or the version 3 migration's on an index with nodes) stays set: this open builds no
+    /// counts.
     ///
     /// Then one Kit stats call measures the WAL on the writer's own connection (extra PRAGMA reads and a WAL
     /// metadata lookup; an error is a missed heal). An oversized WAL can start an off-thread heal: the Kit's

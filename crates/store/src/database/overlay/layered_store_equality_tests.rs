@@ -13,6 +13,8 @@ mod integration {
     fn pair(label: &str) -> Pair {
         let (dir, base) = writer(label);
         let full = Store::open_writer(&dir.join("full.db")).unwrap();
+        base.fill_search_counts().unwrap();
+        full.fill_search_counts().unwrap();
         let nodes = [node("a", "alpha", "a.ts", 1), node("b", "beta", "b.ts", 1), node("c", "gamma", "c.ts", 1), node("d", "delta", "d.ts", 1)];
         let edges = [edge("b", "a", EdgeKind::Calls, Some(1)), edge("c", "a", EdgeKind::Calls, Some(2)), edge("d", "a", EdgeKind::Calls, Some(3)), edge("a", "b", EdgeKind::References, Some(4))];
         let refs = [reference("b", "missing.alpha", "b.ts"), reference("c", "missing.beta", "c.ts")];
@@ -164,6 +166,8 @@ mod integration {
     fn zit_upserting_base_node_id_at_unshadowed_path_matches_full_store() {
         let (dir, base) = writer("equality-upsert-base-id");
         let full = Store::open_writer(&dir.join("full.db")).unwrap();
+        base.fill_search_counts().unwrap();
+        full.fill_search_counts().unwrap();
         let nodes = [node("a", "alpha", "a.ts", 1), node("x", "beta", "b.ts", 1)];
         let files = [file("a.ts", "a"), file("b.ts", "b")];
         let edges = [edge("a", "x", EdgeKind::Calls, Some(1)), edge("x", "a", EdgeKind::Calls, Some(2))];
@@ -187,6 +191,8 @@ mod integration {
     fn zit_deleting_old_path_of_replaced_node_matches_full_store() {
         let (dir, base) = writer("equality-delete-old-path");
         let full = Store::open_writer(&dir.join("full.db")).unwrap();
+        base.fill_search_counts().unwrap();
+        full.fill_search_counts().unwrap();
         let nodes = [node("a", "alpha", "a.ts", 1), node("x", "beta", "b.ts", 1)];
         let files = [file("a.ts", "a"), file("b.ts", "b")];
         let edges = [edge("a", "x", EdgeKind::Calls, Some(1)), edge("x", "a", EdgeKind::Calls, Some(2))];
@@ -246,6 +252,8 @@ mod integration {
     fn zit_removed_duplicate_requeues_parked_base_references() {
         let (dir, base) = writer("equality-requeue");
         let full = Store::open_writer(&dir.join("full.db")).unwrap();
+        base.fill_search_counts().unwrap();
+        full.fill_search_counts().unwrap();
         let nodes = [node("a", "alpha", "a.ts", 1), node("b", "alpha", "b.ts", 1), node("c", "gamma", "c.ts", 1)];
         let files = [file("a.ts", "a"), file("b.ts", "b"), file("c.ts", "c")];
         let refs = [reference("a", "missing.alpha", "a.ts"), reference("a", "missing.beta", "a.ts"), reference("c", "still.pending", "c.ts")];
@@ -270,6 +278,8 @@ mod integration {
     fn zit_whole_graph_synthesis_replace_matches_full_store() {
         let (dir, base) = writer("equality-synthesis");
         let full = Store::open_writer(&dir.join("full.db")).unwrap();
+        base.fill_search_counts().unwrap();
+        full.fill_search_counts().unwrap();
         let nodes = [node("a", "alpha", "a.ts", 1), node("b", "beta", "b.ts", 1)];
         let files = [file("a.ts", "a"), file("b.ts", "b")];
         let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };

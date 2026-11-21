@@ -7,6 +7,7 @@ mod integration {
     #[test]
     fn zit_removes_only_that_nodes_rows() {
         let (_dir, store) = writer("delete-node-counts");
+        store.fill_search_counts().unwrap();
         let nodes = [node("a", "alpha", "x.ts", 1), node("b", "alpha", "x.ts", 5)];
         store.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
         delete_node_search_counts(store.rows().as_ref(), "a").unwrap();

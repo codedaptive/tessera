@@ -15,7 +15,9 @@ pub(super) struct Fixture {
 
 pub(super) fn fixture(label: &str) -> Fixture {
     let (dir, base) = writer(label);
+    base.fill_search_counts().unwrap();
     let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
+    oracle.fill_search_counts().unwrap();
     let old_nodes = [node("old-a", "match-a", "a.ts", 1), node("old-d", "match-b", "d.ts", 1)];
     let base_nodes = [node("b1", "match-c", "b.ts", 1), node("b2", "match-d", "b.ts", 2)];
     let base_edges = [

@@ -6,6 +6,7 @@ mod integration {
     #[test]
     fn zit_bm25_prefix_df_counts_each_matching_node_once() {
         let (_dir, store) = writer("bm25-prefix-df");
+        store.fill_search_counts().unwrap();
         let mut a = node("a", "alpha", "a.ts", 1);
         a.qualified_name = "alpha alpine".into();
         let mut b = node("b", "alpha", "b.ts", 1);
@@ -19,15 +20,16 @@ mod integration {
     }
 
     #[test]
-    fn zit_bm25_prefix_df_refuses_pending_backfill() {
+    fn zit_bm25_prefix_df_refuses_pending_counts() {
         let (_dir, store) = writer("bm25-prefix-pending");
+        store.fill_search_counts().unwrap();
         store.set_metadata("search_counts_pending", "1", 0).unwrap();
         match store.prefix_document_counts(&["x"], &[]) {
             Err(StoreError::Unreadable { path, reason }) => {
                 assert_eq!(path, store.path());
-                assert!(reason.contains("pending") && reason.contains("backfill"), "{reason}");
+                assert!(reason.contains("not built yet") && reason.contains("fill_search_counts"), "{reason}");
             }
-            other => panic!("expected pending backfill error: {other:?}"),
+            other => panic!("expected pending counts error: {other:?}"),
         }
     }
 }

@@ -5,6 +5,7 @@ mod integration {
     #[test]
     fn zit_bm25_index_read_exposes_statistics_as_a_trait_object() {
         let (_dir, store) = writer("bm25-index-object");
+        store.fill_search_counts().unwrap();
         let mut a = node("a", "alpha", "a.ts", 1);
         a.qualified_name = "alpha".into();
         store.write_batch(&StoreBatch { nodes: &[a], ..Default::default() }).unwrap();
@@ -19,6 +20,8 @@ mod integration {
     fn zit_bm25_layer_counts_combine_net_of_shadowed_files() {
         let (_upper_dir, upper) = writer("bm25-upper");
         let (_lower_dir, lower) = writer("bm25-lower");
+        upper.fill_search_counts().unwrap();
+        lower.fill_search_counts().unwrap();
         let mut a = node("a", "alpha", "a.ts", 1);
         a.qualified_name = "alpha alpine".into();
         let mut stale = node("old", "beta", "a.ts", 1);

@@ -117,6 +117,15 @@ fn content_ids_of_an_unreadable_file_is_failed() {
 }
 
 #[test]
+fn content_ids_in_a_repository_whose_folder_name_ends_in_a_space_hashes_the_file() {
+    let tmp = TempDir::new("vcs-content-space-top");
+    let repo = init_repo(&tmp.join("repo "));
+    fs::write(repo.join("README.md"), "# changed\n").unwrap();
+    let expected = PathContent::Id(git_out(&repo, &["hash-object", "README.md"]));
+    assert_eq!(ids(&repo, &["README.md"]), Ok(vec![expected]));
+}
+
+#[test]
 fn content_ids_of_no_paths_is_empty_and_outside_git_is_not_a_working_copy() {
     let tmp = TempDir::new("vcs-content-empty");
     let repo = init_repo(&tmp.join("repo"));

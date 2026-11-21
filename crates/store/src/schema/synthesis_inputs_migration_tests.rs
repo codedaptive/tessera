@@ -42,22 +42,27 @@ mod integration {
     }
 
     #[test]
-    fn zit_bm25_fresh_is_current_without_pending() {
+    fn zit_bm25_fresh_is_current_and_pending() {
         let dir = TestDir::new("bm25-fresh");
         let store = Store::open_writer(&dir.join("index.db")).unwrap();
         assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
-        assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
+        assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
     }
 
     #[test]
-    fn zit_bm25_populated_v2_open_backfills_and_clears_flag() {
+    fn zit_bm25_populated_v2_open_keeps_flag_and_fill_builds_counts() {
         let dir = v2_file("bm25-v2-populated", true);
         let path = dir.join("index.db");
         let store = Store::open_writer(&path).unwrap();
         assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
+        assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
+        assert_eq!(store.content_revision().unwrap(), 0);
+        let raw = Connection::open(&path).unwrap();
+        let lengths: i64 = raw.query_row("SELECT count(*) FROM search_lengths", [], |r| r.get(0)).unwrap();
+        assert_eq!(lengths, 0);
+        store.fill_search_counts().unwrap();
         assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
         assert!(store.content_revision().unwrap() > 0);
-        let raw = Connection::open(&path).unwrap();
         let length: i64 = raw.query_row("SELECT length FROM search_lengths WHERE node_id='id'", [], |r| r.get(0)).unwrap();
         // id, alpha, alpha, alpine, alpha, alpha: six occurrences.
         assert_eq!(length, 6);
