@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use super::cpp_using::CppUsing;
 use super::cpp_using_kind::CppUsingKind;
-use super::is_js_space::is_js_space;
+use crate::is_js_space::is_js_space;
 use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::{Captures, Regex};

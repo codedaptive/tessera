@@ -45,7 +45,6 @@ mod is_cpp_class;
 mod is_cpp_declared_type_ref;
 mod is_cpp_identifier;
 mod is_cpp_type;
-mod is_js_space;
 mod lookup_segments;
 mod match_cpp_declared_type;
 mod member_of;

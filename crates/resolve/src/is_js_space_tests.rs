@@ -1,4 +1,4 @@
-use super::is_js_space::is_js_space;
+use crate::is_js_space::is_js_space;
 
 // JavaScript's `\s` (ECMA-262 WhiteSpace and LineTerminator), which the fork's patterns use throughout
 // (4fdda779 name-matcher.ts:13736): U+FEFF is in it, U+0085 is not.

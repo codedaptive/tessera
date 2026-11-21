@@ -5,7 +5,7 @@ use super::cpp_type_named::cpp_type_named;
 use super::cpp_using::CppUsing;
 use super::cpp_using_kind::CppUsingKind;
 use super::cpp_using_memo::CppUsingMemo;
-use super::is_js_space::is_js_space;
+use crate::is_js_space::is_js_space;
 use ::shared::Node;
 
 /// The length of `written`'s first segment as the fork's `/^\s*(?:::\s*)?[A-Za-z_]\w*/` matches it, a leading `::`

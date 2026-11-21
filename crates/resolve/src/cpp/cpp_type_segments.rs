@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use super::is_cpp_identifier::is_cpp_identifier;
-use super::is_js_space::is_js_space;
+use crate::is_js_space::is_js_space;
 use regex::Regex;
 
 /// The keywords a written type may carry around its name, each read as a space (fork `readCppTypeName`,

@@ -44,7 +44,7 @@ pub(crate) fn objc_declared_property_types(name: &str, ctx: &dyn ResolutionConte
 fn declared_type(line: &str, name: &str) -> Option<String> {
     static DECL: OnceLock<Regex> = OnceLock::new();
     let decl = DECL.get_or_init(|| {
-        // The fork's `\s` is JavaScript's (as `is_js_space` in frameworks/object_literal/is_js_space.rs): U+FEFF is a
+        // The fork's `\s` is JavaScript's (as `crate::is_js_space`): U+FEFF is a
         // space and U+0085 is not, where the `regex` crate's `\s` is Unicode White_Space.
         let pattern = r"@property\s*(?:\([^)]*\)\s*)?([A-Z][A-Za-z0-9_]*)\s*(?:<[^;]*>\s*)?\*\s*(?:_Nullable\s+|_Nonnull\s+)?\z"
             .replace(r"\s", r"[\s\x{FEFF}&&[^\x{85}]]");

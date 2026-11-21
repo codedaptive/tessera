@@ -1,7 +1,7 @@
 //! `own_lines_bind`: whether the lines a file or a top-level value owns declare a name (4fdda779
 //! callback-synthesizer.ts:2276-2284).
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 use super::occurrences::occurrences;
 

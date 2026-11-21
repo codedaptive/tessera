@@ -1,6 +1,6 @@
 //! `dart_type_arguments_end`: the `>` closing a Dart type argument list.
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 /// How far a type argument list is read for its `>`, in bytes (the fork's 400 UTF-16 units: the same on ASCII). A
 /// written type argument list is short; a `<` with no `>` this near is a comparison.
