@@ -70,6 +70,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`, `Cancelled`; `Display`, `Error`). `Cancelled`: the caller's `ExtractCancel` was set, or a kernel message started `cancel:`; sync records the file as Failed (S-123) |
 | `extract_cancel` | `ExtractCancel` (`new`, `set`, `is_set`): the token `extract_language_source_with` (crate `extract`) checks before the kernel, after it (so no walker fallback runs after a cancel), and inside the grammar walker (after pre-parse, in tree-sitter's progress callback, at each `visit_node`, before each reference flush). `extract_language_source`, `extract_markup_file` and `extract_tree_sitter` are the never-cancelled wrappers |
 | `kernel_languages`, `ts_side_languages`, `file_level_languages` | `KERNEL_LANGUAGES` (20), `TS_SIDE_LANGUAGES` (21), `FILE_LEVEL_LANGUAGES` (3) |
+| `yields_symbols` | `yields_symbols(language: Language) -> bool` (the fork's `yieldsSymbols`: not file-level, not xml, not unknown) |
 | `extraction_version` | `EXTRACTION_VERSION` (28, the fork's) |
 | `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
@@ -189,6 +190,7 @@ Taken from each module's doc comment.
 | `src/extraction/index.ts` `buildFileRecord`, `hashContent`, `readSourceOrStamp` | `build_file_record.rs`, `content/` |
 | `src/extraction/grammars.ts` (`detectLanguage`, `isSourceFile`, `EXTENSION_MAP`, MPEG-TS check) | `language/` |
 | `src/extraction/grammars.ts` `isFileLevelOnlyLanguage` | `file_level_languages.rs` |
+| `src/extraction/grammars.ts` `yieldsSymbols` | `crates/extract-base/src/yields_symbols.rs` |
 | `src/extraction/extraction-version.ts` | `extraction_version.rs` |
 | `src/file-limits.ts`, `src/extraction/parse-budget.ts` | `limits/` |
 | `src/extraction/generated-detection.ts` | `generated/` |

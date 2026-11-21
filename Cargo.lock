@@ -346,6 +346,7 @@ dependencies = [
  "tool-nav",
  "tool-node",
  "tool-support",
+ "vcs",
 ]
 
 [[package]]
@@ -2391,6 +2392,7 @@ name = "tool-status"
 version = "0.1.0"
 dependencies = [
  "extract-base",
+ "index",
  "repo-state",
  "rusqlite",
  "serde_json",

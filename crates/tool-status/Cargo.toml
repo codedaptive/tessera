@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 extract-base = { path = "../extract-base" }
+index = { path = "../index" }
 repo-state = { path = "../repo-state" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }

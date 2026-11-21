@@ -24,7 +24,7 @@ fn grep_definition_includes_answer_checkpoint_properties() {
     let mut expected = grep_definition();
     let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
     properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));
-    properties.insert("checkpoint".into(), json!({"type":"boolean", "description":"End the answer with a Checkpoint line without waiting: git HEAD, whether the working tree has uncommitted changes (dirty=unknown when it has, until their hash is served), and how many files the index has not caught up with."}));
+    properties.insert("checkpoint".into(), json!({"type":"boolean", "description":"End the answer with a Checkpoint line (git HEAD, hash of uncommitted changes, files the index has not caught up with) without waiting."}));
     assert_eq!(tool.definition(), expected);
 }
 

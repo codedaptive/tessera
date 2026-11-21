@@ -64,7 +64,7 @@ mod integration {
 
     #[test]
     fn a_pinned_reader_is_checkpointed_without_shrinking_the_wal() {
-        // slow: the TRUNCATE waits out the Kit connection's 2 s busy timeout on the pinned reader
+        // The TRUNCATE waits out the Kit connection's 2 s busy timeout on the pinned reader
         let dir = TestDir::new("truncate-wal-pinned");
         let path = dir.join("index.db");
         let _holder = holder(&path, MIB / 2);

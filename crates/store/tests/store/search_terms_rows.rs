@@ -41,6 +41,7 @@ fn literals(rows: &[(&str, &str, &str)]) -> Vec<(String, String, String)> {
 fn search_terms_hold_one_row_per_distinct_token_of_each_node() {
     let dir = TempDir::new("search-terms-first-rows");
     let store = Store::open_writer(&dir.index()).unwrap();
+    store.fill_search_counts().unwrap();
     store.write_batch(&StoreBatch { nodes: &initial_nodes(), ..Default::default() }).unwrap();
     let db = read_only(&dir);
     assert_eq!(stored_terms(&db), literals(&[
@@ -60,6 +61,7 @@ fn search_terms_hold_one_row_per_distinct_token_of_each_node() {
 fn search_terms_rewrite_batch_replaces_the_nodes_rows_and_counts_stay_correct() {
     let dir = TempDir::new("search-terms-rewrite-rows");
     let store = Store::open_writer(&dir.index()).unwrap();
+    store.fill_search_counts().unwrap();
     store.write_batch(&StoreBatch { nodes: &initial_nodes(), ..Default::default() }).unwrap();
     let db = read_only(&dir);
     let next = [search_node("z1", "berry", "b.rs"), search_node("b4", "apple", "a.rs")];

@@ -1,4 +1,4 @@
-# Sync lane (`crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src`, `crates/tessera/tests/sync`)
+# Sync lane (`crates/{builder,builder-process,index,repo-state,vcs,watch-sync,watcher}/src`, `crates/tessera/tests/sync`, `crates/tessera/tests/validation/sync`)
 
 ## Purpose
 
@@ -89,7 +89,11 @@ Test-only items are not listed.
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one` (the never-cancelled wrapper over `extract_one_with`), `run_extraction_pool`,
-  `write_bundles`, `kernel_error_entry`, `with_cancel_mirror`.
+  `write_bundles`, `kernel_error_entry`; `new_index_result` (`new_index_result.rs`), the result a build or a sync's
+  re-extraction starts from; `now_ms` (`now_ms.rs`), the clock reading rows are stamped with (`with_cancel_mirror`
+  is crate-internal); `index_state_value` (`index_state_value.rs`, public at the crate root: `index/mod.rs` re-exports it and `lib.rs` re-exports `index::*`), the name
+  stored under `INDEX_STATE_KEY` for an `IndexState` (indexing, complete, partial, failed); the inverse of the
+  status reader's crate-private `parse_index_state`.
   `FileOutcome` follows the fork's per-file count (sync-files-errored-count, fork 4fdda779 index.ts:2702-2720): a
   `parser_error` is `Errored`; a `KernelError::Cancelled` is `Failed` with code `kernel_cancelled` (S-123,
   `kernel_error_outcome.rs`, `kernel_error_entry.rs`); nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
@@ -154,6 +158,14 @@ Test-only items are not listed.
   worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
   none. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
   progress, 60 s in all.
+- **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): `Vcs`, `GitVcs` and the git questions they answer. It answers
+  the byte-faithful read the checkpoint dirty hash will take, with no caller yet (`Vcs::uncommitted_paths`, default
+  `Unavailable`): the paths `git status --porcelain=v1 -z --untracked-files=all --no-renames -- .` lists, as raw bytes
+  relative to the top level, each with its content
+  (`PathContent`), sorted as the fork hashes them: lossy UTF-8 decode compared by UTF-16 code units, ties by bytes. The
+  top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on Windows, then one CR) (`git_top_level.rs`,
+  `top_level_line.rs`; `content_ids` reads it the same way). `working_copy_root` and `shared_store` trim all
+  whitespace, as the fork's `gitAsync` does.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
   `INDEXED_WITH_EXTRACTION_VERSION_KEY`.

@@ -1,7 +1,7 @@
-use crate::nav::support;
+use crate::server::nav::support;
 
 #[test]
-fn rit_status_json_reports_the_real_index_facts() {
+fn validation_status_json_reports_the_real_index_facts() {
     let _slot = crate::process_slot::process_slot(false);
     let project = support::Project::indexed("status-json", &[("src/a.ts", "export function hello() { return 1; }\n")]);
     let out = project.run(&["status", "-j"]);

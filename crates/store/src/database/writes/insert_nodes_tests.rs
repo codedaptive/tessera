@@ -71,4 +71,36 @@ mod integration {
         layer.replace_file_rows(&["a.ts"], &StoreBatch { nodes: &sample_nodes(), ..StoreBatch::default() }).unwrap();
         assert_eq!(rows(&path), expected());
     }
+
+    #[test]
+    fn zit_insert_nodes_with_pending_flag_does_not_write_counts() {
+        let (_dir, store) = writer("insert-nodes-cold");
+        store.set_metadata("search_counts_pending", "1", 0).unwrap();
+        let rows = store.rows();
+        let storage = store.storage();
+        let mut report = BatchReport::default();
+        in_transaction(storage.as_ref(), || insert_nodes(rows.as_ref(), &[node("n", "alpha", "a.ts", 1)], &mut report), || {}).unwrap();
+        let db = rusqlite::Connection::open(store.path()).unwrap();
+        let lengths: i64 = db.query_row("SELECT count(*) FROM search_lengths", [], |r| r.get(0)).unwrap();
+        let terms: i64 = db.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
+        assert_eq!((lengths, terms), (0, 0));
+        assert!(store.node_by_id("n").unwrap().is_some());
+    }
+
+    #[test]
+    fn zit_insert_nodes_ready_replaces_previous_terms() {
+        let (_dir, store) = writer("insert-nodes-ready");
+        let db = rusqlite::Connection::open(store.path()).unwrap();
+        db.execute("DELETE FROM project_metadata WHERE key = 'search_counts_pending'", []).unwrap();
+        let rows = store.rows();
+        let storage = store.storage();
+        let mut report = BatchReport::default();
+        in_transaction(storage.as_ref(), || insert_nodes(rows.as_ref(), &[node("n", "alpha", "a.ts", 1)], &mut report), || {}).unwrap();
+        in_transaction(storage.as_ref(), || insert_nodes(rows.as_ref(), &[node("n", "beta", "b.ts", 1)], &mut report), || {}).unwrap();
+        let counts = store.term_document_counts(&["alpha", "beta"], &[]).unwrap();
+        assert_eq!(counts["alpha"], 0);
+        assert_eq!(counts["beta"], 1);
+        let lengths: i64 = db.query_row("SELECT count(*) FROM search_lengths WHERE node_id = 'n' AND file_path = 'b.ts'", [], |r| r.get(0)).unwrap();
+        assert_eq!(lengths, 1);
+    }
 }

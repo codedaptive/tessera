@@ -2,7 +2,6 @@
 
 use super::{code_graph_dir, create_directory, database_path};
 use crate::test_dir::TestDir;
-use crate::Store;
 
 #[test]
 fn creates_the_directory_and_gitignore_but_not_a_database() {
@@ -36,17 +35,23 @@ fn incomplete_directories_are_reusable_and_ignore_writes_are_best_effort() {
     assert!(ignore.is_dir());
 }
 
-#[test]
-fn refuses_initialized_projects_before_touching_the_gitignore() {
-    let root = TestDir::new("create-refuse");
-    let store = Store::open_writer(&database_path(root.path())).unwrap();
-    let ignore = code_graph_dir(root.path()).join(".gitignore");
-    let error = create_directory(root.path()).unwrap_err();
-    assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
-    assert_eq!(
-        error.to_string(),
-        format!("CodeGraph already initialized in {}", root.path().display())
-    );
-    assert!(!ignore.exists());
-    drop(store);
+mod integration {
+    use super::super::{code_graph_dir, create_directory, database_path};
+    use crate::test_dir::TestDir;
+    use crate::Store;
+
+    #[test]
+    fn zit_refuses_initialized_projects_before_touching_the_gitignore() {
+        let root = TestDir::new("create-refuse");
+        let store = Store::open_writer(&database_path(root.path())).unwrap();
+        let ignore = code_graph_dir(root.path()).join(".gitignore");
+        let error = create_directory(root.path()).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(
+            error.to_string(),
+            format!("CodeGraph already initialized in {}", root.path().display())
+        );
+        assert!(!ignore.exists());
+        drop(store);
+    }
 }

@@ -257,7 +257,7 @@ fn pretty(v: &Value) -> String {
 // ---- definition grouping (cli-definition-grouping.test.ts) ----
 
 #[test]
-fn rit_json_attributes_every_result_and_edge_to_its_own_definition() {
+fn validation_json_attributes_every_result_and_edge_to_its_own_definition() {
     let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
@@ -293,7 +293,7 @@ fn rit_json_attributes_every_result_and_edge_to_its_own_definition() {
 }
 
 #[test]
-fn rit_text_prints_each_definition_above_only_its_own_results() {
+fn validation_text_prints_each_definition_above_only_its_own_results() {
     let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
@@ -316,7 +316,7 @@ fn rit_text_prints_each_definition_above_only_its_own_results() {
 }
 
 #[test]
-fn rit_file_narrows_to_one_definition_with_or_without_a_leading_dot_slash() {
+fn validation_file_narrows_to_one_definition_with_or_without_a_leading_dot_slash() {
     let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
@@ -340,7 +340,7 @@ fn rit_file_narrows_to_one_definition_with_or_without_a_leading_dot_slash() {
 }
 
 #[test]
-fn rit_a_file_matching_no_definition_shows_all_with_the_note_in_json_and_as_a_warning() {
+fn validation_a_file_matching_no_definition_shows_all_with_the_note_in_json_and_as_a_warning() {
     let _slot = process_slot(false);
     let p = grouping();
     let note = "no definition of \"handle\" matches file \"missing.js\" — showing all definitions instead.";
@@ -359,7 +359,7 @@ fn rit_a_file_matching_no_definition_shows_all_with_the_note_in_json_and_as_a_wa
 }
 
 #[test]
-fn rit_without_a_file_the_json_omits_file_and_note() {
+fn validation_without_a_file_the_json_omits_file_and_note() {
     let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
@@ -370,7 +370,7 @@ fn rit_without_a_file_the_json_omits_file_and_note() {
 }
 
 #[test]
-fn rit_same_file_overloads_stay_one_definition() {
+fn validation_same_file_overloads_stay_one_definition() {
     let _slot = process_slot(false);
     let p = grouping();
     assert!(owner(p, |project| SymbolLookupHost::nodes_by_name(project, "convert")).len() > 1);
@@ -384,7 +384,7 @@ fn rit_same_file_overloads_stay_one_definition() {
 }
 
 #[test]
-fn rit_an_unknown_qualified_name_is_not_found_and_never_another_definition() {
+fn validation_an_unknown_qualified_name_is_not_found_and_never_another_definition() {
     let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
@@ -396,7 +396,7 @@ fn rit_an_unknown_qualified_name_is_not_found_and_never_another_definition() {
 }
 
 #[test]
-fn rit_different_qualified_names_in_one_file_are_separate_definitions() {
+fn validation_different_qualified_names_in_one_file_are_separate_definitions() {
     let _slot = process_slot(false);
     let p = grouping();
     let out = json(p, "callees", "run", &["--file", "scopes.ts"]);
@@ -414,7 +414,7 @@ fn rit_different_qualified_names_in_one_file_are_separate_definitions() {
 }
 
 #[test]
-fn rit_a_definition_with_no_edges_is_listed_empty() {
+fn validation_a_definition_with_no_edges_is_listed_empty() {
     let _slot = process_slot(false);
     let p = grouping();
     for command in ["callers", "callees"] {
@@ -428,7 +428,7 @@ fn rit_a_definition_with_no_edges_is_listed_empty() {
 }
 
 #[test]
-fn rit_callers_json_unions_call_sites_and_recursion_across_definitions() {
+fn validation_callers_json_unions_call_sites_and_recursion_across_definitions() {
     let _slot = process_slot(false);
     // slow: indexing the shared grouping fixture through the binary took 36 seconds in isolation.
     let out = json(grouping(), "callers", "siteTarget", &[]);
@@ -469,7 +469,7 @@ fn rit_callers_json_unions_call_sites_and_recursion_across_definitions() {
 }
 
 #[test]
-fn rit_a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
+fn validation_a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
     let _slot = process_slot(false);
     let p = grouping();
     for (command, shared) in [("callers", "both"), ("callees", "shared")] {
@@ -483,7 +483,7 @@ fn rit_a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
 }
 
 #[test]
-fn rit_the_limit_applies_to_each_definition_and_the_union_independently() {
+fn validation_the_limit_applies_to_each_definition_and_the_union_independently() {
     let _slot = process_slot(false);
     let p = grouping();
     // Callers include the importing file nodes as well as the calling functions.
@@ -510,7 +510,7 @@ fn rit_the_limit_applies_to_each_definition_and_the_union_independently() {
 }
 
 #[test]
-fn rit_impact_depth_applies_within_each_definition_with_its_own_counts() {
+fn validation_impact_depth_applies_within_each_definition_with_its_own_counts() {
     let _slot = process_slot(false);
     let p = grouping();
     for depth in [1u64, 2] {
@@ -528,7 +528,7 @@ fn rit_impact_depth_applies_within_each_definition_with_its_own_counts() {
 }
 
 #[test]
-fn rit_definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_narrowed_to() {
+fn validation_definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_narrowed_to() {
     let _slot = process_slot(false);
     let p = grouping();
     let out = json(p, "callees", "crowded", &[]);
@@ -542,7 +542,7 @@ fn rit_definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_narrowed
 }
 
 #[test]
-fn rit_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_counts() {
+fn validation_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_counts() {
     let _slot = process_slot(false);
     // slice(0, -1) drops the last; `total > -1` holds even for no callers, so both definitions say "Showing".
     let p = grouping();
@@ -557,7 +557,7 @@ fn rit_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_counts() {
 // ---- truncation (cli-truncation.test.ts) ----
 
 #[test]
-fn rit_callers_truncation_is_reported_in_json_and_text() {
+fn validation_callers_truncation_is_reported_in_json_and_text() {
     let _slot = process_slot(false);
     let p = small();
     let complete = json(p, "callers", "target", &["--limit", "100"]);
@@ -607,7 +607,7 @@ fn callee_rows(n: usize) -> String {
 }
 
 #[test]
-fn rit_callees_truncation_is_reported_in_json_and_text() {
+fn validation_callees_truncation_is_reported_in_json_and_text() {
     let _slot = process_slot(false);
     let p = small();
     let out = json(p, "callees", "source", &["--limit", "2"]);
@@ -628,7 +628,7 @@ fn rit_callees_truncation_is_reported_in_json_and_text() {
 }
 
 #[test]
-fn rit_callers_text_lists_each_site_caps_and_marks_recursion() {
+fn validation_callers_text_lists_each_site_caps_and_marks_recursion() {
     let _slot = process_slot(false);
     let p = call_sites();
     let mut rows = vec![
@@ -642,13 +642,13 @@ fn rit_callers_text_lists_each_site_caps_and_marks_recursion() {
 }
 
 #[test]
-fn rit_callees_text_uses_declaration_line_not_call_sites() {
+fn validation_callees_text_uses_declaration_line_not_call_sites() {
     let _slot = process_slot(false);
     assert_eq!(text(call_sites(), "callees", "many", &[]), "\nCallees of \"many\" (1):\n\nfunction many (typescript) — sites.ts:9\nfunction    target\n  sites.ts:1\n\n");
 }
 
 #[test]
-fn rit_call_site_json_lists_uncapped_lines_recursion_and_definition_edges() {
+fn validation_call_site_json_lists_uncapped_lines_recursion_and_definition_edges() {
     let _slot = process_slot(false);
     let p = call_sites();
     let out = json(p, "callers", "target", &[]);
@@ -684,7 +684,7 @@ fn fork_edges(edges: &[Edge]) -> Vec<Value> {
 }
 
 #[test]
-fn rit_callers_json_is_the_forks_object_key_for_key() {
+fn validation_callers_json_is_the_forks_object_key_for_key() {
     let _slot = process_slot(false);
     let p = small();
     let (beta, alpha) = (def(p, "beta", "color.ts"), def(p, "alpha", "color.ts"));
@@ -723,7 +723,7 @@ fn rit_callers_json_is_the_forks_object_key_for_key() {
 }
 
 #[test]
-fn rit_color_callers_flags_and_environment_follow_the_fork() {
+fn validation_color_callers_flags_and_environment_follow_the_fork() {
     let _slot = process_slot(false);
     let p = small();
     let plain = run(p, "callers", "beta", &[]);
@@ -746,7 +746,7 @@ fn rit_color_callers_flags_and_environment_follow_the_fork() {
 }
 
 #[test]
-fn rit_impact_json_and_text_are_the_forks() {
+fn validation_impact_json_and_text_are_the_forks() {
     let _slot = process_slot(false);
     let p = small();
     let f13 = def(p, "f13", "chain.ts");
@@ -794,7 +794,7 @@ fn callees_with(limit_args: &[&str]) -> (Vec<String>, Value, Value, String, Stri
 }
 
 #[test]
-fn rit_a_zero_or_negative_limit_slices_as_javascript_does() {
+fn validation_a_zero_or_negative_limit_slices_as_javascript_does() {
     let _slot = process_slot(false);
     let head = "\nCallees of \"source\"";
     // (args, how many slice(0, limit) keeps of the three, the JSON limit)
@@ -816,7 +816,7 @@ fn rit_a_zero_or_negative_limit_slices_as_javascript_does() {
 }
 
 #[test]
-fn rit_a_nan_limit_lists_nothing_prints_null_and_is_not_truncated() {
+fn validation_a_nan_limit_lists_nothing_prints_null_and_is_not_truncated() {
     let _slot = process_slot(false);
     for args in [vec!["-l", "abc"], vec!["--limit=x1"], vec!["-l", "-"]] {
         let (got, limit, truncated, raw, human) = callees_with(&args);
@@ -828,7 +828,7 @@ fn rit_a_nan_limit_lists_nothing_prints_null_and_is_not_truncated() {
 }
 
 #[test]
-fn rit_an_empty_limit_is_the_default_and_parse_int_reads_a_leading_integer() {
+fn validation_an_empty_limit_is_the_default_and_parse_int_reads_a_leading_integer() {
     let _slot = process_slot(false);
     for (args, limit) in [(vec!["--limit="], 20usize), (vec!["-l", "2.9"], 2), (vec!["-l", " 2"], 2), (vec!["-l", "2abc"], 2)] {
         let (got, got_limit, _, _, _) = callees_with(&args);
@@ -838,7 +838,7 @@ fn rit_an_empty_limit_is_the_default_and_parse_int_reads_a_leading_integer() {
 }
 
 #[test]
-fn rit_an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_null() {
+fn validation_an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_null() {
     let _slot = process_slot(false);
     let huge = format!("1{}", "0".repeat(400));
     for args in [vec!["-l".to_string(), huge.clone()], vec![format!("--limit=-{huge}")]] {
@@ -859,7 +859,7 @@ fn rit_an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_null() {
 }
 
 #[test]
-fn rit_a_huge_finite_limit_prints_javascripts_digits() {
+fn validation_a_huge_finite_limit_prints_javascripts_digits() {
     let _slot = process_slot(false);
     for (digits, printed) in [("99999999999999999999", "100000000000000000000"), ("1000000000000000000000", "1e+21")] {
         let (got, _, truncated, raw, _) = callees_with(&["-l", digits]);
@@ -875,7 +875,7 @@ fn chain_impact(args: &[&str]) -> (Value, u64, String) {
 }
 
 #[test]
-fn rit_impact_depth_is_clamped_to_one_through_ten() {
+fn validation_impact_depth_is_clamped_to_one_through_ten() {
     let _slot = process_slot(false);
     let huge = format!("1{}", "0".repeat(400));
     for (args, depth) in [
@@ -895,7 +895,7 @@ fn rit_impact_depth_is_clamped_to_one_through_ten() {
 }
 
 #[test]
-fn rit_a_nan_impact_depth_walks_without_a_limit_and_prints_null() {
+fn validation_a_nan_impact_depth_walks_without_a_limit_and_prints_null() {
     let _slot = process_slot(false);
     // Math.min(Math.max(NaN, 1), 10) is NaN, and `depth >= NaN` never stops the walk (traversal.ts:88).
     for args in [vec!["-d", "abc"], vec!["--depth=deep"]] {
@@ -910,7 +910,7 @@ fn rit_a_nan_impact_depth_walks_without_a_limit_and_prints_null() {
 // ---- refusals ----
 
 #[test]
-fn rit_each_command_needs_its_symbol_and_an_index() {
+fn validation_each_command_needs_its_symbol_and_an_index() {
     let _slot = process_slot(false);
     let tmp = TempDir::new("cli-nav-graph-uninit");
     let path = tmp.path.to_str().unwrap();
@@ -934,7 +934,7 @@ fn json_argv(args: &[&str]) -> Value {
 }
 
 #[test]
-fn rit_a_short_value_flag_takes_the_rest_of_its_token() {
+fn validation_a_short_value_flag_takes_the_rest_of_its_token() {
     let _slot = process_slot(false);
     let repo = small().repo_text();
     let attached_path = format!("-p{repo}");
@@ -946,7 +946,7 @@ fn rit_a_short_value_flag_takes_the_rest_of_its_token() {
 }
 
 #[test]
-fn rit_boolean_short_flags_combine_with_a_value_flag_last() {
+fn validation_boolean_short_flags_combine_with_a_value_flag_last() {
     let _slot = process_slot(false);
     for args in [vec!["callees", "source", "-jl", "2"], vec!["callees", "source", "-jl2"]] {
         let out = json_argv(&args);
@@ -959,7 +959,7 @@ fn rit_boolean_short_flags_combine_with_a_value_flag_last() {
 }
 
 #[test]
-fn rit_a_negative_number_is_the_symbol_not_an_option() {
+fn validation_a_negative_number_is_the_symbol_not_an_option() {
     let _slot = process_slot(false);
     let r = small().run(&["callers", "-5"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
@@ -983,7 +983,7 @@ fn connections_help(command: &str, description: &str) -> String {
 }
 
 #[test]
-fn rit_graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_or_index_needed() {
+fn validation_graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_or_index_needed() {
     let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork): the layout (padding, default, wrapping at 80
     // columns), stdout, status 0, and help winning over a missing symbol, an unknown option and extra arguments.
@@ -1010,7 +1010,7 @@ fn rit_graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_or_inde
 }
 
 #[test]
-fn rit_help_after_a_double_dash_or_as_a_value_is_not_help() {
+fn validation_help_after_a_double_dash_or_as_a_value_is_not_help() {
     let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork).
     // `-l -h`: the limit is "-h", parseInt NaN, so the answer lists nothing under its count.
