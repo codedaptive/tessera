@@ -72,6 +72,12 @@ fn is_fn_trait_type_cases() {
         ("where T: Clone + Tr<Item: Fn()>", "Fn", true),
         ("impl Tr<X<B: Fn()>>", "Fn", true),
         ("impl Tr<A, X<B: Fn()>>", "Fn", true),
+        ("where F: Fn(u8) + FnOnce(u8)", "FnOnce", true),
+        ("where T: Fn(u8) + Send + FnMut()", "FnMut", true),
+        ("where F: Fn(u8) -> u8 + Fn(u16)", "Fn", true),
+        ("where F: Fn(u8) + 'a + FnOnce()", "FnOnce", true),
+        ("where F: Fn(u8) + Iterator<Item: Fn()>", "Fn", true),
+        ("x + f(a) + custom::Fn(1)", "custom::Fn", false),
     ] {
         assert_eq!(type_at(source, name), expected, "source: {source}");
     }

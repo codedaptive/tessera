@@ -226,6 +226,11 @@ fn reads_fn_names_by_position() {
         ("m!(trait Tr: Fn(u8) { fn m(&self) { h() } })", &["h"]),
         ("m!(S { a: x < y, f: custom::Fn(1) })", &["custom::Fn"]),
         ("m!(fn f(x: impl Iterator<Item: Fn(u8)>) { h() })", &["h"]),
+        (
+            "m!(fn g<F>(f: F) where F: Fn(u8) + FnOnce(u8) { h() })",
+            &["h"],
+        ),
+        ("m!(x + f(a) + custom::Fn(1))", &["f", "custom::Fn"]),
     ] {
         assert_names(source, expected);
     }

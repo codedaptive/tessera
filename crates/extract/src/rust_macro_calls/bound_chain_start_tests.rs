@@ -27,6 +27,11 @@ fn walks_back_over_every_bound_of_the_list() {
         chain("impl Into<u8> + Iterator<Item = u8> +"),
         "Into < u8 > + Iterator < Item = u8 >"
     );
+    assert_eq!(chain("Fn(u8) + Send +"), "Fn (u8) + Send");
+    assert_eq!(
+        chain("Fn(u8) -> u8 + 'a + FnOnce() +"),
+        "Fn (u8) -> u8 + 'a + FnOnce ()"
+    );
 }
 
 #[test]
