@@ -3,6 +3,7 @@
 use super::existence_name::existence_name;
 use super::has_any_possible_match::has_any_possible_match;
 use super::is_js_built_in_or_external::is_js_built_in_or_external;
+use super::match_cfml_include::match_cfml_include;
 use super::ReferenceResolver;
 use crate::cpp::is_cpp_declared_type_ref;
 use crate::cpp::match_cpp_declared_type;
@@ -23,12 +24,13 @@ use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// The type a C or C++ class member or alias is declared with is answered first, by C++ name lookup alone
-    /// (`match_cpp_declared_type`: a type or no edge). The type an Objective-C struct member or alias is
-    /// declared with (exact name only), a Dart chain link and a TS/JS `super` call a class member makes
-    /// (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a
-    /// JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; then
-    /// authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
-    /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
+    /// (`match_cpp_declared_type`: a type or no edge). The type an Objective-C struct member or alias is declared
+    /// with (exact name only), a Dart chain link and a TS/JS `super` call a class member makes
+    /// (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a JS-family built-in or external name
+    /// (`is_js_built_in_or_external`) is then dropped; a CFML include is then answered by the template file it names
+    /// or nothing (`match_cfml_include`); then authoritative Rust bindings and qualified Swift inheritance precede
+    /// admission. An admitted function value bypasses framework resolution; other admitted references enter the
+    /// framework pass before ordinary routing. The pre-filter
     /// looks up an ArkTS attribute without its leading dot, a C/C++ global-scope name without its leading `::` and an
     /// Erlang reference without its call-site arity (`existence_name`).
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
@@ -60,6 +62,10 @@ impl ReferenceResolver<'_> {
         // reference stays unresolved (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3771).
         if is_js_built_in_or_external(r, self.ctx, &self.type_imports) {
             return None;
+        }
+        // A CFML include is a template file or nothing (fork index.ts:1816-1819).
+        if let Some(answer) = match_cfml_include(r, self.ctx) {
+            return answer;
         }
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).

@@ -3,8 +3,8 @@
 use crate::IndexState;
 
 /// The name the fork stores under `index_state` for `state` (`4fdda779`, `src/index.ts`:713, 922, 928, 937): the
-/// inverse of `parse_index_state`.
-pub(crate) fn index_state_value(state: IndexState) -> &'static str {
+/// inverse of the crate-private `parse_index_state`.
+pub fn index_state_value(state: IndexState) -> &'static str {
     match state {
         IndexState::Indexing => "indexing",
         IndexState::Complete => "complete",

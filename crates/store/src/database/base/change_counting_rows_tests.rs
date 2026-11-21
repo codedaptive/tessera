@@ -4,6 +4,7 @@ use ::shared::EdgeKind;
 use persistence_kit::{RowStore, StoragePredicate, TypedValue};
 
 use crate::database::base::change_counting_rows::ChangeCountingRows;
+use crate::database::search_counts::clear_search_counts_pending::clear_search_counts_pending;
 use crate::database::test_store::{edge, file, node, reference, writer};
 use crate::database::writes::node_values::node_values;
 use crate::database::writes::reference_values::reference_values;
@@ -116,6 +117,7 @@ fn change_counting_rows_file_stat_refresh_does_not_count() {
 fn change_counting_rows_metadata_writes_do_not_count() {
     let (_dir, store) = writer("count-metadata");
     let inner = store.rows();
+    clear_search_counts_pending(inner.as_ref()).unwrap();
     let rows = ChangeCountingRows::new(inner.as_ref());
     let values = BTreeMap::from([
         ("key".into(), TypedValue::Text("test".into())),

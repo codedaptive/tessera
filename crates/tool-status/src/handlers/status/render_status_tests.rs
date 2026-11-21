@@ -20,6 +20,9 @@ fn facts() -> StatusFacts {
         files_by_language: vec![("python".into(), 1), ("rust".into(), 2)],
         running_version: "0.1.0".into(),
         running_extraction_version: 28,
+        built_with_version: Some("1.6.2".into()),
+        built_with_extraction_version: Some(28),
+        reindex_recommended: false,
         parsed_by_language: vec![("python".into(), 1), ("rust".into(), 1)],
     }
 }
@@ -35,7 +38,9 @@ fn zut_prints_the_forks_lines_in_its_order() {
         **Latest file indexed:** 2025-10-31T12:14:56.789Z\n\
         **Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)\n\
         **Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n\
+        **Index built with:** CodeGraph v1.6.2 (extraction 28)\n\
         **Running CodeGraph:** v0.1.0 (extraction 28)\n\
+        **Re-index recommended:** no\n\
         **Journal mode:** wal (concurrent reads safe)\n\
         \n\
         **Nodes by Kind:**\n\
@@ -49,7 +54,49 @@ fn zut_prints_the_forks_lines_in_its_order() {
 }
 
 #[test]
-fn counts_changes_pending_references_and_no_sidecar_have_their_lines() {
+fn zut_prints_the_forks_lines_in_reindex_recommended_wording() {
+    let facts = StatusFacts {
+        reindex_recommended: true,
+        ..facts()
+    };
+    let text = render_status(&facts, None);
+    assert!(
+        text.contains("\n**Re-index recommended:** yes — the user can run `tessera index`\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn zut_prints_the_forks_lines_in_unindexed_status_even_with_stamps() {
+    let facts = StatusFacts {
+        last_indexed_ms: None,
+        ..facts()
+    };
+    let text = render_status(&facts, None);
+    assert!(
+        text.contains("\n**Index built with:** not indexed yet\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn zut_prints_the_forks_lines_in_indexed_status_without_stamps() {
+    let facts = StatusFacts {
+        built_with_version: None,
+        built_with_extraction_version: None,
+        ..facts()
+    };
+    let text = render_status(&facts, None);
+    assert!(
+        text.contains(
+            "\n**Index built with:** an earlier CodeGraph version (extraction unknown)\n"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn zut_counts_changes_pending_references_and_no_sidecar_have_their_lines() {
     let facts = StatusFacts {
         last_indexed_ms: None,
         changes: Some(ChangeCounts {
@@ -75,7 +122,7 @@ fn counts_changes_pending_references_and_no_sidecar_have_their_lines() {
 }
 
 #[test]
-fn a_borrowed_index_gets_the_verbose_warning_quoted_under_the_heading() {
+fn zut_a_borrowed_index_gets_the_verbose_warning_quoted_under_the_heading() {
     let mismatch = WorktreeIndexMismatch {
         worktree_root: PathBuf::from("/repo/wt"),
         index_root: PathBuf::from("/repo/main"),

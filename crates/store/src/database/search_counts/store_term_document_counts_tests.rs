@@ -5,6 +5,7 @@ use crate::{StoreBatch, StoreError};
 #[test]
 fn bm25_exact_df_deduplicates_nodes_terms_and_shadow_paths() {
     let (_dir, store) = writer("bm25-exact-df");
+    store.fill_search_counts().unwrap();
     let mut a = node("a", "alpha", "a.ts", 1);
     a.qualified_name = "alpha alpine".into();
     a.docstring = Some("alpha alpha".into());
@@ -19,14 +20,15 @@ fn bm25_exact_df_deduplicates_nodes_terms_and_shadow_paths() {
 }
 
 #[test]
-fn bm25_exact_df_refuses_pending_backfill() {
+fn bm25_exact_df_refuses_pending_counts() {
     let (_dir, store) = writer("bm25-term-pending");
+    store.fill_search_counts().unwrap();
     store.set_metadata("search_counts_pending", "1", 0).unwrap();
     match store.term_document_counts(&["x"], &[]) {
         Err(StoreError::Unreadable { path, reason }) => {
             assert_eq!(path, store.path());
-            assert!(reason.contains("pending") && reason.contains("backfill"), "{reason}");
+            assert!(reason.contains("not built yet") && reason.contains("fill_search_counts"), "{reason}");
         }
-        other => panic!("expected pending backfill error: {other:?}"),
+        other => panic!("expected pending counts error: {other:?}"),
     }
 }

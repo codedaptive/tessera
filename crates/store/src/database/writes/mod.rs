@@ -20,6 +20,7 @@ pub(super) mod park_references;
 pub(super) mod park_references_by_key;
 pub(super) mod parked_values;
 pub(super) mod persist_resolve_batch;
+pub(super) mod reference_ids_in;
 pub(super) mod reference_key_rows;
 pub(super) mod reference_values;
 pub(super) mod replace_edges_by_key_with_references;
@@ -62,6 +63,8 @@ mod insert_nodes_tests;
 mod node_values_tests;
 #[cfg(test)]
 mod delete_edge_rows_by_key_tests;
+#[cfg(test)]
+mod reference_ids_in_tests;
 #[cfg(test)]
 mod reference_key_rows_tests;
 #[cfg(test)]
