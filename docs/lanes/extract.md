@@ -162,9 +162,9 @@ Folders:
   the fork's warnings for invalid values, extension overrides, and the include-ignored writer (two-space JSON).
 - `language/` language detection from the path and, when given, the content (Flow pragma, `.h` as C++ or
   Objective-C, `.inc` as Pascal, Play routes, Shopify JSON templates, OTP `.app` files, MPEG-TS sniffing).
-- `content/` the indexed text, its SHA-256 hash, UTF-8 validity, and the first UTF-16 code units, both public:
-  `utf16_prefix` (a `&str` that leaves out a split surrogate pair) and `utf16_prefix_lossy` (an owned `String`
-  with U+FFFD for a split pair, which nix and lua call).
+- `content/` the indexed text, its SHA-256 hash, UTF-8 validity, and the first UTF-16 code units as an owned
+  `String`: `utf16_prefix_lossy` (U+FFFD for a split surrogate pair, which nix and lua call). The borrowed form, a
+  `&str` that leaves out a split pair, is `shared::utf16_prefix`.
 - `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget.
 - `generated/` the `generated` flag: path convention, header banner, unnamed minified scripts.
 - `decode/` the kernel's five tables (meta, nodes, edges, refs, arena) into the shared model.
