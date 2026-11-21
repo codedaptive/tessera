@@ -149,8 +149,8 @@ macro_rules! objc_alloc_init_chain_cases {
 }
 
 objc_alloc_init_chain_cases! {
-    objc_alloc_init_chain_binds: ("Widget.alloc().init", 3, true),
-    objc_alloc_init_chain_decoy: ("Gadget.alloc().init", 4, false),
+    zit_objc_alloc_init_chain_binds: ("Widget.alloc().init", 3, true),
+    zit_objc_alloc_init_chain_decoy: ("Gadget.alloc().init", 4, false),
 }
 
 const BASE_H: &str =
