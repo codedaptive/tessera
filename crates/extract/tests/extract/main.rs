@@ -65,6 +65,7 @@ mod project_config_extension_mapping;
 mod project_config_include;
 mod project_config_include_ignored;
 mod project_config_support;
+mod rust_macro_calls;
 mod scan_progress_events;
 mod scan_progress_include;
 mod scan_stats_exclusions;
