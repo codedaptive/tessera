@@ -12,8 +12,10 @@ Turn a repo into what the index stores, one file at a time:
 2. read each within the size limit, decide the text indexed and its hash (`read_bounded_source`, `indexed_text`,
    `hash_content`);
 3. extract nodes, edges and unresolved references: `extract_language_source` routes kernel languages through
-   `extract_file`, with a walker fallback for supported deferrals, and other languages through `extract_markup_file`.
-   Sync still calls the two lower-level entries directly;
+   `extract_file`, with a walker fallback for supported deferrals, and other languages through `extract_markup_file`;
+   for Rust it then appends the calls written in macro bodies (`rust_macro_calls/`).
+   Sync's index calls `extract_from_source` (`index`), which runs `extract_language_source_with` (the same route, with its
+   cancel; macro calls included) and then `append_frameworks`;
 4. describe the file (`build_file_record`, with the `generated` flag).
 
 Built so far (one request each): `kernel-entry` (the kernel entry, the table decoder, the cfnptr sweep, the two
@@ -63,7 +65,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 
 | Module | What it exports |
 |---|---|
-| `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback; no frameworks) |
+| `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback, Rust macro-body calls; no frameworks) |
 | `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages) |
 | `extract_markup_file` | `extract_markup_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (hand-written extractors, file-level languages) |
 | `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`, `Cancelled`; `Display`, `Error`). `Cancelled`: the caller's `ExtractCancel` was set, or a kernel message started `cancel:`; sync records the file as Failed (S-123) |
@@ -79,7 +81,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
-| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); and the extract-base walk entries and VB.NET helper: `strip_vb_type_args(&str) -> String` (its VB.NET code), `extract_tree_sitter_with` (the cancellable walk; it reads no clock and no environment: the caller passes `updated_at` and the `value_refs` switch, and `duration_ms` is 0) and `extract_tree_sitter_timed` (the same walk stamped with `now_ms` and timed, and the one place extract-base reads `CODEGRAPH_VALUE_REFS`; what `extract_tree_sitter`, the walker fallback and the markup dispatch call); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
+| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); `is_word_name(&str) -> bool` (one ASCII word name, the pinned port's `/^[A-Za-z_]\w*$/`) and `RUST_RECEIVER_CHAIN_MAX_LINKS` (16, the longest Rust receiver chain the kernel keeps), which extract's macro-body reader (`rust_macro_calls/extend_receiver.rs`) shares with the walker's Rust receiver chains; and the extract-base walk entries and VB.NET helper: `strip_vb_type_args(&str) -> String` (its VB.NET code), `extract_tree_sitter_with` (the cancellable walk; it reads no clock and no environment: the caller passes `updated_at` and the `value_refs` switch, and `duration_ms` is 0) and `extract_tree_sitter_timed` (the same walk stamped with `now_ms` and timed, and the one place extract-base reads `CODEGRAPH_VALUE_REFS`; what `extract_tree_sitter`, the walker fallback and the markup dispatch call); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
@@ -183,7 +185,7 @@ Folders:
 
 Taken from each module's doc comment.
 
-| Fork (`f2b04c92`) | Rust |
+| Fork (`4fdda779`, R-18) | Rust |
 |---|---|
 | `src/extraction/index.ts` (discovery half: `scanDirectory`, ignore rules) | `discover/` |
 | `src/extraction/index.ts` `buildFileRecord`, `hashContent`, `readSourceOrStamp` | `build_file_record.rs`, `content/` |
@@ -218,13 +220,26 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 - **Rust, after the kernel:** the decode of the five tables; CommonJS `require` references (JavaScript, JSX,
   TypeScript, TSX), read from the source as written; for C++, `append_cpp_macro_methods` on the source and the
   pre-parsed text.
+- **Rust source, after the kernel or its walker:** `extract_language_source_with` appends the calls written inside
+  macro bodies (`assert!(set.is_match(..))`, `macro_rules!` transcribers), which the kernel and the walker both leave
+  as unread token trees, as `calls` references in the kernel's naming (`rust_macro_calls/append_rust_macro_calls.rs`).
+  It lexes the source once more and parses nothing; a source nesting brackets deeper than 256 levels gets none, and
+  a parenthesized callee `(f)(x)`, which the kernel names `f`, is not read (one lost edge, never a false one).
+  The Fn-trait sugar is told apart by name, not position: a bare `Fn`, `FnMut` or `FnOnce` followed by `(` is never a
+  call, and a longer path ending in one is a call unless it is `std::ops::`, `core::ops::`, `::std::ops::` or `::core::ops::` (Orc
+  #15389); so a bare value call of a user item named `Fn` inside a macro body is not read.
+  Tessera's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork get a parity known-difference row, ordered in
+  parity-rust-macro-body-rows and not yet landed: on semver Tessera has 1,059 edges against the fork's 951). It costs
+  about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
+  it.
 - **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless
   `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT=1`, `kernel/src/ccpp/mod.rs`), and the stack guard returns
   `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
   Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
-  (S-77). Sync reaches it through `extract_language_source_with`, and records a deferral the walker fallback does not
+  (S-77). A Rust file the walker recovers still gets its macro-body calls (above). Sync reaches it through
+  `extract_language_source_with`, and records a deferral the walker fallback does not
   take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
