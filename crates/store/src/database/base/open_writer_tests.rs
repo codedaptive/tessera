@@ -1,4 +1,4 @@
-//! `Store::open_writer`: creates the file and folder, records the version, reopens.
+//! `Store::open_writer`: creates the file and folder, records the version, reopens, and builds no BM25 counts.
 
 use crate::database::test_store::writer;
 use crate::database::Store;
@@ -17,6 +17,7 @@ fn creates_the_file_and_its_folder_and_records_the_version() {
 #[test]
 fn bm25_open_without_pending_preserves_both_revisions() {
     let (_dir, store) = writer("bm25-open-no-pending");
+    store.fill_search_counts().unwrap();
     let nodes = [crate::database::test_store::node("id", "name", "a.ts", 1)];
     store.write_batch(&crate::database::StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
     let before = (store.revision().unwrap(), store.content_revision().unwrap());
@@ -64,20 +65,20 @@ fn v2_file_with_unreadable_node(dir: &crate::test_dir::TestDir) -> std::path::Pa
 }
 
 #[test]
-fn bm25_open_backfill_error_fails_the_open_and_keeps_the_flag() {
-    let dir = crate::test_dir::TestDir::new("bm25-open-backfill-error");
+fn bm25_open_keeps_a_migrated_flag_and_fill_builds_the_counts() {
+    let dir = crate::test_dir::TestDir::new("bm25-open-migrated-flag");
     let path = v2_file_with_unreadable_node(&dir);
-    assert!(matches!(Store::open_writer(&path), Err(crate::database::StoreError::Row(_))));
+    let store = Store::open_writer(&path).unwrap();
     let raw = rusqlite::Connection::open(&path).unwrap();
     let count = |sql: &str| raw.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
-    let pending: String = raw
-        .query_row("SELECT value FROM project_metadata WHERE key='search_counts_pending'", [], |row| row.get(0))
-        .unwrap();
-    assert_eq!(pending, "1");
+    assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
     assert_eq!(count("SELECT count(*) FROM search_lengths"), 0);
     assert_eq!(count("SELECT count(*) FROM search_terms"), 0);
+    assert!(matches!(store.fill_search_counts(), Err(crate::database::StoreError::Row(_))));
+    assert_eq!(store.metadata("search_counts_pending").unwrap().as_deref(), Some("1"));
+    assert_eq!(count("SELECT count(*) FROM search_lengths"), 0);
     raw.execute("UPDATE nodes SET kind='function' WHERE id='bad'", []).unwrap();
-    let store = Store::open_writer(&path).unwrap();
+    store.fill_search_counts().unwrap();
     assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
     assert_eq!(count("SELECT count(*) FROM search_lengths"), 2);
 }

@@ -1,4 +1,4 @@
-//! Poison-tolerant acquisition shared by the process slot and its test-local lock tests.
+//! Poison-tolerant acquisition shared by the process slot and tests/cli's `process_slot_tests`.
 
 use std::sync::{PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
@@ -11,7 +11,7 @@ enum ProcessSlot<'a> {
     },
 }
 
-/// The acquisition `process_slot` uses, with a lock parameter so `process_slot_tests` can use test-local locks.
+/// The acquisition `process_slot` uses, with a lock parameter so tests/cli's `process_slot_tests` can use test-local locks.
 /// A server test's queued writer on the global slot could hold the second reader: std's RwLock does not
 /// promise to admit a new reader while a writer waits.
 #[must_use]

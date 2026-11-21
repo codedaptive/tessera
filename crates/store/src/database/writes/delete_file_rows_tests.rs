@@ -5,6 +5,7 @@ use crate::database::test_store::seeded;
 #[test]
 fn bm25_delete_removes_only_that_files_counts() {
     let (_dir, store) = seeded("bm25-delete");
+    store.fill_search_counts().unwrap();
     store.delete_file_rows("b.ts").unwrap();
     let raw = rusqlite::Connection::open(store.path()).unwrap();
     let mut lengths = raw.prepare("SELECT node_id, length FROM search_lengths ORDER BY node_id").unwrap();

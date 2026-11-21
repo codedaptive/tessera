@@ -15,5 +15,9 @@ fn missing_index_json_has_only_ordered_fields_and_newline() {
     let mut out = Vec::new();
     let g = Glyphs { colors: PLAIN_COLORS, ..UNICODE_GLYPHS };
     render_not_initialized(Path::new("/repo"), Path::new("/repo/.codegraph"), true, &g, &mut out).unwrap();
-    assert_eq!(String::from_utf8(out).unwrap(), "{\"initialized\":false,\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.codegraph\",\"lastIndexed\":null}\n");
+    let expected = format!(
+        "{{\"initialized\":false,\"version\":\"{}\",\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.codegraph\",\"lastIndexed\":null}}\n",
+        env!("CARGO_PKG_VERSION")
+    );
+    assert_eq!(String::from_utf8(out).unwrap(), expected);
 }

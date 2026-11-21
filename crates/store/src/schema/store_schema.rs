@@ -29,7 +29,7 @@ use super::unresolved_refs_table::unresolved_refs_table;
 /// exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT as `Text`). Five migrations: version 1 to 2
 /// (`synthesis_inputs_migration`) adds `synthesis_inputs` in SQL: it is not a declared table, because it has a
 /// foreign key to `files`, which the Kit cannot declare; version 2 to 3 (`search_counts_migration`) flags an index
-/// with nodes for the writer open's count backfill (the count tables themselves are declared); version 3 to 4
+/// with nodes for `Store::fill_search_counts` (the count tables themselves are declared); version 3 to 4
 /// (`overlay_migration`) names the overlay tables, which are declared too; version 4 to 5
 /// (`segment_vocab_migration`) names `name_segment_vocab`, also declared; version 5 to 6
 /// (`search_terms_file_index_migration`) drops `idx_search_terms_file`, which `store_indices` does not declare.

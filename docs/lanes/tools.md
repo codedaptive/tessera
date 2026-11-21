@@ -177,7 +177,8 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
 `Checkpoint: head=<sha> dirty=<..> pending=<n> fresh=<..>` (`checkpoint/`, fork checkpoint.ts:415-423). A dirty tree
-prints `dirty=unknown` until tools hashes it with `vcs::Vcs::content_ids`. `fresh: true` is served (tools-fresh): before
+prints the fork's content hash (`checkpoint/read_dirty.rs`, `uncommitted_hash.rs`: each changed path's working-tree
+blob id through `vcs::Vcs::content_ids`, fork checkpoint.ts:196-230); a clean tree, or any git failure, prints `none`. `fresh: true` is served (tools-fresh): before
 the answer, `checkpoint/fresh_checkpoint.rs` waits until nothing is pending, bounded by `CODEGRAPH_FRESH_TIMEOUT_MS`
 (default 30000, cap 600000; `resolve_fresh_timeout_ms.rs`), syncing through the session's `SessionCall` fresh-sync
 handle and polling every 250 ms (`wait_for_fresh.rs`, fork checkpoint.ts:320-376). Each sync is passed the time left
@@ -283,7 +284,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
 | `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
 | `orphans` | `crates/tool-orphans` (`orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/orphans/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
-| `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) and the bounded fresh wait (tools-fresh). The dirty hash is not ported (`dirty=unknown`). |
+| `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) with the fork's dirty hash, and the bounded fresh wait (tools-fresh). |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
 
@@ -304,8 +305,8 @@ Each item says where the difference is recorded.
    with Tessera's own workspace version (`v<CARGO_PKG_VERSION> (extraction N)`, S-132; parity maps the version,
    known-differences row 18, and compares the extraction number as is), and each language line carries the fork's
    `(N with symbols)` when its files with symbols differ from its files. The fork's `Index built with` and `Re-index
-   recommended` lines are not printed until sync's light index-status read (index-status-light) promotes (S-153),
-   nor is its `No symbols from` section.
+   recommended` lines print from the light index-status read (`index::read_index_build_facts`); its `No symbols from`
+   section is not printed.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
@@ -323,7 +324,7 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
-9. **Not ported.** The dirty hash (`dirty=unknown`, S-112), and dead-code. The fresh wait is bounded only for
+9. **Not ported.** Dead-code. The fresh wait is bounded only for
    a handle that races its sync against the time left, as the fork does (checkpoint.ts:355-366); a handle on the
    trait's default `sync_within` is not cut off. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's

@@ -1,7 +1,8 @@
 //! The version-control seam (R-24.5, S-98): the leaf crate that answers the questions Tessera asks the version
 //! control system. It holds the trait `Vcs` (methods answering its questions, in neutral words) and its one
 //! implementation, `GitVcs`, whose methods each make one to three bounded git calls (the spawn `git_run_with_input`,
-//! `git_run` over it; `content_ids` up to two; `own_repository` and `mid_rewrite` none, reading the files), with
+//! `git_run` over it; `content_ids` up to two; `uncommitted_paths` up to three: status, top level, hash-object;
+//! `own_repository` and `mid_rewrite` none, reading the files), with
 //! `GitVcs`'s own git-only methods off the trait (`hooks_dir`, `release_tags`). It also holds that spawn: the call
 //! (`git_output`, over `git_run`), the no-progress wait (`wait_bounded`, `read_child_activity`) and the environment
 //! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. `shared::git`'s `git_common_dir` and
@@ -16,6 +17,7 @@ mod changes_since;
 mod child_activity;
 mod dot_git_entry;
 mod file_at_revision_reply;
+mod fork_path_order;
 mod git_changed_between;
 mod git_changes;
 mod git_common_ancestor;
@@ -39,8 +41,10 @@ mod git_revision_distance;
 mod git_run;
 mod git_run_with_input;
 mod git_shared_store;
+mod git_top_level;
 mod git_sibling_working_copies;
 mod git_tracked_changes;
+mod git_uncommitted_paths;
 mod git_untracked_folders;
 mod git_vcs;
 mod git_vcs_default;
@@ -63,9 +67,12 @@ mod parse_revision_count;
 mod parse_staged_entries;
 mod parse_worktree_list;
 mod path_content;
+mod path_contents_at;
+mod path_of_bytes;
 mod read_child_activity;
 mod read_dot_git_entry;
 mod release_tags_reply;
+mod reply_bytes;
 mod reply_error;
 mod reply_line;
 mod reply_text;
@@ -75,8 +82,11 @@ mod rule_files_in_order;
 mod rule_files_reply;
 mod sibling_working_copy;
 mod staged_listing;
+mod status_paths;
 mod stdin_path_line;
+mod top_level_line;
 mod unhashed_content;
+mod uncommitted_path;
 mod vcs;
 mod vcs_error;
 mod vcs_error_display;
@@ -97,6 +107,7 @@ pub use path_content::PathContent;
 pub use read_child_activity::read_child_activity;
 pub use revision::Revision;
 pub use sibling_working_copy::SiblingWorkingCopy;
+pub use uncommitted_path::UncommittedPath;
 pub use vcs::Vcs;
 pub use vcs_error::VcsError;
 pub use wait_bounded::wait_bounded;
@@ -171,3 +182,13 @@ mod parse_changes_status_tests;
 mod file_at_revision_reply_tests;
 #[cfg(test)]
 mod git_file_at_revision_tests;
+#[cfg(test)]
+mod top_level_line_tests;
+#[cfg(test)]
+mod status_paths_tests;
+#[cfg(test)]
+mod fork_path_order_tests;
+#[cfg(test)]
+mod reply_bytes_tests;
+#[cfg(test)]
+mod path_of_bytes_tests;

@@ -189,6 +189,13 @@ its own: Tessera's R-18 is still the reference pin below.
   5. `product.md`'s "one Rust crate" and its make table change to the workspace (harness text, Bob's to change; the text is in `design/Designer-Tessera/ledger/reports/product-md-r22.md`); the charter's "`lib.rs` is the crate's bridge" reads "each crate's".
 - Reason: an edit rebuilds its crate and the crates above it, never the rest. The read side depends on neither extract nor resolve, so the indexing engine (about 50k lines) rebuilds no tool, and an explore edit rebuilds `tool-explore`, `cli` and the binary only; each crate's tests build alone.
 - Not chosen: one crate per lane (the first answer: it keeps every tool and the indexing engine rebuilding together, and leaves shared functions in commands' folders); keeping one crate and tuning the harness alone; a partial split leaving sync, tools and server as one crate; splitting `resolve` and the tree-sitter core per language now (the name matcher branches into Rust and Swift inline, and language behaviour is methods on `ExtractorContext`: both need code changes, after parity).
+- Amended (Bob, 2026-11-20, TS-WALLS, creator #15275): item 2's owners change, each crate going to the lane whose job it serves, option (a). codeteam's D587 had taken `shared`, `kernel`, `cli` and the binary crate from the orchestrator, and `vcs`, `fts-tokens`, `name-segments` and `crates/tessera/tests/validation` had no owner (`design/Designer-Tessera/ledger/reports/walls-unowned-crates.md`). Now:
+  - server: `cli`, the binary crate (`crates/tessera/src` and its `Cargo.toml`), and the validation harness's `main.rs` and `install_check.rs`;
+  - store: `shared`, `fts-tokens`, `name-segments`, and `validation/store_perf.rs` (Orc-Tessera may move it to a lane that fits better);
+  - sync: `vcs`;
+  - extract: `crates/kernel`, the `kernel/` subtree and `kernel-grammars`;
+  - each lane: its own `crates/tessera/tests/validation/<lane>/`.
+  The manifest (`teams/tessera.toml`, codeteam 51e5cbe) is the record. Not chosen: (b), the server lane taking all of validation.
 
 ## R-23. A test never fails for load: one that cannot pass on a busy machine is in the wrong group and is moved (Bob, 2026-11-09, codeteam #6573)
 - Question: what is done with a test that fails, times out or runs slowly because the machine is busy? Until now it bounced the landing and went back to the coder: S-34 (a test passes on this machine as it is; fix the fixture), S-57, S-84 and R-21's defence list.
@@ -310,3 +317,18 @@ its own: Tessera's R-18 is still the reference pin below.
   - The Backporter runs `develop` to `candidate` to `main`. It fixes and cleans things in `develop` as they appear, and does not worry about `develop`'s history.
   - A hard boundary, if one is ever needed, adapts the "-ce" pattern used for codeteam-ce (a separate scrubbed repo). Until then, no scrubbing.
   - Where this amendment differs from the answer above, the amendment holds: it replaces item 2's periodic cleanup (the Backporter cleans `develop` as things appear) and item 3's scope (the Backporter also fixes things in `develop`), and it supersedes "cleaning `develop`'s history" under Not chosen (we may squash or delete `develop`'s history).
+
+## R-33. Every answer that replaces reading opens with a tokens-saved estimate, as graft's did (Bob, 2026-11-20, creator #15056)
+- Question: should Tessera show the agent, and through it the user, what each answer saved against reading the files it covers?
+- Answer: Bob: "add a tokens-saved estimate to your tool, as graft had it". It is in the agent's context so users see why they want the tool.
+  1. The line: the first line of every answer that replaces reading, in this form: `[<tool>] tokens saved ≈ N (P%) — this output ≈ X tok vs <baseline> ≈ B tok (estimate)`. Tokens are characters divided by 4.
+  2. The ask: the line ends with graft's ask: at the end of its reply, the agent tells the user the total saved this turn, summed across that tool's calls.
+  3. JSON output carries the same numbers in a `saved` object: what was counted and its character total.
+  4. An off switch in the tool's user configuration, documented in its help, turns the line and the ask off; the JSON field stays.
+  5. Each answer appends one line to `~/.local/state/<tool>/savings.jsonl`: time, folder, verb, output tokens and baseline tokens, so the deck can total it per team and day.
+  6. The help text says the number is an upper bound against reading everything whole.
+  7. The baseline, for Tessera: every search, callers, node and explore answer, against reading whole each file the answer covers (exactly graft's).
+  8. It is a milestone after Done, not part of Done.
+- Reason: the saving is the reason to use the tool; the line puts it where the user sees it.
+- Reference: graft 0.16's outputs at `/Volumes/llm_models/archive/replay-bench/cases/gs002/wt/fleet/golden/graft-0.16/grep/*.txt` (the line and the ask) and `*.json` (`"saved": {"files": 81, "baselineChars": 2161007}`).
+- How it applies: Orc-Tessera cuts the work order once Done is met. `<tool>`'s folders follow R-30 (`~/.config/tessera`, `~/.local/state/tessera`, `$XDG_*` when set).

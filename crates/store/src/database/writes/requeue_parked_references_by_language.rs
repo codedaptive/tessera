@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use persistence_kit::{Column, StoragePredicate, TypedValue};
+use persistence_kit::{StoragePredicate, TypedValue};
 
 use ::shared::Language;
 use crate::database::base::store::Store;
@@ -11,6 +11,7 @@ use crate::database::query::projected::projected;
 use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
 use crate::database::query::text_in_chunks::IN_CHUNK;
+use crate::database::writes::reference_ids_in::reference_ids_in;
 use crate::row::RowError;
 use crate::row::SqlValue;
 
@@ -66,10 +67,8 @@ impl Store {
             let mut changed = 0;
             // Keep each update below SQLite's parameter limit; all chunks are in this same transaction.
             for chunk in ids.chunks(IN_CHUNK) {
-                let ids = chunk.iter().map(|id| TypedValue::Int(*id)).collect();
-                let predicate = StoragePredicate::In(Column::new("unresolved_refs", "id"), ids);
                 changed += rows
-                    .update("unresolved_refs", values.clone(), &predicate)
+                    .update("unresolved_refs", values.clone(), &reference_ids_in(chunk))
                     .map_err(StoreError::Kit)?;
             }
             Ok((changed, files))

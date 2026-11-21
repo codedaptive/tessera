@@ -1,7 +1,7 @@
-use crate::database::test_store::{seeded, writer};
+use crate::database::test_store::{node, seeded, writer};
 use crate::database::{Store, StoreError};
 use crate::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
-use crate::LayeredStore;
+use crate::{FileWrites, LayeredStore, StatsReads, StoreBatch};
 
 #[test]
 fn create_makes_an_overlay_and_pins_the_base_revision() {
@@ -50,4 +50,25 @@ fn create_refuses_an_existing_overlay_without_changing_its_pin() {
 fn layered_store_is_send_and_sync() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<LayeredStore>();
+}
+
+#[test]
+fn overlay_has_no_pending_flag_and_its_writes_are_counted() {
+    let (dir, base) = writer("create-cold-overlay");
+    let db = rusqlite::Connection::open(base.path()).unwrap();
+    db.execute("DELETE FROM project_metadata WHERE key = 'search_counts_pending'", []).unwrap();
+    let nodes = [node("base", "baseword", "base.ts", 1)];
+    base.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
+    let path = dir.join("overlay.db");
+    let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
+    let db = rusqlite::Connection::open(&path).unwrap();
+    let flags: i64 = db.query_row("SELECT count(*) FROM project_metadata WHERE key = 'search_counts_pending'", [], |r| r.get(0)).unwrap();
+    assert_eq!(flags, 0);
+    let nodes = [node("overlay", "overlayword", "overlay.ts", 1)];
+    layer.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
+    let lengths: i64 = db.query_row("SELECT count(*) FROM search_lengths", [], |r| r.get(0)).unwrap();
+    assert_eq!(lengths, 1);
+    let counts = layer.term_document_counts(&["baseword", "overlayword"], &[]).unwrap();
+    assert_eq!(counts["baseword"], 1);
+    assert_eq!(counts["overlayword"], 1);
 }

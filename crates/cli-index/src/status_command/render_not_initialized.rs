@@ -7,9 +7,9 @@ use ::shared::PROGRAM_NAME;
 use std::io::{self, Write};
 use std::path::Path;
 
-/// The fork's not-initialized answer: with `json`, one line holding `initialized: false`, the project and index
-/// paths and a null `lastIndexed` (the fork's `version` is left out); otherwise the title, the project and the
-/// advice to run `init`.
+/// The fork's not-initialized answer: with `json`, one line holding `initialized: false`, the running build's
+/// `version`, the project and index paths and a null `lastIndexed`; otherwise the title, the project and the advice
+/// to run `init`.
 pub(crate) fn render_not_initialized(
     project: &Path, index_path: &Path, json: bool, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
@@ -17,6 +17,7 @@ pub(crate) fn render_not_initialized(
     if json {
         let value = json!({
             "initialized": false,
+            "version": env!("CARGO_PKG_VERSION"),
             "projectPath": project.display().to_string(),
             "indexPath": index_path.display().to_string(),
             "lastIndexed": null,

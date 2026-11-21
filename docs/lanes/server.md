@@ -12,7 +12,7 @@ The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; mission and 
 
 ## Boundary
 
-- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`.
+- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`; since TS-WALLS (Bob, 2026-11-20) also `crates/cli/`, `crates/tessera/src/`, `crates/tessera/Cargo.toml`, `crates/tessera/tests/validation/main.rs`, `crates/tessera/tests/validation/install_check.rs` and `crates/tessera/tests/validation/server/`.
 - **Tools seam:** `server::protocol::Tool` supplies a descriptor and handler; the tools lane supplies
   the registry and concrete indexed-project handles. Session admission and listing belong here.
 - **Builder seam:** `server::builder::ProjectBuilder` is the server-facing interface; the concrete
@@ -160,7 +160,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
 | `tessera implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command` over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line, exit 0; uninitialized or failure exit 1. |
 | `tessera cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "CodeGraph not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`. |
-| `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. Not shown yet: `version`, build stamps, parsed counts per language, index state, reindex hint, framework changes, index health; "Index is up to date" does not yet check health. |
+| `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows `version`, the build stamps, index state, re-index advice, framework changes and index health counts. Not shown yet: the JSON's `parsedFilesByLanguage` and `unparsedLanguages`, and in text all of these; "Index is up to date" does not yet check health. |
 | `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` routes each sync to a running server's builder (`codegraph/indexWrite`), and syncs in process under the writer lock (S-131, S-135) when none answers or it does not route the sync, including a root the builder does not hold (S-139); while another writer holds that lock it retries to the bound and exits 3. |
 | `tessera explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` prints tools' `handle_explore` answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
 | `tessera context <task...> [-p] [-f markdown\|json] [-n <max-nodes>] [--no-code]` | The fork's `context` (fork `codegraph.ts:1631`, `ContextBuilder.buildContext` `context/index.ts:284`): `context_command` composes tools' `find_relevant_context`, `build_task_context` (code from `node_code`) and the markdown or JSON formatter, with the call-paths section and, on low confidence, the low-confidence note. |
@@ -385,7 +385,8 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds single-operation transport and argument handling.
 Sibling unit-test files are declared in the bridges. `crates/tessera/tests/server/` exercises session policy,
-real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands and process behavior.
+real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands in process;
+`crates/tessera/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -468,7 +469,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
-- **Load flake:** `crates/tessera/tests/cli/server_process.rs:54` (reconnect wait, 10 s per reply) can fail under heavy load; a lane follow-up.
+- **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
@@ -482,19 +483,20 @@ These are responsibility mappings, not claims that every fork feature is registe
 ## Validation commands
 
 Run narrow commands from the worktree through make. These are reference commands; this guide is not
-itself a test receipt. Each completed index-command landing requires the lane's crates, its two test folders and `make check`.
+itself a test receipt. Each completed index-command landing requires the lane's crates, its two landing test folders and `make check`.
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of host-lock, server-core, server-host, cli-support, cli-index, cli-nav, cli-host, cli-botlink
 make zone-test-one DIR=crates/tessera/tests/server
 make zone-test-one DIR=crates/tessera/tests/cli
+make zone-test-one DIR=crates/tessera/tests/validation   # the binary-run tests; Stage 6 runs them after landing
 make zone-test-status
 make check
 ```
 
 `crates/tessera/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
 builder startup/shutdown. `crates/tessera/tests/server/machine_server.rs` covers shared clients, idle/release and
-shutdown over a socket. `crates/tessera/tests/cli/index_commands.rs` ports the fork's explicit-index-path,
+shutdown over a socket. `crates/tessera/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
 noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
 Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
 Their existence is not a receipt. No whole-product suite is run by the server lane.
