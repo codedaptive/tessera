@@ -7,7 +7,7 @@ use super::is_c_header_file::is_c_header_file;
 use ::resolve_base::context::ResolutionContext;
 
 /// How much header text one pass reads (fork `HEADER_SCAN_BUDGET`, c-macro-renames.ts:38-39: redis has 2 MB of
-/// headers, rocksdb 9 MB, betaflight 109 MB, a vendor's register maps far more). Counted here in bytes where the fork
+/// headers, rocksdb 9 MB, betaflight 109 MB). Counted here in bytes where the fork
 /// counts UTF-16 units; the two agree on ASCII source.
 const HEADER_SCAN_BUDGET: usize = 16_000_000;
 

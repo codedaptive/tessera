@@ -63,7 +63,7 @@ impl ReferenceResolver<'_> {
         if is_js_built_in_or_external(r, self.ctx, &self.type_imports) {
             return None;
         }
-        // A CFML include is a template file or nothing (fork index.ts:1816-1819).
+        // A CFML include is a template file or nothing (fork index.ts:1815-1819).
         if let Some(answer) = match_cfml_include(r, self.ctx) {
             return answer;
         }

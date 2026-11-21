@@ -143,7 +143,7 @@ fn c_member_type(resolver: &ReferenceResolver<'_>, name: &str, line: u32) -> Opt
 // of one struct read `a.h` three times, once for each memo (its `using` lines, the holder's template parameters, the
 // header pass for macro renames); `clear_caches` forgets all three, so one more member type reads it three times again.
 #[test]
-fn the_cpp_file_reads_are_kept_until_its_caches_clear() {
+fn zut_the_cpp_file_reads_are_kept_until_its_caches_clear() {
     let mut ctx = CountingContext::default();
     ctx.memory.add_file("a.h", "struct T;\nstruct U;\nstruct Owner { struct T *t; struct U *u; };\n");
     ctx.memory.add_node(node("T", NodeKind::Struct, "T", "T", "a.h", Language::C, 1));
