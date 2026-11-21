@@ -121,6 +121,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `failed_references_named(tails)`: the failed references whose name tail is any of `tails`, each paired with its
     stored from-node, by name tail, row id; a reference whose from-node is not stored is left out (the fork's
     `failedRefsNamed`, an inner join; for tool-orphans); no tails read nothing;
+  - `failed_references_with_full_name(names)` (`Store` only, not part of `ReferenceReads`): the failed references
+    whose `reference_name` is exactly one of `names`, any kind, each paired with its stored from-node (one without a
+    stored from-node is left out), by reference name, row id; no names read nothing. It finds what a tail cannot
+    single out: an ObjC selector such as `doThing:with:` is parked under the empty tail, and a dotted path shares its
+    tail with every path ending the same way. Served by `idx_unresolved_name` (callers-unlinked);
   - `failed_references_from_nodes(ids, kinds)`: the failed references of `kinds` held by `ids`, by node id, row id
     (the fork's `externalConformances`, which fixes the kinds to implements and extends); no ids or no kinds read
     nothing;
