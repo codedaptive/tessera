@@ -29,6 +29,8 @@ pub(crate) struct StatusFacts {
     pub nodes_by_kind: Vec<(String, usize)>,
     /// File counts by language, in name order.
     pub files_by_language: Vec<(String, usize)>,
+    /// Files that yielded a symbol, per language expected to yield symbols, in the store's language-name order.
+    pub parsed_by_language: Vec<(String, usize)>,
     /// Files added, modified and removed since the index.
     pub changes: PendingChangeCounts,
     /// Whether a readable search sidecar is there.

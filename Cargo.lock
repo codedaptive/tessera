@@ -2416,6 +2416,7 @@ dependencies = [
  "search",
  "serde_json",
  "server-core",
+ "sha2 0.10.9",
  "shared",
  "source-files",
  "store",

@@ -1,6 +1,6 @@
 use super::{checkpoint_of_wait, format_checkpoint_text, AnswerCheckpoint, Dirty, FreshWait};
 use ::repo_state::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-use ::vcs::PathContent;
+use ::vcs::{PathContent, UncommittedPath};
 use std::path::{Path, PathBuf};
 
 struct FakeVcs;
@@ -10,7 +10,7 @@ impl Vcs for FakeVcs {
         Ok(Revision(" abc123 \n".into()))
     }
     fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Ok(vec!["changed.rs".into()])
+        Err(VcsError::Unavailable)
     }
     fn changed_between(
         &self,
@@ -45,12 +45,13 @@ impl Vcs for FakeVcs {
         Err(VcsError::Unavailable)
     }
     fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Ok(PathBuf::from("/project"))
+        Err(VcsError::Unavailable)
     }
-    fn content_ids(&self, _: &Path, _: &[String]) -> Result<Vec<PathContent>, VcsError> {
-        Ok(vec![PathContent::Id(
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into(),
-        )])
+    fn uncommitted_paths(&self, _: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
+        Ok(vec![UncommittedPath {
+            path: b"changed.rs".to_vec(),
+            content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()),
+        }])
     }
     fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> {
         Err(VcsError::Unavailable)

@@ -1,10 +1,11 @@
 //! The one normaliser: what a raw answer becomes before it is a golden (crates/tessera/tests/parity/README.md, "What is
 //! normalised"). Every rule replaces a value that changes from run to run, or machine to machine, with a fixed
-//! token, and each literal pair maps a spelling to its token (a literal starting `\<` only at a word start);
-//! nothing else is touched. Line order is never changed: order is part of an answer.
+//! token, and each literal pair maps a spelling to its token (a literal starting `\<` only at a word start; one
+//! starting `\R` is a regex whose matches become the token); nothing else is touched. Line order is never changed:
+//! order is part of an answer.
 use std::sync::OnceLock;
 
-use regex::Regex;
+use regex::{NoExpand, Regex};
 
 /// The regex rules, in the order they run, each with its replacement. Built once per process.
 fn rules() -> &'static [(Regex, &'static str)] {
@@ -45,15 +46,23 @@ fn ansi() -> &'static Regex {
 /// order given (read_substitutions gives the run's paths longest first; side_substitutions appends the R-1
 /// mappings), replace the run's own paths and spellings, before any rule, so a run folder under a temp dir reads as
 /// its token. A literal starting `\<` is a word-start literal: the rest of it is replaced only where it starts the
-/// text or follows a blank, backtick, quote or `(` (see `replace_at_word_start`); every other literal is a plain
-/// substring replace. Then the rules run, trailing blanks on each line go, and the text ends in exactly one newline
-/// (an empty text stays empty). Running it on its own output changes nothing.
+/// text or follows a blank, backtick, quote or `(` (see `replace_at_word_start`). A literal starting `\R` is a
+/// regex: every match of the rest of it is replaced with the token taken literally, so a `$1` in the token stays
+/// `$1`. Every other literal is a plain substring replace. Then the rules run, trailing blanks on each line go, and
+/// the text ends in exactly one newline (an empty text stays empty). Running it on its own output changes nothing.
 pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
     let mut out = ansi().replace_all(text, "").replace('\r', "");
     for (literal, token) in literals {
-        out = match literal.strip_prefix("\\<") {
-            Some(rest) => replace_at_word_start(&out, rest, token),
-            None => out.replace(literal.as_str(), token),
+        out = if let Some(rest) = literal.strip_prefix("\\<") {
+            replace_at_word_start(&out, rest, token)
+        } else if let Some(pattern) = literal.strip_prefix("\\R") {
+            // read_known_differences refuses a row whose `\R` regex does not compile.
+            Regex::new(pattern)
+                .expect("a \\R literal is a valid regex")
+                .replace_all(&out, NoExpand(token))
+                .into_owned()
+        } else {
+            out.replace(literal.as_str(), token)
         };
     }
     for (re, to) in rules() {
