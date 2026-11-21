@@ -37,13 +37,13 @@ macro_rules! note_cases {
 }
 
 note_cases! {
-    rit_unlinked_names_note_distinct_names_in_order: true,
+    zit_unlinked_names_note_distinct_names_in_order: true,
         "> 1 reference named \"target, other\" was not linked to any definition; it may be a caller:\n> - src/lib.rs:24";
-    rit_unlinked_names_note_no_failed_references: false, "";
+    zit_unlinked_names_note_no_failed_references: false, "";
 }
 
 #[test]
-fn rit_unlinked_names_note_returns_store_read_error() {
+fn zit_unlinked_names_note_returns_store_read_error() {
     let nodes = [symbol("target", NodeKind::Function, "target", "src/target.rs", 1)];
     let fixture = graph_project("unlinked-names-read-failure", &nodes, &[]);
     let project = fixture.open();
