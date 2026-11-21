@@ -3,6 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ImportMapping;
 use ::resolve_base::python::module_scope::python_member_lines;
@@ -10,7 +11,6 @@ use ::resolve_base::python::{is_python_word_char, python_import_module_path};
 use ::shared::Language;
 
 use super::{blank_python_strings, python_module_files, ModuleAliases};
-use crate::cached_regex::cached_regex;
 use crate::import_scope::import_mappings_of;
 
 /// The fork's `\bimport\s` (name-matcher.ts:1206), `\b` ASCII as in JavaScript.

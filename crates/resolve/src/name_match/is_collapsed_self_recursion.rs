@@ -1,8 +1,8 @@
 //! `is_collapsed_self_recursion`: whether a `this.<field>.m()` call is recursion through a field of the caller's own
 //! class (fork `name-matcher.ts:4429-4445`).
 
-use crate::cached_regex::cached_regex;
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::NodeKind;

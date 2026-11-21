@@ -1,7 +1,7 @@
 //! `ts_head_supertypes`: the supertypes a TS/JS class or interface head names, as written.
 
-use crate::cached_regex::cached_regex;
 use crate::name_match::ts_class_head;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::{file_lines, ResolutionContext};
 use ::shared::Node;
 

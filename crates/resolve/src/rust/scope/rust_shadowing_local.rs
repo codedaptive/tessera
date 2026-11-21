@@ -1,7 +1,6 @@
 //! `rust_shadowing_local`: the local a bare name is, where it is written.
 
 use super::rust_scopes_of::rust_scopes_of;
-use crate::cached_regex::cached_regex;
 use crate::rust::modules::rust_node_offset;
 use crate::rust::modules::RustVisibleUse;
 use crate::rust::scopes::rust_binding_at;
@@ -11,6 +10,7 @@ use crate::rust::scopes::RustBinding;
 use crate::rust::RustCx;
 use crate::rust::rust_byte_column;
 use crate::rust::rust_lines_of;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::NodeKind;
 

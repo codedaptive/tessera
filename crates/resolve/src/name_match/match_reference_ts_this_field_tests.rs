@@ -1,20 +1,15 @@
 //! TypeScript this-field calls, fork name-matcher.ts:24401-24402,24961-24974,30699-30718,30821-30872.
 
-use super::{match_reference, ExactNameMemo};
-use crate::driver::ReferenceResolver;
-use crate::rust::RustMemo;
-use crate::driver::go::GoMemo;
-use crate::swift::type_visibility::SwiftMemo;
-use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::shared::{EdgeKind, Language};
+
+const FILE: &str = "src/service.ts";
 
 mod integration {
     use super::*;
+    use crate::driver::ReferenceResolver;
 
-    const FILE: &str = "src/service.ts";
     const C1: &str = "class Service {\n    register() {\n        scheduler.shared.register();\n    }\n}\n";
     const C2A: &str = "class Service {\n    next: Service;\n    register() {\n        this.next.register();\n    }\n}\n";
     const C2B: &str = "class Other {\n    register() {}\n}\nclass Service {\n    next: Other;\n    register() {\n        this.next.register();\n    }\n}\n";
@@ -57,6 +52,17 @@ mod integration {
     #[test] fn zit_c3d_declared_and_constructed_self_call() { fixture(C3D, "this.child.register", Some("Service::register")); }
     // Fork :24961-24974; probe c4 has no calls edge.
     #[test] fn zit_c4_two_links_have_no_edge() { fixture(C4, "register", None); }
+}
+
+mod unit {
+    use super::*;
+    use crate::driver::go::GoMemo;
+    use crate::name_match::{match_reference, ExactNameMemo};
+    use crate::rust::RustMemo;
+    use crate::swift::type_visibility::SwiftMemo;
+    use ::resolve_base::import_resolver::JsImportResolver;
+    use ::resolve_base::test_support::{node, uref};
+    use ::shared::NodeKind;
 
     fn hand(language: Language, declaration: &str, name: &str) -> Option<String> {
         let mut ctx = MemoryContext::default();
@@ -72,35 +78,35 @@ mod integration {
     }
 
     // Fork :24974 and :4423-4427: a dotted field call is not a collapsed bare self-target.
-    #[test] fn zit_collapsed_self_target_does_not_refuse_typescript_field_call() {
+    #[test] fn zut_collapsed_self_target_does_not_refuse_typescript_field_call() {
         assert_eq!(hand(Language::Typescript, "next: Service;", "this.next.register").as_deref(), Some("caller"));
     }
     // Fork :24966-24974 includes JavaScript.
-    #[test] fn zit_javascript_field_call_keeps_caller() {
+    #[test] fn zut_javascript_field_call_keeps_caller() {
         assert_eq!(hand(Language::Javascript, "next: Service;", "this.next.register").as_deref(), Some("caller"));
     }
     // Fork :24966-24974 includes TSX.
-    #[test] fn zit_tsx_field_call_keeps_caller() {
+    #[test] fn zut_tsx_field_call_keeps_caller() {
         assert_eq!(hand(Language::Tsx, "next: Service;", "this.next.register").as_deref(), Some("caller"));
     }
     // Fork :24966-24974 includes JSX.
-    #[test] fn zit_jsx_field_call_keeps_caller() {
+    #[test] fn zut_jsx_field_call_keeps_caller() {
         assert_eq!(hand(Language::Jsx, "next: Service;", "this.next.register").as_deref(), Some("caller"));
     }
     // Fork :24966-24974 excludes Vue.
-    #[test] fn zit_vue_field_call_keeps_existing_none() {
+    #[test] fn zut_vue_field_call_keeps_existing_none() {
         assert_eq!(hand(Language::Vue, "next: Service;", "this.next.register"), None);
     }
     // Fork :24974 and :30821-30872: dotted fields have no fallback.
-    #[test] fn zit_multiple_fields_do_not_fall_through() {
+    #[test] fn zut_multiple_fields_do_not_fall_through() {
         assert_eq!(hand(Language::Typescript, "a: Service;", "this.a.b.register"), None);
     }
     // Fork :24448-24454 makes the private-field shape exclusive.
-    #[test] fn zit_private_field_does_not_fall_through() {
+    #[test] fn zut_private_field_does_not_fall_through() {
         assert_eq!(hand(Language::Typescript, "#next: Service;", "this.#next.register"), None);
     }
     // Fork :24455-24459 makes the element-field shape exclusive.
-    #[test] fn zit_element_field_does_not_fall_through() {
+    #[test] fn zut_element_field_does_not_fall_through() {
         assert_eq!(hand(Language::Typescript, "next: Service[];", "this.next[].register"), None);
     }
 
@@ -122,25 +128,25 @@ mod integration {
     }
 
     // Parity pin, the fork's answer now: fork :30382 records array but :30993-31069 ignores it for an ordinary field
-    // call. Its twin `zit_array_field_call_is_not_an_element_method` (ignored) holds the correct answer, the fix
+    // call. Its twin `zut_array_field_call_is_not_an_element_method` (ignored) holds the correct answer, the fix
     // after parity.
-    #[test] fn zit_array_field_call_follows_fork_element_type() {
+    #[test] fn zut_array_field_call_follows_fork_element_type() {
         let found = array_field_answer().unwrap();
         assert_eq!(found.target_node_id, "item-register");
         assert_eq!(found.confidence, 0.85);
         assert_eq!(found.resolved_by, ResolvedBy::InstanceMethod);
     }
     // The fix after parity: the array, not its element, receives this call (fork :30382,30993-31069). Its twin
-    // `zit_array_field_call_follows_fork_element_type` pins the fork's answer until then.
+    // `zut_array_field_call_follows_fork_element_type` pins the fork's answer until then.
     #[test]
     #[ignore = "fork bug, fix after parity: an array field's call is the array's, not its element type's (name-matcher.ts:30993-31069 ignores array, :30382)"]
-    fn zit_array_field_call_is_not_an_element_method() {
+    fn zut_array_field_call_is_not_an_element_method() {
         assert!(array_field_answer().is_none());
     }
 
     // Fork :24974, :30821-30872 and :31031-31068: a type neither declared nor imported by the declaring file leaves
     // tsKnownTypeCall undefined, and resolveMethodOnType (:31068) answers the one `Missing::register`.
-    #[test] fn zit_missing_type_falls_back_to_method_on_type() {
+    #[test] fn zut_missing_type_falls_back_to_method_on_type() {
         let mut ctx = MemoryContext::default();
         ctx.add_file(FILE, "class Service {\n next: Missing;\n register() { this.next.register(); }\n}\n");
         let mut cls = node("service", NodeKind::Class, "Service", "Service", FILE, Language::Typescript, 1);

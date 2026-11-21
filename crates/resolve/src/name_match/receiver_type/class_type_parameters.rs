@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::angle_arguments::angle_arguments;
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;

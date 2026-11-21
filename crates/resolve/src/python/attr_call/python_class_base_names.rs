@@ -1,10 +1,10 @@
 //! The bases a Python class's own `class` line names.
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
 use super::python_lines;
-use crate::cached_regex::cached_regex;
 use super::text::PYTHON_DOTTED_NAME;
 
 /// The bases `cls`'s own `class` line names, as written (`Base`, `models.Model`) (fork `pythonClassBaseNames`,

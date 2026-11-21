@@ -1,7 +1,7 @@
 //! `head_type_arguments`: the type arguments a class head gives one of its supertypes.
 
 use super::angle_arguments::angle_arguments;
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;

@@ -1,7 +1,6 @@
 //! `rust_declared_fields`: field type text comes only from its owner's declaration.
 
 use super::RustFields;
-use crate::cached_regex::cached_regex;
 use crate::rust::modules::rust_node_offset;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::scopes::angle_close;
@@ -9,6 +8,7 @@ use crate::rust::scopes::skip_space;
 use crate::rust::scopes::split_rust_top_level;
 use crate::rust::types::rust_captures;
 use crate::rust::RustCx;
+use ::resolve_base::cached_regex::cached_regex;
 use ::shared::Node;
 use regex::Regex;
 use std::sync::LazyLock;

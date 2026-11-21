@@ -1,6 +1,6 @@
 //! `ts_class_head`: a TS/JS class's head, with its type parameters left out.
 
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::shared::Node;
 
 /// A TS/JS class's (or interface's) head, from its `class` keyword to its body, with type parameter lists and type

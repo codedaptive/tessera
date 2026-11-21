@@ -1,7 +1,7 @@
 //! `rust_call_shape`: the Rust half of the fork's original-source `rustGoCallShape` guard.
 
 use super::{rust_call_receiver_name, rust_tuple_receiver, RustCallShapeKind};
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::rust_byte_column;

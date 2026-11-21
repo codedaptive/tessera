@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::generic_args::strip_generic_args;
 use super::swift_types::SwiftTypes;
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::types::UnresolvedRef;
 
 /// A qualifier segment: a name, its generic arguments, then a dot.

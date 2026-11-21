@@ -1,8 +1,8 @@
 //! `declared_supertypes`: the supertypes a class declaration names, by name.
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
-use crate::cached_regex::cached_regex;
 use crate::name_match::ts_class_head;
 use crate::name_match::receiver_type::class_head_supertypes;
 use crate::swift::call_shape::swift_decl_of;

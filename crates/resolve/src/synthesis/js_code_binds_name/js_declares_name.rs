@@ -17,7 +17,7 @@ pub(super) fn js_declares_name(text: &str, name: &str) -> bool {
         r"(?:const|let|var)[\s\x{{FEFF}}&&[^\x{{85}}]]+{}",
         regex::escape(name)
     );
-    let Some(declaration) = crate::cached_regex::cached_regex(&pattern) else {
+    let Some(declaration) = ::resolve_base::cached_regex::cached_regex(&pattern) else {
         return false;
     };
     let bytes = text.as_bytes();

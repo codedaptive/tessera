@@ -4,7 +4,7 @@ use super::{
     balanced::balanced, max_call_lines::MAX_CALL_LINES, nth_argument_text::nth_argument_text,
     parse_href_expression::parse_href_expression, strip_cast_tail::strip_cast_tail, HrefLiteral,
 };
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use regex::Regex;
 
 /// When the call's first argument is a bare identifier, the href of its nearest `const`/`let`/`var` initializer

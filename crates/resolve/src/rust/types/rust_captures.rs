@@ -1,6 +1,6 @@
 //! `rust_captures`: owned captures of a source-reader regex, compiled through the crate's shared regex cache.
 
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 
 /// Captures, including the full match, with unmatched optional groups represented by empty text. Names enter some
 /// patterns (`rust_name_captures` builds those only for a text holding the name); `pattern` compiles through

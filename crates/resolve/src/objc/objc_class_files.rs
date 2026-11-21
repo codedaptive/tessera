@@ -2,13 +2,13 @@
 
 use regex::Regex;
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-use crate::cached_regex::cached_regex;
 
 /// Whether `line` declares the class itself (fork `@interface\s+Name\b(?!\s*\()`, name-matcher.ts:8605): an
 /// `@interface` head that is no category's or class extension's `(…)`.

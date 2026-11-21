@@ -1,9 +1,9 @@
 //! `paren_list_after`: the parenthesised list that follows a name in a file.
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 
 use super::call_site_text::call_site_text;
-use crate::cached_regex::cached_regex;
 
 /// The `( … )` that first follows `name` in `text`, without its parentheses (fork `cppParenListIn`): `name`, an
 /// optional generic argument list, then `(`; `None` when no such `(` or it never closes. The gaps are JavaScript `\s`
