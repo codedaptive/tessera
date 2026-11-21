@@ -5,11 +5,13 @@ use ::shared::{EdgeKind, Language, NodeKind};
 use crate::database::base::store_error::StoreError;
 use crate::database::counts::GraphCounts;
 
-/// The row counts: those readers read today, for graph's `StoreGraphReader` (crates/graph/src/graph/store_reader),
-/// resolve's store driver (crates/resolve/src/store_driver/resolve_store_references_with_progress.rs) and the
-/// status tool (crates/tool-status/src/handlers/status/read_status_facts_with_measure.rs), and
-/// `parsed_file_counts`, which no reader reads yet. On a single layer each method answers as the `Store` method of
-/// the same name.
+/// The row counts. Through this trait, cli-index's status command
+/// (crates/cli-index/src/status_command/read_status_facts.rs) reads `counts`, `node_kind_counts` and
+/// `file_language_counts`. Graph's `StoreGraphReader` (crates/graph/src/graph/store_reader), resolve's store driver
+/// (crates/resolve/src/store_driver/resolve_store_references_with_progress.rs) and the status tool
+/// (crates/tool-status/src/handlers/status/read_status_facts_with_measure.rs, which also reads `parsed_file_counts`)
+/// call `Store`'s own methods of the same name. On a single layer each method answers as the `Store` method of the
+/// same name.
 pub trait CountReads {
     fn counts(&self) -> Result<GraphCounts, StoreError>;
     fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, StoreError>;
