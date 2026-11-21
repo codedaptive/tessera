@@ -64,6 +64,12 @@ fn content_ids_defaults_to_unavailable() {
 }
 
 #[test]
+fn uncommitted_paths_defaults_to_unavailable() {
+    let answer: Result<Vec<crate::UncommittedPath>, VcsError> = UnsupportedVcs.uncommitted_paths(Path::new("/any"));
+    assert_eq!(answer, Err(VcsError::Unavailable));
+}
+
+#[test]
 fn mid_rewrite_defaults_to_unavailable() {
     let answer: Result<bool, VcsError> = UnsupportedVcs.mid_rewrite(Path::new("/any"));
     assert_eq!(answer, Err(VcsError::Unavailable));

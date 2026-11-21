@@ -2,17 +2,18 @@
 
 use super::{AnswerCheckpoint, Dirty};
 
-/// `Checkpoint: head=<sha|none> dirty=<none|unknown> pending=<n|unknown> fresh=<yes|no>`, plus a `Note:` line when
+/// `Checkpoint: head=<sha|none> dirty=<hash|none> pending=<n|unknown> fresh=<yes|no>`, plus a `Note:` line when
 /// a wait was asked for (time was spent, the bound passed, or a sync failed) and the index is not fresh.
 pub fn format_checkpoint_text(cp: &AnswerCheckpoint) -> String {
-    let dirty = match cp.dirty {
+    let dirty = match &cp.dirty {
         Dirty::None => "none",
-        Dirty::Unknown => "unknown",
+        Dirty::Hash(hash) => hash.as_str(),
     };
     let line = format!(
         "Checkpoint: head={} dirty={dirty} pending={} fresh={}",
         cp.head.as_deref().unwrap_or("none"),
-        cp.pending.map_or_else(|| "unknown".to_string(), |n| n.to_string()),
+        cp.pending
+            .map_or_else(|| "unknown".to_string(), |n| n.to_string()),
         if cp.fresh { "yes" } else { "no" },
     );
     let wait_asked = cp.waited_ms > 0 || cp.timed_out || cp.sync_error.is_some();
