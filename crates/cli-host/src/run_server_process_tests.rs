@@ -8,7 +8,7 @@ use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 
-// The serving path blocks until a signal, so it is run through the binary (tests/cli); these are its exits.
+// The serving path blocks until a signal, so it is run through the binary (tests/validation/server); these are its exits.
 
 #[test]
 fn a_state_dir_it_cannot_name_exits_one() {

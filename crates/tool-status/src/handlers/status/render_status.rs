@@ -6,20 +6,21 @@ use ::repo_state::worktree_mismatch_warning;
 use ::repo_state::WorktreeIndexMismatch;
 use ::tool_support::text::megabytes_fixed_two;
 
+use super::index_build_label::index_build_label;
 use super::language_line::language_line;
 use super::running_version_label::running_version_label;
 use super::status_facts::StatusFacts;
 
 /// The fork's `handleStatus` text for `facts`, line for line: the heading, the worktree warning when the index
-/// belongs to another working tree, the counts, size, latest indexing and changes, the backend, the running
-/// version and extraction version, the journal mode, the pending-resolution warning when references are pending,
+/// belongs to another working tree, the counts, size, latest indexing and changes, the backend, the version and
+/// extraction version the index was built with, the running version and extraction version, whether a re-index is
+/// recommended, the journal mode, the pending-resolution warning when references are pending,
 /// then nodes by kind and languages, each language with its files with symbols when that count differs.
 ///
 /// Where Tessera differs, on purpose: the backend line names PersistenceKit's SQLite and whether a search sidecar
 /// answers (the fork names node:sqlite and FTS5); the journal line is fixed text for WAL, since PersistenceKit
 /// asks SQLite for WAL when the store opens and `Store` exposes no read of the mode; there is no update notice (Tessera has no
-/// update check); the command a hint names is `PROGRAM_NAME`'s. The fork's "Index built with" and "Re-index
-/// recommended" lines are not printed until sync's light index-status read lands (S-153), and the fork's
+/// update check); the command a hint names (the re-index and sync hints) is `PROGRAM_NAME`'s; the fork's
 /// "No symbols from" section is not printed.
 /// When the changes measurement is unavailable or fails (`facts.changes` is `None`), the changes line is the fork's
 /// own text for an unknown measurement, kept word for word.
@@ -54,10 +55,20 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
     } else {
         "**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)".into()
     });
+    let built_with = match facts.last_indexed_ms {
+        None => "not indexed yet".to_string(),
+        Some(_) => index_build_label(facts.built_with_version.as_deref(), facts.built_with_extraction_version),
+    };
+    lines.push(format!("**Index built with:** {built_with}"));
     lines.push(format!(
         "**Running CodeGraph:** {}",
         running_version_label(&facts.running_version, facts.running_extraction_version)
     ));
+    lines.push(if facts.reindex_recommended {
+        format!("**Re-index recommended:** yes — the user can run `{PROGRAM_NAME} index`")
+    } else {
+        "**Re-index recommended:** no".into()
+    });
     lines.push("**Journal mode:** wal (concurrent reads safe)".into());
     if facts.pending_references > 0 {
         lines.push(format!(

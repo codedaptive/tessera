@@ -3,7 +3,7 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
-//! itself is under 65.
+//! itself is 66 lines or under.
 
 mod capitalized_receiver_strategy;
 mod class_receiver_strategy;
@@ -16,6 +16,7 @@ mod is_foreign_receiver_self_loop;
 mod is_imported_module_receiver;
 mod is_method_owner_kind;
 mod is_react_lifecycle_method;
+mod is_swift_std_name_kept;
 mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
@@ -32,6 +33,7 @@ mod names_external_type;
 mod names_owner_type;
 mod new_receiver_class;
 mod new_receiver_shape;
+mod objc_lone_guess_allowed;
 mod objc_receiver_call;
 mod owner_name;
 mod python_std_method_name;
@@ -89,6 +91,8 @@ mod is_method_owner_kind_tests;
 #[cfg(test)]
 mod is_react_lifecycle_method_tests;
 #[cfg(test)]
+mod is_swift_std_name_kept_tests;
+#[cfg(test)]
 mod is_std_method_name_tests;
 #[cfg(test)]
 mod is_undeclared_type_name_tests;
@@ -120,6 +124,8 @@ mod names_owner_type_tests;
 mod new_receiver_class_tests;
 #[cfg(test)]
 mod new_receiver_shape_tests;
+#[cfg(test)]
+mod objc_lone_guess_allowed_tests;
 #[cfg(test)]
 mod objc_receiver_call_tests;
 #[cfg(test)]

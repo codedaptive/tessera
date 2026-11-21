@@ -31,10 +31,10 @@ fn hook(payload: &str, cwd: &Path, env: &[(&str, &str)]) -> (i32, String) {
 }
 
 #[test]
-fn rit_sets_project_path_to_the_cwds_root_whatever_git_variables_it_inherits() {
+fn validation_sets_project_path_to_the_cwds_root_whatever_git_variables_it_inherits() {
     let _slot = process_slot(false);
-    let r = super::Repo::new("hook");
-    let other = super::Repo::new("hook-other");
+    let r = crate::repo::Repo::new("hook");
+    let other = crate::repo::Repo::new("hook-other");
     let payload = json!({
         "tool_name": "mcp__codegraph__codegraph_explore",
         "tool_input": {"query": "x", "projectPath": "/elsewhere"},
@@ -61,7 +61,7 @@ fn rit_sets_project_path_to_the_cwds_root_whatever_git_variables_it_inherits() {
 }
 
 #[test]
-fn rit_every_failure_is_empty_output_and_exit_zero() {
+fn validation_every_failure_is_empty_output_and_exit_zero() {
     let _slot = process_slot(false);
     let tmp = std::env::temp_dir();
     for payload in [
