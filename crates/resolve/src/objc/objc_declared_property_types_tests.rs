@@ -25,6 +25,22 @@ fn zut_an_attributed_property_gives_its_class() {
 }
 
 #[test]
+fn zut_property_whitespace_uses_javascript_semantics() {
+    let mut failures = Vec::new();
+    for (row, line, expected) in [
+        ("U+FEFF", "@property\u{FEFF}Derived *thing;", &["Derived"][..]),
+        ("U+0085", "@property\u{85}Derived *thing;", &[][..]),
+    ] {
+        let ctx = declared("thing", &[line]);
+        let actual = objc_declared_property_types("thing", &ctx);
+        if actual != expected {
+            failures.push((row, expected, actual));
+        }
+    }
+    assert!(failures.is_empty(), "failed rows (row, expected, actual): {failures:?}");
+}
+
+#[test]
 fn zut_generic_arguments_and_nullability_are_passed_over() {
     let ctx = declared("items", &["@property (nonatomic, copy) NSArray<NSString *> * _Nullable items;"]);
     assert_eq!(objc_declared_property_types("items", &ctx), ["NSArray"]);
