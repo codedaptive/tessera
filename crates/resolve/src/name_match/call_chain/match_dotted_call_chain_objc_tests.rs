@@ -49,7 +49,7 @@ fn returning_z(ctx: &mut MemoryContext) {
 }
 
 #[test]
-fn alloc_without_return_type_resolves_on_factory_class() {
+fn zut_alloc_without_return_type_resolves_on_factory_class() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::init");
     add(&mut ctx, NodeKind::Method, "Y::init");
@@ -60,7 +60,7 @@ fn alloc_without_return_type_resolves_on_factory_class() {
 }
 
 #[test]
-fn new_without_return_type_resolves_on_factory_class() {
+fn zut_new_without_return_type_resolves_on_factory_class() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::init");
     add(&mut ctx, NodeKind::Method, "Y::init");
@@ -71,7 +71,7 @@ fn new_without_return_type_resolves_on_factory_class() {
 }
 
 #[test]
-fn arbitrary_factory_without_return_type_resolves_on_factory_class() {
+fn zut_arbitrary_factory_without_return_type_resolves_on_factory_class() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::doIt");
     add(&mut ctx, NodeKind::Method, "Y::doIt");
@@ -82,14 +82,14 @@ fn arbitrary_factory_without_return_type_resolves_on_factory_class() {
 }
 
 #[test]
-fn factory_class_without_method_does_not_choose_a_namesake() {
+fn zut_factory_class_without_method_does_not_choose_a_namesake() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::init");
     assert_eq!(call(&ctx, "Y.alloc().init", Language::Objc), None);
 }
 
 #[test]
-fn lowercase_factory_class_has_no_fallback() {
+fn zut_lowercase_factory_class_has_no_fallback() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::init");
     add(&mut ctx, NodeKind::Class, "x");
@@ -98,7 +98,7 @@ fn lowercase_factory_class_has_no_fallback() {
 }
 
 #[test]
-fn non_objc_reference_has_no_objc_factory_fallback() {
+fn zut_non_objc_reference_has_no_objc_factory_fallback() {
     let mut ctx = MemoryContext::default();
     ctx.add_node(node(
         "X",
@@ -122,7 +122,7 @@ fn non_objc_reference_has_no_objc_factory_fallback() {
 }
 
 #[test]
-fn declared_return_type_without_method_does_not_fall_back_to_factory_class() {
+fn zut_declared_return_type_without_method_does_not_fall_back_to_factory_class() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::init");
     returning_z(&mut ctx);
@@ -130,7 +130,7 @@ fn declared_return_type_without_method_does_not_fall_back_to_factory_class() {
 }
 
 #[test]
-fn declared_return_type_resolves_its_method_at_original_confidence() {
+fn zut_declared_return_type_resolves_its_method_at_original_confidence() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::doIt");
     returning_z(&mut ctx);
@@ -142,7 +142,7 @@ fn declared_return_type_resolves_its_method_at_original_confidence() {
 }
 
 #[test]
-fn factory_class_inherits_method_from_supertype() {
+fn zut_factory_class_inherits_method_from_supertype() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Class, "Base");
     add(&mut ctx, NodeKind::Method, "Base::init");
@@ -155,7 +155,7 @@ fn factory_class_inherits_method_from_supertype() {
 }
 
 #[test]
-fn objc_bare_inner_call_is_not_a_factory_chain() {
+fn zut_objc_bare_inner_call_is_not_a_factory_chain() {
     let mut ctx = classes();
     add(&mut ctx, NodeKind::Method, "X::init");
     assert_eq!(call(&ctx, "X().init", Language::Objc), None);
