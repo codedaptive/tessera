@@ -1,59 +1,65 @@
 //! `match_cpp_declared_type`: the type a C or C++ member or alias is declared with, by C++ name lookup.
 
-use super::c_macro_rename_memo::CMacroRenameMemo;
-use super::cpp_declared_name_refused::cpp_declared_name_refused;
-use super::cpp_declared_named::cpp_declared_named;
-use super::cpp_enclosing_lookup::cpp_enclosing_lookup;
-use super::cpp_template_memo::CppTemplateMemo;
-use super::cpp_using_memo::CppUsingMemo;
-use super::has_prior_using::has_prior_using;
+use super::cpp_declared_lookup::cpp_declared_lookup;
+use super::cpp_declared_memos::CppDeclaredMemos;
+use super::cpp_lookup::CppLookup;
+use super::cpp_parent_scope::cpp_parent_scope;
+use super::cpp_type_segments::cpp_type_segments;
+use super::defined_by_includer::defined_by_includer;
 use super::seen_from::seen_from;
-use super::sole_c_tail::sole_c_tail;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Node;
+use ::shared::{Node, NodeKind};
 
-/// The type `r` names from inside its holder, or None for no edge (fork `matchCppDeclaredType` with the declared path
-/// of `lookUpCppClass`, cpp-supertypes.ts:168-187, :263-334). Every declared-type reference is answered here; ordinary
-/// name matching never sees one. The memos are the resolver's: template parameters by holder, `using` lines and macro
-/// renames by file.
+/// The type `r` names from inside its holder, or None for no edge (fork `matchCppDeclaredType`, cpp-supertypes.ts:
+/// 168-187). Every declared-type reference is answered here; ordinary name matching never sees one.
 ///
-/// Ported: a name in the fork's identifier domain that is neither a template parameter in scope at the holder (any
-/// language: a C-labelled header can hold C++ templates) nor a name a macro may rename (`cpp_declared_name_refused`) is
-/// looked up in the holder's scopes short of the global one (`cpp_enclosing_lookup`), then the global scope, then, in
-/// C only, as the sole visible type of that name by its qualified tail (0.7). Only types count, so a function or macro
-/// of the name is never a candidate, and the holder itself is no edge (a list's own `next`).
-///
-/// Not ported, each giving no edge where the fork may link: qualified lookup (a qualified spelling); the rename-first
-/// lookup (`cMacroRename`, which needs `cppIncluders` and `isCppMacroDefinedAt`), so a name any header or the holder's
-/// own source file renames gets no edge, both where the fork follows the rename and where the rename is in a header
-/// the file does not include; base members (a miss in a class scope with bases); `using` lookups (a `using` or
-/// namespace alias written earlier in the holder's file); the includer step (`definedByIncluder`, and the choice among
-/// declarations only an including file could make).
+/// The name a macro renames it to at the reference's line (`CMacroRenameMemo::rename`: `#define sds hisds` in the
+/// holder's file or a header that includes into it, certainly defined there) is looked up first
+/// (`cpp_declared_lookup`, from the holder's scope, an alias's enclosing scope); when that lookup stops or finds
+/// nothing, the name as written is. A type lookup found is linked at 0.9, the sole C type of the tail at 0.7. When
+/// nothing is found, the one class, struct, union or enum of that name that a file including the holder's defines
+/// (`defined_by_includer`: `struct dictEntry *e` in a header whose source defines the struct) is linked at 0.7. Only
+/// types count, so a function or macro of the name is never a candidate, and the holder itself is no edge (a list's
+/// own `next`).
 pub(crate) fn match_cpp_declared_type(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    templates: &CppTemplateMemo,
-    usings: &CppUsingMemo,
-    renames: &CMacroRenameMemo,
+    memos: &CppDeclaredMemos,
 ) -> Option<ResolvedRef> {
     let holder = ctx.get_node_by_id(&r.from_node_id)?;
-    let name = r.reference_name.as_str();
-    if cpp_declared_name_refused(name, &holder, ctx, templates, renames) {
-        return None;
-    }
-    let edge = |node: Node, confidence: f64, by: ResolvedBy| {
-        (node.id != holder.id).then(|| ResolvedRef::new(r, &node.id, confidence, by))
-    };
+    let written = r.reference_name.as_str();
     let visible = |n: &Node| seen_from(n, &holder.file_path, &r.file_path, r.line, ctx);
-    if let Some(found) = cpp_enclosing_lookup(name, &holder, r.line, ctx, &visible) {
-        return edge(found?, 0.9, ResolvedBy::QualifiedName);
-    }
-    if has_prior_using(&holder.file_path, r.line, ctx, usings) {
-        return None;
-    }
-    if let Some(found) = cpp_declared_named(name, &holder.file_path, r.line, ctx, &visible) {
-        return edge(found?, 0.9, ResolvedBy::QualifiedName);
-    }
-    edge(sole_c_tail(name, &holder, ctx, visible)?, 0.7, ResolvedBy::ExactMatch)
+    let lookup = CppLookup {
+        ctx,
+        bases: memos.bases,
+        includers: memos.includers,
+        imports: memos.imports,
+        file: &holder.file_path,
+        line: r.line,
+        visible: &visible,
+    };
+    let scope = match holder.kind {
+        NodeKind::TypeAlias => cpp_parent_scope(&holder.qualified_name),
+        _ => holder.qualified_name.as_str(),
+    };
+    let declared = |name: &str| cpp_declared_lookup(name, &holder, scope, memos, &lookup);
+    let renamed = memos.renames.rename(
+        written, &holder.file_path, r.line, r.language, ctx, memos.includers, memos.macros, memos.imports,
+    );
+    let found = match renamed.as_deref().map(declared) {
+        Some(Some(Some(hit))) => Some(Some(hit)),
+        _ => declared(written),
+    };
+    let (node, confidence, by) = match found {
+        Some(Some((node, true))) => (node, 0.9, ResolvedBy::QualifiedName),
+        Some(Some((node, false))) => (node, 0.7, ResolvedBy::ExactMatch),
+        Some(None) => return None,
+        None => {
+            let path = cpp_type_segments(written)?.0.join("::");
+            let includers = || memos.includers.includers(&holder.file_path, ctx, memos.imports);
+            (defined_by_includer(&path, scope, ctx, includers)?, 0.7, ResolvedBy::ExactMatch)
+        }
+    };
+    (node.id != holder.id).then(|| ResolvedRef::new(r, &node.id, confidence, by))
 }

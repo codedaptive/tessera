@@ -1,6 +1,6 @@
 //! `blank_cpp_inline_annotation_macros`: the fork's `blankCppInlineAnnotationMacros`.
 
-use super::super::mask::RawStrings;
+use ::source_files::cpp::RawStrings;
 use ::source_files::js::blank_units;
 use ::source_files::js::is_js_space;
 use ::source_files::js::is_word;

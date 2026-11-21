@@ -1,6 +1,6 @@
 //! `is_space`: one byte of the blanked Dart code read as whitespace.
 
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 
 /// Whether the byte `b` of the blanked code is whitespace to the fork's `\s` (`dart-local-scope.ts:426`, `434`). The
 /// code holds no non-ASCII whitespace (`blank_dart_literals` blanks it to spaces), so only an ASCII byte can be one;

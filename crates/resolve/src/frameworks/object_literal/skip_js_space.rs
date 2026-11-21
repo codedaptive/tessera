@@ -1,6 +1,6 @@
 //! `skip_js_space`: past a run of JavaScript `\s`, by byte offset.
 
-use super::is_js_space::is_js_space;
+use crate::is_js_space::is_js_space;
 
 /// The byte offset past the JavaScript whitespace at `p` in `t` (`p` itself when there is none, or when `p` is not on
 /// a char boundary: a char's later bytes are never whitespace).

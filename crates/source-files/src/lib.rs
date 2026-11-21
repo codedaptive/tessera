@@ -1,6 +1,7 @@
 //! Source-file discovery, content, language detection, limits and project configuration.
 
 pub mod content;
+pub mod cpp;
 mod discover;
 pub mod js;
 mod language;

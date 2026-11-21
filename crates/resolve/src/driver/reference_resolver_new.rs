@@ -4,6 +4,9 @@ use super::ReferenceResolver;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use crate::cpp::CMacroRenameMemo;
+use crate::cpp::CppBaseMemo;
+use crate::cpp::CppIncluderMemo;
+use crate::cpp::CppMacroMemo;
 use crate::cpp::CppTemplateMemo;
 use crate::cpp::CppUsingMemo;
 use crate::frameworks::FrameworkRegistry;
@@ -22,7 +25,10 @@ impl<'a> ReferenceResolver<'a> {
             type_parameters: TypeParameterMemo::default(),
             cpp_templates: CppTemplateMemo::default(),
             cpp_usings: CppUsingMemo::default(),
+            cpp_bases: CppBaseMemo::default(),
             c_macro_renames: CMacroRenameMemo::default(),
+            cpp_includers: CppIncluderMemo::default(),
+            cpp_macros: CppMacroMemo::default(),
             swift: SwiftMemo::default(),
             rust: RustMemo::default(),
             exact: ExactNameMemo::default(),

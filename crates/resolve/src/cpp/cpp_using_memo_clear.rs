@@ -3,9 +3,10 @@
 use super::cpp_using_memo::CppUsingMemo;
 
 impl CppUsingMemo {
-    /// Forgets every file's lines, so the next ask reads the file again (fork `clearCppSupertypeMemos`,
-    /// cpp-supertypes.ts:469-473).
+    /// Forgets every file's `using`s and the project's namespace aliases, so the next ask reads the files again (fork
+    /// `clearCppSupertypeMemos`, cpp-supertypes.ts:469-473, and `clearCppNamespaceMemos`, cpp-namespaces.ts:156-160).
     pub(crate) fn clear(&mut self) {
-        self.lines.get_mut().clear();
+        self.records.get_mut().clear();
+        *self.namespace_aliases.get_mut() = None;
     }
 }

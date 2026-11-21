@@ -12,7 +12,10 @@ impl ReferenceResolver<'_> {
         self.type_parameters.clear();
         self.cpp_templates.clear();
         self.cpp_usings.clear();
+        self.cpp_bases.clear();
         self.c_macro_renames.clear();
+        self.cpp_includers.clear();
+        self.cpp_macros.clear();
         self.swift.clear();
         self.rust.clear();
         self.exact.clear();

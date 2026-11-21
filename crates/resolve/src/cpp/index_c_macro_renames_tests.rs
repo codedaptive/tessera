@@ -1,13 +1,11 @@
 //! `index_c_macro_renames`: the fork's `RENAME_LINE` and `index` (c-macro-renames.ts:41-56) on hand-written files.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 
 use super::index_c_macro_renames::index_c_macro_renames;
 
 fn indexed(source: &str) -> BTreeSet<String> {
-    let mut names = HashSet::new();
-    index_c_macro_renames(source, &mut names);
-    names.into_iter().collect()
+    index_c_macro_renames(source).into_iter().map(|(name, _)| name).collect()
 }
 
 #[test]

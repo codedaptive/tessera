@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use super::chain_ends::chain_ends;
 use super::closes_list::closes_list;
 use super::group_end::group_end;
-use crate::frameworks::object_literal::is_js_space;
+use crate::is_js_space::is_js_space;
 use super::list_rest_ends::list_rest_ends;
 use super::param_part::param_part;
 use crate::frameworks::object_literal::skip_js_space as ws;

@@ -10,7 +10,7 @@ fn holder() -> Node {
 }
 
 fn tail(ctx: &MemoryContext) -> Option<String> {
-    sole_c_tail("T", &holder(), ctx, |n: &Node| n.file_path != "hidden.h").map(|n| n.id)
+    sole_c_tail(&["T".to_owned()], &holder(), ctx, |n: &Node| n.file_path != "hidden.h").map(|n| n.id)
 }
 
 #[test]

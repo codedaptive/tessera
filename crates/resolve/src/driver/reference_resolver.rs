@@ -2,6 +2,9 @@
 
 use ::resolve_base::driver::import_strategy::ImportStrategy;
 use crate::cpp::CMacroRenameMemo;
+use crate::cpp::CppBaseMemo;
+use crate::cpp::CppIncluderMemo;
+use crate::cpp::CppMacroMemo;
 use crate::cpp::CppTemplateMemo;
 use crate::cpp::CppUsingMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -26,7 +29,10 @@ pub struct ReferenceResolver<'a> {
     pub(super) type_parameters: TypeParameterMemo,
     pub(super) cpp_templates: CppTemplateMemo,
     pub(super) cpp_usings: CppUsingMemo,
+    pub(super) cpp_bases: CppBaseMemo,
     pub(super) c_macro_renames: CMacroRenameMemo,
+    pub(super) cpp_includers: CppIncluderMemo,
+    pub(super) cpp_macros: CppMacroMemo,
     pub(super) swift: SwiftMemo,
     pub(super) rust: RustMemo,
     pub(super) exact: ExactNameMemo,

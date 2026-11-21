@@ -9,10 +9,10 @@ regex.workspace = true
 resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+source-files = { path = "../source-files" }
 store = { path = "../store" }
 strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 extract = { path = "../extract" }
 resolve-base = { path = "../resolve-base", features = ["test-support"] }
-source-files = { path = "../source-files" }
