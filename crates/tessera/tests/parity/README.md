@@ -305,11 +305,11 @@ The two fresh runs used for this set had empty diffs against each other and the 
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it). The shapes are exactly: a singular
   head with one site; or a plural head with 2 to 5 sites, or with exactly 5 sites and a `> - … +N more` line. The
   head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
-  difference (Tessera better under docs/RULINGS.md R-5 and Orc's decision in every language, moot fact f67d83be
-  item (5), Orc #15571; the fork prints the bare answer). An answer that differs only there compares equal. Row 1
-  maps only `tessera`
-  followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command hint's
-  form); other spellings stay differences until Tessera's real output shows what the row must cover.
+  difference (Tessera better under docs/RULINGS.md R-5 and Orc's decision for every language, moot fact f67d83be
+  item (5); Orc #15571 reads R-5's language limit as covering the extraction and resolution we fix, not this tool
+  output; the fork prints the bare answer). An answer that differs only there compares equal. Row 1 maps only
+  `tessera` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
+  hint's form); other spellings stay differences until Tessera's real output shows what the row must cover.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
   or `(`. The `\<` itself is not part of the text matched. Row 1's `\<ts ` therefore maps `ts ` in a command hint and
   never touches a `.ts` file name or a word ending in `ts`.
