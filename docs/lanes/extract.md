@@ -228,8 +228,9 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   The Fn-trait sugar is told apart by name, not position: a bare `Fn`, `FnMut` or `FnOnce` followed by `(` is never a
   call, and a longer path ending in one is a call unless it is `std::ops::`, `core::ops::`, `::std::ops::` or `::core::ops::` (Orc
   #15389); so a bare value call of a user item named `Fn` inside a macro body is not read.
-  Tessera's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork get a parity known-difference row, ordered in
-  parity-rust-macro-body-rows and not yet landed: on semver Tessera has 1,059 edges against the fork's 951). It costs
+  Tessera's own pass, not the fork's (R-5; the D3 Rust edges it adds above the fork are parity known-difference rows
+  21, the semver edge total 1,059 against the fork's 951, and 23, the five Rust answers those edges change:
+  `crates/tessera/tests/parity/known-differences.tsv`). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
   it.
 - **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless
