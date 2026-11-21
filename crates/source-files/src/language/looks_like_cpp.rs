@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::content::utf16_prefix;
+use ::shared::utf16_prefix;
 
 /// Constructs unique to C++ and never valid C, looked for in the first 8 KB: `namespace`, `class X {`/`class X :`,
 /// a class or struct annotated with an ALL-CAPS export macro (`class ENGINE_API UFoo : ...`, a shape with no C
