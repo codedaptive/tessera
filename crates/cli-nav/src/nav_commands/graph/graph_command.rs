@@ -13,7 +13,8 @@ use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
 /// Resolves the symbol once; misses paint only the info glyph
-/// (`codegraph.ts:366-367,2770` at `4fdda779`), and store errors are fatal.
+/// (`codegraph.ts:366-367,2770` at `4fdda779`), and store errors are fatal. The `callers` text answer ends with
+/// the unlinked-callers note (`unlinked_callers_text`) when some definition has no callers.
 pub(crate) fn graph_command(
     command: &str,
     project: &IndexedProject,

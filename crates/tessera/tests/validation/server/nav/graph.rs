@@ -1,7 +1,8 @@
 //! `callers`, `callees` and `impact` end to end through the binary (fork `codegraph.ts` at 4fdda779:2578-2865;
 //! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and S-45: every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
-//! same index; the text around them is the fork's, written out.
+//! same index; the text around them is the fork's, written out, except the unlinked-callers note of the `callers`
+//! text answer, which is the MCP callers answer's.
 
 use super::support::{tessera, Outcome, Project};
 use crate::process_slot::process_slot;
