@@ -13,7 +13,7 @@ use crate::project::IndexedProject;
 
 /// The sites (`failed_reference_sites`) of every failed reference whose from-node is stored and whose name tail or
 /// whose full name is one of `names`, each reference once, for `unlinked_callers_note`. The MCP callers answer
-/// (`neighbour_answer`) reads it; it is public so that a CLI printer of the same note can read it too rather than
+/// (`neighbour_answer`) reads it through `unlinked_names_note`; it is public so that a CLI printer of the same note can read it too rather than
 /// copy the path rule. No names reads nothing. A store read error is returned for the caller to report.
 pub fn unlinked_reference_sites(
     project: &IndexedProject,
