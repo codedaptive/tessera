@@ -287,7 +287,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
 
 - `normalise:<from>=><to>`: the normaliser maps Tessera's spelling or count to the fork's in Tessera's answers only
   (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (two lines, `tessera ` and
-  `\<ts `, both to `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
+  `\<ts `, both to `codegraph `). Row 1 maps only
+  `tessera` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
+  hint's form); other spellings stay differences until Tessera's real output shows what the row must cover. Row 5,
+  the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
   `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31; two
   more rows with id 10 map the CLI `status` text line `Backend:   PersistenceKit (SQLite) — full WAL + search sidecar`
@@ -304,13 +307,11 @@ The two fresh runs used for this set had empty diffs against each other and the 
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it). The shapes are exactly: a singular
-  head with one site; or a plural head with 2 to 5 sites, or with exactly 5 sites and a `> - … +N more` line. The
+  head with one site; or a plural head with 2 to 5 sites, or with 5 sites listed and a `> - … +N more` line (the head counts 6 or more). The
   head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
   difference (Tessera better under docs/RULINGS.md R-5 and Orc's decision for every language, moot fact f67d83be
   item (5); Orc #15571 reads R-5's language limit as covering the extraction and resolution we fix, not this tool
-  output; the fork prints the bare answer). An answer that differs only there compares equal. Row 1 maps only
-  `tessera` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
-  hint's form); other spellings stay differences until Tessera's real output shows what the row must cover.
+  output; the fork prints the bare answer). An answer that differs only there compares equal.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
   or `(`. The `\<` itself is not part of the text matched. Row 1's `\<ts ` therefore maps `ts ` in a command hint and
   never touches a `.ts` file name or a word ending in `ts`.
