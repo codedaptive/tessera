@@ -49,6 +49,26 @@ fn zut_regex_once_names_are_escaped_and_have_ascii_left_boundaries() {
 }
 
 #[test]
+fn zut_javascript_whitespace_in_paren_list_gaps() {
+    let cases = [
+        ("name FEFF", "xs.sorted\u{FEFF}(limit: 1)", "sorted", Some("limit: 1")),
+        ("name 0085", "xs.sorted\u{85}(limit: 1)", "sorted", None),
+        ("generic FEFF", "func make<T>\u{FEFF}(on db: Int)", "make", Some("on db: Int")),
+        ("generic 0085", "func make<T>\u{85}(on db: Int)", "make", None),
+    ];
+    let mut results = Vec::new();
+    for (label, text, name, expected) in cases {
+        let mut c = MemoryContext::default();
+        c.add_file("A.swift", text);
+        results.push((label, paren_list_after("A.swift", 1, 0, name, &c), expected));
+    }
+    assert!(
+        results.iter().all(|(_, actual, expected)| actual.as_deref() == *expected),
+        "case results (label, actual, expected): {results:#?}"
+    );
+}
+
+#[test]
 fn zut_no_file_or_no_list_is_none() {
     let c = ctx();
     assert_eq!(paren_list_after("B.swift", 1, 0, "make", &c), None);

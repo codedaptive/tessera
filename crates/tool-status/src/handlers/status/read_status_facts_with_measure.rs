@@ -9,7 +9,6 @@ use ::store::StoreError;
 use ::tool_support::project::stat_index;
 use ::tool_support::project::IndexedProject;
 
-use super::parsed_by_language::parsed_by_language;
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
 
@@ -59,7 +58,7 @@ pub(super) fn read_status_facts_with_measure(
             files_by_language,
             running_version: env!("CARGO_PKG_VERSION").to_string(),
             running_extraction_version: ::extract_base::EXTRACTION_VERSION,
-            parsed_by_language: parsed_by_language(store.parsed_file_counts()?),
+            parsed_by_language: ::extract_base::parsed_by_language(store.parsed_file_counts()?),
             built_with_version: build.built_with_version,
             built_with_extraction_version: build.built_with_extraction_version,
             reindex_recommended: build.stale,

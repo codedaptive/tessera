@@ -1,10 +1,12 @@
 //! A Python call through one attribute of a class (`self.h.execute()`), resolved by the type the attribute holds;
-//! and that type, read from the project's text the fork's way: what the class body (or a base's) assigns or
-//! annotates, what a factory it calls returns, and the project class a type name means in a file.
+//! a call on what a factory or constructor returns (`X().m`), resolved by the class it makes; and that type, read
+//! from the project's text the fork's way: what the class body (or a base's) assigns or annotates, what a factory it
+//! calls returns, and the project class a type name means in a file.
 
 pub(crate) mod text;
 
 mod match_python_attr_call;
+mod match_python_factory_chain;
 mod python_agree;
 mod python_annotation_evidence;
 mod python_attr_answer;
@@ -38,6 +40,7 @@ mod python_unique;
 mod python_value_callees;
 mod python_value_evidence;
 pub(crate) use match_python_attr_call::match_python_attr_call;
+pub(crate) use match_python_factory_chain::match_python_factory_chain;
 pub(crate) use python_agree::python_agree;
 pub(crate) use python_annotation_evidence::python_annotation_evidence;
 pub(crate) use python_attr_answer::PythonAttrAnswer;
@@ -104,6 +107,8 @@ mod python_attr_class_tests;
 mod python_has_outside_base_tests;
 #[cfg(test)]
 mod match_python_attr_call_tests;
+#[cfg(test)]
+mod match_python_factory_chain_tests;
 #[cfg(test)]
 mod python_attr_call_on_tests;
 #[cfg(test)]

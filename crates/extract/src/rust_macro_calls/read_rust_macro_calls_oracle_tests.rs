@@ -35,6 +35,19 @@ mod integration {
     }
 
     #[test]
+    fn pattern_bindings_regression_oracle() {
+        let failures: Vec<_> = [
+            "for P(x) in v() { g(x) }",
+            "v.map(|Wrap(x)| x)",
+            "fn g(Wrap(x): Wrap) {}",
+        ]
+        .into_iter()
+        .filter(|source| std::panic::catch_unwind(|| assert_r2_oracle(source)).is_err())
+        .collect();
+        assert!(failures.is_empty(), "oracle mismatches: {failures:?}");
+    }
+
+    #[test]
     fn macro_calls_match_kernel_r2_fn_statements() {
         for (source, omitted) in [
             // Orc #15389: the kernel names bare Fn calls; the reader omits them.

@@ -6,7 +6,7 @@
 use std::fs;
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs::{GitVcs, PathContent, UncommittedPath, Vcs};
+use vcs::{GitVcs, PathContent, UncommittedPath, Vcs, VcsError};
 
 use crate::git_fixture::{commit_all, git_out};
 
@@ -112,6 +112,55 @@ fn uncommitted_paths_come_back_in_the_fork_order() {
             entry("\u{FF61}.ts", id),
         ])
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_uncommitted_paths_preserve_quoted_names_and_ids() {
+    use std::ffi::OsStr;
+    let tmp = TempDir::new("vcs-uncommitted-quoted");
+    let repo = init_repo(&tmp.join("repo"));
+    let cases = [
+        ("\"quoted", b"quoted\n".as_slice()),
+        ("back\\slash", b"backslash\n".as_slice()),
+        ("carriage\rreturn", b"carriage\n".as_slice()),
+        ("line\nfeed", b"linefeed\n".as_slice()),
+        ("trailing\r", b"trailing\n".as_slice()),
+    ];
+    let mut expected = Vec::new();
+    for (name, content) in cases {
+        fs::write(repo.join(name), content).unwrap();
+        let id = git_os(&tmp.path, &[OsStr::new("hash-object"), OsStr::new("--stdin")], content);
+        expected.push(entry(name, PathContent::Id(id)));
+    }
+    assert_eq!(GitVcs::default().uncommitted_paths(&repo), Ok(expected));
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_uncommitted_paths_preserve_unreadable_file_failure() {
+    use std::os::unix::fs::PermissionsExt;
+    let tmp = TempDir::new("vcs-uncommitted-unreadable");
+    let repo = init_repo(&tmp.join("repo"));
+    fs::write(repo.join("README.md"), "# changed\n").unwrap();
+    let file = repo.join("secret.txt");
+    fs::write(&file, "secret\n").unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&file).is_ok() {
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        return;
+    }
+    let found = GitVcs::default().uncommitted_paths(&repo);
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(matches!(found, Err(VcsError::Failed(_))), "{found:?}");
+}
+
+#[test]
+fn zit_uncommitted_paths_preserve_not_a_working_copy_error() {
+    let tmp = TempDir::new("vcs-uncommitted-outside");
+    let outside = tmp.join("plain");
+    fs::create_dir(&outside).unwrap();
+    assert_eq!(GitVcs::default().uncommitted_paths(&outside), Err(VcsError::NotAWorkingCopy));
 }
 
 #[cfg(unix)]

@@ -26,7 +26,7 @@ pub struct RustMemo {
     /// Per file: its `use`s and inline modules.
     pub(crate) uses: Memo<Arc<RustUses>>,
     /// Per file: its lines as written (`None` for a file that cannot be read).
-    pub(crate) lines: Memo<Option<Arc<Vec<String>>>>,
+    pub(crate) lines: Memo<Option<Arc<[String]>>>,
     /// Per file: its blocks, functions and bindings (`None` for a file that cannot be read).
     pub(crate) scopes: Memo<Option<Arc<RustScopes>>>,
     /// Discovery-ordered, deduplicated IDs from a name's uses/globs (per file/block), including on cache hits;

@@ -4,7 +4,7 @@ use super::rust_trait_of;
 use crate::rust::modules::rust_node_offset;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::scopes::split_rust_top_level;
-use crate::rust::types::rust_captures;
+use crate::rust::types::rust_name_captures;
 use crate::rust::types::rust_path_head;
 use crate::rust::types::rust_type_lookup;
 use crate::rust::RustCx;
@@ -38,13 +38,11 @@ pub(crate) fn rust_trait_methods(
         };
         let at = rust_node_offset(t, &scopes.line_starts, cx);
         let text = scopes.code.get(at..).unwrap_or_default();
-        let Some(header) = rust_captures(
-            &format!(
-                r"\btrait\s+{}\b\s*(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?\s*:([^{{;]*?)(?:\bwhere\b[^{{]*)?\{{",
-                regex::escape(&t.name)
-            ),
-            text,
-        ) else {
+        let Some(header) = rust_name_captures(&t.name, text, |name| {
+            format!(
+                r"\btrait\s+{name}\b\s*(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?\s*:([^{{;]*?)(?:\bwhere\b[^{{]*)?\{{"
+            )
+        }) else {
             continue;
         };
         for b in split_rust_top_level(&header[1], b'+') {

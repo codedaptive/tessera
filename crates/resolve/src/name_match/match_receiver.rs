@@ -7,6 +7,7 @@ use super::method_call::{
     typed_receiver_call,
 };
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
+use crate::python::attr_call::match_python_factory_chain;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -25,8 +26,8 @@ use ::shared::ReferenceKind;
 /// object the file neither binds nor imports takes no receiver match (:24479); a dotted receiver typed by its
 /// declaration decides when it can (`typed_receiver_call`), a no-target included; otherwise `match_class_method`,
 /// then the receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
-/// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend`;
-/// index.ts:3780-3818, the project-module keep not ported) takes none of its steps and goes on to
+/// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend` and no imported
+/// project module `backend`; index.ts:3780-3818) takes none of its steps and goes on to
 /// `match_class_method`, the fork's way back for it (name-matcher.ts:28892) not being ported; else a local type read
 /// decides as the typed-receiver step does; else a pytest fixture's class (:24639), a receiver naming an outside
 /// module (no edge, :24648) and a module-level instance of the file (:24653-24656, an edge only when it reaches one
@@ -34,7 +35,11 @@ use ::shared::ReferenceKind;
 /// the driver drops as built-in (its receiver's first segment, index.ts:1774-1777, :3780-3818) goes on to
 /// `match_class_method`; else the attribute's type decides (`match_python_attr_call`, the fork's branch
 /// :24985-25001), an edge or no edge. A Python call left open goes on to `match_class_method`, then the receiver-name
-/// guesses, which refuse a call the driver drops as built-in. Objective-C takes `objc_receiver_call` for a dotted call
+/// guesses, which refuse a call the driver drops as built-in. A Python name holding `().` (`Handler().execute`,
+/// `make_client().send`) takes `match_python_factory_chain` alone, and its answer, an edge or none, ends the
+/// receiver step, as the fork's gate (:32915-32929) returns for it on every outcome; the fork's store-accessor
+/// fallback for it (`matchStoreAccessorChain`, :31144-31160, `get().m` and `getState().m`) is not ported.
+/// Objective-C takes `objc_receiver_call` for a dotted call
 /// (a local, parameter, ivar or property's class decides as the typed-receiver step does, a no-target included);
 /// otherwise `match_class_method`, then the receiver-name guesses (the fork runs `matchMethodCall`'s strategies for it,
 /// :32932, :25099-25546). Other languages take `match_class_method`.
@@ -56,10 +61,7 @@ pub(super) fn match_receiver(
                 None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
             }
         }
-        Language::Python => match python_typed_receiver(r, ctx, swift, imports) {
-            Some(answer) => answer,
-            None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
-        },
+        Language::Python => python_receiver(r, ctx, swift, imports),
         Language::Objc => match split_method_ref(&r.reference_name)
             .filter(|(_, _, dotted)| *dotted)
             .and_then(|(receiver, method, _)| objc_receiver_call(receiver, method, r, ctx, swift))
@@ -68,6 +70,23 @@ pub(super) fn match_receiver(
             None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
         },
         _ => match_class_method(r, ctx),
+    }
+}
+
+/// The Python receiver step: a name holding `().` takes `match_python_factory_chain` alone; any other takes
+/// `python_typed_receiver`, and a call it leaves open `match_class_method`, then the receiver-name guesses.
+fn python_receiver(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    imports: &JsImportResolver,
+) -> Option<ResolvedRef> {
+    if r.reference_name.contains("().") {
+        return match_python_factory_chain(r, ctx);
+    }
+    match python_typed_receiver(r, ctx, swift, imports) {
+        Some(answer) => answer,
+        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
     }
 }
 

@@ -3,8 +3,8 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::python::text::{python_indent, python_line_at};
 
-use super::text::{python_indent, python_line_at};
 use super::{python_method_signature, PythonMethodScope};
 
 /// Fork `^(?:async\s+)?def\s` (name-matcher.ts:28291, :28303).

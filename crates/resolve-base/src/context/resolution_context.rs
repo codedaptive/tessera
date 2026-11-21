@@ -1,7 +1,9 @@
 //! `ResolutionContext`: the read interface the resolvers call (fork `ResolutionContext` in `types.ts`).
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
+use super::split_lines::split_lines;
 use ::shared::Node;
 
 /// What the resolvers read from the graph and from disk. The store lane implements it over the database; tests use
@@ -22,6 +24,13 @@ pub trait ResolutionContext {
     fn is_indexed_file(&self, path: &str) -> bool;
     /// A file's text, indexed or not (a tsconfig, a package.json).
     fn read_file(&self, path: &str) -> Option<String>;
+    /// A file's lines, indexed or not: `read_file`'s text split at `\n`, one trailing `\r` dropped from each line;
+    /// `None` when the file cannot be read. The default splits on every call. `StoreContext` remembers the lines
+    /// beside the file's text, so a second call for the same path returns the same `Arc` while its memo still holds
+    /// them (an LRU bounded by `MemoBounds::file_text`; `MemoBounds::none` remembers nothing).
+    fn read_lines(&self, path: &str) -> Option<Arc<[String]>> {
+        self.read_file(path).as_deref().map(split_lines)
+    }
     /// Whether a file exists. `StoreContext` also counts a directory, as the fork's `existsSync` does
     /// (index.ts:1037-1041); `MemoryContext` counts files only. On disk, `StoreContext` answers false for a path that
     /// leaves the project root lexically and does not resolve symlinks, so an in-root link to an outside file counts.

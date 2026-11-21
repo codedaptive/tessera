@@ -1,6 +1,9 @@
 //! `swift_receiver_matcher`: reads a Swift receiver's type off a line that declares it.
 
 use crate::cached_regex::cached_regex;
+use regex::Regex;
+use std::cell::OnceCell;
+use std::sync::Arc;
 
 /// A type's optional type arguments (one level of nesting) and array ranks (fork `TYPE_ARGS`).
 const TYPE_ARGS: &str = r"(?:<[^;=(){}<>]*(?:<[^;=(){}<>]*>[^;=(){}<>]*)*>)?\s*(?:\[[\s,]*\]\s*)*";
@@ -20,19 +23,20 @@ fn chained(rest: &str) -> bool {
 /// first:
 /// `receiver = Type(…)` (type arguments allowed), `let|var receiver = try|try!|try?|await Type(…)` with no member
 /// after the call (`try! Realm().write {…}` is a value of what `write` returns, and a bare assignment through `try`
-/// may be followed by more chain on the lines below), and `receiver: Type` (a binding or a parameter). `None` when the
-/// receiver name cannot form a pattern. Each capture is the written type (`DiskStorage.Backend`), not yet normalized.
+/// may be followed by more chain on the lines below), and `receiver: Type` (a binding or a parameter). Always `Some`.
+/// Each pattern needs the receiver literally, so a line without it declares nothing, and the patterns compile once, on
+/// the first line that holds it; one that does not compile (past the regex size limit) leaves every line declaring
+/// nothing. Each capture is the written type (`DiskStorage.Backend`), not yet normalized.
 pub(crate) fn swift_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> Vec<String>> {
-    let r = regex::escape(receiver);
-    let w = r"[A-Za-z0-9_]";
-    let b = r"(?-u:\b)";
-    let constructed =
-        cached_regex(&format!(r"{b}{r}{b}\s*=\s*([A-Z][{w}.]*)\s*{TYPE_ARGS}\("))?;
-    let tried = cached_regex(&format!(
-        r"{b}(?:let|var)\s+{r}{b}\s*=\s*(?:try[!?]\s*|(?:try|await)\s+)+([A-Z][{w}.]*)\s*{TYPE_ARGS}{CALL_ARGS}"
-    ))?;
-    let annotated = cached_regex(&format!(r"{b}{r}{b}\s*:\s*([A-Z][{w}.]*)"))?;
+    let receiver = receiver.to_string();
+    let patterns = OnceCell::new();
     Some(move |line: &str| {
+        if !line.contains(receiver.as_str()) {
+            return Vec::new();
+        }
+        let Some((constructed, tried, annotated)) = patterns.get_or_init(|| swift_patterns(&receiver)) else {
+            return Vec::new();
+        };
         let mut found = Vec::new();
         if let Some(c) = constructed.captures(line) {
             found.push(c[1].to_string());
@@ -49,4 +53,18 @@ pub(crate) fn swift_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> 
         }
         found
     })
+}
+
+/// The constructed, tried and annotated patterns for `receiver`; `None` when one does not compile.
+fn swift_patterns(receiver: &str) -> Option<(Arc<Regex>, Arc<Regex>, Arc<Regex>)> {
+    let r = regex::escape(receiver);
+    let w = r"[A-Za-z0-9_]";
+    let b = r"(?-u:\b)";
+    Some((
+        cached_regex(&format!(r"{b}{r}{b}\s*=\s*([A-Z][{w}.]*)\s*{TYPE_ARGS}\("))?,
+        cached_regex(&format!(
+            r"{b}(?:let|var)\s+{r}{b}\s*=\s*(?:try[!?]\s*|(?:try|await)\s+)+([A-Z][{w}.]*)\s*{TYPE_ARGS}{CALL_ARGS}"
+        ))?,
+        cached_regex(&format!(r"{b}{r}{b}\s*:\s*([A-Z][{w}.]*)"))?,
+    ))
 }

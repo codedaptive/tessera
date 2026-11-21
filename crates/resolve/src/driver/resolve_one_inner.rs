@@ -5,6 +5,8 @@ use super::has_any_possible_match::has_any_possible_match;
 use super::is_js_built_in_or_external::is_js_built_in_or_external;
 use super::match_cfml_include::match_cfml_include;
 use super::ReferenceResolver;
+use crate::cpp::is_cpp_declared_type_ref;
+use crate::cpp::match_cpp_declared_type;
 use crate::js::match_js_super_call;
 use crate::name_match::gate_language_match;
 use crate::name_match::is_dart_chain_link;
@@ -21,15 +23,27 @@ use ::shared::Language;
 use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
-    /// The type an Objective-C struct member or alias is declared with (exact name only), a Dart chain link and a TS/JS
-    /// `super` call a class member makes (`match_js_super_call`, fork index.ts:1746-1747) are answered first; a
-    /// JS-family built-in or external name (`is_js_built_in_or_external`) is then dropped; a CFML include is then
-    /// answered by the template file it names or nothing (`match_cfml_include`); then authoritative Rust bindings and
-    /// qualified Swift inheritance precede admission. An admitted function value bypasses framework resolution; other
-    /// admitted references enter the framework pass before ordinary routing. The pre-filter
+    /// The type a C or C++ class member or alias is declared with is answered first, by C++ name lookup alone
+    /// (`match_cpp_declared_type`: a type or no edge). The type an Objective-C struct member or alias is declared
+    /// with (exact name only), a Dart chain link and a TS/JS `super` call a class member makes
+    /// (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a JS-family built-in or external name
+    /// (`is_js_built_in_or_external`) is then dropped; a CFML include is then answered by the template file it names
+    /// or nothing (`match_cfml_include`); then authoritative Rust bindings and qualified Swift inheritance precede
+    /// admission. An admitted function value bypasses framework resolution; other admitted references enter the
+    /// framework pass before ordinary routing. The pre-filter
     /// looks up an ArkTS attribute without its leading dot, a C/C++ global-scope name without its leading `::` and an
     /// Erlang reference without its call-site arity (`existence_name`).
     pub(super) fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        // Fork src/resolution/index.ts:1693-1695: a C/C++ member's or alias's declared type is a type C++ name lookup
+        // finds from the holder, or nothing; it never reaches ordinary routing. Ported: plain and qualified names
+        // through the holder's scopes with class bases, the `using`s and namespace aliases before them, the global
+        // scope and C's sole visible type, with template parameters naming no type. The fork steps not ported (an
+        // alias in the middle of a qualified name, the namespace a macro opens, the rename-first lookup through macro
+        // renames, the includer step) give no edge here where the fork may link.
+        if is_cpp_declared_type_ref(r, self.ctx) {
+            let (templates, usings, bases) = (&self.cpp_templates, &self.cpp_usings, &self.cpp_bases);
+            return match_cpp_declared_type(r, self.ctx, templates, usings, bases, &self.c_macro_renames);
+        }
         // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {
             return match_by_exact_name(r, self.ctx, &self.rust, &self.exact, &self.go);
@@ -51,7 +65,7 @@ impl ReferenceResolver<'_> {
         if is_js_built_in_or_external(r, self.ctx, &self.type_imports) {
             return None;
         }
-        // A CFML include is a template file or nothing (fork index.ts:1816-1819).
+        // A CFML include is a template file or nothing (fork index.ts:1815-1819).
         if let Some(answer) = match_cfml_include(r, self.ctx) {
             return answer;
         }

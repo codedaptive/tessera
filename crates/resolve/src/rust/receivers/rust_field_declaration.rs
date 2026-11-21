@@ -1,7 +1,7 @@
 //! `rust_field_declaration`: pin-project fields remain readable even when their macro hides the struct node.
 
 use crate::rust::rust_lines_of;
-use crate::rust::types::rust_captures;
+use crate::rust::types::rust_name_captures;
 use crate::rust::types::rust_type_text_at;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
@@ -40,10 +40,9 @@ pub(crate) fn rust_field_declaration(
     if spans.is_empty() {
         let lines = rust_lines_of(&r.file_path, cx)?;
         let start = lines.iter().position(|l| {
-            rust_captures(
-                &format!(r"\bstruct\s+{}\b", regex::escape(owner)),
-                l.split("//").next().unwrap_or_default(),
-            )
+            rust_name_captures(owner, l.split("//").next().unwrap_or_default(), |owner| {
+                format!(r"\bstruct\s+{owner}\b")
+            })
             .is_some()
         })?;
         let mut depth = 0;
@@ -68,14 +67,12 @@ pub(crate) fn rust_field_declaration(
             .unwrap_or(lines.len());
         spans.push(lines[start..end].to_vec());
     }
-    let pattern = format!(
-        r"(?:^|[\s{{(,])(?:pub(?:\([^)]*\))?\s+)?{}\s*:\s*(.*)$",
-        regex::escape(field)
-    );
     for span in spans {
         for (i, line) in span.iter().enumerate() {
             let line = line.split("//").next().unwrap_or_default();
-            if let Some(m) = rust_captures(&pattern, line) {
+            if let Some(m) = rust_name_captures(field, line, |field| {
+                format!(r"(?:^|[\s{{(,])(?:pub(?:\([^)]*\))?\s+)?{field}\s*:\s*(.*)$")
+            }) {
                 let pinned = line.contains("#[pin]")
                     || i.checked_sub(1)
                         .and_then(|i| span.get(i))

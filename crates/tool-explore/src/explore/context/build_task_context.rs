@@ -38,10 +38,10 @@ pub fn build_task_context(
                 continue;
             };
             let content = if js_length(&code) > opts.max_code_block_size {
-                // Shared extraction helper cuts only at valid UTF-8 boundaries when a surrogate pair straddles the cap.
+                // `shared::utf16_prefix` cuts only at valid UTF-8 boundaries when a surrogate pair straddles the cap.
                 format!(
                     "{}\n... (truncated) ...",
-                    ::source_files::utf16_prefix(&code, opts.max_code_block_size)
+                    ::shared::utf16_prefix(&code, opts.max_code_block_size)
                 )
             } else {
                 code

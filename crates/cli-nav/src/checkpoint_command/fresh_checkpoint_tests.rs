@@ -2,7 +2,7 @@ use super::{fresh_checkpoint::fresh_checkpoint, fresh_outcome::FreshOutcome};
 use repo_state::{fake_vcs::FakeVcs, Revision};
 use std::path::{Path, PathBuf};
 use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
-use vcs::{ChangedPath, PathContent, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
+use vcs::{ChangedPath, PathContent, SiblingWorkingCopy, UncommittedPath, VcsError, WorkingCopyFiles};
 
 #[test]
 fn zut_copies_wait_fields_and_head() {
@@ -72,12 +72,11 @@ impl ::repo_state::Vcs for DirtyVcs {
         Err(VcsError::Unavailable)
     }
 
-    fn content_ids(&self, _: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
-        paths.iter().map(|path| match path.as_str() {
-            "a.rs" => Ok(PathContent::Id("ce013625030ba8dba906f756967f9e9ca394464a".into())),
-            "b.rs" => Ok(PathContent::Missing),
-            _ => Err(VcsError::Unavailable),
-        }).collect()
+    fn uncommitted_paths(&self, _: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
+        Ok(vec![
+            UncommittedPath { path: b"a.rs".to_vec(), content: PathContent::Id("ce013625030ba8dba906f756967f9e9ca394464a".into()) },
+            UncommittedPath { path: b"b.rs".to_vec(), content: PathContent::Missing },
+        ])
     }
 }
 

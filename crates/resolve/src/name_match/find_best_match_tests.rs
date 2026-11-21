@@ -30,6 +30,51 @@ fn best<'a>(r: &::resolve_base::types::UnresolvedRef, nodes: &'a [Node]) -> Opti
 }
 
 #[test]
+fn zut_cpp_ranking_c_candidates_are_ranked_for_objc() {
+    let nodes = [
+        func("first", "src/extra/fts3/fts3_tokenizer.h", Language::C, 48),
+        func("second", "src/extra/fts3/fts3_tokenizer.h", Language::C, 146),
+    ];
+    assert_eq!(best(&call("src/extra/fts3/main.m", Language::Objc), &nodes), Some("first"));
+}
+
+#[test]
+fn zut_cpp_ranking_very_language_breaks_equal_proximity_ties_in_both_orders() {
+    let objc = func("objc", "src/a.m", Language::Objc, 1);
+    let c = func("c", "src/b.h", Language::C, 1);
+    let r = call("src/main.m", Language::Objc);
+    assert_eq!(best(&r, &[c.clone(), objc.clone()]), Some("objc"));
+    assert_eq!(best(&r, &[objc, c]), Some("objc"));
+}
+
+#[test]
+fn zut_cpp_ranking_near_cpp_beats_far_c() {
+    let nodes = [
+        func("far-c", "src/other/a.h", Language::C, 1),
+        func("near-cpp", "src/extra/a.cpp", Language::Cpp, 1),
+    ];
+    assert_eq!(best(&call("src/extra/main.m", Language::Objc), &nodes), Some("near-cpp"));
+}
+
+#[test]
+fn zut_cpp_ranking_near_c_beats_far_objc() {
+    let nodes = [
+        func("far-objc", "src/other/a.m", Language::Objc, 1),
+        func("near-c", "src/extra/a.h", Language::C, 1),
+    ];
+    assert_eq!(best(&call("src/extra/main.m", Language::Objc), &nodes), Some("near-c"));
+}
+
+#[test]
+fn zut_cpp_ranking_skips_near_unlinked_swift_for_far_c() {
+    let nodes = [
+        func("near-swift", "src/extra/main.m", Language::Swift, 5),
+        func("far-c", "other/a.h", Language::C, 1),
+    ];
+    assert_eq!(best(&call("src/extra/main.m", Language::Objc), &nodes), Some("far-c"));
+}
+
+#[test]
 fn the_callers_own_file_beats_a_nearer_directory() {
     let nodes = [
         func("near", "a/b/other.py", Language::Python, 1),

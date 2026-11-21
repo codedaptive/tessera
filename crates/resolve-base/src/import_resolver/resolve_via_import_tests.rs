@@ -105,7 +105,7 @@ fn zut_an_unreadable_file_resolves_nothing() {
     );
 }
 
-// Edge kind is not asserted here; zit_gap4_fork_fixture_call_edges and zit_gap5_fork_fixture_call_edge pin the end-to-end edges.
+// Edge kind is not asserted here; rit_gap4_fork_fixture_call_edges and rit_gap5_fork_fixture_call_edge pin the end-to-end edges.
 
 #[test]
 fn zut_commonjs_default_selects_named_function_over_exported_neighbour() {

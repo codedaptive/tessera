@@ -83,6 +83,21 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `codegraph_node` trail lists callers at their call sites (up to 3) and shows a recursive symbol once among its callers
   with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
   CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
+- Unlinked callers (tools-callers-unlinked, Tessera's own, a known difference from the fork): a `codegraph_callers`
+  answer that prints no callers for a definition (`No callers found for "X"`, or a section's `- (no callers)`) ends,
+  after a blank line, with `unlinked_callers_note(name, sites)`: `> 1 reference named "X" was not linked to any
+  definition; it may be a caller:` or `> N references named "X" were not linked to any definition; callers may be
+  among them:`, then up to five `> - path:line` sites and `> - … +N more` (`handlers/symbols/unlinked_callers_note.rs`).
+  The name is the definition's own (`Foo::is_match` asks for `is_match`); the sites are
+  `unlinked_reference_sites(project, names)`: the failed references whose name tail (`failed_references_named`) or
+  full name (`Store::failed_references_with_full_name`) is one of the names, each row once, sorted by path then line.
+  The MCP answer builds the note with `::tool_support::handlers::symbols::unlinked_names_note(project, nodes)`
+  -> `Result<String, StoreError>` (`handlers/symbols/unlinked_names_note.rs`): the definitions' distinct names in
+  first-seen order, joined with `, `, then the bare note (no leading blank line), empty when no failed reference
+  carries them. The CLI graph printer (`nav_commands/graph/unlinked_callers_text.rs`) builds the same note from
+  `unlinked_callers_note` and `unlinked_reference_sites` itself; it does not call `unlinked_names_note`.
+  `unlinked_callers_note` and `unlinked_reference_sites` stay public. A failed read fails the call. In the sectioned answer the body is
+  cut shorter so the note stays whole (`truncate_output_leaving`). Callees never read them.
 
 **Handlers** (`handlers/`)
 
@@ -177,8 +192,9 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
 `Checkpoint: head=<sha> dirty=<..> pending=<n> fresh=<..>` (`checkpoint/`, fork checkpoint.ts:415-423). A dirty tree
-prints the fork's content hash (`checkpoint/read_dirty.rs`, `uncommitted_hash.rs`: each changed path's working-tree
-blob id through `vcs::Vcs::content_ids`, fork checkpoint.ts:196-230); a clean tree, or any git failure, prints `none`. `fresh: true` is served (tools-fresh): before
+prints the fork's content hash (`checkpoint/read_dirty.rs`, `uncommitted_hash.rs`: sha256 hex over each path
+`vcs::Vcs::uncommitted_paths` reports, in its order, as the raw path bytes then `\0<blob>\n`, fork computeUncommittedHash);
+a clean tree, or any git failure, prints `none`. `fresh: true` is served (tools-fresh): before
 the answer, `checkpoint/fresh_checkpoint.rs` waits until nothing is pending, bounded by `CODEGRAPH_FRESH_TIMEOUT_MS`
 (default 30000, cap 600000; `resolve_fresh_timeout_ms.rs`), syncing through the session's `SessionCall` fresh-sync
 handle and polling every 250 ms (`wait_for_fresh.rs`, fork checkpoint.ts:320-376). Each sync is passed the time left
@@ -389,4 +405,4 @@ tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-te
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (on main, 2026-11-13: blast, diff,
-   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans` (on main, 2026-11-14), and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::content_ids`).
+   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans` (on main, 2026-11-14), and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::uncommitted_paths`).

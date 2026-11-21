@@ -3,6 +3,7 @@
 use crate::rust::rust_byte_column;
 use crate::rust::rust_lines_of;
 use crate::rust::types::rust_captures;
+use crate::rust::types::rust_name_captures;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
 
@@ -16,11 +17,7 @@ pub(crate) fn rust_first_arg_is(ty: &str, r: &UnresolvedRef, cx: RustCx) -> bool
     let Some(arg) = first_arg(&lines, line, r) else {
         return true;
     };
-    if rust_captures(
-        &format!(r"^(?:[A-Za-z_]\w*::)*{}\b", regex::escape(ty)),
-        &arg,
-    )
-    .is_some()
+    if rust_name_captures(ty, &arg, |ty| format!(r"^(?:[A-Za-z_]\w*::)*{ty}\b")).is_some()
     {
         return true;
     }
@@ -48,7 +45,7 @@ fn first_arg(lines: &[String], line: usize, r: &UnresolvedRef) -> Option<String>
     .chain(lines.iter().skip(line + 1).take(4).map(String::as_str))
     .collect::<Vec<_>>()
     .join(" ");
-    let open = rust_captures(&format!(r"\b{}\s*\(", regex::escape(method)), &text)?;
+    let open = rust_name_captures(method, &text, |method| format!(r"\b{method}\s*\("))?;
     let start = text.find(&open[0]).unwrap_or(0) + open[0].len();
     let mut depth = 0;
     let end = text

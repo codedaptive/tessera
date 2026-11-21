@@ -2,6 +2,7 @@
 //! (name-matcher.ts:26030-26048).
 
 use crate::context::ResolutionContext;
+use crate::python::is_python_word_char;
 use crate::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::Language;
@@ -49,7 +50,7 @@ pub fn is_python_from_import_module(r: &UnresolvedRef, ctx: &dyn ResolutionConte
     keyword.len() < after.len()
         && keyword
             .strip_prefix("import")
-            .is_some_and(|tail| !tail.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_'))
+            .is_some_and(|tail| !tail.starts_with(is_python_word_char))
 }
 
 /// The byte offset in `line` of `column` UTF-16 code units, clamped to the line's end.

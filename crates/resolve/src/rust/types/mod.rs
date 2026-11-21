@@ -43,6 +43,7 @@ mod rust_deref_target;
 mod rust_generic_bounds;
 mod rust_is_std_type;
 mod rust_is_std_wrapper_path;
+mod rust_name_captures;
 mod rust_path_head;
 mod rust_read_type;
 mod rust_self_type;
@@ -60,6 +61,7 @@ pub(crate) use rust_deref_target::rust_deref_target;
 pub(crate) use rust_generic_bounds::rust_generic_bounds;
 pub(crate) use rust_is_std_type::rust_is_std_type;
 pub(crate) use rust_is_std_wrapper_path::rust_is_std_wrapper_path;
+pub(crate) use rust_name_captures::rust_name_captures;
 pub(crate) use rust_path_head::rust_path_head;
 pub(crate) use rust_read_type::rust_read_type;
 pub(crate) use rust_self_type::rust_self_type;
@@ -78,6 +80,8 @@ mod rust_deref_target_tests;
 mod rust_is_std_type_tests;
 #[cfg(test)]
 mod rust_is_std_wrapper_path_tests;
+#[cfg(test)]
+mod rust_name_captures_tests;
 #[cfg(test)]
 mod rust_path_head_tests;
 #[cfg(test)]

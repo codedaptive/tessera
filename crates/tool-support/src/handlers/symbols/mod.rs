@@ -2,7 +2,7 @@
 //! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
 //! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`), and the note a
 //! callers answer without linked callers carries about failed references of the asked name
-//! (`unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`).
+//! (`unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`).
 
 mod call_site_location;
 mod definition_heading;
@@ -21,6 +21,7 @@ mod node_list_line;
 mod outside_focus_lines;
 mod symbol_matches;
 mod unlinked_callers_note;
+mod unlinked_names_note;
 mod unlinked_reference_sites;
 pub(crate) use call_site_location::call_site_location;
 pub use definition_heading::definition_heading;
@@ -38,6 +39,7 @@ pub use node_list_line::node_list_line;
 pub(crate) use outside_focus_lines::outside_focus_lines;
 pub use symbol_matches::SymbolMatches;
 pub use unlinked_callers_note::unlinked_callers_note;
+pub use unlinked_names_note::unlinked_names_note;
 pub use unlinked_reference_sites::unlinked_reference_sites;
 #[cfg(test)]
 mod call_site_location_tests;
@@ -65,5 +67,7 @@ mod node_list_line_tests;
 mod outside_focus_lines_tests;
 #[cfg(test)]
 mod unlinked_callers_note_tests;
+#[cfg(test)]
+mod unlinked_names_note_tests;
 #[cfg(test)]
 mod unlinked_reference_sites_tests;

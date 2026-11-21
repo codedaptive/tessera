@@ -9,9 +9,11 @@
 //! over the store and the project root on disk. The lane guide (docs/lanes/resolve.md) maps the resolvers
 //! to the fork. `module_config` snapshots the module-config files so a sync can tell which config edits move
 //! imports. `cargo_manifest` reads Cargo manifests: their dependencies, targets and the workspace's crate
-//! map. The framework also supplies path and type-parameter helpers,
-//! memoization, and reference resurrection.
+//! map. `python` reads Python source for the resolvers: a file at module scope, how a dotted reference binds its
+//! receiver, and the imports in scope at a reference. The framework also supplies path and type-parameter helpers,
+//! memoization, compiled regexes cached per thread (`cached_regex`), and reference resurrection.
 
+pub mod cached_regex;
 pub mod cargo_manifest;
 pub mod context;
 pub mod driver;
@@ -19,11 +21,13 @@ pub mod import_path;
 pub mod import_resolver;
 pub mod import_text;
 pub mod jsonc;
+pub(crate) mod lru_memo;
 pub mod memo;
 pub mod module_config;
 pub mod path_aliases;
 pub mod paths;
 pub mod project_config;
+pub mod python;
 pub mod resurrect_ref;
 pub mod store_context;
 pub mod type_parameters;
@@ -33,5 +37,7 @@ pub mod workspace_packages;
 pub use import_resolver::default_export_binding;
 /// Export readers that work on a file's text alone, with no resolution context.
 pub use import_resolver::local_export_aliases;
+#[cfg(test)]
+mod cached_regex_tests;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;

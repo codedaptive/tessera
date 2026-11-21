@@ -2,7 +2,7 @@
 
 /// The method names of Python's built-in collections, strings and files (fork `PYTHON_BUILT_IN_METHODS`,
 /// index.ts:154-162): a dotted call of one (`items.append`, `f.write`) is taken for the runtime's unless the receiver
-/// reads as a project class (`is_python_built_in_dropped_call`).
+/// reads as a project class or a project module the file imports (`is_python_built_in_dropped_call`).
 pub(crate) const PYTHON_BUILT_IN_METHODS: [&str; 45] = [
     "append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse", "copy",
     "update", "keys", "values", "items", "get",

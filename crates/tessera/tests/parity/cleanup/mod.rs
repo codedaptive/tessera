@@ -142,6 +142,8 @@ mod fork_open_dbs_tests;
 #[cfg(test)]
 mod fork_stop_tests;
 #[cfg(test)]
+mod git_tests;
+#[cfg(test)]
 mod guard_reaper_tests;
 #[cfg(test)]
 mod guard_registry_ready_tests;

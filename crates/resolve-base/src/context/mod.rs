@@ -9,6 +9,7 @@ mod memory_context_record_supertype;
 mod memory_context_record_unresolved_supertype;
 mod memory_context_resolution;
 mod resolution_context;
+pub(crate) mod split_lines;
 pub use file_lines::file_lines;
 pub use memory_context::MemoryContext;
 pub use resolution_context::ResolutionContext;

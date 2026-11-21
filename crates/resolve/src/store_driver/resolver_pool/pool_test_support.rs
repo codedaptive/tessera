@@ -43,9 +43,9 @@ pub(crate) fn output(refs: &[UnresolvedReference]) -> ChunkOut {
 pub(crate) fn ticking_worker(worker: usize, inbox: Receiver<ToWorker>, out: Sender<FromWorker>) {
     out.send(FromWorker::Ready { worker }).unwrap();
     while let Ok(message) = inbox.recv() {
-        if let ToWorker::Chunk { index, refs } = message {
-            refs.iter().for_each(|_| out.send(FromWorker::Tick { worker, resolved: 1 }).unwrap());
-            out.send(FromWorker::Done { worker, index, out: output(&refs) }).unwrap();
+        if let ToWorker::Chunk { batch, index, refs } = message {
+            refs.iter().for_each(|_| out.send(FromWorker::Tick { worker, batch, resolved: 1 }).unwrap());
+            out.send(FromWorker::Done { worker, batch, index, out: output(&refs) }).unwrap();
         }
     }
 }
@@ -54,8 +54,8 @@ pub(crate) fn ticking_worker(worker: usize, inbox: Receiver<ToWorker>, out: Send
 pub(crate) fn failing_worker(worker: usize, inbox: Receiver<ToWorker>, out: Sender<FromWorker>) {
     out.send(FromWorker::Ready { worker }).unwrap();
     while let Ok(message) = inbox.recv() {
-        if let ToWorker::Chunk { index, .. } = message {
-            let _ = out.send(FromWorker::Failed { worker, index, reason: "broken".into() });
+        if let ToWorker::Chunk { batch, index, .. } = message {
+            let _ = out.send(FromWorker::Failed { worker, batch, index, reason: "broken".into() });
         }
     }
 }
