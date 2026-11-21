@@ -1,8 +1,8 @@
 //! `read_chain_root`: the first part of an expression chain, a path, its call, a nested macro, a literal or a group.
 
 use super::{
-    is_fn_trait_type, macro_invocation_at, read_macro_calls, skip_generic, token_is, CallReceiver,
-    RustToken, TokenKind, PATH_KEYWORDS,
+    is_fn_trait_type, is_path_segment, macro_invocation_at, read_macro_calls, skip_generic,
+    token_is, CallReceiver, RustToken, TokenKind,
 };
 
 /// Reads the chain head at `items[at]` and what makes it a receiver: a path (turbofish dropped, const blocks in it
@@ -105,10 +105,4 @@ fn path_text<'s>(source: &'s str, head: &RustToken) -> Option<&'s str> {
         (_, TokenKind::Meta) => None,
         (text, _) => Some(text),
     }
-}
-
-fn is_path_segment(source: &str, token: &RustToken) -> bool {
-    token.kind == TokenKind::Ident
-        || (token.kind == TokenKind::Keyword
-            && PATH_KEYWORDS.contains(&&source[token.start..token.end]))
 }

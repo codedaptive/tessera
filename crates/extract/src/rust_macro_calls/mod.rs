@@ -7,7 +7,9 @@ mod extend_receiver;
 mod find_macro_bodies;
 mod group_rust_tokens;
 mod is_attribute_at;
+mod is_bound_colon;
 mod is_fn_trait_type;
+mod is_path_segment;
 mod lex_rust_tokens;
 mod macro_call;
 mod macro_call_name;
@@ -34,7 +36,9 @@ use extend_receiver::extend_receiver;
 use find_macro_bodies::find_macro_bodies;
 use group_rust_tokens::group_rust_tokens;
 use is_attribute_at::is_attribute_at;
+use is_bound_colon::is_bound_colon;
 use is_fn_trait_type::is_fn_trait_type;
+use is_path_segment::is_path_segment;
 use lex_rust_tokens::lex_rust_tokens;
 pub(crate) use macro_call::MacroCall;
 use macro_call_name::macro_call_name;
@@ -67,7 +71,11 @@ mod group_rust_tokens_tests;
 #[cfg(test)]
 mod is_attribute_at_tests;
 #[cfg(test)]
+mod is_bound_colon_tests;
+#[cfg(test)]
 mod is_fn_trait_type_tests;
+#[cfg(test)]
+mod is_path_segment_tests;
 #[cfg(test)]
 mod lex_rust_tokens_tests;
 #[cfg(test)]

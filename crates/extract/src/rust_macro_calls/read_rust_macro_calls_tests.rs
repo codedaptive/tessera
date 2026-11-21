@@ -206,8 +206,7 @@ fn ignores_matches_patterns_but_reads_scrutinee_and_guard() {
 }
 
 #[test]
-fn reads_fn_names_in_statement_position() {
-    let mut failed = 0;
+fn reads_fn_names_by_position() {
     for (source, expected) in [
         (
             "m!(Fn(u8); FnMut(u8); FnOnce(u8));",
@@ -220,12 +219,15 @@ fn reads_fn_names_in_statement_position() {
         ("m!(fn g<T>(t: T) where T: Clone + Fn(u8) { h() })", &["h"]),
         ("m!(let b: Box<dyn A + Fn(u8)> = k();)", &["k"]),
         ("m!(let r: &dyn Fn(u8) = &k;)", &[]),
+        (
+            "m!(fn g<F>(f: F) where for<'a> F: Fn(&'a u8) { h() })",
+            &["h"],
+        ),
+        ("m!(trait Tr: Fn(u8) { fn m(&self) { h() } })", &["h"]),
+        ("m!(S { a: x < y, f: custom::Fn(1) })", &["custom::Fn"]),
     ] {
-        let result = std::panic::catch_unwind(|| assert_names(source, expected));
-        eprintln!("{}: {source}", if result.is_ok() { "PASS" } else { "FAIL" });
-        failed += usize::from(result.is_err());
+        assert_names(source, expected);
     }
-    assert_eq!(failed, 0, "macro-call cases failed");
 }
 
 #[test]

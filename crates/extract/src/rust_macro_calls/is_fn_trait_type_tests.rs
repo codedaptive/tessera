@@ -4,19 +4,27 @@ use super::{group_rust_tokens, is_fn_trait_type, lex_rust_tokens};
 
 /// Whether the path `name`, found by its first segment's last occurrence in `source`, heads an `Fn` trait type.
 fn type_at(source: &str, name: &str) -> bool {
-    let tree = group_rust_tokens(lex_rust_tokens(source));
+    let grouped = group_rust_tokens(lex_rust_tokens(source));
+    let first = name.split("::").next().unwrap_or(name);
+    let position = source.rfind(first).expect("the name in the source");
+    let mut tree = grouped.as_slice();
+    while let Some(group) = tree
+        .iter()
+        .find(|token| !token.children.is_empty() && token.start < position && position < token.end)
+    {
+        tree = &group.children;
+    }
     let at = tree
         .iter()
         .rposition(|token| {
             &source[token.start..token.end] == name.split("::").next().unwrap_or(name)
         })
         .expect("the name in the source");
-    is_fn_trait_type(source, &tree, at, name)
+    is_fn_trait_type(source, tree, at, name)
 }
 
 #[test]
 fn is_fn_trait_type_cases() {
-    let mut failed = 0;
     for (source, name, expected) in [
         ("dyn Fn(u8)", "Fn", true),
         ("impl Fn(u8)", "Fn", true),
@@ -43,12 +51,19 @@ fn is_fn_trait_type_cases() {
         ("Vec<u8>, Fn(u8)", "Fn", false),
         ("a < b, Fn(x)", "Fn", false),
         ("dyn Other(u8)", "Other", false),
+        ("fn g<T: Fn(u8)>", "Fn", true),
+        ("impl<F: FnOnce()>", "FnOnce", true),
+        ("let x: Fn(u8)", "Fn", false),
+        ("x: Fn(u8)", "Fn", false),
+        ("where for<'a> F: Fn(&'a u8)", "Fn", true),
+        ("where Vec<T>: Fn(u8)", "Fn", true),
+        ("trait Tr: Fn(u8) {}", "Fn", true),
+        ("trait Tr<T>: Fn(T) {}", "Fn", true),
+        ("trait Tr: Send + Fn(u8) {}", "Fn", true),
+        ("type Cb: Fn(u8);", "Fn", true),
+        ("S { a: x < y, f: custom::Fn(1) }", "custom::Fn", false),
+        ("a < b, c: custom::Fn(1)", "custom::Fn", false),
     ] {
-        let result = std::panic::catch_unwind(|| {
-            assert_eq!(type_at(source, name), expected, "source: {source}");
-        });
-        eprintln!("{}: {source}", if result.is_ok() { "PASS" } else { "FAIL" });
-        failed += usize::from(result.is_err());
+        assert_eq!(type_at(source, name), expected, "source: {source}");
     }
-    assert_eq!(failed, 0, "trait-type cases failed");
 }

@@ -11,6 +11,7 @@ fn open_in(source: &str) -> Option<usize> {
 fn finds_the_innermost_open_angle() {
     assert_eq!(open_in("HashMap<K, Vec<u8>, V"), Some(1));
     assert_eq!(open_in("a < b"), Some(1));
+    assert_eq!(open_in("A<B<C"), Some(3));
 }
 
 #[test]

@@ -4,15 +4,15 @@ mod integration {
     use super::super::read_rust_macro_calls;
     use ::shared::{EdgeKind, Language, ReferenceKind};
 
-    fn assert_r2_oracle(expression: &str) {
-        let macro_source = format!("fn f() {{ m!({expression}); }}");
-        let kernel_source = format!("fn f() {{    {expression}; }}");
+    fn assert_r2_oracle(source: &str) {
+        let macro_source = format!("fn f() {{ m!({source}); }}");
+        let kernel_source = format!("fn f() {{    {source}; }}");
         let mut actual: Vec<_> = read_rust_macro_calls(&macro_source)
             .into_iter()
             .map(|call| (call.name, call.line, call.column))
             .collect();
         let mut expected: Vec<_> = crate::extract_file("t.rs", &kernel_source, Language::Rust)
-            .unwrap_or_else(|error| panic!("kernel could not parse {expression}: {error}"))
+            .unwrap_or_else(|error| panic!("kernel could not parse {source}: {error}"))
             .unresolved_references
             .into_iter()
             .filter(|reference| reference.reference_kind == ReferenceKind::Edge(EdgeKind::Calls))
@@ -20,26 +20,19 @@ mod integration {
             .collect();
         actual.sort();
         expected.sort();
-        assert_eq!(actual, expected, "expression: {expression}");
+        assert_eq!(actual, expected, "source: {source}");
     }
 
     #[test]
     fn macro_calls_match_kernel_r2_fn_statements() {
-        let mut failed = 0;
-        for expression in [
+        for source in [
             "Fn(u8); FnMut(u8); FnOnce(u8)",
             "x + custom::Fn(1)",
             "&custom::Fn(1)",
             "S { f: custom::Fn(1) }",
         ] {
-            let result = std::panic::catch_unwind(|| assert_r2_oracle(expression));
-            eprintln!(
-                "{}: {expression}",
-                if result.is_ok() { "PASS" } else { "FAIL" }
-            );
-            failed += usize::from(result.is_err());
+            assert_r2_oracle(source);
         }
-        assert_eq!(failed, 0, "kernel-oracle cases failed");
     }
 
     #[test]

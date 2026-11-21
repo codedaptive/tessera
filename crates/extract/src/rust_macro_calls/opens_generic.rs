@@ -1,6 +1,6 @@
 //! `opens_generic`: whether a `<` opens generic arguments rather than comparing or shifting.
 
-use super::{token_is, unclosed_angle, RustToken, TokenKind, PATH_KEYWORDS};
+use super::{is_path_segment, token_is, unclosed_angle, RustToken, TokenKind};
 
 /// Tokens a type is written right after: `x as Vec<u8>`, `x: Vec<u8>`, `-> Vec<u8>`, `dyn Tr<u8>`, `impl Tr<u8>`.
 /// A `<` that opens generics, and a `,` inside such a `<...>`, are type positions too; they are followed in
@@ -49,11 +49,9 @@ pub(crate) fn opens_generic(source: &str, items: &[RustToken], at: usize) -> boo
 fn type_start(source: &str, items: &[RustToken], name: usize) -> usize {
     let is = |index: usize, text: &str| token_is(source, items.get(index), text);
     let segment = |index: usize| {
-        items.get(index).is_some_and(|token| {
-            token.kind == TokenKind::Ident
-                || (token.kind == TokenKind::Keyword
-                    && PATH_KEYWORDS.contains(&&source[token.start..token.end]))
-        })
+        items
+            .get(index)
+            .is_some_and(|token| is_path_segment(source, token))
     };
     let mut start = name;
     while let Some(previous) = start.checked_sub(1) {
