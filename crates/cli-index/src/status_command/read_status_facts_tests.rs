@@ -32,7 +32,7 @@ impl CountReads for FakeReader {
     }
 
     fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
-        unimplemented!()
+        Ok(vec![(Language::Go, 3, 2), (Language::Rust, 5, 0), (Language::Yaml, 4, 0), (Language::Xml, 1, 0)])
     }
 }
 
@@ -76,6 +76,12 @@ fn node_kinds_use_names_sorted_alphabetically() {
 fn file_languages_use_names_sorted_alphabetically() {
     let facts = read_status_facts(&FakeReader { fail_counts: false }, StatusFacts::default()).unwrap();
     assert_eq!(facts.files_by_language, vec![("go".into(), 67), ("javascript".into(), 61), ("rust".into(), 59)]);
+}
+
+#[test]
+fn parsed_file_counts_keep_symbol_yielding_languages_in_reader_order() {
+    let facts = read_status_facts(&FakeReader { fail_counts: false }, StatusFacts::default()).unwrap();
+    assert_eq!(facts.parsed_by_language, vec![("go".into(), 2), ("rust".into(), 0)]);
 }
 
 #[test]

@@ -235,8 +235,9 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 8. Other temp dirs (`/var/folders/...`, `/tmp/...`) become `<TMP>`.
 9. Trailing blanks go; the text ends in exactly one newline.
 
-On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a literal
-replace; a `<from>` beginning `\<` matches only at a word start ("Known differences (R-1)").
+On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a replace;
+a `<from>` beginning `\<` matches only at a word start, and one beginning `\R` is a regex whose every
+match is replaced by the token taken literally ("Known differences (R-1)").
 
 Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
 distinct `PARITY_WORK` folders and separate `--out` directories, then compare those answer sets with `diff -r`.
@@ -298,12 +299,23 @@ The two fresh runs used for this set had empty diffs against each other and the 
   version that stamped the index, the workspace version when this binary built it), and row 21, the
   Rust sample's status edge total (`**Total edges:** 952` to `**Total edges:** 951`, Tessera better under
   docs/RULINGS.md R-5: it resolves `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork
-  declines; parity-d3-edge-diff R1). An answer that differs only there compares equal. Row 1 maps only `tessera`
-  followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command hint's
-  form); other spellings stay differences until Tessera's real output shows what the row must cover.
+  declines; parity-d3-edge-diff R1), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
+  tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
+  answers (MCP text, and the CLI `callers` text once server's cli-nav prints it). The shapes are exactly: a singular
+  head with one site; or a plural head with 2 to 5 sites, or with exactly 5 sites and a `> - … +N more` line. The
+  head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
+  difference (Tessera better under docs/RULINGS.md R-5 and Orc's decision for every language, moot fact f67d83be
+  item (5); Orc #15571 reads R-5's language limit as covering the extraction and resolution we fix, not this tool
+  output; the fork prints the bare answer). An answer that differs only there compares equal. Row 1 maps only
+  `tessera` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
+  hint's form); other spellings stay differences until Tessera's real output shows what the row must cover.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
   or `(`. The `\<` itself is not part of the text matched. Row 1's `\<ts ` therefore maps `ts ` in a command hint and
   never touches a `.ts` file name or a word ending in `ts`.
+- A `<from>` beginning `\R` is a regex (the rest of the `<from>`, after `\s` becomes a space): every match is
+  replaced by `<to>` taken literally, so a `$1` in `<to>` stays `$1`. A row whose regex does not compile is refused
+  with its line number.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
