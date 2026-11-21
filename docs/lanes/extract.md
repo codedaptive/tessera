@@ -225,7 +225,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   It lexes the source once more and parses nothing; a source nesting brackets deeper than 256 levels gets none, and
   a parenthesized callee `(f)(x)`, which the kernel names `f`, is not read (one lost edge, never a false one).
   The Fn-trait sugar is told apart by name, not position: a bare `Fn`, `FnMut` or `FnOnce` followed by `(` is never a
-  call, and a longer path ending in one is a call unless it is `std::ops::`, `core::ops::` or `::std::ops::` (Orc
+  call, and a longer path ending in one is a call unless it is `std::ops::`, `core::ops::`, `::std::ops::` or `::core::ops::` (Orc
   #15389); so a bare value call of a user item named `Fn` inside a macro body is not read.
   Tessera's own pass, not the fork's (R-5; D3 Rust edges above the fork are a parity known-difference row). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
