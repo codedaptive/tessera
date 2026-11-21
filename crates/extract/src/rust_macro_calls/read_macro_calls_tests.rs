@@ -29,3 +29,28 @@ fn reads_nested_macros_and_groups_but_not_attributes_or_definition_names() {
 fn a_name_after_a_path_separator_starts_no_chain() {
     assert_eq!(calls("<T as Tr>::f()"), Vec::<(usize, String)>::new());
 }
+
+#[test]
+fn pattern_bindings_regression_calls() {
+    let cases: &[(&str, &[&str])] = &[
+        ("m!(impl Tr for S { fn f() { g() } })", &["g"]),
+        ("m!(a | b(c))", &["b"]),
+        ("m!(x.await | y(z) | w())", &["y", "w"]),
+        (
+            "macro_rules! m { ($n:ident) => { fn $n(Wrap(x): Wrap) { g(x) } } }",
+            &["g"],
+        ),
+        (
+            "tokio::select! { v = rx.recv() => g(v), _ = sleep(d) => h() }",
+            &["rx.recv", "g", "sleep", "h"],
+        ),
+    ];
+    let failures: Vec<_> = cases
+        .iter()
+        .filter_map(|(source, expected)| {
+            let actual: Vec<_> = calls(source).into_iter().map(|(_, name)| name).collect();
+            (actual != *expected).then(|| (*source, actual, *expected))
+        })
+        .collect();
+    assert!(failures.is_empty(), "call mismatches: {failures:?}");
+}
