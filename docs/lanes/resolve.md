@@ -290,7 +290,8 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
   chain readers and the Dart members readers `accessor_tails` and `is_dart_setter`, the Dart local-scope reader
   (`dart_scope/local_scope/` `is_space`, `gate_dart_local`, `lexer_in_code`), `uses_name_only_as_receiver` and
   `access_opens_call` (`method_call/is_swift_std_name_kept.rs`) in name_match/; `objc_declared_property_types`'
-  `declared_type` matches the same `\s` in its pattern as `[\s\x{FEFF}&&[^\x{85}]]`) and `skip_js_space` (Spring, synthesis and `read_fields`), `read_fields` and `top_level_objects` (Vue Router).
+  `declared_type` matches the same `\s` in its pattern as `[\s\x{FEFF}&&[^\x{85}]]`, and so do the C++ readers
+  `cpp/collect_template_header.rs` (`HEADER`, `LAST_NAME`) and `cpp/using_lines.rs` (`USING`)) and `skip_js_space` (Spring, synthesis and `read_fields`), `read_fields` and `top_level_objects` (Vue Router).
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
 extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
@@ -566,7 +567,8 @@ to both products, it brings its guards.
   the name, before it, a Go receiver, a C++ `template <...>` head) is that parameter: `resolve_one` returns nothing for
   it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates come with resolve-jvm.
   The C/C++ declared-type route reads template heads itself (`cpp/`, `CppTemplateMemo`): the eight lines above a
-  declaration and its own line up to its column, as the fork's `collectTemplateHeader` (cpp-type-aliases.ts:404-414).
+  declaration and its own line up to its UTF-16 column (the kernel's column, cut as the fork's `.slice(0, startColumn)`),
+  as the fork's `collectTemplateHeader` (cpp-type-aliases.ts:404-422).
 - `resurrect_ref/` the reference behind an edge whose target is going away (from the `refName`/`refKind` stamp).
 - `swift/module/`, `swift/builtins/` a file's SwiftPM module (the directory after the last `Sources`/`Tests`, as a c99
   name) and the stdlib method and raw-value-type lists.
