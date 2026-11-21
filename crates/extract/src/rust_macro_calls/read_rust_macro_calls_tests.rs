@@ -207,7 +207,6 @@ fn ignores_matches_patterns_but_reads_scrutinee_and_guard() {
 
 #[test]
 fn reads_fn_names_by_path() {
-    let mut failed = false;
     for (source, expected) in [
         ("m!(Fn(u8); FnMut(u8); FnOnce(u8));", &[][..]),
         ("m!(custom::Fn())", &["custom::Fn"]),
@@ -262,11 +261,8 @@ fn reads_fn_names_by_path() {
         ),
         ("m!(x + f(a) + custom::Fn(1))", &["f", "custom::Fn"]),
     ] {
-        if std::panic::catch_unwind(|| assert_names(source, expected)).is_err() {
-            failed = true;
-        }
+        assert_names(source, expected);
     }
-    assert!(!failed, "one or more Fn-name rows failed");
 }
 
 #[test]
