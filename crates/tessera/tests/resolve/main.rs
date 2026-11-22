@@ -46,6 +46,7 @@ mod cfml_indexed;
 mod commonjs;
 mod cpp_declared_type_includer;
 mod cpp_declared_type_scope;
+mod cpp_declared_type_scope_rits;
 mod config_supertypes_rits;
 mod cross_file_visibility;
 mod csharp_project_usings;
