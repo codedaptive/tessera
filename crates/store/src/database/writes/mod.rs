@@ -14,6 +14,7 @@ pub(super) mod delete_references_by_row_id;
 pub(super) mod delete_rows_of_file;
 pub(super) mod insert_edges;
 pub(super) mod insert_nodes;
+pub(super) mod max_node_row_id;
 pub(super) mod node_values;
 pub(super) mod park_reference_rows;
 pub(super) mod park_references;
@@ -59,6 +60,8 @@ mod delete_references_by_row_id_tests;
 mod insert_edges_tests;
 #[cfg(test)]
 mod insert_nodes_tests;
+#[cfg(test)]
+mod max_node_row_id_tests;
 #[cfg(test)]
 mod node_values_tests;
 #[cfg(test)]

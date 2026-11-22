@@ -37,9 +37,21 @@ fn zut_segment_vocab_schema_declares_eleven_tables() {
 }
 
 #[test]
-fn zut_search_terms_schema_version_is_six() {
-    assert_eq!(STORE_SCHEMA_VERSION, 6);
-    assert_eq!(store_schema().version, 6);
+fn zut_migrations_form_a_contiguous_ladder_to_the_current_version() {
+    let mut migrations = store_schema().migrations;
+    migrations.sort_by_key(|step| step.from_version);
+    assert_eq!(migrations.first().unwrap().from_version, 1);
+    for pair in migrations.windows(2) {
+        assert_eq!(pair[0].to_version, pair[1].from_version);
+    }
+    assert_eq!(migrations.last().unwrap().to_version, STORE_SCHEMA_VERSION);
+    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7]);
+}
+
+#[test]
+fn zut_schema_version_is_seven() {
+    assert_eq!(STORE_SCHEMA_VERSION, 7);
+    assert_eq!(store_schema().version, 7);
 }
 
 #[test]

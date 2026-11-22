@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 fts-tokens = { path = "../fts-tokens" }
+libc.workspace = true
 name-segments = { path = "../name-segments" }
 persistence-kit.workspace = true
 regex.workspace = true
@@ -14,7 +15,6 @@ serde_json.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
-libc.workspace = true
 rusqlite.workspace = true
 
 [features]
