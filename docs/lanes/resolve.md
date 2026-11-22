@@ -137,7 +137,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `type_parameters` | `gate_type_parameter`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
-| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (an LRU of 1024 per thread; least recently used evicted); `resolve` imports it for now |
+| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (an LRU of 1024 per thread; least recently used evicted); `resolve` imports it |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -603,7 +603,8 @@ to both products, it brings its guards.
   declared path of `matchCppDeclaredType`): `is_cpp_declared_type_ref`, `match_cpp_declared_type` and the resolver's
   six memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
   project's namespace aliases), `CppBaseMemo` (class bases by class), `CMacroRenameMemo` (macro renames by file),
-  `CppIncluderMemo` (who includes a file) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
+  `CppIncluderMemo` (who includes a file; an include the import resolver cannot place counts by file path unless it
+  names a standard header, as fork src/resolution/index.ts:973) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
   Among several declarations, the nearest one above the reference in its own file, else any in its own file, else one in
   a header the file includes; an alias is the definition in a file that includes the alias's own file
   (`declaration_node`, fork `declarationNode` cpp-supertypes.ts:398-415). Not ported (B8), each giving no edge where the
@@ -688,8 +689,8 @@ to both products, it brings its guards.
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
-  through `cached_regex` (resolve-base's, which `resolve` imports until the trees that call `crate::cached_regex`
-  land), a per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
+  through `cached_regex` (resolve-base's, imported by its full path `::resolve_base::cached_regex::cached_regex` and called by name), a
+  per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
   Rust name-built pattern is built and compiled only when the text holds the name (`rust_name_captures`). Any site that still compiles per call is
   moved by resolve-regex-once-2 and -3.
 
