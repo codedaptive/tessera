@@ -1,7 +1,7 @@
 //! The fork's default-indexing init flow.
 
 use ::cli_support::effective_home;
-use super::{build_index, init_data_dir_notice, offer_watch_fallback, update_index_error_log, with_index_writer};
+use super::{build_index, foreign_db_remedy, init_data_dir_notice, offer_watch_fallback, update_index_error_log, with_index_writer};
 use crate::index_support::print_index_result;
 use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::{clack_intro, clack_log, clack_outro, ClackLevel, Glyphs};
@@ -55,7 +55,7 @@ pub(crate) fn run_init(
     data_dir.pop();
     if has_foreign_db_file(root) {
         clack_log(ClackLevel::Error, &format!("{} is not a SQLite database, so it cannot be rebuilt in place.", db_path.display()), g, out)?;
-        clack_log(ClackLevel::Info, &format!("Move or delete that file, then run \"{PROGRAM_NAME} init\" again."), g, out)?;
+        clack_log(ClackLevel::Info, &foreign_db_remedy(&data_dir), g, out)?;
         clack_outro("", g, out)?;
         return Ok(1);
     }

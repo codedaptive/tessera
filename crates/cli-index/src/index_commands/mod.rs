@@ -12,6 +12,8 @@ mod with_released_index_writer;
 use with_released_index_writer::with_released_index_writer;
 mod init_data_dir_notice;
 use init_data_dir_notice::init_data_dir_notice;
+mod foreign_db_remedy;
+use foreign_db_remedy::foreign_db_remedy;
 mod run_init;
 use run_init::run_init;
 mod run_index;
@@ -32,6 +34,8 @@ mod index_maintenance_command_tests;
 mod build_index_tests;
 #[cfg(test)]
 mod with_index_writer_tests;
+#[cfg(test)]
+mod foreign_db_remedy_tests;
 #[cfg(test)]
 mod run_init_tests;
 #[cfg(test)]
