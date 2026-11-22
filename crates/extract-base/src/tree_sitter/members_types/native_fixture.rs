@@ -1,4 +1,4 @@
-//! Test-only native extractor configs for the recovery U1 tests. Each one binds its own grammar through
+//! Test-only native extractor configs shared by the crate's tree_sitter tests. Each one binds its own grammar through
 //! `::kernel::langs::grammar_for`; the node-type lists name what the walker treats as each kind for that test only.
 
 use crate::tree_sitter::LanguageExtractor;

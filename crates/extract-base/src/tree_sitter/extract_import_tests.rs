@@ -639,7 +639,5 @@ fn recovery_u3_ts_reexport_links_each_named_export_by_its_source_name() {
     );
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;

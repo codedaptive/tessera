@@ -34,10 +34,8 @@ fn recovery_u3_csharp_attribute_list_across_a_comment_decorates_nothing() {
     assert_eq!(names, Vec::<&str>::new());
 }
 
-#[path = "../members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "../members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "../execution/recovery_u3_attr_anonymous_class.rs"]
 mod recovery_u3_attr_anonymous_class;
 #[path = "../execution/recovery_u3_attr_body_bound_names.rs"]

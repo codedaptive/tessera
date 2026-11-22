@@ -22,9 +22,9 @@ pub struct ExtractorContext<'a> {
     pub node_stack: Vec<String>,
     pub ids: NodeIdAllocator,
     pub line_starts: Vec<usize>,
-    pub dependencies: super::dependencies::DependencyState,
+    pub(crate) dependencies: super::dependencies::DependencyState,
     /// One frame per active main-visitor hook call, innermost last; `walk_initializer` records its root here.
-    pub hook_frames: Vec<HookCaptureFrame>,
+    pub(crate) hook_frames: Vec<HookCaptureFrame>,
     /// Memo for `owned_object_value`'s per-file gate: the minified-content scan reads the whole source.
     pub owns_objects: std::cell::OnceCell<bool>,
     /// C++ namespaces around the walk, outermost first; they lead every qualified name (tree-sitter.ts:2205-2225).
@@ -42,7 +42,7 @@ pub struct ExtractorContext<'a> {
     pub walk_declared_types: bool,
     /// Set only for a C++ tree with errors whose source braces balance: the walk then takes namespaces and
     /// enclosing classes from the braces (tree-sitter.ts:1015-1017, 1498-1556).
-    pub cpp_brace: Option<CppBraceState>,
+    pub(crate) cpp_brace: Option<CppBraceState>,
     /// The Pascal walk's routine scopes, method index and pending name reads; empty for every other language.
     pub(crate) pascal: super::pascal::PascalWalkState,
     /// The extraction's cancel token: `visit_node` checks it before each visit and the walk checks it at its

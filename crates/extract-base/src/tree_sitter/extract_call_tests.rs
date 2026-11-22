@@ -113,10 +113,8 @@ fn recovery_u3_ts_plain_callees_name_identifiers_and_chains_only() {
     assert_eq!(names, ["a.b", "ident"]);
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "execution/recovery_u3_receiver_controls.rs"]
 mod recovery_u3_receiver_controls;
 #[cfg(test)]

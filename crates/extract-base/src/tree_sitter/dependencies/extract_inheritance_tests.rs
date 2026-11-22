@@ -251,7 +251,5 @@ fn recovery_u3_rust_impl_links_the_type_in_its_own_fn_scope() {
     assert_eq!(implementors, [locals[1]]);
 }
 
-#[path = "../members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "../members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;

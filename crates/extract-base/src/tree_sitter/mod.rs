@@ -4,7 +4,6 @@ mod add_ref;
 mod core_state;
 mod create_node;
 mod declarations;
-mod declaration_kind;
 mod dependencies;
 mod docstring_for;
 mod emit_import_binding_refs;
@@ -83,12 +82,11 @@ pub(crate) use core_state::HookCaptureFrame;
 pub use core_state::ImportHookOutcome;
 pub(crate) use core_state::MemberForm;
 pub(crate) use core_state::WalkedSyntaxIds;
-pub(crate) use declaration_kind::declaration_kind;
 pub(crate) use declarations::react_component_hoc;
 pub(crate) use declarations::swift_property_info;
 pub(crate) use docstring_for::docstring_for;
 pub(crate) use execution::rust_impl_type_name;
-pub(crate) use execution::{dart_misparsed_generic_call, dart_prev_named, dart_receiver_of, is_dart_type_name};
+pub(crate) use execution::{dart_misparsed_generic_call, dart_prev_named, dart_receiver_of};
 pub use execution::strip_vb_type_args;
 pub use execution::{is_word_name, RUST_RECEIVER_CHAIN_MAX_LINKS};
 pub(crate) use members_types::dart_type_alias_name;
@@ -119,8 +117,6 @@ mod add_ref_tests;
 mod callable_test_support;
 #[cfg(test)]
 mod create_node_tests;
-#[cfg(test)]
-mod declaration_kind_tests;
 #[cfg(test)]
 mod docstring_for_tests;
 #[cfg(test)]

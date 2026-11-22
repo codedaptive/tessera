@@ -180,10 +180,8 @@ fn r18_5_rust_method_owner_is_not_an_earlier_functions_namesake() {
     assert!(owns(&owners[1].id));
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "declarations/recovery_u2_qualified.rs"]
 mod recovery_u2_qualified;
 #[path = "declarations/recovery_u2_react.rs"]

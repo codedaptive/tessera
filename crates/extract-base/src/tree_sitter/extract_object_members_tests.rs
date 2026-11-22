@@ -55,10 +55,8 @@ fn a_quoted_owned_pair_key_names_the_function_without_its_quotes() {
     assert_eq!(refs(&result, &save.id), ["work"]);
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "value_declarations/recovery_u1_objects.rs"]
 mod recovery_u1_objects;
 #[path = "value_declarations/recovery_u1_local_owner.rs"]

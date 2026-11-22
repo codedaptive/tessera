@@ -24,9 +24,7 @@ fn only_the_first_package_is_used_and_it_wraps_declarations_before_it_too() {
     assert!(!result.nodes.iter().any(|n| n.name == "second"));
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "declarations/recovery_u2_namespaces.rs"]
 mod recovery_u2_namespaces;

@@ -184,10 +184,8 @@ fn u3_ccpp_member_reference_positions_are_on_type_names() {
     assert_eq!(ccpp_member_refs(&result, "a"), [("b".to_string(), 2, 16), ("ns::c".to_string(), 3, 14)]);
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "declarations/recovery_u2_structure.rs"]
 mod recovery_u2_structure;
 #[path = "declarations/recovery_u2_class_expressions.rs"]

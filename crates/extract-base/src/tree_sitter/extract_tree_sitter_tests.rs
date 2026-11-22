@@ -62,10 +62,8 @@ fn generic_file_span_and_optional_fields_match_the_native_walker_contract() {
     assert!(result.edges.is_empty() && result.errors.is_empty());
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "core_state/recovery_u2_lifecycle.rs"]
 mod recovery_u2_lifecycle;
 #[path = "core_state/recovery_u2_controls_lists.rs"]

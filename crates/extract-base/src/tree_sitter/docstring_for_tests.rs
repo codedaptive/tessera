@@ -86,10 +86,8 @@ fn comment_directives_leave_the_docstring_text_and_a_directive_only_comment_docu
         .is_some_and(|doc| doc.contains("nolint:errcheck")));
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "declarations/recovery_u2_docstrings.rs"]
 mod recovery_u2_docstrings;
 #[path = "declarations/recovery_u2_helpers.rs"]

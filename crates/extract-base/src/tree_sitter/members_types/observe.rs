@@ -1,4 +1,4 @@
-//! Test-only readers over an extraction result for the recovery U1 tests: names, kinds, signatures and references.
+//! Test-only readers over an extraction result shared by the crate's tree_sitter tests: names, kinds, signatures and references.
 //! A fixture that does not parse as its grammar fails at the parse check, so a behaviour failure never hides one.
 
 use super::native_fixture::Native;

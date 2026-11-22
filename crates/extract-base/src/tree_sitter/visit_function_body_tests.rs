@@ -231,10 +231,8 @@ fn an_object_method_under_a_method_mapping_is_not_a_node_and_walks_under_its_own
     );
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "execution/recovery_u3_body_walk.rs"]
 mod recovery_u3_body_walk;
 #[path = "execution/recovery_u3_body_aggregates.rs"]
