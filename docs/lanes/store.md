@@ -13,7 +13,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `crates/store/src/`, `crates/store/tests/store/`, `crates/store/tests/validation/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for every database access (R-12,
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (git dependency on `mootx01-ee`, rev `239e48e0bb`) for every database access (R-12,
   R-13). No production code reaches SQLite beside the Kit; `rusqlite` is used by tests only (oracles and fixtures).
   Deleting a closed, discarded index's files (`remove_database_files`, `remove_directory`) is not Kit access (S-49).
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
@@ -140,7 +140,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     reader may ask; a missing table is empty. Also the trait `SegmentVocabReads` (below);
   - `node_catalog_after(after_row_id, limit)`: at most `limit` nodes with a row id above `after_row_id`, in row id
     order (the order nodes were first stored), each as a `CatalogNode` (row id, id, name, qualified name, kind,
-    language, file path; no other column read). A keyset seek on SQLite's `rowid`: start at 0, pass each page's last
+    language, file path; no other column read). A keyset seek on the unique index on `nodes.row_id` (the declared column equal to the rowid): start at 0, pass each page's last
     `row_id`, an empty page is the end. Pages are separate reads; a caller wanting one consistent catalog checks
     `revision` before and after;
   - `node_catalog_of_file(path)`: the same for one file's nodes, in row id order;
@@ -228,9 +228,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `NameSubstringMatch { node: Node, score: f64 }`,
   `DominantFileResult { file_path: String, edge_count: usize, next_edge_count: usize }`.
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
-  `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
+  `BackendError` carrying SQLite's `database is locked`; the Kit has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (6), and the overlay's
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (7), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
@@ -257,7 +257,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `store::row`:
   - `SqlValue`, `ColumnSource`, `RowError`, `ABSENT_COORDINATE`;
   - the `*_to_columns` / `*_from_row` pairs for `Node`, `Edge`, `FileRecord`, `UnresolvedReference`;
-  - `catalog_node_from_row`, the catalog's projected `nodes` row (with `rowid`) as a `CatalogNode`;
+  - `catalog_node_from_row`, the catalog's projected `nodes` row (with the declared `row_id`, never SQLite's `rowid`,
+    which the EE Kit refuses to project, S-190) as a `CatalogNode`;
   - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
 - `store::WAL_HEAL_THRESHOLD_BYTES` (`LazyLock<u64>`): 64 MiB, or `CODEGRAPH_WAL_HEAL_MB` read once per process. `store::resolve_wal_heal_bytes(Option<&str>) -> u64` follows the fork's `Number()` rules: trimmed, decimal/exponent and `0x`/`0o`/`0b` forms accepted; a finite value > 0 gives floor(n x 1 MiB) bytes, saturating at the top of `u64`; anything else gives 64 MiB.
 - `Store::wal_size_bytes() -> u64`: the WAL's size as PersistenceKit reports it (`StorageIntrospection::stats`): 32 + frames x (page_size + 24), 0 with no frames or when stats fail. `GraphCounts` is unchanged.
@@ -276,7 +277,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - A writer open (`open_writer`, `open_writer_with_busy_timeout`) reads the WAL size once from the Kit's stats on its own connection after the Kit's `open` and the version checks. Over the threshold, it starts one background thread. A failed open starts nothing. A reader never heals (the fork's read-only open does no WAL maintenance, `db-index.ts:222-226`).
 - The thread opens its own Kit connection (2 s busy timeout) and runs up to three passes, 300 ms apart, stopping once at or below the threshold. Each pass is `Storage::perform_maintenance` cancelled at the Vacuum boundary, so only the Kit's `wal_checkpoint(TRUNCATE)` runs, never VACUUM. A busy checkpoint, a disk-capacity refusal, NotQuiescent, or a backend failure is a no-op pass; the next writer open retries. A heal never fails an open.
 - Heals are single-flight per path in one process. `close()` and dropping the writer wait for a started heal; that can take seconds when another connection pins the WAL, and only when the opening WAL was over the threshold.
-- Known differences from the fork: `journal_size_limit` is not set (Kit issue 18) and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
+- Known differences from the fork: `journal_size_limit` is the Kit's own 64 MiB on every connection (Kit issue 18), the store sets none, and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
 
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
@@ -284,7 +285,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
   `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
   `name_segment_vocab` table, `name_segment_vocab_table.rs`; `search_terms_file_index_migration.rs`, 5 to 6, which
-  drops `idx_search_terms_file`).
+  drops `idx_search_terms_file`; `node_row_id_migration.rs`, 6 to 7, which adds `nodes.row_id`).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -361,8 +362,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it checks that the file exists, because the Kit would create it;
   - it opens only through the Kit (`kit_storage`) with `READER_BUSY_TIMEOUT_SECS` (5 s). The Kit sets WAL on connect,
     so every file a reader has opened is WAL. SQLite manages the descriptors, so closing a connection keeps a live
-    connection's POSIX locks (`crates/store/tests/store/reader_lock.rs`). A file SQLite refuses as not a database is
-    `SchemaVersion { found: 0 }` (S-22); SQLite's lock held past 5 s is the retryable `StoreError::Kit` (`is_busy`,
+    connection's POSIX locks (`crates/store/tests/store/reader_lock.rs`). A file SQLite refuses as not a database, or a
+    readable nonempty file the EE Kit refuses over an estate key (`kit_open_error`), is `SchemaVersion { found: 0 }` (S-22); SQLite's lock held past 5 s is the retryable `StoreError::Kit` (`is_busy`,
     S-27); a non-UTF-8 path is `InvalidPath` and a WSL-shared I/O failure is `Wsl`; other connection failures
     (no permission, a corrupt first page, a symlinked path) are `Unreadable`;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
@@ -372,7 +373,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (`crates/store/src/database/base/store_error.rs:63-75`).
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
-  refuses as not a database is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
+  refuses as not a database, or a readable nonempty file the EE Kit refuses over an estate key, is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
   schemaless (the Kit can return 0 on read failure); a version above 0 is initialized. Files under 100 bytes and empty
   files are never opened. The answer is memoized by path, mtime and size.
 - **Known differences (S-49):** a stray rollback-mode or non-Tessera SQLite file at Tessera's own index path is
@@ -382,7 +383,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   path (`sqlite.rs:935-942`), so the probe answers unknown (counted as initialized) and a reader returns `Unreadable`.
 
   `crates/store/tests/store/kit_contract.rs` fails if any of these Kit behaviours changes, including the switch to WAL
-  on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:151).
+  on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:161).
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `persist_resolve_batch` / `delete_edges_by_id` / `delete_edges_by_key` /
@@ -413,15 +414,17 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the fork's connection-local `total_changes()` counter nor transaction-state inspection; S-16 explicitly selects
   this reader-only memo rather than pretending `revision` is the fork's stamp. The answer matches fresh graph
   computation. `explore/dominant_file_tests.rs` pins all five amended cache behaviours.
-- **Catalog order is `rowid` order.** A node upserted under a stored id keeps its row id; a file deleted and written
+- **Catalog order is `row_id` order (`row_id` equals the rowid).** A node upserted under a stored id keeps its row id; a file deleted and written
   again gets new, higher ones. The fork's `INSERT OR REPLACE` instead moves a node stored again without a delete to
   the end. A sync deletes a file's rows before writing its new ones (sync's `replace_bundles`), so on that path
   the orders agree; a stored id written again without a delete is where they differ.
-  `crates/store/tests/store/kit_contract.rs` pins that the Kit's quoted `"rowid"` reads SQLite's row key.
-- **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). In Kit v1.1.0 the Kit
-  lowers its depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails;
-  later Kits roll the transaction back themselves. The store
-  replaces the writer's connection instead (`Store::reconnect`): closing the old one rolls its transaction back and
+  The catalog reads the declared `row_id`, because the EE Kit refuses to project a column the declaration does not
+  name and `rowid` is not declared (S-190); `crates/store/tests/store/row_id_migration.rs` pins that `row_id` equals
+  the rowid after the migration and after later writes.
+- **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit at the pin
+  rolls the level back itself when `COMMIT` fails, so its depth matches the connection (`nest_commit`, Kit
+  `sqlite.rs:1180-1222`). The store still replaces the writer's connection after a failed commit
+  (`Store::reconnect`): closing the old one rolls back any transaction left on it and
   frees the write lock; the Kit's `open` then runs on the new one. The commit's error is still returned.
   `write_transaction_tests.rs` and `crates/store/tests/store/failed_commit.rs` force the failure with a foreign key deferred to
   `COMMIT`, added from a raw connection, and show the next write commits.
@@ -565,10 +568,13 @@ the PK's inserts.
 - `make zone-test-status`
 
 ## Open
-- PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
-  a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
-  Auto-checkpoint and temp store are not settable either (store-cold-build-io stopped at the Kit check, 2026-11-16;
-  S-166): when a release has `Storage::with_bulk_writes`, the store wraps it as a writer-only cold-build bracket.
+- PersistenceKit: no Kit changes (ruling R-6). The store works around issues 2 and 3 in `docs/MOOT-KIT-ISSUES.md`.
+  The pinned Kit fixes issues 1 and 4: a settable page cache and temp store (`EstateConfiguration::with_sqlite_cache_size`,
+  `with_sqlite_temp_store`), `Storage::with_bulk_writes`, and a failed `COMMIT` rolled back by the Kit. The store has
+  adopted none of them yet: `kit_storage` passes the Kit's default configuration, no bulk bracket is wrapped, and the
+  writer's connection is still replaced after a failed commit. A settable page cache (issue 1) is what would cut the
+  delete's `COMMIT`; the store wraps `with_bulk_writes` as a writer-only cold-build bracket (store-cold-build-io, S-166)
+  when it adopts them.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
   id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; no open builds the counts:
@@ -584,7 +590,10 @@ the PK's inserts.
   version 4 file until a writer has opened it once. Version 6 (store-search-terms-bulk) drops `idx_search_terms_file`:
   its one reader was `delete_rows_of_file`, which now deletes a file's `search_terms` rows by its node ids through
   the `(node_id, term)` key; rows are untouched, and a reader refuses a version 5 file until a writer has opened it
-  once. Not ported: the Go `contains` retag and
+  once. Version 7 (store-ee-migration, S-190) adds the nullable `nodes.row_id`, fills it with each row's rowid and
+  indexes it unique (`idx_nodes_row_id`, created by the migration, not declared in `store_indices`); `insert_nodes`
+  keeps it equal to the rowid, the catalog reads it in place of `rowid`, and a reader refuses a version 6 file until a
+  writer has opened it once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

@@ -266,9 +266,10 @@ builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` o
 state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue
 file in one process is `Busy`.
 
-Finished jobs stay in the queue file (S-53, R-14) until QueueKit publishes a delete-done call (moot #8741).
+Finished jobs stay in the queue file (S-53, R-14): QueueKit's `purge_completed` exists at the pin (239e48e0bb) but is
+not wired in, and the clean-up seam stays a no-op.
 `BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
-(op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). Until then it is a no-op that returns 0. Sync does
+(op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). It is a no-op that returns 0. Sync does
 not schedule it: the server's maintenance window does (R-15).
 
 The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
