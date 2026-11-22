@@ -150,8 +150,9 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   WAL through `store::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63, moved from `shared` by S-86), and after the last connection
   closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
   refused build tries to remove its shard and temporary store.
-  The writer's write lock is taken at `commit` (S-180), so a sync batch's database failures surface at `commit`; the
-  delta tier's lock is held from `begin` to `commit`. `commit` refuses a batch whose sidecar meta another writer
+  The writer takes both write locks, the sidecar's and the delta tier's, at `commit` (S-180; CorpusKit EE has no open
+  batch): `commit` writes the delta tier in one transaction nested inside the sidecar's, so a sync batch's database
+  failures surface at `commit`, and the delta commits just before the sidecar. `begin` locks neither file. `commit` refuses a batch whose sidecar meta another writer
   changed since `begin` ("…changed under the batch…") and keeps nothing (tools-search-kit-transaction-closure).
 - `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
   fork's `searchNodes` for any JS-number limit (S-45 rule 3; caller: server's CLI `query`). It ports `queries.ts:1777,
