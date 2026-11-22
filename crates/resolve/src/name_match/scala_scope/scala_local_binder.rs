@@ -5,7 +5,7 @@ use std::sync::Arc;
 use regex::Regex;
 
 use super::scala_type_kinds::SCALA_TYPE_KINDS;
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;

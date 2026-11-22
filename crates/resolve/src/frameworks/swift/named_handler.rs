@@ -61,7 +61,7 @@ pub(super) fn named_handler(
     let tail = type_path.rsplit('.').next()?;
     // Dotted extension nodes may expose only the tail owner; inspect the declaration to recover the full path.
     if type_path.contains('.') {
-        let declared = crate::cached_regex::cached_regex(&format!(
+        let declared = ::resolve_base::cached_regex::cached_regex(&format!(
             r"(?-u:\b)extension\s+{}(?-u:\b)",
             type_path
                 .split('.')

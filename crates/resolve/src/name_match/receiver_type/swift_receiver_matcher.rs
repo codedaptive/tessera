@@ -1,6 +1,6 @@
 //! `swift_receiver_matcher`: reads a Swift receiver's type off a line that declares it.
 
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use regex::Regex;
 use std::cell::OnceCell;
 use std::sync::Arc;

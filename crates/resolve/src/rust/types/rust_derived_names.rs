@@ -3,8 +3,8 @@
 use crate::rust::modules::rust_node_offset;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::RustCx;
+use ::resolve_base::cached_regex::cached_regex;
 use ::shared::Node;
-use crate::cached_regex::cached_regex;
 use regex::Regex;
 use std::sync::LazyLock;
 

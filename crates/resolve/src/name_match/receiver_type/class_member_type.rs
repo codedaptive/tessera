@@ -4,8 +4,8 @@ use regex::Regex;
 use std::sync::Arc;
 
 use super::class_member_lines::class_member_lines;
-use crate::cached_regex::cached_regex;
 use super::normalize_inferred_type_name::normalize_inferred_type_name;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Language;
 use ::shared::Node;

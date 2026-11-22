@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use ::regex::Regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::python::text::{python_indent, python_line_at};
 use ::shared::{Node, NodeKind};
@@ -11,7 +12,6 @@ use super::{
     python_attr_assignment, python_attr_statement_evidence, python_lines, python_scope_line, PythonEvidence,
     PythonMethodScope,
 };
-use crate::cached_regex::cached_regex;
 
 /// Whether `owner`'s own body mentions `attr`, and the evidence of every statement there that assigns it (fork
 /// `pythonAttrStatements` and `pythonAttrStatementsUncached`, name-matcher.ts:28248-28262 and :28264-28338, without

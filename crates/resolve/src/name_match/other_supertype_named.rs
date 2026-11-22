@@ -1,7 +1,7 @@
 //! `other_supertype_named`: a unique namesake in place of a self-inheritance match.
 
 use super::owner_path_of::owner_path_of;
-use crate::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::rust_byte_column;
 use ::resolve_base::types::is_supertype_target;

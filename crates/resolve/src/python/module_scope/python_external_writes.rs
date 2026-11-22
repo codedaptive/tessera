@@ -3,6 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::python::is_python_word_char;
 use ::resolve_base::python::module_scope::{
@@ -14,7 +15,6 @@ use ::shared::{is_test_path, Node};
 use super::{
     python_constructor_call, python_module_aliases, python_statement_text, ExternalWrites, PythonGlobalWrite,
 };
-use crate::cached_regex::cached_regex;
 
 /// Fork `(?:^|\/)conftest\.py$` (name-matcher.ts:1255): pytest's `conftest.py`, wherever it sits.
 static CONFTEST: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?:^|/)conftest\.py$").ok());

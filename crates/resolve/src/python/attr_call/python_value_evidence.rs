@@ -3,11 +3,11 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::python::text::PYTHON_IDENTIFIER;
 
 use super::text::{python_conditional_arms, python_expr_shape, PYTHON_AWAIT_PREFIX, PYTHON_WHOLE_CALL};
 use super::{python_annotation_evidence, PythonEvidence, PYTHON_RUNTIME_TYPES};
-use crate::cached_regex::cached_regex;
 
 /// Fork `^(?:S(?: S)*|-?\d[\w.]*|True|False|\[\]|\{\}|\(\))$` (name-matcher.ts:28016), `\w` and `\d` ASCII.
 static LITERAL: LazyLock<Option<Regex>> =

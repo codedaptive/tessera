@@ -1,8 +1,8 @@
 //! `ts_outside_type_declaration`: the project file declaring a package's module, for a type imported from it.
 
 use super::js_leading_identifier::js_leading_identifier;
-use crate::cached_regex::cached_regex;
 use crate::import_scope::is_out_of_repo_import;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_text::extract_import_mappings;
 use ::resolve_base::import_resolver::JsImportResolver;

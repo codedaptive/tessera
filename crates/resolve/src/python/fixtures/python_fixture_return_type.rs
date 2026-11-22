@@ -4,12 +4,12 @@ use std::cmp::Reverse;
 use std::sync::LazyLock;
 
 use ::regex::Regex;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::{file_lines, ResolutionContext};
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 
 use super::is_fixture_in_reach_with;
-use crate::cached_regex::cached_regex;
 
 /// Fork `^[a-z_]\w*$` (name-matcher.ts:4744), `\w` ASCII as in JavaScript.
 static RECEIVER: LazyLock<Option<Regex>> =

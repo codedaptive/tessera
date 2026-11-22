@@ -41,9 +41,15 @@ fn zut_nearest_directory_wins() {
     let ctx = methods(&[("far", "Service::go", "src/else/service.ts"), ("near", "Service::go", "src/app/sub/service.ts"), ("root", "Service::go", "service.ts")]);
     assert_eq!(pick(&ctx, Some("src/none.ts")).as_deref(), Some("near"));
 }
-// Fork :31064-31065: equally near declarations break the tie by path order, not index order.
+// Fork :31064-31065: equally near declarations break the tie by UTF-16 code-unit order, not index order.
 #[test]
 fn zut_tie_breaks_by_path_order() {
-    let ctx = methods(&[("b", "Service::go", "src/b/service.ts"), ("a", "Service::go", "src/a/service.ts")]);
-    assert_eq!(pick(&ctx, None).as_deref(), Some("a"));
+    let cases = [
+        ("ascii", [("b", "Service::go", "src/b/service.ts"), ("a", "Service::go", "src/a/service.ts")], "a"),
+        ("utf16", [("astral", "Service::go", "src/\u{10000}/service.ts"), ("bmp", "Service::go", "src/\u{E000}/service.ts")], "astral"),
+    ];
+    for (label, declarations, expected) in cases {
+        let ctx = methods(&declarations);
+        assert_eq!(pick(&ctx, None).as_deref(), Some(expected), "{label}");
+    }
 }

@@ -2,13 +2,13 @@
 
 use std::collections::HashSet;
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 use ::strip_comments::strip_comments::strip_comments_for_regex;
 use ::strip_comments::strip_comments::CommentLang;
 
 use super::python_bases;
-use crate::cached_regex::cached_regex;
 
 /// Classes visited per lookup before giving up, the fork's bound on deep or cyclic hierarchies.
 const MAX_CLASSES: usize = 16;

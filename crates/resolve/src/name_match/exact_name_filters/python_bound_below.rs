@@ -3,10 +3,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::shared::Node;
 use regex::Regex;
-
-use crate::cached_regex::cached_regex;
 
 // Fork `name-matcher.ts:4862`: the line that ends a signature. A compile error ends none.
 static SIGNATURE_END: LazyLock<Result<Regex, regex::Error>> =

@@ -15,9 +15,8 @@ fn shared_dirs(path: &str, call_dirs: &[&str]) -> usize {
 /// When more than one method `method` is declared directly on a type named `type_name` (kind Method, `r`'s language
 /// family, qualified name `type_name::method` or ending `::type_name::method`; fork `tsFieldCall`,
 /// `name-matcher.ts:31043-31066`): the one in the `imported` file, else the one whose file shares the most leading
-/// directories with `r`'s file, ties broken by the paths' byte order, then index order (the fork's
-/// stable sort by UTF-16 code units, which byte order matches except between characters U+E000-U+FFFF and those
-/// above U+FFFF). None when there are fewer than two: the caller's `resolve_method_on_pinned_type`
+/// directories with `r`'s file, ties broken by the paths' UTF-16 code-unit order (the fork's string comparison),
+/// then index order. None when there are fewer than two: the caller's `resolve_method_on_pinned_type`
 /// answers those. The candidates are `method_on_type`'s `methods_of`.
 pub(super) fn ts_declared_method(
     type_name: &str,
@@ -38,6 +37,6 @@ pub(super) fn ts_declared_method(
     declared.into_iter().min_by(|a, b| {
         shared_dirs(&b.file_path, call_dirs)
             .cmp(&shared_dirs(&a.file_path, call_dirs))
-            .then_with(|| a.file_path.cmp(&b.file_path))
+            .then_with(|| a.file_path.encode_utf16().cmp(b.file_path.encode_utf16()))
     })
 }

@@ -4,8 +4,8 @@ use std::sync::{Arc, LazyLock};
 
 use super::is_csharp_type_kind::is_csharp_type_kind;
 use super::remember::remember;
-use crate::cached_regex::cached_regex;
 use crate::name_match::ExactNameMemo;
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Language;
 use regex::Regex;

@@ -1,9 +1,8 @@
 //! `swift_declares_label`: does a Swift method take the label a call gives first?
 
+use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
-
-use crate::cached_regex::cached_regex;
 
 /// Argument labels the standard library's collection and string methods take (fork `SWIFT_STD_LABELS`): a call giving
 /// one of them proves nothing about whose method it is.

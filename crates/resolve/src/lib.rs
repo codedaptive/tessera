@@ -18,8 +18,6 @@ pub mod swift;
 pub mod synthesis;
 mod type_member_kinds;
 
-use ::resolve_base::cached_regex;
-
 #[cfg(test)]
 mod cached_bytes_regex_tests;
 #[cfg(test)]
