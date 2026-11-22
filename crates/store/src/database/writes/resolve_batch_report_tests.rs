@@ -93,7 +93,7 @@ fn zut_equality_distinguishes_parked() {
 fn zut_debug_names_the_fields() {
     let debug = format!("{:?}", report());
     for name in ["written", "nodes", "nodes_skipped", "edges", "duplicate_edges", "references", "files", "deleted", "parked"] {
-        assert!(debug.contains(&format!("{name}:")), "missing {name} in {debug}");
+        assert!(debug.contains(&format!(" {name}:")), "missing {name} in {debug}");
     }
 }
 

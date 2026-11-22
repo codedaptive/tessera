@@ -7,7 +7,7 @@ use crate::CatalogNode;
 
 fn row(kind: &str) -> Vec<(&'static str, SqlValue)> {
     vec![
-        ("rowid", SqlValue::Integer(7)),
+        ("row_id", SqlValue::Integer(7)),
         ("id", SqlValue::Text("n1".into())),
         ("name", SqlValue::Text("alpha".into())),
         ("qualified_name", SqlValue::Text("a.ts::alpha".into())),
@@ -18,7 +18,7 @@ fn row(kind: &str) -> Vec<(&'static str, SqlValue)> {
 }
 
 #[test]
-fn reads_the_projected_columns_and_the_rowid() {
+fn reads_the_projected_columns_and_the_row_id() {
     assert_eq!(
         catalog_node_from_row(row("function").as_slice()),
         Ok(CatalogNode {
@@ -45,11 +45,11 @@ fn an_unknown_kind_is_an_error() {
 }
 
 #[test]
-fn a_missing_rowid_is_an_error() {
+fn a_missing_row_id_is_an_error() {
     let mut columns = row("function");
     columns.remove(0);
     assert_eq!(
         catalog_node_from_row(columns.as_slice()),
-        Err(RowError::MissingColumn { column: "rowid" })
+        Err(RowError::MissingColumn { column: "row_id" })
     );
 }

@@ -27,7 +27,7 @@ pub(super) fn build_name_substring_index(
         .rows()
         .query_projected(
             "nodes",
-            &["rowid", "id", "kind", "name"],
+            &["row_id", "id", "kind", "name"],
             Some(&predicate),
             &order,
             None,
@@ -47,12 +47,12 @@ pub(super) fn build_name_substring_index(
             Some(TypedValue::Text(id)),
             Some(TypedValue::Text(kind)),
             Some(TypedValue::Text(name)),
-            Some(TypedValue::Int(rowid)),
+            Some(TypedValue::Int(row_id)),
         ) = (
             row.values.get("id"),
             row.values.get("kind"),
             row.values.get("name"),
-            row.values.get("rowid"),
+            row.values.get("row_id"),
         )
         else {
             return Ok(None);
@@ -74,7 +74,7 @@ pub(super) fn build_name_substring_index(
         index.groups[group].push(index.entries.len());
         index
             .entries
-            .push((id.clone(), kind.clone(), name.chars().count(), *rowid));
+            .push((id.clone(), kind.clone(), name.chars().count(), *row_id));
     }
     index.starts.push(index.hay.len());
     Ok(Some(index))

@@ -5,11 +5,11 @@ use super::read::{integer, parsed, text};
 use super::row_error::RowError;
 use crate::CatalogNode;
 
-/// The `CatalogNode` a `nodes` row read with `rowid`, `id`, `name`, `qualified_name`, `kind`, `language` and
+/// The `CatalogNode` a `nodes` row read with `row_id`, `id`, `name`, `qualified_name`, `kind`, `language` and
 /// `file_path` holds. Unknown kind or language text is `RowError::UnknownValue`, as in `node_from_row`.
 pub fn catalog_node_from_row<R: ColumnSource + ?Sized>(row: &R) -> Result<CatalogNode, RowError> {
     Ok(CatalogNode {
-        row_id: integer(row, "rowid")?,
+        row_id: integer(row, "row_id")?,
         id: text(row, "id")?,
         name: text(row, "name")?,
         qualified_name: text(row, "qualified_name")?,

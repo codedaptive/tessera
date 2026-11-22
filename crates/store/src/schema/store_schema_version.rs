@@ -6,5 +6,6 @@
 /// `search_terms` (`search_counts_migration`); version 4 adds the overlay tables `path_tombstones`,
 /// `edge_overrides`, `reference_overrides` (`overlay_migration`); version 5 adds the segment vocabulary
 /// `name_segment_vocab` (`segment_vocab_migration`); version 6 drops the `search_terms` index on `file_path`
-/// (`search_terms_file_index_migration`).
-pub const STORE_SCHEMA_VERSION: i32 = 6;
+/// (`search_terms_file_index_migration`); version 7 adds `nodes.row_id`, equal to each row's SQLite rowid, and its
+/// unique index (`node_row_id_migration`).
+pub const STORE_SCHEMA_VERSION: i32 = 7;
