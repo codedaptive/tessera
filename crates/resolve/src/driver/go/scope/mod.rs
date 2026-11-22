@@ -14,7 +14,6 @@ mod go_local_decl;
 mod go_param_names;
 mod go_scope_index;
 mod go_scopes;
-mod go_scopes_clear;
 mod go_scopes_index;
 mod go_scopes_of;
 mod go_short_decls;
@@ -73,8 +72,6 @@ mod go_keywords_tests;
 mod go_local_decl_tests;
 #[cfg(test)]
 mod go_param_names_tests;
-#[cfg(test)]
-mod go_scopes_clear_tests;
 #[cfg(test)]
 mod go_scopes_index_tests;
 #[cfg(test)]

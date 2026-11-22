@@ -8,7 +8,7 @@ use super::{GoDotImports, GoImport, GoModule};
 
 /// The memo behind Go package lookups (the fork keeps these on its resolver, `src/resolution/index.ts:791-828,
 /// 1241-1250`, and per context in `src/resolution/name-matcher.ts:26742-26763`). One instance serves one
-/// `ResolutionContext`; `clear` empties it after the files change.
+/// `ResolutionContext`; `GoMemo::clear` resets it after the files change.
 #[derive(Default)]
 pub(crate) struct GoPackages {
     /// Per directory walked: the nearest module at or above it (`None` when there is none).
