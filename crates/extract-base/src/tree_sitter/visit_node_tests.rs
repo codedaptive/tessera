@@ -53,10 +53,8 @@ fn consumed_declarations_never_run_default_extraction_or_visit_their_children() 
     assert!(result.unresolved_references.is_empty());
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "declarations/recovery_u2_method_kinds.rs"]
 mod recovery_u2_method_kinds;
 #[path = "declarations/recovery_u2_dispatch.rs"]

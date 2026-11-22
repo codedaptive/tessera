@@ -23,9 +23,7 @@ fn a_resolved_name_still_gets_the_common_name_recovery() {
     assert_eq!(result.nodes[1].name, "renamed_fixed");
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "declarations/recovery_u2_names.rs"]
 mod recovery_u2_names;

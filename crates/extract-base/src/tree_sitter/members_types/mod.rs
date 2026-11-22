@@ -39,6 +39,8 @@ mod walk_php_type_position;
 #[cfg(test)]
 pub(crate) mod native_fixture;
 #[cfg(test)]
+pub(crate) mod observe;
+#[cfg(test)]
 pub(crate) mod sibling_test_support;
 #[cfg(test)]
 mod emit_type_ref_tests;

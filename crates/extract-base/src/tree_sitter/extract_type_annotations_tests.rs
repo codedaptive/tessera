@@ -131,10 +131,8 @@ fn a_type_alias_value_references_its_types_under_the_alias() {
     );
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "members_types/recovery_u1_type_positions.rs"]
 mod recovery_u1_type_positions;
 #[path = "members_types/recovery_u1_signature_positions.rs"]

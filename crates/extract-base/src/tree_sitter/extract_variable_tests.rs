@@ -113,10 +113,8 @@ fn a_variable_annotation_references_its_type_and_its_initializer_call_stays_owne
     );
 }
 
-#[path = "members_types/native_fixture.rs"]
-mod native_fixture;
-#[path = "members_types/observe.rs"]
-mod observe;
+use crate::tree_sitter::members_types::native_fixture;
+use crate::tree_sitter::members_types::observe;
 #[path = "value_declarations/recovery_u1_variables.rs"]
 mod recovery_u1_variables;
 #[cfg(test)]
