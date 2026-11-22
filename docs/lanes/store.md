@@ -374,7 +374,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
   refuses as not a database, or a readable nonempty file the EE Kit refuses over an estate key, is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
-  schemaless (the Kit can return 0 on read failure); a version above 0 is initialized. Files under 100 bytes and empty
+  schemaless (no ledger table or no row for the Kit; a read failure is unknown, not schemaless); a version above 0 is initialized. Files under 100 bytes and empty
   files are never opened. The answer is memoized by path, mtime and size.
 - **Known differences (S-49):** a stray rollback-mode or non-Tessera SQLite file at Tessera's own index path is
   switched to WAL when a probe or reader opens it (its header bytes and mtime change; SQLite may create `-wal`/`-shm`);
