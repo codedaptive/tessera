@@ -28,6 +28,7 @@ mod copybook_rits;
 mod deprioritize_config;
 mod deprioritize_fixture;
 mod fts5_oracle_corpus;
+mod fts5_oracle_sqlite3;
 mod fts5_oracle_table;
 mod graph_file_cycles;
 mod index;
