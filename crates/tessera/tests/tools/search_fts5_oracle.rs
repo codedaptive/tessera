@@ -120,8 +120,8 @@ fn row(id: &str, name: &str, docstring: Option<&str>) -> OracleRow {
 fn oracle_has_fts5() {
     // The oracle is the outside sqlite3 (`fts5_oracle_sqlite3`). This test checks only that it runs and has FTS5; no
     // version is pinned. The port-vs-FTS5 comparisons in this file and in search_rank_oracle.rs are the real test,
-    // and every oracle assertion names the oracle's version, so a mismatch after a SQLite upgrade says which version
-    // it was.
+    // and every oracle assertion, guards included, names the oracle's version, so a failure after a SQLite upgrade
+    // says which version it was.
     let table = OracleTable::new(&[
         row("function:00", "alpha", None),
         row("function:01", "beta", None),
@@ -221,10 +221,10 @@ fn random_queries_match_the_same_rows_with_the_same_bm25() {
         matched_rows += sqlite.len();
     }
     // Guard against a corpus or query generator that stops exercising anything.
-    assert!(compared >= 200, "only {compared} queries reached FTS5");
+    assert!(compared >= 200, "only {compared} queries reached FTS5 (sqlite3 {version})");
     assert!(
         matched_rows >= 2000,
-        "only {matched_rows} matched rows compared"
+        "only {matched_rows} matched rows compared (sqlite3 {version})"
     );
 }
 

@@ -120,10 +120,10 @@ fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
         }
     }
     // Guard against a corpus or query set that stops exercising anything, the tie order included.
-    assert!(compared >= 200, "only {compared} FTS comparisons");
+    assert!(compared >= 200, "only {compared} FTS comparisons (sqlite3 {version})");
     assert!(
         rows >= 2000 && ties >= 100,
-        "only {rows} rows and {ties} ties compared"
+        "only {rows} rows and {ties} ties compared (sqlite3 {version})"
     );
 }
 
@@ -143,6 +143,6 @@ fn like_candidates_are_sqlites_like_rows_in_its_order() {
     }
     assert!(
         compared >= 80 && rows >= 500,
-        "only {compared} LIKE comparisons, {rows} rows"
+        "only {compared} LIKE comparisons, {rows} rows (sqlite3 {version})"
     );
 }
