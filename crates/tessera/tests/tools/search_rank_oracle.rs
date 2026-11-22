@@ -69,9 +69,10 @@ fn setup(label: &str) -> (SearchIndex, OracleTable, Vec<String>) {
 
 #[test]
 fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
-    // slow: about 9 s in the test profile: 136 queries at two pages each, and every run reads its candidates from the
-    // store and tokenizes their five columns again (unoptimized), as `fts_candidates` must for exact bm25.
+    // 136 queries at two pages each, and every run reads its candidates from the store and tokenizes their five
+    // columns again, as `fts_candidates` must for exact bm25.
     let (mut index, table, queries) = setup("oracle-fts");
+    let version = table.sqlite_version();
     let (mut compared, mut rows, mut ties) = (0, 0, 0);
     for query in &queries {
         for (limit, offset) in [(10, 0), (30, 7)] {
@@ -99,18 +100,18 @@ fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
                 .join(" OR ");
             let theirs = table
                 .fork_fts(&expr, (limit * 5).max(100), offset)
-                .expect("FTS5 accepts it");
+                .unwrap_or_else(|e| panic!("FTS5 (sqlite3 {version}) rejected {expr:?}: {e}"));
             let ids = |rows: &[(String, f64)]| rows.iter().map(|r| r.0.clone()).collect::<Vec<_>>();
             let ours: Vec<(String, f64)> = ours.into_iter().map(|c| (c.id, c.score)).collect();
             assert_eq!(
                 ids(&ours),
                 ids(&theirs),
-                "{query:?} ({expr}) limit {limit} offset {offset}"
+                "{query:?} ({expr}) limit {limit} offset {offset} (sqlite3 {version})"
             );
             for ((id, mine), (_, bm25)) in ours.iter().zip(&theirs) {
                 assert!(
                     (mine - bm25.abs()).abs() <= 1e-9,
-                    "{query:?} row {id}: {mine} vs {bm25}"
+                    "{query:?} row {id}: {mine} vs {bm25} (sqlite3 {version})"
                 );
             }
             compared += 1;
@@ -129,13 +130,14 @@ fn rit_fts_candidates_are_fts5s_rows_in_its_order_with_its_scores() {
 #[test]
 fn like_candidates_are_sqlites_like_rows_in_its_order() {
     let (index, table, mut queries) = setup("oracle-like");
+    let version = table.sqlite_version();
     queries.extend(["a_b", "50%", "get", "USER", "é", "ab", "_", "%x", "Ab"].map(String::from));
     let (mut compared, mut rows) = (0, 0);
     for query in queries.iter().filter(|q| q.encode_utf16().count() >= 2) {
         let ours = like_candidates(&index.catalog, query, &CandidateFilters::default(), 20, 3);
         let ours: Vec<(String, f64)> = ours.into_iter().map(|c| (c.id, c.score)).collect();
         let theirs = table.fork_like(query, 20, 3);
-        assert_eq!(ours, theirs, "{query:?}");
+        assert_eq!(ours, theirs, "{query:?} (sqlite3 {version})");
         compared += 1;
         rows += theirs.len();
     }

@@ -26,6 +26,7 @@ fn port_tokens(row: &OracleRow) -> Vec<Vec<FtsToken>> {
 /// Assert the port tokenizes every column of every row to exactly what FTS5 indexed.
 fn assert_token_streams_match(rows: &[OracleRow], table: &OracleTable) {
     let sqlite = table.tokens();
+    let version = table.sqlite_version();
     for (i, row) in rows.iter().enumerate() {
         let rowid = i as i64 + 1;
         let theirs = sqlite
@@ -43,7 +44,7 @@ fn assert_token_streams_match(rows: &[OracleRow], table: &OracleTable) {
                     .unwrap_or(ours.len().min(theirs.len()));
                 panic!(
                     "row {rowid} column {}: {} port tokens, {} FTS5 tokens; first difference at position {at}: \
-                     port {:?}, FTS5 {:?}",
+                     port {:?}, FTS5 {:?} (sqlite3 {version})",
                     COLUMNS[c],
                     ours.len(),
                     theirs.len(),
@@ -116,18 +117,29 @@ fn row(id: &str, name: &str, docstring: Option<&str>) -> OracleRow {
 }
 
 #[test]
-fn links_sqlite_3_39_4() {
-    // The oracle is the SQLite every Tessera crate links: PersistenceKit's rusqlite turns on libsqlite3-sys's
-    // `bundled-sqlcipher`, so it is SQLCipher 4.5.3's amalgamation, SQLite 3.39.4 (the design note's earlier probe
-    // was on 3.54). Its FTS5 tokenizer, unicode tables and bm25 are the same code as SQLite 3.45.0's. A different
-    // version here means comparing fts5_unicode2.c, fts5_tokenize.c and fts5_aux.c against the port again.
-    assert_eq!(OracleTable::new(&[]).sqlite_version(), "3.39.4");
+fn oracle_has_fts5() {
+    // The oracle is the outside sqlite3 (`fts5_oracle_sqlite3`). This test checks only that it runs and has FTS5; no
+    // version is pinned. The port-vs-FTS5 comparisons in this file and in search_rank_oracle.rs are the real test,
+    // and every oracle assertion names the oracle's version, so a mismatch after a SQLite upgrade says which version
+    // it was.
+    let table = OracleTable::new(&[
+        row("function:00", "alpha", None),
+        row("function:01", "beta", None),
+    ]);
+    let version = table.sqlite_version();
+    let matched: Vec<i64> = table
+        .bm25(&match_expr(&["alpha".to_string()]))
+        .unwrap_or_else(|e| panic!("FTS5 (sqlite3 {version}) rejected the query: {e}"))
+        .iter()
+        .map(|r| r.0)
+        .collect();
+    assert_eq!(matched, [1], "rows matching \"alpha\"* (sqlite3 {version})");
 }
 
 #[test]
 fn code_points_tokenize_as_fts5_does() {
-    // slow: about 330k code points, each tokenized at a token's start and in its middle, through FTS5 built without
-    // optimisation in the test profile; this sweep is what proves the category and fold tables.
+    // About 330k code points, each tokenized at a token's start and in its middle; this sweep is what proves the
+    // category and fold tables.
     // Planes 0-2, 14 and 15 in full: SQLite's tables hold runs there. Planes 3-13 and 16 are sampled every 0x101:
     // the tables give them no runs (category 0, no fold), so every code point there takes the same path.
     let code_points: Vec<char> = (1..0x30000)
@@ -163,6 +175,7 @@ fn random_corpus_token_streams_match_fts5() {
 fn random_queries_match_the_same_rows_with_the_same_bm25() {
     let rows = random_rows(0x5EED_F75, 400);
     let table = OracleTable::new(&rows);
+    let version = table.sqlite_version();
     let tokens: Vec<_> = rows.iter().map(port_tokens).collect();
     let queries: Vec<String> = FIXED_QUERIES
         .iter()
@@ -180,13 +193,13 @@ fn random_queries_match_the_same_rows_with_the_same_bm25() {
         let expr = match_expr(&terms);
         let sqlite = table
             .bm25(&expr)
-            .unwrap_or_else(|e| panic!("FTS5 rejected {expr:?}: {e}"));
+            .unwrap_or_else(|e| panic!("FTS5 (sqlite3 {version}) rejected {expr:?}: {e}"));
         let port = port_bm25(&tokens, &terms);
         let ids = |rows: &[(i64, f64)]| rows.iter().map(|r| r.0).collect::<Vec<_>>();
         assert_eq!(
             ids(&port),
             ids(&sqlite),
-            "matched rows for {query:?} ({expr})"
+            "matched rows for {query:?} ({expr}) (sqlite3 {version})"
         );
         // The order asks for 1e-9. On arm64 the port fuses the multiply-adds the C build fuses, so it is held to
         // the same bits there; elsewhere that is unverified and 1e-9 is the bar.
@@ -195,12 +208,12 @@ fn random_queries_match_the_same_rows_with_the_same_bm25() {
                 assert_eq!(
                     ours.to_bits(),
                     theirs.to_bits(),
-                    "bm25 of row {id} for {query:?}: port {ours}, FTS5 {theirs}"
+                    "bm25 of row {id} for {query:?}: port {ours}, FTS5 {theirs} (sqlite3 {version})"
                 );
             } else {
                 assert!(
                     (ours - theirs).abs() <= 1e-9,
-                    "bm25 of row {id} for {query:?}: port {ours}, FTS5 {theirs}"
+                    "bm25 of row {id} for {query:?}: port {ours}, FTS5 {theirs} (sqlite3 {version})"
                 );
             }
         }
@@ -223,19 +236,33 @@ fn r4_a_term_without_tokens_matches_nothing_and_raises_no_error() {
         row("function:02", "gamma", None),
     ];
     let table = OracleTable::new(&rows);
+    let version = table.sqlite_version();
     // The fork keeps `->` and `-` as terms (fts_phrases), so FTS5 sees these expressions.
     assert_eq!(fts_phrases("->"), ["->"]);
-    assert_eq!(table.bm25(&match_expr(&fts_phrases("->"))), Ok(vec![]));
-    assert_eq!(table.bm25(&match_expr(&fts_phrases("-"))), Ok(vec![]));
+    assert_eq!(
+        table.bm25(&match_expr(&fts_phrases("->"))),
+        Ok(vec![]),
+        "\"->\" (sqlite3 {version})"
+    );
+    assert_eq!(
+        table.bm25(&match_expr(&fts_phrases("-"))),
+        Ok(vec![]),
+        "\"-\" (sqlite3 {version})"
+    );
     // Beside other terms such a phrase adds no rows and no score.
-    let with = table
-        .bm25(&match_expr(&fts_phrases("alpha -> beta")))
-        .expect("no error");
-    let without = table
-        .bm25(&match_expr(&fts_phrases("alpha beta")))
-        .expect("no error");
-    assert_eq!(with, without);
-    assert_eq!(with.len(), 2);
+    let bm25 = |query: &str| {
+        table
+            .bm25(&match_expr(&fts_phrases(query)))
+            .unwrap_or_else(|e| panic!("FTS5 (sqlite3 {version}) rejected {query:?}: {e}"))
+    };
+    let with = bm25("alpha -> beta");
+    let without = bm25("alpha beta");
+    assert_eq!(with, without, "with and without \"->\" (sqlite3 {version})");
+    assert_eq!(with.len(), 2, "rows matched (sqlite3 {version})");
     let tokens: Vec<_> = rows.iter().map(port_tokens).collect();
-    assert_eq!(port_bm25(&tokens, &fts_phrases("alpha -> beta")), with);
+    assert_eq!(
+        port_bm25(&tokens, &fts_phrases("alpha -> beta")),
+        with,
+        "port vs FTS5 (sqlite3 {version})"
+    );
 }
