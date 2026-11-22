@@ -60,10 +60,13 @@ fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool 
         ">" | ">>" => unclosed_angle(source, &items[..close]),
         _ => return false,
     };
-    // A `>>` closes the `<` `unclosed_angle` found and the one before it, unless that was a `<<`, which opens both.
+    // A `>>` closes the found `<`, or a half-open `<<`'s remaining half, and the angle before it; a fully open `<<`
+    // it closes alone.
     let open = match inner {
         Some(inner)
-            if token_in(source, items, close, &[">>"]) && token_in(source, items, inner, &["<"]) =>
+            if token_in(source, items, close, &[">>"])
+                && (token_in(source, items, inner, &["<"])
+                    || net_closes(source, &items[inner + 1..close]) > 0) =>
         {
             unclosed_angle(source, &items[..inner])
         }
@@ -76,4 +79,19 @@ fn closes_cast_generic(source: &str, items: &[RustToken], close: usize) -> bool 
         && type_start(source, items, name)
             .checked_sub(1)
             .is_some_and(|before| keyword_at(source, items, before, "as"))
+}
+
+/// The angles `tokens` close net of those they open: `>` counts 1, `>>` 2, `<` -1, `<<` -2. In the span after a `<<`
+/// that `unclosed_angle` returned, positive means the tokens close one of its halves, leaving the other open.
+fn net_closes(source: &str, tokens: &[RustToken]) -> isize {
+    tokens
+        .iter()
+        .map(|token| match &source[token.start..token.end] {
+            ">" => 1,
+            ">>" => 2,
+            "<" => -1,
+            "<<" => -2,
+            _ => 0,
+        })
+        .sum()
 }

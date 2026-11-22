@@ -72,7 +72,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `extract_cancel` | `ExtractCancel` (`new`, `set`, `is_set`): the token `extract_language_source_with` (crate `extract`) checks before the kernel, after it (so no walker fallback runs after a cancel), and inside the grammar walker (after pre-parse, in tree-sitter's progress callback, at each `visit_node`, before each reference flush). `extract_language_source`, `extract_markup_file` and `extract_tree_sitter` are the never-cancelled wrappers |
 | `kernel_languages`, `ts_side_languages`, `file_level_languages` | `KERNEL_LANGUAGES` (20), `TS_SIDE_LANGUAGES` (21), `FILE_LEVEL_LANGUAGES` (3) |
 | `yields_symbols` | `yields_symbols(language: Language) -> bool` (the fork's `yieldsSymbols`: not file-level, not xml, not unknown) |
-| `parsed_by_language` | `parsed_by_language(counts: Vec<(Language, usize, usize)>) -> Vec<(String, usize)>` (the store's `(language, files, parsed)` counts as `(language name, parsed)` for the languages `yields_symbols` accepts, in input order; copied from tool-status, which keeps its own copy) |
+| `parsed_by_language` | `parsed_by_language(counts: Vec<(Language, usize, usize)>) -> Vec<(String, usize)>` (the store's `(language, files, parsed)` counts as `(language name, parsed)` for the languages `yields_symbols` accepts, in input order; tool-status's status reads call it) |
 | `extraction_version` | `EXTRACTION_VERSION` (28, the fork's) |
 | `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
@@ -162,9 +162,9 @@ Folders:
   the fork's warnings for invalid values, extension overrides, and the include-ignored writer (two-space JSON).
 - `language/` language detection from the path and, when given, the content (Flow pragma, `.h` as C++ or
   Objective-C, `.inc` as Pascal, Play routes, Shopify JSON templates, OTP `.app` files, MPEG-TS sniffing).
-- `content/` the indexed text, its SHA-256 hash, UTF-8 validity, and the first UTF-16 code units, both public:
-  `utf16_prefix` (a `&str` that leaves out a split surrogate pair) and `utf16_prefix_lossy` (an owned `String`
-  with U+FFFD for a split pair, which nix and lua call).
+- `content/` the indexed text, its SHA-256 hash, UTF-8 validity, and the first UTF-16 code units as an owned
+  `String`: `utf16_prefix_lossy` (U+FFFD for a split surrogate pair, which nix and lua call). The borrowed form, a
+  `&str` that leaves out a split pair, is `shared::utf16_prefix`.
 - `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget.
 - `generated/` the `generated` flag: path convention, header banner, unnamed minified scripts.
 - `decode/` the kernel's five tables (meta, nodes, edges, refs, arena) into the shared model.

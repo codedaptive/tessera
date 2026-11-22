@@ -139,68 +139,75 @@ fn the_resolvers_file_reads_are_shared_until_its_caches_clear() {
     assert_eq!(ctx.reads("main.php"), 2);
 }
 
-/// The type a C struct in `a.h` declares a member with, written on `line`.
-fn c_member_type(resolver: &ReferenceResolver<'_>, name: &str, line: u32) -> Option<String> {
-    let r = uref("holder", name, ReferenceKind::Edge(EdgeKind::References), "a.h", Language::C, line);
-    resolver.resolve_one(&r).map(|m| m.target_node_id)
-}
+mod integration {
+    use super::*;
 
-// Fork cpp-supertypes.ts:466-473 (`USINGS`), cpp-type-aliases.ts:390-401 (`BASES`, `TEMPLATE_PARAMETERS`) and
-// c-macro-renames.ts:31-35, :58-73 (the header pass): each is read once per context until its clear. Two member types
-// of one struct read `a.h` four times, once for each memo (its `using`s, the holder's bases, the holder's template
-// parameters, the header pass for macro renames); `clear_caches` forgets all four, so one more member type reads it
-// four times again.
-#[test]
-fn zut_the_cpp_file_reads_are_kept_until_its_caches_clear() {
-    let mut ctx = CountingContext::default();
-    ctx.memory.add_file("a.h", "struct T;\nstruct U;\nstruct Owner { struct T *t; struct U *u; };\n");
-    ctx.memory.add_node(node("T", NodeKind::Struct, "T", "T", "a.h", Language::C, 1));
-    ctx.memory.add_node(node("U", NodeKind::Struct, "U", "U", "a.h", Language::C, 2));
-    ctx.memory.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 3));
-    let mut resolver = ReferenceResolver::new(&ctx);
-    assert_eq!(c_member_type(&resolver, "T", 3).as_deref(), Some("T"));
-    assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
-    assert_eq!(ctx.reads("a.h"), 4);
-    resolver.clear_caches();
-    assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
-    assert_eq!(ctx.reads("a.h"), 8);
-}
-
-// Fork cpp-includers.ts:46-48 and cpp-macro-visibility.ts:63-65: the includer index and the preprocessor walk are kept
-// for the context until their clear, beside the memos above. A member type a header's macro renames, through the
-// header its file includes, reads them all; asking again reads nothing, and after `clear_caches` the same ask reads
-// each file and lists the files exactly as often as the first ask did.
-#[test]
-fn zut_the_cpp_include_and_macro_reads_are_kept_until_its_caches_clear() {
-    let mut ctx = CountingContext::default();
-    let files = [("m.h", "#define T Real\nstruct Real {};\n"), ("a.c", "#include \"m.h\"\nstruct Box {\n  T *p;\n};\n")];
-    for (path, text) in files {
-        ctx.memory.add_file(path, text);
-        ctx.memory.add_node(node(path, NodeKind::File, path, path, path, Language::C, 1));
+    /// The type a C struct in `a.h` declares a member with, written on `line`.
+    fn c_member_type(resolver: &ReferenceResolver<'_>, name: &str, line: u32) -> Option<String> {
+        let r = uref("holder", name, ReferenceKind::Edge(EdgeKind::References), "a.h", Language::C, line);
+        resolver.resolve_one(&r).map(|m| m.target_node_id)
     }
-    let mut include = node("a.c:0", NodeKind::Import, "m.h", "m.h", "a.c", Language::C, 1);
-    include.signature = Some("#include \"m.h\"".into());
-    ctx.memory.add_node(include);
-    ctx.memory.add_node(node("real", NodeKind::Struct, "Real", "Real", "m.h", Language::C, 2));
-    ctx.memory.add_node(node("holder", NodeKind::Struct, "Box", "Box", "a.c", Language::C, 2));
-    let r = uref("holder", "T", ReferenceKind::Edge(EdgeKind::References), "a.c", Language::C, 3);
-    // The target, each path's reads and the listings one resolve makes (framework detection in `new` is not one).
-    let resolve = |resolver: &ReferenceResolver<'_>| {
-        let (before, listed_before) = ctx.counts();
-        let target = resolver.resolve_one(&r).map(|m| m.target_node_id);
-        let (after, listed_after) = ctx.counts();
-        let reads: HashMap<String, usize> = after
-            .into_iter()
-            .map(|(path, n)| (n - before.get(&path).copied().unwrap_or(0), path))
-            .filter_map(|(read, path)| (read > 0).then_some((path, read)))
-            .collect();
-        (target, reads, listed_after - listed_before)
-    };
-    let mut resolver = ReferenceResolver::new(&ctx);
-    let first = resolve(&resolver);
-    assert_eq!(first.0.as_deref(), Some("real"));
-    assert!(first.1.contains_key("m.h") && first.1.contains_key("a.c") && first.2 > 0);
-    assert_eq!(resolve(&resolver), (first.0.clone(), HashMap::new(), 0));
-    resolver.clear_caches();
-    assert_eq!(resolve(&resolver), first);
+
+    // Fork cpp-supertypes.ts:466-473 (`USINGS`), cpp-type-aliases.ts:390-401 (`BASES`, `TEMPLATE_PARAMETERS`) and
+    // c-macro-renames.ts:31-35, :58-73 (the header pass): each is read once per context until its clear. Two member types
+    // of one struct read `a.h` four times, once for each memo (its `using`s, the holder's bases, the holder's template
+    // parameters, the header pass for macro renames); `clear_caches` forgets all four, so one more member type reads it
+    // four times again.
+    #[test]
+    fn zit_the_cpp_file_reads_are_kept_until_its_caches_clear() {
+        let mut ctx = CountingContext::default();
+        ctx.memory.add_file("a.h", "struct T;\nstruct U;\nstruct Owner { struct T *t; struct U *u; };\n");
+        ctx.memory.add_node(node("T", NodeKind::Struct, "T", "T", "a.h", Language::C, 1));
+        ctx.memory.add_node(node("U", NodeKind::Struct, "U", "U", "a.h", Language::C, 2));
+        ctx.memory.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 3));
+        let mut resolver = ReferenceResolver::new(&ctx);
+        assert_eq!(c_member_type(&resolver, "T", 3).as_deref(), Some("T"));
+        assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
+        assert_eq!(ctx.reads("a.h"), 4);
+        resolver.clear_caches();
+        assert_eq!(c_member_type(&resolver, "U", 3).as_deref(), Some("U"));
+        assert_eq!(ctx.reads("a.h"), 8);
+    }
+
+    // Fork cpp-includers.ts:46-48 and cpp-macro-visibility.ts:63-65: the includer index and the preprocessor walk are kept
+    // for the context until their clear, beside the memos above. A member type a header's macro renames, through the
+    // header its file includes, reads them all; asking again reads nothing, and after `clear_caches` the same ask reads
+    // each file and lists the files exactly as often as the first ask did.
+    #[test]
+    fn zit_the_cpp_include_and_macro_reads_are_kept_until_its_caches_clear() {
+        let mut ctx = CountingContext::default();
+        let files = [
+            ("m.h", "#define T Real\nstruct Real {};\n"),
+            ("a.c", "#include \"m.h\"\nstruct Box {\n  T *p;\n};\n"),
+        ];
+        for (path, text) in files {
+            ctx.memory.add_file(path, text);
+            ctx.memory.add_node(node(path, NodeKind::File, path, path, path, Language::C, 1));
+        }
+        let mut include = node("a.c:0", NodeKind::Import, "m.h", "m.h", "a.c", Language::C, 1);
+        include.signature = Some("#include \"m.h\"".into());
+        ctx.memory.add_node(include);
+        ctx.memory.add_node(node("real", NodeKind::Struct, "Real", "Real", "m.h", Language::C, 2));
+        ctx.memory.add_node(node("holder", NodeKind::Struct, "Box", "Box", "a.c", Language::C, 2));
+        let r = uref("holder", "T", ReferenceKind::Edge(EdgeKind::References), "a.c", Language::C, 3);
+        // The target, each path's reads and the listings one resolve makes (framework detection in `new` is not one).
+        let resolve = |resolver: &ReferenceResolver<'_>| {
+            let (before, listed_before) = ctx.counts();
+            let target = resolver.resolve_one(&r).map(|m| m.target_node_id);
+            let (after, listed_after) = ctx.counts();
+            let reads: HashMap<String, usize> = after
+                .into_iter()
+                .map(|(path, n)| (n - before.get(&path).copied().unwrap_or(0), path))
+                .filter_map(|(read, path)| (read > 0).then_some((path, read)))
+                .collect();
+            (target, reads, listed_after - listed_before)
+        };
+        let mut resolver = ReferenceResolver::new(&ctx);
+        let first = resolve(&resolver);
+        assert_eq!(first.0.as_deref(), Some("real"));
+        assert!(first.1.contains_key("m.h") && first.1.contains_key("a.c") && first.2 > 0);
+        assert_eq!(resolve(&resolver), (first.0.clone(), HashMap::new(), 0));
+        resolver.clear_caches();
+        assert_eq!(resolve(&resolver), first);
+    }
 }
