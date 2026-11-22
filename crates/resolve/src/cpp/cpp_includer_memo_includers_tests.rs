@@ -3,10 +3,12 @@
 use std::collections::HashSet;
 
 use super::cpp_includer_memo::CppIncluderMemo;
+use crate::driver::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::node;
-use ::shared::{Language, NodeKind};
+use ::resolve_base::test_support::{node, uref};
+use ::resolve_base::types::ResolvedBy;
+use ::shared::{EdgeKind, Language, NodeKind};
 
 fn check_case(
     files: &[(&str, Language)],
@@ -64,4 +66,38 @@ cases! {
         &[("x.h", Language::C)],
         &[],
         &[("x.h", &[])];
+}
+
+#[test]
+fn zut_angle_include_found_by_file_path_applies_its_rename() {
+    let mut ctx = MemoryContext::default();
+    for (path, text) in [
+        ("deps/hiredis/sdscompat.h", "#define sds hisds\n"),
+        ("deps/hiredis/sds.h", "typedef char *hisds;\n"),
+        ("src/sds.h", "typedef char *sds;\n"),
+        ("src/redis-cli.c", "#include <sdscompat.h>\n#include \"../deps/hiredis/sds.h\"\nstruct S {\n  sds x;\n};\n"),
+    ] {
+        ctx.add_file(path, text);
+        let name = path.rsplit('/').next().unwrap();
+        ctx.add_node(node(path, NodeKind::File, name, name, path, Language::C, 1));
+    }
+    for (line, name, signature) in [
+        (1, "sdscompat.h", "#include <sdscompat.h>"),
+        (2, "../deps/hiredis/sds.h", "#include \"../deps/hiredis/sds.h\""),
+    ] {
+        let mut import = node(&format!("import:{line}"), NodeKind::Import, name, name, "src/redis-cli.c", Language::C, line);
+        import.signature = Some(signature.into());
+        ctx.add_node(import);
+    }
+    for (id, kind, name, path, line) in [
+        ("hisds", NodeKind::TypeAlias, "hisds", "deps/hiredis/sds.h", 1),
+        ("sds", NodeKind::TypeAlias, "sds", "src/sds.h", 1),
+        ("cli", NodeKind::Struct, "S", "src/redis-cli.c", 3),
+    ] {
+        ctx.add_node(node(id, kind, name, name, path, Language::C, line));
+    }
+    let found = ReferenceResolver::new(&ctx)
+        .resolve_one(&uref("cli", "sds", EdgeKind::References.into(), "src/redis-cli.c", Language::C, 4))
+        .map(|edge| (edge.target_node_id, edge.confidence, edge.resolved_by));
+    assert_eq!(found, Some(("hisds".to_string(), 0.9, ResolvedBy::QualifiedName)));
 }

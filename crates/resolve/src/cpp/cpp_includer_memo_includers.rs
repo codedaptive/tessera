@@ -4,7 +4,9 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use super::cpp_includer_memo::CppIncluderMemo;
+use crate::name_match::match_by_file_path;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_path::is_external_import;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
@@ -68,7 +70,8 @@ impl CppIncluderMemo {
     }
 
     /// The indexed file an `#include` names, the way its include edge resolves it, kept by import node id (fork
-    /// `includedFile`, :67-84).
+    /// `includedFile`, :67-84). An include the import resolver cannot place falls back to the file-path match unless it
+    /// names a standard header (fork index.ts:878-880).
     fn included_file(
         &self,
         include: &Node,
@@ -92,6 +95,15 @@ impl CppIncluderMemo {
         };
         let target = imports
             .resolve_via_import(&reference, ctx)
+            .or_else(|| {
+                if matches!(include.language, Language::C | Language::Cpp)
+                    && !is_external_import(&include.name, include.language, ctx, imports.config(), None)
+                {
+                    match_by_file_path(&reference, ctx)
+                } else {
+                    None
+                }
+            })
             .and_then(|resolved| ctx.get_node_by_id(&resolved.target_node_id))
             .filter(|node| node.kind == NodeKind::File)
             .map(|node| node.file_path);
