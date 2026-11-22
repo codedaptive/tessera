@@ -5,5 +5,5 @@ use std::cell::RefCell;
 
 #[derive(Default)]
 pub struct ErlangExtractor {
-    pub state: RefCell<ErlangState>,
+    pub(crate) state: RefCell<ErlangState>,
 }
