@@ -11,6 +11,6 @@ fn zut_every_header_is_read_and_no_source_file() {
     ctx.add_file("sdscompat.h", "#define sds hisds\n");
     ctx.add_file("inc/b.HPP", "#define T Real\n");
     ctx.add_file("a.c", "#define U V\n");
-    let names: BTreeSet<String> = c_macro_header_renames(&ctx).into_iter().collect();
+    let names: BTreeSet<String> = c_macro_header_renames(&ctx).into_keys().collect();
     assert_eq!(names, BTreeSet::from(["T", "sds"].map(String::from)));
 }

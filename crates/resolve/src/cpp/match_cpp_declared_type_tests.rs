@@ -1,15 +1,19 @@
-//! `match_cpp_declared_type`: C++ name lookup from a C or C++ holder and its no-edge cases.
-//! Where this port ports a step, the expected answers follow the fork's `matchCppDeclaredType`/`lookUpCppClass`
-//! (cpp-supertypes.ts:168-206, :263-334) and `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614). The
-//! no-edge cases for steps not ported (macro renames and includers) assert this port's answer.
+//! `match_cpp_declared_type`: C++ name lookup from a C or C++ holder and its no-edge cases. The expected answers
+//! follow the fork's `matchCppDeclaredType`/`lookUpCppClass` (cpp-supertypes.ts:168-205, :263-334) and
+//! `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614). No file includes another here; what an includer
+//! decides is the integration tests'.
 
 use super::c_macro_rename_memo::CMacroRenameMemo;
 use super::cpp_base_memo::CppBaseMemo;
+use super::cpp_declared_memos::CppDeclaredMemos;
+use super::cpp_includer_memo::CppIncluderMemo;
+use super::cpp_macro_memo::CppMacroMemo;
 use super::cpp_template_memo::CppTemplateMemo;
 use super::cpp_using_memo::CppUsingMemo;
 use super::match_cpp_declared_type::match_cpp_declared_type;
 use crate::driver::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{EdgeKind, Language, NodeKind};
@@ -20,7 +24,18 @@ fn cpp_ref(holder: &str, name: &str, file: &str, language: Language, line: u32) 
 
 fn route(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<ResolvedRef> {
     let (templates, usings, bases) = (CppTemplateMemo::default(), CppUsingMemo::default(), CppBaseMemo::default());
-    match_cpp_declared_type(r, ctx, &templates, &usings, &bases, &CMacroRenameMemo::default())
+    let (renames, includers, macros) = (CMacroRenameMemo::default(), CppIncluderMemo::default(), CppMacroMemo::default());
+    let imports = JsImportResolver::new();
+    let memos = CppDeclaredMemos {
+        templates: &templates,
+        usings: &usings,
+        bases: &bases,
+        renames: &renames,
+        includers: &includers,
+        macros: &macros,
+        imports: &imports,
+    };
+    match_cpp_declared_type(r, ctx, &memos)
 }
 
 /// The route's answer: None no edge, else the target, confidence and strategy.
@@ -84,12 +99,12 @@ fn zut_cpp_declared_function_is_not_a_type_candidate() {
 }
 
 #[test]
-fn zut_unit_c_alias_with_other_file_definition_no_edge() {
+fn zut_unit_c_alias_with_other_file_definition_is_the_alias() {
     let mut ctx = MemoryContext::default();
     ctx.add_node(node("holder", NodeKind::Struct, "Owner", "Owner", "a.h", Language::C, 1));
     ctx.add_node(node("alias", NodeKind::TypeAlias, "T", "T", "a.h", Language::C, 2));
     ctx.add_node(node("definition", NodeKind::Struct, "T", "T", "b.h", Language::C, 3));
-    assert_eq!(linked(&ctx, &cpp_ref("holder", "T", "a.h", Language::C, 4)), None);
+    assert_eq!(answer(&ctx, &cpp_ref("holder", "T", "a.h", Language::C, 4)), decided("alias"));
 }
 
 /// The control: `Outer` has no bases, so `Outer::T` is what `Outer::Inner` names, over the global `T`.
@@ -134,8 +149,8 @@ fn zut_cpp_declared_other_source_file_is_invisible() {
     assert_eq!(answer(&ctx, &cpp_ref("holder", "T", "a.c", Language::C, 3)), decided("header"));
 }
 
-/// The only `T` is defined in another source file, which only a file including the holder's could see: the fork's
-/// `definedByIncluder` (cpp-supertypes.ts:194-206) could link it, and that step is not ported.
+/// The only `T` is defined in another source file, which only a file including the holder's could see, and none does
+/// (the fork's `definedByIncluder`, cpp-supertypes.ts:194-205).
 #[test]
 fn zut_unit_c_type_only_an_includer_could_see_no_edge() {
     let mut ctx = MemoryContext::default();
@@ -200,24 +215,24 @@ fn zut_unit_c_without_template_head_links_global() {
 }
 
 #[test]
-fn zut_unit_c_macro_rename_in_other_header_no_edge() {
+fn zut_unit_c_macro_rename_in_other_header_links_written_type() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("m.h", "#define T Real\n");
     ctx.add_file("a.h", "struct Box { T *p; };\n");
     ctx.add_node(node("holder", NodeKind::Struct, "Box", "Box", "a.h", Language::C, 1));
     ctx.add_node(node("written", NodeKind::Struct, "T", "T", "a.h", Language::C, 2));
     ctx.add_node(node("renamed", NodeKind::Struct, "Real", "Real", "a.h", Language::C, 3));
-    assert_eq!(linked(&ctx, &cpp_ref("holder", "T", "a.h", Language::C, 1)), None);
+    assert_eq!(answer(&ctx, &cpp_ref("holder", "T", "a.h", Language::C, 1)), decided("written"));
 }
 
 #[test]
-fn zut_unit_c_macro_rename_in_own_source_no_edge() {
+fn zut_unit_c_macro_rename_in_own_source_links_renamed_type() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("a.c", "#define T Real\nstruct Box { T *p; };\n");
     ctx.add_node(node("holder", NodeKind::Struct, "Box", "Box", "a.c", Language::C, 2));
     ctx.add_node(node("written", NodeKind::Struct, "T", "T", "a.c", Language::C, 3));
     ctx.add_node(node("renamed", NodeKind::Struct, "Real", "Real", "a.c", Language::C, 4));
-    assert_eq!(linked(&ctx, &cpp_ref("holder", "T", "a.c", Language::C, 2)), None);
+    assert_eq!(answer(&ctx, &cpp_ref("holder", "T", "a.c", Language::C, 2)), decided("renamed"));
 }
 
 #[test]

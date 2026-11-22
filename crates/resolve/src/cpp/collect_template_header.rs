@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 
 use super::split_cpp_top_level::split_cpp_top_level;
 use super::strip_cpp_template_arguments::strip_cpp_template_arguments;
+use ::shared::utf16_prefix;
 use regex::Regex;
 
 /// A `template <…>` header running to the end of the text, with what may come between it and the declaration:
@@ -56,14 +57,4 @@ pub(super) fn collect_template_header(
     for item in header.map_or_else(Vec::new, |m| split_cpp_top_level(m.as_str())) {
         add_template_parameter(item, names);
     }
-}
-
-/// The start of `line` up to `units` UTF-16 units; a cut inside a surrogate pair stops before the pair.
-fn utf16_prefix(line: &str, units: usize) -> &str {
-    let mut count = 0;
-    let end = line.char_indices().find(|&(_, c)| {
-        count += c.len_utf16();
-        count > units
-    });
-    &line[..end.map_or(line.len(), |(at, _)| at)]
 }
