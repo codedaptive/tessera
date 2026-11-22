@@ -23,11 +23,12 @@ impl Store {
             return Ok(hits);
         }
         let name = || Column::new("nodes", "name");
-        let mut terms = vec![StoragePredicate::Like(name(), format!("%{substring}%"))];
+        let mut terms = vec![StoragePredicate::LikePattern(name(), format!("%{substring}%"), None)];
         if options.exclude_prefix {
-            terms.push(StoragePredicate::Not(Box::new(StoragePredicate::Like(
+            terms.push(StoragePredicate::Not(Box::new(StoragePredicate::LikePattern(
                 name(),
                 format!("{substring}%"),
+                None,
             ))));
         }
         for (column, values) in [

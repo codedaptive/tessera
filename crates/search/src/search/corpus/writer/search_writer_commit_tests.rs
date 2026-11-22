@@ -55,7 +55,7 @@ fn a_commit_without_begin_is_refused() {
 }
 
 #[test]
-fn a_second_begin_rolls_back_the_abandoned_batch() {
+fn a_second_begin_drops_the_abandoned_batch() {
     let dir = TempDir::new("writer-begin-again");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.begin().unwrap();

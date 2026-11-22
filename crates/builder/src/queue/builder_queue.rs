@@ -17,8 +17,9 @@ use super::{QueueClock, QueuedJob};
 /// Every job is a row of the queue file (`BUILDER_QUEUE_FILENAME` in the state dir), so waiting jobs, and the one
 /// running, survive the builder: the next builder to open the file runs them. The queue holds QueueKit's drain
 /// lease on the file for as long as it lives, so one builder at a time uses it, and it claims every row as it
-/// is written (QueueKit's claim takes every waiting row at once, in stamp order, and offers no single-job claim),
-/// keeping the order and the waiting list itself. A row is finished when its job completes, fails or is cancelled.
+/// is written (intake passes `usize::MAX` as the claim's limit, so one claim takes every waiting row, in stamp
+/// order; the Kit's claim has no priority order), keeping the order and the waiting list itself. A row is
+/// finished when its job completes, fails or is cancelled.
 pub struct BuilderQueue {
     pub(super) kit: QueueKit<PersistenceKitBackend>,
     pub(super) path: PathBuf,

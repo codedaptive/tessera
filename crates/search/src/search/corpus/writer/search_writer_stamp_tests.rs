@@ -38,7 +38,7 @@ fn outside_a_batch_the_stamp_is_written_at_once_and_moves_no_generation() {
 }
 
 #[test]
-fn inside_a_batch_the_stamp_is_written_by_commit_and_dropped_by_a_rollback() {
+fn inside_a_batch_the_stamp_is_written_by_commit_and_dropped_with_the_batch() {
     let (_dir, mut writer) = rebuilt("stamp-batch");
     writer.stamp(1).unwrap();
     writer.begin().unwrap();

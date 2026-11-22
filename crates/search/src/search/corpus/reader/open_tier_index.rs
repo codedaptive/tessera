@@ -34,7 +34,11 @@ pub(super) fn open_tier_index(path: &Path) -> Result<Option<TierIndex>, String> 
         Err(_) if moved() => return Ok(None),
         Err(err) => return Err(format!("search sidecar: opening {}: {err}", path.display())),
     };
-    let (index, terms) = store.build_index(MATCH_PARAMETERS);
+    let (index, terms) = match store.build_index(MATCH_PARAMETERS) {
+        Ok(built) => built,
+        Err(_) if moved() => return Ok(None),
+        Err(err) => return Err(format!("search sidecar: loading {}: {err}", path.display())),
+    };
     drop(store);
     if moved() {
         return Ok(None);

@@ -133,7 +133,7 @@ pub(super) fn format_two_sidecar(sidecar: &Path) {
         rows.insert("search_terms", term_row).unwrap();
         rows.insert("search_docs", doc_row(id, "a.ts", 3, DocTier::Delta))
             .unwrap();
-        delta.index(id, &[term.to_string()], "").unwrap();
+        delta.index(id, &[term.to_string()]).unwrap();
     }
 }
 
@@ -184,7 +184,8 @@ pub(super) fn padded_legacy_sidecar(sidecar: &Path, version: i32) {
         terms.iter().map(|term| (term.to_string(), 1)).collect()
     };
     let base = base_path(sidecar, 1);
-    let mut shard = IngestPostingsShard::create(base.to_str().unwrap()).unwrap();
+    let mut shard =
+        IngestPostingsShard::create(base.to_str().unwrap(), storage.configuration()).unwrap();
     shard.add("n1", &freqs(&["alpha", "beta"]), 2);
     shard.add("n2", &freqs(&["gamma"]), 1);
     for index in 0..2 {
@@ -195,9 +196,9 @@ pub(super) fn padded_legacy_sidecar(sidecar: &Path, version: i32) {
     let delta_storage: Arc<dyn Storage> =
         Arc::new(sidecar_storage(&delta_path(sidecar), 1.0).unwrap());
     let delta = InvertedIndexStore::open_for_storage(&delta_storage).unwrap();
-    delta.index("n3", &["alphabet".to_string()], "").unwrap();
+    delta.index("n3", &["alphabet".to_string()]).unwrap();
     delta
-        .index(&legacy_pad(0), &[LEGACY_PAD_TERM.to_string()], "")
+        .index(&legacy_pad(0), &[LEGACY_PAD_TERM.to_string()])
         .unwrap();
 }
 
@@ -256,18 +257,18 @@ fn kit_store(path: &Path) -> InvertedIndexStore {
 
 /// The documents the Kit file at `path` holds (`document_count` through a fresh read-only Kit store).
 pub(super) fn kit_document_count(path: &Path) -> usize {
-    kit_store(path).document_count()
+    kit_store(path).document_count().unwrap()
 }
 
 /// The item ids the Kit file at `path` posts under `term`, sorted, read through a fresh read-only Kit store with
 /// `exhaustive_scan`, which returns every posting, one whose impact rounds to 0 included (`top_k` skips those).
 pub(super) fn kit_hits(path: &Path, term: &str) -> Vec<String> {
     let store = kit_store(path);
-    let (index, terms) = store.build_index(MATCH_PARAMETERS);
+    let (index, terms) = store.build_index(MATCH_PARAMETERS).unwrap();
     let Some(&term_id) = terms.get(term) else {
         return Vec::new();
     };
-    let hits = index.exhaustive_scan(&[(term_id, 1)], store.document_count().max(1));
+    let hits = index.exhaustive_scan(&[(term_id, 1)], store.document_count().unwrap().max(1));
     let mut ids: Vec<String> = hits.into_iter().map(|hit| hit.item_id).collect();
     ids.sort();
     ids

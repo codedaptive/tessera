@@ -1,4 +1,4 @@
-//! `run_in_transaction`: one PersistenceKit transaction on the sidecar.
+//! `run_in_transaction`: one PersistenceKit transaction on a file's storage.
 
 use persistence_kit::{IsolationLevel, RowStore, Storage, StorageError};
 

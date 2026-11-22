@@ -1,6 +1,7 @@
 use super::super::batch_op::BatchOp;
 use super::super::open_writer_handles::open_writer_handles;
 use super::super::replay_batch::replay_batch;
+use super::super::run_in_transaction::run_in_transaction;
 use ::shared::test_support::TempDir;
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_hits;
@@ -31,7 +32,10 @@ fn zit_ops_replay_in_call_order() {
     ];
     let mut meta = SearchMeta::default();
 
-    replay_batch(handles.rows.as_ref(), &handles.delta, &mut meta, &ops).unwrap();
+    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
+        replay_batch(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, &ops)
+    })
+    .unwrap();
 
     // In call order n1 ends in b.ts and the later remove of a.ts finds nothing live there.
     assert_eq!(docs_of(&sidecar), [row("n1", "b.ts", 5, 1)]);
@@ -56,7 +60,10 @@ fn zit_a_replace_posts_and_counts_every_node() {
         ..SearchMeta::default()
     };
 
-    replay_batch(handles.rows.as_ref(), &handles.delta, &mut meta, &ops).unwrap();
+    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
+        replay_batch(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, &ops)
+    })
+    .unwrap();
 
     assert_eq!(
         docs_of(&sidecar),

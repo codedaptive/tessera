@@ -15,6 +15,8 @@ use ::store::location::remove_database_files;
 /// Write the base tier at `path`: the postings of every `(node id, file path, tokens)` in `docs` (the path is not
 /// posted). The Kit's `IngestPostingsShard` writes one sorted transaction (9 s for 200k nodes where `index` per node
 /// takes 115 s, docs/MOOT-KIT-ISSUES.md item 6), then `merge_shard` imports it into a Kit store with its item index.
+/// The building store's connection opens first, so the shard is keyed as that store is (its `configuration()`), the
+/// key `merge_shard` attaches the shard under.
 ///
 /// The store is built under a `.tmp` name in WAL mode. After closing the index connection, the Kit attempts to
 /// fold its WAL without VACUUM. After all connections close, a file stat rejects a nonempty WAL or a stat error
@@ -56,8 +58,9 @@ fn build(
         let text = shard_path
             .to_str()
             .ok_or_else(|| format!("search sidecar: {} is not UTF-8", shard_path.display()))?;
-        let mut shard =
-            IngestPostingsShard::create(text).map_err(|err| failed("creating shard for", &err))?;
+        let storage: Arc<dyn Storage> = Arc::new(sidecar_storage(&building, 30.0)?);
+        let mut shard = IngestPostingsShard::create(text, storage.configuration())
+            .map_err(|err| failed("creating shard for", &err))?;
         for (id, _, tokens) in docs {
             let mut freqs: HashMap<String, usize> = HashMap::new();
             for token in tokens {
@@ -68,7 +71,6 @@ fn build(
         shard
             .finish()
             .map_err(|err| failed("writing shard for", &err))?;
-        let storage: Arc<dyn Storage> = Arc::new(sidecar_storage(&building, 30.0)?);
         let store = InvertedIndexStore::open_for_storage(&storage)
             .map_err(|err| failed("opening base for", &err))?;
         store

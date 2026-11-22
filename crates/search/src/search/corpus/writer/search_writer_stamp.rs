@@ -8,7 +8,7 @@ use crate::search::corpus::write_search_meta::write_search_meta;
 impl SearchWriter {
     /// Record that the sidecar matches the store at `revision` (`Store::revision`), so a reader can tell whether it
     /// is in step with the store (`SearchReader::store_revision`). Inside a batch the stamp is held and written by
-    /// `commit`, so a rolled-back batch keeps the previous stamp; outside one it is written at once, in its own
+    /// `commit`, so a dropped batch keeps the previous stamp; outside one it is written at once, in its own
     /// statement. A batch committed without a stamp keeps the previous one, and a rebuild clears it: neither then
     /// claims a revision it was not told.
     ///

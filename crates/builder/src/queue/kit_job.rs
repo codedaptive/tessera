@@ -8,9 +8,9 @@ use super::{BuilderQueueError, QueuedJob};
 
 /// QueueKit's class labels: SYNC, COLD, then MAINTENANCE (lower runs first in the Kit's spec). QueueKit's claim
 /// orders by stamp alone and the queue orders jobs itself (`pick_next`), so these only label the rows.
-const SYNC_PRIORITY: i32 = 10;
-const COLD_PRIORITY: i32 = 50;
-const MAINTENANCE_PRIORITY: i32 = 90;
+const SYNC_PRIORITY: i64 = 10;
+const COLD_PRIORITY: i64 = 50;
+const MAINTENANCE_PRIORITY: i64 = 90;
 
 /// `job` as the Kit stores it: its id, the builder stream, `stamp` as the submission time (the claim's order),
 /// and the job as JSON for the payload. A job that cannot be written as JSON is a `Kit` error (serde_json gives
