@@ -13,10 +13,10 @@ use crate::search::corpus::search_meta::SearchMeta;
 /// over-offers ids, which ranking drops when the store does not return them.
 ///
 /// A batch holds its `replace_file` and `remove_file` calls in memory; `commit` replays them, in call order, in one
-/// sidecar transaction, so the sidecar's write lock is taken at `commit` and its failures surface there. The delta
-/// tier's batch opens at `begin`. The sidecar's PersistenceKit transaction opens and ends inside `commit`, so the
-/// batch's calls need not share a thread. A batch left open, because the caller stopped, is rolled back by the next
-/// `begin`, `rebuild` or `discard`; a failed `commit` ends its batch.
+/// sidecar transaction with the delta tier written in one transaction nested inside it, so both files' write locks
+/// are taken at `commit` and its failures surface there. Both PersistenceKit transactions open and end inside
+/// `commit`, so the batch's calls need not share a thread. A batch left open, because the caller stopped, is dropped
+/// by the next `begin`, `rebuild` or `discard`; a failed `commit` ends its batch.
 pub struct SearchWriter {
     /// The sidecar file (`search_sidecar_path`).
     pub(super) sidecar: PathBuf,

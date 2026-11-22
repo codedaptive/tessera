@@ -33,20 +33,19 @@ notify = "6"
 # warm clone. After a change to kernel-grammars/ lands on main, codeteam repins it (codeteam repin ... kernel).
 # Used by kernel.
 kernel-grammars = { path = "/Users/bob/devlop/team-tessera/kernel/current/kernel-grammars" }
-# Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
-# CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. Absolute paths: every
-# worktree of this team is on this machine.
-# Used by builder, search, shared, store, tool-support, watch-sync.
-persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
+# Moot's Kits, used as they are. R-29 (docs/RULINGS.md) overrides R-3 until Moot publishes: all three Kits come from one
+# mootx01-ee develop/1.1.x commit, 239e48e0bb (Bob, 2026-11-21, via Designer #15977): page cache, temp_store and
+# journal size limit, the header-read lock fix, Storage::with_bulk_writes. A rev, never a branch; the set moves together.
+# Used by builder, cli, search, store, tool-support, watch-sync.
+persistence-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "239e48e0bb" }
 # Used by builder.
-queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust", features = ["persistencekit"] }
+queuekit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "239e48e0bb", features = ["persistencekit"] }
 # Used by search.
-corpus-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-memory/packages/kits/CorpusKit/rust" }
+corpus-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "239e48e0bb" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
-# builds, so it adds no crate to the lock file. Store uses it only in tests, though it is declared in store's
-# [dependencies]; production database access goes through PersistenceKit (S-49). Tests also use it as the FTS5
-# oracle for the tools lane's search tests.
-# Used by builder, search, store, tessera, tool-explore, tool-status, tool-support.
+# builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
+# [dev-dependencies]; production database access goes through PersistenceKit (S-49).
+# Used by builder, search, store, tessera, tool-explore, tool-nav, tool-status, tool-support.
 rusqlite = "0.31"
 
 # The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, used unchanged). These are upstream's
@@ -101,20 +100,12 @@ tree-sitter-pascal = "=0.10.2"
 # Used by builder-process, host-lock, kernel, server-host, source-files, store, tessera, tool-grep, vcs.
 libc = "0.2"
 
-
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
 
 # crates/extract/tests/extract/jsonc_crate_comparison.rs: the crate read beside the extractor's own JSON reader, to keep the record of
 # where the two differ (the extractor does not use the crate: its answers differ from npm jsonc-parser's in four cases).
 # Used by extract.
 jsonc-parser = "0.34"
-
-# corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as
-# the direct dependencies above, so each Kit is one crate and its types are the same types everywhere.
-[patch."https://github.com/codedaptive/moot-system"]
-persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
-queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust" }
-convergence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/ConvergenceKit/rust" }
 
 [profile.release]
 lto = true

@@ -15,12 +15,14 @@ use crate::search::corpus::search_meta::SearchMeta;
 const IN_CHUNK: usize = 30_000;
 
 /// Retire every live node in `file_path` and every live node among `ids` (a node that moved from another file),
-/// through `rows` and `delta`: each row becomes `DocTier::Retired`, a delta posting of it is removed, and its length
+/// through `rows` and `delta`: each row becomes `DocTier::Retired`, a delta posting of it is deleted through
+/// `delta_rows` (the caller's open delta transaction, so the delete commits or rolls back with it), and its length
 /// leaves `meta`'s totals. A base posting stays because readers reload a changed base whole
 /// (docs/MOOT-KIT-ISSUES.md item 5); the tombstone makes readers drop it. The live totals stay separate from the Kit's tier counts (item 13 there).
 pub(super) fn retire_docs(
     rows: &dyn RowStore,
     delta: &InvertedIndexStore,
+    delta_rows: &dyn RowStore,
     meta: &mut SearchMeta,
     file_path: &str,
     ids: &[&str],
@@ -57,7 +59,8 @@ pub(super) fn retire_docs(
     }
     for (id, (file, length, tier)) in found {
         if tier == DocTier::Delta as i64 {
-            delta.remove(&id).map_err(|err| {
+            // No tokens: `index_into` deletes the item's postings and inserts nothing.
+            delta.index_into(&id, &[], delta_rows).map_err(|err| {
                 format!("search sidecar: removing {id} from the delta tier: {err}")
             })?;
         }

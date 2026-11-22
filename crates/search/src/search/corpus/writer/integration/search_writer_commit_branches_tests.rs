@@ -45,7 +45,7 @@ fn writer_with_failure(sidecar: &std::path::Path, before_block: bool) -> SearchW
 }
 
 #[test]
-fn zit_changed_meta_rejects_batch_and_releases_delta_lock() {
+fn zit_changed_meta_rejects_batch_and_keeps_nothing() {
     let dir = TempDir::new("writer-conflicting-meta");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
@@ -81,7 +81,7 @@ fn zit_commit_failure_discards_handles_and_ends_batch() {
 }
 
 #[test]
-fn zit_begin_failure_keeps_handles_and_rolls_back_delta_batch() {
+fn zit_begin_failure_keeps_handles_and_keeps_no_delta_postings() {
     let dir = TempDir::new("writer-failed-begin");
     let mut writer = writer_with_failure(&dir.join("tessera-search.db"), true);
     writer.begin().unwrap();

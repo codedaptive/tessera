@@ -1,5 +1,6 @@
 use super::super::open_writer_handles::open_writer_handles;
 use super::super::retire_docs::retire_docs;
+use super::super::run_in_transaction::run_in_transaction;
 use ::shared::test_support::TempDir;
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_hits;
@@ -29,7 +30,7 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
     }
     handles
         .delta
-        .index("delta", &["word".to_string()], "")
+        .index("delta", &["word".to_string()])
         .unwrap();
     let mut meta = SearchMeta {
         documents: 4,
@@ -37,7 +38,10 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
         ..SearchMeta::default()
     };
 
-    retire_docs(handles.rows.as_ref(), &handles.delta, &mut meta, "a.ts", &["moved", "unknown"]).unwrap();
+    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
+        retire_docs(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, "a.ts", &["moved", "unknown"])
+    })
+    .unwrap();
 
     assert_eq!((meta.documents, meta.total_tokens), (1, 4));
     assert_eq!(
@@ -58,6 +62,9 @@ fn zit_nothing_live_retires_nothing() {
     let dir = TempDir::new("retire-docs-none");
     let handles = open_writer_handles(&dir.join("tessera-search.db")).unwrap();
     let mut meta = SearchMeta::default();
-    retire_docs(handles.rows.as_ref(), &handles.delta, &mut meta, "a.ts", &[]).unwrap();
+    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
+        retire_docs(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, "a.ts", &[])
+    })
+    .unwrap();
     assert_eq!(meta, SearchMeta::default());
 }

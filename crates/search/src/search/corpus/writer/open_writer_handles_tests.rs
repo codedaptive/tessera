@@ -9,11 +9,11 @@ fn reopening_keeps_what_the_delta_holds() {
     let handles = open_writer_handles(&sidecar).unwrap();
     handles
         .delta
-        .index("n1", &["word".to_string()], "")
+        .index("n1", &["word".to_string()])
         .unwrap();
     drop(handles);
     let handles = open_writer_handles(&sidecar).unwrap();
-    assert_eq!(handles.delta.document_count(), 1);
+    assert_eq!(handles.delta.document_count().unwrap(), 1);
     assert_eq!(
         kit_hits(&dir.join("tessera-search-delta.db"), "word"),
         ["n1"]

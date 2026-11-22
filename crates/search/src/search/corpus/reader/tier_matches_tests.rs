@@ -15,16 +15,16 @@ fn list(terms: &[&str]) -> Vec<String> {
     terms.iter().map(|t| t.to_string()).collect()
 }
 
-/// A tier file at `path` written by the Kit alone (`open_for_storage` + `index`, one batch): exactly `docs`, no
+/// A tier file at `path` written by the Kit alone (`open_for_storage` + one `index_batch`): exactly `docs`, no
 /// padding documents.
 pub(super) fn kit_tier(path: &Path, docs: &[(String, Vec<String>)]) {
     let storage: Arc<dyn Storage> = Arc::new(sidecar_storage(path, 1.0).unwrap());
     let store = InvertedIndexStore::open_for_storage(&storage).unwrap();
-    store.begin_batch().unwrap();
-    for (id, tokens) in docs {
-        store.index(id, tokens, "").unwrap();
-    }
-    store.commit_batch().unwrap();
+    let items: Vec<(&str, &[String])> = docs
+        .iter()
+        .map(|(id, tokens)| (id.as_str(), tokens.as_slice()))
+        .collect();
+    assert!(store.index_batch(&items).unwrap().is_empty());
 }
 
 #[test]

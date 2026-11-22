@@ -19,8 +19,8 @@ const WRITER_BUSY_TIMEOUT_SECS: f64 = 30.0;
 
 /// Open the sidecar at `sidecar` for writing, creating it and its delta tier when missing. A sidecar recorded at a
 /// version above `SEARCH_SCHEMA_VERSION` (a newer Tessera wrote it) is refused before the Kit's `open` writes this
-/// version's tables into it. The delta file is put in WAL mode by a PersistenceKit connection before the Kit's
-/// store opens its own connection on it, so readers never wait on the writer there either.
+/// version's tables into it. The delta file gets a PersistenceKit connection of its own, which puts it in WAL mode,
+/// and the Kit's store runs on that connection, so readers never wait on the writer there either.
 pub(super) fn open_writer_handles(sidecar: &Path) -> Result<WriterHandles, String> {
     let storage = sidecar_storage(sidecar, WRITER_BUSY_TIMEOUT_SECS)?;
     let version = || {
@@ -47,6 +47,7 @@ pub(super) fn open_writer_handles(sidecar: &Path) -> Result<WriterHandles, Strin
     Ok(WriterHandles {
         rows: storage.row_store(),
         storage: Arc::new(storage),
+        delta_storage,
         delta,
     })
 }

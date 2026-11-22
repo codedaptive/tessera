@@ -74,7 +74,7 @@ fn rit_a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
 }
 
 #[test]
-fn rit_a_rebuild_rolls_back_a_batch_left_open() {
+fn rit_a_rebuild_drops_a_batch_left_open() {
     let dir = TempDir::new("writer-rebuild-open-batch");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.begin().unwrap();

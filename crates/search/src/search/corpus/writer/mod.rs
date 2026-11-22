@@ -1,5 +1,5 @@
 //! The writer half of the sidecar: `SearchWriter`, one file per method, and the helpers only it uses (opening its
-//! connections, running one sidecar transaction, holding and replaying a batch's calls, checking the meta a batch
+//! connections, running one transaction, holding and replaying a batch's calls, checking the meta a batch
 //! began from, retiring a file's document rows, writing a rebuild's document rows and live corpus totals). Postings
 //! go through the Kit's public store and shard APIs; Tessera's rows go through PersistenceKit's `RowStore`, and its
 //! transactions through `Storage::transaction`.

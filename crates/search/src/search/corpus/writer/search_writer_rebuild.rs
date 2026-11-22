@@ -17,7 +17,7 @@ impl SearchWriter {
     /// and live corpus totals pointed at it in one transaction
     /// (`write_base_tables`), which is the moment readers switch; the delta tier emptied; older base files deleted.
     /// A crash between two steps leaves a sidecar readers still read correctly: until the tables switch they use the
-    /// old base, and after it they drop delta postings no live row names. A batch left open is rolled back first.
+    /// old base, and after it they drop delta postings no live row names. A batch left open is dropped first.
     pub fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String> {
         self.abort_batch();
         let sidecar = self.sidecar.clone();

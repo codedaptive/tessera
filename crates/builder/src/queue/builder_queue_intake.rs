@@ -9,13 +9,14 @@ use super::{BuilderQueue, BuilderQueueError};
 
 impl BuilderQueue {
     /// Claim every waiting row of the builder stream and append each to the waiting list. QueueKit's
-    /// `PersistenceKitBackend::drain_available_for_stream` claims all waiting rows at once, ordered by stamp only;
-    /// it has no single-job, limited or priority claim. The queue keeps the waiting list and its order itself
-    /// (`pick_next`). A `Sync` that a waiting one already covers is finished at once (`coalesce_target`), and a
+    /// `PersistenceKitBackend::drain_available_for_stream` takes a limit; the queue passes `usize::MAX`, so one
+    /// claim takes every waiting row, ordered by stamp only. The Kit's claim has no priority order. The
+    /// queue keeps the waiting list and its order itself (`pick_next`). A `Sync` that a waiting one already
+    /// covers is finished at once (`coalesce_target`), and a
     /// row whose payload is not a builder job is finished as blocked, so neither runs. The last stamp moves up to
     /// the newest one read, so a job written after a restart is stamped after the jobs read back.
     pub(super) fn intake(&mut self) -> Result<(), BuilderQueueError> {
-        let claimed = self.kit_call(|backend| backend.drain_available_for_stream(&builder_stream()))?;
+        let claimed = self.kit_call(|backend| backend.drain_available_for_stream(&builder_stream(), usize::MAX))?;
         for (row, _session) in claimed {
             let stamp = (row.submitted_at.physical_time, row.submitted_at.logical_count);
             self.last_stamp = self.last_stamp.max(stamp);
