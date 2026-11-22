@@ -604,7 +604,7 @@ to both products, it brings its guards.
   six memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
   project's namespace aliases), `CppBaseMemo` (class bases by class), `CMacroRenameMemo` (macro renames by file),
   `CppIncluderMemo` (who includes a file; an include the import resolver cannot place counts by file path unless it
-  names a standard header, as fork index.ts:878-880) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
+  names a standard header, as fork src/resolution/index.ts:973) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
   Among several declarations, the nearest one above the reference in its own file, else any in its own file, else one in
   a header the file includes; an alias is the definition in a file that includes the alias's own file
   (`declaration_node`, fork `declarationNode` cpp-supertypes.ts:398-415). Not ported (B8), each giving no edge where the
@@ -689,7 +689,7 @@ to both products, it brings its guards.
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
-  through `cached_regex` (resolve-base's, called by its full path `::resolve_base::cached_regex::cached_regex`), a
+  through `cached_regex` (resolve-base's, imported by its full path `::resolve_base::cached_regex::cached_regex` and called by name), a
   per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
   Rust name-built pattern is built and compiled only when the text holds the name (`rust_name_captures`). Any site that still compiles per call is
   moved by resolve-regex-once-2 and -3.
