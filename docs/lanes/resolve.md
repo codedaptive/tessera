@@ -604,7 +604,7 @@ to both products, it brings its guards.
   six memos, `CppTemplateMemo` (template parameters by holder), `CppUsingMemo` (each file's `using`s and the
   project's namespace aliases), `CppBaseMemo` (class bases by class), `CMacroRenameMemo` (macro renames by file),
   `CppIncluderMemo` (who includes a file; an include the import resolver cannot place counts by file path unless it
-  names a standard header, as fork src/resolution/index.ts:973) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
+  names a standard header, as fork src/resolution/index.ts:878-880) and `CppMacroMemo` (the preprocessor walk), all cleared by `clear_caches`.
   Among several declarations, the nearest one above the reference in its own file, else any in its own file, else one in
   a header the file includes; an alias is the definition in a file that includes the alias's own file
   (`declaration_node`, fork `declarationNode` cpp-supertypes.ts:398-415). Not ported (B8), each giving no edge where the
