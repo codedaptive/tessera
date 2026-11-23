@@ -31,7 +31,8 @@ impl Store {
     /// metadata lookup; an error is a missed heal). An oversized WAL can start an off-thread heal: the Kit's
     /// `perform_maintenance`, cancelled before VACUUM after its TRUNCATE checkpoint phase. Concurrent opens with
     /// equal paths share a heal of up to three passes; close or drop joins the worker if one started.
-    /// Contention or a maintenance refusal never fails this open. `journal_size_limit` remains unset (Kit issue 18).
+    /// Contention or a maintenance refusal never fails this open. The Kit sets
+    /// `journal_size_limit` (64 MiB) on every connection it opens.
     pub fn open_writer_with_busy_timeout(
         path: &Path,
         busy_timeout: Duration,

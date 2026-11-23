@@ -98,7 +98,10 @@ mod integration {
     #[cfg(unix)]
     #[test]
     fn zit_probing_all_public_predicates_preserves_a_live_store_writers_posix_lock() {
-        use super::super::{database_path, has_foreign_db_file, has_schemaless_db, is_initialized};
+        use super::super::{
+            database_path, has_foreign_db_file, has_key_refused_db_file, has_schemaless_db,
+            is_initialized,
+        };
         use crate::Store;
         use rusqlite::ErrorCode;
         use std::process::Command;
@@ -150,6 +153,7 @@ mod integration {
         assert!(is_initialized(root.path()));
         assert!(!has_schemaless_db(root.path()));
         assert!(!has_foreign_db_file(root.path()));
+        assert!(!has_key_refused_db_file(root.path()));
         check_from_another_process(true);
         assert_eq!(live.counts().unwrap().nodes, 0);
         drop(live);
