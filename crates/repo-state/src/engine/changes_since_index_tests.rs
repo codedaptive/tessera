@@ -105,7 +105,7 @@ fn rit_discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_c
         path.clone(),
         std::fs::metadata(&path).unwrap().permissions(),
     );
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0)).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o0)).unwrap();
     let scan = ScanConfig {
         exclude: vec!["keep/".into()],
         ..ScanConfig::default()

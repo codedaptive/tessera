@@ -46,9 +46,10 @@ fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
         result.resolution,
         ResolutionOutcome::NotRun { .. }
     ));
+    // A pulse (total 0, `IndexProgress`) is no store transaction.
     let stored: Vec<_> = reports
         .iter()
-        .filter(|p| p.phase == IndexPhase::Storing)
+        .filter(|p| p.phase == IndexPhase::Storing && p.total > 0)
         .map(|p| p.current)
         .collect();
     assert_eq!(stored, [2, 3]);
@@ -204,7 +205,42 @@ mod integration {
 
     /// The `current` of every `Storing` report: the files written so far, once per store transaction.
     fn storing(reports: &[::index::IndexProgress]) -> Vec<usize> {
-        reports.iter().filter(|p| p.phase == IndexPhase::Storing).map(|p| p.current).collect()
+        // A pulse (total 0, `IndexProgress`) is no store transaction.
+        reports.iter().filter(|p| p.phase == IndexPhase::Storing && p.total > 0).map(|p| p.current).collect()
+    }
+
+    #[test]
+    fn zit_a_cold_build_leaves_the_wal_empty_while_a_reader_is_open() {
+        let mut failures = Vec::new();
+        for (name, cancelled, state) in [("completed", false, "complete"), ("cancelled", true, "failed")] {
+            let case = std::panic::catch_unwind(|| {
+                let root = TempDir::new(&format!("sync-cold-wal-{name}"));
+                write_files(&root, 3);
+                let db = database_path(&root.path);
+                Store::open_writer(&db).unwrap().close().unwrap();
+                let reader = Store::open_reader(&db).unwrap();
+                let cancel = AtomicBool::new(true);
+                let options = IndexOptions { threads: 1, resolve: false, ..IndexOptions::default() };
+                let result = build_project_index(
+                    &root.path, &db, &options, Duration::ZERO, &mut |_| {},
+                    cancelled.then_some(&cancel),
+                ).unwrap();
+                assert_eq!(result.cancelled, cancelled, "{name}");
+                assert_eq!(reader.metadata(::index::INDEX_STATE_KEY).unwrap().as_deref(), Some(state), "{name}");
+                let mut wal = db.as_os_str().to_os_string();
+                wal.push("-wal");
+                let size = match std::fs::metadata(wal) {
+                    Ok(metadata) => metadata.len(),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => 0,
+                    Err(error) => panic!("{name}: WAL metadata: {error}"),
+                };
+                assert_eq!(size, 0, "{name}: WAL must be empty while reader is open");
+            });
+            if case.is_err() {
+                failures.push(name);
+            }
+        }
+        assert!(failures.is_empty(), "failed cases: {failures:?}");
     }
 
     #[test]

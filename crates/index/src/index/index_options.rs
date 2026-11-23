@@ -17,8 +17,9 @@ pub struct IndexOptions<'a> {
     pub scan: Option<ScanConfig>,
     /// Extraction threads; 0 is the machine's parallelism less one (the calling thread writes), at least one.
     pub threads: usize,
-    /// How many files may be extracted ahead of the writer; 0 is four per thread. Results wait in discovery order
-    /// for the writer, so this bounds what a build holds in memory however slow one file is.
+    /// How many files may be extracted ahead of the writer; 0 is four per thread plus one write batch
+    /// (`files_per_batch`, at least one). Results wait in discovery order for the writer, so this bounds what a
+    /// build holds in memory however slow one file is.
     pub window: usize,
     /// File bundles per store transaction. In `index_repo` and syncs 0 is 1, to keep write transactions short for
     /// concurrent readers; `build_project_index` takes 0 as `COLD_BUILD_FILES_PER_BATCH`.

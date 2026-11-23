@@ -3,7 +3,8 @@
 //! own folder.
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
-//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
+//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; the `seedWorktree`
+//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`; `format_job_line`
 //! writes its job-log lines. `FenceKind` and `REBUILD_IN_PROGRESS_MESSAGE` belong to the rebuild fences the
 //! `fence`, `drain` and `unfence` requests drive. State, jobs, threads, watchers, fences and search writers stay
 //! private.
@@ -22,6 +23,7 @@ mod builder_service_freshness;
 mod builder_service_handle;
 mod builder_service_options;
 mod builder_service_queue_state;
+mod builder_service_seed_worktree;
 mod builder_service_serve;
 mod builder_service_start;
 mod builder_service_stop;
@@ -57,11 +59,13 @@ mod job_outcome;
 mod kind_name;
 mod lock_unavailable;
 mod maintenance;
+mod nearest_source;
 mod open_index_writer;
 mod open_job;
 mod poll_holds;
 mod poll_tick;
 mod process_env;
+mod queue_seed;
 mod queue_watch_sync;
 mod rearm_watch;
 mod rebuild_fences;
@@ -90,6 +94,8 @@ mod seed_job;
 mod seed_job_with;
 mod seed_or_build;
 mod seed_or_build_with;
+mod seed_outcome;
+mod seed_worktree;
 mod service_shared;
 mod service_state;
 mod start_hold_watch;
@@ -120,6 +126,7 @@ pub use job_event::JobEvent;
 pub use maintenance::MaintenanceReport;
 pub use maintenance::MaintenanceStep;
 pub use maintenance::StepOutcome;
+pub use seed_outcome::SeedOutcome;
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(any(test, feature = "test-support"))]
 pub(crate) use self::stop_grace::StopGrace;
@@ -204,6 +211,8 @@ mod kind_name_tests;
 #[cfg(test)]
 mod lock_unavailable_tests;
 #[cfg(test)]
+mod nearest_source_tests;
+#[cfg(test)]
 mod open_index_writer_tests;
 #[cfg(test)]
 mod open_job_tests;
@@ -215,6 +224,8 @@ mod poll_holds_tests;
 mod poll_tick_tests;
 #[cfg(test)]
 mod process_env_tests;
+#[cfg(test)]
+mod queue_seed_tests;
 #[cfg(test)]
 mod queue_watch_sync_tests;
 #[cfg(test)]
@@ -269,6 +280,10 @@ mod seed_job_with_tests;
 mod seed_or_build_tests;
 #[cfg(test)]
 mod seed_or_build_with_tests;
+#[cfg(test)]
+mod seed_outcome_tests;
+#[cfg(test)]
+mod seed_worktree_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]

@@ -35,21 +35,21 @@ impl ResolutionContext for DetectionContext<'_> {
     // The fork's detection read also returns None for files (including manifests) over the size limit:
     // `4fdda779`, src/extraction/index.ts:2261-2263, #1910. Decode bounded bytes lossily like Node's UTF-8 read.
     fn read_file(&self, path: &str) -> Option<String> {
-        Some(String::from_utf8_lossy(&read_bounded_source(&contained_path(self.root, path)?).ok()?.bytes?).into_owned())
+        Some(String::from_utf8_lossy(&read_bounded_source(&probe(self, path)?).ok()?.bytes?).into_owned())
     }
 
     // A directory counts too: the fork's detection probe stats the path, so a directory is found too (`4fdda779`, src/extraction/index.ts:2252-2255).
     // contained_path resolves symlinks first, so an in-root link to an entry outside the root does not count.
     fn file_exists(&self, path: &str) -> bool {
-        contained_path(self.root, path).is_some_and(|path| path.is_file() || path.is_dir())
+        probe(self, path).is_some_and(|path| path.is_file() || path.is_dir())
     }
 
     fn is_directory(&self, path: &str) -> bool {
-        contained_path(self.root, path).is_some_and(|path| path.is_dir())
+        probe(self, path).is_some_and(|path| path.is_dir())
     }
 
     fn list_directories(&self, path: &str) -> Vec<String> {
-        let Some(path) = contained_path(self.root, path) else {
+        let Some(path) = probe(self, path) else {
             return Vec::new();
         };
         let Ok(entries) = std::fs::read_dir(path) else {
@@ -72,6 +72,12 @@ impl ResolutionContext for DetectionContext<'_> {
     fn get_unresolved_supertype_names(&self, _node_id: &str) -> Vec<String> {
         Vec::new()
     }
+}
+
+/// Records `path` among `context`'s probed paths, then resolves it inside the root (`contained_path`).
+fn probe(context: &DetectionContext<'_>, path: &str) -> Option<PathBuf> {
+    context.probed.borrow_mut().insert(path.to_string());
+    contained_path(context.root, path)
 }
 
 /// Reject lexical escapes and resolve symlinks before a detector touches disk, matching the fork's

@@ -7,11 +7,11 @@ use std::time::Instant;
 use super::await_job_until::await_job_until;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
+use super::queue_seed::queue_seed;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::registry::copy_in_applies;
-use crate::JobKind;
 use ::store::location::is_initialized;
 
 /// `seed_or_build` with the environment (`env`) and the worktree-and-source lookup (`find`) given: seed_or_build
@@ -35,16 +35,16 @@ pub(super) fn seed_or_build_with(
     Some(run_seed(shared, &worktree, &source))
 }
 
-/// Queues `worktree`'s seed from `source` (also a job of `source`, so its removal waits for the copy) and waits for
-/// it until the open wait, counted from the queueing, has passed: the fork's `runSeed` (builder/seed-host.ts:96-125).
+/// Queues `worktree`'s seed from `source` with `queue_seed`, unless its seed or cold build is already under way
+/// (`building`), and waits for it until the open wait, counted from the queueing, has passed: the fork's `runSeed`
+/// (builder/seed-host.ts:96-125). A queue error is logged and answers `none` naming the worktree.
 fn run_seed(shared: &ServiceShared, worktree: &Path, source: &Path) -> EnsureOutcome {
     let key = root_key(worktree);
     let mut state = shared.lock();
     if state.building.contains(&key) {
         return EnsureOutcome::Building { root: key };
     }
-    let also = [source.to_string_lossy().into_owned()];
-    let id = match state.queue.enqueue_with_also_roots(JobKind::Seed, &key, &[], &also) {
+    let id = match queue_seed(shared, &mut state, &key, source) {
         Ok(id) => id,
         Err(e) => {
             drop(state);
@@ -52,8 +52,6 @@ fn run_seed(shared: &ServiceShared, worktree: &Path, source: &Path) -> EnsureOut
             return EnsureOutcome::NoIndex { worktree: Some(key), unbuilt: None };
         }
     };
-    state.building.insert(key.clone());
-    shared.notify();
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let (state, outcome) = await_job_until(shared, state, &id, Some(deadline), &|_| None);
     // A wait that ended at the deadline or a stop is a `Failed` too: a job still in the queue has not finished.

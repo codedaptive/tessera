@@ -1,10 +1,12 @@
 //! `index_repo_with`: `index_repo` with its extraction, budget and clock given.
 
+use std::cell::Cell;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
+use super::detect_framework_names_stamped::detect_framework_names_stamped;
 use super::elapsed_ms::elapsed_ms;
 use super::flush_bundles::flush_bundles;
 use super::index_pool_events::IndexPoolEvents;
@@ -12,13 +14,15 @@ use super::index_seams::IndexSeams;
 use super::new_index_result::new_index_result;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
+use super::rebuild_search_beside::rebuild_search_beside;
 use super::resolve_step::resolve_step;
 use super::scan_index_paths::scan_index_paths;
+use super::stamp_frameworks::stamp_frameworks;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::synthesis_step::synthesis_step;
 use super::with_cancel_mirror::with_cancel_mirror;
 use super::{
-    detect_framework_names, frameworks_named, index_state_value, run_watched_pool, stamp_indexed_frameworks,
+    frameworks_named, index_state_value, run_watched_pool,
     stamp_module_config_snapshot, write_bundles, FileBundle, IndexOptions, IndexProgress, IndexResult,
     ResolutionOutcome,
 };
@@ -31,26 +35,34 @@ use ::store::Store;
 use ::store::StoreError;
 use crate::begin_git_index_state;
 use crate::finish_git_index_state;
-use crate::rebuild_search;
 use ::search::SearchSink;
 
 /// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
 /// on `seams.clock`; `index_repo` passes `IndexSeams::default()`. Every file gets the run's one cancel token, set
 /// from `cancel` while the pool runs (`with_cancel_mirror`). Sets `INDEX_STATE_KEY` to "indexing" before discovery
-/// (on a store with no nodes, clearing the segment vocabulary beside it) and, when the run succeeded, prunes an
-/// existing store's vocabulary before the search rebuild and stamps the module-config snapshot
+/// (on a store with no nodes, clearing the segment vocabulary beside it). The search rebuild runs beside resolution,
+/// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a second store reader
+/// (`rebuild_search_beside`; with no second reader it runs after them instead); it is joined after them, pulsing
+/// `progress` with the phase last reported from the files it reads, and stamped. A successful run then stamps the module-config snapshot
 /// (`stamp_module_config_snapshot`) and the frameworks (`stamp_indexed_frameworks`) before finishing the git state;
 /// all of these writes are advisory.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
     options: &IndexOptions,
-    search: &mut dyn SearchSink,
+    search: &mut (dyn SearchSink + Send),
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
     seams: IndexSeams,
 ) -> Result<IndexResult, StoreError> {
     let started = Instant::now();
+    // Every report goes through here, so the phase last shown is known when the sidecar rebuild pulses at its join.
+    let phase = Cell::new(None);
+    let mut reported = |report: &IndexProgress| {
+        phase.set(Some(report.phase));
+        progress(report)
+    };
+    let progress: &mut dyn FnMut(&IndexProgress) = &mut reported;
     let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
@@ -70,7 +82,7 @@ pub(crate) fn index_repo_with(
     let mut stats = ScanSkipStats::default();
     let mut paths = scan_index_paths(root, &scan, progress, &mut stats);
     paths.sort();
-    let frameworks = detect_framework_names(root, &paths);
+    let (frameworks, markers) = detect_framework_names_stamped(root, &paths);
     let total = paths.len();
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
     // Omit the fork's discovery summary if cancellation is already requested; this snapshot controls metadata
@@ -115,21 +127,16 @@ pub(crate) fn index_repo_with(
     }
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
-    result.resolution = resolve_step(store, root, options, &mut result, progress);
-    synthesis_step(
-        &mut result,
-        progress,
-        || synthesize_store(store, &StoreContext::new(store, root)),
-        || store.set_metadata(SYNTHESIS_PENDING_KEY, "0", indexed_at),
-        || store.counts().map(|counts| counts.edges),
-    );
-    result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
-    // Pruned before the rebuild so the sidecar's stamp is the revision the prune leaves (fork :858-865).
-    let _ = (!fresh && result.success).then(|| store.prune_name_segment_vocab());
-    result.warnings.extend(rebuild_search(store, search));
+    // The sidecar rebuild runs beside resolution, synthesis and the prune, on a second reader; at the join it pulses
+    // progress from the files it reads, and it is stamped after the prune, so the stamp is the revision the prune
+    // leaves (fork :858-865).
+    let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
+        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
+    });
+    result.warnings.extend(warning);
     if result.success {
         stamp_module_config_snapshot(store, root, indexed_at);
-        stamp_frameworks(store, root, &frameworks, indexed_at);
+        stamp_frameworks(store, root, &paths, &frameworks, &markers, indexed_at);
     }
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {
         finish_git_index_state(store, *git, root, snapshot, true, &[], indexed_at)?;
@@ -138,13 +145,27 @@ pub(crate) fn index_repo_with(
     Ok(result)
 }
 
-/// A successful run's framework stamp (fork `src/index.ts`:901): `frameworks` extracted every file, and the resolver
-/// set is what detection finds over the files the store now holds, the set `read_index_status_facts` compares it
-/// with. Advisory like the fork's: a failed read skips the stamp and a failed write is dropped.
-fn stamp_frameworks(store: &Store, root: &Path, frameworks: &[String], indexed_at: i64) {
-    let Ok(files) = store.all_files() else { return };
-    let paths: Vec<String> = files.into_iter().map(|file| file.path).collect();
-    stamp_indexed_frameworks(frameworks, &detect_framework_names(root, &paths), &mut |key, value| {
-        let _ = store.set_metadata(key, value, indexed_at);
-    });
+/// The build's work after the writes, in order: resolution (`resolve_step`), synthesis (`synthesis_step`), the
+/// result's `success`, and, when it succeeded over an existing graph (`fresh` false), the vocabulary prune. It runs
+/// beside the sidecar rebuild (`rebuild_search_beside`); the prune is last, so the stamp taken after it is the revision
+/// the prune leaves. A failed prune is ignored.
+fn link_and_prune(
+    store: &Store,
+    root: &Path,
+    options: &IndexOptions,
+    fresh: bool,
+    indexed_at: i64,
+    result: &mut IndexResult,
+    progress: &mut dyn FnMut(&IndexProgress),
+) {
+    result.resolution = resolve_step(store, root, options, result, progress);
+    synthesis_step(
+        result,
+        progress,
+        || synthesize_store(store, &StoreContext::new(store, root)),
+        || store.set_metadata(SYNTHESIS_PENDING_KEY, "0", indexed_at),
+        || store.counts().map(|counts| counts.edges),
+    );
+    result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
+    let _ = (!fresh && result.success).then(|| store.prune_name_segment_vocab());
 }
