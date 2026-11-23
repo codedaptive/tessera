@@ -11,9 +11,9 @@ impl ParallelRun<'_, '_> {
     /// The dependents phase's next batch, at most `limit` rows above row id `after`, and, when it is one `run_phase`
     /// delivers (its last row has a row id) and holds at least `fan_out_from` references, its `owned_chunks` begun
     /// on the pool behind the batch before, which is begun and not yet finished, so the workers take this one's
-    /// chunks as the earlier one's last chunks free their slots and keep resolving while this thread writes the
-    /// earlier batch (index.ts:2960-2990). Read now, it is the batch `run_phase` would read after the writes: those
-    /// touch rows at or below `after` only. It is returned not begun when the batch before is the one in every
+    /// chunks from the queue once they have taken the earlier one's last chunks and keep resolving while this thread
+    /// writes the earlier batch (index.ts:2960-2990). Read now, it is the batch `run_phase` would read after the
+    /// writes: those touch rows at or below `after` only. It is returned not begun when the batch before is the one in every
     /// `IDLE_EVERY_BATCHES` that must end with the pool idle (index.ts:2982). A pool that fails to begin it is
     /// dropped for good; the batch is then returned not begun.
     ///

@@ -638,14 +638,14 @@ to both products, it brings its guards.
   Both run their phases through `drive_phases`. `resolve_store_references_parallel` reports the same way; inside a
   batch the pool resolves, it reports the run's count plus the batch's references the workers have resolved so far,
   which each worker reports after every slice of at most 64 (`resolver_pool/resolve_chunk.rs`).
-  The resolver pool holds up to two batches in flight. In the dependents phase the next batch is begun before the
-  current one finishes (fork index.ts:2960-2990), and is discarded and redone if the current one writes an extends or
+  The resolver pool's workers pull chunks from one shared queue, and the driver keeps up to two batches begun on it.
+  In the dependents phase the next batch is begun before the current one finishes (fork index.ts:2960-2990), and is discarded and redone if the current one writes an extends or
   implements edge; the pool is left idle at least every 8th batch (`IDLE_EVERY_BATCHES`). The writer folds the WAL
   (`Store::fold_wal`) after every batch except one whose next batch is begun ahead on the live pool and kept.
   `store_driver/parallel_chunks` holds the pure halves of resolving a batch on several workers. `plan_chunks` cuts a
-  batch into contiguous chunks of at most `max` references that never split a run of references from one file (a
-  longer run is a chunk of its own). `merge_chunks` joins the chunk results in chunk order, keeping every resolved
-  edge ahead of every type-member edge, as `persist_resolved` writes them.
+  batch into contiguous chunks of about `max` references: a run of references from one file stays whole when it holds
+  `max` or fewer, and a longer run is cut only between references at different sites (from-node, line, column).
+  `merge_chunks` joins the chunk results in chunk order, keeping every resolved edge ahead of every type-member edge, as `persist_resolved` writes them.
 - `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts). The Go pre-pass
   goMethodContains (:1506, wired :5557) runs first and its edges are staged into `StagedSynthesisGraph` (the fork's
   `SynthesisStage`, db/synthesis-stage.ts:20-41), so the passes after it read them; the view hides stored synthesized

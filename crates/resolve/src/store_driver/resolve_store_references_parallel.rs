@@ -18,9 +18,9 @@ const FAN_OUT_FROM: usize = 1_000;
 /// `JsImportResolver`, and with the same result: the same edges, deleted and parked rows, and counts (the fork's
 /// `resolveAndPersistBatched` with its worker pool, resolution/index.ts:2824-3079).
 ///
-/// Batches of at least 1_000 references are cut into chunks of at most `options.chunk` (a file's references never
-/// split) and resolved by up to `options.workers` threads, each with its own read-only store connection (`store`'s
-/// file); this thread writes every batch, in order. The pool starts up front when `options.workers` is at least 2
+/// Batches of at least 1_000 references are cut into chunks of about `options.chunk` (`plan_chunks`: references at
+/// one site never split) and resolved by up to `options.workers` threads, each with its own read-only store connection
+/// (`store`'s file); this thread writes every batch, in order. The pool starts up front when `options.workers` is at least 2
 /// and the store holds at least `options.min_refs` pending references, or part way when the sequential batches'
 /// rate projects enough work left. Without a pool (one worker, a missed gate, a pool that cannot start or fails)
 /// the batches are resolved here, so the caller has no fallback to run.
