@@ -31,8 +31,9 @@ use ::store::StoreError;
 /// more. `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
 /// handed over, per file that finished while an earlier one is still awaited, once for a file past its budget, per
 /// batch written, before and after resolution, before synthesis and, when it succeeded, after it (`Linking`); and
-/// while the build waits for the search rebuild, once per wake (once per file read when no second reader opens), from the files the rebuild reads, a pulse: a report of
-/// the current phase with current and total 0 and no file. The sidecar's own write (`search.rebuild`) pulses nothing.
+/// while the build waits for the search rebuild, once per wake (once per file read or sidecar progress report when no
+/// second reader opens), from the files the rebuild reads and the sidecar's progress (`rebuild_with_progress`), a
+/// pulse: a report of the current phase with current and total 0 and no file.
 /// `cancel` stops after the file being handed over, and the files being extracted stop at their next check point
 /// (one handed over after that is recorded `Failed` with a `kernel_cancelled` error; results not handed over are
 /// dropped): what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses

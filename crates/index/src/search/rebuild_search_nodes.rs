@@ -6,8 +6,9 @@ use ::search::search::SearchSink;
 use ::store::Store;
 
 /// Reads every node from `store` (`store_nodes_with`: file by file in path order, each file's nodes in line order,
-/// calling `on_file` after each file's read) and calls `search.rebuild` with them. Stamps nothing: the caller stamps
-/// the revision it wants (`stamp_batch`).
+/// calling `on_file` after each file's read) and calls `search.rebuild_with_progress` with them and `on_file`, so
+/// `on_file` also runs each time the sidecar reports progress from inside the rebuild. Stamps nothing: the caller
+/// stamps the revision it wants (`stamp_batch`).
 /// Returns the warning for the result when the read or the call failed, `None` when the sidecar took them.
 pub(crate) fn rebuild_search_nodes(
     store: &Store,
@@ -18,5 +19,5 @@ pub(crate) fn rebuild_search_nodes(
         Ok(nodes) => nodes,
         Err(err) => return Some(sink_warning("reading the nodes to rebuild from", &err.to_string())),
     };
-    search.rebuild(&nodes).err().map(|err| sink_warning("rebuild", &err))
+    search.rebuild_with_progress(&nodes, on_file).err().map(|err| sink_warning("rebuild", &err))
 }

@@ -78,6 +78,41 @@ impl SearchSink for PulseWaitingSink {
     fn stamp(&mut self, revision: u64) -> Result<(), String> { self.calls.stamp(revision) }
 }
 
+struct SinkProgressWaiter {
+    progress: Arc<(Mutex<Vec<IndexProgress>>, Condvar)>,
+    every_wait_met: bool,
+    calls: RecordingSearchSink,
+}
+
+impl SearchSink for SinkProgressWaiter {
+    fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String> { self.calls.rebuild(nodes) }
+
+    fn rebuild_with_progress(&mut self, nodes: &[Node], progress: &mut dyn FnMut()) -> Result<(), String> {
+        self.every_wait_met = true;
+        let (log, signal) = &*self.progress;
+        for _ in 0..4 {
+            let before = log.lock().unwrap().iter()
+                .filter(|report| report.total == 0 && report.phase != IndexPhase::Scanning).count();
+            progress();
+            let (log, _) = signal.wait_timeout_while(log.lock().unwrap(), Duration::from_secs(30), |log| {
+                log.iter().filter(|report| report.total == 0 && report.phase != IndexPhase::Scanning).count() <= before
+            }).unwrap();
+            if log.iter().filter(|report| report.total == 0 && report.phase != IndexPhase::Scanning).count() <= before {
+                self.every_wait_met = false;
+                break;
+            }
+        }
+        self.calls.rebuild(nodes)
+    }
+
+    fn begin(&mut self) -> Result<(), String> { self.calls.begin() }
+    fn replace_file(&mut self, path: &str, nodes: &[Node]) -> Result<(), String> { self.calls.replace_file(path, nodes) }
+    fn remove_file(&mut self, path: &str) -> Result<(), String> { self.calls.remove_file(path) }
+    fn commit(&mut self) -> Result<(), String> { self.calls.commit() }
+    fn discard(&mut self, path: &Path) -> Result<(), String> { self.calls.discard(path) }
+    fn stamp(&mut self, revision: u64) -> Result<(), String> { self.calls.stamp(revision) }
+}
+
 fn repository(root: &Path) {
     write(root, "src/lib.rs", "mod greet;\nmod helper;\n");
     write(root, "src/greet.rs", "use crate::helper::helper;\npub fn greet() { helper(); }\n");
@@ -167,6 +202,36 @@ fn zit_search_rebuild_beside_resolve_pulses_while_joining() {
         SinkCall::Stamp { revision: store.revision().unwrap() },
         SinkCall::Commit,
     ]);
+}
+
+#[test]
+fn zit_search_rebuild_beside_resolve_forwards_sink_progress() {
+    let tree = temp_tree("search-rebuild-sink-progress");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let progress = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
+    let mut sink = SinkProgressWaiter {
+        progress: Arc::clone(&progress),
+        every_wait_met: false,
+        calls: RecordingSearchSink::default(),
+    };
+    let options = IndexOptions { resolve: false, ..IndexOptions::default() };
+    let result = index_repo(&root, &store, &options, &mut sink, &mut |report| {
+        let (log, signal) = &*progress;
+        log.lock().unwrap().push(report.clone());
+        signal.notify_one();
+    }, None).unwrap();
+
+    assert!(result.success && result.warnings.is_empty(), "{result:?}");
+    let node_ids = store_nodes(&store).unwrap().into_iter().map(|node| node.id).collect();
+    assert_eq!(sink.calls.calls, [
+        SinkCall::Rebuild { node_ids },
+        SinkCall::Begin,
+        SinkCall::Stamp { revision: store.revision().unwrap() },
+        SinkCall::Commit,
+    ]);
+    assert!(sink.every_wait_met, "sink progress did not reach the index callback");
 }
 
 fn serial_outcome(existing: bool) {
