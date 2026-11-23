@@ -2,10 +2,12 @@
 
 use serde_json::{Map, Value};
 
+use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
 use ::shared::FileRecord;
 use ::shared::PROGRAM_NAME;
 use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::folder::{is_outside_folder, outside_folder_text};
 use ::tool_support::handlers::tool_failure::tool_failure;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::text::truncate_output;
@@ -21,7 +23,8 @@ use super::read_files_args::read_files_args;
 /// The fork's `handleFiles`: every file record of `project` (by path), kept when it is the `path` filter's
 /// directory or below it (`normalize_path_filter`) and matches the `pattern` glob (`glob_matches`), laid out in the
 /// call's format and cut to the answer limit (`truncate_output`). No file indexed, and no file left after the
-/// filters, have the fork's own answers. A failed store read is the fork's tool failure. The worktree notice of a
+/// filters, have the fork's own answers, except that no file left under a `path` filter outside a partial folder
+/// (`is_outside_folder`) gives `outside_folder_text` for the path as given. A failed store read is the fork's tool failure. The worktree notice of a
 /// borrowed index is the caller's to add (`_mismatch` is unread).
 pub fn handle_files(
     project: &IndexedProject,
@@ -60,7 +63,12 @@ pub fn handle_files(
         })
         .collect();
     if files.is_empty() {
-        return ToolResult::text("No files found matching the criteria.");
+        return match args.path.as_deref() {
+            Some(path) if is_outside_folder(project.root(), path) => {
+                ToolResult::text(outside_folder_text(path))
+            }
+            _ => ToolResult::text("No files found matching the criteria."),
+        };
     }
     let output = match args.format {
         FilesFormat::Flat => format_files_flat(&files, args.include_metadata),

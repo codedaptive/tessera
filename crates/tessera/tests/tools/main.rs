@@ -34,6 +34,7 @@ mod graph_file_cycles;
 mod index;
 mod index_path;
 mod indexed_repo;
+mod partial_folder;
 mod project;
 mod search_fts5_oracle;
 mod search_index;

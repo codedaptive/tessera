@@ -1,6 +1,7 @@
 //! Count surviving source sections; when none contain source, fall back to gathered symbols and grouped files.
 use super::{gather::ExploreGather, rank::RankedExplore, rendering::FileSection};
 use ::shared::NodeKind;
+use ::tool_support::folder::outside_folder_text;
 use std::collections::HashSet;
 pub(crate) fn explore_summary(
     g: &ExploreGather,
@@ -61,6 +62,9 @@ pub(crate) fn explore_summary(
                 .collect::<Vec<_>>()
                 .join(", ")
         ));
+    }
+    for path in &g.outside_paths {
+        text.push_str(&format!(" {}", outside_folder_text(path)));
     }
     text.push_str(&g.set_aside_note);
     text.push_str(focus_note);

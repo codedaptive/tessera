@@ -2,7 +2,6 @@
 
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
-use ::shared::NodeKind;
 use ::shared::PROGRAM_NAME;
 use ::graph::disk::path_within_root;
 use ::graph::graph::reader::GraphReader;
@@ -12,13 +11,16 @@ use ::tool_support::text::truncate_output;
 
 use super::dependents_summary::dependents_summary;
 use super::file_symbol_map::file_symbol_map;
+use super::file_symbol_nodes::file_symbol_nodes;
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use super::numbered_file_text::numbered_file_text;
-use super::resolve_indexed_file::resolve_indexed_file;
+use super::resolve_indexed_file::{line_suffix, resolve_indexed_file};
+use ::tool_support::folder::{is_outside_folder, outside_folder_text};
 use super::test_file_label::test_file_label;
 
 /// The fork's `handleFileView`: `file_arg` resolved to one indexed file (`resolve_indexed_file`; several or none
-/// have the fork's answers; an empty index tells to run `<PROGRAM_NAME> index`, where the fork names
+/// have the fork's answers, except that none, when the argument less its line suffix lies outside a partial folder
+/// (`is_outside_folder`), gives `outside_folder_text`; an empty index tells to run `<PROGRAM_NAME> index`, where the fork names
 /// `codegraph`), its symbols (no file, import or export nodes) and its dependents
 /// (`dependents_summary`). `symbols_only` gives the symbol map; a configuration file gives its keys only (fork
 /// #383); otherwise the current bytes from disk, numbered like Read (`numbered_file_text`) from `offset` (a
@@ -61,6 +63,12 @@ pub fn handle_file_view(
             );
             return ToolResult::text(lines.join("\n"));
         }
+        let path = line_suffix(file_arg)
+            .and_then(|(suffix, _, _)| file_arg.get(..file_arg.len() - suffix))
+            .unwrap_or(file_arg);
+        if is_outside_folder(project.root(), path) {
+            return ToolResult::text(outside_folder_text(path));
+        }
         return ToolResult::text(format!(
             "No indexed file matches \"{file_arg}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly."
         ));
@@ -68,9 +76,7 @@ pub fn handle_file_view(
     let (offset, limit) = (offset.or(lookup.start), limit.or(lookup.count));
     let path = record.path.as_str();
     let label = test_file_label(path);
-    let mut nodes = project.graph().nodes_by_file(path);
-    nodes.retain(|n| !matches!(n.kind, NodeKind::File | NodeKind::Import | NodeKind::Export));
-    nodes.sort_by_key(|n| n.start_line);
+    let nodes = file_symbol_nodes(project.graph(), path);
     let deps = dependents_summary(&project.graph().dependent_file_paths(path));
     if let Some(err) = project.graph().take_error() {
         return tool_failure(&err.to_string());

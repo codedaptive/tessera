@@ -9,6 +9,9 @@ pub(crate) struct ExploreGather {
     pub subgraph: Subgraph,
     pub pinned: Vec<String>,
     pub unresolved_paths: Vec<String>,
+    /// Query path spans that match no indexed file and lie outside a partial folder, kept apart from
+    /// `unresolved_paths` so the answer says why they found nothing.
+    pub outside_paths: Vec<String>,
     pub anchors: Vec<QueryLineAnchor>,
     pub anchor_spans: HashMap<String, Vec<ExploreLineRange>>,
     pub set_aside_note: String,

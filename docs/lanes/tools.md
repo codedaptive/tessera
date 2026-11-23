@@ -27,7 +27,8 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`crates/{server-core,server-host}/src/protocol/`); `OpenProjects`
   and `ProjectHandle` (`crates/server-core/src/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `GitVcs` (re-exported from `vcs`; `crates/tool-support/src/registry/project_tool_answer_call.rs`), `SearchSink`, and `changes_since_index`
+  `GitVcs` (re-exported from `vcs`; `crates/tool-support/src/registry/project_tool_answer_call.rs`), `git_output` and
+  `GitEnvPolicy` (`::vcs`; `crates/tool-support/src/folder/{git_sparse_checkout,is_outside_folder}.rs`), `SearchSink`, and `changes_since_index`
   with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
   the builder, every index write and the change measurement.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
@@ -107,6 +108,9 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   (`18446744073709552000`, `1e+300`). `handle_node_js_offset(project, args, offset, mismatch)` is the CLI's entry for a
   parseInt offset, Infinity included; `handle_node` delegates to it. An MCP number beyond f64 (`1e400`) never reaches
   it: serde_json refuses the whole line, known difference 16 (S-70).
+- `file_symbol_nodes(graph, path)` -> `Vec<Node>`: `handlers/node/`, exported at the crate root as `::tool_node::file_symbol_nodes`
+  (generic over `G: GraphReader + ?Sized`). `nodes_by_file(path)` less file, import and export nodes, stable-sorted by start
+  line. `handle_file_view` is its only caller; server's CLI `node --symbols-only` reads `Store::nodes_by_file` itself.
 - `search_results_json(&[SearchResult])`: `search/rank/`. The fork's `query --json` text, `JSON.stringify(results, null, 2)`
   (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
@@ -254,6 +258,7 @@ come with tools-explore.
 | `explore/dynamic/` | Dynamic-boundary scanning for explore. |
 | `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
 | `explore/source/` | Source accounting: symbols between and outside delivered ranges, header symbols. |
+| `folder/` | Partial folders (a sparse working copy): `is_partial_folder`, `is_outside_folder`, the partial-index sign and the outside-folder text. |
 | `graph/reader/` | `GraphReader` and `InMemoryGraph`. |
 | `graph/store_reader/` | `StoreGraph`, the reader over the index database, and its symbol host. |
 | `graph/symbol_lookup/` | Exact and qualified name lookup, arity and scope text rules. |

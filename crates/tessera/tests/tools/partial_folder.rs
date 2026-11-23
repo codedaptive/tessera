@@ -1,0 +1,333 @@
+//! Partial-folder answers over a real sparse working copy and a real index.
+use std::path::Path;
+use std::process::Command;
+use std::sync::Arc;
+
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core::protocol::{ToolCall, ToolResult};
+use ::shared::test_support::TempDir;
+use ::shared::{Language, NodeKind};
+use ::tool_explore::handlers::explore::handle_explore;
+use ::tool_grep::handlers::grep::handle_grep;
+use ::tool_nav::handlers::callers::handle_callers::handle_callers;
+use ::tool_nav::handlers::files::{files_definition, handle_files};
+use ::tool_nav::handlers::impact::handle_impact::handle_impact;
+use ::tool_node::handlers::node::handle_file_view;
+use ::tool_support::folder::{
+    is_outside_folder, is_partial_folder, outside_folder_text, PARTIAL_INDEX_SIGN,
+};
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support::registry::project_tool::ProjectTool;
+use serde_json::json;
+
+fn git(root: &Path, args: &[&str]) {
+    let output = Command::new("git")
+        .current_dir(root)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+fn init_git(root: &Path) {
+    git(root, &["init", "-q"]);
+    for (path, content) in [
+        ("inside/a.rs", "pub fn alpha() {}\n"),
+        ("outside/b.rs", "pub fn beta() {}\n"),
+    ] {
+        let file = root.join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, content).unwrap();
+    }
+    git(root, &["add", "inside/a.rs", "outside/b.rs"]);
+    git(
+        root,
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "fixture",
+        ],
+    );
+}
+
+fn project(partial: bool) -> TestProject {
+    let nodes = [symbol(
+        "alpha",
+        NodeKind::Function,
+        "alpha",
+        "inside/a.rs",
+        1,
+    )];
+    let files = [file_record("inside/a.rs", Language::Rust, 1)];
+    let project = TestProject::with_rows("partial-folder", &nodes, &[], &files, true);
+    init_git(project.root());
+    if partial {
+        git(project.root(), &["sparse-checkout", "set", "inside"]);
+    }
+    std::fs::write(project.root().join("inside/notes.md"), "not indexed\n").unwrap();
+    project
+}
+
+fn jj_field(field: u8, bytes: &[u8]) -> Vec<u8> {
+    let mut result = vec![(field << 3) | 2];
+    let mut len = bytes.len();
+    while len >= 128 {
+        result.push(u8::try_from(len & 127).unwrap() | 128);
+        len >>= 7;
+    }
+    result.push(u8::try_from(len).unwrap());
+    result.extend_from_slice(bytes);
+    result
+}
+
+fn tree_state(root: &Path, bytes: &[u8]) {
+    let dir = root.join(".jj/working_copy");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("tree_state"), bytes).unwrap();
+}
+
+macro_rules! cases {
+    ($runner:ident; $($name:ident: $arg:expr),+ $(,)?) => {
+        $(#[test] fn $name() { $runner($arg); })+
+    };
+}
+
+fn detection(case: &str) {
+    let dir = TempDir::new("partial-detection");
+    let expected = match case {
+        "plain" => false,
+        "git-full" => {
+            init_git(&dir.path);
+            false
+        }
+        "git-sparse" => {
+            init_git(&dir.path);
+            git(&dir.path, &["sparse-checkout", "set", "inside"]);
+            true
+        }
+        "git-disabled" => {
+            init_git(&dir.path);
+            git(&dir.path, &["sparse-checkout", "set", "inside"]);
+            git(&dir.path, &["sparse-checkout", "disable"]);
+            false
+        }
+        "jj-sparse" => {
+            tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside")));
+            true
+        }
+        "jj-full" => {
+            tree_state(&dir.path, &jj_field(3, &jj_field(1, b"")));
+            false
+        }
+        "jj-garbage" => {
+            tree_state(&dir.path, &[0xff, 0xff]);
+            false
+        }
+        _ => unreachable!(),
+    };
+    assert_eq!(is_partial_folder(&dir.path), expected, "{case}");
+}
+cases!(detection;
+    partial_folder_detect_plain: "plain",
+    partial_folder_detect_git_full: "git-full",
+    partial_folder_detect_git_sparse: "git-sparse",
+    partial_folder_detect_git_disabled: "git-disabled",
+    partial_folder_detect_jj_sparse: "jj-sparse",
+    partial_folder_detect_jj_full: "jj-full",
+    partial_folder_detect_jj_garbage: "jj-garbage",
+);
+
+fn outside_path(case: &str) {
+    let project = project(case != "full");
+    let path = match case {
+        "absolute" => project
+            .root()
+            .join("outside/b.rs")
+            .to_string_lossy()
+            .into_owned(),
+        "backslash" => "outside\\b.rs".into(),
+        "dot" => "./outside/b.rs".into(),
+        "slash" => "/outside/b.rs".into(),
+        "present" => "inside/notes.md".into(),
+        "nowhere" => "nowhere/x.rs".into(),
+        _ => "outside/b.rs".into(),
+    };
+    assert_eq!(
+        is_outside_folder(project.root(), &path),
+        !matches!(case, "present" | "full" | "nowhere"),
+        "{case}"
+    );
+}
+cases!(outside_path;
+    partial_folder_outside_relative: "relative",
+    partial_folder_outside_absolute: "absolute",
+    partial_folder_outside_backslash: "backslash",
+    partial_folder_outside_dot: "dot",
+    partial_folder_outside_slash: "slash",
+    partial_folder_outside_present: "present",
+    partial_folder_outside_full: "full",
+    partial_folder_outside_nowhere: "nowhere",
+);
+
+// A jj-only folder (no `.git`) has no tracked-path list tools can read, so it calls nothing outside: these rows pin
+// that interim. When sync's `Vcs` answers whether the checked-out revision holds a path, `outside/b.rs` flips to true.
+fn jj_only_path(path: &str) {
+    let dir = TempDir::new("partial-jj-outside");
+    tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside")));
+    assert!(!is_outside_folder(&dir.path, path), "{path}");
+}
+cases!(jj_only_path;
+    partial_folder_jj_outside_not_called_outside: "outside/b.rs",
+    partial_folder_jj_nowhere_not_called_outside: "nowhere/x.rs",
+);
+
+fn shared_answer(case: &str) {
+    let fixture = project(case != "full");
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let call = ToolCall {
+        project_path: fixture.root().to_path_buf(),
+        focus: vec![],
+        args: json!({}).as_object().unwrap().clone(),
+        anchor: RepoAnchor {
+            launch_dir: fixture.root().to_path_buf(),
+            root: fixture.root().to_path_buf(),
+            common_dir: None,
+        },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let tool = ProjectTool {
+        name: "codegraph_files",
+        definition: files_definition,
+        answer: handle_files,
+        worktree_notice: false,
+    };
+    let mut answer = ToolResult::text("answer\nwith bytes");
+    if case == "partial" {
+        answer
+            .content
+            .push(ToolResult::text("second item").content.remove(0));
+    }
+    if case == "error" {
+        answer.is_error = true;
+    }
+    let result = tool
+        .call_with_answer(&call, false, |_, _, _| answer.clone())
+        .unwrap();
+    let mut expected = answer;
+    if case == "partial" {
+        expected
+            .content
+            .push(ToolResult::text(PARTIAL_INDEX_SIGN).content.remove(0));
+    }
+    assert_eq!(result, expected, "{case}");
+}
+cases!(shared_answer;
+    partial_folder_answer_partial: "partial",
+    partial_folder_answer_full: "full",
+    partial_folder_answer_error: "error",
+);
+
+fn file_view(case: &str) {
+    let fixture = project(case != "full");
+    let path = match case {
+        "line" => "outside/b.rs:3",
+        "present" => "inside/notes.md",
+        "nowhere" => "nowhere/x.rs",
+        _ => "outside/b.rs",
+    };
+    let result = handle_file_view(&fixture.open(), path, None, None, false);
+    assert!(!result.is_error);
+    let text = &result.content[0].text;
+    if matches!(case, "present" | "full" | "nowhere") {
+        assert_eq!(
+            text,
+            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly."),
+            "{case}"
+        );
+    } else {
+        assert_eq!(text, &outside_folder_text("outside/b.rs"), "{case}");
+    }
+}
+cases!(file_view;
+    partial_folder_node_outside: "outside",
+    partial_folder_node_line: "line",
+    partial_folder_node_present_unindexed: "present",
+    partial_folder_node_full_miss: "full",
+    partial_folder_node_nowhere_miss: "nowhere",
+);
+
+#[test]
+fn partial_folder_files_outside() {
+    let fixture = project(true);
+    let args = json!({"path": "outside"}).as_object().unwrap().clone();
+    let result = handle_files(&fixture.open(), &args, None);
+    assert!(!result.is_error);
+    assert_eq!(result.content[0].text, outside_folder_text("outside"));
+}
+
+#[test]
+fn partial_folder_grep_outside() {
+    let fixture = project(true);
+    let args = json!({"pattern": "alpha", "in": "outside"})
+        .as_object()
+        .unwrap()
+        .clone();
+    let result = handle_grep(&fixture.open(), &args, None);
+    assert!(!result.is_error);
+    assert_eq!(result.content[0].text, outside_folder_text("outside"));
+}
+
+fn symbol_answer(case: &str) {
+    let fixture = project(true);
+    let args = json!({"symbol": "alpha", "file": "outside/b.rs"})
+        .as_object()
+        .unwrap()
+        .clone();
+    let project = fixture.open();
+    let result = match case {
+        "callers" => handle_callers(&project, &args, None),
+        "impact" => handle_impact(&project, &args, None),
+        _ => unreachable!(),
+    };
+    assert!(!result.is_error);
+    let text = &result.content[0].text;
+    assert!(
+        text.contains(&outside_folder_text("outside/b.rs")),
+        "{case}: {text}"
+    );
+    assert!(!text.contains("no definition of"), "{case}: {text}");
+}
+cases!(symbol_answer;
+    partial_folder_callers_outside: "callers",
+    partial_folder_impact_outside: "impact",
+);
+
+#[test]
+fn partial_folder_explore_outside() {
+    let fixture = project(true);
+    let args = json!({"query": "outside/b.rs"})
+        .as_object()
+        .unwrap()
+        .clone();
+    let result = handle_explore(&fixture.open(), &args, None);
+    assert!(!result.is_error);
+    let text = &result.content[0].text;
+    assert!(
+        text.contains(&outside_folder_text("outside/b.rs")),
+        "{text}"
+    );
+    assert!(!text.contains("No indexed file uniquely matches"), "{text}");
+}

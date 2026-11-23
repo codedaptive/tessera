@@ -10,8 +10,10 @@ use super::node_list_line::node_list_line;
 use super::outside_focus_lines;
 use super::unlinked_names_note::unlinked_names_note;
 use ::shared::Node;
+use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
 use ::graph::graph::symbol_lookup::group_definitions;
+use crate::folder::is_outside_folder;
 use crate::handlers::focus::focus_prefixes_of_call;
 use crate::handlers::focus::split_by_focus;
 use crate::handlers::clamped_number;
@@ -58,7 +60,9 @@ pub fn neighbour_answer(
         ));
     }
     let grouped = group_definitions(&matches.nodes, file);
-    let filter_note = file_filter_note(symbol, file, grouped.filtered_out);
+    let outside = grouped.filtered_out
+        && file.is_some_and(|f| is_outside_folder(ProjectHandle::root(project), f));
+    let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let (word, title) = match side {
         NeighbourSide::Callers => ("callers", "Callers"),
         NeighbourSide::Callees => ("callees", "Callees"),

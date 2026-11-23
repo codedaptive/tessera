@@ -6,6 +6,7 @@ mod container_outline;
 pub mod dependents_summary;
 mod file_lookup;
 mod file_symbol_map;
+mod file_symbol_nodes;
 mod format_node_details;
 mod format_trail;
 mod handle_file_view;
@@ -30,6 +31,7 @@ pub use container_outline::container_outline;
 pub use dependents_summary::dependents_summary;
 pub use file_lookup::FileLookup;
 pub use file_symbol_map::file_symbol_map;
+pub use file_symbol_nodes::file_symbol_nodes;
 pub use format_node_details::format_node_details;
 pub use format_trail::format_trail;
 pub use handle_file_view::handle_file_view;
@@ -52,6 +54,8 @@ pub use test_file_label::test_file_label;
 mod dependents_summary_tests;
 #[cfg(test)]
 mod file_symbol_map_tests;
+#[cfg(test)]
+mod file_symbol_nodes_tests;
 #[cfg(test)]
 mod format_node_details_tests;
 #[cfg(test)]

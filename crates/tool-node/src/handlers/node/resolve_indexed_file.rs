@@ -6,7 +6,7 @@ use super::file_lookup::FileLookup;
 
 /// Parse the fork's ASCII-digit line suffixes without a fallible regex initializer: `:12`, `:12-40`,
 /// `#L12`, `#L12-40`, or `#L12-L40`. Return the suffix's byte length and its numeric spellings.
-fn line_suffix(path: &str) -> Option<(usize, &str, Option<&str>)> {
+pub(crate) fn line_suffix(path: &str) -> Option<(usize, &str, Option<&str>)> {
     for (marker, allow_l) in [("#L", true), (":", false)] {
         let Some(at) = path.rfind(marker) else {
             continue;
