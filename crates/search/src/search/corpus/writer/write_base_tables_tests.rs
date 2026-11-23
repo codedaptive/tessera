@@ -22,7 +22,7 @@ fn zut_rebuild_replaces_rows_and_writes_totals() {
     rows.insert("search_docs", doc_row("stale", "x.ts", 3, DocTier::Retired)).unwrap();
     let old = SearchMeta { delta_generation: 7, store_revision: Some(9), ..SearchMeta::default() };
     let docs = [("n1", "a.ts", tokens("get user")), ("n2", "b.ts", tokens("set user name"))];
-    let meta = write_base_tables(&storage, &docs, 4, old).unwrap();
+    let meta = write_base_tables(&storage, &docs, 4, old, &mut || {}).unwrap();
     let expected = SearchMeta { documents: 2, total_tokens: 5, base_generation: 4, delta_generation: 8, store_revision: None };
     assert_eq!(meta, expected);
     assert_eq!(crate::search::corpus::read_search_meta::read_search_meta(rows.as_ref()).unwrap(), Some(expected));
@@ -45,7 +45,7 @@ fn zut_rebuild_failure_rolls_back_rows_and_meta() {
     let old = SearchMeta { documents: 1, total_tokens: 3, base_generation: 2, delta_generation: 7, store_revision: Some(9) };
     crate::search::corpus::write_search_meta::write_search_meta(rows.as_ref(), &old).unwrap();
     let docs = [("duplicate", "a.ts", tokens("get user")), ("duplicate", "b.ts", tokens("set user name"))];
-    let error = write_base_tables(&storage, &docs, 4, old).unwrap_err();
+    let error = write_base_tables(&storage, &docs, 4, old, &mut || {}).unwrap_err();
     assert!(error.starts_with("search sidecar: rebuild: "), "{error}");
     let found = rows.query("search_docs", None, &[], None, None).unwrap();
     assert_eq!(found.len(), 1);

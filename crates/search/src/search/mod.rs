@@ -25,3 +25,5 @@ pub use js_length::js_length;
 mod is_js_whitespace_tests;
 #[cfg(test)]
 mod js_length_tests;
+#[cfg(test)]
+mod search_sink_tests;

@@ -146,7 +146,8 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   Sidecar format 3 (tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
   `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
   over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
-  A base build (`build_base`) writes under `<base>.tmp`; after closing the CorpusKit connection it folds the building
+  A base build (`build_base`) writes under `<base>.tmp`, posting the documents in shards of 2,500 (`BASE_SHARD_DOCS`),
+  each merged into it by `merge_shard` and removed before the next; after closing the CorpusKit connection it folds the building
   WAL through `store::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63, moved from `shared` by S-86), and after the last connection
   closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
   refused build tries to remove its shard and temporary store.
