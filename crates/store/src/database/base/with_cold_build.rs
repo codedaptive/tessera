@@ -19,8 +19,10 @@ impl Store {
     /// Call it outside any write transaction: the closing checkpoint fails inside the calling thread's own open
     /// transaction. A commit that fails inside the bracket makes `write_transaction` replace the store's connection
     /// (`Store::reconnect`); the bracket keeps its handle on the old connection and closes there, so any later write
-    /// `build` makes runs on the new connection at the default auto-checkpoint. The caller's `build` should stop at
-    /// its first write error (this method does not stop it).
+    /// `build` makes runs on the new connection at the default auto-checkpoint. This method does not stop `build` after
+    /// a write error: `build` decides, and an error it returns is returned as it is. The index build that runs inside
+    /// it ends on a failed write during extraction, but after a failed resolve commit it carries on, reports the
+    /// failure in its result, and makes its closing writes on the new connection, ignoring their errors.
     pub fn with_cold_build<T>(
         &self,
         build: impl FnOnce(&Store) -> Result<T, StoreError>,
