@@ -45,13 +45,13 @@ fn zut_migrations_form_a_contiguous_ladder_to_the_current_version() {
         assert_eq!(pair[0].to_version, pair[1].from_version);
     }
     assert_eq!(migrations.last().unwrap().to_version, STORE_SCHEMA_VERSION);
-    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7]);
+    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8]);
 }
 
 #[test]
-fn zut_schema_version_is_seven() {
-    assert_eq!(STORE_SCHEMA_VERSION, 7);
-    assert_eq!(store_schema().version, 7);
+fn zut_schema_version_is_eight() {
+    assert_eq!(STORE_SCHEMA_VERSION, 8);
+    assert_eq!(store_schema().version, 8);
 }
 
 #[test]

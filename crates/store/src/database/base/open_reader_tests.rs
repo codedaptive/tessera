@@ -148,7 +148,7 @@ mod integration {
         let path = dir.join("unreadable.db");
         std::fs::write(&path, b"not SQLite").unwrap();
         let permissions = std::fs::metadata(&path).unwrap().permissions();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0)).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o0)).unwrap();
         let result = Store::open_reader(&path);
         std::fs::set_permissions(&path, permissions).unwrap();
         assert!(matches!(result, Err(StoreError::Unreadable { .. })));

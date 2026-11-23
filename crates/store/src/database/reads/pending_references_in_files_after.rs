@@ -18,9 +18,9 @@ const FILE_CHUNK: usize = 500;
 impl Store {
     /// The rows of `pending_references_after` restricted to `file_path IN files`: at most `limit` pending references
     /// with a row id above `after`, in row id order across every chunk of `files`, each with its `row_id`. Each
-    /// chunk's query filters on status, file path and id; the planner may use `idx_unresolved_file_path` or
-    /// `idx_unresolved_status_id`, and the latter can scan every pending row per chunk. No files give no rows; a
-    /// repeated file name counts once.
+    /// chunk's query filters on status, file path and id; the planner seeks `idx_unresolved_file_path` per file, or
+    /// `idx_unresolved_pending_id`, which can scan every pending row per chunk. No files give no rows; a repeated file
+    /// name counts once.
     pub fn pending_references_in_files_after(
         &self,
         files: &[String],

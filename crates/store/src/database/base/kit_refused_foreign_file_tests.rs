@@ -99,7 +99,7 @@ fn an_unreadable_file_is_not_foreign() {
         }
     }
     let _restore = Restore(path.clone(), original);
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0)).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o0)).unwrap();
     assert!(!kit_refused_foreign_file(
         &backend("install key at /x/db.key is unavailable: <detail>"),
         &path,

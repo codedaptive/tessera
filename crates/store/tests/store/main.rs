@@ -3,12 +3,15 @@
 //! (`kit_contract`); recovery from a failed `COMMIT` (`failed_commit`); the reads the tools and resolve lanes use
 //! (`tools_reads`); the node catalog and revision a search sidecar uses (`search_reads`); the writes a sync makes
 //! (`sync_writes`); flags written as `None` (`unknown_flags`); the WAL heal a writer open runs and a reader
-//! open does not (`wal_heal`); a new index's pending BM25 counts (`cold_build_counts`); and the declared node row id
-//! across migration and later writes (`row_id_migration`).
+//! open does not (`wal_heal`); a new index's pending BM25 counts (`cold_build_counts`); the declared node row id
+//! across migration and later writes (`row_id_migration`); failed-reference index migration (`failed_reference_layout`);
+//! and the indexes selected for store reads (`index_plans`).
 
 mod cold_build_counts;
 mod explore_reads;
 mod failed_commit;
+mod failed_reference_layout;
+mod index_plans;
 mod kit_contract;
 mod name_substring_index;
 mod reader_lock;
@@ -22,4 +25,5 @@ mod sync_writes;
 mod temp_dir;
 mod tools_reads;
 mod unknown_flags;
+mod v7_file;
 mod wal_heal;

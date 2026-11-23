@@ -7,5 +7,7 @@
 /// `edge_overrides`, `reference_overrides` (`overlay_migration`); version 5 adds the segment vocabulary
 /// `name_segment_vocab` (`segment_vocab_migration`); version 6 drops the `search_terms` index on `file_path`
 /// (`search_terms_file_index_migration`); version 7 adds `nodes.row_id`, equal to each row's SQLite rowid, and its
-/// unique index (`node_row_id_migration`).
-pub const STORE_SCHEMA_VERSION: i32 = 7;
+/// unique index (`node_row_id_migration`); version 8 replaces the composite `unresolved_refs` indexes with partial
+/// indexes over pending and failed rows, and drops the two `edges` indexes no read's plan uses,
+/// `idx_edges_source_kind` and `idx_edges_provenance` (`index_layout_migration`).
+pub const STORE_SCHEMA_VERSION: i32 = 8;

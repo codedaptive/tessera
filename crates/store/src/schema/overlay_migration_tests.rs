@@ -32,7 +32,7 @@ mod integration {
     use crate::test_dir::TestDir;
 
     #[test]
-    fn zit_overlay_upgrade_from_v3_preserves_rows_and_records_v7() {
+    fn zit_overlay_upgrade_from_v3_preserves_rows_and_records_current_version() {
         let dir = TestDir::new("overlay-upgrade-v3");
         let path = dir.join("index.db");
         let kit = SqliteStorage::new(EstateConfiguration::new(
@@ -55,7 +55,7 @@ mod integration {
         drop(raw);
         // The Kit creates declared tables before replaying migrations, so this proves the stamp and preserved rows, not that the step's creates ran.
         let store = Store::open_writer(&path).unwrap();
-        assert_eq!(store.schema_version().unwrap(), 7);
+        assert_eq!(store.schema_version().unwrap(), 8);
         let raw = Connection::open(&path).unwrap();
         for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
             let exists: i64 = raw.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0)).unwrap();
