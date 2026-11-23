@@ -13,6 +13,7 @@ use ::store::location::code_graph_dir_name;
 use ::store::location::create_directory;
 use ::store::location::database_path;
 use ::store::location::has_foreign_db_file;
+use ::store::location::has_key_refused_db_file;
 use ::store::location::has_schemaless_db;
 use ::store::location::is_initialized;
 use ::store::location::DATABASE_FILENAME;
@@ -55,7 +56,7 @@ pub(crate) fn run_init(
     data_dir.pop();
     if has_foreign_db_file(root) {
         clack_log(ClackLevel::Error, &format!("{} is not a SQLite database, so it cannot be rebuilt in place.", db_path.display()), g, out)?;
-        clack_log(ClackLevel::Info, &foreign_db_remedy(&data_dir), g, out)?;
+        clack_log(ClackLevel::Info, &foreign_db_remedy(&data_dir, has_key_refused_db_file(root)), g, out)?;
         clack_outro("", g, out)?;
         return Ok(1);
     }
