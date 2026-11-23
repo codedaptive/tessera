@@ -10,6 +10,10 @@ fn each_op_reads_by_the_forks_names() {
     assert_eq!(read(r#"{"id":2,"op":"caughtUp","root":"/p"}"#), BuilderRequest::CaughtUp { id: 2, root: "/p".into() });
     assert_eq!(read(r#"{"id":3,"op":"sync","root":"/p"}"#), BuilderRequest::Sync { id: 3, root: "/p".into() });
     assert_eq!(read("{\"id\":4,\"op\":\"release\",\"root\":\"/p\"}\n"), BuilderRequest::Release { id: 4, root: "/p".into() });
+    assert_eq!(
+        read(r#"{"id":5,"op":"seedWorktree","projectPath":"/p/w"}"#),
+        BuilderRequest::SeedWorktree { id: 5, project_path: "/p/w".into() }
+    );
 }
 
 #[test]

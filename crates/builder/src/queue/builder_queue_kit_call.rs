@@ -8,11 +8,10 @@ use super::{BuilderQueue, BuilderQueueError};
 impl BuilderQueue {
     /// Run `call` on the queue's backend. On a failure the connection is replaced before the error is returned, as a
     /// safeguard: PersistenceKit rolls back a failed `COMMIT` itself (`nest_commit`, docs/MOOT-KIT-ISSUES.md item 4),
-    /// but if that rollback failed too, SQLite's transaction would stay open, and every later write on that
-    /// connection would nest inside it, never committed, with the file's write lock held. Dropping the old
-    /// connection closes it, which rolls the open transaction back. The table already exists, so the fresh
-    /// connection skips `open_schema` (it writes, and would wait on that very lock if the old connection were
-    /// still open). When no fresh connection can be made the old one stays.
+    /// but if that rollback failed too, SQLite's transaction stays open and keeps the file's write lock. Dropping the
+    /// old connection closes it, which rolls the open transaction back. The table already exists, so the fresh
+    /// connection skips `open_schema` (it writes, and would wait on that very lock if the old connection were still
+    /// open). When no fresh connection can be made, the old one stays with its transaction open.
     pub(super) fn kit_call<T>(
         &mut self,
         call: impl FnOnce(&PersistenceKitBackend) -> Result<T, QueueError>,

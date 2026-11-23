@@ -1,31 +1,37 @@
 //! `handle_request`: answer one request (the fork's `BuilderService.handle` and `dispatch`).
 
+use std::path::Path;
+
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
 use super::drain_root::drain_root;
 use super::ensure_root::ensure_root;
 use super::release_root::release_root;
 use super::maintenance::run_maintenance;
+use super::seed_worktree::seed_worktree;
 use super::service_shared::ServiceShared;
 use super::sync_root::sync_root;
 use super::unfence_root::unfence_root;
 use super::{require_absolute_root, BuilderReply, BuilderRequest, BuilderToServer, FenceKind};
 use ::watch_sync::WatchSyncError;
 
-/// Runs `request` and sends its one reply, whatever happens: `ensure` answers its `EnsureOutcome`, `sync`
-/// `{ "filesChanged": n }`, `cleanUpQueue` `{ "removed": n }`, `runMaintenance` its `MaintenanceReport`, and
-/// `caughtUp`, `release`, `fence`, `drain` and `unfence` nothing. `fence`, `drain` and `unfence` refuse a relative
-/// root first (4fdda779 service.ts:121-126); `fence` then reads its kind and takes the lease under the service's
-/// lock, queueing nothing; `drain` and `unfence` wait for the root's jobs (`drain_root`, `unfence_root`).
-/// A failure is an `ok: false` reply with the message and
-/// its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder does not hold, else
-/// `Error`). Blocks for as long as the request
-/// takes; `BuilderService::serve` runs each request on its own thread.
+/// Runs `request` and sends its one reply, whatever happens: `ensure` answers its `EnsureOutcome`, `seedWorktree`
+/// its `SeedOutcome` (`seed_worktree`; a seed that failed is still an `ok` reply), `sync` `{ "filesChanged": n }`,
+/// `cleanUpQueue` `{ "removed": n }`, `runMaintenance` its `MaintenanceReport`, and `caughtUp`, `release`, `fence`,
+/// `drain` and `unfence` nothing. `fence`, `drain` and `unfence` refuse a relative root first (4fdda779
+/// service.ts:121-126); `fence` then reads its kind and takes the lease under the service's lock, queueing nothing;
+/// `drain` and `unfence` wait for the root's jobs (`drain_root`, `unfence_root`). A failure is an `ok: false` reply
+/// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the
+/// builder does not hold, else `Error`). Blocks for as long as the request takes; `BuilderService::serve` runs each
+/// request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {
         BuilderRequest::Ensure { project_path, .. } => {
             Ok(serde_json::to_value(ensure_root(shared, &project_path)).ok())
+        }
+        BuilderRequest::SeedWorktree { project_path, .. } => {
+            Ok(serde_json::to_value(seed_worktree(shared, Path::new(&project_path))).ok())
         }
         BuilderRequest::CaughtUp { root, .. } => {
             caught_up(shared, &root);

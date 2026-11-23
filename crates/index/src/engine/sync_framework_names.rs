@@ -2,7 +2,7 @@
 
 use super::sync_run::SyncRun;
 use ::store::StoreError;
-use crate::index::detect_framework_names;
+use crate::index::DetectionContext;
 
 /// The fork's sync detection (`4fdda779`, `src/extraction/index.ts`:2424,4054-4058): `None`, no detection, when the
 /// sync extracts no file or is cancelled. Otherwise `Some` of the names detection finds, possibly none; it runs over
@@ -27,5 +27,5 @@ pub(super) fn sync_framework_names(
             files
         }
     };
-    Ok(Some(detect_framework_names(run.root, &files)))
+    Ok(Some(DetectionContext::new(run.root, &files).framework_names()))
 }

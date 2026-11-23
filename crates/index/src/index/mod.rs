@@ -8,9 +8,11 @@
 
 mod append_frameworks;
 mod count_bundle;
-mod detect_framework_names;
+mod detect_framework_names_stamped;
 mod detection_context;
+mod detection_context_framework_names;
 mod detection_context_new;
+mod detection_context_probed;
 mod detection_context_resolution_context;
 mod elapsed_ms;
 mod extract_from_source;
@@ -45,6 +47,7 @@ mod parse_timeout_entry;
 mod pool_shape;
 mod pool_stack_bytes;
 mod read_error_entry;
+mod rebuild_search_beside;
 mod recorded_bundle;
 mod resolution_outcome;
 mod resolve_scoped_step;
@@ -53,10 +56,12 @@ mod resolve_workers_from_env;
 mod result_outcome;
 mod run_extraction_pool;
 mod scan_index_paths;
+mod stamp_frameworks;
 mod stamp_index_build;
 mod stamp_index_state;
 mod stamp_indexed_frameworks;
 mod stamp_module_config_snapshot;
+mod stat_markers;
 mod summarize_scan_skips;
 mod synthesis_step;
 mod timed_out_bundle;
@@ -76,7 +81,7 @@ pub use {
     write_bundles::write_bundles,
 };
 pub(crate) use {
-    count_bundle::count_bundle, detect_framework_names::detect_framework_names, elapsed_ms::elapsed_ms,
+    count_bundle::count_bundle, elapsed_ms::elapsed_ms,
     extract_one_with::extract_one_with, flush_bundles::flush_bundles,
     frameworks_named::frameworks_named, pool_shape::pool_shape,
     index_repo_with::index_repo_with, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
@@ -141,7 +146,11 @@ mod stamp_index_state_tests;
 #[cfg(test)]
 mod stamp_indexed_frameworks_tests;
 #[cfg(test)]
+mod stamp_frameworks_tests;
+#[cfg(test)]
 mod stamp_module_config_snapshot_tests;
+#[cfg(test)]
+mod stat_markers_tests;
 #[cfg(test)]
 mod index_state_value_tests;
 #[cfg(test)]
@@ -163,11 +172,15 @@ mod with_bundle_batch_tests;
 #[cfg(test)]
 mod write_bundles_tests;
 #[cfg(test)]
-mod detect_framework_names_tests;
+mod detect_framework_names_stamped_tests;
 #[cfg(test)]
 mod detection_context_tests;
 #[cfg(test)]
+mod detection_context_framework_names_tests;
+#[cfg(test)]
 mod detection_context_new_tests;
+#[cfg(test)]
+mod detection_context_probed_tests;
 #[cfg(test)]
 mod detection_context_resolution_context_tests;
 #[cfg(test)]
@@ -176,6 +189,8 @@ mod frameworks_named_tests;
 mod kernel_error_outcome_tests;
 #[cfg(test)]
 mod read_error_entry_tests;
+#[cfg(test)]
+mod rebuild_search_beside_tests;
 #[cfg(test)]
 mod recorded_bundle_tests;
 #[cfg(test)]

@@ -10,7 +10,7 @@ use super::{
     RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
 };
 use crate::git_state::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
-use crate::index::detect_framework_names;
+use crate::index::DetectionContext;
 
 /// What the fork's `codegraph status` reports about the index in `store` (`4fdda779`, `src/index.ts`:1097-1117,
 /// 2184-2215, 2992-3013), against this build's `EXTRACTION_VERSION`. The frameworks detected now are those
@@ -35,6 +35,6 @@ pub fn read_index_status_facts(store: &Store, root: &Path) -> Result<IndexStatus
         files: &files,
     };
     Ok(assemble_index_status_facts(&inputs, EXTRACTION_VERSION, || {
-        detect_framework_names(root, &files.iter().map(|file| file.path.clone()).collect::<Vec<_>>())
+        DetectionContext::new(root, &files.iter().map(|file| file.path.clone()).collect::<Vec<_>>()).framework_names()
     }))
 }

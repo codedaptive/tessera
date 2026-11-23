@@ -30,7 +30,9 @@ use ::store::StoreError;
 /// whose counts cannot be read) the vocabulary is kept, and a build that succeeded prunes the names no node carries any
 /// more. `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
 /// handed over, per file that finished while an earlier one is still awaited, once for a file past its budget, per
-/// batch written, before and after resolution, before synthesis and, when it succeeded, after it (`Linking`).
+/// batch written, before and after resolution, before synthesis and, when it succeeded, after it (`Linking`); and
+/// while the build waits for the search rebuild, once per wake (once per file read when no second reader opens), from the files the rebuild reads, a pulse: a report of
+/// the current phase with current and total 0 and no file. The sidecar's own write (`search.rebuild`) pulses nothing.
 /// `cancel` stops after the file being handed over, and the files being extracted stop at their next check point
 /// (one handed over after that is recorded `Failed` with a `kernel_cancelled` error; results not handed over are
 /// dropped): what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
@@ -40,9 +42,10 @@ use ::store::StoreError;
 /// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write); whether the store is fresh is read
 /// before the git state is begun. `INDEX_STATE_KEY` is set to "indexing" right after the git state is begun, and a
 /// fresh store's vocabulary is cleared after it. After resolution and synthesis, a successful build over an existing
-/// graph prunes the vocabulary (`Store::prune_name_segment_vocab`), so the search stamp is the revision it leaves;
-/// then, cancelled or not, `search` is rebuilt from every node the store then holds; a sidecar failure is a warning
-/// in the result. A build that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`). A build
+/// graph prunes the vocabulary (`Store::prune_name_segment_vocab`). Cancelled or not, `search` is rebuilt from every
+/// node the store holds after extraction, on its own store reader beside resolution, synthesis and the prune (after them when no reader opens); its
+/// stamp is taken after the prune, so it is the revision the prune leaves; a sidecar failure is a warning in the
+/// result. A build that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`), reusing the post-scan detection only when the store's files are the scanned paths and the files that detection probed are unchanged, and detecting again over the store's files otherwise (`stamp_frameworks`). A build
 /// that succeeded with at least one file indexed then stamps `INDEXED_WITH_VERSION_KEY` and
 /// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got. Last,
 /// `INDEX_STATE_KEY` gets how the build ended (`stamp_index_state`); a build that returns an error before then
@@ -57,7 +60,7 @@ pub fn index_repo(
     root: &Path,
     store: &Store,
     options: &IndexOptions,
-    search: &mut dyn SearchSink,
+    search: &mut (dyn SearchSink + Send),
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<IndexResult, StoreError> {

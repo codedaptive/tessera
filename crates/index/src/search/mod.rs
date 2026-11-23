@@ -10,18 +10,20 @@ mod is_sink_warning;
 mod no_search_sink;
 mod notify_search;
 mod rebuild_search;
+mod rebuild_search_nodes;
 mod recording_search_sink;
 mod sink_call;
 mod sink_warning;
 mod stamp_batch;
 mod stamp_search;
 mod store_nodes;
+mod store_nodes_with;
 pub(crate) use check_search::check_search;
 pub use discard_index::discard_index;
 pub use is_sink_warning::is_sink_warning;
 pub use no_search_sink::NoSearchSink;
 pub(crate) use notify_search::notify_search;
-pub(crate) use rebuild_search::rebuild_search;
+pub(crate) use rebuild_search_nodes::rebuild_search_nodes;
 pub use recording_search_sink::RecordingSearchSink;
 pub use sink_call::SinkCall;
 pub(crate) use sink_warning::sink_warning;
@@ -40,6 +42,8 @@ mod notify_search_tests;
 #[cfg(test)]
 mod rebuild_search_tests;
 #[cfg(test)]
+mod rebuild_search_nodes_tests;
+#[cfg(test)]
 mod recording_search_sink_tests;
 #[cfg(test)]
 mod sink_warning_tests;
@@ -49,3 +53,5 @@ mod stamp_batch_tests;
 mod stamp_search_tests;
 #[cfg(test)]
 mod store_nodes_tests;
+#[cfg(test)]
+mod store_nodes_with_tests;

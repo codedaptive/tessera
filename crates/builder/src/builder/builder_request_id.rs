@@ -7,6 +7,7 @@ impl BuilderRequest {
     pub fn id(&self) -> u64 {
         match self {
             BuilderRequest::Ensure { id, .. }
+            | BuilderRequest::SeedWorktree { id, .. }
             | BuilderRequest::CaughtUp { id, .. }
             | BuilderRequest::Sync { id, .. }
             | BuilderRequest::Release { id, .. }

@@ -7,9 +7,10 @@ fn every_op_gives_its_id() {
         BuilderRequest::CaughtUp { id: 2, root: "/p".into() },
         BuilderRequest::Sync { id: 3, root: "/p".into() },
         BuilderRequest::Release { id: 4, root: "/p".into() },
+        BuilderRequest::SeedWorktree { id: 5, project_path: "/p".into() },
     ];
     let ids: Vec<u64> = requests.iter().map(BuilderRequest::id).collect();
-    assert_eq!(ids, [1, 2, 3, 4]);
+    assert_eq!(ids, [1, 2, 3, 4, 5]);
 }
 
 #[test]

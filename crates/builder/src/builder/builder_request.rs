@@ -5,7 +5,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 /// One request, a JSON object `{ "id", "op", ...args }` on one line, answered by exactly one `BuilderReply` with the
 /// same `id`. The fork's ops and field names are `ensure` (`projectPath`, `anchorRoot`), `caughtUp`, `sync`,
-/// `release`, `drain` and `unfence` (`root`), and `fence` (`root`, `kind`). Tessera's `cleanUpQueue` and
+/// `release`, `drain` and `unfence` (`root`), and `fence` (`root`, `kind`). `seedWorktree` is the fork's op too, but
+/// takes `projectPath` here where the fork's takes `root` (with `wait` and `automatic`). Tessera's `cleanUpQueue` and
 /// `runMaintenance` ops are not the fork's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -19,6 +20,9 @@ pub enum BuilderRequest {
         #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "string_or_none")]
         anchor_root: Option<String>,
     },
+    /// Seed the worktree `project_path` is in from its nearest indexed sibling worktree, an explicit request that
+    /// never queues a cold build; the reply's result is its `SeedOutcome`.
+    SeedWorktree { id: u64, project_path: String },
     /// Answer once the root's first catch-up sync has run (ok or failed); at once when the root is not held.
     CaughtUp { id: u64, root: String },
     /// Sync a held root at sync priority; the reply's result is `{ "filesChanged": n }`.

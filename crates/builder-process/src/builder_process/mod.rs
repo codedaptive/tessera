@@ -29,6 +29,7 @@ mod builder_client_options_new;
 mod builder_client_pid;
 mod builder_client_release;
 mod builder_client_run_maintenance;
+mod builder_client_seed_worktree;
 mod builder_client_start;
 mod builder_client_stop;
 mod builder_client_sync;
@@ -98,6 +99,8 @@ mod builder_client_pid_tests;
 mod builder_client_release_tests;
 #[cfg(test)]
 mod builder_client_run_maintenance_tests;
+#[cfg(test)]
+mod builder_client_seed_worktree_tests;
 #[cfg(test)]
 mod builder_client_start_tests;
 #[cfg(test)]

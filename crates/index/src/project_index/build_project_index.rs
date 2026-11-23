@@ -25,7 +25,12 @@ use ::search::search::corpus::SearchWriter;
 /// `options` controls extraction, resolution and transaction size. A `files_per_batch` of 0 (as in
 /// `IndexOptions::default()`) means `COLD_BUILD_FILES_PER_BATCH` here; an explicit value is kept. An absent scan
 /// override loads `root`'s config once for this build; an explicit scan replaces it, even when empty. Progress and
-/// cancellation are forwarded unchanged. The writer uses `store_busy_timeout` and is closed on every engine outcome.
+/// cancellation are forwarded unchanged. The engine runs inside the store's cold-build bracket
+/// (`Store::with_cold_build`): the WAL auto-checkpoint bound is raised for the build, until a failed commit replaces
+/// the writer's connection, and a TRUNCATE checkpoint runs when the build ends, also on an engine error or panic;
+/// that checkpoint stops short while another connection holds a read snapshot. The writer uses
+/// `store_busy_timeout` and is closed after the bracket, on every engine outcome that returns; an engine panic
+/// resumes after the bracket closes and unwinds past `close`, dropping the store.
 /// A search failure degrades to warnings, not a failed build; discarding a lagging sidecar is attempted, with a
 /// warning on failure. Cancellation alone is not lag.
 /// An engine error takes precedence over a close error, with failed-discard diagnostics in the returned error.
@@ -49,7 +54,7 @@ pub fn build_project_index(
         Err(err) => (None, Some(sink_warning("open", &err))),
     };
     let mut no_search = NoSearchSink;
-    let sink: &mut dyn SearchSink = match search.as_mut() {
+    let sink: &mut (dyn SearchSink + Send) = match search.as_mut() {
         Some(writer) => writer,
         None => &mut no_search,
     };
@@ -61,8 +66,9 @@ pub fn build_project_index(
         },
         ..options.clone()
     };
-    let indexed = index_repo(root, &store, &options, sink, progress, cancel);
-    // Close before settlement, as for a builder cold build; still settle when either operation failed.
+    let indexed =
+        store.with_cold_build(|store| index_repo(root, store, &options, sink, progress, cancel));
+    // Close after the cold-build bracket and before settlement; still settle when either operation failed.
     let closed = store.close();
     let mut result = match indexed {
         Ok(result) => result,
