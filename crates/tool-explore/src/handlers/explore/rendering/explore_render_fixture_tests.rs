@@ -47,6 +47,7 @@ pub(crate) fn gather() -> ExploreGather {
         subgraph: Subgraph::default(),
         pinned: Vec::new(),
         unresolved_paths: Vec::new(),
+        outside_paths: Vec::new(),
         anchors: Vec::new(),
         anchor_spans: HashMap::new(),
         set_aside_note: String::new(),

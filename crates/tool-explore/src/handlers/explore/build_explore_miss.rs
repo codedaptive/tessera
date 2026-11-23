@@ -4,6 +4,7 @@ use super::{
     not_in_index_note::not_in_index_note,
 };
 use ::graph::graph::reader::GraphReader;
+use ::tool_support::folder::outside_folder_text;
 use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
 pub(crate) fn build_explore_miss(
@@ -16,6 +17,12 @@ pub(crate) fn build_explore_miss(
             " (no indexed file uniquely matches {})",
             list(&gather.unresolved_paths, usize::MAX)
         ));
+    }
+    if !gather.outside_paths.is_empty() {
+        text.push('.');
+    }
+    for path in &gather.outside_paths {
+        text.push_str(&format!(" {}", outside_folder_text(path)));
     }
     text.push_str(
         "\n\nExplore matches symbol/file names and indexed code words lexically, not by meaning.",

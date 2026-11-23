@@ -4,9 +4,11 @@
 //! `registry` supports tool registration; `text` holds shared orderings and formats;
 //! `queries_shared` holds the candidate-edge predicate, the diff source blast is to share with orphans and its
 //! types, the blast walk's store queries, `TEST_PATH` and `BlastNode`; `checkpoint` holds the answer checkpoint and
-//! its footer; `text_search` is grep's indexed-file ripgrep search, kept here so orphans can share it.
+//! its footer; `folder` tells a partial folder (a sparse working copy) and holds the texts that say so;
+//! `text_search` is grep's indexed-file ripgrep search, kept here so orphans can share it.
 
 pub mod checkpoint;
+pub mod folder;
 pub mod handlers;
 pub mod project;
 pub mod queries_shared;

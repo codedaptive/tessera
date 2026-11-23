@@ -4,9 +4,11 @@ use std::collections::HashSet;
 
 use serde_json::{Map, Value};
 
+use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
 use ::shared::Node;
 use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::folder::is_outside_folder;
 use ::graph::graph::symbol_lookup::group_definitions;
 use ::graph::graph::traversal::GraphTraverser;
 use ::tool_support::handlers::symbols::file_filter_note;
@@ -51,7 +53,9 @@ pub fn handle_impact(
         ));
     }
     let grouped = group_definitions(&matches.nodes, file);
-    let filter_note = file_filter_note(symbol, file, grouped.filtered_out);
+    let outside = grouped.filtered_out
+        && file.is_some_and(|f| is_outside_folder(ProjectHandle::root(project), f));
+    let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let traverser = GraphTraverser::new(project.graph());
     let impact_of = |group: &[Node]| {
         let mut seen = HashSet::new();

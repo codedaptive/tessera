@@ -48,6 +48,7 @@ pub fn gather() -> ExploreGather {
         subgraph,
         pinned: Vec::new(),
         unresolved_paths: Vec::new(),
+        outside_paths: Vec::new(),
         anchors: Vec::new(),
         anchor_spans: Default::default(),
         set_aside_note: String::new(),

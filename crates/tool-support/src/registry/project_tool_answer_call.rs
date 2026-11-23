@@ -17,6 +17,7 @@ use ::server_core::protocol::FreshSync;
 use crate::checkpoint::{
     append_checkpoint_footer, fresh_asked, fresh_checkpoint, measure_pending, read_checkpoint,
 };
+use crate::folder::{append_partial_index_sign, is_partial_folder};
 use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
 use crate::project::with_indexed_project;
@@ -31,7 +32,10 @@ impl ProjectTool {
     /// answer (fork src/mcp/tools.ts:3737-3746), syncing through `fresh_sync` when there is one and only
     /// measuring when there is not. The footer ends the first text item, as the fork's is the last thing
     /// applied to a successful answer (src/mcp/tools.ts:3827); the notice is prepended, so their order in
-    /// the code does not change the text. Builder presence, the sync handle and captured capabilities come
+    /// the code does not change the text. Last, Tessera's own step (S-640 item 2), not the fork's: a successful
+    /// answer from a partial folder (`is_partial_folder` on the index root, asked only for a successful answer,
+    /// whatever `worktree_notice` says) gets `PARTIAL_INDEX_SIGN` as its own content item after the answer's, so
+    /// JSON answers stay valid. Builder presence, the sync handle and captured capabilities come
     /// from typed context, not client-provided lookalike keys in the wire map.
     pub(super) fn answer_call(
         &self,
@@ -92,6 +96,7 @@ impl ProjectTool {
                 first.text = format!("{}\n\n{}", worktree_mismatch_notice(mismatch), first.text);
             }
         }
-        Ok(result)
+        let partial = !result.is_error && is_partial_folder(&root);
+        Ok(append_partial_index_sign(result, partial))
     }
 }
