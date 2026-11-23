@@ -53,3 +53,39 @@ fn a_parameter_shadows_but_a_name_no_local_binds_does_not() {
     let take = p.at("take", CALLS, 7, 4);
     assert_eq!(rust_shadowing_local("take", &take, rust_ref_offset(&take, cx), None, cx), None);
 }
+
+/// The name is written as a word when a neighbour is absent or neither a Unicode word character (the regex crate's
+/// `\w`: letters, marks, digits, connector punctuation, joiners) nor `$`.
+#[test]
+fn zit_rust_shadowing_local_reads_the_written_word_by_unicode_word_class() {
+    use ::resolve_base::context::MemoryContext;
+    use ::resolve_base::test_support::{node, uref};
+    use ::shared::{Language, NodeKind};
+
+    for (name, written, expected) in [
+        ("foo", "foo1", false),
+        ("foo", "1foo", false),
+        ("foo", "\u{0663}foo", false),
+        ("foo", "foo\u{301}", false),
+        ("foo", "\u{301}foo", false),
+        ("foo", "foo\u{200D}", false),
+        ("foo", "\u{200D}foo", false),
+        ("foo", "\u{203F}foo", false),
+        ("foo", "\u{20AC}foo\u{2014}", true),
+        ("foo", "foo = 1;", true),
+        ("foo", "let x = foo", true),
+        ("foo", "$foo foo$ foo", true),
+        ("aa", "aaa", false),
+        ("aa", "aaa aa", true),
+    ] {
+        let src = format!("fn f({name}: fn()) {{\n{written}\n    {name}();\n}}\n");
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("src/lib.rs", &src);
+        ctx.add_node(node("f", NodeKind::Function, "f", "f", "src/lib.rs", Language::Rust, 2));
+        let mut r = uref("f", name, CALLS, "src/lib.rs", Language::Rust, 3);
+        r.column = 4;
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        assert_eq!(rust_shadowing_local(name, &r, rust_ref_offset(&r, cx), None, cx).is_some(), expected, "{name} {written:?}");
+    }
+}

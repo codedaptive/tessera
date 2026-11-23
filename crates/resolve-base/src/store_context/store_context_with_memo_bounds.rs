@@ -18,7 +18,6 @@ impl<'a> StoreContext<'a> {
             profile: Default::default(),
             memo: Mutex::new(ContextMemo::new(&bounds)),
             supertype_generation: Default::default(),
-            in_method: Default::default(),
         }
     }
 }

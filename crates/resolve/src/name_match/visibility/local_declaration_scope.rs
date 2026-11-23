@@ -18,7 +18,7 @@ pub(crate) fn local_declaration_scope(
         return None;
     }
     let mut scope: Option<(u32, u32)> = None;
-    for n in ctx.get_nodes_in_file(&candidate.file_path) {
+    for n in ctx.shared_nodes_in_file(&candidate.file_path).iter() {
         if !matches!(n.kind, NodeKind::Function | NodeKind::Method) || n.id == candidate.id {
             continue;
         }

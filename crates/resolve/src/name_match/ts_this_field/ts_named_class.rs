@@ -20,8 +20,9 @@ pub(super) fn ts_named_class(
     match ts_imported_node(name, from, r, ctx, imports) {
         Some(imported) => imported.filter(|n| matches!(n.kind, NodeKind::Class | NodeKind::Component)),
         None => ctx
-            .get_nodes_in_file(&from.file_path)
-            .into_iter()
-            .find(|n| n.kind == NodeKind::Class && n.name == name),
+            .shared_nodes_in_file(&from.file_path)
+            .iter()
+            .find(|n| n.kind == NodeKind::Class && n.name == name)
+            .cloned(),
     }
 }

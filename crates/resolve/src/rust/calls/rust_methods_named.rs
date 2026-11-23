@@ -8,13 +8,14 @@ use ::shared::NodeKind;
 pub(crate) fn rust_methods_named(owner: &str, name: &str, cx: RustCx) -> Vec<Node> {
     let qualified = format!("{owner}::{name}");
     cx.ctx
-        .get_nodes_by_name(name)
-        .into_iter()
+        .shared_nodes_by_name(name)
+        .iter()
         .filter(|n| {
             n.language == Language::Rust
                 && n.kind == NodeKind::Method
                 && (n.qualified_name == qualified
                     || n.qualified_name.ends_with(&format!("::{qualified}")))
         })
+        .cloned()
         .collect()
 }

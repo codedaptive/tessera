@@ -70,9 +70,9 @@ pub(crate) fn match_fuzzy(
     let rust_bare = r.language == Language::Rust
         && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
     let shape = rust_call_shape(r, ctx);
-    let admitted: Vec<Node> = ctx
-        .get_nodes_by_name(&r.reference_name)
-        .into_iter()
+    let named = ctx.shared_nodes_by_name(&r.reference_name);
+    let admitted: Vec<&Node> = named
+        .iter()
         .filter(|n| admits(n, r, &objc, &swift, ctx))
         .filter(|n| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust }))
         .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))

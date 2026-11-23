@@ -38,10 +38,11 @@ pub(crate) fn retarget_swift_overload(
         return found;
     }
     let siblings: Vec<Node> = ctx
-        .get_nodes_in_file(&own.file_path)
-        .into_iter()
+        .shared_nodes_in_file(&own.file_path)
+        .iter()
         .filter(|n| n.id != own.id && n.name == own.name && owner(n) == owner(&own))
         .filter(|n| matches!(n.kind, NodeKind::Method | NodeKind::Function))
+        .cloned()
         .collect();
     let params = |n: &Node| paren_list_after(&n.file_path, n.start_line, 0, &own.name, ctx);
     if siblings.is_empty() || params(&own).is_none() {

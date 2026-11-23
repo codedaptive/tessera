@@ -14,8 +14,8 @@ pub(crate) fn swift_hierarchy_at(
     ctx: &dyn ResolutionContext,
 ) -> Vec<(String, usize)> {
     let mut queue: Vec<(String, usize)> = ctx
-        .get_nodes_in_file(&r.file_path)
-        .into_iter()
+        .shared_nodes_in_file(&r.file_path)
+        .iter()
         .filter(|n| is_swift_owner_kind(n.kind) && n.start_line <= r.line && n.end_line >= r.line)
         .map(|n| (n.name.rsplit('.').next().unwrap_or(&n.name).to_string(), 0))
         .collect();

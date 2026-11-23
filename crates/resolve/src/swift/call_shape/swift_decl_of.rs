@@ -20,11 +20,11 @@ pub(crate) fn swift_decl_of(type_name: &str, ctx: &dyn ResolutionContext) -> (Ve
             .collect(),
     };
     let mut project_type = false;
-    for decl in ctx.get_nodes_by_name(type_name) {
+    for decl in ctx.shared_nodes_by_name(type_name).iter() {
         if decl.language != Language::Swift || !is_swift_owner_kind(decl.kind) {
             continue;
         }
-        let (head, extension) = swift_head_of(&decl, ctx);
+        let (head, extension) = swift_head_of(decl, ctx);
         supers.extend(head);
         project_type |= !extension;
     }

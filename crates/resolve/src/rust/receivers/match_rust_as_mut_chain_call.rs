@@ -9,6 +9,17 @@ use crate::rust::types::RustCallResult;
 use crate::rust::types::RustWrittenType;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// The chain up to the called name: a local or `self`, an optional field, then `.as_mut()` or `.as_ref()`, an optional
+/// `?`, and the dot before the name.
+const CHAIN_HEAD: &str =
+    r"^(self|[a-z_]\w*)(?:\s*\.\s*([a-z_]\w*))?\s*\.\s*as_(?:mut|ref)\s*\(\s*\)\s*(\?)?\s*\.\s*";
+
+/// `CHAIN_HEAD` alone, compiled once. The name-built pattern is `CHAIN_HEAD` followed by more, so a text this does not
+/// match cannot match it either, and no pattern is built for that text.
+static CHAIN_HEAD_ONLY: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(CHAIN_HEAD).ok());
 
 pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
     let Some(scopes) = rust_scopes_of(&r.file_path, cx) else {
@@ -18,10 +29,11 @@ pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> Rus
     let Some(text) = scopes.code.get(at..) else {
         return RustCallResult::NotApplicable;
     };
+    if !CHAIN_HEAD_ONLY.as_ref().is_some_and(|head| head.is_match(text)) {
+        return RustCallResult::NotApplicable;
+    }
     let Some(m) = rust_name_captures(&r.reference_name, text, |name| {
-        format!(
-            r"^(self|[a-z_]\w*)(?:\s*\.\s*([a-z_]\w*))?\s*\.\s*as_(?:mut|ref)\s*\(\s*\)\s*(\?)?\s*\.\s*{name}\s*(?:\(|::<)"
-        )
+        format!(r"{CHAIN_HEAD}{name}\s*(?:\(|::<)")
     }) else {
         return RustCallResult::NotApplicable;
     };

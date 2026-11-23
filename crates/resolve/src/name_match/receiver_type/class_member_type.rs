@@ -83,17 +83,19 @@ fn declaration(language: Language, name: &str) -> Option<Arc<Regex>> {
 /// The type `cls` declares a member `name` with, read from its own member lines (`class_member_lines`), normalized
 /// (fork `classMemberType`): the first line that declares it. A match inside parentheses at body depth is a method's
 /// parameter, not a member; only the header's (a primary constructor's) parentheses declare members. `None` when the
-/// class declares no such member.
+/// class declares no such member. The pattern needs `name` literally, so it is built on the first member line that
+/// holds `name`; one that does not compile answers `None`.
 pub(crate) fn class_member_type(
     cls: &Node,
     name: &str,
     ctx: &dyn ResolutionContext,
 ) -> Option<String> {
-    let pattern = declaration(cls.language, name)?;
+    let mut pattern = None;
     for (text, depth) in class_member_lines(cls, ctx) {
         if !text.contains(name) {
             continue;
         }
+        let pattern = pattern.get_or_insert_with(|| declaration(cls.language, name)).as_ref()?;
         let Some(c) = pattern.captures(&text) else {
             continue;
         };

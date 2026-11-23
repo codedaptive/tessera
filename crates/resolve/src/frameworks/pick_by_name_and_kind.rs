@@ -13,9 +13,9 @@ pub(super) fn pick_by_name_and_kind(
     preferred_dirs: &[&str],
     ctx: &dyn ResolutionContext,
 ) -> Option<String> {
-    let candidates: Vec<Node> = ctx
-        .get_nodes_by_name(&r.reference_name)
-        .into_iter()
+    let named = ctx.shared_nodes_by_name(&r.reference_name);
+    let candidates: Vec<&Node> = named
+        .iter()
         .filter(|node| kinds.contains(&node.kind) && is_name_pick_eligible(node, r, ctx))
         .collect();
     let directory = r.file_path.rsplit_once('/').map_or("", |(dir, _)| dir);

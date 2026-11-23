@@ -1,10 +1,8 @@
 //! `StoreContext`: a `ResolutionContext` over the store and the project root.
 
-use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicU64;
 use std::sync::Mutex;
-use std::thread::ThreadId;
 
 use super::context_memo::ContextMemo;
 use super::ContextProfile;
@@ -35,6 +33,4 @@ pub struct StoreContext<'a> {
     pub(super) profile: Mutex<ContextProfile>,
     pub(super) memo: Mutex<ContextMemo>,
     pub(super) supertype_generation: AtomicU64,
-    /// The threads now inside one of this context's methods: a method called inside another counts no time.
-    pub(super) in_method: Mutex<HashSet<ThreadId>>,
 }

@@ -14,7 +14,7 @@ impl SwiftTypes<'_> {
         }
         let names: BTreeSet<String> = self
             .ctx
-            .get_nodes_in_file(file_path)
+            .shared_nodes_in_file(file_path)
             .iter()
             .filter(|n| n.kind == NodeKind::Import)
             .map(|n| n.name.split('.').next().unwrap_or("").to_string())

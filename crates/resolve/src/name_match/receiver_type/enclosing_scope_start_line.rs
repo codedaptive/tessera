@@ -9,7 +9,7 @@ use ::shared::NodeKind;
 /// variable of another function cannot type the receiver.
 pub(crate) fn enclosing_scope_start_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> u32 {
     let mut start = 1;
-    for n in ctx.get_nodes_in_file(&r.file_path) {
+    for n in ctx.shared_nodes_in_file(&r.file_path).iter() {
         if !matches!(n.kind, NodeKind::Function | NodeKind::Method) || n.language != r.language {
             continue;
         }
