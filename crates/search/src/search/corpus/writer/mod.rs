@@ -20,6 +20,7 @@ mod search_writer_handles;
 mod search_writer_needs_compact;
 mod search_writer_open;
 mod search_writer_rebuild;
+mod search_writer_rebuild_with_progress;
 mod search_writer_remove_file;
 mod search_writer_replace_file;
 mod search_writer_sink;

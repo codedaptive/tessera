@@ -26,7 +26,7 @@ fn zit_the_tables_become_exactly_the_rebuilds_rows_and_totals() {
         ("n2", "b.ts", tokens("set user name")),
     ];
 
-    let meta = write_base_tables(&*handles.storage, &docs, 4, old).unwrap();
+    let meta = write_base_tables(&*handles.storage, &docs, 4, old, &mut || {}).unwrap();
 
     let expected = SearchMeta {
         documents: 2,

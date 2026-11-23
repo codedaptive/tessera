@@ -17,6 +17,15 @@ use ::shared::Node;
 pub trait SearchSink {
     /// Replace everything with `nodes`, every node the store holds: after a full index.
     fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String>;
+    /// `rebuild`, calling `progress` from inside the work so a caller that must show liveness during a long rebuild
+    /// (a watchdog on a cold index) can. The default ignores `progress` and calls `rebuild`.
+    fn rebuild_with_progress(
+        &mut self,
+        nodes: &[Node],
+        _progress: &mut dyn FnMut(),
+    ) -> Result<(), String> {
+        self.rebuild(nodes)
+    }
     /// Start one sync batch.
     fn begin(&mut self) -> Result<(), String>;
     /// The file at `path` (root-relative) now has exactly `nodes`.

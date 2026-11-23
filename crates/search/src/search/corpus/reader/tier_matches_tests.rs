@@ -36,7 +36,7 @@ fn each_list_is_any_of_its_terms_and_the_lists_intersect() {
         ("n2", "f", list(&["getter", "user"])),
         ("n3", "f", list(&["get", "name"])),
     ];
-    build_base(&path, &docs).unwrap();
+    build_base(&path, &docs, &mut || {}).unwrap();
     let tier = open_tier_index(&path).unwrap().unwrap();
     let found = tier_matches(&tier, &[list(&["get", "getter"]), list(&["user"])]);
     assert_eq!(found, HashSet::from(["n1".to_string(), "n2".to_string()]));

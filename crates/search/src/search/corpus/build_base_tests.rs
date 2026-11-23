@@ -35,7 +35,7 @@ fn rit_the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
         ("n1", "a.ts", tokens("get user")),
         ("n2", "b.ts", tokens("set user user")),
     ];
-    build_base(&path, &docs).unwrap();
+    build_base(&path, &docs, &mut || {}).unwrap();
     let mut header = [0u8; 20];
     std::fs::File::open(&path)
         .unwrap()
@@ -56,7 +56,7 @@ fn rit_the_base_holds_exactly_the_docs_with_no_padding() {
         ("n2", "b.ts", tokens("set user user")),
         ("n3", "c.ts", tokens("name")),
     ];
-    build_base(&path, &docs).unwrap();
+    build_base(&path, &docs, &mut || {}).unwrap();
     assert_eq!(kit_document_count(&path), docs.len());
 }
 
@@ -64,7 +64,7 @@ fn rit_the_base_holds_exactly_the_docs_with_no_padding() {
 fn rit_the_base_is_a_merged_kit_store_with_its_item_index_and_no_build_files_left() {
     let dir = TempDir::new("build-base-merged");
     let path = dir.join("tessera-search-base-1.db");
-    build_base(&path, &[("n1", "a.ts", tokens("get user"))]).unwrap();
+    build_base(&path, &[("n1", "a.ts", tokens("get user"))], &mut || {}).unwrap();
     assert!(
         sqlite_objects(&path, "index").contains(&"idx_iix_tf_item".to_string()),
         "{:?}",
@@ -80,7 +80,7 @@ fn rit_a_file_left_by_a_crashed_build_is_replaced() {
     std::fs::write(&path, b"stale").unwrap();
     std::fs::write(dir.join("tessera-search-base-1.db.tmp"), b"stale").unwrap();
     std::fs::write(dir.join("tessera-search-base-1.db.shard"), b"stale").unwrap();
-    build_base(&path, &[("n1", "a.ts", tokens("x"))]).unwrap();
+    build_base(&path, &[("n1", "a.ts", tokens("x"))], &mut || {}).unwrap();
     assert_eq!(kit_hits(&path, "x"), ["n1"]);
     assert_eq!(kit_document_count(&path), 1);
     assert_eq!(leftovers(&dir.path), Vec::<String>::new());

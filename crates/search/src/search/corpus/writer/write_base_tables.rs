@@ -4,6 +4,7 @@ use persistence_kit::{Storage, StoragePredicate};
 
 use super::run_in_transaction::run_in_transaction;
 use super::transaction_failure::TransactionFailure;
+use crate::search::corpus::build_base::PROGRESS_PULSE_EVERY;
 use crate::search::corpus::doc_row::doc_row;
 use crate::search::corpus::doc_tier::DocTier;
 use crate::search::corpus::search_meta::SearchMeta;
@@ -12,6 +13,7 @@ use crate::search::corpus::write_search_meta::write_search_meta;
 /// In one transaction on `storage` (`run_in_transaction`): every `search_docs` row becomes one `DocTier::Base` row
 /// per `(node id, file path, tokens)` of `docs`, and `search_meta` points at base `generation` with the new live
 /// corpus totals and a bumped delta generation (the caller empties the delta tier next). Returns the meta written.
+/// `progress` is called after every `PROGRESS_PULSE_EVERY` rows inserted.
 /// An error in the writes rolls the transaction back; a failed commit may leave the connection's transaction state
 /// unknown, so on any error the caller closes `storage`'s connection.
 pub(super) fn write_base_tables(
@@ -19,6 +21,7 @@ pub(super) fn write_base_tables(
     docs: &[(&str, &str, Vec<String>)],
     generation: i64,
     old: SearchMeta,
+    progress: &mut dyn FnMut(),
 ) -> Result<SearchMeta, String> {
     let failed = |err: &dyn std::fmt::Display| format!("search sidecar: rebuild: {err}");
     let mut written = SearchMeta::default();
@@ -26,11 +29,14 @@ pub(super) fn write_base_tables(
         rows.delete("search_docs", &StoragePredicate::IsTrue)
             .map_err(|err| failed(&err))?;
         let mut total_tokens = 0;
-        for (id, file, tokens) in docs {
+        for (index, (id, file, tokens)) in docs.iter().enumerate() {
             let length = tokens.len() as i64;
             rows.insert("search_docs", doc_row(id, file, length, DocTier::Base))
                 .map_err(|err| failed(&err))?;
             total_tokens += length;
+            if (index + 1) % PROGRESS_PULSE_EVERY == 0 {
+                progress();
+            }
         }
         written = SearchMeta {
             documents: docs.len() as i64,

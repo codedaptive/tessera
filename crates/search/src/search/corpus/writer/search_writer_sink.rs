@@ -6,11 +6,19 @@ use super::search_writer::SearchWriter;
 use ::shared::Node;
 use crate::SearchSink;
 
-/// The sync lane calls the sidecar through `SearchSink`; each call is the writer's method of the same name, `stamp`
-/// and `stamped` included (the trait's defaults keep no stamp).
+/// The sync lane calls the sidecar through `SearchSink`; each call is the writer's method of the same name,
+/// `rebuild_with_progress`, `stamp` and `stamped` included (the trait's defaults ignore progress and keep no stamp).
 impl SearchSink for SearchWriter {
     fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String> {
         SearchWriter::rebuild(self, nodes)
+    }
+
+    fn rebuild_with_progress(
+        &mut self,
+        nodes: &[Node],
+        progress: &mut dyn FnMut(),
+    ) -> Result<(), String> {
+        SearchWriter::rebuild_with_progress(self, nodes, progress)
     }
 
     fn begin(&mut self) -> Result<(), String> {
