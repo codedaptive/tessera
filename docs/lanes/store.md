@@ -591,8 +591,8 @@ the PK's inserts.
   The pinned Kit fixes issues 1 and 4: a settable page cache and temp store (`EstateConfiguration::with_sqlite_cache_size`,
   `with_sqlite_temp_store`), `Storage::with_bulk_writes`, and a failed `COMMIT` rolled back by the Kit. The store has
   adopted the page cache and temp store (`kit_storage` asks for `cache_size` -64000 KiB and `temp_store` MEMORY on every
-  connection, the fork's values) and wraps the bulk-write bracket as `Store::with_cold_build`, which no cold build calls
-  yet. The writer's connection is still replaced after a failed commit, which the Kit now rolls back. Whether the larger
+  connection, the fork's values) and wraps the bulk-write bracket as `Store::with_cold_build`, which every cold build runs
+  inside (`crates/index/src/project_index/build_project_index.rs:69-70`). The writer's connection is still replaced after a failed commit, which the Kit now rolls back. Whether the larger
   page cache cuts the delete's `COMMIT` (Measurements) is not yet measured.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
