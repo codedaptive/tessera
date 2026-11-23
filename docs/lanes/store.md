@@ -29,12 +29,20 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
     sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
   - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
+    Its readers hold no read transaction between calls (the Kit's reads step each statement to the end), so between calls they pin nothing.
   - Either open of a file whose `layer_kind` is overlay is `StoreError::OverlayNeedsBase { path }`: an overlay opens
     only through `LayeredStore::open`.
   - `close()`, `path()`, `schema_version()`.
 - Writes (writer only, else `StoreError::ReadOnly`):
   - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction, of one file's
     rows or of several files gathered (see Bulk load).
+  - `with_cold_build(build) -> Result<T, StoreError>`, `build: FnOnce(&Store) -> Result<T, StoreError>`: runs `build`
+    once inside the Kit's `Storage::with_bulk_writes`. The WAL auto-checkpoint bound is raised to the Kit's 32,768
+    pages (about 128 MB; not turned off) for the build, then restored, and a TRUNCATE checkpoint runs at the end, also
+    when `build` fails or panics (the panic is caught inside the bracket and resumed once it has closed). Call it
+    outside any write transaction. A commit that fails inside it swaps the store to a new connection at the default
+    auto-checkpoint, so `build` should stop at its first write error. No production caller yet: sync wires it around
+    the cold build in `build_project_index`.
   - `delete_file_rows(path) -> usize`.
   - `replace_file_rows(&[path], &StoreBatch) -> ReplaceReport { deleted_nodes, written: BatchReport }`: each path's
     rows deleted (as `delete_file_rows`, in the order given), then the batch written (as `write_batch`), in one
@@ -237,6 +245,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
   `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
+  `has_key_refused_db_file(project_root) -> bool` (store-foreign-db-key-refused, S-635): whether the index file is a
+  readable nonempty file the Kit refuses to open over an estate key; on the EE Kit a non-SQLite file and an encrypted
+  index whose `db.key` is lost answer the same,
   `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
   `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
   the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
@@ -267,6 +278,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   mean the WAL is empty. `Refused` means the result did not show that a checkpoint ran: the store is a reader (no Kit
   maintenance), a write transaction is open on the same Store, or the Kit refused. It takes the connection lock, so it
   never overlaps the connection swap inside `Store::reconnect`.
+- `Store::fold_wal(&self) -> Result<(), StoreError>` (writer only, else `ReadOnly`): folds the WAL into the database
+  and truncates it, through the Kit's bulk-write bracket closing on an empty block. Inside an open `with_cold_build`
+  it does nothing (that bracket's close folds). A connection holding a read transaction makes it stop short after the
+  writer's busy timeout, still `Ok`; `wal_size_bytes` shows the result. Call it outside any write transaction. No
+  production caller yet (resolve calls it at its pool-idle boundary when its order lands).
 - `store::checkpoint_wal_only(&dyn Storage) -> Result<MaintenanceReport, MaintenanceError>`: the Kit's maintenance
   cancelled after its WAL checkpoint, so VACUUM never runs (S-63; moved here from `shared` by S-86). It returns the
   Kit's raw result: `Err(Cancelled { at_phase: Vacuum })` is the only answer that proves the checkpoint ran; each caller
@@ -294,7 +310,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   because `location/probe_schema.rs` opens the index through the same Kit connection.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
-    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`;
+    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`, `with_cold_build`;
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
     `storage` (the Kit's storage on the current connection, which runs `in_transaction`'s transactions),
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
@@ -374,8 +390,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
   refuses as not a database, or a readable nonempty file the EE Kit refuses over an estate key, is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
-  schemaless (no ledger table or no row for the Kit; a read failure is unknown, not schemaless); a version above 0 is initialized. Files under 100 bytes and empty
-  files are never opened. The answer is memoized by path, mtime and size.
+  schemaless (no ledger table or no row for the Kit; a read failure is unknown, not schemaless); a version above 0 is initialized. Empty files are never opened. `is_initialized` (which `has_schemaless_db`
+  asks first) also skips a file under 100 bytes and memoizes its answer by path, mtime and size; the probes
+  `has_schemaless_db` and `has_foreign_db_file` run themselves are not memoized. `has_key_refused_db_file` does not go
+  through the probe and is not memoized: it skips a missing or empty file, opens the same Kit connection, and answers
+  true only when `kit_refused_foreign_file` matches the open error; classification is unchanged.
 - **Known differences (S-49):** a stray rollback-mode or non-Tessera SQLite file at Tessera's own index path is
   switched to WAL when a probe or reader opens it (its header bytes and mtime change; SQLite may create `-wal`/`-shm`);
   a SQLite file with a `nodes` table but no store version is schemaless, not initialized; a corrupt file whose Kit
@@ -525,7 +544,7 @@ Before this work, with the same code paths, the same write at 1 file per batch t
 
 Where a delete goes (a probe on the 200-files-per-batch store, CPU per file): `COMMIT` 36 ms, deleting the edges into
 the file's nodes 11 ms, the edges out of them 2.2 ms, the nodes 2.2 ms, everything else under 0.3 ms. A sample of the
-write shows `pwrite` and `pread` far ahead of everything else: with the Kit's 2 MB page cache (Kit issue 1) SQLite
+write shows `pwrite` and `pread` far ahead of everything else: with the 2 MB page cache the Kit then used (Kit issue 1; `kit_storage` now asks for 64000 KiB, not re-measured) SQLite
 spills dirty pages to the WAL and reads them back. The edges into a file sit at scattered pages of the table and of
 four of its five indexes, so the delete dirties many pages whatever order its statements take.
 
@@ -571,10 +590,10 @@ the PK's inserts.
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 2 and 3 in `docs/MOOT-KIT-ISSUES.md`.
   The pinned Kit fixes issues 1 and 4: a settable page cache and temp store (`EstateConfiguration::with_sqlite_cache_size`,
   `with_sqlite_temp_store`), `Storage::with_bulk_writes`, and a failed `COMMIT` rolled back by the Kit. The store has
-  adopted none of them yet: `kit_storage` passes the Kit's default configuration, no bulk bracket is wrapped, and the
-  writer's connection is still replaced after a failed commit. A settable page cache (issue 1) is what would cut the
-  delete's `COMMIT`; the store wraps `with_bulk_writes` as a writer-only cold-build bracket (store-cold-build-io, S-166)
-  when it adopts them.
+  adopted the page cache and temp store (`kit_storage` asks for `cache_size` -64000 KiB and `temp_store` MEMORY on every
+  connection, the fork's values) and wraps the bulk-write bracket as `Store::with_cold_build`, which no cold build calls
+  yet. The writer's connection is still replaced after a failed commit, which the Kit now rolls back. Whether the larger
+  page cache cuts the delete's `COMMIT` (Measurements) is not yet measured.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
   id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; no open builds the counts:
