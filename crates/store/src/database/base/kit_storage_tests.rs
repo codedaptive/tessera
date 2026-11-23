@@ -15,8 +15,21 @@ fn a_path_that_is_not_utf8_is_invalid() {
 }
 
 mod integration {
+    use persistence_kit::Storage;
+
     use crate::database::base::kit_storage::kit_storage;
     use crate::test_dir::TestDir;
+
+    #[test]
+    fn zit_asks_the_kit_for_the_fork_page_cache_and_memory_temp_store() {
+        let dir = TestDir::new("kit-storage-config");
+        let storage = kit_storage(&dir.join("x.db"), 1.0).unwrap();
+        assert_eq!(storage.configuration().sqlite_cache_size, Some(-64000));
+        assert_eq!(
+            storage.configuration().sqlite_temp_store,
+            persistence_kit::SqliteTempStore::Memory
+        );
+    }
 
     #[test]
     fn zit_opens_a_connection_creating_the_file() {

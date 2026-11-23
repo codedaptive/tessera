@@ -16,6 +16,7 @@ mod ensure_gitignore;
 pub mod find_indexed_subproject_roots;
 mod has_code_graph_schema;
 pub mod has_foreign_db_file;
+pub mod has_key_refused_db_file;
 pub mod has_schemaless_db;
 pub mod is_initialized;
 pub mod looks_like_project_root;
@@ -35,6 +36,7 @@ pub use database_path::database_path;
 pub use default_codegraph_dir::DEFAULT_CODEGRAPH_DIR;
 pub use find_indexed_subproject_roots::find_indexed_subproject_roots;
 pub use has_foreign_db_file::has_foreign_db_file;
+pub use has_key_refused_db_file::has_key_refused_db_file;
 pub use has_schemaless_db::has_schemaless_db;
 pub use is_initialized::is_initialized;
 pub use looks_like_project_root::looks_like_project_root;
@@ -63,6 +65,8 @@ mod find_indexed_subproject_roots_tests;
 mod has_code_graph_schema_tests;
 #[cfg(test)]
 mod has_foreign_db_file_tests;
+#[cfg(test)]
+mod has_key_refused_db_file_tests;
 #[cfg(test)]
 mod has_schemaless_db_tests;
 #[cfg(test)]

@@ -11,7 +11,8 @@ use persistence_kit::StorageError;
 ///
 /// The EE PersistenceKit classifies a nonempty file without SQLite's header as an encrypted estate and fails while
 /// loading its key ("install key ..." or "estate key ..."), not with SQLite's NOTADB. A readable, nonempty regular
-/// file refused that way is foreign; an unreadable file is left out, so it stays `Unreadable` as other open failures
+/// file refused that way is foreign (a lost-key encrypted index looks the same; `has_key_refused_db_file` asks the
+/// same question of an open); an unreadable file is left out, so it stays `Unreadable` as other open failures
 /// are. The Kit that fails with NOTADB never produces the key text, so this is false there.
 ///
 /// It opens no descriptor on `path`: only `stat` and `access`. A live SQLite connection in this process may hold

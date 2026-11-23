@@ -5,7 +5,7 @@ use persistence_kit::StorageError;
 use crate::database::base::store_error::StoreError;
 
 /// SQLite's message for `SQLITE_BUSY`, which the Kit's SQLite binding passes on and PersistenceKit wraps as
-/// `StorageError::BackendError { underlying }` (v1.1.0 has no error kind of its own for it, and no Kit change is
+/// `StorageError::BackendError { underlying }` (the Kit has no error kind of its own for it, and no Kit change is
 /// made: `docs/MOOT-KIT-ISSUES.md`). The Kit prefixes some messages with what it was doing, so this is matched
 /// anywhere in the text.
 const SQLITE_BUSY_MESSAGE: &str = "database is locked";
