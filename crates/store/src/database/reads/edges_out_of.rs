@@ -15,9 +15,10 @@ use crate::row::edge_from_row;
 impl Store {
     /// The edges whose `source` is any of `ids`, of any of `kinds` (every kind when empty), ordered by source id,
     /// then kind, then `edges.id` (insertion order), text compared byte-wise (the fork's `getOutgoingEdgesFrom`).
-    /// The fork's query has no `ORDER BY`; this is the order its plan walks through `idx_edges_source_kind`, made
-    /// explicit. One query per `IN_CHUNK` ids: the batched step a traversal takes per level; `text_in_chunks`
-    /// sorts and dedups the ids byte-wise before chunking, so the chunks' results concatenated keep the order.
+    /// The fork's query has no `ORDER BY` and walks its `(source, kind)` index in this order; here the plan seeks
+    /// the unique constraint's index on `source` and the `ORDER BY` sets the order. One query per `IN_CHUNK` ids:
+    /// the batched step a traversal takes per level; `text_in_chunks` sorts and dedups the ids byte-wise before
+    /// chunking, so the chunks' results concatenated keep the order.
     pub fn edges_out_of(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         let mut edges = Vec::new();
         for endpoints in text_in_chunks("edges", "source", ids) {

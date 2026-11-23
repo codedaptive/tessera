@@ -6,7 +6,7 @@ use crate::database::counts::graph_counts::GraphCounts;
 use crate::database::query::text_eq::text_eq;
 
 impl Store {
-    /// The number of nodes, edges, files and pending references: four `COUNT(*)`s, the last on `(status, id)`.
+    /// The number of nodes, edges, files and pending references: four `COUNT(*)`s, the last on the partial `idx_unresolved_pending_id`.
     pub fn counts(&self) -> Result<GraphCounts, StoreError> {
         let count = |table: &str| self.rows().count(table, None).map_err(StoreError::Kit);
         let pending = text_eq("unresolved_refs", "status", "pending");

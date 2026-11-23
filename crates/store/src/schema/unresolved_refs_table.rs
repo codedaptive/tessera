@@ -4,9 +4,10 @@ use persistence_kit::{ColumnDeclaration as Col, TableDeclaration, TypedValue};
 
 /// One row per reference extraction could not bind. `id` is the rowid (as in `edges_table`) and is
 /// `UnresolvedReference::row_id`. `status` is `pending` until a resolution pass parks the row as `failed` under
-/// `name_tail`. Two columns stand in for the fork's expression and partial indexes, which PersistenceKit cannot
-/// declare: `member_tail` (what follows the last dot of `reference_name`, the fork's `MEMBER_TAIL_SQL`) and
-/// `module_parked` (1 when `name_tail` starts with `module:`, the fork's `GLOB 'module:*'`).
+/// `name_tail`. Two columns stand in for expressions in the fork's indexes, which a Kit index predicate cannot spell:
+/// `member_tail` (what follows the last dot of `reference_name`, the fork's `MEMBER_TAIL_SQL`) and `module_parked`
+/// (1 when `name_tail` starts with `module:`, the fork's `GLOB 'module:*'`). The partial indexes over these rows are
+/// declared in `store_indices`.
 pub(super) fn unresolved_refs_table() -> TableDeclaration {
     let text_default =
         |name: &str, value: &str| Col::text(name).with_default(TypedValue::Text(value.into()));

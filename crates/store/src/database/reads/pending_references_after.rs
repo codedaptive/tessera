@@ -13,7 +13,8 @@ use crate::row::unresolved_reference_from_row;
 
 impl Store {
     /// At most `limit` pending references with a row id above `after`, in row id order, each with its `row_id`
-    /// (the fork's keyset `getUnresolvedReferencesBatchAfter`; seeks `(status, id)`). `prerequisites`: `None` for
+    /// (the fork's keyset `getUnresolvedReferencesBatchAfter`; seeks the partial `idx_unresolved_pending_id`, which
+    /// holds pending rows only). `prerequisites`: `None` for
     /// every kind, `Some(true)` for imports, extends and implements only, `Some(false)` for every other kind.
     pub fn pending_references_after(
         &self,

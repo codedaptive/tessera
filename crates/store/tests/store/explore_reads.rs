@@ -151,7 +151,6 @@ fn dominant_matches_the_fork_aggregate_under_misleading_sampled_statistics() {
     raw.execute_batch("ANALYZE; DELETE FROM sqlite_stat1 WHERE tbl IN ('nodes', 'edges');")
         .unwrap();
     for (table, index, stats) in [
-        ("edges", "idx_edges_source_kind", "103526 9 6"),
         ("edges", "idx_edges_target_kind", "103526 4 3"),
         ("nodes", "idx_nodes_file", "30684 6 1"),
         ("nodes", "sqlite_autoindex_nodes_1", "30684 1"),

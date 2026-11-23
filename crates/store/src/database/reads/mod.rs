@@ -2,6 +2,7 @@
 
 pub(super) mod all_files;
 pub(super) mod cobol_files_by_stem;
+pub(super) mod distinct_node_names;
 pub(super) mod edge_source_nodes;
 pub(super) mod edges_in;
 pub(super) mod edges_into;
@@ -45,6 +46,8 @@ pub use resolution_edge::ResolutionEdge;
 mod all_files_tests;
 #[cfg(test)]
 mod cobol_files_by_stem_tests;
+#[cfg(test)]
+mod distinct_node_names_tests;
 #[cfg(test)]
 mod edge_source_nodes_tests;
 #[cfg(test)]

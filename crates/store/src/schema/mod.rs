@@ -6,6 +6,7 @@ mod base_content_revision_key;
 mod edge_overrides_table;
 mod edges_table;
 mod files_table;
+mod index_layout_migration;
 mod layer_kind_index;
 mod layer_kind_key;
 mod layer_kind_overlay;
@@ -36,6 +37,8 @@ pub use store_schema::store_schema;
 pub use store_schema_version::STORE_SCHEMA_VERSION;
 #[cfg(test)]
 mod edge_overrides_table_tests;
+#[cfg(test)]
+mod index_layout_migration_tests;
 #[cfg(test)]
 mod name_segment_vocab_table_tests;
 #[cfg(test)]
