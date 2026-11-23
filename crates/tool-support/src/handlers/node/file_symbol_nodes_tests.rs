@@ -1,8 +1,8 @@
 use ::graph::graph::reader::InMemoryGraph;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::symbol;
 
 use super::file_symbol_nodes::file_symbol_nodes;
+use crate::handlers::test_graph::symbol;
 
 #[test]
 fn file_symbol_nodes_keeps_symbols_of_the_file_in_line_order() {
@@ -31,7 +31,7 @@ fn file_symbol_nodes_keeps_symbols_of_the_file_in_line_order() {
             vec!["f"],
         ),
         (
-            "result is in start-line order (a wrong sort key or a reversed sort fails it)",
+            "result is in the reader's start-line order",
             vec![
                 symbol("late", NodeKind::Function, "late", a, 30),
                 symbol("early", NodeKind::Function, "early", a, 10),

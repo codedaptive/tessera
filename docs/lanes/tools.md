@@ -108,9 +108,9 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   (`18446744073709552000`, `1e+300`). `handle_node_js_offset(project, args, offset, mismatch)` is the CLI's entry for a
   parseInt offset, Infinity included; `handle_node` delegates to it. An MCP number beyond f64 (`1e400`) never reaches
   it: serde_json refuses the whole line, known difference 16 (S-70).
-- `file_symbol_nodes(graph, path)` -> `Vec<Node>`: `handlers/node/`, exported at the crate root as `::tool_node::file_symbol_nodes`
-  (generic over `G: GraphReader + ?Sized`). `nodes_by_file(path)` less file, import and export nodes, stable-sorted by start
-  line. `handle_file_view` is its only caller; server's CLI `node --symbols-only` reads `Store::nodes_by_file` itself.
+- `file_symbol_nodes(graph, path)` -> `Vec<Node>`: tool-support's `handlers/node/`, exported at tool-support's crate root as
+  `::tool_support::file_symbol_nodes` (generic over `G: GraphReader + ?Sized`). `nodes_by_file(path)` less file, import and
+  export nodes, stable-sorted by start line. `handle_file_view` (tool-node) is its only caller; server's CLI `node --symbols-only` reads `Store::nodes_by_file` itself.
 - `search_results_json(&[SearchResult])`: `search/rank/`. The fork's `query --json` text, `JSON.stringify(results, null, 2)`
   (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
