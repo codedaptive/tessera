@@ -3,9 +3,9 @@
 use super::{BuilderQueue, BuilderQueueError};
 
 impl BuilderQueue {
-    /// R-14 seam for QueueKit's drain of finished rows (moot #8741). This no-op returns 0, deletes nothing and
-    /// touches no Kit table, so done rows accumulate. The maintenance window's first step and
-    /// `BuilderClient::clean_up_queue` both call it.
+    /// R-14 seam for removing finished rows. It is a no-op because QueueKit's `purge_completed` is not wired in yet
+    /// (moot #8741): it returns 0, deletes nothing and touches no Kit table, so done rows accumulate. The maintenance
+    /// window's first step and `BuilderClient::clean_up_queue` both call it.
     pub fn clean_up(&mut self) -> Result<usize, BuilderQueueError> {
         #[cfg(test)]
         {
