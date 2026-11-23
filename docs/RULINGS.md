@@ -332,3 +332,9 @@ its own: Tessera's R-18 is still the reference pin below.
 - Reason: the saving is the reason to use the tool; the line puts it where the user sees it.
 - Reference: graft 0.16's outputs at `/Volumes/llm_models/archive/replay-bench/cases/gs002/wt/fleet/golden/graft-0.16/grep/*.txt` (the line and the ask) and `*.json` (`"saved": {"files": 81, "baselineChars": 2161007}`).
 - How it applies: Orc-Tessera cuts the work order once Done is met. `<tool>`'s folders follow R-30 (`~/.config/tessera`, `~/.local/state/tessera`, `$XDG_*` when set).
+
+## R-34. D5 is judged on the machine as it is; there is no quiet-window run (Bob, 2026-11-21, creator #15946)
+- Question: the machine runs at a load of 50 to 170, and the fork's wall time moves with it far more than Tessera's (83.3 s in parity-cold-index-timing-4, 150.4 s in timing-4b, at loads of 56 to 80 and with the same CPU time). Does D5's timed run wait for a quiet machine?
+- Answer: Bob: "there is no timed run on a quiet machine. It isn't needed and it is ceremony. Nothing waits for a quiet window, now or later." D5 is judged from the counted runs: Tessera and the fork back to back on the machine as it is, with the load written beside each number. The speed fixes go on as ordered, and counted-4 runs whenever they land.
+- Reason: Bob's: a quiet run "isn't needed and it is ceremony"; the counted runs already time both tools back to back.
+- How it applies: the bar is the fork's wall time in the same counted run, at whatever load that run sees. Load, CPU (user and sys) and peak memory are written beside each wall time. No load threshold gates a run. Entered 2026-11-22: it was missed on 11-21, and a load threshold was ordered and withdrawn because of it (Orc-Tessera #16488, #16491).
