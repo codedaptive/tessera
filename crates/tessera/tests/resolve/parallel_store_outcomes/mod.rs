@@ -2,6 +2,7 @@
 //! Private worker messages, failure injection and start/read counters remain resolve's recorded debt.
 
 mod fallback;
+mod fold_wal;
 mod hierarchy;
 mod matrix;
 mod phases;

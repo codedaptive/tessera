@@ -24,7 +24,7 @@ pub(crate) fn rust_declared_items(
     for file in std::iter::once(&m.file).chain(m.alt.iter()) {
         let layout = rust_uses_of(file, cx);
         let block = if *file == m.file { m.block } else { None };
-        for n in cx.ctx.get_nodes_in_file(file) {
+        for n in cx.ctx.shared_nodes_in_file(file).iter() {
             let item = n.name == name
                 && n.language == Language::Rust
                 && n.qualified_name == name
@@ -34,10 +34,10 @@ pub(crate) fn rust_declared_items(
             }
             if rust_block_at(
                 &layout.blocks,
-                rust_node_offset(&n, &layout.line_starts, cx),
+                rust_node_offset(n, &layout.line_starts, cx),
             ) == block
             {
-                out.push(n);
+                out.push(n.clone());
             }
         }
     }

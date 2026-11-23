@@ -3,7 +3,7 @@
 use ::resolve_base::context::ResolutionContext;
 
 fn known(name: &str, ctx: &dyn ResolutionContext) -> bool {
-    !name.is_empty() && !ctx.get_nodes_by_name(name).is_empty()
+    !name.is_empty() && !ctx.shared_nodes_by_name(name).is_empty()
 }
 
 fn capitalized(word: &str) -> String {

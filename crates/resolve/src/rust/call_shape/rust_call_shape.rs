@@ -2,6 +2,7 @@
 
 use super::{rust_call_receiver_name, rust_tuple_receiver, RustCallShapeKind};
 use ::resolve_base::cached_regex::cached_regex;
+use ::resolve_base::cached_regex::ALWAYS_COMPILES_UP_TO;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::rust_byte_column;
@@ -11,6 +12,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use regex::Regex;
+use std::sync::Arc;
 
 fn matched_start(line: &str, at: &Regex) -> Option<usize> {
     at.captures(line)?.get(1).map(|m| m.start())
@@ -57,8 +59,20 @@ fn continuation(lines: &[String], head: usize, at: &Regex) -> Option<RustCallSha
     None
 }
 
+/// The call of `name` anywhere on a line, the name in group 1: not inside a longer word, followed by `(`, `::<` or
+/// `!`.
+fn call_pattern(name: &str) -> Option<Arc<Regex>> {
+    cached_regex(&format!(
+        r"(?:^|[^A-Za-z0-9_$])({})\s*(?:\(|::<|!)",
+        regex::escape(name)
+    ))
+}
+
 /// Only plain Rust call names need a shared-shape guard. Graph columns stay UTF-16; this reader alone converts the
 /// original line's column to a byte boundary, before slicing. Missing source or an unlocated call adds no constraint.
+/// The name written at the reference's column decides with no pattern built, unless the name is longer than
+/// `ALWAYS_COMPILES_UP_TO` (then its pattern must compile); otherwise `call_pattern` finds the call on the line or in
+/// the chain links below it.
 pub(crate) fn rust_call_shape(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -66,21 +80,19 @@ pub(crate) fn rust_call_shape(
     if r.language != Language::Rust || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
         return None;
     }
-    rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name)?;
+    let name = &r.reference_name;
+    rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", name)?;
     let lines = file_lines(ctx, &r.file_path)?;
     let head = usize::try_from(r.line).ok()?.checked_sub(1)?;
     let line = lines.get(head)?;
-    let at = cached_regex(&format!(
-        r"(?:^|[^A-Za-z0-9_$])({})\s*(?:\(|::<|!)",
-        regex::escape(&r.reference_name)
-    ))?;
     let column = rust_byte_column(line, r.column);
-    let start = if line[column..].starts_with(&r.reference_name) {
-        Some(column)
-    } else {
-        matched_start(line, &at)
-    };
-    match start {
+    if line[column..].starts_with(name.as_str()) {
+        // A name whose pattern may not compile (`ALWAYS_COMPILES_UP_TO`) compiles it: a failed compile answers `None`.
+        return (name.len() <= ALWAYS_COMPILES_UP_TO || call_pattern(name).is_some())
+            .then(|| shape_at(line, column));
+    }
+    let at = call_pattern(name)?;
+    match matched_start(line, &at) {
         Some(start) => Some(shape_at(line, start)),
         None => continuation(&lines, head, &at),
     }

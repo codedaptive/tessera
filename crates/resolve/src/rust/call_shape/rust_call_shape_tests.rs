@@ -143,3 +143,23 @@ fn u3_review_whitespace_a_removed_question_dot_keeps_the_tuple_boundary() {
         Some(RustCallShapeKind::Chained("()".into()))
     );
 }
+
+/// The name at the reference's column decides first; otherwise the call pattern finds it on the line or in a chain link
+/// below. A 10,000-byte name's pattern compiles; one past the regex size limit answers `None` even at its column.
+#[test]
+fn zit_rust_call_shape_on_a_column_hit_and_a_miss() {
+    let long = "a".repeat(10_000);
+    let past_limit = "a".repeat(1 << 19);
+    for (source, name, column, expected) in [
+        ("len".to_string(), "len", 0, Some(RustCallShapeKind::Bare)),
+        ("pool.len()".to_string(), "len", 5, Some(RustCallShapeKind::Chained("pool".into()))),
+        ("x(); pool.len()".to_string(), "len", 0, Some(RustCallShapeKind::Chained("pool".into()))),
+        ("head()\n .len()".to_string(), "len", 0, Some(RustCallShapeKind::Chained("head".into()))),
+        ("x()".to_string(), "len", 0, None),
+        (long.clone(), long.as_str(), 0, Some(RustCallShapeKind::Bare)),
+        (format!(" {long}()"), long.as_str(), 0, Some(RustCallShapeKind::Bare)),
+        (format!("{past_limit}()"), past_limit.as_str(), 0, None),
+    ] {
+        assert_eq!(shape(&source, name, column), expected, "{} {:?}", name.len(), source.get(..40));
+    }
+}

@@ -1,16 +1,23 @@
 //! `StoreContext::method`: one counted `ResolutionContext` call, its time counted once.
 
-use std::thread::{self, ThreadId};
+use std::cell::RefCell;
 use std::time::Instant;
 
 use super::StoreContext;
 
+thread_local! {
+    /// The addresses of the contexts this thread is now inside a method of. A context is borrowed for the whole of
+    /// a call, so its address cannot be reused by another context while its mark is held.
+    static INSIDE: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
+}
+
 impl StoreContext<'_> {
     /// Runs the `ResolutionContext` method `name`'s body, counting the call in the profile. Its time is counted only
-    /// when called from outside the context's methods; a method called inside another on the same thread adds its
-    /// call but no time, so the methods' nanos sum to the time in the context, each nanosecond once.
+    /// when called from outside the context's methods; a method called inside another of the same context on the
+    /// same thread adds its call but no time, so the methods' nanos sum to the time in the context, each nanosecond
+    /// once.
     pub(super) fn method<T>(&self, name: &'static str, body: impl FnOnce() -> T) -> T {
-        let Some(_outermost) = Outermost::enter(self) else {
+        let Some(_outermost) = Outermost::enter(std::ptr::from_ref(self).addr()) else {
             let value = body();
             if let Ok(mut profile) = self.profile.lock() {
                 profile.methods.entry(name).or_default().calls += 1;
@@ -24,28 +31,27 @@ impl StoreContext<'_> {
     }
 }
 
-/// Marks this thread as inside one of the context's methods while it lives, unmarked on drop so a panicking body
-/// cannot leave the thread marked.
-struct Outermost<'c, 'a> {
-    context: &'c StoreContext<'a>,
-    thread: ThreadId,
+/// Marks this thread as inside one of the methods of the context at `context` (its address) while it lives,
+/// unmarked on drop so a panicking body cannot leave the thread marked.
+pub(super) struct Outermost {
+    context: usize,
 }
 
-impl<'c, 'a> Outermost<'c, 'a> {
-    /// The mark, or `None` when this thread is already inside a method of `context`. A poisoned lock counts the
-    /// call as outermost, unmarked.
-    fn enter(context: &'c StoreContext<'a>) -> Option<Self> {
-        let thread = thread::current().id();
-        let nested = context.in_method.lock().is_ok_and(|mut threads| !threads.insert(thread));
-        // `then`, not `then_some`: a mark built and dropped here would unmark the outer call's thread.
-        (!nested).then(|| Outermost { context, thread })
+impl Outermost {
+    /// The mark, or `None` when this thread is already inside a method of the context at `context`.
+    pub(super) fn enter(context: usize) -> Option<Self> {
+        INSIDE.with_borrow_mut(|inside| {
+            if inside.contains(&context) {
+                return None;
+            }
+            inside.push(context);
+            Some(Outermost { context })
+        })
     }
 }
 
-impl Drop for Outermost<'_, '_> {
+impl Drop for Outermost {
     fn drop(&mut self) {
-        if let Ok(mut threads) = self.context.in_method.lock() {
-            threads.remove(&self.thread);
-        }
+        INSIDE.with_borrow_mut(|inside| inside.retain(|&held| held != self.context));
     }
 }

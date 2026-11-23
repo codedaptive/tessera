@@ -14,6 +14,20 @@ pub trait ResolutionContext {
     fn get_nodes_in_file(&self, file_path: &str) -> Vec<Node>;
     /// Every node with exactly this name.
     fn get_nodes_by_name(&self, name: &str) -> Vec<Node>;
+    /// `get_nodes_in_file`'s nodes, in the same order, as a shared slice. The default copies them out of
+    /// `get_nodes_in_file` on every call. `StoreContext` remembers the slice, so a second call for the same file
+    /// returns the same `Arc` while its memo still holds it (an LRU bounded by `MemoBounds::nodes_in_file`;
+    /// `MemoBounds::none` remembers nothing).
+    fn shared_nodes_in_file(&self, file_path: &str) -> Arc<[Node]> {
+        self.get_nodes_in_file(file_path).into()
+    }
+    /// `get_nodes_by_name`'s nodes, in the same order, as a shared slice. The default copies them out of
+    /// `get_nodes_by_name` on every call. `StoreContext` remembers the slice, so a second call for the same name
+    /// returns the same `Arc` while its memo still holds it (an LRU bounded by `MemoBounds::nodes_by_name`;
+    /// `MemoBounds::none` remembers nothing).
+    fn shared_nodes_by_name(&self, name: &str) -> Arc<[Node]> {
+        self.get_nodes_by_name(name).into()
+    }
     /// Every node with exactly this qualified name.
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node>;
     /// The node with this id.

@@ -15,8 +15,10 @@ use ::shared::Node;
 /// `StoreContext::forget_supertypes` with the nodes whose rows it wrote or deleted, before the next batch reads.
 #[derive(Debug)]
 pub(super) struct ContextMemo {
-    pub(super) nodes_by_name: LruMemo<Vec<Node>>,
-    pub(super) nodes_in_file: LruMemo<Vec<Node>>,
+    /// Each name's nodes as one shared slice, so a hit hands out the `Arc` instead of copying the nodes.
+    pub(super) nodes_by_name: LruMemo<Arc<[Node]>>,
+    /// Each file's nodes as one shared slice, as `nodes_by_name` is.
+    pub(super) nodes_in_file: LruMemo<Arc<[Node]>>,
     pub(super) nodes_by_qualified_name: LruMemo<Vec<Node>>,
     pub(super) node_by_id: LruMemo<Option<Node>>,
     pub(super) file_text: LruMemo<Option<String>>,

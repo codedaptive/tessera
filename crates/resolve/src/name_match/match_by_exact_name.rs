@@ -107,10 +107,10 @@ pub fn match_by_exact_name(
         && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
     let shape = rust_call_shape(r, ctx);
     let in_scope = |n: &Node| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust });
-    let same_name = ctx.get_nodes_by_name(&r.reference_name);
+    let same_name = ctx.shared_nodes_by_name(&r.reference_name);
     let by_language = exact_name_filter(r, ctx, &same_name, exact);
     let nodes: Vec<Node> = same_name
-        .into_iter()
+        .iter()
         .filter(|n| eligible(n, r))
         .filter(|n| objc.admits(n))
         .filter(|n| swift.admits(n, ctx))
@@ -121,6 +121,7 @@ pub fn match_by_exact_name(
         // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
         .filter(|n| is_lexically_reachable(n, r, ctx))
         .filter(|n| n.language != Language::Go || is_go_name_visible(n, r, ctx, go))
+        .cloned()
         .collect();
     let nodes = dart_rank(swift.nearest(objc_declared_type_pool(r, nodes)), r, ctx, exact);
     let candidates: Vec<&Node> = nodes.iter().collect();

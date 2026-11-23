@@ -12,6 +12,13 @@ use std::sync::Arc;
 /// between them: a batch's hot names stay compiled at a bounded size, and an evicted pattern costs only its compile.
 const CAPACITY: usize = 1024;
 
+/// The longest name, in bytes, whose escaped literal in a name-built pattern always lets that pattern compile, so a
+/// caller can skip compiling it just to learn whether it compiles. An escaped name holds no syntax, so the only way such
+/// a pattern fails is the regex crate's compiled-size limit (10 MiB of NFA). Each literal byte costs one 32-byte NFA
+/// state, so a 10,000-byte name takes 320,000 bytes of that, far below the limit with the fixed rest of a pattern. A
+/// longer name's pattern has to be compiled to find out.
+pub const ALWAYS_COMPILES_UP_TO: usize = 10_000;
+
 /// The compiled `pattern`, from this thread's cache when it is there. Patterns built from a name (a reference's, a
 /// receiver's or a method's) repeat across the references of one name, and fixed patterns repeat on every call, so
 /// compiling each once saves a compile per reference or call; the cache holds at most `CAPACITY` patterns, evicting

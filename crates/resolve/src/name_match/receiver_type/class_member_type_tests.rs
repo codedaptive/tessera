@@ -99,3 +99,21 @@ fn a_java_field_and_a_word_that_is_no_type() {
     assert_eq!(class_member_type(&w, "value", &ctx), None);
     assert_eq!(class_member_type(&w, "count", &ctx).as_deref(), Some("int"));
 }
+
+/// The declaration is read from the first member line that holds the name and declares it; a class whose lines never
+/// hold the name declares nothing.
+#[test]
+fn zit_class_member_type_reads_the_line_that_declares_the_name() {
+    for (file, language, source, name, expected) in [
+        ("a/K.kt", Language::Kotlin, "class K {\n val foos: List\n val foo: Foo\n}\n", "foo", Some("Foo")),
+        ("a/K.kt", Language::Kotlin, "class K {\n val foos: List\n val foo: Foo\n}\n", "bar", None),
+        ("a/J.java", Language::Java, "class J {\n Type foo2;\n Bar foo;\n}\n", "foo", Some("Bar")),
+        ("a/J.java", Language::Java, "class J {\n Type foo2;\n Bar foo;\n}\n", "baz", None),
+    ] {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file(file, source);
+        let mut cls = node("c", NodeKind::Class, "C", "C", file, language, 1);
+        cls.end_line = 4;
+        assert_eq!(class_member_type(&cls, name, &ctx).as_deref(), expected, "{file} {name}");
+    }
+}

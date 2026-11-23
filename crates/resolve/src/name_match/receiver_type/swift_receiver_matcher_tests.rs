@@ -95,3 +95,23 @@ fn every_pattern_that_matches_in_order() {
     assert_eq!(m("v = Leaf() ; let v = try Tape()"), ["Leaf", "Tape"]);
     assert!(m("print(v)").is_empty());
 }
+
+/// Each pattern is tried only on a line its name-free tail matches; the answer is every pattern that matches, in order.
+/// A 10,000-byte receiver still compiles all three; one past the regex size limit leaves every line declaring nothing.
+#[test]
+fn zut_swift_receiver_matcher_gates_each_pattern_by_its_tail() {
+    let long = "a".repeat(10_000);
+    let past_limit = "a".repeat(1 << 19);
+    for (receiver, line, expected) in [
+        ("v", "let v: Base = make()".to_string(), vec!["Base"]),
+        ("v", "v = make()".to_string(), vec![]),
+        ("s", "let s = await Session(url: u).connect()".to_string(), vec![]),
+        ("s", "let s = await Session().run(); let s = try Store()".to_string(), vec!["Store"]),
+        ("v", "let v = try! Leaf() // v: Base; v = Root()".to_string(), vec!["Root", "Leaf", "Base"]),
+        (long.as_str(), format!("let {long} = try Leaf(); {long} = Root(); {long}: Base"), vec!["Root", "Leaf", "Base"]),
+        (past_limit.as_str(), format!("{past_limit}: Base"), vec![]),
+    ] {
+        let declares = swift_receiver_matcher(receiver).expect("pattern");
+        assert_eq!(declares(&line), expected, "{} {:?}", receiver.len(), line.get(..60));
+    }
+}

@@ -18,14 +18,10 @@ use erlang::match_erlang_qualified;
 
 /// A `calls` reference never resolves to a yaml or properties config key that shares the written name
 /// (`service.process()` against the key `service.process`, fork #1180).
-fn keep_for_ref(nodes: Vec<Node>, r: &UnresolvedRef) -> Vec<Node> {
-    if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
-        return nodes;
-    }
-    let is_config = |n: &Node| {
-        n.kind == NodeKind::Constant && matches!(n.language, Language::Yaml | Language::Properties)
-    };
-    nodes.into_iter().filter(|n| !is_config(n)).collect()
+fn keep_for_ref(n: &Node, r: &UnresolvedRef) -> bool {
+    r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls)
+        || !(n.kind == NodeKind::Constant
+            && matches!(n.language, Language::Yaml | Language::Properties))
 }
 
 fn resolved(r: &UnresolvedRef, node: &Node, confidence: f64) -> ResolvedRef {
@@ -45,7 +41,11 @@ pub fn match_by_qualified_name(
     if !name.contains("::") && !name.contains('.') {
         return None;
     }
-    let exact = keep_for_ref(ctx.get_nodes_by_qualified_name(name), r);
+    let exact: Vec<Node> = ctx
+        .get_nodes_by_qualified_name(name)
+        .into_iter()
+        .filter(|n| keep_for_ref(n, r))
+        .collect();
     if let [only] = exact.as_slice() {
         return Some(resolved(r, only, 0.95));
     }
@@ -57,13 +57,22 @@ pub fn match_by_qualified_name(
     }
     if r.language == Language::Erlang {
         if let Some((_, base)) = name.rsplit_once("::") {
-            return match_erlang_qualified(r, keep_for_ref(ctx.get_nodes_by_name(base), r));
+            let named = ctx
+                .shared_nodes_by_name(base)
+                .iter()
+                .filter(|n| keep_for_ref(n, r))
+                .cloned()
+                .collect();
+            return match_erlang_qualified(r, named);
         }
     }
     let last = name.rsplit([':', '.']).next().filter(|s| !s.is_empty())?;
-    let partial: Vec<Node> = keep_for_ref(ctx.get_nodes_by_name(last), r)
-        .into_iter()
+    let partial: Vec<Node> = ctx
+        .shared_nodes_by_name(last)
+        .iter()
+        .filter(|n| keep_for_ref(n, r))
         .filter(|n| ends_at_scope_boundary(&n.qualified_name, name))
+        .cloned()
         .collect();
     let own: Vec<Node> = partial
         .iter()

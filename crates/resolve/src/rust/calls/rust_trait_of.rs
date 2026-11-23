@@ -12,12 +12,13 @@ pub(crate) fn rust_trait_of(method: &Node, cx: RustCx) -> Option<Node> {
         .rsplit("::")
         .next()?;
     cx.ctx
-        .get_nodes_in_file(&method.file_path)
-        .into_iter()
+        .shared_nodes_in_file(&method.file_path)
+        .iter()
         .find(|t| {
             t.kind == NodeKind::Trait
                 && t.name == owner
                 && t.start_line <= method.start_line
                 && t.end_line >= method.start_line
         })
+        .cloned()
 }

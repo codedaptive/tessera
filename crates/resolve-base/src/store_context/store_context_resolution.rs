@@ -1,4 +1,6 @@
-//! `ResolutionContext` for `StoreContext`: each method through its memo (`StoreContext::memoized`).
+//! `ResolutionContext` for `StoreContext`: each method through its memo (`StoreContext::memoized`). The node reads by
+//! name and by file remember shared slices (`shared_nodes_by_name`, `shared_nodes_in_file`); their owned forms copy
+//! the shared answer, so both forms share one memo and one method count.
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -23,15 +25,27 @@ const SUPERTYPE_REFERENCES: [ReferenceKind; 2] = [
 ];
 
 impl ResolutionContext for StoreContext<'_> {
+    /// A copy of `shared_nodes_in_file`'s answer, counted and remembered under the same method.
     fn get_nodes_in_file(&self, file_path: &str) -> Vec<Node> {
+        self.shared_nodes_in_file(file_path).to_vec()
+    }
+
+    /// A copy of `shared_nodes_by_name`'s answer, counted and remembered under the same method.
+    fn get_nodes_by_name(&self, name: &str) -> Vec<Node> {
+        self.shared_nodes_by_name(name).to_vec()
+    }
+
+    /// The file's nodes, counted as `get_nodes_in_file`: a memo hit hands out the remembered `Arc`.
+    fn shared_nodes_in_file(&self, file_path: &str) -> Arc<[Node]> {
         self.memoized("get_nodes_in_file", file_path, |m| &mut m.nodes_in_file, || {
-            self.read("nodes_by_file", || self.store.nodes_by_file(file_path))
+            self.read("nodes_by_file", || self.store.nodes_by_file(file_path)).map(Arc::from)
         })
     }
 
-    fn get_nodes_by_name(&self, name: &str) -> Vec<Node> {
+    /// The name's nodes, counted as `get_nodes_by_name`: a memo hit hands out the remembered `Arc`.
+    fn shared_nodes_by_name(&self, name: &str) -> Arc<[Node]> {
         self.memoized("get_nodes_by_name", name, |m| &mut m.nodes_by_name, || {
-            self.read("nodes_by_name", || self.store.nodes_by_name(name))
+            self.read("nodes_by_name", || self.store.nodes_by_name(name)).map(Arc::from)
         })
     }
 
