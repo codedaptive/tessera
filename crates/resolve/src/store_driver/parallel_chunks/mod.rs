@@ -1,5 +1,5 @@
-//! The pure halves of parallel resolution: one batch cut into file-aligned chunks for the workers, and the chunks'
-//! results merged back in chunk order.
+//! The pure halves of parallel resolution: one batch cut into chunks for the workers, never inside a run of one
+//! file's references between two references at one site, and the chunks' results merged back in chunk order.
 
 mod chunk_out;
 mod merge_chunks;

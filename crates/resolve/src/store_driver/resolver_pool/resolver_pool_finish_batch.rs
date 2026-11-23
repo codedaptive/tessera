@@ -4,32 +4,32 @@ use std::collections::VecDeque;
 
 use super::super::parallel_chunks::merge_chunks;
 use super::batch_in_flight::BatchInFlight;
-use super::dispatch_chunks::dispatch_chunks;
 use super::pool_batch::PoolBatch;
 use super::pool_message::FromWorker;
 use super::{ChunkOut, PoolFailed, ResolverPool};
 
 impl ResolverPool<'_> {
     /// Receives until every chunk of `batch` is done and returns its outputs concatenated in chunk-index order, never
-    /// arrival order (`merge_chunks`; the fork's in-order merge, resolver-pool.ts:331-367). Each `Done` frees its
-    /// worker's slot for the waiting chunks of the earliest begun batch, this one's first, else a later one's.
-    /// Answers for a later begun batch are kept for its own call: its outputs, and its ticks, which that call reports
-    /// first. `tick(done)` runs on this thread with the references of this batch resolved so far, in the order the
-    /// workers reported them, ticks that arrived before this call included; never for an empty batch. Batches are
-    /// finished in begin order.
+    /// arrival order (`merge_chunks`; the fork's in-order merge, resolver-pool.ts:331-367). The workers take the
+    /// queued chunks on their own; this call only collects answers. Answers for a later begun batch are kept for its
+    /// own call: its outputs, and its ticks, which that call reports first. `tick(done)` runs on this thread with the
+    /// references of this batch resolved so far, in the order the workers reported them, ticks that arrived before
+    /// this call included; never for an empty batch. Batches are finished in begin order.
     ///
     /// Errors: `PoolFailed` once the pool has failed, before or during this call: a worker's `Failed` (its store
-    /// error), its `Exited` (it ended or panicked) or a closed inbox while chunks are out fails the pool for good, so
-    /// this call, a later begun batch's and every later batch is `PoolFailed`, and `forget_supertypes` does nothing
-    /// (resolver-pool.ts:335; the fork drops a failed pool, resolution/index.ts:2881-2882). Outputs of other chunks
-    /// still out are dropped unread.
+    /// error) or its `Exited` (it ended or panicked) fails the pool for good, so this call, a later begun batch's and
+    /// every later batch is `PoolFailed`, the queued chunks are dropped, and `forget_supertypes` does nothing
+    /// (resolver-pool.ts:335; the fork drops a failed pool, resolution/index.ts:2881-2882). Outputs of chunks still
+    /// being resolved are dropped unread.
     pub(crate) fn finish_batch(
         &self,
         batch: BatchInFlight,
         tick: &mut dyn FnMut(usize),
     ) -> Result<ChunkOut, PoolFailed> {
         if self.failed.get() {
-            return Err(PoolFailed { reason: "the pool failed on an earlier batch".into() });
+            return Err(PoolFailed {
+                reason: "the pool failed on an earlier batch".into(),
+            });
         }
         let mut done = 0;
         let kept =
@@ -42,7 +42,10 @@ impl ResolverPool<'_> {
             if let Some(outs) = self.take_finished(batch.id) {
                 return Ok(merge_chunks(outs));
             }
-            let message = self.outbox.recv().map_err(|_| self.fail("every worker has ended".into()))?;
+            let message = self
+                .outbox
+                .recv()
+                .map_err(|_| self.fail("every worker has ended".into()))?;
             self.take(message, batch.id, &mut done, tick)?;
         }
     }
@@ -55,8 +58,8 @@ impl ResolverPool<'_> {
     }
 
     /// Applies one worker message while batch `id` is finished: a `Tick` of `id` adds to `done` and reports it, a
-    /// later batch's is kept for that batch; a `Done` stores the output with its batch and fills the freed slot; a
-    /// `Failed` or `Exited` fails the pool.
+    /// later batch's is kept for that batch; a `Done` stores the output with its batch; a `Failed` or `Exited` fails
+    /// the pool.
     fn take(
         &self,
         message: FromWorker,
@@ -65,28 +68,34 @@ impl ResolverPool<'_> {
         tick: &mut dyn FnMut(usize),
     ) -> Result<(), PoolFailed> {
         match message {
-            FromWorker::Tick { batch, resolved, .. } if batch == id => {
+            FromWorker::Tick {
+                batch, resolved, ..
+            } if batch == id => {
                 *done += resolved;
                 tick(*done);
             }
-            FromWorker::Tick { batch, resolved, .. } => {
+            FromWorker::Tick {
+                batch, resolved, ..
+            } => {
                 if let Some(later) = open_batch(&mut self.open.borrow_mut(), batch) {
                     later.ticks.push(resolved);
                 }
             }
-            FromWorker::Done { worker, batch, index, out } => {
-                let mut open = self.open.borrow_mut();
-                if let Some(answered) = open_batch(&mut open, batch) {
+            FromWorker::Done { batch, index, out } => {
+                if let Some(answered) = open_batch(&mut self.open.borrow_mut(), batch) {
                     answered.outs.push((index, out));
                     answered.left -= 1;
                 }
-                let mut in_flight = self.in_flight.borrow_mut();
-                in_flight[worker] -= 1;
-                dispatch_chunks(&self.inboxes, &mut in_flight, &mut open)
-                    .map_err(|reason| self.fail(reason))?;
             }
-            FromWorker::Failed { worker, batch, index, reason } => {
-                return Err(self.fail(format!("worker {worker} failed chunk {index} of batch {batch}: {reason}")));
+            FromWorker::Failed {
+                worker,
+                batch,
+                index,
+                reason,
+            } => {
+                return Err(self.fail(format!(
+                    "worker {worker} failed chunk {index} of batch {batch}: {reason}"
+                )));
             }
             FromWorker::Exited { worker } => {
                 return Err(self.fail(format!("worker {worker} ended with chunks out")));
