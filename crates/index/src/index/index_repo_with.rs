@@ -43,9 +43,9 @@ use ::search::SearchSink;
 /// (on a store with no nodes, clearing the segment vocabulary beside it). The search rebuild runs beside resolution,
 /// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a second store reader
 /// (`rebuild_search_beside`; with no second reader it runs after them instead); it is joined after them, pulsing
-/// `progress` with the phase last reported from the files it reads, and stamped. A successful run then stamps the module-config snapshot
-/// (`stamp_module_config_snapshot`) and the frameworks (`stamp_indexed_frameworks`) before finishing the git state;
-/// all of these writes are advisory.
+/// `progress` with the phase last reported from the files it reads and the sidecar's progress, and stamped. A
+/// successful run then stamps the module-config snapshot (`stamp_module_config_snapshot`) and the frameworks
+/// (`stamp_indexed_frameworks`) before finishing the git state; all of these writes are advisory.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
@@ -128,8 +128,8 @@ pub(crate) fn index_repo_with(
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
     // The sidecar rebuild runs beside resolution, synthesis and the prune, on a second reader; at the join it pulses
-    // progress from the files it reads, and it is stamped after the prune, so the stamp is the revision the prune
-    // leaves (fork :858-865).
+    // progress from the files it reads and the sidecar's progress, and it is stamped after the prune, so the stamp is
+    // the revision the prune leaves (fork :858-865).
     let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
         link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
     });

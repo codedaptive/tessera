@@ -6,8 +6,8 @@ use ::store::Store;
 use ::store::StoreError;
 
 /// Every node in `store`, file by file in path order (`Store::all_files`), each file's nodes in line order
-/// (`Store::nodes_by_file`): what the sidecar's `rebuild` (`rebuild_search_nodes`, which reads with `store_nodes_with`) and its compaction take. Returns the
-/// first store error.
+/// (`Store::nodes_by_file`): what the sidecar's `rebuild_with_progress` (`rebuild_search_nodes`, which reads with
+/// `store_nodes_with`) and its compaction take. Returns the first store error.
 pub fn store_nodes(store: &Store) -> Result<Vec<Node>, StoreError> {
     store_nodes_with(store, &mut || {})
 }
