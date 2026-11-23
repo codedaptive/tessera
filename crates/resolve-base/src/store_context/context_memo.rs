@@ -10,9 +10,10 @@ use ::shared::Node;
 ///
 /// Why they stay right: during a run the store driver writes edges, deletes resolved reference rows and parks the
 /// failed ones; it writes no node and no file record, and a run does not write the project's files. So every memo
-/// but the two supertype ones holds for the whole run (the lines memo is split from the file text). The supertype
-/// answers read `extends`/`implements` edges and reference rows, which a batch's writes change: the driver calls
-/// `StoreContext::forget_supertypes` with the nodes whose rows it wrote or deleted, before the next batch reads.
+/// but the two supertype ones holds for the whole run (the lines memo is split from the file text), and so does the
+/// known-names set, since no node is added or renamed. The supertype answers read `extends`/`implements` edges and
+/// reference rows, which a batch's writes change: the driver calls `StoreContext::forget_supertypes` with the nodes
+/// whose rows it wrote or deleted, before the next batch reads.
 #[derive(Debug)]
 pub(super) struct ContextMemo {
     /// Each name's nodes as one shared slice, so a hit hands out the `Arc` instead of copying the nodes.
@@ -33,4 +34,8 @@ pub(super) struct ContextMemo {
     pub(super) keep_files: bool,
     /// The indexed files, sorted, and the same paths as a set, once read.
     pub(super) files: Option<(Vec<String>, HashSet<String>)>,
+    /// Whether the known-names set is kept once read (`MemoBounds::nodes_by_name` above 0).
+    pub(super) keep_names: bool,
+    /// Every distinct node name, once read, so a name no node has answers `get_nodes_by_name` without a store read.
+    pub(super) names: Option<HashSet<String>>,
 }

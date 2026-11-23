@@ -20,6 +20,7 @@ mod store_context_disk_path;
 mod store_context_forget_supertypes;
 mod store_context_keep;
 mod store_context_known_file;
+mod store_context_known_name;
 mod store_context_memo_hit;
 mod store_context_memoized;
 mod store_context_method;
@@ -58,6 +59,8 @@ mod store_context_disk_path_tests;
 mod store_context_keep_tests;
 #[cfg(test)]
 mod store_context_known_file_tests;
+#[cfg(test)]
+mod store_context_known_name_tests;
 #[cfg(test)]
 mod store_context_memo_hit_tests;
 #[cfg(test)]

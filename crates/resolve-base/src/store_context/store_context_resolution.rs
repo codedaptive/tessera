@@ -1,6 +1,7 @@
 //! `ResolutionContext` for `StoreContext`: each method through its memo (`StoreContext::memoized`). The node reads by
 //! name and by file remember shared slices (`shared_nodes_by_name`, `shared_nodes_in_file`); their owned forms copy
-//! the shared answer, so both forms share one memo and one method count.
+//! the shared answer, so both forms share one memo and one method count. A name no node has is answered from the
+//! context's known-names set, with no read by name, when `MemoBounds::nodes_by_name` is above 0 (the default).
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -42,9 +43,14 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
-    /// The name's nodes, counted as `get_nodes_by_name`: a memo hit hands out the remembered `Arc`.
+    /// The name's nodes, counted as `get_nodes_by_name`: a memo hit hands out the remembered `Arc`. A name missing
+    /// from the known-names set (`known_name`) answers empty without the store read, and that answer is remembered
+    /// as a read's would be.
     fn shared_nodes_by_name(&self, name: &str) -> Arc<[Node]> {
         self.memoized("get_nodes_by_name", name, |m| &mut m.nodes_by_name, || {
+            if self.known_name(name) == Some(false) {
+                return Ok(Arc::from([]));
+            }
             self.read("nodes_by_name", || self.store.nodes_by_name(name)).map(Arc::from)
         })
     }
