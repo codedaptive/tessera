@@ -179,7 +179,7 @@ Test-only items are not listed.
 
 **Entry points other lanes call, with their current signatures:**
 
-`build_project_index` (`crates/index/src/project_index/build_project_index.rs:32-39`):
+`build_project_index` (`crates/index/src/project_index/build_project_index.rs:37-44`):
 
 ```rust
 pub fn build_project_index(
@@ -317,7 +317,7 @@ pub fn detect_worktree_index_mismatch(
 `None` loads `codegraph.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
 `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
 `project_scan_config` (`project_scan_config.rs:11-19`): `Some` is cloned, `None` calls `load_scan_config(root)` once
-per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:51-54` and
+per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:62` and
 `sync_project_with_store.rs:41`.
 
 **`WatchOptions.scan_config`** (`crates/watcher/src/watcher/watch_options.rs:15-17`) is
@@ -397,7 +397,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
   to build.
 - **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
-  unchanged (`build_project_index.rs:32-39`, `discard_project_index.rs:10-12`). The cold build job selects it once
+  unchanged (`build_project_index.rs:37-44`, `discard_project_index.rs:10-12`). The cold build job selects it once
   (`crates/builder/src/builder/cold_build_job.rs:116`).
 - **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
   lines of code; comments and blank lines do not count, and a wrapped statement counts once.
@@ -427,14 +427,14 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
   any write (`Store::heal_segment_vocab_if_empty`, under the index lock every caller holds; fork index.ts:1205-1212,
   :1852-1860): while a server runs its builder holds that lock, so this is where an empty vocabulary gets filled. Names
   a sync deletes keep their vocabulary rows until the next prune, as in the fork. Errors from all three are ignored.
-- **Cold build.** `index_repo` detects once over the sorted discovery paths before extraction (`detect_framework_names`,
+- **Cold build.** `index_repo` detects once over the sorted discovery paths before extraction (`DetectionContext::framework_names`, through `detect_framework_names_stamped`,
   fork `index.ts:2302-2309, 2505-2515`); workers rebuild the resolvers from those names (`frameworks_named`).
 - **Sync.** `sync_framework_names` (`crates/index/src/engine/`) detects nothing for a cancelled sync or one that extracts
   no file. A whole-tree sync detects over discovery's paths; a named-path sync over the stored paths after removals plus
   the additions, sorted and each once (fork `index.ts:2424, 4054-4058`).
 - **Detection context.** `DetectionContext` mirrors the fork's (`index.ts:2214-2293`): empty graph queries, a bounded
   lossy `read_file`, every probe contained under the root with symlinks resolved, sorted directory names;
-  `file_exists` accepts files only, and no ported detector calls it.
+  `file_exists` accepts a contained file or directory (`detection_context_resolution_context.rs:43`).
 - **Not ported yet** (Kong, `exchange/Kong/ledger/reports/review-2026-11-09-sync-frameworks-wiring.md`, risks): the
   fork's per-file `frameworksForFile` gate (needed with the first JS framework that declares `appDependencies`); the
   detection staleness cache (a sync re-detects whenever it extracts; same set, more cost); one shared framework set for
@@ -488,8 +488,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    the changed files, `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis
    pending and reruns it after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled
    and resolution ran (the fork gates on the flag alone, `src/index.ts:1825`); and a
-   cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
-   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:56`).
+   cold build, run inside the store's cold-build bracket (`Store::with_cold_build`, `build_project_index.rs:69-70`),
+   with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
+   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:58`).
    `resolve_step`, in a cold build and in the sweep, runs resolve's parallel driver when `parallel_resolve_for` gives
    a pool size (`effective_resolve_workers`, `crates/index/src/resolve_pool/`), and the sequential one otherwise. By
    default there is none when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`, when `CODEGRAPH_RESOLVE_WORKERS` is 0 or
