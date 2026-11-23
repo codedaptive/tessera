@@ -23,6 +23,9 @@ pub struct BuilderServiceOptions {
     pub watch_options: Arc<dyn Fn() -> WatchSyncOptions + Send + Sync>,
     /// The maintenance Kit release check. Called without the service lock; tests supply a canned answer.
     pub kit_releases: Arc<dyn Fn() -> Result<String, String> + Send + Sync>,
+    /// The builder's environment lookup: the value of one variable (`CODEGRAPH_NO_AUTO_SEED`, `HOME`, the cold-build
+    /// delay knob), `None` when it is unset. Called without the service lock; tests supply a fake.
+    pub env: Arc<dyn Fn(&str) -> Option<String> + Send + Sync>,
     pub timing: BuilderTimings,
     /// The queue's clock, and the stamp of each `builder.log` line.
     pub clock: Arc<dyn QueueClock>,

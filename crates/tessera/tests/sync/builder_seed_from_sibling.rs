@@ -8,7 +8,7 @@ use ::builder::{BuilderService, SeedOutcome};
 use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
 use ::builder::seed::{seed_from_sibling, SeedError};
 
-use crate::builder_service_support::{in_process, options, JobLines};
+use crate::builder_service_support::{in_process, in_process_with, options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
 
 fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
@@ -29,6 +29,309 @@ fn index(root: &Path) {
     store.set_metadata("fixture", "value", 1).unwrap();
     store.close().unwrap();
     assert!(is_initialized(root));
+}
+
+fn abandoned(root: &Path) {
+    let store = Store::open_writer(&database_path(root)).unwrap();
+    store.set_metadata(::index::INDEX_STATE_KEY, "indexing", 1).unwrap();
+    store.set_metadata("fixture", "abandoned", 1).unwrap();
+    store.close().unwrap();
+    let lock = ::host_lock::writer::writer_pid_path(root, ::host_lock::writer::REBUILD_LOCK_FILE);
+    std::fs::write(lock, json!({ "pid": ::shared::test_pids::dead_pid(), "mode": "rebuild" }).to_string()).unwrap();
+}
+
+fn metadata(root: &Path, key: &str) -> Option<String> {
+    Store::open_reader(&database_path(root)).unwrap().metadata(key).unwrap()
+}
+
+fn no_seed_or_cold_build(jobs: &JobLines) {
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start seed ") || line.contains(" job start cold-build ")));
+}
+
+#[test]
+fn zit_sensitive_root_with_sibling_keeps_abandoned_index() {
+    for op in ["ensure", "seedWorktree"] {
+        let tree = temp_tree(&format!("sensitive-root-{op}"));
+        let home = tree.root.join("home");
+        let target = home.join(".ssh");
+        let source = tree.root.join("sibling");
+        std::fs::create_dir_all(&target).unwrap();
+        git(&target, &["init", "-q"]);
+        write(&target, "file.rs", "fn fixture() {}\n");
+        git(&target, &["add", "."]);
+        git(&target, &["commit", "-q", "-m", "fixture"]);
+        git(&target, &["worktree", "add", "-q", "--detach", source.to_str().unwrap()]);
+        index(&source);
+        abandoned(&target);
+        let home_env = home.to_str().unwrap().to_owned();
+        let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+        });
+        let reply = wire.request(op, json!({ "projectPath": target.to_str().unwrap() }));
+        assert_eq!(reply["ok"], true, "{op}");
+        if op == "ensure" {
+            assert_eq!(reply["result"], json!({ "kind": "none" }), "{op}");
+        } else {
+            assert_eq!(reply["result"]["kind"], "failed", "{op}");
+            assert!(reply["result"]["message"].as_str().is_some_and(|message| !message.is_empty()), "{op}");
+        }
+        assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"), "{op}");
+        wire.close();
+        serving.join().unwrap();
+        no_seed_or_cold_build(&jobs);
+    }
+}
+
+#[test]
+fn zit_ensure_rejects_git_home_before_discard_or_build() {
+    for (name, has_index) in [("abandoned", true), ("unbuilt", false)] {
+        let tree = temp_tree(&format!("git-home-{name}"));
+        let home = tree.root.join("home");
+        std::fs::create_dir(&home).unwrap();
+        git(&home, &["init", "-q"]);
+        write(&home, "file.rs", "fn fixture() {}\n");
+        git(&home, &["add", "."]);
+        git(&home, &["commit", "-q", "-m", "fixture"]);
+        if has_index {
+            abandoned(&home);
+        }
+        let home_env = home.to_str().unwrap().to_owned();
+        let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+        });
+        let root = home.to_str().unwrap();
+        let reply = wire.request("ensure", json!({ "projectPath": root }));
+        if has_index {
+            assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
+            assert_eq!(metadata(&home, "fixture").as_deref(), Some("abandoned"));
+            assert_eq!(metadata(&home, ::index::INDEX_STATE_KEY).as_deref(), Some("indexing"));
+        } else {
+            assert_eq!(reply["result"], json!({ "kind": "none", "worktree": root }), "{name}");
+            assert!(!code_graph_dir(&home).exists());
+        }
+        wire.close();
+        serving.join().unwrap();
+        no_seed_or_cold_build(&jobs);
+    }
+}
+
+#[test]
+fn zit_plain_root_under_an_unreadable_git_entry_answers_none() {
+    let tree = temp_tree("plain-broken-git-entry");
+    let root = tree.root.join("plain");
+    let home = tree.root.join("home");
+    std::fs::create_dir(&root).unwrap();
+    std::fs::create_dir(&home).unwrap();
+    std::fs::write(root.join(".git"), format!("gitdir: {}\n", tree.root.join("missing").display())).unwrap();
+    let home_env = home.to_str().unwrap().to_owned();
+    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+        options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+    });
+    let reply = wire.request("ensure", json!({ "projectPath": root.to_str().unwrap() }));
+    assert_eq!(reply["result"], json!({ "kind": "none" }));
+    assert!(!code_graph_dir(&root).exists());
+    wire.close();
+    serving.join().unwrap();
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start ")));
+}
+
+#[test]
+fn zit_ensure_rejects_unbuilt_home_and_parent() {
+    for (name, parent, reason) in [
+        ("home", false, "your home directory"),
+        ("parent", true, "a parent of your home directory"),
+    ] {
+        let tree = temp_tree(&format!("unbuilt-unsafe-{name}"));
+        let root = tree.root.join("parent");
+        let home = if parent { root.join("child") } else { root.clone() };
+        std::fs::create_dir_all(&home).unwrap();
+        let home_env = home.to_str().unwrap().to_owned();
+        let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+        });
+        let root_text = root.to_str().unwrap();
+        let reply = wire.request("ensure", json!({ "projectPath": root_text }));
+        assert_eq!(reply["result"], json!({ "kind": "none", "unbuilt": { "root": root_text, "unsafe": reason } }), "{name}");
+        assert!(!code_graph_dir(&root).exists(), "{name}");
+        wire.close();
+        serving.join().unwrap();
+        no_seed_or_cold_build(&jobs);
+    }
+}
+
+#[test]
+fn zit_no_auto_seed_preserves_worktrees() {
+    // Only "1" disables the auto-seed (fork seed.ts:151-153): with "0" the unbuilt worktree is seeded from its sibling.
+    for (name, knob) in [("abandoned", "1"), ("unbuilt", "1"), ("healthy", "1"), ("knob-off", "0")] {
+        let (tree, source, target) = worktrees(&format!("no-auto-seed-{name}"));
+        index(&source);
+        match name {
+            "abandoned" => abandoned(&target),
+            "healthy" => index(&target),
+            _ => {},
+        }
+        let home = tree.root.join("home");
+        std::fs::create_dir(&home).unwrap();
+        let home_env = home.to_str().unwrap().to_owned();
+        let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+            options.env = Arc::new(move |key| match key {
+                "HOME" => Some(home_env.clone()),
+                "CODEGRAPH_NO_AUTO_SEED" => Some(knob.to_owned()),
+                _ => None,
+            });
+        });
+        let reply = wire.request("ensure", json!({ "projectPath": target.to_str().unwrap() }));
+        match name {
+            "abandoned" => {
+                assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
+                assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"), "{name}");
+                assert_eq!(metadata(&target, ::index::INDEX_STATE_KEY).as_deref(), Some("indexing"), "{name}");
+            }
+            "unbuilt" => {
+                assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
+                assert!(!code_graph_dir(&target).exists(), "{name}");
+            }
+            "healthy" => {
+                assert_eq!(reply["result"], json!({ "kind": "ready", "root": target.to_str().unwrap() }), "{name}");
+                assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"), "{name}");
+            }
+            "knob-off" => {
+                let root = target.to_str().unwrap();
+                assert!(reply["result"] == json!({ "kind": "ready", "root": root })
+                    || reply["result"] == json!({ "kind": "building", "root": root }), "{name}: {reply}");
+                assert!(jobs.wait_ended_ok("seed", root), "{name}");
+            }
+            _ => unreachable!(),
+        }
+        wire.close();
+        serving.join().unwrap();
+        if knob == "1" {
+            no_seed_or_cold_build(&jobs);
+        }
+    }
+}
+
+#[test]
+fn zit_abandoned_ensure_seeds_from_sibling() {
+    let (tree, source, target) = worktrees("abandoned-ensure-seed");
+    index(&source);
+    abandoned(&target);
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["ok"], true);
+    assert!(reply["result"] == json!({ "kind": "ready", "root": root }) || reply["result"] == json!({ "kind": "building", "root": root }));
+    if reply["result"]["kind"] == "building" {
+        assert!(jobs.wait_ended_ok("seed", root));
+    }
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
+    assert!(jobs.wait_ended_ok("seed", root));
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_seed_worktree_seeds_from_sibling() {
+    let (tree, source, target) = worktrees("abandoned-explicit-seed");
+    index(&source);
+    abandoned(&target);
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("seedWorktree", json!({ "projectPath": root }));
+    assert_eq!(reply["ok"], true);
+    assert_eq!(reply["result"], json!({ "kind": "seeded", "root": root }));
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
+    assert!(jobs.wait_ended_ok("seed", root));
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_ensure_without_sibling_cold_builds() {
+    let (tree, _source, target) = worktrees("abandoned-ensure-cold");
+    abandoned(&target);
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
+    assert!(jobs.wait_ended_ok("cold-build", root));
+    assert!(jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))));
+    assert_ne!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_seed_worktree_without_sibling_keeps_index() {
+    let (tree, _source, target) = worktrees("abandoned-explicit-no-sibling");
+    abandoned(&target);
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let reply = wire.request("seedWorktree", json!({ "projectPath": target.to_str().unwrap() }));
+    assert_eq!(reply["result"], json!({ "kind": "noSibling" }));
+    assert!(database_path(&target).is_file());
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    assert_eq!(metadata(&target, ::index::INDEX_STATE_KEY).as_deref(), Some("indexing"));
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start ")));
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_fenced_root_is_kept() {
+    let (tree, source, target) = worktrees("abandoned-fenced");
+    index(&source);
+    abandoned(&target);
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    assert_eq!(wire.request("fence", json!({ "root": root }))["ok"], true);
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
+    assert!(database_path(&target).is_file());
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    no_seed_or_cold_build(&jobs);
+    assert_eq!(wire.request("unfence", json!({ "root": root }))["ok"], true);
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_plain_directory_is_kept() {
+    let tree = temp_tree("abandoned-plain");
+    let target = tree.root.join("plain");
+    std::fs::create_dir(&target).unwrap();
+    abandoned(&target);
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "ready", "root": root }));
+    assert!(database_path(&target).is_file());
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    no_seed_or_cold_build(&jobs);
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_parent_index_is_kept() {
+    let tree = temp_tree("abandoned-parent");
+    let parent = tree.root.join("parent");
+    std::fs::create_dir(&parent).unwrap();
+    git(&parent, &["init", "-q"]);
+    write(&parent, "file.rs", "fn fixture() {}\n");
+    git(&parent, &["add", "."]);
+    git(&parent, &["commit", "-q", "-m", "fixture"]);
+    git(&parent, &["worktree", "add", "-q", "--detach", "wt"]);
+    abandoned(&parent);
+    let before = snapshot(&code_graph_dir(&parent));
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let reply = wire.request("ensure", json!({ "projectPath": parent.join("wt").to_str().unwrap() }));
+    assert_eq!(reply["result"], json!({ "kind": "none" }));
+    assert_eq!(snapshot(&code_graph_dir(&parent)), before);
+    no_seed_or_cold_build(&jobs);
+    wire.close();
+    serving.join().unwrap();
 }
 
 #[test]

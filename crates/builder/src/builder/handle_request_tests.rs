@@ -155,4 +155,29 @@ mod integration {
         );
         assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
     }
+
+    // A discard of the root's abandoned index holds its `rebuild.pid` under this pid: the fence lands after it.
+    #[test]
+    fn zit_a_fence_waits_while_the_roots_abandoned_index_is_discarded() {
+        let root = super::super::builder_test_support::repo("handle-request-fence-discard-repo");
+        let name = root.to_string_lossy().into_owned();
+        let (shared, recorded) = idle_shared("handle-request-fence-discard");
+        let key = super::super::root_key::root_key(&root);
+        shared.lock().discarding.insert(key.clone());
+        let fencing = {
+            let shared = Arc::clone(&shared);
+            let request = BuilderRequest::Fence { id: 1, root: name, kind: None };
+            std::thread::spawn(move || handle_request(&shared, request))
+        };
+        let answered = recorded.sent.wait_for_within(std::time::Duration::from_millis(300), |sent| !sent.is_empty());
+        assert!(!answered, "no reply while the discard runs");
+        assert!(!shared.lock().fences.is_fenced(&root), "no fence while the discard runs");
+        shared.lock().discarding.remove(&key);
+        shared.notify();
+        fencing.join().unwrap();
+        assert_eq!(recorded.sent.all(), [BuilderToServer::Reply(reply(1, Ok(None)))]);
+        let mut state = shared.lock();
+        assert!(state.fences.is_fenced(&root), "fenced once the discard ended");
+        state.fences.release_all();
+    }
 }

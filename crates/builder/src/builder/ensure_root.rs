@@ -2,82 +2,99 @@
 
 use std::path::{Path, PathBuf};
 
-use super::hold_result::HoldResult;
-use super::hold_root::hold_root;
-use super::rearm_watch::rearm_watch;
+use super::cold_build_root::cold_build_root;
+use super::hold_indexed::hold_indexed;
 use super::root_key::root_key;
 use super::seed_or_build::seed_or_build;
+use super::service_home::service_home;
 use super::service_shared::ServiceShared;
-use super::{EnsureOutcome, UnbuiltDirectory};
+use super::EnsureOutcome;
+use crate::seed::is_abandoned_index;
+use ::repo_state::{git_worktree_root, GitVcs};
 use ::shared::git::canonical_path;
+use ::shared::sensitive_path::validate_project_path_with_home;
 use ::store::location::database_path;
-use crate::JobKind;
 
 /// Makes the index that answers `project_path` ready. Its root is the nearest folder at or above the path that has
-/// an index; with none, the path itself. A root whose seed or cold build is queued or running answers `building`,
-/// as does one a rebuild holds (`RebuildFences::rebuild_held`: another process's `rebuild.pid`, or this service's
-/// fence), with nothing queued; one whose build failed in this builder answers `none`, as does a path that is not a
-/// folder. A root with no index is seeded first: when its worktree has an indexed sibling, `seed_or_build` answers
-/// (`ready`, `building` or `none`); otherwise its cold build is queued (`building`). An indexed root is held
-/// (`hold_root`), and every outcome of the hold but a rebuild (`building`, nothing opened) answers `ready`: the open
-/// ran, or is queued behind a running job, or another process writes the root (the server opens read-only what is
-/// on disk). A watcher parked by lock contention is re-armed first.
+/// an index; with none, the path itself. A path that is not a folder answers `none`.
 ///
-/// The rest of the fork's root choice is not here yet: the session anchor, refusing an unsafe root, a git repository
-/// nested in an indexed one, an abandoned index.
+/// With `CODEGRAPH_NO_AUTO_SEED` set to `1` in the service's `env` (read per call, so an operator can flip it live;
+/// the fork's `seedingDisabled`), nothing is seeded, cold-built or discarded: a root whose index is not abandoned is
+/// held as below, anything else answers `none` (`4fdda779 seed.ts:945`, then `builder/service.ts:161-163`).
+///
+/// Otherwise, in this order: a root whose seed or cold build is queued or running, or whose abandoned index is being
+/// discarded, answers `building` (no hold or open of it can start meanwhile: `hold_root` refuses it). A root with no
+/// index that the project-path check refuses (`sensitive_root`) answers `none`; then one a rebuild holds
+/// (`RebuildFences::rebuild_held`: another process's `rebuild.pid`, or this service's fence) answers `building` with
+/// nothing queued, so no seed lands in a target another process is rebuilding; else it is seeded from a sibling or
+/// cold-built (`seed_or_cold_build`), the cold path running `cold_build_root`'s checks: a failed build and the
+/// admission, a rebuild, the discard. An indexed root is held (`hold_indexed`): the open ran, or is queued behind a
+/// running job, or another process writes the root (the server opens read-only what is on disk); a rebuild answers
+/// `building`.
+///
+/// An index a killed build left behind (`is_abandoned_index`) counts as none when it is the index of the path's own
+/// git worktree: the worktree is seeded or cold-built over it, the index discarded only right before the job that
+/// replaces it is queued, so a worktree that gets neither keeps it. One that is another root's (an index above the
+/// worktree) answers `none` and is left as it is (`4fdda779 seed.ts:983-984`, then `builder/service.ts:162`), as does
+/// a worktree the project-path check refuses (`sensitive_root`).
+///
+/// The rest of the fork's root choice is not here yet: the session anchor, a git repository nested in an indexed one.
 pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureOutcome {
     let path = canonical_path(Path::new(project_path));
     if !path.is_dir() {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
     let indexed: Option<PathBuf> = path.ancestors().find(|dir| database_path(dir).is_file()).map(Path::to_path_buf);
-    let root = indexed.clone().unwrap_or(path);
+    let root = indexed.clone().unwrap_or_else(|| path.clone());
     let key = root_key(&root);
-    let mut state = shared.lock();
-    if state.building.contains(&key) {
-        return EnsureOutcome::Building { root: key };
-    }
-    if state.failed_builds.contains(&key) {
-        return EnsureOutcome::NoIndex {
-            worktree: None,
-            unbuilt: Some(UnbuiltDirectory { root: key, unsafe_reason: None }),
+    // The abandoned judgement reads lock files and opens the database: no lock is held across it.
+    let abandoned = |root: &Path| is_abandoned_index(root, &|r| shared.lock().fences.rebuild_held(r));
+    if (shared.options.env)("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1") {
+        return match indexed {
+            Some(root) if !abandoned(&root) => hold_indexed(shared, &root, key),
+            _ => EnsureOutcome::NoIndex { worktree: None, unbuilt: None },
         };
     }
+    if shared.lock().building.contains(&key) {
+        return EnsureOutcome::Building { root: key };
+    }
     if indexed.is_none() {
-        if state.fences.rebuild_held(&root) {
+        if sensitive_root(shared, &root) {
+            return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+        }
+        if shared.lock().fences.rebuild_held(&root) {
             return EnsureOutcome::Building { root: key };
         }
         // The seed's git calls are slow: no lock is held across them.
-        drop(state);
-        if let Some(outcome) = seed_or_build(shared, &root) {
-            return outcome;
-        }
-        return cold_build(shared, key);
+        return seed_or_cold_build(shared, &root, key, false);
     }
-    drop(state);
-    rearm_watch(shared, &root);
-    match hold_root(shared, &root) {
-        HoldResult::Rebuilding => EnsureOutcome::Building { root: key },
-        HoldResult::Held | HoldResult::Opening | HoldResult::Failed(_) => EnsureOutcome::Ready { root: key },
+    if abandoned(&root) {
+        return ensure_abandoned(shared, &path, &root, key);
     }
+    hold_indexed(shared, &root, key)
 }
 
-/// Queues the cold build of `key`, unless its seed or cold build was queued while the lock was released.
-fn cold_build(shared: &ServiceShared, key: String) -> EnsureOutcome {
-    let mut state = shared.lock();
-    if state.building.contains(&key) {
-        return EnsureOutcome::Building { root: key };
+/// The `ensure` of `path` whose index root `root` holds an abandoned index: `none`, the index left as it is, when
+/// `root` is not `path`'s git worktree root or the project-path check refuses it (`sensitive_root`); else the
+/// worktree is seeded or cold-built over it.
+fn ensure_abandoned(shared: &ServiceShared, path: &Path, root: &Path, key: String) -> EnsureOutcome {
+    let own = git_worktree_root(&GitVcs::default(), path).is_some_and(|worktree| root_key(&worktree) == key);
+    if !own || sensitive_root(shared, root) {
+        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
-    match state.queue.enqueue(JobKind::ColdBuild, &key, &[]) {
-        Ok(_) => {
-            state.building.insert(key.clone());
-            shared.notify();
-            EnsureOutcome::Building { root: key }
-        }
-        Err(e) => {
-            drop(state);
-            shared.log(&format!("could not queue the cold build of {key}: {e}"));
-            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
-        }
-    }
+    seed_or_cold_build(shared, root, key, true)
+}
+
+/// Whether the project-path check refuses `root`: a sensitive system directory such as `/`, or a sensitive tree in
+/// the service's home such as `.ssh`. Such a root answers `none` with nothing seeded, discarded or queued
+/// (`4fdda779 seed.ts:980`, `1019`, `1050`).
+fn sensitive_root(shared: &ServiceShared, root: &Path) -> bool {
+    validate_project_path_with_home(root, service_home(&*shared.options.env).as_deref()).is_some()
+}
+
+/// Seeds `root` from a sibling when `seed_or_build` applies, else its cold build is queued (`cold_build_root`).
+/// `replace_abandoned`: `root` holds its own abandoned index, which either half discards right before it queues.
+fn seed_or_cold_build(shared: &ServiceShared, root: &Path, key: String, replace_abandoned: bool) -> EnsureOutcome {
+    seed_or_build(shared, root, replace_abandoned)
+        .unwrap_or_else(|| cold_build_root(shared, root, key, replace_abandoned))
 }

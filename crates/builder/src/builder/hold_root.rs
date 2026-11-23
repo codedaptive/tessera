@@ -15,7 +15,9 @@ use crate::JobKind;
 /// A root already held answers as soon as its open has run; one being released is waited out first, so the new
 /// hold never takes `writer.pid` for the old one's teardown to free. A root with no hold that a rebuild holds
 /// (`RebuildFences::rebuild_held`: another process's `rebuild.pid`, or this service's fence) answers `Rebuilding`
-/// with no open queued. See `HoldResult` for the answers.
+/// with no open queued, as does one in `building` (its seed, its cold build, or the discard of its abandoned index
+/// is under way here): checked under the lock the hold is made under, so no open of it starts meanwhile. See
+/// `HoldResult` for the answers.
 pub(super) fn hold_root(shared: &ServiceShared, root: &Path) -> HoldResult {
     let key = root_key(root);
     let deadline = Instant::now() + shared.options.timing.open_wait;
@@ -29,7 +31,7 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path) -> HoldResult {
             }
             Some(hold) => break hold.generation,
             None => {
-                if state.fences.rebuild_held(root) {
+                if state.fences.rebuild_held(root) || state.building.contains(&key) {
                     return HoldResult::Rebuilding;
                 }
                 let generation = state.next_generation;

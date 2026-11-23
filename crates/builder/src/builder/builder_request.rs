@@ -5,8 +5,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 /// One request, a JSON object `{ "id", "op", ...args }` on one line, answered by exactly one `BuilderReply` with the
 /// same `id`. The fork's ops and field names are `ensure` (`projectPath`, `anchorRoot`), `caughtUp`, `sync`,
-/// `release`, `drain` and `unfence` (`root`), and `fence` (`root`, `kind`). `seedWorktree` is the fork's op too, but
-/// takes `projectPath` here where the fork's takes `root` (with `wait` and `automatic`). Tessera's `cleanUpQueue` and
+/// `release`, `drain` and `unfence` (`root`), and `fence` (`root`, `kind`). `seedWorktree` (`projectPath`) is not
+/// the fork's: the fork at pin 4fdda779 has no such op. Tessera's `cleanUpQueue` and
 /// `runMaintenance` ops are not the fork's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]

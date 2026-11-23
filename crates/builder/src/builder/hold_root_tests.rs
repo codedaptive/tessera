@@ -4,6 +4,7 @@ use super::builder_test_support::{caught_up_or_hang, idle_shared_with, indexed_r
 use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
+use super::root_key::root_key;
 use super::test_service::TestService;
 use super::BuilderService;
 use super::FenceKind;
@@ -26,6 +27,18 @@ fn rit_fenced_hold_answers_rebuilding_without_queuing_open() {
 
 mod integration {
     use super::*;
+
+    // A seed, a cold build or an abandoned index's discard of the root is under way here.
+    #[test]
+    fn zit_building_hold_answers_rebuilding_without_queuing_open() {
+        let root = indexed_repo("building-hold-repo");
+        let (shared, _) = idle_shared_with("building-hold", |options| options.timing.open_wait = Duration::ZERO);
+        shared.lock().building.insert(root_key(&root));
+        assert_eq!(hold_root(&shared, &root), HoldResult::Rebuilding);
+        let state = shared.lock();
+        assert!(state.holds.is_empty(), "no hold is made");
+        assert!(state.queue.state().waiting.is_empty(), "no open is queued");
+    }
 
     #[test]
     fn rit_an_indexed_root_is_held_once_however_often_it_is_asked() {

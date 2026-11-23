@@ -1,0 +1,33 @@
+//! `is_abandoned_index`: whether a worktree's index is one a killed build left behind.
+
+use std::path::Path;
+
+use host_lock::lockfile::is_process_alive;
+use host_lock::writer::{read_writer_lock, writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use store::location::database_path;
+
+use super::is_unfinished_index;
+
+/// True when `root`'s own index was left behind by a killed build: a `rebuild.pid` is there whose holder is neither
+/// this process nor a rebuild `rebuild_held` sees, no live process holds `writer.pid`, and the database's state is
+/// read as unfinished (`is_unfinished_index`). The first test is one stat, so a finished index costs nothing more;
+/// without a `rebuild.pid` nothing is judged abandoned, since a build that takes none looks the same from outside.
+/// `root` must be a checkout root (a `.git` entry there): a plain directory's index is never replaced. The fork's
+/// `isAbandonedIndex` (`4fdda779 seed.ts:280-303`).
+pub fn is_abandoned_index(root: &Path, rebuild_held: &dyn Fn(&Path) -> bool) -> bool {
+    if !writer_pid_path(root, REBUILD_LOCK_FILE).exists() {
+        return false;
+    }
+    if root.join(".git").symlink_metadata().is_err() {
+        return false;
+    }
+    if read_writer_lock(root, REBUILD_LOCK_FILE).is_some_and(|holder| holder.pid == std::process::id())
+        || rebuild_held(root)
+    {
+        return false;
+    }
+    if read_writer_lock(root, WRITER_LOCK_FILE).is_some_and(|holder| holder.pid > 0 && is_process_alive(holder.pid)) {
+        return false;
+    }
+    is_unfinished_index(&database_path(root))
+}

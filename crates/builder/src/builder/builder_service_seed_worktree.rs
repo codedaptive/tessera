@@ -8,9 +8,11 @@ use super::{BuilderService, SeedOutcome};
 impl BuilderService {
     /// Seeds the worktree `project_path` is in from its nearest indexed sibling worktree on this service's job
     /// runner and answers how that went, as a `seedWorktree` request does (see `seed_worktree`): for a caller with
-    /// the service in its own process. Blocks until the seed has finished; never queues a cold build. As for every
-    /// job this service runs, the caller holds the state folder's `builder.pid` (`BuilderService::start`); a process
-    /// with no builder running uses `BuilderClient::seed_worktree`, whose builder process takes it.
+    /// the service in its own process. Blocks until the seed, cold build or discard already under way for the root has
+    /// ended; if a discard's caller queued a seed or cold build for the root, it also waits for that job, then
+    /// answers. It never queues a cold build. As for every job this service runs, the caller holds the state folder's
+    /// `builder.pid` (`BuilderService::start`); a process with no builder running uses `BuilderClient::seed_worktree`,
+    /// whose builder process takes it.
     pub fn seed_worktree(&self, project_path: &Path) -> SeedOutcome {
         seed_worktree(&self.shared, project_path)
     }

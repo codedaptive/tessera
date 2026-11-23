@@ -154,6 +154,7 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
         }),
         watch_options,
         kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
+        env: Arc::new(|name: &str| std::env::var(name).ok()),
         timing: BuilderTimings {
             open_wait,
             recover_wait: LONG,

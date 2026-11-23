@@ -27,6 +27,75 @@ fn rit_fenced_unindexed_ensure_answers_building_without_queuing_cold_build() {
 
 mod integration {
     use super::*;
+    use super::super::builder_test_support::{idle_shared_with, service_with};
+    use ::repo_state::git::temp_dir;
+    use std::sync::Arc;
+
+    #[test]
+    fn zit_a_failed_cold_build_does_not_stop_a_seed_from_a_sibling() {
+        for (name, indexed) in [("indexed", true), ("unindexed", false)] {
+            let tree = temp_dir(&format!("ensure-failed-worktree-{name}"));
+            let home = tree.join("home");
+            let source = tree.join("source");
+            let target = tree.join("target");
+            std::fs::create_dir(&home).unwrap();
+            std::fs::create_dir(&source).unwrap();
+            std::fs::write(source.join("file.rs"), "fn fixture() {}\n").unwrap();
+            for args in [
+                vec!["init", "-q"],
+                vec!["add", "."],
+                vec!["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", "fixture"],
+                vec!["worktree", "add", "-q", "--detach", target.to_str().unwrap()],
+            ] {
+                assert!(std::process::Command::new("git").current_dir(&source).env("HOME", &home)
+                    .env("XDG_CONFIG_HOME", &home).env("GIT_CONFIG_NOSYSTEM", "1")
+                    .args(args).status().unwrap().success(), "{name}");
+            }
+            if indexed {
+                let store = ::store::Store::open_writer(&::store::location::database_path(&source)).unwrap();
+                ::index::index_repo(&source, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
+                store.close().unwrap();
+            }
+            let home_env = home.to_str().unwrap().to_owned();
+            let (service, recorded) = service_with(name, |options| {
+                options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            });
+            let target_key = key(&std::fs::canonicalize(&target).unwrap());
+            service.shared.lock().failed_builds.insert(target_key.clone());
+            let outcome = ensure_root(&service.shared, &target_key);
+            if indexed {
+                assert!(matches!(outcome, EnsureOutcome::Ready { ref root } | EnsureOutcome::Building { ref root } if root == &target_key), "{name}: {outcome:?}");
+                recorded.jobs.wait_until(|lines| lines.iter().any(|line| line.contains(" job start seed ")));
+                assert!(!recorded.jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
+            } else {
+                assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: Some(target_key), unbuilt: None }, "{name}");
+                assert!(recorded.jobs.all().is_empty(), "{name}: nothing started");
+                let state = service.shared.lock();
+                assert!(state.queue.state().waiting.is_empty(), "{name}: nothing queued");
+                assert!(state.queue.state().running.is_none(), "{name}: nothing running");
+            }
+        }
+    }
+
+    #[test]
+    fn zit_a_sensitive_unindexed_root_under_a_rebuild_is_refused_not_building() {
+        let home = temp_dir("ensure-sensitive-home");
+        let sensitive = home.join(".ssh");
+        std::fs::create_dir(&sensitive).unwrap();
+        let home_env = home.to_str().unwrap().to_owned();
+        let (shared, recorded) = idle_shared_with("ensure-sensitive-fenced", |options| {
+            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+        });
+        let path = key(&std::fs::canonicalize(&sensitive).unwrap());
+        shared.lock().fences.fence(&path, FenceKind::Index, None).unwrap();
+        let outcome = ensure_root(&shared, &path);
+        let mut state = shared.lock();
+        state.fences.release_all();
+        assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+        assert!(recorded.jobs.all().is_empty(), "nothing started");
+        assert!(state.queue.state().waiting.is_empty(), "nothing queued");
+        assert!(state.queue.state().running.is_none(), "nothing running");
+    }
 
     #[test]
     fn rit_a_fresh_repository_is_built_once_and_then_held_ready() {

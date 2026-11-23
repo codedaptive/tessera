@@ -9,15 +9,24 @@ use super::RebuildFences;
 use crate::{BuilderQueue, JobKind};
 
 /// The queue, the rebuild fences, the held roots by canonical root, the roots whose seed or cold build is queued or
-/// running (the fork's `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it
-/// restarts), and the finished jobs someone waits on.
+/// running (the fork's `BuilderSeedHost.cold`) or whose abandoned index is being discarded, those being discarded,
+/// those whose build failed in this builder (not built again until it restarts), and the finished jobs someone waits
+/// on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
     /// This service's rebuild leases, under the same lock as the queue whose jobs they track.
     pub(super) fences: RebuildFences,
     pub(super) holds: HashMap<String, Hold>,
     pub(super) building: HashSet<String>,
+    /// The roots whose abandoned index `discard_abandoned_root` is discarding (each also in `building`): a `fence`
+    /// of one waits until the discard has ended, since the discard takes and releases its `rebuild.pid` under this
+    /// process's pid, which the fence would take as its own.
+    pub(super) discarding: HashSet<String>,
     pub(super) failed_builds: HashSet<String>,
+    /// The keys of cold builds queued for a plain directory (no git at or above the root when queued), taken out by
+    /// the job's start under the key it was queued with (`cold_build_job`). In memory only, so a job queued by an
+    /// earlier builder is re-checked as not plain.
+    pub(super) plain_cold_builds: HashSet<String>,
     /// How many callers wait on each job id (`await_job`); only those jobs' outcomes are kept.
     pub(super) waiters: HashMap<String, usize>,
     /// Outcomes of finished jobs with waiters, until the last of them has taken it.
@@ -52,7 +61,9 @@ impl ServiceState {
             fences: RebuildFences::default(),
             holds: HashMap::new(),
             building,
+            discarding: HashSet::new(),
             failed_builds: HashSet::new(),
+            plain_cold_builds: HashSet::new(),
             waiters: HashMap::new(),
             outcomes: HashMap::new(),
             maintenance: HashMap::new(),

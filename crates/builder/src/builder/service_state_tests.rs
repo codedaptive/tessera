@@ -17,6 +17,7 @@ fn the_cold_builds_a_previous_builder_left_count_as_building() {
     }
     let state = ServiceState::new(BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap());
     assert_eq!(state.building.iter().collect::<Vec<_>>(), ["/built"]);
+    assert!(state.plain_cold_builds.is_empty(), "a left cold build is re-checked as not plain");
 }
 
 #[test]
