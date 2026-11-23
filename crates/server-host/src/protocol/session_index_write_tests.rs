@@ -1,5 +1,6 @@
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use ::builder::SeedOutcome;
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
@@ -10,6 +11,7 @@ use std::sync::{Arc, Mutex};
 
 struct FakeBuilder {
     answer: Option<Result<usize, WatchSyncError>>,
+    seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
 }
 
@@ -21,6 +23,10 @@ impl ProjectBuilder for FakeBuilder {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
+    fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
+        self.roots.lock().unwrap().push(project_path.to_owned());
+        self.seed_answer.clone()
+    }
 }
 
 fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
@@ -30,7 +36,11 @@ fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
 }
 
 fn builder(answer: Option<Result<usize, WatchSyncError>>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { answer, roots: Mutex::new(Vec::new()) })
+    Arc::new(FakeBuilder { answer, seed_answer: None, roots: Mutex::new(Vec::new()) })
+}
+
+fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
+    Arc::new(FakeBuilder { answer: None, seed_answer, roots: Mutex::new(Vec::new()) })
 }
 
 fn reply(session: &Session, params: Value) -> Value {
@@ -76,9 +86,9 @@ mod integration {
     }
 
     #[test]
-    fn zit_non_sync_op_does_not_ask_builder() {
+    fn zit_index_op_does_not_ask_builder() {
         let builder = builder(Some(Ok(2)));
-        assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"index"}))["result"], json!({"routed":false,"reason":"this server routes only sync"}));
+        assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"index"}))["result"], json!({"routed":false,"reason":"this server routes only sync and seed"}));
         assert!(builder.roots.lock().unwrap().is_empty());
     }
 
@@ -109,5 +119,19 @@ mod integration {
     #[test]
     fn zit_stopped_builder_is_not_routed() {
         assert_eq!(reply(&session(Some(builder(None))), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":false,"reason":"the index builder is not running"}));
+    }
+
+    #[test]
+    fn zit_seed_is_routed_with_the_builders_outcome() {
+        let rows = [
+            ("seeded", Some(SeedOutcome::Seeded { root: "/r".into() }), json!({"routed":true,"result":{"kind":"seeded","root":"/r"}})),
+            ("failed", Some(SeedOutcome::Failed { message: "no copy".into() }), json!({"routed":true,"result":{"kind":"failed","message":"no copy"}})),
+            ("not running", None, json!({"routed":false,"reason":"the index builder is not running"})),
+        ];
+        for (case, answer, expected) in rows {
+            let builder = seed_builder(answer);
+            assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"seed"}))["result"], expected, "{case}");
+            assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")], "{case}");
+        }
     }
 }

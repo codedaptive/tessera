@@ -1,0 +1,325 @@
+//! CLI answers over a real index and a full or sparse git working copy.
+use std::io::Cursor;
+use std::path::Path;
+use std::process::Command;
+
+use ::cli_host::{blast_command, grep_command, prompt_hook_command, suspects_command};
+use ::cli_nav::explore_commands::explore_command;
+use ::cli_nav::nav_commands::nav_command;
+use ::cli_support::UNICODE_GLYPHS;
+use ::shared::{Language, NodeKind};
+use ::tool_support::folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::test_project::{file_record, TestProject};
+
+fn git(root: &Path, args: &[&str]) {
+    let output = Command::new("git")
+        .current_dir(root)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+fn project() -> TestProject {
+    project_with_source("pub fn alpha() {}\n", false)
+}
+
+fn project_with_source(source: &str, indexed_source: bool) -> TestProject {
+    let nodes = [symbol(
+        "alpha",
+        NodeKind::Function,
+        "alpha",
+        "inside/a.rs",
+        1,
+    )];
+    let mut file = file_record("inside/a.rs", Language::Rust, 1);
+    if indexed_source {
+        file.content_hash = ::source_files::hash_content(source);
+        file.size = source.len() as u64;
+    }
+    let project = TestProject::with_rows("cli-partial", &nodes, &[], &[file], true);
+    git(project.root(), &["init", "-q"]);
+    for (path, text) in [
+        ("inside/a.rs", source),
+        ("outside/b.rs", "pub fn beta() {}\n"),
+    ] {
+        let file = project.root().join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    }
+    git(project.root(), &["add", "inside/a.rs", "outside/b.rs"]);
+    git(
+        project.root(),
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "fixture",
+        ],
+    );
+    project
+}
+
+#[derive(Debug)]
+struct Answer {
+    code: i32,
+    out: String,
+    err: String,
+}
+
+fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
+    let mut args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+    args.extend(["-p".into(), root.to_str().unwrap().into()]);
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let glyphs = &UNICODE_GLYPHS;
+    let code = match command {
+        "node" | "files" => nav_command(command, &args, root, glyphs, &mut out, &mut err).unwrap(),
+        "explore" => explore_command(&args, root, glyphs, &mut out, &mut err),
+        "suspects" => suspects_command(&args, root, glyphs, &mut out, &mut err),
+        "blast" => blast_command(&args, root, glyphs, &mut out, &mut err),
+        "grep" => grep_command(&args, root, glyphs, &mut out, &mut err),
+        _ => unreachable!(),
+    };
+    Answer {
+        code,
+        out: String::from_utf8(out).unwrap(),
+        err: String::from_utf8(err).unwrap(),
+    }
+}
+
+fn signed(text: &str) -> String {
+    format!(
+        "{text}{}{PARTIAL_INDEX_SIGN}\n",
+        if text.ends_with('\n') { "\n" } else { "\n\n" }
+    )
+}
+
+fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
+    let fixture = project();
+    let full = run(fixture.root(), command, args);
+    assert_eq!(full.code, 0, "{full:?}");
+    assert!(
+        !full.out.contains(PARTIAL_INDEX_SIGN) && !full.err.contains(PARTIAL_INDEX_SIGN),
+        "{full:?}"
+    );
+    if kind == "json" {
+        serde_json::from_str::<serde_json::Value>(&full.out).unwrap();
+    } else if kind == "zero" {
+        assert!(full.out.is_empty() && !full.err.is_empty(), "{full:?}");
+    } else {
+        assert!(!full.out.is_empty(), "{full:?}");
+    }
+    if !partial {
+        return;
+    }
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let sparse = run(fixture.root(), command, args);
+    assert_eq!(sparse.code, 0, "{sparse:?}");
+    match kind {
+        "json" => {
+            assert_eq!(sparse.out, full.out);
+            assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
+        }
+        "zero" => {
+            assert_eq!(sparse.out, "");
+            assert_eq!(sparse.err, signed(&full.err));
+        }
+        _ => {
+            assert_eq!(sparse.err, full.err);
+            assert_eq!(sparse.out, signed(&full.out));
+        }
+    }
+}
+
+macro_rules! cases {
+    ($($name:ident: ($command:expr, $args:expr, $kind:expr, $partial:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { answer($command, $args, $kind, $partial); })+
+    };
+}
+cases! {
+    zit_cli_partial_node_full: ("node", &["alpha"], "text", false),
+    zit_cli_partial_node_symbol: ("node", &["alpha"], "text", true),
+    zit_cli_partial_node_file: ("node", &["-f", "inside/a.rs"], "text", true),
+    zit_cli_partial_node_json: ("node", &["-f", "inside/a.rs", "--symbols-only", "--json"], "json", true),
+    zit_cli_partial_explore_full: ("explore", &["alpha"], "text", false),
+    zit_cli_partial_explore: ("explore", &["alpha"], "text", true),
+    zit_cli_partial_files_full: ("files", &[], "text", false),
+    zit_cli_partial_files: ("files", &[], "text", true),
+    zit_cli_partial_files_json: ("files", &["--json"], "json", true),
+    zit_cli_partial_suspects_full: ("suspects", &[], "text", false),
+    zit_cli_partial_suspects: ("suspects", &[], "text", true),
+    zit_cli_partial_suspects_json: ("suspects", &["--json"], "json", true),
+    zit_cli_partial_blast_full: ("blast", &["--base", "HEAD"], "text", false),
+    zit_cli_partial_blast: ("blast", &["--base", "HEAD"], "text", true),
+    zit_cli_partial_blast_json: ("blast", &["--base", "HEAD", "--format", "json"], "json", true),
+    zit_cli_partial_grep_full: ("grep", &["alpha"], "text", false),
+    zit_cli_partial_grep: ("grep", &["alpha"], "text", true),
+    zit_cli_partial_grep_json: ("grep", &["alpha", "--json"], "json", true),
+    zit_cli_partial_grep_zero: ("grep", &["not_present"], "zero", true),
+}
+
+fn outside(command: &str, partial: bool) {
+    let fixture = project();
+    if partial {
+        git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    }
+    let result = match command {
+        "files" => run(fixture.root(), command, &["--filter", "outside"]),
+        "node" => run(fixture.root(), command, &["-f", "outside/b.rs"]),
+        _ => run(fixture.root(), command, &["alpha", "--in", "outside"]),
+    };
+    match (command, partial) {
+        ("node", true) => {
+            assert_eq!(result.code, 0, "{result:?}");
+            assert_eq!(result.out, signed(&outside_folder_text("outside/b.rs")));
+            assert_eq!(result.err, "");
+        }
+        ("node", false) => {
+            assert_eq!(result.code, 0, "{result:?}");
+            assert!(
+                result
+                    .out
+                    .contains("No indexed file matches \"outside/b.rs\"."),
+                "{result:?}"
+            );
+            assert!(!result.out.contains(PARTIAL_INDEX_SIGN));
+            assert_eq!(result.err, "");
+        }
+        ("files", true) => {
+            assert_eq!(result.code, 0);
+            assert_eq!(
+                result.out,
+                signed(&format!(
+                    "{} {}\n",
+                    UNICODE_GLYPHS.info,
+                    outside_folder_text("outside")
+                ))
+            );
+            assert_eq!(result.err, "");
+        }
+        ("files", false) => {
+            assert_eq!(result.code, 0);
+            assert!(
+                result.out.contains("No files found matching the criteria."),
+                "{result:?}"
+            );
+            assert!(!result.out.contains(PARTIAL_INDEX_SIGN));
+        }
+        ("grep", true) => {
+            assert_eq!(result.code, 1);
+            assert_eq!(result.out, "");
+            assert_eq!(
+                result.err,
+                format!("✗ {}\n", outside_folder_text("outside"))
+            );
+        }
+        _ => {
+            assert_eq!(result.code, 1);
+            assert_eq!(result.out, "");
+            assert!(result.err.contains("outside"), "{result:?}");
+            assert!(!result.err.contains(PARTIAL_INDEX_SIGN));
+            assert!(!result.err.contains(&outside_folder_text("outside")));
+        }
+    }
+}
+macro_rules! outside_cases {
+    ($($name:ident: ($command:expr, $partial:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { outside($command, $partial); })+
+    };
+}
+outside_cases! {
+    zit_cli_partial_node_outside_full: ("node", false),
+    zit_cli_partial_node_outside: ("node", true),
+    zit_cli_partial_files_outside_full: ("files", false),
+    zit_cli_partial_files_outside: ("files", true),
+    zit_cli_partial_grep_outside_full: ("grep", false),
+    zit_cli_partial_grep_outside: ("grep", true),
+}
+
+#[test]
+fn zit_cli_partial_error_has_no_sign() {
+    let fixture = project();
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let result = run(fixture.root(), "grep", &["["]);
+    assert_eq!(result.code, 1, "{result:?}");
+    assert!(!result.out.contains(PARTIAL_INDEX_SIGN));
+    assert!(!result.err.contains(PARTIAL_INDEX_SIGN));
+}
+
+fn hook(root: &Path) -> Answer {
+    let mut input = Cursor::new(br#"{"prompt":"how does alpha work?"}"#);
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let code = prompt_hook_command(&[], root, &mut input, &UNICODE_GLYPHS, &mut out, &mut err);
+    Answer {
+        code,
+        out: String::from_utf8(out).unwrap(),
+        err: String::from_utf8(err).unwrap(),
+    }
+}
+
+fn hook_case(partial: bool, long: bool) {
+    let fixture = if long {
+        project_with_source(
+            &format!("pub fn alpha() {{ /* {} */ }}\n", "x".repeat(10_000)),
+            true,
+        )
+    } else {
+        project()
+    };
+    let full = hook(fixture.root());
+    assert_eq!(full.code, 0, "{full:?}");
+    assert!(full.out.contains("<codegraph_context"), "{full:?}");
+    assert!(!full.out.contains(PARTIAL_INDEX_SIGN));
+    if long {
+        let body = full.out.split_once(">\n").unwrap().1;
+        let before_truncation = body
+            .split_once("\n…(truncated; call codegraph_explore for the rest)")
+            .unwrap()
+            .0;
+        assert_eq!(before_truncation.encode_utf16().count(), 9_000);
+    }
+    if !partial {
+        return;
+    }
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let sparse = hook(fixture.root());
+    assert_eq!(sparse.code, 0, "{sparse:?}");
+    assert_eq!(sparse.err, full.err);
+    if long {
+        let body = sparse.out.split_once(">\n").unwrap().1;
+        assert!(body.starts_with(&format!("{PARTIAL_INDEX_SIGN}\n\n")));
+        let before_truncation = body
+            .split_once("\n…(truncated; call codegraph_explore for the rest)")
+            .unwrap()
+            .0;
+        assert_eq!(before_truncation.encode_utf16().count(), 9_000);
+    } else {
+        assert_eq!(
+            sparse.out,
+            full.out
+                .replacen(">\n", &format!(">\n{PARTIAL_INDEX_SIGN}\n\n"), 1)
+        );
+    }
+}
+#[test]
+fn zit_cli_partial_hook_full() {
+    hook_case(false, false);
+}
+#[test]
+fn zit_cli_partial_hook() {
+    hook_case(true, false);
+}
+#[test]
+fn zit_cli_partial_hook_over_cap() {
+    hook_case(true, true);
+}

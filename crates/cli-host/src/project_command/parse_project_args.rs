@@ -4,7 +4,7 @@
 use super::project_args::ProjectArgs;
 use super::project_help::project_help;
 
-const SUBCOMMANDS: [&str; 4] = ["list", "pin", "unpin", "remove"];
+const SUBCOMMANDS: [&str; 5] = ["list", "seed", "pin", "unpin", "remove"];
 
 /// What one pass of Commander's `parseOptions` leaves: the operands, the first unknown option with every token after
 /// it, and whether `-j`/`--json` was consumed.
@@ -71,6 +71,7 @@ fn parse_leaf(name: &str, operands: &[String], unknown: &[String]) -> ProjectArg
     }
     let path = || operands[0].clone();
     match name {
+        "seed" => ProjectArgs::Seed(path()),
         "pin" => ProjectArgs::Pin(path()),
         "unpin" => ProjectArgs::Unpin(path()),
         "remove" => ProjectArgs::Remove(path()),

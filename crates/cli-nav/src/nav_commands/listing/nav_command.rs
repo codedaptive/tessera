@@ -9,6 +9,7 @@ use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
 use ::tool_node::handlers::node::handle_node_js_offset;
+use ::tool_support::folder::{is_partial_folder, PARTIAL_INDEX_SIGN};
 use std::io::Write;
 use std::path::Path;
 
@@ -30,7 +31,9 @@ const FILES_OPTIONS: &[&str] = &[
     "-j, --json",
 ];
 
-/// Answers supported navigation commands; an unhandled command leaves both streams untouched.
+/// Answers supported navigation commands; an unhandled command leaves both streams untouched. A successful `node`
+/// answer from a partial folder is followed by `PARTIAL_INDEX_SIGN`: on stderr for `--json`, after a blank line on
+/// stdout for text.
 pub fn nav_command(
     command: &str,
     args: &[String],
@@ -101,9 +104,11 @@ pub fn nav_command(
         Err(error) => return Some(nav_error(glyphs, err, &format!("{failure}: {error}"))),
     };
     let result = match command {
-        "node" if json => node_symbols_command(&project, json_file.unwrap_or_default(), out),
+        "node" if json => node_symbols_command(&project, json_file.unwrap_or_default(), out)
+            .and_then(|status| sign_partial(status, &root, "", err)),
         "node" => {
-            let answer = handle_node_js_offset(&project, &handler_args, node_offset(&options), None);
+            let answer =
+                handle_node_js_offset(&project, &handler_args, node_offset(&options), None);
             writeln!(
                 out,
                 "{}",
@@ -111,8 +116,9 @@ pub fn nav_command(
             )
             .map(|()| i32::from(answer.is_error))
             .map_err(|error| error.to_string())
+            .and_then(|status| sign_partial(status, &root, "\n", out))
         }
-        "files" => files_command(&project, &options, glyphs, out),
+        "files" => files_command(&project, &options, glyphs, out, err),
         "query" => query_command(&project, &options, glyphs, out, err),
         _ => graph_command(command, &project, &root, &options, glyphs, out),
     };
@@ -122,4 +128,18 @@ pub fn nav_command(
             Err(error) => nav_error(glyphs, err, &format!("{failure}: {error}")),
         },
     )
+}
+
+/// Writes `PARTIAL_INDEX_SIGN` after `separator` as one line on `stream` when `status` is 0 and `root` is a partial
+/// folder; returns `status`.
+fn sign_partial(
+    status: i32,
+    root: &Path,
+    separator: &str,
+    stream: &mut dyn Write,
+) -> Result<i32, String> {
+    if status == 0 && is_partial_folder(root) {
+        writeln!(stream, "{separator}{PARTIAL_INDEX_SIGN}").map_err(|error| error.to_string())?;
+    }
+    Ok(status)
 }

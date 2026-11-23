@@ -5,7 +5,7 @@ use ::builder_process::BuilderClientOptions;
 use std::sync::Mutex;
 
 /// The `ProjectBuilder` of a server process: sync's `BuilderClient` (which runs `<program> builder` as a child and
-/// restarts it), started by the first `ensure`, `sync` or maintenance request. A server candidate that exits before
+/// restarts it), started by the first `ensure`, `sync`, `seed` or maintenance request. A server candidate that exits before
 /// any request starts no builder. `release` before that start does nothing; `stop` stops a started client,
 /// and after it nothing starts one.
 pub struct BuilderOnDemand {

@@ -12,7 +12,7 @@ fn color_files(format: &str) -> String {
     let args = NavArgs { options: [("--format".into(), format.into())].into_iter().collect(), positionals: Vec::new() };
     let g = Glyphs { colors: ANSI_COLORS, ..G };
     let mut out = Vec::new();
-    files_command(&project, &args, &g, &mut out).unwrap();
+    files_command(&project, &args, &g, &mut out, &mut Vec::new()).unwrap();
     project.close().unwrap();
     String::from_utf8(out).unwrap()
 }
@@ -39,7 +39,7 @@ fn rit_color_files_empty_index_info() {
     let args = NavArgs { options: Default::default(), positionals: Vec::new() };
     let g = Glyphs { colors: ANSI_COLORS, ..G };
     let mut out = Vec::new();
-    files_command(&project, &args, &g, &mut out).unwrap();
+    files_command(&project, &args, &g, &mut out, &mut Vec::new()).unwrap();
     project.close().unwrap();
     assert_eq!(String::from_utf8(out).unwrap(), format!("\x1b[34m{}\x1b[0m No files indexed. Run \"{PROGRAM_NAME} index\" first.\n", g.info));
 }
@@ -62,7 +62,7 @@ fn run(files: &[FileRecord], options: &[(&str, &str)]) -> (i32, String) {
         positionals: Vec::new(),
     };
     let mut out = Vec::new();
-    let status = files_command(&project, &args, &G, &mut out).unwrap();
+    let status = files_command(&project, &args, &G, &mut out, &mut Vec::new()).unwrap();
     project.close().unwrap();
     (status, String::from_utf8(out).unwrap())
 }

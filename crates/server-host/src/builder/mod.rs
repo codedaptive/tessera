@@ -1,6 +1,6 @@
 //! The server's use of the index builder (docs/SPEC-codegraph-server-2026-10-30.md item 9): `ProjectBuilder`,
 //! what an engine asks of it (ensure when an index needs holding, seeding or rebuilding; release when its
-//! open-project table lets a root go; sync a root when a tool asks; stop at shutdown), `BuilderOnDemand`: sync's
+//! open-project table lets a root go; sync a root when a tool asks; seed a worktree when a CLI asks; stop at shutdown), `BuilderOnDemand`: sync's
 //! `BuilderClient`, started by the first call that needs it, and `BuilderFreshSync`: a builder lent to a tool as
 //! its `FreshSync` handle. Private: where it stands (`BuilderSlot`).
 

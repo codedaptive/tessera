@@ -3,7 +3,7 @@ mod integration {
     use ::cli_support::{ServeEnv, ASCII_GLYPHS};
     use std::path::Path;
 
-    const PROJECT_HELP: &str = "Usage: tessera project [options] [command]\n\nList, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  List registered projects\n  pin <path>      Keep a project open in the CodeGraph MCP server (never\n                  idle-released)\n  unpin <path>    Let a pinned project be idle-released again\n  remove <path>   Unregister a project (deletes nothing)\n  help [command]  display help for command\n";
+    const PROJECT_HELP: &str = "Usage: tessera project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  List registered projects\n  seed <path>     Give a worktree an index now, copied from its nearest sibling\n                  worktree that has one (exit 0 indexed, 3 no sibling has one, 1\n                  failed)\n  pin <path>      Keep a project open in the CodeGraph MCP server (never\n                  idle-released)\n  unpin <path>    Let a pinned project be idle-released again\n  remove <path>   Unregister a project (deletes nothing)\n  help [command]  display help for command\n";
 
     fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
         let args: Vec<String> = args.iter().map(|arg| (*arg).to_string()).collect();

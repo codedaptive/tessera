@@ -6,6 +6,7 @@ use ::graph::graph::symbol_lookup::SymbolLookupHost;
 use ::repo_state::{detect_worktree_index_mismatch, worktree_mismatch_notice, GitVcs};
 use ::server_core::projects::ProjectHandle;
 use ::tool_explore::handlers::explore::handle_explore;
+use ::tool_support::{folder::{is_partial_folder, PARTIAL_INDEX_SIGN}, text::trim_js_whitespace};
 use ::tool_support::project::{IndexedProject, SegmentMatch};
 use serde_json::{Map, Value};
 
@@ -19,7 +20,10 @@ use super::take_index_lock::take_index_lock;
 const SEGMENT_MATCH_LIMIT: usize = 6;
 
 /// An open project. Its explore answer carries the worktree notice the server's tool call adds (the fork's
-/// `withWorktreeNotice`), which `handle_explore` itself does not write.
+/// `withWorktreeNotice`), which `handle_explore` itself does not write, and, when the answer is neither an error nor
+/// blank and the project root is a partial folder, `PARTIAL_INDEX_SIGN` and a blank line in front of it all: the hook
+/// caps its injection by cutting the end (`cap_prompt_hook_injection`), so a sign at the end of a long answer would
+/// be lost.
 pub(super) struct IndexedHookIndex {
     pub(super) project: IndexedProject,
 }
@@ -35,11 +39,23 @@ impl HookIndex for IndexedHookIndex {
         let result = handle_explore(&self.project, &args, mismatch.as_ref());
         let is_error = result.is_error;
         let text = match (result.content.into_iter().next(), &mismatch) {
-            (Some(first), Some(m)) if !is_error => format!("{}\n\n{}", worktree_mismatch_notice(m), first.text),
+            (Some(first), Some(m)) if !is_error => {
+                format!("{}\n\n{}", worktree_mismatch_notice(m), first.text)
+            }
             (Some(first), _) => first.text,
             (None, _) => String::new(),
         };
-        HookAnswer { is_error, text }
+        // Blank as `front_load` judges it, so a blank answer stays blank and injects nothing.
+        if is_error
+            || trim_js_whitespace(&text).is_empty()
+            || !is_partial_folder(self.project.root())
+        {
+            return HookAnswer { is_error, text };
+        }
+        HookAnswer {
+            is_error,
+            text: format!("{PARTIAL_INDEX_SIGN}\n\n{text}"),
+        }
     }
 
     fn heal_segment_vocab(&self) -> bool {
@@ -53,7 +69,9 @@ impl HookIndex for IndexedHookIndex {
 
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
         // The hook stays silent rather than report a lookup failure.
-        self.project.segment_matches(words, SEGMENT_MATCH_LIMIT).unwrap_or_default()
+        self.project
+            .segment_matches(words, SEGMENT_MATCH_LIMIT)
+            .unwrap_or_default()
     }
 
     fn close(self: Box<Self>) {
