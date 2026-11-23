@@ -17,7 +17,7 @@ pub(super) fn nodes_where(graph: &InMemoryGraph, keep: impl Fn(&Node) -> bool) -
 /// Distinct files at the far end of the edges of `file_path`'s nodes, `contains` and the file itself left out:
 /// the targets' files when `outgoing`, else the sources'. First seen over the file's nodes in `nodes_by_file`
 /// order, each node's edges by kind text, then in the order held. The fork's `SELECT DISTINCT` has no `ORDER BY`
-/// and walks `idx_edges_source_kind` / `idx_edges_target_kind`, so one node's edges come in kind order and, within
+/// and walks its `(source, kind)` / `(target, kind)` indexes, so one node's edges come in kind order and, within
 /// a kind, by rowid. The order held stands in for rowid: `InMemoryGraph::new` keeps the first of duplicate edges,
 /// as the store's unique index does. Byte order of the kind text is what SQLite's BINARY collation compares.
 pub(super) fn cross_file_paths(
