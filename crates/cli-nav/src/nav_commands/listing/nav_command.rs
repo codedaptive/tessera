@@ -3,7 +3,7 @@
 use super::super::graph::{graph_command, graph_options};
 use super::super::query::{query_command, QUERY_OPTIONS};
 use super::super::support::{nav_command_help, nav_error, open_nav_project, parse_nav_args};
-use super::{files_command, node_args, node_offset};
+use super::{files_command, node_args, node_offset, node_symbols_command};
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
@@ -18,6 +18,7 @@ const NODE_OPTIONS: &[&str] = &[
     "--offset <number>",
     "--limit <number>",
     "--symbols-only",
+    "-j, --json",
 ];
 const FILES_OPTIONS: &[&str] = &[
     "-p, --path <path>",
@@ -73,6 +74,19 @@ pub fn nav_command(
             "Pass a symbol name (e.g. '{PROGRAM_NAME} node parseToken') or a file (e.g. '{PROGRAM_NAME} node -f src/auth.ts', or '{PROGRAM_NAME} node src/auth.ts')."
         )));
     }
+    let json = command == "node" && options.options.contains_key("--json");
+    let json_file = handler_args.get("file").and_then(|file| file.as_str());
+    if json
+        && (json_file.is_none()
+            || handler_args.contains_key("symbol")
+            || !options.options.contains_key("--symbols-only"))
+    {
+        return Some(nav_error(
+            glyphs,
+            err,
+            "--json lists a file's symbols: pass --file <path> with --symbols-only.",
+        ));
+    }
     let root = resolve_project_path(options.options.get("--path").map(String::as_str), cwd);
     if !is_initialized(&root) {
         let path = root.display();
@@ -87,6 +101,7 @@ pub fn nav_command(
         Err(error) => return Some(nav_error(glyphs, err, &format!("{failure}: {error}"))),
     };
     let result = match command {
+        "node" if json => node_symbols_command(&project, json_file.unwrap_or_default(), out),
         "node" => {
             let answer = handle_node_js_offset(&project, &handler_args, node_offset(&options), None);
             writeln!(

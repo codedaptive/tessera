@@ -91,9 +91,9 @@ fn an_unknown_option_is_commanders_error_before_anything_else() {
     assert_eq!(nav("node", &["--bogus"], &tmp.path), refused("error: unknown option '--bogus'"));
     assert_eq!(nav("node", &["util", "-x"], &tmp.path), refused("error: unknown option '-x'"));
     assert_eq!(nav("files", &["--bogus"], &tmp.path), refused("error: unknown option '--bogus'"));
-    // Each command takes its own options only.
+    // Each command takes its own options only; node's --json also needs --file and --symbols-only.
     assert_eq!(nav("files", &["--symbols-only"], &tmp.path), refused("error: unknown option '--symbols-only'"));
-    assert_eq!(nav("node", &["util", "--json"], &tmp.path), refused("error: unknown option '--json'"));
+    assert_eq!(nav("node", &["util", "--json"], &tmp.path), refused(&format!("{} --json lists a file's symbols: pass --file <path> with --symbols-only.", UNICODE_GLYPHS.err)));
     assert_eq!(nav("node", &["util", "--no-metadata"], &tmp.path), refused("error: unknown option '--no-metadata'"));
 }
 
