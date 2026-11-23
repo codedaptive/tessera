@@ -11,7 +11,8 @@ use super::{BuilderQueue, BuilderQueueError, QueueClock, BUILDER_QUEUE_FILENAME}
 impl BuilderQueue {
     /// Open (or create) the queue file in `state_dir` and take its Kit drain lease, heartbeating until drop.
     /// With the lease freshly taken, put every job a builder left claimed back into the queue, in stamp order.
-    /// Done rows stay in the file: the Kit has no call to delete them (MOOT-KIT-ISSUES 15(b)).
+    /// Done rows stay in the file: nothing deletes them, because QueueKit's `purge_completed` is not wired in yet
+    /// (moot #8741).
     /// `BuilderQueueError::Busy` when another live builder holds the lease or this process holds the queue.
     ///
     /// A caller outside `run_builder` must hold the state folder's `builder.pid` while its jobs run: that lock keeps
