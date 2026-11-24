@@ -13,6 +13,7 @@ mod validate_project_path;
 mod unsafe_index_root_reason;
 mod validate_project_path_with_home;
 
+pub use real_home::real_home;
 pub use sensitive_directory_refusal::sensitive_directory_refusal;
 pub use sensitive_directory_refusal_with_home::sensitive_directory_refusal_with_home;
 pub use unsafe_index_root_reason::unsafe_index_root_reason;
