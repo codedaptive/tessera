@@ -625,7 +625,7 @@ to both products, it brings its guards.
 - `store_context/` `StoreContext`: the 17 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
   `nodes_by_qualified_name`, `node_by_id`, `all_files`, `file_by_path`, `edges_out` for supertypes, `references_from` for
   unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads, which `project_root` answers as `new` was given it; a failed store read
-  answers empty and the first error is kept for `take_error`. `file_exists` answers true first for an indexed file
+  answers empty and the first error is kept for `take_error`. `nodes_by_name` answers empty for a name outside the known-names set (`known_name`, read once from `Store::distinct_node_names`) without a per-name read. `file_exists` answers true first for an indexed file
   when the file list is remembered (`known_file`), then on disk held lexically to the root (`disk_entry_exists`,
   `lexical_path_within_root`, whose `.`/`..` collapse is `paths::lexical_normalize`), a directory counting; `read_file`, `is_directory` and `list_directories` are unguarded, as the fork's are.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
@@ -756,7 +756,7 @@ to both products, it brings its guards.
 
 Deliberate divergences: path handling is project-relative strings (no `path` module; the one absolute path is `project_root`, read only to
 make a compilation database's include directories project-relative); the
-pre-filter asks `get_nodes_by_name` instead of holding a name set; Go's export and package check is ported
+pre-filter asks `get_nodes_by_name` instead of holding a name set (the store context behind it holds one and answers an absent name without a store read); Go's export and package check is ported
 (`is_go_name_visible`, on the settled target, fork :4251, and in the exact-name candidate pick, fork :14667-14670); Rust's private-item
 clause is ported (`is_visible_target_with_rust`, fork :4252-4260; `rust_file_under` follows `#[path]` claims, :4259),
 except that its trait-method typed-receiver condition (:4256-4258) is answered by Tessera's own typed-mark check; the

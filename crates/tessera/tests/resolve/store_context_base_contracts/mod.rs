@@ -18,8 +18,10 @@ fn rit_store_context_counts_store_reads_and_methods_in_separate_tables() {
     let profile = ctx.profile();
     assert_eq!(profile.methods["get_nodes_by_name"].calls, 2);
     assert_eq!(profile.methods["get_nodes_by_name"].memo_hits, 0);
-    assert_eq!(profile.reads["nodes_by_name"].calls, 2);
-    assert_eq!(profile.reads["nodes_by_name"].memo_hits, 0);
+    assert_eq!(profile.reads.get("nodes_by_name").map_or(0, |c| c.calls), 0);
+    assert_eq!(profile.reads["distinct_node_names"].calls, 1);
+    assert_eq!(profile.reads["distinct_node_names"].memo_hits, 0);
+    assert!(!profile.methods.contains_key("distinct_node_names"));
     assert!(!profile.methods.contains_key("nodes_by_name"));
     assert!(!profile.reads.contains_key("get_nodes_by_name"));
 }

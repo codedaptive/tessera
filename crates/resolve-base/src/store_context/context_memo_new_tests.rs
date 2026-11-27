@@ -28,4 +28,6 @@ fn each_memo_takes_its_bound() {
     assert_eq!(memo.supertype_names.capacity, 7);
     assert!(!memo.keep_files);
     assert!(memo.files.is_none());
+    assert!(memo.keep_names);
+    assert!(memo.names.is_none());
 }

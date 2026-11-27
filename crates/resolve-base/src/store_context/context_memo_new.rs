@@ -21,6 +21,8 @@ impl ContextMemo {
             supertype_names: LruMemo::new(bounds.supertypes),
             keep_files: bounds.all_files,
             files: None,
+            keep_names: bounds.nodes_by_name > 0,
+            names: None,
         }
     }
 }

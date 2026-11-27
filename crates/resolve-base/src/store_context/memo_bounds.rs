@@ -5,7 +5,8 @@
 /// node of that name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MemoBounds {
-    /// `get_nodes_by_name` answers, by name.
+    /// `get_nodes_by_name` answers, by name. Above 0 it also keeps the known-names set, so a name no node has is
+    /// answered without a read by name; 0 turns that off too, so `MemoBounds::none()` reads on every call.
     pub nodes_by_name: usize,
     /// `get_nodes_in_file` answers, by file.
     pub nodes_in_file: usize,

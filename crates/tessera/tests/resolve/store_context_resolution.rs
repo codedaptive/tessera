@@ -275,9 +275,12 @@ fn ask_everything(ctx: &StoreContext<'_>) {
     ctx.get_unresolved_supertype_names("child");
 }
 
-/// Each store and disk read the methods make, and how many times `ask_everything` makes it on a cold context.
-const READS: [(&str, u64); 12] = [
+/// Each store and disk read the methods make, the known-names set's `distinct_node_names` among them, and how many
+/// times `ask_everything` makes it on a cold context.
+const READS: [(&str, u64); 13] = [
     ("nodes_by_file", 1),
+    ("distinct_node_names", 1),
+    // "Base" is in the known-names set, so its nodes are read by name too.
     ("nodes_by_name", 1),
     ("nodes_by_qualified_name", 1),
     ("node_by_id", 3),

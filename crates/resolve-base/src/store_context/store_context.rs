@@ -21,7 +21,10 @@ use ::store::StoreError;
 /// context's reads. The memos hold while only the store driver writes: it writes edges and reference rows, never
 /// nodes or files, and drops the supertype answers its writes change (`forget_supertypes`), which also advances
 /// `supertype_generation`, so a resolver's own supertype memo stops reusing its answers. A context kept across
-/// another writer's changes to the nodes, the files or the disk may answer from before them.
+/// another writer's changes to the nodes, the files or the disk may answer from before them. The context also keeps
+/// the set of every distinct node name (with `MemoBounds::nodes_by_name` above 0), read once the first time a name
+/// is looked up, so a name no node has costs no read by name. It is per context, so each pool worker builds its own
+/// from its own reader, and it holds for the run because the store driver writes no nodes.
 ///
 /// The trait's reads cannot fail, so a store error makes the read answer empty and is kept: the first one waits in
 /// `take_error`, which the store driver checks after each batch. Every call and every read behind it is counted
