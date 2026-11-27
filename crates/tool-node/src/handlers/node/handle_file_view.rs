@@ -5,13 +5,13 @@ use ::server_core::protocol::ToolResult;
 use ::shared::PROGRAM_NAME;
 use ::graph::disk::path_within_root;
 use ::graph::graph::reader::GraphReader;
+use ::tool_support::file_symbol_nodes;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::text::truncate_output;
 
 use super::dependents_summary::dependents_summary;
 use super::file_symbol_map::file_symbol_map;
-use super::file_symbol_nodes::file_symbol_nodes;
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use super::numbered_file_text::numbered_file_text;
 use super::resolve_indexed_file::{line_suffix, resolve_indexed_file};
