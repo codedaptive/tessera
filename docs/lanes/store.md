@@ -116,6 +116,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     A missing column is checked again on the next call. These three reads propagate database/decoding errors;
   - `nodes_by_file`;
   - `nodes_by_kind(kind)`: every node of a kind, by file, start line, id (byte-wise), no limit;
+  - `distinct_node_names() -> Result<Vec<String>, StoreError>`: every distinct node name once, ascending by byte, read
+    from `idx_nodes_name` alone; resolve's `StoreContext` builds its known-names set from it once per context;
   - `cobol_files_by_stem(member)`: COBOL `file` nodes named `<member>.<ext>`, ASCII case ignored, by file path (a
     range on `name_lower`);
   - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched

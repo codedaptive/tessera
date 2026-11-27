@@ -1,6 +1,6 @@
 # CodeGraph server spec
 
-Decided by Bob, 2026-10-30. Contains only those decisions. R-24 (Bob, 2026-11-11) amended rules 3, 7 and 11 and added rule 19.
+Decided by Bob, 2026-10-30. Contains only those decisions. R-24 (Bob, 2026-11-11) amended rules 3, 7 and 11 and added rule 19. R-35 (Bob, 2026-11-23) added rules 20-22: sessions reach the server over HTTP, and the launch settings below travel either way.
 
 ## Server
 
@@ -10,7 +10,7 @@ Decided by Bob, 2026-10-30. Contains only those decisions. R-24 (Bob, 2026-11-11
    - A sparse folder registered over a base (rule 11) answers for the paths it doesn't hold from its base.
    - A sparse folder with no base leaves those paths out of its answers, as the fork leaves out files that are not on disk.
 
-## Launch settings (`serve --mcp …`)
+## Launch settings (headers over HTTP, flags on `serve --mcp`; rule 21)
 
 4. **Repo anchor.** The session's launch directory fixes its repo. A call whose path is outside that repo is rejected.
 5. **Focus.** `--focus <dir>` (repeatable) applies to the session and all its subagents.
@@ -71,3 +71,9 @@ Decided by Bob, 2026-10-30. Contains only those decisions. R-24 (Bob, 2026-11-11
    - **One seam.** Every version-control read in shipped code goes through one trait that names no version-control concept. Git is one implementation of it. Another can be added without touching the code that calls it.
    - **Exempt:** test helpers that build real repos.
    - **The one write** into a repo's version-control folder is installing the fork's sync hook, which a user asks for. It lives on the git implementation only, outside the trait, and changes no history.
+
+## Transport (Bob, 2026-11-23, R-35)
+
+20. **Sessions reach the one server over MCP streamable HTTP.** The server serves it on 127.0.0.1, on a fixed port recorded in its state folder, local only.
+21. **A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
+22. **`serve --mcp` is the fallback,** for clients without HTTP and for when the server is down. It is one process, never a launcher plus a child.

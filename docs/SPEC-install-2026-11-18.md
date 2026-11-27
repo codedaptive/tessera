@@ -34,7 +34,10 @@ does not settle a detail, the model does. Lines marked S-193 are the designer's 
    binary, so it matches the installed version.
 9. **`--mode mcp`** wires Tessera's MCP server, as the model wires its own; **`--mode both`** does both. The entry
    is named `codegraph`, so the tools keep the names `mcp__codegraph__codegraph_*` (R-27) and the worktree hook's
-   matcher still matches (`SPEC-codegraph-server-2026-10-30.md` item 7) (S-193).
+   matcher still matches (`SPEC-codegraph-server-2026-10-30.md` item 7) (S-193). **HTTP first** (R-35): a harness
+   whose MCP config takes a URL gets the HTTP entry (`SPEC-codegraph-server-2026-10-30.md` items 20-21), and one
+   that does not (Claude Desktop) gets `serve --mcp`. Install's output and the README describe HTTP first. The
+   port record, the headers and the login service that keeps the server running are S-648.
 10. **Install never replaces what it did not place.** If a harness already has a `codegraph` MCP entry, or a
     `tessera` skill file, that install did not write (the fork's entry on Bob's Mac), install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253) (S-193).

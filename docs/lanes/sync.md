@@ -318,7 +318,7 @@ pub fn detect_worktree_index_mismatch(
 `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
 `project_scan_config` (`project_scan_config.rs:11-19`): `Some` is cloned, `None` calls `load_scan_config(root)` once
 per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:62` and
-`sync_project_with_store.rs:41`.
+`sync_project_with_store.rs:45`.
 
 **`WatchOptions.scan_config`** (`crates/watcher/src/watcher/watch_options.rs:15-17`) is
 `pub scan_config: Option<Arc<dyn Fn() -> ScanConfig + Send + Sync>>`. `None` falls back to

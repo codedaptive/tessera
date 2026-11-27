@@ -338,3 +338,14 @@ its own: Tessera's R-18 is still the reference pin below.
 - Answer: Bob: "there is no timed run on a quiet machine. It isn't needed and it is ceremony. Nothing waits for a quiet window, now or later." D5 is judged from the counted runs: Tessera and the fork back to back on the machine as it is, with the load written beside each number. The speed fixes go on as ordered, and counted-4 runs whenever they land.
 - Reason: Bob's: a quiet run "isn't needed and it is ceremony"; the counted runs already time both tools back to back.
 - How it applies: the bar is the fork's wall time in the same counted run, at whatever load that run sees. Load, CPU (user and sys) and peak memory are written beside each wall time. No load threshold gates a run. Entered 2026-11-22: it was missed on 11-21, and a load threshold was ordered and withdrawn because of it (Orc-Tessera #16488, #16491).
+
+## R-35. Sessions reach the one server over MCP streamable HTTP; the stdio relay is the fallback (Bob, 2026-11-23, creator #16842)
+- Question: every session today runs a stdio relay to the one server. On Bob's Mac, 102 sessions run CodeGraph's relay, two node processes each: about 205 processes and 3.9 GB of RAM just passing messages. Tessera's README describes the same relay design. How do sessions reach Tessera's server?
+- Answer: Bob, restating an order he gave for CodeGraph's hub and for Tessera that never reached a spec: "sessions talk to the one server over HTTP, and the stdio 'serve --mcp' relay is only the fallback." As creator relayed it:
+  1. The one server also serves MCP over streamable HTTP on 127.0.0.1, on a fixed port recorded in its state folder, local only.
+  2. A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`. The per-session settings the relay takes today (repository anchor, zone focus, tool list) travel as headers, filled from the session's environment (Claude Code expands `${VAR}` in url and headers).
+  3. `tessera serve --mcp` stays as the fallback, for clients without HTTP (Claude Desktop) and for when the server is down. It is one process, never a launcher plus a child.
+  4. The README and `tessera install` describe HTTP first.
+- Reason: one process per session, kept only to pass messages, costs the machine more than the server itself.
+- Not chosen: the stdio relay as the primary path (the README's design before this ruling); a relay of a launcher plus a child.
+- How it applies: `SPEC-codegraph-server-2026-10-30.md` items 20-22 and `SPEC-install-2026-11-18.md` item 9. The designer's readings (the port record, the header names, sessions, how the server is started, the Origin check, which harness gets which entry) are S-648 (team/settled.md). It is milestone 9 of the plan (MOOT `milestone tessera 9`): after milestone 8, and before codeteam-jj moves teams beyond the first two to `ts`.
