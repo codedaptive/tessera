@@ -1,7 +1,5 @@
 //! `Store::with_cold_build`: run a cold build inside the Kit's bulk-write bracket.
 
-use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
-
 use persistence_kit::{Storage, StorageError};
 
 use crate::database::base::store::Store;
@@ -13,8 +11,8 @@ impl Store {
     /// into few checkpoints, then restores the bound and runs its TRUNCATE checkpoint, also when `build` fails: the
     /// WAL ends at zero bytes unless another connection holds a read snapshot, which stops the checkpoint short with
     /// the call still `Ok` (as `Store::fold_wal`). `build`'s value or its own error is returned; a bracket that fails
-    /// to open or close returns `StoreError::Kit`. A panic in `build` is caught inside the bracket so the Kit closes it
-    /// (bound restored, TRUNCATE checkpoint run), then carries on unchanged once the bracket has ended.
+    /// to open or close returns `StoreError::Kit`. A panic in `build` unwinds through the Kit's bracket, which closes
+    /// it on the way out (bound restored, TRUNCATE checkpoint run) and lets the panic carry on unchanged.
     ///
     /// Call it outside any write transaction: the closing checkpoint fails inside the calling thread's own open
     /// transaction. A commit that fails inside the bracket makes `write_transaction` replace the store's connection
@@ -28,27 +26,20 @@ impl Store {
         build: impl FnOnce(&Store) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {
         self.require_writer()?;
-        let storage = self.storage();
         let mut build = Some(build);
         let mut outcome = None;
-        let bracket = storage.with_bulk_writes(&mut || {
+        let bracket = self.storage().with_bulk_writes(&mut || {
             let Some(build) = build.take() else {
                 return Err(block_error("the build already ran"));
             };
-            let result = catch_unwind(AssertUnwindSafe(|| build(self)));
-            let failure = match &result {
-                Ok(Ok(_)) => None,
-                Ok(Err(_)) => Some("the build failed"),
-                Err(_) => Some("the build panicked"),
-            };
-            outcome = Some(result);
-            failure.map_or(Ok(()), |reason| Err(block_error(reason)))
+            if outcome.insert(build(self)).is_err() {
+                return Err(block_error("the build failed"));
+            }
+            Ok(())
         });
-        drop(storage);
         match (bracket, outcome) {
-            (_, Some(Err(payload))) => resume_unwind(payload),
-            (_, Some(Ok(Err(err)))) => Err(err),
-            (Ok(()), Some(Ok(Ok(value)))) => Ok(value),
+            (_, Some(Err(err))) => Err(err),
+            (Ok(()), Some(Ok(value))) => Ok(value),
             (Err(err), _) => Err(StoreError::Kit(err)),
             (Ok(()), None) => Err(StoreError::Kit(block_error("the bracket did not run the build"))),
         }
@@ -56,7 +47,7 @@ impl Store {
 }
 
 /// A Kit error for `reason`. The block returns one to fail the bracket (the Kit closes it either way); when
-/// `build` failed or panicked, `with_cold_build` returns `build`'s own error or resumes its panic in its place.
+/// `build` failed, `with_cold_build` returns `build`'s own error in its place.
 fn block_error(reason: &str) -> StorageError {
     StorageError::BackendError {
         underlying: format!("with_cold_build: {reason}"),
