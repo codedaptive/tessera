@@ -1,29 +1,19 @@
-use super::pool_message::{FromWorker, ToWorker};
-use super::pool_test_support::{output, reference};
-use super::worker_inbox::WorkerInbox;
+use super::failing_pool_test_support::{hold_until_done, start_failing, start_hooked};
+use super::pool_message::FromWorker;
+use super::pool_test_support::{db, reference, sequential};
 use super::ResolverPool;
-use std::sync::{mpsc, Arc, Mutex};
+use ::resolve_base::test_support::TempStore;
+use std::sync::atomic::AtomicUsize;
+use std::sync::Arc;
 
 mod integration {
     use super::*;
 
     #[test]
     fn zit_begun_batch_completes_without_finish() {
+        let t = TempStore::new("pool-begin-without-finish");
         std::thread::scope(|scope| {
-            let body = |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { batch, index, refs } = msg {
-                        out.send(FromWorker::Done {
-                            batch,
-                            index,
-                            out: output(&refs),
-                        })
-                        .unwrap();
-                    }
-                }
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let pool = ResolverPool::start(scope, &db(&t), &t.root(), 2).unwrap();
             pool.begin_batch(
                 (0..9)
                     .map(|i| vec![reference(&format!("ref{i}"))])
@@ -47,35 +37,10 @@ mod integration {
 
     #[test]
     fn zit_begin_finish_merges_seven_chunks_in_index_order_like_resolve_batch() {
+        let t = TempStore::new("pool-begin-finish-seven");
         std::thread::scope(|scope| {
-            let (release, wait) = mpsc::channel::<()>();
-            let wait = Arc::new(Mutex::new(wait));
-            let body = move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { batch, index, refs } = msg {
-                        if index == 0 {
-                            wait.lock().unwrap().recv().unwrap();
-                        }
-                        out.send(FromWorker::Tick {
-                            worker,
-                            batch,
-                            resolved: refs.len(),
-                        })
-                        .unwrap();
-                        out.send(FromWorker::Done {
-                            batch,
-                            index,
-                            out: output(&refs),
-                        })
-                        .unwrap();
-                        if index == 1 {
-                            release.send(()).unwrap();
-                        }
-                    }
-                }
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let hooks = hold_until_done("one", "two");
+            let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             let refs: Vec<_> = ["one", "two", "three", "four", "five", "six", "seven"]
                 .iter()
                 .map(|name| reference(name))
@@ -83,46 +48,19 @@ mod integration {
             let chunks: Vec<_> = refs.iter().cloned().map(|r| vec![r]).collect();
             let batch = pool.begin_batch(chunks.clone()).unwrap();
             let result = pool.finish_batch(batch, &mut |_| {}).unwrap();
-            assert_eq!(result, output(&refs));
+            assert_eq!(result, sequential(&t, &refs));
             let baseline = pool.resolve_batch(chunks, &mut |_| {}).unwrap();
-            assert_eq!(baseline, output(&refs));
+            assert_eq!(baseline, sequential(&t, &refs));
             assert_eq!(result, baseline);
         });
     }
 
     #[test]
     fn zit_two_begun_batches_keep_outputs_and_ticks_separate() {
+        let t = TempStore::new("pool-two-begun-batches");
         std::thread::scope(|scope| {
-            let (release, wait) = mpsc::channel::<()>();
-            let wait = Arc::new(Mutex::new(wait));
-            let body = move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { batch, index, refs } = msg {
-                        if refs[0].reference_name == "a0" {
-                            wait.lock().unwrap().recv().unwrap();
-                        }
-                        for _ in &refs {
-                            out.send(FromWorker::Tick {
-                                worker,
-                                batch,
-                                resolved: 1,
-                            })
-                            .unwrap();
-                        }
-                        out.send(FromWorker::Done {
-                            batch,
-                            index,
-                            out: output(&refs),
-                        })
-                        .unwrap();
-                        if refs[0].reference_name == "b0" {
-                            release.send(()).unwrap();
-                        }
-                    }
-                }
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let hooks = hold_until_done("a0", "b0");
+            let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             let a = vec![reference("a0"), reference("a1")];
             let b = vec![reference("b0"), reference("b1")];
             let first = pool.begin_batch(vec![a.clone()]).unwrap();
@@ -133,35 +71,23 @@ mod integration {
             let first_result = pool
                 .finish_batch(first, &mut |n| first_ticks.push(n))
                 .unwrap();
-            assert_eq!(first_result, output(&a));
-            assert_eq!(first_ticks, [1, 2]);
+            assert_eq!(first_result, sequential(&t, &a));
+            assert_eq!(first_ticks, [2]);
             let mut second_ticks = Vec::new();
             let second_result = pool
                 .finish_batch(second, &mut |n| second_ticks.push(n))
                 .unwrap();
-            assert_eq!(second_result, output(&b));
+            assert_eq!(second_result, sequential(&t, &b));
             assert_eq!(second_ticks, [1, 2]);
         });
     }
 
     #[test]
     fn zit_begin_batch_rejects_a_previously_failed_pool() {
+        let t = TempStore::new("pool-begin-after-failure");
         std::thread::scope(|scope| {
-            let body = |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { batch, index, .. } = msg {
-                        out.send(FromWorker::Failed {
-                            worker,
-                            batch,
-                            index,
-                            reason: "broken".into(),
-                        })
-                        .unwrap();
-                    }
-                }
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let seen = Arc::new(AtomicUsize::new(0));
+            let pool = start_failing(scope, &db(&t), &t.root(), 2, 1, seen).unwrap();
             assert!(pool
                 .resolve_batch(vec![vec![reference("failure")]], &mut |_| {})
                 .is_err());

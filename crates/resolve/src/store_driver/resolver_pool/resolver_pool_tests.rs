@@ -1,19 +1,16 @@
 use super::pool_message::FromWorker;
-use super::worker_inbox::WorkerInbox;
+use super::pool_test_support::db;
 use super::ResolverPool;
-use std::sync::mpsc;
+use ::resolve_base::test_support::TempStore;
 
 mod integration {
     use super::*;
 
     #[test]
     fn zit_the_pool_holds_no_outbox_sender_so_its_outbox_disconnects_once_every_worker_ends() {
+        let t = TempStore::new("pool-outbox");
         std::thread::scope(|scope| {
-            let body = |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                while inbox.recv().is_ok() {}
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let pool = ResolverPool::start(scope, &db(&t), &t.root(), 2).unwrap();
             assert!(!pool.failed.get());
             pool.queue.close();
             let mut exited: Vec<usize> = (0..2)

@@ -1,21 +1,23 @@
-use super::pool_message::FromWorker;
-use super::worker_inbox::WorkerInbox;
+use super::pool_test_support::db;
+use super::store_worker::store_worker;
 use super::ResolverPool;
+use ::resolve_base::test_support::TempStore;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::Arc;
 
 mod integration {
     use super::*;
 
     #[test]
-    fn zit_start_rejects_small_pools_caps_workers_and_drop_joins() {
+    fn zit_start_rejects_small_pools_and_drop_joins_every_worker() {
+        let t = TempStore::new("start-with-caps");
+        let (db, root) = (db(&t), t.root());
         std::thread::scope(|scope| {
             let exits = Arc::new(AtomicUsize::new(0));
             let body = {
                 let exits = exits.clone();
-                move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                    out.send(FromWorker::Ready { worker }).unwrap();
-                    while inbox.recv().is_ok() {}
+                move |worker, inbox, out| {
+                    store_worker(worker, &db, &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };
@@ -30,21 +32,15 @@ mod integration {
 
     #[test]
     fn zit_failed_open_joins_every_spawned_worker_before_returning_none() {
+        let t = TempStore::new("start-with-failed-open");
+        let (db, missing, root) = (db(&t), t.root().join("missing.db"), t.root());
         std::thread::scope(|scope| {
             let exits = Arc::new(AtomicUsize::new(0));
             let body = {
                 let exits = exits.clone();
-                move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                    if worker == 0 {
-                        out.send(FromWorker::OpenFailed {
-                            worker,
-                            reason: "cannot open".into(),
-                        })
-                        .unwrap();
-                    } else {
-                        let _ = out.send(FromWorker::Ready { worker });
-                        while inbox.recv().is_ok() {}
-                    }
+                move |worker, inbox, out| {
+                    let path = if worker == 0 { &missing } else { &db };
+                    store_worker(worker, path, &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };
