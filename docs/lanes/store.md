@@ -13,7 +13,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `crates/store/src/`, `crates/store/tests/store/`, `crates/store/tests/validation/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (git dependency on `mootx01-ee`, rev `239e48e0bb`) for every database access (R-12,
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (git dependency on `mootx01-ee`, rev `994cebada4`) for every database access (R-12,
   R-13). No production code reaches SQLite beside the Kit; `rusqlite` is used by tests only (oracles and fixtures).
   Deleting a closed, discarded index's files (`remove_database_files`, `remove_directory`) is not Kit access (S-49).
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
@@ -39,8 +39,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `with_cold_build(build) -> Result<T, StoreError>`, `build: FnOnce(&Store) -> Result<T, StoreError>`: runs `build`
     once inside the Kit's `Storage::with_bulk_writes`. The WAL auto-checkpoint bound is raised to the Kit's 32,768
     pages (about 128 MB; not turned off) for the build, then restored, and a TRUNCATE checkpoint runs at the end, also
-    when `build` fails or panics (the panic is caught inside the bracket and resumed once it has closed). Call it
-    outside any write transaction. A commit that fails inside it swaps the store to a new connection at the default
+    when `build` fails or panics (a panic unwinds through the Kit's bracket, which closes on the way out and lets the
+    panic carry on; the store catches and resumes nothing). Call it outside any write transaction. A commit that fails inside it swaps the store to a new connection at the default
     auto-checkpoint, so `build` should stop at its first write error. No production caller yet: sync wires it around
     the cold build in `build_project_index`.
   - `delete_file_rows(path) -> usize`.
@@ -444,7 +444,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the rowid after the migration and after later writes.
 - **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit at the pin
   rolls the level back itself when `COMMIT` fails, so its depth matches the connection (`nest_commit`, Kit
-  `sqlite.rs:1180-1222`). The store still replaces the writer's connection after a failed commit
+  `sqlite.rs:1212-1254`). The store still replaces the writer's connection after a failed commit
   (`Store::reconnect`): closing the old one rolls back any transaction left on it and
   frees the write lock; the Kit's `open` then runs on the new one. The commit's error is still returned.
   `write_transaction_tests.rs` and `crates/store/tests/store/failed_commit.rs` force the failure with a foreign key deferred to
@@ -590,11 +590,11 @@ the PK's inserts.
 
 ## Open
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 2 and 3 in `docs/MOOT-KIT-ISSUES.md`.
-  The pinned Kit fixes issues 1 and 4: a settable page cache and temp store (`EstateConfiguration::with_sqlite_cache_size`,
-  `with_sqlite_temp_store`), `Storage::with_bulk_writes`, and a failed `COMMIT` rolled back by the Kit. The store has
+  The pinned Kit fixes issues 1, 4, 20 and 25: a settable page cache and temp store (`EstateConfiguration::with_sqlite_cache_size`,
+  `with_sqlite_temp_store`), `Storage::with_bulk_writes`, a failed `COMMIT` rolled back by the Kit, `Storage::with_indices_dropped`, and the bulk-write bracket closing itself when a panic unwinds out of its block. The store has
   adopted the page cache and temp store (`kit_storage` asks for `cache_size` -64000 KiB and `temp_store` MEMORY on every
   connection, the fork's values) and wraps the bulk-write bracket as `Store::with_cold_build`, which every cold build runs
-  inside (`crates/index/src/project_index/build_project_index.rs:69-70`). The writer's connection is still replaced after a failed commit, which the Kit now rolls back. Whether the larger
+  inside (`crates/index/src/project_index/build_project_index.rs:69-70`). The writer's connection is still replaced after a failed commit, which the Kit now rolls back. The store does not call `with_indices_dropped` yet; T2 `store-bulk-index-window` would wire it. Whether the larger
   page cache cuts the delete's `COMMIT` (Measurements) is not yet measured.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
