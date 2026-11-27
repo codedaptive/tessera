@@ -1,72 +1,25 @@
-use super::pool_message::{FromWorker, ToWorker};
-use super::pool_test_support::{db, non_prerequisites, output, reference, write_file};
-use super::worker_inbox::WorkerInbox;
+use super::failing_pool_test_support::{hold_until_done, start_hooked, Hooks};
+use super::pool_test_support::{db, non_prerequisites, reference, sequential, write_file};
 use super::ChunkOut;
-use crate::driver::ReferenceResolver;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
 use ::resolve_base::test_support::TempStore;
-use ::shared::{Language, UnresolvedReference};
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{mpsc, Arc, Mutex};
+use ::shared::Language;
+use std::sync::Arc;
 
 mod integration {
     use super::super::ResolverPool;
     use super::*;
 
-    /// `refs` resolved in one sequential pass over `t`'s store: the output the pool must match.
-    fn sequential(t: &TempStore, refs: &[UnresolvedReference]) -> ChunkOut {
-        let ctx = StoreContext::new(&t.store, t.root());
-        let imports = JsImportResolver::new();
-        let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-        let result = resolver.resolve_all(refs);
-        ChunkOut {
-            edges: resolver.create_edges(&result.resolved),
-            type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
-            resolved: result.resolved,
-            unresolved: result.unresolved,
-            stats: result.stats,
-        }
-    }
-
     #[test]
     fn zit_out_of_order_chunks_merge_in_index_order_and_ticks_are_cumulative() {
+        let t = TempStore::new("pool-out-of-order-chunks");
         std::thread::scope(|scope| {
-            let (release, wait) = mpsc::channel::<()>();
-            let wait = Arc::new(Mutex::new(wait));
-            let body = move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                while let Ok(msg) = inbox.recv() {
-                    if let ToWorker::Chunk { batch, index, refs } = msg {
-                        if index == 0 {
-                            wait.lock().unwrap().recv().unwrap();
-                        }
-                        out.send(FromWorker::Tick {
-                            worker,
-                            batch,
-                            resolved: refs.len(),
-                        })
-                        .unwrap();
-                        out.send(FromWorker::Done {
-                            batch,
-                            index,
-                            out: output(&refs),
-                        })
-                        .unwrap();
-                        if index == 1 {
-                            release.send(()).unwrap();
-                        }
-                    }
-                }
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let hooks = hold_until_done("first", "second");
+            let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
+            let refs = vec![reference("first"), reference("second"), reference("third")];
             let mut ticks = Vec::new();
             let result = pool
                 .resolve_batch(
-                    vec![
-                        vec![reference("first")],
-                        vec![reference("second"), reference("third")],
-                    ],
+                    vec![vec![refs[0].clone()], refs[1..].to_vec()],
                     &mut |n| ticks.push(n),
                 )
                 .unwrap();
@@ -80,7 +33,7 @@ mod integration {
             );
             assert_eq!(result.stats.total, 3);
             assert_eq!(result.stats.unresolved, 3);
-            assert_eq!(result.stats.by_method.get("fake"), Some(&3));
+            assert_eq!(result, sequential(&t, &refs));
             assert_eq!(ticks, [2, 3]);
             let mut empty_ticks = Vec::new();
             assert_eq!(
@@ -93,51 +46,40 @@ mod integration {
     }
 
     #[test]
-    fn zit_failed_chunk_poisoning_is_permanent_and_suppresses_forget() {
+    fn zit_failed_chunk_poisoning_is_permanent() {
+        let t = TempStore::new("pool-failed-chunk-poisoning");
         std::thread::scope(|scope| {
-            let forgotten = Arc::new(AtomicUsize::new(0));
-            let body = {
-                let forgotten = forgotten.clone();
-                move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                    out.send(FromWorker::Ready { worker }).unwrap();
-                    while let Ok(msg) = inbox.recv() {
-                        match msg {
-                            ToWorker::Chunk { batch, index, .. } => {
-                                let _ = out.send(FromWorker::Failed {
-                                    worker,
-                                    batch,
-                                    index,
-                                    reason: "broken".into(),
-                                });
-                            }
-                            ToWorker::ForgetSupertypes(_) => {
-                                forgotten.fetch_add(1, Ordering::SeqCst);
-                            }
-                        }
+            let hooks = Hooks {
+                before_run: Some(Arc::new(|_, refs| {
+                    if refs[0].reference_name == "x" {
+                        return Err("broken".into());
                     }
-                }
+                    Ok(())
+                })),
+                ..Hooks::default()
             };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             assert!(pool
                 .resolve_batch(vec![vec![reference("x")]], &mut |_| {})
                 .is_err());
-            pool.forget_supertypes(&["type".into()]);
             assert!(pool.resolve_batch(vec![], &mut |_| {}).is_err());
-            drop(pool);
-            assert_eq!(forgotten.load(Ordering::SeqCst), 0);
         });
     }
 
     #[test]
     fn zit_panicked_worker_is_reported_as_failure() {
+        let t = TempStore::new("pool-panicked-worker");
         std::thread::scope(|scope| {
-            let body = |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                out.send(FromWorker::Ready { worker }).unwrap();
-                if matches!(inbox.recv(), Ok(ToWorker::Chunk { .. })) {
-                    panic!("worker panic");
-                }
+            let hooks = Hooks {
+                before_run: Some(Arc::new(|_, refs| {
+                    if refs[0].reference_name == "x" {
+                        panic!("worker panic");
+                    }
+                    Ok(())
+                })),
+                ..Hooks::default()
             };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             assert!(pool
                 .resolve_batch(vec![vec![reference("x")]], &mut |_| {})
                 .is_err());

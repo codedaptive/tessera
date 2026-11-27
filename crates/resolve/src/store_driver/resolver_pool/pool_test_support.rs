@@ -1,17 +1,18 @@
-//! Fixtures the pool's tests share: a reference, a fake chunk output, inboxes on a queue and what they receive,
-//! ticking and failing worker bodies, and helpers over a real temporary store. Test-only.
+//! Fixtures the pool's tests share: a reference, inboxes on a queue and what they receive, and helpers over a
+//! real temporary store, among them the sequential output a pool must match. Test-only.
 
 use super::chunk_queue::ChunkQueue;
-use super::pool_message::{FromWorker, ToWorker};
+use super::pool_message::ToWorker;
 use super::worker_inbox::WorkerInbox;
 use super::ChunkOut;
+use crate::driver::ReferenceResolver;
 use ::extract::extract_file;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::store_context::StoreContext;
 use ::resolve_base::test_support::TempStore;
-use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, FileRecord, Language, ReferenceKind, UnresolvedReference};
 use ::store::StoreBatch;
 use std::path::PathBuf;
-use std::sync::mpsc::Sender;
 use std::sync::Arc;
 
 pub(crate) fn reference(name: &str) -> UnresolvedReference {
@@ -26,29 +27,6 @@ pub(crate) fn reference(name: &str) -> UnresolvedReference {
         candidates: None,
         row_id: None,
     }
-}
-
-pub(crate) fn output(refs: &[UnresolvedReference]) -> ChunkOut {
-    let mut out = ChunkOut::default();
-    out.unresolved = refs
-        .iter()
-        .map(|r| UnresolvedRef {
-            from_node_id: r.from_node_id.clone(),
-            reference_name: r.reference_name.clone(),
-            reference_kind: r.reference_kind,
-            line: r.line,
-            column: r.column,
-            file_path: "a.rs".into(),
-            language: Language::Rust,
-            candidates: None,
-            row_id: None,
-            name_tail: None,
-        })
-        .collect();
-    out.stats.total = refs.len();
-    out.stats.unresolved = refs.len();
-    out.stats.by_method.insert("fake".into(), refs.len());
-    out
 }
 
 /// Worker `worker`'s inbox on `queue`.
@@ -76,46 +54,23 @@ pub(super) fn received(inbox: &WorkerInbox) -> String {
     }
 }
 
-/// A worker body that answers each chunk with one `Tick` of 1 per reference, then `Done` with `output(refs)`.
-pub(crate) fn ticking_worker(worker: usize, inbox: WorkerInbox, out: Sender<FromWorker>) {
-    out.send(FromWorker::Ready { worker }).unwrap();
-    while let Ok(message) = inbox.recv() {
-        if let ToWorker::Chunk { batch, index, refs } = message {
-            refs.iter().for_each(|_| {
-                out.send(FromWorker::Tick {
-                    worker,
-                    batch,
-                    resolved: 1,
-                })
-                .unwrap()
-            });
-            out.send(FromWorker::Done {
-                batch,
-                index,
-                out: output(&refs),
-            })
-            .unwrap();
-        }
-    }
-}
-
-/// A worker body that answers each chunk with `Failed`.
-pub(crate) fn failing_worker(worker: usize, inbox: WorkerInbox, out: Sender<FromWorker>) {
-    out.send(FromWorker::Ready { worker }).unwrap();
-    while let Ok(message) = inbox.recv() {
-        if let ToWorker::Chunk { batch, index, .. } = message {
-            let _ = out.send(FromWorker::Failed {
-                worker,
-                batch,
-                index,
-                reason: "broken".into(),
-            });
-        }
-    }
-}
-
-pub(super) fn db(t: &TempStore) -> PathBuf {
+pub(crate) fn db(t: &TempStore) -> PathBuf {
     t.root().parent().unwrap().join("index/tessera.db")
+}
+
+/// `refs` resolved in one sequential pass over `t`'s store: the output the pool must match.
+pub(crate) fn sequential(t: &TempStore, refs: &[UnresolvedReference]) -> ChunkOut {
+    let ctx = StoreContext::new(&t.store, t.root());
+    let imports = JsImportResolver::new();
+    let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
+    let result = resolver.resolve_all(refs);
+    ChunkOut {
+        edges: resolver.create_edges(&result.resolved),
+        type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
+        resolved: result.resolved,
+        unresolved: result.unresolved,
+        stats: result.stats,
+    }
 }
 
 pub(super) fn write_file(t: &TempStore, path: &str, content: &str, language: Language) {

@@ -1,31 +1,25 @@
-use super::pool_message::{FromWorker, ToWorker};
-use super::pool_test_support::{output, reference};
-use super::worker_inbox::WorkerInbox;
+use super::failing_pool_test_support::{start_hooked, Hooks};
+use super::pool_message::FromWorker;
+use super::pool_test_support::{db, reference};
+use super::store_worker::store_worker;
 use super::ResolverPool;
+use ::resolve_base::test_support::TempStore;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::Arc;
 
 mod integration {
     use super::*;
 
     #[test]
     fn zit_dropping_a_pool_after_a_batch_ends_and_joins_every_worker_inside_the_scope() {
+        let t = TempStore::new("drop-after-batch");
+        let (db, root) = (db(&t), t.root());
         std::thread::scope(|scope| {
             let exits = Arc::new(AtomicUsize::new(0));
             let body = {
                 let exits = exits.clone();
-                move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                    out.send(FromWorker::Ready { worker }).unwrap();
-                    while let Ok(msg) = inbox.recv() {
-                        if let ToWorker::Chunk { batch, index, refs } = msg {
-                            out.send(FromWorker::Done {
-                                batch,
-                                index,
-                                out: output(&refs),
-                            })
-                            .unwrap();
-                        }
-                    }
+                move |worker, inbox, out| {
+                    store_worker(worker, &db, &root, inbox, out);
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
             };
@@ -44,22 +38,27 @@ mod integration {
 
     #[test]
     fn zit_dropping_a_pool_whose_worker_panicked_does_not_panic_the_scope() {
+        let t = TempStore::new("drop-after-panic");
         let exits = Arc::new(AtomicUsize::new(0));
-        std::thread::scope(|scope| {
-            let body = {
+        let hooks = Hooks {
+            before_forget: Some(Arc::new(|worker: usize, _: &[String]| {
+                if worker == 0 {
+                    panic!("worker panic");
+                }
+            })),
+            after_serve: Some(Arc::new({
                 let exits = exits.clone();
-                move |worker, inbox: WorkerInbox, out: mpsc::Sender<FromWorker>| {
-                    out.send(FromWorker::Ready { worker }).unwrap();
-                    if worker == 0 && inbox.recv().is_ok() {
-                        panic!("worker panic");
-                    }
-                    while inbox.recv().is_ok() {}
+                move |_| {
                     exits.fetch_add(1, Ordering::SeqCst);
                 }
-            };
-            let pool = ResolverPool::start_with(scope, 2, body).unwrap();
+            })),
+            ..Hooks::default()
+        };
+        std::thread::scope(|scope| {
+            let pool = start_hooked(scope, &db(&t), &t.root(), 2, hooks).unwrap();
             pool.forget_supertypes(&["type".into()]);
-            // Closing drops forgets not yet taken, so wait for worker 0's panic before the drop closes the queue.
+            // Worker 0 panics on its forget. Closing drops forgets not yet taken, so wait for that panic before the
+            // drop closes the queue.
             assert!(matches!(
                 pool.outbox.recv(),
                 Ok(FromWorker::Exited { worker: 0 })
