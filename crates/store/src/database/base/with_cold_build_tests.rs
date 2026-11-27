@@ -59,7 +59,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_cold_build_closes_bracket_before_resuming_a_panic() {
+    fn zit_cold_build_closes_bracket_when_a_panic_unwinds() {
         let (_dir, store) = test_store::writer("cold-build-panic");
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             store.with_cold_build(|s| -> Result<(), StoreError> {
