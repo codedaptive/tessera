@@ -13,8 +13,9 @@ fn capitalized(word: &str) -> String {
         .map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
 }
 
-/// Whether some node carries the reference name, or a part of it (fork `hasAnyPossibleMatch`, answered by a lookup
-/// instead of a cached set of names): the name; for `obj.member`, `Class::member`, `a:b` and `a$b` the receiver (also
+/// Whether some node carries the reference name, or a part of it (fork `hasAnyPossibleMatch`, answered by
+/// `shared_nodes_by_name`, which `StoreContext` answers empty, without a store read, for a name outside its known-names
+/// set): the name; for `obj.member`, `Class::member`, `a:b` and `a$b` the receiver (also
 /// capitalized), the member, and for a longer dotted or `::` path its last segment; for a path, its file name.
 pub(super) fn has_any_possible_match(name: &str, ctx: &dyn ResolutionContext) -> bool {
     if known(name, ctx) {

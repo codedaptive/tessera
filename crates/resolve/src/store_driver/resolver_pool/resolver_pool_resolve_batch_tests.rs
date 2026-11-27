@@ -1,17 +1,33 @@
 use super::pool_message::{FromWorker, ToWorker};
-use super::pool_test_support::{fixture, memory_worker, output, reference};
+use super::pool_test_support::{db, non_prerequisites, output, reference, write_file};
 use super::worker_inbox::WorkerInbox;
 use super::ChunkOut;
 use crate::driver::ReferenceResolver;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::context_of;
-use ::shared::Language;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::test_support::TempStore;
+use ::shared::{Language, UnresolvedReference};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 
 mod integration {
     use super::super::ResolverPool;
     use super::*;
+
+    /// `refs` resolved in one sequential pass over `t`'s store: the output the pool must match.
+    fn sequential(t: &TempStore, refs: &[UnresolvedReference]) -> ChunkOut {
+        let ctx = StoreContext::new(&t.store, t.root());
+        let imports = JsImportResolver::new();
+        let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
+        let result = resolver.resolve_all(refs);
+        ChunkOut {
+            edges: resolver.create_edges(&result.resolved),
+            type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
+            resolved: result.resolved,
+            unresolved: result.unresolved,
+            stats: result.stats,
+        }
+    }
 
     #[test]
     fn zit_out_of_order_chunks_merge_in_index_order_and_ticks_are_cumulative() {
@@ -131,30 +147,22 @@ mod integration {
 
     #[test]
     fn zit_chunk_deduplicates_type_member_edges_across_tick_slices() {
-        let (nodes, refs) = fixture(
+        let t = TempStore::new("pool-type-member-slices");
+        write_file(
+            &t,
             "A.swift",
             "struct Tool {}\nfunc caller() { Tool.missing() }\n",
             Language::Swift,
         );
-        let call = refs
+        let call = non_prerequisites(&t)
             .into_iter()
             .find(|r| r.reference_name == "Tool.missing")
             .unwrap();
         let refs = vec![call; 130];
-        let ctx = context_of(nodes.clone());
-        let imports = JsImportResolver::new();
-        let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-        let result = resolver.resolve_all(&refs);
-        let expected = ChunkOut {
-            edges: resolver.create_edges(&result.resolved),
-            type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
-            resolved: result.resolved,
-            unresolved: result.unresolved,
-            stats: result.stats,
-        };
+        let expected = sequential(&t, &refs);
         assert_eq!(expected.type_member_edges.len(), 1);
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start_with(scope, 2, memory_worker(nodes)).unwrap();
+            let pool = ResolverPool::start(scope, &db(&t), &t.root(), 2).unwrap();
             let mut ticks = Vec::new();
             let actual = pool
                 .resolve_batch(vec![refs], &mut |n| ticks.push(n))
@@ -166,27 +174,23 @@ mod integration {
 
     #[test]
     fn zit_parallel_matches_sequential_for_split_swift_file() {
-        let (nodes, refs) = fixture("A.swift", "struct MyTool: ParsableCommand {}\nfunc caller() {\n MyTool.main()\n MyTool.main()\n MyTool.main()\n MyTool.main()\n MyTool.main()\n}\n", Language::Swift);
-        let mut refs: Vec<_> = refs
+        let t = TempStore::new("pool-split-swift");
+        write_file(
+            &t,
+            "A.swift",
+            "struct MyTool: ParsableCommand {}\nfunc caller() {\n MyTool.main()\n MyTool.main()\n MyTool.main()\n MyTool.main()\n MyTool.main()\n}\n",
+            Language::Swift,
+        );
+        let mut refs: Vec<_> = non_prerequisites(&t)
             .into_iter()
             .filter(|r| r.reference_name == "MyTool.main")
             .collect();
         assert_eq!(refs.len(), 5);
         refs.insert(1, refs[0].clone());
-        let ctx = context_of(nodes.clone());
-        let imports = JsImportResolver::new();
-        let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-        let result = resolver.resolve_all(&refs);
-        let expected = ChunkOut {
-            edges: resolver.create_edges(&result.resolved),
-            type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
-            resolved: result.resolved,
-            unresolved: result.unresolved,
-            stats: result.stats,
-        };
+        let expected = sequential(&t, &refs);
         assert_eq!(expected.type_member_edges.len(), 5);
         std::thread::scope(|scope| {
-            let pool = ResolverPool::start_with(scope, 2, memory_worker(nodes)).unwrap();
+            let pool = ResolverPool::start(scope, &db(&t), &t.root(), 2).unwrap();
             let chunks = refs.chunks(2).map(|chunk| chunk.to_vec()).collect();
             let actual = pool.resolve_batch(chunks, &mut |_| {}).unwrap();
             assert_eq!(actual, expected);
@@ -195,18 +199,20 @@ mod integration {
 
     #[test]
     fn zit_parallel_matches_sequential_for_file_aligned_splits() {
-        let (mut nodes, mut refs) = fixture(
+        let t = TempStore::new("pool-aligned-splits");
+        write_file(
+            &t,
             "A.swift",
             "struct Tool {}\nfunc swiftCaller() { Tool.missing() }\n",
             Language::Swift,
         );
-        let (rust_nodes, rust_refs) = fixture(
+        write_file(
+            &t,
             "B.rs",
             "fn alpha() {}\nfn beta() {}\nfn caller() { alpha(); beta(); }\n",
             Language::Rust,
         );
-        nodes.extend(rust_nodes);
-        refs.extend(rust_refs);
+        let refs = non_prerequisites(&t);
         let swift: Vec<_> = refs
             .iter()
             .filter(|r| r.file_path.as_deref() == Some("A.swift"))
@@ -220,23 +226,11 @@ mod integration {
         assert!(!swift.is_empty());
         assert!(rust.len() >= 2);
         let ordered: Vec<_> = swift.iter().chain(&rust).cloned().collect();
-        let ctx = context_of(nodes.clone());
-        let imports = JsImportResolver::new();
-        let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-        let result = resolver.resolve_all(&ordered);
-        let expected = ChunkOut {
-            edges: resolver.create_edges(&result.resolved),
-            type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
-            resolved: result.resolved,
-            unresolved: result.unresolved,
-            stats: result.stats,
-        };
+        let expected = sequential(&t, &ordered);
         for workers in [2, 4] {
             for split in [true, false] {
                 std::thread::scope(|scope| {
-                    let pool =
-                        ResolverPool::start_with(scope, workers, memory_worker(nodes.clone()))
-                            .unwrap();
+                    let pool = ResolverPool::start(scope, &db(&t), &t.root(), workers).unwrap();
                     let chunks = if split {
                         vec![swift.clone(), rust.clone()]
                     } else {
