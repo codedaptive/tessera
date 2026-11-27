@@ -1,10 +1,12 @@
 use std::cell::Cell;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
 use super::cold_build_job::{cold_build_job, job_with};
 use ::index::COLD_BUILD_FILES_PER_BATCH;
+use ::repo_state::git::temp_dir;
 use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
@@ -265,5 +267,89 @@ mod integration {
         );
         let state = shared.lock();
         assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
+    }
+
+    // Fork seed-host.ts:75-80: the job runs the admission again when it starts; a refusal is not a failed build.
+    #[test]
+    fn a_cold_build_of_the_home_directory_is_refused_before_anything_is_written_and_not_marked_failed() {
+        let root = repo("cold-build-home-repo");
+        let home = root.to_string_lossy().into_owned();
+        let (shared, _) = idle_shared_with("cold-build-home", |options| {
+            options.env = Arc::new(move |name: &str| (name == "HOME").then(|| home.clone()));
+        });
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().building.insert(key.clone());
+        let composed = Cell::new(false);
+        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+            composed.set(true);
+            Ok(new_index_result(0, 0.0))
+        });
+        assert_eq!(built, Err(WatchSyncError::Failed("the cold build was not started: your home directory".into())));
+        assert!(!composed.get(), "nothing was built");
+        let entries: Vec<_> = std::fs::read_dir(&*root).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        assert_eq!(entries, ["src"], "nothing was written into the root, no index folder nor rebuild.pid");
+        let state = shared.lock();
+        assert!(state.building.is_empty(), "the root stops counting as building");
+        assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
+    }
+
+    // Fork seed-host.ts:79 and seed.ts:801-803 (4fdda779): a root queued as a plain directory is refused when it is
+    // inside git by the time its job starts; a refusal is not a failed build.
+    #[test]
+    fn a_plain_root_that_gained_git_before_its_job_starts_is_refused_before_anything_is_written_and_not_marked_failed() {
+        let root = repo("cold-build-gained-git-repo");
+        let (shared, _) = idle_shared("cold-build-gained-git");
+        let key = root.to_string_lossy().into_owned();
+        {
+            let mut state = shared.lock();
+            state.building.insert(key.clone());
+            state.plain_cold_builds.insert(key.clone());
+        }
+        std::fs::create_dir(root.join(".git")).unwrap();
+        let composed = Cell::new(false);
+        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+            composed.set(true);
+            Ok(new_index_result(0, 0.0))
+        });
+        let refused = format!("the cold build was not started: {key} is now inside a git repository");
+        assert_eq!(built, Err(WatchSyncError::Failed(refused)));
+        assert!(!composed.get(), "nothing was built");
+        let mut entries: Vec<_> = std::fs::read_dir(&*root).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        entries.sort();
+        assert_eq!(entries, [".git", "src"], "nothing was written into the root, no index folder nor rebuild.pid");
+        let state = shared.lock();
+        assert!(state.building.is_empty(), "the root stops counting as building");
+        assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
+        assert!(state.plain_cold_builds.is_empty(), "the job took its plain mark");
+    }
+
+    // Fork seed-host.ts:75-80: a root swapped for a link since it was queued is refused, and its queued key, not the
+    // link's target, stops counting as building.
+    #[cfg(unix)]
+    #[test]
+    fn a_root_swapped_for_a_link_before_its_job_starts_is_refused_and_its_queued_key_stops_building() {
+        let queued = temp_dir("cold-build-moved-queued");
+        let target = repo("cold-build-moved-target");
+        let key = queued.to_string_lossy().into_owned();
+        let (shared, _) = idle_shared("cold-build-moved");
+        shared.lock().building.insert(key.clone());
+        std::fs::remove_dir(&*queued).unwrap();
+        std::os::unix::fs::symlink(&*target, &*queued).unwrap();
+        let composed = Cell::new(false);
+        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+            composed.set(true);
+            Ok(new_index_result(0, 0.0))
+        });
+        let target_path = target.to_string_lossy().into_owned();
+        let refused = format!(
+            "the cold build was not started: {key} now resolves to {target_path}, not {key} as when the build was approved"
+        );
+        assert_eq!(built, Err(WatchSyncError::Failed(refused)));
+        assert!(!composed.get(), "nothing was built");
+        let entries: Vec<_> = std::fs::read_dir(&*target).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        assert_eq!(entries, ["src"], "nothing was written into the target, no index folder nor rebuild.pid");
+        let state = shared.lock();
+        assert!(state.building.is_empty(), "the queued key stops counting as building");
+        assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
     }
 }

@@ -25,6 +25,8 @@ fn finish_seed(shared: Arc<ServiceShared>, outcome: JobOutcome) -> JoinHandle<Qu
         let mut state = shared.lock();
         loop {
             if let Some(job) = state.queue.lease() {
+                // The seed job body (`seed_job_with`) takes its target out of `building` before the job finishes.
+                state.building.remove(&root_key(Path::new(&job.root)));
                 finish_job(&mut state, &job, outcome);
                 shared.notify();
                 return job;
@@ -40,27 +42,11 @@ mod integration {
     use super::*;
 
     #[test]
-    fn zit_disabling_auto_seed_skips_source_lookup_and_queues_nothing() {
-        let wt = temp_dir("seed-decision-disabled-wt");
-        let shared = shared("seed-decision-disabled", Duration::from_millis(20));
-        let called = Cell::new(false);
-        let outcome = seed_or_build_with(&shared, &wt, &|name| {
-            (name == "CODEGRAPH_NO_AUTO_SEED").then(|| "1".to_string())
-        }, &|_| {
-            called.set(true);
-            None
-        });
-        assert_eq!(outcome, None);
-        assert!(!called.get());
-        assert_eq!(shared.lock().queue.state().waiting.len(), 0);
-    }
-
-    #[test]
     fn zit_no_source_answers_none_and_queues_nothing() {
         let wt = temp_dir("seed-decision-no-source-wt");
         let shared = shared("seed-decision-no-source", Duration::from_millis(20));
         let called = Cell::new(false);
-        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|path| {
+        let outcome = seed_or_build_with(&shared, &wt, false, &|path| {
             assert_eq!(path, &*wt);
             called.set(true);
             None
@@ -76,7 +62,7 @@ mod integration {
         let source = temp_dir("seed-decision-ready-source");
         let shared = shared("seed-decision-ready", Duration::from_secs(1));
         let runner = finish_seed(Arc::clone(&shared), Ok(None));
-        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        let outcome = seed_or_build_with(&shared, &wt, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
         let seed = runner.join().unwrap();
         let key = root_key(&wt);
         assert_eq!(outcome, Some(EnsureOutcome::Ready { root: key.clone() }));
@@ -98,8 +84,8 @@ mod integration {
         let shared = shared("seed-decision-repeat", Duration::from_millis(20));
         let find = |_: &Path| Some((wt.to_path_buf(), source.to_path_buf()));
         let expected = Some(EnsureOutcome::Building { root: root_key(&wt) });
-        assert_eq!(seed_or_build_with(&shared, &wt, &|_| None, &find), expected);
-        assert_eq!(seed_or_build_with(&shared, &wt, &|_| None, &find), expected);
+        assert_eq!(seed_or_build_with(&shared, &wt, false, &find), expected);
+        assert_eq!(seed_or_build_with(&shared, &wt, false, &find), expected);
         let queue = shared.lock().queue.state();
         assert!(queue.running.is_none());
         assert_eq!(queue.waiting.len(), 1);
@@ -113,7 +99,7 @@ mod integration {
         let shared = shared("seed-decision-failed", Duration::from_secs(1));
         let runner = finish_seed(Arc::clone(&shared), Err(WatchSyncError::Failed("x".into())));
         let find = |_: &Path| Some((wt.to_path_buf(), source.to_path_buf()));
-        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &find);
+        let outcome = seed_or_build_with(&shared, &wt, false, &find);
         assert_eq!(runner.join().unwrap().kind, JobKind::Seed);
         assert_eq!(outcome, Some(EnsureOutcome::NoIndex { worktree: Some(root_key(&wt)), unbuilt: None }));
         let state = shared.lock();
@@ -123,7 +109,7 @@ mod integration {
         drop(state);
         // Stand in for seed_job_with's clean-up; finish_seed only finishes the queued job.
         shared.lock().building.remove(&root_key(&wt));
-        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &find);
+        let outcome = seed_or_build_with(&shared, &wt, false, &find);
         assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
         let queue = shared.lock().queue.state();
         assert_eq!(queue.waiting.len(), 1);
@@ -137,26 +123,12 @@ mod integration {
         let wt = temp_dir("seed-decision-wait-wt");
         let source = temp_dir("seed-decision-wait-source");
         let shared = shared("seed-decision-wait", Duration::from_millis(20));
-        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        let outcome = seed_or_build_with(&shared, &wt, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
         assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
         let queue = shared.lock().queue.state();
         assert!(queue.running.is_none());
         assert_eq!(queue.waiting.len(), 1);
         assert_eq!(queue.waiting[0].kind, JobKind::Seed);
         assert_eq!(queue.waiting[0].root, root_key(&wt));
-    }
-
-    #[test]
-    fn zit_zero_auto_seed_knob_still_queues_a_seed() {
-        let wt = temp_dir("seed-decision-zero-wt");
-        let source = temp_dir("seed-decision-zero-source");
-        let shared = shared("seed-decision-zero", Duration::from_millis(20));
-        let outcome = seed_or_build_with(&shared, &wt, &|name| {
-            (name == "CODEGRAPH_NO_AUTO_SEED").then(|| "0".to_string())
-        }, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
-        assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
-        let queue = shared.lock().queue.state();
-        assert_eq!(queue.waiting.len(), 1);
-        assert_eq!(queue.waiting[0].kind, JobKind::Seed);
     }
 }

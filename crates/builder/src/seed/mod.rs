@@ -4,10 +4,13 @@
 mod clean_up_seed_files;
 mod cleanup_plan;
 mod clone_or_copy;
+mod discard_abandoned_index;
 mod fenced_snapshot;
 mod install_seed;
+mod is_abandoned_index;
 mod is_dead_staging;
 mod is_seed_source;
+mod is_unfinished_index;
 mod nonce_hex;
 mod own_file;
 mod own_file_read;
@@ -36,8 +39,11 @@ mod take_writer_lock;
 mod wal_verdict;
 mod write_target_gitignore;
 pub use cleanup_plan::cleanup_plan;
+pub use discard_abandoned_index::discard_abandoned_index;
+pub use is_abandoned_index::is_abandoned_index;
 pub use is_dead_staging::is_dead_staging;
 pub use is_seed_source::is_seed_source;
+pub use is_unfinished_index::is_unfinished_index;
 pub use nonce_hex::nonce_hex;
 pub use own_file::OwnFile;
 pub use retry_lock::retry_lock;
@@ -106,5 +112,11 @@ mod stamp_seed_nonce_tests;
 mod take_writer_lock_tests;
 #[cfg(test)]
 mod write_target_gitignore_tests;
+#[cfg(test)]
+mod is_unfinished_index_tests;
+#[cfg(test)]
+mod is_abandoned_index_tests;
+#[cfg(test)]
+mod discard_abandoned_index_tests;
 #[cfg(test)]
 pub(crate) mod live_holder;

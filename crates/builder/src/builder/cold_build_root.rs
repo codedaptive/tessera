@@ -1,0 +1,105 @@
+//! `cold_build_root`: the cold half of the fork's `seedOrBuild`, for a root with no sibling to seed from
+//! (`4fdda779 seed.ts:1095-1106`).
+
+use std::path::Path;
+use std::sync::MutexGuard;
+
+use super::admit_cold_build::admit_cold_build;
+use super::cold_build_refusal::ColdBuildRefusal;
+use super::discard_abandoned_root::discard_abandoned_root;
+use super::refused_discard_outcome::refused_discard_outcome;
+use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
+use super::{EnsureOutcome, UnbuiltDirectory};
+use crate::JobKind;
+use ::repo_state::{git_worktree_root, GitVcs};
+
+/// Queues the cold build of `root` (its key `key`) and answers `building`, after the fork's checks in their order
+/// (`plain` when `root` is in no git worktree). A root whose cold build failed in this builder answers `none` and is
+/// not built again, by the shape of `refused` with no refusal: a worktree's before the admission (`4fdda779
+/// seed.ts:1097`, `1060`), a plain root's after it (`1025-1029`). The admission (`admit_cold_build` with the
+/// service's `env`: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root,
+/// the home directory or a parent of it, an existing directory that is not sensitive) refuses with nothing written
+/// or queued (`refused`, with the refusal: a bare `none` for a plain root now inside git). Then a root a rebuild
+/// holds (`RebuildFences::rebuild_held`) answers `building` with nothing queued. With `replace_abandoned` (`root`
+/// holds its own abandoned index), the index is discarded only now, right before the build that replaces it
+/// (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused discard answers
+/// `refused_discard_outcome`. The job runs the admission again when it starts (`cold_build_job`).
+pub(super) fn cold_build_root(
+    shared: &ServiceShared,
+    root: &Path,
+    key: String,
+    replace_abandoned: bool,
+) -> EnsureOutcome {
+    let plain = git_worktree_root(&GitVcs::default(), root).is_none();
+    let failed = || shared.lock().failed_builds.contains(&key);
+    if !plain && failed() {
+        return refused(key, None, replace_abandoned, plain);
+    }
+    if let Err(refusal) = admit_cold_build(root, plain, &*shared.options.env) {
+        return refused(key, Some(refusal), replace_abandoned, plain);
+    }
+    if plain && failed() {
+        return refused(key, None, replace_abandoned, plain);
+    }
+    let state = shared.lock();
+    if state.fences.rebuild_held(root) {
+        return EnsureOutcome::Building { root: key };
+    }
+    if !replace_abandoned {
+        return queue_cold_build(shared, state, key, plain);
+    }
+    // The discard reads lock files and opens the database: no lock is held across it.
+    drop(state);
+    match discard_abandoned_root(shared, root) {
+        Some(state) => queue_cold_build(shared, state, key, plain),
+        None => refused_discard_outcome(shared, root, key),
+    }
+}
+
+/// The answer when the root `key` is not built: its build failed (`refusal` none) or the admission refused it. With
+/// an abandoned index, which is kept, `none` with no not-indexed guidance (`4fdda779 seed.ts:1060`), as is a plain
+/// root refused for being inside git now (`ColdBuildRefusal::git`, seed.ts:1027: it is the worktree rule's to
+/// build); else a root in a git worktree (not `plain`) answers `none` naming it (the not-indexed guidance), and a
+/// plain directory `none` with the root and why it was refused, if it was.
+fn refused(key: String, refusal: Option<ColdBuildRefusal>, replace_abandoned: bool, plain: bool) -> EnsureOutcome {
+    if replace_abandoned || refusal.as_ref().is_some_and(|refusal| refusal.git) {
+        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+    }
+    if !plain {
+        return EnsureOutcome::NoIndex { worktree: Some(key), unbuilt: None };
+    }
+    EnsureOutcome::NoIndex {
+        worktree: None,
+        unbuilt: Some(UnbuiltDirectory { root: key, unsafe_reason: refusal.map(|refusal| refusal.reason) }),
+    }
+}
+
+/// Under `state`, queues the cold build of `key`, unless its seed or cold build was queued while the lock was
+/// released (`building`); a `plain` one is also noted in `plain_cold_builds` for the job's admission. A queue error
+/// is logged and answers `none`.
+fn queue_cold_build(
+    shared: &ServiceShared,
+    mut state: MutexGuard<'_, ServiceState>,
+    key: String,
+    plain: bool,
+) -> EnsureOutcome {
+    if state.building.contains(&key) {
+        return EnsureOutcome::Building { root: key };
+    }
+    match state.queue.enqueue(JobKind::ColdBuild, &key, &[]) {
+        Ok(_) => {
+            if plain {
+                state.plain_cold_builds.insert(key.clone());
+            }
+            state.building.insert(key.clone());
+            shared.notify();
+            EnsureOutcome::Building { root: key }
+        }
+        Err(e) => {
+            drop(state);
+            shared.log(&format!("could not queue the cold build of {key}: {e}"));
+            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+        }
+    }
+}

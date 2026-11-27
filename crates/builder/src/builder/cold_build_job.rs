@@ -1,14 +1,14 @@
-//! `cold_build_job`: the body of a `cold-build` job (4fdda779 seed-host.ts:81-83 for the fenced root).
+//! `cold_build_job`: the body of a `cold-build` job (4fdda779 seed-host.ts:75-83 for the admission and the fenced
+//! root).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
+use super::admit_cold_build::admit_cold_build;
 use super::build_outcome::build_outcome;
 use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
-use super::process_env::process_env;
-use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::release_writer_lock;
 use ::host_lock::writer::try_acquire_writer_lock;
@@ -33,12 +33,12 @@ const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 /// again and its release at the end would end the lease under it.
 const FENCED: &str = "the cold build was not started: an index rebuild holds the root";
 
-/// The cold-build job: `job` over this process's environment and the service's stop-aware wait.
+/// The cold-build job: `job` over the service's environment lookup and its stop-aware wait.
 pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
     job(
         shared,
         root,
-        process_env,
+        |name| (shared.options.env)(name),
         |delay| {
             wait_cold_build_delay(shared, delay, || {});
         },
@@ -51,8 +51,11 @@ pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), W
 /// `building` set until the job ends). With `rebuild.pid` taken it reads the delay knob through `lookup` and waits
 /// any delay with `sleep`. Whatever the outcome the root stops counting as building; a failed build is remembered,
 /// so `ensure` answers `none` for it until this builder restarts. Another live process holding `rebuild.pid` is
-/// contention, not a failed build. A root this service fenced is refused (`FENCED`) before `rebuild.pid` is taken,
-/// the fence's record left as it is; nothing was tried, so it is not a failed build.
+/// contention, not a failed build. Two refusals come before `rebuild.pid` is taken, and neither is a failed build,
+/// since nothing was tried: first the admission applied when the job was queued (`admit_cold_build`), run again on
+/// what the root names now with the service's `env` and as plain when `plain_cold_builds` held its key, which it
+/// takes out (a root moved, a plain one now inside git, unsafe, sensitive or not a directory is not built); then a
+/// root this service fenced (`FENCED`), the fence's record left as it is.
 fn job<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
 where
     L: FnOnce(&str) -> Option<String>,
@@ -61,19 +64,26 @@ where
         -> Result<IndexResult, ProjectIndexError>,
 {
     let path = Path::new(root);
-    let outcome = build(shared, path, || cold_build_knob_wait(lookup, sleep), compose);
+    // `root` is the key the job was queued under, so this finds it even when the root now resolves elsewhere.
+    let plain = shared.lock().plain_cold_builds.remove(root);
+    // `Err` is a refusal: the build was not tried.
+    let outcome = admit_cold_build(path, plain, &*shared.options.env)
+        .map_err(|refusal| format!("the cold build was not started: {}", refusal.reason))
+        .and_then(|()| {
+            build(shared, path, || cold_build_knob_wait(lookup, sleep), compose).ok_or_else(|| FENCED.into())
+        });
     let mut state = shared.lock();
-    let key = root_key(path);
-    state.building.remove(&key);
-    if matches!(outcome, Some(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
-        state.failed_builds.insert(key);
+    // The queued key, not what the root resolves to now, so a root since swapped for a link stops counting as building.
+    state.building.remove(root);
+    if matches!(outcome, Ok(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
+        state.failed_builds.insert(root.to_string());
     }
     drop(state);
     shared.notify();
-    outcome.unwrap_or_else(|| Err(WatchSyncError::Failed(FENCED.into())))
+    outcome.unwrap_or_else(|refusal| Err(WatchSyncError::Failed(refusal)))
 }
 
-/// Lets tests drive `job` with a fake knob lookup, sleep and build.
+/// Lets tests drive `job` with a fake knob lookup, sleep and build; its admission reads `shared`'s `env`.
 #[cfg(test)]
 pub(super) fn job_with<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
 where

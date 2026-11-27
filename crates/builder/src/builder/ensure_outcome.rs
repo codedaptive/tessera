@@ -17,10 +17,12 @@ pub enum EnsureOutcome {
     /// The fork's `{ kind: 'none', worktree?, unbuilt? }`; absent notes are omitted on the wire.
     #[serde(rename = "none")]
     NoIndex {
-        /// A git worktree a later call may still give an index: set when its seed from a sibling worktree failed.
+        /// A git worktree a later call may still give an index: set when its seed from a sibling worktree failed, or
+        /// when its cold build failed or the admission refused it and the worktree had no abandoned index.
         #[serde(skip_serializing_if = "Option::is_none")]
         worktree: Option<String>,
-        /// A directory whose build failed, or whose root was refused when an admission policy supplies a reason.
+        /// A directory whose build failed, or whose root was refused when an admission policy gives a reason; not a
+        /// plain root now inside git (a bare `none`).
         #[serde(skip_serializing_if = "Option::is_none")]
         unbuilt: Option<UnbuiltDirectory>,
     },

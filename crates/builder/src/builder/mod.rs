@@ -9,6 +9,7 @@
 //! `fence`, `drain` and `unfence` requests drive. State, jobs, threads, watchers, fences and search writers stay
 //! private.
 
+mod admit_cold_build;
 mod await_job;
 mod await_job_until;
 mod builder_freshness;
@@ -37,8 +38,11 @@ mod clean_up_queue;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
+mod cold_build_refusal;
+mod cold_build_root;
 mod cold_build_knob_delay;
 mod cold_build_knob_wait;
+mod discard_abandoned_root;
 mod drain_root;
 mod ensure_outcome;
 mod ensure_root;
@@ -49,6 +53,7 @@ mod format_job_line;
 mod freshness_of;
 mod handle_request;
 mod hold;
+mod hold_indexed;
 mod hold_phase;
 mod hold_result;
 mod hold_search;
@@ -64,7 +69,6 @@ mod open_index_writer;
 mod open_job;
 mod poll_holds;
 mod poll_tick;
-mod process_env;
 mod queue_seed;
 mod queue_watch_sync;
 mod rearm_watch;
@@ -85,6 +89,7 @@ mod rebuild_lease_is_idle;
 mod rebuild_lease_note_writer;
 mod rebuild_lease_track;
 mod rebuild_lease_writer;
+mod refused_discard_outcome;
 mod release_root;
 mod require_absolute_root;
 mod root_key;
@@ -96,6 +101,7 @@ mod seed_or_build;
 mod seed_or_build_with;
 mod seed_outcome;
 mod seed_worktree;
+mod service_home;
 mod service_shared;
 mod service_state;
 mod start_hold_watch;
@@ -147,6 +153,8 @@ mod builder_test_support_tests;
 #[cfg(test)]
 mod await_job_tests;
 #[cfg(test)]
+mod admit_cold_build_tests;
+#[cfg(test)]
 mod await_job_until_tests;
 #[cfg(test)]
 mod builder_request_fences_tests;
@@ -185,9 +193,13 @@ mod cold_build_delay_wait_tests;
 #[cfg(test)]
 mod cold_build_job_tests;
 #[cfg(test)]
+mod cold_build_root_tests;
+#[cfg(test)]
 mod cold_build_knob_delay_tests;
 #[cfg(test)]
 mod cold_build_knob_wait_tests;
+#[cfg(test)]
+mod discard_abandoned_root_tests;
 #[cfg(test)]
 mod drain_root_tests;
 #[cfg(test)]
@@ -204,6 +216,8 @@ mod format_job_line_tests;
 mod freshness_of_tests;
 #[cfg(test)]
 mod handle_request_tests;
+#[cfg(test)]
+mod hold_indexed_tests;
 #[cfg(test)]
 mod hold_root_tests;
 #[cfg(test)]
@@ -222,8 +236,6 @@ mod pending_push_tests;
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
-#[cfg(test)]
-mod process_env_tests;
 #[cfg(test)]
 mod queue_seed_tests;
 #[cfg(test)]
@@ -263,6 +275,8 @@ mod rebuild_lease_track_tests;
 #[cfg(test)]
 mod rebuild_lease_writer_tests;
 #[cfg(test)]
+mod refused_discard_outcome_tests;
+#[cfg(test)]
 mod release_root_tests;
 #[cfg(test)]
 mod require_absolute_root_tests;
@@ -284,6 +298,8 @@ mod seed_or_build_with_tests;
 mod seed_outcome_tests;
 #[cfg(test)]
 mod seed_worktree_tests;
+#[cfg(test)]
+mod service_home_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]

@@ -1,13 +1,142 @@
 mod integration {
-    use super::super::builder_test_support::idle_shared;
+    use super::super::builder_test_support::{idle_shared, idle_shared_with, LONG};
+    use super::super::discard_abandoned_root::discard_abandoned_root;
+    use super::super::finish_job::finish_job;
+    use super::super::queue_seed::queue_seed;
     use super::super::seed_worktree::seed_worktree;
     use super::super::{FenceKind, SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
+    use std::time::{Duration, Instant};
+    use ::watch_sync::WatchSyncError;
     use ::repo_state::git::temp_dir;
     use ::store::location::database_path;
     use ::store::Store;
 
     fn canonical(path: &std::path::Path) -> String {
         std::fs::canonicalize(path).unwrap().to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn zit_seed_worktree_waiting_on_a_discard_answers_by_the_queued_job() {
+        for (name, fails) in [("seeded", false), ("failed", true)] {
+            let tree = temp_dir(&format!("seed-discard-handoff-{name}"));
+            let home = tree.join("home");
+            let source = tree.join("source");
+            let target = tree.join("target");
+            std::fs::create_dir(&home).unwrap();
+            std::fs::create_dir(&source).unwrap();
+            std::fs::write(source.join("file.rs"), "fn fixture() {}\n").unwrap();
+            for args in [
+                vec!["init", "-q"],
+                vec!["add", "."],
+                vec!["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", "fixture"],
+                vec!["worktree", "add", "-q", "--detach", target.to_str().unwrap()],
+            ] {
+                assert!(std::process::Command::new("git").current_dir(&source).env("HOME", &home)
+                    .env("GIT_CONFIG_NOSYSTEM", "1").args(args).status().unwrap().success(), "{name}");
+            }
+            index(&source);
+            let store = Store::open_writer(&database_path(&target)).unwrap();
+            store.set_metadata(::index::INDEX_STATE_KEY, "indexing", 1).unwrap();
+            store.close().unwrap();
+            let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
+            std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
+            let home_env = home.to_str().unwrap().to_owned();
+            let (shared, _) = idle_shared_with(name, |options| {
+                options.env = std::sync::Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            });
+            let key = canonical(&target);
+            let mut guard = discard_abandoned_root(&shared, &target).expect("discard succeeds");
+            let id = queue_seed(&shared, &mut guard, &key, &source).unwrap();
+            drop(guard);
+            let waiter_shared = shared.clone();
+            let thread_target = target.clone();
+            let waiter = std::thread::spawn(move || seed_worktree(&waiter_shared, &thread_target));
+            let deadline = Instant::now() + LONG;
+            let mut state = shared.lock();
+            while state.waiters.get(&id).copied().unwrap_or(0) < 1 {
+                let now = Instant::now();
+                assert!(now < deadline, "{name}: waiter did not register for {id}");
+                state = shared.wait(state, (deadline - now).min(Duration::from_secs(1)));
+            }
+            if !fails {
+                index(&target);
+            }
+            let job = state.queue.lease().expect("queued seed");
+            assert_eq!(job.id, id);
+            state.building.remove(&key);
+            let job_outcome = if fails {
+                Err(WatchSyncError::Failed("the copy failed".into()))
+            } else {
+                Ok(None)
+            };
+            finish_job(&mut state, &job, job_outcome);
+            shared.notify();
+            drop(state);
+            let expected = if fails {
+                SeedOutcome::Failed { message: "the copy failed".into() }
+            } else {
+                SeedOutcome::AlreadyIndexed { root: key }
+            };
+            assert_eq!(waiter.join().unwrap(), expected, "{name}");
+        }
+    }
+
+    #[test]
+    fn zit_seed_worktree_answers_failed_for_an_abandoned_index_a_refused_discard_kept() {
+        let mut failures = Vec::new();
+        for name in ["refused discard"] {
+            let tree = temp_dir("seed-refused-discard");
+            let home = tree.join("home");
+            let source = tree.join("source");
+            let target = tree.join("target");
+            std::fs::create_dir(&home).unwrap();
+            std::fs::create_dir(&source).unwrap();
+            std::fs::write(source.join("file.rs"), "fn fixture() {}\n").unwrap();
+            for args in [
+                vec!["init", "-q"],
+                vec!["add", "."],
+                vec!["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", "fixture"],
+                vec!["worktree", "add", "-q", "--detach", target.to_str().unwrap()],
+            ] {
+                assert!(std::process::Command::new("git").current_dir(&source).env("HOME", &home)
+                    .env("GIT_CONFIG_NOSYSTEM", "1").args(args).status().unwrap().success(), "{name}");
+            }
+            index(&source);
+            let db = database_path(&target);
+            let store = Store::open_writer(&db).unwrap();
+            store.set_metadata(::index::INDEX_STATE_KEY, "indexing", 1).unwrap();
+            store.close().unwrap();
+            let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
+            std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
+            let home_env = home.to_str().unwrap().to_owned();
+            let (service, recorded) = super::super::builder_test_support::service_with(name, |options| {
+                options.env = std::sync::Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            });
+            let key = canonical(&target);
+            {
+                let mut state = service.shared.lock();
+                state.holds.insert(key.clone(), super::super::hold::Hold::opening(1));
+            }
+            let outcome = seed_worktree(&service.shared, &target);
+            service.shared.lock().holds.remove(&key);
+            let expected = SeedOutcome::Failed { message: format!("the abandoned index of {key} could not be discarded") };
+            if outcome != expected {
+                failures.push(format!("{name}: expected {expected:?}, got {outcome:?}"));
+            }
+            if !db.exists() {
+                failures.push(format!("{name}: target database was removed"));
+            } else {
+                let store = Store::open_reader(&db).unwrap();
+                let state = store.metadata(::index::INDEX_STATE_KEY).unwrap();
+                if state.as_deref() != Some("indexing") {
+                    failures.push(format!("{name}: expected index state indexing, got {state:?}"));
+                }
+            }
+            if recorded.jobs.all().iter().any(|line| line.contains(" job start seed ")) {
+                failures.push(format!("{name}: a seed job started"));
+            }
+        }
+        assert!(failures.is_empty(), "{failures:#?}");
     }
 
     #[test]
