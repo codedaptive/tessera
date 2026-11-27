@@ -21,10 +21,15 @@ The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned 
 Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
-the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`), and ensure seeds a
-worktree with no index from its nearest indexed sibling (`builder/seed_or_build.rs`, worktree-seed U3); worktree cold
-build, teardown and the lifecycle CLI are not ported (the fresh check is tools', in tool-support `checkpoint/`).
-Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03.
+the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`). Ensure seeds a
+worktree with no index from its nearest indexed sibling (`builder/seed_or_build.rs`, worktree-seed U3), else queues the
+root's cold build after the fork's admission (`builder/cold_build_root.rs`, `admit_cold_build.rs`), and replaces a
+worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass are not ported; the fork's
+`cold-build.ts` subprocess runner is not either, since Tessera builds in process (`builder/cold_build_job.rs`). The
+lifecycle CLI (`tessera project`) is the server lane's (`crates/cli-host/src/project_command/`), and the fresh check is
+tools' (tool-support `checkpoint/`).
+Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03; ensure, seed, cold build and the list of
+what is not ported against develop 5979393bd, 2026-11-27.
 
 ## Boundary
 
@@ -143,7 +148,7 @@ Test-only items are not listed.
   `PendingFile` (`pending_file.rs`, the stale-result banners); `is_file_state_current`, `classify_store_error`.
 - **builder/:** `BuilderService`, `BuilderServiceOptions` (`builder_service.rs`, `builder_service_options.rs`);
   `BuilderRequest`, `BuilderToServer`, `BuilderReply`, `BuilderPush` (the JSON-line messages); `EnsureOutcome`,
-  `UnbuiltDirectory`; `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
+  `UnbuiltDirectory` (a plain root refused for being inside git answers a bare `none`, with no `unbuilt`); `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
   (`housekeeping_hook.rs`, kept but not called yet).
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side).
@@ -266,7 +271,7 @@ builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` o
 state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue
 file in one process is `Busy`.
 
-Finished jobs stay in the queue file (S-53, R-14): QueueKit's `purge_completed` exists at the pin (239e48e0bb) but is
+Finished jobs stay in the queue file (S-53, R-14): QueueKit's `purge_completed` exists at the pin (994cebada4) but is
 not wired in, and the clean-up seam stays a no-op.
 `BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
 (op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). It is a no-op that returns 0. Sync does
@@ -298,7 +303,9 @@ What runs today:
 - Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
   `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
   `NotAvailable`.
-- Remove-gone and pins are `NotAvailable` until the worktree registry, teardown and the project registry are ported.
+- Remove-gone is `NotAvailable`: teardown (breakdown item 9) is not ported. Pins is `NotAvailable` too: the step reads no registry
+  and does nothing (`maintenance/maintenance_job.rs:24-31`); the builder has no pinned-root step, and the server host opens
+  pinned roots (`crates/server-host/src/pinned_open/`).
 
 The truncate set is the roots this builder holds, not a registry-wide inventory. The server's timer and persisted
 window record are server-maintenance-window's work, not this feature's.
@@ -362,9 +369,9 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/service.ts`, `holder.ts`, `protocol.ts` | `builder/` | On main: the service, held roots and the JSON-line messages (`builder/mod.rs` header). |
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
-| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure calls it through `builder/seed_or_build.rs` (U3). |
-| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | none | Not ported: items 8 and 9. `builder/cold_build_job.rs` is the builder's root job. |
-| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed); housekeeping and the CLI are not (items 6 and 10). |
+| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure calls it through `builder/seed_or_build.rs` (U3) and replaces a worktree's own abandoned index (`seed/is_abandoned_index.rs`, `seed/discard_abandoned_index.rs`, `builder/discard_abandoned_root.rs`). |
+| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (the cold build, in process); none (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process, queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown is not ported (item 9). |
+| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed). The builder's housekeeping pass is not (item 6; `HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
 ## Settled points that bind sync
@@ -377,8 +384,10 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
   wiring S-10 queued for sync is in place.
 - **S-11** (line 88): test temp cleanup in sync is test-only, a joining guard with an event-driven ceiling. Production
   shutdown does not change.
-- **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` only for a failed build. Unsafe-root refusal waits for
-  worktree-seed (`crates/builder/src/builder/ensure_root.rs:29,41`).
+- **S-12**: `sync-ensure-none-fields` sets `unbuilt` for a failed build of a plain directory and for a plain root the
+  admission refused (with `unsafe`), never for a plain root now inside git, which answers a bare `none`
+  (`crates/builder/src/builder/cold_build_root.rs:65-76`). The unsafe-root refusal is in place (`admit_cold_build.rs:17`,
+  called at `cold_build_root.rs:39` and `cold_build_job.rs:70`).
 - **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`crates/index/src/index/index_progress.rs`); the
   scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
   the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
@@ -455,15 +464,21 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    or environment change (`issues.md`, "Disposition").
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
    Tessera's sync asks for the release and fails closed (S-26).
-5. **Not ported.** Worktree-cold-build, worktree-teardown and the lifecycle CLI (breakdown items 5-10); `fresh` is
-   tools' (tool-support `checkpoint/`, tools-fresh). The worktree registry (`crates/builder/src/registry/`) and
+5. **Not ported.** Worktree-teardown (breakdown item 9) and the builder's housekeeping pass (breakdown item 6); `fresh` is
+   tools' (tool-support `checkpoint/`, tools-fresh), and the lifecycle CLI is the server lane's (`crates/cli-host/src/project_command/`).
+   The worktree registry (`crates/builder/src/registry/`) and
    worktree-seed (`crates/builder/src/seed/`) are ported and wired into ensure (worktree-seed U3,
    `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1044-1107): on a worktree with no index and an
    indexed sibling, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
    if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
-   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. With no sibling, or with
-   `CODEGRAPH_NO_AUTO_SEED=1` (read per call, `seedingDisabled`, seed.ts:150-153), the cold build runs as before. `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
+   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. With no sibling, ensure queues the root's cold build
+   (`builder/cold_build_root.rs`, the fork's `seedOrBuild`, seed.ts:1095-1106) after the admission (`admit_cold_build`,
+   seed.ts:781-811), which refuses with nothing queued; a failed build answers `none` and is not tried again until the builder restarts.
+   A worktree's own abandoned index (`is_abandoned_index`, seed.ts:280-303) is discarded right before its seed or cold
+   build is queued. With `CODEGRAPH_NO_AUTO_SEED=1` (read per call from the service's `env`, `seedingDisabled`,
+   seed.ts:150-153) nothing is seeded, cold-built or discarded: a root whose index is not abandoned is held as usual,
+   any other answers `none`. `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
@@ -528,7 +543,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
     fork's retry pass for timed-out files (index.ts:2970-3040).
 12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
-    (`cold_build_knob_delay.rs:14`; `cold_build_job` passes `process_env` (`cold_build_job.rs:41`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:64`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
+    (`cold_build_knob_delay.rs:14`; `cold_build_job` passes the service's `env` lookup (`cold_build_job.rs:41`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:73`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
     waits. A builder stop ends the wait, and the build then runs to its end.
@@ -584,5 +599,6 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
 3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). The S-91 parity items:
    the first resolution pass limited to the changed files is done (promoted 2339dc2e), as is cold-build synthesis
    (`synthesis_step`) and sync-time synthesis (`sync-refresh-synthesis`, `refresh_step`); next are importers and
-   workspace. The named backlog (registry, seed,
-   cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).
+   workspace. Of the named backlog, the registry, seed and
+   cold build are ported, fresh is tools' and the lifecycle CLI is the server lane's; teardown and the builder's
+   housekeeping pass remain (item 5 of "Known differences and open points").
