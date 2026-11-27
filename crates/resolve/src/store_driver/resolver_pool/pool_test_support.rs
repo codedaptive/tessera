@@ -1,19 +1,14 @@
-//! Fixtures the pool's tests share: a reference, a fake chunk output, inboxes on a queue, fake and in-memory worker
-//! bodies, and helpers over a real temporary store. Test-only.
+//! Fixtures the pool's tests share: a reference, a fake chunk output, inboxes on a queue and what they receive,
+//! ticking and failing worker bodies, and helpers over a real temporary store. Test-only.
 
 use super::chunk_queue::ChunkQueue;
-use super::chunk_runner::ChunkRunner;
 use super::pool_message::{FromWorker, ToWorker};
-use super::pool_worker;
-use super::resolve_chunk::resolve_chunk;
 use super::worker_inbox::WorkerInbox;
 use super::ChunkOut;
-use crate::driver::ReferenceResolver;
 use ::extract::extract_file;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::{context_of, TempStore};
+use ::resolve_base::test_support::TempStore;
 use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, FileRecord, Language, Node, ReferenceKind, UnresolvedReference};
+use ::shared::{EdgeKind, FileRecord, Language, ReferenceKind, UnresolvedReference};
 use ::store::StoreBatch;
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
@@ -116,64 +111,6 @@ pub(crate) fn failing_worker(worker: usize, inbox: WorkerInbox, out: Sender<From
                 reason: "broken".into(),
             });
         }
-    }
-}
-
-/// `source` extracted at `path`: its nodes, and its references tagged with the path and language, the prerequisite
-/// kinds (imports, extends, implements) left out so one `resolve_all` phase covers them all.
-pub(super) fn fixture(
-    path: &str,
-    source: &str,
-    language: Language,
-) -> (Vec<Node>, Vec<UnresolvedReference>) {
-    let mut found = extract_file(path, source, language).unwrap();
-    for reference in &mut found.unresolved_references {
-        reference.file_path = Some(path.into());
-        reference.language = Some(language);
-    }
-    found.unresolved_references.retain(|r| {
-        !matches!(
-            r.reference_kind,
-            ReferenceKind::Edge(EdgeKind::Imports | EdgeKind::Extends | EdgeKind::Implements)
-        )
-    });
-    (found.nodes, found.unresolved_references)
-}
-
-/// Runs chunks with `resolve_chunk` over a resolver on an in-memory context.
-struct MemoryRunner<'a> {
-    resolver: &'a ReferenceResolver<'a>,
-}
-
-impl ChunkRunner for MemoryRunner<'_> {
-    fn run(
-        &self,
-        refs: &[UnresolvedReference],
-        tick: &mut dyn FnMut(usize),
-    ) -> Result<ChunkOut, String> {
-        Ok(resolve_chunk(self.resolver, refs, tick))
-    }
-    fn forget_supertypes(&self, _ids: &[String]) {}
-}
-
-/// A worker body that serves the pool (`pool_worker::serve`) with a `MemoryRunner` over `nodes`, its own context and
-/// resolver per worker, as a store worker has its own reader.
-pub(super) fn memory_worker(
-    nodes: Vec<Node>,
-) -> impl Fn(usize, WorkerInbox, Sender<FromWorker>) + Clone + Send + Sync {
-    move |worker, inbox, out| {
-        let ctx = context_of(nodes.clone());
-        let imports = JsImportResolver::new();
-        let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-        out.send(FromWorker::Ready { worker }).unwrap();
-        pool_worker::serve(
-            worker,
-            &MemoryRunner {
-                resolver: &resolver,
-            },
-            inbox,
-            &out,
-        );
     }
 }
 
