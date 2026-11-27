@@ -6,8 +6,9 @@ use std::path::Path;
 /// The server's side of the index builder: the builder does every index write and the server is its only
 /// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
 /// is not already open and held, or may need a seed or rebuild. A tool asks it to `sync` a root through the
-/// session's fresh-sync handle. The engine's table asks it to `release` roots it lets go of; the maintenance
-/// timer asks it to `run_maintenance`. Whoever made the engine `stop`s it once the engine has shut down.
+/// session's fresh-sync handle, and a CLI's `project seed` routed through the server asks it to `seed` a worktree.
+/// The engine's table asks it to `release` roots it lets go of; the maintenance timer asks it to `run_maintenance`.
+/// Whoever made the engine `stop`s it once the engine has shut down.
 /// A builder that cannot help answers `None`.
 pub trait ProjectBuilder: Send + Sync {
     /// Have the index that answers `project_path` held, or its build queued, for a session anchored at
@@ -29,6 +30,12 @@ pub trait ProjectBuilder: Send + Sync {
     /// not proof the root is fresh: it also comes back, with nothing synced here, when another writer process
     /// holds the root (that process syncs it). `None` means this builder cannot help.
     fn sync(&self, _root: &Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
+        None
+    }
+
+    /// Seed the worktree `project_path` names from its nearest indexed sibling now and return when done, with the
+    /// builder's outcome. `None` means this builder cannot help.
+    fn seed(&self, _project_path: &Path) -> Option<::builder::SeedOutcome> {
         None
     }
 

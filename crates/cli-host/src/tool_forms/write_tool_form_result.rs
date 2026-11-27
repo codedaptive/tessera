@@ -2,19 +2,34 @@
 //! code (`tessera blast` and `tessera orphans`; fork blast/extension.ts:59-63 and orphans/extension.ts:61-65, the
 //! same writes).
 
+use super::write_partial_index_sign::write_partial_index_sign;
 use ::server_core::protocol::ToolResult;
+use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 
-/// The content texts joined. A tool error, or text starting with `✗` (a tool's success-shaped refusals), goes
-/// to `err` with a newline added when it has none, exit 1; anything else is the report, written to `out` as it is,
-/// exit 0. A failed write is not reported: the exit code says how the command went.
-pub(crate) fn write_tool_form_result(result: &ToolResult, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    let text: String = result.content.iter().map(|content| content.text.as_str()).collect();
+/// A last content item that is exactly `PARTIAL_INDEX_SIGN` (`append_partial_index_sign`'s) is the sign; the other
+/// items' texts are joined with nothing between them. A tool error, or text starting with `✗` (a tool's
+/// success-shaped refusals), goes to `err` with a newline added when it has none, exit 1, and carries no sign;
+/// anything else is the report, written to `out` as it is, then the sign when there was one
+/// (`write_partial_index_sign`), exit 0. A failed write is not reported: the exit code says how the command went.
+pub(crate) fn write_tool_form_result(
+    result: &ToolResult,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let (items, signed) = match result.content.split_last() {
+        Some((last, rest)) if last.text == PARTIAL_INDEX_SIGN => (rest, true),
+        _ => (result.content.as_slice(), false),
+    };
+    let text: String = items.iter().map(|content| content.text.as_str()).collect();
     if result.is_error || text.starts_with('✗') {
         let newline = if text.ends_with('\n') { "" } else { "\n" };
         let _ = write!(err, "{text}{newline}");
         return 1;
     }
     let _ = out.write_all(text.as_bytes());
+    if signed {
+        write_partial_index_sign(&text, out, err);
+    }
     0
 }

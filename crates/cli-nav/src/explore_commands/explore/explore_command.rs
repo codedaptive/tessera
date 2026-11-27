@@ -8,6 +8,7 @@ use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
 use ::tool_explore::handlers::explore::handle_explore;
+use ::tool_support::folder::{is_partial_folder, PARTIAL_INDEX_SIGN};
 use std::io::Write;
 use std::path::Path;
 
@@ -15,7 +16,8 @@ use std::path::Path;
 const EXPLORE_OPTIONS: &[&str] = &["-p, --path <path>", "--max-files <number>"];
 
 /// Commander's help after the usage line, in its 80-column layout.
-const EXPLORE_HELP: &str = "Explore an area: relevant symbols' source + call paths in one shot (same output\n\
+const EXPLORE_HELP: &str =
+    "Explore an area: relevant symbols' source + call paths in one shot (same output\n\
     as the codegraph_explore MCP tool)\n\nOptions:\n\
     \x20 -p, --path <path>     Project path\n\
     \x20 --max-files <number>  Maximum number of files to include source from\n\
@@ -23,7 +25,8 @@ const EXPLORE_HELP: &str = "Explore an area: relevant symbols' source + call pat
 
 const FAILURE: &str = "Explore failed";
 
-/// Parses `args`, prints the handler's first text on stdout and returns the exit status:
+/// Parses `args`, prints the handler's first text on stdout, followed after a blank line by `PARTIAL_INDEX_SIGN`
+/// when the answer is not an error and the project root is a partial folder, and returns the exit status:
 /// 1 for a usage error, an uninitialized project, a handler error or an I/O failure.
 pub fn explore_command(
     args: &[String],
@@ -40,7 +43,10 @@ pub fn explore_command(
         }
     };
     if options.options.contains_key("--help") {
-        return match write!(out, "Usage: {PROGRAM_NAME} explore [options] <query...>\n\n{EXPLORE_HELP}") {
+        return match write!(
+            out,
+            "Usage: {PROGRAM_NAME} explore [options] <query...>\n\n{EXPLORE_HELP}"
+        ) {
             Ok(()) => 0,
             Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
         };
@@ -65,8 +71,17 @@ pub fn explore_command(
         options.options.get("--max-files").map(String::as_str),
     );
     let answer = handle_explore(&project, &handler_args, None);
-    let printed = writeln!(out, "{}", answer.content.first().map_or("", |item| item.text.as_str()))
-        .map_err(|error| error.to_string());
+    let sign = if !answer.is_error && is_partial_folder(&root) {
+        format!("\n\n{PARTIAL_INDEX_SIGN}")
+    } else {
+        String::new()
+    };
+    let printed = writeln!(
+        out,
+        "{}{sign}",
+        answer.content.first().map_or("", |item| item.text.as_str())
+    )
+    .map_err(|error| error.to_string());
     match printed.and_then(|()| project.close()) {
         Ok(()) => i32::from(answer.is_error),
         Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),

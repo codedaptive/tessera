@@ -2,11 +2,12 @@
 
 use super::sync_answer::sync_answer;
 use super::Session;
+use ::builder::SeedOutcome;
 use ::server_core::protocol::ErrorCode;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// The fork's index-write ops; this server routes only `sync` and answers the others as not routed.
+/// The fork's index-write ops; this server routes `sync` and `seed` and answers the others as not routed.
 const FORK_OPS: [&str; 6] = ["init", "index", "reindex", "sync", "seed", "release"];
 
 impl Session {
@@ -16,11 +17,13 @@ impl Session {
     /// the codegraph CLI"), before any param is read. Params are then checked in the fork's order, each failure
     /// invalid params with no name: an `op` missing, not a string or not one of the fork's ("Unknown op:
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a
-    /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync`
-    /// is not routed. A `sync` goes to the engine's builder, which queues it and answers when done (the
-    /// request waits with it, with no timer), and `sync_answer` gives the reply (a root the builder does not hold
-    /// is not routed); an engine with no builder is not routed. It is answered only on the codegraph CLI's control
-    /// connection, and its `root` is still not checked against an anchor.
+    /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync` or
+    /// `seed` is not routed, and an engine with no builder routes neither. A `sync` goes to the engine's builder,
+    /// which queues it and answers when done (the request waits with it, with no timer), and `sync_answer` gives
+    /// the reply (a root the builder does not hold is not routed). A `seed` goes to the builder the same way and
+    /// its outcome is the routed result, a failed one too; a builder that cannot help (stopped) is not routed. It
+    /// is answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
+    /// anchor.
     pub(super) fn index_write(
         &self,
         params: Option<&Value>,
@@ -43,12 +46,25 @@ impl Session {
         if !Path::new(root).is_absolute() {
             return invalid(format!("The root must be an absolute path: {root}"));
         }
-        if op != "sync" {
-            return Ok(json!({"routed": false, "reason": "this server routes only sync"}));
+        if !matches!(op, "sync" | "seed") {
+            return Ok(json!({"routed": false, "reason": "this server routes only sync and seed"}));
         }
-        match &self.engine.builder {
-            Some(builder) => sync_answer(builder.sync(Path::new(root))),
-            None => Ok(json!({"routed": false, "reason": "the server has no index builder"})),
+        let Some(builder) = &self.engine.builder else {
+            return Ok(json!({"routed": false, "reason": "the server has no index builder"}));
+        };
+        if op == "seed" {
+            return Ok(seed_answer(builder.seed(Path::new(root))));
         }
+        sync_answer(builder.sync(Path::new(root)))
+    }
+}
+
+/// The `result` of a routed seed for `ProjectBuilder::seed`'s answer: the builder's outcome, `Failed` included,
+/// since the builder answers a failed seed as a result; `None` (the builder cannot help, e.g. stopped) is not
+/// routed.
+fn seed_answer(outcome: Option<SeedOutcome>) -> Value {
+    match outcome {
+        Some(outcome) => json!({"routed": true, "result": outcome}),
+        None => json!({"routed": false, "reason": "the index builder is not running"}),
     }
 }

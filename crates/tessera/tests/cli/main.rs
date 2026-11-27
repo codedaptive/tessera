@@ -1,7 +1,8 @@
 //! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool (`echo`) in a git repository
 //! fixture (`repo`): launch settings (the anchor from `-p` or the working directory, `--focus`) reach the session
 //! and the tool. `process_slot` coordinates the tests that start processes; `affected_route` runs `affected --help`
-//! through `cli::run`. Tests that run the built binary are in tests/validation/server, and
+//! through `cli::run`; `partial_answer_sign` checks CLI answers in sparse folders. Tests that run the built binary
+//! are in tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
 
 mod affected_route;
@@ -9,8 +10,10 @@ mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
 mod hold_slot;
+mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
+mod project_seed;
 mod repo;
 
 use crate::echo::Echo;

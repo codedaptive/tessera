@@ -2,17 +2,20 @@
 
 use ::shared::PROGRAM_NAME;
 
-/// The project help after its usage line, one entry per line. Commander wraps the pin description at 80 columns
-/// and indents the rest under the description column (the longest term plus 4).
-const PROJECT_HELP_BODY: [&str; 14] = [
+/// The project help after its usage line, one entry per line. Commander wraps the seed and pin descriptions at 80
+/// columns and indents the rest under the description column (the longest term plus 4).
+const PROJECT_HELP_BODY: [&str; 17] = [
     "",
-    "List, pin, unpin or unregister the projects CodeGraph manages",
+    "List, seed, pin, unpin or unregister the projects CodeGraph manages",
     "",
     "Options:",
     "  -h, --help      display help for command",
     "",
     "Commands:",
     "  list [options]  List registered projects",
+    "  seed <path>     Give a worktree an index now, copied from its nearest sibling",
+    "                  worktree that has one (exit 0 indexed, 3 no sibling has one, 1",
+    "                  failed)",
     "  pin <path>      Keep a project open in the CodeGraph MCP server (never",
     "                  idle-released)",
     "  unpin <path>    Let a pinned project be idle-released again",
@@ -21,9 +24,11 @@ const PROJECT_HELP_BODY: [&str; 14] = [
     "",
 ];
 
-/// What Commander 14 prints for the fork's `project --help` (None) or `project <subcommand> --help` (`list`, `pin`,
-/// `unpin`, `remove`; any other name gets the project's help), at 80 columns (fork `extension.ts:35-72` at
-/// `4fdda779`), with this binary's name where the fork prints `codegraph`.
+/// What Commander 14 prints for the fork's `project --help` (None) or `project <subcommand> --help` (`list`, `seed`,
+/// `pin`, `unpin`, `remove`; any other name gets the project's help), at 80 columns (fork `extension.ts:35-72` at
+/// `4fdda779`), with this binary's name where the fork prints `codegraph`. The pin texts are the fork's at
+/// `4fdda779`: this pin does not seed a worktree first, so they leave out the installed fork's "a worktree with no
+/// index is seeded first".
 pub(crate) fn project_help(subcommand: Option<&str>) -> String {
     let leaf = |name: &str, description: &str| {
         format!(
@@ -35,6 +40,11 @@ pub(crate) fn project_help(subcommand: Option<&str>) -> String {
         Some("list") => format!(
             "Usage: {PROGRAM_NAME} project list [options]\n\nList registered projects\n\nOptions:\n  -j, --json  Output \
              as JSON\n  -h, --help  display help for command\n"
+        ),
+        Some("seed") => format!(
+            "Usage: {PROGRAM_NAME} project seed [options] <path>\n\nGive a worktree an index now, copied from its \
+             nearest sibling worktree that has\none (exit 0 indexed, 3 no sibling has one, 1 failed)\n\nOptions:\n  \
+             -h, --help  display help for command\n"
         ),
         Some("pin") => leaf("pin", "Keep a project open in the CodeGraph MCP server (never idle-released)"),
         Some("unpin") => leaf("unpin", "Let a pinned project be idle-released again"),

@@ -1,0 +1,22 @@
+use super::request_project_seed;
+use crate::daemon::ServerPaths;
+use ::shared::test_repo::TempDir;
+use std::path::Path;
+use std::time::Duration;
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_nonexistent_candidates_mean_no_server() {
+        let temp = TempDir::new("seed-no-server");
+        let paths = ServerPaths {
+            state_dir: temp.path.clone(),
+            state_id: "test".into(),
+            pid_file: temp.path.join("server.pid"),
+            log_file: temp.path.join("server.log"),
+            sockets: vec![temp.path.join("missing-a.sock"), temp.path.join("missing-b.sock")],
+        };
+        assert_eq!(request_project_seed(&paths, Path::new("/r"), Duration::from_secs(1)), None);
+    }
+}

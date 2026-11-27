@@ -60,7 +60,7 @@ const COMMANDS: [(&str, &str); 28] = [
         "Show the workspace state the index reflects (git HEAD, uncommitted-change hash, files \
          pending); exit 0 fresh, 3 not fresh",
     ),
-    ("project", "List, pin, unpin or unregister the projects CodeGraph manages"),
+    ("project", "List, seed, pin, unpin or unregister the projects CodeGraph manages"),
     (
         "grep [options] <pattern>",
         "Search every indexed file, with each hit grouped under its enclosing symbol and the \

@@ -1,0 +1,25 @@
+//! `index_write_reply`: one `codegraph/indexWrite` request on a connection whose server hello has been read.
+
+use serde_json::{json, Value};
+use std::io::{BufRead, Write};
+use std::path::Path;
+
+/// Sends the fork's control-client hello (`control: 1` and no launch directory: the CLI's control connection,
+/// not a session; both the fork's server and this one accept index writes only on it) and one `codegraph/indexWrite`
+/// `{op, root}` request with id `op` on `writer`, then reads `reader` until the reply with that id, skipping
+/// notifications (`codegraph/indexWriteEvent`) and other ids, and returns it. No timeout: the builder queues the
+/// write behind its other work and answers when done. None when the write fails, or the connection ends or sends
+/// what is not JSON before the reply.
+pub(super) fn index_write_reply(reader: impl BufRead, mut writer: impl Write, op: &str, root: &Path) -> Option<Value> {
+    let hello = json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null});
+    let params = json!({"op": op, "root": root});
+    let request = json!({"jsonrpc": "2.0", "id": op, "method": "codegraph/indexWrite", "params": params});
+    writeln!(writer, "{hello}\n{request}").and_then(|()| writer.flush()).ok()?;
+    for line in reader.lines() {
+        let reply = serde_json::from_str::<Value>(&line.ok()?).ok()?;
+        if reply.get("id").and_then(Value::as_str) == Some(op) {
+            return Some(reply);
+        }
+    }
+    None
+}

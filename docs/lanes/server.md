@@ -38,7 +38,7 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
-- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`, `release`,
+- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`, `seed`, `release`,
   `stop`; `release` and `stop` return no outcome. `BuilderFreshSync` lends a shared `ProjectBuilder` to a tool as its
   `FreshSync`; its `sync_within` runs the sync on its own thread and answers `Failed` when the builder has not
   answered by the bound, leaving the sync running on the builder. The adapter starts sync's client lazily, not during MCP initialization.
@@ -49,9 +49,9 @@ The useful seams are deliberately smaller than the list of implementation files:
   (crates/shared/src/sensitive_path/), which cli-index's `run_init` and `run_index` call (#8476).
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
-- `daemon::{Daemon, ServerPaths, ClientHello}`, `control::request_project_release` and
-  `control::request_project_sync`: local shared server lifecycle, session handshake, and the external
-  project-release and sync requests (a CLI's `codegraph/indexWrite`).
+- `daemon::{Daemon, ServerPaths, ClientHello}`, `control::request_project_release`, `control::request_project_sync`
+  and `control::request_project_seed`: local shared server lifecycle, session handshake, and the external
+  project-release, sync and seed requests (the last two a CLI's `codegraph/indexWrite`).
 - `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
   the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
   stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
@@ -62,8 +62,11 @@ The useful seams are deliberately smaller than the list of implementation files:
   (`run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
   `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
   vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
-- `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project list|pin|unpin|remove`
-  on the project registry of the state dir (fork `extension.ts` :35-72 and `worktree-lifecycle/cli.ts` at 4fdda779).
+- `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project
+  list|seed|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
+  `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds from the
+  nearest indexed sibling through the running server's builder (`control::request_project_seed`), else through a
+  builder it starts as `env.builder_program`; exit 0 indexed, 3 no sibling, 1 failed.
   `cli::run` dispatches `tessera project` to it (`run_project.rs`, with an empty directory when the working directory
   cannot be read). Help goes to `out` with 0, a parse failure to `err` with 1, both before the state dir is read.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
@@ -94,6 +97,18 @@ The useful seams are deliberately smaller than the list of implementation files:
   upward walk; without it, the nearest index at or above the working directory. Arguments are parsed
   commander-style; failures are one `✗` or `error:` line on
   stderr and exit 1, except that a grep argument error also prints grep's two usage lines after it.
+- Partial folders in the CLI: the commands listed below carry tools' sign, since the CLI has no detector of its own;
+  they ask tool-support's `is_partial_folder`, `is_outside_folder` and `outside_folder_text` and write
+  `PARTIAL_INDEX_SIGN`. From a partial (sparse) folder, a successful text answer ends with the sign after a blank
+  line on its own stream; a JSON answer gets the sign on stderr, so stdout stays parseable; an error or exit 1 never
+  carries it. Sites: `node` (text and `--json`), `explore`, `files`, the prompt hook's explore text (the sign in
+  front, since the hook's cap cuts the end), and `suspects`, `blast` and `grep` (through `write_partial_index_sign`,
+  which `write_tool_form_result` and `write_suspects_result` reach by splitting off the trailing sign item; `grep`'s
+  zero-hit sign follows the note on stderr). Not yet carrying it: `orphans` (shares `write_tool_form_result`, never
+  adds a sign), `callers`, `callees`, `impact`, `query`, `context` and `checkpoint`, though they too bypass
+  `ProjectTool::answer_call`; and `node --json` gives no outside-folder text, only `indexed: false`. A
+  `files --filter` that matches nothing outside the folder answers `outside_folder_text` (exit 0); a grep `--in`
+  outside it prints `✗ ` and `outside_folder_text`, exit 1.
 
 ## Current serve wiring
 
@@ -151,18 +166,18 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
-| `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
-| `tessera project list\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
+| `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; from a partial folder the explore answer starts with `PARTIAL_INDEX_SIGN` and a blank line, so the cap never cuts it; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
+| `tessera project list\|seed\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
-| `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; `node -f <file> --symbols-only -j`/`--json` (S-638 G1) prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
+| `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; `node -f <file> --symbols-only -j`/`--json` (S-638 G1) prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
 | `tessera implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command` over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line, exit 0; uninitialized or failure exit 1. |
 | `tessera cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "CodeGraph not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`. |
 | `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown yet: in text, the build stamps, index state, re-index advice, framework changes, health and parsed counts; "Index is up to date" does not yet check health. |
 | `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` routes each sync to a running server's builder (`codegraph/indexWrite`), and syncs in process under the writer lock (S-131, S-135) when none answers or it does not route the sync, including a root the builder does not hold (S-139); while another writer holds that lock it retries to the bound and exits 3. |
-| `tessera explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` prints tools' `handle_explore` answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
+| `tessera explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` prints tools' `handle_explore` answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer; from a partial folder a non-error answer ends with `PARTIAL_INDEX_SIGN` after a blank line. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
 | `tessera context <task...> [-p] [-f markdown\|json] [-n <max-nodes>] [--no-code]` | The fork's `context` (fork `codegraph.ts:1631`, `ContextBuilder.buildContext` `context/index.ts:284`): `context_command` composes tools' `find_relevant_context`, `build_task_context` (code from `node_code`) and the markdown or JSON formatter, with the call-paths section and, on low confidence, the low-confidence note. |
 | `tessera affected [files...] [-p] [--stdin] [-d <depth>] [-f <glob>] [-j] [-q]` | The fork's `affected` (fork `codegraph.ts:3018`): `affected_command` (takes stdin for `--stdin`) normalizes the paths, walks graph's `get_file_dependents` breadth-first to `--depth` (default 5; NaN unbounded), and keeps `shared::is_test_path` files or the `--filter` glob's (globset, with picomatch's rewriting; extglobs and `!` negation are not supported). |
 
@@ -247,9 +262,9 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   separate `codegraph/releaseProject` and `codegraph/indexWrite` control methods. Notifications receive no reply.
   `codegraph/indexWrite` is a control request, CLI hello only: it is answered only on the codegraph CLI's control
   connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
-  "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes only `op:"sync"` to the engine's builder and answers
-  `{routed:true, result:{filesChanged}}`; `{routed:false, reason}` (no builder, builder not running, the builder
-  does not hold the root, or another op); or an error whose `data.errorName` is `LockUnavailableError` for a held lock and `Error` for any other sync failure; invalid params and the control refusal carry no `data`.
+  "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes `op:"sync"` and `op:"seed"` to the engine's builder. A sync answers
+  `{routed:true, result:{filesChanged}}`, a seed `{routed:true, result:<SeedOutcome>}` (a failed seed too);
+  `{routed:false, reason}` (no builder, builder not running, a sync of a root the builder does not hold, or another op); or an error whose `data.errorName` is `LockUnavailableError` for a held lock and `Error` for any other sync failure; invalid params and the control refusal carry no `data`.
 - Every tool call requires nonblank string `projectPath`. Missing/invalid paths and outside-anchor
   paths produce guidance as tool text rather than throwing an access-control exception.
   Unknown tool names are rejected before this guard, so the rule does not invent missing handlers.
@@ -273,7 +288,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
   invokes its release hook, even if the root was not in the table. Another call may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
-  `codegraph/indexWrite`, on the CLI's control connection, replies when the sync is done and its root is not checked against an anchor either.
+  `codegraph/indexWrite`, on the CLI's control connection, replies when the sync or seed is done and its root is not checked against an anchor either.
 
 ### Trusted tool-session context
 
