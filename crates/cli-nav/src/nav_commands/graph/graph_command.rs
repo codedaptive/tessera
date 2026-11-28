@@ -10,6 +10,7 @@ use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::group_definitions;
 use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
 use ::tool_support::folder::{is_outside_folder, outside_folder_text};
+use ::tool_support::handlers::symbols::file_filter_note_text;
 use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
@@ -85,9 +86,9 @@ pub(crate) fn graph_command(
     Ok(0)
 }
 
-/// The note for a `--file` hint that matched no definition, as MCP's `file_filter_note` words it without its markdown
-/// framing: `outside_folder_text` when the hint lies outside the partial folder at `root`, since "no definition
-/// matches" would read as if the file held none. Asked only on a miss, because `is_outside_folder` may run git.
+/// The note for a `--file` hint that matched no definition: `file_filter_note_text`, or `outside_folder_text` when
+/// the hint lies outside the partial folder at `root`, since "no definition matches" would read as if the file held
+/// none. Asked only on a miss, because `is_outside_folder` may run git.
 fn file_note(root: &Path, symbol: &str, file: &str) -> String {
     if is_outside_folder(root, file) {
         return format!(
@@ -95,7 +96,5 @@ fn file_note(root: &Path, symbol: &str, file: &str) -> String {
             outside_folder_text(file)
         );
     }
-    format!(
-        "no definition of \"{symbol}\" matches file \"{file}\" — showing all definitions instead."
-    )
+    file_filter_note_text(symbol, file)
 }
