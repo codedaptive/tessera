@@ -299,7 +299,11 @@ The two fresh runs used for this set had empty diffs against each other and the 
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
   `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line with the workspace version and the `Index built with` line with the
-  version that stamped the index, the workspace version when this binary built it), and row 21, the
+  version that stamped the index, the workspace version when this binary built it), rows 25 and 26, the status `-j`
+  values `"version":"0.1.0"` and `"builtWithVersion":"0.1.0"` (to `"version":"1.6.2"` and
+  `"builtWithVersion":"1.6.2"`, team/settled.md S-655; both `<from>` values follow the workspace version, which
+  `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
+  and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
   Rust sample's status edge total (`**Total edges:** 1059` to `**Total edges:** 951`, Tessera better under
   docs/RULINGS.md R-5: it keeps the calls inside macro bodies that extract's Tessera-side reader adds
   (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it resolves
@@ -327,7 +331,11 @@ The two fresh runs used for this set had empty diffs against each other and the 
   narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Row 23 excuses
   `grep/type@rust`, `grep/type-strict@rust`, `impact/type-depth1@rust`, `suspects/top10@rust` and
   `suspects/top5-json@rust` (the answers the macro-body edges of row 21 change, R-5, Orc #15601), whole answers as
-  with row 11. Rows 2, 4, 6, 15, 16, 19
+  with row 11. Row 24 excuses `blast/base@corpus`, `blast/base-depth1@corpus`, `blast/base-strict@corpus`,
+  `blast/base-markdown@corpus`, `blast/near-base-json@corpus` and `grep/fn-dispatch-fixed@corpus` (answers whose
+  whole difference is the macro-body edges of rows 21 and 23 on the mootx01-ce corpus, R-5, S-653), whole answers as
+  with row 11; `explore/mcp-client`, `explore/outbox-insert`, `index/build` and the status counts stay differences.
+  Rows 2, 4, 6, 15, 16, 19
   and 20 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns
   when Tessera's answers show where they land.
 

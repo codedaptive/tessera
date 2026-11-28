@@ -7,7 +7,7 @@ use crate::read_known_differences::read_known_differences;
 use crate::side_substitutions::side_substitutions;
 
 #[test]
-fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_normalised() {
+fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
         ids,
         [
             "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21", "22", "23"
+            "20", "21", "22", "23", "24", "25", "26"
         ]
     );
     assert_eq!(
@@ -94,6 +94,20 @@ fn zit_the_checked_in_list_has_corpus_answers_and_rows_1_5_10_18_21_and_22_norma
             "suspects/top5-json@rust",
         ]
     );
+    assert_eq!(rows[19].normalise, None);
+    assert_eq!(
+        rows[19].answers,
+        [
+            "blast/base@corpus",
+            "blast/base-depth1@corpus",
+            "blast/base-strict@corpus",
+            "blast/base-markdown@corpus",
+            "blast/near-base-json@corpus",
+            "grep/fn-dispatch-fixed@corpus",
+        ]
+    );
+    assert!(rows[20].answers.is_empty());
+    assert!(rows[21].answers.is_empty());
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()
@@ -167,22 +181,55 @@ fn zit_row_22_unlinked_callers_notes_compare_with_bare_answers() {
 }
 
 #[test]
-fn zit_row_18_tracks_the_workspace_version() {
+fn zit_rows_18_25_and_26_track_the_workspace_version() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
     ))
     .unwrap();
     let rows = read_known_differences(&text).unwrap();
-    let mapping = rows
-        .iter()
-        .find(|row| row.id == "18")
-        .and_then(|row| row.normalise.as_ref());
-    assert_eq!(
-        mapping,
-        Some(&(
-            format!("v{} (extraction ", env!("CARGO_PKG_VERSION")),
-            "v1.6.2 (extraction ".to_string(),
-        ))
-    );
+    let ver = env!("CARGO_PKG_VERSION");
+    let cases = [
+        ("18", format!("v{} (extraction ", ver), "v1.6.2 (extraction "),
+        ("25", format!("\"version\":\"{}\"", ver), "\"version\":\"1.6.2\""),
+        ("26", format!("\"builtWithVersion\":\"{}\"", ver), "\"builtWithVersion\":\"1.6.2\""),
+    ];
+    let mut failures = Vec::new();
+    for (id, from, to) in cases {
+        let mapping = rows.iter().find(|row| row.id == id).and_then(|row| row.normalise.as_ref());
+        let expected = (from, to.to_string());
+        if mapping != Some(&expected) {
+            failures.push((id, mapping.cloned(), expected));
+        }
+    }
+    assert_eq!(failures, vec![]);
+}
+
+#[test]
+fn zit_status_json_versions_normalise_and_counts_still_differ() {
+    let tessera_subs = side_substitutions("", "tessera").unwrap();
+    let fork_subs = side_substitutions("", "fork").unwrap();
+    let ver = env!("CARGO_PKG_VERSION");
+    let tessera = format!(r#"{{"initialized":true,"version":"{ver}","nodeCount":10,"index":{{"builtWithVersion":"{ver}","builtWithExtractionVersion":28}}}}"#);
+    let different_count = format!(r#"{{"initialized":true,"version":"{ver}","nodeCount":11,"index":{{"builtWithVersion":"{ver}","builtWithExtractionVersion":28}}}}"#);
+    let fork = r#"{"initialized":true,"version":"1.6.2","nodeCount":10,"index":{"builtWithVersion":"1.6.2","builtWithExtractionVersion":28}}"#;
+    let fork_old_version = concat!(r#"{"version":"0.1.0"}"#, "\n");
+    assert_eq!(normalise_text(fork_old_version, &fork_subs), fork_old_version);
+    let set = |text: String| -> AnswerSet {
+        [(AnswerKey::new("status", "json"), text)].into_iter().collect()
+    };
+    let mut failures = Vec::new();
+    for (name, input, equal) in [
+        ("versions", &tessera, true),
+        ("different count", &different_count, false),
+    ] {
+        let differences = compare_answer_sets(
+            &set(normalise_text(fork, &fork_subs)),
+            &set(normalise_text(input, &tessera_subs)),
+        );
+        if differences.is_empty() != equal {
+            failures.push((name, differences));
+        }
+    }
+    assert_eq!(failures, vec![]);
 }
