@@ -57,9 +57,11 @@ included; the bracketed number leaves test files out. These are line counts, not
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
   git helpers `canonical_path` and `nearest_existing_directory` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
   `crates/repo-state/src/worktree/list_git_worktrees.rs:7`).
-- `crate::server`: 29 [13]. The writer and rebuild lock files and their checks, through `crate::server::writer`
-  and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:13-16`, `crates/builder/src/builder/open_job.rs:12`). The
-  lock record format is the server's (`docs/lanes/server.md`, "Lazy builder client and writer ownership").
+- `crate::server`: 29 [13]. The writer and rebuild lock files and their checks come from the server lane's
+  `host-lock` crate, through `::host_lock::writer` and `::host_lock::lockfile`
+  (`crates/builder/src/builder/cold_build_job.rs:13-16`, `crates/builder/src/builder/open_job.rs:13-16`,
+  `crates/builder-process/src/builder_process/take_state_lock.rs:6-11`). The lock record format is the server's
+  (`docs/lanes/server.md:421`, "Lazy builder client and writer ownership").
 - `crate::tools`: 21 [8]. The search sidecar `SearchWriter`, `search_sidecar_path`, `SearchReader`
   (`crates/index/src/project_index/build_project_index.rs:13`). Sync calls the writer through its `SearchSink` seam
   (`crates/search/src/search/search_sink.rs`), which the tools lane implements
@@ -376,7 +378,10 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 
 ## Settled points that bind sync
 
-- **S-6** (`team/settled.md:53`): the binary is `tessera`. Every command hint in git hook scripts and warnings uses
+These entries are archived (Bob, 2026-11-19); each line number is in
+`/Volumes/llm_models/archive/settled-2026-11-19/tessera-settled.md`.
+
+- **S-6** (line 53): the binary is `tessera`. Every command hint in git hook scripts and warnings uses
   `crate::shared::PROGRAM_NAME`. Sync does so in `crates/index/src/hooks/marker_block.rs:16-19` and
   `crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3-9`.
 - **S-10** (line 81): `GitignoreRules` moves to `crate::shared`; the `codegraph.json` loader is extract's. Sync loads
@@ -384,11 +389,11 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
   wiring S-10 queued for sync is in place.
 - **S-11** (line 88): test temp cleanup in sync is test-only, a joining guard with an event-driven ceiling. Production
   shutdown does not change.
-- **S-12**: `sync-ensure-none-fields` sets `unbuilt` for a failed build of a plain directory and for a plain root the
+- **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` for a failed build of a plain directory and for a plain root the
   admission refused (with `unsafe`), never for a plain root now inside git, which answers a bare `none`
   (`crates/builder/src/builder/cold_build_root.rs:65-76`). The unsafe-root refusal is in place (`admit_cold_build.rs:17`,
   called at `cold_build_root.rs:39` and `cold_build_job.rs:70`).
-- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`crates/index/src/index/index_progress.rs`); the
+- **S-18** (line 139): the CLI's progress contract is `IndexProgress` (`crates/index/src/index/index_progress.rs`); the
   scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
   the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
   discovery rejected for its extension; ignored and excluded files are not counted) and
@@ -397,18 +402,18 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
   metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
   discovery ends. A later cancel keeps both. Cancellation stops as before (`crates/index/src/index/summarize_scan_skips.rs`,
   `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
-- **S-20** (line 153): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
+- **S-20** (line 155): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
   `SyncResult` has no `pending_refs_*` fields today (`crates/index/src/engine/sync_result.rs:9-42`).
-- **S-23** (line 174): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
+- **S-23** (line 176): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
   the build, the sync and the watcher. The CLI inherits it and has no loader of its own.
-- **S-26** (line 195): `tessera sync` releases the project, takes the writer lock, then calls `sync_project_index`.
+- **S-26** (line 197): `tessera sync` releases the project, takes the writer lock, then calls `sync_project_index`.
   That function leaves the locks to its caller. The fail-closed refusal belongs to the CLI path, which is server's
   to build.
-- **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
+- **S-30** (line 225): one index target per rebuild. The caller selects the database path once through
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:37-44`, `discard_project_index.rs:10-12`). The cold build job selects it once
   (`crates/builder/src/builder/cold_build_job.rs:116`).
-- **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
+- **S-32** (line 239), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
   lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
 Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
