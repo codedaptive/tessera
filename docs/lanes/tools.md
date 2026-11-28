@@ -120,6 +120,9 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `handle_status()`, `status_definition()`: `handlers/status/`.
 - `find_all_symbols()`, `SymbolMatches`: `handlers/symbols/`. The definitions a name names, with the did-you-mean
   and the aggregation notes.
+- `file_filter_note_text(symbol, file) -> String`: `handlers/symbols/file_filter_note_text.rs`. The bare note for a
+  `file` argument that matched no definition, with no prefix; `file_filter_note` adds the quoted-note prefix. Exported
+  as `::tool_support::handlers::symbols::file_filter_note_text`.
 - `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry.
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
   `node_listed` flag.

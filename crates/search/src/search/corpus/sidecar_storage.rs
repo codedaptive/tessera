@@ -18,7 +18,8 @@ const SIDECAR_TEMP_STORE: SqliteTempStore = SqliteTempStore::Memory;
 /// (negative means KiB in SQLite) and temporary data in memory; otherwise the Kit's default configuration
 /// (plaintext, no row cache; the SQLite backend ignores the estate id). The Kit issues the cache-size and temp-store
 /// PRAGMAs on every connection it opens from this configuration. It creates a missing file and puts every file it
-/// opens in WAL mode, so a reader checks the file exists before calling this.
+/// opens in WAL mode: this is the writer's connection; the reader opens through `admit_sidecar_storage`, which never
+/// creates a file.
 pub(super) fn sidecar_storage(
     path: &Path,
     busy_timeout_secs: f64,
