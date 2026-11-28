@@ -216,8 +216,9 @@ mod integration {
 
     #[test]
     fn zit_bulk_index_window_kit_failure_is_kit_error() {
-        // One Kit arm in `with_bulk_index_window` carries both a failed drop and a failed recreate; a table that
-        // takes a dropped index's name (tables and indexes share one namespace) stands in for a failed recreate.
+        // The Kit arms of `with_bulk_index_window_retrying` return both a failed drop and a failed recreate as
+        // `StoreError::Kit`; a table that takes a dropped index's name (tables and indexes share one namespace)
+        // stands in for a failed recreate.
         let (dir, store) = test_store::writer("bulk-window-kit-failure");
         let path = store.path().to_path_buf();
         let fresh = fresh_indexes(&dir);
