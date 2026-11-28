@@ -1,21 +1,16 @@
 #!/usr/bin/env node
 // Dispatch the Tessera adapter's verbs. A served query runs either one botlink MCP call or, for the `-j`,
 // checkpoint and CLI-only rows tessera_args.mjs routes to the CLI, one raw CLI call whose output and exit code pass through
-// unchanged, so text and failures stay visible to parity. index runs init, then polls status until ready.
+// unchanged, so text and failures stay visible to parity. index runs `init -y .` alone, like the fork.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { tesseraArgs } from './tessera_args.mjs';
 import { tesseraProcess } from './tessera_process.mjs';
-import { tesseraIndex } from './tessera_index.mjs';
 import { tesseraStop } from './tessera_stop.mjs';
 
-// init's output is the index answer; a cold build can outlast the per-call guard, so init gets the ready bound.
-async function index(dir) {
-  const init = await tesseraProcess(dir, ['init', '-y', '.'], Number(process.env.PARITY_READY_TIMEOUT_S ?? 1200) * 1000);
-  if (init.code !== 0) return init;
-  const poll = await tesseraIndex(dir);
-  if (poll.code === 0) return init;
-  return { code: poll.code, stdout: init.stdout, stderr: init.stderr + poll.stderr };
+// init's result is the index answer; a cold build can outlast the per-call guard, so init gets the ready bound.
+function index(dir) {
+  return tesseraProcess(dir, ['init', '-y', '.'], Number(process.env.PARITY_READY_TIMEOUT_S ?? 1200) * 1000);
 }
 
 function query(dir, tool, tokens) {

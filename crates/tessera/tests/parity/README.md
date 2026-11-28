@@ -50,12 +50,10 @@ command (its `--fresh` syncs in process, S-135); grep's `--json` row and the sta
 CLI-only rows (cli-explore, context, affected, implementations, cycles) are routed to Tessera's CLI command of the
 same name (cli-explore to `explore`). The list is `cli_only.tsv` (row tool, Tessera CLI command), read by both
 `tool/tessera_args.mjs` (the routing) and the comparer (`cli_only_tools.rs`). All five are served. CLI output
-and exit code pass through unchanged. The index step runs `init -y .`, then polls status
-until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
-`PARITY_READY_TIMEOUT_S` to 1200 seconds, allowing a cold build rather than imposing a fixed wait; the timeout
-bounds `init` and the poll each, so the step can take up to twice it. The 2-second
-poll interval avoids continuous status calls. Each call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
-(default 120 seconds); the readiness deadline is checked between calls, so a call can finish after it. Tessera's
+and exit code pass through unchanged. The index step runs `init -y .` alone, like the fork's, and does not start the daemon or the builder: the first
+served call after it does. `PARITY_READY_TIMEOUT_S` defaults to 1200 seconds, allowing a cold build rather than
+imposing a fixed wait, and bounds `init`. Every other Tessera call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
+(default 120 seconds). Tessera's
 index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; its `index/build` row is compared,
 not skipped; `init` prints the fork's phase lines, so the row is equal when the indexed file, node and edge counts are.
 

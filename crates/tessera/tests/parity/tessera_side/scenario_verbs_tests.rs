@@ -95,12 +95,10 @@ fn a_fresh_call_is_sent_unchanged() {
     assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", fresh.as_str()]);
 }
 
-/// `index` of the side's repo with `extra` set; init answers, then status answers ready at once.
+/// `index` of the side's repo with `extra` set.
 fn index_with(dir: &TestDir, extra: &[(&str, &str)]) -> AdapterRun {
     dir.write("fake/reply.1", "init complete\n");
-    dir.write("fake/reply", &mcp_result("**CodeGraph Status**\n\nFiles: 3", false));
     let mut env = env_with(&dir.path, extra);
-    env.push(("PARITY_READY_POLL_S".to_string(), "0.1".to_string()));
     env.push(("PARITY_READY_TIMEOUT_S".to_string(), "30".to_string()));
     run_adapter(&dir.path, &["index", &side_path(&dir.path, "repo")], &env)
 }
@@ -115,6 +113,7 @@ fn an_index_under_a_cold_build_delay_hands_the_delay_to_tessera() {
         let run = index_with(&dir, &extra);
         assert_eq!((run.code, run.stdout.as_str()), (0, "init complete\n"), "{label}: {run:?}");
         let calls = fake_calls(&dir.path);
+        assert_eq!(calls.len(), 1, "{label}: {calls:?}");
         assert_eq!(calls[0].args, ["init", "-y", "."], "{label}: {calls:?}");
         assert_eq!(calls[0].delay, expected, "{label}: init's CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS");
     }
