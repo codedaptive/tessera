@@ -12,7 +12,7 @@ mod end_freshness_measurements;
 mod load_timeout;
 mod measurement_admission;
 mod measurement_pending;
-#[cfg(any(test, feature = "test-support"))]
+#[cfg(test)]
 mod measurement_phase;
 mod measurement_registry;
 mod measurement_root;
@@ -34,9 +34,11 @@ pub use end_freshness_measurements::end_freshness_measurements;
 pub use pending_change_counts::PendingChangeCounts;
 pub use set_default_measurement_timeout::set_default_measurement_timeout;
 #[cfg(any(test, feature = "test-support"))]
-mod measurement_test_support;
+mod measurement_test_lock;
 #[cfg(any(test, feature = "test-support"))]
-pub use measurement_test_support::probe as measurement_test_lock;
+pub use measurement_test_lock::probe as measurement_test_lock;
+#[cfg(test)]
+mod measurement_test_support;
 #[cfg(test)]
 mod bounded_measurement_tests;
 #[cfg(test)]
@@ -73,6 +75,8 @@ mod measurement_settlement_tests;
 mod measurement_shutdown_tests;
 #[cfg(test)]
 mod measurement_stop_tests;
+#[cfg(test)]
+mod measurement_test_lock_tests;
 #[cfg(test)]
 mod measurement_test_support_tests;
 #[cfg(test)]

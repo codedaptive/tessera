@@ -15,8 +15,9 @@ use ::index::engine::engine_test_support::put;
 use ::index::engine::engine_test_support::snapshot;
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
+use super::measurement_test_lock::probe;
 use super::measurement_test_support::{
-    database_of, database_reader, probe, HeldCaller, PhaseHook, LIMIT, LONG,
+    database_of, database_reader, HeldCaller, PhaseHook, LIMIT, LONG,
 };
 use super::pending_change_counts::PendingChangeCounts;
 use ::source_files::ScanConfig;
