@@ -107,3 +107,11 @@ mod explore_epilogue_reserve;
 pub(crate) use explore_epilogue_reserve::explore_epilogue_reserve;
 mod assemble_explore_text;
 pub(crate) use assemble_explore_text::assemble_explore_text;
+mod is_template_view_file;
+#[cfg(test)]
+mod is_template_view_file_tests;
+pub(crate) use is_template_view_file::is_template_view_file;
+mod explore_blast_where;
+#[cfg(test)]
+mod explore_blast_where_tests;
+pub(crate) use explore_blast_where::explore_blast_where;

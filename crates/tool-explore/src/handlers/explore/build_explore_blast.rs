@@ -1,6 +1,7 @@
 //! The entry symbols' compact caller and test coverage summary, confined to trusted focus.
 use super::{
-    explore_blast_file_list, explore_blast_more, explore_indirect_tests, gather::ExploreGather,
+    explore_blast_file_list, explore_blast_more, explore_blast_where, explore_indirect_tests,
+    gather::ExploreGather,
 };
 use ::shared::is_test_file;
 use ::shared::NodeKind;
@@ -70,16 +71,8 @@ pub(crate) fn build_explore_blast(
                 files.push(path);
             }
         }
-        let (tests, production): (Vec<_>, Vec<_>) = files.iter().partition(|p| is_test_file(p));
-        let location = if production.is_empty() {
-            String::new()
-        } else {
-            format!(
-                " in {}{}",
-                explore_blast_file_list(&production, 4),
-                explore_blast_more(production.len(), 4, " more")
-            )
-        };
+        let tests: Vec<&String> = files.iter().filter(|p| is_test_file(p)).collect();
+        let location = explore_blast_where(&files);
         let coverage = if tests.is_empty() {
             explore_indirect_tests(&traverser, &callers, prefixes)
         } else {
