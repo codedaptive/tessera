@@ -13,6 +13,6 @@ pub(crate) struct RebuildFences {
     pub(super) leases: HashMap<String, RebuildLease>,
     /// The serial the next lease gets.
     pub(super) next_serial: u64,
-    /// Releases one lock file of a root: `release_writer_lock`, which tests replace to see the order of releases.
+    /// Releases one lock file of a root: `release_writer_lock`, which tests replace to record the releases.
     pub(super) release: fn(&Path, &str),
 }

@@ -39,7 +39,7 @@ pub enum BuilderRequest {
     },
     /// Answer once no job running or waiting names the root, as its own or as a root it reads.
     Drain { id: u64, root: String },
-    /// End the root's lease: answer once its jobs are done and its locks released.
+    /// End the root's lease: release its locks and answer; its jobs are not preempted.
     Unfence { id: u64, root: String },
     /// Tessera's own queue cleanup op, not the fork's; the reply's result is `{ "removed": n }`.
     CleanUpQueue { id: u64 },

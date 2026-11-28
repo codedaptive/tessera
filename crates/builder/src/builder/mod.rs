@@ -81,14 +81,8 @@ mod rebuild_fences_is_removing;
 mod rebuild_fences_rebuild_held;
 mod rebuild_fences_refuse_if_removing;
 mod rebuild_fences_release_all;
-mod rebuild_fences_require_live;
 mod rebuild_in_progress_message;
 mod rebuild_lease;
-mod rebuild_lease_assert_live;
-mod rebuild_lease_is_idle;
-mod rebuild_lease_note_writer;
-mod rebuild_lease_track;
-mod rebuild_lease_writer;
 mod refused_discard_outcome;
 mod release_root;
 mod require_absolute_root;
@@ -258,21 +252,7 @@ mod rebuild_fences_refuse_if_removing_tests;
 #[cfg(test)]
 mod rebuild_fences_release_all_tests;
 #[cfg(test)]
-mod rebuild_fences_require_live_tests;
-#[cfg(test)]
 mod rebuild_in_progress_message_tests;
-#[cfg(test)]
-mod rebuild_lease_assert_live_tests;
-#[cfg(test)]
-mod rebuild_lease_is_idle_tests;
-#[cfg(test)]
-mod rebuild_lease_note_writer_tests;
-#[cfg(test)]
-mod rebuild_lease_test_support;
-#[cfg(test)]
-mod rebuild_lease_track_tests;
-#[cfg(test)]
-mod rebuild_lease_writer_tests;
 #[cfg(test)]
 mod refused_discard_outcome_tests;
 #[cfg(test)]

@@ -12,7 +12,8 @@ use crate::MAINTENANCE_ROOT;
 
 /// Queues all steps under one lock, registering every job before the runner can finish it. Syncs and cold builds
 /// can pass any waiting step. A step's failure goes in the report; a stop or enqueue failure ends the request and
-/// releases every remaining registration. Only live, owned, held roots receive truncate jobs until a registry exists.
+/// releases every remaining registration. Only live, owned, held roots receive truncate jobs; the set is the roots
+/// this builder holds, not a registry-wide one. Remove-gone and pins are not ported (`maintenance_job.rs`).
 pub(in crate::builder) fn run_maintenance(shared: &ServiceShared) -> Result<MaintenanceReport, WatchSyncError> {
     let mut state = shared.lock();
     if state.stopping {

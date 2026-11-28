@@ -21,8 +21,8 @@ impl BuilderService {
     /// The busy holds are the running job's root and the roots in its `also_roots` (a seed's source, whose index it
     /// reads): each is left held, retaining any writer.pid it owns, and logged; a cold build releases its own
     /// rebuild.pid when it ends. After the teardown wait, whether or not the teardown finished in it, every rebuild
-    /// fence is released (`writer.pid` where a lease took it, then `rebuild.pid`), so a bounded stop never leaves a
-    /// root fenced (4fdda779 service.ts:203-206). The runner is not joined unless done. Returns the teardown
+    /// fence is released (its `rebuild.pid`), so a bounded stop never leaves a root fenced (4fdda779
+    /// service.ts:203-206). The runner is not joined unless done. Returns the teardown
     /// deadline so the process can drain replies within that same window. Idempotent: a second stop, including
     /// Drop's stop after explicit stop, returns at once without logging or starting teardown.
     ///

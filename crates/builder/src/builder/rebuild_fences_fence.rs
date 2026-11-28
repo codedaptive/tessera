@@ -1,6 +1,5 @@
 //! `RebuildFences::fence` (4fdda779 fences.ts:128-145, 212-215).
 
-use std::collections::HashSet;
 use std::path::Path;
 
 use super::root_key::root_key;
@@ -41,10 +40,7 @@ impl RebuildFences {
             root: root.to_string(),
             kind,
             serial,
-            ending: false,
             released: false,
-            holds_writer: false,
-            jobs: HashSet::new(),
         };
         self.leases.insert(key, lease);
         Ok(())
