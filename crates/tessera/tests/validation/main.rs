@@ -9,6 +9,11 @@ mod echo;
 #[path = "../cli/hold_slot.rs"]
 mod hold_slot;
 mod install_check;
+mod index_parallel_resolution;
+#[path = "../sync/index_parallel_resolution.rs"]
+mod parallel_resolution_support;
+#[path = "../sync/support.rs"]
+mod support;
 #[path = "../cli/process_slot.rs"]
 mod process_slot;
 #[path = "../cli/repo.rs"]
