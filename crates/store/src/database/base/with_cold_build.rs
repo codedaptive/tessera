@@ -1,7 +1,8 @@
 //! `Store::with_cold_build`: run a cold build inside the Kit's bulk-write bracket.
 
-use persistence_kit::{Storage, StorageError};
+use persistence_kit::Storage;
 
+use crate::database::base::bracket_error::bracket_error;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 
@@ -30,10 +31,10 @@ impl Store {
         let mut outcome = None;
         let bracket = self.storage().with_bulk_writes(&mut || {
             let Some(build) = build.take() else {
-                return Err(block_error("the build already ran"));
+                return Err(bracket_error("with_cold_build", "the build already ran"));
             };
             if outcome.insert(build(self)).is_err() {
-                return Err(block_error("the build failed"));
+                return Err(bracket_error("with_cold_build", "the build failed"));
             }
             Ok(())
         });
@@ -41,15 +42,10 @@ impl Store {
             (_, Some(Err(err))) => Err(err),
             (Ok(()), Some(Ok(value))) => Ok(value),
             (Err(err), _) => Err(StoreError::Kit(err)),
-            (Ok(()), None) => Err(StoreError::Kit(block_error("the bracket did not run the build"))),
+            (Ok(()), None) => Err(StoreError::Kit(bracket_error(
+                "with_cold_build",
+                "the bracket did not run the build",
+            ))),
         }
-    }
-}
-
-/// A Kit error for `reason`. The block returns one to fail the bracket (the Kit closes it either way); when
-/// `build` failed, `with_cold_build` returns `build`'s own error in its place.
-fn block_error(reason: &str) -> StorageError {
-    StorageError::BackendError {
-        underlying: format!("with_cold_build: {reason}"),
     }
 }
