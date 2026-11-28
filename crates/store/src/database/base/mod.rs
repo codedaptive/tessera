@@ -32,7 +32,9 @@ pub(super) mod store;
 pub(super) mod store_error;
 pub(super) mod update_changes_content;
 pub(super) mod upsert_changes_content;
+pub(super) mod window_busy_pause;
 pub(super) mod with_bulk_index_window;
+pub(super) mod with_bulk_index_window_retrying;
 pub(super) mod with_cold_build;
 pub(super) mod write_transaction;
 pub use store::Store;
@@ -83,6 +85,10 @@ mod store_error_tests;
 mod update_changes_content_tests;
 #[cfg(test)]
 mod upsert_changes_content_tests;
+#[cfg(test)]
+mod window_busy_pause_tests;
+#[cfg(test)]
+mod with_bulk_index_window_retrying_tests;
 #[cfg(test)]
 mod with_bulk_index_window_tests;
 #[cfg(test)]
