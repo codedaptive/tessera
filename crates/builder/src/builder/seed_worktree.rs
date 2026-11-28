@@ -11,7 +11,6 @@ use super::discard_abandoned_root::discard_abandoned_root;
 use super::nearest_source::nearest_source;
 use super::queue_seed::queue_seed;
 use super::root_key::root_key;
-use super::service_home::service_home;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
@@ -61,7 +60,7 @@ pub(super) fn seed_worktree(shared: &ServiceShared, path: &Path) -> SeedOutcome 
     }
     let worktree = git_worktree_root(&GitVcs::default(), &path);
     let root = worktree.clone().unwrap_or(path);
-    if let Some(message) = validate_project_path_with_home(&root, service_home(&*shared.options.env).as_deref()) {
+    if let Some(message) = validate_project_path_with_home(&root, shared.options.home.as_deref()) {
         return SeedOutcome::Failed { message };
     }
     let key = root_key(&root);

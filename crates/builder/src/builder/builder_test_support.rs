@@ -127,6 +127,7 @@ pub(super) fn finish_or_hang(bound: Duration, what: &str, work: impl FnOnce() + 
 
 /// A service's options with fast retry and poll periods, hang guards for open and recovery, and the production
 /// store busy timeout. The fixed watch policy is on with 50 ms debounce; sends, job lines and diagnostics are recorded.
+/// The home is a temporary directory of its own, so no test judges roots against the real home.
 pub(super) struct Recorded {
     pub(super) options: BuilderServiceOptions,
     pub(super) sent: Arc<Recorder<BuilderToServer>>,
@@ -143,13 +144,15 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
         WatchSyncOptions { watch, ..WatchSyncOptions::default() }
     });
     let state = temp_dir(&format!("{name}-state"));
+    let home = temp_dir(&format!("{name}-home"));
     let options = BuilderServiceOptions {
         state_dir: state.to_path_buf(),
+        home: Some(home.to_path_buf()),
         send: Arc::new(move |message: &BuilderToServer| to_sent.push(message.clone())),
         job_log: Arc::new(move |line: &str| to_jobs.push(line.to_string())),
-        // Every service worker retains its options, so the state folder outlives them even during unwinding.
+        // Every service worker retains its options, so the state and home folders outlive them even during unwinding.
         log: Arc::new(move |line: &str| {
-            let _keep_state = &state;
+            let _keep = (&state, &home);
             to_logs.push(line.to_string());
         }),
         watch_options,

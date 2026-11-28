@@ -12,6 +12,7 @@ use ::builder::check_kit_releases;
 use ::builder::BuilderServiceOptions;
 use ::builder::BuilderTimings;
 use ::index::SyncResult;
+use ::shared::sensitive_path::real_home;
 use ::builder::SystemClock;
 use ::watcher::WatchOptions;
 use ::watch_sync::WatchSyncError;
@@ -34,7 +35,8 @@ impl BuilderProcessOptions {
     /// default timings, the exit grace from `CODEGRAPH_BUILDER_EXIT_GRACE_MS` (default 30 s), and a dead builder's
     /// queue lease waited out for `BUILDER_LEASE_TTL` plus 1 s. Maintenance checks the build's Kit repository record
     /// through `GitVcs`, each call bounded by vcs's `git_run` (10 s without progress, 60 s in all). The service reads
-    /// its environment (`CODEGRAPH_NO_AUTO_SEED`, `HOME`, the cold-build delay knob) from this process's, per call.
+    /// its environment (`CODEGRAPH_NO_AUTO_SEED`, the cold-build delay knob) from this process's, per call; its home
+    /// is this process's (`real_home`), taken once here.
     pub fn new(state_dir: impl Into<PathBuf>) -> BuilderProcessOptions {
         let state_dir = state_dir.into();
         let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|line: &str| eprintln!("[CodeGraph builder] {line}"));
@@ -50,6 +52,7 @@ impl BuilderProcessOptions {
             housekeeping: None,
             kit_releases: Arc::new(|| check_kit_releases(&::repo_state::GitVcs::default(), env!("TESSERA_KIT_REPOS"))),
             env: Arc::new(|name: &str| std::env::var(name).ok()),
+            home: real_home(),
         };
         BuilderProcessOptions {
             service,

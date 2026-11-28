@@ -40,9 +40,9 @@ mod integration {
             store.close().unwrap();
             let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
             std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
-            let home_env = home.to_str().unwrap().to_owned();
             let (shared, _) = idle_shared_with(name, |options| {
-                options.env = std::sync::Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+                options.home = Some(home.to_path_buf());
+                options.env = std::sync::Arc::new(|_: &str| None);
             });
             let key = canonical(&target);
             let mut guard = discard_abandoned_root(&shared, &target).expect("discard succeeds");
@@ -108,9 +108,9 @@ mod integration {
             store.close().unwrap();
             let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
             std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
-            let home_env = home.to_str().unwrap().to_owned();
             let (service, recorded) = super::super::builder_test_support::service_with(name, |options| {
-                options.env = std::sync::Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+                options.home = Some(home.to_path_buf());
+                options.env = std::sync::Arc::new(|_: &str| None);
             });
             let key = canonical(&target);
             {

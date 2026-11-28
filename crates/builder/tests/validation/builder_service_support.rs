@@ -132,17 +132,21 @@ impl Wire {
 }
 
 /// Options with fast retry and poll periods (50 ms and 20 ms), a 60 s open bound, and a fixed watch
-/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`, `log` lines to `log`.
+/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`, `log` lines to `log`. The home is
+/// a temporary directory the `watch_options` closure owns, so it lasts as long as the service, never the real home.
 pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>, log: Arc<JobLines>) -> BuilderServiceOptions {
     let send = Mutex::new(send);
+    let home = ::shared::test_support::TempDir::new("builder-service-home");
     BuilderServiceOptions {
         state_dir: state_dir.to_path_buf(),
+        home: Some(home.path.clone()),
         send: Arc::new(move |message: &BuilderToServer| {
             let _ = send.lock().unwrap().send(message.to_line());
         }),
         job_log: Arc::new(move |line: &str| jobs.push(line)),
         log: Arc::new(move |line: &str| log.push(line)),
-        watch_options: Arc::new(|| {
+        watch_options: Arc::new(move || {
+            let _keep_home = &home;
             let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
             let watch = WatchOptions { debounce: Duration::from_millis(200), probe, ..WatchOptions::default() };
             WatchSyncOptions { watch, ..WatchSyncOptions::default() }

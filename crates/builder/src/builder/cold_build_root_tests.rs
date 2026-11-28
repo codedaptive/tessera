@@ -20,10 +20,10 @@ mod integration {
     }
 
     // 4fdda779 seed.ts:1095-1106: a refused admission writes and queues nothing; the home directory comes from the
-    // service's `env`, a temp folder here, never the real home.
+    // service's home, a temp folder here, never the real home.
     #[test]
     fn zit_cold_build_root_refuses_an_unsafe_root_and_queues_an_admitted_one() {
-        // (row, what the root is, the root is HOME, the answer for the key, a cold build queued)
+        // (row, what the root is, the root is the home, the answer for the key, a cold build queued)
         let rows: [(&str, fn(&Path), bool, fn(String) -> EnsureOutcome, bool); 2] = [
             ("git home", git_init, true, |root| EnsureOutcome::NoIndex { worktree: Some(root), unbuilt: None }, false),
             ("plain root", |_| {}, false, |root| EnsureOutcome::Building { root }, true),
@@ -33,9 +33,10 @@ mod integration {
             let root = temp_dir(&format!("cold-build-root-{row}"));
             let elsewhere = temp_dir(&format!("cold-build-root-home-{row}"));
             setup(&root);
-            let home = if at_home { &root } else { &elsewhere }.to_string_lossy().into_owned();
+            let home = if at_home { &root } else { &elsewhere }.to_path_buf();
             let shared = idle_shared_with(&format!("cold-build-root-{row}"), |options| {
-                options.env = Arc::new(move |name: &str| (name == "HOME").then(|| home.clone()));
+                options.home = Some(home);
+                options.env = Arc::new(|_: &str| None);
             })
             .0;
             let key = root_key(&root);

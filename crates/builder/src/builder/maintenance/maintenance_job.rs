@@ -22,11 +22,14 @@ pub(in crate::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &Que
         },
         JobKind::MaintainTruncateWal => truncate_wal_step(shared, &job.root),
         JobKind::MaintainRemoveGone => StepOutcome::NotAvailable(
-            "the worktree registry and teardown are not ported (docs/lanes/sync.md:23)".into(),
+            "teardown is not ported: the builder has no housekeeping pass (fork 4fdda779 teardown.ts sweepWorktrees, \
+             which tears down each registered root that is gone, and releaseVanishedRoots, which releases each held \
+             root whose index is gone; docs/lanes/sync.md:23-27)"
+                .into(),
         ),
         JobKind::MaintainPins => StepOutcome::NotAvailable(
-            "pinned roots come from the project registry, which is not ported (fork 4fdda779 pinned-open.ts reads \
-             listRegisteredProjects with PROJECT_FLAG_PINNED); once ported, a pinned root's catch-up is an ordinary sync job"
+            "the builder has no pinned-root catch-up step (fork 4fdda779 pinned-open.ts reads listRegisteredProjects \
+             with PROJECT_FLAG_PINNED); once ported, a pinned root's catch-up is an ordinary sync job"
                 .into(),
         ),
         JobKind::MaintainKitRelease => match (shared.options.kit_releases)() {

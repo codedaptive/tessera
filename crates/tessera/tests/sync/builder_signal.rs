@@ -19,8 +19,12 @@ fn rit_sigterm_exits_before_the_running_cold_build_and_long_grace() {
     let repo = tree.root.join("repo");
     big_cold_build_fixture(&repo);
     let root = repo.to_string_lossy().into_owned();
+    // The child gets a temp home so it never judges roots against the real one.
+    let home = tree.root.join("home");
+    std::fs::create_dir_all(&home).unwrap();
     let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_tessera"))
         .arg("builder")
+        .env("HOME", &home)
         .env("CODEGRAPH_STATE_DIR", &state)
         .env("CODEGRAPH_BUILDER_EXIT_GRACE_MS", "120000")
         .stdin(Stdio::piped())
@@ -57,8 +61,11 @@ fn rit_sigterm_exits_before_the_running_cold_build_and_long_grace() {
 fn rit_sigterm_exits_zero_and_removes_builder_pid() {
     let tree = temp_tree("builder-sigterm");
     let state = tree.root.join("state");
+    let home = tree.root.join("home");
+    std::fs::create_dir_all(&home).unwrap();
     let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_tessera"))
         .arg("builder")
+        .env("HOME", &home)
         .env("CODEGRAPH_STATE_DIR", &state)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

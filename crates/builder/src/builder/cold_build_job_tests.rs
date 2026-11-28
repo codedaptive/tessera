@@ -273,9 +273,9 @@ mod integration {
     #[test]
     fn a_cold_build_of_the_home_directory_is_refused_before_anything_is_written_and_not_marked_failed() {
         let root = repo("cold-build-home-repo");
-        let home = root.to_string_lossy().into_owned();
         let (shared, _) = idle_shared_with("cold-build-home", |options| {
-            options.env = Arc::new(move |name: &str| (name == "HOME").then(|| home.clone()));
+            options.home = Some(root.to_path_buf());
+            options.env = Arc::new(|_: &str| None);
         });
         let key = root.to_string_lossy().into_owned();
         shared.lock().building.insert(key.clone());

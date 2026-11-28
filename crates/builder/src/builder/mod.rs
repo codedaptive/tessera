@@ -101,7 +101,6 @@ mod seed_or_build;
 mod seed_or_build_with;
 mod seed_outcome;
 mod seed_worktree;
-mod service_home;
 mod service_shared;
 mod service_state;
 mod start_hold_watch;
@@ -298,8 +297,6 @@ mod seed_or_build_with_tests;
 mod seed_outcome_tests;
 #[cfg(test)]
 mod seed_worktree_tests;
-#[cfg(test)]
-mod service_home_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]

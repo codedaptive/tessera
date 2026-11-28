@@ -9,10 +9,11 @@ mod integration {
     use ::shared::Language;
     use ::store::Store;
 
+    use super::super::index_repo_with::index_repo_with;
     use super::super::index_seams::IndexSeams;
     use super::super::index_test_support::{timeout_entry, write};
     use super::super::watched::VirtualClock;
-    use super::super::{extract_one, index_repo_with, IndexOptions, IndexPhase, IndexProgress};
+    use super::super::{extract_one, IndexOptions, IndexPhase, IndexProgress};
     use crate::NoSearchSink;
 
     const SLOW_TEXT: &str = "pub fn slow() {}\n";

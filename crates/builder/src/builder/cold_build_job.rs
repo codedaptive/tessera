@@ -53,7 +53,7 @@ pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), W
 /// so `ensure` answers `none` for it until this builder restarts. Another live process holding `rebuild.pid` is
 /// contention, not a failed build. Two refusals come before `rebuild.pid` is taken, and neither is a failed build,
 /// since nothing was tried: first the admission applied when the job was queued (`admit_cold_build`), run again on
-/// what the root names now with the service's `env` and as plain when `plain_cold_builds` held its key, which it
+/// what the root names now with the service's home and as plain when `plain_cold_builds` held its key, which it
 /// takes out (a root moved, a plain one now inside git, unsafe, sensitive or not a directory is not built); then a
 /// root this service fenced (`FENCED`), the fence's record left as it is.
 fn job<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
@@ -67,7 +67,7 @@ where
     // `root` is the key the job was queued under, so this finds it even when the root now resolves elsewhere.
     let plain = shared.lock().plain_cold_builds.remove(root);
     // `Err` is a refusal: the build was not tried.
-    let outcome = admit_cold_build(path, plain, &*shared.options.env)
+    let outcome = admit_cold_build(path, plain, shared.options.home.as_deref())
         .map_err(|refusal| format!("the cold build was not started: {}", refusal.reason))
         .and_then(|()| {
             build(shared, path, || cold_build_knob_wait(lookup, sleep), compose).ok_or_else(|| FENCED.into())
@@ -83,7 +83,7 @@ where
     outcome.unwrap_or_else(|refusal| Err(WatchSyncError::Failed(refusal)))
 }
 
-/// Lets tests drive `job` with a fake knob lookup, sleep and build; its admission reads `shared`'s `env`.
+/// Lets tests drive `job` with a fake knob lookup, sleep and build; its admission reads `shared`'s home.
 #[cfg(test)]
 pub(super) fn job_with<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
 where

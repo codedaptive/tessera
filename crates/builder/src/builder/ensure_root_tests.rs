@@ -56,9 +56,9 @@ mod integration {
                 ::index::index_repo(&source, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
                 store.close().unwrap();
             }
-            let home_env = home.to_str().unwrap().to_owned();
             let (service, recorded) = service_with(name, |options| {
-                options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+                options.home = Some(home.clone());
+                options.env = Arc::new(|_: &str| None);
             });
             let target_key = key(&std::fs::canonicalize(&target).unwrap());
             service.shared.lock().failed_builds.insert(target_key.clone());
@@ -82,9 +82,9 @@ mod integration {
         let home = temp_dir("ensure-sensitive-home");
         let sensitive = home.join(".ssh");
         std::fs::create_dir(&sensitive).unwrap();
-        let home_env = home.to_str().unwrap().to_owned();
         let (shared, recorded) = idle_shared_with("ensure-sensitive-fenced", |options| {
-            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            options.home = Some(home.to_path_buf());
+            options.env = Arc::new(|_: &str| None);
         });
         let path = key(&std::fs::canonicalize(&sensitive).unwrap());
         shared.lock().fences.fence(&path, FenceKind::Index, None).unwrap();

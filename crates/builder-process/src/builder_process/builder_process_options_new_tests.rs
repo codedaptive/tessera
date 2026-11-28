@@ -7,7 +7,9 @@ use ::builder::BuilderTimings;
 #[test]
 fn the_real_settings_for_a_state_folder() {
     let dir = temp_dir("process-options");
-    let options = BuilderProcessOptions::new(dir.to_path_buf());
+    let home = temp_dir("process-options-home");
+    let mut options = BuilderProcessOptions::new(dir.to_path_buf());
+    options.service.home = Some(home.to_path_buf());
     assert_eq!(options.service.state_dir, dir.to_path_buf());
     assert_eq!(options.service.timing, BuilderTimings::default());
     assert!(options.service.housekeeping.is_none());
@@ -21,7 +23,9 @@ fn the_real_settings_for_a_state_folder() {
 #[test]
 fn job_lines_go_to_builder_log_in_the_state_folder() {
     let dir = temp_dir("process-options-log");
-    let options = BuilderProcessOptions::new(dir.to_path_buf());
+    let home = temp_dir("process-options-log-home");
+    let mut options = BuilderProcessOptions::new(dir.to_path_buf());
+    options.service.home = Some(home.to_path_buf());
     (options.service.job_log)("2026-10-31T00:00:00.000Z job start sync /r");
     assert_eq!(std::fs::read_to_string(dir.join("builder.log")).unwrap(), "2026-10-31T00:00:00.000Z job start sync /r\n");
 }
@@ -29,7 +33,9 @@ fn job_lines_go_to_builder_log_in_the_state_folder() {
 #[test]
 fn every_watcher_gets_its_log_callbacks() {
     let dir = temp_dir("process-options-watch");
-    let options = BuilderProcessOptions::new(dir.to_path_buf());
+    let home = temp_dir("process-options-watch-home");
+    let mut options = BuilderProcessOptions::new(dir.to_path_buf());
+    options.service.home = Some(home.to_path_buf());
     let watch = (options.service.watch_options)();
     assert!(watch.watch.on_degraded.is_some());
     assert!(watch.on_synced.is_some());

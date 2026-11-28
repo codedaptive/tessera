@@ -296,9 +296,10 @@ mod integration {
     use ::repo_state::git::temp_dir;
     use ::store::Store;
 
+    use crate::index::index_repo_with::index_repo_with;
     use crate::index::index_seams::IndexSeams;
     use crate::index::index_test_support::write;
-    use crate::index::{extract_one, index_repo_with, IndexOptions, IndexPhase, IndexProgress, SystemClock};
+    use crate::index::{extract_one, IndexOptions, IndexPhase, IndexProgress, SystemClock};
     use crate::NoSearchSink;
 
     #[test]
