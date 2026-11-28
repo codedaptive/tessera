@@ -5,9 +5,10 @@ use super::build_context_text::build_context_text;
 use super::context_options::context_options;
 use crate::nav_commands::support::{nav_error, open_nav_project, parse_nav_args};
 use ::cli_support::index_commands::resolve_project_path;
-use ::cli_support::Glyphs;
+use ::cli_support::{write_partial_index_sign, Glyphs};
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
+use ::tool_support::folder::is_partial_folder;
 use std::io::Write;
 use std::path::Path;
 
@@ -32,7 +33,9 @@ const FAILURE: &str = "Context build failed";
 
 /// Parses `args`, prints the task's context on stdout and returns the exit status: 1 for a usage error, an
 /// unknown format, a max-nodes value `parseInt` does not read as at least 1, an uninitialized project, or a
-/// failure to open, build, print or close.
+/// failure to open, build, print, close or write the sign. A printed and closed answer from a partial folder is
+/// followed by `PARTIAL_INDEX_SIGN` through `write_partial_index_sign`: on stderr for `--format json`, after a blank
+/// line on stdout for markdown.
 pub fn context_command(
     args: &[String],
     cwd: &Path,
@@ -72,8 +75,21 @@ pub fn context_command(
     let task = options.positionals.join(" ");
     let include_code = !options.options.contains_key("--no-code");
     let printed = build_context_text(&project, &task, max_nodes, include_code, json)
-        .and_then(|text| writeln!(out, "{text}").map_err(|error| error.to_string()));
-    match printed.and_then(|()| project.close()) {
+        .map(|text| format!("{text}\n"))
+        .and_then(|answer| {
+            out.write_all(answer.as_bytes())
+                .map(|()| answer)
+                .map_err(|error| error.to_string())
+        });
+    let signed = printed
+        .and_then(|answer| project.close().map(|()| answer))
+        .and_then(|answer| {
+            if !is_partial_folder(&root) {
+                return Ok(());
+            }
+            write_partial_index_sign(&answer, json, out, err).map_err(|error| error.to_string())
+        });
+    match signed {
         Ok(()) => 0,
         Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
     }

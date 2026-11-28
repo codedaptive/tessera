@@ -20,8 +20,8 @@ use std::path::Path;
 /// commander's `error:` line; then a flag parse error (`parse_blast_argv`'s `✗` line, e.g. `-b --format=json`);
 /// then the index for `--path` (default `cwd`) is opened (`open_tool_form_project`) and `handle_blast` answers, which
 /// checks `--format` and `--depth` itself, so a missing index is reported before a bad value. A successful answer
-/// from a partial folder (`is_partial_folder`) carries the partial-index sign. 0 with the report on `out`; 1 with
-/// the error line on `err`. `_glyphs` is unused: the `✗` lines carry a literal `✗`.
+/// from a partial folder (`is_partial_folder`) carries the partial-index sign, on `err` under `--format json`. 0 with
+/// the report on `out`; 1 with the error line on `err`. `_glyphs` is unused: the `✗` lines carry a literal `✗`.
 pub fn blast_command(
     args: &[String],
     cwd: &Path,
@@ -43,7 +43,8 @@ pub fn blast_command(
         Ok(project) => {
             let result = handle_blast(&project, &blast_handler_args(&parsed), None);
             let partial = !result.is_error && is_partial_folder(project.root());
-            write_tool_form_result(&append_partial_index_sign(result, partial), out, err)
+            let json = parsed.format.as_deref() == Some("json");
+            write_tool_form_result(&append_partial_index_sign(result, partial), json, out, err)
         }
         Err(line) => {
             let _ = writeln!(err, "{line}");

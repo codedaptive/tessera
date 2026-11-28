@@ -17,9 +17,6 @@ mod has_files_under_tests;
 mod write_tool_form_result;
 #[cfg(test)]
 mod write_tool_form_result_tests;
-mod write_partial_index_sign;
-#[cfg(test)]
-mod write_partial_index_sign_tests;
 pub use blast::blast_command;
 pub use grep::grep_command;
 pub use orphans::orphans_command;

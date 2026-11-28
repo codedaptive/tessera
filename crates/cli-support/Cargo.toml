@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 store = { path = "../store" }

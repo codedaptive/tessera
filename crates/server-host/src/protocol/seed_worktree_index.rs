@@ -3,7 +3,7 @@
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
-use ::server_core::anchor::git_root_by_stat;
+use ::shared::git::git_root_by_stat;
 use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::select_index_root_for_call;
 use ::server_core::anchor::RepoAnchor;

@@ -1,18 +1,17 @@
 //! `write_grep_answer`: a grep answer to the streams and the exit code (fork grep-command.ts `runGrepCommand`,
 //! the result and its catch).
 
-use super::super::write_partial_index_sign::write_partial_index_sign;
+use ::cli_support::write_partial_index_sign;
 use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
-use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use ::tool_support::text_search::GrepError;
 use std::io::Write;
 
 /// `--json`: the result as JSON on `out`, zero hits included. Zero hits: the note on `err`, `out` empty. Hits: the
-/// formatted result on `out`. Each is exit 0. When `partial`, each carries the partial-index sign: the JSON and the
-/// hits through `write_partial_index_sign` (the JSON's sign on `err`), the note followed on `err` by a blank line and
-/// the sign. An error is one `✗` line on `err`, exit 1, with no sign. A failed write is not reported: the exit code
-/// says how the search went.
+/// formatted result on `out`. Each is exit 0. When `partial`, each carries the partial-index sign through
+/// `write_partial_index_sign`: the JSON's on `err`, the hits' on `out` after a blank line, the note's on `err` after
+/// a blank line. An error is one `✗` line on `err`, exit 1, with no sign. A failed write is not reported: the exit
+/// code says how the search went.
 pub(crate) fn write_grep_answer(
     answer: Result<GrepResult, GrepError>,
     pattern: &str,
@@ -24,12 +23,13 @@ pub(crate) fn write_grep_answer(
     let text = match answer {
         Ok(result) if json => format!("{}\n", grep_result_json(&result)),
         Ok(result) if result.total_hits == 0 => {
-            let sign = if partial {
-                format!("\n\n{PARTIAL_INDEX_SIGN}")
-            } else {
-                String::new()
-            };
-            let _ = writeln!(err, "{}{sign}", zero_hit_note(&result));
+            let note = format!("{}\n", zero_hit_note(&result));
+            let _ = err.write_all(note.as_bytes());
+            if partial {
+                // The note's stream is `err`, so it is the writer's answer stream; text mode never writes the
+                // writer's own `err`.
+                let _ = write_partial_index_sign(&note, false, err, &mut std::io::sink());
+            }
             return 0;
         }
         Ok(result) => format_grep_result(&result),
@@ -40,7 +40,7 @@ pub(crate) fn write_grep_answer(
     };
     let _ = out.write_all(text.as_bytes());
     if partial {
-        write_partial_index_sign(&text, out, err);
+        let _ = write_partial_index_sign(&text, json, out, err);
     }
     0
 }
