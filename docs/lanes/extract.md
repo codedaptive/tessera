@@ -31,9 +31,11 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 
 - **Owns:** `crates/{extract,extract-arkts,extract-base,extract-cfml,extract-erlang,extract-nix,extract-objc,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
   `crates/extract/tests/extract/golden`).
-- **`kernel/` (the orchestrator's):** upstream's walkers, used unchanged and reached as `crate::<module>` (the crate
-  root mounts them). Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its
-  `extract_file` dispatch and its `cfnptr_scan_files`. A parser fix goes upstream, never into `kernel/`.
+- **`kernel/` (the orchestrator's; the zone guard routes edits in it to extract):** upstream's walkers, used
+  unchanged except the col16 cache fix (`docs/KERNEL.md`), reached as `crate::<module>` (the crate root mounts them).
+  Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its `extract_file` dispatch and its
+  `cfnptr_scan_files`. A parser fix goes upstream as a pull request; one is taken into `kernel/` ahead of upstream
+  only on Bob's agreement.
 - **`crates/shared/src` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
   `ExtractionResult`, `ExtractionError`, `FileRecord`, `Language`).
 - **Store:** extract writes nothing to the database and opens no store.
