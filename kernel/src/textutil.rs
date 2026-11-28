@@ -130,8 +130,10 @@ pub fn is_minified_content(file_path: &str, content: &str) -> bool {
     long as f64 >= total as f64 * 0.5 && punctuation as f64 >= long as f64 * 0.03
 }
 
-/// Byte offsets of each line start, for UTF-16 column conversion.
+/// Byte offsets of each line start, for UTF-16 column conversion. Also
+/// resets this thread's col16 cache (col16_cache.rs) for the new source.
 pub fn line_starts(src: &str) -> Vec<usize> {
+    crate::col16_cache::reset();
     let mut out = vec![0usize];
     for (i, b) in src.bytes().enumerate() {
         if b == b'\n' {
@@ -153,7 +155,7 @@ pub fn col16(src: &str, starts: &[usize], row: usize, byte_pos: usize) -> u32 {
     if byte_pos <= ls {
         return 0;
     }
-    utf16_len(&src[ls..byte_pos]) as u32
+    crate::col16_cache::col16_from(src, starts, ls, byte_pos) as u32
 }
 
 /// JS `String.prototype.slice(0, n)` in UTF-16 units, without splitting a

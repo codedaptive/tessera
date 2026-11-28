@@ -33,6 +33,7 @@ macro_rules! stack_guard {
 mod buffers;
 mod ccpp;
 mod cfnptr;
+mod col16_cache;
 mod csharp;
 mod dart;
 mod docstring;

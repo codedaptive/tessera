@@ -1,4 +1,4 @@
-//! Parsing kernel: mounts the unchanged upstream kernel subtree.
+//! Parsing kernel: mounts the upstream kernel subtree, plus one fix ahead of upstream (`col16_cache`).
 
 // The kernel's five vendored grammars (kotlin, lua, scala, dart, swift) come compiled from the kernel-grammars crate.
 // `kernel/src/langs.rs` declares and calls their functions itself; this line makes sure the crate is linked.
@@ -27,6 +27,10 @@ pub mod ccpp;
 #[allow(warnings)]
 #[path = "../../../kernel/src/cfnptr.rs"]
 pub mod cfnptr;
+#[rustfmt::skip]
+#[allow(warnings)]
+#[path = "../../../kernel/src/col16_cache.rs"]
+mod col16_cache;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/csharp.rs"]
