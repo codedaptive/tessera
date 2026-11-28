@@ -33,7 +33,7 @@ pub use side_path::side_path;
 
 mod bin_validation_tests;
 mod exit_grace_tests;
-mod index_ready_tests;
+mod index_init_tests;
 mod passthrough_tests;
 mod query_mapping_tests;
 mod scenario_verbs_tests;

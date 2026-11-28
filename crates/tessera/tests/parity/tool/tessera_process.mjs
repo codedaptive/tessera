@@ -1,5 +1,5 @@
-// Run one Tessera child under a hang guard. Botlink's raw MCP result is unwrapped here so queries and readiness
-// polling share the same transport/error interpretation; raw CLI calls retain their own output and exit code.
+// Run one Tessera child under a hang guard. Botlink's raw MCP result is unwrapped here so queries and served
+// calls share the same transport/error interpretation; raw CLI calls retain their own output and exit code.
 import { spawn } from 'node:child_process';
 
 export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.PARITY_CALL_TIMEOUT_S ?? 120) * 1000) {
@@ -36,7 +36,7 @@ export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.P
 
 function unwrap(result) {
   if (result.code !== 0 && result.code !== 2) {
-    return { code: 2, stdout: '', stderr: `tessera: botlink exited ${result.code}: ${result.stdout.trim()}\n${result.stderr}`, usage: result.code === 64 };
+    return { code: 2, stdout: '', stderr: `tessera: botlink exited ${result.code}: ${result.stdout.trim()}\n${result.stderr}` };
   }
   let answer;
   try {

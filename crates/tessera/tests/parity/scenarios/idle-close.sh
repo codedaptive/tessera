@@ -2,9 +2,9 @@
 # Scenario: idle close (docs/SPEC 2). With the idle timeout at 20 s (PARITY_IDLE_MS; 10 minutes in use), a call
 # opens the repo's database in the machine server; with no further call the database is closed; the next call
 # opens it again. Both products count idle from the call's start, so the timeout must outlast the slowest call
-# (about 13 s on Tessera) or the database is closed before the first probe sees it open. Closed means closed in the
-# server and in the builder (`open-dbs builder`): the builder holds the repo's writer and watcher, so a server-only
-# probe would miss a database the builder still has open.
+# or the database is closed before the first probe sees it open. Closed means closed in the server and in the builder
+# (`open-dbs builder`): the builder holds the repo's writer and watcher, so a server-only probe would miss a database
+# the builder still has open.
 #
 #   scenarios/idle-close.sh <fork|tessera> <scenario-dir>     (prints the transcript)
 set -u

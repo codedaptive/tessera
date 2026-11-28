@@ -2,9 +2,8 @@
 //! CODEGRAPH_STATE_DIR, CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS, CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS and
 //! CODEGRAPH_BUILDER_EXIT_GRACE_MS) to `fake/log` and answers from files the test writes there: `reply.<n>`/`code.<n>` for the
 //! n-th call, else `reply`/`code`. The n-th call waits before logging while `hold.<n>` exists; after
-//! logging, when `clock` exists the call sets it to the contents of `clock.<n>` if present, else to n (a logical
-//! clock the test hands the adapter as PARITY_READY_CLOCK_FILE). `delay.<n>` delays the call that many seconds
-//! after the clock update, before it answers; `daemon ...` sources `stop.sh` when present, then exits 0.
+//! logging, `delay.<n>` delays the call that many seconds before it answers; `daemon ...` sources `stop.sh`
+//! when present, then exits 0.
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -28,9 +27,6 @@ for a in "$@"; do
 "
 done
 printf '%s' "$rec" >> "$d/log"
-if [ -f "$d/clock" ]; then
-  if [ -f "$d/clock.$n" ]; then cat "$d/clock.$n" > "$d/clock"; else echo "$n" > "$d/clock"; fi
-fi
 [ -f "$d/delay.$n" ] && sleep "$(cat "$d/delay.$n")"
 if [ "${1:-}" = daemon ]; then
   [ -f "$d/stop.sh" ] && . "$d/stop.sh"

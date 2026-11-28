@@ -8,7 +8,7 @@
 #   version                     one line naming the tool and its build
 #   db-name                     the file name of the tool's index database in <repo>/.codegraph/ (the fork's is
 #                               codegraph.db, Tessera's tessera.db); answered even when the tool is not built
-#   index <dir>                 build the index of the repo at <dir> from nothing (Tessera: init, then the status poll)
+#   index <dir>                 build the index of the repo at <dir> from nothing (Tessera: init -y ., same as the fork)
 #   sync <dir>                  bring the index of <dir> up to date with its working tree
 #   query <dir> <tool> <args..> one query in <dir> (fork: CLI; Tessera: botlink MCP, or its CLI for the `-j` rows of
 #                               search, callers, impact, files and status and for every checkpoint row); <tool> is a
@@ -34,8 +34,7 @@
 # CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS, and the hold takes effect only where that builder reads it). Every Tessera
 # child also runs with CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so its builder exits at stop.
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
-# PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling
-# and its `init -y .` run (index takes up to twice the timeout: init, then the poll);
+# PARITY_READY_TIMEOUT_S (default 1200) bounds Tessera's `init -y .` run (the index verb);
 # PARITY_CALL_TIMEOUT_S (default 120) bounds each other Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole
 # stop verb, including daemon --stop. These bounds guard hangs, not fixed readiness waits.
 #
