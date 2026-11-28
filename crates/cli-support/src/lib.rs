@@ -27,6 +27,7 @@ mod serve_mode;
 mod supports_unicode;
 mod unicode_clack;
 mod unicode_glyphs;
+mod write_partial_index_sign;
 pub use ansi_colors::ANSI_COLORS;
 pub use ansi_colors_enabled::ansi_colors_enabled;
 pub use ascii_clack::ASCII_CLACK;
@@ -50,6 +51,7 @@ pub use serve_mode::ServeMode;
 pub use supports_unicode::supports_unicode;
 pub use unicode_clack::UNICODE_CLACK;
 pub use unicode_glyphs::UNICODE_GLYPHS;
+pub use write_partial_index_sign::write_partial_index_sign;
 #[cfg(test)]
 mod ansi_colors_enabled_tests;
 #[cfg(test)]
@@ -100,3 +102,5 @@ mod clack_note_tests;
 mod clack_outro_tests;
 #[cfg(test)]
 mod clack_symbols_for_tests;
+#[cfg(test)]
+mod write_partial_index_sign_tests;

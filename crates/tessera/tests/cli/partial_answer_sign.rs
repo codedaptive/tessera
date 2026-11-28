@@ -3,8 +3,8 @@ use std::io::Cursor;
 use std::path::Path;
 use std::process::Command;
 
-use ::cli_host::{blast_command, grep_command, prompt_hook_command, suspects_command};
-use ::cli_nav::explore_commands::explore_command;
+use ::cli_host::{blast_command, grep_command, orphans_command, prompt_hook_command, suspects_command};
+use ::cli_nav::explore_commands::{context_command, explore_command};
 use ::cli_nav::nav_commands::nav_command;
 use ::cli_support::UNICODE_GLYPHS;
 use ::shared::{Language, NodeKind};
@@ -83,8 +83,12 @@ fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
     let (mut out, mut err) = (Vec::new(), Vec::new());
     let glyphs = &UNICODE_GLYPHS;
     let code = match command {
-        "node" | "files" => nav_command(command, &args, root, glyphs, &mut out, &mut err).unwrap(),
+        "node" | "files" | "callers" | "callees" | "impact" | "query" => {
+            nav_command(command, &args, root, glyphs, &mut out, &mut err).unwrap()
+        }
         "explore" => explore_command(&args, root, glyphs, &mut out, &mut err),
+        "context" => context_command(&args, root, glyphs, &mut out, &mut err),
+        "orphans" => orphans_command(&args, root, glyphs, &mut out, &mut err),
         "suspects" => suspects_command(&args, root, glyphs, &mut out, &mut err),
         "blast" => blast_command(&args, root, glyphs, &mut out, &mut err),
         "grep" => grep_command(&args, root, glyphs, &mut out, &mut err),
@@ -166,6 +170,32 @@ cases! {
     zit_cli_partial_grep: ("grep", &["alpha"], "text", true),
     zit_cli_partial_grep_json: ("grep", &["alpha", "--json"], "json", true),
     zit_cli_partial_grep_zero: ("grep", &["not_present"], "zero", true),
+    zit_cli_partial_orphans_full: ("orphans", &["--base", "HEAD"], "text", false),
+    zit_cli_partial_orphans: ("orphans", &["--base", "HEAD"], "text", true),
+    zit_cli_partial_orphans_json_full: ("orphans", &["--base", "HEAD", "--json"], "json", false),
+    zit_cli_partial_orphans_json: ("orphans", &["--base", "HEAD", "--json"], "json", true),
+    zit_cli_partial_callers_full: ("callers", &["alpha"], "text", false),
+    zit_cli_partial_callers: ("callers", &["alpha"], "text", true),
+    zit_cli_partial_callers_json_full: ("callers", &["alpha", "--json"], "json", false),
+    zit_cli_partial_callers_json: ("callers", &["alpha", "--json"], "json", true),
+    zit_cli_partial_callees_full: ("callees", &["alpha"], "text", false),
+    zit_cli_partial_callees: ("callees", &["alpha"], "text", true),
+    zit_cli_partial_callees_json_full: ("callees", &["alpha", "--json"], "json", false),
+    zit_cli_partial_callees_json: ("callees", &["alpha", "--json"], "json", true),
+    zit_cli_partial_impact_full: ("impact", &["alpha"], "text", false),
+    zit_cli_partial_impact: ("impact", &["alpha"], "text", true),
+    zit_cli_partial_impact_json_full: ("impact", &["alpha", "--json"], "json", false),
+    zit_cli_partial_impact_json: ("impact", &["alpha", "--json"], "json", true),
+    zit_cli_partial_query_full: ("query", &["alpha"], "text", false),
+    zit_cli_partial_query: ("query", &["alpha"], "text", true),
+    zit_cli_partial_query_json_full: ("query", &["alpha", "--json"], "json", false),
+    zit_cli_partial_query_json: ("query", &["alpha", "--json"], "json", true),
+    zit_cli_partial_context_full: ("context", &["alpha"], "text", false),
+    zit_cli_partial_context: ("context", &["alpha"], "text", true),
+    zit_cli_partial_context_json_full: ("context", &["alpha", "--format", "json"], "json", false),
+    zit_cli_partial_context_json: ("context", &["alpha", "--format", "json"], "json", true),
+    zit_cli_partial_callers_not_present_full: ("callers", &["not_present"], "text", false),
+    zit_cli_partial_callers_not_present: ("callers", &["not_present"], "text", true),
 }
 
 fn outside(command: &str, partial: bool) {
@@ -244,6 +274,58 @@ outside_cases! {
     zit_cli_partial_files_outside: ("files", true),
     zit_cli_partial_grep_outside_full: ("grep", false),
     zit_cli_partial_grep_outside: ("grep", true),
+}
+
+fn graph_outside(command: &str, json: bool, partial: bool) {
+    let fixture = project();
+    let mut args = vec!["alpha", "--file", "outside/b.rs"];
+    if json {
+        args.push("--json");
+    }
+    let full = run(fixture.root(), command, &args);
+    assert_eq!(full.code, 0, "{full:?}");
+    assert!(!full.out.contains(PARTIAL_INDEX_SIGN));
+    assert!(!full.err.contains(PARTIAL_INDEX_SIGN));
+    let old = "no definition of \"alpha\" matches file \"outside/b.rs\" — showing all definitions instead.";
+    let note = format!(
+        "{} Showing all definitions of \"alpha\" instead.",
+        outside_folder_text("outside/b.rs")
+    );
+    if json {
+        let value: serde_json::Value = serde_json::from_str(&full.out).unwrap();
+        assert_eq!(value["note"], old);
+    } else {
+        assert_eq!(full.out.lines().next().unwrap(), format!("{} {old}", UNICODE_GLYPHS.warn));
+    }
+    if !partial {
+        return;
+    }
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let sparse = run(fixture.root(), command, &args);
+    assert_eq!(sparse.code, 0, "{sparse:?}");
+    if json {
+        let value: serde_json::Value = serde_json::from_str(&sparse.out).unwrap();
+        assert_eq!(value["note"], note);
+        assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
+    } else {
+        assert_eq!(sparse.out, signed(&full.out.replacen(old, &note, 1)));
+        assert_eq!(sparse.err, full.err);
+    }
+}
+
+macro_rules! graph_outside_cases {
+    ($($name:ident: ($command:expr, $json:expr, $partial:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { graph_outside($command, $json, $partial); })+
+    };
+}
+
+graph_outside_cases! {
+    zit_cli_partial_impact_outside_full: ("impact", false, false),
+    zit_cli_partial_impact_outside: ("impact", false, true),
+    zit_cli_partial_impact_outside_json_full: ("impact", true, false),
+    zit_cli_partial_impact_outside_json: ("impact", true, true),
+    zit_cli_partial_callers_outside_full: ("callers", false, false),
+    zit_cli_partial_callers_outside: ("callers", false, true),
 }
 
 #[test]

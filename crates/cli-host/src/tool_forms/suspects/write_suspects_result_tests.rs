@@ -3,10 +3,10 @@ use server_core::protocol::{ToolContent, ToolResult};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
 
 fn write(text: &str, is_error: bool) -> (i32, String, String) {
-    write_parts(&[text], is_error)
+    write_parts(&[text], false, is_error)
 }
 
-fn write_parts(parts: &[&str], is_error: bool) -> (i32, String, String) {
+fn write_parts(parts: &[&str], json: bool, is_error: bool) -> (i32, String, String) {
     let result = ToolResult {
         content: parts
             .iter()
@@ -19,7 +19,7 @@ fn write_parts(parts: &[&str], is_error: bool) -> (i32, String, String) {
     };
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let code = write_suspects_result(&result, &mut out, &mut err);
+    let code = write_suspects_result(&result, json, &mut out, &mut err);
     (
         code,
         String::from_utf8(out).unwrap(),
@@ -68,15 +68,29 @@ fn zut_success_appends_newline_to_existing_newline() {
 #[test]
 fn zut_signed_result_carries_the_sign_only_on_success() {
     let sign = PARTIAL_INDEX_SIGN;
-    let rows: [(&str, (i32, String, String)); 3] = [
-        ("report", (0, format!("report\n\n{sign}\n"), "".into())),
+    let rows: [(&str, bool, (i32, String, String)); 4] = [
+        (
+            "report",
+            false,
+            (0, format!("report\n\n{sign}\n"), "".into()),
+        ),
         (
             "{\"a\": 1}",
+            true,
             (0, "{\"a\": 1}\n".into(), format!("{sign}\n")),
         ),
-        ("✗ bad", (1, "".into(), "✗ bad\n".into())),
+        (
+            "{\"a\": 1}",
+            false,
+            (0, format!("{{\"a\": 1}}\n\n{sign}\n"), "".into()),
+        ),
+        ("✗ bad", false, (1, "".into(), "✗ bad\n".into())),
     ];
-    for (text, want) in rows {
-        assert_eq!(write_parts(&[text, sign], false), want, "text {text:?}");
+    for (text, json, want) in rows {
+        assert_eq!(
+            write_parts(&[text, sign], json, false),
+            want,
+            "text {text:?} json {json}"
+        );
     }
 }
