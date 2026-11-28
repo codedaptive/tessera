@@ -9,15 +9,16 @@ use ::cli_support::Glyphs;
 use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::group_definitions;
 use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
-use ::tool_support::handlers::symbols::file_filter_note_text;
+use ::tool_support::folder::is_outside_folder;
+use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
 /// Resolves the symbol once; misses paint only the info glyph
 /// (`codegraph.ts:366-367,2770` at `4fdda779`), and store errors are fatal. The `callers` text answer ends with
 /// the unlinked-callers note (`unlinked_callers_text`) when some definition has no callers and failed references
-/// carry the definitions' name. A `--file` hint that matched no definition gives the note `file_note` words.
+/// carry the definitions' name. A `--file` hint that matched no definition gives the note `file_miss_note_text`
+/// words, told whether the hint lies outside the partial folder at `root`.
 pub(crate) fn graph_command(
     command: &str,
     project: &IndexedProject,
@@ -70,7 +71,10 @@ pub(crate) fn graph_command(
     }
     let answer = GraphAnswer {
         command, symbol, file, filtered_out: grouped.filtered_out,
-        note: file.filter(|_| grouped.filtered_out).map(|file| file_note(root, symbol, file)),
+        // Asked only on a miss, because `is_outside_folder` may run git.
+        note: file
+            .filter(|_| grouped.filtered_out)
+            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
         collected, union, number,
     };
     if options.options.contains_key("--json") {
@@ -84,17 +88,4 @@ pub(crate) fn graph_command(
         write!(out, "\n{unlinked}\n").map_err(|error| error.to_string())?;
     }
     Ok(0)
-}
-
-/// The note for a `--file` hint that matched no definition: `file_filter_note_text`, or `outside_folder_text` when
-/// the hint lies outside the partial folder at `root`, since "no definition matches" would read as if the file held
-/// none. Asked only on a miss, because `is_outside_folder` may run git.
-fn file_note(root: &Path, symbol: &str, file: &str) -> String {
-    if is_outside_folder(root, file) {
-        return format!(
-            "{} Showing all definitions of \"{symbol}\" instead.",
-            outside_folder_text(file)
-        );
-    }
-    file_filter_note_text(symbol, file)
 }
