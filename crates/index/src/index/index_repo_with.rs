@@ -41,9 +41,9 @@ use ::search::SearchSink;
 /// on `seams.clock`; `index_repo` passes `IndexSeams::default()`. Every file gets the run's one cancel token, set
 /// from `cancel` while the pool runs (`with_cancel_mirror`). Sets `INDEX_STATE_KEY` to "indexing" before discovery
 /// (on a store with no nodes, clearing the segment vocabulary beside it). The search rebuild runs beside resolution,
-/// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a second store reader
-/// (`rebuild_search_beside`; with no second reader it runs after them instead); it is joined after them, pulsing
-/// `progress` with the phase last reported from the files it reads and the sidecar's progress, and stamped. A
+/// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a scoped thread
+/// (`rebuild_search_beside`); it reads the nodes first, pulsing `progress` per file read, and is joined after them,
+/// pulsing `progress` with the sidecar's progress, and stamped. A
 /// successful run then stamps the module-config snapshot (`stamp_module_config_snapshot`) and the frameworks
 /// (`stamp_indexed_frameworks`) before finishing the git state; all of these writes are advisory.
 pub(crate) fn index_repo_with(
@@ -127,8 +127,8 @@ pub(crate) fn index_repo_with(
     }
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
-    // The sidecar rebuild runs beside resolution, synthesis and the prune, on a second reader; at the join it pulses
-    // progress from the files it reads and the sidecar's progress, and it is stamped after the prune, so the stamp is
+    // The sidecar rebuild runs beside resolution, synthesis and the prune, on a scoped thread from nodes read first; at
+    // the join it pulses progress from the sidecar's progress, and it is stamped after the prune, so the stamp is
     // the revision the prune leaves (fork :858-865).
     let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
         link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)

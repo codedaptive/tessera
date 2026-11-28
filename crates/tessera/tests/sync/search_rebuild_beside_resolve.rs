@@ -54,30 +54,6 @@ impl SearchSink for NotifyingSink {
     }
 }
 
-struct PulseWaitingSink {
-    progress: Arc<(Mutex<Vec<IndexProgress>>, Condvar)>,
-    saw_pulse: bool,
-    calls: RecordingSearchSink,
-}
-
-impl SearchSink for PulseWaitingSink {
-    fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String> {
-        let (log, signal) = &*self.progress;
-        let (log, _) = signal.wait_timeout_while(log.lock().unwrap(), Duration::from_secs(30), |log| {
-            !log.iter().any(|report| report.total == 0 && report.phase != IndexPhase::Scanning)
-        }).unwrap();
-        self.saw_pulse = log.iter().any(|report| report.total == 0 && report.phase != IndexPhase::Scanning);
-        self.calls.rebuild(nodes)
-    }
-
-    fn begin(&mut self) -> Result<(), String> { self.calls.begin() }
-    fn replace_file(&mut self, path: &str, nodes: &[Node]) -> Result<(), String> { self.calls.replace_file(path, nodes) }
-    fn remove_file(&mut self, path: &str) -> Result<(), String> { self.calls.remove_file(path) }
-    fn commit(&mut self) -> Result<(), String> { self.calls.commit() }
-    fn discard(&mut self, path: &Path) -> Result<(), String> { self.calls.discard(path) }
-    fn stamp(&mut self, revision: u64) -> Result<(), String> { self.calls.stamp(revision) }
-}
-
 struct SinkProgressWaiter {
     progress: Arc<(Mutex<Vec<IndexProgress>>, Condvar)>,
     every_wait_met: bool,
@@ -162,49 +138,6 @@ fn zit_rebuild_enters_during_resolution() {
 }
 
 #[test]
-fn zit_search_rebuild_beside_resolve_pulses_while_joining() {
-    let tree = temp_tree("search-rebuild-pulse");
-    let root = tree.root.join("repo");
-    repository(&root);
-    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
-    let progress = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
-    let mut sink = PulseWaitingSink {
-        progress: Arc::clone(&progress),
-        saw_pulse: false,
-        calls: RecordingSearchSink::default(),
-    };
-    let options = IndexOptions { resolve: false, ..IndexOptions::default() };
-    let result = index_repo(&root, &store, &options, &mut sink, &mut |report| {
-        let (log, signal) = &*progress;
-        log.lock().unwrap().push(report.clone());
-        signal.notify_one();
-    }, None).unwrap();
-
-    let log = progress.0.lock().unwrap();
-    let last_real = log.iter().rev().find(|report| report.total > 0 || report.phase == IndexPhase::Scanning);
-    assert_eq!(last_real.map(|report| report.phase), Some(IndexPhase::Storing), "progress: {log:?}");
-    assert!(sink.saw_pulse, "rebuild did not observe a pulse; progress: {log:?}");
-    let mut last_phase = None;
-    for report in log.iter() {
-        if report.total == 0 && report.phase != IndexPhase::Scanning {
-            assert_eq!(Some(report.phase), last_phase, "progress: {log:?}");
-            assert_eq!(report.current, 0);
-            assert_eq!(report.current_file, None);
-        } else {
-            last_phase = Some(report.phase);
-        }
-    }
-    assert!(result.success, "{result:?}");
-    assert!(result.warnings.is_empty(), "{result:?}");
-    assert!(matches!(sink.calls.calls.first(), Some(SinkCall::Rebuild { .. })));
-    assert_eq!(&sink.calls.calls[1..], &[
-        SinkCall::Begin,
-        SinkCall::Stamp { revision: store.revision().unwrap() },
-        SinkCall::Commit,
-    ]);
-}
-
-#[test]
 fn zit_search_rebuild_beside_resolve_forwards_sink_progress() {
     let tree = temp_tree("search-rebuild-sink-progress");
     let root = tree.root.join("repo");
@@ -232,6 +165,19 @@ fn zit_search_rebuild_beside_resolve_forwards_sink_progress() {
         SinkCall::Commit,
     ]);
     assert!(sink.every_wait_met, "sink progress did not reach the index callback");
+    let log = progress.0.lock().unwrap();
+    let last_real = log.iter().rev().find(|report| report.total > 0 || report.phase == IndexPhase::Scanning);
+    assert_eq!(last_real.map(|report| report.phase), Some(IndexPhase::Storing), "progress: {log:?}");
+    let mut last_phase = None;
+    for report in log.iter() {
+        if report.total == 0 && report.phase != IndexPhase::Scanning {
+            assert_eq!(Some(report.phase), last_phase, "a pulse repeats the shown phase; progress: {log:?}");
+            assert_eq!(report.current, 0);
+            assert_eq!(report.current_file, None);
+        } else {
+            last_phase = Some(report.phase);
+        }
+    }
 }
 
 fn serial_outcome(existing: bool) {

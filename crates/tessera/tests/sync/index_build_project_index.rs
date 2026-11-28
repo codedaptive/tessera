@@ -244,6 +244,38 @@ mod integration {
     }
 
     #[test]
+    fn zit_cold_build_resolves_with_zero_busy_timeout_beside_the_search_rebuild() {
+        let options = IndexOptions {
+            threads: 1,
+            resolve: true,
+            resolve_batch: 10,
+            parallel_resolve: false,
+            resolve_workers: Some(0),
+            ..IndexOptions::default()
+        };
+        for iteration in 0..2 {
+            let root = TempDir::new(&format!("sync-bulk-window-{iteration}"));
+            for file in 0..120 {
+                let previous = (file + 119) % 120;
+                let mut source = format!("import {{ f{previous}_0 }} from './f{previous}';\n");
+                for function in 0..4 {
+                    source.push_str(&format!(
+                        "export function f{file}_{function}() {{ f{previous}_0(); missing{file}_{function}(); }}\n"
+                    ));
+                }
+                std::fs::write(root.join(&format!("f{file}.ts")), source).unwrap();
+            }
+            let result = build_project_index(
+                &root.path, &database_path(&root.path), &options, Duration::ZERO, &mut |_| {}, None,
+            ).unwrap_or_else(|error| panic!("iteration {iteration}: build failed: {error:?}"));
+            assert!(
+                result.success && matches!(result.resolution, ResolutionOutcome::Ran(_)),
+                "iteration {iteration}: success={}, resolution={:?}", result.success, result.resolution
+            );
+        }
+    }
+
+    #[test]
     fn rit_a_default_cold_build_writes_two_hundred_files_per_transaction() {
         let root = TempDir::new("sync-cold-build-default-batch");
         write_files(&root, 205);

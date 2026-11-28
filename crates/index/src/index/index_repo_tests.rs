@@ -77,7 +77,7 @@ fn rit_builds_every_file_and_counts_each_outcome() {
     assert_eq!(
         reports
             .iter()
-            .filter(|p| p.phase == IndexPhase::Storing)
+            .filter(|p| p.phase == IndexPhase::Storing && p.total > 0)
             .last()
             .map(|p| p.current),
         Some(4)

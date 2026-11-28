@@ -23,12 +23,12 @@ pub use discard_index::discard_index;
 pub use is_sink_warning::is_sink_warning;
 pub use no_search_sink::NoSearchSink;
 pub(crate) use notify_search::notify_search;
-pub(crate) use rebuild_search_nodes::rebuild_search_nodes;
 pub use recording_search_sink::RecordingSearchSink;
 pub use sink_call::SinkCall;
 pub(crate) use sink_warning::sink_warning;
 pub(crate) use stamp_batch::stamp_batch;
 pub use store_nodes::store_nodes;
+pub(crate) use store_nodes_with::store_nodes_with;
 #[cfg(test)]
 mod search_test_support;
 #[cfg(test)]
