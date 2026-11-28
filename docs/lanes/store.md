@@ -41,8 +41,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     pages (about 128 MB; not turned off) for the build, then restored, and a TRUNCATE checkpoint runs at the end, also
     when `build` fails or panics (a panic unwinds through the Kit's bracket, which closes on the way out and lets the
     panic carry on; the store catches and resumes nothing). Call it outside any write transaction. A commit that fails inside it swaps the store to a new connection at the default
-    auto-checkpoint, so `build` should stop at its first write error. No production caller yet: sync wires it around
-    the cold build in `build_project_index`.
+    auto-checkpoint, so `build` should stop at its first write error. Sync runs every cold build inside it
+    (`crates/index/src/project_index/build_project_index.rs:70`).
+  - `with_bulk_index_window(f) -> Result<T, StoreError>`, `f: FnOnce(&Store) -> Result<T, StoreError>`: writer only
+    (a reader gets `ReadOnly`; `f` never runs). Runs `f` inside the Kit's `Storage::with_indices_dropped` over
+    `schema::BULK_WINDOW_INDEXES`, the seven non-unique indexes a full resolve run maintains and does not look up, and
+    recreates them when `f` ends, on a panic too. `f`'s value or error is returned unchanged; a Kit failure to drop,
+    or to recreate after `f` succeeded, is `StoreError::Kit`. Nests with itself and with `with_cold_build`. Call it
+    outside `write_transaction`. After a crash inside the window, the next `open_writer` recreates the indexes.
   - `delete_file_rows(path) -> usize`.
   - `replace_file_rows(&[path], &StoreBatch) -> ReplaceReport { deleted_nodes, written: BatchReport }`: each path's
     rows deleted (as `delete_file_rows`, in the order given), then the batch written (as `write_batch`), in one
@@ -298,7 +304,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - Known differences from the fork: `journal_size_limit` is the Kit's own 64 MiB on every connection (Kit issue 18), the store sets none, and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
 
 ## Internal map
-- `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
+- `schema/`: one file per table, `store_indices.rs`, `bulk_window_indexes.rs`, `store_schema.rs`, the kit id, the version and the migrations
   (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
   `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
@@ -312,7 +318,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   because `location/probe_schema.rs` opens the index through the same Kit connection.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
-    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`, `with_cold_build`;
+    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`, `with_cold_build`, `with_bulk_index_window`;
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
     `storage` (the Kit's storage on the current connection, which runs `in_transaction`'s transactions),
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
@@ -594,7 +600,7 @@ the PK's inserts.
   `with_sqlite_temp_store`), `Storage::with_bulk_writes`, a failed `COMMIT` rolled back by the Kit, `Storage::with_indices_dropped`, and the bulk-write bracket closing itself when a panic unwinds out of its block. The store has
   adopted the page cache and temp store (`kit_storage` asks for `cache_size` -64000 KiB and `temp_store` MEMORY on every
   connection, the fork's values) and wraps the bulk-write bracket as `Store::with_cold_build`, which every cold build runs
-  inside (`crates/index/src/project_index/build_project_index.rs:69-70`). The writer's connection is still replaced after a failed commit, which the Kit now rolls back. The store does not call `with_indices_dropped` yet; T2 `store-bulk-index-window` would wire it. Whether the larger
+  inside (`crates/index/src/project_index/build_project_index.rs:69-70`). Inside it, the unscoped resolve step should run inside `Store::with_bulk_index_window` (sync's call). The writer's connection is still replaced after a failed commit, which the Kit now rolls back. Whether the larger
   page cache cuts the delete's `COMMIT` (Measurements) is not yet measured.
 - Name search and the synthesis metadata columns come as Kit migrations when a lane asks for them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
   count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
