@@ -1,8 +1,11 @@
 //! Where a project's index is on disk, and how it is discarded (the fork's `DATABASE_FILENAME`, `getDatabasePath`
 //! and `removeDatabaseFiles` in `src/db/index.ts`, with the data-directory naming of `src/directory.ts` they use),
 //! and how indexed sub-projects beneath a workspace root are found (the fork's `findIndexedSubprojectRoots` and
-//! `looksLikeProjectRoot` in `src/directory.ts`), and what is at a database path (`classify_db_file`).
+//! `looksLikeProjectRoot` in `src/directory.ts`), how the store already at a path is admitted (`admit_existing`),
+//! and what is at a database path (`classify_db_file`).
 
+pub mod admit_error;
+pub mod admit_existing;
 pub mod classify_db_file;
 pub mod code_graph_dir;
 pub mod code_graph_dir_name;
@@ -29,6 +32,8 @@ mod schema_probe_result;
 mod sidecar_path;
 pub mod subproject_scan_options;
 mod subproject_scan_options_default;
+pub use admit_error::AdmitError;
+pub use admit_existing::admit_existing;
 pub use classify_db_file::classify_db_file;
 pub use code_graph_dir::code_graph_dir;
 pub use code_graph_dir_name::code_graph_dir_name;
@@ -47,6 +52,8 @@ pub use looks_like_project_root::looks_like_project_root;
 pub use remove_database_files::remove_database_files;
 pub use remove_directory::remove_directory;
 pub use subproject_scan_options::SubprojectScanOptions;
+#[cfg(test)]
+mod admit_existing_tests;
 #[cfg(test)]
 mod classify_db_file_tests;
 #[cfg(test)]

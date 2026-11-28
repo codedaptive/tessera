@@ -5,9 +5,11 @@
 //! (`sync_writes`); flags written as `None` (`unknown_flags`); the WAL heal a writer open runs and a reader
 //! open does not (`wal_heal`); a new index's pending BM25 counts (`cold_build_counts`); the declared node row id
 //! across migration and later writes (`row_id_migration`); failed-reference index migration (`failed_reference_layout`);
-//! and the indexes selected for store reads (`index_plans`).
+//! the indexes selected for store reads (`index_plans`); and committed rows after a cold build exits without closing
+//! (`cold_build_crash`).
 
 mod cold_build_counts;
+mod cold_build_crash;
 mod explore_reads;
 mod failed_commit;
 mod failed_reference_layout;
