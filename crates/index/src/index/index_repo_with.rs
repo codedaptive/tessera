@@ -145,7 +145,8 @@ pub(crate) fn index_repo_with(
     Ok(result)
 }
 
-/// The build's work after the writes, in order: resolution (`resolve_step`), synthesis (`synthesis_step`), the
+/// The build's work after the writes, in order: resolution (`resolve_step`, inside the store's bulk index window,
+/// `Store::with_bulk_index_window`, when it will run), synthesis (`synthesis_step`, after it, outside the window), the
 /// result's `success`, and, when it succeeded over an existing graph (`fresh` false), the vocabulary prune. It runs
 /// beside the sidecar rebuild (`rebuild_search_beside`); the prune is last, so the stamp taken after it is the revision
 /// the prune leaves. A failed prune is ignored.
@@ -158,7 +159,18 @@ fn link_and_prune(
     result: &mut IndexResult,
     progress: &mut dyn FnMut(&IndexProgress),
 ) {
-    result.resolution = resolve_step(store, root, options, result, progress);
+    // Only resolve_step is inside the window: synthesis reads edges by target (edges_in), and the window drops
+    // idx_edges_target_kind. The window's seven dropped indexes are rebuilt once after the resolve's writes instead
+    // of maintained per row. The guard copies resolve_scoped_step.rs:45, so a resolve that would return NotRun opens
+    // no window. A Kit failure is never hidden: a failed drop means the resolve never runs and resolution is Failed;
+    // a failed recreate after the resolve committed is Failed too, and the next `open_writer` recreates the indexes.
+    result.resolution = if !result.cancelled && options.resolve {
+        store
+            .with_bulk_index_window(|store| Ok(resolve_step(store, root, options, result, progress)))
+            .unwrap_or_else(|e| ResolutionOutcome::Failed { error: e.to_string() })
+    } else {
+        resolve_step(store, root, options, result, progress)
+    };
     synthesis_step(
         result,
         progress,
