@@ -6,10 +6,7 @@
 
 use std::path::Path;
 
-use ::shared::EdgeKind;
 use ::shared::Node;
-use ::shared::ReferenceKind;
-use ::shared::UnresolvedReference;
 use ::store::Store;
 use ::index::index_repo;
 use ::index::sync_paths;
@@ -25,7 +22,7 @@ use ::index::INDEXED_AT_COMMIT_KEY;
 use ::index::INDEXED_DIRTY_PATHS_KEY;
 
 use ::repo_state::GitVcs;
-use crate::support::{git, temp_tree, write};
+use crate::support::{git, snapshot, temp_tree, write};
 
 /// Rust (a call across two files), TypeScript, Swift, Python and yaml.
 fn repository(root: &Path) {
@@ -64,26 +61,6 @@ fn build(root: &Path, db: &Path) -> Store {
     let result = index_repo(root, &store, &options(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
     store
-}
-
-/// Every file record, node, edge and reference (its database row id left out), as sorted lines, and the count of
-/// pending references.
-fn snapshot(store: &Store) -> Vec<String> {
-    let kinds: Vec<ReferenceKind> =
-        EdgeKind::ALL.iter().map(|kind| ReferenceKind::Edge(*kind)).chain([ReferenceKind::FunctionRef]).collect();
-    let mut rows = Vec::new();
-    for file in store.all_files().unwrap() {
-        rows.push(format!("{file:?}"));
-        let nodes = store.nodes_by_file(&file.path).unwrap();
-        let ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
-        rows.extend(store.edges_out_of(&ids, &[]).unwrap().iter().map(|e| format!("{e:?}")));
-        let references = store.references_from_nodes(&ids, &kinds).unwrap();
-        rows.extend(references.into_iter().map(|r| format!("{:?}", UnresolvedReference { row_id: None, ..r })));
-        rows.extend(nodes.iter().map(|n| format!("{n:?}")));
-    }
-    rows.push(format!("pending references: {}", store.counts().unwrap().pending_references));
-    rows.sort();
-    rows
 }
 
 /// Records the calls, and at `begin` what a separate reader of the index sees: only committed rows.

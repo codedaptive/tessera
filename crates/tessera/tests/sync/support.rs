@@ -1,4 +1,4 @@
-//! Throwaway folders, git repos and a started watcher for the sync integration tests.
+//! Throwaway folders, git repos and a started watcher, and a store snapshot for the sync integration tests.
 
 use std::collections::HashMap;
 use std::fs;
@@ -9,6 +9,8 @@ use std::sync::Once;
 use std::time::Duration;
 
 use ::shared::test_support::TempDir;
+use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::store::Store;
 use ::watcher::ChangeSet;
 use ::watcher::FileWatcher;
 use ::watcher::WatchOptions;
@@ -62,6 +64,26 @@ pub fn copy_tree(from: &Path, to: &Path) {
             fs::copy(entry.path(), target).unwrap();
         }
     }
+}
+
+/// Every file record, node, edge and reference (its database row id left out), as sorted lines, and the count of
+/// pending references.
+pub fn snapshot(store: &Store) -> Vec<String> {
+    let kinds: Vec<ReferenceKind> =
+        EdgeKind::ALL.iter().map(|kind| ReferenceKind::Edge(*kind)).chain([ReferenceKind::FunctionRef]).collect();
+    let mut rows = Vec::new();
+    for file in store.all_files().unwrap() {
+        rows.push(format!("{file:?}"));
+        let nodes = store.nodes_by_file(&file.path).unwrap();
+        let ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
+        rows.extend(store.edges_out_of(&ids, &[]).unwrap().iter().map(|e| format!("{e:?}")));
+        let references = store.references_from_nodes(&ids, &kinds).unwrap();
+        rows.extend(references.into_iter().map(|r| format!("{:?}", UnresolvedReference { row_id: None, ..r })));
+        rows.extend(nodes.iter().map(|n| format!("{n:?}")));
+    }
+    rows.push(format!("pending references: {}", store.counts().unwrap().pending_references));
+    rows.sort();
+    rows
 }
 
 /// Runs git in `cwd` with a test identity; panics when it fails. Returns its trimmed stdout.
