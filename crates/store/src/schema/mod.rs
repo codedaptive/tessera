@@ -3,6 +3,7 @@
 //! layer kind.
 
 mod base_content_revision_key;
+mod bulk_window_indexes;
 mod edge_overrides_table;
 mod edges_table;
 mod files_table;
@@ -29,12 +30,15 @@ mod store_schema_version;
 mod synthesis_inputs_migration;
 mod unresolved_refs_table;
 pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
+pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
 pub use layer_kind_index::LAYER_KIND_INDEX;
 pub use layer_kind_key::LAYER_KIND_KEY;
 pub use layer_kind_overlay::LAYER_KIND_OVERLAY;
 pub use store_kit_id::STORE_KIT_ID;
 pub use store_schema::store_schema;
 pub use store_schema_version::STORE_SCHEMA_VERSION;
+#[cfg(test)]
+mod bulk_window_indexes_tests;
 #[cfg(test)]
 mod edge_overrides_table_tests;
 #[cfg(test)]
