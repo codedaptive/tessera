@@ -3,9 +3,8 @@
 use super::IndexPhase;
 
 /// What `index_repo` hands its progress callback (the fork's `IndexProgress`). Reports come from the thread that
-/// called `index_repo`, in order. A pulse is a report the build makes from the search rebuild's file reads and the
-/// sidecar's progress reports (while it waits for the rebuild's thread, or, with no second reader, as the rebuild runs
-/// on this thread): the build is still working and the report counts nothing; its `total` and `current` are 0, its
+/// called `index_repo`, in order. A pulse is a report the build makes from the search rebuild's file reads (as they
+/// are read) and the sidecar's progress reports (while it waits for the rebuild's thread): the build is still working and the report counts nothing; its `total` and `current` are 0, its
 /// `current_file` `None`, and its phase the phase of the last report before it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IndexProgress {
