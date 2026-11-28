@@ -11,7 +11,7 @@ impl BuilderQueue {
     /// but if that rollback failed too, SQLite's transaction stays open and keeps the file's write lock. Dropping the
     /// old connection closes it, which rolls the open transaction back. The table already exists, so the fresh
     /// connection skips `open_schema` (it writes, and would wait on that very lock if the old connection were still
-    /// open). When no fresh connection can be made, the old one stays with its transaction open.
+    /// open). When no fresh connection can be made, the old one stays, with its transaction if one is still open.
     pub(super) fn kit_call<T>(
         &mut self,
         call: impl FnOnce(&PersistenceKitBackend) -> Result<T, QueueError>,

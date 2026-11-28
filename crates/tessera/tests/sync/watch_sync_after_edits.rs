@@ -1,7 +1,7 @@
 //! A watch-driven edit, add and delete compared row for row with a cold build of the final tree.
-//! This test's sync uses `IndexOptions` with no scan config; the CLI's `sync_project_with_store` passes the loaded
-//! config instead. The watcher loads its own scope config, and the fixture has no `codegraph.json`, so both use
-//! defaults.
+//! This test's sync uses `IndexOptions` with no scan config, as the builder's call to
+//! `sync_project_with_store` does; that function loads the root's config itself. The watcher loads its own scope
+//! config, and the fixture has no `codegraph.json`, so both use defaults.
 
 use std::collections::{HashMap, HashSet};
 use std::fs::OpenOptions;
