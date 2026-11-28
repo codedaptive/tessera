@@ -46,7 +46,7 @@ bin-release:
 	$(CARGO) build --release -p tessera --bin tessera
 	ln -sf tessera "$$($(TARGET_DIR_CMD))/release/ts"
 
-# Kernel mounts carry rustfmt::skip so the upstream subtree stays unchanged. No --all: it also formats path
+# Kernel mounts carry rustfmt::skip so the kernel subtree stays as taken. No --all: it also formats path
 # dependencies, and the kernel-grammars pin is one and stays read-only (R-20). The root is a virtual workspace, so
 # plain `cargo fmt` formats every member.
 fmt:

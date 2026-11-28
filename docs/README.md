@@ -56,14 +56,14 @@ them, `tests/`. A crate depends only on crates below it.
 | Building the index | `index`, `builder`, `builder-process`, `watcher`, `watch-sync`, `repo-state`, `vcs` | Cold builds and incremental sync; the builder service, its queue and its process; file watching; what changed in a working copy; the one crate that runs git while Tessera runs |
 | Resolution | `resolve`, `resolve-base`, `strip-comments` | Linking calls, imports and inheritance to their definitions, with per-language strategies |
 | Extraction | `extract`, `extract-base`, `extract-preparse`, `extract-cfml`, `extract-erlang`, `extract-nix`, `extract-objc`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `source-files` | Turning a source file into symbols and references; file discovery and language detection |
-| Parsing | `kernel` | Mounts the unchanged upstream kernel in `kernel/` |
+| Parsing | `kernel` | Mounts the upstream kernel in `kernel/` (one fix ahead, `docs/KERNEL.md`) |
 | Shared | `shared` | The data model and path helpers every crate uses |
 
 Outside `crates/`:
 
 | Path | What |
 |---|---|
-| `kernel/` | CodeGraph's parsing kernel, used unchanged, with the five grammars it vendors |
+| `kernel/` | CodeGraph's parsing kernel, unchanged but for one fix carried ahead of upstream, with the five grammars it vendors |
 | `kernel-grammars/` | A crate that compiles the vendored grammars as C: the kernel's five and those of the languages the kernel lacks |
 | `Makefile`, `scripts/` | The build and test entry points ([`CONTRIBUTING.md`](../CONTRIBUTING.md)) |
 

@@ -272,8 +272,9 @@ Tessera is built to serve the same MCP tools and CLI commands as CodeGraph, with
 
 It leaves out CodeGraph's UI, installer, upgrade and telemetry.
 
-The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, used unchanged under its MIT license
-([`docs/KERNEL.md`](docs/KERNEL.md)). A parser fix belongs upstream, not in this copy.
+The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, with one fix carried
+ahead of upstream ([`docs/KERNEL.md`](docs/KERNEL.md)). A parser fix belongs upstream; this copy takes one early only
+on the owner's agreement.
 
 ## With Mortar and Temperare
 
