@@ -123,6 +123,10 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `file_filter_note_text(symbol, file) -> String`: `handlers/symbols/file_filter_note_text.rs`. The bare note for a
   `file` argument that matched no definition, with no prefix; `file_filter_note` adds the quoted-note prefix. Exported
   as `::tool_support::handlers::symbols::file_filter_note_text`.
+- `file_miss_note_text(symbol, file, outside) -> String`: `handlers/symbols/file_miss_note_text.rs`. The bare note
+  for a `file` hint that matched no definition, both branches, with no prefix: the outside-folder wording when
+  `outside`, else `file_filter_note_text`'s; `file_filter_note` adds the quoted-note prefix. Exported as
+  `::tool_support::handlers::symbols::file_miss_note_text`.
 - `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry.
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
   `node_listed` flag.
