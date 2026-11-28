@@ -21,7 +21,6 @@ mod builder_queue_error;
 mod builder_queue_error_display;
 mod builder_queue_fail;
 mod builder_queue_filename;
-mod builder_queue_has_job;
 mod builder_queue_has_job_of;
 mod builder_queue_intake;
 mod builder_queue_kit_call;
@@ -84,8 +83,6 @@ mod builder_queue_enqueue_tests;
 mod builder_queue_enqueue_with_also_roots_tests;
 #[cfg(test)]
 mod builder_queue_has_job_of_tests;
-#[cfg(test)]
-mod builder_queue_has_job_tests;
 #[cfg(test)]
 mod builder_queue_error_display_tests;
 #[cfg(test)]

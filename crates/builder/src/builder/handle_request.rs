@@ -26,11 +26,10 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// `cleanUpQueue` `{ "removed": n }`, `runMaintenance` its `MaintenanceReport`, and `caughtUp`, `release`, `fence`,
 /// `drain` and `unfence` nothing. `fence`, `drain` and `unfence` refuse a relative root first (4fdda779
 /// service.ts:121-126); `fence` then reads its kind, waits out a discard of the root's abandoned index, and takes
-/// the lease under the service's lock, queueing nothing;
-/// `drain` and `unfence` wait for the root's jobs (`drain_root`, `unfence_root`). A failure is an `ok: false` reply
-/// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the
-/// builder does not hold, else `Error`). Blocks for as long as the request takes; `BuilderService::serve` runs each
-/// request on its own thread.
+/// the lease under the service's lock, queueing nothing; `drain` waits for the root's jobs (`drain_root`);
+/// `unfence` releases its lease at once (`unfence_root`). A failure is an `ok: false` reply with the message and its
+/// error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder does not hold, else
+/// `Error`). Blocks for as long as the request takes; `BuilderService::serve` runs each request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {

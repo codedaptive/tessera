@@ -1,4 +1,5 @@
 use super::builder_test_support::{idle_shared, repo};
+use super::root_key::root_key;
 use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE};
 
@@ -10,8 +11,8 @@ fn rit_fence_drop_locks_releases_its_own_lease_once() {
     let (shared, _) = idle_shared("fence-drop-locks");
     let mut state = shared.lock();
     state.fences.fence(&name, FenceKind::Index, None).unwrap();
-    let key = state.fences.require_live(&name).unwrap().key.clone();
-    let first = state.fences.require_live(&name).unwrap().serial;
+    let key = root_key(&root);
+    let first = state.fences.leases[&key].serial;
     state.fences.drop_locks(&key, first);
     assert!(!state.fences.is_fenced(&root));
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);

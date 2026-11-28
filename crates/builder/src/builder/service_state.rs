@@ -14,7 +14,7 @@ use crate::{BuilderQueue, JobKind};
 /// on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
-    /// This service's rebuild leases, under the same lock as the queue whose jobs they track.
+    /// This service's rebuild leases, under the same lock as the queue.
     pub(super) fences: RebuildFences,
     pub(super) holds: HashMap<String, Hold>,
     pub(super) building: HashSet<String>,
