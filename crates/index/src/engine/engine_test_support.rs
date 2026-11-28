@@ -1,27 +1,39 @@
 //! Fixtures for the engine unit tests and the sync integration tests: hand-made nodes and edges, and a small
 //! project cold-built into a store.
 
+#[cfg(test)]
 use std::fs::{File, FileTimes};
 use std::path::Path;
+#[cfg(test)]
 use std::time::{Duration, UNIX_EPOCH};
 
+#[cfg(test)]
 use ::shared::Edge;
+#[cfg(test)]
 use ::shared::EdgeKind;
+#[cfg(test)]
 use ::shared::FileRecord;
+#[cfg(test)]
 use ::shared::Language;
+#[cfg(test)]
 use ::shared::Node;
+#[cfg(test)]
 use ::shared::NodeKind;
 use ::store::Store;
+#[cfg(test)]
 use ::store::StoreBatch;
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 use crate::index_repo;
+#[cfg(test)]
 use crate::new_index_result;
 use crate::IndexOptions;
 use crate::NoSearchSink;
+#[cfg(test)]
 use crate::SyncResult;
 
 /// A Rust function node `name` in `file` at `line`, its id `id`.
+#[cfg(test)]
 pub(super) fn node(id: &str, file: &str, name: &str, line: u32) -> Node {
     Node {
         id: id.into(),
@@ -50,6 +62,7 @@ pub(super) fn node(id: &str, file: &str, name: &str, line: u32) -> Node {
 
 /// A `calls` edge from `source` to `target` at line 1, stamped with `ref_name` when given, as resolution stamps
 /// the edges it makes.
+#[cfg(test)]
 pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
     let metadata = ref_name.map(|name| {
         let mut map = serde_json::Map::new();
@@ -69,6 +82,7 @@ pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
 }
 
 /// A fresh store in a temp folder holding exactly `nodes` and `edges` (no file records).
+#[cfg(test)]
 pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
@@ -88,6 +102,7 @@ pub fn put(root: &Path, rel: &str, body: &str) {
 }
 
 /// Sets the modification time of `root`/`rel` to `ms` milliseconds since the epoch, its bytes untouched.
+#[cfg(test)]
 pub(super) fn set_mtime(root: &Path, rel: &str, ms: i64) {
     let file = File::options().write(true).open(root.join(rel)).unwrap();
     let at = UNIX_EPOCH + Duration::from_millis(u64::try_from(ms).unwrap());
@@ -96,6 +111,7 @@ pub(super) fn set_mtime(root: &Path, rel: &str, ms: i64) {
 
 /// Moves the modification time of `root`/`rel` one hour past its current one, so a rewrite that kept the size
 /// never carries the mtime its record holds, however soon after the build it landed.
+#[cfg(test)]
 pub(super) fn later(root: &Path, rel: &str) {
     let modified = std::fs::metadata(root.join(rel)).unwrap().modified().unwrap();
     let ms = modified.duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
@@ -105,6 +121,7 @@ pub(super) fn later(root: &Path, rel: &str) {
 /// Wipes `path` as an interrupted extraction's write could: its nodes and every row hanging off them gone, its
 /// record written back with `node_count` 0, no errors, and the same content hash and stat. Returns the record
 /// before the wipe.
+#[cfg(test)]
 pub(super) fn wipe(store: &Store, path: &str) -> FileRecord {
     let before = store.file_by_path(path).unwrap().unwrap();
     store.delete_file_rows(path).unwrap();
@@ -115,6 +132,7 @@ pub(super) fn wipe(store: &Store, path: &str) -> FileRecord {
 
 /// Rewrites the record of `path` with `hash` as its content hash, every other field kept: a file whose stat
 /// matches the record then reads as unchanged only when sync skips it without hashing it.
+#[cfg(test)]
 pub(super) fn with_hash(store: &Store, path: &str, hash: &str) {
     let record = store.file_by_path(path).unwrap().unwrap();
     let rewritten = FileRecord { content_hash: hash.into(), ..record };
@@ -136,6 +154,7 @@ pub fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
 }
 
 /// A sync result before any work, its re-extraction expecting `files`.
+#[cfg(test)]
 pub(super) fn empty_sync_result(files: usize) -> SyncResult {
     SyncResult {
         success: false,

@@ -1,9 +1,9 @@
-//! Fixtures for the shared-measurement tests: caller clocks that park or report, the probe lock that serializes the
-//! tests sharing the status registry, and a wait on observed state.
+//! Fixtures for the shared-measurement tests: caller clocks that park or report, held callers, and a wait on
+//! observed state.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -25,14 +25,6 @@ pub(super) const LIMIT: Duration = Duration::from_secs(10);
 
 /// Test measurement budget that leaves headroom for real discovery and hashing under load.
 pub(super) const LONG: Duration = Duration::from_secs(60);
-
-/// Serializes tests sharing the status registry, including other modules' unit tests such as server daemon-stop tests.
-/// Those tests acquire it as `crate::measurement_test_lock()`, which recovers from a poisoned lock.
-pub(crate) static PROBES: Mutex<()> = Mutex::new(());
-
-pub fn probe() -> MutexGuard<'static, ()> {
-    PROBES.lock().unwrap_or_else(PoisonError::into_inner)
-}
 
 pub(super) fn database_of(root: &std::path::Path) -> std::path::PathBuf {
     root.parent().unwrap().join("index.db")

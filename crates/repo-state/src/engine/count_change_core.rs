@@ -15,7 +15,7 @@ pub(super) enum CountPhase<'a> {
     Discovery,
     Discovered,
     Candidate(&'a str),
-    #[cfg(any(test, feature = "test-support"))]
+    #[cfg(test)]
     Classified(&'a str, PendingChangeCounts),
 }
 
@@ -47,7 +47,7 @@ pub(super) fn count_change_core<E: From<StoreError>>(
             PathChange::Removed => counts.removed += 1,
             PathChange::Unchanged | PathChange::Restat(_) | PathChange::Absent | PathChange::Unreadable(_) => {}
         }
-        #[cfg(any(test, feature = "test-support"))]
+        #[cfg(test)]
         checkpoint(CountPhase::Classified(&candidate.path, counts))?;
     }
     Ok(counts)

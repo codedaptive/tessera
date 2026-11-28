@@ -18,7 +18,8 @@ use ::index::engine::engine_test_support::built;
 use ::index::engine::engine_test_support::put;
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
-use super::measurement_test_support::{database_of, database_reader, probe, wait_until, LIMIT, LONG};
+use super::measurement_test_lock::probe;
+use super::measurement_test_support::{database_of, database_reader, wait_until, LIMIT, LONG};
 use super::pending_change_counts::PendingChangeCounts;
 use ::store::StoreError;
 

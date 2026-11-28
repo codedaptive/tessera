@@ -7,8 +7,9 @@ use ::index::engine::engine_test_support::built;
 use ::index::engine::engine_test_support::put;
 use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;
+use super::measurement_test_lock::probe;
 use super::measurement_test_support::{
-    database_of, database_reader, probe, wait_until, EndMeasurements, HeldCaller, LIMIT, LONG,
+    database_of, database_reader, wait_until, EndMeasurements, HeldCaller, LIMIT, LONG,
 };
 use super::measurement_worker::measurement_worker;
 use super::{changes_since_index, ChangesSinceIndexOptions, PendingChangeCounts};
