@@ -380,7 +380,7 @@ checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
 [[package]]
 name = "context-distill-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "moot-product-identity",
  "serde",
@@ -391,7 +391,7 @@ dependencies = [
 [[package]]
 name = "convergence-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "ed25519-dalek",
  "persistence-kit",
@@ -421,7 +421,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "corpus-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "convergence-kit",
  "eidetic-lib",
@@ -615,7 +615,7 @@ dependencies = [
 [[package]]
 name = "eidetic-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "lattice-lib",
  "serde",
@@ -625,7 +625,7 @@ dependencies = [
 [[package]]
 name = "engram-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "serde",
  "substrate-kernel",
@@ -651,7 +651,7 @@ dependencies = [
 [[package]]
 name = "estate-encryption"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "rusqlite",
  "sqlcipher",
@@ -1144,7 +1144,7 @@ dependencies = [
 [[package]]
 name = "intellectus-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 
 [[package]]
 name = "itoa"
@@ -1224,7 +1224,7 @@ dependencies = [
 [[package]]
 name = "lattice-lib"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "moot-product-identity",
  "serde",
@@ -1321,7 +1321,7 @@ dependencies = [
 [[package]]
 name = "moot-product-identity"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "serde_json",
 ]
@@ -1493,7 +1493,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "persistence-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "aes-gcm",
  "chrono",
@@ -1631,7 +1631,7 @@ dependencies = [
 [[package]]
 name = "queuekit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "intellectus-lib",
  "notify",
@@ -2056,7 +2056,7 @@ dependencies = [
 [[package]]
 name = "sqlcipher"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "cc",
  "openssl-sys",
@@ -2104,7 +2104,7 @@ dependencies = [
 [[package]]
 name = "substrate-kernel"
 version = "1.0.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "intellectus-lib",
  "substrate-types",
@@ -2113,7 +2113,7 @@ dependencies = [
 [[package]]
 name = "substrate-lib"
 version = "1.0.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "intellectus-lib",
  "substrate-kernel",
@@ -2124,7 +2124,7 @@ dependencies = [
 [[package]]
 name = "substrate-ml"
 version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "context-distill-lib",
  "intellectus-lib",
@@ -2135,7 +2135,7 @@ dependencies = [
 [[package]]
 name = "substrate-types"
 version = "1.0.0-skeleton"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 
 [[package]]
 name = "subtle"
@@ -2168,7 +2168,7 @@ dependencies = [
 [[package]]
 name = "synapsekit"
 version = "0.2.0"
-source = "git+https://github.com/codedaptive/mootx01-ee?rev=994cebada4#994cebada4d5cba11e086b64c951044aead7a144"
+source = "git+https://github.com/codedaptive/mootx01-ee?rev=1570c8caa70c10d04fb290d0fca34895c024ad84#1570c8caa70c10d04fb290d0fca34895c024ad84"
 dependencies = [
  "engram-lib",
  "intellectus-lib",

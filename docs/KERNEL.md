@@ -1,33 +1,33 @@
 # The parsing kernel (`kernel/`)
 
-Owned by the orchestrator. The mission's decisions on the kernel: git subtree of upstream's `codegraph-kernel/`, used
-unchanged, with its MIT license and attribution; our own Rust entry point replaces its Node layer; grammar pins stay as
-upstream has them; a parser fix goes upstream as a pull request. One fix is carried ahead of upstream (Provenance);
-nothing else in `kernel/` differs from upstream.
+Owned by the orchestrator. The parser is `codegraph-kernel` as published by team-codegraph, pinned by commit and
+copied unchanged (`MISSION-tessera-2026-10-30.md`, "What it's built from", item 1). A fix goes to team-codegraph, and
+Tessera moves its pin; Tessera carries no change of its own.
 
 ## Provenance
 
-- Upstream: <https://github.com/colbymchenry/codegraph>, directory `codegraph-kernel/`.
-- At upstream `main` `f72c9d2efb14454ff4f9fd7b8460abd82f19a287` (2026-11-01). First taken at
-  `2008e2f33fba48c07d3f08baad519015ba80bce1` (2026-10-30), by `git subtree split --prefix=codegraph-kernel` and
-  `git subtree add --prefix=kernel --squash`. Brought to `f72c9d2e` by applying upstream's `codegraph-kernel/src`
-  diff `2008e2f3..f72c9d2e` (a0174cee, c3443661: `src/ccpp/mod.rs` and `src/java.rs`). Those two files now match
-  upstream byte for byte, and nothing else under `codegraph-kernel/` changed between the two commits.
-- One fix ahead of upstream: team-codegraph's col16 cache, commit `733658a9` on codedaptive/codegraph `ours`, taken
-  byte for byte (`kernel/src/col16_cache.rs` new; `textutil.rs` calls it from `line_starts` and `col16`; `lib.rs`
-  declares the module). It makes UTF-16 column lookup linear on long single-line files (minified JS was quadratic,
-  the D5 first-parse stall); columns are unchanged. Bob agreed it through the designer (2026-11-27); team-codegraph
-  carries it upstream as a pull request. When upstream takes it, the next subtree pull replaces it and this bullet goes.
-- To take a newer upstream: split again from the new upstream commit and `git subtree pull --prefix=kernel --squash`;
-  update the sha above in the same commit.
+- **Pinned source:** team-codegraph's fork, <https://github.com/codedaptive/codegraph>, branch `ours`, directory
+  `codegraph-kernel/`.
+- **Pin:** `e338c28355` (2026-11-27), which holds the col16 per-line UTF-16 cache (fix commit `733658a9`).
+- **What `kernel/` holds today:** not yet the pin. It is upstream colbymchenry/codegraph `main`
+  `f72c9d2efb14454ff4f9fd7b8460abd82f19a287` (2026-11-01) with `733658a9` taken byte for byte
+  (`kernel/src/col16_cache.rs`, `textutil.rs`, `lib.rs`). Moving `kernel/` to the pin replaces it; this bullet goes
+  then.
+- **Coming from team-codegraph:** a Rust owner-scope fix and a Swift enum-case fix. Each arrives as a new pin.
+- **To move the pin:** copy `codegraph-kernel/` from the new commit unchanged
+  (`git subtree pull --prefix=kernel --squash` from a split of that commit), and update the pin above in the same
+  commit.
 
 ## How it is compiled
 
-Upstream's `lib.rs` is the Node layer (napi), so `kernel/src/lib.rs` is not compiled. The crate root `src/lib.rs`
-takes its place: it mounts every other kernel module straight from `kernel/src/` (the modules call each other as
-`crate::<module>`, so they sit at the crate root, `col16_cache` included) and defines the `stack_guard!` macro. `build.rs` compiles the five
-grammars the kernel vendors as C, as `kernel/build.rs` does, without its napi line. The dependency lines in
-`Cargo.toml` are upstream's from `kernel/Cargo.toml`, napi left out; `Cargo.lock` started from `kernel/Cargo.lock`.
+Upstream's `lib.rs` is the Node layer (napi), so `kernel/src/lib.rs` is not compiled. The `kernel` crate's root,
+`crates/kernel/src/lib.rs`, takes its place: it mounts every other kernel module straight from `kernel/src/` (the
+modules call each other as `crate::<module>`, so they sit at the crate root, `col16_cache` included) and defines the
+`stack_guard!` macro. The five grammars the kernel vendors as C are compiled by a crate of their own at the repo
+root, `kernel-grammars/`: its `build.rs` compiles them as `kernel/build.rs` does, without its napi line, and the
+`kernel` crate links it. The same crate compiles the grammars of the languages the kernel lacks
+(`kernel-grammars/grammars/`). The dependency lines in the workspace `Cargo.toml` are upstream's from
+`kernel/Cargo.toml`, napi left out; `Cargo.lock` started from `kernel/Cargo.lock`.
 `src/extract` is the entry point to the mounted modules (upstream's `extract_file` is the model).
 
 ## License and attribution
@@ -59,7 +59,11 @@ under `kernel/grammars/<name>/`. The upstream license text, as shipped at the co
 
 ## Known difference from the TypeScript fork
 
-The fork's kernel (`codegraph-kernel/` on `ours`) differs from this one: it has fork-only Swift and Rust changes and
-lacks newer upstream fixes. The fork ships no kernel `.node`, so its extraction is the wasm/TypeScript path. Parity
-records the languages where answers differ because of this. See `design/Orc-Tessera/ledger/reports/` (Q1). The col16
-cache fix is in both.
+Until `kernel/` moves to the pin, it differs from the pinned fork kernel: the fork's has Swift and Rust changes of its
+own, and may lack the upstream fixes `kernel/` took up to `f72c9d2e` (`src/ccpp/mod.rs`, `src/java.rs`). Once on the
+pin, the two kernels are the same code. The TypeScript fork ships no kernel `.node`, so its extraction is the
+wasm/TypeScript path either way. Parity records the languages where answers differ because of this. See
+`design/Orc-Tessera/ledger/reports/` (Q1).
+
+An answer that differs only because Tessera's pinned kernel differs from the reference fork's is a known difference,
+not a parity failure (MISSION, "Done", item 1). The rows are in `crates/tessera/tests/parity/known-differences.tsv`.
