@@ -12,6 +12,11 @@ mod integration {
 
     const ROOT: &str = "/registry-test-root";
 
+    /// In these tests a takeover and a success never sleep: the stale lock is removed and the create retried at once.
+    /// The deadline is still checked after each failed create, so it only bounds a hang and is set well past any
+    /// stall a test run should see.
+    const HANG_GUARD: Duration = Duration::from_secs(60);
+
     fn lock_path(state: &Path) -> PathBuf {
         let mut path = record_path(state, ROOT).into_os_string();
         path.push(".lock");
@@ -32,7 +37,7 @@ mod integration {
                 .unwrap();
         }
         let ran = Cell::new(false);
-        let value = with_record_lock(&state, ROOT, Duration::from_secs(1), || {
+        let value = with_record_lock(&state, ROOT, HANG_GUARD, || {
             ran.set(true);
             assert!(lock.exists());
             Ok(37)
@@ -79,7 +84,7 @@ mod integration {
     fn rit_s124_replaced_lock_is_not_removed() {
         let state = temp_dir("record-lock-replaced");
         let lock = lock_path(&state);
-        let value = with_record_lock(&state, ROOT, Duration::from_secs(1), || {
+        let value = with_record_lock(&state, ROOT, HANG_GUARD, || {
             std::fs::write(&lock, "replacement lock body")?;
             Ok(42)
         })
