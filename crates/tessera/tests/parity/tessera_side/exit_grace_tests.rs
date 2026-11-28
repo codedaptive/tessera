@@ -1,5 +1,5 @@
 //! Every Tessera child the adapter starts carries CODEGRAPH_BUILDER_EXIT_GRACE_MS=0. The builder reads it once at
-//! its start (crates/builder-process/src/builder_process/builder_process_options_new.rs:55) and inherits the env of
+//! its start (crates/builder-process/src/builder_process/builder_process_options_new.rs:60) and inherits the env of
 //! the call that started the server, so a grace set only on `stop` would come too late: a `cli status` call and stop's
 //! `daemon --stop` must both carry it.
 use super::{detached_sleep, fake_calls, run_adapter, side_dir, side_env, side_path, Leftovers};
