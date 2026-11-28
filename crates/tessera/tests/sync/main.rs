@@ -5,8 +5,8 @@
 //! determinism, and the measurement of `src/`, run by hand), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
 //! sync, named paths, git state, and the
-//! one-file sync measurement on `src/`, run by hand), and the watch-driven sync's edit-to-store measurement, run by
-//! hand, and
+//! one-file sync measurement on `src/`, run by hand), and the watch-driven sync of an edit, an add and a delete
+//! against a cold build, its edit-to-store measurement, run by hand, and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
 //! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
 //! and a maintenance window queued before a sync), the builder's search sidecar
@@ -89,6 +89,7 @@ mod test_service_thread_finish;
 mod test_service_thread_finish_tests;
 mod test_service_thread_join;
 mod test_service_thread_join_tests;
+mod watch_sync_after_edits;
 mod watch_sync_measurement;
 mod watch_sync_support;
 mod worktree_real;
