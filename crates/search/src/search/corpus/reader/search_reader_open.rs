@@ -4,6 +4,7 @@ use std::path::Path;
 
 use persistence_kit::Storage;
 
+use super::admit_sidecar_storage::admit_sidecar_storage;
 use super::file_identity::file_identity;
 use super::reader_busy_timeout::READER_BUSY_TIMEOUT_SECS;
 use super::search_reader::SearchReader;
@@ -12,7 +13,6 @@ use crate::search::corpus::read_search_meta::read_search_meta;
 use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
 use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
 use crate::search::corpus::search_sidecar_path::search_sidecar_path;
-use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 impl SearchReader {
     /// Open the search sidecar of the index at `db_path` for reading. `Ok(None)` means search has no sidecar and
@@ -20,16 +20,17 @@ impl SearchReader {
     /// version it cannot read, or one with no corpus yet (the writer has not finished a rebuild or a commit). An error is a
     /// sidecar that is there but cannot be read.
     ///
-    /// A missing sidecar is not created. The PersistenceKit connection has no open-without-create, though, so a
-    /// discard deleting the file between the check and the open leaves an empty file at the path; that is noticed
-    /// (`file_identity` before and after) and answered `None`; the writer's next open fills that file or its next
-    /// discard deletes it.
+    /// A missing sidecar is not created: the Kit's `admit` opens only an existing file. The `file_identity` check
+    /// after the open answers `None` when another file took the path meanwhile (a discard and a new writer's file),
+    /// so the identity the reader keeps is that of the file it opened.
     pub fn open(db_path: &Path) -> Result<Option<SearchReader>, String> {
         let sidecar = search_sidecar_path(db_path);
         let Some(identity) = file_identity(&sidecar) else {
             return Ok(None);
         };
-        let storage = sidecar_storage(&sidecar, READER_BUSY_TIMEOUT_SECS)?;
+        let Some(storage) = admit_sidecar_storage(&sidecar, READER_BUSY_TIMEOUT_SECS)? else {
+            return Ok(None);
+        };
         if file_identity(&sidecar) != Some(identity) {
             return Ok(None);
         }

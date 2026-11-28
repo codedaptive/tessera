@@ -2,13 +2,15 @@
 //! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
 //! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`), and the note a
 //! callers answer without linked callers carries about failed references of the asked name
-//! (`unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`).
+//! (`unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`), and the note
+//! for a `file` argument that matched no definition (`file_filter_note`, its bare wording `file_filter_note_text`).
 
 mod call_site_location;
 mod definition_heading;
 mod edge_label;
 mod failed_reference_sites;
 pub mod file_filter_note;
+pub mod file_filter_note_text;
 pub mod find_all_symbols;
 pub mod find_symbol_matches;
 mod format_node_list;
@@ -27,6 +29,7 @@ pub(crate) use call_site_location::call_site_location;
 pub use definition_heading::definition_heading;
 pub use edge_label::edge_label;
 pub use file_filter_note::file_filter_note;
+pub use file_filter_note_text::file_filter_note_text;
 pub use find_all_symbols::find_all_symbols;
 pub use find_symbol_matches::find_symbol_matches;
 pub use format_node_list::format_node_list;
@@ -51,6 +54,8 @@ mod edge_label_tests;
 mod failed_reference_sites_tests;
 #[cfg(test)]
 mod file_filter_note_tests;
+#[cfg(test)]
+mod file_filter_note_text_tests;
 #[cfg(test)]
 mod format_node_list_tests;
 #[cfg(test)]

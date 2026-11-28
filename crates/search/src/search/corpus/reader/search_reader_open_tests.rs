@@ -53,3 +53,37 @@ fn a_rebuilt_sidecar_opens_at_its_generations() {
     );
     assert!(view.base.is_some() && view.delta.is_some());
 }
+
+mod integration {
+    use super::*;
+    use crate::search::corpus::search_sidecar_path::search_sidecar_path;
+
+    #[test]
+    fn zit_a_zero_length_sidecar_beside_a_wal_is_an_error_and_its_wal_is_kept() {
+        let scratch = TempDir::new("reader-open-wal-source");
+        let connection = rusqlite::Connection::open(scratch.join("source.db")).unwrap();
+        connection
+            .execute_batch(
+                "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; \
+                 CREATE TABLE sample (value INTEGER); INSERT INTO sample VALUES (1);",
+            )
+            .unwrap();
+        let wal_bytes = std::fs::read(scratch.join("source.db-wal")).unwrap();
+
+        let dir = TempDir::new("reader-open-wal");
+        let db = dir.join("tessera.db");
+        let sidecar = search_sidecar_path(&db);
+        let wal = dir.join("tessera-search.db-wal");
+        std::fs::write(&sidecar, []).unwrap();
+        std::fs::write(&wal, &wal_bytes).unwrap();
+
+        let result = SearchReader::open(&db);
+        assert!(
+            result.is_err(),
+            "SearchReader::open error: {:?}",
+            result.as_ref().err()
+        );
+        assert_eq!(std::fs::read(&wal).unwrap(), wal_bytes);
+        assert_eq!(std::fs::metadata(&sidecar).unwrap().len(), 0);
+    }
+}

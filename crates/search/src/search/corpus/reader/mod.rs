@@ -1,6 +1,7 @@
 //! The reader half of the sidecar: `SearchReader`, one file per method, the generation check (`refresh_view`),
 //! in-memory tier snapshots (`ReaderView`, `TierIndex`), vocabulary prefix ranges, and `PhraseMatches`.
 
+mod admit_sidecar_storage;
 mod file_identity;
 mod load_tier_sets;
 mod open_tier_index;
@@ -20,6 +21,8 @@ mod tier_matches;
 mod tier_terms_with_prefix;
 pub use phrase_matches::PhraseMatches;
 pub use search_reader::SearchReader;
+#[cfg(test)]
+mod admit_sidecar_storage_tests;
 #[cfg(test)]
 mod file_identity_tests;
 #[cfg(test)]

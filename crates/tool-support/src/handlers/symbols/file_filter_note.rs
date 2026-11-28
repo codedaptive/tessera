@@ -1,5 +1,6 @@
 //! `file_filter_note`: the note for a `file` argument that matched no definition.
 
+use super::file_filter_note_text::file_filter_note_text;
 use crate::folder::outside_folder_text;
 
 /// The fork's `filterNote`: empty unless the `file` hint matched nothing (`filtered_out`, so every definition was
@@ -17,5 +18,5 @@ pub fn file_filter_note(symbol: &str, file: Option<&str>, filtered_out: bool, ou
             outside_folder_text(file)
         );
     }
-    format!("\n\n> **Note:** no definition of \"{symbol}\" matches file \"{file}\" — showing all definitions instead.")
+    format!("\n\n> **Note:** {}", file_filter_note_text(symbol, file))
 }
