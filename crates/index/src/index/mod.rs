@@ -120,6 +120,8 @@ mod index_repo_tests;
 #[cfg(test)]
 mod index_repo_with_tests;
 #[cfg(test)]
+mod index_repo_with_window_tests;
+#[cfg(test)]
 mod index_seams_default_tests;
 #[cfg(test)]
 mod kernel_error_entry_tests;
