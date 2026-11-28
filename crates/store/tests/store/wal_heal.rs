@@ -21,12 +21,12 @@ fn wal_path(path: &Path) -> PathBuf {
     PathBuf::from(wal)
 }
 
-fn wal_len(path: &Path) -> u64 {
+pub(crate) fn wal_len(path: &Path) -> u64 {
     std::fs::metadata(wal_path(path)).map_or(0, |meta| meta.len())
 }
 
 /// Runs the exact child test and returns its stdout.
-fn run_child(name: &str, configure: impl FnOnce(&mut Command)) -> String {
+pub(crate) fn run_child(name: &str, configure: impl FnOnce(&mut Command)) -> String {
     let mut command = Command::new(std::env::current_exe().unwrap());
     command.args(["--exact", name, "--nocapture", "--test-threads=1"]);
     configure(&mut command);
