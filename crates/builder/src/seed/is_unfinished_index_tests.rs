@@ -27,13 +27,27 @@ pub(super) mod integration {
 
     #[test]
     fn zit_is_unfinished_index_reads_the_build_state() {
-        let rows: [(&str, fn(&Path), bool); 6] = [
+        let rows: [(&str, fn(&Path), bool); 9] = [
             ("no file", |_| {}, true),
             ("indexing", |root| index_with_state(root, Some("indexing")), true),
             ("complete", |root| index_with_state(root, Some("complete")), false),
             ("no state row", |root| index_with_state(root, None), true),
             ("0-byte file", |root| database_file(root, b""), true),
             ("not SQLite", |root| database_file(root, b"this file is plain text, not a SQLite database\n"), false),
+            ("directory", |root| std::fs::create_dir_all(database_path(root)).unwrap(), false),
+            ("SQLite with no store version", |root| {
+                let db = database_path(root);
+                std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+                rusqlite::Connection::open(db)
+                    .unwrap()
+                    .execute_batch("CREATE TABLE fixture(x INTEGER); INSERT INTO fixture VALUES (1);")
+                    .unwrap();
+            }, true),
+            ("broken symlink", |root| {
+                let db = database_path(root);
+                std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+                std::os::unix::fs::symlink(root.join("missing-target"), db).unwrap();
+            }, true),
         ];
         let mut failed = Vec::new();
         for (row, (name, setup, expected)) in rows.into_iter().enumerate() {

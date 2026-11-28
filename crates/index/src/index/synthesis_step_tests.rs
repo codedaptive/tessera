@@ -5,7 +5,8 @@ use ::resolve::store_driver::StoreResolution;
 use ::resolve::synthesis::synth_passes;
 use ::store::{GraphCounts, StoreError};
 
-use super::{new_index_result, synthesis_step, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+use super::synthesis_step::synthesis_step;
+use super::{new_index_result, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
 
 #[derive(Debug, PartialEq, Eq)]
 enum Event {

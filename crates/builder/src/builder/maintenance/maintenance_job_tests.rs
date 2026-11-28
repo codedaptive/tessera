@@ -38,17 +38,26 @@ fn clean_up_runs_the_queue_seam_and_is_done_with_its_count() {
 }
 
 #[test]
-fn remove_gone_is_not_available_until_the_registry_and_teardown_are_ported() {
+fn remove_gone_is_not_available_until_teardown_is_ported() {
     let (shared, _) = idle_shared("maintenance-remove-gone");
     let reason = not_available(&shared, &job("m3", JobKind::MaintainRemoveGone, MAINTENANCE_ROOT));
-    assert!(reason.contains("registry") && reason.contains("teardown"), "{reason}");
+    assert!(
+        reason.contains("teardown")
+            && reason.contains("sweepWorktrees")
+            && reason.contains("releaseVanishedRoots")
+            && !reason.contains("registry"),
+        "{reason}"
+    );
 }
 
 #[test]
-fn pins_are_not_available_until_the_project_registry_is_ported() {
+fn pins_are_not_available_until_the_pinned_root_step_is_ported() {
     let (shared, _) = idle_shared("maintenance-pins");
     let reason = not_available(&shared, &job("m4", JobKind::MaintainPins, MAINTENANCE_ROOT));
-    assert!(reason.contains("registry") && reason.contains("pinned-open.ts"), "{reason}");
+    assert!(
+        reason.contains("pinned-root catch-up") && reason.contains("pinned-open.ts") && !reason.contains("registry"),
+        "{reason}"
+    );
 }
 
 #[test]

@@ -6,7 +6,6 @@ use super::cold_build_root::cold_build_root;
 use super::hold_indexed::hold_indexed;
 use super::root_key::root_key;
 use super::seed_or_build::seed_or_build;
-use super::service_home::service_home;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::seed::is_abandoned_index;
@@ -89,7 +88,7 @@ fn ensure_abandoned(shared: &ServiceShared, path: &Path, root: &Path, key: Strin
 /// the service's home such as `.ssh`. Such a root answers `none` with nothing seeded, discarded or queued
 /// (`4fdda779 seed.ts:980`, `1019`, `1050`).
 fn sensitive_root(shared: &ServiceShared, root: &Path) -> bool {
-    validate_project_path_with_home(root, service_home(&*shared.options.env).as_deref()).is_some()
+    validate_project_path_with_home(root, shared.options.home.as_deref()).is_some()
 }
 
 /// Seeds `root` from a sibling when `seed_or_build` applies, else its cold build is queued (`cold_build_root`).

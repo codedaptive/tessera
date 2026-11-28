@@ -18,7 +18,9 @@ fn the_forks_values() {
 fn a_dead_builders_lease_runs_out_inside_the_worst_case_backoff() {
     let timings = BuilderClientTimings::default();
     let dir = temp_dir("client-timings");
-    let process = BuilderProcessOptions::new(dir.to_path_buf());
+    let home = temp_dir("client-timings-home");
+    let mut process = BuilderProcessOptions::new(dir.to_path_buf());
+    process.service.home = Some(home.to_path_buf());
     assert!(
         timings.restart_max >= process.queue_busy_wait,
         "restart_max {:?} must cover queue_busy_wait {:?}",

@@ -7,12 +7,6 @@ mod integration {
     use super::super::cold_build_refusal::ColdBuildRefusal;
     use ::repo_state::git::temp_dir;
 
-    /// A lookup whose `HOME` is `home` and which has no other variable.
-    fn home_env(home: &Path) -> impl Fn(&str) -> Option<String> {
-        let home = home.to_string_lossy().into_owned();
-        move |name| (name == "HOME").then(|| home.clone())
-    }
-
     // Fork seed.ts:798-809 (4fdda779): moved, then git for a plain root, then unsafe index root, then the
     // project-path check. Admission only reads, so the filesystem root is asked about directly; no row writes to `/`
     // or to the real home.
@@ -52,7 +46,7 @@ mod integration {
         let wrong: Vec<String> = rows
             .into_iter()
             .filter_map(|(row, root, plain, home, expected)| {
-                let got = admit_cold_build(&root, plain, &home_env(home));
+                let got = admit_cold_build(&root, plain, Some(home));
                 (got != expected).then(|| format!("{row}: expected {expected:?}, got {got:?}"))
             })
             .collect();

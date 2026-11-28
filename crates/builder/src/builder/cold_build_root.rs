@@ -18,7 +18,7 @@ use ::repo_state::{git_worktree_root, GitVcs};
 /// (`plain` when `root` is in no git worktree). A root whose cold build failed in this builder answers `none` and is
 /// not built again, by the shape of `refused` with no refusal: a worktree's before the admission (`4fdda779
 /// seed.ts:1097`, `1060`), a plain root's after it (`1025-1029`). The admission (`admit_cold_build` with the
-/// service's `env`: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root,
+/// service's home: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root,
 /// the home directory or a parent of it, an existing directory that is not sensitive) refuses with nothing written
 /// or queued (`refused`, with the refusal: a bare `none` for a plain root now inside git). Then a root a rebuild
 /// holds (`RebuildFences::rebuild_held`) answers `building` with nothing queued. With `replace_abandoned` (`root`
@@ -36,7 +36,7 @@ pub(super) fn cold_build_root(
     if !plain && failed() {
         return refused(key, None, replace_abandoned, plain);
     }
-    if let Err(refusal) = admit_cold_build(root, plain, &*shared.options.env) {
+    if let Err(refusal) = admit_cold_build(root, plain, shared.options.home.as_deref()) {
         return refused(key, Some(refusal), replace_abandoned, plain);
     }
     if plain && failed() {

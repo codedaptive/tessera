@@ -39,6 +39,14 @@ fn options(state_dir: &std::path::Path) -> BuilderProcessOptions {
     options.service.log = Arc::new(|_: &str| {});
     options.stop_signal = Some(Arc::new(|| false));
     options.exit_grace = Duration::from_secs(5);
+    // No test here replaces the watch options, so they hold the temporary home for as long as the service runs.
+    let home = temp_dir("run-builder-home");
+    options.service.home = Some(home.to_path_buf());
+    let watch_options = options.service.watch_options.clone();
+    options.service.watch_options = Arc::new(move || {
+        let _keep_home = &home;
+        watch_options()
+    });
     options
 }
 

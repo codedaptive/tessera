@@ -63,9 +63,9 @@ fn zit_sensitive_root_with_sibling_keeps_abandoned_index() {
         git(&target, &["worktree", "add", "-q", "--detach", source.to_str().unwrap()]);
         index(&source);
         abandoned(&target);
-        let home_env = home.to_str().unwrap().to_owned();
         let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            options.home = Some(home.clone());
+            options.env = Arc::new(|_: &str| None);
         });
         let reply = wire.request(op, json!({ "projectPath": target.to_str().unwrap() }));
         assert_eq!(reply["ok"], true, "{op}");
@@ -95,9 +95,9 @@ fn zit_ensure_rejects_git_home_before_discard_or_build() {
         if has_index {
             abandoned(&home);
         }
-        let home_env = home.to_str().unwrap().to_owned();
         let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            options.home = Some(home.clone());
+            options.env = Arc::new(|_: &str| None);
         });
         let root = home.to_str().unwrap();
         let reply = wire.request("ensure", json!({ "projectPath": root }));
@@ -123,9 +123,9 @@ fn zit_plain_root_under_an_unreadable_git_entry_answers_none() {
     std::fs::create_dir(&root).unwrap();
     std::fs::create_dir(&home).unwrap();
     std::fs::write(root.join(".git"), format!("gitdir: {}\n", tree.root.join("missing").display())).unwrap();
-    let home_env = home.to_str().unwrap().to_owned();
     let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-        options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+        options.home = Some(home.clone());
+        options.env = Arc::new(|_: &str| None);
     });
     let reply = wire.request("ensure", json!({ "projectPath": root.to_str().unwrap() }));
     assert_eq!(reply["result"], json!({ "kind": "none" }));
@@ -145,9 +145,9 @@ fn zit_ensure_rejects_unbuilt_home_and_parent() {
         let root = tree.root.join("parent");
         let home = if parent { root.join("child") } else { root.clone() };
         std::fs::create_dir_all(&home).unwrap();
-        let home_env = home.to_str().unwrap().to_owned();
         let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
-            options.env = Arc::new(move |key| (key == "HOME").then(|| home_env.clone()));
+            options.home = Some(home.clone());
+            options.env = Arc::new(|_: &str| None);
         });
         let root_text = root.to_str().unwrap();
         let reply = wire.request("ensure", json!({ "projectPath": root_text }));
@@ -172,10 +172,9 @@ fn zit_no_auto_seed_preserves_worktrees() {
         }
         let home = tree.root.join("home");
         std::fs::create_dir(&home).unwrap();
-        let home_env = home.to_str().unwrap().to_owned();
         let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+            options.home = Some(home.clone());
             options.env = Arc::new(move |key| match key {
-                "HOME" => Some(home_env.clone()),
                 "CODEGRAPH_NO_AUTO_SEED" => Some(knob.to_owned()),
                 _ => None,
             });
