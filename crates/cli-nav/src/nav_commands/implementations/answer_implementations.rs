@@ -11,6 +11,7 @@ use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::shared::Node;
+use ::tool_support::handlers::symbols::file_filter_note_text;
 use ::tool_support::project::IndexedProject;
 use std::io::Write;
 use std::path::Path;
@@ -68,9 +69,7 @@ pub(super) fn answer_implementations(
         depth,
         file,
         filtered_out: grouped.filtered_out,
-        note: file.filter(|_| grouped.filtered_out).map(|file| {
-            format!("no definition of \"{symbol}\" matches file \"{file}\" — showing all definitions instead.")
-        }),
+        note: file.filter(|_| grouped.filtered_out).map(|file| file_filter_note_text(symbol, file)),
         collected,
     };
     if options.options.contains_key("--json") {
