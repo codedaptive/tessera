@@ -30,6 +30,8 @@ mod search_meta;
 mod search_schema;
 mod search_schema_version;
 pub mod search_sidecar_path;
+mod sidecar_not_utf8_text;
+mod sidecar_opening_text;
 mod sidecar_storage;
 mod write_search_meta;
 mod writer;
@@ -59,6 +61,10 @@ mod row_text_tests;
 mod search_schema_tests;
 #[cfg(test)]
 mod search_sidecar_path_tests;
+#[cfg(test)]
+mod sidecar_not_utf8_text_tests;
+#[cfg(test)]
+mod sidecar_opening_text_tests;
 #[cfg(test)]
 mod sidecar_storage_tests;
 #[cfg(test)]

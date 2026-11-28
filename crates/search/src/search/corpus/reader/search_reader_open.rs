@@ -3,8 +3,9 @@
 use std::path::Path;
 
 use persistence_kit::Storage;
+use store::location::admit_existing;
 
-use super::admit_sidecar_storage::admit_sidecar_storage;
+use super::admit_error_text::admit_error_text;
 use super::file_identity::file_identity;
 use super::reader_busy_timeout::READER_BUSY_TIMEOUT_SECS;
 use super::search_reader::SearchReader;
@@ -20,15 +21,17 @@ impl SearchReader {
     /// version it cannot read, or one with no corpus yet (the writer has not finished a rebuild or a commit). An error is a
     /// sidecar that is there but cannot be read.
     ///
-    /// A missing sidecar is not created: the Kit's `admit` opens only an existing file. The `file_identity` check
-    /// after the open answers `None` when another file took the path meanwhile (a discard and a new writer's file),
-    /// so the identity the reader keeps is that of the file it opened.
+    /// A missing sidecar is not created: store's `admit_existing` opens only an existing file. The `file_identity`
+    /// check after the open answers `None` when another file took the path meanwhile (a discard and a new writer's
+    /// file), so the identity the reader keeps is that of the file it opened.
     pub fn open(db_path: &Path) -> Result<Option<SearchReader>, String> {
         let sidecar = search_sidecar_path(db_path);
         let Some(identity) = file_identity(&sidecar) else {
             return Ok(None);
         };
-        let Some(storage) = admit_sidecar_storage(&sidecar, READER_BUSY_TIMEOUT_SECS)? else {
+        let Some(storage) = admit_existing(&sidecar, READER_BUSY_TIMEOUT_SECS)
+            .map_err(|err| admit_error_text(&sidecar, err))?
+        else {
             return Ok(None);
         };
         if file_identity(&sidecar) != Some(identity) {
