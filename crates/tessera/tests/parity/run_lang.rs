@@ -6,11 +6,13 @@
 //! (`-` when there is none). For an answered language it normalises `raw` into `out` (with the `subst`
 //! substitutions) and judges the set (judge_lang_run) from its status answer: `status/json`, else the MCP
 //! `status/text`. answered_set_verdict then checks correct/<language>.tsv when there is one, one form per fact
-//! (split_unchecked_correct); a fact whose forms the run's own `<out>/skipped.tsv` all names is printed as NOT
-//! CHECKED and fails the language with "correctness not checked" (answered_verdict, S-116). When `left` names a
-//! reference set it compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and
-//! excuses the R-1 list (known-differences.tsv). It prints one line per finding, one per language and the
-//! summary, and fails when any language failed.
+//! (split_unchecked_correct); a fact whose forms the run's own `<out>/skipped.tsv` all names is printed as NOT CHECKED
+//! and fails the language with "correctness not checked" (answered_verdict, S-116). When `left` names a reference set
+//! it compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and excuses the known
+//! differences (known-differences.tsv, ADR 0001), judges the core answers (ADR 0029, for languages ADR 0028) and moves
+//! a judged difference to better when the language's correctness facts show Tessera right where the fork is not
+//! (split_better). It prints one line per finding, one per language and the summary, and fails when any language
+//! failed; only judged differences count against a language.
 
 #[cfg(test)]
 mod entry {
@@ -20,6 +22,7 @@ mod entry {
     use crate::answer_key::AnswerKey;
     use crate::answered_set_verdict::answered_set_verdict;
     use crate::compare_answer_dirs::compare_answer_dirs;
+    use crate::correct_answer::CorrectAnswer;
     use crate::judge_lang_run::judge_lang_run;
     use crate::known_difference::KnownDifference;
     use crate::lang_outcome::LangOutcome;
@@ -30,20 +33,26 @@ mod entry {
     use crate::read_known_differences::read_known_differences;
     use crate::side_substitutions::side_substitutions;
     use crate::skipped_from::skipped_from;
+    use crate::split_better::split_better;
 
     fn parity_dir() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity")
     }
 
-    /// Compares `out` with the reference set `left`, printing each known difference, difference (with its K-28
-    /// tag on the heading) and skip; returns the number of differences. No CLI reference fills the left set's
+    /// Compares `out` with the reference set `left`, printing each known, better (split_better with the language's
+    /// correctness `facts`) and reported difference with its reason, each judged difference (with its K-28 tag on
+    /// the heading) and skip; returns the number of judged differences. No CLI reference fills the left set's
     /// skipped rows: the language CLI goldens are at an older fork pin than the MCP set.
-    fn compare(lang: &str, left: &str, out: &str, known: &[KnownDifference]) -> Result<usize, String> {
+    fn compare(lang: &str, left: &str, out: &str, known: &[KnownDifference], facts: &[CorrectAnswer])
+        -> Result<usize, String> {
         let outcome = compare_answer_dirs(Path::new(left), Path::new(out), known, lang, None)?;
-        for (d, reason) in &outcome.known {
-            println!("  {lang}: KNOWN ({reason}) {d}");
+        let (judged, better) = split_better(outcome.differences, facts, &outcome.left, &outcome.right);
+        for (label, list) in [("KNOWN", &outcome.known), ("BETTER", &better), ("REPORTED", &outcome.reported)] {
+            for (d, reason) in list {
+                println!("  {lang}: {label} ({reason}) {d}");
+            }
         }
-        for (d, tag) in &outcome.differences {
+        for (d, tag) in &judged {
             let text = d.to_string();
             match (tag, text.split_once('\n')) {
                 (Some(tag), Some((heading, detail))) => println!("  {lang}: {heading} [{tag}]\n{detail}"),
@@ -53,7 +62,7 @@ mod entry {
         for (key, reason) in &outcome.skipped {
             println!("  {lang}: SKIPPED {key} ({reason})");
         }
-        Ok(outcome.differences.len())
+        Ok(judged.len())
     }
 
     /// One answered language: normalise, judge, check the correct answers, compare. Prints each finding.
@@ -82,9 +91,10 @@ mod entry {
         } else {
             None
         };
+        let facts = correct.as_ref().map(|(facts, _)| facts.clone()).unwrap_or_default();
         answered_set_verdict(lang, correct, &set, || {
             if left != "-" {
-                compare(lang, left, out, known)
+                compare(lang, left, out, known, &facts)
             } else {
                 Ok(0)
             }

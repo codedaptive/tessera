@@ -1,25 +1,42 @@
 //! The recorded comparison step, invoked by bin/compare.sh through make.
 //!
-//! PARITY_LEFT and PARITY_RIGHT name the reference and candidate answer sets. PARITY_LANGUAGE defaults to corpus
-//! for the R-1 list. Each side's skipped.tsv can explain a missing answer; an absent skip file means an empty list.
+//! PARITY_LEFT and PARITY_RIGHT name the reference and candidate answer sets. PARITY_LANGUAGE defaults to corpus for
+//! the known-differences list. Each side's skipped.tsv can explain a missing answer; an absent skip file means an empty
+//! list.
 //! Optional PARITY_LEFT_CLI (unset or empty means none) names the fork's CLI goldens: a row the right set answers and
 //! the left set does not, that is a row the left set skips or a row of a CLI-only tool (`cli_only.tsv`), is compared
 //! with that set's answer instead (CLI to CLI). Any other missing left answer stays a difference (MCP to MCP).
-//! `compare_answer_dirs` loads the sets and skips, classifies R-1 differences, and tags eligible remaining differences with K-28.
+//! `compare_answer_dirs` loads the sets and skips, excuses known differences (ADR 0001), judges the core answers (ADR
+//! 0029: a difference outside the core four, or the same core entries in other wording, is reported, not judged)
+//! and tags eligible judged differences with K-28. The corpus's correctness facts, correct/corpus.tsv when it
+//! exists, are checked on the right set (each failure fails the step) and move a judged difference to better when
+//! Tessera's answer shows a fact for it that the fork's does not (split_better).
 //! Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
-//! Ignored in ordinary tests because it needs real answer sets; any unlisted difference still fails the step.
+//! Ignored in ordinary tests because it needs real answer sets; any judged difference still fails the step.
 
 #[cfg(test)]
 mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::append_burndown::append_burndown;
-    use crate::compare_answer_dirs::compare_answer_dirs;
     use crate::burndown_row::burndown_row;
+    use crate::check_correct_answers::check_correct_answers;
+    use crate::compare_answer_dirs::compare_answer_dirs;
+    use crate::core_entry::CoreEntry;
+    use crate::core_tool::core_tool;
+    use crate::core_verdict::CoreVerdict;
+    use crate::correct_answer::CorrectAnswer;
+    use crate::difference::Difference;
+    use crate::judge_core_answer::judge_core_answer;
     use crate::parity_outcome::ParityOutcome;
+    use crate::read_correct_answers::read_correct_answers;
     use crate::read_known_differences::read_known_differences;
     use crate::render_parity_report::render_parity_report;
+    use crate::split_better::split_better;
     use crate::tally_tools::tally_tools;
+
+    /// How many entries a judged core difference lists per side before `+N more`.
+    const SHOWN: usize = 10;
 
     fn write_artifacts(outcome: &ParityOutcome) {
         let report = std::env::var_os("PARITY_REPORT");
@@ -42,6 +59,47 @@ mod entry {
         }
     }
 
+    /// correct/corpus.tsv's facts; none when the file is absent.
+    fn corpus_facts() -> Vec<CorrectAnswer> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/correct/corpus.tsv");
+        if !path.exists() {
+            return Vec::new();
+        }
+        read_correct_answers(&std::fs::read_to_string(&path).expect("correct/corpus.tsv"))
+            .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    }
+
+    /// A judged difference, its K-28 tag on the heading; a core one whose texts differ is followed by the entries
+    /// only one side shows.
+    fn print_judged(outcome: &ParityOutcome, diff: &Difference, tag: Option<&str>) {
+        let text = diff.to_string();
+        match (tag, text.split_once('\n')) {
+            (Some(tag), Some((heading, detail))) => println!("{heading} [{tag}]\n{detail}"),
+            _ => println!("{text}"),
+        }
+        let Difference::Differs { key, .. } = diff else { return };
+        if core_tool(key).is_none() {
+            return;
+        }
+        match judge_core_answer(&outcome.left[key], &outcome.right[key]) {
+            CoreVerdict::Differ { only_left, only_right } => {
+                print_entries("left", &only_left);
+                print_entries("right", &only_right);
+            }
+            CoreVerdict::NoEntries => println!("  no entries in either answer"),
+            CoreVerdict::Same => {}
+        }
+    }
+
+    fn print_entries(side: &str, entries: &[CoreEntry]) {
+        for e in entries.iter().take(SHOWN) {
+            println!("  only {side}: {} {}:{}", e.symbol, e.file, e.line);
+        }
+        if entries.len() > SHOWN {
+            println!("  only {side}: +{} more", entries.len() - SHOWN);
+        }
+    }
+
     #[test]
     #[ignore = "a harness step: bin/compare.sh sets PARITY_LEFT and PARITY_RIGHT"]
     fn harness_compare() {
@@ -56,28 +114,33 @@ mod entry {
         let known = read_known_differences(&std::fs::read_to_string(&list).expect("the R-1 list"))
             .expect("R-1 list");
         let left_cli = std::env::var_os("PARITY_LEFT_CLI").filter(|dir| !dir.is_empty()).map(PathBuf::from);
-        let outcome = compare_answer_dirs(&left, &right, &known, &language, left_cli.as_deref())
+        let mut outcome = compare_answer_dirs(&left, &right, &known, &language, left_cli.as_deref())
             .unwrap_or_else(|e| panic!("{e}"));
-        for (diff, reason) in &outcome.known {
-            println!("KNOWN ({reason}) {diff}");
+        let facts = corpus_facts();
+        let failures = check_correct_answers(&facts, &outcome.right);
+        let (judged, better) = split_better(std::mem::take(&mut outcome.differences), &facts,
+            &outcome.left, &outcome.right);
+        (outcome.differences, outcome.better) = (judged, better);
+        for failure in &failures {
+            println!("{failure}");
+        }
+        for (label, list) in [("KNOWN", &outcome.known), ("BETTER", &outcome.better), ("REPORTED", &outcome.reported)] {
+            for (diff, reason) in list {
+                println!("{label} ({reason}) {diff}");
+            }
         }
         for (diff, tag) in &outcome.differences {
-            match tag {
-                Some(tag) => {
-                    let text = diff.to_string();
-                    let (heading, detail) = text.split_once('\n').expect("DIFFERS has both lines");
-                    println!("{heading} [{tag}]\n{detail}");
-                }
-                None => println!("{diff}"),
-            }
+            print_judged(&outcome, diff, *tag);
         }
         for (key, reason) in &outcome.skipped {
             println!("SKIPPED {key} ({reason})");
         }
-        println!("parity: {} left, {} right, {} differences, {} known, {} skipped, {} K-28",
+        println!("parity: {} left, {} right, {} differences, {} known, {} skipped, {} K-28, {} better, {} reported",
             outcome.left.len(), outcome.right.len(), outcome.differences.len(), outcome.known.len(),
-            outcome.skipped.len(), outcome.differences.iter().filter(|(_, tag)| tag.is_some()).count());
+            outcome.skipped.len(), outcome.differences.iter().filter(|(_, tag)| tag.is_some()).count(),
+            outcome.better.len(), outcome.reported.len());
         write_artifacts(&outcome);
-        assert!(outcome.differences.is_empty(), "{} differences (listed above)", outcome.differences.len());
+        assert!(outcome.differences.is_empty() && failures.is_empty(),
+            "{} differences, {} correctness failures (listed above)", outcome.differences.len(), failures.len());
     }
 }

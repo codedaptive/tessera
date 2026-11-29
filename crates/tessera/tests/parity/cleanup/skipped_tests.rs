@@ -5,10 +5,15 @@
 use std::fs;
 use std::path::Path;
 
+use crate::judge_lang_run::judge_lang_run;
+use crate::lang_outcome::LangOutcome;
+use crate::lang_summary::lang_summary;
 use crate::test_dir::TestDir;
 
-use super::{base_env, build_sandbox, run_sh, set_var, ShRun, FORK_COMMIT};
+use super::{base_env, build_sandbox, commit_tree, run_sh, set_var, ShRun, FORK_COMMIT};
 
+// MISSION Done 3: skipped is never passed; 6 is distinct from every code the harness and its tools return (1-4, 129/130/143) and from make's (2).
+const ALL_SKIPPED_EXIT: i32 = 6;
 const QUERIES: &str = "# two queries\nnode\tmcp-client\tMcpClient\nsearch\tdaemon-http\tDaemonHttp\t-l\t5\n";
 
 fn harness(root: &Path, args: &[&str], env: &[(String, String)]) -> ShRun {
@@ -85,6 +90,65 @@ fn skipped_a_run_with_nothing_skipped_removes_an_old_skipped_tsv() {
 }
 
 #[test]
+fn zit_missing_lang_test_dir_skips_every_sample() {
+    let root = TestDir::new("done-all-languages-skipped");
+    let commit = build_sandbox(&root.path, &[]);
+    let bin = root.path.join("tessera-bin");
+    fs::copy("/usr/bin/true", &bin).unwrap();
+    let mut env = base_env(&root.path, &commit);
+    set_var(&mut env, "TESSERA_BIN", &bin.display().to_string());
+    let script = root.path.join("crates/tessera/tests/parity/bin/lang-harness.sh");
+    let out = run_sh(&script, &["tessera"], &env);
+    assert_eq!(out.code, ALL_SKIPPED_EXIT, "{}{}", out.stdout, out.stderr);
+
+    let samples = fs::read_to_string(root.path.join("crates/tessera/tests/parity/samples.tsv")).unwrap();
+    let languages: Vec<_> = samples.lines().filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .map(|line| line.split('\t').next().unwrap()).collect();
+    assert_eq!(languages.len(), 41);
+    let outcomes = fs::read_to_string(root.path.join("work/runs/lang-tessera/outcomes.tsv")).unwrap();
+    let rows: Vec<_> = outcomes.lines().map(|line| line.split('\t').collect::<Vec<_>>()).collect();
+    assert_eq!(rows.len(), 41);
+    for (language, row) in languages.iter().zip(&rows) {
+        assert_eq!(row[0], *language);
+        assert_eq!(row[1], "no-location", "{language}");
+        assert!(out.stdout.lines().any(|line| line == format!("  {language}: no-location")), "{language}");
+    }
+    let judged: Vec<_> = rows.iter().map(|row| judge_lang_run(row[1], None, row[2])).collect();
+    assert!(judged.iter().all(|outcome| matches!(outcome, LangOutcome::Skipped(_))));
+    assert_eq!(lang_summary(&judged), "lang-samples: 0 passed, 0 failed, 41 skipped (41 languages)");
+}
+
+#[test]
+fn zit_skipped_tests_mixed_language_exits_preserve_pass_and_failure() {
+    for (name, fail_index, expected_code, expected_summary) in [
+        ("mixed-pass", false, 0, "lang-samples: 1 passed, 0 failed, 1 skipped (2 languages)"),
+        ("mixed-failure", true, 1, "lang-samples: 0 passed, 1 failed, 1 skipped (2 languages)"),
+    ] {
+        let root = TestDir::new(name);
+        let corpus = build_sandbox(&root.path, &[]);
+        let sample = commit_tree(&root.path.join("lang_test/owner__repo"), &[("src/main.fx", "fn fixture() {}\n")]);
+        let parity = root.path.join("crates/tessera/tests/parity");
+        fs::write(
+            parity.join("samples.tsv"),
+            format!("fixturelang\thttps://example.invalid/owner/repo.git\t{sample}\tMIT\t1 file\tfixture\nmissinglang\thttps://example.invalid/owner/missing.git\t{sample}\tMIT\t1 file\tfixture\n"),
+        ).unwrap();
+        fs::write(
+            parity.join("lang-symbols.tsv"),
+            "fixturelang\tfixturelang\tFixType\tfixtureFunc\tsrc/main.fx\tsrc\nmissinglang\tmissinglang\tFixType\tfixtureFunc\tsrc/main.fx\tsrc\n",
+        ).unwrap();
+        fs::create_dir_all(root.path.join("work/fork")).unwrap();
+        fs::write(root.path.join("work/fork/.parity-built"), FORK_COMMIT).unwrap();
+        let mut env = base_env(&root.path, &corpus);
+        if fail_index {
+            set_var(&mut env, "FAKE_INDEX_FAIL", "1");
+        }
+        let out = run_sh(&parity.join("bin/lang-harness.sh"), &["fork"], &env);
+        assert_eq!(out.code, expected_code, "{name}: {}{}", out.stdout, out.stderr);
+        assert!(out.stdout.lines().any(|line| line == expected_summary), "{name}: {}{}", out.stdout, out.stderr);
+    }
+}
+
+#[test]
 fn skipped_lang_harness_rejects_tessera_mcp_with_exit_2_and_runs_tessera_without_a_refusal() {
     let root = TestDir::new("skipped-lang");
     let commit = build_sandbox(&root.path, &[]);
@@ -114,10 +178,9 @@ fn skipped_lang_harness_rejects_tessera_mcp_with_exit_2_and_runs_tessera_without
         !root.path.join("work/runs").exists(),
         "lang-harness tessera --mcp created a run root"
     );
-    // The sandbox's LANG_TEST_DIR does not exist, so rust is no-location (SKIPPED) and the Rust step's stand-in
-    // (fixtures/zone_stand_in.sh) counts no failure: the run ends 0, having created its root and run rust.
+    // The sandbox has no LANG_TEST_DIR: rust is skipped and the Rust step passes, so the all-skipped exit applies.
     let out = run_sh(&script, &["tessera", "rust"], &env);
-    assert_eq!(out.code, 0, "lang-harness tessera rust: {}{}", out.stdout, out.stderr);
+    assert_eq!(out.code, ALL_SKIPPED_EXIT, "lang-harness tessera rust: {}{}", out.stdout, out.stderr);
     assert!(
         root.path.join("work/runs/lang-tessera").is_dir(),
         "lang-harness tessera created no run root: {}{}",

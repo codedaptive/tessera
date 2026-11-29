@@ -3,8 +3,9 @@ use std::fs::OpenOptions;
 use std::io::{Read, Write};
 use std::path::Path;
 
-const HEADER_LINE: &str = "| date | commit | matched | status | files | search | callers | callees | impact | node | K-28 |";
-const SEPARATOR_LINE: &str = "|---|---|---|---|---|---|---|---|---|---|---|";
+const HEADER_LINE: &str =
+    "| date | commit | matched | judged | reported | status | files | search | callers | callees | impact | node | K-28 |";
+const SEPARATOR_LINE: &str = "|---|---|---|---|---|---|---|---|---|---|---|---|---|";
 
 pub fn append_burndown(path: &Path, row: &str) -> std::io::Result<()> {
     let mut file = OpenOptions::new().create(true).read(true).append(true).open(path)?;

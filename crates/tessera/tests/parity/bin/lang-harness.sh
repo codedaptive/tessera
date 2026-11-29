@@ -20,7 +20,9 @@
 # tessera also list their index step there (its answer stays outside raw/).
 # A missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
 # Prints one line per language and the summary
-# "lang-samples: <p> passed, <f> failed, <s> skipped"; exits non-zero when any language failed.
+# "lang-samples: <p> passed, <f> failed, <s> skipped". Exits non-zero when any language failed; 6 when every
+# language was skipped (none passed or failed) and the Rust step passed; otherwise 0 when the run passed or some
+# languages were skipped, or the code of the step that stopped the run.
 #
 # Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<mode>/<lang>/repo,
 # build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through make, so the run
@@ -85,4 +87,6 @@ if [ "$SIDE" = fork ]; then
   awk -F '\t' '$2 == "answered" { print $1 }' "$outcomes" | while read -r lang; do place_golden "$lang" "$root/$lang/answers"; done
 fi
 [ "$failed" = 0 ] || rc=1
+# Skipped is never passed: a run with nothing passed or failed exits 6, distinct from every code this script and its tools return (1-4, 129/130/143) and from make's (2).
+if [ "$rc" = 0 ] && grep -qE '^lang-samples: 0 passed, 0 failed, [1-9][0-9]* skipped' "$root/lang.log"; then rc=6; fi
 exit "$rc"

@@ -4,6 +4,8 @@
 # corpus clone, edited) is sent while X runs. The sync must wait for X (a running job is not preempted) and end
 # before Y starts (small syncs go ahead of cold builds). Both adapters hand PARITY_COLD_BUILD_DELAY_MS on to the
 # builder as CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS; the hold takes effect only where the side's builder reads it.
+# Z's edit adds a function that calls CodexMemoryStore.removeState; once every job has ended, the `== core` steps
+# answer search, callers, callees and impact on Z, judged as core answers.
 #
 #   scenarios/builder-queue.sh <fork|tessera> <scenario-dir>     (prints the transcript)
 set -u
@@ -39,7 +41,7 @@ step "call Y (no index: cold build Y, queued behind X)"
 answer_exit -q tool call "$y" codegraph_explore "{\"query\":\"WorkPacket\",\"projectPath\":\"$y\"}"
 
 step "edit Z, then a fresh status call on Z (a sync, sent while X runs)"
-printf '\nfunc parityQueueSymbol() -> Int {\n    return 1\n}\n' \
+printf '\nfunc parityQueueSymbol(home: URL) -> Int {\n    CodexMemoryStore.removeState(sessionID: "parity", homeDirectory: home)\n    return 1\n}\n' \
   >>"$z/apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift"
 x_running() { ! tool jobs | grep -q "^end cold-build $x "; }
 echo "X still running when the sync is sent: $(yes_no x_running)"
@@ -51,6 +53,20 @@ xe=$(job_line end cold-build "$x" "$xs") || xe=""
 ys=$(job_line start cold-build "$y" "$xs") || ys=""
 zs=$(tool jobs | awk -v r="$z" -v a="$xs" 'NR > a && $1 == "start" && ($2 == "sync" || $2 == "watch-sync") && $3 == r { print NR; exit }')
 ze=$(tool jobs | awk -v r="$z" -v a="$xs" 'NR > a && $1 == "end" && ($2 == "sync" || $2 == "watch-sync") && $3 == r { print NR; exit }')
+
+# The core answers on Z after its sync: the new function, the member it calls (unique in the corpus), and the call
+# edge between them, seen from each end.
+step "core search parityQueueSymbol"
+answer tool query "$z" search parityQueueSymbol -l 5 -j
+step "core callers removeState"
+answer tool query "$z" callers removeState -l 10 -j
+step "core callees parityQueueSymbol"
+answer tool call "$z" codegraph_callees "{\"symbol\":\"parityQueueSymbol\",\"projectPath\":\"$z\"}"
+step "core impact removeState"
+answer tool query "$z" impact removeState -d 1 -j
+
+# Its own header, so the verdicts below are not read as part of the last core answer.
+step "the order of the jobs"
 echo "X ended: $(yes_no test -n "$xe")"
 echo "a sync of Z ran after X started: $(yes_no test -n "$ze")"
 echo "the sync of Z started after X ended: $(yes_no test -n "$zs" -a -n "$xe" -a "${zs:-0}" -gt "${xe:-0}")"
