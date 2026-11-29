@@ -40,6 +40,10 @@ compiled here, and its MIT license. [`LICENSE`](../LICENSE) lists every third-pa
 **You want to know what changed.**
 [`CHANGELOG.md`](../CHANGELOG.md).
 
+**You want to know why a specification says what it says.**
+[`adr/`](adr/README.md) holds one record for each change to the specifications: the date, what changed and why.
+The records are history. The specifications say what Tessera must do.
+
 ## The source at a glance
 
 Tessera is one Cargo workspace. Each folder under `crates/` is a crate with its own `src/` and, where it has

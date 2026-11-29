@@ -2,7 +2,13 @@
 # MAKEFILES=<codeteam>/zone/zone.mk supplies zone-test, zone-test-one, zone-test-status and warm.
 # zone-test-one runs test-one below through zone-tool (record, cache, slots).
 CARGO ?= cargo
-.PHONY: test-one test-group check fmt fmt-one lines bin bin-release
+.PHONY: test-one test-group check fmt fmt-one lines bin bin-release windows-run
+
+# Build and run the unit and integration tests on the Windows machine (gammaAI) at COMMIT (default develop), over
+# ssh (MISSION "Done" item 10). A convenience run when that machine is free: never a gate, not in the build queue.
+COMMIT ?= develop
+windows-run:
+	@sh "$(CURDIR)/scripts/windows_run.sh" "$(COMMIT)"
 
 # Three kinds of test (D281): GROUP=unit (default), integration or validation; scripts/test_one.sh says what each runs.
 # DIR=crates/<crate> runs the crate's tests in GROUP; /src/<a>/<b> runs unit tests filtered to a::b::.

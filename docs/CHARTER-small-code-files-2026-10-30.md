@@ -32,9 +32,11 @@ We avoid Large Code Files (Problematic):
 
 ### Size limit
 - **One objective per file:** a source file does one discrete thing, small enough that updating or maintaining it fits in one context read.
-- About **150 lines of code** is the rough ceiling, not a gate: comments and blank lines don't count, the count is taken after default rustfmt, and one statement wrapped over several lines counts as one. Test files and test-support fixtures don't count (R-10).
+- About **150 lines of code** is the rough ceiling, not a gate: comments and blank lines don't count, the count is taken after default rustfmt, and one statement wrapped over several lines counts as one. Test files and test-support fixtures don't count.
 - Packing code onto long lines does not meet it; the reviewer judges the objective, not the count.
+- No build or push gate counts lines.
 - When a file holds more than one objective or runs well past the ceiling, the zone lead decides how to split it.
+- An older file past the ceiling is split when it is next changed.
 - **Exceptions:** the zone lead may approve a file past the ceiling. The file's header comment says why.
 
 ### Where a function lives

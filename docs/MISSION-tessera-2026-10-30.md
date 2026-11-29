@@ -1,6 +1,6 @@
 # Mission: Tessera
 
-Bob's decisions, 2026-10-30. Contains only those.
+What Tessera is, what it must match and when it is done. Bob's decisions, first written 2026-10-30. `docs/adr/` records when each later change was made and why.
 
 ## What
 
@@ -12,51 +12,111 @@ Not part of this mission: the later Swift port, which will share the same parsin
 
 - **Team:** team-tessera. team-codegraph keeps maintaining the TypeScript CodeGraph fork.
 - **Repo:** `codedaptive/tessera`.
+- **License:** MIT, as upstream CodeGraph. Security reports go to security@codedaptive.com.
 - **Built with** the current TypeScript CodeGraph fork, once it meets `SPEC-codegraph-server-2026-10-30.md` and has the placement report.
+
+## Names
+
+- The product is Tessera. Its command is `ts`, after Unix's two-letter commands; Temperare's is `tm` and Mortar's is `mr`.
+- `tessera` is the long name of the same binary: the real file, with `ts` a link to it (`SPEC-install-2026-11-18.md`, items 1, 4 and 5).
+- The MCP tool names (`codegraph_*`) do not change.
 
 ## How the code is written
 
 All new code follows `CHARTER-small-code-files-2026-10-30.md`.
 
+Tessera is a Cargo workspace, shipped as one binary. Its crates are drawn by command:
+
+- the code one command reaches (a CLI command or an MCP tool) is that command's crate;
+- code several commands reach is a shared crate below them;
+- a crate depends only on crates below it;
+- one crate, `cli`, names every command and tool: it holds the dispatcher and the tool registry.
+
+An edit rebuilds its own crate and the crates above it, never the rest, and each crate's tests build alone.
+
 ## What it must match
 
-1. **The current TypeScript fork:**
-   - the same MCP tools, CLI commands and output text;
-   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle, and botLink, the one-shot command path for cloud sandbox agents that cannot hold an MCP connection (R-4);
+1. **The TypeScript fork, at a pinned release.** The reference is codegraph-hub 1.6.2-sm.12, commit `4fdda779` of the fork. It moves to a later release only when this line changes, so the target never moves under a run. When the fork is abandoned (upstream has taken our fixes, or Tessera alone is used), the reference becomes upstream's official release.
+   - the same MCP tools and CLI commands, `cycles` and `implementations` included;
+   - **on the core answers, the same results or better:** where a name is defined, what calls it, what it calls, and what a change reaches (Done, item 1). The fork is the validation test for these four. What the fork does beyond them, its output text included, is not a requirement;
+   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle, and botLink, the one-shot command path for cloud sandbox agents that cannot hold an MCP connection (`SPEC-codegraph-server-2026-10-30.md`, rule 23);
    - the server spec, `SPEC-codegraph-server-2026-10-30.md`.
-2. **Languages:** everything CodeGraph supports.
-3. **The database:** Tessera's own format, built on PersistenceKit; it need not read or write CodeGraph's index files (Bob, 2026-10-31, R-2).
+   - **On the core answers, the fork's code decides behaviour.** What the fork answers, Tessera answers, odd edges included, unless a check for correct answers shows Tessera's answer is better. What must match is the fork's answers, not its mechanisms.
+   - Where another requirement of this mission (the pinned kernel, the Moot Kits, the charter) cannot be met by copying the fork, Tessera takes the route that keeps the fork's answers. The difference is recorded: in `docs/MOOT-KIT-ISSUES.md` for a Kit, or as a known difference (Done, item 1).
+2. **Languages:** everything CodeGraph supports, all of it before Tessera replaces the fork.
+   - A bug found in a language is reported to team-codegraph to fix, and Tessera matches the fork there until its pin moves.
+   - We improve and fix only Swift, Rust and the Apple languages (Objective-C).
+3. **The database:** Tessera's own format, built on PersistenceKit. It need not read or write CodeGraph's index files: what is compared is answers, not files.
 
 ## What it's built from
 
-1. **The parsing kernel:** a git subtree of upstream's `codegraph-kernel/`.
-   - It's used unchanged, with its MIT license and attribution.
-   - Our own Rust entry point replaces its Node layer (`napi`).
-   - Its grammar version pins stay as upstream has them.
-   - A fix to a parser goes upstream as a pull request, not into our copy.
+1. **The parsing kernel:** the parser is `codegraph-kernel` as published by team-codegraph, pinned by commit and copied unchanged into `kernel/`.
+   - It keeps its MIT license and attribution.
+   - Our own Rust entry point replaces its Node layer (`napi`); that layer's file is not compiled.
+   - Its grammar version pins stay as team-codegraph has them.
+   - A fix goes to team-codegraph, and Tessera moves its pin. Tessera carries no change of its own.
+   - `docs/KERNEL.md` records the commit pinned.
 2. **Moot:**
-   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release (Bob, 2026-10-31, R-3). Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead (Bob, 2026-11-17, R-29). They move together because they share PersistenceKit's types (S-181).
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release. Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead: a commit, never the branch. They move together because they share PersistenceKit's types. `Cargo.toml` names the commit.
+   - **All work in a Kit's domain goes through that Kit's public surface:** the index store through PersistenceKit, the builder queue through QueueKit, search through CorpusKit. There are no side doors: no direct SQLite or other engine access beside a Kit, no reading or writing a Kit's own tables or files behind its API, and no second implementation beside a Kit of what the Kit does. Production code does not use `rusqlite`; it is a dev-dependency, for test oracles and making fixtures.
+   - **A Kit problem is listed and worked around, not patched.** Each one goes in `docs/MOOT-KIT-ISSUES.md` with its workaround, and the workaround stays inside the Kit's API. The list is rechecked at each new Moot release; a fixed problem is closed and its workaround removed.
    - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
+3. **Vendored grammars:** a grammar the build compiles from C is vendored in the repo and never fetched at build time.
+   - The kernel's five are under `kernel/grammars/`. The others are under `kernel-grammars/grammars/`, and its `SOURCES` file gives each one's source and pin.
+   - objc, arkts and cfml are built like every other language, large as their grammars are. They come last in extract's grammar order, cfml last of all.
 
 ## Beyond the fork
 
-- **Shallow kits** (Bob, 2026-11-17; `~/dev_docs/forge-design/13-TO-TOOLS-deep-modules.md`, section "Tessera"). A kit is a crate or a package. Tessera reports, per kit, each exported symbol and the other kits that use it, and names one that no other kit uses. It also reports each kit's count of exported symbols beside the count used by another kit, so a kit's interface can be watched over time. Tessera reports; it judges nothing and refuses nothing. It stays outside Done: that is the note's default (`:53`), which the designer keeps (S-178).
-- **What a test reaches** (Bob, 2026-11-17, #12831 and #12916; the same note, section "The tests of a deep kit"). For a test, Tessera reports whether the code it reaches touches git, a file, a process, the clock, the network or the environment. It follows the calls into other kits, and for each kit reached it says whether the test used only what that kit exports. Bob approved "pure" as the line between a ZUT and a ZIT, and ruled that a ZUT may also use the pure exports of a kit below its own; this is the fact a script needs to check both. Tessera reports; it sorts no test. It stays outside Done: Done is a closed list (S-148), only Bob adds to it (S-175, S-184), and he has not added this (S-184).
-- **Install** (Bob, 2026-11-18, R-30). `tessera install` and `tessera uninstall`, on the contract Tessera, Mortar and Temperare share, modelled on `mootx01 install`: `SPEC-install-2026-11-18.md`. It replaces the fork's installer. It stays outside Done (S-193).
-- **Three reports from pstack** (Bob, 2026-11-20, #15236: "These need to be converted to instructions to the teams"; `~/dev_docs/forge-design/22-TO-TESSERA-pstack.md`, items T6 to T8; the techniques are in `16-PSTACK-techniques.md`). Each is a report: Tessera judges nothing. They stay outside Done; how each is built and where it falls against parity is S-632.
-  - **T6, where a symbol leaves the call graph.** An answer about what a change reaches (`impact`, `blast`) also marks the places a caller list cannot follow: the symbol is serialized, named in a query string, crosses a foreign-function boundary, or is read from the environment or a flag. Done when the reach of a symbol lists these marks beside its callers, as places to look and not as the whole reach. It is the same kind of mark as "What a test reaches" asks for.
-  - **T7, a symbol's history.** For one symbol, the changes that touched it, oldest first, with what each change said. Done when one question returns a symbol's changes and says where the history has a gap. What a change said is not always the reason for it, and the answer does not claim it is.
-  - **T8, an interface with one implementation,** counted in the slop receipt (`SPEC-slop-receipt-2026-11-02.md`) beside the trivial wrapper and the single-use callable. Done when the receipt counts it. It is a count, never a finding on its own: one implementation is often right.
-  - One more waits for Tensile, the proving tool, to have a team (its team status: `MISSION-tensile-2026-11-20.md`; the report's wording: `~/dev_docs/forge-design/22-TO-TESSERA-pstack.md`, its last paragraph): whether anything in a named set of files or functions changed between two commits, where a function that moved is the same function, and "cannot tell" where that is unclear. R-24 already ruled out git's rename detection for this; how a moved symbol is known stays Tessera's.
+- **Slop receipt** (Bob, 2026-11-02): `SPEC-slop-receipt-2026-11-02.md`. It is built last, after every other piece of work in this mission, and it stays outside Done.
+- **Reading history** (Bob, 2026-11-11; `~/dev_docs/forge-design/7-TO-TESSERA-reading-history.md`). Tessera gives the reading half of version control: the functions changed between two commits, who those changes reach, the tests for changed files, and an index that knows its commit. It reads version control and never writes it. The index layout and the one version-control seam are in the server spec (rules 3, 7, 11 and 19).
+  - The fork's `blast`, `orphans`, `affected` and `--fresh` cover most of it.
+  - The new parts are the signature/body split with the kit on each row, a query over any two commits, and refusing to answer (or saying so) when the index is not at the commit asked for.
+  - The new parts are counted on their own, beside the comparison with the fork. They stay outside Done.
+- **Shallow kits** (Bob, 2026-11-17; `~/dev_docs/forge-design/13-TO-TOOLS-deep-modules.md`, section "Tessera"). A kit is a crate or a package. Tessera reports, per kit, each exported symbol and the other kits that use it, and names one that no other kit uses. It also reports each kit's count of exported symbols beside the count used by another kit, so a kit's interface can be watched over time. Tessera reports; it judges nothing and refuses nothing. It stays outside Done, which is the note's default (`:53`).
+- **What a test reaches** (Bob, 2026-11-17, #12831 and #12916; the same note, section "The tests of a deep kit"). For a test, Tessera reports whether the code it reaches touches git, a file, a process, the clock, the network or the environment. It follows the calls into other kits, and for each kit reached it says whether the test used only what that kit exports. Bob approved "pure" as the line between a ZUT and a ZIT, and ruled that a ZUT may also use the pure exports of a kit below its own; this is the fact a script needs to check both. Tessera reports; it sorts no test. It stays outside Done: Done is a closed list, only Bob adds to it, and he has not added this.
+- **Install** (Bob, 2026-11-18). `tessera install` and `tessera uninstall`, on the contract Tessera, Mortar and Temperare share, modelled on `mootx01 install`: `SPEC-install-2026-11-18.md`. It replaces the fork's installer. It stays outside Done.
+- **Tokens saved** (Bob, 2026-11-20). Every answer that replaces reading opens with an estimate of the tokens it saved: `SPEC-codegraph-server-2026-10-30.md`, rules 24 to 31. It is a milestone after Done.
+- **Three reports from pstack** (Bob, 2026-11-20, #15236: "These need to be converted to instructions to the teams"; `~/dev_docs/forge-design/22-TO-TESSERA-pstack.md`, items T6 to T8; the techniques are in `16-PSTACK-techniques.md`). Each is a report: Tessera judges nothing. They stay outside Done.
+  - **T6, where a symbol leaves the call graph.** An answer about what a change reaches (`impact`, `blast`) also marks the places a caller list cannot follow: the symbol is serialized, named in a query string, crosses a foreign-function boundary, or is read from the environment or a flag. Done when the reach of a symbol lists these marks beside its callers, as places to look and not as the whole reach. It is the same kind of mark as "What a test reaches" asks for. The marks are a section of their own after the callers, one line per mark with its file, line and kind, and the section names the languages it has no rules for. The callers above it stay equal to the fork's; the section is one known difference.
+  - **T7, a symbol's history.** For one symbol, the changes that touched it, oldest first, with what each change said. Done when one question returns a symbol's changes and says where the history has a gap. What a change said is not always the reason for it, and the answer does not claim it is. It is a new command and MCP tool, and it reads through the version-control seam (server spec, rule 19).
+  - **T8, an interface with one implementation,** counted in the slop receipt (`SPEC-slop-receipt-2026-11-02.md`) beside the trivial wrapper and the single-use callable. Done when the receipt counts it. It is a count, never a finding on its own: one implementation is often right. It is built with the slop measures crate.
+  - One more waits for Tensile, the proving tool, to have a team (its team status: `MISSION-tensile-2026-11-20.md`; the report's wording: `~/dev_docs/forge-design/22-TO-TESSERA-pstack.md`, its last paragraph): whether anything in a named set of files or functions changed between two commits, where a function that moved is the same function, and "cannot tell" where that is unclear. Version control's rename detection is not used for this (server spec, rule 11); how a moved symbol is known stays Tessera's.
 
 ## Left out
 
-The UI (`ui/`, `ui-server/`), the fork's installer, upgrade and telemetry. Tessera is an agent tool and ships as one binary; it installs itself as `SPEC-install-2026-11-18.md` says (R-30).
+The UI (`ui/`, `ui-server/`), the fork's installer, upgrade, telemetry and hub-release. Tessera is an agent tool and ships as one binary; it installs itself as `SPEC-install-2026-11-18.md` says.
 
 ## Done
 
-1. **Same answers:** Tessera and the TypeScript fork index mootx01-ce at a pinned commit, and every tool's answer matches.
-2. **Same behaviour on changing code:** sync after edits, worktree copies, idle close and the builder queue are tested with scripted edits and worktrees on a throwaway clone. The same script runs against both tools, and the results match.
-3. **Every language:** each language CodeGraph supports passes the fork's own tests for it and matches the fork on a pinned public sample repo, as R-5 says.
-4. **Faster than the fork:** a cold index of mootx01-ce takes less wall time than the fork's, both run back to back on the same clone and machine (Bob, 2026-11-17: "If the python version can do it fast the rust version can do it faster; if it doesn't you did it wrong"; S-175).
-5. When all four pass, Tessera replaces the TypeScript fork.
+Done has two halves, and Tessera is finished when both are met.
+
+### First half: the core answers, at least as fast
+
+The TypeScript fork is the validation test for the core answers: where a name is defined, what calls it, what it calls, and what a change reaches. On those, Tessera gives the same answers as the fork or better, at least as fast. What the fork does beyond them is not a requirement of Done.
+
+1. **Same core answers:** Tessera and the fork index mootx01-ce at a pinned commit, and each core answer matches: the same symbols, files and lines.
+   - Better passes. A result is better when the fork misses it or gets it wrong, and a check for correct answers shows it.
+   - Output text, and answers outside the core four (status counts, index summary lines, JSON fields), are not compared for Done.
+   - An answer that differs only because Tessera's pinned kernel differs from the reference fork's is a known difference, not a failure. Each one is listed (`crates/tessera/tests/parity/known-differences.tsv`).
+   - A difference that no row covers and no check shows better is a failure.
+2. **The core answers stay right on changing code:** sync after edits, worktree copies, idle close and the builder queue are tested with scripted edits and worktrees on a throwaway clone. The same script runs against both tools, and their core answers match, as item 1 judges them.
+3. **Every language:** each language CodeGraph supports indexes a public sample repo with no crash, kill, hang or empty graph, and its core answers match the fork's, as item 1 judges them.
+   - The sample repos have a permissive license and modest size, and are pinned to a commit. They are checked out under the folder `LANG_TEST_DIR` names. When that folder is missing, every language is reported as skipped, never as passed.
+   - Swift, Rust and Objective-C also get checks for correct answers, since matching the fork passes a bug both tools share.
+4. **At least as fast:** a cold index of mootx01-ce, by the release build with default settings, takes no more wall time than the fork's. Both run back to back on the same clone and machine.
+   - The cold index loses no file and is not killed.
+   - It is judged on the machine as it is. There is no timed run on a quiet machine, nothing waits for a quiet window, and no load threshold gates a run.
+   - The bar is the fork's wall time in the same counted run, at whatever load that run sees.
+   - The load, CPU (user and sys) and peak memory are written beside each wall time.
+
+### Second half: the rest of Tessera's charter
+
+5. **MCP over HTTP:** agents reach the one server over MCP streamable HTTP on 127.0.0.1, and `serve --mcp` is the fallback (server spec, rules 20 to 22).
+6. **The overlay index:** a working folder that changed only some files is answered from a small index of those files, read on top of the index of the folder it came from. Nothing is copied. When that work lands, the base index is updated for the changed files only.
+7. **The command line through the server:** `ts` sends each question to the one server. No command opens an index itself.
+8. **Search without `rg`:** text search reads Tessera's own index. It runs neither `grep` nor `rg`.
+9. **One version-control library:** every question to version control goes through the Code Chi VCS library (`ccvcslib`), so another system can replace git without changing anything that calls it.
+10. **Windows:** Tessera builds and runs on Windows.
+11. **The Xiu contract:** Tessera serves parts A, B and C of `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md`.
+
+When both halves are met, Tessera replaces the TypeScript fork.
