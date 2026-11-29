@@ -33,3 +33,5 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0029](0029-match-narrowed-to-core-answers.md) (2026-11-28): What Tessera must match is narrowed to the core answers.
 - [0030](0030-xiu-part-a-readings.md) (2026-11-28): What the Xiu contract leaves open for Part A is settled in the server spec.
 - [0031](0031-cli-through-the-server.md) (2026-11-28): The command line goes through the server, with no in-process fallback.
+- [0036](0036-the-command-is-ccting.md) (2026-11-29): The command is `ccting`, with no second name. Supersedes 0018.
+- [0037](0037-windows-done-on-gammaai.md) (2026-11-29): Done item 10 is met on gammaAI through `make windows-run`.
