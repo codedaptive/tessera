@@ -11,14 +11,16 @@ use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::shared::Node;
-use ::tool_support::handlers::symbols::file_filter_note_text;
+use ::tool_support::folder::is_outside_folder;
+use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::project::IndexedProject;
 use std::io::Write;
 use std::path::Path;
 
 /// Resolves the symbol to types, collects their subtypes and prints them. An unknown symbol or one that is not a
-/// type is an info line and status 0 (fork 2924-2933); a store error is `Err`.
-pub(super) fn answer_implementations(
+/// type is an info line and status 0 (fork 2924-2933); a store error is `Err`. A `--file` that matches none of the
+/// types' files adds a note: the outside-folder one when the file lies outside a partial folder, else the no-match one.
+pub(in crate::nav_commands) fn answer_implementations(
     project: &IndexedProject,
     root: &Path,
     options: &NavArgs,
@@ -69,7 +71,10 @@ pub(super) fn answer_implementations(
         depth,
         file,
         filtered_out: grouped.filtered_out,
-        note: file.filter(|_| grouped.filtered_out).map(|file| file_filter_note_text(symbol, file)),
+        // Asked only on a miss, because `is_outside_folder` may run git.
+        note: file
+            .filter(|_| grouped.filtered_out)
+            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
         collected,
     };
     if options.options.contains_key("--json") {

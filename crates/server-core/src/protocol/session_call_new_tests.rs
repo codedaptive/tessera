@@ -4,11 +4,14 @@ use super::SessionCall;
 use crate::allowlist::ToolAllowlist;
 
 #[test]
-fn fresh_sync_defaults_to_none() {
+fn fresh_sync_and_cli_index_root_default_to_none() {
     let state = Mutex::new(None);
     let allowlist = ToolAllowlist { names: None, told: false };
-    assert!(SessionCall::new(&state, false, &allowlist).fresh_sync.is_none());
-    assert!(SessionCall::new(&state, true, &allowlist).fresh_sync.is_none());
+    for has_builder in [false, true] {
+        let call = SessionCall::new(&state, has_builder, &allowlist);
+        assert!(call.fresh_sync.is_none(), "fresh_sync, has_builder={has_builder}");
+        assert_eq!(call.cli_index_root, None, "cli_index_root, has_builder={has_builder}");
+    }
 }
 
 #[test]

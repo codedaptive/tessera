@@ -12,7 +12,7 @@ mod implementations_json;
 mod implementations_options;
 mod print_implementations_text;
 mod relation_name;
-use answer_implementations::answer_implementations;
+pub(in crate::nav_commands) use answer_implementations::answer_implementations;
 use collect_implementations::collect_implementations;
 use collected_implementations::CollectedImplementations;
 use implementation_row::ImplementationRow;

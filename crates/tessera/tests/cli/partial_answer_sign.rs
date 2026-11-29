@@ -7,7 +7,7 @@ use ::cli_host::{blast_command, grep_command, orphans_command, prompt_hook_comma
 use ::cli_nav::explore_commands::{context_command, explore_command};
 use ::cli_nav::nav_commands::nav_command;
 use ::cli_support::UNICODE_GLYPHS;
-use ::shared::{Language, NodeKind};
+use ::shared::{Edge, Language, Node, NodeKind};
 use ::tool_support::folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::test_project::{file_record, TestProject};
@@ -28,23 +28,28 @@ fn git(root: &Path, args: &[&str]) {
 }
 
 fn project() -> TestProject {
-    project_with_source("pub fn alpha() {}\n", false)
+    project_with_source("pub fn alpha() {}\n", false, &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)], &[])
 }
 
-fn project_with_source(source: &str, indexed_source: bool) -> TestProject {
-    let nodes = [symbol(
-        "alpha",
-        NodeKind::Function,
-        "alpha",
-        "inside/a.rs",
-        1,
-    )];
-    let mut file = file_record("inside/a.rs", Language::Rust, 1);
+fn shape_project() -> TestProject {
+    project_with_source(
+        "pub trait Shape {}\npub struct Square;\nimpl Shape for Square {}\n",
+        false,
+        &[
+            symbol("shape", NodeKind::Trait, "Shape", "inside/a.rs", 1),
+            symbol("square", NodeKind::Struct, "Square", "inside/a.rs", 2),
+        ],
+        &[serde_json::from_value(serde_json::json!({"source": "square", "target": "shape", "kind": "implements"})).unwrap()],
+    )
+}
+
+fn project_with_source(source: &str, indexed_source: bool, nodes: &[Node], edges: &[Edge]) -> TestProject {
+    let mut file = file_record("inside/a.rs", Language::Rust, nodes.len() as u32);
     if indexed_source {
         file.content_hash = ::source_files::hash_content(source);
         file.size = source.len() as u64;
     }
-    let project = TestProject::with_rows("cli-partial", &nodes, &[], &[file], true);
+    let project = TestProject::with_rows("cli-partial", nodes, edges, &[file], true);
     git(project.root(), &["init", "-q"]);
     for (path, text) in [
         ("inside/a.rs", source),
@@ -86,6 +91,7 @@ fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
         "node" | "files" | "callers" | "callees" | "impact" | "query" => {
             nav_command(command, &args, root, glyphs, &mut out, &mut err).unwrap()
         }
+        "implementations" => ::cli_nav::nav_commands::implementations_command(&args, root, glyphs, &mut out, &mut err),
         "explore" => explore_command(&args, root, glyphs, &mut out, &mut err),
         "context" => context_command(&args, root, glyphs, &mut out, &mut err),
         "orphans" => orphans_command(&args, root, glyphs, &mut out, &mut err),
@@ -109,7 +115,7 @@ fn signed(text: &str) -> String {
 }
 
 fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
-    let fixture = project();
+    let fixture = if command == "implementations" { shape_project() } else { project() };
     let full = run(fixture.root(), command, args);
     assert_eq!(full.code, 0, "{full:?}");
     assert!(
@@ -123,6 +129,9 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
     } else {
         assert!(!full.out.is_empty(), "{full:?}");
     }
+    if command == "implementations" && args[0] == "missing" {
+        assert!(full.out.contains("Symbol \"missing\" not found"), "{full:?}");
+    }
     if !partial {
         return;
     }
@@ -130,7 +139,7 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
     let sparse = run(fixture.root(), command, args);
     assert_eq!(sparse.code, 0, "{sparse:?}");
     match kind {
-        "json" => {
+        "json" | "info_json" => {
             assert_eq!(sparse.out, full.out);
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
         }
@@ -151,6 +160,14 @@ macro_rules! cases {
     };
 }
 cases! {
+    zit_cli_partial_implementations_full: ("implementations", &["Shape"], "text", false),
+    zit_cli_partial_implementations: ("implementations", &["Shape"], "text", true),
+    zit_cli_partial_implementations_json_full: ("implementations", &["Shape", "--json"], "json", false),
+    zit_cli_partial_implementations_json: ("implementations", &["Shape", "--json"], "json", true),
+    zit_cli_partial_implementations_info_full: ("implementations", &["missing"], "text", false),
+    zit_cli_partial_implementations_info: ("implementations", &["missing"], "text", true),
+    zit_cli_partial_implementations_info_json_full: ("implementations", &["missing", "--json"], "info_json", false),
+    zit_cli_partial_implementations_info_json: ("implementations", &["missing", "--json"], "info_json", true),
     zit_cli_partial_node_full: ("node", &["alpha"], "text", false),
     zit_cli_partial_node_symbol: ("node", &["alpha"], "text", true),
     zit_cli_partial_node_file: ("node", &["-f", "inside/a.rs"], "text", true),
@@ -277,8 +294,8 @@ outside_cases! {
 }
 
 fn graph_outside(command: &str, json: bool, partial: bool) {
-    let fixture = project();
-    let mut args = vec!["alpha", "--file", "outside/b.rs"];
+    let (fixture, symbol) = if command == "implementations" { (shape_project(), "Shape") } else { (project(), "alpha") };
+    let mut args = vec![symbol, "--file", "outside/b.rs"];
     if json {
         args.push("--json");
     }
@@ -286,9 +303,9 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
     assert_eq!(full.code, 0, "{full:?}");
     assert!(!full.out.contains(PARTIAL_INDEX_SIGN));
     assert!(!full.err.contains(PARTIAL_INDEX_SIGN));
-    let old = "no definition of \"alpha\" matches file \"outside/b.rs\" — showing all definitions instead.";
+    let old = format!("no definition of \"{symbol}\" matches file \"outside/b.rs\" — showing all definitions instead.");
     let note = format!(
-        "{} Showing all definitions of \"alpha\" instead.",
+        "{} Showing all definitions of \"{symbol}\" instead.",
         outside_folder_text("outside/b.rs")
     );
     if json {
@@ -308,9 +325,11 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
         assert_eq!(value["note"], note);
         assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
     } else {
-        assert_eq!(sparse.out, signed(&full.out.replacen(old, &note, 1)));
+        assert_eq!(sparse.out, signed(&full.out.replacen(&old, &note, 1)));
         assert_eq!(sparse.err, full.err);
     }
+    assert!(!sparse.out.contains(&old));
+    assert!(!sparse.err.contains(&old));
 }
 
 macro_rules! graph_outside_cases {
@@ -320,12 +339,26 @@ macro_rules! graph_outside_cases {
 }
 
 graph_outside_cases! {
+    zit_cli_partial_implementations_outside_full: ("implementations", false, false),
+    zit_cli_partial_implementations_outside: ("implementations", false, true),
+    zit_cli_partial_implementations_outside_json_full: ("implementations", true, false),
+    zit_cli_partial_implementations_outside_json: ("implementations", true, true),
     zit_cli_partial_impact_outside_full: ("impact", false, false),
     zit_cli_partial_impact_outside: ("impact", false, true),
     zit_cli_partial_impact_outside_json_full: ("impact", true, false),
     zit_cli_partial_impact_outside_json: ("impact", true, true),
     zit_cli_partial_callers_outside_full: ("callers", false, false),
     zit_cli_partial_callers_outside: ("callers", false, true),
+}
+
+#[test]
+fn zit_cli_partial_implementations_error_has_no_sign() {
+    let fixture = shape_project();
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    let result = run(fixture.root(), "implementations", &["Shape", "--not-an-option"]);
+    assert_eq!(result.code, 1, "{result:?}");
+    assert!(!result.out.contains(PARTIAL_INDEX_SIGN));
+    assert!(!result.err.contains(PARTIAL_INDEX_SIGN));
 }
 
 #[test]
@@ -354,6 +387,8 @@ fn hook_case(partial: bool, long: bool) {
         project_with_source(
             &format!("pub fn alpha() {{ /* {} */ }}\n", "x".repeat(10_000)),
             true,
+            &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)],
+            &[],
         )
     } else {
         project()
