@@ -84,7 +84,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 ## Transport
 
 20. **Sessions reach the one server over MCP streamable HTTP.** The server serves it on 127.0.0.1, on a fixed port recorded in its state folder, local only.
-   - **The port** is chosen once and recorded in the state folder (`<state>/http-port`). Whichever needs it first (install writing an entry, or the server starting) picks a free port on 127.0.0.1 and records it. The server binds exactly that port, never another, because every entry's URL names it. If another program holds the port, the server logs it and keeps serving its socket, `tessera daemon` shows it, and sessions use the fallback (rule 22).
+   - **The port** is chosen once and recorded in the state folder (`<state>/http-port`). Whichever needs it first (install writing an entry, or the server starting) picks a free port on 127.0.0.1 and records it. The server binds exactly that port, never another, because every entry's URL names it. If another program holds the port, the server logs it and keeps serving its socket, `ccting daemon` shows it, and sessions use the fallback (rule 22).
    - **Local only.** The server binds 127.0.0.1, never all interfaces. It refuses a request whose `Origin` header names a non-local origin, as the MCP transport spec requires against DNS rebinding.
    - **Sessions** follow streamable HTTP's own rules. The server issues `Mcp-Session-Id` at initialize, and a client's DELETE ends the session. A session the server no longer knows (after a restart) gets 404, and the client initializes again.
 21. **A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
@@ -92,16 +92,16 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - `Codegraph-Focus: <dir>,<dir>`, written only by a writer that has a focus (codeteam fills it from the zone, rule 14).
    - `Codegraph-Tools: ${CODEGRAPH_MCP_TOOLS:-}`. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
    - Each header carries what `serve --mcp` carries for the same environment, so a session gets the same anchor, focus and tool list over either transport, and the same answers.
-   - An HTTP entry cannot start the server. The login service that `tessera install` registers keeps it running (`SPEC-install-2026-11-18.md`, item 9).
+   - An HTTP entry cannot start the server. The login service that `ccting install` registers keeps it running (`SPEC-install-2026-11-18.md`, item 9).
 22. **`serve --mcp` is the fallback,** for clients without HTTP and for when the server is down. It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
 
 ## botLink
 
-23. **`tessera botlink` is the one-shot command path** for agents that cannot hold an MCP connection, such as cloud sandbox agents.
+23. **`ccting botlink` is the one-shot command path** for agents that cannot hold an MCP connection, such as cloud sandbox agents.
    - It has four operations: `ping`, `list`, `call` and `rpc`.
    - It runs one process per MCP operation, and writes JSON on stdout only.
    - It is local only: it talks to the one Tessera server on the machine.
-   - The binary invoked by the name `tessera-botLink` runs `botlink`.
+   - The binary invoked by the name `ccting-botLink` runs `botlink`.
    - It behaves as mootx01's botLink does (mootx01-ee `docs/specs/MOOTX01_BOTLINK_SPEC.md`, `apps/mootx01/rust/src/commands/botlink.rs`).
 
 ## Tokens saved
@@ -129,7 +129,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION, Done, item 11). These rules settle what it leaves open for Part A.
 
-32. **The command is `ts`** (MISSION, "Names"). Each answer the contract names is an MCP tool and a `ts` command with `--json`.
+32. **The command is `ccting`** (MISSION, "Names"), as the contract names it. Each answer the contract names is an MCP tool and a `ccting` command with `--json`.
 33. **A file's `hash` is the SHA-256, lowercase hex, of its bytes on disk** when Tessera read it for this answer.
    - `stale: true` means the index's copy of the file differs from the disk: the hash of the indexed content does not match the disk's.
    - A stale answer gives the disk hash, never the indexed one.
@@ -143,9 +143,9 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 
 ## The command line through the server
 
-MISSION, Done, item 7: `ts` sends each question to the one server, and no command opens an index itself.
+MISSION, Done, item 7: `ccting` sends each question to the one server, and no command opens an index itself.
 
-39. **Every `ts` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
+39. **Every `ccting` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
    - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `codegraph_explore`.
    - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.

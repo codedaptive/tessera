@@ -1,14 +1,14 @@
 # Install: spec for Tessera (2026-11-18, Designer-Tessera)
 
 Each tool installs itself the same way, modelled on `mootx01 install`. The same contract holds in Tessera
-(`ts`), Mortar (`mr`) and Temperare (`tm`), and each repo writes its own code in its cli lane. The model is
+(`ccting`), Mortar (`mr`) and Temperare (`tm`), and each repo writes its own code in its cli lane. The model is
 `mootx01 install` (mootx01-ce `apps/mootx01/Sources/mootx01/Commands/InstallCommand.swift`). Where a line below
 does not settle a detail, the model does. `docs/adr/` records when this spec changed and why.
 
 ## Where things go
 
-1. **`tessera install` places the binary at `~/.local/bin/tessera`, with no root.** The long name is the real
-   file. If `~/.local/bin` is not on PATH, install says so, as the model does (InstallCommand.swift:602-606).
+1. **`ccting install` places the binary at `~/.local/bin/ccting`, with no root.** If `~/.local/bin` is not on
+   PATH, install says so, as the model does (InstallCommand.swift:602-606).
 2. **Config goes in `~/.config/tessera`, state and caches in `~/.local/state/tessera`** (XDG: `$XDG_CONFIG_HOME`
    and `$XDG_STATE_HOME` when they are set). The server's state directory (lock, sockets, maintenance record)
    defaults there instead of the fork's `~/.codegraph`; `CODEGRAPH_STATE_DIR` still overrides it.
@@ -16,15 +16,14 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
    (`/opt/homebrew`, `/usr/local`), install skips placement, as `mootx01 install --no-place` does. `--no-place`
    forces the skip.
 
-## The short name
+## The name
 
-4. **`ts` is a symlink to `tessera`, never a hard link,** so an upgrade of `tessera` carries the link with it.
-5. **Before linking, install looks up `ts` on PATH.** If another program already owns the name (moreutils' `ts`),
-   install skips the link and says so. `--short-name` forces the link.
+4. **`ccting` is the binary's one name** (MISSION, "Names"). Install places no link and no second name.
+5. Removed on 2026-11-29 (ADR 0036): with one name there is no link, so there is no clash to look for.
 
 ## Harness wiring: offered, never required
 
-6. **The bare binary works alone.** Nothing below is needed to run `tessera`.
+6. **The bare binary works alone.** Nothing below is needed to run `ccting`.
 7. **`--target`** is a comma list of detected harnesses (`claude`, `codex`, `cursor`). The default is an
    interactive picker. **`-y`** installs everything detected, with no prompts: every detected harness, and
    `--mode both` unless `--mode` is given.
@@ -47,13 +46,13 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 
 ## Uninstall
 
-12. **`tessera uninstall` removes exactly what install placed,** and nothing else: the binary, the link, skill
+12. **`ccting uninstall` removes exactly what install placed,** and nothing else: the binary, skill
     files, MCP entries and the login service. Install records each thing it placed in its state directory, and uninstall removes what
     that record names. It never touches a project's index, the state the server keeps, or anything of the fork's.
 
 ## Version
 
-13. **`tessera --version` prints the version and the commit** it was built from.
+13. **`ccting --version` prints the version and the commit** it was built from.
 
 ## Against the fork
 
@@ -63,9 +62,8 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 
 ## Tests
 
-15. Install and uninstall into a temporary HOME; the symlink, and the clash with another `ts` on PATH; harness
-    detection on fake config dirs; skipped placement under a fake package-manager prefix.
-16. Bob asked for a report when this has landed and `tessera install -y` works on his Mac.
+15. Install and uninstall into a temporary HOME; harness detection on fake config dirs; skipped placement under a fake package-manager prefix.
+16. Bob asked for a report when this has landed and `ccting install -y` works on his Mac.
 
 ## Done
 

@@ -17,8 +17,8 @@ Not part of this mission: the later Swift port, which will share the same parsin
 
 ## Names
 
-- The product is Tessera. Its command is `ts`, after Unix's two-letter commands; Temperare's is `tm` and Mortar's is `mr`.
-- `tessera` is the long name of the same binary: the real file, with `ts` a link to it (`SPEC-install-2026-11-18.md`, items 1, 4 and 5).
+- The product is Tessera. Its command is `ccting`, as Code Chi Ting's charter and the Xiu contract name it.
+- `ccting` is the binary's one name. Install places no link, and the command has no second name (`SPEC-install-2026-11-18.md`, items 1 and 4).
 - The MCP tool names (`codegraph_*`) do not change.
 
 ## How the code is written
@@ -74,7 +74,7 @@ An edit rebuilds its own crate and the crates above it, never the rest, and each
   - The new parts are counted on their own, beside the comparison with the fork. They stay outside Done.
 - **Shallow kits** (Bob, 2026-11-17; `~/dev_docs/forge-design/13-TO-TOOLS-deep-modules.md`, section "Tessera"). A kit is a crate or a package. Tessera reports, per kit, each exported symbol and the other kits that use it, and names one that no other kit uses. It also reports each kit's count of exported symbols beside the count used by another kit, so a kit's interface can be watched over time. Tessera reports; it judges nothing and refuses nothing. It stays outside Done, which is the note's default (`:53`).
 - **What a test reaches** (Bob, 2026-11-17, #12831 and #12916; the same note, section "The tests of a deep kit"). For a test, Tessera reports whether the code it reaches touches git, a file, a process, the clock, the network or the environment. It follows the calls into other kits, and for each kit reached it says whether the test used only what that kit exports. Bob approved "pure" as the line between a ZUT and a ZIT, and ruled that a ZUT may also use the pure exports of a kit below its own; this is the fact a script needs to check both. Tessera reports; it sorts no test. It stays outside Done: Done is a closed list, only Bob adds to it, and he has not added this.
-- **Install** (Bob, 2026-11-18). `tessera install` and `tessera uninstall`, on the contract Tessera, Mortar and Temperare share, modelled on `mootx01 install`: `SPEC-install-2026-11-18.md`. It replaces the fork's installer. It stays outside Done.
+- **Install** (Bob, 2026-11-18). `ccting install` and `ccting uninstall`, on the contract Tessera, Mortar and Temperare share, modelled on `mootx01 install`: `SPEC-install-2026-11-18.md`. It replaces the fork's installer. It stays outside Done.
 - **Tokens saved** (Bob, 2026-11-20). Every answer that replaces reading opens with an estimate of the tokens it saved: `SPEC-codegraph-server-2026-10-30.md`, rules 24 to 31. It is a milestone after Done.
 - **Three reports from pstack** (Bob, 2026-11-20, #15236: "These need to be converted to instructions to the teams"; `~/dev_docs/forge-design/22-TO-TESSERA-pstack.md`, items T6 to T8; the techniques are in `16-PSTACK-techniques.md`). Each is a report: Tessera judges nothing. They stay outside Done.
   - **T6, where a symbol leaves the call graph.** An answer about what a change reaches (`impact`, `blast`) also marks the places a caller list cannot follow: the symbol is serialized, named in a query string, crosses a foreign-function boundary, or is read from the environment or a flag. Done when the reach of a symbol lists these marks beside its callers, as places to look and not as the whole reach. It is the same kind of mark as "What a test reaches" asks for. The marks are a section of their own after the callers, one line per mark with its file, line and kind, and the section names the languages it has no rules for. The callers above it stay equal to the fork's; the section is one known difference.
@@ -113,10 +113,10 @@ The TypeScript fork is the validation test for the core answers: where a name is
 
 5. **MCP over HTTP:** agents reach the one server over MCP streamable HTTP on 127.0.0.1, and `serve --mcp` is the fallback (server spec, rules 20 to 22).
 6. **The overlay index:** a working folder that changed only some files is answered from a small index of those files, read on top of the index of the folder it came from. Nothing is copied. When that work lands, the base index is updated for the changed files only.
-7. **The command line through the server:** `ts` sends each question to the one server. No command opens an index itself.
+7. **The command line through the server:** `ccting` sends each question to the one server. No command opens an index itself.
 8. **Search without `rg`:** text search reads Tessera's own index. It runs neither `grep` nor `rg`.
 9. **One version-control library:** every question to version control goes through the Code Chi VCS library (`ccvcslib`), so another system can replace git without changing anything that calls it.
-10. **Windows:** Tessera builds and runs on Windows.
+10. **Windows:** Tessera builds and runs on Windows. It is met when `make windows-run` on gammaAI passes `make check` and the whole suite at one develop commit. It holds up no other landing.
 11. **The Xiu contract:** Tessera serves parts A, B and C of `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md`.
 
 When both halves are met, Tessera replaces the TypeScript fork.

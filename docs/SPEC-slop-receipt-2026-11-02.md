@@ -38,8 +38,8 @@ cognitive 0.643; CorpusKit 0.051 / 0.339 / 0.705; PersistenceKit 0.062 / 0.127 /
   verbosity, callables, high-CC callables.
 - Clone detection over callable bodies (normalised tokens, shingle length configurable, default the paper's).
 - Structural rules: trivial wrapper (body is one call), in the crate. Single-use callable (one caller, short) and
-  unused symbol (already `orphans`) need the graph, so `ts slop` adds them.
-- `ts slop <path> [--base <commit>]` runs the measures crate and adds what needs the graph: single-use callables and
+  unused symbol (already `orphans`) need the graph, so `ccting slop` adds them.
+- `ccting slop <path> [--base <commit>]` runs the measures crate and adds what needs the graph: single-use callables and
   orphans. It gives the numbers for the path at HEAD and, with `--base`, the delta against that commit for the files
   that changed. JSON and text, with the same tool name on MCP and CLI as every other Tessera command.
 - ast-grep, clippy and SwiftLint are NOT inside Tessera, and `make slop-check` does not merge their output: the
