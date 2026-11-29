@@ -23,3 +23,4 @@ Where the contract is silent, the rule follows Tessera's charter, "What is alway
 - The contract's Python example (`pkg/mod.py::Class.method`) reads `pkg/mod.py::Class::method` against Tessera. Xiu must not build ids itself.
 - `changed` returns a `refused` list beside the contract's `accepted`.
 - `symbol` may take longer on a stale file, because it catches the file up first.
+- Added the same day (extract, #17712): `parse-check` positions use the index's own base and unit, a 1-based line and a 0-based UTF-16 column, so an error lines up with every other answer.

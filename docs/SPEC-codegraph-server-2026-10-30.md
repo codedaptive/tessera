@@ -138,6 +138,21 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
    - if Tessera indexes that kind of file, the answer is `stale: true` with the disk hash and no symbols;
    - if Tessera does not index it (an ignored path, or a language it does not parse), the answer says so in plain words, with the disk hash and no symbols, and is not `stale`.
 36. **`symbol` on a stale file catches the file up first,** as `changed` would (rule 38), and then answers from the new index. If the catch-up does not finish within the call's time bound, the answer is `stale: true` with the disk hash and no `source`: old lines are never returned as current.
-37. **`parse-check` reports the grammar's own errors.** `parses: false` when the parse tree holds an error or a missing node, each given as `{line, col, message}`. A file the index still reads by its fallback walker can answer `parses: false`.
+37. **`parse-check` reports the grammar's own errors.** `parses: false` when the parse tree holds an error or a missing node, each given as `{line, col, message}`. `line` is 1-based and `col` is 0-based in UTF-16 units, as every position the index stores. A file the index still reads by its fallback walker can answer `parses: false`.
 38. **`changed` answers `{accepted: [...], refused: [{path, reason}]}`.** A path outside the asker's working folder, or one Tessera does not index, is refused with its reason in plain words. Every accepted path is re-read before Tessera's next answer about it.
+
+## The command line through the server
+
+MISSION, Done, item 7: `ts` sends each question to the one server, and no command opens an index itself.
+
+39. **Every `ts` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
+   - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `codegraph_explore`.
+   - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's.
+   - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
+   - Each command answers from the index it picks today: the nearest index at or above its path; `blast` and `orphans` also keep their check for a nested repo. Every request a command sends, tool calls included, carries that choice to the server. The server's own choice for MCP sessions does not apply to it.
+40. **Index writes go to the builder through the server** (rule 9). `init`, `index`, `sync` and `checkpoint --fresh` ask the server, which queues the work on the builder and answers when it is done. The builder takes any root it is asked for. No command writes an index itself, not even as a fallback when the builder does not answer.
+41. **`serve --mcp` never answers from an index it opens itself.** It reaches or starts the machine server (rule 22). If it cannot, each call is answered with an error that says why in plain words.
+42. **`CODEGRAPH_NO_DAEMON` changes nothing.** A command or `serve --mcp` that finds it set writes one line on stderr saying the variable is ignored, and goes on through the server.
+43. **A state directory that cannot be named** (for example a relative `CODEGRAPH_STATE_DIR`) is an error. Without it no command can find the server, so the command names the bad value on stderr and exits 1.
+44. **A command that can neither reach nor start the server** says why on stderr and exits 1. The exception is `prompt-hook`: it prints nothing and exits 0, so the hook never stands in the way of a prompt.
 

@@ -49,6 +49,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     recreates them when `f` ends, on a panic too. `f`'s value or error is returned unchanged; a Kit failure to drop,
     or to recreate after `f` succeeded, is `StoreError::Kit`. Nests with itself and with `with_cold_build`. Call it
     outside `write_transaction`. After a crash inside the window, the next `open_writer` recreates the indexes.
+    On a writer with no busy handler (a busy timeout under a millisecond, zero included), a brief SQLITE_BUSY on the
+    window's drop or recreate is retried: a drop reruns the whole window, and a recreate after `f` succeeded reruns an
+    empty window. The waits are `window_busy_pause`'s 1, 2, 4, 8 and 16 ms; past them the BUSY returns
+    `StoreError::Kit`. `f` runs at most once, and its own error and any other error are never retried. A writer with a
+    busy timeout of a millisecond or more waits in SQLite and gets one attempt.
   - `delete_file_rows(path) -> usize`.
   - `replace_file_rows(&[path], &StoreBatch) -> ReplaceReport { deleted_nodes, written: BatchReport }`: each path's
     rows deleted (as `delete_file_rows`, in the order given), then the batch written (as `write_batch`), in one
@@ -318,10 +323,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   because `location/probe_schema.rs` opens the index through the same Kit connection.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
-    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`, `with_cold_build`, `with_bulk_index_window`;
+    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`, `with_cold_build`, `with_bulk_index_window`,
+    `with_bulk_index_window_retrying` (the window's body with the BUSY retry, the wait passed in);
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
     `storage` (the Kit's storage on the current connection, which runs `in_transaction`'s transactions),
-    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
+    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`, `window_busy_pause` (the retry's waits and bound); `ChangeCountingRows` (a `RowStore`
     wrapper that notes whether the work changed index content; `change_counting_rows_row_store.rs`) and its helpers
     `is_content_table` (the overlay's `path_tombstones`, `edge_overrides` and `reference_overrides` count as content too), `is_file_stat_column`, `update_changes_content`, `upsert_changes_content`;
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`

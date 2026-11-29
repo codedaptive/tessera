@@ -32,3 +32,4 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0028](0028-done-in-two-halves.md) (2026-11-28): Done has two halves: the core answers at least as fast, and the rest of the charter.
 - [0029](0029-match-narrowed-to-core-answers.md) (2026-11-28): What Tessera must match is narrowed to the core answers.
 - [0030](0030-xiu-part-a-readings.md) (2026-11-28): What the Xiu contract leaves open for Part A is settled in the server spec.
+- [0031](0031-cli-through-the-server.md) (2026-11-28): The command line goes through the server, with no in-process fallback.
