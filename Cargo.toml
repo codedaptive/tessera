@@ -29,13 +29,13 @@ semver = "1"
 # Used by watcher.
 notify = "6"
 # The vendored grammars (the kernel's, and those of the languages the kernel lacks), compiled by their own crate.
-# Normally the path is codeteam's read-only kernel pin checkout of this repository, the same in every worktree, so
-# cargo reuses the compiled grammars from its warm clone. While the kernel moves to codegraph-kernel e338c28355
-# (docs/KERNEL.md), it is this repository's own kernel-grammars/, so each worktree compiles the grammars its kernel/
-# carries. Once that move is on develop and codeteam repins the kernel (codeteam repin ... kernel), it points back at
-# the pin.
+# The path is codeteam's read-only kernel pin checkout of this repository, the same in every worktree, so cargo
+# reuses the compiled grammars from its warm clone. Its kernel-grammars/ matches this repository's file for file. A
+# zone's sparse folder holds only the team's root files, and kernel-grammars/ is not one of them, so an in-repo path
+# leaves every zone but orc unable to build. The kernel move to codegraph-kernel e338c28355 (docs/KERNEL.md) switches
+# this to the in-repo kernel-grammars/ once zone folders carry it.
 # Used by kernel.
-kernel-grammars = { path = "kernel-grammars" }
+kernel-grammars = { path = "/Users/bob/devlop/team-tessera/kernel/current/kernel-grammars" }
 # Moot's Kits, used as they are. Until Moot publishes, all three Kits come from one mootx01-ee develop/1.1.x commit
 # (MISSION, "What it's built from"): 1570c8caa7. It carries PersistenceKit's checkpoint_wal (Passive or Truncate, on a
 # second connection too; a backend without WAL answers no-WAL), page cache, temp_store and
