@@ -9,6 +9,7 @@ use corpus_kit::engine::inverted_index_store::IngestPostingsShard;
 use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
 
+use super::sidecar_not_utf8_text::sidecar_not_utf8_text;
 use super::sidecar_storage::sidecar_storage;
 use ::store::checkpoint_wal_only;
 use ::store::location::remove_database_files;
@@ -79,7 +80,7 @@ fn build(
         }
         let text = shard_path
             .to_str()
-            .ok_or_else(|| format!("search sidecar: {} is not UTF-8", shard_path.display()))?;
+            .ok_or_else(|| sidecar_not_utf8_text(&shard_path))?;
         let storage: Arc<dyn Storage> = Arc::new(sidecar_storage(&building, 30.0)?);
         let store = InvertedIndexStore::open_for_storage(&storage)
             .map_err(|err| failed("opening base for", &err))?;
