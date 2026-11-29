@@ -32,7 +32,7 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `protocol::{Tool, ToolRegistry, ToolCall, SessionCall, ToolResult}`: tools register implementations of `Tool`;
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
   `SessionCall` separately carries borrowed opaque session state, trusted builder presence, the session's
-  own `ToolAllowlist` and an optional fresh-sync handle.
+  own `ToolAllowlist`, an optional fresh-sync handle and an optional CLI index root.
 - `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have a root synced on demand (`sync_now`,
   or `sync_within` to return by a bound when the handle can race its sync), and why it did not sync.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
@@ -102,13 +102,14 @@ The useful seams are deliberately smaller than the list of implementation files:
   `PARTIAL_INDEX_SIGN`. From a partial (sparse) folder, a successful text answer ends with the sign after a blank
   line on its own stream; a JSON answer gets the sign on stderr, so stdout stays parseable; an error or exit 1 never
   carries it. `write_partial_index_sign(answer, json, out, err)` (cli-support) writes it. Its callers are
-  `signed_answer` (`node`, `query`, `callers`, `callees` and `impact`, after a clean close with status 0),
+  `signed_answer` (cli-nav `nav_commands/signed_answer.rs`: `node`, `query`, `implementations`, `callers`, `callees`
+  and `impact`, after a clean close with status 0),
   `context_command`, `write_grep_answer` (a zero-hit answer's sign follows the note on stderr), and
   `write_tool_form_result` (`blast`, `orphans`) and `write_suspects_result` (`suspects`), which take a last content
   item equal to `PARTIAL_INDEX_SIGN` (added by tool-support's `append_partial_index_sign`) off the result and write it
   through `write_partial_index_sign`, placed by the command's JSON mode. `explore` and `files` write
   `PARTIAL_INDEX_SIGN` themselves, and the prompt hook's explore text carries it in front, since the hook's cap cuts
-  the end. `implementations` and `checkpoint` carry no sign. `node --json` gives no outside-folder text, only
+  the end. `checkpoint` carries no sign. `node --json` gives no outside-folder text, only
   `indexed: false`. A `files --filter` outside the folder answers `outside_folder_text` (exit 0); a grep `--in`
   outside it prints `✗ ` and `outside_folder_text`, exit 1; a graph command's `--file` that matches no definition
   gives `file_miss_note_text`, which for a file outside the folder gives `outside_folder_text` and says every
@@ -177,7 +178,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; `node -f <file> --symbols-only -j`/`--json` (S-638 G1) prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
-| `tessera implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command` over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line, exit 0; uninitialized or failure exit 1. |
+| `tessera implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command` over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line, exit 0; uninitialized or failure exit 1. With `--file`, a miss outside a partial folder gets the outside-folder note (`file_miss_note_text`): `outside_folder_text`, then `Showing all definitions of "<symbol>" instead.`; a miss inside it gets the no-match note. From a partial folder an exit-0 answer carries the sign through `signed_answer`. |
 | `tessera cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "CodeGraph not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`. |
 | `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown yet: in text, the build stamps, index state, re-index advice, framework changes, health and parsed counts; "Index is up to date" does not yet check health. |
 | `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` routes each sync to a running server's builder (`codegraph/indexWrite`), and syncs in process under the writer lock (S-131, S-135) when none answers or it does not route the sync, including a root the builder does not hold (S-139); while another writer holds that lock it retries to the bound and exits 3. |
@@ -304,6 +305,7 @@ pub struct SessionCall<'a> {
     pub has_builder: bool,
     pub allowlist: &'a ToolAllowlist,
     pub fresh_sync: Option<&'a dyn FreshSync>,
+    pub cli_index_root: Option<&'a std::path::Path>,
 }
 ```
 
@@ -323,8 +325,8 @@ fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<
 ```
 
 Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
-struct literal without migration. Tools needing session state, builder presence, the session's allowlist or the
-fresh-sync handle override this method.
+struct literal without migration. Tools needing session state, builder presence, the session's allowlist, the
+fresh-sync handle or the CLI's index root override this method.
 `has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
 and a wire argument named `has_builder` has no influence on it. `allowlist` borrows the session's own
 `ToolAllowlist`, the one `tools/list` and the call guard use, never a client key or the shared registry; a tool
@@ -333,6 +335,11 @@ asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync`
 `BuilderFreshSync` over that builder. `FreshSync::sync_now(root)` returns the changed-file count or a
 `FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
 comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
+`cli_index_root` is `None` from `SessionCall::new` and is set with `with_cli_index_root`. It is the index root a
+`ccting` command picks (server spec rule 39: the nearest index at or above its path, or for `grep --path` that path
+alone; `blast` and `orphans` also apply their nested-repo check). It is `Some` only on the CLI's control connection,
+set by the server's control handler, never on an MCP session and never taken from wire arguments. A tool that finds
+it `Some` answers from that root.
 The tools lane owns production consumers of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces
