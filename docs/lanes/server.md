@@ -101,14 +101,18 @@ The useful seams are deliberately smaller than the list of implementation files:
   they ask tool-support's `is_partial_folder`, `is_outside_folder` and `outside_folder_text` and write
   `PARTIAL_INDEX_SIGN`. From a partial (sparse) folder, a successful text answer ends with the sign after a blank
   line on its own stream; a JSON answer gets the sign on stderr, so stdout stays parseable; an error or exit 1 never
-  carries it. Sites: `node` (text and `--json`), `explore`, `files`, the prompt hook's explore text (the sign in
-  front, since the hook's cap cuts the end), and `suspects`, `blast` and `grep` (through `write_partial_index_sign`,
-  which `write_tool_form_result` and `write_suspects_result` reach by splitting off the trailing sign item; `grep`'s
-  zero-hit sign follows the note on stderr). Not yet carrying it: `orphans` (shares `write_tool_form_result`, never
-  adds a sign), `callers`, `callees`, `impact`, `query`, `context` and `checkpoint`, though they too bypass
-  `ProjectTool::answer_call`; and `node --json` gives no outside-folder text, only `indexed: false`. A
-  `files --filter` that matches nothing outside the folder answers `outside_folder_text` (exit 0); a grep `--in`
-  outside it prints `✗ ` and `outside_folder_text`, exit 1.
+  carries it. `write_partial_index_sign(answer, json, out, err)` (cli-support) writes it. Its callers are
+  `signed_answer` (`node`, `query`, `callers`, `callees` and `impact`, after a clean close with status 0),
+  `context_command`, `write_grep_answer` (a zero-hit answer's sign follows the note on stderr), and
+  `write_tool_form_result` (`blast`, `orphans`) and `write_suspects_result` (`suspects`), which take a last content
+  item equal to `PARTIAL_INDEX_SIGN` (added by tool-support's `append_partial_index_sign`) off the result and write it
+  through `write_partial_index_sign`, placed by the command's JSON mode. `explore` and `files` write
+  `PARTIAL_INDEX_SIGN` themselves, and the prompt hook's explore text carries it in front, since the hook's cap cuts
+  the end. `implementations` and `checkpoint` carry no sign. `node --json` gives no outside-folder text, only
+  `indexed: false`. A `files --filter` outside the folder answers `outside_folder_text` (exit 0); a grep `--in`
+  outside it prints `✗ ` and `outside_folder_text`, exit 1; a graph command's `--file` that matches no definition
+  gives `file_miss_note_text`, which for a file outside the folder gives `outside_folder_text` and says every
+  definition of the symbol is shown instead.
 
 ## Current serve wiring
 

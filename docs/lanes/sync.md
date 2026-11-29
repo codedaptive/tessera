@@ -242,9 +242,11 @@ server about to exit and for tests. It asks every live worker to stop, then wait
 inside a native store or file call finishes that call first, so there is no total time bound (S-40). New calls
 answer unknown while it runs.
 
-`measurement_test_lock()` (`engine/measurement_test_support.rs`, `#[cfg(test)] pub(crate)`, re-exported as
-`crate::sync::measurement_test_lock`): the poison-recovering guard serializing unit tests that share the
-measurement registry; server's daemon-stop tests hold it while `Engine::stop` calls `end_freshness_measurements` (#5308).
+`measurement_test_lock()` (`probe` in `crates/repo-state/src/engine/measurement_test_lock.rs`, compiled under
+`#[cfg(any(test, feature = "test-support"))]`, re-exported as `engine::measurement_test_lock` and
+`::repo_state::measurement_test_lock`): the poison-recovering guard serializing tests that share the measurement
+registry; tests in server-host, cli-host and cli-botlink hold it, server-host's daemon-stop tests while `Engine::stop`
+calls `end_freshness_measurements` (#5308).
 
 `run_builder` (`crates/builder-process/src/builder_process/run_builder.rs:36-40`):
 
