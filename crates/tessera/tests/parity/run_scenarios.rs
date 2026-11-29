@@ -4,8 +4,9 @@
 //! Ignored so the plain test run never needs a harness run's files. PARITY_SCENARIOS_LEFT names the fork golden
 //! scenarios folder and PARITY_SCENARIOS_RIGHT the other side's normalised scenarios folder; PARITY_SIDE names that
 //! side in the output (default `tessera`). For each `<name>.txt` in LEFT, by name, it judges the golden verdicts
-//! against RIGHT/<name>.txt (judge_scenario; an absent transcript leaves every verdict missing) and lists the side's
-//! steps not run (steps_not_run). It prints one block per scenario and a total line, then fails when any verdict is
+//! against RIGHT/<name>.txt (judge_scenario; an absent transcript leaves every verdict missing), then its `== core`
+//! steps by their entries (judge_scenario_core, ADR 0028), in the same tally, and lists the side's steps not
+//! run (steps_not_run). It prints one block per scenario and a total line, then fails when any verdict is
 //! different or missing; verdicts not run alone pass.
 
 #[cfg(test)]
@@ -14,6 +15,7 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::judge_scenario::judge_scenario;
+    use crate::judge_scenario_core::judge_scenario_core;
     use crate::steps_not_run::steps_not_run;
     use crate::verdict_judgement::VerdictJudgement;
 
@@ -32,7 +34,8 @@ mod entry {
         let golden = fs::read_to_string(golden_path).expect("the golden transcript");
         let side_path = right.join(format!("{name}.txt"));
         let side = fs::read_to_string(&side_path).ok();
-        let judged = judge_scenario(&golden, side.as_deref().unwrap_or(""));
+        let mut judged = judge_scenario(&golden, side.as_deref().unwrap_or(""));
+        judged.extend(judge_scenario_core(&golden, side.as_deref().unwrap_or("")));
         let mut tally = [0; 4];
         let mut lines = Vec::new();
         for (label, judgement) in &judged {

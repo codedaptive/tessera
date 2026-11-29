@@ -12,4 +12,723 @@ database closed (server and builder) within 60 s: yes
 apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:110
 exit 0
 database open again: yes
+== core search CodexMemoryStore
+[
+  {
+    "node": {
+      "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+      "kind": "enum",
+      "name": "CodexMemoryStore",
+      "qualifiedName": "CodexMemoryStore",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "language": "swift",
+      "startLine": 110,
+      "endLine": 150,
+      "startColumn": 0,
+      "endColumn": 1,
+      "visibility": "public",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": false,
+      "isAbstract": false,
+      "updatedAt":<N>
+    },
+    "score": 117.78066278134708
+  }
+]
+== core callers removeState
+{
+  "symbol": "removeState",
+  "targets": [
+    {
+      "name": "removeState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 135,
+      "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+      "qualifiedName": "CodexMemoryStore::removeState",
+      "language": "swift"
+    }
+  ],
+  "ambiguous": false,
+  "aggregation": "definition",
+  "filteredOut": false,
+  "definitions": [
+    {
+      "definition": {
+        "name": "removeState",
+        "kind": "method",
+        "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+        "startLine": 135,
+        "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+        "qualifiedName": "CodexMemoryStore::removeState",
+        "language": "swift"
+      },
+      "roots": [
+        "method:138aca5b65efe736cdcb3bc7921f0c59"
+      ],
+      "callers": [
+        {
+          "id": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "name": "secureState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+          "startLine": 41,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            55
+          ],
+          "recursive": false
+        },
+        {
+          "id": "method:55712149fbc06397c9c9f20344dfe096",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 15,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            96
+          ],
+          "recursive": false
+        }
+      ],
+      "edges": [
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 55,
+          "column": 8,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 96,
+          "column": 12,
+          "provenance": null
+        }
+      ],
+      "total": 2,
+      "limit": 10,
+      "truncated": false
+    }
+  ],
+  "callers": [
+    {
+      "name": "secureState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+      "startLine": 41,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        55
+      ],
+      "recursive": false
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 15,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        96
+      ],
+      "recursive": false
+    }
+  ],
+  "total": 2,
+  "limit": 10,
+  "truncated": false
+}
+== core callees removeState
+**Callees of removeState (1 found)**
+
+- stateFile (method) - apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:99
+== core impact CodexMemoryStore
+{
+  "symbol": "CodexMemoryStore",
+  "depth": 1,
+  "targets": [
+    {
+      "name": "CodexMemoryStore",
+      "kind": "enum",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 110,
+      "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+      "qualifiedName": "CodexMemoryStore",
+      "language": "swift"
+    }
+  ],
+  "ambiguous": false,
+  "aggregation": "definition",
+  "filteredOut": false,
+  "definitions": [
+    {
+      "definition": {
+        "name": "CodexMemoryStore",
+        "kind": "enum",
+        "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+        "startLine": 110,
+        "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+        "qualifiedName": "CodexMemoryStore",
+        "language": "swift"
+      },
+      "roots": [
+        "enum:75f73c5ba4ecb20b68e48966cec21121"
+      ],
+      "nodeCount": 17,
+      "edgeCount": 25,
+      "affected": [
+        {
+          "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "name": "CodexMemoryStore",
+          "kind": "enum",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 110
+        },
+        {
+          "id": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "name": "secureWrite",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 140
+        },
+        {
+          "id": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "name": "save",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 117
+        },
+        {
+          "id": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "name": "saveState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 130
+        },
+        {
+          "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "name": "removeState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 135
+        },
+        {
+          "id": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "name": "secureState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+          "startLine": 41
+        },
+        {
+          "id": "method:55712149fbc06397c9c9f20344dfe096",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 15
+        },
+        {
+          "id": "method:454c8afffdb1f03bef830aff11662143",
+          "name": "loadState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 122
+        },
+        {
+          "id": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "name": "load",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 111
+        },
+        {
+          "id": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "name": "enableCodexMemory",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+          "startLine": 73
+        },
+        {
+          "id": "method:383729297cdf62af02ff110a8d66ce08",
+          "name": "disableCodexMemory",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+          "startLine": 337
+        },
+        {
+          "id": "method:44e3c6bf68ff7213420a946e916964a3",
+          "name": "upgradedEstateAcceptsMultiPartWrites",
+          "kind": "method",
+          "filePath": "packages/kits/CorpusKit/Tests/CorpusKitTests/BasisChunkedPersistenceTests.swift",
+          "startLine": 485
+        },
+        {
+          "id": "method:53a4330c37170a3b5224cb00e566cd0a",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 128
+        },
+        {
+          "id": "method:9fa69d0c5107c43eb94019b617800636",
+          "name": "_ensureIndexBuilt",
+          "kind": "method",
+          "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+          "startLine": 1958
+        },
+        {
+          "id": "method:bf5919e123aee39d807ffedc23449302",
+          "name": "rebuildDerivedAccelerators",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift",
+          "startLine": 193
+        },
+        {
+          "id": "method:8dcde157f5e2a02daee194311a3af592",
+          "name": "reenroll",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+          "startLine": 648
+        },
+        {
+          "id": "method:eb25dfdbc3c8188db449be7d165df8f0",
+          "name": "seedSampleCalendarEvents",
+          "kind": "method",
+          "filePath": "examples/MootCalendarIngest/App/CalendarIngestModel.swift",
+          "startLine": 213
+        }
+      ],
+      "edges": [
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "target": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "secureWrite"
+          },
+          "line": 119,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "target": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "secureWrite"
+          },
+          "line": 131,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 55,
+          "column": 8,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 96,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:454c8afffdb1f03bef830aff11662143",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:454c8afffdb1f03bef830aff11662143",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.loadState"
+          },
+          "line": 50,
+          "column": 16,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:454c8afffdb1f03bef830aff11662143",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.loadState"
+          },
+          "line": 22,
+          "column": 20,
+          "provenance": null
+        },
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 89,
+          "column": 23,
+          "provenance": null
+        },
+        {
+          "source": "method:383729297cdf62af02ff110a8d66ce08",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 340,
+          "column": 28,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 49,
+          "column": 16,
+          "provenance": null
+        },
+        {
+          "source": "method:44e3c6bf68ff7213420a946e916964a3",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "legacyStore.load"
+          },
+          "line": 509,
+          "column": 31,
+          "provenance": null
+        },
+        {
+          "source": "method:53a4330c37170a3b5224cb00e566cd0a",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 133,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 64,
+          "column": 31,
+          "provenance": null
+        },
+        {
+          "source": "method:9fa69d0c5107c43eb94019b617800636",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "store.load"
+          },
+          "line": 1965,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:bf5919e123aee39d807ffedc23449302",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "store.load"
+          },
+          "line": 224,
+          "column": 36,
+          "provenance": null
+        },
+        {
+          "source": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.save"
+          },
+          "line": 144,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:383729297cdf62af02ff110a8d66ce08",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.save"
+          },
+          "line": 355,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.save"
+          },
+          "line": 45,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:8dcde157f5e2a02daee194311a3af592",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "iStore.save"
+          },
+          "line": 680,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:eb25dfdbc3c8188db449be7d165df8f0",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "eventStore.save"
+          },
+          "line": 244,
+          "column": 20,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.saveState"
+          },
+          "line": 48,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.saveState"
+          },
+          "line": 88,
+          "column": 17,
+          "provenance": null
+        }
+      ]
+    }
+  ],
+  "nodeCount": 17,
+  "edgeCount": 25,
+  "affected": [
+    {
+      "name": "CodexMemoryStore",
+      "kind": "enum",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 110
+    },
+    {
+      "name": "secureWrite",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 140
+    },
+    {
+      "name": "save",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 117
+    },
+    {
+      "name": "saveState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 130
+    },
+    {
+      "name": "removeState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 135
+    },
+    {
+      "name": "secureState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+      "startLine": 41
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 15
+    },
+    {
+      "name": "loadState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 122
+    },
+    {
+      "name": "load",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 111
+    },
+    {
+      "name": "enableCodexMemory",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+      "startLine": 73
+    },
+    {
+      "name": "disableCodexMemory",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+      "startLine": 337
+    },
+    {
+      "name": "upgradedEstateAcceptsMultiPartWrites",
+      "kind": "method",
+      "filePath": "packages/kits/CorpusKit/Tests/CorpusKitTests/BasisChunkedPersistenceTests.swift",
+      "startLine": 485
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 128
+    },
+    {
+      "name": "_ensureIndexBuilt",
+      "kind": "method",
+      "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+      "startLine": 1958
+    },
+    {
+      "name": "rebuildDerivedAccelerators",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift",
+      "startLine": 193
+    },
+    {
+      "name": "reenroll",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+      "startLine": 648
+    },
+    {
+      "name": "seedSampleCalendarEvents",
+      "kind": "method",
+      "filePath": "examples/MootCalendarIngest/App/CalendarIngestModel.swift",
+      "startLine": 213
+    }
+  ]
+}
+--- stderr ---
+Results truncated at 1; pass --limit to widen.
 --- exit 0 ---

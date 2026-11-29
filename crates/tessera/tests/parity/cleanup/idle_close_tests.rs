@@ -57,7 +57,7 @@ fn idle_close_counts_a_database_the_builder_still_holds_as_open() {
             "database open again: yes",
         ]
     );
-    assert_eq!(idle, "20000\n20000\n", "each call ran with PARITY_IDLE_MS=20000");
+    assert_eq!(idle, "20000\n20000\n20000\n", "each call (two searches, the core callees step) ran with PARITY_IDLE_MS=20000");
 }
 
 #[test]
@@ -71,5 +71,5 @@ fn idle_close_counts_a_database_neither_holds_as_closed() {
             "database open again: yes",
         ]
     );
-    assert_eq!(idle, "20000\n20000\n", "each call ran with PARITY_IDLE_MS=20000");
+    assert_eq!(idle, "20000\n20000\n20000\n", "each call (two searches, the core callees step) ran with PARITY_IDLE_MS=20000");
 }

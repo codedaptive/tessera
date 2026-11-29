@@ -4,7 +4,8 @@
 # opens it again. Both products count idle from the call's start, so the timeout must outlast the slowest call
 # or the database is closed before the first probe sees it open. Closed means closed in the server and in the builder
 # (`open-dbs builder`): the builder holds the repo's writer and watcher, so a server-only probe would miss a database
-# the builder still has open.
+# the builder still has open. After the database reopens, the `== core` steps answer search, callers, callees and
+# impact, judged as core answers: they must survive the close.
 #
 #   scenarios/idle-close.sh <fork|tessera> <scenario-dir>     (prints the transcript)
 set -u
@@ -33,3 +34,14 @@ echo "database closed (server and builder) within 60 s: $(yes_no wait_until 60 d
 step "call again"
 answer_exit tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
 echo "database open again: $(yes_no wait_until 10 db_open)"
+
+# The core answers once the database is open again. The enum CodexMemoryStore has no callers or callees of its own,
+# so those two ask about its member removeState (unique in the corpus).
+step "core search CodexMemoryStore"
+answer tool query "$repo" search CodexMemoryStore -l 1 -j
+step "core callers removeState"
+answer tool query "$repo" callers removeState -l 10 -j
+step "core callees removeState"
+answer tool call "$repo" codegraph_callees "{\"symbol\":\"removeState\",\"projectPath\":\"$repo\"}"
+step "core impact CodexMemoryStore"
+answer tool query "$repo" impact CodexMemoryStore -d 1 -j

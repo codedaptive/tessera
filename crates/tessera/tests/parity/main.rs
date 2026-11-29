@@ -29,6 +29,15 @@ mod cli_only_tools;
 mod cli_reference;
 mod compare_answer_dirs;
 mod compare_answer_sets;
+mod core_entry;
+mod core_entries;
+mod core_tool;
+mod core_verdict;
+mod json_core_entries;
+mod judge_core_answer;
+mod judge_scenario_core;
+mod split_better;
+mod split_core;
 mod correct_answer;
 mod correct_failure;
 mod correct_failure_display;
@@ -92,6 +101,8 @@ mod cli_only_tools_tests;
 mod cli_reference_tests;
 #[cfg(test)]
 mod compare_answer_dirs_tests;
+#[cfg(test)]
+mod done_core_verdict_tests;
 #[cfg(test)]
 mod compare_answer_sets_tests;
 #[cfg(test)]

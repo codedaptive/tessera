@@ -12,6 +12,338 @@ X still running when the sync is sent: yes
 exit 0
 == wait for every job to end
 cold build Y ended: yes
+== core search parityQueueSymbol
+[
+  {
+    "node": {
+      "id": "function:d99ca7499c3d093290f45883f2bcf2df",
+      "kind": "function",
+      "name": "parityQueueSymbol",
+      "qualifiedName": "parityQueueSymbol",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "language": "swift",
+      "startLine": 385,
+      "endLine": 388,
+      "startColumn": 0,
+      "endColumn": 1,
+      "visibility": "internal",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": false,
+      "isAbstract": false,
+      "returnType": "Int",
+      "updatedAt":<N>
+    },
+    "score": 113.25327363776164
+  }
+]
+== core callers removeState
+{
+  "symbol": "removeState",
+  "targets": [
+    {
+      "name": "removeState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 135,
+      "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+      "qualifiedName": "CodexMemoryStore::removeState",
+      "language": "swift"
+    }
+  ],
+  "ambiguous": false,
+  "aggregation": "definition",
+  "filteredOut": false,
+  "definitions": [
+    {
+      "definition": {
+        "name": "removeState",
+        "kind": "method",
+        "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+        "startLine": 135,
+        "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+        "qualifiedName": "CodexMemoryStore::removeState",
+        "language": "swift"
+      },
+      "roots": [
+        "method:138aca5b65efe736cdcb3bc7921f0c59"
+      ],
+      "callers": [
+        {
+          "id": "function:d99ca7499c3d093290f45883f2bcf2df",
+          "name": "parityQueueSymbol",
+          "kind": "function",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 385,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            386
+          ],
+          "recursive": false
+        },
+        {
+          "id": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "name": "secureState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+          "startLine": 41,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            55
+          ],
+          "recursive": false
+        },
+        {
+          "id": "method:55712149fbc06397c9c9f20344dfe096",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 15,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            96
+          ],
+          "recursive": false
+        }
+      ],
+      "edges": [
+        {
+          "source": "function:d99ca7499c3d093290f45883f2bcf2df",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 386,
+          "column": 4,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 55,
+          "column": 8,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 96,
+          "column": 12,
+          "provenance": null
+        }
+      ],
+      "total": 3,
+      "limit": 10,
+      "truncated": false
+    }
+  ],
+  "callers": [
+    {
+      "name": "parityQueueSymbol",
+      "kind": "function",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 385,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        386
+      ],
+      "recursive": false
+    },
+    {
+      "name": "secureState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+      "startLine": 41,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        55
+      ],
+      "recursive": false
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 15,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        96
+      ],
+      "recursive": false
+    }
+  ],
+  "total": 3,
+  "limit": 10,
+  "truncated": false
+}
+== core callees parityQueueSymbol
+**Callees of parityQueueSymbol (1 found)**
+
+- removeState (method) - apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:135
+== core impact removeState
+{
+  "symbol": "removeState",
+  "depth": 1,
+  "targets": [
+    {
+      "name": "removeState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 135,
+      "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+      "qualifiedName": "CodexMemoryStore::removeState",
+      "language": "swift"
+    }
+  ],
+  "ambiguous": false,
+  "aggregation": "definition",
+  "filteredOut": false,
+  "definitions": [
+    {
+      "definition": {
+        "name": "removeState",
+        "kind": "method",
+        "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+        "startLine": 135,
+        "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+        "qualifiedName": "CodexMemoryStore::removeState",
+        "language": "swift"
+      },
+      "roots": [
+        "method:138aca5b65efe736cdcb3bc7921f0c59"
+      ],
+      "nodeCount": 4,
+      "edgeCount": 3,
+      "affected": [
+        {
+          "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "name": "removeState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 135
+        },
+        {
+          "id": "function:d99ca7499c3d093290f45883f2bcf2df",
+          "name": "parityQueueSymbol",
+          "kind": "function",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 385
+        },
+        {
+          "id": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "name": "secureState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+          "startLine": 41
+        },
+        {
+          "id": "method:55712149fbc06397c9c9f20344dfe096",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 15
+        }
+      ],
+      "edges": [
+        {
+          "source": "function:d99ca7499c3d093290f45883f2bcf2df",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 386,
+          "column": 4,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 55,
+          "column": 8,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 96,
+          "column": 12,
+          "provenance": null
+        }
+      ]
+    }
+  ],
+  "nodeCount": 4,
+  "edgeCount": 3,
+  "affected": [
+    {
+      "name": "removeState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 135
+    },
+    {
+      "name": "parityQueueSymbol",
+      "kind": "function",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 385
+    },
+    {
+      "name": "secureState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+      "startLine": 41
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 15
+    }
+  ]
+}
+== the order of the jobs
 X ended: yes
 a sync of Z ran after X started: yes
 the sync of Z started after X ended: yes

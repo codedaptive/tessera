@@ -3,13 +3,13 @@
 use crate::append_burndown::append_burndown;
 use crate::test_dir::TestDir;
 
-const HEADER: &str = "| date | commit | matched | status | files | search | callers | callees | impact | node | K-28 |\n\
-                      |---|---|---|---|---|---|---|---|---|---|---|\n";
-const ROW1: &str = "| 2026-11-04 | 7e5457a | matched 8/27 | status 0/1 | files 0/0 | search 3/4 | callers 1/3 | callees 0/0 | impact 3/3 | node 2/6 | K-28 4 |\n";
-const ROW2: &str = "| 2026-11-05 | 8f6a0b1 | matched 18/25 | status 0/1 | files 0/5 | search 1/4 | callers 0/3 | callees 0/2 | impact 1/3 | node 0/6 | K-28 1 |\n";
-const OLD_TABLE: &str = "| date | commit | status | files | search | callers | callees | impact | node | K-28 |\n\
-                         |---|---|---|---|---|---|---|---|---|---|\n\
-                         | 2026-11-12 | 51a2fddc | status 1/1 | files 2/4 | search 1/4 | callers 1/3 | callees 0/2 | impact 1/3 | node 1/6 | K-28 0 |\n";
+const HEADER: &str = "| date | commit | matched | judged | reported | status | files | search | callers | callees | impact | node | K-28 |\n\
+                      |---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+const ROW1: &str = "| 2026-11-04 | 7e5457a | matched 8/27 | judged 13 | reported 0 | status 0/1 | files 0/0 | search 3/4 | callers 1/3 | callees 0/0 | impact 3/3 | node 2/6 | K-28 4 |\n";
+const ROW2: &str = "| 2026-11-05 | 8f6a0b1 | matched 18/25 | judged 3 | reported 4 | status 0/1 | files 0/5 | search 1/4 | callers 0/3 | callees 0/2 | impact 1/3 | node 0/6 | K-28 1 |\n";
+const OLD_TABLE: &str = "| date | commit | matched | status | files | search | callers | callees | impact | node | K-28 |\n\
+                         |---|---|---|---|---|---|---|---|---|---|---|\n\
+                         | 2026-11-20 | 84c5b12f | matched 18/25 | status 0/1 | files 0/5 | search 1/4 | callers 0/3 | callees 0/2 | impact 1/3 | node 0/6 | K-28 1 |\n";
 
 #[test]
 fn append_burndown_to_a_new_file_writes_the_header_then_the_row() {

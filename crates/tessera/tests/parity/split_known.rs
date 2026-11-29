@@ -1,9 +1,9 @@
-//! Splits a comparison's differences into failures and known R-1 differences.
+//! Splits a comparison's differences into those no known-differences row covers and those one does (ADR 0001).
 use crate::answer_key::AnswerKey;
 use crate::difference::Difference;
 use crate::known_difference::KnownDifference;
 
-/// The differences in `diffs` that no row of `known` covers (the failures), and those a row covers, each with
+/// The differences in `diffs` that no row of `known` covers (still to judge), and those a row covers, each with
 /// that row's id and reason (`#<id> <reason>`). A row covers a difference when one of its `answers` patterns
 /// matches the difference's answer in the set `language` (known_difference.rs gives the pattern form). Rows
 /// handled by normalising cover nothing here: their spelling is gone before the comparison. Both lists keep the
