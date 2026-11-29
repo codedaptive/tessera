@@ -10,21 +10,6 @@ use ::tool_support::project::test_project::file_record;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 
-fn rg() -> String {
-    let program = ::tool_support::text_search::rg_program(
-        None,
-        std::env::var("CODEGRAPH_RG").ok().as_deref(),
-    );
-    assert!(
-        std::process::Command::new(&program)
-            .arg("--version")
-            .output()
-            .is_ok_and(|o| o.status.success()),
-        "ripgrep is required for this test: install rg or set CODEGRAPH_RG"
-    );
-    program
-}
-
 fn incoming(source: &str, target: &str) -> Edge {
     Edge {
         source: source.into(),
@@ -38,8 +23,7 @@ fn incoming(source: &str, target: &str) -> Edge {
 }
 
 #[test]
-fn rit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
-    let rg = rg();
+fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
     let files = [
         ("a.ts", "needle a1\nneedle a2\nneedle a3\n"),
         ("b.ts", "needle b\n"),
@@ -82,10 +66,7 @@ fn rit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
         std::fs::write(p.root().join(path), body).unwrap();
     }
     let project = p.open();
-    let opts = GrepOptions {
-        rg_path: Some(rg.clone()),
-        ..Default::default()
-    };
+    let opts = GrepOptions::default();
     let result = grep_index(&project, "needle", &opts).unwrap();
     assert_eq!(result.total_hits, 5);
     assert!(!result.strict);
@@ -125,7 +106,6 @@ fn rit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
         &GrepOptions {
             max_hits: 4,
             strict: true,
-            rg_path: Some(rg),
             ..Default::default()
         },
     )

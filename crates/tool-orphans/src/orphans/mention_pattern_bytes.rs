@@ -3,8 +3,9 @@
 
 use super::mention_pattern_bytes_const::MENTION_PATTERN_BYTES;
 
-/// Windows limits the whole command line to 32,767 UTF-16 units, beside an 8 KiB path batch and the other arguments.
-/// UTF-8 bytes are at least the UTF-16 units of the same text, so this byte budget bounds the pattern's share.
+/// Bytes one text-mention pattern may take on Windows. The budget sizes each batch of names, and with the hit cap
+/// (`MENTION_SEARCH_CAP`) a batch's size decides which names share a capped search, and so which mentions and mention
+/// counts orphans reports; the value is the fork's, so those answers match the fork's.
 const MENTION_PATTERN_BYTES_WINDOWS: usize = 16 * 1024;
 
 /// The byte budget for one mention pattern on this platform: 16 KiB on Windows, `MENTION_PATTERN_BYTES` elsewhere.

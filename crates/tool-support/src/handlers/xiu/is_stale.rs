@@ -1,0 +1,33 @@
+//! `is_stale`: whether a file on disk is behind its index record.
+
+use ::shared::FileRecord;
+use ::source_files::{hash_content, indexed_hash_input, stat_of};
+use std::path::Path;
+
+/// True when the file at `path` differs from what the index holds for it. A file with no `record` is stale: an
+/// indexable file not yet indexed is behind the disk (server spec rule 35). That holds for indexable files only; a
+/// file Tessera does not index is not stale, and screening it out before asking is the caller's job. With a record,
+/// the file is stale when its size or whole-millisecond mtime differs from the record's and its indexed text
+/// (`indexed_hash_input`, as the index computes it) hashes to other than the recorded `content_hash`. A file that is
+/// missing or cannot be read is not stale: there is no slice of it to get wrong.
+pub fn is_stale(record: Option<&FileRecord>, path: &Path) -> bool {
+    let Some(record) = record else {
+        return true;
+    };
+    let Ok(metadata) = std::fs::metadata(path) else {
+        return false;
+    };
+    let stat = stat_of(&metadata, metadata.len());
+    if stat.size == record.size && stat.modified_at == record.modified_at {
+        return false;
+    }
+    let mut unreadable = false;
+    let text = indexed_hash_input(stat.size, || match std::fs::read(path) {
+        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+        Err(_) => {
+            unreadable = true;
+            String::new()
+        }
+    });
+    !unreadable && hash_content(&text) != record.content_hash
+}

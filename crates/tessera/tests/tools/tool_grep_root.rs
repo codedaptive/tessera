@@ -43,8 +43,6 @@ fn index(root: &Path) {
 
 #[test]
 fn rit_nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
-    let program = std::env::var("CODEGRAPH_RG").unwrap_or_else(|_| "rg".into());
-    assert!(Command::new(program).arg("--version").output().is_ok_and(|o| o.status.success()), "ripgrep is required for this test: install rg or set CODEGRAPH_RG");
     let tmp = TempDir::new("grep-nearest-index");
     let root = tmp.join("repo");
     fs::create_dir_all(root.join("sub")).unwrap();

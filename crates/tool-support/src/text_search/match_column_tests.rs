@@ -1,19 +1,13 @@
 use super::match_column::match_column;
-use serde_json::json;
 
 #[test]
-fn converts_rg_byte_offsets_to_utf16_for_text_and_base64() {
-    assert_eq!(
-        match_column(&json!({"text": "é😀x"}), &json!([{"start": 6}])),
-        Some(3)
-    );
-    assert_eq!(
-        match_column(&json!({"bytes": "w6nwn5iAeA=="}), &json!([{"start": 6}])),
-        Some(3)
-    );
-}
-
-#[test]
-fn no_first_submatch_has_no_column() {
-    assert_eq!(match_column(&json!({"text": "abc"}), &json!([])), None);
+fn zut_match_column_counts_utf16_units_of_the_lossy_line() {
+    // (label, line, match byte start, column)
+    let rows: [(&str, &[u8], usize, usize); 2] = [
+        ("utf8", "é😀x".as_bytes(), 6, 3),
+        ("invalid bytes", b"x\xff\xfe needle\n", 4, 4),
+    ];
+    for (label, line, start, column) in rows {
+        assert_eq!(match_column(line, start), column, "{label}");
+    }
 }

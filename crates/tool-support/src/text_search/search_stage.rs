@@ -1,7 +1,7 @@
 use super::pattern::js_pattern_error;
 use super::GrepTruncated;
 use super::{
-    batch_paths, normalize_grep_prefix, rank_paths, rg_program, run_rg_batch, searchable_paths,
+    line_hits, line_regex, normalize_grep_prefix, rank_paths, searchable_paths, text_bytes,
     CappedHits, GrepError, GrepOptions, RawSearchResult,
 };
 use crate::handlers::focus::in_focus;
@@ -10,7 +10,8 @@ use ::server_core::projects::ProjectHandle;
 use std::collections::HashMap;
 
 /// Port of grep-core.ts `searchStage` with `withIndexDb`'s pattern check on an already-open project.
-/// Batches run sequentially rather than concurrently; the cap retains hits by their ranked order.
+/// The searchable files are read from disk and searched in process, one after another; the cap
+/// retains hits by their ranked order.
 pub fn search_stage(
     project: &IndexedProject,
     pattern: &str,
@@ -42,24 +43,17 @@ pub fn search_stage(
         .collect();
     let ranks = rank_paths(&files);
     let mut capped = CappedHits::new(ranks.clone(), opts.max_hits);
-    let rg = rg_program(
-        opts.rg_path.as_deref(),
-        std::env::var("CODEGRAPH_RG").ok().as_deref(),
-    );
-    let mut args = ["--json", "-a", "--no-config", "--max-depth", "0"]
-        .map(str::to_owned)
-        .to_vec();
-    if opts.ignore_case {
-        args.push("-i".into());
-    }
-    if opts.fixed {
-        args.push("-F".into());
-    }
-    args.extend(["-e".to_owned(), pattern.to_owned()]);
     let searchable = searchable_paths(project.root(), &files);
     let mut unreadable = searchable.skipped;
-    for batch in batch_paths(&searchable.paths, opts.batch_bytes) {
-        unreadable += run_rg_batch(&rg, project.root(), &args, &batch, |hit| capped.add(hit))?;
+    // With no file to search the pattern is never compiled, so none is refused.
+    if !searchable.paths.is_empty() {
+        let regex = line_regex(pattern, opts.fixed, opts.ignore_case)?;
+        for path in &searchable.paths {
+            match std::fs::read(project.root().join(path)) {
+                Ok(raw) => line_hits(path, &text_bytes(&raw), &regex, |hit| capped.add(hit)),
+                Err(_) => unreadable += 1,
+            }
+        }
     }
     let hits = capped.kept();
     let dropped = capped.total - hits.len();
