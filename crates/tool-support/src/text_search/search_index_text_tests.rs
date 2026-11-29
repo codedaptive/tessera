@@ -5,21 +5,452 @@ use crate::project::test_project::TestProject;
 use ::shared::Language;
 use std::os::unix::fs::symlink;
 
-fn rg() -> String {
-    let program =
-        super::rg_program::rg_program(None, std::env::var("CODEGRAPH_RG").ok().as_deref());
-    assert!(
-        std::process::Command::new(&program)
-            .arg("--version")
-            .output()
-            .is_ok_and(|o| o.status.success()),
-        "ripgrep is required for this test: install rg or set CODEGRAPH_RG"
+#[test]
+fn zit_search_answers_match_ripgrep() {
+    let long_prefix = concat!(
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     );
-    program
+    let long_line = format!("{long_prefix}😀needle\n");
+    let newline_error = "the literal \"\\n\" is not allowed in a regex\n\nConsider enabling multiline mode with the --multiline flag (or -U for short).\nWhen multiline mode is enabled, new line characters can be matched.";
+    let lookaround = "error: look-around, including look-ahead and look-behind, is not supported\n\nConsider enabling PCRE2 with the --pcre2 flag, which can handle backreferences\nand look-around.";
+    let backref = "regex parse error:\n    (?:(a)\\1)\n          ^^\nerror: backreferences are not supported\n\nConsider enabling PCRE2 with the --pcre2 flag, which can handle backreferences\nand look-around.";
+    // (label, indexed path, bytes or missing, pattern, fixed, ignore case, hit text/column/surrogate, error)
+    let rows: Vec<(
+        &str,
+        &str,
+        Option<&[u8]>,
+        &str,
+        bool,
+        bool,
+        Option<(&str, u32, Option<u16>)>,
+        Option<String>,
+    )> = vec![
+        (
+            "lookahead",
+            "a",
+            Some(b"ab\n"),
+            "(?=a)a",
+            false,
+            false,
+            None,
+            Some(format!(
+                "regex parse error:\n    (?:(?=a)a)\n       ^^^\n{lookaround}"
+            )),
+        ),
+        (
+            "lookbehind",
+            "a",
+            Some(b"ab\n"),
+            "(?<=a)b",
+            false,
+            false,
+            None,
+            Some(format!(
+                "regex parse error:\n    (?:(?<=a)b)\n       ^^^^\n{lookaround}"
+            )),
+        ),
+        (
+            "backreference",
+            "a",
+            Some(b"aa\n"),
+            r"(a)\1",
+            false,
+            false,
+            None,
+            Some(backref.into()),
+        ),
+        (
+            "size refusal",
+            "a",
+            Some(b"a\n"),
+            r"\w{10000}",
+            false,
+            false,
+            None,
+            Some("compiled regex exceeds size limit of 104857600".into()),
+        ),
+        (
+            "unicode letters",
+            "a",
+            Some("é 5 $\n".as_bytes()),
+            r"\p{L}",
+            false,
+            false,
+            Some(("é 5 $", 0, None)),
+            None,
+        ),
+        (
+            "unicode numbers",
+            "a",
+            Some("é 5 $\n".as_bytes()),
+            r"\p{N}",
+            false,
+            false,
+            Some(("é 5 $", 2, None)),
+            None,
+        ),
+        (
+            "orphans boundaries",
+            "a",
+            Some("éfoo foo5 foo$ foo ba$r!\n".as_bytes()),
+            r"(?:^|[^\p{L}\p{N}_$])(?:foo|ba\$r)(?:[^\p{L}\p{N}_$]|$)",
+            false,
+            false,
+            Some(("éfoo foo5 foo$ foo ba$r!", 14, None)),
+            None,
+        ),
+        (
+            "case accent",
+            "a",
+            Some("É é ß K K\n".as_bytes()),
+            "é",
+            false,
+            true,
+            Some(("É é ß K K", 0, None)),
+            None,
+        ),
+        (
+            "case sharp s",
+            "a",
+            Some("É é ß K K\n".as_bytes()),
+            "SS",
+            false,
+            true,
+            None,
+            None,
+        ),
+        (
+            "case kelvin",
+            "a",
+            Some("É é ß K K\n".as_bytes()),
+            "k",
+            false,
+            true,
+            Some(("É é ß K K", 6, None)),
+            None,
+        ),
+        (
+            "fixed metacharacter",
+            "a",
+            Some(b"a.b axb\n"),
+            "a.b",
+            true,
+            false,
+            Some(("a.b axb", 0, None)),
+            None,
+        ),
+        (
+            "fixed case",
+            "a",
+            Some(b"A.B axb\n"),
+            "a.b",
+            true,
+            true,
+            Some(("A.B axb", 0, None)),
+            None,
+        ),
+        (
+            "fixed negative",
+            "a",
+            Some(b"axb\n"),
+            "a.b",
+            true,
+            false,
+            None,
+            None,
+        ),
+        (
+            "fixed case negative",
+            "a",
+            Some(b"AXB\n"),
+            "a.b",
+            true,
+            true,
+            None,
+            None,
+        ),
+        (
+            "invalid bytes",
+            "a",
+            Some(b"x\xff\xfe needle\n"),
+            "needle",
+            false,
+            false,
+            Some(("x�� needle", 4, None)),
+            None,
+        ),
+        (
+            "invalid bytes interpreted as utf16le",
+            "a",
+            Some(b"\xff\xfe needle\n"),
+            "needle",
+            false,
+            false,
+            None,
+            None,
+        ),
+        (
+            "crlf anchor",
+            "a",
+            Some(b"a\r\n"),
+            "a$",
+            false,
+            false,
+            None,
+            None,
+        ),
+        (
+            "crlf text",
+            "a",
+            Some(b"a\r\n"),
+            "a",
+            false,
+            false,
+            Some(("a", 0, None)),
+            None,
+        ),
+        (
+            "escaped newline",
+            "a",
+            Some(b"a\nb\n"),
+            r"\n",
+            false,
+            false,
+            None,
+            Some(newline_error.into()),
+        ),
+        (
+            "newline class",
+            "a",
+            Some(b"a\nb\n"),
+            r"[\n]",
+            false,
+            false,
+            None,
+            Some(newline_error.into()),
+        ),
+        (
+            "line end whitespace",
+            "a",
+            Some(b"a\n"),
+            r"\s",
+            false,
+            false,
+            None,
+            None,
+        ),
+        (
+            "real newline",
+            "a",
+            Some(b"a\nb\n"),
+            "a\nb",
+            false,
+            false,
+            None,
+            Some(newline_error.into()),
+        ),
+        (
+            "fixed real newline",
+            "a",
+            Some(b"a\nb\n"),
+            "a\nb",
+            true,
+            false,
+            None,
+            Some(newline_error.into()),
+        ),
+        (
+            "empty pattern terminated",
+            "a",
+            Some(b"a\n"),
+            "",
+            false,
+            false,
+            Some(("a", 0, None)),
+            None,
+        ),
+        (
+            "empty pattern unterminated",
+            "a",
+            Some(b"a"),
+            "",
+            false,
+            false,
+            Some(("a", 0, None)),
+            None,
+        ),
+        ("empty file", "a", Some(b""), "", false, false, None, None),
+        (
+            "unterminated",
+            "a",
+            Some(b"needle"),
+            "needle",
+            false,
+            false,
+            Some(("needle", 0, None)),
+            None,
+        ),
+        (
+            "nul",
+            "a",
+            Some(b"a\0needle\n"),
+            "needle",
+            false,
+            false,
+            Some(("a\0needle", 2, None)),
+            None,
+        ),
+        (
+            "two matches",
+            "a",
+            Some(b"needle needle\n"),
+            "needle",
+            false,
+            false,
+            Some(("needle needle", 0, None)),
+            None,
+        ),
+        (
+            "utf8 bom",
+            "a",
+            Some(b"\xef\xbb\xbfneedle\n"),
+            "needle",
+            false,
+            false,
+            Some(("needle", 0, None)),
+            None,
+        ),
+        (
+            "utf16le bom",
+            "a",
+            Some(b"\xff\xfen\0e\0e\0d\0l\0e\0\n\0"),
+            "needle",
+            false,
+            false,
+            Some(("needle", 0, None)),
+            None,
+        ),
+        (
+            "utf16be bom",
+            "a",
+            Some(b"\xfe\xff\0n\0e\0e\0d\0l\0e\0\n"),
+            "needle",
+            false,
+            false,
+            Some(("needle", 0, None)),
+            None,
+        ),
+        (
+            "lone carriage return",
+            "a",
+            Some(b"a\rneedle\n"),
+            "needle",
+            false,
+            false,
+            Some(("a\rneedle", 2, None)),
+            None,
+        ),
+        (
+            "cut surrogate",
+            "a",
+            Some(long_line.as_bytes()),
+            "needle",
+            false,
+            false,
+            Some((long_prefix, 161, Some(0xd83d))),
+            None,
+        ),
+        (
+            "astral column",
+            "a",
+            Some("😀needle\n".as_bytes()),
+            "needle",
+            false,
+            false,
+            Some(("😀needle", 2, None)),
+            None,
+        ),
+        (
+            "lossy indexed name missing",
+            "nonutf8-�",
+            None,
+            "needle",
+            false,
+            false,
+            None,
+            None,
+        ),
+    ];
+    // One project holds every row's file, each at its own path, and each row searches only its own.
+    let paths: Vec<_> = rows
+        .iter()
+        .enumerate()
+        .map(|(index, row)| format!("row{index}-{}", row.1))
+        .collect();
+    let files: Vec<_> = paths
+        .iter()
+        .map(|path| (path.as_str(), Language::Typescript, 0))
+        .collect();
+    let p = TestProject::new("grep-rg-answer", &files, false);
+    for (path, row) in paths.iter().zip(&rows) {
+        if let Some(bytes) = row.2 {
+            std::fs::write(p.root().join(path), bytes).unwrap();
+        }
+    }
+    let project = p.open();
+    let mut failures = Vec::new();
+    for (path, (label, _, bytes, pattern, fixed, ignore_case, hit, error)) in paths.iter().zip(rows)
+    {
+        let path = path.as_str();
+        let opts = GrepOptions {
+            fixed,
+            ignore_case,
+            focus: Some(vec![path.to_owned()]),
+            ..Default::default()
+        };
+        let actual = search_index_text(&project, pattern, &opts);
+        let mismatch = match (actual, error) {
+            (Err(GrepError::Pattern(actual)), Some(expected)) if actual == expected => None,
+            (Ok(actual), None) => {
+                let hits: Vec<_> = actual
+                    .hits
+                    .iter()
+                    .map(|h| {
+                        (
+                            h.path.as_str(),
+                            h.line,
+                            h.text.as_str(),
+                            h.column,
+                            h.cut_surrogate,
+                        )
+                    })
+                    .collect();
+                let expected: Vec<_> = hit
+                    .into_iter()
+                    .map(|(text, column, surrogate)| (path, 1, text, Some(column), surrogate))
+                    .collect();
+                let truncated = usize::from(bytes.is_none());
+                if hits == expected && actual.truncated.files == truncated {
+                    None
+                } else {
+                    Some(format!(
+                        "hits={hits:?}, truncated.files={} (expected {expected:?}, {truncated})",
+                        actual.truncated.files
+                    ))
+                }
+            }
+            (actual, expected) => Some(format!("got {actual:?}, expected Pattern({expected:?})")),
+        };
+        if let Some(mismatch) = mismatch {
+            failures.push(format!("{label}: {mismatch}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
-fn rit_scope_is_segment_aware_and_scope_check_precedes_focus() {
+fn zit_scope_is_segment_aware_and_scope_check_precedes_focus() {
     let p = TestProject::new(
         "grep-scope",
         &[
@@ -50,13 +481,11 @@ fn rit_scope_is_segment_aware_and_scope_check_precedes_focus() {
 }
 
 #[test]
-fn rit_invalid_pattern_is_v8_error_before_rg_and_fixed_is_literal() {
-    let rg = rg();
+fn zit_invalid_pattern_is_v8_error_before_the_search_and_fixed_is_literal() {
     let p = TestProject::new("grep-pattern", &[("a", Language::Typescript, 0)], false);
     std::fs::write(p.root().join("a"), "(\n").unwrap();
     let opts = GrepOptions {
         ignore_case: true,
-        rg_path: Some(rg.clone()),
         ..Default::default()
     };
     match search_index_text(&p.open(), "(", &opts) {
@@ -71,7 +500,6 @@ fn rit_invalid_pattern_is_v8_error_before_rg_and_fixed_is_literal() {
         "(",
         &GrepOptions {
             fixed: true,
-            rg_path: Some(rg),
             ..Default::default()
         },
     )
@@ -80,8 +508,7 @@ fn rit_invalid_pattern_is_v8_error_before_rg_and_fixed_is_literal() {
 }
 
 #[test]
-fn rit_focus_cap_case_and_utf16_column_apply_to_real_search() {
-    let rg = rg();
+fn zit_focus_cap_case_and_utf16_column_apply_to_real_search() {
     let p = TestProject::new(
         "grep-hits",
         &[
@@ -99,8 +526,6 @@ fn rit_focus_cap_case_and_utf16_column_apply_to_real_search() {
         focus: Some(vec!["src".into()]),
         ignore_case: true,
         max_hits: 1,
-        batch_bytes: 1,
-        rg_path: Some(rg.clone()),
         ..Default::default()
     };
     let result = search_index_text(&p.open(), "needle", &opts).unwrap();
@@ -115,7 +540,6 @@ fn rit_focus_cap_case_and_utf16_column_apply_to_real_search() {
         "needle",
         &GrepOptions {
             focus: Some(vec![]),
-            rg_path: Some(rg),
             ..Default::default()
         },
     )
@@ -125,8 +549,7 @@ fn rit_focus_cap_case_and_utf16_column_apply_to_real_search() {
 }
 
 #[test]
-fn rit_scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
-    let rg = rg();
+fn zit_scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
     let p = TestProject::new(
         "grep-scope-segments",
         &[
@@ -141,7 +564,6 @@ fn rit_scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
     std::fs::write(p.root().join("src/ab/y"), "needle\n").unwrap();
     let opts = GrepOptions {
         in_prefix: Some("src/a".into()),
-        rg_path: Some(rg),
         ..Default::default()
     };
     let result = search_index_text(&p.open(), "needle", &opts).unwrap();
@@ -151,8 +573,7 @@ fn rit_scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
 }
 
 #[test]
-fn rit_scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
-    let rg = rg();
+fn zit_scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
     let p = TestProject::new(
         "grep-scope-exact",
         &[
@@ -166,7 +587,6 @@ fn rit_scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
     std::fs::write(p.root().join("src/ab/y"), "needle\n").unwrap();
     let opts = GrepOptions {
         in_prefix: Some("src/a".into()),
-        rg_path: Some(rg),
         ..Default::default()
     };
     let result = search_index_text(&p.open(), "needle", &opts).unwrap();
@@ -176,10 +596,9 @@ fn rit_scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
 }
 
 #[test]
-fn rit_unreadable_indexed_file_counts_as_truncated() {
+fn zit_unreadable_indexed_file_counts_as_truncated() {
     use std::os::unix::fs::PermissionsExt;
 
-    let rg = rg();
     let uid = std::process::Command::new("id").arg("-u").output().unwrap();
     assert!(uid.status.success());
     if String::from_utf8(uid.stdout).unwrap().trim() == "0" {
@@ -198,14 +617,7 @@ fn rit_unreadable_indexed_file_counts_as_truncated() {
     let blocked = p.root().join("unreadable");
     std::fs::write(&blocked, "needle\n").unwrap();
     std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o000)).unwrap();
-    let result = search_index_text(
-        &p.open(),
-        "needle",
-        &GrepOptions {
-            rg_path: Some(rg),
-            ..Default::default()
-        },
-    );
+    let result = search_index_text(&p.open(), "needle", &GrepOptions::default());
     std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o600)).unwrap();
     let result = result.unwrap();
     assert_eq!(result.files_searched, 2);
@@ -215,8 +627,7 @@ fn rit_unreadable_indexed_file_counts_as_truncated() {
 }
 
 #[test]
-fn rit_missing_and_external_symlinks_count_as_truncated_files() {
-    let rg = rg();
+fn zit_missing_and_external_symlinks_count_as_truncated_files() {
     let p = TestProject::new(
         "grep-skipped",
         &[
@@ -230,15 +641,7 @@ fn rit_missing_and_external_symlinks_count_as_truncated_files() {
     std::fs::write(p.root().join("ok"), "needle\n").unwrap();
     std::fs::write(outside.join("secret"), "needle\n").unwrap();
     symlink(outside.join("secret"), p.root().join("escape")).unwrap();
-    let result = search_index_text(
-        &p.open(),
-        "needle",
-        &GrepOptions {
-            rg_path: Some(rg),
-            ..Default::default()
-        },
-    )
-    .unwrap();
+    let result = search_index_text(&p.open(), "needle", &GrepOptions::default()).unwrap();
     assert_eq!(result.files_searched, 3);
     assert_eq!(result.truncated.files, 2);
     assert_eq!(result.hits.len(), 1);

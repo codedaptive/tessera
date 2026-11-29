@@ -1,9 +1,11 @@
 //! Shared tool handler helpers: read-only annotations, the `projectPath` property, error answers, and argument
-//! readers, alongside focus, node and symbol helpers. `crate::registry` adapts handlers to the server's `Tool`.
+//! readers, alongside focus, node, symbol and Xiu answer helpers. `crate::registry` adapts handlers to the server's
+//! `Tool`.
 
 pub mod focus;
 pub mod node;
 pub mod symbols;
+pub mod xiu;
 pub mod clamped_number;
 pub mod error_result;
 pub mod js_number;

@@ -1,4 +1,4 @@
-//! The JS pattern check: grep-core.ts's `new RegExp` check of a pattern, before ripgrep runs it.
+//! The JS pattern check: grep-core.ts's `new RegExp` check of a pattern, before the regex search runs it.
 
 mod js_pattern_error;
 mod regexp_atom_escape;

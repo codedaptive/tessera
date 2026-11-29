@@ -1,16 +1,10 @@
 //! Registered grep over indexes built by sync.
 use super::indexed_repo::IndexedRepo;
 use serde_json::{json, Value};
-use std::process::Command;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::cli::registry::tool_registry;
-
-fn require_rg() {
-    let program = std::env::var("CODEGRAPH_RG").unwrap_or_else(|_| "rg".into());
-    assert!(Command::new(program).arg("--version").output().is_ok_and(|o| o.status.success()), "ripgrep is required for this test: install rg or set CODEGRAPH_RG");
-}
 
 fn repo() -> IndexedRepo {
     IndexedRepo::new(
@@ -58,7 +52,6 @@ fn text(repo: &IndexedRepo, focus: &[&str], args: Value) -> String {
 
 #[test]
 fn rit_text_groups_hits_under_symbols() {
-    require_rg();
     let repo = repo();
     let answer = text(&repo, &[], json!({"pattern":"Needle"}));
     assert!(
@@ -69,7 +62,6 @@ fn rit_text_groups_hits_under_symbols() {
 
 #[test]
 fn rit_json_has_fork_key_order_and_strict_flag() {
-    require_rg();
     let repo = repo();
     let answer = text(
         &repo,
@@ -97,7 +89,6 @@ fn rit_json_has_fork_key_order_and_strict_flag() {
 
 #[test]
 fn rit_cross_file_exact_match_is_questionable_and_strict_drops_it() {
-    require_rg();
     let repo = IndexedRepo::new(
         "grep-questionable",
         &[
@@ -139,7 +130,6 @@ fn rit_cross_file_exact_match_is_questionable_and_strict_drops_it() {
 
 #[test]
 fn rit_json_answer_matches_the_complete_fork_text() {
-    require_rg();
     let repo = IndexedRepo::new("grep-json-golden", &[("a.ts", "// needle\n")]);
     let answer = text(&repo, &[], json!({"pattern":"needle", "json":true}));
     assert_eq!(
@@ -175,7 +165,6 @@ fn rit_json_answer_matches_the_complete_fork_text() {
 
 #[test]
 fn rit_ignore_case_and_fixed_are_forwarded() {
-    require_rg();
     let repo = repo();
     let answer = text(
         &repo,
@@ -189,7 +178,6 @@ fn rit_ignore_case_and_fixed_are_forwarded() {
 
 #[test]
 fn rit_in_scope_and_unknown_prefix_guidance() {
-    require_rg();
     let repo = repo();
     let answer = text(
         &repo,
@@ -210,7 +198,6 @@ fn rit_in_scope_and_unknown_prefix_guidance() {
 
 #[test]
 fn rit_focus_reports_outside_hits_and_repo_scope_lifts_it() {
-    require_rg();
     let repo = repo();
     let answer = text(&repo, &["src/inside"], json!({"pattern":"needleXfoo"}));
     assert!(
@@ -228,7 +215,6 @@ fn rit_focus_reports_outside_hits_and_repo_scope_lifts_it() {
 
 #[test]
 fn rit_zero_hits_explain_the_index_was_searched() {
-    require_rg();
     let repo = repo();
     let answer = text(&repo, &[], json!({"pattern":"neverfound"}));
     assert!(
@@ -254,7 +240,6 @@ fn rit_invalid_inputs_are_success_shaped_guidance() {
 
 #[test]
 fn rit_edited_indexed_file_is_a_stale_unattributed_group() {
-    require_rg();
     let repo = repo();
     std::fs::write(
         repo.root().join("src/inside/a.ts"),

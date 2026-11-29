@@ -69,6 +69,16 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
   store with its representative definition, up to a limit.
 
+**Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
+
+- `disk_hash(path) -> io::Result<String>`: SHA-256 of the file's raw bytes, lowercase hex.
+- `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record; tool-node's
+  `is_file_stale_on_disk` calls it.
+- `byte_range(text, start_line, start_col_utf16, end_line, end_col_utf16) -> (usize, usize)`: the UTF-8 byte span.
+- `SymbolId { file, qualified_name }`: `SymbolId::parse(&str) -> Option<SymbolId>` splits at the first `::`; `Display`
+  writes `file::qualified_name`.
+- `SymbolAnswer`, `SymbolsInAnswer`: `to_json`; `candidates_json(&[SymbolAnswer])` for the several-matches answer.
+
 **Graph** (`graph/`)
 
 - `GraphReader` (trait): `graph/reader/`. The read surface every graph algorithm uses.
@@ -309,7 +319,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On main (tools-grep). |
-| grep's text stage (indexed files in scope, ripgrep, hit cap, JS pattern check) | tool-support `text_search/` | On main: moved down from tool-grep for grep and orphans (S-129). |
+| grep's text stage (indexed files in scope, in-process regex search, hit cap, JS pattern check) | tool-support `text_search/` | On main: moved down from tool-grep for grep and orphans (S-129). |
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
 | `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
 | `orphans` | `crates/tool-orphans` (`orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/orphans/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
@@ -390,7 +400,8 @@ keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test 
 unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## codegraph_grep (tools-grep)
-- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`crates/tool-grep/src/grep/group/grep_index.rs`). Its text stage is tool-support's `text_search/` (S-129; `GrepOptions`, `GrepError`, the hit cap and the JS pattern check live there too). It is ripgrep-backed: `CODEGRAPH_RG` first, then `rg` on the PATH.
+- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`crates/tool-grep/src/grep/group/grep_index.rs`). Its text stage is tool-support's `text_search/` (S-129; `GrepOptions`, `GrepError`, the hit cap and the JS pattern check live there too).
+  Its text stage reads the indexed files and searches them in process with the regex crate; no process is spawned.
 - **Options.** `in`, `fixed`, `ignore_case` and `strict`, a 300-hit cap, `json`, and session focus.
 - **Each hit** carries its enclosing symbol and in-degree. There is a stale-file group.
 - **Renderers.** `format::{format_grep_result, zero_hit_note, grep_result_json}`.
@@ -399,7 +410,12 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
 - **Known differences.**
   - Non-ASCII path order (S-35, known difference 12).
   - The 160-unit cut on an astral character gives U+FFFD in MCP text (S-69, known difference 15).
-  - rg batches run one after another; the hits kept are the same.
+  - The search runs in process, not through rg; three shapes answer differently from rg 15.2.0:
+    - A class that negation or a set operation reduces to only `\n` (`[^\x00-\x09\x0B-\x{10FFFF}]`, `[\n&&\n]`): rg
+      refuses with its literal-newline error; Tessera answers zero hits, no error.
+    - An alternation of single characters including `\n` (`a|\n`, `(?:\n|a)b`): rg searches it, matching the other
+      branch; Tessera refuses with the literal-newline error.
+    - A line feed under a zero-count repeat (`\n{0}`, `[\n]{0}`): rg searches every line; Tessera refuses.
   - The fork's win32 path branch is not ported.
 - **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) landed with
   tools-sensitive-path (7e310da1). The checks live in `shared::sensitive_path` (S-71 step 2): `validate_project_path`,

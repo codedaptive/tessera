@@ -1,4 +1,4 @@
-// A real indexed project and ripgrep: integration (rule 11).
+// A real indexed project and its files on disk: integration (rule 11).
 mod integration {
     use super::super::search_project;
     use crate::orphans::{SearchHits, TextHit};
@@ -7,12 +7,6 @@ mod integration {
     use ::store::location::database_path;
     use ::store::{Store, StoreBatch};
     use ::tool_support::project::IndexedProject;
-    use std::process::Command;
-
-    fn require_rg() {
-        let program = std::env::var("CODEGRAPH_RG").unwrap_or_else(|_| "rg".into());
-        assert!(Command::new(program).arg("--version").output().is_ok_and(|o| o.status.success()), "ripgrep is required for this test: install rg or set CODEGRAPH_RG");
-    }
 
     fn record(path: &str) -> FileRecord {
         FileRecord { path: path.into(), content_hash: format!("h-{path}"), language: Language::Rust, size: 100, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, generated: Some(false) }
@@ -34,8 +28,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_hits_over_the_indexed_files_with_the_unread_count() {
-        require_rg();
+    fn zit_hits_over_the_indexed_files_with_the_unread_count() {
         let (_dir, project) = project("orphans-search-hits");
         let mut got = search_project(&project, "needle", 10).unwrap();
         got.hits.sort_by(|a, b| (&a.path, a.line).cmp(&(&b.path, b.line)));
@@ -51,8 +44,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_hits_past_the_cap_mark_the_search_truncated() {
-        require_rg();
+    fn zit_hits_past_the_cap_mark_the_search_truncated() {
         let (_dir, project) = project("orphans-search-cap");
         let got = search_project(&project, "needle", 2).unwrap();
         assert_eq!((got.hits.len(), got.truncated, got.unread), (2, true, 1));

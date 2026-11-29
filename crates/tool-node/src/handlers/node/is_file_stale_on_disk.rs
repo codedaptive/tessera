@@ -1,8 +1,5 @@
 //! `is_file_stale_on_disk`: whether a file changed after it was indexed.
 
-use ::source_files::hash_content;
-use ::source_files::indexed_hash_input;
-use ::source_files::stat_of;
 use ::server_core::projects::ProjectHandle;
 use ::graph::disk::path_within_root;
 use ::tool_support::project::IndexedProject;
@@ -19,20 +16,5 @@ pub fn is_file_stale_on_disk(project: &IndexedProject, rel_path: &str) -> bool {
     let Some(path) = path_within_root(project.root(), rel_path) else {
         return false;
     };
-    let Ok(metadata) = std::fs::metadata(&path) else {
-        return false;
-    };
-    let stat = stat_of(&metadata, metadata.len());
-    if stat.size == record.size && stat.modified_at == record.modified_at {
-        return false;
-    }
-    let mut unreadable = false;
-    let text = indexed_hash_input(stat.size, || match std::fs::read(&path) {
-        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
-        Err(_) => {
-            unreadable = true;
-            String::new()
-        }
-    });
-    !unreadable && hash_content(&text) != record.content_hash
+    ::tool_support::handlers::xiu::is_stale(Some(&record), &path)
 }

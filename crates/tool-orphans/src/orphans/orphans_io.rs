@@ -9,7 +9,7 @@ pub trait OrphansIo {
     fn pre_image(&self, file: &ChangedFile) -> Option<String>;
     /// The file's current text, by project-relative path, or `None` when it cannot be read.
     fn source(&self, path: &str) -> Option<String>;
-    /// Every indexed file searched for the ripgrep regex `pattern`, keeping at most `max_hits` hits, one per matching
+    /// Every indexed file searched for the regex `pattern`, keeping at most `max_hits` hits, one per matching
     /// line. `Err` when the search could not run; its text is the failure message.
     fn search(&self, pattern: &str, max_hits: usize) -> Result<SearchHits, String>;
 }
