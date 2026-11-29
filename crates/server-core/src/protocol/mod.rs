@@ -16,6 +16,7 @@ pub mod result_reply;
 pub mod server_info;
 mod session_call;
 mod session_call_new;
+mod session_call_with_cli_index_root;
 mod session_call_with_fresh_sync;
 mod tool;
 mod tool_call;
@@ -69,6 +70,8 @@ mod result_reply_tests;
 mod server_info_tests;
 #[cfg(test)]
 mod session_call_new_tests;
+#[cfg(test)]
+mod session_call_with_cli_index_root_tests;
 #[cfg(test)]
 mod session_call_with_fresh_sync_tests;
 #[cfg(test)]

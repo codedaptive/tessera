@@ -20,8 +20,8 @@ pub trait Tool: Send + Sync {
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String>;
 
     /// Answers a call with trusted session context. Tools that need session-local state, builder
-    /// presence or a fresh-sync handle override this method; other tools receive the same call through `call`
-    /// unchanged.
+    /// presence, a fresh-sync handle or the CLI's index root override this method; other tools receive the same
+    /// call through `call` unchanged.
     fn call_in_session(&self, call: &ToolCall, _session: &SessionCall<'_>) -> Result<ToolResult, String> {
         self.call(call)
     }

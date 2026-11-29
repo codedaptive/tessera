@@ -1,7 +1,8 @@
 //! `implementations_command`: `codegraph implementations <symbol>` (fork 4fdda779 src/bin/codegraph.ts:2905-3006).
 
+use super::super::signed_answer;
 use super::super::support::{nav_error, open_nav_project, parse_nav_args};
-use super::{answer_implementations, implementations_help, IMPLEMENTATIONS_OPTIONS};
+use super::{implementations_help, IMPLEMENTATIONS_OPTIONS};
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::store::location::is_initialized;
@@ -10,7 +11,8 @@ use std::path::Path;
 
 /// Lists the types that implement or extend a trait, interface or class; returns the exit code. Argument errors
 /// print Commander's message; an uninitialized project and any failure print the error glyph and return 1
-/// (fork 2916-2919, 3002-3005).
+/// (fork 2916-2919, 3002-3005). From a partial folder an exit-0 answer is followed by the partial sign, through
+/// `signed_answer`.
 pub fn implementations_command(
     args: &[String],
     cwd: &Path,
@@ -43,9 +45,7 @@ pub fn implementations_command(
         Ok(project) => project,
         Err(error) => return nav_error(glyphs, err, &format!("implementations failed: {error}")),
     };
-    match answer_implementations(&project, &root, &options, glyphs, out)
-        .and_then(|status| project.close().map(|()| status))
-    {
+    match signed_answer("implementations", project, &root, &options, glyphs, out, err) {
         Ok(status) => status,
         Err(error) => nav_error(glyphs, err, &format!("implementations failed: {error}")),
     }
