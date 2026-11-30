@@ -122,13 +122,25 @@ fn zit_non_core_differences_are_reported_not_judged() {
 }
 
 #[test]
-fn zit_nonempty_answers_with_no_entries_are_judged() {
-    let left = TestDir::new("done-no-entries-left");
-    let right = TestDir::new("done-no-entries-right");
-    left.write("callers/x.txt", "unrecognised left answer\n--- exit 0 ---\n");
-    right.write("callers/x.txt", "unrecognised right answer\n--- exit 0 ---\n");
-    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).unwrap();
-    assert_eq!(outcome.differences.len(), 1);
-    assert_eq!(outcome.differences[0].0.key(), &AnswerKey::new("callers", "x"));
-    assert!(outcome.reported.is_empty());
+fn zit_answers_with_no_entries() {
+    let mut failures = Vec::new();
+    for (case, left_text, right_text, judged) in [
+        ("unplaceable", "unrecognised left answer\n--- exit 0 ---\n", "unrecognised right answer\n--- exit 0 ---\n", true),
+        ("said-none", "No callers found for \"x\"\n--- exit 0 ---\n", "Symbol \"x\" not found in the codebase\n--- exit 0 ---\n", false),
+        ("failed", "No callers found for \"x\"\n--- exit 1 ---\n", "Symbol \"x\" not found in the codebase\n--- exit 0 ---\n", true),
+    ] {
+        let left = TestDir::new(&format!("done-no-entries-{case}-left"));
+        let right = TestDir::new(&format!("done-no-entries-{case}-right"));
+        left.write("callers/x.txt", left_text);
+        right.write("callers/x.txt", right_text);
+        let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).unwrap();
+        let got = (
+            outcome.differences.iter().map(|(difference, _)| difference.key().clone()).collect::<Vec<_>>(),
+            outcome.reported.iter().map(|(difference, reason)| (difference.key().clone(), reason.as_str())).collect::<Vec<_>>(),
+        );
+        let key = AnswerKey::new("callers", "x");
+        let want = if judged { (vec![key], vec![]) } else { (vec![], vec![(key, "same callers entries")]) };
+        if got != want { failures.push(format!("{case}: got {got:?}, want {want:?}")); }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

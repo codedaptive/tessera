@@ -35,6 +35,7 @@ mod core_tool;
 mod core_verdict;
 mod json_core_entries;
 mod judge_core_answer;
+mod said_none;
 mod judge_scenario_core;
 mod split_better;
 mod split_core;

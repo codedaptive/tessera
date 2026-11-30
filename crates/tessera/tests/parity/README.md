@@ -1,7 +1,8 @@
 # Parity harness
 
-The harness for docs/MISSION "Done" 1 and 2: the same queries and the same scripted-edit scenarios run against
-the TypeScript fork and against Tessera, and their answers must match. The corpus query run supports Tessera
+The harness for docs/MISSION "Done" 1-3: it compares the core answers (where a name is defined, what calls it,
+what it calls, what a change reaches) of the TypeScript fork and Tessera as (symbol, file, line) entries, over the
+same queries and the same scripted-edit scenarios. The corpus query run supports Tessera
 through `TESSERA_BIN`; unsupported queries are explicitly skipped, never counted equal.
 
 ## The one command
@@ -24,6 +25,7 @@ Other forms:
     PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=<repo>/target/release/ts crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
     crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
     crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
+    crates/tessera/tests/parity/bin/run-harness.sh <side> --only-scenarios --out DIR  # the scenarios alone (--out is required)
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
     crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # default: golden/fork-mcp against PARITY_WORK/answers/tessera
 
@@ -71,14 +73,21 @@ difference, so MCP rows are compared MCP to MCP (S-60).
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
 callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
-excuses nothing. Only the R-1 list excuses known differences, and the comparison still fails on all others.
+excuses nothing. A difference is judged only in a core answer (node except `*-lines`, search, callers, callees,
+impact, blast). There it passes when the entries are the same in other wording, when a known-differences row covers
+it, or when it is better: a fact in `correct/<language>.tsv` (`correct/corpus.tsv` for the corpus) for that answer
+that Tessera's answer shows and the fork's does not. Two answers with no entries pass only when both runs exited 0
+and both said there are none: a blank answer, an empty JSON answer, or the tool's own no-results line (such as
+`No results found for "x"`). Any other answer with no entries fails, whether the harness cannot read it or its run
+failed. Any other difference, explore and context included, is reported, never failed.
 
 Set `PARITY_REPORT=/path/report.md` for a dated Markdown report with the Tessera and corpus commits, per-tool
-tallies, a `## CLI to CLI (N)` list of the keys compared that way (their difference headings end `(cli)`),
-difference excerpts and skipped list. Set `PARITY_BURNDOWN=/path/burndown.md` to append one dated row
-holding `matched M/T` over every Done-1 row (S-111: matched is equal plus known, a skipped row counts as unmatched,
-and scenarios are excluded), then different/compared counts for the seven C2 burn-down tools (status, files, search,
-callers, callees, impact, node) in that order and a K-28 count. Rows go under the current table's header; when the
+tallies (with `better` and `reported` columns), a `## CLI to CLI (N)` list of the keys compared that way (their
+difference headings end `(cli)`), the sections `## Judged differences`, `## Better` and `## Reported, not judged`,
+and the skipped list. Set `PARITY_BURNDOWN=/path/burndown.md` to append one dated row
+`matched M/T | judged J | reported R | <seven tools d/c> | K-28 k` over every Done-1 row (matched counts equal,
+known, better and reported; a skipped row counts as unmatched, and scenarios are excluded); the seven tools are
+status, files, search, callers, callees, impact and node, in that order. Rows go under the current table's header; when the
 file's last table has an older header or none, it is kept as it is and a new header starts a new table. Explore and
 grep counts appear in `matched M/T` and in the report's per-tool table, not as columns of the row.
 `bin/compare.sh` exports these settings, `TESSERA_COMMIT`, and harness.conf's `CORPUS_COMMIT` to the Rust step;
@@ -214,7 +223,9 @@ steps run its CLI `checkpoint` command, and `--fresh` queries and `fresh:true` c
 
 `bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
 `golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally
-and the verdicts that are different, not run or missing, and fails on any different or missing. Answer text is reported, not judged: the fork's
+and the verdicts that are different, not run or missing, and fails on any different or missing. It also judges each
+`== core <title>` step's entries; a core step with no entries on both sides fails, whatever its text, and a step with
+entries on one side only fails as different. Other answer text is reported, not judged: the fork's
 transcripts hold CLI output and Tessera's MCP text (S-60).
 
 ## What is normalised
@@ -337,7 +348,7 @@ The two fresh runs used for this set had empty diffs against each other and the 
   and 20 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns
   when Tessera's answers show where they land.
 
-A difference no row covers is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
+A judged difference that no row covers and no fact shows better is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
 (`PARITY_LANGUAGE` overrides it).
 
 ## Language samples
@@ -393,9 +404,10 @@ the sample is not at its commit; nothing was checked, so it never counts as pass
 failed; the sample indexes to an empty graph, or its language (`indexed_as` in `lang-symbols.tsv`; cfquery is
 carried by cfml files) is not among the indexed languages; a correct answer is not shown or a correct fact is not
 checked ("correctness not checked"); or (Tessera's side) a
-difference the R-1 list does not cover, or no accepted fork MCP golden. The judge reads the status answer as JSON
+judged core difference not covered or shown better, or no accepted fork MCP golden. The judge reads the status answer as JSON
 (`status/json`, the CLI set) or as MCP text (`status/text`: `**Total nodes:**` and the `**Languages:**` list). The
-run exits non-zero when any language failed.
+run exits non-zero when any language failed, and 6 when every language was skipped (none passed or failed), so an
+all-skipped run never reads as a pass; a run with some languages passed and the rest skipped exits 0.
 
 ### Queries per language
 
@@ -446,7 +458,8 @@ not checked" (`answered_verdict.rs`, S-116), never PASSED.
 
     make zone-test-one DIR=crates/tessera/tests/parity
 
-runs the normaliser and comparer tests (hand-made answer sets: identical, one differing, missing on either side,
+runs the normaliser and comparer tests (the corpus and scenario compares judge only core answers by entries, as
+"Tessera corpus run and reports" says; hand-made answer sets: identical, one differing, missing on either side,
 extra, both skip lists and keys absent on both sides), the fork MCP mapping, skip and harness tests, the compare
 script's default and explicit paths, the R-1 list (rows read, normalised rows compare equal, listed answers reported
 as known, others failing),

@@ -8,8 +8,8 @@ use crate::judge_core_answer::judge_core_answer;
 /// The differences that stay failures (judged), and those reported with their reason, both in the order of
 /// `diffs`. A difference in an answer that is not core (core_tool) is reported as `not a core answer`; a core
 /// answer whose texts differ but whose entries are the same (judge_core_answer) is reported as `same <core>
-/// entries`. Every other core difference is judged: different entries, no entries from a non-empty answer, or an
-/// answer one side lacks.
+/// entries`. Every other core difference is judged: different entries, no entries where an answer did not say
+/// none, or an answer one side lacks.
 pub fn split_core(diffs: Vec<Difference>, left: &AnswerSet, right: &AnswerSet)
     -> (Vec<Difference>, Vec<(Difference, String)>) {
     let mut judged = Vec::new();

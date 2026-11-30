@@ -1,8 +1,8 @@
 //! How two answers to one core query compare, by their entries.
 use crate::core_entry::CoreEntry;
 
-/// The verdict of judge_core_answer: the same entries; no entries though an answer has text (a failure, never a
-/// pass on two empty sets); or different entries, each side's own sorted.
+/// The verdict of judge_core_answer: the same entries; no entries on both sides where either answer did not say
+/// none or its run failed (a failure); or different entries, each side's own sorted.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CoreVerdict {
     Same,
