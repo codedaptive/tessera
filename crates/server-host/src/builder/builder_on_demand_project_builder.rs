@@ -4,7 +4,7 @@ use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
-use ::builder::{BuilderFreshness, SeedOutcome};
+use ::builder::{BuilderFreshness, PathsSync, SeedOutcome};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 
@@ -29,6 +29,12 @@ impl ProjectBuilder for BuilderOnDemand {
     /// answers `Ok(0)` with nothing synced here (that process syncs it), so `0` does not mean fresh.
     fn sync(&self, root: &Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.sync(&root.to_string_lossy()))
+    }
+
+    /// Starts the client if needed, then asks the builder to sync the named `paths` of `root` now and waits for its
+    /// answer, with no timeout (`BuilderClient::sync_paths`, as `sync`). After `stop`, answers `None`.
+    fn sync_paths(&self, root: &Path, paths: &[String]) -> Option<Result<PathsSync, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.sync_paths(&root.to_string_lossy(), paths))
     }
 
     /// Starts the client if needed, then asks the builder to seed the worktree `project_path` names and waits for

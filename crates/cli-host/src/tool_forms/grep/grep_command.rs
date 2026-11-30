@@ -1,4 +1,4 @@
-//! `tessera grep`: search the indexed files and group the hits by symbol (fork grep-command.ts `runGrepCommand`).
+//! `<program> grep`: search the indexed files and group the hits by symbol (fork grep-command.ts `runGrepCommand`).
 
 use super::grep_usage::grep_usage;
 use super::open_grep_project::open_grep_project;

@@ -1,5 +1,5 @@
-//! The CLI forms of the grep, blast, suspects and orphans tools: `tessera grep`, `tessera blast`,
-//! `tessera suspects`, `tessera orphans`.
+//! The CLI forms of the grep, blast, suspects and orphans tools: `<program> grep`, `<program> blast`,
+//! `<program> suspects`, `<program> orphans`.
 
 pub mod grep;
 pub mod blast;

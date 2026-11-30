@@ -1,4 +1,4 @@
-//! `GrepCliArgs`: the parsed `tessera grep` command line (fork grep-command.ts `ParsedArgs`).
+//! `GrepCliArgs`: the parsed `<program> grep` command line (fork grep-command.ts `ParsedArgs`).
 
 /// The one pattern and the options given after `grep`; an option not given is `None` or `false`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

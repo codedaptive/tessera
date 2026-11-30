@@ -68,7 +68,7 @@ mod integration {
         write_skill(&path, Harness::Claude, &mut manifest, &mut out).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.starts_with("---\nname: tessera\n"));
-        assert!(text.contains("`tessera init`") && !text.contains("{program}"));
+        assert!(text.contains(&format!("`{} init`", shared::PROGRAM_NAME)) && !text.contains("{program}"));
         let skill = manifest.items.iter().find(|item| item.kind == ItemKind::Skill).unwrap();
         assert_eq!((skill.path.clone(), skill.harness), (path.clone(), Some(Harness::Claude)));
         let foreign = t.join("home/.cursor/skills/tessera/SKILL.md");

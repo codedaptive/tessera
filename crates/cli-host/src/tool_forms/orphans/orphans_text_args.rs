@@ -1,4 +1,4 @@
-//! `orphans_text_args`: the parsed `tessera orphans` options as `orphans_text`'s arguments (fork
+//! `orphans_text_args`: the parsed `<program> orphans` options as `orphans_text`'s arguments (fork
 //! orphans/extension.ts:57).
 
 use super::orphans_cli_args::OrphansCliArgs;

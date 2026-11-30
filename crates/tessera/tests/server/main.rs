@@ -4,6 +4,7 @@
 //! `checkpoint_cli` runs the `checkpoint` command over a real index. `orphans_cli` runs the `orphans` command over a
 //! real index.
 
+mod builder_fresh_sync_paths;
 mod checkpoint_cli;
 mod fake_tool;
 mod fixture;

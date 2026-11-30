@@ -1,9 +1,10 @@
 //! The public CLI cwd entry point selects and runs the real command with supplied output streams.
 
 use ::cli_support::ASCII_GLYPHS;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
-/// Runs what `word args` routes to, as `tessera` would, and returns its exit code, stdout and stderr.
+/// Runs what `word args` routes to, as the binary would, and returns its exit code, stdout and stderr.
 fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -61,7 +62,7 @@ fn rit_unlock_reaches_the_unlock_command() {
     let (code, out, err) = routed("unlock", &["--help"]);
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(
-        out.starts_with("Usage: tessera unlock [options] [path]\n"),
+        out.starts_with(&format!("Usage: {PROGRAM_NAME} unlock [options] [path]\n")),
         "{out}"
     );
 }
@@ -70,7 +71,7 @@ fn rit_unlock_reaches_the_unlock_command() {
 fn rit_grep_blast_and_suspects_reach_their_tool_forms() {
     let (code, out, err) = routed("grep", &[]);
     assert_eq!((code, out.as_str()), (1, ""));
-    assert!(err.contains("usage: tessera grep <pattern>"), "{err}");
+    assert!(err.contains(&format!("usage: {PROGRAM_NAME} grep <pattern>")), "{err}");
     let (code, out, err) = routed("blast", &["foo"]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert_eq!(
@@ -102,13 +103,13 @@ fn rit_implementations_and_cycles_reach_their_commands() {
     let (code, out, err) = routed("implementations", &["--help"]);
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(
-        out.starts_with("Usage: tessera implementations [options] <symbol>\n"),
+        out.starts_with(&format!("Usage: {PROGRAM_NAME} implementations [options] <symbol>\n")),
         "{out}"
     );
     let (code, out, err) = routed("cycles", &["--help"]);
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(
-        out.starts_with("Usage: tessera cycles [options] [path]\n"),
+        out.starts_with(&format!("Usage: {PROGRAM_NAME} cycles [options] [path]\n")),
         "{out}"
     );
 }
@@ -119,13 +120,13 @@ fn rit_explore_and_context_reach_their_commands() {
     let (code, out, err) = routed("explore", &["--help"]);
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(
-        out.starts_with("Usage: tessera explore [options] <query...>\n"),
+        out.starts_with(&format!("Usage: {PROGRAM_NAME} explore [options] <query...>\n")),
         "{out}"
     );
     let (code, out, err) = routed("context", &["--help"]);
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(
-        out.starts_with("Usage: tessera context [options] <task...>\n"),
+        out.starts_with(&format!("Usage: {PROGRAM_NAME} context [options] <task...>\n")),
         "{out}"
     );
 }
@@ -135,11 +136,11 @@ fn rit_status_and_checkpoint_keep_their_own_commands() {
     let (_, status_help, _) = routed("status", &["--help"]);
     let (_, checkpoint_help, _) = routed("checkpoint", &["--help"]);
     assert!(
-        status_help.starts_with("Usage: tessera status"),
+        status_help.starts_with(&format!("Usage: {PROGRAM_NAME} status")),
         "{status_help}"
     );
     assert!(
-        checkpoint_help.starts_with("Usage: tessera checkpoint"),
+        checkpoint_help.starts_with(&format!("Usage: {PROGRAM_NAME} checkpoint")),
         "{checkpoint_help}"
     );
 }

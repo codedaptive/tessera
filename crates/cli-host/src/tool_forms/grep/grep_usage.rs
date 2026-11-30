@@ -1,4 +1,4 @@
-//! `grep_usage`: the `tessera grep` usage text (fork grep-command.ts `GREP_USAGE`).
+//! `grep_usage`: the `<program> grep` usage text (fork grep-command.ts `GREP_USAGE`).
 
 use ::shared::PROGRAM_NAME;
 

@@ -13,6 +13,6 @@ fn zut_add_creates_entry_and_preserves_other_keys() {
     assert_eq!(config.as_object().unwrap().keys().cloned().collect::<Vec<_>>(), keys);
     assert!(has_json_codegraph_entry(&config));
     let mut empty = json!({});
-    add_json_mcp_entry(&mut empty, "tessera");
-    assert_eq!(empty["mcpServers"]["codegraph"]["command"], "tessera");
+    add_json_mcp_entry(&mut empty, shared::PROGRAM_NAME);
+    assert_eq!(empty["mcpServers"]["codegraph"]["command"], shared::PROGRAM_NAME);
 }

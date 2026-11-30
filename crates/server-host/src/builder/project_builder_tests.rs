@@ -10,6 +10,12 @@ fn fresh_sync_defaults_to_none() {
 }
 
 #[test]
+fn sync_paths_defaults_to_none() {
+    let builder = RecordingBuilder::default();
+    assert!(builder.sync_paths(Path::new("/fresh/root"), &["src/a.rs".into()]).is_none());
+}
+
+#[test]
 fn maintenance_defaults_to_none() {
     let builder = RecordingBuilder::default();
     assert!(builder.run_maintenance().is_none());

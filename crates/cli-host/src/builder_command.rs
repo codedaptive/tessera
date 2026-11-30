@@ -1,4 +1,4 @@
-//! `tessera builder`: the index builder process as a command of the one binary (SPEC item 9).
+//! `<program> builder`: the index builder process as a command of the one binary (SPEC item 9).
 
 use ::cli_support::ServeEnv;
 use ::server_host::daemon::state_dir;

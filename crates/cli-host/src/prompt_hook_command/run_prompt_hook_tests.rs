@@ -4,6 +4,7 @@ use super::hook_engine::HookEngine;
 use super::hook_index::HookIndex;
 use super::run_prompt_hook::run_prompt_hook;
 use cli_support::ASCII_GLYPHS;
+use shared::PROGRAM_NAME;
 use std::cell::{Cell, RefCell};
 use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
@@ -171,7 +172,7 @@ fn zut_open_failure_is_silent() {
 #[test]
 fn zut_rebuild_after_open_warns_and_continues() {
     let (p, e) = setup(); *e.state.rebuild.borrow_mut() = vec![false, true];
-    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), "[!] An index rebuild (\"tessera index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n".into()));
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), format!("[!] An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n")));
     assert_eq!(e.state.closes.get(), 1);
 }
 

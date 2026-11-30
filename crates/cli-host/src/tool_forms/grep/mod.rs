@@ -1,4 +1,4 @@
-//! `tessera grep`: the argument parser, the project lookup and the answer writer behind `grep_command`.
+//! `<program> grep`: the argument parser, the project lookup and the answer writer behind `grep_command`.
 
 mod grep_command;
 pub use grep_command::grep_command;

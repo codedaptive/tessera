@@ -1,7 +1,7 @@
 mod integration {
     use super::super::grep_command::grep_command;
     use cli_support::ASCII_GLYPHS;
-    use shared::{test_support::TempDir, Language};
+    use shared::{test_support::TempDir, Language, PROGRAM_NAME};
     use std::path::Path;
     use tool_grep::grep::{format::{format_grep_result, grep_result_json, zero_hit_note}, grep_index};
     use tool_support::{project::test_project::TestProject, text_search::GrepOptions};
@@ -107,13 +107,13 @@ mod integration {
     #[test]
     fn rit_explicit_unindexed_project_is_an_error() {
         let p = TempDir::new("grep-no-index");
-        assert_eq!(run(&["TOKEN", "--path", p.path.to_str().unwrap()], &p.path), (1, String::new(), format!("✗ no codegraph index at {} — run tessera init there first\n", p.path.display())));
+        assert_eq!(run(&["TOKEN", "--path", p.path.to_str().unwrap()], &p.path), (1, String::new(), format!("✗ no codegraph index at {} — run {PROGRAM_NAME} init there first\n", p.path.display())));
     }
 
     #[test]
     fn zit_missing_pattern_prints_usage() {
         let p = TempDir::new("grep-usage");
-        assert_eq!(run(&[], &p.path), (1, String::new(), "✗ missing <pattern>\nusage: tessera grep <pattern> [--in <path>] [--fixed] [-i|--ignore-case] [--strict] [--json] [-p|--path <projectRoot>]\n  (put -- before a pattern that starts with \"-\"; --strict leaves name-matched calls out of the in-edge counts)\n".into()));
+        assert_eq!(run(&[], &p.path), (1, String::new(), format!("✗ missing <pattern>\nusage: {PROGRAM_NAME} grep <pattern> [--in <path>] [--fixed] [-i|--ignore-case] [--strict] [--json] [-p|--path <projectRoot>]\n  (put -- before a pattern that starts with \"-\"; --strict leaves name-matched calls out of the in-edge counts)\n")));
     }
 
     #[test]

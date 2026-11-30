@@ -1,4 +1,4 @@
-//! `tessera orphans`: the symbols added since the merge base of a base ref and HEAD that nothing uses (fork
+//! `<program> orphans`: the symbols added since the merge base of a base ref and HEAD that nothing uses (fork
 //! orphans/extension.ts:37-67).
 
 use super::super::open_tool_form_project::open_tool_form_project;

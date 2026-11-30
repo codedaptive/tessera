@@ -5,7 +5,7 @@ use super::hook_answer::HookAnswer;
 use super::hook_engine::HookEngine;
 use super::hook_index::HookIndex;
 use ::cli_support::ASCII_GLYPHS;
-use ::shared::NodeKind;
+use ::shared::{NodeKind, PROGRAM_NAME};
 use ::tool_support::project::SegmentMatch;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -165,6 +165,6 @@ fn zut_index_that_does_not_open_answers_nothing_and_closes_nothing() {
 fn zut_rebuild_after_open_warns_and_still_answers() {
     let e = engine();
     *e.index.calls.rebuild.borrow_mut() = vec![false, true];
-    let warning = "[!] An index rebuild (\"tessera index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n";
-    assert_eq!(load(&e, &keyworded(), &plan(false, &[])), (Some(STRUCTURAL.into()), warning.into(), strings(&["open", "explore:how does login work?", "close"])));
+    let warning = format!("[!] An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n");
+    assert_eq!(load(&e, &keyworded(), &plan(false, &[])), (Some(STRUCTURAL.into()), warning, strings(&["open", "explore:how does login work?", "close"])));
 }

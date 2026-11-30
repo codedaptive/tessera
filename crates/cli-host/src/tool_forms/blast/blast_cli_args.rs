@@ -1,4 +1,4 @@
-//! `BlastCliArgs`: the parsed `tessera blast` command line (fork blast/index.ts `BlastArgs`, plus the project path).
+//! `BlastCliArgs`: the parsed `<program> blast` command line (fork blast/index.ts `BlastArgs`, plus the project path).
 
 /// The flags given after `blast`, each as typed (the handler checks the values); `None` or `false` when absent.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

@@ -1,4 +1,4 @@
-//! `OrphansCliArgs`: the parsed `tessera orphans` command line (fork orphans/extension.ts:41-43, its three
+//! `OrphansCliArgs`: the parsed `<program> orphans` command line (fork orphans/extension.ts:41-43, its three
 //! options).
 
 /// The options given after `orphans`, values as typed; `None` or `false` when absent.

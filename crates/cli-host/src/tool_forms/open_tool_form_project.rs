@@ -1,4 +1,4 @@
-//! `open_tool_form_project`: the index lookup the tool forms share, the index a form such as `tessera blast` reports
+//! `open_tool_form_project`: the index lookup the tool forms share, the index a form such as the blast form reports
 //! on (fork blast/extension.ts `registerBlastCommand`'s root choice, with queries/shared/nested-repo.ts
 //! `isUncoveredNestedRepo`; the fork's orphans/extension.ts:29-36 resolves its project the same way).
 

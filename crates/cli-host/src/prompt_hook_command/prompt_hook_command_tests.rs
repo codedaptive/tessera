@@ -1,5 +1,6 @@
 use super::prompt_hook_command::prompt_hook_command;
 use cli_support::ASCII_GLYPHS;
+use shared::PROGRAM_NAME;
 use std::io::{self, Read};
 use std::path::Path;
 
@@ -16,7 +17,7 @@ fn run_args(args: &[&str]) -> (i32, String, String) {
 #[test]
 fn zut_help_options_return_help_without_reading_input() {
     for flag in ["-h", "--help"] {
-        assert_eq!(run_args(&[flag]), (0, "Usage: tessera prompt-hook [options]\n\nClaude UserPromptSubmit hook: inject CodeGraph context for structural prompts (reads {prompt,cwd} JSON on stdin)\n\nOptions:\n  -h, --help  display help for command\n".into(), String::new()));
+        assert_eq!(run_args(&[flag]), (0, format!("Usage: {PROGRAM_NAME} prompt-hook [options]\n\nClaude UserPromptSubmit hook: inject CodeGraph context for structural prompts (reads {{prompt,cwd}} JSON on stdin)\n\nOptions:\n  -h, --help  display help for command\n"), String::new()));
     }
 }
 #[test]

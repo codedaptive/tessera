@@ -49,7 +49,7 @@ pub(crate) fn write_grep_answer(
 fn error_text(error: GrepError, pattern: &str) -> String {
     match error {
         GrepError::Pattern(message) => format!("invalid pattern \"{pattern}\": {message}"),
-        GrepError::Scope(message) | GrepError::RgMissing(message) => message,
         GrepError::Failed(message) => format!("grep failed: {message}"),
+        other => other.to_string(),
     }
 }

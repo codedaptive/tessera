@@ -1,7 +1,7 @@
 mod integration {
     use super::super::blast_command::blast_command;
     use cli_support::ASCII_GLYPHS;
-    use shared::{test_repo::{git, init_repo}, test_support::TempDir};
+    use shared::{test_repo::{git, init_repo}, test_support::TempDir, PROGRAM_NAME};
     use std::path::Path;
     use tool_support::project::test_project::TestProject;
 
@@ -52,7 +52,7 @@ mod integration {
         std::fs::write(p.root().join(".gitignore"), "vendor/\n").unwrap();
         let child = p.root().join("vendor/child");
         init_repo(&child);
-        let expected = format!("✗ no CodeGraph index at {} — run `tessera init` first\n", child.display());
+        let expected = format!("✗ no CodeGraph index at {} — run `{PROGRAM_NAME} init` first\n", child.display());
         assert_eq!(run(&["-p", child.to_str().unwrap()], p.root()), (1, String::new(), expected.clone()));
         assert_eq!(run(&[], &child), (1, String::new(), expected));
     }
@@ -80,7 +80,7 @@ mod integration {
     #[test]
     fn rit_missing_index_reports_start_path() {
         let p = TempDir::new("blast-no-index");
-        assert_eq!(run(&[], &p.path), (1, String::new(), format!("✗ no CodeGraph index at {} — run `tessera init` first\n", p.path.display())));
+        assert_eq!(run(&[], &p.path), (1, String::new(), format!("✗ no CodeGraph index at {} — run `{PROGRAM_NAME} init` first\n", p.path.display())));
     }
 
     #[test]

@@ -1,32 +1,41 @@
 mod integration {
     use super::super::test_support::{read, Fixture};
-    use std::os::unix::fs::PermissionsExt;
     use serde_json::{json, Value};
+    use shared::PROGRAM_NAME;
+    use std::os::unix::fs::PermissionsExt;
+
+    fn bin(name: &str) -> String { format!(".local/bin/{name}") }
 
     #[test]
-    fn zit_places_executable_symlinks_and_manifest() {
+    fn zit_places_executable_without_links_and_manifest() {
         let f = Fixture::new();
         assert_eq!(f.install(&["-y"], "").0, 0);
-        let binary = f.home(".local/bin/tessera");
+        let binary = f.home(&bin(PROGRAM_NAME));
         assert_eq!(std::fs::read(&binary).unwrap(), b"tessera executable bytes");
         assert_ne!(std::fs::metadata(&binary).unwrap().permissions().mode() & 0o111, 0);
-        for name in ["ts", "tessera-botLink"] {
-            let link = f.home(&format!(".local/bin/{name}"));
-            assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
-            let target = std::fs::read_link(&link).unwrap();
-            assert_eq!(std::fs::canonicalize(link.parent().unwrap().join(target)).unwrap(), binary);
-        }
+        let placed: Vec<_> = std::fs::read_dir(f.home(".local/bin")).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        assert_eq!(placed, [PROGRAM_NAME], "one name, no link");
         let manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
         let items = manifest["items"].as_array().unwrap();
-        let has = |kind: &str, path: &str, target: Option<&str>| {
-            items.iter().any(|item| item["kind"] == kind && item["path"] == path && target.is_none_or(|t| item["target"] == t))
-        };
-        let binary = binary.to_str().unwrap();
-        assert!(has("binary", binary, None), "no binary item: {manifest}");
-        for name in ["ts", "tessera-botLink"] {
-            let link = f.home(&format!(".local/bin/{name}"));
-            assert!(has("link", link.to_str().unwrap(), Some(binary)), "no link item for {name}: {manifest}");
-        }
+        assert!(items.iter().any(|item| item["kind"] == "binary" && item["path"] == binary.to_str().unwrap()), "no binary item: {manifest}");
+        assert!(!items.iter().any(|item| item["kind"] == "link"), "a link item: {manifest}");
+    }
+
+    #[test]
+    fn zit_install_retires_a_recorded_link_and_leaves_a_changed_one() {
+        let f = Fixture::new();
+        let (binary, link, changed) = (f.home(&bin(PROGRAM_NAME)), f.home(&bin("retired")), f.home(&bin("changed")));
+        f.dir(".local/bin");
+        std::os::unix::fs::symlink(&binary, &link).unwrap();
+        std::os::unix::fs::symlink(f.home("elsewhere"), &changed).unwrap();
+        let items = [&link, &changed].map(|path| json!({"kind": "link", "path": path, "target": binary}));
+        f.write(".local/state/tessera/install.json", &json!({"items": items}).to_string());
+        assert_eq!(f.install(&["-y"], "").0, 0);
+        assert!(std::fs::symlink_metadata(&link).is_err(), "the recorded link is still there");
+        assert_eq!(std::fs::read_link(&changed).unwrap(), f.home("elsewhere"));
+        let manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        let links: Vec<&Value> = manifest["items"].as_array().unwrap().iter().filter(|item| item["kind"] == "link").map(|item| &item["path"]).collect();
+        assert_eq!(links, [changed.to_str().unwrap()], "{manifest}");
     }
 
     #[test]
@@ -45,50 +54,24 @@ mod integration {
 
     #[test]
     fn zit_no_place_and_package_prefixes_skip_binary_copy() {
-        for (exe, args, message) in [(None, vec!["-y", "--no-place"], "skip"), (Some("/opt/homebrew/bin/tessera"), vec!["-y"], "/opt/homebrew"), (Some("/usr/local/bin/tessera"), vec!["-y"], "/usr/local")] {
+        for (prefix, args, message) in [(None, vec!["-y", "--no-place"], "skip"), (Some("/opt/homebrew"), vec!["-y"], "/opt/homebrew"), (Some("/usr/local"), vec!["-y"], "/usr/local")] {
             let mut f = Fixture::new();
-            if let Some(exe) = exe { f.env.current_exe = exe.into(); }
+            if let Some(prefix) = prefix { f.env.current_exe = format!("{prefix}/bin/{PROGRAM_NAME}").into(); }
             let (code, out, _) = f.install(&args, "");
             assert_eq!(code, 0);
             assert!(out.to_lowercase().contains(message));
-            assert!(!f.home(".local/bin/tessera").exists());
-            assert!(std::fs::symlink_metadata(f.home(".local/bin/tessera-botLink")).is_err());
+            assert!(!f.home(".local/bin").exists());
         }
     }
 
     #[test]
     fn zit_existing_unowned_binary_is_preserved() {
         let f = Fixture::new();
-        f.write(".local/bin/tessera", "foreign binary");
+        f.write(&bin(PROGRAM_NAME), "foreign binary");
         let (code, out, _) = f.install(&["-y"], "");
         assert_eq!(code, 0);
-        assert_eq!(read(f.home(".local/bin/tessera")), "foreign binary");
+        assert_eq!(read(f.home(&bin(PROGRAM_NAME))), "foreign binary");
         assert!(out.to_lowercase().contains("skip"));
-    }
-
-    #[test]
-    fn zit_short_name_conflict_and_force_respect_existing_local_file() {
-        for force in [false, true] {
-            let mut f = Fixture::new();
-            std::fs::create_dir(f.temp.join("path")).unwrap();
-            let foreign = f.temp.join("path/ts");
-            std::fs::write(&foreign, b"foreign").unwrap();
-            std::fs::set_permissions(&foreign, std::fs::Permissions::from_mode(0o755)).unwrap();
-            f.env.path = Some(f.temp.join("path").display().to_string());
-            let args = if force { vec!["-y", "--short-name"] } else { vec!["-y"] };
-            let (code, out, _) = f.install(&args, "");
-            assert_eq!(code, 0);
-            let link = f.home(".local/bin/ts");
-            if force {
-                assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
-                assert_eq!(std::fs::read_link(&link).unwrap(), f.home(".local/bin/tessera"));
-            }
-            else { assert!(std::fs::symlink_metadata(link).is_err()); assert!(out.contains("--short-name")); }
-        }
-        let f = Fixture::new();
-        f.write(".local/bin/ts", "mine");
-        assert_eq!(f.install(&["-y", "--short-name"], "").0, 0);
-        assert_eq!(read(f.home(".local/bin/ts")), "mine");
     }
 
     #[test]
@@ -117,10 +100,10 @@ mod integration {
         assert!(raw.find("first").unwrap() < raw.find("last").unwrap());
         let config: Value = serde_json::from_str(&raw).unwrap();
         assert_eq!(config["first"], 1); assert_eq!(config["last"], 2);
-        assert_eq!(config["mcpServers"]["codegraph"], json!({"command": f.home(".local/bin/tessera").to_str().unwrap(), "args": ["serve", "--mcp"]}));
+        assert_eq!(config["mcpServers"]["codegraph"], json!({"command": f.home(&bin(PROGRAM_NAME)).to_str().unwrap(), "args": ["serve", "--mcp"]}));
         let codex = read(f.home(".codex/config.toml"));
         let block = codex.split("[mcp_servers.codegraph]\n").nth(1).unwrap().split("\n[").next().unwrap();
-        assert!(block.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/tessera").display())));
+        assert!(block.lines().any(|line| line == format!("command = \"{}\"", f.home(&bin(PROGRAM_NAME)).display())));
         assert!(block.lines().any(|line| line == "args = [\"serve\", \"--mcp\"]"));
     }
 
@@ -179,7 +162,7 @@ mod integration {
         let manifest = read(f.home(".local/state/tessera/install.json"));
         std::fs::write(&f.env.current_exe, b"new version").unwrap();
         assert_eq!(f.install(&["-y"], "").0, 0);
-        assert_eq!(std::fs::read(f.home(".local/bin/tessera")).unwrap(), b"new version");
+        assert_eq!(std::fs::read(f.home(&bin(PROGRAM_NAME))).unwrap(), b"new version");
         assert_eq!(read(f.home(".claude.json")).matches("\"codegraph\"").count(), 1);
         assert_eq!(read(f.home(".codex/config.toml")).matches("[mcp_servers.codegraph]").count(), 1);
         let mut before: Value = serde_json::from_str(&manifest).unwrap();
@@ -215,6 +198,7 @@ mod integration {
         let f = Fixture::new();
         let (code, out, _) = f.install(&["--help"], "");
         assert_eq!(code, 0);
-        for text in ["install", "--target", "--mode", "--location", "--no-place", "--short-name"] { assert!(out.contains(text), "missing {text}"); }
+        for text in ["install", "--target", "--mode", "--location", "--no-place"] { assert!(out.contains(text), "missing {text}"); }
+        assert!(!out.contains("--short-name"), "{out}");
     }
 }

@@ -1,4 +1,4 @@
-//! `parse_blast_argv`: the `tessera blast` argument parser (fork blast/index.ts `parseBlastArgv`, plus `-p|--path`).
+//! `parse_blast_argv`: the `<program> blast` argument parser (fork blast/index.ts `parseBlastArgv`, plus `-p|--path`).
 
 use super::blast_cli_args::BlastCliArgs;
 

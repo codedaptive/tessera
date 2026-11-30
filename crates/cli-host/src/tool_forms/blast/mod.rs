@@ -1,4 +1,4 @@
-//! `tessera blast`: the argument refusal, the parser and the handler's arguments behind `blast_command`.
+//! `<program> blast`: the argument refusal, the parser and the handler's arguments behind `blast_command`.
 
 mod blast_command;
 pub use blast_command::blast_command;

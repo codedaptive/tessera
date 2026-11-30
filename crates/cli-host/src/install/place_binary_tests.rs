@@ -4,6 +4,7 @@ mod integration {
         manifest_item::ManifestItem, place_binary::place_binary,
     };
     use shared::test_support::TempDir;
+    use shared::PROGRAM_NAME;
     use std::os::unix::fs::PermissionsExt;
 
     fn setup(t: &TempDir) -> (InstallEnv, InstallManifest) {
@@ -17,7 +18,7 @@ mod integration {
     fn zit_changed_binary_is_not_replaced() {
         let t = TempDir::new("changed-binary");
         let (env, mut manifest) = setup(&t);
-        let target = t.join("home/.local/bin/tessera");
+        let target = t.join("home/.local/bin").join(PROGRAM_NAME);
         let mut out = Vec::new();
         place_binary(&env, false, &mut manifest, &mut out).unwrap();
         assert_eq!(manifest.items.iter().find(|i| i.kind == ItemKind::Binary).unwrap().digest.as_deref(), Some("fnv1a64:08cf0b07b5709128"));
@@ -35,7 +36,7 @@ mod integration {
         // pre-set in memory alone: the saved manifest can then come only from place_binary's own record.
         let t = TempDir::new("running-binary");
         let (mut env, mut manifest) = setup(&t);
-        let target = t.join("home/.local/bin/tessera");
+        let target = t.join("home/.local/bin").join(PROGRAM_NAME);
         std::fs::create_dir_all(target.parent().unwrap()).unwrap();
         std::fs::write(&target, b"foobar").unwrap();
         env.current_exe = target.clone();
@@ -52,7 +53,7 @@ mod integration {
     fn zit_places_an_executable_copy_and_replaces_only_its_own() {
         let t = TempDir::new("place-binary");
         let (env, mut manifest) = setup(&t);
-        let target = t.join("home/.local/bin/tessera");
+        let target = t.join("home/.local/bin").join(PROGRAM_NAME);
         let mut out = Vec::new();
         assert_eq!(place_binary(&env, false, &mut manifest, &mut out).unwrap(), Some(target.clone()));
         assert_eq!(std::fs::read(&target).unwrap(), b"v1");
@@ -74,9 +75,9 @@ mod integration {
         assert_eq!(place_binary(&env, true, &mut manifest, &mut out).unwrap(), None);
         assert!(!t.join("home/.local").exists());
         std::fs::create_dir_all(t.join("home/.local/bin")).unwrap();
-        std::fs::write(t.join("home/.local/bin/tessera"), b"foreign").unwrap();
+        std::fs::write(t.join("home/.local/bin").join(PROGRAM_NAME), b"foreign").unwrap();
         assert_eq!(place_binary(&env, false, &mut manifest, &mut out).unwrap(), None);
-        assert_eq!(std::fs::read(t.join("home/.local/bin/tessera")).unwrap(), b"foreign");
+        assert_eq!(std::fs::read(t.join("home/.local/bin").join(PROGRAM_NAME)).unwrap(), b"foreign");
         assert!(manifest.items.is_empty());
         let text = String::from_utf8(out).unwrap();
         assert!(text.contains("--no-place") && text.contains("was not placed by install"));

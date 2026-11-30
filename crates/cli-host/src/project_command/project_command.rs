@@ -1,4 +1,4 @@
-//! `project_command`: `tessera project` (fork `src/extensions/host/extension.ts:35-72` at `4fdda779`).
+//! `project_command`: `<program> project` (fork `src/extensions/host/extension.ts:35-72` at `4fdda779`).
 
 use super::parse_project_args::parse_project_args;
 use super::project_args::ProjectArgs;
