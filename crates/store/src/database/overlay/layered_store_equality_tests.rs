@@ -21,6 +21,11 @@ mod integration {
         let files = [file("a.ts", "old"), file("b.ts", "b"), file("c.ts", "c"), file("d.ts", "d")];
         let batch = StoreBatch { nodes: &nodes, edges: &edges, references: &refs, files: &files };
         assert_eq!(FileWrites::write_batch(&base, &batch).unwrap(), FileWrites::write_batch(&full, &batch).unwrap());
+        // One reference parked, so the failed-reference reads have a row to compare and the pending ones keep one.
+        let parked = [ReferenceKey::from(&refs[0])];
+        base.park_references_by_key(&parked).unwrap();
+        full.park_references_by_key(&parked).unwrap();
+        assert_eq!(full.failed_references_from_nodes(&["b"], &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap().len(), 1);
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         Pair { _dir: dir, full, layer }
     }
@@ -35,7 +40,13 @@ mod integration {
         rows
     }
 
-    fn compare_reads(full: &dyn IndexRead, layer: &dyn IndexRead) {
+    /// Every read on `layer`, then on the overlay write handle it becomes (`LayeredStore::into_store`), against `full`.
+    fn compare_reads(full: &dyn IndexRead, layer: LayeredStore) {
+        compare(full, &layer);
+        compare(full, &layer.into_store());
+    }
+
+    fn compare(full: &dyn IndexRead, layer: &dyn IndexRead) {
         let ids = ["a", "b", "c", "d", "new", "x", "missing"];
         for id in ids {
             assert_eq!(layer.node_by_id(id).unwrap(), full.node_by_id(id).unwrap());
@@ -77,6 +88,12 @@ mod integration {
         assert_eq!(layer.node_kind_counts().unwrap(), full.node_kind_counts().unwrap());
         assert_eq!(layer.edge_kind_counts().unwrap(), full.edge_kind_counts().unwrap());
         assert_eq!(layer.file_language_counts().unwrap(), full.file_language_counts().unwrap());
+        assert_eq!(layer.parsed_file_counts().unwrap(), full.parsed_file_counts().unwrap());
+        let named = |rows: Vec<(UnresolvedReference, Node)>| rows.into_iter().map(|(mut row, node)| { row.row_id = None; (row, node) }).collect::<Vec<_>>();
+        let tails = ["alpha", "beta", "missing"];
+        assert_eq!(named(layer.failed_references_named(&tails).unwrap()), named(full.failed_references_named(&tails).unwrap()));
+        let kinds = [ReferenceKind::Edge(EdgeKind::Calls)];
+        assert_eq!(refs_without_ids(layer.failed_references_from_nodes(&ids, &kinds).unwrap()), refs_without_ids(full.failed_references_from_nodes(&ids, &kinds).unwrap()));
         assert_eq!(layer.last_indexed_at().unwrap(), full.last_indexed_at().unwrap());
         for shadowed in [&[][..], &["a.ts"][..]] {
             assert_eq!(layer.search_totals(shadowed).unwrap(), full.search_totals(shadowed).unwrap());
@@ -124,7 +141,7 @@ mod integration {
     fn zit_line_shift_matches_full_store() {
         let p = pair("equality-line-shift");
         replace_a(&p, "alpha", 11);
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
@@ -135,21 +152,21 @@ mod integration {
         let files = [file("new.ts", "new")];
         let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
         assert_eq!(FileWrites::write_batch(&p.layer, &batch).unwrap(), FileWrites::write_batch(&p.full, &batch).unwrap());
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
     fn zit_rename_with_incoming_edge_matches_full_store() {
         let p = pair("equality-rename");
         replace_a(&p, "renamed", 1);
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
     fn zit_deleting_target_file_matches_full_store() {
         let p = pair("equality-delete");
         assert_eq!(FileWrites::delete_file_rows(&p.layer, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
@@ -159,7 +176,7 @@ mod integration {
         let files = [file("new.ts", "new")];
         let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
         assert_eq!(FileWrites::write_batch(&p.layer, &batch).unwrap(), FileWrites::write_batch(&p.full, &batch).unwrap());
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
@@ -184,7 +201,7 @@ mod integration {
         assert_eq!(layer.counts().unwrap().nodes, full.counts().unwrap().nodes);
         assert_eq!(layer.edges_in("x", &[]).unwrap(), [edges[0].clone()]);
         assert_eq!(layer.edges_out("x", &[]).unwrap(), [edges[1].clone()]);
-        compare_reads(&full, &layer);
+        compare_reads(&full, layer);
     }
 
     #[test]
@@ -222,14 +239,14 @@ mod integration {
     fn zit_replacing_hub_hides_all_incoming_edges() {
         let p = pair("equality-hub");
         replace_a(&p, "alpha", 5);
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
     fn zit_ranked_search_statistics_match_after_replacement() {
         let p = pair("equality-stats");
         replace_a(&p, "renamed", 3);
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
@@ -245,7 +262,7 @@ mod integration {
         let other = EdgeKey::from(&edge("c", "a", EdgeKind::Calls, Some(2)));
         let refs = [reference("c", "alpha", "c.ts")];
         assert_eq!(ReferenceWrites::replace_edges_by_key_with_references(&p.layer, &[other.clone()], &refs).unwrap(), ReferenceWrites::replace_edges_by_key_with_references(&p.full, &[other], &refs).unwrap());
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
@@ -265,7 +282,7 @@ mod integration {
         assert_eq!(FileWrites::delete_file_rows(&layer, "b.ts").unwrap(), FileWrites::delete_file_rows(&full, "b.ts").unwrap());
         assert_eq!(ReferenceWrites::requeue_parked_references(&layer, Some(&["alpha"])).unwrap(), ReferenceWrites::requeue_parked_references(&full, Some(&["alpha"])).unwrap());
         assert_eq!(ReferenceWrites::requeue_parked_references_by_language(&layer, Language::Typescript, Some(&["beta"])).unwrap(), ReferenceWrites::requeue_parked_references_by_language(&full, Language::Typescript, Some(&["beta"])).unwrap());
-        compare_reads(&full, &layer);
+        compare_reads(&full, layer);
     }
 
     fn synthesized(source: &str, target: &str, line: u32) -> Edge {
@@ -289,7 +306,7 @@ mod integration {
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         let new = [synthesized("b", "a", 2)];
         assert_eq!(SynthesisWrites::replace_synthesized_edges(&layer, &new, &["b.ts"]).unwrap(), SynthesisWrites::replace_synthesized_edges(&full, &new, &["b.ts"]).unwrap());
-        compare_reads(&full, &layer);
+        compare_reads(&full, layer);
     }
 
     #[test]
@@ -302,7 +319,7 @@ mod integration {
         let top = LayeredStore::create(&p._dir.join("top.db"), Box::new(p.layer)).unwrap();
         assert_eq!(FileWrites::delete_file_rows(&top, "new.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "new.ts").unwrap());
         assert_eq!(FileWrites::delete_file_rows(&top, "a.ts").unwrap(), FileWrites::delete_file_rows(&p.full, "a.ts").unwrap());
-        compare_reads(&p.full, &top);
+        compare_reads(&p.full, top);
     }
 
     #[test]
@@ -316,7 +333,7 @@ mod integration {
         assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &keys).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &keys).unwrap());
         let keys = [ReferenceKey::from(&refs[0]), ReferenceKey::from(&reference("b", "missing.alpha", "b.ts"))];
         assert_eq!(ReferenceWrites::park_references_by_key(&p.layer, &keys).unwrap(), ReferenceWrites::park_references_by_key(&p.full, &keys).unwrap());
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 
     #[test]
@@ -328,6 +345,6 @@ mod integration {
             assert_eq!(EdgeWrites::delete_edges_by_key(&p.layer, &[key.clone()]).unwrap(), EdgeWrites::delete_edges_by_key(&p.full, &[key.clone()]).unwrap());
             assert_eq!(ReferenceWrites::park_references_by_key(&p.layer, &[reference.clone()]).unwrap(), ReferenceWrites::park_references_by_key(&p.full, &[reference.clone()]).unwrap());
         }
-        compare_reads(&p.full, &p.layer);
+        compare_reads(&p.full, p.layer);
     }
 }

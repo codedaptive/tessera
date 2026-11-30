@@ -12,11 +12,16 @@ impl Store {
     /// `replaceResolutionEdgesWithUnresolvedRefs`, which `resurrectStaleResolutionEdges` calls with the edges
     /// `resolution_edges_by_target_name` read. If a reference cannot be stored, no edge is deleted. Returns the
     /// edges removed.
+    /// An overlay write handle (`LayeredStore::into_store`) refuses it (`StoreError::RowIdOnOverlay`) before any
+    /// write: a base row id is never written into an overlay.
     pub fn replace_edges_with_references(
         &self,
         edge_ids: &[i64],
         references: &[UnresolvedReference],
     ) -> Result<usize, StoreError> {
+        if self.layer.is_some() {
+            return Err(StoreError::RowIdOnOverlay { call: "replace_edges_with_references" });
+        }
         self.write_transaction(|rows| {
             let removed = delete_edge_rows(rows, edge_ids)?;
             for reference in references {

@@ -16,6 +16,7 @@ pub(super) mod kit_open_error;
 pub(super) mod kit_refused_foreign_file;
 pub(super) mod kit_storage;
 pub(super) mod lock_connection;
+pub(super) mod open_layer_reader;
 pub(super) mod open_layer_writer;
 pub(super) mod open_reader;
 pub(super) mod open_writer;

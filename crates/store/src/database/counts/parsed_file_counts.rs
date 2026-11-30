@@ -7,6 +7,7 @@ use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::CountReads;
 use crate::database::query::projected::projected;
 use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
@@ -18,7 +19,12 @@ impl Store {
     /// when its `node_count > 1` or `nodes` holds a node in it (`file_path` = its path) whose kind is not `file`.
     /// PersistenceKit has no `GROUP BY`, so each language is counted on its own: the files with `node_count > 1`
     /// by one count, the rest by one batched probe of `nodes` per chunk of their paths, never one per file.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`CountReads
+    /// for LayeredStore`).
     pub fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return CountReads::parsed_file_counts(layer);
+        }
         let rows = self.rows();
         let mut counts = Vec::new();
         for language in Language::ALL.iter().copied() {

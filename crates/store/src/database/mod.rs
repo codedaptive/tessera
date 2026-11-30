@@ -53,6 +53,7 @@ pub use layered::ReferenceWrites;
 pub use layered::SegmentVocabReads;
 pub use layered::StatsReads;
 pub use layered::SynthesisWrites;
+pub use layered::SyncReads;
 pub use overlay::LayeredStore;
 pub use overlay::OverlayBase;
 pub use reads::ImportInto;

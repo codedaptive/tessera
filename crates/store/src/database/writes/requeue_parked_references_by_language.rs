@@ -12,6 +12,7 @@ use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
 use crate::database::query::text_in_chunks::IN_CHUNK;
 use crate::database::writes::reference_ids_in::reference_ids_in;
+use crate::database::layered::ReferenceWrites;
 use crate::row::RowError;
 use crate::row::SqlValue;
 
@@ -20,11 +21,16 @@ impl Store {
     /// any whole, case-sensitive part of `reference_name.split('.')` (including empty parts). Return the updated
     /// row count and distinct matched files in either form. Pending rows and other languages are untouched.
     /// Selection and updates share one writer transaction; only status changes, preserving the parked tails.
+    /// On an overlay write handle (`LayeredStore::into_store`)
+    /// it writes the overlay only, never the base (`ReferenceWrites for LayeredStore`).
     pub fn requeue_parked_references_by_language(
         &self,
         language: Language,
         segments: Option<&[&str]>,
     ) -> Result<(usize, BTreeSet<String>), StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return ReferenceWrites::requeue_parked_references_by_language(layer, language, segments);
+        }
         self.write_transaction(|rows| {
             let wanted = segments.map(|parts| parts.iter().copied().collect::<HashSet<_>>());
             let mut files = BTreeSet::new();

@@ -1,7 +1,8 @@
 mod integration {
     use persistence_kit::TypedValue;
-    use crate::database::test_store::{file, node, writer};
-    use crate::{FileReads, FileWrites, IndexLayer, LayeredStore, Store, StoreBatch, StoreError};
+    use ::shared::{Edge, EdgeKind, FileRecord, Node};
+    use crate::database::test_store::{edge, file, node, writer};
+    use crate::{EdgeReads, FileReads, FileWrites, IndexLayer, LayeredStore, NodeReads, Store, StoreBatch, StoreError};
 
     #[test]
     fn zit_deleting_base_file_twice_leaves_one_tombstone() {
@@ -29,6 +30,22 @@ mod integration {
         assert_eq!(FileWrites::replace_file_rows(&layer, &["a.ts"], &batch).unwrap().deleted_nodes, 1);
         assert!(layer.overlay.rows().query_projected("path_tombstones", &["path"], None, &[], None, None).unwrap().is_empty());
         assert_eq!(layer.overlay.file_by_path("a.ts").unwrap(), Some(files[0].clone()));
+    }
+
+    #[test]
+    fn zit_replacing_base_file_with_same_hash_record_only_hides_its_base_content() {
+        let (dir, base) = writer("write-replace-same-hash");
+        let base_nodes = [node("a", "alpha", "a.ts", 1), node("b", "beta", "b.ts", 1)];
+        let base_edges = [edge("a", "b", EdgeKind::Calls, Some(1))];
+        base.write_batch(&StoreBatch { nodes: &base_nodes, edges: &base_edges, files: &[file("a.ts", "same"), file("b.ts", "b")], ..Default::default() }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        let files = [FileRecord { modified_at: 9, ..file("a.ts", "same") }];
+        let batch = StoreBatch { files: &files, ..Default::default() };
+        assert_eq!(FileWrites::replace_file_rows(&layer, &["a.ts"], &batch).unwrap().deleted_nodes, 1);
+        assert_eq!(layer.nodes_by_file("a.ts").unwrap(), Vec::<Node>::new());
+        assert_eq!(layer.edges_in("b", &[EdgeKind::Calls]).unwrap(), Vec::<Edge>::new());
+        assert_eq!(layer.file_by_path("a.ts").unwrap().map(|record| record.modified_at), Some(9));
+        assert_eq!(layer.nodes_by_file("b.ts").unwrap().len(), 1);
     }
 
     #[test]

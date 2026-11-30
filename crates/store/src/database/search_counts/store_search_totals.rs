@@ -4,6 +4,7 @@ use persistence_kit::{RowStore, StoragePredicate};
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::StatsReads;
 use crate::database::query::projected::projected;
 use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::database::search_counts::count_net_of_shadowed::count_net_of_shadowed;
@@ -17,7 +18,12 @@ impl Store {
     /// no `SUM`), so it costs one row per live node. Shadowed files are counted out per chunk of paths; repeated
     /// and unknown paths change nothing. `StoreError::Unreadable` while the counts are not built
     /// (`require_search_counts`).
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`StatsReads
+    /// for LayeredStore`).
     pub fn search_totals(&self, shadowed: &[&str]) -> Result<SearchTotals, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return StatsReads::search_totals(layer, shadowed);
+        }
         self.require_search_counts()?;
         let rows = self.rows();
         let documents =

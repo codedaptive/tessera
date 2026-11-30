@@ -8,6 +8,7 @@ use super::in_place_references::in_place_references;
 use super::layered_store::LayeredStore;
 use super::shadowed_paths::shadowed_paths;
 use super::shadowed_reads::ShadowedReads;
+use super::stat_paths::stat_paths;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::{EdgeKey, ReferenceKey};
 use crate::database::query::query_mapped::query_mapped;
@@ -17,20 +18,23 @@ impl LayeredStore {
     /// The `ShadowedReads` of the overlay as it is now, built afresh with no pin check and no cache: what a write on
     /// a layer whose pin is stale reads, since writes never check the pin (`LayeredStore::write_shadow`). Every base
     /// row is read through `IndexRead`, so over a base that is itself an overlay it is what that base's merged view
-    /// answers: the nodes at each shadowed path (`nodes_by_file`), the nodes elsewhere whose id the overlay holds
-    /// (`nodes_by_ids`: a single index's node write replaces such a row), and the overlay references that answer in
-    /// place of base rows (`in_place_references`).
+    /// answers: the stat paths (`stat_paths`), the nodes at each content-shadowed path, the shadowed paths less the
+    /// stat paths (`nodes_by_file`), the nodes elsewhere whose id the overlay holds (`nodes_by_ids`: a single index's
+    /// node write replaces such a row), and the overlay references that answer in place of base rows
+    /// (`in_place_references`).
     pub(in crate::database) fn unpinned_shadow(&self) -> Result<ShadowedReads, StoreError> {
         let paths = shadowed_paths(&self.overlay)?;
+        let stat = stat_paths(&self.overlay, &*self.base)?;
         let mut nodes = Vec::new();
-        for path in &paths {
+        for path in paths.difference(&stat) {
             nodes.extend(self.base.nodes_by_file(path)?);
         }
-        let shadow = ShadowedReads::new(paths, nodes, self.edge_overrides()?, self.reference_overrides()?);
+        let shadow =
+            ShadowedReads::new(paths, nodes, self.edge_overrides()?, self.reference_overrides()?).with_stat_paths(stat);
         let ids = self.overlay_node_ids()?;
         let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
         let replaced: Vec<_> =
-            self.base.nodes_by_ids(&ids)?.into_iter().filter(|node| !shadow.hides_path(&node.file_path)).collect();
+            self.base.nodes_by_ids(&ids)?.into_iter().filter(|node| !shadow.hides_content(&node.file_path)).collect();
         let shadow = shadow.with_replaced(replaced);
         let in_place = in_place_references(&self.overlay, &*self.base, &shadow)?;
         Ok(shadow.with_in_place(in_place))

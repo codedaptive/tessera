@@ -6,6 +6,7 @@ use crate::database::writes::delete_rows_of_file::delete_rows_of_file;
 use crate::database::writes::replace_report::ReplaceReport;
 use crate::database::writes::store_batch::StoreBatch;
 use crate::database::writes::write_rows::write_rows;
+use crate::database::layered::FileWrites;
 
 impl Store {
     /// Delete every row of each file in `paths` (as `delete_file_rows`, in the order given), then write `batch` (as
@@ -15,11 +16,16 @@ impl Store {
     /// in one batch is the per-batch replace (sync's `files_per_batch`), under the bound `docs/lanes/store.md`
     /// advises for `write_batch`. `batch` may hold rows of files not in `paths` (a new file has nothing to delete),
     /// and a path with nothing stored deletes nothing.
+    /// On an overlay write handle (`LayeredStore::into_store`)
+    /// it writes the overlay only, never the base (`FileWrites for LayeredStore`).
     pub fn replace_file_rows(
         &self,
         paths: &[&str],
         batch: &StoreBatch,
     ) -> Result<ReplaceReport, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return FileWrites::replace_file_rows(layer, paths, batch);
+        }
         self.write_transaction(|rows| {
             let mut deleted_nodes = 0;
             for path in paths {

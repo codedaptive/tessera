@@ -14,7 +14,7 @@ impl LayeredStore {
     /// A path that is not a file is `StoreError::NoIndex` and nothing is created; a file not marked
     /// `LAYER_KIND_OVERLAY` is `StoreError::NotAnOverlay`, refused before anything is written to it. Otherwise this is
     /// `Store::open_writer` (version checks, migrations, the 30 s busy timeout). Whether the pin still matches
-    /// `base` is not checked here: each read checks it.
+    /// `base` is not checked here: each read checks it. `LayeredStore::open_reader` is the read-only open.
     pub fn open(
         overlay_path: &Path,
         base: Box<dyn OverlayBase>,
@@ -29,11 +29,6 @@ impl LayeredStore {
             Duration::from_secs_f64(WRITER_BUSY_TIMEOUT_SECS),
             true,
         )?;
-        Ok(LayeredStore {
-            overlay,
-            depth: base.layer_depth() + 1,
-            base,
-            shadow_cache: std::sync::Mutex::new(None),
-        })
+        Ok(LayeredStore::new(overlay, base))
     }
 }

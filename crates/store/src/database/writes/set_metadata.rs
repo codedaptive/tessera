@@ -1,25 +1,21 @@
 //! `Store::set_metadata`: set one project metadata value.
 
-use std::collections::BTreeMap;
-
-use persistence_kit::TypedValue;
-
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::writes::upsert_metadata::upsert_metadata;
+use crate::database::layered::MetadataWrites;
 
 impl Store {
     /// Set `key` to `value`, stamped `updated_at` (milliseconds since the epoch, the caller's clock), replacing any
-    /// earlier value (the fork's `setMetadata`).
+    /// earlier value (the fork's `setMetadata`). It is its own commit and moves neither revision; to set metadata in
+    /// the same transaction as a batch's rows, use `Store::write_batch_with_metadata`.
+    /// On an overlay write handle (`LayeredStore::into_store`)
+    /// it writes the overlay only, never the base (`MetadataWrites for LayeredStore`).
     pub fn set_metadata(&self, key: &str, value: &str, updated_at: i64) -> Result<(), StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return MetadataWrites::set_metadata(layer, key, value, updated_at);
+        }
         self.require_writer()?;
-        let values = BTreeMap::from([
-            ("key".to_string(), TypedValue::Text(key.to_string())),
-            ("value".to_string(), TypedValue::Text(value.to_string())),
-            ("updated_at".to_string(), TypedValue::Int(updated_at)),
-        ]);
-        self.rows()
-            .upsert("project_metadata", values, &["key".to_string()])
-            .map(|_| ())
-            .map_err(StoreError::Kit)
+        upsert_metadata(self.rows().as_ref(), key, value, updated_at)
     }
 }

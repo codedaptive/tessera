@@ -4,6 +4,7 @@ use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::CatalogReads;
 use crate::database::search::catalog_node::CatalogNode;
 use crate::database::search::catalog_rows::catalog_rows;
 
@@ -16,11 +17,16 @@ impl Store {
     /// The pages are separate reads, not one snapshot: a write committed between two pages shows in the later
     /// ones. A caller that needs one consistent catalog compares `Store::revision` before the first page and
     /// after the last, and reads again if it moved.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view
+    /// (`CatalogReads for LayeredStore`).
     pub fn node_catalog_after(
         &self,
         after_row_id: i64,
         limit: usize,
     ) -> Result<Vec<CatalogNode>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return CatalogReads::node_catalog_after(layer, after_row_id, limit);
+        }
         let predicate =
             StoragePredicate::Gt(Column::new("nodes", "row_id"), TypedValue::Int(after_row_id));
         catalog_rows(self.rows().as_ref(), &predicate, Some(limit))

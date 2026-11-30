@@ -10,6 +10,7 @@
 mod base_pin;
 mod belongs_to_base;
 mod clear_overlay;
+mod content_paths;
 mod copy_base_references;
 mod copy_parked_base_references;
 mod create;
@@ -22,39 +23,49 @@ mod hidden_rows;
 mod hide_base_edge;
 mod hide_base_reference;
 mod in_place_references;
+mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 pub(in crate::database) mod layer_depth;
 mod layered_catalog_reads;
 mod layered_count_reads;
+mod layered_distinct_node_names;
 mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
 mod layered_file_reads;
 mod layered_file_writes;
+mod layered_heal_segment_vocab_if_empty;
 mod layered_hidden_rows;
 mod layered_index_layer;
 mod layered_metadata_writes;
 mod layered_node_reads;
 mod layered_page;
 mod layered_parsed_file_counts;
+mod layered_prune_name_segment_vocab;
+mod layered_pending_references_in_files_after;
 mod layered_reference_reads;
 mod layered_reference_writes;
 mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
 mod layered_store;
+mod layered_store_new;
 mod layered_store_overlay_base;
+mod layered_sync_reads;
 mod layered_synthesis_writes;
+mod layered_write_batch_with_metadata;
 mod local_bits;
 mod merged_catalog_after;
 mod merged_dominant_file;
 mod merged_edges;
 mod merged_prefix_matches;
+mod merged_segmentable_name_pages;
 mod merged_substring_matches;
 mod merged_value_counts;
 mod now_millis;
 mod open;
+mod open_reader;
 mod overlay_base;
 mod paged_row;
 mod parked_base_references;
@@ -64,6 +75,7 @@ mod require_current_pin;
 mod shadow_with_paths;
 mod shadowed_paths;
 mod shadowed_reads;
+mod shadowed_reads_hides_content;
 mod shadowed_reads_hides_edge;
 mod shadowed_reads_hides_node;
 mod shadowed_reads_hides_node_row;
@@ -73,11 +85,14 @@ mod shadowed_reads_new;
 mod shadowed_reads_replaces_node;
 mod shadowed_reads_with_in_place;
 mod shadowed_reads_with_replaced;
+mod shadowed_reads_with_stat_paths;
+mod stat_paths;
 mod store_overlay_base;
 mod tombstone_path;
 mod unpinned_shadow;
 mod visible_base_edge_keys;
 mod visible_base_references;
+mod write_batch_pinned;
 mod write_merged_rows;
 mod write_shadow;
 pub use layered_store::LayeredStore;
@@ -112,6 +127,8 @@ mod hide_base_reference_tests;
 mod in_place_references_tests;
 #[cfg(test)]
 mod insert_or_ignore_tests;
+#[cfg(test)]
+mod into_store_tests;
 #[cfg(test)]
 mod layered_catalog_reads_tests;
 #[cfg(test)]
@@ -159,7 +176,11 @@ mod layered_store_overlay_base_tests;
 #[cfg(test)]
 mod layered_synthesis_writes_tests;
 #[cfg(test)]
+mod layered_sync_reads_tests;
+#[cfg(test)]
 mod layered_three_deep_tests;
+#[cfg(test)]
+mod layered_write_batch_with_metadata_tests;
 #[cfg(test)]
 mod merged_catalog_after_tests;
 #[cfg(test)]
@@ -174,6 +195,8 @@ mod merged_substring_matches_tests;
 mod merged_value_counts_tests;
 #[cfg(test)]
 mod now_millis_tests;
+#[cfg(test)]
+mod open_reader_tests;
 #[cfg(test)]
 mod open_tests;
 #[cfg(test)]
@@ -195,6 +218,8 @@ mod shadowed_paths_tests;
 #[cfg(test)]
 mod shadowed_reads_fixture_tests;
 #[cfg(test)]
+mod shadowed_reads_hides_content_tests;
+#[cfg(test)]
 mod shadowed_reads_hides_edge_tests;
 #[cfg(test)]
 mod shadowed_reads_hides_node_row_tests;
@@ -213,6 +238,10 @@ mod shadowed_reads_with_in_place_tests;
 #[cfg(test)]
 mod shadowed_reads_with_replaced_tests;
 #[cfg(test)]
+mod shadowed_reads_with_stat_paths_tests;
+#[cfg(test)]
+mod stat_paths_tests;
+#[cfg(test)]
 mod store_overlay_base_tests;
 #[cfg(test)]
 mod tombstone_path_tests;
@@ -222,6 +251,8 @@ mod unpinned_shadow_tests;
 mod visible_base_edge_keys_tests;
 #[cfg(test)]
 mod visible_base_references_tests;
+#[cfg(test)]
+mod write_batch_pinned_tests;
 #[cfg(test)]
 mod write_merged_rows_tests;
 #[cfg(test)]

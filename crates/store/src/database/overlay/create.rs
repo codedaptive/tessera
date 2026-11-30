@@ -34,11 +34,6 @@ impl LayeredStore {
         let now = now_millis();
         overlay.set_metadata(LAYER_KIND_KEY, LAYER_KIND_OVERLAY, now)?;
         overlay.set_metadata(BASE_CONTENT_REVISION_KEY, &pin.to_string(), now)?;
-        Ok(LayeredStore {
-            overlay,
-            depth: base.layer_depth() + 1,
-            base,
-            shadow_cache: std::sync::Mutex::new(None),
-        })
+        Ok(LayeredStore::new(overlay, base))
     }
 }

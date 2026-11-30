@@ -31,12 +31,17 @@ impl Store {
     /// 500-name chunks), then target node in row order, then edge kind (byte-wise), then edge id. The fork's query
     /// has no `ORDER BY`; this is the order its plan walks (the sorted `IN` list, `idx_nodes_name` on `name`, then
     /// `idx_edges_target_kind`), made explicit. No names read nothing.
+    /// On an overlay write handle (`LayeredStore::into_store`) it is refused (`StoreError::RowIdOnOverlay`): its
+    /// answer is edge row ids, whose only use is a row-id write (`replace_edges_with_references`).
     pub fn resolution_edges_by_target_name(
         &self,
         names: &[&str],
         per_name_ceiling: usize,
         counted_up_to_edge_id: Option<i64>,
     ) -> Result<Vec<ResolutionEdge>, StoreError> {
+        if self.layer.is_some() {
+            return Err(StoreError::RowIdOnOverlay { call: "resolution_edges_by_target_name" });
+        }
         let rows = self.rows();
         let rows = rows.as_ref();
         // Target id -> (name, node row id).

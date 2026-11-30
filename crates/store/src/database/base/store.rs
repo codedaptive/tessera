@@ -6,12 +6,14 @@ use std::sync::Mutex;
 use crate::database::base::connection::Connection;
 use crate::database::explore::name_substring_index::NameSubstringIndex;
 use crate::database::explore::DominantFileResult;
+use crate::database::overlay::LayeredStore;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 
 /// Tessera's index database at one path, open on one PersistenceKit SQLite connection. A writer
 /// (`Store::open_writer`, the builder) creates or migrates the file and may write; a reader (`Store::open_reader`,
 /// the server) writes no rows, schema or version; its Kit connection switches a non-WAL SQLite file to WAL. Both
-/// refuse an overlay's file (`StoreError::OverlayNeedsBase`), which opens only as a `LayeredStore` over its base.
+/// refuse an overlay's file (`StoreError::OverlayNeedsBase`), which opens only as a `LayeredStore` over its base; the
+/// overlay write handle, a `Store` that answers for a whole stack (`Store::layer`), is made by `LayeredStore::into_store`.
 /// Calls on one `Store` share its one connection but are not all serialised against each other.
 /// The connection lock is held for operations including the handle clones (`Store::storage`, `Store::rows`),
 /// the swap in `Store::reconnect`, `Store::wal_size_bytes` and `Store::truncate_wal`.
@@ -33,4 +35,9 @@ pub struct Store {
     pub(in crate::database) busy_timeout_secs: f64,
     /// The writer open's optional Kit maintenance checkpoint worker, joined at close or when this field drops.
     pub(in crate::database) wal_heal: WalHealThread,
+    /// On an overlay write handle (`LayeredStore::into_store`), the stack this store answers for: each method with a
+    /// layered-trait counterpart answers the stack's merged view or writes only the overlay, and the row-id writes
+    /// and the two resolution-edge reads are refused (`StoreError::RowIdOnOverlay`); `None` on every other store.
+    /// The `LayeredStore`'s own overlay `Store` is never a handle.
+    pub(in crate::database) layer: Option<Box<LayeredStore>>,
 }

@@ -5,6 +5,7 @@ use persistence_kit::{Column, StoragePredicate, TypedValue};
 use ::shared::UnresolvedReference;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::SyncReads;
 use crate::database::query::ascending::ascending;
 use crate::database::query::prerequisite_kinds_term::prerequisite_kinds_term;
 use crate::database::query::query_mapped::query_mapped;
@@ -21,6 +22,8 @@ impl Store {
     /// chunk's query filters on status, file path and id; the planner seeks `idx_unresolved_file_path` per file, or
     /// `idx_unresolved_pending_id`, which can scan every pending row per chunk. No files give no rows; a repeated file
     /// name counts once.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`SyncReads for
+    /// LayeredStore`).
     pub fn pending_references_in_files_after(
         &self,
         files: &[String],
@@ -28,6 +31,9 @@ impl Store {
         limit: usize,
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return SyncReads::pending_references_in_files_after(layer, files, after, limit, prerequisites);
+        }
         if files.is_empty() {
             return Ok(Vec::new());
         }

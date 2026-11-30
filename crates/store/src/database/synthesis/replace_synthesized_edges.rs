@@ -13,6 +13,7 @@ use crate::database::synthesis::synthesized_edges::synthesized_edges;
 use crate::database::writes::batch_report::BatchReport;
 use crate::database::writes::delete_edge_rows::delete_edge_rows;
 use crate::database::writes::insert_edges::insert_edges;
+use crate::database::layered::SynthesisWrites;
 
 /// The new edges inserted per step: the fork's chunk size (fork 4fdda779, `SynthesisStage.publish`), where the fork
 /// yields to its event loop between chunks. Here every chunk is in the one transaction.
@@ -26,11 +27,16 @@ impl Store {
     /// distinct `input_files` that are rows of `files`, since a path the index does not hold as a file (a package
     /// directory) would break the table's foreign key (fork #2565). Any error rolls all of it back and is returned;
     /// a reader is refused with `StoreError::ReadOnly`.
+    /// On an overlay write handle (`LayeredStore::into_store`)
+    /// it writes the overlay only, never the base (`SynthesisWrites for LayeredStore`).
     pub fn replace_synthesized_edges(
         &self,
         edges: &[Edge],
         input_files: &[&str],
     ) -> Result<SynthesisReplaceReport, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return SynthesisWrites::replace_synthesized_edges(layer, edges, input_files);
+        }
         self.write_transaction(|rows| {
             let ids: Vec<i64> = synthesized_edges(rows, &["id", "metadata"])?
                 .iter()
