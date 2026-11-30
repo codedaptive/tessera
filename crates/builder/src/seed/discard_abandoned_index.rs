@@ -17,13 +17,12 @@ const DISCARD_LOCK_MODE: &str = "seed";
 /// meanwhile) and its `writer.pid` (so no writer is mid-index; the fork takes `codegraph.lock`, which Tessera does
 /// not have), check again that its state reads as unfinished, then remove everything in its data folder but
 /// `.gitignore` and those two locks, and release the locks this call took. True when the index is gone (it may
-/// already have been); false when a rebuild holds the root (`rebuild_held`: this call's release of `rebuild.pid`,
-/// which names the same pid, would end its fence), when a live process holds either lock, when the state no longer
-/// reads as unfinished, or when an entry could not be removed. The `rebuild_held` check is made once, on entry: it
-/// does not keep a fence of this process off while the call runs. The caller must make sure no hold or fence of
-/// this builder takes `root` meanwhile: taking a lock answers Acquired for this process's own record, and this call
-/// then releases it. That is why the builder calls it (`discard_abandoned_root`) only for a root it has no hold of,
-/// marked `building` and `discarding`, which keep a hold and a fence off until it returns.
+/// already have been); false when a rebuild holds the root (`rebuild_held`), when a live process holds either lock,
+/// when the state no longer reads as unfinished, or when an entry could not be removed. The `rebuild_held` check is
+/// made once, on entry. The caller must make sure no hold of this builder takes `root` meanwhile: taking a lock
+/// answers Acquired for this process's own record, and this call then releases it. That is why the builder calls it
+/// (`discard_abandoned_root`) only for a root it has no hold of, marked `building`, which keeps a hold off until it
+/// returns.
 /// The fork's `discardAbandonedIndex` (`4fdda779 seed.ts:305-341`).
 pub fn discard_abandoned_index(root: &Path, rebuild_held: &dyn Fn(&Path) -> bool) -> bool {
     let db = database_path(root);

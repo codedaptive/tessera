@@ -9,7 +9,7 @@ use ::shared::git::canonical_path;
 
 impl BuilderQueue {
     /// Queue a `kind` job on `root` (`paths`: what a `WatchSync` syncs, relative to `root`; empty otherwise) that
-    /// also reads `also_roots`, kept canonical so `has_job_of` finds it however a root is spelled later; return the
+    /// also reads `also_roots`, kept canonical so a release finds it however a root is spelled later; return the
     /// id of the job that will do it. A `Sync` of a root that already has one waiting returns that job's id and
     /// writes nothing (the fork's coalescing); every other call writes a job into the queue file, where it waits
     /// until it is leased, cancelled, or a later builder runs it. A `Kit` error can come after the write

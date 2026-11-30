@@ -10,7 +10,7 @@ use super::BuilderClientTimings;
 /// fork's timings, logging to stderr.
 #[derive(Clone)]
 pub struct BuilderClientOptions {
-    /// The executable the builder runs as: the `tessera` binary itself (`std::env::current_exe()`).
+    /// The executable the builder runs as: the program's own binary (`std::env::current_exe()`).
     pub program: PathBuf,
     /// Its arguments: `["builder"]`, the subcommand that calls `run_builder`.
     pub args: Vec<OsString>,

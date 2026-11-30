@@ -7,23 +7,8 @@ use super::hold_root::hold_root;
 use super::root_key::root_key;
 use super::test_service::TestService;
 use super::BuilderService;
-use super::FenceKind;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
-
-// Fork holder.ts:216-224.
-#[test]
-fn rit_fenced_hold_answers_rebuilding_without_queuing_open() {
-    let root = indexed_repo("fenced-hold-repo");
-    let (shared, _) = idle_shared_with("fenced-hold", |options| options.timing.open_wait = Duration::ZERO);
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().fences.fence(&key, FenceKind::Index, None).unwrap();
-    assert_eq!(hold_root(&shared, &root), HoldResult::Rebuilding);
-    let mut state = shared.lock();
-    assert!(state.holds.is_empty(), "no hold is made");
-    assert!(state.queue.state().waiting.is_empty(), "no open is queued");
-    state.fences.release_all();
-}
 
 mod integration {
     use super::*;

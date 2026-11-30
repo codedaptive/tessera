@@ -1,6 +1,4 @@
 //! The index builder as a process (SPEC item 9; the fork's `builder/` `main.ts` and `client.ts`).
-//! Lead allowance (sync-builder-fences): a bridge allowed past 150 lines because it only declares and re-exports
-//! this folder's files and their tests (small-files rule 3).
 //!
 //! `run_builder` runs a `BuilderService` on JSON lines over stdin and stdout, one builder per machine state folder,
 //! until a pipe closes or a stop signal arrives; `BuilderProcessOptions` supplies the settings (`new` for defaults).
@@ -19,10 +17,8 @@ mod build_ask;
 mod builder_client;
 mod builder_client_caught_up;
 mod builder_client_clean_up_queue;
-mod builder_client_drain;
 mod builder_client_drop;
 mod builder_client_ensure;
-mod builder_client_fence;
 mod builder_client_freshness;
 mod builder_client_options;
 mod builder_client_options_new;
@@ -33,9 +29,9 @@ mod builder_client_seed_worktree;
 mod builder_client_start;
 mod builder_client_stop;
 mod builder_client_sync;
+mod builder_client_sync_paths;
 mod builder_client_timings;
 mod builder_client_timings_default;
-mod builder_client_unfence;
 mod builder_exited;
 mod builder_process_options;
 mod builder_process_options_new;
@@ -82,12 +78,6 @@ mod builder_client_clean_up_queue_tests;
 #[cfg(test)]
 mod builder_client_drop_tests;
 #[cfg(test)]
-mod builder_client_drain_tests;
-#[cfg(test)]
-mod builder_client_fence_tests;
-#[cfg(test)]
-mod builder_client_unfence_tests;
-#[cfg(test)]
 mod builder_client_ensure_tests;
 #[cfg(test)]
 mod builder_client_freshness_tests;
@@ -107,6 +97,8 @@ mod builder_client_start_tests;
 mod builder_client_stop_tests;
 #[cfg(test)]
 mod builder_client_sync_tests;
+#[cfg(test)]
+mod builder_client_sync_paths_tests;
 #[cfg(test)]
 mod builder_client_timings_default_tests;
 #[cfg(test)]

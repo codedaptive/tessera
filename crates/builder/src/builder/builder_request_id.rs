@@ -10,10 +10,8 @@ impl BuilderRequest {
             | BuilderRequest::SeedWorktree { id, .. }
             | BuilderRequest::CaughtUp { id, .. }
             | BuilderRequest::Sync { id, .. }
+            | BuilderRequest::SyncPaths { id, .. }
             | BuilderRequest::Release { id, .. }
-            | BuilderRequest::Fence { id, .. }
-            | BuilderRequest::Drain { id, .. }
-            | BuilderRequest::Unfence { id, .. }
             | BuilderRequest::CleanUpQueue { id }
             | BuilderRequest::RunMaintenance { id } => *id,
         }

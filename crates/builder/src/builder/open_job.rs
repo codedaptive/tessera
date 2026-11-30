@@ -10,6 +10,7 @@ use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::start_hold_watch::start_hold_watch;
 use super::stop_watch::stop_watch;
+use ::host_lock::writer::is_rebuild_in_progress;
 use ::host_lock::writer::release_writer_lock;
 use ::host_lock::writer::try_acquire_writer_lock;
 use ::host_lock::writer::WriterAcquire;
@@ -22,9 +23,9 @@ use ::watch_sync::WatchSyncError;
 /// The fork's `openWritable` and what follows it: take `writer.pid` of `root` with mode `builder`, open the index
 /// for writing with the service's `store_busy_timeout` (the store's open runs its migrations), start the watcher
 /// (`start_hold_watch`) and queue the catch-up (neither is kept once the service is stopping). Nothing is done for
-/// a hold released while the job waited. When a rebuild holds the root (`RebuildFences::rebuild_held`, checked with
-/// `writer.pid` taken under the service lock, so a fence cannot land between the two) or another live process owns
-/// `writer.pid`, the hold serves nothing and is tried again after `own_retry` (`poll_tick`); that is not a failure.
+/// a hold released while the job waited. When a rebuild holds the root (`is_rebuild_in_progress`: another live
+/// process's `rebuild.pid`, so `writer.pid` is not taken) or another live process owns `writer.pid`, the hold serves
+/// nothing and is tried again after `own_retry` (`poll_tick`); that is not a failure.
 /// Fails, with `writer.pid` let go, when the root has no index or it cannot be opened (another connection holding
 /// SQLite's lock past the busy timeout too).
 pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), WatchSyncError> {
@@ -40,7 +41,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), Wa
         return failed(shared, &key, generation, format!("{root} has no index"));
     }
     // `None`: a rebuild holds the root, so `writer.pid` is not taken.
-    let writer = if state.fences.rebuild_held(path) {
+    let writer = if is_rebuild_in_progress(path) {
         Ok(None)
     } else {
         try_acquire_writer_lock(path, "builder", WRITER_LOCK_FILE).map(Some)

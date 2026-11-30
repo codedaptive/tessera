@@ -1,13 +1,13 @@
-//! Lead allowance (sync-maintenance-job, sync-builder-fences): a bridge allowed past 150 lines because it only
+//! Lead allowance (sync-maintenance-job): a bridge allowed past 150 lines because it only
 //! declares and re-exports this folder's files and their tests (small-files rule 3); maintenance files keep their
 //! own folder.
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; the `seedWorktree`
-//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`; `format_job_line`
-//! writes its job-log lines. `FenceKind` and `REBUILD_IN_PROGRESS_MESSAGE` belong to the rebuild fences the
-//! `fence`, `drain` and `unfence` requests drive. State, jobs, threads, watchers, fences and search writers stay
-//! private.
+//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, and the `syncPaths` request a
+//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`); `format_job_line` writes its job-log lines.
+//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree` failure for a root another process's rebuild holds. State,
+//! jobs, threads, watchers and search writers stay private.
 
 mod admit_cold_build;
 mod await_job;
@@ -43,14 +43,12 @@ mod cold_build_root;
 mod cold_build_knob_delay;
 mod cold_build_knob_wait;
 mod discard_abandoned_root;
-mod drain_root;
 mod ensure_outcome;
 mod ensure_root;
-mod fence_kind;
-mod fence_kind_parse;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
+mod guard_paths;
 mod handle_request;
 mod hold;
 mod hold_indexed;
@@ -67,25 +65,17 @@ mod maintenance;
 mod nearest_source;
 mod open_index_writer;
 mod open_job;
+mod paths_sync;
 mod poll_holds;
 mod poll_tick;
 mod queue_seed;
 mod queue_watch_sync;
 mod rearm_watch;
-mod rebuild_fences;
-mod rebuild_fences_default;
-mod rebuild_fences_drop_locks;
-mod rebuild_fences_fence;
-mod rebuild_fences_is_fenced;
-mod rebuild_fences_is_removing;
-mod rebuild_fences_rebuild_held;
-mod rebuild_fences_refuse_if_removing;
-mod rebuild_fences_release_all;
 mod rebuild_in_progress_message;
-mod rebuild_lease;
+mod refusal_reason;
 mod refused_discard_outcome;
+mod refused_path;
 mod release_root;
-mod require_absolute_root;
 mod root_key;
 mod run_job;
 mod run_jobs;
@@ -102,9 +92,9 @@ mod stop_watch;
 mod sync_hold;
 mod sync_hold_of;
 mod sync_job;
+mod sync_paths_root;
 mod sync_root;
 mod unbuilt_directory;
-mod unfence_root;
 pub use builder_freshness::BuilderFreshness;
 pub use builder_push::BuilderPush;
 pub use builder_reply::BuilderReply;
@@ -114,17 +104,16 @@ pub use builder_service_options::BuilderServiceOptions;
 pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use ensure_outcome::EnsureOutcome;
-pub use fence_kind::FenceKind;
 pub use format_job_line::format_job_line;
-pub(crate) use rebuild_fences::RebuildFences;
 pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
-pub(crate) use rebuild_lease::RebuildLease;
-pub(crate) use require_absolute_root::require_absolute_root;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
 pub use maintenance::MaintenanceReport;
 pub use maintenance::MaintenanceStep;
 pub use maintenance::StepOutcome;
+pub use paths_sync::PathsSync;
+pub use refusal_reason::RefusalReason;
+pub use refused_path::RefusedPath;
 pub use seed_outcome::SeedOutcome;
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(any(test, feature = "test-support"))]
@@ -149,8 +138,6 @@ mod await_job_tests;
 mod admit_cold_build_tests;
 #[cfg(test)]
 mod await_job_until_tests;
-#[cfg(test)]
-mod builder_request_fences_tests;
 #[cfg(test)]
 mod builder_request_from_line_tests;
 #[cfg(test)]
@@ -194,19 +181,17 @@ mod cold_build_knob_wait_tests;
 #[cfg(test)]
 mod discard_abandoned_root_tests;
 #[cfg(test)]
-mod drain_root_tests;
-#[cfg(test)]
 mod ensure_outcome_tests;
 #[cfg(test)]
 mod ensure_root_tests;
-#[cfg(test)]
-mod fence_kind_parse_tests;
 #[cfg(test)]
 mod finish_job_tests;
 #[cfg(test)]
 mod format_job_line_tests;
 #[cfg(test)]
 mod freshness_of_tests;
+#[cfg(test)]
+mod guard_paths_tests;
 #[cfg(test)]
 mod handle_request_tests;
 #[cfg(test)]
@@ -224,6 +209,8 @@ mod open_index_writer_tests;
 #[cfg(test)]
 mod open_job_tests;
 #[cfg(test)]
+mod paths_sync_tests;
+#[cfg(test)]
 mod pending_push_tests;
 #[cfg(test)]
 mod poll_holds_tests;
@@ -236,37 +223,17 @@ mod queue_watch_sync_tests;
 #[cfg(test)]
 mod rearm_watch_tests;
 #[cfg(test)]
-mod rebuild_fences_default_tests;
-#[cfg(test)]
-mod rebuild_fences_drop_locks_tests;
-#[cfg(test)]
-mod rebuild_fences_fence_tests;
-#[cfg(test)]
-mod rebuild_fences_is_fenced_tests;
-#[cfg(test)]
-mod rebuild_fences_is_removing_tests;
-#[cfg(test)]
-mod rebuild_fences_rebuild_held_tests;
-#[cfg(test)]
-mod rebuild_fences_refuse_if_removing_tests;
-#[cfg(test)]
-mod rebuild_fences_release_all_tests;
-#[cfg(test)]
 mod rebuild_in_progress_message_tests;
 #[cfg(test)]
 mod refused_discard_outcome_tests;
 #[cfg(test)]
 mod release_root_tests;
 #[cfg(test)]
-mod require_absolute_root_tests;
-#[cfg(test)]
 mod root_key_tests;
 #[cfg(test)]
 mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
-#[cfg(test)]
-mod seed_job_tests;
 #[cfg(test)]
 mod seed_job_with_tests;
 #[cfg(test)]
@@ -297,5 +264,3 @@ mod sync_hold_of_tests;
 mod sync_root_tests;
 #[cfg(test)]
 mod unbuilt_directory_tests;
-#[cfg(test)]
-mod unfence_root_tests;

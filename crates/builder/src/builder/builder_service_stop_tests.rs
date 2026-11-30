@@ -1,4 +1,4 @@
-use super::{builder_service_stop, builder_test_support, ensure_root, take_stop_graces, FenceKind};
+use super::{builder_service_stop, builder_test_support, ensure_root, take_stop_graces};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -185,20 +185,5 @@ mod integration {
         drop(state);
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
         drop(shared);
-    }
-
-    // Fork service.ts:195-206; fences.ts:173-182: whatever the teardown did, stop leaves no rebuild fence, and a
-    // second stop releases nothing again.
-    #[test]
-    fn rit_stop_releases_every_rebuild_fence() {
-        let root = super::builder_test_support::repo("service-stop-fence-repo");
-        let name = root.to_string_lossy().into_owned();
-        let (service, _) = service("service-stop-fence");
-        service.shared.lock().fences.fence(&name, super::FenceKind::Release, None).unwrap();
-        assert!(read_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE).is_some());
-        service.stop(Duration::ZERO);
-        assert!(!service.shared.lock().fences.is_fenced(&root));
-        assert_eq!(read_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE), None);
-        service.stop(Duration::ZERO);
     }
 }

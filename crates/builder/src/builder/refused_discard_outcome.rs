@@ -6,6 +6,7 @@ use super::hold_indexed::hold_indexed;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::seed::is_abandoned_index;
+use ::host_lock::writer::is_rebuild_in_progress;
 
 /// Judges `root` again after its abandoned index was not discarded: `building` while its seed, cold build or another
 /// discard is under way here (`building`); else `none` while the index is still judged abandoned, keeping it; else,
@@ -15,7 +16,7 @@ pub(super) fn refused_discard_outcome(shared: &ServiceShared, root: &Path, key: 
     if shared.lock().building.contains(&key) {
         return EnsureOutcome::Building { root: key };
     }
-    if is_abandoned_index(root, &|r| shared.lock().fences.rebuild_held(r)) {
+    if is_abandoned_index(root, &is_rebuild_in_progress) {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
     hold_indexed(shared, root, key)

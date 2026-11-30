@@ -9,6 +9,7 @@ use super::seed_or_build::seed_or_build;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::seed::is_abandoned_index;
+use ::host_lock::writer::is_rebuild_in_progress;
 use ::repo_state::{git_worktree_root, GitVcs};
 use ::shared::git::canonical_path;
 use ::shared::sensitive_path::validate_project_path_with_home;
@@ -24,7 +25,7 @@ use ::store::location::database_path;
 /// Otherwise, in this order: a root whose seed or cold build is queued or running, or whose abandoned index is being
 /// discarded, answers `building` (no hold or open of it can start meanwhile: `hold_root` refuses it). A root with no
 /// index that the project-path check refuses (`sensitive_root`) answers `none`; then one a rebuild holds
-/// (`RebuildFences::rebuild_held`: another process's `rebuild.pid`, or this service's fence) answers `building` with
+/// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `building` with
 /// nothing queued, so no seed lands in a target another process is rebuilding; else it is seeded from a sibling or
 /// cold-built (`seed_or_cold_build`), the cold path running `cold_build_root`'s checks: a failed build and the
 /// admission, a rebuild, the discard. An indexed root is held (`hold_indexed`): the open ran, or is queued behind a
@@ -47,7 +48,7 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureO
     let root = indexed.clone().unwrap_or_else(|| path.clone());
     let key = root_key(&root);
     // The abandoned judgement reads lock files and opens the database: no lock is held across it.
-    let abandoned = |root: &Path| is_abandoned_index(root, &|r| shared.lock().fences.rebuild_held(r));
+    let abandoned = |root: &Path| is_abandoned_index(root, &is_rebuild_in_progress);
     if (shared.options.env)("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1") {
         return match indexed {
             Some(root) if !abandoned(&root) => hold_indexed(shared, &root, key),
@@ -61,7 +62,7 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureO
         if sensitive_root(shared, &root) {
             return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
         }
-        if shared.lock().fences.rebuild_held(&root) {
+        if is_rebuild_in_progress(&root) {
             return EnsureOutcome::Building { root: key };
         }
         // The seed's git calls are slow: no lock is held across them.

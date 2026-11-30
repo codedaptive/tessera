@@ -1,4 +1,5 @@
-//! A cold build with parallel resolution enabled stores the same graph as the sequential driver.
+//! Helpers for cold builds with parallel or sequential resolution: a call-heavy `fixture`, the build `options`, and
+//! `build`. Used by `index_parallel_p3` here and, by path, by the validation group's `index_parallel_resolution`.
 
 use std::path::Path;
 

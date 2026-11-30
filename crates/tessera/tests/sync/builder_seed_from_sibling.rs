@@ -1,6 +1,6 @@
 //! Sync integration tests for seeding from a sibling worktree.
 
-use std::{collections::BTreeMap, path::{Path, PathBuf}, sync::{mpsc, Arc}, time::Duration};
+use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc}, time::Duration};
 use repo_state::git::temp_dir;
 use serde_json::json;
 use store::{location::{code_graph_dir, database_path, is_initialized}, Store};
@@ -10,6 +10,7 @@ use ::builder::seed::{seed_from_sibling, SeedError};
 
 use crate::builder_service_support::{in_process, in_process_with, options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
+use crate::test_child::TestChild;
 
 fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
     let tree = temp_tree(name);
@@ -278,19 +279,20 @@ fn zit_abandoned_seed_worktree_without_sibling_keeps_index() {
 }
 
 #[test]
-fn zit_abandoned_fenced_root_is_kept() {
-    let (tree, source, target) = worktrees("abandoned-fenced");
+fn zit_abandoned_root_another_process_rebuilds_is_kept() {
+    let (tree, source, target) = worktrees("abandoned-rebuilding");
     index(&source);
     abandoned(&target);
+    let other = TestChild(Command::new("sleep").arg("600").spawn().unwrap());
+    let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
+    std::fs::write(lock, json!({ "pid": other.0.id(), "mode": "rebuild" }).to_string()).unwrap();
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();
-    assert_eq!(wire.request("fence", json!({ "root": root }))["ok"], true);
     let reply = wire.request("ensure", json!({ "projectPath": root }));
     assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
     assert!(database_path(&target).is_file());
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
     no_seed_or_cold_build(&jobs);
-    assert_eq!(wire.request("unfence", json!({ "root": root }))["ok"], true);
     wire.close();
     serving.join().unwrap();
 }

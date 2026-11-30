@@ -8,9 +8,10 @@ fn every_op_gives_its_id() {
         BuilderRequest::Sync { id: 3, root: "/p".into() },
         BuilderRequest::Release { id: 4, root: "/p".into() },
         BuilderRequest::SeedWorktree { id: 5, project_path: "/p".into() },
+        BuilderRequest::SyncPaths { id: 6, root: "/p".into(), paths: vec!["src/a.rs".into()] },
     ];
     let ids: Vec<u64> = requests.iter().map(BuilderRequest::id).collect();
-    assert_eq!(ids, [1, 2, 3, 4, 5]);
+    assert_eq!(ids, [1, 2, 3, 4, 5, 6]);
 }
 
 #[test]

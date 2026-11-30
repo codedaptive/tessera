@@ -33,7 +33,8 @@ const EXIT_NO_START: i32 = 2;
 /// A startup failure, a signal handler install among them, logs its reason and returns 2. The state lock is dropped
 /// on every return path, before the signal handlers.
 ///
-/// For `tessera builder`, std::process::exit follows in src/main.rs:4: that exit abandons a job still running.
+/// For `<PROGRAM_NAME> builder`, std::process::exit follows in crates/tessera/src/main.rs:4: that exit abandons a job
+/// still running.
 /// In-process, the job retains the runner's Arc<ServiceShared> and its open queue; BuilderQueue::open refuses a
 /// second open here (builder_queue_open.rs:15-22), so a second run on the folder exits 2. Another process is kept
 /// off by the queue's heartbeating three-second drain lease (builder_lease_take.rs), which can lapse if heartbeats

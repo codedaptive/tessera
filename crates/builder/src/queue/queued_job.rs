@@ -17,8 +17,8 @@ pub struct QueuedJob {
     /// The paths a `WatchSync` syncs, relative to `root`; empty for every other kind.
     #[serde(default)]
     pub paths: Vec<String>,
-    /// Other canonical roots the job reads or opens (in the fork, a seed's source; Tessera queues no such job yet), which `BuilderQueue::has_job_of` counts as
-    /// the job's too (4fdda779 queue.ts:56-61); empty for most jobs, and then left out of the queue file.
+    /// Other canonical roots the job reads or opens (a seed's source), which a release and a stop count as busy
+    /// with the job too (4fdda779 queue.ts:56-61); empty for most jobs, and then left out of the queue file.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub also_roots: Vec<String>,
     /// How many times the job has been retried: 0 for a job as it was enqueued.

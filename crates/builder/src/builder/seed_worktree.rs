@@ -17,6 +17,7 @@ use super::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
 use crate::registry::copy_in_applies;
 use crate::JobKind;
 use crate::seed::is_abandoned_index;
+use ::host_lock::writer::is_rebuild_in_progress;
 use ::repo_state::{git_worktree_root, GitVcs};
 use ::shared::git::canonical_path;
 use ::shared::sensitive_path::validate_project_path_with_home;
@@ -68,13 +69,12 @@ pub(super) fn seed_worktree(shared: &ServiceShared, path: &Path) -> SeedOutcome 
     if state.building.contains(&key) {
         return await_under_way(shared, state, &root, key);
     }
-    if state.fences.rebuild_held(&root) {
+    if is_rebuild_in_progress(&root) {
         return SeedOutcome::Failed { message: REBUILD_IN_PROGRESS_MESSAGE.into() };
     }
     drop(state);
-    let held = |r: &Path| shared.lock().fences.rebuild_held(r);
     let initialized = is_initialized(&root);
-    let abandoned = initialized && is_abandoned_index(&root, &held);
+    let abandoned = initialized && is_abandoned_index(&root, &is_rebuild_in_progress);
     if initialized && !abandoned {
         return SeedOutcome::AlreadyIndexed { root: key };
     }
@@ -88,7 +88,7 @@ fn seed_with_sibling(shared: &ServiceShared, root: &Path, key: String, in_git: b
     if !in_git || !copy_in_applies(&shared.options.state_dir, root) {
         return SeedOutcome::NoSibling;
     }
-    let Some((_, source)) = nearest_source(shared, root) else {
+    let Some((_, source)) = nearest_source(root) else {
         return SeedOutcome::NoSibling;
     };
     if !abandoned {
@@ -108,13 +108,13 @@ fn refused_discard(shared: &ServiceShared, root: &Path, key: String) -> SeedOutc
         return await_under_way(shared, state, root, key);
     }
     drop(state);
-    existing_index(shared, root, key)
+    existing_index(root, key)
 }
 
 /// The answer for `root` with an index, called with the lock released: `Failed` while the index is judged abandoned
 /// (a killed build left it and its discard was refused), else `AlreadyIndexed`.
-fn existing_index(shared: &ServiceShared, root: &Path, key: String) -> SeedOutcome {
-    if is_abandoned_index(root, &|r| shared.lock().fences.rebuild_held(r)) {
+fn existing_index(root: &Path, key: String) -> SeedOutcome {
+    if is_abandoned_index(root, &is_rebuild_in_progress) {
         return SeedOutcome::Failed { message: format!("the abandoned index of {key} could not be discarded") };
     }
     SeedOutcome::AlreadyIndexed { root: key }
@@ -167,7 +167,7 @@ fn await_under_way(
             let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
             drop(state);
             return match outcome {
-                _ if is_initialized(root) => existing_index(shared, root, key),
+                _ if is_initialized(root) => existing_index(root, key),
                 Err(e) => SeedOutcome::Failed { message: e.message().to_string() },
                 Ok(_) => SeedOutcome::Failed { message: format!("the seed or build of {key} ended with no index") },
             };
@@ -182,7 +182,7 @@ fn await_under_way(
     }
     drop(state);
     if is_initialized(root) {
-        return existing_index(shared, root, key);
+        return existing_index(root, key);
     }
     SeedOutcome::Failed { message: format!("no seed or build of {key} was queued after the work under way") }
 }

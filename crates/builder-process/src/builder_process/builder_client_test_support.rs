@@ -4,7 +4,7 @@
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use super::{BuilderClientOptions, BuilderClientTimings};
+use super::{BuilderClient, BuilderClientOptions, BuilderClientTimings};
 
 /// The bound for short client test waits and timings.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
@@ -75,4 +75,10 @@ pub(super) fn script(script: &str) -> (BuilderClientOptions, Arc<Logged>) {
         }),
     };
     (options, logged)
+}
+
+/// A builder answering the first request with `answer` (its id is 1).
+pub(super) fn answering(answer: &str) -> BuilderClient {
+    let body = format!(r#"printf '{{"op":"ready","pid":1}}\n'; read -r line; printf '%s\n' '{answer}'; read -r line"#);
+    BuilderClient::start(script(&body).0)
 }
