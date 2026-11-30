@@ -70,7 +70,7 @@ mod entry {
     }
 
     /// A judged difference, its K-28 tag on the heading; a core one whose texts differ is followed by the entries
-    /// only one side shows.
+    /// only one side shows, or by `no entries in either answer`.
     fn print_judged(outcome: &ParityOutcome, diff: &Difference, tag: Option<&str>) {
         let text = diff.to_string();
         match (tag, text.split_once('\n')) {

@@ -33,11 +33,24 @@ fn zut_judge_scenario_core() {
 #[test]
 fn zut_judge_scenario_core_no_entries() {
     let golden = "== core search gone\nNo results found for \"gone\"\n";
-    for (case, side, want) in [
-        ("identical bodies", golden, Different { golden: "no entries".into(), side: "no entries".into() }),
-        ("differing bodies, no entries", "== core search gone\nNo results\n",
-            Different { golden: "no entries".into(), side: "no entries".into() }),
+    let blank = "== core search gone\n";
+    let none = || Different { golden: "no entries".into(), side: "no entries".into() };
+    let mut failures = Vec::new();
+    for (case, golden, side, want) in [
+        ("identical bodies", golden, golden, none()),
+        ("differing bodies, no entries", golden, "== core search gone\nNo results\n", none()),
+        ("blank bodies", blank, blank, none()),
+        ("said none and blank", golden, blank, none()),
+        ("golden none, side an entry", golden, "== core search gone\n**gone** (function)\ng.swift:3\n",
+            Different { golden: "none".into(), side: "gone g.swift:3".into() }),
+        ("side blank, golden an entry", "== core search gone\n**gone** (function)\ng.swift:3\n", blank,
+            Different { golden: "gone g.swift:3".into(), side: "none".into() }),
+        ("golden blank, side an entry", blank, "== core search gone\n**gone** (function)\ng.swift:3\n",
+            Different { golden: "none".into(), side: "gone g.swift:3".into() }),
     ] {
-        assert_eq!(judge_scenario_core(golden, side), vec![(label("search gone"), want)], "{case}");
+        let got = judge_scenario_core(golden, side);
+        let want = vec![(label("search gone"), want)];
+        if got != want { failures.push(format!("{case}: got {got:?}, want {want:?}")); }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
