@@ -91,3 +91,58 @@ fn inherited_git_variables_are_removed_in_a_child_process() {
     );
     assert!(stdout.contains("1 passed"), "{stdout}");
 }
+
+/// Set by `every_call_sets_the_prompt_and_lock_variables_in_a_child_process` for the child it spawns: the
+/// repository the child runs its git calls in.
+const CHILD_SETS_REPO: &str = "TESSERA_GIT_OUTPUT_CHILD_SETS_REPO";
+
+/// The child's half: runs only inside the child process the test below spawns (a normal run returns at once). Its
+/// parent environment holds `GIT_TERMINAL_PROMPT=1`, `GIT_OPTIONAL_LOCKS=1` and `GIT_LITERAL_PATHSPECS=1`; git's
+/// own environment, dumped by a shell alias, must show the first two set to 0 and the third removed, under both
+/// policies.
+#[test]
+fn child_git_sees_the_set_variables_and_not_the_removed_one() {
+    let Ok(repo) = std::env::var(CHILD_SETS_REPO) else {
+        return;
+    };
+    for policy in [GitEnvPolicy::Lifecycle, GitEnvPolicy::Hook] {
+        let env = git_output(
+            std::path::Path::new(&repo),
+            &["-c", "alias.envdump=!env", "envdump"],
+            policy,
+        )
+        .expect("the alias runs");
+        let lines: Vec<&str> = env.lines().collect();
+        assert!(lines.contains(&"GIT_TERMINAL_PROMPT=0"), "{policy:?}: {env}");
+        assert!(lines.contains(&"GIT_OPTIONAL_LOCKS=0"), "{policy:?}: {env}");
+        assert!(
+            !lines.iter().any(|line| line.starts_with("GIT_LITERAL_PATHSPECS=")),
+            "{policy:?}: {env}"
+        );
+    }
+}
+
+#[test]
+fn every_call_sets_the_prompt_and_lock_variables_in_a_child_process() {
+    let tmp = TempDir::new("gout-sets");
+    let repo = init_repo(&tmp.join("repo"));
+    let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
+        .args([
+            "--exact",
+            "git_output::child_git_sees_the_set_variables_and_not_the_removed_one",
+            "--test-threads=1",
+        ])
+        .env(CHILD_SETS_REPO, &repo)
+        .env("GIT_TERMINAL_PROMPT", "1")
+        .env("GIT_OPTIONAL_LOCKS", "1")
+        .env("GIT_LITERAL_PATHSPECS", "1")
+        .output()
+        .expect("child runs");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{stdout}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(stdout.contains("1 passed"), "{stdout}");
+}

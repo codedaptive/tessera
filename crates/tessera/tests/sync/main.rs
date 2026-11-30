@@ -60,6 +60,7 @@ mod index_status_writes;
 mod index_sync_project_index;
 mod index_sync_project_with_store;
 mod module_config_nested;
+mod overlay_engine;
 mod pascal_includes;
 mod repo_state_whole_tree_candidates;
 mod search_rebuild_beside_resolve;

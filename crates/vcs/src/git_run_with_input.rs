@@ -1,4 +1,5 @@
-//! The one git spawn of the crate: `git <args>` in a directory, bounded, both pipes drained, stdin given or closed.
+//! The one git spawn of the crate: `git <args>` in a directory, bounded, both pipes drained, stdin given or closed,
+//! its environment set as ccvcslib v0.2.1 src/git_env_sets.rs:13-16 sets it.
 
 use super::git_reply::GitReply;
 use super::{git_env_removes, wait_bounded, GitEnvPolicy};
@@ -18,18 +19,30 @@ const GIT_STALL: Duration = Duration::from_secs(10);
 /// full load) can stretch a 30 ms `rev-parse` to seconds, yet a git spinning in a loop still ends.
 const GIT_CAP: Duration = Duration::from_secs(60);
 
-/// Runs `git <args>` in `cwd` with the variables `policy` names removed from the inherited environment and
-/// `LC_ALL=C` set, so stderr reads in English. Stdin is closed when `input` is None; otherwise `input` is written
-/// to it on a thread of its own and the pipe closed after it, a write error ignored (git's exit decides the reply).
-/// Stdout and stderr are each read on a thread, so a chatty git cannot fill either pipe and stall while this thread
-/// waits for its exit. Unavailable when git cannot be spawned, a pipe cannot be read, or `wait_bounded` gives up on
-/// it (stuck `GIT_STALL`, or running past `GIT_CAP`; it is then killed).
+/// The `(name, value)` pairs every call sets, under both policies, as ccvcslib v0.2.1 src/git_env_sets.rs:13-16
+/// does:
+/// - `LC_ALL=C`: git's stderr reads in English, so a caller reading its words reads the same in every locale;
+/// - `GIT_TERMINAL_PROMPT=0`: git never waits on a terminal prompt for credentials, which would hold the call
+///   until its bound;
+/// - `GIT_OPTIONAL_LOCKS=0`: a read never takes the index lock to refresh it, so it never contends with the user's
+///   own git.
+const GIT_ENV_SETS: [(&str, &str); 3] = [
+    ("LC_ALL", "C"),
+    ("GIT_TERMINAL_PROMPT", "0"),
+    ("GIT_OPTIONAL_LOCKS", "0"),
+];
+
+/// Runs `git <args>` in `cwd` with the variables `policy` names removed from the inherited environment and then
+/// `GIT_ENV_SETS`' pairs set (ccvcslib v0.2.1 src/git_env_sets.rs:13-16). Stdin is closed when `input` is None;
+/// otherwise `input` is written to it on a thread of its own and the pipe closed after it, a write error ignored
+/// (git's exit decides the reply). Stdout and stderr are each read on a thread, so a chatty git cannot fill either
+/// pipe and stall while this thread waits for its exit. Unavailable when git cannot be spawned, a pipe cannot be
+/// read, or `wait_bounded` gives up on it (stuck `GIT_STALL`, or running past `GIT_CAP`; it is then killed).
 pub(crate) fn git_run_with_input(cwd: &Path, args: &[&str], policy: GitEnvPolicy, input: Option<&[u8]>) -> GitReply {
     let mut command = Command::new("git");
     command
         .args(args)
         .current_dir(cwd)
-        .env("LC_ALL", "C")
         .stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -40,6 +53,9 @@ pub(crate) fn git_run_with_input(cwd: &Path, args: &[&str], policy: GitEnvPolicy
             }
         }
     }
+    // Set after the removal: a command keeps the last write per name, and under Hook the removal takes every
+    // inherited `GIT_*` name, so a pair set before it would be erased.
+    command.envs(GIT_ENV_SETS);
     let Ok(mut child) = command.spawn() else {
         return GitReply::Unavailable;
     };

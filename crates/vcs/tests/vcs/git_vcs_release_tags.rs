@@ -1,11 +1,11 @@
 //! `GitVcs::release_tags` against a local bare remote (no network): the listing of `origin`'s tags, the failure
-//! when there is no `origin`, and `git_run` draining a git that writes far more stderr than a pipe holds.
+//! when there is no `origin`, and ccvcslib's git spawn draining a git that writes far more stderr than a pipe holds.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs::{GitVcs, VcsError};
+use vcs::{GitVcs, VcsError, VcsFailure};
 
 use crate::git_fixture::git_out;
 
@@ -38,7 +38,10 @@ fn release_tags_without_an_origin_is_failed_with_gits_status_and_first_line() {
     let repo = init_repo(&tmp.join("repo"));
     assert_eq!(
         GitVcs::default().release_tags(&repo),
-        Err(VcsError::Failed("128: fatal: 'origin' does not appear to be a git repository".into()))
+        Err(VcsError::Failed(VcsFailure {
+            message: "128: fatal: 'origin' does not appear to be a git repository".into(),
+            exit_status: Some(128)
+        }))
     );
 }
 
@@ -52,7 +55,9 @@ fn a_git_flooding_stderr_is_drained_and_answers() {
     git(&repo, &["config", "remote.origin.uploadpack", flood]);
     let began = Instant::now();
     let answer = GitVcs::default().release_tags(&repo);
-    let Err(VcsError::Failed(message)) = answer else { panic!("not git's failure: {answer:?}") };
+    let Err(VcsError::Failed(VcsFailure { message, .. })) = answer else {
+        panic!("not git's failure: {answer:?}")
+    };
     assert!(message.ends_with(": flooded-stderr-line"), "{message}");
     assert!(began.elapsed() < Duration::from_secs(600), "hang guard");
 }

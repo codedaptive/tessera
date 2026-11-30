@@ -1,0 +1,11 @@
+//! `FOLD_IN_KEY`: the base's metadata key of a fold under way.
+//!
+//! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
+//! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
+//! (crates/tessera/tests/sync/overlay_engine.rs).
+
+/// The base store's metadata key holding the fold under way, `{"from": "<old commit>", "paths": [..]}`: the commit
+/// the base claimed before the fold and every path the fold syncs. Written before the fold's first row and cleared
+/// with the landed revision's stamp, so a fold that stops between the two is folded again over the same paths. Empty
+/// or absent when no fold is under way.
+pub const FOLD_IN_KEY: &str = "fold_in_under_way";

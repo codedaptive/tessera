@@ -15,6 +15,11 @@ fn lifecycle_removes_the_repository_redirects_and_config_injections() {
         "GIT_CONFIG_PARAMETERS",
         "GIT_CONFIG_COUNT",
         "GIT_CONFIG",
+        "GIT_PREFIX",
+        "GIT_LITERAL_PATHSPECS",
+        "GIT_GLOB_PATHSPECS",
+        "GIT_NOGLOB_PATHSPECS",
+        "GIT_ICASE_PATHSPECS",
         "GIT_CONFIG_KEY_0",
         "GIT_CONFIG_VALUE_12",
     ] {
