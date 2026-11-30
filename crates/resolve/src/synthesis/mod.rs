@@ -1,7 +1,7 @@
 //! Callback-edge synthesis over the resolved graph (fork 4fdda779, callback-synthesizer.ts:1740-1921).
-//! Ported registry rows: jsx-render (`jsx`), sveltekit-load, sveltekit-page and sveltekit-link (`sveltekit`),
-//! interface-impl (`interface`) and mybatis-java-xml (`mybatis`), and the Go pre-pass go-method-contains
-//! (`go_method_contains`); the other synthesis passes belong to later requests.
+//! Ported registry rows: test-request (`test_request`), jsx-render (`jsx`), sveltekit-load, -page, -link (`sveltekit`),
+//! pascal-form (`pascal_form`), interface-impl (`interface`), mybatis-java-xml (`mybatis`); Go pre-passes
+//! `go_method_contains` and `go_implements`.
 
 mod enclosing_fn;
 mod file_opens_synthesis;
@@ -10,6 +10,7 @@ mod is_manual_mock_hidden_from;
 mod is_manual_mock_path;
 mod make_line_at;
 mod max_callbacks_per_channel;
+mod go_implements;
 mod go_method_contains;
 mod refresh_synthesis;
 mod staged_synthesis_graph;
@@ -34,7 +35,9 @@ pub mod jsx_code;
 pub mod js_code_binds_name;
 pub mod react_component;
 pub mod mybatis;
+pub mod pascal_form;
 pub mod sveltekit;
+pub mod test_request;
 
 pub use enclosing_fn::enclosing_fn;
 pub use file_opens_synthesis::file_opens_synthesis;

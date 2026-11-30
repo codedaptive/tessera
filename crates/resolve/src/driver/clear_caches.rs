@@ -1,6 +1,7 @@
 //! `ReferenceResolver::clear_caches`.
 
 use super::ReferenceResolver;
+use crate::name_match::LuaMemo;
 use ::resolve_base::import_resolver::JsImportResolver;
 
 impl ReferenceResolver<'_> {
@@ -20,6 +21,8 @@ impl ReferenceResolver<'_> {
         self.rust.clear();
         self.exact.clear();
         self.go.clear();
+        self.pascal.clear();
+        self.lua = LuaMemo::default();
         self.type_imports = JsImportResolver::new();
         for framework in self.frameworks.all() {
             framework.clear_caches();

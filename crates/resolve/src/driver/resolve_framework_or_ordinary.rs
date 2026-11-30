@@ -1,11 +1,12 @@
 //! A VB.NET read through a type's name (`Win32.SWP_NOSIZE`) goes first; then frameworks precede imports and names;
-//! only an empty candidate set permits the Rust scoped retry.
+//! a COBOL copybook member stops before the name match; only an empty candidate set permits the Rust scoped retry.
 
 use super::{
     higher_confidence::higher_confidence, is_chain_call::is_chain_call,
     is_unresolved_js_member_call::is_unresolved_js_member_call,
     match_rust_scoped_fallback::match_rust_scoped_fallback, ReferenceResolver,
 };
+use ::resolve_base::import_resolver::is_cobol_copybook_ref;
 use crate::name_match::gate_language_match;
 use crate::name_match::match_reference;
 use ::resolve_base::types::ResolvedRef;
@@ -48,6 +49,11 @@ impl ReferenceResolver<'_> {
             .is_some_and(|found| found.confidence >= 0.9)
         {
             return imported;
+        }
+        // A copybook member is its file or nothing: a name match would link `COPY PAUTBPCB.` to a same-named data
+        // item (fork index.ts:2059-2078).
+        if is_cobol_copybook_ref(r) {
+            return higher_confidence(framework.best, imported);
         }
         higher_confidence(
             higher_confidence(framework.best, imported),

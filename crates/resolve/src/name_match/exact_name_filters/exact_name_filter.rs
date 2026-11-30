@@ -1,14 +1,18 @@
 //! `exact_name_filter`: the per-language candidate filters of exact-name matching, as one predicate.
 
+use std::cell::OnceCell;
+
 use super::super::csharp_scope::csharp_exact_name_filter;
 use super::super::dart_scope::dart_exact_name_filter;
 use super::super::java_scope::java_exact_name_filter;
 use super::super::scala_scope::scala_exact_name_filter;
 use super::super::ExactNameMemo;
+use super::cfml_exact_name_filter::cfml_exact_name_filter;
 use super::is_bare_php_call::is_bare_php_call;
 use super::is_bare_r_call::is_bare_r_call;
 use super::is_define_constant::is_define_constant;
 use crate::js::is_js_family;
+use super::is_js_locally_bound::is_js_locally_bound;
 use super::is_receiver_less_call::is_receiver_less_call;
 use super::python_exact_name_filter;
 use crate::type_member_kinds::TYPE_MEMBER_KINDS;
@@ -37,8 +41,15 @@ enum KindRule {
 }
 
 impl KindRule {
-    /// The rule for `r`, read once per reference; `same_name` is every node named like it, before any filter.
-    fn of(r: &UnresolvedRef, ctx: &dyn ResolutionContext, same_name: &[Node], memo: &ExactNameMemo) -> Self {
+    /// The rule for `r`, read once per reference; `same_name` is every node named like it, before any filter, and
+    /// `bare_js` whether `r` is a receiver-less JS-family call (fork `isBareJsCall`, `name-matcher.ts:4447-4449`).
+    fn of(
+        r: &UnresolvedRef,
+        ctx: &dyn ResolutionContext,
+        same_name: &[Node],
+        memo: &ExactNameMemo,
+        bare_js: bool,
+    ) -> Self {
         if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
             return Self::Any;
         }
@@ -47,11 +58,8 @@ impl KindRule {
             Language::Php if is_bare_php_call(r, ctx, memo) => Self::Function,
             Language::Lua | Language::Luau if is_lua_name(&r.reference_name) => Self::NoMethod,
             Language::R if is_bare_r_call(r, ctx, memo) => Self::NoTypeMember,
-            language
-                if (language == Language::Go || is_js_family(language)) && is_receiver_less_call(r, ctx, memo) =>
-            {
-                Self::NoTypeMember
-            }
+            Language::Go if is_receiver_less_call(r, ctx, memo) => Self::NoTypeMember,
+            _ if bare_js => Self::NoTypeMember,
             _ => Self::Any,
         }
     }
@@ -75,12 +83,20 @@ fn is_lua_name(name: &str) -> bool {
 }
 
 /// The candidates `r` may keep in exact-name matching by its language's rules: the call-shape kind rules above, and
-/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters, and Python's bare-call filter
-/// (`python_exact_name_filter`, fork `name-matcher.ts:14549`, `14606`). Every per-reference fact (the define namesake,
-/// the source line, whether a Python call is bare) is read here, once, except Python's import and binding facts, which
-/// are worked out on the first candidate that needs them; the returned predicate judges each candidate on those facts.
-/// Files are read through `memo`, the resolver's, so each is read once per resolver. `same_name` is
-/// `ctx.get_nodes_by_name` of `r`'s name, before any filter, as the fork's `sameName` (`name-matcher.ts:14536-14538`).
+/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters, Python's bare-call filter
+/// (`python_exact_name_filter`, fork `name-matcher.ts:14549`, `14606`) and CFML's bare-call component scope
+/// (`cfml_exact_name_filter`, fork `14558`, `14590`), and the JS-family local-binding rule: a receiver-less JS-family
+/// call to a name its own file binds (`is_js_locally_bound`) keeps no candidate in another file (fork `14684-14686`).
+///
+/// Every per-reference fact (the define namesake, the source line, whether a Python or JS call is bare) is read here,
+/// once. Python's import and binding facts, CFML's receiver and extends chain and whether the JS file binds the name
+/// are worked out on the first candidate that needs them. The returned predicate judges each candidate on those
+/// facts. Files are read through `memo`, the resolver's, so each is read once per resolver.
+///
+/// `same_name` is every node named like `r`, before any filter: the caller passes `ctx.shared_nodes_by_name` of
+/// `r`'s name. It is the fork's `sameName` (`name-matcher.ts:14536-14538`) without that line's narrowing to the
+/// file's inner-scope shadows for a call to an out-of-repo binding.
+///
 /// Python's filter covers bare calls only: a call through a receiver chain (`a.b.name(`, the fork's chained branch,
 /// `4671-4683`) and `self.name(` / `cls.name(` get no Python filter.
 pub(crate) fn exact_name_filter<'a>(
@@ -89,16 +105,24 @@ pub(crate) fn exact_name_filter<'a>(
     same_name: &[Node],
     memo: &'a ExactNameMemo,
 ) -> impl Fn(&Node) -> bool + 'a {
-    let kinds = KindRule::of(r, ctx, same_name, memo);
+    let bare_js = is_js_family(r.language) && is_receiver_less_call(r, ctx, memo);
+    let kinds = KindRule::of(r, ctx, same_name, memo, bare_js);
+    let locally_bound = OnceCell::new();
+    let shadowed = move |n: &Node| {
+        bare_js
+            && n.file_path != r.file_path
+            && *locally_bound.get_or_init(|| is_js_locally_bound(&r.reference_name, &r.file_path, ctx, memo))
+    };
     let by_language: Vec<_> = [
         java_exact_name_filter(r, ctx, memo),
         scala_exact_name_filter(r, ctx, memo),
         dart_exact_name_filter(r, ctx, memo),
         csharp_exact_name_filter(r, ctx, memo),
         python_exact_name_filter(r, ctx, memo),
+        cfml_exact_name_filter(r, ctx, memo),
     ]
     .into_iter()
     .flatten()
     .collect();
-    move |n: &Node| kinds.admits(n.kind) && by_language.iter().all(|admits| admits(n))
+    move |n: &Node| kinds.admits(n.kind) && by_language.iter().all(|admits| admits(n)) && !shadowed(n)
 }

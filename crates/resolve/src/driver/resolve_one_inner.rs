@@ -2,8 +2,12 @@
 
 use super::existence_name::existence_name;
 use super::has_any_possible_match::has_any_possible_match;
+use super::has_any_possible_match_ignoring_case::has_any_possible_match_ignoring_case;
+use super::is_go_stdlib_dropped_call::is_go_stdlib_dropped_call;
 use super::is_js_built_in_or_external::is_js_built_in_or_external;
+use super::match_cfml_component::match_cfml_component;
 use super::match_cfml_include::match_cfml_include;
+use super::match_lua_require::match_lua_require;
 use super::ReferenceResolver;
 use crate::cpp::is_cpp_declared_type_ref;
 use crate::cpp::CppDeclaredMemos;
@@ -14,9 +18,12 @@ use crate::name_match::is_dart_chain_link;
 use crate::name_match::is_objc_declared_type_ref;
 use crate::name_match::match_by_exact_name;
 use crate::name_match::match_dart_chain_link;
+use crate::name_match::match_dart_member_read;
+use crate::name_match::match_lua_bare_call;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
 use crate::swift::type_visibility::resolve_swift_qualified_supertype;
+use ::resolve_base::types::is_case_insensitive_language;
 use ::resolve_base::types::is_inheritance_ref;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
@@ -26,10 +33,13 @@ use ::shared::ReferenceKind;
 impl ReferenceResolver<'_> {
     /// The type a C or C++ class member or alias is declared with is answered first, by C++ name lookup alone
     /// (`match_cpp_declared_type`: a type or no edge). The type an Objective-C struct member or alias is declared
-    /// with (exact name only), a Dart chain link and a TS/JS `super` call a class member makes
-    /// (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a JS-family built-in or external name
-    /// (`is_js_built_in_or_external`) is then dropped; a CFML include is then answered by the template file it names
-    /// or nothing (`match_cfml_include`); then authoritative Rust bindings and qualified Swift inheritance precede
+    /// with (exact name only), a Dart member read, a Dart chain link, a Lua `require` (`match_lua_require`: its module
+    /// file or nothing), a bare Lua call through a `local` alias or to a Lua global (`match_lua_bare_call`) and a TS/JS
+    /// `super` call a class member makes (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a JS-family built-in or external name
+    /// (`is_js_built_in_or_external`) or a Go standard-library package reference (`is_go_stdlib_dropped_call`) is then
+    /// dropped; a CFML component path or call on a construction is then
+    /// answered by the component or method it names or nothing (`match_cfml_component`), and a CFML include by the
+    /// template file it names or nothing (`match_cfml_include`); then authoritative Rust bindings and qualified Swift inheritance precede
     /// admission. An admitted function value bypasses framework resolution; other admitted references enter the
     /// framework pass before ordinary routing. The pre-filter
     /// looks up an ArkTS attribute without its leading dot, a C/C++ global-scope name without its leading `::` and an
@@ -58,11 +68,24 @@ impl ReferenceResolver<'_> {
         if is_objc_declared_type_ref(r) {
             return match_by_exact_name(r, self.ctx, &self.rust, &self.exact, &self.go);
         }
+        // A Dart member read (`x.area`) links the getter its receiver's type reaches, as a call, or nothing, never a
+        // getter found by its name alone (fork `matchDartMemberRead`, name-matcher.ts:6374-6392, called at
+        // index.ts:1715, before the chain link). The answer still passes `gate_answer`.
+        if let Some(answer) = match_dart_member_read(r, self.ctx, &self.exact) {
+            return answer;
+        }
         // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare: it links the member its typed
         // receiver reaches, or nothing, never a member found by its name alone (fork `matchDartChainLink`,
         // name-matcher.ts:5382-5406, called at index.ts:1719). The answer still passes `gate_answer`.
         if is_dart_chain_link(r, self.ctx, &self.exact) {
             return match_dart_chain_link(r, self.ctx, &self.exact);
+        }
+        // A Lua `require` is its module file or nothing (fork index.ts:2070-2077); a bare Lua call through a `local`
+        // alias, or to a Lua global, is decided by the fork's name matcher before any name match (name-matcher.ts:32682-32691).
+        if let Some(answer) =
+            match_lua_require(r, self.ctx, &self.lua).or_else(|| match_lua_bare_call(r, self.ctx, &self.lua))
+        {
+            return gate_language_match(answer, r, self.ctx);
         }
         // A TS/JS `super.name(…)` call in a class member links the method the class's ancestry declares, or nothing
         // (fork `matchJsSuperCall`, called at index.ts:1746-1747, before the built-in drop): `super.toString()` with
@@ -70,10 +93,17 @@ impl ReferenceResolver<'_> {
         if let Some(answer) = match_js_super_call(r, self.ctx, &self.type_imports) {
             return answer;
         }
-        // A JS-family runtime global, library call or React hook is no project symbol, whatever its kind: the
-        // reference stays unresolved (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3771).
-        if is_js_built_in_or_external(r, self.ctx, &self.type_imports) {
+        // A JS-family runtime global, library call or React hook, or a Go name through a standard-library package
+        // (`fmt.Println`), is no project symbol, whatever its kind: the reference stays unresolved and no strategy,
+        // exact name included, sees it (fork index.ts:1774-1778, `isBuiltInOrExternal` :3743-3771, :3830-3846).
+        if is_js_built_in_or_external(r, self.ctx, &self.type_imports) || is_go_stdlib_dropped_call(r, self.ctx, &self.go)
+        {
             return None;
+        }
+        // A CFML component path in `extends`, `implements` or `instantiates`, or a call on a construction, is the
+        // component or method it names, or nothing (fork index.ts:1786-1803).
+        if let Some(answer) = match_cfml_component(r, self.ctx) {
+            return answer;
         }
         // A CFML include is a template file or nothing (fork index.ts:1815-1819).
         if let Some(answer) = match_cfml_include(r, self.ctx) {
@@ -103,7 +133,13 @@ impl ReferenceResolver<'_> {
                 .frameworks_for(r.language)
                 .iter()
                 .any(|framework| framework.claims_reference(&r.reference_name));
-        if !admitted && !has_any_possible_match(&existence_name(r), self.ctx) {
+        // Fork index.ts:1885-1893: PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET names ignore case (`formatprice` calls
+        // `FormatPrice`).
+        let name = existence_name(r);
+        if !admitted
+            && !has_any_possible_match(&name, self.ctx)
+            && !(is_case_insensitive_language(r.language) && has_any_possible_match_ignoring_case(&name, self.ctx))
+        {
             return None;
         }
         if r.reference_kind == ReferenceKind::FunctionRef {

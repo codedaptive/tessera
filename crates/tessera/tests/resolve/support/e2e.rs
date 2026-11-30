@@ -1,7 +1,7 @@
 //! End-to-end fixtures: files go through the parsing kernel's extractor, the nodes and references it makes are
 //! resolved by a `ReferenceResolver`, and the edges are read back as text (the shape the fork's tests assert).
-//! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C here uses hand-made nodes. A `.toml`
-//! file (a Cargo manifest) is on disk only. The Rust read-backs are in `rust_e2e`.
+//! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C here uses hand-made nodes.
+//! Cargo and Dart manifests are on disk only. The Rust read-backs are in `rust_e2e`.
 
 use ::source_files::detect_language;
 use ::extract::extract_file;
@@ -50,6 +50,20 @@ pub struct Graph {
     failed: Vec<UnresolvedRef>,
 }
 
+type EdgeView<'a> = (&'a str, NodeKind, EdgeKind, &'a str, &'a str, NodeKind, Option<f64>, Option<&'a str>);
+
+/// Edges of the requested kinds at a file and line, with their source, target and resolution metadata.
+pub fn at<'a>(graph: &'a Graph, file: &str, line: u32, kinds: &[EdgeKind]) -> Vec<EdgeView<'a>> {
+    graph.all_edges().iter().filter(|edge| edge.line == Some(line) && kinds.contains(&edge.kind)).filter_map(|edge| {
+        let source = graph.nodes().iter().find(|node| node.id == edge.source && node.file_path == file)?;
+        let target = graph.nodes().iter().find(|node| node.id == edge.target)?;
+        let metadata = edge.metadata.as_ref();
+        Some((source.qualified_name.as_str(), source.kind, edge.kind, target.file_path.as_str(), target.qualified_name.as_str(), target.kind,
+            metadata.and_then(|m| m.get("confidence")).and_then(|v| v.as_f64()),
+            metadata.and_then(|m| m.get("resolvedBy")).and_then(|v| v.as_str())))
+    }).collect()
+}
+
 /// The edge kinds the fork's `getCallees` follows.
 const CALLEE_KINDS: [EdgeKind; 5] = [
     EdgeKind::Calls,
@@ -76,8 +90,13 @@ impl Graph {
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
         for (path, content) in files {
-            // A manifest (`Cargo.toml`) is read from disk, never indexed: the fork's index holds no node for it.
-            if path.ends_with(".toml") {
+            // Cargo and Dart manifests are read from disk, never indexed: `extract_file` takes kernel languages only (it
+            // returns `Unsupported` for TOML and YAML), and the fork's `packageOfDir` reads a `pubspec.yaml` from disk too.
+            if path.ends_with(".toml")
+                || std::path::Path::new(path)
+                    .file_name()
+                    .is_some_and(|name| name == "pubspec.yaml")
+            {
                 ctx.add_disk_file(path, content);
                 continue;
             }

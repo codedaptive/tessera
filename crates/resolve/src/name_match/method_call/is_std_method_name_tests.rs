@@ -41,3 +41,11 @@ fn zut_python_answers_from_its_list_and_the_js_family_has_none() {
     assert!(!is_std_method_name(Language::Javascript, "get"));
     assert!(!is_std_method_name(Language::Typescript, "map"));
 }
+
+#[test]
+fn zut_dart_answers_from_its_list() {
+    // name-matcher.ts:6860-6868 DART_STD_METHODS holds `endsWith` and `firstWhere`, not Python's `endswith`.
+    assert!(is_std_method_name(Language::Dart, "endsWith"));
+    assert!(is_std_method_name(Language::Dart, "firstWhere"));
+    assert!(!is_std_method_name(Language::Dart, "endswith"));
+}

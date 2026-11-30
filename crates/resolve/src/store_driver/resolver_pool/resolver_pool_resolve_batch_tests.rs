@@ -3,6 +3,7 @@ use super::pool_test_support::{db, non_prerequisites, reference, sequential, wri
 use super::ChunkOut;
 use ::resolve_base::test_support::TempStore;
 use ::shared::Language;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 mod integration {
@@ -49,12 +50,19 @@ mod integration {
     fn zit_failed_chunk_poisoning_is_permanent() {
         let t = TempStore::new("pool-failed-chunk-poisoning");
         std::thread::scope(|scope| {
+            let forgets = Arc::new(AtomicUsize::new(0));
             let hooks = Hooks {
                 before_run: Some(Arc::new(|_, refs| {
                     if refs[0].reference_name == "x" {
                         return Err("broken".into());
                     }
                     Ok(())
+                })),
+                before_forget: Some(Arc::new({
+                    let forgets = forgets.clone();
+                    move |_, _| {
+                        forgets.fetch_add(1, Ordering::SeqCst);
+                    }
                 })),
                 ..Hooks::default()
             };
@@ -63,6 +71,19 @@ mod integration {
                 .resolve_batch(vec![vec![reference("x")]], &mut |_| {})
                 .is_err());
             assert!(pool.resolve_batch(vec![], &mut |_| {}).is_err());
+            pool.forget_supertypes(&["type".into()]);
+            // Drop clears forgets no worker has taken, so check none is pending before it; one already taken is
+            // counted by the hook, read once drop has joined the workers.
+            assert!(
+                pool.queue.state.lock().unwrap().forgets.iter().all(|pending| pending.is_empty()),
+                "a failed pool queues no forget"
+            );
+            drop(pool);
+            assert_eq!(
+                forgets.load(Ordering::SeqCst),
+                0,
+                "a failed pool forwards no forget"
+            );
         });
     }
 

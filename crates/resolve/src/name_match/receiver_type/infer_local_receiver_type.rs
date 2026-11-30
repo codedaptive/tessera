@@ -5,8 +5,10 @@ use super::infer_local_receiver_evidence::infer_local_receiver_evidence;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
-/// The nearest Swift, Rust, Python, JS-family (TypeScript, JavaScript, TSX, JSX) or Objective-C receiver type (fork
-/// `inferLocalReceiverType`), bounded to the enclosing function and preserving pattern order. Rust's shared call
+/// The nearest Swift, Rust, Python, JS-family (TypeScript, JavaScript, TSX, JSX), Objective-C, CFML, Dart, Lua, Luau or
+/// Go receiver type (fork `inferLocalReceiverType`; for Go only its pattern scan, the scope reader's steps being
+/// `infer_go_local_receiver`'s), bounded to the enclosing function (a component-scoped CFML receiver to the
+/// whole file) and preserving pattern order. Rust's shared call
 /// path also keeps the declaration's evidence line so an unread shadow cannot borrow another binding's project type.
 pub(crate) fn infer_local_receiver_type(
     receiver: &str,

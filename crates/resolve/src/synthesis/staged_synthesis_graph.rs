@@ -6,7 +6,7 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use super::SynthesisGraph;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 /// A private edge overlay over `inner` (4fdda779, db/synthesis-stage.ts:8-41): edge reads hide every stored edge a
 /// synthesis made and add `staged`, so a pass sees what a cold build sees plus the prerequisites staged before it.
@@ -46,6 +46,11 @@ impl SynthesisGraph for StagedSynthesisGraph<'_> {
 
     fn file_languages(&self) -> BTreeSet<Language> {
         self.inner.file_languages()
+    }
+
+    /// Staged edges are edges, never references, so the inner graph's rows are the answer.
+    fn failed_references_from_nodes(&self, ids: &[&str], kinds: &[ReferenceKind]) -> Vec<UnresolvedReference> {
+        self.inner.failed_references_from_nodes(ids, kinds)
     }
 }
 

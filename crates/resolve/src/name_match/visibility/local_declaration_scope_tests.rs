@@ -37,3 +37,20 @@ fn a_function_starting_after_it_on_its_line_or_c_nesting_is_no_scope() {
     let ctx = context_of(vec![cf, cv.clone()]);
     assert_eq!(local_declaration_scope(&cv, &ctx), None);
 }
+
+// Fork name-matcher.ts:1835: a Lua global assigned inside a function is still global.
+#[test]
+fn a_lua_declaration_has_a_scope_only_when_local() {
+    for (language, text, expected) in [
+        (Language::Lua, "  local v = 1", Some((1, 9))),
+        (Language::Luau, "  local v = 1", Some((1, 9))),
+        (Language::Lua, "  v = 1", None),
+        (Language::Luau, "  v = 1", None),
+    ] {
+        let f = at("f", NodeKind::Function, 1, 9, 0, language);
+        let v = at("v", NodeKind::Variable, 3, 3, 2, language);
+        let mut ctx = context_of(vec![f, v.clone()]);
+        ctx.add_file("a.x", &format!("function f()\n\n{text}\nend"));
+        assert_eq!(local_declaration_scope(&v, &ctx), expected, "{language:?} {text:?}");
+    }
+}

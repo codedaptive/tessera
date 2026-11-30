@@ -4,7 +4,10 @@ use std::collections::HashSet;
 
 use super::export_want::ExportWant;
 use super::file_node_of::file_node_of;
+use super::is_cobol_copybook_ref::is_cobol_copybook_ref;
 use super::js_import_resolver::JsImportResolver;
+use super::jvm::resolve_java_imported_reference;
+use super::resolve_cobol_copybook::resolve_cobol_copybook;
 use super::resolve_static_member::resolve_static_member;
 use crate::context::ResolutionContext;
 use crate::import_path::is_esm_language;
@@ -18,12 +21,16 @@ use ::shared::ReferenceKind;
 const CONFIDENCE: f64 = 0.9;
 
 impl JsImportResolver {
-    /// Resolves a reference of the ES-module family through the imports of its file; `None` for another language (C
-    /// and C++ only for an `imports` reference, and Python, below) or a reference no import explains. A C or C++ `imports`
-    /// reference (an `#include`) is answered by `resolve_c_include` alone, as a file-to-file link
-    /// (import-resolver.ts:3207-3239). A Python reference is answered by `resolve_python_import` alone: a module
+    /// Resolves a reference of the ES-module family through the imports of its file; `None` for another language (C,
+    /// C++ and COBOL only for an `imports` reference, and Python, Java and Kotlin, below) or a reference no import
+    /// explains. A C or C++ `imports` reference (an `#include`) is answered by `resolve_c_include` alone, as a
+    /// file-to-file link (import-resolver.ts:3207-3239). A COBOL `imports` reference (a `COPY` or `EXEC SQL INCLUDE`
+    /// member) is answered by `resolve_cobol_copybook` alone, as a link to the copybook's file, or `None` for a member
+    /// no indexed file holds (import-resolver.ts:3246-3262). A Python reference is answered by `resolve_python_import` alone: a module
     /// import to the module's file, a dotted name to the member of the module its receiver imports, a from-imported
-    /// submodule to its file, and a from-imported name to the definition, through `.py` barrels.
+    /// submodule to its file, and a from-imported name to the definition, through `.py` barrels. A Java or Kotlin
+    /// reference is answered by `resolve_java_imported_reference` alone: a dotted name to the member of the type its
+    /// receiver imports (import-resolver.ts:3333-3342).
     /// Otherwise, in the fork's order:
     /// 1. A module specifier (`import './polyfills'`, `require('./app')`) names a FILE, found as the runtime finds it:
     ///    extensions, `index` files, aliases.
@@ -41,8 +48,14 @@ impl JsImportResolver {
         {
             return self.resolve_c_include(r, ctx);
         }
+        if is_cobol_copybook_ref(r) {
+            return resolve_cobol_copybook(r, ctx);
+        }
         if r.language == Language::Python {
             return self.resolve_python_import(r, ctx);
+        }
+        if matches!(r.language, Language::Java | Language::Kotlin) {
+            return resolve_java_imported_reference(r, &self.file_imports(ctx, &r.file_path, r.language), ctx);
         }
         if !is_esm_language(r.language) {
             return None;

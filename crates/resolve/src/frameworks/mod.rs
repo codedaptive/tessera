@@ -1,9 +1,11 @@
 //! Framework registry, scoped resolution and extraction for Express, Svelte, SvelteKit navigation, Vue Router, Astro,
-//! Spring, Go, Rust, Swift and the Swift–Objective-C bridge, with the href readers and route tables the SvelteKit and
-//! Vue Router resolvers and the SvelteKit synthesizers share.
+//! Spring, Go, Rust, Swift and the Swift–Objective-C bridge, CICS transaction hops for COBOL, and scoped resolution
+//! for Terraform, with the href readers and route tables the SvelteKit and Vue Router resolvers and the SvelteKit
+//! synthesizers share.
 
 pub mod applicable_frameworks;
 mod astro;
+mod cics;
 pub mod extract_frameworks;
 mod express;
 mod extract_tail_ident;
@@ -36,6 +38,7 @@ mod svelte;
 mod sveltekit_router;
 mod swift;
 mod swift_objc;
+mod terraform;
 mod utf16_width;
 mod vue_router;
 pub use applicable_frameworks::applicable_frameworks;

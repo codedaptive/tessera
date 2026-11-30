@@ -1,4 +1,4 @@
-use super::{go_short_decls, GoDecl, GoDeclKind};
+use super::{go_short_decls, GoDecl, GoDeclKind, GoDeclValue};
 use std::collections::HashMap;
 
 fn decls(code: &str) -> HashMap<String, Vec<GoDecl>> {
@@ -54,4 +54,30 @@ fn the_blank_identifier_declares_nothing() {
     let found = decls("_ , y := f()");
     assert!(!found.contains_key("_"));
     assert_eq!(found["y"][0].at, 4);
+}
+
+#[test]
+fn value_place() {
+    // Fork name-matcher.ts:3480.
+    let rows = [
+        ("s := newStore(x)", "s", (4, 0, 1)),
+        ("in, out := &in.Items, &out.Items", "in", (10, 0, 2)),
+        ("in, out := &in.Items, &out.Items", "out", (10, 1, 2)),
+    ];
+    for (code, name, (at, k, n)) in rows {
+        assert_eq!(decls(code)[name][0].value, Some(GoDeclValue { at, k, n }), "{code:?} {name}");
+    }
+}
+
+#[test]
+fn callee() {
+    // Fork name-matcher.ts:3476-3478: a call of the file's own package, never one a package qualifies or a builtin.
+    let rows = [
+        ("s := newStore(x)", "s", Some("newStore")),
+        ("n := len(x)", "n", None),
+        ("c := pkg.New()", "c", None),
+    ];
+    for (code, name, want) in rows {
+        assert_eq!(decls(code)[name][0].callee.as_deref(), want, "{code:?}");
+    }
 }

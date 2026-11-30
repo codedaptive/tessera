@@ -12,7 +12,9 @@ use ::resolve_base::import_resolver::JsImportResolver;
 use crate::frameworks::FrameworkRegistry;
 use crate::frameworks::FrameworkResolver;
 use crate::name_match::ExactNameMemo;
+use crate::name_match::LuaMemo;
 use super::go::GoMemo;
+use super::pascal::PascalMemo;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::type_parameters::TypeParameterMemo;
@@ -37,6 +39,10 @@ pub struct ReferenceResolver<'a> {
     pub(super) rust: RustMemo,
     pub(super) exact: ExactNameMemo,
     pub(super) go: GoMemo,
+    /// The Pascal scope rules' memos for the run: the parenless matcher's and the call gate's (see `resolve_one`).
+    pub(super) pascal: PascalMemo,
+    /// The Lua rules' memos for the run: the project's Lua and Luau files and the require-alias module members.
+    pub(super) lua: LuaMemo,
     /// The name matcher's own import resolver for typed JS calls, kept for the run as the fork keeps its config on the
     /// resolver (index.ts:461, :485).
     pub(super) type_imports: JsImportResolver,

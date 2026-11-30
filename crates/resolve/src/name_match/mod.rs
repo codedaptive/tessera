@@ -2,12 +2,13 @@
 //! reference to the file node it names), qualified name, `Receiver.method`, exact name,
 //! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
 //! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`, which
-//! Rust, Python and the JS family also read), member calls through their receiver (`method_call`, which they also
-//! take in part) and lexical reach (`visibility`); whether another file can name a
+//! Rust, Python, the JS family, Objective-C, CFML, Dart, Lua and Luau also read), member calls through their receiver
+//! (`method_call`, which they also take in part) and lexical reach (`visibility`); whether another file can name a
 //! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
-//! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
-//! with the `java_scope`, `scala_scope`, `dart_scope` (which also holds the Dart chain-link check and local-scope gate
-//! the driver applies) and `csharp_scope` folders it draws on, and the files they read
+//! TypeScript/JavaScript/Python chain-call path); the Lua and Luau receiver step, library-call rule and bare-call
+//! step with its memo (`lua`); the
+//! per-language exact-name candidate filters (`exact_name_filters`, with the `java_scope`, `scala_scope`, `dart_scope` (which also holds the Dart member-read and chain-link checks and
+//! local-scope gate the driver applies) and `csharp_scope` folders it draws on, and the files they read
 //! kept per resolver in `ExactNameMemo`); the member of the caller's own class, or what it inherits or is nested in,
 //! that an exact-name call means (`enclosing_scope`); TypeScript and JavaScript calls on a field of the caller's class
 //! (`ts_this_field`); and the fuzzy last resort (`fuzzy`).
@@ -40,11 +41,14 @@ mod is_collapsed_self_recursion;
 mod is_decisive_same_file_match;
 mod is_js_global_self;
 mod java_scope;
+mod jvm_receiver;
+mod lua;
 mod match_arkui_attribute;
 mod match_by_exact_name;
 mod match_by_file_path;
 pub mod match_by_qualified_name;
 mod match_class_method;
+mod go_receiver;
 mod match_receiver;
 pub mod match_reference;
 mod method_call;
@@ -65,14 +69,19 @@ pub(crate) use call_chain::match_scoped_call_chain;
 pub(crate) use dart_scope::gate_dart_local;
 pub(crate) use dart_scope::is_dart_chain_link;
 pub(crate) use dart_scope::match_dart_chain_link;
+pub(crate) use dart_scope::match_dart_member_read;
 pub use exact_name_memo::ExactNameMemo;
+pub(crate) use lua::match_lua_bare_call;
+pub(crate) use lua::LuaMemo;
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;
 pub(crate) use match_by_file_path::match_by_file_path;
+pub(crate) use method_on_type::{methods_of, resolve_method_on_type};
 pub use match_by_qualified_name::match_by_qualified_name;
 pub use match_class_method::match_class_method;
 pub use match_reference::match_reference;
 pub use method_call::is_std_method_name;
+pub(crate) use method_call::go_member_function_ref;
 pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
@@ -80,8 +89,10 @@ pub(crate) use shared_dir_depth::shared_dir_depth;
 pub(crate) use exact_name_filters::is_define_constant;
 pub(crate) use exact_name_filters::is_objc_declared_type_ref;
 pub(crate) use exact_name_filters::is_receiver_less_at;
+pub(crate) use exact_name_filters::is_receiver_less_call;
 use ts_class_head::ts_class_head;
 pub(crate) use visibility::is_lexically_reachable;
+pub(crate) use visibility::is_test_suite_path;
 pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
 mod is_collapsed_self_recursion_tests;
@@ -141,6 +152,8 @@ mod match_receiver_tests;
 mod match_reference_fuzzy_tests;
 #[cfg(test)]
 mod match_reference_inheritance_tests;
+#[cfg(test)]
+mod match_reference_jvm_tests;
 #[cfg(test)]
 mod match_reference_self_target_tests;
 #[cfg(test)]

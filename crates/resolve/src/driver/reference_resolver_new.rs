@@ -11,7 +11,9 @@ use crate::cpp::CppTemplateMemo;
 use crate::cpp::CppUsingMemo;
 use crate::frameworks::FrameworkRegistry;
 use crate::name_match::ExactNameMemo;
+use crate::name_match::LuaMemo;
 use super::go::GoMemo;
+use super::pascal::PascalMemo;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::type_parameters::TypeParameterMemo;
@@ -33,6 +35,8 @@ impl<'a> ReferenceResolver<'a> {
             rust: RustMemo::default(),
             exact: ExactNameMemo::default(),
             go: GoMemo::default(),
+            pascal: PascalMemo::default(),
+            lua: LuaMemo::default(),
             type_imports: JsImportResolver::new(),
             frameworks: FrameworkRegistry::default(),
             detected_frameworks: Vec::new(),

@@ -1,5 +1,8 @@
 //! `method_name_strategy`: a member call guessed by its method's name.
 
+use super::cfml_lone_guess_allowed::cfml_lone_guess_allowed;
+use crate::name_match::lua::is_lua_library_call;
+use super::go_std_method_name::go_std_method_name;
 use super::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
 use super::is_std_method_name::is_std_method_name;
 use super::is_swift_std_name_kept::is_swift_std_name_kept;
@@ -29,9 +32,12 @@ fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
 /// their chance: the one method of the name (`method_name_candidates`) when nothing narrowed or scoped the set
 /// (`is_lone_guess`) and the receiver is no untyped Python attribute chain (`self.a.b.go`, a receiver with a `.`;
 /// :25407): 0.7, instance-method, by name. Among several, or one left after the lexical scope ruled others out or
-/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. Of the fork's
-/// untyped-receiver languages (:25432-25435) Objective-C is gated here; its Ruby, CFML and PHP gates, Lua library and
-/// C++ namespace rules come with those languages.
+/// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. Both read the
+/// standard-library method names as the fork's `isStdMethodName` does (:25429, :25474): Go's from
+/// `go_std_method_name`, since `is_std_method_name` does not answer for Go; the other languages' from
+/// `is_std_method_name`. Of the fork's
+/// untyped-receiver languages (:25432-25435) Objective-C and CFML are gated here, and a Lua or Luau library call is
+/// no lone guess (:25421); its Ruby and PHP gates and C++ namespace rules come with those languages.
 pub(crate) fn method_name_strategy(
     receiver: &str,
     method: &str,
@@ -42,7 +48,11 @@ pub(crate) fn method_name_strategy(
     let (targets, narrowed, scoped_out) = method_name_candidates(receiver, method, r, ctx, imports)?;
     let python_chain = r.language == Language::Python && receiver.contains('.');
     let own_receiver = matches!(receiver, "self" | "Self" | "this" | "base");
-    let std_name = is_std_method_name(r.language, method) && !own_receiver;
+    let std_name = !own_receiver
+        && match r.language {
+            Language::Go => go_std_method_name(method),
+            language => is_std_method_name(language, method),
+        };
     if let [only] = targets.as_slice() {
         if !narrowed && !scoped_out && !python_chain && is_lone_guess(only, receiver, method, std_name, r, ctx) {
             return (!is_foreign_receiver_self_loop(only, receiver, r)).then(|| guess(r, only, 0.7));
@@ -58,11 +68,13 @@ pub(crate) fn method_name_strategy(
 /// Whether the one method of the name may be guessed (name-matcher.ts:25415-25435): it is of the reference's
 /// language; for the JS family, the calling file does not assign a function member of that name itself when the
 /// method is elsewhere (`js_file_assigns_member`: the bundle's own `Sha256.prototype.update`); it is no unnamed test
-/// double's; it is not a standard-library name (`sorted`, `map`, `setdefault`) on a receiver other than
-/// `self`, `Self`, `this` or `base` that does not name its owner, unless a Swift member of an outside type the
-/// project extends fits the call's labels (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); and an Objective-C
+/// double's; a Lua or Luau call is no library's (`is_lua_library_call`, :25421: `string.find`, `s:find`); it is not
+/// a standard-library name (`sorted`, `map`, `setdefault`) on a receiver other than `self`, `Self`, `this` or `base`
+/// that does not name its owner, unless a Swift member of an outside type the
+/// project extends fits the call's labels (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); an Objective-C
 /// receiver, which nothing types, is the sender itself, named after the owner or of a type that reaches it
-/// (`objc_lone_guess_allowed`, :25432-25434).
+/// (`objc_lone_guess_allowed`, :25432-25434); and a CFML or CFScript receiver, which nothing types either, is the
+/// sender itself or named after the owner (`cfml_lone_guess_allowed`, :25432-25435).
 fn is_lone_guess(
     only: &Node,
     receiver: &str,
@@ -76,6 +88,8 @@ fn is_lone_guess(
             && only.file_path != r.file_path
             && js_file_assigns_member(&r.file_path, method, ctx))
         && !is_unnamed_test_double(only, receiver, r, ctx)
-        && !(std_name && !receiver_names_owner(receiver_link(receiver), only) && !is_swift_std_name_kept(only, r, ctx))
+        && !(matches!(r.language, Language::Lua | Language::Luau) && is_lua_library_call(receiver, method, r, only))
+        && !(std_name && !receiver_names_owner(receiver_link(receiver), only, ctx) && !is_swift_std_name_kept(only, r, ctx))
         && (r.language != Language::Objc || objc_lone_guess_allowed(receiver, only, ctx))
+        && (!matches!(r.language, Language::Cfml | Language::Cfscript) || cfml_lone_guess_allowed(receiver, only))
 }

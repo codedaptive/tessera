@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 use super::{MemoryContext, ResolutionContext};
 use ::shared::Node;
@@ -21,6 +22,15 @@ impl ResolutionContext for MemoryContext {
 
     fn get_nodes_by_name(&self, name: &str) -> Vec<Node> {
         self.pick(self.by_name.get(name))
+    }
+
+    /// The nodes whose names match `name` ignoring ASCII case, in the order they were added: a scan of every node.
+    fn shared_nodes_by_lower_name(&self, name: &str) -> Arc<[Node]> {
+        self.nodes
+            .iter()
+            .filter(|n| n.name.eq_ignore_ascii_case(name))
+            .cloned()
+            .collect()
     }
 
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node> {

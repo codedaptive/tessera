@@ -1,28 +1,32 @@
-//! Same-name override pairing and emission (4fdda779, callback-synthesizer.ts:1834-1881).
+//! Same-key override pairing and emission (4fdda779, callback-synthesizer.ts:1834-1881).
 
 use std::collections::{HashMap, HashSet};
 
-use ::resolve_base::context::ResolutionContext;
 use crate::synthesis::MAX_CALLBACKS_PER_CHANNEL;
+use ::resolve_base::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Language, Node, Provenance};
 
+/// Calls from each of a base's methods to the implementation methods sharing its `key` (the base's `method_key`),
+/// at most `MAX_CALLBACKS_PER_CHANNEL`, skipping pairs already in `seen`.
 pub(super) fn interface_method_edges(
     base_methods: &[Node],
     impl_methods: &[Node],
+    key: fn(&Node) -> String,
     ctx: &dyn ResolutionContext,
     seen: &mut HashSet<String>,
 ) -> Vec<Edge> {
-    let impls_by_name = group_methods(impl_methods);
-    let bases_by_name = group_methods(base_methods);
+    let impls_by_key = group_methods(impl_methods, key);
+    // The overload count is by name, as the fork's declaredNamed (4fdda779:1782-1791).
+    let bases_by_name = group_methods(base_methods, |method| method.name.clone());
     let mut edges = Vec::new();
     for base in base_methods {
         if edges.len() >= MAX_CALLBACKS_PER_CHANNEL {
             break;
         }
-        let Some(impls) = impls_by_name.get(base.name.as_str()) else {
+        let Some(impls) = impls_by_key.get(&key(base)) else {
             continue;
         };
-        let candidates = if impls.len() > 1 || bases_by_name[base.name.as_str()].len() > 1 {
+        let candidates = if impls.len() > 1 || bases_by_name[&base.name].len() > 1 {
             overrides_of(base, impls, ctx)
         } else {
             impls.clone()
@@ -55,12 +59,12 @@ pub(super) fn interface_method_edges(
     edges
 }
 
-fn group_methods(methods: &[Node]) -> HashMap<&str, Vec<&Node>> {
-    let mut by_name = HashMap::<&str, Vec<&Node>>::new();
+fn group_methods(methods: &[Node], key: fn(&Node) -> String) -> HashMap<String, Vec<&Node>> {
+    let mut by_key = HashMap::<String, Vec<&Node>>::new();
     for method in methods {
-        by_name.entry(&method.name).or_default().push(method);
+        by_key.entry(key(method)).or_default().push(method);
     }
-    by_name
+    by_key
 }
 
 fn overrides_of<'a>(

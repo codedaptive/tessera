@@ -13,7 +13,8 @@ use ::shared::{Node, NodeKind};
 /// without one is a symbol, left to the other strategies. The file nodes named by the basename are then ranked in
 /// three tiers: a node whose qualified name or path equals the reference (0.95, the first such node); nodes whose
 /// qualified name or path ends with it (0.85, the closest to the referencing file); else the only file node of that
-/// basename (0.7). Several basename matches with neither give `None`.
+/// basename (0.7). Several basename matches with neither give `None`. A Dart `imports` reference never gets here:
+/// `match_reference` decides it by URI (`decide_dart_reference`).
 pub fn match_by_file_path(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
     let reference = r.reference_name.as_str();
     if !reference.contains('/') && !ends_in_short_extension(reference) {

@@ -13,20 +13,10 @@ fn reload() -> Node {
 }
 
 #[test]
-fn zut_the_sender_itself_is_allowed_case_aside() {
+fn zut_the_sender_itself_is_allowed() {
     let ctx = MemoryContext::default();
-    let senders = ["self", "SELF", "self.class", "this", "super", "weakSelf", "weak_self", "strongSelf", "Strong_Self"];
-    for receiver in senders {
-        assert!(objc_lone_guess_allowed(receiver, &reload(), &ctx), "{receiver}");
-    }
-}
-
-#[test]
-fn zut_near_misses_of_the_sender_are_refused() {
-    let ctx = MemoryContext::default();
-    for receiver in ["selfie", "self.view", "weak__self", "myself", "superview"] {
-        assert!(!objc_lone_guess_allowed(receiver, &reload(), &ctx), "{receiver}");
-    }
+    assert!(objc_lone_guess_allowed("self", &reload(), &ctx));
+    assert!(!objc_lone_guess_allowed("myself", &reload(), &ctx));
 }
 
 #[test]

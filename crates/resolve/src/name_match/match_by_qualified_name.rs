@@ -1,6 +1,10 @@
-//! `match_by_qualified_name`: resolve a `Scope::name` or `scope.name` reference by qualified name.
+//! `match_by_qualified_name`: resolve a `Scope::name` or `scope.name` reference by qualified name, or a Go name
+//! written through a project import (bare names read from their line) by `match_go_qualified`.
 
 pub(crate) mod erlang;
+mod match_go_qualified;
+#[cfg(test)]
+mod match_go_qualified_tests;
 
 use super::ends_at_scope_boundary::ends_at_scope_boundary;
 use super::prefer_call_site_file::prefer_call_site_file;
@@ -14,7 +18,9 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
+use crate::driver::go::GoMemo;
 use erlang::match_erlang_qualified;
+use match_go_qualified::match_go_qualified;
 
 /// A `calls` reference never resolves to a yaml or properties config key that shares the written name
 /// (`service.process()` against the key `service.process`, fork #1180).
@@ -28,15 +34,22 @@ fn resolved(r: &UnresolvedRef, node: &Node, confidence: f64) -> ResolvedRef {
     ResolvedRef::new(r, &node.id, confidence, ResolvedBy::QualifiedName)
 }
 
-/// Resolves a name containing `::` or `.` (fork `matchByQualifiedName`, without the C/C++ and C# rules). An exact
-/// qualified-name hit gets 0.95: the only one, or the call site's own file among several. A qualified Erlang name
-/// that missed it is answered by `match_erlang_qualified` alone (fork name-matcher.ts:15296-15323). Otherwise nodes
-/// named like the last segment whose qualified name ends at a scope boundary with the written name win with 0.85,
-/// those of the reference's own language family first and the call site's own file first among them.
+/// A Go reference written through a project import is first bound to that package's exported member by
+/// `match_go_qualified`, bare names read from their line included (the fork runs that import step ahead of every name
+/// matcher, index.ts:2052-2055). Otherwise resolves a name containing `::` or `.` (fork `matchByQualifiedName`,
+/// without the C/C++ and C# rules). An exact qualified-name hit gets 0.95: the only one, or the call site's own file
+/// among several. A qualified Erlang name that missed it is answered by `match_erlang_qualified` alone (fork
+/// name-matcher.ts:15296-15323). Otherwise nodes named like the last segment whose qualified name ends at a scope
+/// boundary with the written name win with 0.85, those of the reference's own language family first and the call
+/// site's own file first among them.
 pub fn match_by_qualified_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    go: &GoMemo,
 ) -> Option<ResolvedRef> {
+    if let Some(hit) = match_go_qualified(r, ctx, go) {
+        return Some(hit);
+    }
     let name = r.reference_name.as_str();
     if !name.contains("::") && !name.contains('.') {
         return None;

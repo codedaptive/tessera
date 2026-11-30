@@ -11,10 +11,10 @@ use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
-/// The confidence of a method resolved on an Objective-C class-message factory's receiver class: the type is a guess
-/// from the `instancetype` convention, not declared, so it sits below the 0.85 of a declared return type (the fork's
-/// value).
-const OBJC_FACTORY_RECEIVER_CONFIDENCE: f64 = 0.8;
+/// The confidence of a method resolved on a factory's receiver class when no return type was captured (Objective-C
+/// and Pascal): the type is a guess from a naming convention, not declared, so it sits below the 0.85 of a declared
+/// return type (the fork's value).
+const GUESSED_RECEIVER_CONFIDENCE: f64 = 0.8;
 
 /// A dotted chained call, `inner().method` (fork `matchDottedCallChain`, #645/#608): the receiver's type is the
 /// class a bare capitalized `Foo()` constructs (where `constructs_via_bare_call`), or the return type
@@ -28,8 +28,12 @@ const OBJC_FACTORY_RECEIVER_CONFIDENCE: f64 = 0.8;
 /// its receiver class `X`: when `X` is capitalized, the method is looked up on `X` and its supertypes at 0.8. The
 /// method must exist there, but it can bind where the factory really returns another type (`+ (id<Foo>)makeFoo`).
 ///
-/// The fork's Go (bare package factory), Dart (generic factory) and Pascal (constructor without a return type)
-/// branches come with those languages. The caller (`match_chain`) asks this for Swift and Objective-C.
+/// A Pascal constructor (`TFoo.Create()`) or unannotated function with no captured return type is guessed to return
+/// its class `TFoo` when that class starts with `T` or `I` (Delphi's type-naming convention): the method is looked up
+/// on it and its supertypes at 0.8. Neither guess fires when a return type was captured.
+///
+/// The fork's Go (bare package factory) and Dart (generic factory) branches come with those languages. The caller
+/// (`match_chain`) asks this for Swift, Objective-C, Java, Kotlin, Scala and Pascal.
 pub(crate) fn match_dotted_call_chain(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -64,17 +68,27 @@ pub(crate) fn match_dotted_call_chain(
     {
         return on(&ret);
     }
-    if r.language != Language::Objc || !factory_class.starts_with(|c: char| c.is_ascii_uppercase())
-    {
-        return None;
+    guesses_receiver_class(r.language, factory_class)
+        .then(|| {
+            resolve_method_on_type(
+                factory_class,
+                method,
+                r,
+                ctx,
+                swift,
+                GUESSED_RECEIVER_CONFIDENCE,
+                ResolvedBy::InstanceMethod,
+            )
+        })
+        .flatten()
+}
+
+/// Whether a factory with no captured return type is taken to return its receiver class: a capitalized Objective-C
+/// class (`instancetype`), or a Pascal class named `T…` or `I…`.
+fn guesses_receiver_class(language: Language, class: &str) -> bool {
+    match language {
+        Language::Objc => class.starts_with(|c: char| c.is_ascii_uppercase()),
+        Language::Pascal => class.starts_with(['T', 'I']),
+        _ => false,
     }
-    resolve_method_on_type(
-        factory_class,
-        method,
-        r,
-        ctx,
-        swift,
-        OBJC_FACTORY_RECEIVER_CONFIDENCE,
-        ResolvedBy::InstanceMethod,
-    )
 }

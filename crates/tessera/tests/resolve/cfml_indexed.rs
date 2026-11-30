@@ -7,9 +7,9 @@
 //! cfml-receiver-inference.test.ts:173 calls `destroyEverything`, which no component declares, so it cannot fail on the
 //! type rule; the port calls `cancel`, which OrderService declares, so it can (S-174 (3)).
 //!
-//! Dotted and relative component paths, construction, inferred receivers, component-scope call filtering and include
-//! paths beyond the cases above need resolver code not yet ported; in particular the fork's resolution of an include's
-//! written path from the including file's directory or the web root. Runtime-built paths and extraction-only node,
+//! Dotted and relative component paths, construction, inferred receivers and component-scope call filtering are in
+//! `cfml_receivers`. Include paths beyond the cases above need resolver code not yet ported; in particular the fork's
+//! resolution of an include's written path from the including file's directory or the web root. Runtime-built paths and extraction-only node,
 //! reference and warning assertions belong to extract; index health belongs to sync. Extraction and a real
 //! store cross zone boundaries.
 

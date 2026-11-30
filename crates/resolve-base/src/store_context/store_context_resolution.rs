@@ -1,7 +1,9 @@
 //! `ResolutionContext` for `StoreContext`: each method through its memo (`StoreContext::memoized`). The node reads by
-//! name and by file remember shared slices (`shared_nodes_by_name`, `shared_nodes_in_file`); their owned forms copy
+//! name, by lowered name and by file remember shared slices (`shared_nodes_by_name`, `shared_nodes_by_lower_name`,
+//! `shared_nodes_in_file`); the owned forms of the by-name and by-file reads copy
 //! the shared answer, so both forms share one memo and one method count. A name no node has is answered from the
 //! context's known-names set, with no read by name, when `MemoBounds::nodes_by_name` is above 0 (the default).
+//! `has_cobol_module` and `indexed_files_by_stem` delegate to `cobol_module` and `files_by_stem`.
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -55,6 +57,16 @@ impl ResolutionContext for StoreContext<'_> {
         })
     }
 
+    /// The nodes whose names match `name` ignoring ASCII case (`Store::nodes_by_lower_name`), counted as
+    /// `get_nodes_by_lower_name` and remembered under the lowered name, as the fork's `lowerNameCache` is keyed
+    /// (resolution/index.ts:1088-1094). No known-names check: that set holds exact names.
+    fn shared_nodes_by_lower_name(&self, name: &str) -> Arc<[Node]> {
+        let lower = name.to_ascii_lowercase();
+        self.memoized("get_nodes_by_lower_name", &lower, |m| &mut m.nodes_by_lower_name, || {
+            self.read("nodes_by_lower_name", || self.store.nodes_by_lower_name(&lower)).map(Arc::from)
+        })
+    }
+
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node> {
         let read = || self.store.nodes_by_qualified_name(qualified_name);
         self.memoized("get_nodes_by_qualified_name", qualified_name, |m| &mut m.nodes_by_qualified_name, || {
@@ -75,6 +87,17 @@ impl ResolutionContext for StoreContext<'_> {
                 files.into_iter().map(|f| f.path).collect()
             })
         })
+    }
+
+    /// Whether a COBOL module is indexed: file records first, module nodes only on a COBOL project (`cobol_module`).
+    fn has_cobol_module(&self) -> bool {
+        self.cobol_module()
+    }
+
+    /// The indexed files with `member`'s stem, from a stem index kept for the run when the context remembers the
+    /// indexed files (`files_by_stem`).
+    fn indexed_files_by_stem(&self, member: &str) -> Vec<String> {
+        self.files_by_stem(member)
     }
 
     fn is_indexed_file(&self, path: &str) -> bool {

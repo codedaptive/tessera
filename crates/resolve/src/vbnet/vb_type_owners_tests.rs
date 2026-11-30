@@ -92,3 +92,19 @@ fn zut_ambiguous_and_nested_owners_are_declined() {
         assert!(vb_type_owners(name, &r, &ctx).is_none(), "{name}");
     }
 }
+
+// Fork vbnet-receivers.ts:437-439 looks the type up by its lowercased name, so the head's case does not matter.
+#[test]
+fn zut_owners_are_found_case_aside() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(vb("win32", NodeKind::Class, "Win32", "Win32", "Win32.vb", 1, 2));
+    let r = reference("move", "win32.X", "Caller.vb", 3);
+    for head in ["win32", "Win32", "WIN32", "wIN32"] {
+        let owners = vb_type_owners(head, &r, &ctx).unwrap_or_default();
+        assert_eq!(
+            owners.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(),
+            vec!["win32"],
+            "{head}"
+        );
+    }
+}

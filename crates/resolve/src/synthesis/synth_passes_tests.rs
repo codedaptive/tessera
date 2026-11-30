@@ -1,4 +1,5 @@
-//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5370,5377-5381,5396-5399,5438-5439).
+//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5365,5368,5370,5371,5377-5381,5396-5399,
+//! 5438-5439).
 
 use std::collections::BTreeSet;
 use super::{synth_passes, synthesize_callback_edges, SynthPass, SynthesisGraph};
@@ -6,10 +7,22 @@ use ::resolve_base::context::MemoryContext;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 #[test]
-fn zut_registry_has_six_passes_in_merge_order() {
-    // 4fdda779 callback-synthesizer.ts:5368,5370,5377-5381,5396-5399,5438-5439
-    assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["jsxEdges", "svelteKitEdges", "ifaceEdges", "mybatisEdges", "svelteKitPageEdges", "svelteKitLinkEdges"]);
+fn zut_registry_has_eight_passes_in_merge_order() {
+    // 4fdda779 callback-synthesizer.ts:5365,5368,5370,5371,5377-5381,5396-5399,5438-5439
+    assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["testRequestEdges", "jsxEdges", "svelteKitEdges", "pascalEdges", "ifaceEdges", "mybatisEdges", "svelteKitPageEdges", "svelteKitLinkEdges"]);
     assert!(std::ptr::eq(synth_passes(), synth_passes()));
+}
+
+#[test]
+fn zut_test_request_gate_requires_java_kotlin_or_php() {
+    // 4fdda779 callback-synthesizer.ts:5365
+    let gate = synth_passes().iter().find(|p| p.name == "testRequestEdges").unwrap().gate;
+    for language in [Language::Java, Language::Kotlin, Language::Php] {
+        assert!(gate(&BTreeSet::from([language])), "{language}");
+    }
+    assert!(gate(&BTreeSet::from([Language::Typescript, Language::Php])));
+    assert!(!gate(&BTreeSet::from([Language::Typescript])));
+    assert!(!gate(&BTreeSet::new()));
 }
 
 #[test]
@@ -20,6 +33,13 @@ fn zut_sveltekit_gate_requires_svelte() {
     assert!(gate(&BTreeSet::from([Language::Svelte, Language::Typescript])));
     assert!(!gate(&BTreeSet::from([Language::Typescript])));
     assert!(!gate(&BTreeSet::new()));
+}
+
+#[test]
+fn zut_pascal_gate_is_always_open() {
+    // 4fdda779 callback-synthesizer.ts:5371: gate ALWAYS
+    let gate = synth_passes().iter().find(|p| p.name == "pascalEdges").unwrap().gate;
+    assert!(gate(&BTreeSet::new()));
 }
 
 #[test]

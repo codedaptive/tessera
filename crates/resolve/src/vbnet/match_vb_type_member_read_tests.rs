@@ -126,20 +126,18 @@ fn zut_inside_member_read_omits_owner() {
     assert!(got.also_targets.is_empty());
 }
 
-// Fork vbnet-receivers.ts:472, :812, :1778-1780.
+// Fork vbnet-receivers.ts:437-439 (`projectTypesNamed`), :472, :812, :1778-1780.
 #[test]
-fn zut_type_name_is_exact_case_but_member_is_case_insensitive() {
+fn zut_type_name_and_member_are_case_insensitive() {
     let ctx = fixture();
-    assert!(match_vb_type_member_read(
-        &reference("move", "win32.SWP_NOSIZE", "Caller.vb", 3),
-        &ctx
-    )
-    .is_none());
-    assert_eq!(
-        match_vb_type_member_read(&reference("move", "Win32.swp_nosize", "Caller.vb", 3), &ctx)
-            .map(|r| r.target_node_id),
-        Some("field".into())
-    );
+    for name in ["win32.SWP_NOSIZE", "Win32.swp_nosize"] {
+        assert_eq!(
+            match_vb_type_member_read(&reference("move", name, "Caller.vb", 3), &ctx)
+                .map(|r| r.target_node_id),
+            Some("field".into()),
+            "{name}"
+        );
+    }
 }
 
 // Fork vbnet-receivers.ts:1445, :1505, :1509, :1791-1799.

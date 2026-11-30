@@ -23,7 +23,15 @@ pub(super) fn go_func_params(code: &str, decls: &mut HashMap<String, Vec<GoDecl>
         let Some((groups, body)) = go_signature(code, at + 4) else { continue };
         for (from, to) in groups {
             for (name, name_at, type_) in go_param_names(code, from, to) {
-                let decl = GoDecl { at: name_at, kind: GoDeclKind::Param, body: Some(body), type_: Some(type_), from: None };
+                let decl = GoDecl {
+                    at: name_at,
+                    kind: GoDeclKind::Param,
+                    body: Some(body),
+                    type_: Some(type_),
+                    from: None,
+                    callee: None,
+                    value: None,
+                };
                 add_go_decl(decls, &name, decl);
             }
         }

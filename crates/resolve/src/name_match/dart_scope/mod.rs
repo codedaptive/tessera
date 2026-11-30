@@ -4,7 +4,11 @@
 //! type name reaches only the top-level declarations its library sees (`library`), its own library's first. Beside the
 //! filter: the chain-link check (`is_dart_chain_link`), the typed chain-link reader that links the member a later link's
 //! typed receiver reaches (`match_dart_chain_link`, in `chain_type`), and the parameter-and-local gate
-//! (`gate_dart_local`, in `local_scope`) the driver applies.
+//! (`gate_dart_local`, in `local_scope`) the driver applies, the getter a member read runs (`match_dart_member_read`,
+//! in `members`), which the driver asks before the chain link, whether a method is another library's unnamed extension
+//! member (`is_foreign_unnamed_dart_extension_member`, in `members`), which a by-name method guess drops, and the
+//! decision `match_reference` takes before name matching (`decide_dart_reference`): a call through an import prefix,
+//! then the project file a directive's URI names.
 
 mod chain_text;
 mod chain_type;
@@ -19,6 +23,7 @@ mod dart_member_depth;
 mod dart_rank;
 mod dart_supertypes_of;
 mod dart_type_kinds;
+mod decide_dart_reference;
 mod is_dart_chain_link;
 mod is_dart_constructor;
 mod is_dart_library_decl;
@@ -40,6 +45,9 @@ pub(crate) use dart_rank::dart_rank;
 pub(crate) use chain_type::match_dart_chain_link;
 pub(crate) use is_dart_chain_link::is_dart_chain_link;
 pub(crate) use local_scope::gate_dart_local;
+pub(crate) use decide_dart_reference::decide_dart_reference;
+pub(crate) use members::is_foreign_unnamed_dart_extension_member;
+pub(crate) use members::match_dart_member_read;
 #[cfg(test)]
 mod dart_exact_name_filter_tests;
 #[cfg(test)]
@@ -56,6 +64,8 @@ mod dart_member_depth_tests;
 mod dart_memo_clear_tests;
 #[cfg(test)]
 mod dart_rank_tests;
+#[cfg(test)]
+mod decide_dart_reference_tests;
 #[cfg(test)]
 mod dart_supertypes_of_tests;
 #[cfg(test)]

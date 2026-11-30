@@ -1,9 +1,14 @@
-//! Go extraction, resolve's staged synthesis and store persistence working together.
-//! Cases 1–4 of resolve's go-method-contains-handback.md (Orc #12867, Coord-resolve #13314).
+//! Go extraction, synthesis and resolution working together.
+//! Covers method ownership, package members and calls through local receivers.
+//! Method values through local receivers are covered alongside calls.
 //! Every endpoint comes from real Go extraction through the public cold-index pipeline.
 
 #[path = "../promoted_rits/fixture.rs"]
 mod fixture;
+mod go_local_receivers;
+mod go_package_function_ref;
+mod go_package_qualified;
+mod go_stdlib_package_gate;
 
 use fixture::Indexed;
 use resolve::synthesis::synthesize_store;

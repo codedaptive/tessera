@@ -2,7 +2,7 @@
 
 /// Where the statement declaring at `at` ends: the first newline or `;` outside brackets, a bracket closing one
 /// opened before `at`, or the text's end (fork `goStatementEnd`, `src/resolution/name-matcher.ts:3645-3654`).
-pub(super) fn go_statement_end(code: &str, at: usize) -> usize {
+pub(crate) fn go_statement_end(code: &str, at: usize) -> usize {
     let mut depth = 0i64;
     for (i, &c) in code.as_bytes().iter().enumerate().skip(at) {
         match c {

@@ -89,7 +89,7 @@ fn with_module_field(member: &str) -> MemoryContext {
 // Fork vbnet-receivers.ts:511-517 finds a module's member by its lowercased name, so its case does not matter.
 #[test]
 fn zut_module_field_binds_the_receiver_case_aside() {
-    for member in ["win32", "Win32", "WIN32"] {
+    for member in ["win32", "Win32", "WIN32", "wIN32"] {
         assert!(
             is_vb_module_member("Win32", &with_module_field(member)),
             "{member}"

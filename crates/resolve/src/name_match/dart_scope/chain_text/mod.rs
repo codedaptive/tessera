@@ -14,6 +14,7 @@ mod dart_group_open;
 mod dart_name_start;
 mod dart_name_uses;
 mod dart_opening;
+mod dart_prefixed_call_site;
 mod dart_simple_type_name;
 mod dart_type_arguments_end;
 mod read_dart_chain;
@@ -33,6 +34,7 @@ pub(super) use dart_name_start::dart_name_start;
 pub(super) use dart_name_uses::dart_name_uses;
 #[cfg(test)]
 use dart_opening::dart_opening;
+pub(super) use dart_prefixed_call_site::dart_prefixed_call_site;
 pub(super) use dart_simple_type_name::dart_simple_type_name;
 pub(super) use dart_type_arguments_end::dart_type_arguments_end;
 pub(super) use read_dart_chain::read_dart_chain;
@@ -51,6 +53,8 @@ mod dart_name_start_tests;
 mod dart_name_uses_tests;
 #[cfg(test)]
 mod dart_opening_tests;
+#[cfg(test)]
+mod dart_prefixed_call_site_tests;
 #[cfg(test)]
 mod dart_simple_type_name_tests;
 #[cfg(test)]

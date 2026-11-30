@@ -17,6 +17,7 @@ fn each_memo_takes_its_bound() {
     };
     let memo = ContextMemo::new(&bounds);
     assert_eq!(memo.nodes_by_name.capacity, 1);
+    assert_eq!(memo.nodes_by_lower_name.capacity, 1);
     assert_eq!(memo.nodes_in_file.capacity, 2);
     assert_eq!(memo.nodes_by_qualified_name.capacity, 3);
     assert_eq!(memo.node_by_id.capacity, 4);
@@ -28,6 +29,7 @@ fn each_memo_takes_its_bound() {
     assert_eq!(memo.supertype_names.capacity, 7);
     assert!(!memo.keep_files);
     assert!(memo.files.is_none());
+    assert!(memo.file_stems.is_none());
     assert!(memo.keep_names);
     assert!(memo.names.is_none());
 }

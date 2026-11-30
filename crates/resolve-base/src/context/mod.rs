@@ -10,6 +10,7 @@ mod memory_context_record_unresolved_supertype;
 mod memory_context_resolution;
 mod resolution_context;
 pub(crate) mod split_lines;
+pub(crate) mod stem_index;
 pub use file_lines::file_lines;
 pub use memory_context::MemoryContext;
 pub use resolution_context::ResolutionContext;
@@ -23,3 +24,5 @@ mod memory_context_record_unresolved_supertype_tests;
 mod memory_context_resolution_tests;
 #[cfg(test)]
 mod resolution_context_tests;
+#[cfg(test)]
+mod stem_index_tests;

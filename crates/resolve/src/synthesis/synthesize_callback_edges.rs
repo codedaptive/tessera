@@ -2,18 +2,26 @@
 
 use std::collections::HashSet;
 
+use super::go_implements::go_implements_edges;
 use super::go_method_contains::go_method_contains_edges;
 use super::{is_manual_mock_path, StagedSynthesisGraph, SynthPass, SynthesisGraph};
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{is_test_path, Edge, Language};
 
 /// The fork's Go pre-passes, run in order before SYNTH_PASSES (4fdda779 callback-synthesizer.ts:5345-5351,
-/// :5545-5563). One row: goMethodContains; goImplementsEdges (:1132, :5565-5574), the fork's second row, is not ported.
-static PREREQUISITES: [SynthPass; 1] = [SynthPass {
-    name: "goMethodContains",
-    gate: |languages| languages.contains(&Language::Go),
-    run: go_method_contains_edges,
-}];
+/// :5545-5574): goMethodContains, then goImplements, which reads the `contains` edges the first row staged.
+static PREREQUISITES: [SynthPass; 2] = [
+    SynthPass {
+        name: "goMethodContains",
+        gate: |languages| languages.contains(&Language::Go),
+        run: go_method_contains_edges,
+    },
+    SynthPass {
+        name: "goImplements",
+        gate: |languages| languages.contains(&Language::Go),
+        run: go_implements_edges,
+    },
+];
 
 /// Run the synthesis over a staged view of `graph` (4fdda779 db/synthesis-stage.ts:30-41): stored synthesized edges
 /// are hidden, so a rerun sees what a cold build sees. The gated prerequisite rows run first, each row's edges staged

@@ -17,8 +17,8 @@ use ::store::StoreError;
 /// as in the fork. Build it with
 /// `StoreContext::new` (or `with_memo_bounds`), one per resolution run.
 ///
-/// Each method remembers its answers in a bounded per-run memo (`MemoBounds`), as the fork's resolver caches its
-/// context's reads. The memos hold while only the store driver writes: it writes edges and reference rows, never
+/// Each read but `has_cobol_module` remembers its answers in a bounded per-run memo (`MemoBounds`), as the fork's
+/// resolver caches its context's reads. The memos hold while only the store driver writes: it writes edges and reference rows, never
 /// nodes or files, and drops the supertype answers its writes change (`forget_supertypes`), which also advances
 /// `supertype_generation`, so a resolver's own supertype memo stops reusing its answers. A context kept across
 /// another writer's changes to the nodes, the files or the disk may answer from before them. The context also keeps

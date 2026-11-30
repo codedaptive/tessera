@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{add_go_decl, go_capture, go_window, is_go_ident_byte, skip_go_blanks, GoDecl, GoDeclKind};
+use super::{add_go_decl, go_capture, go_window, is_go_ident_byte, skip_go_blanks, GoDecl, GoDeclKind, GoDeclValue};
 
 /// The type a spec writes after its names, up to an `=`, `;` or the line's end (fork line 3490).
 static TYPE: LazyLock<Option<Regex>> =
@@ -14,7 +14,8 @@ static TYPE: LazyLock<Option<Regex>> =
 /// Adds the names of the spec at `at` as locals: `x T`, `a, b = …` (fork `addSpec` and its pattern,
 /// `src/resolution/name-matcher.ts:3485-3501`). The names are a comma list followed by an `=` (not `==`), the line's
 /// end or the text's end, or by blanks and then a type's start (`*`, `[`, `(`, a letter, `<-`); anything else is no
-/// spec. Each name takes the written type, when there is one.
+/// spec. Each name takes the written type, when there is one; with none, an `=` within 40 bytes gives each name its
+/// place among the values after it (`var a, b = x, y`).
 pub(super) fn go_var_spec(code: &str, at: usize, decls: &mut HashMap<String, Vec<GoDecl>>) {
     let bytes = code.as_bytes();
     let start = skip_go_blanks(bytes, at);
@@ -33,13 +34,30 @@ pub(super) fn go_var_spec(code: &str, at: usize, decls: &mut HashMap<String, Vec
         return;
     }
     let type_ = go_capture(&TYPE, go_window(code, end, end + 160)).map(str::to_string);
+    let values = equals_end(go_window(code, end, end + 40)).filter(|_| type_.is_none()).map(|eq| end + eq);
+    let n = code[start..end].split(',').count();
     let mut p = start;
-    for part in code[start..end].split(',') {
+    for (k, part) in code[start..end].split(',').enumerate() {
         let lead = part.len() - part.trim_start().len();
-        let decl = GoDecl { at: p + lead, kind: GoDeclKind::Local, body: None, type_: type_.clone(), from: None };
+        let decl = GoDecl {
+            at: p + lead,
+            kind: GoDeclKind::Local,
+            body: None,
+            type_: type_.clone(),
+            from: None,
+            callee: None,
+            value: values.map(|at| GoDeclValue { at, k, n }),
+        };
         add_go_decl(decls, part.trim(), decl);
         p += part.len() + 1;
     }
+}
+
+/// The length of a leading `[ \t]*=` that no second `=` follows, the fork's `/^[ \t]*=(?!=)/`.
+fn equals_end(text: &str) -> Option<usize> {
+    let bytes = text.as_bytes();
+    let eq = skip_go_blanks(bytes, 0);
+    (bytes.get(eq) == Some(&b'=') && bytes.get(eq + 1) != Some(&b'=')).then_some(eq + 1)
 }
 
 /// The end of the identifier starting at `at`, if one does (`[A-Za-z_]\w*`).

@@ -19,7 +19,7 @@ use ::resolve::synthesis::{synthesize_store, StoreSynthesisGraph, SynthesisGraph
 use ::resolve::frameworks::{extract_frameworks, FrameworkRegistry, FrameworkResolver};
 use ::resolve_base::context::MemoryContext;
 use std::sync::Arc;
-use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind};
+use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, UnresolvedReference};
 use ::store::{Store, StoreBatch};
 
 /// One synthesis pass, as `::resolve::synthesis::SynthPass::run` holds it.
@@ -77,9 +77,9 @@ impl SynthIndex {
     }
 
     /// As `new` with imports, plus framework extraction as a cold index runs it: the default registry detects over the
-    /// project's files (sync's `detect_framework_names`), and each file's batch gains what the detected frameworks
-    /// extract from it (sync's `append_frameworks`), such as SvelteKit's route nodes. `disk` files (a `package.json`)
-    /// are written under the root for detection and the resolvers' reads, and are not indexed.
+    /// project's files (sync's `detect_framework_names_stamped`), and each file's batch gains the detected frameworks' nodes
+    /// and references (sync's `append_frameworks`); the references are resolved with the other extracted references.
+    /// `disk` files (a `package.json`) are added to the detection project and written under the root for the resolvers' reads; they are not extracted or stored.
     pub fn with_frameworks(files: &[(&str, &str)], disk: &[(&str, &str)]) -> Self {
         let mut project = MemoryContext::default();
         for (path, content) in files.iter().chain(disk) {
@@ -112,8 +112,20 @@ impl SynthIndex {
                 r.language.get_or_insert(language);
             }
             let added = extract_frameworks(path, content, language, frameworks);
+            assert!(added.failures.is_empty(), "framework extraction of {path}");
             found.nodes.extend(added.nodes);
-            assert!(added.references.is_empty() && added.failures.is_empty(), "framework extraction of {path}");
+            // As index's `framework_reference`: the framework's reference carries its own file and language.
+            found.unresolved_references.extend(added.references.into_iter().map(|r| UnresolvedReference {
+                from_node_id: r.from_node_id,
+                reference_name: r.reference_name,
+                reference_kind: r.reference_kind,
+                line: r.line,
+                column: r.column,
+                file_path: Some(r.file_path),
+                language: Some(r.language),
+                candidates: r.candidates,
+                row_id: r.row_id,
+            }));
             let files = [record(path, content, &found)];
             store
                 .write_batch(&StoreBatch {

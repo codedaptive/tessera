@@ -1,6 +1,6 @@
 //! The framework registry and the driver's contract for framework answers (fork `src/resolution/frameworks/index.ts`
 //! and the framework pass of `src/resolution/index.ts`). The driver tests use `Fake` frameworks so each contract is read
-//! alone; the default registry contains Express, Svelte, SvelteKit navigation, Vue Router, Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
+//! alone; the default registry contains Express, Svelte, SvelteKit navigation, Vue Router, Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor, the Swift–Objective-C bridge, CICS and Terraform, in fork order.
 //! Svelte's answers are tested by the unit tests in `crates/resolve/src/frameworks/svelte`, the others' in their
 //! framework tests. The default registry's order and `register`'s append and replace contracts are unit tests in
 //! `crates/resolve/src/frameworks/framework_registry_*_tests.rs`.
@@ -564,7 +564,7 @@ fn rit_a_framework_candidate_wins_an_equal_confidence_tie_with_the_ordinary_name
 
 #[test]
 fn rit_a_higher_ordinary_name_match_beats_a_lower_framework_candidate() {
-    // The singleton name match (0.9, match_by_exact_name.rs 126–138) against a framework answer at 0.75: the strictly
+    // The singleton name match (0.9, match_by_exact_name.rs 146–159) against a framework answer at 0.75: the strictly
     // higher candidate wins.
     let decoy = hand_node(NodeKind::Function, "zz_low_decoy", "zz_low_decoy", "App/Decoy.swift", Language::Swift, 1);
     let decoy_id = decoy.id.clone();
@@ -1213,7 +1213,7 @@ fn rit_a_rust_receiver_typed_to_a_std_wrapper_is_answered_none_and_the_framework
     ctx.add_node(decoy.clone());
     let call = reference(&caller, "shared.clone", ReferenceKind::Edge(EdgeKind::Calls), Language::Rust, "src/main.rs", 4);
     let (swift, rust) = (SwiftMemo::default(), RustMemo::default());
-    let witnessed = match_by_qualified_name(&call, &ctx).expect("the modelled witness");
+    let witnessed = match_by_qualified_name(&call, &ctx, &GoMemo::default()).expect("the modelled witness");
     assert_eq!(witnessed.target_node_id, witness.id);
     assert!(match_reference(&call, &ctx, &swift, &rust, &ExactNameMemo::default(), &GoMemo::default(), &JsImportResolver::new()).is_none());
     let log: Log = Default::default();

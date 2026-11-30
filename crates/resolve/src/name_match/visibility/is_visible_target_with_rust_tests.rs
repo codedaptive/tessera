@@ -4,7 +4,10 @@ use crate::rust::RustMemo;
 use ::resolve_base::test_support::declared;
 use crate::test_support::rust_project;
 use ::resolve_base::test_support::source_ref;
+use ::resolve_base::test_support::{context_of, node, uref};
 use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 
 #[test]
@@ -30,6 +33,24 @@ fn a_typed_mark_does_not_bypass_the_test_suite_gate() {
         &RustMemo::default(),
         &GoMemo::default()
     ));
+}
+
+// Fork name-matcher.ts:4279-4286: a Lua or Luau `local` belongs to its chunk.
+#[test]
+fn zut_a_lua_local_is_its_own_files() {
+    for (language, text, from, expected) in [
+        (Language::Lua, "local it = it", "spec/b_spec.lua", false),
+        (Language::Luau, "local it = it", "spec/b_spec.lua", false),
+        (Language::Lua, "it = it", "spec/b_spec.lua", true),
+        (Language::Lua, "local it = it", "spec/helpers.lua", true),
+    ] {
+        let candidate = node("it", NodeKind::Variable, "it", "it", "spec/helpers.lua", language, 1);
+        let mut ctx = context_of(vec![candidate.clone()]);
+        ctx.add_file("spec/helpers.lua", text);
+        let r = uref("caller", "it", EdgeKind::Calls.into(), from, language, 1);
+        let visible = is_visible_target_with_rust(&candidate, &r, &ctx, &RustMemo::default(), &GoMemo::default());
+        assert_eq!(visible, expected, "{language:?} {text:?} from {from}");
+    }
 }
 
 mod integration {

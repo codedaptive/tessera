@@ -1,6 +1,9 @@
 //! `resolve_function_ref`: resolve a function used as a value (a callback registration).
 
+use crate::import_scope::is_out_of_repo_binding;
+use crate::js::is_js_family;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
@@ -9,7 +12,13 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 
+use super::go::{find_go_package_member, go_ref_qualification, GoMemo};
+use crate::name_match::go_member_function_ref;
 use super::swift_implicit_self_methods::swift_implicit_self_methods;
+
+pub(super) mod this_member_fn_ref;
+#[cfg(test)]
+mod this_member_fn_ref_tests;
 
 /// In these languages a bare identifier is a free function only: methods need a receiver (fork `bareFnOnly`).
 fn bare_function_only(language: Language) -> bool {
@@ -59,6 +68,28 @@ fn qualified_member(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Re
     ))
 }
 
+/// A Go `pkg.Member` value: the exported non-method member the file's import `pkg` names in its project package
+/// (`find_go_package_member`), kept only when it is the one node of its qualified name in its file, a function or
+/// method, and not the registering node (fork `matchMemberFunctionRef`, `src/resolution/name-matcher.ts:296-329`).
+/// `None` for a head that is no import and for a member that is missing, unexported or no function, with no
+/// fall-through to a same-named function elsewhere. A member after a further dot (`pkg.T.M`) is no package member.
+fn go_package_function_ref(r: &UnresolvedRef, ctx: &dyn ResolutionContext, go: &GoMemo) -> Option<ResolvedRef> {
+    let (_, member) = r.reference_name.split_once('.')?;
+    let import = go_ref_qualification(r, ctx, go).imported?;
+    let found = find_go_package_member(member, &import, r, ctx, go)?;
+    let pool: Vec<Node> = ctx
+        .get_nodes_by_qualified_name(&found.qualified_name)
+        .into_iter()
+        .filter(|n| n.file_path == found.file_path && same_language_family(n.language, r.language))
+        .collect();
+    match pool.as_slice() {
+        [only] if matches!(only.kind, NodeKind::Function | NodeKind::Method) && only.id != r.from_node_id => {
+            Some(ResolvedRef::new(r, &only.id, 0.9, ResolvedBy::FunctionRef))
+        }
+        _ => None,
+    }
+}
+
 /// Resolves a `function_ref` by exact name, function targets only (methods too outside `bare_function_only`
 /// languages, classes too in Python), same language family, never the registering node itself (fork
 /// `matchFunctionRef`, the language-neutral part). Only candidates lexically reachable from the reference count: a
@@ -66,17 +97,33 @@ fn qualified_member(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Re
 /// first by position); across files only an unambiguous name resolves (0.8), and an unreachable namesake still makes
 /// the name ambiguous. In Swift a bare name reaches a method only through implicit `self`: methods outside the type
 /// around the reference are dropped (all of them in top-level code), and `None` if nothing is left; a same-file pool of
-/// several methods and nothing else is an overload family and gives `None` too. `this.` members and Go dotted members
-/// give `None`; a Python dotted member goes to `match_python_member_function_ref` (fork name-matcher.ts:1529-1531),
+/// several methods and nothing else is an overload family and gives `None` too. `this.` members give `None` here:
+/// `resolve_function_value` sends them to `this_member_fn_ref` first. A Go dotted name whose head the file imports
+/// resolves only as that package's member (`go_package_function_ref`, fork name-matcher.ts:310); any other is a method
+/// value through its receiver (`go_member_function_ref`, :330-347), which ends at the fork's unique-name fallback
+/// (:384-392); a Python dotted member goes to `match_python_member_function_ref` (fork name-matcher.ts:1529-1531),
 /// which takes `self.`/`cls.` members of the enclosing class. A `A::b` member pointer resolves on that scope, unique
-/// or same-file.
+/// or same-file. A JS-family name the file binds from a package outside the
+/// repository (`is_out_of_repo_binding`, through `imports`) takes no cross-file answer: lodash's `noop` is not a
+/// project's stub (fork name-matcher.ts:1680-1698). The fork's other refusal there, a project import binding the name
+/// to something else (`importBindsOther`, :1691), is not ported.
 pub(super) fn resolve_function_ref(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    go: &GoMemo,
+    imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
     let name = r.reference_name.as_str();
-    if name.starts_with("this.") || (r.language == Language::Go && name.contains('.')) {
+    if name.starts_with("this.") {
         return None;
+    }
+    if r.language == Language::Go && name.contains('.') {
+        let (receiver, member) = name.rsplit_once('.')?;
+        let head = receiver.split('.').next().unwrap_or(receiver);
+        if go.packages.imports(ctx, &r.file_path).iter().any(|i| i.local_name == head) {
+            return go_package_function_ref(r, ctx, go);
+        }
+        return go_member_function_ref(receiver, member, r, ctx, go);
     }
     if r.language == Language::Python && name.contains('.') {
         return crate::python::match_python_member_function_ref(r, ctx);
@@ -134,7 +181,9 @@ pub(super) fn resolve_function_ref(
     // An unreachable namesake still counts against a lone cross-file guess: a name several functions use for
     // themselves is as likely a local's (fork `name-matcher.ts:1688`).
     match (candidates.as_slice(), named.len()) {
-        ([only], 1) => Some(ResolvedRef::new(r, &only.id, 0.8, ResolvedBy::FunctionRef)),
+        ([only], 1) if !(is_js_family(r.language) && is_out_of_repo_binding(name, r, ctx, imports)) => {
+            Some(ResolvedRef::new(r, &only.id, 0.8, ResolvedBy::FunctionRef))
+        }
         _ => None,
     }
 }

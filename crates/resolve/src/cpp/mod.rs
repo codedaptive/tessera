@@ -75,6 +75,7 @@ mod macro_walk_visit;
 mod match_cpp_declared_type;
 mod member_of;
 mod pick;
+mod receiver;
 mod seen_from;
 mod sole_c_tail;
 mod split_cpp_top_level;
@@ -90,6 +91,7 @@ pub(crate) use cpp_template_memo::CppTemplateMemo;
 pub(crate) use cpp_using_memo::CppUsingMemo;
 pub(crate) use is_cpp_declared_type_ref::is_cpp_declared_type_ref;
 pub(crate) use match_cpp_declared_type::match_cpp_declared_type;
+pub(crate) use receiver::match_cpp_receiver_call;
 #[cfg(test)]
 mod c_macro_header_renames_tests;
 #[cfg(test)]

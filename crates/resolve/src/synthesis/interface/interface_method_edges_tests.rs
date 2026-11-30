@@ -5,7 +5,12 @@ use std::collections::HashSet;
 use super::interface_fixture_tests::n;
 use super::interface_method_edges::interface_method_edges;
 use ::resolve_base::context::MemoryContext;
-use ::shared::{Language, NodeKind};
+use ::shared::{Language, Node, NodeKind};
+
+/// The name key a base that is no Go interface pairs by.
+fn name(method: &Node) -> String {
+    method.name.clone()
+}
 
 #[test]
 fn swift_overloads_pair_every_base_with_every_same_named_impl() {
@@ -20,6 +25,7 @@ fn swift_overloads_pair_every_base_with_every_same_named_impl() {
     let result = interface_method_edges(
         &bases,
         &methods,
+        name,
         &MemoryContext::default(),
         &mut HashSet::new(),
     );
@@ -34,6 +40,7 @@ fn swift_overloads_pair_every_base_with_every_same_named_impl() {
         interface_method_edges(
             &bases,
             &methods[..1],
+            name,
             &MemoryContext::default(),
             &mut HashSet::new()
         )
@@ -69,6 +76,7 @@ fn only_js_family_implementation_methods_require_matching_staticness() {
                     interface_method_edges(
                         &[base],
                         &[method],
+                        name,
                         &MemoryContext::default(),
                         &mut HashSet::new()
                     )
@@ -88,7 +96,7 @@ fn self_pairs_and_seen_pairs_do_not_spend_the_forty_edge_budget() {
         methods.push(n(&format!("m{i}"), NodeKind::Method, "f", i + 4));
     }
     let mut seen = HashSet::from(["a>seen".into()]);
-    let result = interface_method_edges(&[base], &methods, &MemoryContext::default(), &mut seen);
+    let result = interface_method_edges(&[base], &methods, name, &MemoryContext::default(), &mut seen);
     assert_eq!(result.len(), 40);
     assert_eq!(result[0].target, "m0");
     assert_eq!(result[39].target, "m39");

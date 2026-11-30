@@ -3,7 +3,7 @@
 //! resolution.test.ts, tsconfig path alias and re-export chain cases, path-alias-overlap, import-path-spelling,
 //! commonjs-require-imports, import-default-as, named-reexport-module, catch-all-path-alias,
 //! workspace-package-entries, workspace-nested-globs and import-emitted-specifier; and, through the parsing kernel's
-//! extractor (`support::e2e`), hand-made Objective-C nodes or hand-made CFML nodes (`cfml_indexed`), the fork's swift-*, objc-* and cfml-* resolution
+//! extractor (`support::e2e`), hand-made Objective-C nodes or hand-made CFML nodes (`cfml_indexed`, `cfml_receivers`), the fork's swift-*, objc-* and cfml-* resolution
 //! tests (each file names what of its fork test it leaves out), and minified-call-targets, prod-to-test-suite, fuzzy-lexical-reach and
 //! fuzzy-case-sensitivity (`cross_file_visibility`, `fuzzy_matching`). `store_parity` runs the store-backed driver
 //! (`resolve_store_references` over a `StoreContext` on a temp-folder store, `support::store_index`) against the
@@ -18,12 +18,14 @@
 //! - the `.astro` page case of resolution.test.ts (#768) and its JSX-tag, route and `jsx-render` assertions: the
 //!   template scans are per-framework features;
 //! - Vue SFC barrel (#629): it repeats the Svelte barrel case with another file extension;
-//! - import-type-modifier 76-163 (`$` bindings, a name imported from a package): they need receiver-type inference and
-//!   the out-of-repo gate of the name matcher, both resolve-js-ts;
+//! - import-type-modifier 76-163 (`$` bindings, a name imported from a package): the `$` case needs receiver-type
+//!   inference (resolve-js-ts); the package case's out-of-repo gate is the name matcher's exact-name step
+//!   (`is_js_out_of_repo_ref`), tested through `js_over_links_d3` on calls, instantiations and imports, not on its type
+//!   references;
 //! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in crates/resolve-base/src/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-*/cfml-* tests: extraction, the extract lane's;
-//! - the member-type-ref filter and ranking cases of objc-member-type-refs, and the CFML component-path, createObject, include, receiver-inference and call-scope cases
+//! - the member-type-ref filter and ranking cases of objc-member-type-refs, and CFML include cases
 //!   `cfml_indexed` leaves out: resolver gaps, not yet ported;
 //! - the indexed objc-* cases (real Objective-C extraction feeding resolution, a real store): left to Nagatha as RITs (S-174); not tested here;
 //! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
@@ -42,16 +44,21 @@
 mod aliases;
 mod base_url_apps;
 mod catch_all;
+mod case_insensitive_names;
 mod cfml_indexed;
+mod cfml_receivers;
 mod commonjs;
 mod cpp_declared_type_includer;
 mod cpp_declared_type_scope;
 mod cpp_declared_type_scope_rits;
 mod cpp_includer_angle_sds_rits;
+mod cpp_receiver_calls;
 mod config_supertypes_rits;
 mod cross_file_visibility;
 mod csharp_project_usings;
 mod dart_chain_link_fo9d;
+mod dart_import_uri_d3;
+mod dart_prefixed_call_d3;
 mod default_imports;
 mod export_bindings;
 mod file_path_extracted_rits;
@@ -74,6 +81,7 @@ mod interface_fixture;
 mod interface_override_edges;
 mod js_builtin_external_rits;
 mod js_default_export_parity_rits;
+mod js_over_links_d3;
 mod js_self_target;
 mod js_typed_receivers_fo6d;
 mod member_chains;
@@ -176,6 +184,7 @@ mod synthesis_interface_cap;
 mod synthesis_interface_js;
 mod synthesis_refresh;
 mod synthesis_store_entry;
+mod synthesis_test_request;
 mod synthesize_callback_edges;
 mod synthesize_store;
 mod type_receiver_kinds_fo5a;

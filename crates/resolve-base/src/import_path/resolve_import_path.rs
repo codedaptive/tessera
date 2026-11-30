@@ -17,7 +17,8 @@ use ::shared::Language;
 /// include directories (import-resolver.ts:434-483).
 ///
 /// The ES-module family (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte, Vue, Astro), C and C++ are resolved here;
-/// every other language returns `None` (a Python module resolves through `resolve_python_module`, not here). Not cached: `JsImportResolver` memoizes it.
+/// every other language returns `None` (a Python module resolves through `resolve_python_module`, and a Lua or Luau
+/// `require` through `lua_require_file`, not here). Not cached: `JsImportResolver` memoizes it.
 pub fn resolve_import_path(
     import_path: &str,
     from_file: &str,

@@ -12,8 +12,11 @@ use ::shared::Node;
 /// The simple names a class declaration extends or conforms to, read from its source (fork `declaredSupertypes`):
 /// for Swift every declaration and extension of the name (`swift_decl_of`, the standard library's and UIKit's own
 /// first), for Java, C# and Kotlin the class's head (`class_head_supertypes`), for TS, TSX, JS and JSX the name its
-/// head `extends` (fork 4fdda779 name-matcher.ts:23161-23162; `implements` is not read). The fork's Dart,
-/// Objective-C, Scala, Pascal, Python, Ruby and PHP readers come with those languages; until then they name none.
+/// head `extends` (fork 4fdda779 name-matcher.ts:23161-23162; `implements` is not read). Pascal's reader is the scope
+/// resolver's `driver/pascal/pascal_supertypes`, used by its scope lookups (parenless names and the call gate); this
+/// reader names none for Pascal.
+/// The fork's Dart, Objective-C, Scala, Python, Ruby and PHP readers come with those languages; until then they name
+/// none.
 pub(crate) fn declared_supertypes(cls: &Node, ctx: &dyn ResolutionContext) -> Vec<String> {
     match cls.language {
         Language::Swift => swift_decl_of(&cls.name, ctx).0,
