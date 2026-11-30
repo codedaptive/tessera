@@ -4,6 +4,7 @@
 //! `index_repo` (`BlastRepo`). A file written after the index is synced by the builder through the server session's
 //! `BuilderFreshSync` before `codegraph_files` answers: the answer holds the new file and ends `pending=0 fresh=yes`.
 //! `ServedSession`'s drop stops the processes the test starts, within the limit stated in `served_session.rs`.
+//! Builds on macOS and Linux only, as its fixture `served_session.rs` does, gated at its `mod` in `main.rs`.
 
 use serde_json::json;
 

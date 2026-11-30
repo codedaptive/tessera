@@ -8,6 +8,7 @@ mod integration {
     use ::store::{Store, StoreBatch};
     use ::tool_support::project::IndexedProject;
     use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
+    #[cfg(unix)]
     use std::os::unix::fs::symlink;
 
     /// sha256 of "fn a() {}\n", the hash the indexer stores for that content.
@@ -61,6 +62,7 @@ mod integration {
         assert_eq!(unsynced(&root, &records, &files), Vec::<String>::new());
     }
 
+    #[cfg(unix)]
     #[test]
     fn rit_a_symlink_leading_outside_compares_its_target_and_diff_order_is_kept() {
         let root = TempDir::new("orphans-currency-link");

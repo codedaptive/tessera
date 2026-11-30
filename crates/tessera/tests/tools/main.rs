@@ -11,8 +11,8 @@
 //! trails are checked in `tool_call_sites`. A requested `checkpoint` footer ends answers measured on disk
 //! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
 //! syncs before it answers, through a session's `FreshSync` (`tool_fresh`) and through the real builder of a served
-//! session (`tool_fresh_served`). `codegraph_explore` is
-//! answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings).
+//! session (`tool_fresh_served`, built on macOS and Linux only, as its fixture `served_session` is). `codegraph_explore`
+//! is answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings).
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
 //! opt-in is read per call: `tool_explore_session_activation` runs each setting in a child process
@@ -42,6 +42,7 @@ mod search_rank;
 mod search_rank_oracle;
 mod search_rank_timing;
 mod search_sidecar;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 mod served_session;
 mod store_parity;
 mod store_timing;
@@ -74,6 +75,7 @@ mod tool_explore_session_slot;
 mod tool_explore_skeleton;
 mod tool_explore_text;
 mod tool_fresh;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 mod tool_fresh_served;
 mod tool_grep;
 mod tool_grep_in_degree;

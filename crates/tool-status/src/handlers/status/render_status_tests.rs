@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use ::repo_state::WorktreeIndexMismatch;
+use ::shared::PROGRAM_NAME;
 
 use super::change_counts::ChangeCounts;
 use super::render_status::render_status;
@@ -61,7 +62,9 @@ fn zut_prints_the_forks_lines_in_reindex_recommended_wording() {
     };
     let text = render_status(&facts, None);
     assert!(
-        text.contains("\n**Re-index recommended:** yes — the user can run `tessera index`\n"),
+        text.contains(&format!(
+            "\n**Re-index recommended:** yes — the user can run `{PROGRAM_NAME} index`\n"
+        )),
         "{text}"
     );
 }
@@ -115,10 +118,10 @@ fn zut_counts_changes_pending_references_and_no_sidecar_have_their_lines() {
     assert!(text.contains(
         "\n**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\n"
     ));
-    assert!(text.contains(
+    assert!(text.contains(&format!(
         "\n**Pending resolution:** ⚠ 7 references from an interrupted index run — some caller/impact edges are \
-         missing until the next sync (any file change triggers it, or run `tessera sync`)\n\n**Nodes by Kind:**\n\n"
-    ));
+         missing until the next sync (any file change triggers it, or run `{PROGRAM_NAME} sync`)\n\n**Nodes by Kind:**\n\n"
+    )));
 }
 
 #[test]
@@ -128,14 +131,16 @@ fn zut_a_borrowed_index_gets_the_verbose_warning_quoted_under_the_heading() {
         index_root: PathBuf::from("/repo/main"),
     };
     let text = render_status(&facts(), Some(&mismatch));
-    let expected_head = "**CodeGraph Status**\n\
+    let expected_head = format!(
+        "**CodeGraph Status**\n\
         \n\
         > ⚠ This CodeGraph index belongs to a different git working tree.\n\
         >   Running in: /repo/wt\n\
         >   Index from: /repo/main\n\
         > Results reflect that tree's code (often a different branch), not this worktree — symbols changed only \
-        here are missing. Run \"tessera init -i\" in this worktree for a worktree-local index.\n\
+        here are missing. Run \"{PROGRAM_NAME} init -i\" in this worktree for a worktree-local index.\n\
         \n\
-        **Files indexed:** 3\n";
-    assert!(text.starts_with(expected_head), "{text}");
+        **Files indexed:** 3\n"
+    );
+    assert!(text.starts_with(&expected_head), "{text}");
 }

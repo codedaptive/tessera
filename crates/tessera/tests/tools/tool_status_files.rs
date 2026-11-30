@@ -25,6 +25,7 @@ use ::server_core::protocol::ToolResult;
 use ::shared::locale_compare;
 use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
+use ::shared::PROGRAM_NAME;
 use ::store::location::database_path;
 use ::store::Store;
 use ::tool_support::project::open_indexed_project;
@@ -167,7 +168,7 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
 
 /// No golden holds a stale index; the asserted lines are the fork's MCP `handleStatus` text (`4fdda779`,
 /// `src/mcp/tools.ts`:9577-9579) for an index stamped as built by v1.2.3 with extraction 27, with the program name in
-/// the re-index hint replaced by `PROGRAM_NAME` (`tessera`). The stored version differs from the running one, so the
+/// the re-index hint replaced by `PROGRAM_NAME`. The stored version differs from the running one, so the
 /// `Index built with` line can only pass when it is read from the stamp.
 #[test]
 fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
@@ -195,11 +196,9 @@ fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
             )),
         "{text}"
     );
-    assert!(
-        text.lines()
-            .any(|line| line == "**Re-index recommended:** yes — the user can run `tessera index`"),
-        "{text}"
-    );
+    let reindex_hint =
+        format!("**Re-index recommended:** yes — the user can run `{PROGRAM_NAME} index`");
+    assert!(text.lines().any(|line| line == reindex_hint), "{text}");
 }
 
 #[test]

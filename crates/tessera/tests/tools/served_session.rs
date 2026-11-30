@@ -12,6 +12,9 @@
 //! it did not spawn, and the server and builder are not this process's children.
 //!
 //! Limit: if the launcher exited on its own before the drop, its children are found only through `server.pid`.
+//!
+//! Builds on macOS and Linux only, gated at its `mod` in `main.rs`: it needs POSIX signals and process groups, and
+//! `COMMAND_NAME_LIMIT` is defined for those two.
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};

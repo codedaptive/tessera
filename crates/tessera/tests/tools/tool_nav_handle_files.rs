@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 
 use ::server_core::protocol::ToolResult;
-use ::shared::Language;
+use ::shared::{Language, PROGRAM_NAME};
 use ::tool_support::project::test_project::TestProject;
 
 use ::tool_nav::handlers::files::handle_files::handle_files;
@@ -72,6 +72,6 @@ fn rit_an_empty_index_says_to_index_first() {
     let result = handle_files(&project.open(), &Map::new(), None);
     assert_eq!(
         text(&result),
-        "No files indexed. Run `tessera index` first."
+        format!("No files indexed. Run `{PROGRAM_NAME} index` first.")
     );
 }

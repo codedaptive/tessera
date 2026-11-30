@@ -3,6 +3,7 @@ use ::shared::FileRecord;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::shared::PROGRAM_NAME;
 use ::tool_support::handlers::test_graph::edge;
 use ::tool_support::handlers::test_graph::source_project;
 use ::tool_support::handlers::test_graph::symbol;
@@ -133,7 +134,7 @@ mod integration {
         let empty = TestProject::with_rows("view-empty", &[], &[], &[], false);
         assert_eq!(
             view(&empty, "a.rs", None, None, false),
-            "No files indexed. Run `tessera index` first."
+            format!("No files indexed. Run `{PROGRAM_NAME} index` first.")
         );
     }
 
