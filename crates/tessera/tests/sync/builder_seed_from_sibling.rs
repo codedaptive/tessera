@@ -1,6 +1,6 @@
 //! Sync integration tests for seeding from a sibling worktree.
 
-use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc}, time::Duration};
+use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
 use repo_state::git::temp_dir;
 use serde_json::json;
 use store::{location::{code_graph_dir, database_path, is_initialized}, Store};
@@ -209,6 +209,51 @@ fn zit_no_auto_seed_preserves_worktrees() {
             no_seed_or_cold_build(&jobs);
         }
     }
+}
+
+#[test]
+fn zit_seeded_worktree_catches_up_its_edit() {
+    let cases: Vec<_> = ["ensure", "seedWorktree"].into_iter().map(|op| {
+        (op, std::thread::spawn(move || {
+            let tree = temp_tree(&format!("seed-catch-up-{op}"));
+            let source = tree.root.join("source");
+            let target = tree.root.join("target");
+            std::fs::create_dir(&source).unwrap();
+            git(&source, &["init", "-q"]);
+            write(&source, "lib.rs", "pub fn fixture_one() {}\n");
+            git(&source, &["add", "."]);
+            git(&source, &["commit", "-q", "-m", "fixture"]);
+            let logs = Arc::new(Mutex::new(Vec::<String>::new()));
+            let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+                let logs = logs.clone();
+                options.log = Arc::new(move |line: &str| logs.lock().unwrap().push(line.to_owned()));
+            });
+            let source_root = source.to_str().unwrap();
+            assert_eq!(wire.request("ensure", json!({ "projectPath": source_root }))["ok"], true, "{op}");
+            assert!(jobs.wait_ended_ok("cold-build", source_root), "{op}: source cold build: {:?}, {:?}", jobs.all(), logs.lock().unwrap());
+            git(&source, &["worktree", "add", "-q", "--detach", "../target"]);
+            write(&target, "lib.rs", "pub fn fixture_one() {}\npub fn seeded_worktree_marker() {}\n");
+            let root = target.to_str().unwrap();
+            assert_eq!(wire.request(op, json!({ "projectPath": root }))["ok"], true, "{op}");
+            // Both requests hold the seeded root, and its catch-up follows the hold. The `ensure` row sends a second
+            // `ensure` in place of the parity scenario's fresh status call
+            // (`crates/tessera/tests/parity/scenarios/worktree-copy.sh:41-42`); the `seedWorktree` row waits for the
+            // catch-up with no further request.
+            if op == "ensure" {
+                assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["ok"], true, "{op}");
+            }
+            assert!(jobs.wait_ended_ok("catch-up", root), "{op}: catch-up did not end ok\njob lines: {:#?}\ndiagnostic lines: {:#?}", jobs.all(), logs.lock().unwrap());
+            assert!(jobs.ended_ok("seed", root), "{op}: {:?}", jobs.all());
+            assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))), "{op}: {:?}", jobs.all());
+            assert!(!Store::open_reader(&database_path(&target)).unwrap().nodes_by_name("seeded_worktree_marker").unwrap().is_empty(), "{op}: target missing edited symbol");
+            assert!(Store::open_reader(&database_path(&source)).unwrap().nodes_by_name("seeded_worktree_marker").unwrap().is_empty(), "{op}: source contains target edit");
+            wire.close();
+            serving.join().unwrap();
+            eprintln!("{op}: PASS");
+        }))
+    }).collect();
+    let failed: Vec<_> = cases.into_iter().filter_map(|(op, case)| case.join().err().map(|_| op)).collect();
+    assert!(failed.is_empty(), "failed cases: {failed:?}");
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! The layer record a registration leaves, without the file or the lock.
 
-use super::{ProjectKind, ProjectLayer, RegisterOptions};
+use super::{invalid_input::invalid_input, ProjectKind, ProjectLayer, RegisterOptions};
 use std::io;
 
 /// The layer record of `canonical_root` after a registration by `opts`; Ok(None) means the root has no layer. A
@@ -23,18 +23,14 @@ pub(super) fn merge_layer(
             Ok(Some(ProjectLayer { root, ..layer }))
         }
         (Some(layer), _, _) => {
-            Err(refusal(format!("{root} is registered as an overlay over {}", layer.base)))
+            Err(invalid_input(format!("{root} is registered as an overlay over {}", layer.base)))
         }
         (None, None | Some(Index), None) => Ok(None),
-        (None, _, _) if registered => Err(refusal(format!("{root} is registered as an index"))),
+        (None, _, _) if registered => Err(invalid_input(format!("{root} is registered as an index"))),
         (None, Some(Overlay), Some(base)) => {
             Ok(Some(ProjectLayer { root, kind: Overlay, base: base.to_owned() }))
         }
-        (None, Some(Overlay), None) => Err(refusal("an overlay is registered over a base".into())),
-        (None, _, Some(_)) => Err(refusal("a base belongs only to an overlay".into())),
+        (None, Some(Overlay), None) => Err(invalid_input("an overlay is registered over a base".into())),
+        (None, _, Some(_)) => Err(invalid_input("a base belongs only to an overlay".into())),
     }
-}
-
-fn refusal(message: String) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, message)
 }
