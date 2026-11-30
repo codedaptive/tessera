@@ -1,8 +1,9 @@
 //! A Pascal paren'd call (tree-sitter.ts:9460-9548).
 
 use super::super::ExtractorContext;
-use super::{is_pascal_system_name, pascal_named_child};
+use super::pascal_named_child;
 use ::shared::EdgeKind;
+use ::source_files::pascal::is_pascal_system_name;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

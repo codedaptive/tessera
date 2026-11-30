@@ -108,6 +108,11 @@
     {
       "kind": "contains",
       "source": "enum:1bea39061b126572ffb641ee6a98eab8",
+      "target": "enum_member:3d927cf753646c31b614c289a0932b1a"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:1bea39061b126572ffb641ee6a98eab8",
       "target": "enum_member:46968634b306fc0b82eab61099ef1ecf"
     },
     {
@@ -1041,6 +1046,18 @@
       "visibility": "internal"
     },
     {
+      "endColumn": 26,
+      "endLine": 46,
+      "filePath": "torture.swift",
+      "id": "enum_member:fb8f2e100e4cd5ff76e6734c9da15ed7",
+      "kind": "enum_member",
+      "language": "swift",
+      "name": "explicitlyCancelled",
+      "qualifiedName": "AFError::explicitlyCancelled",
+      "startColumn": 7,
+      "startLine": 46
+    },
+    {
       "endColumn": 27,
       "endLine": 213,
       "filePath": "torture.swift",
@@ -1503,12 +1520,12 @@
       "endColumn": 48,
       "endLine": 46,
       "filePath": "torture.swift",
-      "id": "enum_member:fb8f2e100e4cd5ff76e6734c9da15ed7",
+      "id": "enum_member:3d927cf753646c31b614c289a0932b1a",
       "kind": "enum_member",
       "language": "swift",
-      "name": "explicitlyCancelled",
-      "qualifiedName": "AFError::explicitlyCancelled",
-      "startColumn": 2,
+      "name": "sessionDeinitialized",
+      "qualifiedName": "AFError::sessionDeinitialized",
+      "startColumn": 28,
       "startLine": 46
     },
     {
@@ -1655,14 +1672,14 @@
       "fromNodeId": "class:0136bf268827e63fb0e170bbc7edc842",
       "line": 222,
       "referenceKind": "extends",
-      "referenceName": "QKit"
+      "referenceName": "QKit.Runner"
     },
     {
       "column": 10,
       "fromNodeId": "class:bd3b5e66eee1c5d7e11dc6ea6d689d0e",
       "line": 223,
       "referenceKind": "extends",
-      "referenceName": "QKit"
+      "referenceName": "QKit.Inner.Deep"
     },
     {
       "column": 10,

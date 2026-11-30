@@ -10,12 +10,11 @@
 //!   fn/method carries isAsync **false** (present-false, never absent).
 //! - impl blocks push NO scope: members re-dispatch at file scope, so an impl
 //!   associated `const` becomes a FILE-level `variable`, and the method↔owner
-//!   `contains` edge is a source-order name scan (an impl ABOVE its struct
-//!   gets no edge). The receiver (method QN prefix, `contains` owner,
-//!   `implements` source) is the impl_item's `type` field via
-//!   impl_type_name — both sides moved to the grammar's trait:/type: fields
-//!   together in #1588 (the earlier positional scan qualified every
-//!   parameterized impl's methods by the TRAIT).
+//!   `contains` edge comes from the lexical lookup `implements` uses (an impl
+//!   ABOVE its struct gets no edge). The method QN prefix is the impl_item's
+//!   `type` field via impl_type_name; the lookup reads that same field. The
+//!   `trait:` and `type:` fields are read as fields, so a parameterized impl's
+//!   methods are qualified by the implementing type, never the trait.
 //! - `const_item`/`static_item` ride the generic extractVariable fallback:
 //!   kind is always `variable`, no signature, and EVERY direct `identifier`
 //!   child mints a node (`const MAX: u32 = OTHER;` → two nodes, `MAX` + the
@@ -57,6 +56,9 @@ use std::sync::OnceLock;
 use tree_sitter::{Node, Parser};
 
 const MAX_VALUE_REF_NODES: usize = 20_000;
+
+/// Most `use` rewrites find_type_in_scope follows in one reading of an impl type's path.
+const MAX_USE_REWRITES: usize = 8;
 
 /// JS `/<[^>]*>/g` — the non-nested generic strip (breaks on nested generics
 /// by design: `Result<Vec<Foo>, E>` → `Result, E>` → returnType undefined).
@@ -107,12 +109,13 @@ struct Cand {
     row: usize,
 }
 
-/// Per-node metadata for the receiver-method owner lookup and
-/// findNodeByName (mirrors the TS scans over `this.nodes` — FIRST match
-/// wins, earlier-in-file only).
+/// Declaration identity for earlier-extracted impl targets: the AST node id of
+/// an extracted struct, union or enum (None for every other node). AST scopes
+/// preserve inline-module identity even though those modules mint no graph
+/// scope node. Shared by method ownership and trait edges, mirroring rustTypeIds
+/// in src/extraction/tree-sitter.ts (there keyed by startIndex, here by node id).
 struct NodeMeta {
-    kind: &'static str,
-    name: String,
+    type_syntax_id: Option<usize>,
 }
 
 pub struct Walker<'t> {
@@ -140,9 +143,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
     parser
         .set_language(&grammar)
         .map_err(|e| format!("set_language(rust) failed: {e}"))?;
-    let tree = parser
-        .parse(source, None)
-        .ok_or_else(|| "parser returned null tree".to_string())?;
+    let tree = crate::parse_budget::parse(&mut parser, source)?;
     if tree.root_node().has_error() {
         return Err("defer: parse tree contains errors — wasm recovery is canonical".to_string());
     }
@@ -190,7 +191,7 @@ pub fn extract(file_path: &str, source: &str) -> Result<EmitOut, String> {
         return_type: NONE_STR,
         extra_json: NONE_STR,
     });
-    w.nodes_meta.push(NodeMeta { kind: "file", name: base_name.to_string() });
+    w.nodes_meta.push(NodeMeta { type_syntax_id: None });
     w.node_ids.push(ids::file_node_id(file_path));
     w.stack.push(Scope { row: 0, kind: "file", name: base_name.to_string() });
 
@@ -313,10 +314,12 @@ impl<'t> Walker<'t> {
             return_type: ret_ref,
             extra_json: NONE_STR,
         });
-        self.nodes_meta.push(NodeMeta { kind, name: name.to_string() });
+        let parent_row = self.top_row();
+        self.nodes_meta.push(NodeMeta {
+            type_syntax_id: matches!(kind, "struct" | "union" | "enum" | "class").then_some(node.id()),
+        });
         self.node_ids.push(id);
 
-        let parent_row = self.top_row();
         self.tables.push_edge(&EdgeRow {
             source_idx: parent_row,
             target_idx: row,
@@ -588,18 +591,17 @@ impl<'t> Walker<'t> {
         let kind: &'static str = if as_method { "method" } else { "function" };
         let Some(row) = self.create_node(kind, &name, node, extra) else { return };
 
-        // Contains edge from the owner: receiver present AND not class-like —
-        // FIRST earlier-in-file struct/class/enum/trait of the receiver's name.
+        // Receiver methods use the same scoped impl target as `implements`, so a
+        // namesake in a sibling function or module cannot take the method. A bare
+        // name can also reach a type in an enclosing scope, which real Rust would
+        // not see (see find_type_in_scope).
         if as_method && !self.inside_class_like() {
-            if let Some(receiver) = &receiver {
-                let owner_row = self
-                    .nodes_meta
-                    .iter()
-                    .position(|m| {
-                        m.name == *receiver
-                            && matches!(m.kind, "struct" | "union" | "class" | "enum" | "trait")
-                    })
-                    .map(|i| i as u32);
+            if receiver.is_some() {
+                let mut imp = node.parent();
+                while let Some(n) = imp.filter(|n| n.kind() != "impl_item") {
+                    imp = n.parent();
+                }
+                let owner_row = imp.and_then(|imp| self.find_type_in_scope(imp));
                 if let Some(owner_row) = owner_row {
                     self.tables.push_edge(&EdgeRow {
                         source_idx: owner_row,
@@ -1058,6 +1060,26 @@ impl<'t> Walker<'t> {
         }
     }
 
+    /// extractRustMacroCalls (#3251): the calls and variant paths in the
+    /// arguments of an expression macro (`format!`, `assert_eq!`, `vec!`,
+    /// `write!`, `matches!`, `json!`), read from its token tree as the call
+    /// extractor names them (rust_macro_arg_refs). Mirrors
+    /// rust-macro-calls.ts byte-for-byte — change both.
+    fn extract_rust_macro_refs(&mut self, node: Node<'t>) {
+        if self.stack.is_empty() {
+            return;
+        }
+        let refs = rust_macro_arg_refs(node, self.src);
+        if refs.is_empty() {
+            return;
+        }
+        let from = self.top_row();
+        for r in refs {
+            let kind = edge_kind_index(r.kind).unwrap();
+            self.push_ref_at(from, &r.name, kind, r.at);
+        }
+    }
+
     /// extractRustRouteMacro — body-walker-only; bare `routes`/`catchers`
     /// identifiers only (`rocket::routes![…]` is skipped); identifier runs in
     /// the token tree join with `::`, flushed on `,` and at end.
@@ -1167,29 +1189,192 @@ impl<'t> Walker<'t> {
         }
     }
 
-    /// extractRustImplItem — `impl Trait for Type` back-reference from the
-    /// grammar's `trait` / `type` fields (#1588; an inherent impl has no
-    /// `trait` field and emits nothing). Target = FIRST earlier node of kind
-    /// struct/union/enum/class (never trait) named by impl_type_name; ref FROM
-    /// the type's node, named by the trait's full text (scoped path / generic
-    /// args kept), at the trait node's position.
+    /// extractRustImplItem — trait back-reference from the scoped implementing
+    /// type, shared with method ownership. An inherent impl emits no trait ref.
+    /// The trait's full text and source position are preserved.
     fn extract_rust_impl_item(&mut self, node: Node<'t>) {
         let Some(trait_node) = node.child_by_field_name("trait") else {
             return;
         };
         let trait_name = self.text(trait_node).to_string();
-        let Some(type_name) = self.impl_type_name(node.child_by_field_name("type")) else {
-            return;
-        };
-
-        let target_row = self
-            .nodes_meta
-            .iter()
-            .position(|m| m.name == type_name && matches!(m.kind, "struct" | "union" | "enum" | "class"))
-            .map(|i| i as u32);
+        let target_row = self.find_type_in_scope(node);
         if let Some(target_row) = target_row {
             self.push_ref_at(target_row, &trait_name, edge_kind_index("implements").unwrap(), trait_node);
         }
+    }
+
+    /// Structural impl type path, discarding only reference/generic wrappers.
+    fn impl_type_path(&self, node: Option<Node<'t>>) -> Vec<String> {
+        let Some(node) = node else { return Vec::new() };
+        match node.kind() {
+            "generic_type" | "reference_type" => self.impl_type_path(node.child_by_field_name("type")),
+            "scoped_type_identifier" | "scoped_identifier" => {
+                // A scoped node with no `path` that starts with `::` is an absolute path.
+                let mut path = Vec::new();
+                if node.child_by_field_name("path").is_none() && self.text(node).starts_with("::") {
+                    path.push("::".to_string());
+                }
+                path.extend(self.impl_type_path(node.child_by_field_name("path")));
+                path.extend(self.impl_type_path(node.child_by_field_name("name")));
+                path
+            }
+            "type_identifier" | "identifier" | "crate" | "self" | "super" => vec![self.text(node).to_string()],
+            _ => Vec::new(),
+        }
+    }
+
+    /// Mirror findTypeInScope in src/extraction/tree-sitter.ts: lexical AST
+    /// scopes and inline-module bodies, using declaration identity rather than
+    /// graph parent/name pairs.
+    /// Only already-extracted types can own an impl; no cross-file lookup.
+    ///
+    /// Each segment is looked up in a scope: a declaration of it (a `mod` for a
+    /// head, a struct/union/enum for the last segment), else a same-file `use`
+    /// that binds it (`use a::X;`, `use a::X as Y;`, `use a::{X, c::W};`;
+    /// wildcards bind nothing). A declaration wins over a `use` in the same
+    /// scope. A bare head searches the impl's scope, then each scope around it,
+    /// outward through module boundaries, which real Rust does not do, so that
+    /// part over-matches. Only a scope's direct items count: a type declared in a
+    /// nested block is seen only from that block or deeper. `crate`, `self`,
+    /// `super` and every segment after a module name search that one module body.
+    /// A `use` replaces the segment by its path, read
+    /// again from the `use`'s own scope (so a `pub use` in a module body is
+    /// followed), at most MAX_USE_REWRITES times per reading, so a cycle of
+    /// aliases names nothing. A leading `::` names an external crate (2018
+    /// paths): it finds nothing here, and a 2015 `::` path, which names the crate
+    /// root, is not followed. Each `crate::` path, including one reached through
+    /// a `use`, tries two readings from the file root: first strip a matching
+    /// non-empty file module path (file_module_path) and resolve the rest; if
+    /// that finds no type, resolve the path as written. Both readings follow
+    /// `use` rewrites. Stripped-first resolves module files; the as-written
+    /// fallback supports Cargo `[lib] path` crate roots, whose Cargo.toml the
+    /// extractor cannot read, and a `#[path]` attribute is not read either, so the
+    /// file module path is only a guess. So in a module file, a `crate::` path
+    /// that does not start with the module path can match one of that file's own
+    /// items.
+    fn find_type_in_scope(&self, imp: Node<'t>) -> Option<u32> {
+        fn resolve<'a>(walker: &Walker<'a>, mut parts: Vec<String>, mut scope: Option<Node<'a>>, mut rewrites: usize) -> Option<u32> {
+            let mut exact = false; // search `scope` alone, not the scopes around it
+            loop {
+                if parts.is_empty() || parts[0] == "::" { return None; }
+                if !exact && matches!(parts[0].as_str(), "crate" | "self" | "super") {
+                    exact = true;
+                    if parts[0] == "crate" {
+                        while let Some(parent) = scope.and_then(|s| s.parent()) { scope = Some(parent); }
+                        parts.remove(0);
+                        let module_path = walker.file_module_path();
+                        if !module_path.is_empty() && module_path.iter().enumerate().all(|(i, segment)| parts.get(i) == Some(segment)) {
+                            // Resolve the stripped reading completely before trying the path as written.
+                            if let Some(found) = resolve(walker, parts[module_path.len()..].to_vec(), scope, rewrites) {
+                                return Some(found);
+                            }
+                        }
+                    } else {
+                        while let Some(parent) = scope.and_then(|s| s.parent()).filter(|p| p.kind() != "mod_item") {
+                            scope = Some(parent);
+                        }
+                        if parts[0] == "self" { parts.remove(0); }
+                        while parts.first().is_some_and(|p| p == "super") {
+                            scope = scope.and_then(|s| s.parent()).and_then(|s| s.parent());
+                            while let Some(parent) = scope.and_then(|s| s.parent()).filter(|p| p.kind() != "mod_item") {
+                                scope = Some(parent);
+                            }
+                            parts.remove(0);
+                        }
+                    }
+                    if parts.is_empty() { return None; }
+                }
+                let mut next = false;
+                while let Some(s) = scope {
+                    let head = (0..s.named_child_count()).filter_map(|i| s.named_child(i)).find(|child| {
+                        let kind_matches = if parts.len() > 1 { child.kind() == "mod_item" }
+                            else { matches!(child.kind(), "struct_item" | "union_item" | "enum_item") };
+                        kind_matches && child.child_by_field_name("name")
+                            .is_some_and(|name| walker.text(name) == parts[0])
+                    });
+                    if let Some(head) = head {
+                        if parts.len() == 1 {
+                            return walker.nodes_meta.iter().position(|m| m.type_syntax_id == Some(head.id())).map(|i| i as u32);
+                        }
+                        // Continue in the module's body, which only that module's items name.
+                        scope = Some(head.child_by_field_name("body")?);
+                        parts.remove(0);
+                        exact = true;
+                        next = true;
+                        break;
+                    }
+                    // A declaration in the scope wins over a `use` there; otherwise a
+                    // `use` that binds the first segment replaces it, read from this scope.
+                    let bound = (0..s.named_child_count())
+                        .filter_map(|i| s.named_child(i))
+                        .filter(|child| child.kind() == "use_declaration")
+                        .find_map(|decl| {
+                            let argument = decl.child_by_field_name("argument")?;
+                            walker.use_binding(argument, &[], &parts[0])
+                        });
+                    if let Some(mut path) = bound {
+                        if rewrites >= MAX_USE_REWRITES { return None; }
+                        rewrites += 1;
+                        path.extend_from_slice(&parts[1..]);
+                        parts = path;
+                        exact = false;
+                        next = true;
+                        break;
+                    }
+                    if exact || s.kind() == "source_file" { return None; }
+                    scope = s.parent();
+                }
+                if !next { return None; }
+            }
+        }
+        resolve(self, self.impl_type_path(imp.child_by_field_name("type")), imp.parent(), 0)
+    }
+
+    /// The full path a `use` tree binds `name` to, or None. `prefix` is the path
+    /// of the enclosing `{ ... }` group; a `self` leaf stands for the prefix.
+    fn use_binding(&self, node: Node<'t>, prefix: &[String], name: &str) -> Option<Vec<String>> {
+        let extend = |tail: Vec<String>| -> Vec<String> {
+            let skip = usize::from(!prefix.is_empty() && tail.first().is_some_and(|t| t == "self"));
+            prefix.iter().cloned().chain(tail.into_iter().skip(skip)).collect()
+        };
+        match node.kind() {
+            "identifier" | "scoped_identifier" | "self" => {
+                let full = extend(self.impl_type_path(Some(node)));
+                (full.last().map(String::as_str) == Some(name)).then_some(full)
+            }
+            "use_as_clause" => {
+                let alias = node.child_by_field_name("alias")?;
+                (self.text(alias) == name).then(|| extend(self.impl_type_path(node.child_by_field_name("path"))))
+            }
+            "scoped_use_list" => {
+                let list = node.child_by_field_name("list")?;
+                self.use_binding(list, &extend(self.impl_type_path(node.child_by_field_name("path"))), name)
+            }
+            "use_list" => (0..node.named_child_count())
+                .filter_map(|i| node.named_child(i))
+                .find_map(|child| self.use_binding(child, prefix, name)),
+            _ => None,
+        }
+    }
+
+    /// The module path of this Rust file, read from its location: the components
+    /// after the last `src` directory with `.rs` dropped and a final `mod` dropped
+    /// (`src/a/b.rs` and `src/a/b/mod.rs` are `["a", "b"]`). `src/lib.rs`,
+    /// `src/main.rs`, anything under `src/bin/` and a file with no `src`
+    /// directory are crate roots: an empty path. Mirrors rustFileModulePath in src/extraction/tree-sitter.ts.
+    fn file_module_path(&self) -> Vec<String> {
+        let components: Vec<&str> = self.file_path.split(['/', '\\']).collect();
+        let Some(src) = components.iter().rposition(|c| *c == "src") else { return Vec::new() };
+        let rest = &components[src + 1..];
+        let mut module_path: Vec<String> = rest
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| (if i + 1 == rest.len() { c.strip_suffix(".rs").unwrap_or(c) } else { c }).to_string())
+            .collect();
+        if module_path.len() == 1 && matches!(module_path[0].as_str(), "lib" | "main") { return Vec::new(); }
+        if module_path.len() > 1 && module_path[0] == "bin" { return Vec::new(); }
+        if module_path.last().is_some_and(|c| c == "mod") { module_path.pop(); }
+        module_path
     }
 
     /// extractTypeAnnotations — parameters + return_type subtrees, one
@@ -1244,6 +1429,12 @@ impl<'t> Walker<'t> {
         // Rocket route macros: handler paths live in a raw token tree.
         if kind == "macro_invocation" {
             self.extract_rust_route_macro(node);
+            self.extract_rust_macro_refs(node);
+        }
+        // `impl Trait for Type` in a body: the implements back-reference, as at
+        // module scope; the walk below still descends for the impl's methods.
+        if kind == "impl_item" {
+            self.extract_rust_impl_item(node);
         }
 
         if kind == "call_expression" {
@@ -1433,7 +1624,7 @@ impl<'t> Walker<'t> {
         }
 
         for v in values {
-            // normalizeValue: idTypes = {identifier} only, no layers/unwrap.
+            // normalizeValue: idTypes = {identifier}, special = {scoped_identifier}; no layers/unwrap.
             if v.kind() == "identifier" {
                 let name = self.text(v).to_string();
                 if name.is_empty() || is_stoplisted(&name) {
@@ -1445,6 +1636,34 @@ impl<'t> Walker<'t> {
                     name,
                     line: p.row as u32 + 1,
                     column_byte: v.start_byte(),
+                    row: p.row,
+                });
+            } else if v.kind() == "scoped_identifier" {
+                // normalizeSpecial's scoped_identifier (#3254): a function passed
+                // through its path, `g.map(Graph::counts)`, `Self::helper`,
+                // `fs::default_sep`, kept whole and placed at its last segment.
+                // Only a function-like last segment (lowercase or `_`, after an
+                // optional `r#`); a generic path or one with a comment in it is
+                // left alone. Mirrored byte-for-byte — change both.
+                let Some(name_node) = v.child_by_field_name("name") else { continue };
+                if name_node.kind() != "identifier" {
+                    continue;
+                }
+                let last = self.text(name_node);
+                let bare = last.strip_prefix("r#").unwrap_or(last);
+                if !bare.starts_with(|c: char| c.is_ascii_lowercase() || c == '_') {
+                    continue;
+                }
+                let name: String = self.text(v).chars().filter(|c| !is_js_space(*c)).collect();
+                if !is_path_value_text(&name) || is_stoplisted(&name) {
+                    continue;
+                }
+                let p = name_node.start_position();
+                self.fn_ref_cands.push(Cand {
+                    from,
+                    name,
+                    line: p.row as u32 + 1,
+                    column_byte: name_node.start_byte(),
                     row: p.row,
                 });
             }
@@ -1652,6 +1871,24 @@ fn is_rust_ident(s: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
+/// A path value's text as normalizeSpecial accepts it: `/^[A-Za-z_][\w:#]*$/`.
+fn is_path_value_text(s: &str) -> bool {
+    let mut chars = s.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == ':' || c == '#')
+}
+
+/// JS `\s` (WhiteSpace ∪ LineTerminator), which `.replace(/\s+/g, '')` strips:
+/// unlike Rust's `char::is_whitespace`, U+FEFF yes and U+0085 no.
+fn is_js_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\x0B' | '\x0C' | '\r' | ' ' | '\u{00A0}' | '\u{1680}'
+            | '\u{2000}'..='\u{200A}' | '\u{2028}' | '\u{2029}' | '\u{202F}' | '\u{205F}'
+            | '\u{3000}' | '\u{FEFF}'
+    )
+}
+
 /// The receiver chain a method call is written on, when it is fields and
 /// method calls on `self` or on a name: `self.services.store`,
 /// `self.store()`, `vis.map`, `self.0`, `x.get::<u8>(1)` — each field by its
@@ -1776,4 +2013,401 @@ fn opt_str(arena: &mut Arena, s: Option<&str>) -> StrRef {
         Some(s) => arena.put(s),
         None => NONE_STR,
     }
+}
+
+// --- expression macros (#3251) ----------------------------------------------
+//
+// rust-macro-calls.ts, mirrored byte-for-byte — change both.
+
+/// Macros whose arguments are Rust expressions (RUST_EXPRESSION_MACROS).
+const RUST_EXPRESSION_MACROS: &[&str] = &[
+    "format", "format_args", "print", "println", "eprint", "eprintln", "write", "writeln", "panic",
+    "assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne",
+    "vec", "matches", "dbg", "todo", "unimplemented", "unreachable", "json",
+];
+
+/// Keywords a token tree writes as an `identifier` (KEYWORDS).
+const MACRO_ARG_KEYWORDS: &[&str] = &[
+    "as", "async", "await", "box", "break", "const", "continue", "dyn", "else", "enum", "extern", "false", "fn",
+    "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "static",
+    "struct", "trait", "true", "type", "unsafe", "use", "where", "while", "yield",
+];
+
+/// Contextual keywords a token tree writes as tokens of their own (CONTEXTUAL_NAMES).
+const MACRO_ARG_CONTEXTUAL: &[&str] = &["default", "union", "gen"];
+
+/// isName: an identifier that is no keyword, or a contextual keyword's token.
+fn macro_is_name(t: Option<&Node>, src: &str) -> bool {
+    match t {
+        None => false,
+        Some(t) => {
+            if t.kind() == "identifier" {
+                !MACRO_ARG_KEYWORDS.contains(&macro_tok_text(*t, src))
+            } else {
+                MACRO_ARG_CONTEXTUAL.contains(&t.kind())
+            }
+        }
+    }
+}
+
+/// Literal tokens (LITERALS).
+const MACRO_ARG_LITERALS: &[&str] =
+    &["string_literal", "raw_string_literal", "char_literal", "integer_literal", "float_literal", "boolean_literal"];
+
+/// One reference a macro's arguments make (RustMacroRef).
+struct MacroRef<'t> {
+    name: String,
+    kind: &'static str,
+    at: Node<'t>,
+}
+
+/// The expression shapes the scan tells apart (Expr).
+enum MExpr {
+    Lit,
+    Name(String),
+    SelfE,
+    Path(String),
+    Call(Box<MExpr>),
+    Field(Box<MExpr>, String),
+    Method(Box<MExpr>, String),
+    Other,
+}
+
+fn macro_tok_text<'s>(t: Node, src: &'s str) -> &'s str {
+    &src[t.byte_range()]
+}
+
+/// `/^(?:[A-Za-z_]\w*|\d+)$/`.
+fn is_field_text(s: &str) -> bool {
+    is_rust_ident(s) || (!s.is_empty() && s.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// `/^[A-Z][A-Za-z0-9_]*$/`.
+fn is_type_name_text(s: &str) -> bool {
+    let mut chars = s.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_uppercase()) && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// receiverChain.
+fn macro_receiver_chain(e: &MExpr) -> Option<String> {
+    let mut links: Vec<String> = Vec::new();
+    let mut cur = e;
+    while links.len() <= RECEIVER_CHAIN_MAX_LINKS {
+        match cur {
+            MExpr::SelfE | MExpr::Name(_) => {
+                let root = match cur {
+                    MExpr::Name(n) => n.as_str(),
+                    _ => "self",
+                };
+                if links.is_empty() || !is_rust_ident(root) {
+                    return None;
+                }
+                links.reverse();
+                let mut s = root.to_string();
+                for l in links {
+                    s.push('.');
+                    s.push_str(&l);
+                }
+                return Some(s);
+            }
+            MExpr::Method(b, n) => {
+                if !is_rust_ident(n) {
+                    return None;
+                }
+                links.push(format!("{n}()"));
+                cur = &**b;
+            }
+            MExpr::Field(b, n) => {
+                if !is_field_text(n) {
+                    return None;
+                }
+                links.push(n.clone());
+                cur = &**b;
+            }
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// methodCallName.
+fn macro_method_call_name(base: &MExpr, method: &str) -> Option<String> {
+    match base {
+        MExpr::Lit => return None,
+        MExpr::Name(n) => {
+            return Some(if n == "this" || n == "cls" || n == "super" { method.to_string() } else { format!("{n}.{method}") });
+        }
+        MExpr::SelfE => return Some(format!("self.{method}")),
+        MExpr::Field(b, n) => {
+            if matches!(**b, MExpr::SelfE) && is_rust_ident(n) {
+                return Some(format!("self.{n}.{method}"));
+            }
+        }
+        MExpr::Call(c) => {
+            if let MExpr::Path(t) = &**c {
+                return Some(format!("{t}().{method}"));
+            }
+        }
+        MExpr::Method(..) => {}
+        _ => return Some(method.to_string()),
+    }
+    Some(match macro_receiver_chain(base) {
+        Some(chain) => format!("{chain}.{method}"),
+        None => method.to_string(),
+    })
+}
+
+/// rustMacroArgRefs: none unless `mac` is one of RUST_EXPRESSION_MACROS.
+fn rust_macro_arg_refs<'t>(mac: Node<'t>, src: &'t str) -> Vec<MacroRef<'t>> {
+    let mut out = Vec::new();
+    let name_node = mac.named_child(0);
+    let tree = (0..mac.named_child_count()).filter_map(|i| mac.named_child(i)).find(|c| c.kind() == "token_tree");
+    let (Some(name_node), Some(tree)) = (name_node, tree) else { return out };
+    let full = macro_tok_text(name_node, src);
+    let name = full.rsplit("::").next().unwrap_or(full).trim();
+    if RUST_EXPRESSION_MACROS.contains(&name) {
+        macro_scan_group(tree, name == "matches", false, src, &mut out);
+    }
+    out
+}
+
+/// groupTokens: a group's tokens, its delimiters left out.
+fn macro_group_tokens<'t>(group: Node<'t>) -> Vec<Node<'t>> {
+    let n = group.child_count();
+    let mut tokens = Vec::new();
+    let mut i = 1;
+    while i + 1 < n {
+        if let Some(t) = group.child(i) {
+            tokens.push(t);
+        }
+        i += 1;
+    }
+    tokens
+}
+
+/// delimiter: `(`, `[` or `{`.
+fn macro_group_delim(group: Node) -> &'static str {
+    group.child(0).map(|c| c.kind()).unwrap_or("")
+}
+
+/// scanGroup.
+fn macro_scan_group<'t>(group: Node<'t>, matches_args: bool, pattern: bool, src: &'t str, out: &mut Vec<MacroRef<'t>>) {
+    stack_guard!();
+    let tokens = macro_group_tokens(group);
+    let mut in_pattern = pattern;
+    let mut comma_seen = false;
+    let mut i = 0usize;
+    while i < tokens.len() {
+        let t = tokens[i];
+        if matches_args && t.kind() == "," && !comma_seen {
+            comma_seen = true;
+            in_pattern = true;
+            i += 1;
+            continue;
+        }
+        if in_pattern && t.kind() == "if" {
+            in_pattern = false;
+            i += 1;
+            continue;
+        }
+        let next = macro_parse_chain(&tokens, i, in_pattern, src, out);
+        i = if next > i { next } else { i + 1 };
+    }
+}
+
+/// startsExpr.
+fn macro_starts_expr(tokens: &[Node], i: usize, src: &str) -> bool {
+    let t = tokens[i];
+    match t.kind() {
+        "self" | "crate" | "super" | "::" | "token_tree" => true,
+        "primitive_type" => tokens.get(i + 1).map(|n| n.kind() == "::").unwrap_or(false),
+        k => macro_is_name(Some(&t), src) || MACRO_ARG_LITERALS.contains(&k),
+    }
+}
+
+/// skipAngles: past a turbofish's `<…>` that starts at `i`, or None.
+fn macro_skip_angles(tokens: &[Node], i: usize) -> Option<usize> {
+    let mut depth: i32 = 0;
+    for (j, t) in tokens.iter().enumerate().skip(i) {
+        let ty = t.kind();
+        if ty == "<" {
+            depth += 1;
+        } else if ty == "<<" {
+            depth += 2;
+        } else if ty == ">" {
+            depth -= 1;
+        } else if ty == ">>" {
+            depth -= 2;
+        } else if ty == ";" || (ty == "token_tree" && macro_group_delim(*t) == "{") {
+            return None;
+        }
+        if depth <= 0 {
+            return if depth == 0 { Some(j + 1) } else { None };
+        }
+    }
+    None
+}
+
+/// isSegment.
+fn macro_is_segment(t: Option<&Node>, src: &str) -> bool {
+    match t {
+        None => false,
+        Some(n) => macro_is_name(t, src) || matches!(n.kind(), "self" | "super" | "crate" | "primitive_type"),
+    }
+}
+
+/// parseChain: the expression that starts at `i`; returns the index past it.
+fn macro_parse_chain<'t>(tokens: &[Node<'t>], mut i: usize, in_pattern: bool, src: &'t str, out: &mut Vec<MacroRef<'t>>) -> usize {
+    stack_guard!();
+    if !macro_starts_expr(tokens, i, src) {
+        return i;
+    }
+    let start = tokens[i];
+    let mut expr: MExpr;
+    let mut segs: Vec<(&'t str, Node<'t>)> = Vec::new();
+    if MACRO_ARG_LITERALS.contains(&start.kind()) {
+        expr = MExpr::Lit;
+        i += 1;
+    } else if start.kind() == "token_tree" {
+        macro_scan_group(start, false, in_pattern, src, out);
+        expr = MExpr::Other;
+        i += 1;
+    } else {
+        let leading = start.kind() == "::";
+        if leading {
+            i += 1;
+        }
+        if !macro_is_segment(tokens.get(i), src) {
+            return i;
+        }
+        loop {
+            segs.push((macro_tok_text(tokens[i], src), tokens[i]));
+            i += 1;
+            if tokens.get(i).map(|t| t.kind()) != Some("::") {
+                break;
+            }
+            if tokens.get(i + 1).map(|t| t.kind()) == Some("<") {
+                let Some(past) = macro_skip_angles(tokens, i + 1) else { break };
+                i = past;
+                if tokens.get(i).map(|t| t.kind()) == Some("::") && macro_is_segment(tokens.get(i + 1), src) {
+                    i += 1;
+                    continue;
+                }
+                break;
+            }
+            if !macro_is_segment(tokens.get(i + 1), src) {
+                break;
+            }
+            i += 1;
+        }
+        if tokens.get(i).map(|t| t.kind()) == Some("!") && tokens.get(i + 1).map(|t| t.kind()) == Some("token_tree") {
+            let name = segs[segs.len() - 1].0;
+            if RUST_EXPRESSION_MACROS.contains(&name) {
+                macro_scan_group(tokens[i + 1], name == "matches", false, src, out);
+            }
+            expr = MExpr::Other;
+            i += 2;
+        } else if segs.len() == 1 && !leading {
+            let only = segs[0].0;
+            expr = if only == "self" {
+                MExpr::SelfE
+            } else if macro_is_name(Some(&start), src) {
+                MExpr::Name(only.to_string())
+            } else {
+                MExpr::Other
+            };
+        } else {
+            let joined: Vec<&str> = segs.iter().map(|s| s.0).collect();
+            expr = MExpr::Path(format!("{}{}", if leading { "::" } else { "" }, joined.join("::")));
+        }
+    }
+    if matches!(expr, MExpr::Path(_)) {
+        let following = tokens.get(i);
+        let is_struct = following.map(|f| f.kind() == "token_tree" && macro_group_delim(*f) == "{").unwrap_or(false);
+        let called = following.map(|f| f.kind() == "token_tree" && macro_group_delim(*f) == "(").unwrap_or(false);
+        if (in_pattern || (!called && !is_struct)) && segs.len() >= 2 {
+            let member = segs[segs.len() - 1].0;
+            let (recv_text, recv_node) = segs[segs.len() - 2];
+            if member.starts_with(|c: char| c.is_ascii_uppercase())
+                && recv_text != "Self"
+                && is_type_name_text(recv_text)
+                && recv_node.kind() == "identifier"
+            {
+                out.push(MacroRef { name: recv_text.to_string(), kind: "references", at: recv_node });
+            }
+        }
+    }
+    loop {
+        let Some(&t) = tokens.get(i) else { break };
+        if t.kind() == "token_tree" && macro_group_delim(t) == "(" {
+            if !in_pattern {
+                match &expr {
+                    MExpr::Name(n) => out.push(MacroRef { name: n.clone(), kind: "calls", at: start }),
+                    MExpr::Path(p) => out.push(MacroRef { name: p.clone(), kind: "calls", at: start }),
+                    _ => {}
+                }
+            }
+            macro_scan_group(t, false, in_pattern, src, out);
+            expr = MExpr::Call(Box::new(std::mem::replace(&mut expr, MExpr::Other)));
+            i += 1;
+            continue;
+        }
+        if t.kind() == "token_tree" && macro_group_delim(t) == "[" {
+            macro_scan_group(t, false, false, src, out);
+            expr = MExpr::Other;
+            i += 1;
+            continue;
+        }
+        if t.kind() == "token_tree" && macro_group_delim(t) == "{" {
+            macro_scan_group(t, false, in_pattern, src, out);
+            expr = MExpr::Other;
+            i += 1;
+            continue;
+        }
+        if t.kind() == "?" {
+            expr = MExpr::Other;
+            i += 1;
+            continue;
+        }
+        if t.kind() != "." {
+            break;
+        }
+        let Some(&n) = tokens.get(i + 1) else { break };
+        if n.kind() == "await" {
+            expr = MExpr::Other;
+            i += 2;
+            continue;
+        }
+        if n.kind() == "integer_literal" {
+            let name = macro_tok_text(n, src).to_string();
+            expr = MExpr::Field(Box::new(std::mem::replace(&mut expr, MExpr::Other)), name);
+            i += 2;
+            continue;
+        }
+        if n.kind() != "identifier" && !MACRO_ARG_CONTEXTUAL.contains(&n.kind()) {
+            break;
+        }
+        let member = macro_tok_text(n, src);
+        let mut j = i + 2;
+        if tokens.get(j).map(|t| t.kind()) == Some("::") && tokens.get(j + 1).map(|t| t.kind()) == Some("<") {
+            let Some(past) = macro_skip_angles(tokens, j + 1) else { break };
+            j = past;
+        }
+        if let Some(&args) = tokens.get(j) {
+            if args.kind() == "token_tree" && macro_group_delim(args) == "(" {
+                if !in_pattern {
+                    if let Some(name) = macro_method_call_name(&expr, member) {
+                        out.push(MacroRef { name, kind: "calls", at: start });
+                    }
+                }
+                macro_scan_group(args, false, false, src, out);
+                expr = MExpr::Method(Box::new(std::mem::replace(&mut expr, MExpr::Other)), member.to_string());
+                i = j + 1;
+                continue;
+            }
+        }
+        expr = MExpr::Field(Box::new(std::mem::replace(&mut expr, MExpr::Other)), member.to_string());
+        i = j;
+    }
+    i
 }

@@ -1,7 +1,7 @@
-// Calls whose callee or receiver the grammar wraps. tree-sitter-swift binds a
-// prefix operator to the leftmost operand, so `!isReady()` parses as
-// `(!isReady)()` and `!store.contains(x)` as `(!store).contains(x)`; `try` and
-// `await` before a chain bind to its first call, so `try! Decoder().decode(d)`
+// Calls whose callee or receiver the grammar wraps. tree-sitter-swift 0.7.4
+// binds a prefix operator to the path before the first call, so `!isReady()`
+// parses as `(!isReady)()` and `!store.contains(x)` as `(!store.contains)(x)`;
+// `try` and `await` before a chain bind to its first call, so `try! Decoder().decode(d)`
 // parses as `(try! Decoder()).decode(d)`. None of them changes what is called.
 // An operator applied to a parenthesized value parses as a call of the
 // operator: `!(x)` calls `!` (a project may declare `prefix func !`), and

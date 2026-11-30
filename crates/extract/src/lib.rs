@@ -2,6 +2,7 @@
 
 mod cobol;
 pub mod extract_file;
+pub mod extract_file_within;
 pub mod extract_language_source;
 pub mod extract_language_source_with;
 pub mod extract_markup_file;
@@ -9,14 +10,17 @@ mod extract_markup_file_with;
 mod kernel_message_error;
 mod liquid;
 mod mybatis;
+pub mod parse_check;
 mod rust_macro_calls;
 mod sfc;
 mod vbnet;
 mod walker_fallback;
 pub use extract_file::extract_file;
+pub use extract_file_within::extract_file_within;
 pub use extract_language_source::extract_language_source;
 pub use extract_language_source_with::extract_language_source_with;
 pub use extract_markup_file::extract_markup_file;
+pub use parse_check::{parse_check, ParseCheckAnswer, ParseError, UnsupportedReason};
 #[cfg(test)]
 mod extract_file_tests;
 #[cfg(test)]

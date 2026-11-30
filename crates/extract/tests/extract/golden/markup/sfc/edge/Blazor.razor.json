@@ -134,6 +134,15 @@
       "referenceName": "Row"
     },
     {
+      "column": 62,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 8,
+      "referenceKind": "function_ref",
+      "referenceName": "i.Name"
+    },
+    {
       "column": 71,
       "filePath": "edge/Blazor.razor",
       "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",

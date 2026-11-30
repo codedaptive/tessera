@@ -28,6 +28,6 @@ pub(crate) const PASCAL_SYSTEM_NAMES: &[&str] = &[
 ];
 
 /// Whether `lowered` (already lowercased, as the fork's `PASCAL_SYSTEM_NAMES.has` takes it) is a system name.
-pub(crate) fn is_pascal_system_name(lowered: &str) -> bool {
+pub fn is_pascal_system_name(lowered: &str) -> bool {
     PASCAL_SYSTEM_NAMES.contains(&lowered)
 }

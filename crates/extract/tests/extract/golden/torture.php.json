@@ -233,6 +233,11 @@
     {
       "kind": "contains",
       "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:a0e5d05f76fe7150aa3a8772c022763b"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
       "target": "import:b7e98607645a4c99fd55ec50bd8e2b20"
     },
     {
@@ -704,6 +709,19 @@
     },
     {
       "endColumn": 32,
+      "endLine": 18,
+      "filePath": "torture.php",
+      "id": "import:a0e5d05f76fe7150aa3a8772c022763b",
+      "kind": "import",
+      "language": "php",
+      "name": "./dynamic.php",
+      "qualifiedName": "App\\Services::./dynamic.php",
+      "signature": "require __DIR__ . '/dynamic.php'",
+      "startColumn": 0,
+      "startLine": 18
+    },
+    {
+      "endColumn": 32,
       "endLine": 47,
       "filePath": "torture.php",
       "id": "field:dd287f8abbeb14c6b00aa747df3aa271",
@@ -1106,6 +1124,13 @@
       "line": 17,
       "referenceKind": "imports",
       "referenceName": "lib/inc_once.php"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 18,
+      "referenceKind": "imports",
+      "referenceName": "./dynamic.php"
     },
     {
       "column": 0,

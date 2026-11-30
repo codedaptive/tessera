@@ -18,6 +18,7 @@
 //! the Swift `try await` case also has a live test against Tessera's own answer.
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 //! VB.NET tests exercise grammar-driven extraction and scanner-backed syntax.
+//! A kernel parse past its budget returns the fork's timeout answer.
 
 mod arkts_calls;
 mod arkts_golden;
@@ -58,6 +59,7 @@ mod nix_extraction;
 mod nix_resolution_preconditions;
 mod nix_routing;
 mod nix_support;
+mod parse_budget_timeout;
 mod project_config_cache;
 mod project_config_deprioritize;
 mod project_config_exclude;

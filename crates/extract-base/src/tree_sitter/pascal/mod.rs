@@ -48,7 +48,6 @@ mod pascal_scope;
 mod pascal_scope_at;
 mod pascal_signature;
 mod pascal_source_lines;
-mod pascal_system_names;
 mod pascal_text_header;
 mod pascal_text_routine;
 mod pascal_tree_broken;
@@ -74,7 +73,6 @@ pub(crate) use pascal_not_routines::is_pascal_not_routine;
 pub(crate) use pascal_read::PascalRead;
 pub(crate) use pascal_routine_type::PASCAL_ROUTINE_TYPE;
 pub(crate) use pascal_scope::PascalScope;
-pub(crate) use pascal_system_names::is_pascal_system_name;
 pub(crate) use pascal_text_header::PASCAL_TEXT_HEADER;
 pub(crate) use pascal_text_routine::PascalTextRoutine;
 pub(crate) use pascal_walk_state::PascalWalkState;
@@ -101,8 +99,6 @@ mod walk_pascal_routine_tests;
 mod visit_pascal_node_tests;
 #[cfg(test)]
 mod pascal_probe_tests_support;
-#[cfg(test)]
-mod pascal_system_names_tests;
 #[cfg(test)]
 mod pascal_named_child_tests;
 #[cfg(test)]

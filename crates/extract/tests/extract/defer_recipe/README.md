@@ -33,11 +33,18 @@ build or repack in a shared fork checkout.
 
 The fork answers are `crates/extract/tests/extract/golden/defer_fallback/*.json`.
 
-For example, to regenerate the fork's `try_await.swift.json`:
+For example, to regenerate the fork's `deferred.c.json`:
 
 ```sh
-node crates/extract/tests/extract/defer_recipe/fork-extract.js /tmp/defer-followups-fork2/node_modules/@colbymchenry/codegraph crates/extract/tests/extract/fixtures/defer_fallback try_await.swift swift > /tmp/defer-followups-try_await.swift.json
+node crates/extract/tests/extract/defer_recipe/fork-extract.js /tmp/defer-followups-fork2/node_modules/@colbymchenry/codegraph crates/extract/tests/extract/fixtures/defer_fallback deferred.c c > /tmp/defer-followups-deferred.c.json
 ```
+
+The Swift fixtures `defer_fallback.rs` checks (`declarations.swift`,
+`composition.swift`) and `TortureWrappedCalls.swift` are answered by
+codegraph-kernel **e338c283** (tree-sitter-swift 0.7.4) instead: the same
+calls as the harness, made against a fork checkout at e338c283 with its `dist`
+built and no native kernel, with `CODEGRAPH_KERNEL_LANGS=none`. The harness
+refuses that checkout's version, so run its calls directly.
 
 Compare parsed JSON with the corresponding golden before replacing it.
 Use the fixture's **filename** as the relative-path argument, not its absolute

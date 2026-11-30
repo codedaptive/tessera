@@ -22,8 +22,8 @@ pub(crate) fn member_call_name(func: Node, source: &WalkSource<'_>, language: La
         .or_else(|| func.child_by_field_name("operand"))
         .or_else(|| func.child_by_field_name("argument"))
         .or_else(|| func.named_child(0));
-    // Wrappers that keep the receiver the same object: `(x).m()`, `x!.m()` (TS/JS); `(!store).contains(x)`,
-    // `(try! A()).b()` (Swift).
+    // Wrappers that keep the receiver the same object: `(x).m()`, `x!.m()` (TS/JS); `(try! A()).b()` (Swift;
+    // a prefix operator binds to the path before the first call, so `!store.contains(x)` is `(!store.contains)(x)`).
     let receiver = raw_receiver.map(|r| match language {
         Language::Typescript | Language::Tsx | Language::Javascript | Language::Jsx => {
             peel_ts_js_receiver(r)

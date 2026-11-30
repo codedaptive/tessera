@@ -1510,14 +1510,14 @@
       "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
       "line": 96,
       "referenceKind": "calls",
-      "referenceName": "request?.Method"
+      "referenceName": "request.Method"
     },
     {
       "column": 12,
       "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
       "line": 97,
       "referenceKind": "calls",
-      "referenceName": "p!.Force"
+      "referenceName": "p.Force"
     },
     {
       "column": 12,
@@ -1829,10 +1829,24 @@
     },
     {
       "column": 23,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 78,
+      "referenceKind": "function_ref",
+      "referenceName": "C.StaticHandler"
+    },
+    {
+      "column": 23,
       "fromNodeId": "method:9145cc4f52147e39c58d87e7c518e545",
       "line": 72,
       "referenceKind": "references",
       "referenceName": "Widget"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 109,
+      "referenceKind": "function_ref",
+      "referenceName": "u.Age"
     },
     {
       "column": 25,
@@ -1926,6 +1940,20 @@
       "referenceName": "Register"
     },
     {
+      "column": 29,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 107,
+      "referenceKind": "function_ref",
+      "referenceName": "ReadType.ReadAsDouble"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 106,
+      "referenceKind": "function_ref",
+      "referenceName": "Constants.MAX"
+    },
+    {
       "column": 31,
       "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
       "line": 127,
@@ -1938,6 +1966,13 @@
       "line": 19,
       "referenceKind": "extends",
       "referenceName": "Widget"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 108,
+      "referenceKind": "function_ref",
+      "referenceName": "Outer.Inner.DEEP"
     },
     {
       "column": 33,

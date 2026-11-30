@@ -1,8 +1,8 @@
-//! A TypeScript callee without the `await` or prefix operator the grammar put on it (f2b04c92 tree-sitter.ts:640-658).
+//! A TypeScript callee without the `await` or prefix operator the grammar put on it (e338c283 tree-sitter.ts:678-695).
 
 use ::tree_sitter::Node;
 
-/// tree-sitter-typescript parses `await f<T>(x)` as a call whose callee is `await f` (#2586), and a prefix operator
+/// The typescript grammar parses `await f<T>(x)` as a call whose callee is `await f` (#2586), and a prefix operator
 /// over a generic call the same way (`!settings.get<boolean>('X')`, `void apiRequest<T>()`). The call is to `f`.
 /// Peels every `await` and prefix operator, skipping a comment written after an `await`.
 pub(crate) fn peel_ts_prefixed_callee(node: Node) -> Node {

@@ -1,5 +1,7 @@
 //! `append_rust_macro_calls`: a Rust result's macro-body calls, appended as `calls` references.
 
+use std::collections::HashSet;
+
 use ::shared::{EdgeKind, ExtractionResult, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 use super::read_rust_macro_calls;
@@ -7,8 +9,10 @@ use super::read_rust_macro_calls;
 /// Appends the calls read from `source`'s macro bodies to `result` as unresolved `calls` references, in the shape
 /// the kernel gives its own Rust refs (no file path, language or candidates; index fills the first two). Each comes
 /// from the innermost function or method whose span holds it, else from the file node. A result with no file node
-/// gets nothing, and so does a source whose reading runs out of stack (`::kernel::stack`). Nodes, edges and existing
-/// refs are left as they are.
+/// gets nothing, and so does a source whose reading runs out of stack (`::kernel::stack`). A call that `result`
+/// already holds as a `calls` ref with the same name, line and column is not appended again: the kernel reads the
+/// calls in the standard expression macros' arguments (`assert!(…)`) itself, so only the calls neither it nor the
+/// walker read are added. Nodes, edges and existing refs are left as they are.
 pub(crate) fn append_rust_macro_calls(result: &mut ExtractionResult, source: &str) {
     let Some(file) = result.nodes.iter().find(|node| node.kind == NodeKind::File) else {
         return;
@@ -21,8 +25,15 @@ pub(crate) fn append_rust_macro_calls(result: &mut ExtractionResult, source: &st
     let Ok(calls) = ::kernel::stack::run_guarded(|| Ok(read_rust_macro_calls(source))) else {
         return;
     };
+    let present: HashSet<(&str, u32, u32)> = result
+        .unresolved_references
+        .iter()
+        .filter(|r| r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls))
+        .map(|r| (r.reference_name.as_str(), r.line, r.column))
+        .collect();
     let appended: Vec<UnresolvedReference> = calls
         .into_iter()
+        .filter(|call| !present.contains(&(call.name.as_str(), call.line, call.column)))
         .map(|call| {
             let at = (call.line, call.column);
             let owner = scopes

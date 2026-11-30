@@ -57,7 +57,7 @@ struct TypescriptFields {
 }
 impl LanguageExtractor for TypescriptFields {
     fn grammar(&self) -> ::tree_sitter::Language {
-        tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()
+        ::kernel::langs::grammar_for("typescript").expect("typescript grammar")
     }
     fn language(&self) -> Language {
         Language::Typescript

@@ -1,7 +1,7 @@
 //! Tests for appending macro calls and assigning their containing nodes.
 
 use super::append_rust_macro_calls;
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind, UnresolvedReference};
 
 const SOURCE: &str = "fn free() {\n    m!(free_call());\n}\n\
 struct S;\nimpl S {\n    fn method(&self) {\n        m!(method_call());\n    }\n}\n\
@@ -142,4 +142,51 @@ fn missing_file_node_prevents_all_appends() {
     assert_eq!(result.unresolved_references, original.unresolved_references);
     assert_eq!(result.nodes, original.nodes);
     assert_eq!(result.edges, original.edges);
+}
+
+#[test]
+fn call_already_held_as_calls_ref_is_not_appended_again() {
+    let source = "fn owner() {\n    m!(first());\n}\n";
+    let calls = ReferenceKind::Edge(EdgeKind::Calls);
+    let references = ReferenceKind::Edge(EdgeKind::References);
+    // Each row: the `first` refs (kind, column on line 2) the result holds before the pass, and the (line, column)
+    // of every `first` ref after it.
+    let rows: [(&str, &[(ReferenceKind, u32)], &[(u32, u32)]); 4] = [
+        ("held at the call's place", &[(calls, 7)], &[(2, 7)]),
+        ("not held", &[], &[(2, 7)]),
+        ("held at another column", &[(calls, 8)], &[(2, 8), (2, 7)]),
+        ("held as a non-call ref", &[(references, 7)], &[(2, 7), (2, 7)]),
+    ];
+    for (row, held, expected) in rows {
+        let mut result = crate::extract_file("held.rs", source, Language::Rust).unwrap();
+        result.unresolved_references.retain(|r| r.reference_name != "first");
+        let owner = result
+            .nodes
+            .iter()
+            .find(|node| node.name == "owner")
+            .unwrap()
+            .id
+            .clone();
+        for (kind, column) in held {
+            result.unresolved_references.push(UnresolvedReference {
+                from_node_id: owner.clone(),
+                reference_name: "first".to_string(),
+                reference_kind: *kind,
+                line: 2,
+                column: *column,
+                file_path: None,
+                language: None,
+                candidates: None,
+                row_id: None,
+            });
+        }
+        append_rust_macro_calls(&mut result, source);
+        let found: Vec<(u32, u32)> = result
+            .unresolved_references
+            .iter()
+            .filter(|r| r.reference_name == "first")
+            .map(|r| (r.line, r.column))
+            .collect();
+        assert_eq!(found, expected, "{row}");
+    }
 }

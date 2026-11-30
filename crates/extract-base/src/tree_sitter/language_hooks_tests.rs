@@ -15,7 +15,7 @@ impl LanguageHooks for LegacyMethod {
 #[test]
 fn defer_fallback_classify_method_in_delegates_to_legacy_hook() {
     let mut parser = ::tree_sitter::Parser::new();
-    parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
+    parser.set_language(&::kernel::langs::grammar_for("typescript").expect("typescript grammar")).unwrap();
     let tree = parser.parse("class A {}", None).unwrap();
     assert_eq!(LegacyMethod.classify_method_in(tree.root_node(), &WalkSource::utf8("class A {}")), Some(NodeKind::Function));
 }
@@ -24,7 +24,7 @@ fn defer_fallback_classify_method_in_delegates_to_legacy_hook() {
 fn zut_misparsed_function_and_member_read_default_to_nothing_whatever_the_source() {
     let source = "class A { f() { a.b; } }";
     let mut parser = ::tree_sitter::Parser::new();
-    parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
+    parser.set_language(&::kernel::langs::grammar_for("typescript").expect("typescript grammar")).unwrap();
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
     assert!(!().misparsed_function("f", root, &WalkSource::utf8(source)));

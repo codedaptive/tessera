@@ -1,6 +1,7 @@
-//! Parsing kernel: mounts the upstream kernel subtree, plus one fix ahead of upstream (`col16_cache`).
+//! Parsing kernel: mounts the upstream kernel subtree (`kernel/`, unchanged).
 
-// The kernel's five vendored grammars (kotlin, lua, scala, dart, swift) come compiled from the kernel-grammars crate.
+// The kernel's seven vendored grammars (kotlin, lua, scala, dart, swift, typescript, tsx) come compiled from the
+// kernel-grammars crate.
 // `kernel/src/langs.rs` declares and calls their functions itself; this line makes sure the crate is linked.
 extern crate kernel_grammars;
 
@@ -67,6 +68,10 @@ pub mod langs;
 #[allow(warnings)]
 #[path = "../../../kernel/src/lua.rs"]
 pub mod lua;
+#[rustfmt::skip]
+#[allow(warnings)]
+#[path = "../../../kernel/src/parse_budget.rs"]
+pub mod parse_budget;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/php.rs"]

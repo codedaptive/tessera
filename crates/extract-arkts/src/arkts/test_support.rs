@@ -16,6 +16,7 @@ pub fn run(source: &str) -> ExtractionResult {
         &ExtractCancel::new(),
         1_700_000_000_123,
         true,
+        None,
     )
     .expect("an uncancelled walk returns a result")
 }

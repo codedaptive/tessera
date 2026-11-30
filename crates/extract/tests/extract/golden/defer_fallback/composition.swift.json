@@ -8,7 +8,7 @@
    "filePath": "composition.swift",
    "language": "swift",
    "startLine": 1,
-   "endLine": 10,
+   "endLine": 11,
    "startColumn": 0,
    "endColumn": 0,
    "isExported": false
@@ -96,6 +96,22 @@
    "isAsync": false,
    "isStatic": false,
    "returnType": "Bool"
+  },
+  {
+   "id": "function:33c759f59b8391a0fcec18776e406da4",
+   "kind": "function",
+   "name": "run",
+   "qualifiedName": "run",
+   "filePath": "composition.swift",
+   "language": "swift",
+   "startLine": 10,
+   "endLine": 10,
+   "startColumn": 0,
+   "endColumn": 63,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "T"
   }
  ],
  "edges": [
@@ -127,6 +143,11 @@
   {
    "source": "class:1cbfea0cd919590ec228b0f3ca8f17fd",
    "target": "method:9b9b81d05018b49c443a41aa710590a6",
+   "kind": "contains"
+  },
+  {
+   "source": "file:composition.swift",
+   "target": "function:33c759f59b8391a0fcec18776e406da4",
    "kind": "contains"
   }
  ],
@@ -186,6 +207,20 @@
    "referenceKind": "references",
    "line": 7,
    "column": 27
+  },
+  {
+   "fromNodeId": "function:33c759f59b8391a0fcec18776e406da4",
+   "referenceName": "T",
+   "referenceKind": "references",
+   "line": 10,
+   "column": 45
+  },
+  {
+   "fromNodeId": "function:33c759f59b8391a0fcec18776e406da4",
+   "referenceName": "fatalError",
+   "referenceKind": "calls",
+   "line": 10,
+   "column": 49
   }
  ],
  "errors": []

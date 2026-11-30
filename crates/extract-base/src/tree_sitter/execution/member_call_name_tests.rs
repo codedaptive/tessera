@@ -83,10 +83,10 @@ fn a_kotlin_navigation_suffix_names_the_method() {
     assert_eq!(name_of("kotlin", Language::Kotlin, source, "call_expression", "self.x()"), "x");
 }
 
-// tree-sitter.ts:6106-6107 (peelSwiftCallWrappers): `!store.contains(x)` parses as `(!store).contains(x)`; the
-// prefix operator is no part of the receiver.
+// e338c283 tree-sitter.ts:557-565 (peelSwiftCallWrappers), 6277 (on the callee): `!store.contains(x)` parses as
+// `(!store.contains)(x)`; the prefix operator is no part of the callee.
 #[test]
-fn a_swift_prefix_operator_on_the_receiver_is_looked_through() {
+fn a_swift_prefix_operator_on_the_callee_is_looked_through() {
     let source = "func f() {\n    let a = !store.contains(x)\n    foo.bar()\n}\n";
     let peeled = name_of("swift", Language::Swift, source, "call_expression", "!store.contains(x)");
     assert_eq!(peeled, "store.contains");
