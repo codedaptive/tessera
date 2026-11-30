@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use super::await_job_until::await_job_until;
 use super::discard_abandoned_root::discard_abandoned_root;
+use super::hold_root::hold_root;
 use super::nearest_source::nearest_source;
 use super::queue_seed::queue_seed;
 use super::root_key::root_key;
@@ -49,8 +50,9 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// `AlreadyIndexed` when the root has an index anyway (another process indexed it, the seed's `TargetTaken`), else
 /// `Failed` with the job's message.
 ///
-/// The request is explicit, so `CODEGRAPH_NO_AUTO_SEED` is not read; a cold build is never queued and the seeded
-/// root is not held here (an `ensure` holds a root). It runs no cold-build admission: it never cold-builds, and the
+/// The request is explicit, so `CODEGRAPH_NO_AUTO_SEED` is not read and a cold build is never queued. A seeded root
+/// is then held (`hold_root`), as an `ensure`'s seed is, so its catch-up follows (spec rule 9); the answer is `Seeded`
+/// whatever the hold makes of it. It runs no cold-build admission: it never cold-builds, and the
 /// fork's seed half has none (`4fdda779 seed.ts:1044-1092`). No lock is held across the git calls. The fork at pin
 /// 4fdda779 has no `seedWorktree` request; the abandoned index follows `seedOrBuild`'s seed half, which discards
 /// only right before a replacement (`4fdda779 seed.ts:1039-1042, 1065-1067`).
@@ -120,8 +122,9 @@ fn existing_index(root: &Path, key: String) -> SeedOutcome {
     SeedOutcome::AlreadyIndexed { root: key }
 }
 
-/// Under `state`, queues the seed of `root` from `source` and waits for it, unless a seed or cold build of `root`
-/// was queued while the lock was released: then that one is waited for instead.
+/// Under `state`, queues the seed of `root` from `source` and waits for it (a seed that ended ok is then held with
+/// `hold_root`), unless a seed or cold build of `root` was queued while the lock was released: then that one is
+/// waited for instead.
 fn seed_from<'a>(
     shared: &'a ServiceShared,
     mut state: MutexGuard<'a, ServiceState>,
@@ -143,7 +146,10 @@ fn seed_from<'a>(
     let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
     drop(state);
     match outcome {
-        Ok(_) => SeedOutcome::Seeded { root: key },
+        Ok(_) => {
+            hold_root(shared, root);
+            SeedOutcome::Seeded { root: key }
+        }
         Err(_) if is_initialized(root) => SeedOutcome::AlreadyIndexed { root: key },
         Err(e) => SeedOutcome::Failed { message: e.message().to_string() },
     }

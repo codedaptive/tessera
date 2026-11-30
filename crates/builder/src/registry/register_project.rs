@@ -22,6 +22,7 @@ use std::path::Path;
 /// or a base is refused (InvalidInput) with nothing written. A layer is written before the record, and registration
 /// never removes a layer, so a failure between the two leaves a layer file in place and `copy_in_applies` refusing.
 /// The registry decides whether teardown may delete an index, so a failure to write is returned, never swallowed.
+/// The base is taken as given; `register_project_over` is the registration that checks it.
 pub fn register_project(
     state_dir: &Path,
     root: &Path,

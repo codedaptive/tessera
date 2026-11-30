@@ -3,6 +3,7 @@
 //! a base also has a layer record under `<state dir>/project-layers/`.
 
 mod copy_in_applies;
+mod invalid_input;
 mod is_stale_record_lock;
 mod layer_path;
 mod list_registered_projects;
@@ -24,6 +25,7 @@ mod record_lock_wait;
 mod record_path;
 mod register_options;
 mod register_project;
+mod register_project_over;
 mod registered_project;
 mod registered_project_of;
 mod registry_dir;
@@ -51,12 +53,15 @@ pub use project_layer_of::project_layer_of;
 pub use record_path::record_path;
 pub use register_options::RegisterOptions;
 pub use register_project::register_project;
+pub use register_project_over::register_project_over;
 pub use registered_project::RegisteredProject;
 pub use registered_project_of::registered_project_of;
 pub use registry_dir::registry_dir;
 pub use unpin_project::unpin_project;
 pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
+#[cfg(test)]
+mod invalid_input_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]
