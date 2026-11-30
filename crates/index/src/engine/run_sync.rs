@@ -8,9 +8,9 @@ use super::{
     module_config_step::module_config_step, open_synthesis::open_synthesis, rebind_step::rebind_step,
     reconcile::reconcile, reextract::reextract, refresh_stats::refresh_stats, refresh_step::refresh_step,
     remove_files::remove_files, sweep_step::sweep_step, sync_framework_names::sync_framework_names, sync_run::SyncRun,
-    sync_scope::SyncScope,
+    sync_scope::SyncScope, sync_synthesis_due::sync_synthesis_due,
 };
-use ::resolve::synthesis::{refresh_synthesis, synthesis_due, SYNTHESIS_PENDING_KEY};
+use ::resolve::synthesis::{refresh_synthesis, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::store::StoreError;
@@ -49,7 +49,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// (`module_config_stamp_step`, :1027-1033, :1875).
 ///
 /// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before the sync writes anything,
-/// git state included, when `synthesis_due` (a flag left set, or references pending; :1226-1228), else before the
+/// git state included, when `sync_synthesis_due` (always on an overlay, whose synthesis checks err
+/// toward due; else a flag left set, or references pending; :1226-1228), else before the
 /// first removed, re-extracted or reopened file that makes it due (:1240-1245, :1723-1726), or on a moved module
 /// config. After the sweep, a sync that resolved reruns synthesis when the flag is set (`refresh_step` with
 /// `refresh_synthesis`, :1824-1834); its store error is returned and leaves the flag set.
@@ -67,7 +68,7 @@ pub(super) fn run_sync(
 ) -> Result<SyncResult, StoreError> {
     progress(&IndexProgress { phase: IndexPhase::Scanning, current: 0, total: 0, current_file: None });
     let mut pending = false;
-    open_synthesis(&mut pending, || synthesis_due(run.store), || {
+    open_synthesis(&mut pending, || sync_synthesis_due(run.store), || {
         run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
     })?;
     let git_state = match run.options.git {

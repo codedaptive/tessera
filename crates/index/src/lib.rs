@@ -7,7 +7,8 @@
 //! - `git_state`: the indexed commit and uncommitted paths.
 //! - `resolve_pool`: how many resolver workers a run gets.
 //! - `engine`: incremental synchronization of an index with its tree.
-//! - `overlay`: the changes an overlay must re-read or drop, relative to its base revision.
+//! - `overlay`: the changes an overlay must re-read or drop relative to its base revision, the overlay build over
+//!   them, and the fold-in of a landed revision into the base.
 //! - `status_facts`: what status reports about the index (run state, build stamps, re-index advice, health).
 
 pub mod engine;

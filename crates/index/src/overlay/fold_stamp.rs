@@ -1,0 +1,40 @@
+//! `fold_stamp`: record the revision a fold landed, after its paths are synced.
+//!
+//! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
+//! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
+//! (crates/tessera/tests/sync/overlay_engine.rs).
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use super::fold_plan::FoldPlan;
+use super::overlay_error::OverlayError;
+use super::FOLD_IN_KEY;
+use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
+use ::repo_state::Vcs;
+use ::store::{Store, StoreBatch};
+
+/// Writes, in one transaction, the dirty set under `plan.head` (the plan's dirty paths, those dirty now, and
+/// `failed`, sorted without repeats, in the `{"commit", "paths"}` shape `indexed_dirty_paths` reads), `plan.head` as
+/// the base's commit, and an empty `FOLD_IN_KEY`: the stamp, its dirty set and the cleared mark land together or not
+/// at all. `updated_at` stamps the metadata.
+pub(super) fn fold_stamp(
+    store: &Store,
+    vcs: &dyn Vcs,
+    root: &Path,
+    plan: &FoldPlan,
+    failed: &[String],
+    updated_at: i64,
+) -> Result<(), OverlayError> {
+    let now = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
+    let dirty: BTreeSet<&str> = plan.dirty.iter().chain(&now).chain(failed).map(String::as_str).collect();
+    let state = serde_json::json!({ "commit": plan.head.0, "paths": dirty }).to_string();
+    store
+        .write_batch_with_metadata(
+            &StoreBatch::default(),
+            &[(INDEXED_DIRTY_PATHS_KEY, state.as_str()), (INDEXED_AT_COMMIT_KEY, plan.head.0.as_str()), (FOLD_IN_KEY, "")],
+            updated_at,
+        )
+        .map_err(OverlayError::Store)?;
+    Ok(())
+}

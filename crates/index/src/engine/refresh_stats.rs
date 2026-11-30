@@ -7,7 +7,8 @@ use ::store::{Store, StoreBatch, StoreError};
 /// (`4fdda779`, `src/extraction/index.ts`:4029-4032). Missing records are skipped. All remaining records are written
 /// in one transaction; an empty list or one with no remaining records writes nothing. The fork commits each
 /// refresh separately and checks WAL backpressure between commits (:4033-4039); this single transaction has no
-/// between-commit point. Returns the number of file records written.
+/// between-commit point. On an overlay write handle the record is written to the overlay as its stat record, so the
+/// base's content at the path stays visible and the base is not written. Returns the number of file records written.
 pub(super) fn refresh_stats(store: &Store, stats: &[(String, SourceStat)]) -> Result<usize, StoreError> {
     let mut records = Vec::with_capacity(stats.len());
     for (path, stat) in stats {

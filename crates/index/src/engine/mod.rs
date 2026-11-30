@@ -63,6 +63,7 @@ mod sync_run_synthesis_marks;
 mod summed_resolution;
 mod sweep_step;
 mod sync_scope;
+mod sync_synthesis_due;
 mod synthesis_marks;
 pub use scope_verdict::ScopeVerdict;
 pub use sync_paths::sync_paths;
