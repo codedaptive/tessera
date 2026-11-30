@@ -112,7 +112,15 @@ Test-only items are not listed.
   error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
   none (index.ts:2671).
 - **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (diff since the
-  base's revision plus uncommitted paths); no caller yet (R-24 item 3).
+  base's revision plus uncommitted paths). `build_overlay` (`build_overlay.rs`): builds an overlay of a working copy's
+  changed files over its base through the overlay write handle. The pin and the build-under-way mark are written in
+  one write before any row; resolution is off and there is no search sink. `finish_overlay` (`finish_overlay.rs`):
+  finishes a build its mark shows stopped, by syncing again; `None` when no build is under way. `OVERLAY_BUILD_KEY`
+  (`overlay_build_key.rs`): the overlay's mark of a build under way. `fold_in` (`fold_in.rs`): folds the paths changed
+  between the base's recorded commit and HEAD into the base. Before the first row it marks the fold (`FOLD_IN_KEY`)
+  and stops claiming a revision; it records the landed revision last; an unfinished fold is folded again.
+  `FOLD_IN_KEY` (`fold_in_key.rs`) and `OverlayError` (`overlay_error.rs`). None has a production caller yet; the job
+  wiring calls them.
 - **resolve_pool/:** `effective_resolve_workers` (`effective_resolve_workers.rs`), how many resolver workers a run gets,
   `None` for sequential (the fork's `resolvePoolSize`: none with parallel resolution off; an explicit count, 0 for
   none, capped at 16; else the machine's parallelism less one, at most 4 and within its memory budget, and no pool
@@ -167,7 +175,13 @@ Test-only items are not listed.
   left in place, and a registration that names a kind or base over it is refused. `register_project` writes the layer
   before the record and never removes one. `unregister_project` removes the record, then the layer. `copy_in_applies`
   answers false whenever a root has a layer file, read or not, so a folder registered over a base never takes the
-  copy-in path.
+  copy-in path. `register_project_over` registers a folder over a base after checking the base through the
+  version-control seam. It refuses the base (`InvalidInput`, nothing written) when the base is the folder itself, does
+  not exist, is not a working copy of the folder's repository (not the root of a working copy, or one with another
+  shared store), when the base's chain of recorded bases leads back to the folder, or when a layer record on that
+  chain exists but cannot be read. A folder that already has a layer is not checked again: it keeps its base and
+  refuses another. A version-control failure other than "not a working copy", or a failure to tell whether the base
+  exists, is returned as an error with nothing written. `register_project` takes the base as given.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side); `BuilderClient::sync_paths`.
 - **index (path scope):** `path_scope`, `ScopeVerdict` (`ScopeVerdict::of`): whether sync takes one named path.
@@ -180,16 +194,19 @@ Test-only items are not listed.
   `classify_nested_repository_vcs`, `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
 - **git/:** `Vcs`, `GitVcs` (re-exported from `::vcs`), and, for tests, `FakeVcs`, `TestDir` and `temp_dir`. The
   worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
-  none. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
-  progress, 60 s in all.
-- **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): `Vcs`, `GitVcs` and the git questions they answer. It answers
-  the byte-faithful read the checkpoint dirty hash takes (`Vcs::uncommitted_paths`, default `Unavailable`; tools'
-  `checkpoint/read_dirty.rs` is its caller): the paths `git status --porcelain=v1 -z --untracked-files=all --no-renames -- .` lists, as raw bytes
-  relative to the top level, each with its content
-  (`PathContent`), sorted as the fork hashes them: lossy UTF-8 decode compared by UTF-16 code units, ties by bytes. The
-  top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on Windows, then one CR) (`git_top_level.rs`,
-  `top_level_line.rs`; `uncommitted_paths` reads it the same way). `working_copy_root` and `shared_store` trim all
-  whitespace, as the fork's `gitAsync` does.
+  none. Calls through `GitVcs` are bounded by ccvcslib's `git_run`: 10 s with no progress, 60 s in all, except the
+  copy and write calls and the untracked and diff reads that ccvcslib's `Vcs` doc names as having no time limit.
+- **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): re-exports ccvcslib v0.2.1's `Vcs`, `GitVcs`,
+  `GitEnvPolicy`, `VcsError`, `VcsFailure` and the answer types, and keeps its own copy of the spawn kernel ccvcslib
+  keeps private (`git_output` over `git_run`, `wait_bounded`, `read_child_activity`, `git_env_removes`, under
+  ccvcslib's env rule) for tool-support's and server-host's calls until they move onto ccvcslib. `VcsError::Failed`
+  carries a `VcsFailure` (message, and git's exit status when git exited with one). The checkpoint dirty hash's
+  byte-faithful read is ccvcslib's `Vcs::uncommitted_paths` (tools' `checkpoint/read_dirty.rs` is its caller): the
+  paths `git status --porcelain=v1 -z --untracked-files=all --no-renames -- .` lists, as raw bytes relative to the top
+  level, each with its content (`PathContent`), sorted as the fork hashes them: lossy UTF-8 decode compared by UTF-16
+  code units, ties by bytes. The top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on
+  Windows, then one CR). `working_copy_root` and `shared_store` strip exactly one trailing line feed. ccvcslib finds
+  git on absolute `PATH` entries only.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
   `INDEXED_WITH_EXTRACTION_VERSION_KEY`.
@@ -327,7 +344,7 @@ carries one truncate entry, `Done("no index is held by the builder")`.
 What runs today:
 - Clean-up calls the queue's clean-up, the same no-op seam as `clean_up_queue`.
 - The Kit release check runs `check_kit_releases`: `git ls-remote --tags origin` in each recorded Kit checkout
-  (each call bounded by vcs's `git_run`: 10 s with no progress, 60 s in all), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
+  (each call bounded by ccvcslib's `git_run`: 10 s with no progress, 60 s in all), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
   `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
 - Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
   `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
@@ -510,8 +527,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    A worktree's own abandoned index (`is_abandoned_index`, seed.ts:280-303) is discarded right before its seed or cold
    build is queued. With `CODEGRAPH_NO_AUTO_SEED=1` (read per call from the service's `env`, `seedingDisabled`,
    seed.ts:150-153) nothing is seeded, cold-built or discarded: a root whose index is not abandoned is held as usual,
-   any other answers `none`. `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
-   the service but not called; the timer and pass are not built.
+   any other answers `none`. An explicit `seedWorktree` that seeds ok also holds its root
+   (`builder/seed_worktree.rs` `seed_from`, `hold_root`), so its catch-up follows as after an `ensure`'s seed (spec
+   rule 9); the answer stays `seeded` whatever the hold makes of it. `HousekeepingHook`
+   (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by the service but not called; the timer and pass
+   are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
    unchanged tree is not implemented, and the `pending_refs_*` fields are absent. Parked as group 3.

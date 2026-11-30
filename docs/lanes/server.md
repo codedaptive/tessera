@@ -34,14 +34,20 @@ The useful seams are deliberately smaller than the list of implementation files:
   `SessionCall` separately carries borrowed opaque session state, trusted builder presence, the session's
   own `ToolAllowlist`, an optional fresh-sync handle and an optional CLI index root.
 - `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have a root synced on demand (`sync_now`,
-  or `sync_within` to return by a bound when the handle can race its sync), and why it did not sync.
+  or `sync_within` to return by a bound when the handle can race its sync), or to have named root-relative paths
+  synced and get the builder's `PathsSync` (`sync_paths`: accepted, refused with reasons, and how many files were
+  added, changed or removed; the default answers `NoBuilder`), and why it did not sync.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
-- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`, `seed`, `release`,
-  `stop`; `release` and `stop` return no outcome. `BuilderFreshSync` lends a shared `ProjectBuilder` to a tool as its
-  `FreshSync`; its `sync_within` runs the sync on its own thread and answers `Failed` when the builder has not
-  answered by the bound, leaving the sync running on the builder. The adapter starts sync's client lazily, not during MCP initialization.
+- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`,
+  `sync_paths`, `seed`, `release`, `stop`; `release` and `stop` return no outcome. `sync_paths` answers `None` by
+  default; `BuilderOnDemand` sends it to `BuilderClient::sync_paths` and waits with no timeout, as `sync` does.
+  `BuilderFreshSync` lends a shared `ProjectBuilder` to a tool as its `FreshSync`; `sync_now` and `sync_paths`
+  translate the builder's answer (no builder is `NoBuilder`, a held writer lock is `LockContended`, any other error
+  is `Failed`; a `sync_paths` answer passes through unchanged); its `sync_within` runs the sync on its own thread and
+  answers `Failed` when the builder has not answered by the bound, leaving the sync running on the builder. The
+  adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
 - `anchor::{nearest_index_root, select_index_root_for_call}`: shared schema-aware index discovery and
   builder-aware selection, the only copy: CLI and server selection, tool-grep and tool-support use this public
@@ -77,9 +83,13 @@ The useful seams are deliberately smaller than the list of implementation files:
   `cli::run` calls it with the process's directory, stdout and stderr. `version` prints `<version> (<commit>)`, the
   commit from `crates/cli-index/build.rs` (`TESSERA_BUILD_COMMIT`, else `git rev-parse --short=12 HEAD`, else
   `unknown`).
-- `cli_host::{install_command, uninstall_command, InstallEnv}`: `install` places `~/.local/bin/tessera`, the
-  `tessera-botLink` and `ts` links, and wires the skills and the `codegraph` MCP entry into the detected claude, codex
-  and cursor; `uninstall` removes exactly what `install.json` in the state dir records. `cli::run` routes both words
+- `cli_host::{install_command, uninstall_command, InstallEnv}`: `install` places the binary at
+  `~/.local/bin/<PROGRAM_NAME>` and no link, and wires the skills and the `codegraph` MCP entry into the detected
+  claude, codex and cursor. It retires a link an earlier install recorded, and an old binary an earlier install
+  recorded at another path, each by uninstall's rules: removed and dropped from the record only while it is still
+  what install placed; a changed or foreign file is left and keeps its record. An old binary stays while a recorded
+  MCP entry still runs it, or when this run placed no binary. `--short-name` is gone. `uninstall` removes exactly
+  what `install.json` in the state dir records. `cli::run` routes both words
   to `cli::run_install(command, args, out, err) -> i32`, which reads the process's environment, terminal and stdin.
 - `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
   and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
@@ -335,6 +345,7 @@ asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync`
 `BuilderFreshSync` over that builder. `FreshSync::sync_now(root)` returns the changed-file count or a
 `FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
 comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
+`sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors.
 `cli_index_root` is `None` from `SessionCall::new` and is set with `with_cli_index_root`. It is the index root a
 `ccting` command picks (server spec rule 39: the nearest index at or above its path, or for `grep --path` that path
 alone; `blast` and `orphans` also apply their nested-repo check). It is `Some` only on the CLI's control connection,
