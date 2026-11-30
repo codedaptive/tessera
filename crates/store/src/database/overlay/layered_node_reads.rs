@@ -11,7 +11,7 @@ use crate::database::explore::{NameSubstringMatch, NameSubstringOptions};
 use crate::database::layered::NodeReads;
 
 /// Each read runs the pin check (`shadowed_reads`), asks the base and the overlay, drops the base's hidden node rows
-/// (`ShadowedReads::hides_node_row`: a shadowed path's nodes, and the base rows of ids the overlay holds, which a
+/// (`ShadowedReads::hides_node_row`: a content-shadowed path's nodes, and the base rows of ids the overlay holds, which a
 /// single index's node write replaces) and orders the rest as the single `Store` method does, ties base rows first.
 impl NodeReads for LayeredStore {
     fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
@@ -32,7 +32,7 @@ impl NodeReads for LayeredStore {
 
     fn nodes_by_file(&self, file_path: &str) -> Result<Vec<Node>, StoreError> {
         let shadow = self.shadowed_reads()?;
-        let base = if shadow.hides_path(file_path) { Vec::new() } else { self.base.nodes_by_file(file_path)? };
+        let base = if shadow.hides_content(file_path) { Vec::new() } else { self.base.nodes_by_file(file_path)? };
         let mut nodes = visible(&shadow, base, self.overlay.nodes_by_file(file_path)?);
         nodes.sort_by(|a, b| (a.start_line, &a.id).cmp(&(b.start_line, &b.id)));
         Ok(nodes)

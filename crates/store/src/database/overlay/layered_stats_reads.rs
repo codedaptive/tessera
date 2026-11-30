@@ -1,6 +1,6 @@
 //! `StatsReads for LayeredStore`: the BM25 statistics of a stack.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::layered_store::LayeredStore;
 use crate::database::base::store_error::StoreError;
@@ -8,8 +8,9 @@ use crate::database::layered::StatsReads;
 use crate::database::node_search_tokens;
 use crate::database::search_counts::search_totals::SearchTotals;
 
-/// Layers combine by addition (S-94): each answer is the base's, net of `shadowed` and of this overlay's own shadowed
-/// paths, plus the overlay's, net of `shadowed`; maps add entry by entry. A base node row the overlay replaces
+/// Layers combine by addition (S-94): each answer is the base's, net of `shadowed` and of this overlay's own
+/// content-shadowed paths (a stat path keeps the base's counts, `ShadowedReads::hides_content`), plus the overlay's,
+/// net of `shadowed`; maps add entry by entry. A base node row the overlay replaces
 /// (`ShadowedReads::replaced`) at a path not in `shadowed` is counted out of the base's answer by its own tokens
 /// (`node_search_tokens`, the tokens its BM25 counts were written from), as a single index's node write replaces its
 /// counts. Each runs the pin check (`shadowed_reads`) first.
@@ -51,8 +52,8 @@ impl StatsReads for LayeredStore {
     }
 }
 
-/// What the base's counts must leave out: the `paths` held by the layers above `layer` (`shadowed`) and by `layer`
-/// itself, and the tokens of each base node row `layer` replaces at a path not in `shadowed`.
+/// What the base's counts must leave out: the `paths` content-shadowed by the layers above `layer` (`shadowed`) and
+/// by `layer` itself, and the tokens of each base node row `layer` replaces at a path not in `shadowed`.
 struct Below {
     paths: Vec<String>,
     replaced: Vec<Vec<String>>,
@@ -62,7 +63,7 @@ impl Below {
     /// The `Below` of `layer` under `shadowed`. Runs the pin check.
     fn of(layer: &LayeredStore, shadowed: &[&str]) -> Result<Below, StoreError> {
         let shadow = layer.shadowed_reads()?;
-        let mut paths = shadow.paths.clone();
+        let mut paths: BTreeSet<String> = shadow.paths.difference(&shadow.stat_paths).cloned().collect();
         paths.extend(shadowed.iter().map(|path| path.to_string()));
         let replaced = shadow
             .replaced

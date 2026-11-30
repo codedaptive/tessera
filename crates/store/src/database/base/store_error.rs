@@ -59,7 +59,7 @@ pub enum StoreError {
         /// The base's current content revision.
         base: u64,
     },
-    /// `LayeredStore::open` was asked to open a file that is not marked as an overlay.
+    /// `LayeredStore::open` or `LayeredStore::open_reader` was asked to open a file that is not marked as an overlay.
     NotAnOverlay {
         /// The path asked for.
         path: PathBuf,
@@ -68,6 +68,13 @@ pub enum StoreError {
     LayerExists {
         /// The path asked for.
         path: PathBuf,
+    },
+    /// A call that names rows by row id (`call`, the `Store` method) was asked of an overlay write handle
+    /// (`LayeredStore::into_store`): a row-id write, or a read whose answer carries the row ids such a write takes.
+    /// A base row id is never written into an overlay.
+    RowIdOnOverlay {
+        /// The `Store` method asked for.
+        call: &'static str,
     },
 }
 
@@ -113,6 +120,9 @@ impl fmt::Display for StoreError {
             StoreError::NotAnOverlay { path } => write!(f, "the index at {} is not an overlay", path.display()),
             StoreError::LayerExists { path } => {
                 write!(f, "a file already exists at {}; an overlay is created only at a new path", path.display())
+            }
+            StoreError::RowIdOnOverlay { call } => {
+                write!(f, "`{call}` names rows by row id and is refused on an overlay write handle")
             }
         }
     }

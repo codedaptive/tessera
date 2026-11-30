@@ -8,8 +8,8 @@ use super::shadowed_reads::ShadowedReads;
 use crate::database::keys::{EdgeKey, ReferenceKey};
 
 impl ShadowedReads {
-    /// The set hiding `paths`, the base `nodes` at them, and the overridden edge and reference keys; nothing
-    /// replaced and nothing in place yet (`with_replaced`, `with_in_place`).
+    /// The set hiding `paths`, the base `nodes` at them, and the overridden edge and reference keys; no stat path,
+    /// nothing replaced and nothing in place yet (`with_stat_paths`, `with_replaced`, `with_in_place`).
     pub(in crate::database) fn new(
         paths: BTreeSet<String>,
         nodes: Vec<Node>,
@@ -19,6 +19,7 @@ impl ShadowedReads {
         let node_ids = nodes.iter().map(|node| node.id.clone()).collect();
         ShadowedReads {
             paths,
+            stat_paths: BTreeSet::new(),
             nodes,
             node_ids,
             replaced: Vec::new(),

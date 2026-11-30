@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::StatsReads;
 use crate::database::query::text_eq::text_eq;
 use crate::database::search_counts::count_net_of_shadowed::count_net_of_shadowed;
 
@@ -13,11 +14,16 @@ impl Store {
     /// Terms are FTS tokens already; matching is exact text equality, and an unmatched term maps to 0. One indexed
     /// `COUNT(*)` per term, plus one per term and chunk of shadowed paths. `StoreError::Unreadable` while the counts
     /// are not built (`require_search_counts`).
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`StatsReads
+    /// for LayeredStore`).
     pub fn term_document_counts(
         &self,
         terms: &[&str],
         shadowed: &[&str],
     ) -> Result<BTreeMap<String, u64>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return StatsReads::term_document_counts(layer, terms, shadowed);
+        }
         self.require_search_counts()?;
         let rows = self.rows();
         let mut counts = BTreeMap::new();

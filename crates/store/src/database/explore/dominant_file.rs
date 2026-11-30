@@ -4,6 +4,7 @@ use super::compute_dominant_file::compute_dominant_file;
 use super::dominant_file_result::DominantFileResult;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::FileReads;
 
 impl Store {
     /// The first useful file ranked by in-file edges (descending), then path, with its useful runner-up's count.
@@ -12,7 +13,12 @@ impl Store {
     /// S-16: only readers retain a revision-keyed memo, including None. Writers always compute, including inside
     /// an open transaction, so a rolled-back read cannot survive as a cached answer. New stores start empty and
     /// reconnect drops the memo. Metadata-only writes and rollbacks leave the graph and its revision unchanged.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads
+    /// for LayeredStore`).
     pub fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return FileReads::dominant_file(layer);
+        }
         if self.writable {
             return compute_dominant_file(self);
         }

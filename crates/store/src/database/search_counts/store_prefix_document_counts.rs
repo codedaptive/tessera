@@ -6,6 +6,7 @@ use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::StatsReads;
 use crate::database::query::projected::projected;
 use crate::database::query::text_column::text_column;
 use crate::database::search_counts::count_net_of_shadowed::count_net_of_shadowed;
@@ -18,11 +19,16 @@ impl Store {
     /// Each other prefix is one range read of `(node_id, file_path)` on `idx_search_terms_term`
     /// (`prefix_upper_bound`), counted distinct by node in memory with shadowed files left out. `StoreError::Unreadable`
     /// while the counts are not built (`require_search_counts`).
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`StatsReads
+    /// for LayeredStore`).
     pub fn prefix_document_counts(
         &self,
         prefixes: &[&str],
         shadowed: &[&str],
     ) -> Result<BTreeMap<String, u64>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return StatsReads::prefix_document_counts(layer, prefixes, shadowed);
+        }
         self.require_search_counts()?;
         let rows = self.rows();
         let hidden: HashSet<&str> = shadowed.iter().copied().collect();

@@ -3,6 +3,7 @@
 use super::{NameSubstringMatch, NameSubstringOptions};
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::NodeReads;
 use crate::database::query::text_column::text_column;
 use crate::row::node_from_row;
 use crate::row::sql_row;
@@ -12,11 +13,16 @@ impl Store {
     /// `name LIKE '%' + substring + '%'`, with optional NOT LIKE prefix exclusion, kinds and languages.
     /// SQLite interprets `%` and `_` as wildcards, folds ASCII case only, and propagates read errors.
     /// Shorter names precede longer ones; equal lengths retain the statement's scan order, never lexical order.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`NodeReads
+    /// for LayeredStore`).
     pub fn nodes_by_name_substring(
         &self,
         substring: &str,
         options: &NameSubstringOptions,
     ) -> Result<Vec<NameSubstringMatch>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return NodeReads::nodes_by_name_substring(layer, substring, options);
+        }
         if let Some(hits) =
             super::indexed_name_substring::indexed_name_substring(self, substring, options)?
         {

@@ -8,7 +8,7 @@ use crate::database::search::CatalogNode;
 
 impl LayeredStore {
     /// At most `limit` catalog rows above the layered row id `after`, as `layered_page` pages them: the base's rows
-    /// (ids unchanged) less those at shadowed paths, then the overlay's (ids tagged with this layer's depth). A base
+    /// (ids unchanged) less those at content-shadowed paths, then the overlay's (ids tagged with this layer's depth). A base
     /// row whose id the overlay holds (`ShadowedReads::replaces_node`) answers with the overlay node's columns at the
     /// base row's id, and the overlay's row of that id is left out: a single index's node write replaces a stored id
     /// in place and keeps its row id. No pin check: the caller made `shadow` with `shadowed_reads`, which ran it.

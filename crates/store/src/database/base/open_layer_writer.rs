@@ -71,6 +71,7 @@ impl Store {
             name_substring_memo: Mutex::new(None),
             busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
+            layer: None,
         };
         if !overlay && recorded == 0 {
             mark_search_counts_pending(store.rows().as_ref())?;

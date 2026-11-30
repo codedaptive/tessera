@@ -36,7 +36,9 @@ pub(super) mod retryable_parked_ids;
 pub(super) mod retryable_receiver_rows;
 pub(super) mod set_metadata;
 pub(super) mod store_batch;
+pub(super) mod upsert_metadata;
 pub(super) mod write_batch;
+pub(super) mod write_batch_with_metadata;
 pub(super) mod write_rows;
 pub use batch_report::BatchReport;
 pub use replace_report::ReplaceReport;
@@ -92,6 +94,8 @@ mod retryable_parked_ids_tests;
 mod retryable_receiver_rows_tests;
 #[cfg(test)]
 mod set_metadata_tests;
+#[cfg(test)]
+mod write_batch_with_metadata_tests;
 #[cfg(test)]
 mod write_batch_tests;
 #[cfg(test)]

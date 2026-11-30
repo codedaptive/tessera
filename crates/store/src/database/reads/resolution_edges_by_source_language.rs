@@ -23,10 +23,15 @@ impl Store {
     /// Edges from stored source nodes of `language`, except `contains` and heuristic edges (the fork's
     /// `getResolutionEdgesBySourceLanguage`). Null provenance is kept. The target need not exist. Each result
     /// carries its stored id and source file/language; result order is unspecified, as in the fork's query.
+    /// On an overlay write handle (`LayeredStore::into_store`) it is refused (`StoreError::RowIdOnOverlay`): its
+    /// answer is edge row ids, whose only use is a row-id write (`replace_edges_with_references`).
     pub fn resolution_edges_by_source_language(
         &self,
         language: Language,
     ) -> Result<Vec<ResolutionEdge>, StoreError> {
+        if self.layer.is_some() {
+            return Err(StoreError::RowIdOnOverlay { call: "resolution_edges_by_source_language" });
+        }
         let rows = self.rows();
         let rows = rows.as_ref();
         let predicate = text_eq("nodes", "language", language.as_str());

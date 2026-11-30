@@ -8,11 +8,15 @@ use crate::database::keys::{EdgeKey, ReferenceKey};
 
 /// The base rows one overlay hides, so a merged read can drop them from the base's answer. A single index's file
 /// delete removes the file's nodes, every edge from or to them, the references from them and the file's BM25 counts
-/// (`delete_rows_of_file`); a shadowed path hides the same in the base. A single index's node write replaces the row
-/// of a stored id (`insert_nodes`) and keeps its edges and references, so an overlay node whose id the base shows at
-/// a path the overlay does not shadow hides that base node row alone. Its parts:
+/// (`delete_rows_of_file`); a content-shadowed path hides the same in the base. A single index's node write replaces
+/// the row of a stored id (`insert_nodes`) and keeps its edges and references, so an overlay node whose id the base
+/// shows at a path the overlay does not content-shadow hides that base node row alone. Every path in `paths` hides
+/// the base's file record (the overlay's record or tombstone answers for it); a path in `paths` and not in
+/// `stat_paths` hides the base's content there too. Its parts:
 /// - `paths`: the overlay's files and tombstones (`shadowed_paths`);
-/// - `nodes`: the base's nodes at those paths, as the base answers them;
+/// - `stat_paths`: the paths of `paths` whose overlay record is a stat record (`stat_paths`): the base's nodes, edges
+///   and references there stay visible;
+/// - `nodes`: the base's nodes at the content-shadowed paths (`paths` less `stat_paths`), as the base answers them;
 /// - `replaced`: the base's nodes elsewhere whose id the overlay holds, as the base answers them. `nodes` is taken
 ///   from the overlay's paths alone, so once such a node's base path is tombstoned too, the node lands in `nodes`
 ///   and its base edges and references are hidden, where a single index keeps them. That needs one node id written
@@ -25,6 +29,7 @@ use crate::database::keys::{EdgeKey, ReferenceKey};
 /// `LayeredStore::shadowed_reads`; its methods are one file each beside it (`shadowed_reads_*.rs`).
 pub(in crate::database) struct ShadowedReads {
     pub(super) paths: BTreeSet<String>,
+    pub(super) stat_paths: BTreeSet<String>,
     pub(super) nodes: Vec<Node>,
     pub(super) node_ids: HashSet<String>,
     pub(super) replaced: Vec<Node>,

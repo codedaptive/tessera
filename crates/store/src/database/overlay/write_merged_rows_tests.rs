@@ -38,4 +38,18 @@ mod integration {
         assert_eq!((report.nodes, report.edges, report.duplicate_edges, report.files), (1, 1, 0, 1));
         assert_eq!(layer.overlay.edges_out("a", &[]).unwrap(), edges);
     }
+
+    #[test]
+    fn zit_only_a_files_row_of_new_content_hides_the_base_nodes_at_its_path() {
+        // The base holds a.ts with content hash "a" and the edge a -> b from its node.
+        for (label, hash, written, duplicates) in [("same-hash", "a", 0, 1), ("new-hash", "z", 1, 0)] {
+            let (_dir, layer) = layer(&format!("write-merged-stat-{label}"));
+            let shadow = layer.write_shadow().unwrap();
+            let edges = [edge("a", "b", EdgeKind::Calls, Some(1))];
+            let files = [file("a.ts", hash)];
+            let batch = StoreBatch { edges: &edges, files: &files, ..Default::default() };
+            let report = layer.overlay.write_transaction(|rows| write_merged_rows(rows, &*layer.base, &shadow, &batch)).unwrap();
+            assert_eq!((report.files, report.edges, report.duplicate_edges), (1, written, duplicates), "{label}");
+        }
+    }
 }

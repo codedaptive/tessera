@@ -2,6 +2,7 @@
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::IndexLayer;
 use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
 use crate::database::search::read_counter::read_counter;
 
@@ -14,7 +15,12 @@ impl Store {
     ///
     /// Equal values mean no index row changed in between; the value itself means nothing else (the first change
     /// starts it from the clock, see `bump_counter`). One primary-key read.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the overlay's own counter, after the
+    /// pin check (`IndexLayer for LayeredStore`).
     pub fn content_revision(&self) -> Result<u64, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return IndexLayer::content_revision(layer);
+        }
         Ok(read_counter(self.rows().as_ref(), CONTENT_REVISION_KEY)?.unwrap_or(0))
     }
 }

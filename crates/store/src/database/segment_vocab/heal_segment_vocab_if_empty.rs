@@ -24,7 +24,12 @@ impl Store {
     /// names of segmentable nodes in pages of up to `REBUILD_PAGE` node rows (`segmentable_names_after`; a page holds
     /// fewer names when names repeat) and writes each page's
     /// segments (`insert_name_segments`) in one write transaction, the fork's `insertNameSegmentsBatch`.
+    /// On an overlay write handle (`LayeredStore::into_store`) it heals the overlay's own vocabulary only, never
+    /// opening a writer and never writing the base (`LayeredStore::heal_segment_vocab_if_empty`).
     pub fn heal_segment_vocab_if_empty(&self) -> Result<bool, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.heal_segment_vocab_if_empty();
+        }
         if !self.is_name_segment_vocab_empty().unwrap_or(false) {
             return Ok(true);
         }

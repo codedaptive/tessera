@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::SyncReads;
 use crate::database::query::text_eq::text_eq;
 use crate::database::synthesis::synthesized_edges::synthesized_edges;
 
@@ -16,7 +17,12 @@ impl Store {
     /// in byte order, so `src/wire.rs:12` matches `src/wire.rs` and `src/wire.rsx:3` does not. A `registeredAt`
     /// that is not a string never matches. The fork's `hasSynthesizedEdgesTouchingFile` (fork 4fdda779,
     /// `src/db/queries.ts`), which a sync asks before a file's rows are replaced or deleted.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`SyncReads for
+    /// LayeredStore`).
     pub fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return SyncReads::has_synthesized_edges_touching_file(layer, path);
+        }
         let rows = self.rows();
         let nodes = rows
             .query_projected("nodes", &["id"], Some(&text_eq("nodes", "file_path", path)), &[], None, None)

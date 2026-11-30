@@ -76,4 +76,26 @@ mod integration {
         assert_eq!(counts, [(Language::Javascript, 4, 2), (Language::Typescript, 5, 2)]);
         assert_eq!(counts, CountReads::parsed_file_counts(&oracle).unwrap());
     }
+
+    #[test]
+    fn zit_a_stat_record_is_parsed_by_its_node_count_or_the_base_symbols_it_keeps() {
+        for (label, base_symbol, record_node_count, parsed) in
+            [("symbol", true, 1, 1), ("bare", false, 1, 0), ("counted", false, 3, 1), ("both", true, 3, 1)]
+        {
+            let (dir, base) = writer(&format!("parsed-counts-stat-{label}"));
+            let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
+            let symbols = if base_symbol { vec![node("kept-symbol", "symbol", "kept.ts", 1)] } else { Vec::new() };
+            let base_batch = StoreBatch { files: &[file("kept.ts", "same")], nodes: &symbols, ..Default::default() };
+            base.write_batch(&base_batch).unwrap();
+            oracle.write_batch(&base_batch).unwrap();
+            let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+            let mut stat = file("kept.ts", "same");
+            stat.node_count = record_node_count;
+            layer.overlay.write_batch(&StoreBatch { files: &[stat.clone()], ..Default::default() }).unwrap();
+            oracle.write_batch(&StoreBatch { files: &[stat], ..Default::default() }).unwrap();
+            let counts = CountReads::parsed_file_counts(&layer).unwrap();
+            assert_eq!(counts, [(Language::Typescript, 1, parsed)], "{label}");
+            assert_eq!(counts, CountReads::parsed_file_counts(&oracle).unwrap(), "{label}");
+        }
+    }
 }

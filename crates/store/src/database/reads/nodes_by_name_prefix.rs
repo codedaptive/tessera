@@ -5,6 +5,7 @@ use persistence_kit::{Column, StoragePredicate, TypedValue};
 use ::shared::Node;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::layered::NodeReads;
 use crate::database::query::ascending::ascending;
 use crate::database::query::query_mapped::query_mapped;
 use crate::row::node_from_row;
@@ -17,11 +18,16 @@ impl Store {
     /// At most `limit` nodes whose name starts with `prefix`, ordered by name: a range on `idx_nodes_name`
     /// (`name >= prefix AND name < prefix + U+FFFF`), case-sensitive, as the fork's `getNodesByNamePrefix`. Never
     /// `LIKE`, which is case-insensitive and reads `_` in a name as a wildcard.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`NodeReads
+    /// for LayeredStore`).
     pub fn nodes_by_name_prefix(
         &self,
         prefix: &str,
         limit: usize,
     ) -> Result<Vec<Node>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return NodeReads::nodes_by_name_prefix(layer, prefix, limit);
+        }
         let name = || Column::new("nodes", "name");
         let predicate = StoragePredicate::And(vec![
             StoragePredicate::Gte(name(), TypedValue::Text(prefix.to_string())),
