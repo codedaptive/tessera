@@ -19,6 +19,8 @@
 //! (`tool_explore_session_env`), and the existing dedup consumers run opted in the same way. `codegraph_blast` answers
 //! through its `Tool` over real git history and a real index (`tool_blast`, `tool_blast_focus`, over `blast_repo`),
 //! and its diff and store seams are checked on their own (`blast_changed_files`, `blast_store_over`).
+//! CLI-chosen roots replace tool index selection and skip the worktree notice, while `codegraph_status` keeps its own
+//! worktree warning (`tool_cli_index_root`).
 
 mod blast_changed_files;
 mod blast_repo;
@@ -50,6 +52,7 @@ mod tool_blast;
 mod tool_blast_focus;
 mod tool_call_sites;
 mod tool_checkpoint;
+mod tool_cli_index_root;
 mod tool_context_segment_seeds;
 mod tool_explore;
 mod tool_explore_budget;

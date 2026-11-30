@@ -1,5 +1,6 @@
 use super::super::result::{GrepGroup, GrepResult};
 use super::format_grep_header;
+use shared::PROGRAM_NAME;
 
 /// Port of grep-format.ts `formatGrepResult`, with truncation above the grouped hits.
 pub fn format_grep_result(result: &GrepResult) -> String {
@@ -56,7 +57,7 @@ fn group_header(group: &GrepGroup) -> String {
     }
     if group.stale {
         return format!(
-            "{} (changed since indexed, not attributed; run codegraph sync)",
+            "{} (changed since indexed, not attributed; run {PROGRAM_NAME} sync)",
             group.path
         );
     }

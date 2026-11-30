@@ -17,6 +17,7 @@ pub struct ProjectTool {
     pub definition: fn() -> Value,
     /// The handler.
     pub answer: ProjectAnswer,
-    /// Whether answers get `worktree_mismatch_notice` when the index is another working tree's.
+    /// Whether answers get `worktree_mismatch_notice` when the index is another working tree's (never on a
+    /// CLI-chosen root).
     pub worktree_notice: bool,
 }

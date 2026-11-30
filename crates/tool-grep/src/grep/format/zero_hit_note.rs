@@ -1,4 +1,5 @@
 use super::super::result::GrepResult;
+use shared::PROGRAM_NAME;
 
 /// Port of grep-format.ts `zeroHitNote`, including unreadable indexed files.
 pub fn zero_hit_note(result: &GrepResult) -> String {
@@ -7,7 +8,7 @@ pub fn zero_hit_note(result: &GrepResult) -> String {
         return base;
     }
     format!(
-        "{base} — note: {} indexed file{} could not be read (stale index? run codegraph sync)",
+        "{base} — note: {} indexed file{} could not be read (stale index? run {PROGRAM_NAME} sync)",
         result.truncated.files,
         if result.truncated.files == 1 { "" } else { "s" }
     )

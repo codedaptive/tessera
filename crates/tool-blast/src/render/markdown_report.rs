@@ -10,10 +10,12 @@ use super::plural::plural;
 use super::symbol_list::symbol_list;
 use super::test_headline::test_headline;
 use crate::blast::BlastReport;
+use shared::PROGRAM_NAME;
 
 /// The fork's `markdownReport` (render.ts:69-100): the PR-comment body, headed `### blast radius`: the headline,
 /// the test line, the impact table, then the collapsed sections; under a focus with dependents outside it, an
-/// uncollapsed `## Outside focus (N)` section; then the caveat lines and a footer naming `codegraph blast`.
+/// uncollapsed `## Outside focus (N)` section; then the caveat lines and a footer naming the program's `blast` command
+/// (`<PROGRAM_NAME> blast`).
 ///
 /// Under a session focus `modules` holds only the dependents inside it, so the headline, the table and the "All
 /// N dependent symbols" list count those alone; the test signal and the test-suite sections are not split. A
@@ -47,7 +49,7 @@ pub fn markdown_report(r: &BlastReport) -> String {
     }
     out.push(String::new());
     out.push(format!(
-        "<sub>`codegraph blast` · {} · {} · {}</sub>",
+        "<sub>`{PROGRAM_NAME} blast` · {} · {} · {}</sub>",
         r.basis,
         depth_label(r.depth),
         plural(r.changed.len(), "changed file")

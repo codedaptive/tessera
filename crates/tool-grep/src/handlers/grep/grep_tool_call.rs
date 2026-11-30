@@ -1,5 +1,7 @@
-//! `Tool` methods share admission, then apply grep-mcp.ts `resolveRoot` inside the answer closure.
+//! `Tool` methods share admission, then apply grep-mcp.ts `resolveRoot` inside the answer closure;
+//! on the CLI's control connection the CLI-chosen index root takes the place of the nearest root.
 use super::{grep_tool::GrepTool, handle_grep::handle_grep};
+use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::nearest_index_root;
 use ::server_core::projects::ProjectHandle;
@@ -7,13 +9,12 @@ use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::Tool;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
-use ::repo_state::WorktreeIndexMismatch;
+use ::shared::sensitive_path::validate_project_path;
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use ::tool_support::handlers::error_result;
 use ::tool_support::project::with_indexed_project;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::refuse_sensitive_path;
-use ::shared::sensitive_path::validate_project_path;
 use serde_json::{Map, Value};
 
 impl Tool for GrepTool {
@@ -28,7 +29,7 @@ impl Tool for GrepTool {
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         self.project
             .call_with_answer(call, false, |project, args, mismatch| {
-                answer_from_nearest(call, project, args, mismatch, validate_project_path)
+                answer_from_nearest(call, project, args, mismatch, None, validate_project_path)
             })
     }
 
@@ -39,7 +40,14 @@ impl Tool for GrepTool {
     ) -> Result<ToolResult, String> {
         self.project
             .call_with_session_answer(call, session, |project, args, mismatch| {
-                answer_from_nearest(call, project, args, mismatch, validate_project_path)
+                answer_from_nearest(
+                    call,
+                    project,
+                    args,
+                    mismatch,
+                    session.cli_index_root,
+                    validate_project_path,
+                )
             })
     }
 }
@@ -49,11 +57,16 @@ pub(super) fn answer_from_nearest(
     project: &IndexedProject,
     args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
+    cli_index_root: Option<&std::path::Path>,
     validate: impl Fn(&std::path::Path) -> Option<String>,
 ) -> ToolResult {
-    let nearest = nearest_index_root(&call.project_path);
-    // Fork src/extensions/queries/grep/grep-mcp.ts:42-51, :78-79: a nearest-root refusal
-    // reached after shared admission is an error with no "Error: " prefix.
+    let nearest = match cli_index_root {
+        Some(root) => Some(root.to_path_buf()),
+        None => nearest_index_root(&call.project_path),
+    };
+    // Fork src/extensions/queries/grep/grep-mcp.ts:42-51, :78-79: a refusal of the chosen root
+    // (the CLI-chosen root when set, else the nearest root) reached after shared admission is
+    // an error with no "Error: " prefix.
     if let Some(message) = refuse_sensitive_path(&call.project_path, nearest.as_deref(), validate) {
         return ToolResult {
             is_error: true,
