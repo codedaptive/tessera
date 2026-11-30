@@ -21,7 +21,8 @@ The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned 
 Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
-the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`). Ensure seeds a
+the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`), and the registry
+records a folder registered over a base (server spec rule 11; see "registry/" below). Ensure seeds a
 worktree with no index from its nearest indexed sibling (`builder/seed_or_build.rs`, worktree-seed U3), else queues the
 root's cold build after the fork's admission (`builder/cold_build_root.rs`, `admit_cold_build.rs`), and replaces a
 worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass are not ported; the fork's
@@ -151,9 +152,25 @@ Test-only items are not listed.
 - **builder/:** `BuilderService`, `BuilderServiceOptions` (`builder_service.rs`, `builder_service_options.rs`);
   `BuilderRequest`, `BuilderToServer`, `BuilderReply`, `BuilderPush` (the JSON-line messages); `EnsureOutcome`,
   `UnbuiltDirectory` (a plain root refused for being inside git answers a bare `none`, with no `unbuilt`); `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
-  (`housekeeping_hook.rs`, kept but not called yet).
+  (`housekeeping_hook.rs`, kept but not called yet); `PathsSync`, `RefusedPath`, `RefusalReason` (`sync_paths`'s answer).
+- **registry/ (`builder::registry`):** each registered root has a record under `<state>/projects/` (`RegisteredProject`,
+  the fork's fields; `register_project`, `registered_project_of`, `list_registered_projects`, `unregister_project`). A
+  root registered over a base (server spec rule 11) also has a layer record, `ProjectLayer { root, kind, base }`, at
+  `<state>/project-layers/<record file name>` (`layer_path`, read by `project_layer_of`). It sits outside `projects/`,
+  so the record and the projects list keep the fork's shape and neither the fork nor `list_registered_projects` reads
+  it. `kind` is a `ProjectKind`, spelled as the store's layer kinds: `overlay`, a layer over the base's index; or
+  `index`, the root's own index, which has no layer record. Kind and base are chosen at registration through
+  `RegisterOptions::kind` and `RegisterOptions::base`; the caller passes the base's canonical root. They are fixed from
+  then on: re-registering with the same kind and base changes nothing; another kind or base is refused
+  (`InvalidInput`, nothing written), with a message naming the folder's current kind and base; an overlay with no
+  base, and a base for a root that is not an overlay, are refused the same way; a layer record that cannot be read is
+  left in place, and a registration that names a kind or base over it is refused. `register_project` writes the layer
+  before the record and never removes one. `unregister_project` removes the record, then the layer. `copy_in_applies`
+  answers false whenever a root has a layer file, read or not, so a folder registered over a base never takes the
+  copy-in path.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
-  `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side).
+  `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side); `BuilderClient::sync_paths`.
+- **index (path scope):** `path_scope`, `ScopeVerdict` (`ScopeVerdict::of`): whether sync takes one named path.
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
   `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`; `BUILDER_LEASE_TTL` (3 s,
   `builder_lease_ttl.rs`, re-exported for `builder_process`).
@@ -268,7 +285,7 @@ The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fo
 - **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
 - **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
 - **API.** `BuilderService::stop(&self, Duration) -> Instant` and `BuilderProcessOptions.stop_signal`.
-- **Fences.** The fork's `fences.releaseAll()` in stop (service.ts:204) is `RebuildFences::release_all`, run after the teardown wait (sync-builder-fences, S-67). A dead pid's fence reads as not live (`lock_unavailable.rs:12-18`).
+- **Fences.** None: the fork's rebuild fences (`fence`, `drain`, `unfence`, `fences.releaseAll()`) are not ported. A rebuild by another live process is seen through `is_rebuild_in_progress` (host-lock) wherever the fork checked `rebuild_held`.
 
 The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
 builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
@@ -280,6 +297,14 @@ not wired in, and the clean-up seam stays a no-op.
 `BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
 (op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). It is a no-op that returns 0. Sync does
 not schedule it: the server's maintenance window does (R-15).
+
+`BuilderClient::sync_paths(&self, root: &str, paths: &[String]) -> Result<PathsSync, WatchSyncError>` sends
+`syncPaths` (`root`, `paths`). Each named path is refused with `outsideRoot` (absolute, a `..` component, or a symlink,
+dangling or not, that leads outside the root), `ignored` (the scope ignores it) or `notIndexable` (not a source file).
+The accepted paths, normalized, sorted and de-duplicated, are synced as one watch-sync job before the reply. The answer
+is `PathsSync { accepted, refused: [{path, reason}], changed }`. No accepted path queues nothing and answers
+`changed: 0`. A root another process owns fails with `LockUnavailable`, with nothing accepted; one the builder doesn't
+hold fails with `NotHeld`. A refused path that was indexed keeps its rows.
 
 The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
 `BuilderClient::run_maintenance(&self) -> Result<MaintenanceReport, WatchSyncError>` (op `runMaintenance`). It has
@@ -375,7 +400,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
 | `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure calls it through `builder/seed_or_build.rs` (U3) and replaces a worktree's own abandoned index (`seed/is_abandoned_index.rs`, `seed/discard_abandoned_index.rs`, `builder/discard_abandoned_root.rs`). |
 | `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (the cold build, in process); none (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process, queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown is not ported (item 9). |
-| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed). The builder's housekeeping pass is not (item 6; `HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
+| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is not (item 6; `HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
 ## Settled points that bind sync
@@ -383,9 +408,9 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 These entries are archived (Bob, 2026-11-19); each line number is in
 `/Volumes/llm_models/archive/settled-2026-11-19/tessera-settled.md`.
 
-- **S-6** (line 53): the binary is `tessera`. Every command hint in git hook scripts and warnings uses
-  `crate::shared::PROGRAM_NAME`. Sync does so in `crates/index/src/hooks/marker_block.rs:16-19` and
-  `crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3-9`.
+- **The binary's name** (MISSION, "Names": `ccting`). Every command hint in git hook scripts and warnings uses
+  `shared::PROGRAM_NAME`. Sync does so in `crates/index/src/hooks/marker_block_with.rs:17-20` (`marker_block.rs:8`
+  passes `PROGRAM_NAME` as the run-later name) and `crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3-9`.
 - **S-10** (line 81): `GitignoreRules` moves to `crate::shared`; the `codegraph.json` loader is extract's. Sync loads
   settings only through `load_scan_config`, called from `project_scan_config` (`project_scan_config.rs:17`). The
   wiring S-10 queued for sync is in place.
@@ -531,7 +556,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
-   replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
+   replaced by the other; the commands inside use `PROGRAM_NAME` (MISSION, "Names").
 10. **Heal comment.** Done with the heal (ef132124): `builder_timings.rs` says the hold writer's busy timeout covers
     holds and their sync batches, and cold builds open with their own 30 s (`cold_build_job.rs`).
 11. **Resolution batch of 5,000 (S-182; K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 5,000
@@ -552,12 +577,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
     (`cold_build_knob_delay.rs:14`; `cold_build_job` passes the service's `env` lookup (`cold_build_job.rs:41`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:73`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
-    1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
-    waits. A builder stop ends the wait, and the build then runs to its end.
+    1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). An untaken `rebuild.pid` never waits. A builder stop ends the wait, and the build then runs to its end.
 13. **Linking progress and its denominator (S-137).** A cold build reports `IndexPhase::Linking` from `synthesis_step`
     (`crates/index/src/index/synthesis_step.rs`): `{Linking, 0, N}` before callback synthesis, and `{Linking, N, N}`
     after it succeeds; a failed synthesis sends no second report. N is `synth_passes().len()`, the ported registry rows
-    (3: jsxEdges, ifaceEdges, mybatisEdges). The fork's total is `SYNTH_PASSES.length + FIXED_SYNTH_STEPS` (4 fixed
+    (`crates/resolve/src/synthesis/synth_passes.rs`). The fork's total is `SYNTH_PASSES.length + FIXED_SYNTH_STEPS` (4 fixed
     steps: goMethodContains, goImplements, dedupe-merge, insertMergedEdges; 4fdda779
     `src/resolution/callback-synthesizer.ts:5458-5460`). It also reports each pass, and fractions within a pass, in
     between (`:5503-5518`, last step `:5718`). Tessera counts none of the fixed steps: it has no Go pre-passes, and its
