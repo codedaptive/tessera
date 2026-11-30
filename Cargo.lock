@@ -1918,6 +1918,7 @@ dependencies = [
 name = "server-core"
 version = "0.1.0"
 dependencies = [
+ "builder",
  "repo-state",
  "serde",
  "serde_json",

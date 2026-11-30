@@ -23,6 +23,13 @@ fn zut_sync_within_defaults_to_sync_now_once_with_the_given_root() {
 }
 
 #[test]
+fn zut_sync_paths_defaults_to_no_builder() {
+    let recording = RecordingSync { roots: Mutex::new(Vec::new()) };
+
+    assert_eq!(recording.sync_paths(Path::new("/project/root"), &["src/a.rs".into()]), Err(FreshSyncError::NoBuilder));
+}
+
+#[test]
 fn fresh_sync_trait_object_moves_to_another_thread() {
     let recording = Arc::new(RecordingSync { roots: Mutex::new(Vec::new()) });
     let handle: Arc<dyn FreshSync> = recording.clone();

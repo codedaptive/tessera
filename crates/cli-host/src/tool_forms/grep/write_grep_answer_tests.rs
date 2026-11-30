@@ -69,14 +69,6 @@ fn zut_scope_error_is_printed_directly() {
 }
 
 #[test]
-fn zut_missing_rg_error_is_printed_directly() {
-    assert_eq!(
-        write(Err(GrepError::RgMissing("rg missing".into())), false, false),
-        (1, "".into(), "✗ rg missing\n".into())
-    );
-}
-
-#[test]
 fn zut_failed_search_gets_grep_failed_prefix() {
     assert_eq!(
         write(Err(GrepError::Failed("oops".into())), false, false),

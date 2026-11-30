@@ -1,4 +1,4 @@
-//! `place_binary`: copy the running binary to `~/.local/bin/tessera`.
+//! `place_binary`: copy the running binary to `~/.local/bin/<PROGRAM_NAME>`.
 
 use super::{
     content_digest::content_digest, create_dirs::create_dirs, file_has_digest::file_has_digest, install_env::InstallEnv,
@@ -10,10 +10,10 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 /// Places the binary unless `no_place`, the binary is under a package manager prefix, or the target exists and is
-/// not the file install placed there (not recorded, not a regular file, or its digest is no longer the recorded one,
-/// a file that cannot be read included); each skip is said on `out`. The file name is the unattended name: the MCP
-/// config runs it later (S-171 item 3). The copy goes to a temporary file beside the target and is renamed over it,
-/// so a running copy of the old binary keeps its file.
+/// not the file install placed there (not recorded, not a regular file, or its digest is not the recorded one,
+/// a file that cannot be read included); each skip is said on `out`. The file is named `PROGRAM_NAME`, the binary's
+/// one name. The copy goes to a temporary file beside the target and is renamed over it,
+/// so a running copy of the replaced binary keeps its file.
 /// The placed file is recorded with its digest, also when it is the running binary and is kept. Returns the placed
 /// path, None when skipped.
 pub(super) fn place_binary(
@@ -23,7 +23,7 @@ pub(super) fn place_binary(
     out: &mut dyn Write,
 ) -> Result<Option<PathBuf>, String> {
     let exe = env.current_exe.display();
-    let target = env.home.join(".local/bin").join(shared::UNATTENDED_PROGRAM_NAME);
+    let target = env.home.join(".local/bin").join(shared::PROGRAM_NAME);
     if no_place {
         let _ = writeln!(out, "skipped placing the binary (--no-place); using {exe}");
         return Ok(None);
@@ -63,7 +63,7 @@ fn same_file(a: &Path, b: &Path) -> bool {
 fn copy_over(source: &Path, target: &Path, manifest: &mut InstallManifest) -> Result<(), String> {
     let dir = target.parent().unwrap_or(target);
     create_dirs(dir, manifest)?;
-    let temp = dir.join(format!(".{}.install-{}", shared::UNATTENDED_PROGRAM_NAME, std::process::id()));
+    let temp = dir.join(format!(".{}.install-{}", shared::PROGRAM_NAME, std::process::id()));
     let fail = |e: std::io::Error| format!("cannot place {}: {e}", target.display());
     let copied = std::fs::copy(source, &temp)
         .and_then(|_| std::fs::set_permissions(&temp, std::fs::Permissions::from_mode(0o755)))

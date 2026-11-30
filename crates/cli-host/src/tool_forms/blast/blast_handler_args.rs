@@ -1,4 +1,4 @@
-//! `blast_handler_args`: the `tessera blast` flags as `handle_blast`'s arguments (fork blast/extension.ts
+//! `blast_handler_args`: the `<program> blast` flags as `handle_blast`'s arguments (fork blast/extension.ts
 //! `registerBlastCommand`, its `runBlast` call).
 
 use super::blast_cli_args::BlastCliArgs;

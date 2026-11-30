@@ -1,4 +1,4 @@
-//! `open_grep_project`: the index `tessera grep` searches (fork grep-command.ts `runGrepCommand`, root and open).
+//! `open_grep_project`: the index `<program> grep` searches (fork grep-command.ts `runGrepCommand`, root and open).
 
 use ::server_core::anchor::nearest_index_root;
 use ::shared::git::resolve_path;

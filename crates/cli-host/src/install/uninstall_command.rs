@@ -1,4 +1,4 @@
-//! `tessera uninstall`: remove what `tessera install` placed, as its manifest records it.
+//! `<program> uninstall`: remove what `<program> install` placed, as its manifest records it.
 
 use super::{
     install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest,
@@ -9,7 +9,7 @@ use std::io::Write;
 
 /// Removes the manifest's items in the order MCP entries, skills, links, binary, then the directories install
 /// created (deepest first, once empty). Each item goes only while it is still what install placed; otherwise it is
-/// left, said on `out`, and dropped from the record, since it is no longer install's. An item whose removal failed
+/// left, said on `out`, and dropped from the record, since it is not install's. An item whose removal failed
 /// stays recorded, with the recorded directories that still exist: the manifest is written back with those, so a later
 /// uninstall retries them, and is deleted only when none remain. Without a manifest it says there is nothing to uninstall and touches nothing. The
 /// manifest is read from `install.json` in `default_state_dir` (`CODEGRAPH_STATE_DIR` is not read). It never asks

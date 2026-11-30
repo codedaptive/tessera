@@ -1,4 +1,4 @@
-//! `parse_grep_args`: the `tessera grep` argument parser (fork grep-command.ts `parseArgs`).
+//! `parse_grep_args`: the `<program> grep` argument parser (fork grep-command.ts `parseArgs`).
 
 use super::grep_cli_args::GrepCliArgs;
 use std::slice::Iter;

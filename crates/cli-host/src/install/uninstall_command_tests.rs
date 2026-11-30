@@ -1,7 +1,19 @@
 mod integration {
     use super::super::test_support::{read, Fixture};
     use serde_json::{json, Value};
+    use shared::PROGRAM_NAME;
     use std::os::unix::fs::PermissionsExt;
+
+    fn bin(name: &str) -> String { format!(".local/bin/{name}") }
+
+    /// Makes `~/.local/bin/<name>` a link to the placed binary and records it as a link item in the manifest.
+    fn record_link(f: &Fixture, name: &str) {
+        let (link, binary) = (f.home(&bin(name)), f.home(&bin(PROGRAM_NAME)));
+        std::os::unix::fs::symlink(&binary, &link).unwrap();
+        let mut manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        manifest["items"].as_array_mut().unwrap().push(json!({"kind": "link", "path": link, "target": binary}));
+        f.write(".local/state/tessera/install.json", &manifest.to_string());
+    }
 
     #[test]
     fn zit_removes_only_the_servers_object_install_created() {
@@ -43,8 +55,9 @@ mod integration {
         let codex = "[other]\nvalue = 1\n";
         f.write(".claude.json", claude); f.write(".codex/config.toml", codex);
         assert_eq!(f.install(&["-y"], "").0, 0);
+        record_link(&f, "recorded-link");
         assert_eq!(f.uninstall(&["-y"]).0, 0);
-        for path in [".local/bin/tessera", ".local/bin/tessera-botLink", ".local/bin/ts", ".claude/skills/tessera/SKILL.md", ".agents/skills/tessera/SKILL.md", ".cursor/skills/tessera/SKILL.md", ".cursor/mcp.json", ".local/state/tessera/install.json"] {
+        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/tessera/SKILL.md", ".agents/skills/tessera/SKILL.md", ".cursor/skills/tessera/SKILL.md", ".cursor/mcp.json", ".local/state/tessera/install.json"] {
             assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
         }
         assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap(), serde_json::from_str::<Value>(claude).unwrap());
@@ -61,11 +74,12 @@ mod integration {
         let mut config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
         config["mcpServers"]["codegraph"] = json!({"command":"/foreign", "args":["serve", "--mcp"]});
         f.write(".claude.json", &serde_json::to_string(&config).unwrap());
-        std::fs::remove_file(f.home(".local/bin/ts")).unwrap();
-        f.write(".local/bin/ts", "replacement");
+        record_link(&f, "recorded-link");
+        std::fs::remove_file(f.home(&bin("recorded-link"))).unwrap();
+        f.write(&bin("recorded-link"), "replacement");
         let (code, out, _) = f.uninstall(&["-y"]);
         assert_eq!(code, 0);
-        assert_eq!(read(f.home(".local/bin/ts")), "replacement");
+        assert_eq!(read(f.home(&bin("recorded-link"))), "replacement");
         assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap()["mcpServers"]["codegraph"]["command"], "/foreign");
         assert!(out.to_lowercase().contains("skip") || out.to_lowercase().contains("changed"));
     }
@@ -90,7 +104,7 @@ mod integration {
         let f = Fixture::new(); f.dir(".claude");
         assert_eq!(f.install(&["-y"], "").0, 0);
         let manifest_path = f.home(".local/state/tessera/install.json");
-        let bin = f.home(".local/bin/tessera");
+        let binary = f.home(&bin(PROGRAM_NAME));
         let read_only = ReadOnly::new(f.home(".local/bin"));
         let (code, _, err) = f.uninstall(&["-y"]);
         assert_eq!(code, 1);
@@ -99,8 +113,8 @@ mod integration {
         let recorded = |kind: &str, path: &std::path::Path| {
             manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == kind && item["path"] == path.to_str().unwrap())
         };
-        assert!(recorded("binary", &bin), "binary not recorded: {manifest}");
-        assert!(bin.exists());
+        assert!(recorded("binary", &binary), "binary not recorded: {manifest}");
+        assert!(binary.exists());
         let skill = f.home(".claude/skills/tessera/SKILL.md");
         assert!(!recorded("skill", &skill), "removed skill still recorded: {manifest}");
         assert!(!skill.exists());
@@ -108,8 +122,7 @@ mod integration {
         drop(read_only);
         let (code, out, _) = f.uninstall(&["-y"]);
         assert_eq!(code, 0, "{out}");
-        assert!(std::fs::symlink_metadata(&bin).is_err());
-        assert!(std::fs::symlink_metadata(f.home(".local/bin/ts")).is_err());
+        assert!(std::fs::symlink_metadata(&binary).is_err());
         assert!(!manifest_path.exists());
         // The directory install created for the binary stayed recorded while it held the unremoved files.
         assert!(!f.home(".local/bin").exists());
@@ -117,10 +130,10 @@ mod integration {
 
     #[test]
     fn zit_no_manifest_does_not_touch_foreign_files() {
-        let f = Fixture::new(); f.write(".local/bin/tessera", "foreign");
+        let f = Fixture::new(); f.write(&bin(PROGRAM_NAME), "foreign");
         let (code, out, _) = f.uninstall(&["-y"]);
         assert_eq!(code, 0); assert!(out.to_lowercase().contains("nothing"));
-        assert_eq!(read(f.home(".local/bin/tessera")), "foreign");
+        assert_eq!(read(f.home(&bin(PROGRAM_NAME))), "foreign");
     }
 
     #[test]
@@ -128,14 +141,15 @@ mod integration {
         let mut f = Fixture::new();
         f.dir(".claude");
         assert_eq!(f.install(&["-y"], "").0, 0);
-        assert!(f.home(".local/bin/tessera").exists());
+        assert!(f.home(&bin(PROGRAM_NAME)).exists());
         assert!(f.home(".local/state/tessera/install.json").exists());
+        record_link(&f, "recorded-link");
         f.env.interactive = true;
         let (code, out, err) = f.uninstall(&[]);
         assert_eq!(code, 0, "{err}");
         assert!(!out.contains("[y/N]"), "{out}");
         assert!(!out.contains("Nothing removed"), "{out}");
-        for path in [".local/bin/tessera", ".local/bin/tessera-botLink", ".local/bin/ts", ".claude/skills/tessera/SKILL.md", ".local/state/tessera/install.json"] {
+        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/tessera/SKILL.md", ".local/state/tessera/install.json"] {
             assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
         }
     }
@@ -150,7 +164,7 @@ mod integration {
             f.env.interactive = true;
             let (code, out, err) = f.uninstall(args);
             assert_eq!(code, 0, "{err}");
-            assert!(!f.home(".local/bin/tessera").exists());
+            assert!(!f.home(&bin(PROGRAM_NAME)).exists());
             assert!(!f.home(".local/state/tessera/install.json").exists());
             let home = f.env.home.to_string_lossy();
             results.push((out.replace(home.as_ref(), "<home>"), err.replace(home.as_ref(), "<home>")));

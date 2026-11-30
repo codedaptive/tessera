@@ -1,7 +1,7 @@
 //! What `serve` without `--mcp` prints.
 
 use ::cli_support::Glyphs;
-use ::shared::UNATTENDED_PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// The fork's `serve` info text (src/bin/codegraph.ts, the `serve` action without `--mcp`), as written to
 /// stderr without its colour codes, with `glyphs`' info glyph on the hint line as the fork's `info()` prints
@@ -18,7 +18,7 @@ To use with Claude Code, add to your MCP configuration:
 {{
   "mcpServers": {{
     "codegraph": {{
-      "command": "{UNATTENDED_PROGRAM_NAME}",
+      "command": "{PROGRAM_NAME}",
       "args": ["serve", "--mcp"]
     }}
   }}

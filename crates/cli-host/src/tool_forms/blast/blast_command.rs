@@ -1,4 +1,4 @@
-//! `tessera blast`: what depends on the lines changed since a base ref (fork blast/extension.ts
+//! `<program> blast`: what depends on the lines changed since a base ref (fork blast/extension.ts
 //! `registerBlastCommand`).
 
 use super::super::open_tool_form_project::open_tool_form_project;

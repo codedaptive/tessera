@@ -34,6 +34,13 @@ fn fresh_sync_after_stop_answers_none() {
 }
 
 #[test]
+fn sync_paths_after_stop_answers_none() {
+    let builder = on_demand();
+    builder.stop();
+    assert!(builder.sync_paths(Path::new("/fresh/root"), &["src/a.rs".into()]).is_none());
+}
+
+#[test]
 fn maintenance_after_stop_answers_none() {
     let builder = on_demand();
     builder.stop();

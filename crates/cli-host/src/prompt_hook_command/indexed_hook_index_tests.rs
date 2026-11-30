@@ -10,7 +10,7 @@ mod integration {
     use std::process::{Child, Command};
     use std::time::Duration;
     use store::location::database_path;
-    use shared::NodeKind;
+    use shared::{NodeKind, PROGRAM_NAME};
     use tool_support::project::{IndexedProject, SegmentMatch};
 
     /// The fork's hook fixture (`frontload-hook.test.ts` :421): `submitOrder` reaches `transition`.
@@ -139,7 +139,7 @@ mod integration {
         let answer = index.explore("how does submitOrder reach transition?", &worktree);
         let notice = format!(
             "⚠ CodeGraph results below come from a different git worktree ({}), not where you're working ({}) — they \
-             may reflect another branch, and symbols changed only here are missing. Run \"tessera init -i\" here for a \
+             may reflect another branch, and symbols changed only here are missing. Run \"{PROGRAM_NAME} init -i\" here for a \
              worktree-local index.\n\n",
             main.display(),
             worktree.display()

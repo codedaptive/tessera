@@ -1,10 +1,19 @@
 use super::parse_project_args::parse_project_args;
 use super::project_args::ProjectArgs;
+use shared::PROGRAM_NAME;
 
-const PROJECT_HELP: &str = "Usage: tessera project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  List registered projects\n  seed <path>     Give a worktree an index now, copied from its nearest sibling\n                  worktree that has one (exit 0 indexed, 3 no sibling has one, 1\n                  failed)\n  pin <path>      Keep a project open in the CodeGraph MCP server (never\n                  idle-released)\n  unpin <path>    Let a pinned project be idle-released again\n  remove <path>   Unregister a project (deletes nothing)\n  help [command]  display help for command\n";
-const PIN_HELP: &str = "Usage: tessera project pin [options] <path>\n\nKeep a project open in the CodeGraph MCP server (never idle-released)\n\nOptions:\n  -h, --help  display help for command\n";
-const SEED_HELP: &str = "Usage: tessera project seed [options] <path>\n\nGive a worktree an index now, copied from its nearest sibling worktree that has\none (exit 0 indexed, 3 no sibling has one, 1 failed)\n\nOptions:\n  -h, --help  display help for command\n";
-const LIST_HELP: &str = "Usage: tessera project list [options]\n\nList registered projects\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n";
+fn project_help_text() -> String {
+    format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  List registered projects\n  seed <path>     Give a worktree an index now, copied from its nearest sibling\n                  worktree that has one (exit 0 indexed, 3 no sibling has one, 1\n                  failed)\n  pin <path>      Keep a project open in the CodeGraph MCP server (never\n                  idle-released)\n  unpin <path>    Let a pinned project be idle-released again\n  remove <path>   Unregister a project (deletes nothing)\n  help [command]  display help for command\n")
+}
+fn pin_help_text() -> String {
+    format!("Usage: {PROGRAM_NAME} project pin [options] <path>\n\nKeep a project open in the CodeGraph MCP server (never idle-released)\n\nOptions:\n  -h, --help  display help for command\n")
+}
+fn seed_help_text() -> String {
+    format!("Usage: {PROGRAM_NAME} project seed [options] <path>\n\nGive a worktree an index now, copied from its nearest sibling worktree that has\none (exit 0 indexed, 3 no sibling has one, 1 failed)\n\nOptions:\n  -h, --help  display help for command\n")
+}
+fn list_help_text() -> String {
+    format!("Usage: {PROGRAM_NAME} project list [options]\n\nList registered projects\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n")
+}
 
 fn parse(args: &[&str]) -> ProjectArgs {
     parse_project_args(&args.iter().map(|arg| (*arg).to_string()).collect::<Vec<_>>())
@@ -43,27 +52,27 @@ fn zut_registration_shape_accepts_list_and_each_path_command() {
 
 #[test]
 fn zut_bare_project_fails_with_project_help() {
-    fail(&[], PROJECT_HELP);
+    fail(&[], &project_help_text());
 }
 
 #[test]
 fn zut_help_command_and_project_help_options() {
-    help(&["help"], PROJECT_HELP);
-    help(&["help", "list"], LIST_HELP);
-    help(&["help", "seed"], SEED_HELP);
-    help(&["help", "pin"], PIN_HELP);
-    help(&["-h"], PROJECT_HELP);
-    help(&["--help"], PROJECT_HELP);
-    help(&["-h", "pin"], PROJECT_HELP);
-    fail(&["help", "unknown"], PROJECT_HELP);
+    help(&["help"], &project_help_text());
+    help(&["help", "list"], &list_help_text());
+    help(&["help", "seed"], &seed_help_text());
+    help(&["help", "pin"], &pin_help_text());
+    help(&["-h"], &project_help_text());
+    help(&["--help"], &project_help_text());
+    help(&["-h", "pin"], &project_help_text());
+    fail(&["help", "unknown"], &project_help_text());
 }
 
 #[test]
 fn zut_leaf_help_precedes_unknown_options_and_argument_errors() {
-    help(&["seed", "--help"], SEED_HELP);
-    help(&["pin", "a", "-h"], PIN_HELP);
-    help(&["pin", "--bad", "--help"], PIN_HELP);
-    help(&["list", "extra", "--help"], LIST_HELP);
+    help(&["seed", "--help"], &seed_help_text());
+    help(&["pin", "a", "-h"], &pin_help_text());
+    help(&["pin", "--bad", "--help"], &pin_help_text());
+    help(&["list", "extra", "--help"], &list_help_text());
 }
 
 #[test]
@@ -81,7 +90,7 @@ fn zut_end_marker_and_negative_numbers_are_operands() {
     assert!(matches!(parse(&["pin", "--", "-x"]), ProjectArgs::Pin(path) if path == "-x"));
     assert!(matches!(parse(&["pin", "-12"]), ProjectArgs::Pin(path) if path == "-12"));
     fail(&["pin", "a", "--", "b"], "error: too many arguments for 'pin'. Expected 1 argument but got 2.\n");
-    help(&["list", "--bad", "--", "--help"], LIST_HELP);
+    help(&["list", "--bad", "--", "--help"], &list_help_text());
 }
 
 #[test]

@@ -1,6 +1,7 @@
-//! `BuilderFreshSync` as a tool's `FreshSync`.
+//! `BuilderFreshSync` as a tool's `FreshSync`: `sync_now`, `sync_within` and `sync_paths`.
 
 use super::{BuilderFreshSync, ProjectBuilder};
+use ::builder::PathsSync;
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
@@ -36,17 +37,27 @@ impl FreshSync for BuilderFreshSync {
             Err(RecvTimeoutError::Disconnected) => Err(FreshSyncError::Failed("sync failed".into())),
         }
     }
+
+    /// `ProjectBuilder::sync_paths` on the same root and paths: a builder that cannot help is `NoBuilder`, its
+    /// answer passes through unchanged, and its errors are translated as `fresh_sync_error` says.
+    fn sync_paths(&self, root: &Path, paths: &[String]) -> Result<PathsSync, FreshSyncError> {
+        self.builder.sync_paths(root, paths).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)
+    }
 }
 
-/// `ProjectBuilder::sync` on `root`, its answer translated: a builder that cannot help is `NoBuilder`, a held
-/// writer lock is `LockContended`, every other sync error is `Failed`; messages are kept. The last arm catches
-/// every other variant, so this match keeps compiling when watch-sync adds one. The count passes through, so
-/// `Ok(0)` may mean a root another writer process holds, not synced here.
+/// `ProjectBuilder::sync` on `root`, its answer translated: a builder that cannot help is `NoBuilder`, and a sync
+/// error is translated as `fresh_sync_error` says. The count passes through, so `Ok(0)` may mean a root another
+/// writer process holds, not synced here.
 fn translated_sync(builder: &dyn ProjectBuilder, root: &Path) -> Result<usize, FreshSyncError> {
-    match builder.sync(root) {
-        None => Err(FreshSyncError::NoBuilder),
-        Some(Ok(changed)) => Ok(changed),
-        Some(Err(WatchSyncError::LockUnavailable(m))) => Err(FreshSyncError::LockContended(m)),
-        Some(Err(e)) => Err(FreshSyncError::Failed(e.message().to_string())),
+    builder.sync(root).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)
+}
+
+/// A builder sync error as a tool sees it: a held writer lock is `LockContended`, every other error is `Failed`;
+/// messages are kept. The last arm catches every other variant, so this match keeps compiling when watch-sync adds
+/// one.
+fn fresh_sync_error(e: WatchSyncError) -> FreshSyncError {
+    match e {
+        WatchSyncError::LockUnavailable(m) => FreshSyncError::LockContended(m),
+        e => FreshSyncError::Failed(e.message().to_string()),
     }
 }

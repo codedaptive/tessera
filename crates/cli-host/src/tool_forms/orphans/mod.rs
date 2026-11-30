@@ -1,4 +1,4 @@
-//! `tessera orphans`: the argument parser, `orphans_text`'s arguments and the answer's text behind
+//! `<program> orphans`: the argument parser, `orphans_text`'s arguments and the answer's text behind
 //! `orphans_command`.
 
 mod orphans_command;

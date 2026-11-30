@@ -7,13 +7,13 @@ fn zut_defaults_and_flags() {
     let opts = parse_install_args(&args(&[])).ok().unwrap();
     assert!(opts.targets.is_none() && opts.mode.is_none());
     assert!(matches!(opts.location, InstallLocation::Global));
-    assert!(!opts.yes && !opts.no_place && !opts.short_name && !opts.help);
-    let opts = parse_install_args(&args(&["--target=claude,codex,cursor", "--mode", "skill", "--location", "local", "-y", "--no-place", "--short-name", "-h"])).ok().unwrap();
+    assert!(!opts.yes && !opts.no_place && !opts.help);
+    let opts = parse_install_args(&args(&["--target=claude,codex,cursor", "--mode", "skill", "--location", "local", "-y", "--no-place", "-h"])).ok().unwrap();
     let targets = opts.targets.unwrap();
     assert!(matches!(targets.as_slice(), [Harness::Claude, Harness::Codex, Harness::Cursor]));
     assert!(matches!(opts.mode, Some(InstallMode::Skill)));
     assert!(matches!(opts.location, InstallLocation::Local));
-    assert!(opts.yes && opts.no_place && opts.short_name && opts.help);
+    assert!(opts.yes && opts.no_place && opts.help);
 }
 
 #[test]
@@ -34,5 +34,6 @@ fn zut_rejects_invalid_options_with_exact_errors() {
         (vec!["--mode", "bogus"], "--mode must be skill, mcp or both"),
         (vec!["--location", "bogus"], "--location must be global or local"),
         (vec!["--bogus"], "unknown option '--bogus'"),
+        (vec!["--short-name"], "unknown option '--short-name'"),
     ] { assert_eq!(parse_install_args(&args(&input)).err().unwrap(), expected); }
 }

@@ -2,8 +2,8 @@
 
 use super::{harness::Harness, install_location::InstallLocation, install_mode::InstallMode, install_options::InstallOptions};
 
-/// Reads `--target <list>`, `--mode <m>`, `--location <l>` (each also as `--opt=value`), `-y`/`--yes`, `--no-place`,
-/// `--short-name` and `-h`/`--help`. The error is the message after `error: `.
+/// Reads `--target <list>`, `--mode <m>`, `--location <l>` (each also as `--opt=value`), `-y`/`--yes`, `--no-place`
+/// and `-h`/`--help`. The error is the message after `error: `.
 pub fn parse_install_args(args: &[String]) -> Result<InstallOptions, String> {
     let mut opts = InstallOptions {
         targets: None,
@@ -11,7 +11,6 @@ pub fn parse_install_args(args: &[String]) -> Result<InstallOptions, String> {
         location: InstallLocation::Global,
         yes: false,
         no_place: false,
-        short_name: false,
         help: false,
     };
     let mut rest = args.iter();
@@ -23,7 +22,6 @@ pub fn parse_install_args(args: &[String]) -> Result<InstallOptions, String> {
         match name {
             "-y" | "--yes" => opts.yes = true,
             "--no-place" => opts.no_place = true,
-            "--short-name" => opts.short_name = true,
             "-h" | "--help" => opts.help = true,
             "--target" | "--mode" | "--location" => {
                 let value = inline.or_else(|| rest.next().cloned()).ok_or_else(|| format!("{name} needs a value"))?;

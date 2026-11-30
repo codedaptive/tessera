@@ -2,7 +2,8 @@ use super::command_line::command_line;
 
 #[test]
 fn zut_plain_path_is_quoted_as_is() {
-    assert_eq!(command_line("/home/u/.local/bin/tessera"), r#"command = "/home/u/.local/bin/tessera""#);
+    let path = format!("/home/u/.local/bin/{}", shared::PROGRAM_NAME);
+    assert_eq!(command_line(&path), format!("command = \"{path}\""));
 }
 
 #[test]

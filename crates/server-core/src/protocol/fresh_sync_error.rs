@@ -1,4 +1,4 @@
-//! `FreshSyncError`: why a `FreshSync::sync_now` did not sync.
+//! `FreshSyncError`: why a `FreshSync` sync (`sync_now`, `sync_within` or `sync_paths`) did not sync.
 
 /// Why a fresh sync did not run to completion.
 #[derive(Debug, Clone, PartialEq, Eq)]

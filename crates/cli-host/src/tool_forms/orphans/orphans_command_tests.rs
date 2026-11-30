@@ -4,7 +4,7 @@ mod integration {
     use ::shared::test_repo::git;
     use ::store::location::database_path;
     use cli_support::ASCII_GLYPHS;
-    use shared::test_support::TempDir;
+    use shared::{test_support::TempDir, PROGRAM_NAME};
     use std::path::Path;
     use std::time::Duration;
 
@@ -88,7 +88,7 @@ mod integration {
     fn zit_missing_index_reports_start_path() {
         let p = TempDir::new("cli-orphans-no-index");
         let dir = p.path.to_str().unwrap();
-        let expected = format!("✗ no CodeGraph index at {} — run `tessera init` first\n", p.path.display());
+        let expected = format!("✗ no CodeGraph index at {} — run `{PROGRAM_NAME} init` first\n", p.path.display());
         assert_eq!(run(&["--base", "C1", "-p", dir], &p.path), (1, String::new(), expected));
     }
 }

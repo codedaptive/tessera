@@ -1,4 +1,4 @@
-//! `parse_orphans_cli_args`: the `tessera orphans` argument parser, Commander 14's rules over the fork's option
+//! `parse_orphans_cli_args`: the `<program> orphans` argument parser, Commander 14's rules over the fork's option
 //! declarations (fork orphans/extension.ts:41-43).
 
 use super::super::commander_options::commander_options;
