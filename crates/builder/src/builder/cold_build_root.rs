@@ -12,19 +12,20 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{EnsureOutcome, UnbuiltDirectory};
 use crate::JobKind;
+use ::host_lock::writer::is_rebuild_in_progress;
 use ::repo_state::{git_worktree_root, GitVcs};
 
 /// Queues the cold build of `root` (its key `key`) and answers `building`, after the fork's checks in their order
 /// (`plain` when `root` is in no git worktree). A root whose cold build failed in this builder answers `none` and is
 /// not built again, by the shape of `refused` with no refusal: a worktree's before the admission (`4fdda779
-/// seed.ts:1097`, `1060`), a plain root's after it (`1025-1029`). The admission (`admit_cold_build` with the
-/// service's home: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root,
-/// the home directory or a parent of it, an existing directory that is not sensitive) refuses with nothing written
-/// or queued (`refused`, with the refusal: a bare `none` for a plain root now inside git). Then a root a rebuild
-/// holds (`RebuildFences::rebuild_held`) answers `building` with nothing queued. With `replace_abandoned` (`root`
-/// holds its own abandoned index), the index is discarded only now, right before the build that replaces it
-/// (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused discard answers
-/// `refused_discard_outcome`. The job runs the admission again when it starts (`cold_build_job`).
+/// seed.ts:1097`, `1060`), a plain root's after it (`1025-1029`). The admission (`admit_cold_build` with the service's
+/// home: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root, the home
+/// directory or a parent of it, an existing directory that is not sensitive) refuses with nothing written or queued
+/// (`refused`, with the refusal: a bare `none` for a plain root now inside git). Then a root a rebuild holds
+/// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `building` with nothing queued. With
+/// `replace_abandoned` (`root` holds its own abandoned index), the index is discarded only now, right before the build
+/// that replaces it (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused
+/// discard answers `refused_discard_outcome`. The job runs the admission again when it starts (`cold_build_job`).
 pub(super) fn cold_build_root(
     shared: &ServiceShared,
     root: &Path,
@@ -43,7 +44,7 @@ pub(super) fn cold_build_root(
         return refused(key, None, replace_abandoned, plain);
     }
     let state = shared.lock();
-    if state.fences.rebuild_held(root) {
+    if is_rebuild_in_progress(root) {
         return EnsureOutcome::Building { root: key };
     }
     if !replace_abandoned {

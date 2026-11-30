@@ -6,7 +6,7 @@
 mod integration {
     use ::repo_state::git::fake_vcs::FakeVcs;
     use ::repo_state::git::temp_dir;
-    use ::shared::UNATTENDED_PROGRAM_NAME;
+    use ::shared::PROGRAM_NAME;
 
     use super::super::hooks_test_support::{read, repo_vcs};
     use super::super::{install_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
@@ -64,9 +64,9 @@ mod integration {
             let text = read(&file);
             assert!(text.starts_with("#!/bin/sh\n# >>> codegraph sync hook >>>\n"), "{text}");
             assert!(
-                text.contains(&format!("( {UNATTENDED_PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display()))
+                text.contains(&format!("( {PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display()))
             );
-            assert!(text.contains(&format!("command -v {UNATTENDED_PROGRAM_NAME}")));
+            assert!(text.contains(&format!("command -v {PROGRAM_NAME}")));
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;

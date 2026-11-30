@@ -1,7 +1,7 @@
-use super::builder_test_support::{idle_shared, indexed_repo, repo, service, OtherProcess};
+use super::builder_test_support::{indexed_repo, repo, service, OtherProcess};
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
-use super::{EnsureOutcome, FenceKind, UnbuiltDirectory};
+use super::{EnsureOutcome, UnbuiltDirectory};
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -11,24 +11,11 @@ fn key(root: &std::path::Path) -> String {
     root.to_string_lossy().into_owned()
 }
 
-// Fork worktree-lifecycle/seed.ts:1033, 1103.
-#[test]
-fn rit_fenced_unindexed_ensure_answers_building_without_queuing_cold_build() {
-    let root = repo("fenced-ensure-repo");
-    let (shared, _) = idle_shared("fenced-ensure");
-    let path = key(&root);
-    shared.lock().fences.fence(&path, FenceKind::Index, None).unwrap();
-    assert_eq!(ensure_root(&shared, &path), EnsureOutcome::Building { root: path.clone() });
-    let mut state = shared.lock();
-    assert!(state.building.is_empty(), "no cold build is counted as building");
-    assert!(state.queue.state().waiting.is_empty(), "no cold build is queued");
-    state.fences.release_all();
-}
-
 mod integration {
     use super::*;
     use super::super::builder_test_support::{idle_shared_with, service_with};
     use ::repo_state::git::temp_dir;
+    use std::path::Path;
     use std::sync::Arc;
 
     #[test]
@@ -82,15 +69,15 @@ mod integration {
         let home = temp_dir("ensure-sensitive-home");
         let sensitive = home.join(".ssh");
         std::fs::create_dir(&sensitive).unwrap();
-        let (shared, recorded) = idle_shared_with("ensure-sensitive-fenced", |options| {
+        let (shared, recorded) = idle_shared_with("ensure-sensitive-rebuild", |options| {
             options.home = Some(home.to_path_buf());
             options.env = Arc::new(|_: &str| None);
         });
         let path = key(&std::fs::canonicalize(&sensitive).unwrap());
-        shared.lock().fences.fence(&path, FenceKind::Index, None).unwrap();
+        let other = OtherProcess::start();
+        other.holds(Path::new(&path), REBUILD_LOCK_FILE);
         let outcome = ensure_root(&shared, &path);
-        let mut state = shared.lock();
-        state.fences.release_all();
+        let state = shared.lock();
         assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
         assert!(recorded.jobs.all().is_empty(), "nothing started");
         assert!(state.queue.state().waiting.is_empty(), "nothing queued");

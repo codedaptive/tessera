@@ -4,11 +4,9 @@ use std::path::{Path, PathBuf};
 use super::builder_test_support::idle_shared;
 use super::seed_job_with::seed_job_with;
 use super::service_shared::ServiceShared;
-use super::FenceKind;
 use crate::registry::RegisterOptions;
 use crate::seed::{SeedError, SeedMethod, SeedResult};
 use crate::{JobKind, QueuedJob};
-use ::repo_state::git::temp_dir;
 use ::watch_sync::WatchSyncError;
 
 fn job(source: Option<&str>, target: &str) -> QueuedJob {
@@ -48,6 +46,7 @@ mod integration {
         assert_eq!(result, Ok(()));
         assert_eq!(registration, Some((PathBuf::from("/t"), RegisterOptions {
             seeded: true, common_dir: Some("/common".into()), seed_nonce: Some("n1".into()),
+            ..RegisterOptions::default()
         })));
         assert_eq!(recorded.logs.all(), vec!["Seeded the index of /t from /s (copy)."]);
         cleared(&shared, "/t");
@@ -75,44 +74,6 @@ mod integration {
         assert!(!registered.get());
         assert_eq!(recorded.logs.all(), vec!["Could not seed /t from /s: seed source busy: x"]);
         cleared(&shared, "/t");
-    }
-
-    #[test]
-    fn zit_source_fenced_for_removal_refuses_before_seed_and_clears_building() {
-        let source = temp_dir("seed-job-fenced-source");
-        let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
-        let (shared, recorded) = idle_shared("seed-job-fenced-source");
-        {
-            let mut state = shared.lock();
-            state.building.insert("/t".into());
-            state.fences.fence(&source, FenceKind::Release, None).unwrap();
-        }
-        let result = seed_job_with(&shared, &job(Some(&source), "/t"), |_, _, _| panic!("seed called"),
-            |_, _| panic!("register called"), |_| panic!("common_dir called"));
-        shared.lock().fences.release_all();
-        assert_eq!(result, Err(WatchSyncError::Failed(format!("the index of {source} is being removed"))));
-        let logged = format!("Could not seed /t from {source}: the index of {source} is being removed");
-        assert_eq!(recorded.logs.all(), vec![logged]);
-        cleared(&shared, "/t");
-    }
-
-    #[test]
-    fn zit_target_fenced_for_removal_refuses_before_seed_and_clears_building() {
-        let target = temp_dir("seed-job-fenced-target");
-        let target = std::fs::canonicalize(&*target).unwrap().to_string_lossy().into_owned();
-        let (shared, recorded) = idle_shared("seed-job-fenced-target");
-        {
-            let mut state = shared.lock();
-            state.building.insert(target.clone());
-            state.fences.fence(&target, FenceKind::Release, None).unwrap();
-        }
-        let result = seed_job_with(&shared, &job(Some("/s"), &target), |_, _, _| panic!("seed called"),
-            |_, _| panic!("register called"), |_| panic!("common_dir called"));
-        shared.lock().fences.release_all();
-        assert_eq!(result, Err(WatchSyncError::Failed(format!("the index of {target} is being removed"))));
-        let logged = format!("Could not seed {target} from /s: the index of {target} is being removed");
-        assert_eq!(recorded.logs.all(), vec![logged]);
-        cleared(&shared, &target);
     }
 
     #[test]

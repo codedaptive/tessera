@@ -9,12 +9,13 @@ use super::hold_result::HoldResult;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use crate::JobKind;
+use ::host_lock::writer::is_rebuild_in_progress;
 
 /// Holds `root`: queues its `open` job (`open_job`: `writer.pid`, the writable open, the watcher, the catch-up) and
 /// waits at most `open_wait` for it, since it queues behind whatever job runs and a cold build is never preempted.
 /// A root already held answers as soon as its open has run; one being released is waited out first, so the new
 /// hold never takes `writer.pid` for the old one's teardown to free. A root with no hold that a rebuild holds
-/// (`RebuildFences::rebuild_held`: another process's `rebuild.pid`, or this service's fence) answers `Rebuilding`
+/// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `Rebuilding`
 /// with no open queued, as does one in `building` (its seed, its cold build, or the discard of its abandoned index
 /// is under way here): checked under the lock the hold is made under, so no open of it starts meanwhile. See
 /// `HoldResult` for the answers.
@@ -31,7 +32,7 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path) -> HoldResult {
             }
             Some(hold) => break hold.generation,
             None => {
-                if state.fences.rebuild_held(root) || state.building.contains(&key) {
+                if is_rebuild_in_progress(root) || state.building.contains(&key) {
                     return HoldResult::Rebuilding;
                 }
                 let generation = state.next_generation;

@@ -29,7 +29,7 @@ pub(super) fn seed_or_build_with(
     find: &dyn Fn(&Path) -> Option<(PathBuf, PathBuf)>,
 ) -> Option<EnsureOutcome> {
     let (worktree, source) = find(path)?;
-    // The R-24 seam's call site: a folder registered over a base never takes the copy-in path.
+    // A folder registered over a base never takes the copy-in path.
     if !copy_in_applies(&shared.options.state_dir, &worktree) {
         return None;
     }

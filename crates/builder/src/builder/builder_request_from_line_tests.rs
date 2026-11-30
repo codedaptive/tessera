@@ -14,6 +14,10 @@ fn each_op_reads_by_the_forks_names() {
         read(r#"{"id":5,"op":"seedWorktree","projectPath":"/p/w"}"#),
         BuilderRequest::SeedWorktree { id: 5, project_path: "/p/w".into() }
     );
+    assert_eq!(
+        read(r#"{"id":3,"op":"syncPaths","root":"/r","paths":["src/a.rs"]}"#),
+        BuilderRequest::SyncPaths { id: 3, root: "/r".into(), paths: vec!["src/a.rs".into()] }
+    );
 }
 
 #[test]

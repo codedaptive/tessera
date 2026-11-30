@@ -4,7 +4,7 @@ use super::builder_test_support::{idle_shared, repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::poll_tick::poll_tick;
-use super::FenceKind;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use crate::JobKind;
 
@@ -23,32 +23,29 @@ fn a_state_is_pushed_once_until_it_changes_and_an_opening_hold_not_at_all() {
     assert_eq!(poll_tick(&shared, Instant::now()), first, "a changed state goes out again");
 }
 
-// Fork holder.ts:395-409.
-#[test]
-fn rit_fenced_foreign_retry_is_postponed_without_an_open_job() {
-    let root = repo("fenced-poll-repo");
-    let (shared, _) = idle_shared("fenced-poll");
-    let key = root.to_string_lossy().into_owned();
-    let start = Instant::now();
-    let mut hold = Hold::opening(1);
-    hold.phase = HoldPhase::Foreign { next_try: start };
-    hold.caught_up = true;
-    {
-        let mut state = shared.lock();
-        state.holds.insert(key.clone(), hold);
-        state.fences.fence(&key, FenceKind::Index, None).unwrap();
-    }
-    let later = start + Duration::from_secs(5);
-    poll_tick(&shared, later);
-    let mut state = shared.lock();
-    assert_eq!(state.holds[&key].phase, HoldPhase::Foreign { next_try: later + shared.options.timing.own_retry });
-    assert!(state.holds[&key].caught_up);
-    assert!(state.queue.state().waiting.is_empty(), "no open is queued");
-    state.fences.release_all();
-}
-
 mod integration {
     use super::*;
+
+    // Fork holder.ts:395-409.
+    #[test]
+    fn rit_a_foreign_retry_of_a_root_another_process_rebuilds_is_postponed_without_an_open_job() {
+        let root = repo("rebuilt-poll-repo");
+        let other = OtherProcess::start();
+        let (shared, _) = idle_shared("rebuilt-poll");
+        other.holds(&root, REBUILD_LOCK_FILE);
+        let key = root.to_string_lossy().into_owned();
+        let start = Instant::now();
+        let mut hold = Hold::opening(1);
+        hold.phase = HoldPhase::Foreign { next_try: start };
+        hold.caught_up = true;
+        shared.lock().holds.insert(key.clone(), hold);
+        let later = start + Duration::from_secs(5);
+        poll_tick(&shared, later);
+        let state = shared.lock();
+        assert_eq!(state.holds[&key].phase, HoldPhase::Foreign { next_try: later + shared.options.timing.own_retry });
+        assert!(state.holds[&key].caught_up);
+        assert!(state.queue.state().waiting.is_empty(), "no open is queued");
+    }
 
     #[test]
     fn rit_a_foreign_hold_is_retried_after_own_retry_and_reopened_once_its_owner_is_gone() {

@@ -5,23 +5,15 @@ use std::collections::{HashMap, HashSet};
 use super::hold::Hold;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
-use super::RebuildFences;
 use crate::{BuilderQueue, JobKind};
 
-/// The queue, the rebuild fences, the held roots by canonical root, the roots whose seed or cold build is queued or
-/// running (the fork's `BuilderSeedHost.cold`) or whose abandoned index is being discarded, those being discarded,
-/// those whose build failed in this builder (not built again until it restarts), and the finished jobs someone waits
-/// on.
+/// The queue, the held roots by canonical root, the roots whose seed or cold build is queued or running (the fork's
+/// `BuilderSeedHost.cold`) or whose abandoned index is being discarded, those whose build failed in this builder (not
+/// built again until it restarts), and the finished jobs someone waits on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
-    /// This service's rebuild leases, under the same lock as the queue.
-    pub(super) fences: RebuildFences,
     pub(super) holds: HashMap<String, Hold>,
     pub(super) building: HashSet<String>,
-    /// The roots whose abandoned index `discard_abandoned_root` is discarding (each also in `building`): a `fence`
-    /// of one waits until the discard has ended, since the discard takes and releases its `rebuild.pid` under this
-    /// process's pid, which the fence would take as its own.
-    pub(super) discarding: HashSet<String>,
     pub(super) failed_builds: HashSet<String>,
     /// The keys of cold builds queued for a plain directory (no git at or above the root when queued), taken out by
     /// the job's start under the key it was queued with (`cold_build_job`). In memory only, so a job queued by an
@@ -58,10 +50,8 @@ impl ServiceState {
             .collect();
         ServiceState {
             queue,
-            fences: RebuildFences::default(),
             holds: HashMap::new(),
             building,
-            discarding: HashSet::new(),
             failed_builds: HashSet::new(),
             plain_cold_builds: HashSet::new(),
             waiters: HashMap::new(),

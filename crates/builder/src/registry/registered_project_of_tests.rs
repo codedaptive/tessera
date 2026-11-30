@@ -62,6 +62,7 @@ fn s124_registered_record_is_returned() {
         seeded: true,
         common_dir: Some("/common".into()),
         seed_nonce: Some("nonce".into()),
+        ..RegisterOptions::default()
     }).unwrap();
     assert_eq!(registered_project_of(&state, &root), Some(registered));
 }

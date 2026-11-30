@@ -20,10 +20,8 @@ impl BuilderService {
     /// that times out continues in the background, as the fork's Promise.race does (4fdda779 service.ts:197-206).
     /// The busy holds are the running job's root and the roots in its `also_roots` (a seed's source, whose index it
     /// reads): each is left held, retaining any writer.pid it owns, and logged; a cold build releases its own
-    /// rebuild.pid when it ends. After the teardown wait, whether or not the teardown finished in it, every rebuild
-    /// fence is released (its `rebuild.pid`), so a bounded stop never leaves a root fenced (4fdda779
-    /// service.ts:203-206). The runner is not joined unless done. Returns the teardown
-    /// deadline so the process can drain replies within that same window. Idempotent: a second stop, including
+    /// rebuild.pid when it ends. The runner is not joined unless done. Returns the teardown deadline so the process
+    /// can drain replies within that same window. Idempotent: a second stop, including
     /// Drop's stop after explicit stop, returns at once without logging or starting teardown.
     ///
     /// The teardown thread's handle is kept in the service before stop returns; nothing waits on it here. A test
@@ -86,8 +84,6 @@ impl BuilderService {
         #[cfg(any(test, feature = "test-support"))]
         record_stop_grace(grace, teardown_wait);
         let _ = done.recv_timeout(teardown_wait);
-        self.shared.lock().fences.release_all();
-        self.shared.notify();
         teardown_deadline
     }
 }

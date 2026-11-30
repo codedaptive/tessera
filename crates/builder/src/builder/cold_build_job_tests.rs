@@ -7,7 +7,6 @@ use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_
 use super::cold_build_job::{cold_build_job, job_with};
 use ::index::COLD_BUILD_FILES_PER_BATCH;
 use ::repo_state::git::temp_dir;
-use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
@@ -193,63 +192,6 @@ fn rit_an_unset_knob_never_sleeps_and_the_build_still_runs() {
     assert!(composed.get());
 }
 
-#[test]
-fn a_fenced_root_never_runs_the_delay() {
-    let root = repo("cold-build-delay-fenced-repo");
-    let (shared, _) = idle_shared("cold-build-delay-fenced");
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().fences.fence(&key, FenceKind::Index, None).unwrap();
-    let looked_up = Cell::new(false);
-    let waited = Cell::new(false);
-    let composed = Cell::new(false);
-    let built = job_with(
-        &shared,
-        &key,
-        |name| {
-            looked_up.set(true);
-            (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
-        },
-        |_| waited.set(true),
-        |_, _, _, _, _, _| {
-            composed.set(true);
-            Ok(new_index_result(0, 0.0))
-        },
-    );
-    assert_eq!(
-        built,
-        Err(WatchSyncError::Failed("the cold build was not started: an index rebuild holds the root".into()))
-    );
-    assert!(!looked_up.get(), "a fenced root never reads the knob");
-    assert!(!waited.get(), "a fenced root never waits");
-    assert!(!composed.get(), "nor builds");
-    shared.lock().fences.release_all();
-}
-
-// Fork seed-host.ts:81-83.
-#[test]
-fn a_fenced_cold_build_is_refused_keeping_the_fence_and_not_marked_failed() {
-    let root = repo("fenced-cold-build-repo");
-    let (shared, _) = idle_shared("fenced-cold-build");
-    let key = root.to_string_lossy().into_owned();
-    {
-        let mut state = shared.lock();
-        state.building.insert(key.clone());
-        state.fences.fence(&key, FenceKind::Index, None).unwrap();
-    }
-    assert_eq!(
-        cold_build_job(&shared, &key),
-        Err(WatchSyncError::Failed("the cold build was not started: an index rebuild holds the root".into()))
-    );
-    assert!(!database_path(&root).is_file(), "nothing was built");
-    let mut state = shared.lock();
-    assert!(state.building.is_empty(), "the root stops counting as building");
-    assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
-    assert!(state.fences.is_fenced(&root), "the lease is kept");
-    let lock = read_writer_lock(&root, REBUILD_LOCK_FILE).map(|lock| (lock.pid, lock.mode));
-    assert_eq!(lock, Some((std::process::id(), "rebuild".to_string())), "the fence's rebuild.pid is untouched");
-    state.fences.release_all();
-}
-
 mod integration {
     use super::*;
 
@@ -261,10 +203,26 @@ mod integration {
         other.holds(&root, REBUILD_LOCK_FILE);
         let key = root.to_string_lossy().into_owned();
         shared.lock().building.insert(key.clone());
-        assert_eq!(
-            cold_build_job(&shared, &key),
-            Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()))
+        let looked_up = Cell::new(false);
+        let waited = Cell::new(false);
+        let composed = Cell::new(false);
+        let built = job_with(
+            &shared,
+            &key,
+            |name| {
+                looked_up.set(true);
+                (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
+            },
+            |_| waited.set(true),
+            |_, _, _, _, _, _| {
+                composed.set(true);
+                Ok(new_index_result(0, 0.0))
+            },
         );
+        assert_eq!(built, Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into())));
+        assert!(!looked_up.get(), "a rebuild.pid not taken never reads the knob");
+        assert!(!waited.get(), "nor waits");
+        assert!(!composed.get(), "nor builds");
         let state = shared.lock();
         assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
     }

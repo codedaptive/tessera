@@ -49,7 +49,7 @@ where
     };
     let target = Path::new(&job.root);
     let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
-    let store = source_store(shared, source, &job.root).map_err(failed_from)?;
+    let store = source_store(shared, source);
     let seeded = seed(Path::new(source), target, store.as_deref()).map_err(|e| match e {
         SeedError::TargetTaken(_) => WatchSyncError::Failed(e.to_string()),
         e => failed_from(e.to_string()),
@@ -58,6 +58,7 @@ where
         seeded: true,
         common_dir: common_dir(target).map(|dir| dir.to_string_lossy().into_owned()),
         seed_nonce: Some(seeded.nonce),
+        ..RegisterOptions::default()
     };
     register(target, &options)
         .map_err(|e| failed_from(format!("registering the seeded index of {}: {e}", job.root)))?;
@@ -75,15 +76,12 @@ fn failed(shared: &ServiceShared, what: &str, message: String) -> WatchSyncError
     WatchSyncError::Failed(message)
 }
 
-/// Under the service lock: refuses a source or target fenced for removal, else the source's store when this
-/// builder owns an open hold of it.
-fn source_store(shared: &ServiceShared, source: &str, target: &str) -> Result<Option<Arc<Store>>, String> {
-    let state = shared.lock();
-    state.fences.refuse_if_removing(source)?;
-    state.fences.refuse_if_removing(target)?;
-    Ok(state
+/// Under the service lock: the source's store when this builder owns an open hold of it.
+fn source_store(shared: &ServiceShared, source: &str) -> Option<Arc<Store>> {
+    shared
+        .lock()
         .holds
         .get(&root_key(Path::new(source)))
         .filter(|hold| hold.owner && !hold.closed)
-        .and_then(|hold| hold.store.clone()))
+        .and_then(|hold| hold.store.clone())
 }

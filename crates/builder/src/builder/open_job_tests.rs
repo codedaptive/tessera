@@ -5,8 +5,8 @@ use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::open_index_writer::take_opened_with;
 use super::open_job::open_job;
-use super::FenceKind;
 use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
 use crate::JobKind;
@@ -25,35 +25,32 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
     assert!(shared.lock().holds[&key].store.is_none());
 }
 
-// Fork holder.ts:364-373.
-#[test]
-fn rit_fenced_queued_open_serves_nothing_and_does_not_take_writer_pid() {
-    let root = indexed_repo("fenced-open-repo");
-    let (shared, _) = idle_shared("fenced-open");
-    let key = root.to_string_lossy().into_owned();
-    {
-        let mut state = shared.lock();
-        state.holds.insert(key.clone(), Hold::opening(1));
-        state.fences.fence(&key, FenceKind::Index, None).unwrap();
-    }
-    let before = Instant::now();
-    assert_eq!(open_job(&shared, &key), Ok(()), "not a failure");
-    let after = Instant::now();
-    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is not taken");
-    let mut state = shared.lock();
-    let hold = &state.holds[&key];
-    let own_retry = shared.options.timing.own_retry;
-    match hold.phase {
-        HoldPhase::Foreign { next_try } => assert!(next_try >= before + own_retry && next_try <= after + own_retry),
-        ref phase => panic!("expected Foreign, got {phase:?}"),
-    }
-    assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
-    assert!(state.queue.state().waiting.is_empty(), "no catch-up is queued");
-    state.fences.release_all();
-}
-
 mod integration {
     use super::*;
+
+    // Fork holder.ts:364-373.
+    #[test]
+    fn rit_a_queued_open_of_a_root_another_process_rebuilds_serves_nothing_and_does_not_take_writer_pid() {
+        let root = indexed_repo("rebuilt-open-repo");
+        let other = OtherProcess::start();
+        let (shared, _) = idle_shared("rebuilt-open");
+        other.holds(&root, REBUILD_LOCK_FILE);
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        let before = Instant::now();
+        assert_eq!(open_job(&shared, &key), Ok(()), "not a failure");
+        let after = Instant::now();
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is not taken");
+        let state = shared.lock();
+        let hold = &state.holds[&key];
+        let own_retry = shared.options.timing.own_retry;
+        match hold.phase {
+            HoldPhase::Foreign { next_try } => assert!(next_try >= before + own_retry && next_try <= after + own_retry),
+            ref phase => panic!("expected Foreign, got {phase:?}"),
+        }
+        assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
+        assert!(state.queue.state().waiting.is_empty(), "no catch-up is queued");
+    }
 
     #[test]
     fn rit_the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {

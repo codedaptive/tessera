@@ -19,7 +19,7 @@ use ::watch_sync::WatchSyncError;
 /// release of that hold waits for this job (`release_root`), so the store stays open for the whole copy
 /// (seed_from_sibling.rs:36-39). Otherwise the seed fences the source on its own.
 ///
-/// Refuses before copying when the job names no source, or the source or the target is fenced for removal. Every
+/// Refuses before copying when the job names no source. Every
 /// failure (a refusal, the seed's error, the registration's) is logged once, as "Could not seed {target} from
 /// {source}: {message}" (with no source, the target and the message only), except a target that already has an
 /// index (`SeedError::TargetTaken`), which the fork's caller does not log either (seed.ts:1080). That caller also

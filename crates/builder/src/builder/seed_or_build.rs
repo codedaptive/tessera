@@ -19,5 +19,5 @@ use super::EnsureOutcome;
 /// the failure, not this wait. With a sibling to copy, a cold build is never queued (seed.ts:1084-1090), and no
 /// failed build is recorded, so the next call tries the copy again.
 pub(super) fn seed_or_build(shared: &ServiceShared, path: &Path, replace_abandoned: bool) -> Option<EnsureOutcome> {
-    seed_or_build_with(shared, path, replace_abandoned, &|path| nearest_source(shared, path))
+    seed_or_build_with(shared, path, replace_abandoned, &nearest_source)
 }

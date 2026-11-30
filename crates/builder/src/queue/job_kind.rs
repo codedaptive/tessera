@@ -13,7 +13,7 @@ pub enum JobKind {
     /// The full sync after a root is taken (the changes made while nobody held it, or since its index was
     /// copied); retried with backoff while another writer holds the index.
     CatchUp,
-    /// A sync of the paths the file watcher named.
+    /// A sync of the paths the file watcher or a `syncPaths` request named.
     WatchSync,
     /// A copy of a sibling worktree's index for a root that has none.
     Seed,

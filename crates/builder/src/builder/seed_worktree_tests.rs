@@ -1,10 +1,11 @@
 mod integration {
-    use super::super::builder_test_support::{idle_shared, idle_shared_with, LONG};
+    use super::super::builder_test_support::{idle_shared, idle_shared_with, OtherProcess, LONG};
     use super::super::discard_abandoned_root::discard_abandoned_root;
     use super::super::finish_job::finish_job;
     use super::super::queue_seed::queue_seed;
     use super::super::seed_worktree::seed_worktree;
-    use super::super::{FenceKind, SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
+    use super::super::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
+    use ::host_lock::writer::REBUILD_LOCK_FILE;
     use std::time::{Duration, Instant};
     use ::watch_sync::WatchSyncError;
     use ::repo_state::git::temp_dir;
@@ -173,13 +174,12 @@ mod integration {
 
     #[test]
     fn zit_an_indexed_folder_a_rebuild_holds_fails_with_the_rebuild_message() {
-        let dir = temp_dir("seed-worktree-fenced");
+        let dir = temp_dir("seed-worktree-rebuilt");
         index(&dir);
-        let path = canonical(&dir);
-        let shared = idle_shared("seed-worktree-fenced").0;
-        shared.lock().fences.fence(&path, FenceKind::Index, None).unwrap();
+        let other = OtherProcess::start();
+        other.holds(&dir, REBUILD_LOCK_FILE);
+        let shared = idle_shared("seed-worktree-rebuilt").0;
         let outcome = seed_worktree(&shared, &dir);
-        shared.lock().fences.release_all();
         assert_eq!(outcome, SeedOutcome::Failed { message: REBUILD_IN_PROGRESS_MESSAGE.into() });
     }
 

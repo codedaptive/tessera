@@ -7,11 +7,11 @@ use std::time::Instant;
 
 use super::never_parsed::never_parsed;
 use super::run_sync::run_sync;
+use super::scope_verdict::ScopeVerdict;
 use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use ::source_files::build_scope_ignore;
-use ::source_files::is_source_file;
 use ::source_files::ScopeIgnore;
 use ::source_files::SourceStat;
 use ::store::Store;
@@ -91,7 +91,7 @@ pub fn sync_paths(
             }
             None => (None, None, false),
         };
-        let in_scope = is_source_file(path, overrides, Some(root)) && !scope.ignores(path);
+        let in_scope = ScopeVerdict::of(path, root, overrides, scope) == ScopeVerdict::InScope;
         candidates.push(SyncCandidate {
             path: path.to_string(),
             tracked_hash,

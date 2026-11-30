@@ -30,6 +30,7 @@ fn new_record_applies_seed_options() {
         seeded: true,
         common_dir: Some("/new/common".into()),
         seed_nonce: Some("new-nonce".into()),
+        ..RegisterOptions::default()
     };
     assert_eq!(
         merge_record(None, "/new/root", &options, "2026-11-12T00:00:00Z"),
@@ -79,6 +80,7 @@ fn new_common_dir_and_nonempty_nonce_replace_old_values() {
             seeded: false,
             common_dir: Some("/new/common".into()),
             seed_nonce: Some("new-nonce".into()),
+            ..RegisterOptions::default()
         },
         "2026-11-12T00:00:00Z",
     );

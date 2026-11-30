@@ -1,12 +1,5 @@
-use super::builder_client_test_support::script;
-use super::BuilderClient;
+use super::builder_client_test_support::answering;
 use ::watch_sync::WatchSyncError;
-
-/// A builder answering the first request with `answer` (its id is 1).
-fn answering(answer: &str) -> BuilderClient {
-    let body = format!(r#"printf '{{"op":"ready","pid":1}}\n'; read -r line; printf '%s\n' '{answer}'; read -r line"#);
-    BuilderClient::start(script(&body).0)
-}
 
 mod integration {
     use super::*;

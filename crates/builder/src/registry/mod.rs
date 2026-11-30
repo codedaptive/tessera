@@ -1,9 +1,12 @@
-//! The project registry (the fork's `worktree-lifecycle/project-registry.ts`): one record per root given an
-//! index of its own, under `<state dir>/projects/`, so a later teardown can find it and reclaim only that index.
+//! The project registry (the fork's `worktree-lifecycle/project-registry.ts`): one record per registered root,
+//! under `<state dir>/projects/`, so a later teardown can find it and reclaim only its index; a root registered over
+//! a base also has a layer record under `<state dir>/project-layers/`.
 
 mod copy_in_applies;
 mod is_stale_record_lock;
+mod layer_path;
 mod list_registered_projects;
+mod merge_layer;
 mod merge_record;
 mod next_pause;
 mod now_iso;
@@ -12,6 +15,11 @@ mod pin_project;
 mod pinned_record;
 mod project_flag_pinned;
 mod project_flag_seeded;
+mod project_kind;
+mod project_kind_to_string;
+mod project_kind_try_from;
+mod project_layer;
+mod project_layer_of;
 mod record_lock_wait;
 mod record_path;
 mod register_options;
@@ -20,6 +28,7 @@ mod registered_project;
 mod registered_project_of;
 mod registry_dir;
 mod removal_outcome;
+mod store_layer;
 mod unpin_project;
 mod unpinned_record;
 mod unregister_project;
@@ -28,6 +37,7 @@ mod with_record_lock;
 mod write_record;
 pub use copy_in_applies::copy_in_applies;
 pub use is_stale_record_lock::is_stale_record_lock;
+pub use layer_path::layer_path;
 pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
 pub use next_pause::next_pause;
@@ -35,6 +45,9 @@ pub use parse_record::parse_record;
 pub use pin_project::pin_project;
 pub use project_flag_pinned::PROJECT_FLAG_PINNED;
 pub use project_flag_seeded::PROJECT_FLAG_SEEDED;
+pub use project_kind::ProjectKind;
+pub use project_layer::ProjectLayer;
+pub use project_layer_of::project_layer_of;
 pub use record_path::record_path;
 pub use register_options::RegisterOptions;
 pub use register_project::register_project;
@@ -45,11 +58,13 @@ pub use unpin_project::unpin_project;
 pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
 #[cfg(test)]
-mod copy_in_applies_tests;
-#[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]
+mod layer_path_tests;
+#[cfg(test)]
 mod list_registered_projects_tests;
+#[cfg(test)]
+mod merge_layer_tests;
 #[cfg(test)]
 mod merge_record_tests;
 #[cfg(test)]
@@ -66,6 +81,12 @@ mod pinned_record_tests;
 mod project_flag_pinned_tests;
 #[cfg(test)]
 mod project_flag_seeded_tests;
+#[cfg(test)]
+mod project_kind_to_string_tests;
+#[cfg(test)]
+mod project_kind_try_from_tests;
+#[cfg(test)]
+mod project_layer_tests;
 #[cfg(test)]
 mod record_lock_wait_tests;
 #[cfg(test)]

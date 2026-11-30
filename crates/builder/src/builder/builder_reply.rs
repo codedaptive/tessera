@@ -3,10 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 /// `{ "id", "ok": true, "result" }` or `{ "id", "ok": false, "error", "errorName" }`, the fork's two shapes in one
-/// type. `result` is absent for a request whose answer is nothing (`caughtUp`, `release`, `fence`, `drain`,
-/// `unfence`). `error_name` is the fork's error class name, which its client turns back into the error:
-/// `LockUnavailableError` when another writer holds the index, `NotHeldError` for a root the builder does not hold
-/// (S-139), `Error` for any other failure.
+/// type. `result` is absent for a request whose answer is nothing (`caughtUp`, `release`). `error_name` is the fork's
+/// error class name, which its client turns back into the error: `LockUnavailableError` when another writer holds the
+/// index, `NotHeldError` for a root the builder does not hold (S-139), `Error` for any other failure.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BuilderReply {
