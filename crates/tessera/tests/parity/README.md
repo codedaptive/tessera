@@ -337,13 +337,11 @@ The two fresh runs used for this set had empty diffs against each other and the 
   enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body
   or one whose type name an earlier function declares, kernel-only, R-1, fork kernel f4366f6d and 705b5307); an
   `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. S-188 accepts this one
-  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal. Row 23 excuses
-  `grep/type@rust`, `grep/type-strict@rust`, `impact/type-depth1@rust`, `suspects/top10@rust` and
-  `suspects/top5-json@rust` (the answers the macro-body edges of row 21 change, R-5, Orc #15601), whole answers as
-  with row 11. Row 24 excuses `blast/base@corpus`, `blast/base-depth1@corpus`, `blast/base-strict@corpus`,
-  `blast/base-markdown@corpus`, `blast/near-base-json@corpus` and `grep/fn-dispatch-fixed@corpus` (answers whose
-  whole difference is the macro-body edges of rows 21 and 23 on the mootx01-ce corpus, R-5, S-653), whole answers as
-  with row 11; `explore/mcp-client`, `explore/outbox-insert`, `index/build` and the status counts stay differences.
+  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal.
+  No row covers the answers that row 21's macro-body edges change. In the Rust impact/type-depth1 answer and the
+  mootx01-ce blast/base, base-depth1, base-strict, base-markdown and near-base-json answers, the core entries are the
+  same on both sides: only blast's area label, the order of seedNames and impact's section order differ, and none of
+  those is an entry, so the judge gives Same. The grep and suspects answers are reported, never failed.
   Rows 2, 4, 6, 15, 16, 19
   and 20 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the patterns
   when Tessera's answers show where they land.

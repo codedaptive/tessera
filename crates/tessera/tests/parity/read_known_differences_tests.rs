@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ids,
         [
             "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21", "22", "23", "24", "25", "26"
+            "20", "21", "22", "25", "26"
         ]
     );
     assert_eq!(
@@ -83,31 +83,8 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#.into(), "".into()))
     );
     assert!(rows[17].answers.is_empty());
-    assert_eq!(rows[18].normalise, None);
-    assert_eq!(
-        rows[18].answers,
-        [
-            "grep/type@rust",
-            "grep/type-strict@rust",
-            "impact/type-depth1@rust",
-            "suspects/top10@rust",
-            "suspects/top5-json@rust",
-        ]
-    );
-    assert_eq!(rows[19].normalise, None);
-    assert_eq!(
-        rows[19].answers,
-        [
-            "blast/base@corpus",
-            "blast/base-depth1@corpus",
-            "blast/base-strict@corpus",
-            "blast/base-markdown@corpus",
-            "blast/near-base-json@corpus",
-            "grep/fn-dispatch-fixed@corpus",
-        ]
-    );
-    assert!(rows[20].answers.is_empty());
-    assert!(rows[21].answers.is_empty());
+    assert!(rows[18].answers.is_empty());
+    assert!(rows[19].answers.is_empty());
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()
