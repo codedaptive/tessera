@@ -20,6 +20,6 @@ impl ProjectTool {
             Option<&WorktreeIndexMismatch>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        self.answer_call(call, has_builder, None, answer)
+        self.answer_call(call, has_builder, None, None, answer)
     }
 }

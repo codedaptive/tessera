@@ -4,6 +4,7 @@ use crate::grep::result::GrepHit;
 use crate::grep::result::GrepResult;
 use crate::grep::result::GrepSymbolRef;
 use ::tool_support::text_search::GrepTruncated;
+use shared::PROGRAM_NAME;
 
 pub(super) fn result(
     pattern: &str,
@@ -242,7 +243,7 @@ fn truncation_module_stale_and_questionable_headers() {
     };
     let mut r = result("x", 4, vec![symbol, module, stale], true);
     r.truncated = GrepTruncated { files: 1, hits: 2 };
-    assert_eq!(format_grep_result(&r), "\"x\" — 3 hits in 3 symbols across 2 files (searched 4 indexed files)\n(truncated: 2 more hits beyond the cap, 1 indexed file unreadable — narrow with --in or refine the pattern)\n\nf · method · a:L1-L2 · 3 in-edges (2 questionable)\n  L1: one\n\na (module level) · 0 in-edges\n  L3: module\n\nb (changed since indexed, not attributed; run codegraph sync)\n  L4: changed\n");
+    assert_eq!(format_grep_result(&r), format!("\"x\" — 3 hits in 3 symbols across 2 files (searched 4 indexed files)\n(truncated: 2 more hits beyond the cap, 1 indexed file unreadable — narrow with --in or refine the pattern)\n\nf · method · a:L1-L2 · 3 in-edges (2 questionable)\n  L1: one\n\na (module level) · 0 in-edges\n  L3: module\n\nb (changed since indexed, not attributed; run {PROGRAM_NAME} sync)\n  L4: changed\n"));
     r.truncated = GrepTruncated { files: 2, hits: 1 };
     assert!(format_grep_result(&r).contains("(truncated: 1 more hit beyond the cap, 2 indexed files unreadable — narrow with --in or refine the pattern)"));
 }

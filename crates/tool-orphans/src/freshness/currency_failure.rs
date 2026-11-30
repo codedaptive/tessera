@@ -1,5 +1,7 @@
 //! `currency_failure`: the failure text naming the changed files the index has not caught up with.
 
+use shared::PROGRAM_NAME;
+
 /// Paths the failure text lists before "and N more".
 const LISTED_PATHS: usize = 5;
 
@@ -17,7 +19,7 @@ pub fn currency_failure(unsynced: &[String]) -> Option<String> {
     };
     let noun = if unsynced.len() == 1 { "file" } else { "files" };
     Some(format!(
-        "✗ the index has not caught up with {} {noun}: {listed}{more}. Let it sync (or run `codegraph sync`) and run again.",
+        "✗ the index has not caught up with {} {noun}: {listed}{more}. Let it sync (or run `{PROGRAM_NAME} sync`) and run again.",
         unsynced.len()
     ))
 }

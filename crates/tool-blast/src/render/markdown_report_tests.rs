@@ -1,10 +1,11 @@
 use super::markdown_report;
 use crate::blast::{Area, AreaTests, OutsideFocus};
 use crate::test_support::{hit, module, report};
+use shared::PROGRAM_NAME;
 
 #[test]
-fn empty_report_is_exact() {
-    assert_eq!(markdown_report(&report()), "### blast radius\n\n**Nothing outside this diff depends on it.** 0 areas changed; no indexed dependents at full closure.\n\n\n<sub>`codegraph blast` · HEAD · full closure · 0 changed files</sub>\n");
+fn zut_empty_report_is_exact() {
+    assert_eq!(markdown_report(&report()), format!("### blast radius\n\n**Nothing outside this diff depends on it.** 0 areas changed; no indexed dependents at full closure.\n\n\n<sub>`{PROGRAM_NAME} blast` · HEAD · full closure · 0 changed files</sub>\n"));
 }
 #[test]
 fn exactly_sixty_symbols_has_no_further_line() {

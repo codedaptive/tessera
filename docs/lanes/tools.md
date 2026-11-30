@@ -131,8 +131,8 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `find_all_symbols()`, `SymbolMatches`: `handlers/symbols/`. The definitions a name names, with the did-you-mean
   and the aggregation notes.
 - `file_filter_note_text(symbol, file) -> String`: `handlers/symbols/file_filter_note_text.rs`. The bare note for a
-  `file` argument that matched no definition, with no prefix; `file_filter_note` adds the quoted-note prefix. Exported
-  as `::tool_support::handlers::symbols::file_filter_note_text`.
+  `file` argument that matched no definition, with no prefix; `file_filter_note` adds the quoted-note prefix. It is
+  module-private; `file_miss_note_text` returns it.
 - `file_miss_note_text(symbol, file, outside) -> String`: `handlers/symbols/file_miss_note_text.rs`. The bare note
   for a `file` hint that matched no definition, both branches, with no prefix: the outside-folder wording when
   `outside`, else `file_filter_note_text`'s; `file_filter_note` adds the quoted-note prefix. Exported as
@@ -227,9 +227,11 @@ still runs its sync to the end. A bare `call` has no handle and only measures; w
 Checkpoint footer even without `checkpoint: true` (`append_checkpoint_footer.rs`).
 
 Each registered project tool passes the same admission path (`registry/project_tool_answer_call.rs`, behind
-`call_with_answer` and `call_with_session_answer`): index root, path-argument refusal, open, worktree-mismatch
-detection, the trusted focus argument, the fresh wait when `fresh: true`, the answer, the worktree notice, and the
-Checkpoint footer. `codegraph_status` sets its worktree notice off because it prints its own warning.
+`call_with_answer` and `call_with_session_answer`): index root (the CLI-chosen root on the CLI's control
+connection, else `select_index_root_for_call`), path-argument refusal, open, worktree-mismatch detection, the trusted
+focus argument, the fresh wait when `fresh: true`, the answer, the worktree notice (not on a CLI-chosen root), and the
+Checkpoint footer. `codegraph_status` sets its worktree notice off because it prints its own warning from the
+mismatch, so it keeps that warning on a CLI-chosen root.
 
 ## Trusted session context
 
@@ -255,8 +257,9 @@ tool-session context").
   on only when one connection holds one durable context (tools-explore-dedup-optin, 2026-11-03; Kong K-15).
 - **Builder presence.** `SessionCall.has_builder` reports the engine's configuration, not readiness. It is set
   only from the engine. Tools pass it, through `call_in_session`, to the server's
-  `select_index_root_for_call` for every project tool and explore (`registry/project_tool_answer_call.rs`);
-  a bare `call` uses the no-builder rules. The plain `ToolCall` carries no such flag.
+  `select_index_root_for_call` for every project tool and explore (`registry/project_tool_answer_call.rs`), unless the
+  session carries a CLI-chosen root (`SessionCall.cli_index_root`), which replaces that selection; `codegraph_grep`
+  applies the same root in place of its nearest-index rule; a bare `call` uses the no-builder rules. The plain `ToolCall` carries no such flag.
 
 The server strips `__cgSessionFocus`, `__cgSessionTools` and `_cgExploreSession` from wire arguments, and a wire
 argument named `has_builder` has no influence on `SessionCall.has_builder` (`docs/lanes/server.md`).

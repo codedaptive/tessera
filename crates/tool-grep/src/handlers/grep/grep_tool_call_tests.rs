@@ -1,6 +1,6 @@
-use super::grep_tool_call::answer_from_nearest;
 use super::grep_definition::grep_definition;
 use super::grep_tool::GrepTool;
+use super::grep_tool_call::answer_from_nearest;
 use super::handle_grep::handle_grep;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
@@ -20,9 +20,18 @@ use std::sync::{Arc, Mutex};
 
 #[test]
 fn grep_definition_includes_answer_checkpoint_properties() {
-    let tool = GrepTool { project: ProjectTool { name: "codegraph_grep", definition: grep_definition, answer: handle_grep, worktree_notice: true } };
+    let tool = GrepTool {
+        project: ProjectTool {
+            name: "codegraph_grep",
+            definition: grep_definition,
+            answer: handle_grep,
+            worktree_notice: true,
+        },
+    };
     let mut expected = grep_definition();
-    let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
+    let properties = expected["inputSchema"]["properties"]
+        .as_object_mut()
+        .unwrap();
     properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));
     properties.insert("checkpoint".into(), json!({"type":"boolean", "description":"End the answer with a Checkpoint line (git HEAD, hash of uncommitted changes, files the index has not caught up with) without waiting."}));
     assert_eq!(tool.definition(), expected);
@@ -35,7 +44,10 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
     let nearest = outer.join("nested");
     std::fs::create_dir_all(&nearest).unwrap();
     for root in [&outer, &nearest] {
-        Store::open_writer(&database_path(root)).unwrap().close().unwrap();
+        Store::open_writer(&database_path(root))
+            .unwrap()
+            .close()
+            .unwrap();
     }
     let project = ::tool_support::project::IndexedProject::open(&outer).unwrap();
     let opener: ProjectOpener = Arc::new(open_indexed_project);
@@ -43,10 +55,14 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
         project_path: nearest.join("missing"),
         focus: vec![],
         args: json!({"pattern": "needle"}).as_object().unwrap().clone(),
-        anchor: RepoAnchor { launch_dir: outer.clone(), root: outer, common_dir: None },
+        anchor: RepoAnchor {
+            launch_dir: outer.clone(),
+            root: outer,
+            common_dir: None,
+        },
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
-    let result = answer_from_nearest(&call, &project, &call.args, None, |path| {
+    let result = answer_from_nearest(&call, &project, &call.args, None, None, |path| {
         (path == nearest).then(|| "chosen nearest root is sensitive".to_string())
     });
     assert!(result.is_error, "{}", result.content[0].text);
@@ -72,19 +88,34 @@ mod integration {
     fn fresh_fixture() -> (TempDir, PathBuf, ToolCall, GrepTool) {
         let tmp = TempDir::new("grep-fresh-route");
         let root = tmp.path.clone();
-        Store::open_writer(&database_path(&root)).unwrap().close().unwrap();
+        Store::open_writer(&database_path(&root))
+            .unwrap()
+            .close()
+            .unwrap();
         std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
         let opener: ProjectOpener = Arc::new(open_indexed_project);
         let call = ToolCall {
             project_path: root.clone(),
             focus: vec![],
-            args: json!({"pattern": "needle", "fresh": true}).as_object().unwrap().clone(),
-            anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
+            args: json!({"pattern": "needle", "fresh": true})
+                .as_object()
+                .unwrap()
+                .clone(),
+            anchor: RepoAnchor {
+                launch_dir: root.clone(),
+                root: root.clone(),
+                common_dir: None,
+            },
             projects: Arc::new(OpenProjects::new(opener, None)),
         };
-        let tool = GrepTool { project: ProjectTool {
-            name: "codegraph_grep", definition: grep_definition, answer: handle_grep, worktree_notice: true,
-        }};
+        let tool = GrepTool {
+            project: ProjectTool {
+                name: "codegraph_grep",
+                definition: grep_definition,
+                answer: handle_grep,
+                worktree_notice: true,
+            },
+        };
         (tmp, root, call, tool)
     }
 
@@ -101,7 +132,10 @@ mod integration {
         assert!(!result.is_error, "{}", result.content[0].text);
         assert_eq!(*sync.0.lock().unwrap(), vec![root]);
         let last = result.content[0].text.lines().last().unwrap();
-        assert!(last.starts_with("Checkpoint:") && last.contains("fresh=yes"), "{last}");
+        assert!(
+            last.starts_with("Checkpoint:") && last.contains("fresh=yes"),
+            "{last}"
+        );
     }
 
     #[test]
@@ -151,10 +185,9 @@ fn rit_bare_call_and_builder_session_use_their_own_index_selection() {
         let allowlist = ToolAllowlist::default();
         let result = match builder {
             None => tool.call(&call),
-            Some(has_builder) => tool.call_in_session(
-                &call,
-                &SessionCall::new(&slot, has_builder, &allowlist),
-            ),
+            Some(has_builder) => {
+                tool.call_in_session(&call, &SessionCall::new(&slot, has_builder, &allowlist))
+            }
         }
         .unwrap();
         if builder == Some(true) {
