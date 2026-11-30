@@ -1,6 +1,6 @@
 //! `ExactNameMemo`: the files and scans exact-name matching reads, kept for one resolver.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use super::csharp_scope::CsharpMemo;
@@ -9,16 +9,30 @@ use super::exact_name_filters::PythonMemo;
 use super::file_text::FileText;
 
 /// What the exact-name candidate filters read, one per resolver beside `RustMemo` (the fork's per-context memos of
-/// `name-matcher.ts` at 4fdda779): each file's text and lines, read once per path, and the project's Scala package
-/// objects, scanned once, and C#'s and Dart's scope evidence (`csharp`, `dart`), and Python's bare-call
-/// evidence (`python`). A file that cannot be read is kept as `None`, so it is not asked for again. `clear` drops
+/// `name-matcher.ts` at 4fdda779): each file's text and lines, read once per path, whether each reference site has a
+/// receiver on its line (shared by C#'s and CFML's scope filters), the project's Scala package
+/// objects, scanned once, C#'s and Dart's scope evidence (`csharp`, `dart`), Python's bare-call
+/// evidence (`python`), per JS/TS file whether it is a sealed module and the names its export lists give, and per file
+/// and name whether the file binds that name itself. A file that cannot be read is kept as `None`, so it is not asked for again. `clear` drops
 /// everything when the graph or the files change. A memo serves one context.
 #[derive(Debug, Default)]
 pub struct ExactNameMemo {
     /// Per file: its text and lines (`None` for a file that cannot be read).
     pub(super) files: Mutex<HashMap<String, Option<Arc<FileText>>>>,
+    /// `NO_RECEIVER_LINES` (`name-matcher.ts:8820`): whether a reference has no receiver on its line, by its file,
+    /// line, column and name (the fork keys it by the reference object); read by `has_no_receiver_on_line`.
+    pub(super) no_receiver_lines: Mutex<HashMap<(String, u32, u32, String), bool>>,
     /// Every Scala `package object`, by name, with the simple names it extends (`scala_package_objects`).
     pub(super) package_objects: Mutex<Option<Arc<HashMap<String, Vec<String>>>>>,
+    /// Per file, whether it is a module that exports nothing (fork `SEALED_MODULES`, `name-matcher.ts:1959`); read by
+    /// `is_sealed_module`.
+    pub(super) sealed_modules: Mutex<HashMap<String, bool>>,
+    /// Per file, the names its export lists give, or `None` for a file that is no ES module (fork `ESM_EXPORT_LISTS`,
+    /// `:2145`); read by `is_unexported_module_binding`.
+    pub(super) esm_export_lists: Mutex<HashMap<String, Option<Arc<HashSet<String>>>>>,
+    /// Per file and name, whether the file binds the name itself (fork `LOCAL_BINDING_MEMO`,
+    /// `name-matcher.ts:14086-14099`); read by `is_js_locally_bound`.
+    pub(super) local_bindings: Mutex<HashMap<(String, String), bool>>,
     /// C#'s exact-name scope evidence.
     pub(crate) csharp: CsharpMemo,
     /// Dart's scope evidence.

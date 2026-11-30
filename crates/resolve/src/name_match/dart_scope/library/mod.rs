@@ -1,5 +1,5 @@
 //! Which files' top-level declarations a Dart file can name (fork `dart-libraries.ts` at 4fdda779, the parts
-//! `isDartTopLevelVisible`, `isDartPrivateOfAnotherLibrary` and `preferOwnDartLibrary` call).
+//! `isDartTopLevelVisible`, `isDartPrivateOfAnotherLibrary` and `preferOwnDartLibrary` call, and `dartDirectiveFile`).
 //!
 //! A Dart library is a file and its `part`s. Its top-level scope holds its own declarations, private `_` names
 //! included, and every name a library it imports without a prefix exports: that library's own public declarations
@@ -13,6 +13,7 @@
 
 mod add_directive;
 mod add_filter;
+mod dart_directive_file;
 mod dart_directives;
 mod dart_import_prefixes;
 mod dart_libraries;
@@ -53,6 +54,7 @@ mod skip_annotation;
 mod skip_group;
 mod skip_trivia;
 mod yaml_path_dependencies;
+pub(super) use dart_directive_file::dart_directive_file;
 pub(super) use dart_import_prefixes::dart_import_prefixes;
 pub(crate) use dart_libraries::DartLibraries;
 pub(crate) use dart_library_sees::dart_library_sees;
@@ -65,6 +67,8 @@ mod library_test_support;
 mod add_directive_tests;
 #[cfg(test)]
 mod add_filter_tests;
+#[cfg(test)]
+mod dart_directive_file_tests;
 #[cfg(test)]
 mod dart_library_sees_tests;
 #[cfg(test)]

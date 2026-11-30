@@ -353,3 +353,54 @@ fn u3_review_whitespace_fuzzy_keeps_the_unspaced_chain_as_its_control() {
         Some("len-method".to_string())
     );
 }
+
+/// Each row: a reference, the nodes and files it sees, and the target with its confidence. Names fold ASCII case for
+/// the seven languages of `is_case_insensitive_language` (fork CASE_INSENSITIVE_LANGUAGES, name-matcher.ts:4302;
+/// :32091-32094, :32139; fuzzy-case-sensitivity.test.ts), of which the rows test PHP and CFML, and a bare CFML call
+/// in a component reaches only its own component's methods or its parents' (:32109, :32152).
+#[test]
+fn names_fold_case_only_where_the_language_does_and_a_bare_cfml_call_keeps_its_component_scope() {
+    let cfml_method = |id: &str, qn: &str, file: &str| at(id, NodeKind::Method, qn, file, 3, 9, Language::Cfml);
+    let rows: [(&str, UnresolvedRef, Vec<Node>, Vec<(&str, &str)>, Option<(&str, f64)>); 4] = [
+        (
+            "a .cfm template's bare call reaches FW/1's buildURL",
+            call("buildUrl", "examples/qBall/layouts/default.cfm", 14, Language::Cfml),
+            vec![cfml_method("one::buildURL", "one::buildURL", "framework/one.cfc")],
+            vec![],
+            Some(("one::buildURL", 0.5)),
+        ),
+        (
+            "a .cfc component's bare call never reaches an unrelated component's method",
+            call("helper", "Main.cfc", 2, Language::Cfml),
+            vec![cfml_method("Other::Helper", "Other::Helper", "Other.cfc")],
+            vec![("Main.cfc", "<cfcomponent>\n<cfset x = helper()>\n</cfcomponent>\n")],
+            None,
+        ),
+        (
+            "a case-sensitive language's bytes is no Bytes",
+            call("bytes", "App/Main.swift", 9, Language::Swift),
+            vec![at("Bytes", NodeKind::Function, "Bytes", "App/Bytes.swift", 1, 3, Language::Swift)],
+            vec![],
+            None,
+        ),
+        (
+            "a PHP formatprice calls FormatPrice",
+            call("formatprice", "cart.php", 4, Language::Php),
+            vec![at("FormatPrice", NodeKind::Function, "FormatPrice", "helpers.php", 1, 3, Language::Php)],
+            vec![],
+            Some(("FormatPrice", 0.5)),
+        ),
+    ];
+    for (label, r, nodes, files, expected) in rows {
+        let mut ctx = context_of(nodes);
+        for (path, source) in files {
+            ctx.add_file(path, source);
+        }
+        let got = match_fuzzy(&r, &ctx, &RustMemo::default(), &GoMemo::default());
+        assert_eq!(
+            got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence)),
+            expected,
+            "{label}"
+        );
+    }
+}

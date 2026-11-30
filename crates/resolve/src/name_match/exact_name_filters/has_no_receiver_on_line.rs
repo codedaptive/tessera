@@ -1,12 +1,12 @@
 //! `has_no_receiver_on_line`: whether a bare reference has no receiver where it is written.
 
-use super::remember::remember;
 use crate::is_js_space::is_js_space;
 use crate::js::is_js_word_char;
 use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
+use std::sync::PoisonError;
 
 /// The fork's `(?<![\w$])name\s*\(` on a lower-cased line: where `name` is first written as a call, not inside a
 /// longer name.
@@ -64,8 +64,15 @@ fn read_no_receiver_on_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo
 
 /// Fork `hasNoReceiverOnLine` (`name-matcher.ts:8828-8837`): whether `r` is receiver-less where it is written, name
 /// case aside: the name is not preceded by a `.` on its line (true when the line cannot be read; false when the name
-/// is not on it). Kept in `memo` per reference site, as the scope filters ask it once per candidate.
-pub(super) fn has_no_receiver_on_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
+/// is not on it). Shared by C#'s scope filter (`is_csharp_member_in_scope`) and CFML's (`is_cfml_method_in_scope`);
+/// kept in `memo.no_receiver_lines` per reference site, as the scope filters ask it once per candidate. The lock is not
+/// held while the line is read, since reading a file takes `memo`'s file lock.
+pub(crate) fn has_no_receiver_on_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     let site = (r.file_path.clone(), r.line, r.column, r.reference_name.clone());
-    remember(&memo.csharp.no_receiver_lines, site, || read_no_receiver_on_line(r, ctx, memo))
+    if let Some(&known) = memo.no_receiver_lines.lock().unwrap_or_else(PoisonError::into_inner).get(&site) {
+        return known;
+    }
+    let answer = read_no_receiver_on_line(r, ctx, memo);
+    memo.no_receiver_lines.lock().unwrap_or_else(PoisonError::into_inner).insert(site, answer);
+    answer
 }

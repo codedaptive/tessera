@@ -14,9 +14,10 @@ const READ_TYPE_KINDS: [NodeKind; 4] = [
     NodeKind::Enum,
 ];
 
-/// The parts of the one project type named exactly `head`, those in the reference's file first (fork `typesNamedAt`,
-/// vbnet-receivers.ts:812-855, reduced to a name written with no qualifier). `None` when no VB.NET class, structure,
-/// interface or enum has the name; when one of them is nested in a class, structure or interface that is not a
+/// The parts of the one project type named `head`, case aside, those in the reference's file first (fork
+/// `typesNamedAt`, vbnet-receivers.ts:812-855, reduced to a name written with no qualifier; its candidates come from
+/// `projectTypesNamed` :437-439, `getNodesByLowerName`). `None` when no VB.NET class, structure, interface or enum
+/// has the name; when one of them is nested in a class, structure or interface that is not a
 /// `Module` (fork `enclosingType` :745: a nested type is in scope by name only where its container is, which this does
 /// not look up); and when they are not all one type, one lowercased qualified name in one directory (the fork's
 /// `projectOf` :630 is not ported, so different projects' namesakes count as different types).
@@ -26,8 +27,9 @@ pub(crate) fn vb_type_owners(
     ctx: &dyn ResolutionContext,
 ) -> Option<Vec<Node>> {
     let candidates: Vec<Node> = ctx
-        .get_nodes_by_name(head)
-        .into_iter()
+        .shared_nodes_by_lower_name(head)
+        .iter()
+        .cloned()
         .filter(|n| n.language == Language::Vbnet && READ_TYPE_KINDS.contains(&n.kind))
         .collect();
     let first = candidates.first()?;

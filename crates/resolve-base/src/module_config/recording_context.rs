@@ -3,12 +3,16 @@
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use ::shared::Node;
 
 use crate::context::ResolutionContext;
 
-/// Answers every call from `inner` and records in `read` each path whose `read_file` returned text. Run through
+/// Answers each call it implements from `inner`, the lowered-name read, `has_cobol_module` and
+/// `indexed_files_by_stem` included; `shared_nodes_by_name`,
+/// `shared_nodes_in_file`, `read_lines` and `supertype_generation` keep the trait defaults, which build on the calls
+/// it forwards (`supertype_generation` is 0). Records in `read` each path whose `read_file` returned text. Run through
 /// `load_project_aliases`, it collects the config files that loading reads, its `extends` chain included, as the fork
 /// fills `moduleConfigFiles` through `loadProjectAliases(root, read)` (fork 4fdda779
 /// src/resolution/path-aliases.ts:198, :283).
@@ -26,6 +30,10 @@ impl ResolutionContext for RecordingContext<'_> {
         self.inner.get_nodes_by_name(name)
     }
 
+    fn shared_nodes_by_lower_name(&self, name: &str) -> Arc<[Node]> {
+        self.inner.shared_nodes_by_lower_name(name)
+    }
+
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node> {
         self.inner.get_nodes_by_qualified_name(qualified_name)
     }
@@ -36,6 +44,14 @@ impl ResolutionContext for RecordingContext<'_> {
 
     fn get_all_files(&self) -> Vec<String> {
         self.inner.get_all_files()
+    }
+
+    fn has_cobol_module(&self) -> bool {
+        self.inner.has_cobol_module()
+    }
+
+    fn indexed_files_by_stem(&self, member: &str) -> Vec<String> {
+        self.inner.indexed_files_by_stem(member)
     }
 
     fn is_indexed_file(&self, path: &str) -> bool {

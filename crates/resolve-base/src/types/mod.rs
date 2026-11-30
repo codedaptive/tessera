@@ -5,6 +5,7 @@ mod code_family;
 pub mod crosses_code_boundary;
 mod from_reference;
 mod import_mapping;
+pub mod is_case_insensitive_language;
 pub mod is_importable_kind;
 pub mod is_inheritance_ref;
 pub mod is_supertype_target;
@@ -21,6 +22,7 @@ mod unresolved_ref;
 pub use also_target::AlsoTarget;
 pub use crosses_code_boundary::crosses_code_boundary;
 pub use import_mapping::ImportMapping;
+pub use is_case_insensitive_language::is_case_insensitive_language;
 pub use is_importable_kind::is_importable_kind;
 pub use is_inheritance_ref::is_inheritance_ref;
 pub use is_supertype_target::is_supertype_target;
@@ -36,6 +38,8 @@ pub use unresolved_ref::UnresolvedRef;
 mod crosses_code_boundary_tests;
 #[cfg(test)]
 mod from_reference_tests;
+#[cfg(test)]
+mod is_case_insensitive_language_tests;
 #[cfg(test)]
 mod is_importable_kind_tests;
 #[cfg(test)]

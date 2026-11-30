@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::{StoreSynthesisGraph, SynthesisGraph};
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 impl SynthesisGraph for StoreSynthesisGraph<'_> {
     fn nodes_of_kind(&self, kind: NodeKind) -> Vec<Node> {
@@ -31,5 +31,9 @@ impl SynthesisGraph for StoreSynthesisGraph<'_> {
             .into_iter()
             .map(|file| file.language)
             .collect()
+    }
+
+    fn failed_references_from_nodes(&self, ids: &[&str], kinds: &[ReferenceKind]) -> Vec<UnresolvedReference> {
+        self.keep(self.store.failed_references_from_nodes(ids, kinds))
     }
 }

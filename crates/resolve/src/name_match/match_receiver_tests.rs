@@ -36,7 +36,7 @@ fn method(ctx: &mut MemoryContext, owner: &str, name: &str, language: Language) 
 }
 
 fn answer(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<(String, ResolvedBy, f64)> {
-    match_receiver(r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+    match_receiver(r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
 // Fork name-matcher.ts:24834: a typed receiver resolves its method as an instance edge.
@@ -142,6 +142,33 @@ fn zut_untyped_objc_outside_typed_ivar_stops_word_guess() {
     ctx.add_node(node("decoy", NodeKind::Method, "checkpoint:name:", "Widget::checkpoint:name:", "Widget.m", Language::Objc, 1));
     let r = uref("caller", "_database.checkpoint:name:", EdgeKind::Calls.into(), "Reader.m", Language::Objc, 6);
     assert_eq!(answer(&ctx, &r), None);
+}
+
+// Fork name-matcher.ts:24939-24942,25314-25444: a Go receiver nothing declares takes strategy 3's lone method;
+// a chain receiver takes the exclusive field-chain branch and never reaches the strategies.
+#[test]
+fn zut_guess_go_simple_receiver_not_chain() {
+    let rows: [(&str, Option<(&str, ResolvedBy, f64)>); 2] = [
+        ("cn.walk", Some(("node::walk", ResolvedBy::InstanceMethod, 0.7))),
+        ("r.cn.walk", None),
+    ];
+    for (reference, want) in rows {
+        let (mut ctx, r) = integration::guess_case("mux.go", "package chi\nfunc run() {\n\tcn.walk()\n}\n", reference, Language::Go, 2, 3);
+        integration::guess_owner(&mut ctx, "tree.go", "package chi\ntype node struct{}\nfunc (n *node) walk() {}\n", "node", "walk", Language::Go, 2, 3, 3);
+        let want = want.map(|(id, by, confidence)| (id.to_string(), by, confidence));
+        assert_eq!(answer(&ctx, &r), want, "{reference}");
+    }
+}
+
+// Fork name-matcher.ts:26208, :26235-26253: a Go local named like a standard-library package that holds a project
+// value (`isGoProjectLocalCall`) is matched by its declaration, the one method of its package (0.8).
+#[test]
+fn zut_go_stdlib_named_local_takes_its_declared_value() {
+    let source = "package main\n\nfunc newFormatter() *formatter { return nil }\n\nfunc run() {\n\tfmt := newFormatter()\n\tfmt.Println()\n}\n";
+    let (mut ctx, mut r) = integration::guess_case("main.go", source, "fmt.Println", Language::Go, 5, 7);
+    r.column = 1;
+    integration::guess_owner(&mut ctx, "format.go", "package main\ntype formatter struct{}\nfunc (f *formatter) Println() {}\n", "formatter", "Println", Language::Go, 2, 3, 3);
+    assert_eq!(answer(&ctx, &r), Some(("formatter::Println".to_string(), ResolvedBy::InstanceMethod, 0.8)));
 }
 
 mod integration {
@@ -441,7 +468,7 @@ mod integration {
         assert_eq!(answer(&ctx, &r), Some(("Other::invoke".into(), ResolvedBy::InstanceMethod, 0.9)));
     }
 
-    fn guess_case(path: &str, source: &str, reference: &str, language: Language, start: u32, line: u32) -> (MemoryContext, UnresolvedRef) {
+    pub(super) fn guess_case(path: &str, source: &str, reference: &str, language: Language, start: u32, line: u32) -> (MemoryContext, UnresolvedRef) {
         let mut ctx = MemoryContext::default();
         ctx.add_file(path, source);
         let mut caller = node("caller", NodeKind::Function, "run", "run", path, language, start);
@@ -451,7 +478,7 @@ mod integration {
         (ctx, r)
     }
 
-    fn guess_owner(ctx: &mut MemoryContext, path: &str, source: &str, owner: &str, name: &str, language: Language, start: u32, line: u32, end: u32) {
+    pub(super) fn guess_owner(ctx: &mut MemoryContext, path: &str, source: &str, owner: &str, name: &str, language: Language, start: u32, line: u32, end: u32) {
         ctx.add_file(path, source);
         let mut cls = node(owner, NodeKind::Class, owner, owner, path, language, start);
         cls.end_line = end;

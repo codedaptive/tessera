@@ -20,7 +20,6 @@ mod csharp_static_usings;
 mod csharp_supertypes_of;
 mod csharp_type_arity_fits;
 mod csharp_written_arity;
-mod has_no_receiver_on_line;
 mod is_csharp_member_in_scope;
 mod is_csharp_member_kind;
 mod is_csharp_nested_type_in_scope;
@@ -65,8 +64,6 @@ mod csharp_supertypes_of_tests;
 mod csharp_type_arity_fits_tests;
 #[cfg(test)]
 mod csharp_written_arity_tests;
-#[cfg(test)]
-mod has_no_receiver_on_line_tests;
 #[cfg(test)]
 mod is_csharp_member_in_scope_tests;
 #[cfg(test)]

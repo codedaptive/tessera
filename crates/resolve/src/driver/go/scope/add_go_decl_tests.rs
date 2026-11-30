@@ -2,7 +2,7 @@ use super::{add_go_decl, GoDecl, GoDeclKind};
 use std::collections::HashMap;
 
 fn local(at: usize) -> GoDecl {
-    GoDecl { at, kind: GoDeclKind::Local, body: None, type_: None, from: None }
+    GoDecl { at, kind: GoDeclKind::Local, body: None, type_: None, from: None, callee: None, value: None }
 }
 
 #[test]

@@ -1,10 +1,14 @@
 //! Function-as-value references: functions only (methods too outside the bare-function languages), the same file
 //! first, unique-or-drop across files.
 
+use super::go::GoMemo;
 use super::resolve_function_ref::resolve_function_ref;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::Node;
@@ -35,7 +39,8 @@ fn at(
 }
 
 fn pick(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    resolve_function_ref(r, &context_of(nodes)).map(|m| (m.target_node_id, m.confidence))
+    resolve_function_ref(r, &context_of(nodes), &GoMemo::default(), &JsImportResolver::new())
+        .map(|m| (m.target_node_id, m.confidence))
 }
 
 fn lexical_fixture(file: &str, language: Language) -> Vec<Node> {
@@ -401,9 +406,9 @@ fn zut_python_self_function_ref_resolves_enclosing_method() {
     let mut ctx = context_of(vec![class, caller, method]);
     ctx.add_file("a.py", "class C:\n    def execute(self):\n        return self._view\n\n    def _view(self):\n        pass\n");
     let r = lexical_ref("self._view", "a.py", Language::Python, 3);
-    let result = resolve_function_ref(&r, &ctx);
+    let result = resolve_function_ref(&r, &ctx, &GoMemo::default(), &JsImportResolver::new());
     assert_eq!(result.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by)),
-        Some(("view", 0.9, ::resolve_base::types::ResolvedBy::FunctionRef)));
+        Some(("view", 0.9, ResolvedBy::FunctionRef)));
 }
 
 #[test]
@@ -418,7 +423,8 @@ fn zut_non_self_python_dotted_reference_stays_unresolved() {
 
 #[test]
 fn zut_this_and_go_dotted_references_stay_unresolved() {
-    // Fork name-matcher.ts:1529-1531 sends Go dotted names to its member matcher, not ported here.
+    // Fork name-matcher.ts:1529-1531 sends Go dotted names to matchMemberFunctionRef; :310 is its import branch, :330
+    // its typed-receiver branch. This fixture has no import, no file to type `obj` from and no type named `obj`.
     let ts_method = at("m", NodeKind::Method, "run", "C::run", "a.ts", Language::Typescript, 1);
     let go_method = at("m", NodeKind::Method, "run", "C::run", "a.go", Language::Go, 1);
     assert_eq!(pick(&fref("this.run", "a.ts", Language::Typescript), vec![ts_method]), None);
@@ -430,6 +436,45 @@ fn zut_this_and_go_dotted_references_stay_unresolved() {
 fn zut_fo6c_goguard_dotted_function_name_is_not_a_bare_name_match() {
     let function = at("f", NodeKind::Function, "obj.run", "obj.run", "a.go", Language::Go, 1);
     assert_eq!(pick(&fref("obj.run", "a.go", Language::Go), vec![function]), None);
+}
+
+/// Fork 4fdda779, src/resolution/name-matcher.ts:296-329 with import-resolver.ts:4211-4241.
+#[test]
+fn zut_go_package_member_function_ref_resolves_through_the_import() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("go.mod", "module example.com/project\n");
+    ctx.add_file("main.go", "package main\nimport \"example.com/project/store\"\nfunc main() {\n    use(store.Open)\n}\n");
+    let member = |id: &str, kind: NodeKind, name: &str, file: &str, exported: bool| {
+        let mut n = at(id, kind, name, &format!("{file}::{name}"), file, Language::Go, 1);
+        n.is_exported = Some(exported);
+        n
+    };
+    for n in [
+        member("open", NodeKind::Function, "Open", "store/open.go", true),
+        member("missing", NodeKind::Function, "Missing", "other/missing.go", true),
+        member("manager", NodeKind::Struct, "Manager", "store/manager.go", true),
+    ] {
+        ctx.add_node(n);
+    }
+    // The `store.Open` row is the control: it shows the fixture's import maps to `store/`, so the rows after it fail
+    // if the head check, the package-directory check or the function-kind check is lost.
+    let rows: [(&str, &str, Option<(&str, f64, ResolvedBy)>); 4] = [
+        ("control: exported function in the import's package", "store.Open", Some(("open", 0.9, ResolvedBy::FunctionRef))),
+        ("head that is no import: the lone `Open` by unique name", "rs.Open", Some(("open", 0.8, ResolvedBy::FunctionRef))),
+        ("member only in another package", "store.Missing", None),
+        ("member that is a struct", "store.Manager", None),
+    ];
+    let memo = GoMemo::default();
+    let failures: Vec<String> = rows
+        .iter()
+        .filter_map(|(label, name, want)| {
+            let r = lexical_ref(name, "main.go", Language::Go, 4);
+            let got = resolve_function_ref(&r, &ctx, &memo, &JsImportResolver::new());
+            let got = got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by));
+            (got != *want).then(|| format!("{label}: got {got:?}, want {want:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
 }
 
 #[test]
@@ -465,4 +510,27 @@ fn a_member_pointer_resolves_on_its_scope() {
         pick(&fref("Nope::on_click", "a.cc", Language::Cpp), nodes),
         None
     );
+}
+
+#[test]
+fn zut_an_out_of_repo_import_leaves_the_same_file_function_value_answer() {
+    // Fork name-matcher.ts:1662-1698: the out-of-repo guard refuses only the lone cross-file answer; a same-file
+    // function still answers (0.95). The declared and undeclared package rows are the ZIT's
+    // (js_over_links_d3::zit_function_value_from_package_is_not_a_project_function).
+    let rows: [(&str, &str, Option<(&str, f64)>); 1] = [
+        ("import { noop } from 'lodash';\nfunction noop() {}\nrun(p => p.then(noop));\n", "src/use.js", Some(("local", 0.95))),
+    ];
+    for (source, file, expected) in rows {
+        let mut ctx = MemoryContext::default();
+        ctx.add_disk_file("package.json", r#"{"dependencies":{"lodash":"*"}}"#);
+        ctx.add_file(file, source);
+        ctx.add_file("src/stub.js", "export function noop() {}\n");
+        ctx.add_node(at("stub", NodeKind::Function, "noop", "noop", "src/stub.js", Language::Javascript, 1));
+        if source.contains("function noop") {
+            ctx.add_node(at("local", NodeKind::Function, "noop", "noop", file, Language::Javascript, 2));
+        }
+        let r = lexical_ref("noop", file, Language::Javascript, 2);
+        let found = resolve_function_ref(&r, &ctx, &GoMemo::default(), &JsImportResolver::new());
+        assert_eq!(found.map(|m| (m.target_node_id, m.confidence)), expected.map(|(id, c)| (id.to_string(), c)), "{source}");
+    }
 }

@@ -1,6 +1,8 @@
 //! The resolution driver (fork `src/resolution/index.ts`, the core): resolves references in the fork's order and
 //! creates the edges.
 
+mod cfml_component_path;
+mod cfml_components_named;
 mod clear_caches;
 mod create_edges;
 mod edge_metadata;
@@ -16,15 +18,21 @@ mod gate_imports_target;
 mod gate_rust_scope;
 pub mod go;
 mod has_any_possible_match;
+mod has_any_possible_match_ignoring_case;
 mod higher_confidence;
 mod initialize;
 mod is_chain_call;
+mod is_go_stdlib_dropped_call;
 mod is_js_built_in_or_external;
 mod is_prerequisite;
 mod is_unresolved_js_member_call;
+mod match_cfml_component;
+mod match_cfml_constructed_call;
 mod match_cfml_include;
+mod match_lua_require;
 mod match_name;
 mod match_rust_scoped_fallback;
+mod pascal;
 mod promote_edge_kind;
 mod reference_resolver;
 mod reference_resolver_new;
@@ -44,6 +52,10 @@ mod via_rust_path;
 mod visible_name_match;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
+#[cfg(test)]
+mod cfml_component_path_tests;
+#[cfg(test)]
+mod cfml_components_named_tests;
 #[cfg(test)]
 mod config_per_run_tests;
 #[cfg(test)]
@@ -73,15 +85,25 @@ mod gate_rust_scope_tests;
 #[cfg(test)]
 mod has_any_possible_match_tests;
 #[cfg(test)]
+mod has_any_possible_match_ignoring_case_tests;
+#[cfg(test)]
 mod higher_confidence_tests;
 #[cfg(test)]
 mod initialize_tests;
+#[cfg(test)]
+mod is_go_stdlib_dropped_call_tests;
 #[cfg(test)]
 mod is_js_built_in_or_external_tests;
 #[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
+mod match_cfml_component_tests;
+#[cfg(test)]
+mod match_cfml_constructed_call_tests;
+#[cfg(test)]
 mod match_cfml_include_tests;
+#[cfg(test)]
+mod match_lua_require_tests;
 #[cfg(test)]
 mod match_name_tests;
 #[cfg(test)]
@@ -101,6 +123,8 @@ mod resolve_member_chain_tests;
 #[cfg(test)]
 mod resolve_one_arkui_tests;
 #[cfg(test)]
+mod resolve_one_dart_receiver_tests;
+#[cfg(test)]
 mod resolve_one_dart_tests;
 #[cfg(test)]
 mod resolve_one_define_gate_tests;
@@ -115,7 +139,13 @@ mod resolve_one_file_path_tests;
 #[cfg(test)]
 mod resolve_one_js_built_in_tests;
 #[cfg(test)]
+mod resolve_one_lua_tests;
+#[cfg(test)]
 mod resolve_one_go_gate_tests;
+#[cfg(test)]
+mod resolve_one_pascal_tests;
+#[cfg(test)]
+mod resolve_one_pascal_create_tests;
 #[cfg(test)]
 mod resolve_one_qualified_supertype_tests;
 #[cfg(test)]

@@ -5,12 +5,15 @@ use super::is_vue_component_method::is_vue_component_method;
 use super::owner_name::owner_name;
 use crate::js::is_import_binding;
 use crate::name_match::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
+use crate::name_match::dart_scope::is_foreign_unnamed_dart_extension_member;
+use crate::name_match::ExactNameMemo;
 use crate::js::is_js_family;
 use crate::name_match::visibility::is_lexically_reachable;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::is_test_path;
+use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 
@@ -53,10 +56,11 @@ fn is_dispatched_owner(owner: &str) -> bool {
 /// 3's filters, name-matcher.ts:25314-25401): every method of the name, of the reference's language when there is
 /// one; for a JS-family receiver the file imports (`is_import_binding`), none in the calling file, since the receiver
 /// is another module's value (`narrowed` when one went, :25341-25352); none that is a framework view's dispatched
-/// action (`narrowed`); none of a test suite's from production code; only those lexically reachable (`scoped_out`
-/// when one went); then none of the JS family's framework-called methods (`js_component_methods`, `narrowed`). `None`
-/// above the ambiguous-name ceiling (#999), where no receiver-word score picks reliably. The fork's Kotlin extension
-/// and number and Dart extension filters come with those languages.
+/// action (`narrowed`); none of another library's unnamed Dart extension (`is_foreign_unnamed_dart_extension_member`,
+/// `narrowed`, :25361-25366); none of a test suite's from production code; only those lexically reachable
+/// (`scoped_out` when one went); then none of the JS family's framework-called methods (`js_component_methods`,
+/// `narrowed`). `None` above the ambiguous-name ceiling (#999), where no receiver-word score picks reliably. The
+/// fork's Kotlin extension and number filters come with that language.
 pub(crate) fn method_name_candidates(
     receiver: &str,
     method: &str,
@@ -90,6 +94,11 @@ pub(crate) fn method_name_candidates(
         !(DISPATCHED_ACTIONS.contains(&m.name.as_str())
             && is_dispatched_owner(owner_name(m).unwrap_or("")))
     });
+    if targets.iter().any(|m| m.language == Language::Dart && m.kind == NodeKind::Method) {
+        // This step's callers carry no resolver memo; one for this call caches across its candidates.
+        let memo = ExactNameMemo::default();
+        narrowed |= drops(&mut targets, |m| !is_foreign_unnamed_dart_extension_member(m, &r.file_path, ctx, &memo));
+    }
     if !is_test_path(&r.file_path) {
         targets.retain(|m| !is_test_path(&m.file_path));
     }

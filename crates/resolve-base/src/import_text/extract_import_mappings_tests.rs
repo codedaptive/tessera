@@ -241,7 +241,7 @@ fn zut_only_a_whole_word_import_counts() {
 
 #[test]
 fn zut_other_languages_return_nothing_for_now() {
-    assert!(mappings("import a.b.C;", Language::Java).is_empty());
+    assert!(mappings("import \"example.com/a/b\"", Language::Go).is_empty());
 }
 
 #[test]

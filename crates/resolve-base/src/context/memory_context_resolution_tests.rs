@@ -1,4 +1,4 @@
-//! `MemoryContext` answers the twelve `ResolutionContext` reads, in insertion order.
+//! `MemoryContext` answers the `ResolutionContext` reads, in insertion order.
 
 use super::{MemoryContext, ResolutionContext};
 use crate::test_support::node;
@@ -99,4 +99,36 @@ fn zut_generation_is_stable_until_a_record_call() {
     let after = ctx.supertype_generation();
     assert_ne!(after, before);
     assert_eq!(ctx.supertype_generation(), after);
+}
+
+#[test]
+fn zut_nodes_by_lower_name_fold_ascii_case_only() {
+    let mut ctx = context();
+    for (id, name) in [("4", "FormatPrice"), ("5", "formatPRICE"), ("6", "Äpfel")] {
+        ctx.add_node(node(
+            id,
+            NodeKind::Function,
+            name,
+            &format!("c.php::{name}"),
+            "c.php",
+            Language::Php,
+            1,
+        ));
+    }
+    for (name, expected) in [
+        ("formatprice", &["4", "5"][..]),
+        ("FORMATPRICE", &["4", "5"][..]),
+        ("FormatPrice", &["4", "5"][..]),
+        ("formatPrices", &[][..]),
+        ("Äpfel", &["6"][..]),
+        ("äpfel", &[][..]),
+        ("ÄPFEL", &["6"][..]),
+    ] {
+        let ids: Vec<String> = ctx
+            .shared_nodes_by_lower_name(name)
+            .iter()
+            .map(|n| n.id.clone())
+            .collect();
+        assert_eq!(ids, expected, "{name}");
+    }
 }

@@ -6,6 +6,7 @@ use super::{
 };
 use ::resolve_base::context::ResolutionContext;
 use crate::driver::go::GoMemo;
+use crate::name_match::lua::is_lua_local;
 use crate::objc::is_objc_file_local_elsewhere;
 use crate::rust::modules::rust_file_under;
 use crate::rust::modules::rust_module_dir;
@@ -49,7 +50,11 @@ fn rust_visible(
 /// language-specific file-local declarations are rejected. Go answers by export and package (`is_go_name_visible`,
 /// fork `src/resolution/name-matcher.ts:4251`). Rust admits items not marked private, trait-impl methods,
 /// typed-marked targets and private items in a file under their module: below its directory or loaded into it by a
-/// `#[path]` claim (`rust_file_under`, fork name-matcher.ts:4259).
+/// `#[path]` claim (`rust_file_under`, fork name-matcher.ts:4259). A Lua or Luau `local` belongs to its chunk
+/// (`is_lua_local`, fork :4279-4286: kong's spec helpers' `local it = it` took busted's `it(…)` in every other spec).
+/// The fork admits one only as the target of the reference's own `local` alias; here that alias is followed before
+/// any name match (`match_lua_bare_call`, which the driver answers with, through no visibility check), and a call it
+/// leaves to the name match has no alias target, so the rule is a plain refusal.
 pub(crate) fn is_visible_target_with_rust(
     candidate: &Node,
     r: &UnresolvedRef,
@@ -74,6 +79,9 @@ pub(crate) fn is_visible_target_with_rust(
     }
     if candidate.language == Language::Rust {
         return rust_visible(candidate, r, ctx, memo);
+    }
+    if matches!(candidate.language, Language::Lua | Language::Luau) && is_lua_local(candidate, ctx) {
+        return false;
     }
     !(private_is_file_local(candidate.language)
         && candidate.visibility == Some(Visibility::Private))

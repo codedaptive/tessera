@@ -1,7 +1,8 @@
 //! The import resolver of the ES-module family (fork `import-resolver.ts`: `resolveViaImport`, `findExportedSymbol`,
 //! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
 //! chains, default exports (ES and CommonJS) and namespace members. A C or C++ `#include` links to the file it
-//! includes, and a Python module import (`import a.b`, `from .a import x`, `from pkg import x`) to the module's file.
+//! includes, a COBOL copybook member (`COPY X.`) to the indexed file whose stem it names, and a Python module import
+//! (`import a.b`, `from .a import x`, `from pkg import x`) to the module's file.
 //! A Python name a bare `import X` or a from-import binds links to the module file it names, or follows the imports
 //! through `.py` barrels (`from .impl import foo`, `from .more import *` within `__all__`) to its definition. A dotted
 //! Python name whose receiver is an imported module (`certs.where()`, `pkg.mod.func()`, `mod.Klass.run()`) links to
@@ -10,7 +11,7 @@
 //! qualified name (`jvm`).
 //!
 //! Left to later features: ambient module declarations, object-literal members, imported instance members, and the
-//! imports of every other language but Java, Kotlin, C, C++ and Python.
+//! imports of every other language but Java, Kotlin, C, C++, COBOL and Python.
 
 mod binding_kinds;
 mod blank_js_comments;
@@ -33,6 +34,7 @@ mod first_binding;
 mod follow_re_exports;
 mod has_esm_default_export;
 mod import_strategy_impl;
+mod is_cobol_copybook_ref;
 mod is_js_bare_module_ref;
 mod is_js_family_file;
 mod is_js_path_import_ref;
@@ -54,6 +56,7 @@ mod re_export_source;
 mod read_default_export;
 mod reexport_max_depth;
 mod resolve_c_include;
+mod resolve_cobol_copybook;
 mod resolve_module_import_to_file;
 mod resolve_path;
 mod resolve_python_import;
@@ -67,6 +70,7 @@ mod stated_default_export;
 mod unstated_default_guess;
 pub use default_export_binding::default_export_binding;
 pub use export_want::ExportWant;
+pub use is_cobol_copybook_ref::is_cobol_copybook_ref;
 pub use is_js_path_import_ref::is_js_path_import_ref;
 pub use is_python_from_import_module::is_python_from_import_module;
 pub use js_import_resolver::JsImportResolver;
@@ -95,6 +99,8 @@ mod follow_re_exports_tests;
 #[cfg(test)]
 mod import_strategy_impl_tests;
 #[cfg(test)]
+mod is_cobol_copybook_ref_tests;
+#[cfg(test)]
 mod is_js_family_file_tests;
 #[cfg(test)]
 mod is_js_path_specifier_tests;
@@ -116,6 +122,8 @@ mod python_star_allows_tests;
 mod read_default_export_tests;
 #[cfg(test)]
 mod resolve_c_include_tests;
+#[cfg(test)]
+mod resolve_cobol_copybook_tests;
 #[cfg(test)]
 mod resolve_path_tests;
 #[cfg(test)]

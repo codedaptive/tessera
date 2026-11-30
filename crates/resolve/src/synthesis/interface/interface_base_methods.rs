@@ -31,7 +31,8 @@ pub(super) fn interface_base_methods(
     }
 }
 
-fn methods_of(
+/// The methods `id` contains, read once per memo (4fdda779:1748-1757); go-promotions reads through it too.
+pub(super) fn methods_of(
     graph: &dyn SynthesisGraph,
     memo: &mut HashMap<String, Vec<Node>>,
     id: &str,

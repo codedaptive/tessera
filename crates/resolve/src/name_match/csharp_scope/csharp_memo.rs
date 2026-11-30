@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use super::csharp_namespace_scope::CsharpNamespaceScope;
 
 /// The fork's per-context memos of C#'s exact-name candidate filters (`name-matcher.ts` at 4fdda779), one per
-/// resolver: what each file, directory, type and reference site was found to hold, worked out once. `clear` drops
+/// resolver: what each file, directory and type was found to hold, worked out once. `clear` drops
 /// everything.
 #[derive(Debug, Default)]
 pub(crate) struct CsharpMemo {
@@ -24,7 +24,4 @@ pub(crate) struct CsharpMemo {
     pub(super) type_arity: Mutex<HashMap<String, usize>>,
     /// `CSHARP_ANCESTORS` (`8278`): the base names a qualified type derives from.
     pub(super) ancestors: Mutex<HashMap<String, Arc<HashSet<String>>>>,
-    /// `NO_RECEIVER_LINES` (`8820`): whether a reference has no receiver on its line, by its file, line, column and
-    /// name (the fork keys it by the reference object).
-    pub(super) no_receiver_lines: Mutex<HashMap<(String, u32, u32, String), bool>>,
 }

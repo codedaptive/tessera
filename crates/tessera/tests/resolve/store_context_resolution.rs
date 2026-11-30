@@ -212,6 +212,31 @@ fn rit_graph_reads_come_from_the_store() {
 }
 
 #[test]
+fn zit_nodes_by_lower_name_match_any_spelling_from_one_memo_entry() {
+    let t = project();
+    let extra = [ts("price", NodeKind::Function, "FormatPrice", "src/a.ts", 4)];
+    t.store
+        .write_batch(&StoreBatch {
+            nodes: &extra,
+            ..StoreBatch::default()
+        })
+        .expect("write");
+    let ctx = StoreContext::new(&t.store, t.root());
+    for (name, expected, reads, hits) in [
+        ("formatprice", &["price"][..], 1, 0),
+        ("FORMATPRICE", &["price"][..], 1, 1),
+        ("formatPrices", &[][..], 2, 1),
+    ] {
+        let found: Vec<String> = ctx.shared_nodes_by_lower_name(name).iter().map(|n| n.id.clone()).collect();
+        assert_eq!(found, expected, "{name}");
+        let profile = ctx.profile();
+        assert_eq!(profile.reads["nodes_by_lower_name"].calls, reads, "{name} reads");
+        assert_eq!(profile.methods["get_nodes_by_lower_name"].memo_hits, hits, "{name} memo hits");
+    }
+    assert!(ctx.take_error().is_none());
+}
+
+#[test]
 fn rit_supertype_nodes_are_the_targets_of_extends_and_implements_edges() {
     let t = project();
     let ctx = StoreContext::new(&t.store, t.root());
@@ -263,6 +288,7 @@ fn rit_unresolved_supertype_names_are_the_nodes_stored_supertype_references() {
 fn ask_everything(ctx: &StoreContext<'_>) {
     ctx.get_nodes_in_file("src/b.ts");
     ctx.get_nodes_by_name("Base");
+    ctx.shared_nodes_by_lower_name("base");
     ctx.get_nodes_by_qualified_name("src/a.ts::Shape");
     ctx.get_node_by_id("ghost");
     ctx.get_all_files();
@@ -277,11 +303,12 @@ fn ask_everything(ctx: &StoreContext<'_>) {
 
 /// Each store and disk read the methods make, the known-names set's `distinct_node_names` among them, and how many
 /// times `ask_everything` makes it on a cold context.
-const READS: [(&str, u64); 13] = [
+const READS: [(&str, u64); 14] = [
     ("nodes_by_file", 1),
     ("distinct_node_names", 1),
     // "Base" is in the known-names set, so its nodes are read by name too.
     ("nodes_by_name", 1),
+    ("nodes_by_lower_name", 1),
     ("nodes_by_qualified_name", 1),
     ("node_by_id", 3),
     ("all_files", 1),

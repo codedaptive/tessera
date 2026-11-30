@@ -52,7 +52,7 @@ pub(crate) fn receiver_word_guess(
     let mut best: Option<Node> = None;
     let mut best_score = 0;
     for method in prefer_call_site_file(targets, &r.file_path) {
-        if std_name && !receiver_names_owner(receiver_link(receiver), &method) {
+        if std_name && !receiver_names_owner(receiver_link(receiver), &method, ctx) {
             continue;
         }
         let Some(score) = owner_score(&method, &link_words, python_chain, &caller_text, r) else {

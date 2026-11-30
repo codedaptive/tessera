@@ -1,4 +1,4 @@
-use super::{go_var_spec, GoDecl};
+use super::{go_var_spec, GoDecl, GoDeclValue};
 use std::collections::HashMap;
 
 fn spec(code: &str) -> HashMap<String, Vec<GoDecl>> {
@@ -31,4 +31,18 @@ fn anything_else_after_the_names_is_no_spec() {
     assert!(spec("x == y").is_empty());
     assert!(spec("x.y").is_empty());
     assert!(spec("1x int").is_empty());
+}
+
+#[test]
+fn an_untyped_spec_gives_each_name_its_value_place() {
+    // Fork name-matcher.ts:3491-3498.
+    let rows = [
+        ("a, b = x, y", "a", Some(GoDeclValue { at: 6, k: 0, n: 2 })),
+        ("a, b = x, y", "b", Some(GoDeclValue { at: 6, k: 1, n: 2 })),
+        ("x int = 3", "x", None),
+        ("x\n", "x", None),
+    ];
+    for (code, name, want) in rows {
+        assert_eq!(spec(code)[name][0].value, want, "{code:?} {name}");
+    }
 }

@@ -1,6 +1,7 @@
 //! Qualified-name matching: exact hit, same-file preference, partial match at a scope boundary.
 
 use super::match_by_qualified_name;
+use crate::driver::go::GoMemo;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
@@ -20,7 +21,7 @@ fn method(id: &str, name: &str, qualified: &str, file: &str, language: Language)
 }
 
 fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    match_by_qualified_name(r, &context_of(nodes)).map(|m| {
+    match_by_qualified_name(r, &context_of(nodes), &GoMemo::default()).map(|m| {
         assert_eq!(m.resolved_by, ResolvedBy::QualifiedName);
         (m.target_node_id, m.confidence)
     })

@@ -245,3 +245,40 @@ fn zut_a_js_file_assigning_the_member_itself_takes_no_lone_guess_from_elsewhere(
         Some(("History::update".into(), 0.7))
     );
 }
+
+// Fork name-matcher.ts:25421, :31781-31790: a Lua call through a library table is no lone guess; one through a
+// project table is.
+#[test]
+fn zut_a_lua_library_call_is_no_guess() {
+    for (receiver, method_name, qualified, expected) in [
+        ("string", "find", "Picker::find", None),
+        ("fs", "open", "fs::open", Some(("fs::open".to_string(), 0.7))),
+    ] {
+        let ctx = context_of(vec![node("m", NodeKind::Method, method_name, qualified, "deps/m.lua", Language::Lua, 1)]);
+        let r = uref("c", &format!("{receiver}.{method_name}"), EdgeKind::Calls.into(), "deps/m.lua", Language::Lua, 1);
+        let got = method_name_strategy(receiver, method_name, &r, &ctx, &JsImportResolver::new())
+            .and_then(|m| Some((ctx.get_node_by_id(&m.target_node_id)?.qualified_name, m.confidence)));
+        assert_eq!(got, expected, "{receiver}.{method_name}");
+    }
+}
+
+// Fork name-matcher.ts:25429-25431 with GO_STD_METHODS (:7653-7657): a Go standard method name on an untyped receiver
+// that does not name the owner is the library type's, so the one project method of the name is no guess; a receiver
+// naming the owner, or a name off the list, keeps the lone guess.
+#[test]
+fn zut_a_go_std_name_on_an_untyped_receiver_is_no_guess() {
+    let rows = [
+        ("x", "Lock", "mutex::Lock", None),
+        ("mutex", "Lock", "mutex::Lock", Some(("mutex::Lock".to_string(), 0.7))),
+        ("x", "Walk", "tree::Walk", Some(("tree::Walk".to_string(), 0.7))),
+    ];
+    let got: Vec<_> = rows
+        .iter()
+        .map(|&(receiver, method_name, qualified, _)| {
+            let ctx = context_of(vec![owned("m", qualified, "lock.go", Language::Go)]);
+            (receiver, method_name, guess_in(&ctx, "use.go", Language::Go, receiver, method_name))
+        })
+        .collect();
+    let wanted: Vec<_> = rows.into_iter().map(|(receiver, method_name, _, expected)| (receiver, method_name, expected)).collect();
+    assert_eq!(got, wanted);
+}

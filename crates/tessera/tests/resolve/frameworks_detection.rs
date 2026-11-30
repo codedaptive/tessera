@@ -5,7 +5,7 @@
 //! sample's working tree is not read. A missing sample fails the test.
 //! Run: `make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'`.
 //!
-//! What this proves: the twelve default detectors, run on the pin, name `swiftui` and `uikit` in registry order, and the
+//! What this proves: the fourteen default detectors, run on the pin, name `swiftui` and `uikit` in registry order, and the
 //! two files that make that so say what the lane cites. It does not prove the TypeScript runtime's answer: the fork
 //! did not run here, and no runtime comparison is claimed.
 
@@ -26,8 +26,9 @@ struct Batch {
     out: BufReader<ChildStdout>,
 }
 
-/// The pin as a resolution context: its files and their text. The graph reads answer nothing, as the detectors never
-/// ask for a node.
+/// The pin as a resolution context: its files and their text. The graph reads answer no nodes, so the cics
+/// detector, which asks `has_cobol_module` (the default reads each file's nodes), answers false from the empty graph,
+/// not from the pin's files.
 struct PinContext {
     files: Vec<String>,
     batch: RefCell<Batch>,

@@ -4,8 +4,8 @@
 //! those languages get it. `match_fuzzy`'s own cases, fuzzy-lexical-reach's direct ones among them, are its unit tests.
 //!
 //! Not ported: fuzzy-case-sensitivity's two PHP cases. A call written in another case than the function
-//! (`formatprice(10)` for `FormatPrice`) needs the case-insensitive lookup (`getNodesByLowerName`) and PHP's fuzzy
-//! filters, both with resolve-php.
+//! (`formatprice(10)` for `FormatPrice`) needs fuzzy matching to admit PHP and PHP's fuzzy filters, both with
+//! resolve-php; the case-insensitive lookup (`shared_nodes_by_lower_name`) exists.
 
 use crate::support::e2e::Graph;
 

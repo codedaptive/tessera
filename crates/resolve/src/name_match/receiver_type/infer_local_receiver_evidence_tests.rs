@@ -210,3 +210,44 @@ fn zut_js_evidence_skips_long_utf16_lines() {
     let r = uref("f", "x.go", EdgeKind::Calls.into(), "use.ts", Language::Typescript, 3);
     assert_eq!(infer_local_receiver_evidence("x", &r, &ctx), Some(("Old".into(), 1)));
 }
+
+// Fork name-matcher.ts:23485-23502, :23592-23594, :23718-23727: a CFML scope prefix is scanned as the bare name;
+// `variables.` and `this.` from line one and then below the call, `local.` and `arguments.` in the function only.
+#[test]
+fn zut_cfml_evidence_reads_scoped_receivers() {
+    let mut ctx = MemoryContext::default();
+    let source = "component {\nproperty name=\"svc\" inject=\"Injected\";\nfunction init() { other = new Other(); }\n\
+function go() {\nVARIABLES.svc.save(); local.svc.save(); other.save(); variables.later.save(); this.other.save();\n}\n\
+function setup() { later = new Later(); }\n}\n";
+    ctx.add_file("Main.cfc", source);
+    let mut function = node("f", NodeKind::Method, "go", "Main::go", "Main.cfc", Language::Cfscript, 4);
+    function.end_line = 6;
+    ctx.add_node(function);
+    let r = uref("f", "svc.save", EdgeKind::Calls.into(), "Main.cfc", Language::Cfscript, 5);
+    for (receiver, expected) in [
+        ("VARIABLES.svc", Some(("Injected".to_string(), 2))),
+        ("local.svc", None),
+        ("arguments.other", None),
+        ("other", None),
+        ("this.other", Some(("Other".to_string(), 3))),
+        ("variables.later", Some(("Later".to_string(), 7))),
+        ("server.svc", None),
+    ] {
+        assert_eq!(infer_local_receiver_evidence(receiver, &r, &ctx), expected, "{receiver}");
+    }
+}
+
+// Fork name-matcher.ts:22908, :23592: a Luau typed parameter on the function's own line types the receiver of a
+// colon call below it, as its last segment.
+#[test]
+fn zut_lua_evidence_reads_a_typed_parameter_on_the_function_line() {
+    for language in [Language::Lua, Language::Luau] {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("t.luau", "return function(ctx: Test.TestContext)\n\tctx:Describe(\"Some test\", function()\nend");
+        let mut function = node("f", NodeKind::Function, "test", "test", "t.luau", language, 1);
+        function.end_line = 3;
+        ctx.add_node(function);
+        let r = uref("f", "ctx:Describe", EdgeKind::Calls.into(), "t.luau", language, 2);
+        assert_eq!(infer_local_receiver_evidence("ctx", &r, &ctx), Some(("TestContext".into(), 1)), "{language:?}");
+    }
+}

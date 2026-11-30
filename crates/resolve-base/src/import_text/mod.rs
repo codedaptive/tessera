@@ -1,10 +1,12 @@
-//! Reading imports and re-exports out of JS/TS and Python text (fork `import-resolver.ts`: `extractImportMappings`,
-//! `extractReExports` and their helpers). Hand-scanned where the fork uses look-around regexes.
+//! Reading imports and re-exports out of JS/TS, Python, Java and Kotlin text (fork `import-resolver.ts`:
+//! `extractImportMappings`, `extractJavaImports`, `extractReExports` and their helpers). Hand-scanned where the fork
+//! uses look-around regexes.
 
 mod boundary_before;
 mod clean_specifier_list;
 mod es_import;
 mod extract_import_mappings;
+mod extract_java_imports;
 mod extract_js_imports;
 mod extract_python_imports;
 mod extract_python_re_exports;
@@ -38,6 +40,8 @@ pub use extract_re_exports::extract_re_exports;
 pub(crate) use python_star_exports::python_star_exports;
 #[cfg(test)]
 mod extract_import_mappings_tests;
+#[cfg(test)]
+mod extract_java_imports_tests;
 #[cfg(test)]
 mod extract_python_imports_tests;
 #[cfg(test)]

@@ -1,13 +1,14 @@
 //! Fork 4fdda779 db/synthesis-stage.ts:6,20-41 and callback-synthesizer.ts:5545-5563,5692-5719.
 use std::collections::BTreeSet;
 use super::{StagedSynthesisGraph, SynthesisGraph};
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 #[derive(Default)]
 pub(super) struct Graph {
     pub nodes: Vec<Node>,
     pub edges: Vec<Edge>,
     pub languages: BTreeSet<Language>,
+    pub references: Vec<UnresolvedReference>,
 }
 impl SynthesisGraph for Graph {
     fn nodes_of_kind(&self, kind: NodeKind) -> Vec<Node> { self.nodes.iter().filter(|n| n.kind == kind).cloned().collect() }
@@ -19,6 +20,9 @@ impl SynthesisGraph for Graph {
     }
     fn edges_out(&self, id: &str, kinds: &[EdgeKind]) -> Vec<Edge> {
         self.edges.iter().filter(|e| e.source == id && (kinds.is_empty() || kinds.contains(&e.kind))).cloned().collect()
+    }
+    fn failed_references_from_nodes(&self, ids: &[&str], kinds: &[ReferenceKind]) -> Vec<UnresolvedReference> {
+        self.references.iter().filter(|r| ids.contains(&r.from_node_id.as_str()) && kinds.contains(&r.reference_kind)).cloned().collect()
     }
 }
 pub(super) fn edge(source: &str, target: &str, kind: EdgeKind, line: Option<u32>, column: Option<u32>) -> Edge {
@@ -87,6 +91,16 @@ fn zut_delegates_node_and_language_reads() {
     assert_eq!(view.node_by_id("method"), Some(graph.nodes[1].clone()));
     assert_eq!(view.node_by_id("missing"), None);
     assert_eq!(view.file_languages(), BTreeSet::from([Language::Go]));
+}
+#[test]
+fn zut_answers_the_inner_graphs_failed_references() {
+    let extends = ReferenceKind::Edge(EdgeKind::Extends);
+    let row = |from: &str, name: &str, kind| UnresolvedReference { from_node_id: from.into(), reference_name: name.into(),
+        reference_kind: kind, line: 1, column: 0, file_path: None, language: None, candidates: None, row_id: None };
+    let graph = Graph { references: vec![row("a", "Base", extends), row("a", "Iface", ReferenceKind::Edge(EdgeKind::Implements)),
+        row("b", "Other", extends)], ..Graph::default() };
+    let view = StagedSynthesisGraph { inner: &graph, staged: vec![go_edge()] };
+    assert_eq!(view.failed_references_from_nodes(&["a"], &[extends]), vec![row("a", "Base", extends)]);
 }
 
 mod integration {

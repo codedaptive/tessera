@@ -4,7 +4,7 @@ use std::collections::{HashSet, VecDeque};
 
 use super::csharp_static_usings::csharp_static_usings;
 use super::csharp_supertypes_of::csharp_supertypes_of;
-use super::has_no_receiver_on_line::has_no_receiver_on_line;
+use crate::name_match::exact_name_filters::has_no_receiver_on_line;
 use super::is_csharp_member_kind::is_csharp_member_kind;
 use super::is_csharp_type_kind::is_csharp_type_kind;
 use crate::name_match::ExactNameMemo;

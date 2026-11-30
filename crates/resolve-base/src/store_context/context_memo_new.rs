@@ -9,6 +9,7 @@ impl ContextMemo {
     pub(super) fn new(bounds: &MemoBounds) -> Self {
         ContextMemo {
             nodes_by_name: LruMemo::new(bounds.nodes_by_name),
+            nodes_by_lower_name: LruMemo::new(bounds.nodes_by_name),
             nodes_in_file: LruMemo::new(bounds.nodes_in_file),
             nodes_by_qualified_name: LruMemo::new(bounds.nodes_by_qualified_name),
             node_by_id: LruMemo::new(bounds.node_by_id),
@@ -21,6 +22,7 @@ impl ContextMemo {
             supertype_names: LruMemo::new(bounds.supertypes),
             keep_files: bounds.all_files,
             files: None,
+            file_stems: None,
             keep_names: bounds.nodes_by_name > 0,
             names: None,
         }

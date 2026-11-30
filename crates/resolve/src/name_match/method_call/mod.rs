@@ -2,20 +2,26 @@
 //! outside-type gates, a receiver named after a class, then a guess by the method's name; and the receiver-word
 //! helpers the guesses share.
 //!
-//! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
-//! itself is 66 lines or under.
+//! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (the charter's Tests section);
+//! the bridge itself is 78 lines.
 
 mod capitalized_receiver_strategy;
+mod cfml_lone_guess_allowed;
 mod class_receiver_strategy;
 mod class_strategy_method;
+mod dart_std_method_name;
 mod declared_supertypes;
 mod es5_prototype_method;
 mod flat_word;
+mod go_member_function_ref;
+mod go_std_method_name;
+mod go_typed_receiver_call;
 mod inherited_class_method;
 mod is_foreign_receiver_self_loop;
 mod is_imported_module_receiver;
 mod is_method_owner_kind;
 mod is_react_lifecycle_method;
+mod is_sender_receiver;
 mod is_swift_std_name_kept;
 mod is_std_method_name;
 mod is_undeclared_type_name;
@@ -25,6 +31,8 @@ mod js_builtin_methods;
 mod js_file_assigns_member;
 mod js_leading_identifier;
 mod keeps_type_receiver_open;
+mod match_go_package_value_call;
+mod match_go_stdlib_named_local_call;
 mod match_method_call;
 mod match_new_receiver_call;
 mod method_name_candidates;
@@ -52,8 +60,12 @@ mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
 pub(crate) use declared_supertypes::declared_supertypes;
+pub(crate) use go_member_function_ref::go_member_function_ref;
+pub(crate) use go_typed_receiver_call::go_typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
+pub(crate) use match_go_package_value_call::match_go_package_value_call;
+pub(crate) use match_go_stdlib_named_local_call::match_go_stdlib_named_local_call;
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use match_new_receiver_call::match_new_receiver_call;
 pub(crate) use objc_receiver_call::objc_receiver_call;
@@ -69,17 +81,27 @@ mod capitalized_receiver_strategy_supertypes_tests;
 #[cfg(test)]
 mod capitalized_receiver_strategy_tests;
 #[cfg(test)]
+mod cfml_lone_guess_allowed_tests;
+#[cfg(test)]
 mod class_receiver_strategy_supertypes_tests;
 #[cfg(test)]
 mod class_receiver_strategy_tests;
 #[cfg(test)]
 mod class_strategy_method_tests;
 #[cfg(test)]
+mod dart_std_method_name_tests;
+#[cfg(test)]
 mod declared_supertypes_tests;
 #[cfg(test)]
 mod es5_prototype_method_tests;
 #[cfg(test)]
 mod flat_word_tests;
+#[cfg(test)]
+mod go_member_function_ref_tests;
+#[cfg(test)]
+mod go_std_method_name_tests;
+#[cfg(test)]
+mod go_typed_receiver_call_tests;
 #[cfg(test)]
 mod inherited_class_method_tests;
 #[cfg(test)]
@@ -90,6 +112,8 @@ mod is_imported_module_receiver_tests;
 mod is_method_owner_kind_tests;
 #[cfg(test)]
 mod is_react_lifecycle_method_tests;
+#[cfg(test)]
+mod is_sender_receiver_tests;
 #[cfg(test)]
 mod is_swift_std_name_kept_tests;
 #[cfg(test)]
@@ -108,6 +132,10 @@ mod js_file_assigns_member_tests;
 mod js_leading_identifier_tests;
 #[cfg(test)]
 mod keeps_type_receiver_open_tests;
+#[cfg(test)]
+mod match_go_package_value_call_tests;
+#[cfg(test)]
+mod match_go_stdlib_named_local_call_tests;
 #[cfg(test)]
 mod match_method_call_tests;
 #[cfg(test)]

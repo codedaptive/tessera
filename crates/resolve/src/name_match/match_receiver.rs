@@ -1,12 +1,15 @@
 //! `match_receiver`: the receiver step of a reference's name match.
 
+use super::go_receiver::go_receiver;
 use super::is_browser_host_global::is_browser_host_global;
+use super::lua::match_lua_receiver;
 use super::match_class_method::match_class_method;
 use super::method_call::{
     match_method_call, match_new_receiver_call, objc_receiver_call, receiver_name_guesses, split_method_ref,
     typed_receiver_call,
 };
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
+use crate::driver::go::GoMemo;
 use crate::python::attr_call::match_python_factory_chain;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
@@ -42,13 +45,20 @@ use ::shared::ReferenceKind;
 /// Objective-C takes `objc_receiver_call` for a dotted call
 /// (a local, parameter, ivar or property's class decides as the typed-receiver step does, a no-target included);
 /// otherwise `match_class_method`, then the receiver-name guesses (the fork runs `matchMethodCall`'s strategies for it,
-/// :32932, :25099-25546). Other languages take `match_class_method`.
+/// :32932, :25099-25546). CFML, CFScript and Dart take `typed_then_guesses` (the fork sends them through
+/// `matchMethodCall`, :32931-32932): a dotted receiver typed by its declaration decides when it can
+/// (`typed_receiver_call`, a no-target included), else `match_class_method`, then the receiver-name guesses. Lua and
+/// Luau take the same steps in `match_lua_receiver`, which also splits the `receiver:method` call. Go takes
+/// `go_receiver`: its typed steps, then `match_class_method` and the receiver-name guesses for a call they leave open
+/// (a call through a standard-library package name is dropped by the driver before this step). Other languages take
+/// `match_class_method`. `go` is the run's Go memo.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
     imports: &JsImportResolver,
+    go: &GoMemo,
 ) -> Option<ResolvedRef> {
     match r.language {
         Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line, imports),
@@ -69,7 +79,28 @@ pub(super) fn match_receiver(
             Some(answer) => answer,
             None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
         },
+        Language::Cfml | Language::Cfscript | Language::Dart => typed_then_guesses(r, ctx, swift, imports),
+        Language::Lua | Language::Luau => match_lua_receiver(r, ctx, swift, imports),
+        Language::Go => go_receiver(r, ctx, go, imports),
         _ => match_class_method(r, ctx),
+    }
+}
+
+/// A dotted call's answer from `typed_receiver_call` when it decides one, a no-target included; else
+/// `match_class_method`, then the receiver-name guesses. The receiver step of CFML, CFScript and Dart, whose receiver
+/// types `typed_receiver_call` reads through `infer_local_receiver_type`.
+fn typed_then_guesses(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    imports: &JsImportResolver,
+) -> Option<ResolvedRef> {
+    match split_method_ref(&r.reference_name)
+        .filter(|(_, _, dotted)| *dotted)
+        .and_then(|(receiver, method, _)| typed_receiver_call(receiver, method, r, ctx, swift, None, imports))
+    {
+        Some(answer) => answer,
+        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
     }
 }
 

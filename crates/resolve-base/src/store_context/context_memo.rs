@@ -1,6 +1,6 @@
 //! `ContextMemo`: a `StoreContext`'s remembered answers, one LRU per read.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::lru_memo::LruMemo;
@@ -10,14 +10,16 @@ use ::shared::Node;
 ///
 /// Why they stay right: during a run the store driver writes edges, deletes resolved reference rows and parks the
 /// failed ones; it writes no node and no file record, and a run does not write the project's files. So every memo
-/// but the two supertype ones holds for the whole run (the lines memo is split from the file text), and so does the
-/// known-names set, since no node is added or renamed. The supertype answers read `extends`/`implements` edges and
-/// reference rows, which a batch's writes change: the driver calls `StoreContext::forget_supertypes` with the nodes
-/// whose rows it wrote or deleted, before the next batch reads.
+/// but the two supertype ones holds for the whole run (the lines memo is split from the file text), and so do the
+/// known-names set, since no node is added or renamed, and the stem grouping, since no file record is written. The
+/// supertype answers read `extends`/`implements` edges and reference rows, which a batch's writes change: the driver
+/// calls `StoreContext::forget_supertypes` with the nodes whose rows it wrote or deleted, before the next batch reads.
 #[derive(Debug)]
 pub(super) struct ContextMemo {
     /// Each name's nodes as one shared slice, so a hit hands out the `Arc` instead of copying the nodes.
     pub(super) nodes_by_name: LruMemo<Arc<[Node]>>,
+    /// Each lowered name's nodes as one shared slice, bounded by `MemoBounds::nodes_by_name` as `nodes_by_name` is.
+    pub(super) nodes_by_lower_name: LruMemo<Arc<[Node]>>,
     /// Each file's nodes as one shared slice, as `nodes_by_name` is.
     pub(super) nodes_in_file: LruMemo<Arc<[Node]>>,
     pub(super) nodes_by_qualified_name: LruMemo<Vec<Node>>,
@@ -34,6 +36,9 @@ pub(super) struct ContextMemo {
     pub(super) keep_files: bool,
     /// The indexed files, sorted, and the same paths as a set, once read.
     pub(super) files: Option<(Vec<String>, HashSet<String>)>,
+    /// The indexed files grouped by lowered stem (`stem_index`), built once from the indexed files when `keep_files`;
+    /// it holds for the run because a run writes no file records.
+    pub(super) file_stems: Option<HashMap<String, Vec<String>>>,
     /// Whether the known-names set is kept once read (`MemoBounds::nodes_by_name` above 0).
     pub(super) keep_names: bool,
     /// Every distinct node name, once read, so a name no node has answers `get_nodes_by_name` without a store read.

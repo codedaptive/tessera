@@ -17,6 +17,23 @@ fn zut_a_svelte_path_always_feeds_synthesis() {
 }
 
 #[test]
+fn zut_a_form_path_feeds_synthesis_even_when_empty() {
+    // 4fdda779 callback-synthesizer.ts:5312: case-sensitive suffixes
+    assert!(has_synthesis_pattern("a.dfm", ""));
+    assert!(has_synthesis_pattern("a.fmx", ""));
+    assert!(!has_synthesis_pattern("a.DFM", ""));
+    assert!(!has_synthesis_pattern("a.dfmx", ""));
+}
+
+#[test]
+fn zut_a_test_request_file_opens_synthesis_without_a_declaration_word() {
+    // 4fdda779 callback-synthesizer.ts:5321, tier-synthesizer.ts:940-944
+    let pest = "<?php\nuse function Pest\\Laravel\\get;\nit('ok', fn () => get('/'));\n";
+    assert!(has_synthesis_pattern("tests/Feature/HomeTest.php", pest));
+    assert!(!has_synthesis_pattern("app/Home.php", pest));
+}
+
+#[test]
 fn jsx_markup_opens_synthesis() {
     // 4fdda779 callback-synthesizer.ts:5322
     assert!(has_synthesis_pattern("a.jsx", "</div>"));

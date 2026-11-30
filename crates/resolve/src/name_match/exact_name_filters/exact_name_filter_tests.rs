@@ -135,6 +135,27 @@ fn other_languages_keep_every_kind() {
     }
 }
 
+/// Fork name-matcher.ts:14684-14686: a bare JS-family call to a name its file binds keeps the same-file candidate
+/// and drops the other file's; a call through a receiver, or one in another language, keeps both.
+#[test]
+fn zut_locally_bound_js_name_keeps_own_file_only() {
+    let rows = [
+        (Language::Typescript, "const f = make();\nf();", 0, (false, true)),
+        (Language::Typescript, "const f = make();\nx.f();", 2, (true, true)),
+        (Language::Ruby, "f = make\nf()", 0, (true, true)),
+    ];
+    for (language, source, column, expected) in rows {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("main", source);
+        let mut r = uref("caller", "f", EdgeKind::Calls.into(), "main", language, 2);
+        r.column = column;
+        let memo = ExactNameMemo::default();
+        let admits = exact_name_filter(&r, &ctx, &[], &memo);
+        let candidate = |file: &str| node("f", NodeKind::Function, "f", "f", file, language, 1);
+        assert_eq!((admits(&candidate("other")), admits(&candidate("main"))), expected, "{language:?}: {source}");
+    }
+}
+
 mod integration {
     use super::*;
 

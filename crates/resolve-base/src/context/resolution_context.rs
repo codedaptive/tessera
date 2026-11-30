@@ -4,7 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use super::split_lines::split_lines;
-use ::shared::Node;
+use super::stem_index::stem_index;
+use ::shared::{Language, Node, NodeKind};
 
 /// What the resolvers read from the graph and from disk. The store lane implements it over the database; tests use
 /// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
@@ -28,12 +29,39 @@ pub trait ResolutionContext {
     fn shared_nodes_by_name(&self, name: &str) -> Arc<[Node]> {
         self.get_nodes_by_name(name).into()
     }
+    /// Every node whose name equals `name` with ASCII letters lowered on both sides, in index order (fork
+    /// `getNodesByLowerName`, types.ts:159, index.ts:1088-1094, whose SQLite `lower()` folds ASCII only). The default
+    /// answers no nodes. `MemoryContext` scans its nodes; `StoreContext` reads the store's lowered names and remembers
+    /// the slice under the lowered name, so every spelling of a name shares one entry (an LRU bounded by
+    /// `MemoBounds::nodes_by_name`; `MemoBounds::none` remembers nothing).
+    fn shared_nodes_by_lower_name(&self, _name: &str) -> Arc<[Node]> {
+        Arc::from([])
+    }
     /// Every node with exactly this qualified name.
     fn get_nodes_by_qualified_name(&self, qualified_name: &str) -> Vec<Node>;
     /// The node with this id.
     fn get_node_by_id(&self, id: &str) -> Option<Node>;
     /// The indexed files, sorted.
     fn get_all_files(&self) -> Vec<String>;
+    /// Whether any indexed file holds a COBOL module node (fork cics.ts:61-65). The default reads `get_all_files`,
+    /// then each file's nodes in turn until one holds a COBOL module; `MemoryContext` keeps it.
+    /// `StoreContext` answers false from the file records when no indexed file is COBOL, and otherwise reads the
+    /// module nodes by kind, so a non-COBOL project reads no nodes.
+    fn has_cobol_module(&self) -> bool {
+        self.get_all_files().iter().any(|file| {
+            self.get_nodes_in_file(file)
+                .iter()
+                .any(|n| n.kind == NodeKind::Module && n.language == Language::Cobol)
+        })
+    }
+    /// The indexed files, in `get_all_files`' sorted order and spelled as it gives them, whose stem (the basename,
+    /// each `\` read as `/`, up to its last `.`; the whole basename when it has no `.` or only a leading one) equals
+    /// `member`, both lowered with `to_lowercase`. The default groups `get_all_files` by stem on every call.
+    /// `StoreContext` builds that grouping once and keeps it for the run when it remembers the indexed files
+    /// (`MemoBounds::all_files`); `MemoryContext` keeps the default.
+    fn indexed_files_by_stem(&self, member: &str) -> Vec<String> {
+        stem_index(&self.get_all_files()).remove(&member.to_lowercase()).unwrap_or_default()
+    }
     /// Whether the path is one of the files the index holds.
     fn is_indexed_file(&self, path: &str) -> bool;
     /// A file's text, indexed or not (a tsconfig, a package.json).

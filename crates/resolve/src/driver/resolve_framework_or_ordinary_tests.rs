@@ -64,6 +64,26 @@ fn low_imports_compete_after_frameworks_and_equal_confidence_keeps_the_framework
     }
 }
 
+// Fork index.ts:2059-2078: a copybook member no file holds stays unresolved, never name-matched.
+#[test]
+fn zut_a_cobol_copybook_member_without_a_file_is_not_name_matched() {
+    use ::resolve_base::import_resolver::JsImportResolver;
+    use ::resolve_base::test_support::{node, uref};
+    use ::shared::{EdgeKind, Language, NodeKind};
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("MAIN.cbl", "       COPY PAUTBPCB.\n       01 PAUTBPCB PIC X.\n");
+    for n in [
+        node("file", NodeKind::File, "MAIN.cbl", "MAIN.cbl", "MAIN.cbl", Language::Cobol, 1),
+        node("var", NodeKind::Variable, "PAUTBPCB", "PAUTBPCB", "MAIN.cbl", Language::Cobol, 2),
+    ] {
+        ctx.add_node(n);
+    }
+    let imports = JsImportResolver::new();
+    let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
+    let r = uref("file", "PAUTBPCB", EdgeKind::Imports.into(), "MAIN.cbl", Language::Cobol, 1);
+    assert_eq!(resolver.resolve_framework_or_ordinary(&r), None);
+}
+
 mod integration {
     use super::ReferenceResolver;
     use ::resolve_base::context::MemoryContext;

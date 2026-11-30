@@ -52,3 +52,21 @@ fn zut_recording_file_exists_passes_through_and_records_nothing() {
     assert!(!ctx.file_exists("jsconfig.json"));
     assert!(ctx.read.into_inner().is_empty());
 }
+
+#[test]
+fn zut_recording_nodes_by_lower_name_pass_through() {
+    let mut inner = crate::context::MemoryContext::default();
+    inner.add_node(crate::test_support::node(
+        "p",
+        ::shared::NodeKind::Function,
+        "FormatPrice",
+        "a.php::FormatPrice",
+        "a.php",
+        ::shared::Language::Php,
+        1,
+    ));
+    let ctx = recording(&inner);
+    let ids: Vec<String> = ctx.shared_nodes_by_lower_name("formatprice").iter().map(|n| n.id.clone()).collect();
+    assert_eq!(ids, ["p"]);
+    assert!(ctx.read.into_inner().is_empty());
+}

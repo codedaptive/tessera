@@ -2,6 +2,7 @@
 //! and the Go qualifier visibility check.
 
 mod find_go_module_for_import;
+mod find_go_package_member;
 mod go_dir_of;
 mod go_dot_imported_supertype;
 mod go_dot_imports;
@@ -41,8 +42,12 @@ mod is_go_type_kind;
 mod is_go_unknown_qualified;
 mod is_in_go_qualifier_package;
 pub(crate) mod scope;
+pub(crate) mod syntax;
+pub(crate) mod types;
+pub(crate) mod value;
 
 pub(super) use find_go_module_for_import::find_go_module_for_import;
+pub(crate) use find_go_package_member::find_go_package_member;
 pub(super) use go_dot_imported_supertype::go_dot_imported_supertype;
 pub(super) use go_file_imports::go_file_imports;
 pub(super) use go_import::GoImport;
@@ -51,9 +56,9 @@ pub use go_memo::GoMemo;
 pub(super) use go_module::GoModule;
 pub(super) use go_module_package_dir::go_module_package_dir;
 pub(crate) use go_package_dir::go_package_dir;
-pub(super) use go_package_types::go_package_types;
+pub(crate) use go_package_types::go_package_types;
 pub(super) use go_packages::GoPackages;
-pub(super) use go_ref_qualification::go_ref_qualification;
+pub(crate) use go_ref_qualification::go_ref_qualification;
 pub(super) use go_type_position_target::go_type_position_target;
 pub(super) use is_go_bare_name::is_go_bare_name;
 pub(super) use is_go_locally_bound::is_go_locally_bound;
@@ -64,7 +69,7 @@ use go_dir_of::go_dir_of;
 use go_dot_imports::GoDotImports;
 use go_qualification::GoQualification;
 use go_ref_line::go_ref_line;
-use go_ref_local_decl::go_ref_local_decl;
+pub(crate) use go_ref_local_decl::go_ref_local_decl;
 use go_spells_bare::go_spells_bare;
 use go_written_qualifier::go_written_qualifier;
 use is_go_external_qualified::is_go_external_qualified;
@@ -75,6 +80,8 @@ use is_in_go_qualifier_package::is_in_go_qualifier_package;
 
 #[cfg(test)]
 mod find_go_module_for_import_tests;
+#[cfg(test)]
+mod find_go_package_member_tests;
 #[cfg(test)]
 mod go_dir_of_tests;
 #[cfg(test)]

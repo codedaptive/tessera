@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 /// Read-only graph surface for the fork's synthesis passes (4fdda779).
 pub trait SynthesisGraph {
@@ -18,4 +18,12 @@ pub trait SynthesisGraph {
     fn nodes_by_name(&self, name: &str) -> Vec<Node>;
     /// Distinct languages of file records, including files without nodes (4fdda779).
     fn file_languages(&self) -> BTreeSet<Language>;
+    /// Failed unresolved rows held by any of `ids`, of any of `kinds`, ordered by node id then row id (4fdda779,
+    /// queries.ts:3721-3750, getUnresolvedReferencesFromNodes, as callback-synthesizer.ts:1227 calls it for
+    /// `extends`). The fork reads every status; this reads status `failed`, which after resolution is every row (a
+    /// cold build of go-chi holds 5037 failed rows and no other). The default answers no rows, for graphs that hold
+    /// no references.
+    fn failed_references_from_nodes(&self, _ids: &[&str], _kinds: &[ReferenceKind]) -> Vec<UnresolvedReference> {
+        Vec::new()
+    }
 }
