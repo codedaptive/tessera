@@ -16,7 +16,13 @@ fn answer(texts: &[&str], is_error: bool) -> ToolResult {
 
 #[test]
 fn open_failure_reason_keeps_only_the_reason_of_an_unopenable_index() {
-    let cases: [(&str, &[&str], bool, Option<&str>); 5] = [
+    let cases: [(&str, &[&str], bool, Option<&str>); 6] = [
+        (
+            "server error with the guidance",
+            &["Error: database is locked\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above on to the user."],
+            true,
+            Some("database is locked"),
+        ),
         (
             "error with the guidance",
             &["database is locked\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above on to the user."],

@@ -17,10 +17,12 @@ use std::path::Path;
 /// `{"ok":false,"error":...}`, except that an `rpc` reply carrying a JSON-RPC `error` exits 1 with that reply
 /// frame printed whole (`bot_rpc`).
 ///
-/// Everything that can be refused is checked before anything connects: the arguments (`parse_bot_args`), and
-/// for `rpc` its frame, from the command line or `stdin` (`read_rpc_frame`). Then the one Tessera server on
-/// this machine is reached: over MCP streamable HTTP with `--http` (`connect_http_transport`, which never starts
-/// it), otherwise on its socket (`connect_bot_transport`, which starts it when none runs). Either way its session
+/// The arguments (`parse_bot_args`), and for `rpc` its frame, from the command line or `stdin`
+/// (`read_rpc_frame`), are checked before anything connects; after connecting, the server's answer is checked on
+/// either road: a server of another version is refused, and so is an answer that is no Tessera
+/// server's. The one Tessera server on this machine is reached over MCP streamable HTTP with `--http`
+/// (`connect_http_transport`, which never starts it), otherwise on its socket (`connect_bot_transport`, which
+/// starts it when none runs). Either way its session
 /// is anchored at `launch_dir` (the working directory; None when it cannot be read, a failure) and allowed the
 /// tools `env.tools` (`CODEGRAPH_MCP_TOOLS`) allows.
 pub fn botlink_command(

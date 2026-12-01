@@ -28,6 +28,7 @@ mod local_http_url;
 mod local_http_url_parse;
 mod local_socket_address;
 mod mcp_exchange;
+mod other_version_refusal;
 mod parse_bot_args;
 mod parse_call_arguments;
 mod read_rpc_frame;
@@ -52,6 +53,7 @@ pub use connect_http_transport::connect_http_transport;
 pub use is_tool_error::is_tool_error;
 pub use local_http_url::LocalHttpUrl;
 pub use local_socket_address::local_socket_address;
+pub use other_version_refusal::other_version_refusal;
 pub use parse_bot_args::parse_bot_args;
 pub use parse_call_arguments::parse_call_arguments;
 pub use read_rpc_frame::read_rpc_frame;
@@ -98,6 +100,8 @@ mod is_tool_error_tests;
 mod local_http_url_parse_tests;
 #[cfg(test)]
 mod local_socket_address_tests;
+#[cfg(test)]
+mod other_version_refusal_tests;
 #[cfg(test)]
 mod parse_bot_args_tests;
 #[cfg(test)]

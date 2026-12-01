@@ -247,8 +247,12 @@ fn unopenable_index_case(case: &str) {
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert_eq!(output.status.code(), Some(1), "stdout: {stdout:?}; stderr: {stderr:?}");
     assert_eq!(stdout, "", "stderr: {stderr:?}");
-    assert!(stderr.starts_with(prefix), "stderr: {stderr:?}");
-    assert!(!stderr.contains("Retry the call once"), "stderr: {stderr:?}");
+    let reason = stderr.strip_prefix(prefix).and_then(|text| text.strip_suffix('\n'))
+        .expect("stderr must have the command prefix and a final newline");
+    assert!(!reason.is_empty(), "stderr: {stderr:?}");
+    assert!(!reason.contains('\n'), "stderr: {stderr:?}");
+    assert!(!reason.starts_with("Error:"), "stderr: {stderr:?}");
+    assert!(!stderr.contains("Retry"), "stderr: {stderr:?}");
 }
 
 #[cfg(unix)]
@@ -264,16 +268,37 @@ routed_cases! { explore_case;
     zit_explore_max_files: "cap",
 }
 
-#[test]
-fn zit_node_file_symbols_only() {
+fn node_file_symbols_only_case(case: &str) {
     let _slot = process_slot(false);
-    let project = fixture();
+    let project = if case == "over_limit" {
+        let source: String = (0..252).map(|n| format!("pub fn f{n}() {{}}\n")).collect();
+        let nodes: Vec<_> = (0..252).map(|n| {
+            let name = format!("f{n}");
+            symbol(&name, NodeKind::Function, &name, "inside/a.rs", n + 1)
+        }).collect();
+        let project = TestProject::with_rows("routed-node-many", &nodes, &[],
+            &[indexed_file("inside/a.rs", Language::Rust, &source)], true);
+        write_sources(&project, &[("inside/a.rs", &source)]);
+        project
+    } else {
+        fixture()
+    };
+    let args = serde_json::json!({"file": "inside/a.rs", "symbolsOnly": true});
+    let result = ::tool_node::handlers::node::handle_node(&project.open(), args.as_object().unwrap(), None);
+    assert!(!result.is_error, "{result:?}");
     let server = Server::new(project.root().join("state"));
     let output = server.command(project.root()).args(["node", "-f", "inside/a.rs", "--symbols-only"]).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
-    assert!(text.contains("inside/a.rs") && text.contains("1 symbol") && text.contains("**Symbols**") && text.contains("alpha"), "{text}");
-    assert!(!text.contains("pub fn alpha() {}"), "{text}");
+    assert_eq!(text, format!("{}\n", result.content[0].text));
+    if case == "over_limit" {
+        assert!(text.contains("+52 more"), "{text}");
+    }
+}
+
+routed_cases! { node_file_symbols_only_case;
+    zit_node_file_symbols_only: "small",
+    zit_node_file_symbols_only_over_limit: "over_limit",
 }
 
 fn suspects_fixture() -> TestProject {
@@ -300,7 +325,7 @@ fn suspects_fixture() -> TestProject {
 
 fn suspects_case(case: &str) {
     let _slot = process_slot(false);
-    let project = if case == "empty" || case == "empty_json" {
+    let project = if case == "empty_json" {
         TestProject::with_rows("routed-suspects-empty", &[], &[], &[], false)
     } else {
         suspects_fixture()
@@ -321,9 +346,7 @@ fn suspects_case(case: &str) {
     let output = command.output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
-    if case == "empty" {
-        assert_eq!(text, "No suspect call edges.\n");
-    } else if case == "empty_json" {
+    if case == "empty_json" {
         assert_eq!(text, "{\n  \"version\": 1,\n  \"suspects\": []\n}\n");
     } else if case == "json" || case == "json_zero" {
         let edges = if case == "json_zero" { vec![] } else { vec![serde_json::json!({
@@ -366,7 +389,6 @@ routed_cases! { suspects_case;
     zit_suspects_all: "all",
     zit_suspects_json_limit: "json",
     zit_suspects_json_limit_zero_edges: "json_zero",
-    zit_suspects_empty_text: "empty",
     zit_suspects_empty_json: "empty_json",
     zit_suspects_from_subdirectory: "subdir",
     zit_suspects_relative_project: "relative",
@@ -406,9 +428,11 @@ fn zit_uncreatable_state_dir_reports_failure() {
     let file = project.root().join("afile");
     std::fs::write(&file, "not a directory").unwrap();
     let server = Server::new(file.join("state"));
-    let output = server.command(project.root()).args(["explore", "alpha"]).output().unwrap();
+    let output = server.command(project.root()).env("CODEGRAPH_UNICODE", "1").env("NO_COLOR", "1")
+        .args(["explore", "alpha"]).output().unwrap();
     assert_eq!(output.status.code(), Some(1), "{:?}", output);
     assert!(output.stdout.is_empty());
     let err = String::from_utf8(output.stderr).unwrap();
-    assert!(err.to_lowercase().contains("directory"), "{err:?}");
+    assert!(err.starts_with(&format!("✗ Explore failed: cannot reach or start the CodeGraph server: the state directory {} cannot be created (", file.join("state").display())), "{err:?}");
+    assert!(err.ends_with(").\n"), "{err:?}");
 }

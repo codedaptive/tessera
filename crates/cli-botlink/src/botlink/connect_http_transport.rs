@@ -1,6 +1,6 @@
 //! Reaching the machine server over MCP streamable HTTP for a botLink operation.
 
-use super::{mcp_exchange, BotHttp, BotTransport, HttpSession, LocalHttpUrl};
+use super::{mcp_exchange, other_version_refusal, BotHttp, BotTransport, HttpSession, LocalHttpUrl};
 use ::cli_support::ServeEnv;
 use ::server_core::protocol::PROTOCOL_VERSION;
 use ::server_host::daemon::state_dir;
@@ -17,14 +17,15 @@ use std::path::Path;
 /// state dir, when that is missing). The session is opened with an `initialize` POST whose
 /// `Codegraph-Launch-Dir` (`launch_dir`) and `Codegraph-Tools` (this process's `CODEGRAPH_MCP_TOOLS`, empty
 /// when unset) carry what `connect_bot_transport`'s hello carries, so the session has the same anchor, no
-/// focus and the same allowlist. Each frame is then POSTed with the `Mcp-Session-Id` the server issued: 200
+/// focus and the same allowlist. The reply's `serverInfo.version` must be exactly this release, as the socket
+/// hello's must: another version is refused with `other_version_refusal`, and a reply naming none is no
+/// Tessera server's. Each frame is then POSTed with the `Mcp-Session-Id` the server issued: 200
 /// is the JSON reply, 202 (a notification) `Ok(None)`, any other status an error naming it. Every POST
 /// carries `Content-Type: application/json` (`mcp_exchange`). `send` holds the `HttpSession`, whose drop ends
 /// the session with one DELETE: `send` drops it after the `last` frame, and otherwise it drops with the
-/// transport, or with this function when a connect fails after the server issued the id. A frame sent after
-/// the `last` one still carries the id, so the server answers it for the ended session. No read timeout: a
-/// long tool call is legitimate.
-/// `build` is the release the server's `initialize` reply names.
+/// transport, or with this function when a connect fails (a refused version included) after the server issued
+/// the id. A frame sent after the `last` one still carries the id, so the server answers it for the ended
+/// session. No read timeout: a long tool call is legitimate. `build` is this release, as the socket road's.
 pub fn connect_http_transport(
     target: &BotHttp,
     env: &ServeEnv,
@@ -64,16 +65,19 @@ pub fn connect_http_transport(
     let Some(session) = session else {
         return Err(format!("the Tessera server on {endpoint} issued no Mcp-Session-Id"));
     };
+    let version = env!("CARGO_PKG_VERSION");
+    match reply.pointer("/result/serverInfo/version").and_then(Value::as_str) {
+        Some(theirs) if theirs == version => {}
+        Some(theirs) => return Err(other_version_refusal(&endpoint, theirs, version)),
+        None => return Err(format!("no Tessera server answered on {endpoint}")),
+    }
     let url = session.url.clone();
     let id_header = session.id_header();
     let mut session = Some(session);
     Ok(BotTransport {
         kind: "http".to_string(),
         endpoint: Some(endpoint.clone()),
-        build: reply
-            .pointer("/result/serverInfo/version")
-            .and_then(Value::as_str)
-            .map(str::to_string),
+        build: Some(version.to_string()),
         send: Box::new(move |frame: &str, last: bool| {
             let sent = mcp_exchange(&url, "POST", id_header.clone(), frame.to_string())
                 .map_err(|e| format!("cannot reach the Tessera server on {endpoint}: {e}"))
