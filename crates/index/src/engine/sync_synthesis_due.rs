@@ -8,7 +8,7 @@ use ::store::{Store, StoreError};
 
 /// True on an overlay write handle (its own `LAYER_KIND_KEY` metadata, which the handle answers before the base's),
 /// without asking `synthesis_due`: the handle's synthesis checks err toward due (`SyncReads for LayeredStore`,
-/// crates/store), so a sync on an overlay calls synthesis due. Any other store asks `synthesis_due` (a flag left
+/// crates/store), so an overlay's sync marks synthesis due. Any other store asks `synthesis_due` (a flag left
 /// set, or references pending).
 pub(super) fn sync_synthesis_due(store: &Store) -> Result<bool, StoreError> {
     if store.metadata(LAYER_KIND_KEY)?.as_deref() == Some(LAYER_KIND_OVERLAY) {

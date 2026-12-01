@@ -7,8 +7,9 @@ use super::path_change::PathChange;
 use super::whole_tree_candidates::whole_tree_candidates;
 use super::PendingChangeCounts;
 use ::source_files::ScanConfig;
-use ::store::Store;
+use ::store::IndexRead;
 use ::store::StoreError;
+use ::store::SyncReads;
 
 pub(super) enum CountPhase<'a> {
     Hashes,
@@ -22,14 +23,14 @@ pub(super) enum CountPhase<'a> {
 /// Check before loading tracked hashes, after that load, after whole-tree discovery and before each candidate.
 /// Discovery and candidate reads have no internal checkpoints. The caller chooses whether a checkpoint can cancel
 /// the count; cancellation returns an error, never partial counts. Tests also observe each applied classification.
-pub(super) fn count_change_core<E: From<StoreError>>(
+pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<StoreError>>(
     root: &Path,
-    store: &Store,
+    reader: &R,
     scan: &ScanConfig,
     mut checkpoint: impl FnMut(CountPhase<'_>) -> Result<(), E>,
 ) -> Result<PendingChangeCounts, E> {
     checkpoint(CountPhase::Hashes)?;
-    let tracked = store.file_hashes()?;
+    let tracked = reader.file_hashes()?;
     checkpoint(CountPhase::Discovery)?;
     let (candidates, _) = whole_tree_candidates(root, tracked, scan);
     checkpoint(CountPhase::Discovered)?;

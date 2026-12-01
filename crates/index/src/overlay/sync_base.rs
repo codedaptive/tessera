@@ -1,0 +1,39 @@
+//! `sync_base`: the whole-tree sync of an index root that may be a base, folding what landed when it can.
+//!
+//! Proven by the ZITs `zit_base_sync_folds_changed_paths_and_syncs_whole_tree_without_a_revision`, in its
+//! `recorded_revision` and `no_revision` cases (crates/tessera/tests/sync/overlay_wire.rs).
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+
+use super::fold_in::fold_in;
+use super::overlay_error::OverlayError;
+use crate::project_index::{sync_project_with_store, ProjectIndexError};
+use crate::{IndexOptions, IndexProgress, SyncResult};
+use ::repo_state::Vcs;
+use ::search::search::corpus::SearchWriter;
+use ::store::Store;
+use ::watcher::ChangeSet;
+
+/// Syncs the index root `root` into `store`. It folds first (`fold_in`): a fold's result is the answer. When there is
+/// nothing to fold (the base is at HEAD with no fold under way), no revision to fold from, or version control cannot
+/// answer, it runs a whole-tree `sync_project_with_store` with git state on (`vcs`), which records the commit so the
+/// next sync can fold. A store error from the fold is returned with no warnings.
+pub fn sync_base(
+    root: &Path,
+    store: &Store,
+    search: &mut Option<SearchWriter>,
+    vcs: &dyn Vcs,
+    options: &IndexOptions,
+    progress: &mut dyn FnMut(&IndexProgress),
+    cancel: Option<&AtomicBool>,
+) -> Result<SyncResult, ProjectIndexError> {
+    match fold_in(root, store, vcs, options, search, progress, cancel) {
+        Ok(Some(result)) => return Ok(result),
+        Ok(None) | Err(OverlayError::NoRevision | OverlayError::Vcs(_) | OverlayError::BaseMoving) => {}
+        Err(OverlayError::Store(error)) => return Err(ProjectIndexError { error, warnings: Vec::new() }),
+    }
+    let changes = ChangeSet { added: Vec::new(), changed: Vec::new(), removed: Vec::new(), full_rescan: true };
+    let whole = IndexOptions { git: Some(vcs), ..options.clone() };
+    sync_project_with_store(root, store, search, &changes, &whole, progress, cancel)
+}

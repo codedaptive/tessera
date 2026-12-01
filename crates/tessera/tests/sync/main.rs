@@ -18,7 +18,7 @@
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
 //! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files,
 //! detection context's bounded file reads, named-path cancellation, sidecar and partial-git outcomes, and the
-//! builder's named-path sync, refusals and foreign-writer contention.
+//! builder's named-path sync, refusals and foreign-writer contention, and worktree teardown maintenance.
 
 mod build_stamp;
 mod builder_cold_build_delay;
@@ -34,6 +34,8 @@ mod builder_service_support;
 mod builder_sibling_indexes;
 mod builder_signal;
 mod builder_sync_paths;
+mod builder_teardown;
+mod builder_teardown_support;
 mod changes_since_index;
 mod cold_build_synthesis;
 mod framework_detect_once;
@@ -61,6 +63,8 @@ mod index_sync_project_index;
 mod index_sync_project_with_store;
 mod module_config_nested;
 mod overlay_engine;
+mod overlay_stack;
+mod overlay_wire;
 mod pascal_includes;
 mod repo_state_whole_tree_candidates;
 mod search_rebuild_beside_resolve;
@@ -95,3 +99,4 @@ mod watch_sync_after_edits;
 mod watch_sync_measurement;
 mod watch_sync_support;
 mod worktree_real;
+mod zit_overlay_status;

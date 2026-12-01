@@ -26,8 +26,9 @@ use ::store::location::database_path;
 /// discarded, answers `building` (no hold or open of it can start meanwhile: `hold_root` refuses it). A root with no
 /// index that the project-path check refuses (`sensitive_root`) answers `none`; then one a rebuild holds
 /// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `building` with
-/// nothing queued, so no seed lands in a target another process is rebuilding; else it is seeded from a sibling or
-/// cold-built (`seed_or_cold_build`), the cold path running `cold_build_root`'s checks: a failed build and the
+/// nothing queued, so no seed lands in a target another process is rebuilding; else, at or under a layer root (a
+/// folder with an overlay layer record), that layer root is held, its open building the overlay, and nothing is
+/// seeded or cold-built; else it is seeded from a sibling or cold-built (`seed_or_cold_build`), the cold path running `cold_build_root`'s checks: a failed build and the
 /// admission, a rebuild, the discard. An indexed root is held (`hold_indexed`): the open ran, or is queued behind a
 /// running job, or another process writes the root (the server opens read-only what is on disk); a rebuild answers
 /// `building`.

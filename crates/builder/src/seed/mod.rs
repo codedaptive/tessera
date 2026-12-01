@@ -3,8 +3,10 @@
 
 mod clean_up_seed_files;
 mod cleanup_plan;
+mod clear_data_folder;
 mod clone_or_copy;
 mod discard_abandoned_index;
+mod discard_replaced_index;
 mod fenced_snapshot;
 mod install_seed;
 mod is_abandoned_index;
@@ -16,6 +18,7 @@ mod own_file;
 mod own_file_read;
 mod own_lock_verdict;
 mod random_bytes;
+mod read_seed_nonce;
 mod remove_dead_staging;
 mod remove_staged;
 mod retry_lock;
@@ -35,17 +38,20 @@ mod stamp_seed_nonce;
 mod staging_name;
 mod staging_pid;
 mod still_own;
+mod take_root_lock;
 mod take_writer_lock;
 mod wal_verdict;
 mod write_target_gitignore;
 pub use cleanup_plan::cleanup_plan;
 pub use discard_abandoned_index::discard_abandoned_index;
+pub(crate) use discard_replaced_index::discard_replaced_index;
 pub use is_abandoned_index::is_abandoned_index;
 pub use is_dead_staging::is_dead_staging;
 pub use is_seed_source::is_seed_source;
 pub use is_unfinished_index::is_unfinished_index;
 pub use nonce_hex::nonce_hex;
 pub use own_file::OwnFile;
+pub use read_seed_nonce::read_seed_nonce;
 pub use retry_lock::retry_lock;
 pub use seed_cleanup::SeedCleanup;
 pub use seed_error::SeedError;
@@ -118,5 +124,7 @@ mod is_unfinished_index_tests;
 mod is_abandoned_index_tests;
 #[cfg(test)]
 mod discard_abandoned_index_tests;
+#[cfg(test)]
+mod read_seed_nonce_tests;
 #[cfg(test)]
 pub(crate) mod live_holder;

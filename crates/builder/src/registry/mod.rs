@@ -4,7 +4,10 @@
 
 mod copy_in_applies;
 mod invalid_input;
+mod is_absent;
 mod is_stale_record_lock;
+mod judge_root;
+mod judged_worktree;
 mod layer_path;
 mod list_registered_projects;
 mod merge_layer;
@@ -23,6 +26,7 @@ mod project_layer;
 mod project_layer_of;
 mod record_lock_wait;
 mod record_path;
+mod record_settlement;
 mod register_options;
 mod register_project;
 mod register_project_over;
@@ -30,7 +34,14 @@ mod registered_project;
 mod registered_project_of;
 mod registry_dir;
 mod removal_outcome;
+mod remove_record_and_layer;
+mod settle_outcome;
+mod settle_project_if_unchanged;
 mod store_layer;
+mod sweep_report;
+mod sweep_worktrees;
+mod tear_down_root;
+mod teardown_verdict;
 mod unpin_project;
 mod unpinned_record;
 mod unregister_project;
@@ -39,6 +50,7 @@ mod with_record_lock;
 mod write_record;
 pub use copy_in_applies::copy_in_applies;
 pub use is_stale_record_lock::is_stale_record_lock;
+pub use judge_root::judge_root;
 pub use layer_path::layer_path;
 pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
@@ -51,19 +63,30 @@ pub use project_kind::ProjectKind;
 pub use project_layer::ProjectLayer;
 pub use project_layer_of::project_layer_of;
 pub use record_path::record_path;
+pub use record_settlement::RecordSettlement;
 pub use register_options::RegisterOptions;
 pub use register_project::register_project;
 pub use register_project_over::register_project_over;
 pub use registered_project::RegisteredProject;
 pub use registered_project_of::registered_project_of;
 pub use registry_dir::registry_dir;
+pub use settle_outcome::SettleOutcome;
+pub use settle_project_if_unchanged::settle_project_if_unchanged;
+pub use sweep_report::SweepReport;
+pub use sweep_worktrees::sweep_worktrees;
+pub use tear_down_root::tear_down_root;
+pub use teardown_verdict::TeardownVerdict;
 pub use unpin_project::unpin_project;
 pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
 #[cfg(test)]
 mod invalid_input_tests;
 #[cfg(test)]
+mod is_absent_tests;
+#[cfg(test)]
 mod is_stale_record_lock_tests;
+#[cfg(test)]
+mod judged_worktree_tests;
 #[cfg(test)]
 mod layer_path_tests;
 #[cfg(test)]
@@ -108,6 +131,8 @@ mod registry_dir_tests;
 mod removal_outcome_tests;
 #[cfg(test)]
 mod root_string;
+#[cfg(test)]
+mod settle_project_if_unchanged_tests;
 #[cfg(test)]
 mod unpin_project_tests;
 #[cfg(test)]

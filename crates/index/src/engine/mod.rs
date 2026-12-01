@@ -12,7 +12,7 @@
 //! sidecar gets one batch after the store's commits. The status counts share one tracked-first,
 //! full-content scan without index-record writes or healing (SQLite may still create WAL/shared-memory files).
 //! `changes_since_index` shares pending work per lexically resolved root within the first caller's time bound;
-//! `count_changes_since_index` runs inline on the caller's connection without a bound or worker slot.
+//! `count_changes_since_index` runs inline on the caller's thread and reader without a bound or worker slot.
 //! `end_freshness_measurements` requests stop for all live workers, then joins each with no total time bound.
 //! Discovery absence counts a tracked file as removed; a file lost between discovery and reading is skipped for
 //! that count, unlike per-path reconciliation.

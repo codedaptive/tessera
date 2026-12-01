@@ -127,6 +127,24 @@ mod integration {
     }
 
     #[test]
+    fn zit_terraform_index_stamped_without_terraform_recommends_reindex_not_stale() {
+        // fork 4fdda779 src/index.ts:1097-1117, 2211-2214; src/bin/codegraph.ts:1253, 1322: a changed framework set
+        // recommends a re-index; on an index with rows, the extraction stamp alone decides stale.
+        let (dir, store) = store_in!("status-facts-terraform-unstamped");
+        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base::EXTRACTION_VERSION.to_string(), 1).unwrap();
+        store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
+        store.write_batch(&StoreBatch {
+            files: &[FileRecord { language: Language::Terraform, ..file("main.tf", 1, None) }],
+            ..StoreBatch::default()
+        }).unwrap();
+        let facts = read_index_status_facts(&store, &dir.join("root")).unwrap();
+        assert!(!facts.stale);
+        assert!(facts.reindex_recommended);
+        assert_eq!(facts.frameworks_changed,
+            Some(FrameworkChanges { added: vec!["terraform".into()], removed: vec![] }));
+    }
+
+    #[test]
     fn rit_health_uses_stored_rows_and_sorts_paths() {
         // S-88; fork 4fdda779 src/index.ts:2992-3013.
         let (dir, store) = store_in!("status-facts-health");

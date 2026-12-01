@@ -6,8 +6,10 @@
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; the `seedWorktree`
 //! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, and the `syncPaths` request a
 //! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`); `format_job_line` writes its job-log lines.
-//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree` failure for a root another process's rebuild holds. State,
-//! jobs, threads, watchers and search writers stay private.
+//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree` failure for a root another process's rebuild holds.
+//! `open_layer_base` opens a layer's base read-only and `read_layer_currency` reads whether a layer root's overlay is
+//! current, for readers that must not answer from a stale layer. State, jobs, threads, watchers and search writers
+//! stay private.
 
 mod admit_cold_build;
 mod await_job;
@@ -60,16 +62,19 @@ mod housekeeping_hook;
 mod job_event;
 mod job_outcome;
 mod kind_name;
+mod layer_catch_up;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_source;
 mod open_index_writer;
 mod open_job;
+mod open_layer_base;
 mod paths_sync;
 mod poll_holds;
 mod poll_tick;
 mod queue_seed;
 mod queue_watch_sync;
+mod read_layer_currency;
 mod rearm_watch;
 mod rebuild_in_progress_message;
 mod refusal_reason;
@@ -105,6 +110,8 @@ pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use ensure_outcome::EnsureOutcome;
 pub use format_job_line::format_job_line;
+pub use open_layer_base::open_layer_base;
+pub use read_layer_currency::read_layer_currency;
 pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;

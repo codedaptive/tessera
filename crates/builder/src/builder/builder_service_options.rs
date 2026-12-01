@@ -32,6 +32,6 @@ pub struct BuilderServiceOptions {
     pub timing: BuilderTimings,
     /// The queue's clock, and the stamp of each `builder.log` line.
     pub clock: Arc<dyn QueueClock>,
-    /// The housekeeping sweep, kept and not called yet (see `HousekeepingHook`).
+    /// A housekeeping sweep, kept and not called (see `HousekeepingHook`).
     pub housekeeping: Option<HousekeepingHook>,
 }

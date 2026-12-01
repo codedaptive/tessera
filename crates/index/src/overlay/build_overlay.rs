@@ -9,17 +9,20 @@ use std::sync::atomic::AtomicBool;
 use super::overlay_error::OverlayError;
 use super::sync_overlay::sync_overlay;
 use super::OVERLAY_BUILD_KEY;
-use crate::{now_ms, IndexOptions, IndexProgress, SyncResult};
+use crate::{now_ms, IndexOptions, IndexProgress, SyncResult, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::store::schema::BASE_CONTENT_REVISION_KEY;
 use ::store::{LayeredStore, Store, StoreBatch};
 
-/// Pins `layer` to the base content revision `pin` and sets its `OVERLAY_BUILD_KEY` to "1" in one write, before any
-/// row, turns it into its write handle, and syncs into it the working copy's changes relative to `base` (the base's
-/// commit) with `sync_overlay`, which clears the mark once the sync succeeds. The pin comes first because reads
-/// through the handle check it, and the sync reads before it writes; the mark lands with it so that a build that
-/// stops partway leaves an overlay `finish_overlay` is meant to finish before the stack answers. The metadata is stamped
-/// `options.indexed_at` or the clock. Returns the handle and the sync's result.
+/// Pins `layer` to the base content revision `pin`, sets its `OVERLAY_BUILD_KEY` to "1" and empties its
+/// `INDEXED_AT_COMMIT_KEY`, all in one write before any row; turns it into its write handle, and syncs into it the
+/// working copy's changes relative to `base` (the base's commit) with `sync_overlay`, which clears the mark and records
+/// the layer's own commit once the sync succeeds. The pin comes first because reads through the handle check it, and
+/// the sync reads before it writes; the mark lands with it so that a build that stops partway leaves a marked overlay,
+/// which `catch_up_overlay` finishes before the stack answers. The empty commit shadows the base's in the merged read,
+/// so while the build is under way the layer claims no revision and a layer above reads it as a moving base, as a
+/// fold empties the base's claim before its first row. The metadata is stamped `options.indexed_at` or the clock.
+/// Returns the handle and the sync's result.
 #[allow(clippy::too_many_arguments)] // the layer, its pin, the change source and sync_paths' four: no natural grouping.
 pub fn build_overlay(
     layer: LayeredStore,
@@ -35,7 +38,11 @@ pub fn build_overlay(
     layer
         .write_batch_with_metadata(
             &StoreBatch::default(),
-            &[(BASE_CONTENT_REVISION_KEY, pin.to_string().as_str()), (OVERLAY_BUILD_KEY, "1")],
+            &[
+                (BASE_CONTENT_REVISION_KEY, pin.to_string().as_str()),
+                (OVERLAY_BUILD_KEY, "1"),
+                (INDEXED_AT_COMMIT_KEY, ""),
+            ],
             updated_at,
         )
         .map_err(OverlayError::Store)?;

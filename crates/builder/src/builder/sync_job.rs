@@ -1,30 +1,42 @@
 //! `sync_job`: the body of a `sync`, `catch-up` or `watch-sync` job.
 
 use std::path::Path;
+use std::sync::Arc;
 
 use super::hold_search::put_back_search;
+use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
-use ::host_lock::writer::mark_writer_ready;
-use ::index::project_index::sync_project_with_store;
-use ::watch_sync::classify_store_error;
-use ::watcher::ChangeSet;
-use ::index::IndexOptions;
+use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
-use ::index::SyncResult;
+use ::host_lock::writer::mark_writer_ready;
+use ::index::overlay::sync_base;
+use ::index::project_index::sync_project_with_store;
+use ::index::{new_index_result, IndexOptions, SyncResult};
+use ::repo_state::GitVcs;
+use ::store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
+use ::store::{Store, StoreError};
+use ::watch_sync::classify_store_error;
 use ::watch_sync::WatchSyncError;
+use ::watcher::ChangeSet;
 
-/// Syncs through the shared project composition with this job's retained store and search writer: a `watch-sync`
-/// the paths it names, every other kind (and a `watch-sync` with no paths) the whole tree, one file per transaction.
-/// Refused when the hold was released or is another process's, and `LockUnavailable` when another process owns
-/// the root's writes now. A catch-up that ran marks `writer.pid` ready, as the fork's does.
+/// Syncs the held root. Refused when the hold was released or is another process's, and `LockUnavailable` when
+/// another process owns the root's writes now. A catch-up that ran marks `writer.pid` ready, as the fork's does.
 ///
-/// The shared composition opens/checks search only when the hold has no writer, compacts a healthy sidecar delta
-/// when due, and discards one that fell behind the store. This job returns a healthy writer to its original hold
-/// only if that generation remains open (`put_back_search`). Sidecar failures are warnings, never failed syncs;
-/// the job logs result warnings and failed-discard diagnostics, since no reply carries them.
+/// A layer root (an overlay layer record, `project_layer_of`) is caught up with `layer_catch_up`, which rebuilds a
+/// current overlay for every kind but a catch-up; its sync (or an empty successful result when none ran) is the
+/// job's result, and the hold's store and search writer are not used. A held store that is an overlay while the root
+/// has no layer record any more (it was unregistered while held) fails the job with nothing written.
+///
+/// An index root syncs with this job's retained store and search writer, git state on: a `watch-sync` the paths it
+/// names (`sync_project_with_store`), every other kind (and a `watch-sync` with no paths) through `sync_base`, which
+/// folds in what landed since the recorded commit when it can and syncs the whole tree when it cannot. The shared
+/// composition opens/checks search only when the hold has no writer, compacts a healthy sidecar delta when due, and
+/// discards one that fell behind the store. This job returns a healthy writer to its original hold only if that
+/// generation remains open (`put_back_search`). Sidecar failures are warnings, never failed syncs; the job logs
+/// result warnings and failed-discard diagnostics, since no reply carries them.
 pub(super) fn sync_job(
     shared: &ServiceShared,
     job: &QueuedJob,
@@ -48,41 +60,12 @@ pub(super) fn sync_job(
     if let Some(busy) = lock_unavailable(path) {
         return Err(busy);
     }
-    let changes = if job.kind == JobKind::WatchSync && !job.paths.is_empty() {
-        ChangeSet {
-            changed: job.paths.clone(),
-            ..ChangeSet::default()
-        }
-    } else {
-        ChangeSet {
-            full_rescan: true,
-            ..ChangeSet::default()
-        }
-    };
-    let mut search = shared
-        .lock()
-        .hold_mut(&key, generation)
-        .and_then(|hold| hold.search.take());
-    let result = match sync_project_with_store(
-        path,
-        &store,
-        &mut search,
-        &changes,
-        &IndexOptions::default(),
-        &mut |_| {},
-        None,
-    ) {
-        Ok(result) => {
-            put_back_search(shared, &key, generation, search);
-            result
-        }
-        Err(error) => {
-            error
-                .warnings
-                .iter()
-                .for_each(|warning| shared.log(&format!("{}: {warning}", job.root)));
-            return Err(classify_store_error(&error.error));
-        }
+    let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
+    let result = match layer {
+        Some(layer) => layer_catch_up(shared, path, &layer, job.kind != JobKind::CatchUp)?
+            .1
+            .unwrap_or_else(nothing_synced),
+        None => index_sync(shared, job, &key, &store, generation)?,
     };
     if job.kind == JobKind::CatchUp {
         if let Err(e) = mark_writer_ready(path) {
@@ -104,4 +87,68 @@ pub(super) fn sync_job(
         .iter()
         .for_each(|warning| shared.log(&format!("{}: {warning}", job.root)));
     Ok(result)
+}
+
+/// The sync of an index root held as `store` under `generation`, with the hold's search writer: refused when `store`
+/// is an overlay (`held_overlay`), else the paths of a `watch-sync` that names some, or `sync_base` of the whole root.
+fn index_sync(
+    shared: &ServiceShared,
+    job: &QueuedJob,
+    key: &str,
+    store: &Arc<Store>,
+    generation: u64,
+) -> Result<SyncResult, WatchSyncError> {
+    if held_overlay(store) {
+        return Err(WatchSyncError::Failed(format!("{} is no longer registered over a base", job.root)));
+    }
+    let path = Path::new(&job.root);
+    let mut search = shared.lock().hold_mut(key, generation).and_then(|hold| hold.search.take());
+    let vcs = GitVcs::default();
+    let options = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
+    let synced = if job.kind == JobKind::WatchSync && !job.paths.is_empty() {
+        let changes = ChangeSet { changed: job.paths.clone(), ..ChangeSet::default() };
+        sync_project_with_store(path, store, &mut search, &changes, &options, &mut |_| {}, None)
+    } else {
+        sync_base(path, store, &mut search, &vcs, &options, &mut |_| {}, None)
+    };
+    match synced {
+        Ok(result) => {
+            put_back_search(shared, key, generation, search);
+            Ok(result)
+        }
+        Err(error) => {
+            error.warnings.iter().for_each(|warning| shared.log(&format!("{}: {warning}", job.root)));
+            Err(classify_store_error(&error.error))
+        }
+    }
+}
+
+/// Whether the held `store` is an overlay's write handle: its layer kind reads `LAYER_KIND_OVERLAY`, or its read is
+/// refused as a stale layer (only an overlay answers that).
+fn held_overlay(store: &Store) -> bool {
+    match store.metadata(LAYER_KIND_KEY) {
+        Ok(kind) => kind.as_deref() == Some(LAYER_KIND_OVERLAY),
+        Err(error) => matches!(error, StoreError::StaleLayer { .. }),
+    }
+}
+
+/// The successful result of a layer catch-up that found its overlay current and synced nothing.
+fn nothing_synced() -> SyncResult {
+    let mut extraction = new_index_result(0, 0.0);
+    extraction.success = true;
+    SyncResult {
+        success: true,
+        cancelled: false,
+        files_checked: 0,
+        added: Vec::new(),
+        modified: Vec::new(),
+        removed: Vec::new(),
+        unchanged: 0,
+        failed: Vec::new(),
+        nodes_removed: 0,
+        edges_reattached: 0,
+        references_resurrected: 0,
+        extraction,
+        warnings: Vec::new(),
+    }
 }

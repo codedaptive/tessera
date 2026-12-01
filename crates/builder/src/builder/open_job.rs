@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use super::hold_phase::HoldPhase;
+use super::layer_catch_up::layer_catch_up;
 use super::open_index_writer::open_index_writer;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
@@ -17,26 +18,31 @@ use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
 use ::watch_sync::classify_store_error;
+use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
-/// The fork's `openWritable` and what follows it: take `writer.pid` of `root` with mode `builder`, open the index
-/// for writing with the service's `store_busy_timeout` (the store's open runs its migrations), start the watcher
-/// (`start_hold_watch`) and queue the catch-up (neither is kept once the service is stopping). Nothing is done for
-/// a hold released while the job waited. When a rebuild holds the root (`is_rebuild_in_progress`: another live
-/// process's `rebuild.pid`, so `writer.pid` is not taken) or another live process owns `writer.pid`, the hold serves
-/// nothing and is tried again after `own_retry` (`poll_tick`); that is not a failure.
-/// Fails, with `writer.pid` let go, when the root has no index or it cannot be opened (another connection holding
-/// SQLite's lock past the busy timeout too).
+/// The fork's `openWritable` and what follows it: take `writer.pid` of `root` with mode `builder`, open its store
+/// for writing, start the watcher (`start_hold_watch`) and queue the catch-up (neither is kept once the service is
+/// stopping). An index root's store is its index, opened with the service's `store_busy_timeout` (the store's open
+/// runs its migrations). A layer root (an overlay layer record, `project_layer_of`) needs no file on disk: its store
+/// is the overlay's write handle from `layer_catch_up`, which builds the overlay when it is missing or stale and
+/// finishes a build that stopped partway. Nothing is done for a hold released while the job waited. When a rebuild
+/// holds the root (`is_rebuild_in_progress`: another live process's `rebuild.pid`, so `writer.pid` is not taken) or
+/// another live process owns `writer.pid`, the hold serves nothing and is tried again after `own_retry`
+/// (`poll_tick`); that is not a failure.
+/// Fails, with `writer.pid` let go, when an index root has no index, or the store cannot be opened or the layer
+/// caught up (another connection holding SQLite's lock past the busy timeout too).
 pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
     let key = root_key(path);
+    let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
     let state = shared.lock();
     let generation = match state.holds.get(&key) {
         Some(hold) if !hold.closed && hold.phase == HoldPhase::Opening => hold.generation,
         _ => return Ok(()),
     };
-    if !database_path(path).is_file() {
+    if layer.is_none() && !database_path(path).is_file() {
         drop(state);
         return failed(shared, &key, generation, format!("{root} has no index"));
     }
@@ -60,11 +66,15 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), Wa
         }
         Ok(Some(WriterAcquire::Acquired { .. })) => {}
     }
-    let store = match open_index_writer(&database_path(path), shared.options.timing.store_busy_timeout) {
+    let opened = match &layer {
+        Some(layer) => layer_catch_up(shared, path, layer, false).map(|(store, _)| store),
+        None => open_index_writer(&database_path(path), shared.options.timing.store_busy_timeout)
+            .map_err(|e| classify_store_error(&e)),
+    };
+    let store = match opened {
         Ok(store) => Arc::new(store),
-        Err(e) => {
+        Err(error) => {
             release_writer_lock(path, WRITER_LOCK_FILE);
-            let error = classify_store_error(&e);
             return failed(shared, &key, generation, error.message().to_string());
         }
     };

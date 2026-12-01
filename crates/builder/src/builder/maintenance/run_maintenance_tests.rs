@@ -94,7 +94,7 @@ mod integration {
         }
         assert!(report.steps.iter().filter(|step| step.step != STEPS[1]).all(|step| step.root.is_none()));
         assert_eq!(report.steps[0].outcome, StepOutcome::Done("removed 0 finished rows".into()));
-        assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
+        assert_eq!(report.steps[3].outcome, StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into()));
         assert!(matches!(report.steps[4].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[4]);
         assert_eq!(report.steps[5].outcome, StepOutcome::Done("kit fine".into()));
 
@@ -125,7 +125,7 @@ mod integration {
         });
         let report = run_maintenance(&service.shared).expect("a failed step is reported, not returned");
         assert_eq!(names(&report), STEPS);
-        assert!(matches!(report.steps[2].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[2]);
+        assert_eq!(report.steps[2].outcome, StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into()));
         assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
         assert_eq!(report.steps[4].outcome, StepOutcome::Failed("acme: git unavailable".into()));
         let ends = recorded.jobs.all().iter().filter(|line| line.contains(" job end maintain-")).count();
@@ -308,7 +308,7 @@ mod integration {
             "{failed:?}"
         );
         assert_eq!(report.steps[1].outcome, StepOutcome::Done("no index is held by the builder".into()));
-        assert!(matches!(report.steps[2].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[2]);
+        assert_eq!(report.steps[2].outcome, StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into()));
         assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
         assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
     }
