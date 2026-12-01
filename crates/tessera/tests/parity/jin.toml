@@ -1,0 +1,18 @@
+# The parity test target of the tessera crate, as scripts/test_one.sh runs it (DIR=crates/tessera/tests/parity).
+# covers = "package": the tessera crate and every crate it reaches by path. Every lane reaches all of
+# them (through cli and resolve) and compiles files of other lanes by #[path], so a narrower cover would
+# let a receipt stand after a change that can break it.
+
+[[check]]
+id     = "tessera-parity-unit"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- unit::"
+covers = "package"
+level  = "unit"
+
+# The harness's Rust half on hand-made answers. The Done harness itself
+# (bin/run-harness.sh against the fork) is a drive, which ccjin 0.3.0 does not run.
+[[check]]
+id     = "tessera-parity"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --skip unit::"
+covers = "package"
+level  = "integration"
