@@ -1,6 +1,7 @@
 //! File discovery for a repo root, the discovery half of the fork's `src/extraction/index.ts`: `git ls-files` plus
-//! untracked-not-ignored files, the built-in ignore set, `.gitignore` at every level, git's `info/exclude` and
-//! `core.excludesFile`, the project's include and exclude patterns, embedded repos, gitlinks and worktrees, build
+//! untracked-not-ignored files, the built-in ignore set, `.gitignore` at every level (git applies nested ones to
+//! untracked files only), git's `info/exclude` and `core.excludesFile`, the project's include and exclude patterns,
+//! embedded repos, gitlinks and worktrees, build
 //! output below `src/`, and a directory walk when git does not list the root. Patterns match as the fork's npm
 //! `ignore` matcher does on these points: case-insensitively, braces literal, and a path under an ignored folder
 //! stays ignored.
@@ -8,16 +9,23 @@
 //! `ignore/` composes discovery rules using `::shared::GitignoreRules`, the generic pattern matcher;
 //! `git/` holds the git-backed listing, `walk/` the directory walk and path helpers. Discovery's crate-internal
 //! items are brought in here so each file names them by one path, `crate::discover::<item>`.
-//! `is_codegraph_data_dir` is public, as `crate::is_codegraph_data_dir`, for sync's watcher.
+//! `is_codegraph_data_dir` is public, as `crate::is_codegraph_data_dir`, for sync's watcher. `would_index` (and
+//! `would_index_all` for many paths) answers, per path, whether `scan_directory_with_options` lists it (or lists the
+//! same file under another case's spelling) and, for a no, why (`IndexAnswer`).
 
 mod git;
 mod ignore;
+mod index_answer;
+mod index_answer_display;
+mod listed_under_other_case;
 mod scan_config;
 mod scan_directory;
 mod scan_directory_with_options;
 mod scan_skip_stats;
 mod tally_skip;
 mod walk;
+mod would_index;
+mod would_index_all;
 pub use git::discover_embedded_repo_roots;
 pub use git::find_unindexed_ignored_repos;
 pub use git::include_ignored_pattern_for;
@@ -25,11 +33,14 @@ pub use ignore::build_default_ignore;
 pub use ignore::build_scope_ignore;
 pub use ignore::DefaultIgnore;
 pub use ignore::ScopeIgnore;
+pub use index_answer::IndexAnswer;
 pub use scan_config::ScanConfig;
 pub use scan_directory::scan_directory;
 pub use scan_directory_with_options::scan_directory_with_options;
 pub use scan_skip_stats::ScanSkipStats;
 pub use walk::is_codegraph_data_dir;
+pub use would_index::would_index;
+pub use would_index_all::would_index_all;
 use tally_skip::tally_skip;
 use git::classify_git_dir;
 use git::collect_git_files;
@@ -49,12 +60,16 @@ use ignore::read_git_exclude_extra_patterns;
 use ignore::read_gitignore_patterns;
 use ignore::read_rule_file_patterns;
 use ignore::JVM_BUILD_PACKAGE_DIRS;
+use listed_under_other_case::listed_under_other_case;
 use walk::collect_included_files;
 use walk::include_static_roots;
 use walk::normalize_path;
 use walk::relative_path;
+use walk::root_relative_path;
 use walk::scan_directory_walk;
 use walk::UniquePaths;
+#[cfg(test)]
+mod index_answer_display_tests;
 #[cfg(test)]
 mod scan_config_tests;
 #[cfg(test)]

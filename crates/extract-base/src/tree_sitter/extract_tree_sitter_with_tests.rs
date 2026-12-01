@@ -14,12 +14,12 @@ const FN_REF_SOURCE: &str = "fn first() { second(third); } fn second() {} fn thi
 fn zut_already_set_token_returns_cancelled() {
     let cancel = ExtractCancel::new();
     cancel.set();
-    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel, 1_700_000_000_123, true);
+    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &Config::default(), &cancel, 1_700_000_000_123, true, None);
     assert!(matches!(result, Err(KernelError::Cancelled)));
 }
 
 fn never_cancelled(source: &str) -> ExtractionResult {
-    extract_tree_sitter_with("src/test.rs", source, &Config::default(), &ExtractCancel::new(), 1_700_000_000_123, true)
+    extract_tree_sitter_with("src/test.rs", source, &Config::default(), &ExtractCancel::new(), 1_700_000_000_123, true, None)
         .expect("a token nobody sets never cancels")
 }
 
@@ -52,7 +52,7 @@ fn value_read_edges(result: &ExtractionResult) -> Vec<(&str, &str, Option<&serde
 #[test]
 fn zut_value_switch_enabled_walk_emits_file_constant_value_read() {
     let result = extract_tree_sitter_with(
-        "src/test.rs", VALUE_READ_SOURCE, &crate::rust::RustExtractor, &ExtractCancel::new(), 1_700_000_000_123, true,
+        "src/test.rs", VALUE_READ_SOURCE, &crate::rust::RustExtractor, &ExtractCancel::new(), 1_700_000_000_123, true, None,
     ).unwrap();
     assert_eq!(value_read_edges(&result), [("reader", "OTHER_LIMIT", Some(&serde_json::Value::Bool(true)))]);
 }
@@ -60,7 +60,7 @@ fn zut_value_switch_enabled_walk_emits_file_constant_value_read() {
 #[test]
 fn zut_value_switch_disabled_walk_omits_file_constant_value_read() {
     let result = extract_tree_sitter_with(
-        "src/test.rs", VALUE_READ_SOURCE, &crate::rust::RustExtractor, &ExtractCancel::new(), 1_700_000_000_123, false,
+        "src/test.rs", VALUE_READ_SOURCE, &crate::rust::RustExtractor, &ExtractCancel::new(), 1_700_000_000_123, false, None,
     ).unwrap();
     assert_eq!(value_read_edges(&result), []);
 }
@@ -172,7 +172,7 @@ fn zut_cancellation_during_value_ref_flush_returns_cancelled() {
         after_root_visit: Cell::new(false),
         language_calls: Cell::new(0),
     };
-    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel, 1_700_000_000_123, true);
+    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel, 1_700_000_000_123, true, None);
     assert!(matches!(result, Err(KernelError::Cancelled)), "{result:?}");
 }
 
@@ -193,7 +193,40 @@ fn zut_cancellation_in_hook_stops_the_walk_after_one_visit() {
         hooks: Box::new(CancelOnFirstVisit(Rc::clone(&calls))),
         ..Default::default()
     };
-    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &config, &ExtractCancel::new(), 1_700_000_000_123, true);
+    let result = extract_tree_sitter_with("src/test.rs", SOURCE, &config, &ExtractCancel::new(), 1_700_000_000_123, true, None);
     assert!(matches!(result, Err(KernelError::Cancelled)));
     assert_eq!(calls.get(), 1);
+}
+
+struct Tsx;
+
+impl LanguageExtractor for Tsx {
+    fn grammar(&self) -> tree_sitter::Language {
+        ::kernel::langs::grammar_for("tsx").unwrap()
+    }
+
+    fn language(&self) -> Language {
+        Language::Tsx
+    }
+}
+
+#[test]
+fn zut_a_parse_past_its_budget_returns_the_timeout_answer() {
+    // Upstream's looping input (#3274): the TSX parse never ends, so a zero budget always runs out. The fork's answer
+    // (ParseTimeoutError caught before the file node is pushed), with the walk's zero duration.
+    let result = extract_tree_sitter_with(
+        "src/loop.tsx", "<a {{b:>c:d(e f)", &Tsx, &ExtractCancel::new(), 1_700_000_000_123, true, Some(0),
+    );
+    let expected = ExtractionResult {
+        errors: vec![ExtractionError {
+            message: "Parse timed out after 0ms".into(),
+            file_path: Some("src/loop.tsx".into()),
+            line: None,
+            column: None,
+            severity: Severity::Error,
+            code: Some("parse_error".into()),
+        }],
+        ..ExtractionResult::default()
+    };
+    assert_eq!(result.unwrap(), expected);
 }

@@ -11,14 +11,19 @@ use ::shared::{ExtractionResult, Language};
 /// and other languages use `extract_markup_file_with`. A kernel `Defer` tries the language's error-recovering
 /// walker when available, as in `src/extraction/tree-sitter.ts:10238-10251` at 4fdda779; other errors,
 /// and deferrals without a walker, are returned unchanged.
-/// For Rust, a Tessera pass of its own then appends the calls written in macro bodies, which the kernel and the walker
-/// both leave unread, to either path's result (`append_rust_macro_calls`).
+/// For Rust, a Tessera pass of its own then appends to either path's result the macro-body calls that path left
+/// unread (`append_rust_macro_calls`): the kernel reads the arguments of the standard expression macros (`assert!`,
+/// `format!`, `vec!` and the like), so after it the pass adds the calls in other macro bodies, `macro_rules!` ones
+/// among them; the walker reads no macro token tree for calls, so after it the pass adds them all.
 ///
 /// Cancel: a set `cancel` gives `Err(KernelError::Cancelled)`. It is checked before anything runs, after the kernel
 /// returns (whatever it returned, so no walker fallback runs after a cancel), and inside the grammar walker
 /// (`extract_tree_sitter_with`) for the fallback, ArkTS, COBOL, Erlang, Nix, Objective-C, Pascal source, Solidity, Terraform,
 /// VB.NET and CFQuery.
-/// The kernel's own parse is not stoppable, so a kernel-language file stops at the next of these points.
+/// The kernel's own parse does not see `cancel`, so a kernel-language file stops at the next of these points; that
+/// parse is bounded by its parse budget instead (`extract_file`). A kernel parse past its budget comes back as the
+/// timeout result (`Ok`), so no walker fallback runs, and the Rust macro-call pass adds nothing to it (it has no file
+/// node).
 /// The Rust macro-call pass after the kernel or walker is not a cancel point: it checks no cancel.
 ///
 /// This entry does not append framework contributions. Sync's `extract_from_source` owns that step;

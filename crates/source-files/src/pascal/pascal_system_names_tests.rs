@@ -16,7 +16,7 @@ fn intrinsics_sysutils_routines_and_typecast_types_are_system_names() {
     }
 }
 
-// The set holds lowercased names; the caller lowers (tree-sitter.ts:9532).
+// The set holds lowercased names; the caller lowers (the fork's tree-sitter.ts:9523).
 #[test]
 fn a_name_not_lowercased_or_not_listed_is_not_a_system_name() {
     for name in ["WriteLn", "Integer", "tstringlist", "work", "", "writeln "] {

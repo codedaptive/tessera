@@ -30,7 +30,11 @@ static bool is_white_space(int c) {
     return iswspace(c) || c == ';' || c == ',';
 }
 
-const int number_of_comment_entry_keywords = 9;
+// A macro, not a const int: MSVC has no variable-length arrays, and
+// start_with_word sizes its per-keyword state by this compile-time bound.
+// A const int is not a constant expression in C.
+#define CG_COMMENT_ENTRY_KEYWORDS 9
+const int number_of_comment_entry_keywords = CG_COMMENT_ENTRY_KEYWORDS;
 char* any_content_keyword[] = {
     "author",
     "installlation",
@@ -42,14 +46,20 @@ char* any_content_keyword[] = {
     "data division",
     "procedure division",
 };
+// Fails to compile when the keyword list and CG_COMMENT_ENTRY_KEYWORDS disagree.
+typedef char cg_comment_entry_keywords_check[(sizeof(any_content_keyword) / sizeof(any_content_keyword[0]) == CG_COMMENT_ENTRY_KEYWORDS) ? 1 : -1];
 
 static bool start_with_word( TSLexer *lexer, char *words[], int number_of_words, int width) {
     while(lexer->lookahead == ' ' || lexer->lookahead == '\t') {
         lexer->advance(lexer, true);
     }
 
-    char *keyword_pointer[number_of_words];
-    bool continue_check[number_of_words];
+    // No caller passes more; this keeps the arrays in bounds.
+    if(number_of_words > CG_COMMENT_ENTRY_KEYWORDS) {
+        number_of_words = CG_COMMENT_ENTRY_KEYWORDS;
+    }
+    char *keyword_pointer[CG_COMMENT_ENTRY_KEYWORDS];
+    bool continue_check[CG_COMMENT_ENTRY_KEYWORDS];
     for(int i=0; i<number_of_words; ++i) {
         keyword_pointer[i] = words[i];
         continue_check[i] = true;

@@ -3,7 +3,7 @@
 use ::tree_sitter::Node;
 
 /// `(x).m()`, `x!.m()`, `(x as T).m()`, `(x satisfies T).m()`, `(<T>x).m()` and `(await x).m()` all call `m` on what
-/// `x` holds. tree-sitter-typescript parses `a && b!.c()` as `(a && b)!.c()`; the `!` belongs to the right operand, so
+/// `x` holds. The typescript grammar parses `a && b!.c()` as `(a && b)!.c()`; the `!` belongs to the right operand, so
 /// a non-null over a binary expression peels to that operand.
 pub(crate) fn peel_ts_js_receiver(node: Node) -> Node {
     let mut cur = node;

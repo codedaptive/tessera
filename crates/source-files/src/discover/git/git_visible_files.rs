@@ -12,8 +12,9 @@ use crate::discover::build_scope_ignore;
 use crate::discover::ScanConfig;
 use vcs::{GitVcs, Vcs};
 
-/// The fork's `getGitVisibleFiles`: tracked and untracked-not-ignored files (every level's `.gitignore` respected,
-/// embedded repos entered), filtered by `ScopeIgnore` so the built-in defaults apply to tracked files too and files
+/// The fork's `getGitVisibleFiles`: tracked files (git lists them whatever `.gitignore` says) and untracked-not-ignored
+/// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
+/// root matcher reads only the root's `.gitignore`) so the built-in defaults apply to tracked files too and files
 /// inside an embedded repo answer to that repo's rules; then the files `include` forces in. `None` when git does not
 /// know `root`, when the repo above `root` ignores it, or when a git listing fails: the caller walks the directory.
 pub(in crate::discover) fn git_visible_files(root: &Path, config: &ScanConfig) -> Option<Vec<String>> {

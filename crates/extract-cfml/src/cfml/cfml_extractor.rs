@@ -18,6 +18,9 @@ pub(crate) struct CfmlExtractor<'a> {
     pub(super) node_ids: NodeIdAllocator,
     pub(super) tag_expressions: Vec<TagExpression>,
     pub(super) now: i64,
+    /// The base parse timeout of the tag-based parse, in milliseconds; `None` leaves that parse unbounded, as in
+    /// the unit tests.
+    pub(super) parse_timeout_ms: Option<u32>,
 }
 
 impl<'a> CfmlExtractor<'a> {
@@ -31,6 +34,7 @@ impl<'a> CfmlExtractor<'a> {
             node_ids: NodeIdAllocator::default(),
             tag_expressions: Vec::new(),
             now,
+            parse_timeout_ms: None,
         }
     }
 }

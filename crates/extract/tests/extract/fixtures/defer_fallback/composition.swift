@@ -7,3 +7,4 @@ extension StatusEditor {
         func validate() -> Bool { true }
     }
 }
+func run<T>(body: () throws -> sending T) -> T { fatalError() }

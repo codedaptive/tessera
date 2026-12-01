@@ -1,6 +1,7 @@
 //! Native lifecycle for the grammar-driven walker, stopped by a cancel token. The walker parses UTF-16, as the
 //! fork's web-tree-sitter does (S-115), and reads every node position through the layer built for that encoding.
-//! The parser and tree release their allocations on return.
+//! Given a base timeout, the parse is held to the fork's per-file budget. The parser and tree release their
+//! allocations on return.
 
 use super::{
     parser_error_result, CppBraceState, ExtractorContext, LanguageExtractor, OffsetMap, ParseEncoding, PositionLayer,
@@ -13,14 +14,20 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Severity;
-use ::tree_sitter::{ParseOptions, ParseState};
+use ::source_files::{parse_timeout_result, resolve_parse_budget_ms};
+use ::tree_sitter::{ParseOptions, ParseState, Tree};
+use std::time::{Duration, Instant};
 
 /// Extracts `source` with the walker, or `Err(KernelError::Cancelled)` once `cancel` is set: it is checked after
 /// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. Every
 /// node it creates carries `updated_at`, and `value_refs` (the `CODEGRAPH_VALUE_REFS` switch) gates same-file value
-/// references; the caller supplies both. The walk reads no clock and no environment: `duration_ms` is 0.0, and a
-/// caller that wants it timed calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the
-/// fork's input (S-115), so node offsets count two bytes per code unit and the walker reads them through `ctx.layer`.
+/// references; the caller supplies both. `parse_timeout_ms` is the base parse timeout: given one, the parse gets the
+/// fork's budget, `resolve_parse_budget_ms(base, utf16_len)` of the pre-parsed text, and a parse that runs past it
+/// returns the fork's timeout answer, `parse_timeout_result` with `duration_ms` 0.0 (one `parse_error`, "Parse timed
+/// out after {budget}ms", and no nodes, edges or references). With `None` the parse is unbounded. The walk reads the
+/// clock only to keep that budget, and never the environment: `duration_ms` is 0.0, and a caller that wants it timed
+/// calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the fork's input (S-115), so node
+/// offsets count two bytes per code unit and the walker reads them through `ctx.layer`.
 pub fn extract_tree_sitter_with(
     path: &str,
     source: &str,
@@ -28,6 +35,7 @@ pub fn extract_tree_sitter_with(
     cancel: &ExtractCancel,
     updated_at: i64,
     value_refs: bool,
+    parse_timeout_ms: Option<u32>,
 ) -> Result<ExtractionResult, KernelError> {
     let parsed = extractor.hooks().pre_parse(source, path);
     if cancel.is_set() {
@@ -38,15 +46,9 @@ pub fn extract_tree_sitter_with(
         return Ok(parser_error_result(path, extractor.language()));
     }
     let units = parsed.encode_utf16().collect::<Vec<u16>>();
-    let mut progress = |_: &ParseState| cancel.is_set();
-    // The binding hands the callback a code-unit offset (it halves the C byte offset).
-    let mut read = |offset: usize, _| units.get(offset..).unwrap_or(&[]);
-    let options = ParseOptions::new().progress_callback(&mut progress);
-    let Some(tree) = parser.parse_utf16_le_with_options(&mut read, None, Some(options)) else {
-        if cancel.is_set() {
-            return Err(KernelError::Cancelled);
-        }
-        return Ok(failed(path, "Parser returned null tree"));
+    let tree = match parse_units(&mut parser, &units, path, cancel, parse_timeout_ms)? {
+        Ok(tree) => tree,
+        Err(answer) => return Ok(answer),
     };
     let has_error = tree.root_node().has_error();
     let cpp_brace = (extractor.language() == Language::Cpp && has_error)
@@ -123,6 +125,39 @@ pub fn extract_tree_sitter_with(
         });
     }
     Ok(ctx.result)
+}
+
+/// Parses `units`, stopped by `cancel` and, given a base timeout, by the file's parse budget. `Err(Cancelled)` once
+/// `cancel` is set; `Ok(Err(answer))` for a parse that gave no tree: the timeout answer past the budget, else
+/// "Parser returned null tree".
+fn parse_units(
+    parser: &mut ::tree_sitter::Parser,
+    units: &[u16],
+    path: &str,
+    cancel: &ExtractCancel,
+    parse_timeout_ms: Option<u32>,
+) -> Result<Result<Tree, ExtractionResult>, KernelError> {
+    let budget_ms = parse_timeout_ms.map(|base| resolve_parse_budget_ms(base, units.len()));
+    let deadline = budget_ms.map(|ms| Instant::now() + Duration::from_millis(u64::from(ms)));
+    // The fork's `Date.now() > deadline`; with no budget the clock is never read.
+    let past_deadline = || deadline.is_some_and(|deadline| Instant::now() > deadline);
+    let mut progress = |_: &ParseState| cancel.is_set() || past_deadline();
+    // The binding hands the callback a code-unit offset (it halves the C byte offset).
+    let mut read = |offset: usize, _| units.get(offset..).unwrap_or(&[]);
+    let options = ParseOptions::new().progress_callback(&mut progress);
+    if let Some(tree) = parser.parse_utf16_le_with_options(&mut read, None, Some(options)) {
+        return Ok(Ok(tree));
+    }
+    if cancel.is_set() {
+        return Err(KernelError::Cancelled);
+    }
+    Ok(Err(match budget_ms {
+        // The walk's results carry no duration; the timed caller stamps the elapsed time.
+        Some(budget_ms) if past_deadline() => {
+            ExtractionResult { duration_ms: 0.0, ..parse_timeout_result(path, budget_ms) }
+        }
+        _ => failed(path, "Parser returned null tree"),
+    }))
 }
 
 fn failed(path: &str, message: &str) -> ExtractionResult {

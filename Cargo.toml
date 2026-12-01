@@ -57,7 +57,7 @@ ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v0.2.1" }
 # Used by builder, search, store, tessera, tool-explore, tool-nav, tool-status, tool-support.
 rusqlite = "0.31"
 
-# The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, one fix ahead: docs/KERNEL.md). These are upstream's
+# The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/: docs/KERNEL.md). These are upstream's
 # own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which
 # crates/extract-base replaces). The grammar pins stay exactly as upstream has them; kernel/Cargo.toml says why each is pinned,
 # and Cargo.lock started from kernel/Cargo.lock. Bump them only by pulling a new upstream kernel.
@@ -67,8 +67,6 @@ tree-sitter = "0.25"
 sha2 = "0.10"
 # Used by extract, extract-base, extract-preparse, graph, kernel, name-segments, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-orphans, tool-support.
 regex = "1"
-# Used by extract-base, kernel.
-tree-sitter-typescript = "0.23"
 # Used by kernel.
 tree-sitter-javascript = "0.25"
 # Used by kernel.

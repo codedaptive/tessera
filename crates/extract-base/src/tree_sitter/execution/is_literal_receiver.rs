@@ -1,4 +1,5 @@
-//! Literal receivers, whose methods are the language's builtins (f2b04c92 tree-sitter.ts:442-458).
+//! Literal receivers, whose methods are the language's builtins (e338c283 tree-sitter.ts:455-470; `nil_literal`, at
+//! 466, is the node tree-sitter-swift 0.7.4 writes for `nil`).
 
 /// Whether a receiver of `kind` is a literal: `", ".join`, `"x".toUpperCase()`, `[].concat` call a builtin of the
 /// literal's type, never a project symbol, so a member call on one emits nothing.
@@ -37,6 +38,7 @@ pub(crate) fn is_literal_receiver(kind: &str) -> bool {
             | "none"
             | "null"
             | "nil"
+            | "nil_literal"
             | "null_literal"
             | "undefined"
             | "list"

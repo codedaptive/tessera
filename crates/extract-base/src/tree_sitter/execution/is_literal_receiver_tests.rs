@@ -1,10 +1,10 @@
-//! Sibling tests for `is_literal_receiver`: the pinned LITERAL_RECEIVER_TYPES (f2b04c92 tree-sitter.ts:442-458).
+//! Sibling tests for `is_literal_receiver`: the pinned LITERAL_RECEIVER_TYPES (e338c283 tree-sitter.ts:455-470).
 
 use super::is_literal_receiver;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
-// tree-sitter.ts:442-458: every string kind the grammars write is a literal receiver.
+// tree-sitter.ts:455-470: every string kind the grammars write is a literal receiver.
 #[test]
 fn every_pinned_string_kind_is_a_literal() {
     for kind in [
@@ -24,7 +24,7 @@ fn every_pinned_string_kind_is_a_literal() {
     }
 }
 
-// tree-sitter.ts:442-458: every number kind is a literal receiver.
+// tree-sitter.ts:455-470: every number kind is a literal receiver.
 #[test]
 fn every_pinned_number_kind_is_a_literal() {
     for kind in [
@@ -42,7 +42,7 @@ fn every_pinned_number_kind_is_a_literal() {
     }
 }
 
-// tree-sitter.ts:442-458: chars, runes, regexes, booleans and null-likes are literal receivers.
+// tree-sitter.ts:455-470: chars, runes, regexes, booleans and null-likes are literal receivers.
 #[test]
 fn every_pinned_scalar_kind_is_a_literal() {
     for kind in [
@@ -58,6 +58,7 @@ fn every_pinned_scalar_kind_is_a_literal() {
         "none",
         "null",
         "nil",
+        "nil_literal",
         "null_literal",
         "undefined",
     ] {
@@ -65,7 +66,7 @@ fn every_pinned_scalar_kind_is_a_literal() {
     }
 }
 
-// tree-sitter.ts:442-458: collection literals are literal receivers.
+// tree-sitter.ts:455-470: collection literals are literal receivers.
 #[test]
 fn every_pinned_collection_kind_is_a_literal() {
     for kind in [
@@ -84,7 +85,7 @@ fn every_pinned_collection_kind_is_a_literal() {
     }
 }
 
-// tree-sitter.ts:442-458: names, calls and member chains are receivers the resolver can type, not literals.
+// tree-sitter.ts:455-470: names, calls and member chains are receivers the resolver can type, not literals.
 #[test]
 fn a_name_call_or_member_receiver_is_not_a_literal() {
     for kind in [
@@ -99,7 +100,7 @@ fn a_name_call_or_member_receiver_is_not_a_literal() {
     }
 }
 
-// tree-sitter.ts:442-458, 6118-6120: Python's `", ".join(x)` is called on a `string` receiver, a literal.
+// tree-sitter.ts:455-470, 6383-6385: Python's `", ".join(x)` is called on a `string` receiver, a literal.
 #[test]
 fn a_python_string_receiver_is_a_literal() {
     let source = "\", \".join(x)\n";

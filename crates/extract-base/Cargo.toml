@@ -18,7 +18,6 @@ tree-sitter-erlang.workspace = true
 tree-sitter-language.workspace = true
 tree-sitter-pascal.workspace = true
 tree-sitter-rust.workspace = true
-tree-sitter-typescript.workspace = true
 
 [features]
 test-support = []

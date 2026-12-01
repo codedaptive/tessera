@@ -12,7 +12,7 @@ impl MetadataHooks for LegacyMetadata {
 
 fn metadata_tree() -> ::tree_sitter::Tree {
     let mut parser = ::tree_sitter::Parser::new();
-    parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
+    parser.set_language(&::kernel::langs::grammar_for("typescript").expect("typescript grammar")).unwrap();
     parser.parse("class A {}", None).unwrap()
 }
 
