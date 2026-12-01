@@ -4,6 +4,7 @@
 use super::match_fuzzy::match_fuzzy;
 use ::resolve_base::context::MemoryContext;
 use crate::driver::go::GoMemo;
+use crate::name_match::ExactNameMemo;
 use crate::rust::RustMemo;
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
@@ -43,7 +44,7 @@ fn call(name: &str, file: &str, line: u32, language: Language) -> UnresolvedRef 
 }
 
 fn target(r: &UnresolvedRef, ctx: &MemoryContext) -> Option<String> {
-    match_fuzzy(r, ctx, &RustMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
+    match_fuzzy(r, ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| m.target_node_id)
 }
 
 /// fuzzy-lexical-reach.test.ts: `build.ts` nests a `resolve` closure in `build`; `PluginContainer` has a method.
@@ -135,6 +136,7 @@ fn resolves_a_lone_reachable_method_as_before() {
         &call("resolve", "vite.config.js", 3, Language::Typescript),
         &ctx,
         &RustMemo::default(),
+        &ExactNameMemo::default(),
         &GoMemo::default(),
     );
     assert_eq!(
@@ -147,36 +149,76 @@ fn resolves_a_lone_reachable_method_as_before() {
     );
 }
 
+/// Each row: a reference, the candidates, and the target with its confidence. The reference's own language is
+/// preferred; else the lone candidate is taken at 0.5 inside the reference's language family and 0.3 outside it
+/// (fork name-matcher.ts:32205-32209).
 #[test]
-fn another_language_is_taken_only_when_the_own_has_none_and_then_at_0_3() {
-    let swift = at(
-        "s",
-        NodeKind::Function,
-        "flush",
-        "App/Log.swift",
-        1,
-        3,
-        Language::Swift,
-    );
-    let objc = at(
-        "o",
-        NodeKind::Function,
-        "flush",
-        "Lib/Log.m",
-        1,
-        3,
-        Language::Objc,
-    );
-    let r = call("flush", "App/Main.swift", 9, Language::Swift);
-    assert_eq!(
-        target(&r, &context_of(vec![swift.clone(), objc.clone()])).as_deref(),
-        Some("s")
-    );
-    let got = match_fuzzy(&r, &context_of(vec![objc]), &RustMemo::default(), &GoMemo::default());
-    assert_eq!(
-        got.map(|m| (m.target_node_id, m.confidence)),
-        Some(("o".into(), 0.3))
-    );
+fn the_own_language_is_preferred_and_another_scores_0_5_in_the_family_and_0_3_outside_it() {
+    let fun = |id: &str, file: &str, language| at(id, NodeKind::Function, "flush", file, 1, 3, language);
+    let rows: [(&str, UnresolvedRef, Vec<Node>, Option<(&str, f64)>); 4] = [
+        (
+            "a Swift call takes the Swift function over the Objective-C one",
+            call("flush", "App/Main.swift", 9, Language::Swift),
+            vec![fun("s", "App/Log.swift", Language::Swift), fun("o", "Lib/Log.m", Language::Objc)],
+            Some(("s", 0.5)),
+        ),
+        (
+            "Objective-C shares Swift's native family",
+            call("flush", "App/Main.swift", 9, Language::Swift),
+            vec![fun("o", "Lib/Log.m", Language::Objc)],
+            Some(("o", 0.5)),
+        ),
+        (
+            "CFQuery is its own family, apart from CFML",
+            call("flush", "q/report.cfm", 4, Language::Cfquery),
+            vec![fun("c", "lib/Log.cfc", Language::Cfml)],
+            Some(("c", 0.3)),
+        ),
+        (
+            "Lua is its own family, apart from Python",
+            call("flush", "init.lua", 4, Language::Lua),
+            vec![fun("p", "log.py", Language::Python)],
+            Some(("p", 0.3)),
+        ),
+    ];
+    for (label, r, nodes, expected) in rows {
+        let ctx = context_of(nodes);
+        let got = match_fuzzy(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default());
+        let got = got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence));
+        assert_eq!(got, expected, "{label}");
+    }
+}
+
+/// Fork name-matcher.ts:32193 (`isCrossFileReachable` on the one survivor): a lone TypeScript function in another
+/// file is taken when its module exports it, and declined when its file is a sealed module.
+#[test]
+fn a_lone_candidate_in_a_sealed_module_of_another_file_is_declined() {
+    let rows: [(&str, &str, Option<&str>); 2] = [
+        ("a sealed module", "import x from 'y';\nfunction f() {}\n", None),
+        ("a module that exports it", "import x from 'y';\nfunction f() {}\nexport { f };\n", Some("f")),
+    ];
+    for (label, text, expected) in rows {
+        let mut ctx = context_of(vec![at("f", NodeKind::Function, "f", "m.ts", 2, 2, Language::Typescript)]);
+        ctx.add_file("m.ts", text);
+        let got = target(&call("f", "use.ts", 9, Language::Typescript), &ctx);
+        assert_eq!(got.as_deref(), expected, "{label}");
+    }
+}
+
+/// Fork name-matcher.ts:32147: an unnamed Dart extension candidate is refused whatever the reference's language; a
+/// named one is kept.
+#[test]
+fn refuses_unnamed_dart_extensions_but_keeps_named_extensions() {
+    let rows = [
+        ("named", "extension ColorX on Color {}\n", Some("extension")),
+        ("unnamed", "extension on Color {}\n", None),
+    ];
+    for (label, source, expected) in rows {
+        let mut ctx = context_of(vec![at("extension", NodeKind::Class, "ColorX", "color.dart", 1, 1, Language::Dart)]);
+        ctx.add_file("color.dart", source);
+        let got = target(&call("ColorX", "main.lua", 1, Language::Lua), &ctx);
+        assert_eq!(got.as_deref(), expected, "{label}");
+    }
 }
 
 #[test]
@@ -396,7 +438,7 @@ fn names_fold_case_only_where_the_language_does_and_a_bare_cfml_call_keeps_its_c
         for (path, source) in files {
             ctx.add_file(path, source);
         }
-        let got = match_fuzzy(&r, &ctx, &RustMemo::default(), &GoMemo::default());
+        let got = match_fuzzy(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default());
         assert_eq!(
             got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence)),
             expected,

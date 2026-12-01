@@ -101,7 +101,8 @@ fn go_package_function_ref(r: &UnresolvedRef, ctx: &dyn ResolutionContext, go: &
 /// `resolve_function_value` sends them to `this_member_fn_ref` first. A Go dotted name whose head the file imports
 /// resolves only as that package's member (`go_package_function_ref`, fork name-matcher.ts:310); any other is a method
 /// value through its receiver (`go_member_function_ref`, :330-347), which ends at the fork's unique-name fallback
-/// (:384-392); a Python dotted member goes to `match_python_member_function_ref` (fork name-matcher.ts:1529-1531),
+/// (:384-392), and whose receiver with a `.` of its own goes to the field-chain matcher (`go_field_chain_call`, :331);
+/// a Python dotted member goes to `match_python_member_function_ref` (fork name-matcher.ts:1529-1531),
 /// which takes `self.`/`cls.` members of the enclosing class. A `A::b` member pointer resolves on that scope, unique
 /// or same-file. A JS-family name the file binds from a package outside the
 /// repository (`is_out_of_repo_binding`, through `imports`) takes no cross-file answer: lodash's `noop` is not a

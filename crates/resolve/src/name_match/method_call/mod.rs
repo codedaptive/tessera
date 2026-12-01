@@ -3,7 +3,7 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (the charter's Tests section);
-//! the bridge itself is 78 lines.
+//! the bridge itself is 80 lines.
 
 mod capitalized_receiver_strategy;
 mod cfml_lone_guess_allowed;
@@ -13,6 +13,7 @@ mod dart_std_method_name;
 mod declared_supertypes;
 mod es5_prototype_method;
 mod flat_word;
+mod go_field_chain_call;
 mod go_member_function_ref;
 mod go_std_method_name;
 mod go_typed_receiver_call;
@@ -60,6 +61,7 @@ mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
 pub(crate) use declared_supertypes::declared_supertypes;
+pub(crate) use go_field_chain_call::go_field_chain_call;
 pub(crate) use go_member_function_ref::go_member_function_ref;
 pub(crate) use go_typed_receiver_call::go_typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
@@ -96,6 +98,8 @@ mod declared_supertypes_tests;
 mod es5_prototype_method_tests;
 #[cfg(test)]
 mod flat_word_tests;
+#[cfg(test)]
+mod go_field_chain_call_tests;
 #[cfg(test)]
 mod go_member_function_ref_tests;
 #[cfg(test)]

@@ -41,6 +41,9 @@ mod is_go_qualifier_visible;
 mod is_go_type_kind;
 mod is_go_unknown_qualified;
 mod is_in_go_qualifier_package;
+mod match_go_asserted_call;
+mod match_go_chained_call;
+mod match_go_indexed_call;
 pub(crate) mod scope;
 pub(crate) mod syntax;
 pub(crate) mod types;
@@ -51,7 +54,7 @@ pub(crate) use find_go_package_member::find_go_package_member;
 pub(super) use go_dot_imported_supertype::go_dot_imported_supertype;
 pub(super) use go_file_imports::go_file_imports;
 pub(super) use go_import::GoImport;
-pub(super) use go_import_package_dir::go_import_package_dir;
+pub(crate) use go_import_package_dir::go_import_package_dir;
 pub use go_memo::GoMemo;
 pub(super) use go_module::GoModule;
 pub(super) use go_module_package_dir::go_module_package_dir;
@@ -77,6 +80,9 @@ use is_go_ident::is_go_ident;
 use is_go_ident_byte::is_go_ident_byte;
 use is_go_outside_import::is_go_outside_import;
 use is_in_go_qualifier_package::is_in_go_qualifier_package;
+pub(super) use match_go_asserted_call::match_go_asserted_call;
+pub(super) use match_go_chained_call::match_go_chained_call;
+pub(super) use match_go_indexed_call::match_go_indexed_call;
 
 #[cfg(test)]
 mod find_go_module_for_import_tests;
@@ -148,3 +154,9 @@ mod is_go_type_kind_tests;
 mod is_go_unknown_qualified_tests;
 #[cfg(test)]
 mod is_in_go_qualifier_package_tests;
+#[cfg(test)]
+mod match_go_asserted_call_tests;
+#[cfg(test)]
+mod match_go_chained_call_tests;
+#[cfg(test)]
+mod match_go_indexed_call_tests;

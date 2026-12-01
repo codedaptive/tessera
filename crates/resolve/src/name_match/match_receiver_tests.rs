@@ -144,13 +144,11 @@ fn zut_untyped_objc_outside_typed_ivar_stops_word_guess() {
     assert_eq!(answer(&ctx, &r), None);
 }
 
-// Fork name-matcher.ts:24939-24942,25314-25444: a Go receiver nothing declares takes strategy 3's lone method;
-// a chain receiver takes the exclusive field-chain branch and never reaches the strategies.
+// Fork name-matcher.ts:25314-25444: a Go receiver nothing declares takes strategy 3's lone method.
 #[test]
 fn zut_guess_go_simple_receiver_not_chain() {
-    let rows: [(&str, Option<(&str, ResolvedBy, f64)>); 2] = [
+    let rows: [(&str, Option<(&str, ResolvedBy, f64)>); 1] = [
         ("cn.walk", Some(("node::walk", ResolvedBy::InstanceMethod, 0.7))),
-        ("r.cn.walk", None),
     ];
     for (reference, want) in rows {
         let (mut ctx, r) = integration::guess_case("mux.go", "package chi\nfunc run() {\n\tcn.walk()\n}\n", reference, Language::Go, 2, 3);

@@ -1,6 +1,9 @@
 //! `ReferenceResolver::resolve_one_inner`: the strategies' answer for one reference, before the gates.
 
 use super::existence_name::existence_name;
+use super::go::match_go_asserted_call;
+use super::go::match_go_chained_call;
+use super::go::match_go_indexed_call;
 use super::has_any_possible_match::has_any_possible_match;
 use super::has_any_possible_match_ignoring_case::has_any_possible_match_ignoring_case;
 use super::is_go_stdlib_dropped_call::is_go_stdlib_dropped_call;
@@ -33,7 +36,9 @@ use ::shared::ReferenceKind;
 impl ReferenceResolver<'_> {
     /// The type a C or C++ class member or alias is declared with is answered first, by C++ name lookup alone
     /// (`match_cpp_declared_type`: a type or no edge). The type an Objective-C struct member or alias is declared
-    /// with (exact name only), a Dart member read, a Dart chain link, a Lua `require` (`match_lua_require`: its module
+    /// with (exact name only), a Dart member read, a Dart chain link, a Go call through a type assertion, on an
+    /// indexed element or on another unnamed receiver (`match_go_asserted_call`, `match_go_indexed_call`,
+    /// `match_go_chained_call`: the method on the receiver's type or nothing), a Lua `require` (`match_lua_require`: its module
     /// file or nothing), a bare Lua call through a `local` alias or to a Lua global (`match_lua_bare_call`) and a TS/JS
     /// `super` call a class member makes (`match_js_super_call`, fork index.ts:1746-1747) are answered next; a JS-family built-in or external name
     /// (`is_js_built_in_or_external`) or a Go standard-library package reference (`is_go_stdlib_dropped_call`) is then
@@ -79,6 +84,21 @@ impl ReferenceResolver<'_> {
         // name-matcher.ts:5382-5406, called at index.ts:1719). The answer still passes `gate_answer`.
         if is_dart_chain_link(r, self.ctx, &self.exact) {
             return match_dart_chain_link(r, self.ctx, &self.exact);
+        }
+        // A Go call through a type assertion (`srv.(KVServer).Range(ctx, in)`), on an indexed element
+        // (`schemas[ix].ValidateBytes(data)`) or on any other receiver the extractor keeps no name for (a fluent
+        // chain's later link, a call's result, a composite literal) arrives bare: it links the method Go selects on the
+        // receiver's type, or nothing, never a method found by its name alone (fork `matchGoAssertedCall`,
+        // `matchGoIndexedCall` and `matchGoChainedCall`, name-matcher.ts:26063, :26888, :26939, called in that order at
+        // index.ts:1723-1736). The answer still passes `gate_answer`.
+        if let Some(answer) = match_go_asserted_call(r, self.ctx, &self.go) {
+            return answer;
+        }
+        if let Some(answer) = match_go_indexed_call(r, self.ctx, &self.go) {
+            return answer;
+        }
+        if let Some(answer) = match_go_chained_call(r, self.ctx, &self.go) {
+            return answer;
         }
         // A Lua `require` is its module file or nothing (fork index.ts:2070-2077); a bare Lua call through a `local`
         // alias, or to a Lua global, is decided by the fork's name matcher before any name match (name-matcher.ts:32682-32691).
