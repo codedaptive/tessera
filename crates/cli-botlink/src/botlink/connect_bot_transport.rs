@@ -19,8 +19,8 @@ use std::path::Path;
 /// first, `may_start_server`). Either way it must run this release. The client hello makes the session any
 /// MCP client's: `launch_dir` fixes its repo anchor (so `projectPath` must lie inside it, as for every
 /// session), it has no focus, and its tool allowlist is this process's `CODEGRAPH_MCP_TOOLS`, applied by the
-/// server to the listing and the calls. botLink sends no `initialize`: the server's sessions need none, and
-/// each operation is one connection.
+/// server to the listing and the calls. Over the socket botLink sends no `initialize`: the server's sessions need
+/// none, and each operation is one connection.
 pub fn connect_bot_transport(
     socket: Option<&Path>,
     env: &ServeEnv,

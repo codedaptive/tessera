@@ -1,0 +1,414 @@
+//! Tool-backed CLI commands through the machine server.
+use crate::process_slot::process_slot;
+use crate::repo::Repo;
+use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
+use ::tool_support::project::test_project::node;
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::test_project::{file_record, TestProject};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+pub(crate) struct Server {
+    state: PathBuf,
+}
+
+impl Server {
+    pub(crate) fn new(state: PathBuf) -> Self {
+        Self { state }
+    }
+
+    pub(crate) fn command(&self, cwd: &Path) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        command.current_dir(cwd)
+            .env("CODEGRAPH_STATE_DIR", &self.state)
+            .env("CODEGRAPH_NO_WATCHDOG", "1")
+            .env("CODEGRAPH_PPID_POLL_MS", "0")
+            .env_remove("CODEGRAPH_NO_DAEMON")
+            .env_remove("CODEGRAPH_MCP_TOOLS");
+        command
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.command(std::env::temp_dir().as_path()).args(["daemon", "--stop"]).output();
+    }
+}
+
+fn indexed_file(path: &str, language: Language, source: &str) -> FileRecord {
+    let mut file = file_record(path, language, 1);
+    file.content_hash = ::source_files::hash_content(source);
+    file.size = source.len() as u64;
+    file
+}
+
+fn write_sources(project: &TestProject, sources: &[(&str, &str)]) {
+    for (path, source) in sources {
+        let path = project.root().join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, source).unwrap();
+    }
+}
+
+fn explore_answer(project: &TestProject, max_files: Option<u32>) -> String {
+    let mut args = serde_json::json!({"query": "alpha"});
+    if let Some(max) = max_files {
+        args["maxFiles"] = max.into();
+    }
+    let result = ::tool_explore::handlers::explore::handle_explore(&project.open(), args.as_object().unwrap(), None);
+    assert!(!result.is_error, "{result:?}");
+    format!("{}\n", result.content[0].text)
+}
+
+fn fixture() -> TestProject {
+    let source = "pub fn alpha() {}\n";
+    let project = TestProject::with_rows(
+        "routed-cli",
+        &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)],
+        &[],
+        &[indexed_file("inside/a.rs", Language::Rust, source)],
+        true,
+    );
+    write_sources(&project, &[("inside/a.rs", source)]);
+    project
+}
+
+fn starts_and_answers(args: &[&str], expected: &[&str]) {
+    let _slot = process_slot(false);
+    let project = fixture();
+    let server = Server::new(project.root().join("state"));
+    let before = server.command(project.root()).arg("daemon").output().unwrap();
+    assert!(String::from_utf8_lossy(&before.stdout).contains("No CodeGraph server running"));
+    let output = server.command(project.root()).args(args).output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+    let text = String::from_utf8(output.stdout).unwrap();
+    match args[0] {
+        "explore" => assert_eq!(text, explore_answer(&project, None)),
+        "suspects" => assert_eq!(text, "No suspect call edges.\n"),
+        _ => for part in expected {
+            assert!(text.contains(part), "missing {part:?} in {text:?}");
+        },
+    }
+    let status = server.command(project.root()).arg("daemon").output().unwrap();
+    let status = String::from_utf8(status.stdout).unwrap();
+    assert!(status.contains("pid ") && status.contains("socket:"), "server not running: {status}");
+}
+
+macro_rules! starts_cases {
+    ($($name:ident: ($args:expr, $expected:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { starts_and_answers($args, $expected); })+
+    };
+}
+starts_cases! {
+    zit_explore_starts_server: (&["explore", "alpha"], &["alpha", "inside/a.rs", "pub fn alpha() {}"]),
+    zit_node_starts_server: (&["node", "alpha"], &["alpha", "inside/a.rs", "pub fn alpha() {}"]),
+    zit_suspects_starts_server: (&["suspects"], &["No suspect call edges."]),
+}
+
+fn explore_fixture() -> TestProject {
+    let nodes = [
+        symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1),
+        symbol("beta", NodeKind::Function, "beta", "inside/b.rs", 1),
+    ];
+    let edges = [Edge {
+        source: "alpha".into(), target: "beta".into(), kind: EdgeKind::Calls,
+        metadata: None, line: Some(1), column: None, provenance: None,
+    }];
+    let sources = [("inside/a.rs", "pub fn alpha() { beta(); }\n"), ("inside/b.rs", "pub fn beta() {}\n")];
+    let files = sources.map(|(path, source)| indexed_file(path, Language::Rust, source));
+    let project = TestProject::with_rows("routed-explore-cases", &nodes, &edges, &files, true);
+    write_sources(&project, &sources);
+    project
+}
+
+fn explore_case(case: &str) {
+    let _slot = process_slot(false);
+    let project = explore_fixture();
+    let server = Server::new(project.root().join("state"));
+    let outside = std::env::temp_dir();
+    let mut command = server.command(if case == "outside" { outside.as_path() } else { project.root() });
+    command.arg("explore");
+    if case == "empty" {
+        command.arg("");
+    } else {
+        command.arg("alpha");
+    }
+    if case == "outside" {
+        command.arg("-p").arg(project.root());
+    }
+    if case == "cap" {
+        let full = server.command(project.root()).args(["explore", "alpha"]).output().unwrap();
+        assert_eq!(full.status.code(), Some(0), "{:?}", full);
+        let full = String::from_utf8(full.stdout).unwrap();
+        assert_eq!(full, explore_answer(&project, None));
+        assert_eq!(full.lines().filter(|line| line.starts_with("**`") && line.contains("`** —")).count(), 2, "{full}");
+        command.args(["--max-files", "1"]);
+    }
+    let output = command.output().unwrap();
+    let text = String::from_utf8(output.stdout).unwrap();
+    if case == "empty" {
+        assert_eq!(output.status.code(), Some(1));
+        assert_eq!(text, "Error: query must be a non-empty string\n");
+    } else {
+        assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(text, explore_answer(&project, if case == "cap" { Some(1) } else { None }));
+        if case == "cap" {
+            assert_eq!(text.lines().filter(|line| line.starts_with("**`") && line.contains("`** —")).count(), 1, "{text}");
+        }
+    }
+}
+
+macro_rules! routed_cases {
+    ($runner:ident; $($name:ident: $case:expr),+ $(,)?) => {
+        $(#[test] fn $name() { $runner($case); })+
+    };
+}
+
+fn guidance_note_case(case: &str) {
+    let _slot = process_slot(false);
+    let repo = Repo::new(case);
+    let fixture = fixture();
+    let suspects_answer = if case == "suspects" {
+        let projects = ::tool_support::registry::index_root_fixture_tests::open_table();
+        let args = serde_json::json!({"limit": 50, "maxEdgesPerTarget": 5, "format": "text"});
+        let call = ::tool_support::registry::index_root_fixture_tests::wire_call(fixture.root(), fixture.root(), args, &projects);
+        let registry = ::cli::registry::tool_registry();
+        Some(registry.get("codegraph_suspects").unwrap().call(&call).unwrap())
+    } else {
+        None
+    };
+    let sub = repo.repo().join("sub");
+    std::fs::create_dir_all(sub.join("inside")).unwrap();
+    std::fs::rename(fixture.root().join(".codegraph"), sub.join(".codegraph")).unwrap();
+    std::fs::write(sub.join("inside/a.rs"), "pub fn alpha() {}\n").unwrap();
+    assert!(!repo.repo().join(".codegraph").exists());
+    let project = ::tool_support::project::IndexedProject::open(&sub).unwrap();
+    let (args, result) = match case {
+        "explore" => {
+            let args = serde_json::json!({"query": "alpha"});
+            (&["explore", "alpha", "-p", "sub"][..],
+                ::tool_explore::handlers::explore::handle_explore(&project, args.as_object().unwrap(), None))
+        }
+        "node" => {
+            let args = serde_json::json!({"symbol": "alpha", "includeCode": true});
+            (&["node", "alpha", "-p", "sub"][..],
+                ::tool_node::handlers::node::handle_node(&project, args.as_object().unwrap(), None))
+        }
+        "suspects" => (&["suspects", "-p", "sub"][..], suspects_answer.unwrap()),
+        _ => unreachable!(),
+    };
+    assert!(!result.is_error, "{result:?}");
+    let expected = format!("{}\n", result.content[0].text);
+    let server = Server::new(repo.dir.join("state"));
+    let output = server.command(&repo.repo()).args(args).output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(!text.contains("isn't indexed with codegraph, and"), "{text}");
+    assert!(!text.contains("isn't indexed with codegraph yet"), "{text}");
+    assert_eq!(text, expected);
+}
+
+routed_cases! { guidance_note_case;
+    zit_cli_call_never_gets_the_guidance_note_explore: "explore",
+    zit_cli_call_never_gets_the_guidance_note_node: "node",
+    zit_cli_call_never_gets_the_guidance_note_suspects: "suspects",
+}
+
+#[cfg(unix)]
+struct RestorePermissions(PathBuf, std::fs::Permissions);
+
+#[cfg(unix)]
+impl Drop for RestorePermissions {
+    fn drop(&mut self) {
+        let _ = std::fs::set_permissions(&self.0, self.1.clone());
+    }
+}
+
+#[cfg(unix)]
+fn unopenable_index_case(case: &str) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _slot = process_slot(false);
+    let project = fixture();
+    let db = project.root().join(".codegraph/tessera.db");
+    let permissions = std::fs::metadata(&db).unwrap().permissions();
+    let _restore = RestorePermissions(db.clone(), permissions);
+    std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
+    let server = Server::new(project.root().join("state"));
+    let (args, prefix): (&[&str], &str) = match case {
+        "explore" => (&["explore", "alpha"], "✗ Explore failed: "),
+        "node" => (&["node", "alpha"], "✗ Node lookup failed: "),
+        "suspects" => (&["suspects"], "✗ suspects failed: "),
+        _ => unreachable!(),
+    };
+    let output = server.command(project.root()).env("CODEGRAPH_UNICODE", "1").env("NO_COLOR", "1")
+        .args(args).output().unwrap();
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "stdout: {stdout:?}; stderr: {stderr:?}");
+    assert_eq!(stdout, "", "stderr: {stderr:?}");
+    assert!(stderr.starts_with(prefix), "stderr: {stderr:?}");
+    assert!(!stderr.contains("Retry the call once"), "stderr: {stderr:?}");
+}
+
+#[cfg(unix)]
+routed_cases! { unopenable_index_case;
+    zit_unopenable_index_fails_on_stderr_with_the_commands_words_explore: "explore",
+    zit_unopenable_index_fails_on_stderr_with_the_commands_words_node: "node",
+    zit_unopenable_index_fails_on_stderr_with_the_commands_words_suspects: "suspects",
+}
+
+routed_cases! { explore_case;
+    zit_explore_empty_error: "empty",
+    zit_explore_project_from_outside: "outside",
+    zit_explore_max_files: "cap",
+}
+
+#[test]
+fn zit_node_file_symbols_only() {
+    let _slot = process_slot(false);
+    let project = fixture();
+    let server = Server::new(project.root().join("state"));
+    let output = server.command(project.root()).args(["node", "-f", "inside/a.rs", "--symbols-only"]).output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.contains("inside/a.rs") && text.contains("1 symbol") && text.contains("**Symbols**") && text.contains("alpha"), "{text}");
+    assert!(!text.contains("pub fn alpha() {}"), "{text}");
+}
+
+fn suspects_fixture() -> TestProject {
+    let nodes = [
+        node("caller", NodeKind::Function, "src/a.ts", Language::Typescript),
+        node("target", NodeKind::Function, "src/b.ts", Language::Typescript),
+        node("target2", NodeKind::Function, "src/c.ts", Language::Typescript),
+    ];
+    let edges = ["target", "target2"].map(|target| Edge {
+        source: "caller".into(), target: target.into(), kind: EdgeKind::Calls,
+        metadata: Some(serde_json::json!({"resolvedBy": "fuzzy", "confidence": 0.5, "refName": target}).as_object().unwrap().clone()),
+        line: Some(7), column: None, provenance: None,
+    });
+    let sources = [
+        ("src/a.ts", "export function caller() {}\n"),
+        ("src/b.ts", "export function target() {}\n"),
+        ("src/c.ts", "export function target2() {}\n"),
+    ];
+    let files = sources.map(|(path, source)| indexed_file(path, Language::Typescript, source));
+    let project = TestProject::with_rows("routed-suspects-cases", &nodes, &edges, &files, false);
+    write_sources(&project, &sources);
+    project
+}
+
+fn suspects_case(case: &str) {
+    let _slot = process_slot(false);
+    let project = if case == "empty" || case == "empty_json" {
+        TestProject::with_rows("routed-suspects-empty", &[], &[], &[], false)
+    } else {
+        suspects_fixture()
+    };
+    let server = Server::new(project.root().join("state"));
+    let cwd = if case == "subdir" { project.root().join("src") } else { project.root().to_path_buf() };
+    let mut command = server.command(&cwd);
+    command.arg("suspects");
+    match case {
+        "limited" => { command.args(["-l", "1", "-e", "0"]); }
+        "all" => { command.args(["-l", "all"]); }
+        "json" => { command.args(["--json", "-l", "1"]); }
+        "json_zero" => { command.args(["--json", "-l", "1", "-e", "0"]); }
+        "empty_json" => { command.arg("--json"); }
+        "relative" => { command.args(["-p", "src"]); }
+        _ => {}
+    }
+    let output = command.output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+    let text = String::from_utf8(output.stdout).unwrap();
+    if case == "empty" {
+        assert_eq!(text, "No suspect call edges.\n");
+    } else if case == "empty_json" {
+        assert_eq!(text, "{\n  \"version\": 1,\n  \"suspects\": []\n}\n");
+    } else if case == "json" || case == "json_zero" {
+        let edges = if case == "json_zero" { vec![] } else { vec![serde_json::json!({
+            "callerId": "caller", "callerName": "caller", "callerFile": "src/a.ts", "line": 7,
+            "refName": "target", "resolvedBy": "fuzzy", "confidence": 0.5, "flags": ["low-confidence"]
+        })] };
+        let expected = serde_json::json!({"version": 1, "suspects": [{
+            "targetId": "target", "targetName": "target", "targetQualifiedName": "target",
+            "targetKind": "function", "targetFile": "src/b.ts", "targetLine": 1,
+            "language": "typescript", "flags": ["low-confidence"], "definitions": 1,
+            "score": 1, "edgeCount": 1, "edges": edges
+        }]});
+        assert_eq!(text, format!("{}\n", serde_json::to_string_pretty(&expected).unwrap()));
+        let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let suspects = json["suspects"].as_array().unwrap();
+        assert_eq!(json["version"], 1);
+        assert_eq!(suspects.len(), 1);
+        assert_eq!(suspects[0]["targetName"], "target");
+        assert_eq!(suspects[0]["edgeCount"], 1);
+        if case == "json_zero" {
+            assert_eq!(suspects[0]["edges"], serde_json::json!([]));
+        } else {
+            assert_eq!(suspects[0]["edges"][0]["callerName"], "caller");
+        }
+    } else if case == "limited" {
+        assert_eq!(text, concat!("1 suspect targets (1 call edges)\n",
+            "1. [score 1] target  src/b.ts:1  1 call(s)  low-confidence  defs=1\n"));
+    } else {
+        assert_eq!(text, concat!("2 suspect targets (2 call edges)\n",
+            "1. [score 1] target  src/b.ts:1  1 call(s)  low-confidence  defs=1\n",
+            "    caller  src/a.ts:7  target  fuzzy 0.5\n",
+            "2. [score 1] target2  src/c.ts:1  1 call(s)  low-confidence  defs=1\n",
+            "    caller  src/a.ts:7  target2  fuzzy 0.5\n"));
+    }
+}
+
+routed_cases! { suspects_case;
+    zit_suspects_default_report: "default",
+    zit_suspects_limit_and_zero_edges: "limited",
+    zit_suspects_all: "all",
+    zit_suspects_json_limit: "json",
+    zit_suspects_json_limit_zero_edges: "json_zero",
+    zit_suspects_empty_text: "empty",
+    zit_suspects_empty_json: "empty_json",
+    zit_suspects_from_subdirectory: "subdir",
+    zit_suspects_relative_project: "relative",
+}
+
+#[test]
+fn zit_no_daemon_is_ignored_for_explore() {
+    let _slot = process_slot(false);
+    let project = fixture();
+    let server = Server::new(project.root().join("state"));
+    let output = server.command(project.root()).env("CODEGRAPH_NO_DAEMON", "")
+        .args(["explore", "alpha"]).output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(String::from_utf8(output.stdout).unwrap(), explore_answer(&project, None));
+    let err = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(err.lines().count(), 1, "{err:?}");
+    assert!(err.contains("CODEGRAPH_NO_DAEMON") && err.contains("ignored"), "{err:?}");
+    let status = server.command(project.root()).arg("daemon").output().unwrap();
+    assert!(String::from_utf8_lossy(&status.stdout).contains("socket:"));
+}
+
+#[test]
+fn zit_relative_state_dir_is_rejected() {
+    let _slot = process_slot(false);
+    let project = fixture();
+    let server = Server::new(PathBuf::from("relative-state-for-cli"));
+    let output = server.command(project.root()).args(["explore", "alpha"]).output().unwrap();
+    assert_eq!(output.status.code(), Some(1), "{:?}", output);
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("relative-state-for-cli"));
+}
+
+#[test]
+fn zit_uncreatable_state_dir_reports_failure() {
+    let _slot = process_slot(false);
+    let project = fixture();
+    let file = project.root().join("afile");
+    std::fs::write(&file, "not a directory").unwrap();
+    let server = Server::new(file.join("state"));
+    let output = server.command(project.root()).args(["explore", "alpha"]).output().unwrap();
+    assert_eq!(output.status.code(), Some(1), "{:?}", output);
+    assert!(output.stdout.is_empty());
+    let err = String::from_utf8(output.stderr).unwrap();
+    assert!(err.to_lowercase().contains("directory"), "{err:?}");
+}

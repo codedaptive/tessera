@@ -4,7 +4,7 @@ use super::super::graph::graph_options;
 use super::super::query::QUERY_OPTIONS;
 use super::super::signed_answer;
 use super::super::support::{nav_command_help, nav_error, open_nav_project, parse_nav_args};
-use super::{files_command, node_args};
+use super::{files_command, node_args, node_text_answer};
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
@@ -30,8 +30,9 @@ const FILES_OPTIONS: &[&str] = &[
     "-j, --json",
 ];
 
-/// Answers supported navigation commands; an unhandled command leaves both streams untouched. An exit-0 answer of
-/// `node`, `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer included, is followed by
+/// Answers supported navigation commands; an unhandled command leaves both streams untouched. `node` without
+/// `--json` asks the machine server (`node_text_answer`); the others open the index. An exit-0 answer of `node`,
+/// `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer included, is followed by
 /// `PARTIAL_INDEX_SIGN` through `write_partial_index_sign`: on stderr for `--json`, after a blank line on stdout for
 /// text. `files` signs its own answers.
 pub fn nav_command(
@@ -98,6 +99,9 @@ pub fn nav_command(
             _ => format!("CodeGraph not initialized in {path}"),
         };
         return Some(nav_error(glyphs, err, &message));
+    }
+    if command == "node" && !json {
+        return Some(node_text_answer(&options, &root, glyphs, out, err));
     }
     let project = match open_nav_project(&root, glyphs, err) {
         Ok(project) => project,

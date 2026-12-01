@@ -1,7 +1,9 @@
-//! Command-line terminal glyphs, duration formatting, program help, index commands and server settings.
+//! Command-line terminal glyphs, duration formatting, program help, index commands, server settings, and a
+//! command's tool call through the machine server.
 
 mod ansi_colors;
 mod ansi_colors_enabled;
+mod ask_server_tool;
 mod ascii_clack;
 mod ascii_glyphs;
 mod clack_intro;
@@ -13,12 +15,14 @@ mod clack_symbols;
 mod clack_symbols_for;
 mod colors;
 mod colors_paint;
+mod command_state_dir;
 mod commander_help_item;
 mod effective_home;
 mod plain_colors;
 mod program_help;
 pub mod format_duration;
 mod glyphs;
+mod open_failure_reason;
 pub mod glyphs_for_terminal;
 pub mod index_commands;
 mod serve_env;
@@ -30,6 +34,7 @@ mod unicode_glyphs;
 mod write_partial_index_sign;
 pub use ansi_colors::ANSI_COLORS;
 pub use ansi_colors_enabled::ansi_colors_enabled;
+pub use ask_server_tool::ask_server_tool;
 pub use ascii_clack::ASCII_CLACK;
 pub use ascii_glyphs::ASCII_GLYPHS;
 pub use clack_intro::clack_intro;
@@ -40,6 +45,7 @@ pub use clack_outro::clack_outro;
 pub use clack_symbols::ClackSymbols;
 pub use clack_symbols_for::clack_symbols_for;
 pub use colors::Colors;
+pub use command_state_dir::command_state_dir;
 pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
 pub use program_help::program_help;
@@ -61,11 +67,15 @@ mod ascii_glyphs_tests;
 #[cfg(test)]
 mod colors_paint_tests;
 #[cfg(test)]
+mod command_state_dir_tests;
+#[cfg(test)]
 mod commander_help_item_tests;
 #[cfg(test)]
 mod colors_tests;
 #[cfg(test)]
 mod effective_home_tests;
+#[cfg(test)]
+mod open_failure_reason_tests;
 #[cfg(test)]
 mod plain_colors_tests;
 #[cfg(test)]

@@ -3,8 +3,8 @@ use std::io::Cursor;
 use std::path::Path;
 use std::process::Command;
 
-use ::cli_host::{blast_command, grep_command, orphans_command, prompt_hook_command, suspects_command};
-use ::cli_nav::explore_commands::{context_command, explore_command};
+use ::cli_host::{blast_command, grep_command, orphans_command, prompt_hook_command};
+use ::cli_nav::explore_commands::context_command;
 use ::cli_nav::nav_commands::nav_command;
 use ::cli_support::UNICODE_GLYPHS;
 use ::shared::{Edge, Language, Node, NodeKind};
@@ -28,12 +28,13 @@ fn git(root: &Path, args: &[&str]) {
 }
 
 fn project() -> TestProject {
-    project_with_source("pub fn alpha() {}\n", false, &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)], &[])
+    project_with_source("pub fn alpha() {}\n", false, false, &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)], &[])
 }
 
 fn shape_project() -> TestProject {
     project_with_source(
         "pub trait Shape {}\npub struct Square;\nimpl Shape for Square {}\n",
+        false,
         false,
         &[
             symbol("shape", NodeKind::Trait, "Shape", "inside/a.rs", 1),
@@ -43,13 +44,22 @@ fn shape_project() -> TestProject {
     )
 }
 
-fn project_with_source(source: &str, indexed_source: bool, nodes: &[Node], edges: &[Edge]) -> TestProject {
+fn project_with_source(source: &str, indexed_source: bool, routed: bool, nodes: &[Node], edges: &[Edge]) -> TestProject {
     let mut file = file_record("inside/a.rs", Language::Rust, nodes.len() as u32);
     if indexed_source {
         file.content_hash = ::source_files::hash_content(source);
         file.size = source.len() as u64;
     }
-    let project = TestProject::with_rows("cli-partial", nodes, edges, &[file], true);
+    let mut files = vec![file];
+    if routed {
+        // The server catches up held roots, so both file records must match disk.
+        let source = "pub fn beta() {}\n";
+        let mut file = file_record("outside/b.rs", Language::Rust, 0);
+        file.content_hash = ::source_files::hash_content(source);
+        file.size = source.len() as u64;
+        files.push(file);
+    }
+    let project = TestProject::with_rows("cli-partial", nodes, edges, &files, true);
     git(project.root(), &["init", "-q"]);
     for (path, text) in [
         ("inside/a.rs", source),
@@ -83,6 +93,16 @@ struct Answer {
 }
 
 fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
+    if command == "explore" || command == "suspects" || (command == "node" && !args.contains(&"--json")) {
+        let _slot = crate::process_slot::process_slot(false);
+        let server = crate::routed_tool_commands::Server::new(root.join(".test-state"));
+        let output = server.command(root).arg(command).args(args).args(["-p", root.to_str().unwrap()]).output().unwrap();
+        return Answer {
+            code: output.status.code().unwrap(),
+            out: String::from_utf8(output.stdout).unwrap(),
+            err: String::from_utf8(output.stderr).unwrap(),
+        };
+    }
     let mut args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     args.extend(["-p".into(), root.to_str().unwrap().into()]);
     let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -92,10 +112,8 @@ fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
             nav_command(command, &args, root, glyphs, &mut out, &mut err).unwrap()
         }
         "implementations" => ::cli_nav::nav_commands::implementations_command(&args, root, glyphs, &mut out, &mut err),
-        "explore" => explore_command(&args, root, glyphs, &mut out, &mut err),
         "context" => context_command(&args, root, glyphs, &mut out, &mut err),
         "orphans" => orphans_command(&args, root, glyphs, &mut out, &mut err),
-        "suspects" => suspects_command(&args, root, glyphs, &mut out, &mut err),
         "blast" => blast_command(&args, root, glyphs, &mut out, &mut err),
         "grep" => grep_command(&args, root, glyphs, &mut out, &mut err),
         _ => unreachable!(),
@@ -115,7 +133,13 @@ fn signed(text: &str) -> String {
 }
 
 fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
-    let fixture = if command == "implementations" { shape_project() } else { project() };
+    let fixture = if command == "implementations" {
+        shape_project()
+    } else if command == "explore" || command == "suspects" || (command == "node" && !args.contains(&"--json")) {
+        project_with_source("pub fn alpha() {}\n", true, true, &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)], &[])
+    } else {
+        project()
+    };
     let full = run(fixture.root(), command, args);
     assert_eq!(full.code, 0, "{full:?}");
     assert!(
@@ -387,6 +411,7 @@ fn hook_case(partial: bool, long: bool) {
         project_with_source(
             &format!("pub fn alpha() {{ /* {} */ }}\n", "x".repeat(10_000)),
             true,
+            false,
             &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)],
             &[],
         )

@@ -1,5 +1,5 @@
-//! `node --file <path> --symbols-only --json` and its `-j` form on a real index: the JSON symbols of an indexed file, a missing
-//! file, and the text answer left as it was.
+//! `node --file <path> --symbols-only --json` and its `-j` form on a real index: the JSON symbols of an indexed file
+//! and of a missing file. The text answer asks the server: the ZITs in crates/tessera/tests/cli prove it.
 
 mod integration {
     use super::super::nav_command;
@@ -7,7 +7,7 @@ mod integration {
     use ::index::{build_project_index, IndexOptions};
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
-    use ::tool_node::handlers::node::handle_node_js_offset;
+    use ::tool_node::handlers::node::handle_node;
     use ::tool_support::project::IndexedProject;
     use serde_json::{json, Value};
     use std::path::Path;
@@ -50,8 +50,10 @@ mod integration {
             source.push_str(&format!("function f{n}() {{\n  return {n};\n}}\n"));
         }
         let dir = indexed("node-symbols-large", Some(&source));
-        let (_, text, _) = node(&dir, &["--file", "src/big.ts", "--symbols-only"]);
-        assert!(text.contains("+52 more"), "{text}");
+        let project = IndexedProject::open(&dir.path).unwrap();
+        let text = handle_node(&project, json!({"file": "src/big.ts", "symbolsOnly": true}).as_object().unwrap(), None);
+        project.close().unwrap();
+        assert!(text.content[0].text.contains("+52 more"), "{}", text.content[0].text);
         for (flag, path, extra) in [
             ("--json", "./src/big.ts", vec!["--limit", "1", "--offset", "9"]),
             ("-j", "BIG.TS", vec![]),
@@ -84,20 +86,5 @@ mod integration {
         for dir in [indexed("node-symbols-missing", Some("function present() {}\n")), indexed("node-symbols-empty", None)] {
             assert_eq!(json_node(&dir, &["--file", "nope/missing.ts", "--symbols-only", "--json"]), json!({"path":"nope/missing.ts", "indexed":false, "symbols":[]}));
         }
-    }
-
-    #[test]
-    fn zit_node_symbols_text_unchanged() {
-        let dir = indexed("node-symbols-text", Some("function hello() {\n  return 1;\n}\n"));
-        let project = IndexedProject::open(&dir.path).unwrap();
-        let args = json!({"file":"src/big.ts", "symbolsOnly":true});
-        let expected = handle_node_js_offset(&project, args.as_object().unwrap(), None, None);
-        assert!(!expected.is_error);
-        let (status, out, err) = node(&dir, &["--file", "src/big.ts", "--symbols-only"]);
-        assert_eq!((status, err.as_str()), (Some(0), ""));
-        assert_eq!(out, format!("{}\n", expected.content[0].text));
-        assert!(out.contains("`hello` (function)"), "{out}");
-        assert!(!out.contains('{'), "{out}");
-        project.close().unwrap();
     }
 }

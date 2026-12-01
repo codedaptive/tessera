@@ -1,4 +1,5 @@
-//! The fork's `explore`, `context` and `affected` commands over the tools lane's public APIs.
+//! The fork's `explore`, `context` and `affected` commands: `explore` asks the machine server; the others run
+//! the tools lane's public APIs.
 
 mod affected;
 mod context;

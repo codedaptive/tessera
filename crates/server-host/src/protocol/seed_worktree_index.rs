@@ -16,14 +16,33 @@ use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
-/// None lets the handler run. Building is an immediate success-shaped note unless a decoded rebuild.pid
-/// record at the outcome root has mode `rebuild`. That bypass preserves remembered guidance and continues
-/// disk selection, then guidance or the handler. Remembered guidance applies only if selection still finds
-/// no own index after ensure: the builder can create one during that call even while answering None.
-/// A selected index the session's anchor refuses is never held: ensure is skipped and the handler runs, so
-/// the tool's own admission answers (the fork checks this first too, in `awaitProjectGate`).
-pub(super) fn seed_worktree_index(engine: &Engine, project_path: &Path, anchor: &RepoAnchor) -> Option<String> {
+/// None lets the handler run.
+///
+/// `cli_index_root` None (an MCP call): the gate works on the server's own index selection for
+/// `project_path`. Building is an immediate success-shaped note unless a decoded rebuild.pid record at the
+/// outcome root has mode `rebuild`. That bypass preserves remembered guidance and continues disk selection,
+/// then guidance or the handler. Remembered guidance applies only if selection still finds no own index after
+/// ensure: the builder can create one during that call even while answering None. A selected index the
+/// session's anchor refuses is never held: ensure is skipped and the handler runs, so the tool's own admission
+/// answers (the fork checks this first too, in `awaitProjectGate`).
+///
+/// `cli_index_root` Some (a CLI command's picked root): the server's own selection does not apply (spec rule
+/// 39). A root the anchor refuses is left to the tool's own admission; otherwise a root not yet open and held
+/// is ensured as itself, so the server holds it. Whatever the outcome, no guidance is recorded and no note
+/// answers: the handler runs on that root, and the CLI's own warning tells of a rebuild in progress.
+pub(super) fn seed_worktree_index(
+    engine: &Engine,
+    project_path: &Path,
+    anchor: &RepoAnchor,
+    cli_index_root: Option<&Path>,
+) -> Option<String> {
     let builder = engine.builder.as_deref()?;
+    if let Some(root) = cli_index_root {
+        if index_root_admission(anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root)) {
+            builder.ensure(root, &anchor.root);
+        }
+        return None;
+    }
     let selected = select_index_root_for_call(project_path, true);
     if !selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some())
         && needs_builder_ensure(engine, builder, project_path, selected.as_deref())

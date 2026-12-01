@@ -1,14 +1,17 @@
 //! The proxy an MCP host spawns (`serve --mcp`, spec item 2): it finds or starts the machine server, checks it
 //! runs this version, answers the handshake itself, pipes every other message to it, serves in-process while
-//! no server answers, and ends with its host (stdin closed, or the parent-pid watchdog).
+//! no server answers, and ends with its host (stdin closed, or the parent-pid watchdog). Its search for the
+//! server (`reach_server`) also serves the CLI's control client, which is told why when it fails (`ReachFailure`).
 
 pub mod connect_with_hello;
+pub mod connect_with_hello_line;
 pub mod current_parent_pid;
 mod daemon_retry;
 pub mod find_or_start_server;
 mod keep_link;
 mod link_send;
 mod link_state;
+mod other_version_notice;
 pub mod parse_daemon_retry;
 pub mod parse_host_ppid;
 pub mod ppid_poll;
@@ -23,6 +26,9 @@ mod proxy_link_route;
 mod proxy_link_serve_offline;
 mod proxy_link_wait_while_attached;
 mod proxy_link_write_line;
+pub mod reach_failure;
+mod reach_failure_display;
+pub mod reach_server;
 mod read_server_hello;
 pub mod run_proxy;
 mod server_candidates;
@@ -32,6 +38,7 @@ pub mod spawn_detached_server;
 pub mod spawn_ppid_watchdog;
 pub mod supervision_lost_reason;
 pub use connect_with_hello::connect_with_hello;
+pub use connect_with_hello_line::connect_with_hello_line;
 pub use current_parent_pid::current_parent_pid;
 pub use daemon_retry::DaemonRetry;
 pub use find_or_start_server::find_or_start_server;
@@ -40,6 +47,8 @@ pub use parse_daemon_retry::parse_daemon_retry;
 pub use parse_host_ppid::parse_host_ppid;
 pub use ppid_poll::ppid_poll;
 pub use proxy_link::ProxyLink;
+pub use reach_failure::ReachFailure;
+pub use reach_server::reach_server;
 pub use read_server_hello::read_server_hello;
 pub use run_proxy::run_proxy;
 pub use server_candidates::server_candidates;
@@ -56,6 +65,8 @@ mod test_out;
 #[cfg(test)]
 mod connect_with_hello_tests;
 #[cfg(test)]
+mod connect_with_hello_line_tests;
+#[cfg(test)]
 mod current_parent_pid_tests;
 #[cfg(test)]
 mod daemon_retry_tests;
@@ -67,6 +78,8 @@ mod keep_link_tests;
 mod link_send_tests;
 #[cfg(test)]
 mod link_state_tests;
+#[cfg(test)]
+mod other_version_notice_tests;
 #[cfg(test)]
 mod parse_daemon_retry_tests;
 #[cfg(test)]
@@ -95,6 +108,10 @@ mod proxy_link_tests;
 mod proxy_link_wait_while_attached_tests;
 #[cfg(test)]
 mod proxy_link_write_line_tests;
+#[cfg(test)]
+mod reach_failure_display_tests;
+#[cfg(test)]
+mod reach_server_tests;
 #[cfg(test)]
 mod read_server_hello_tests;
 #[cfg(test)]

@@ -15,10 +15,13 @@ impl Session {
     /// session: `initialize` resolves no root and opens nothing (clients time out a slow handshake, and the
     /// session has no default project), so `rootUri` and the like are ignored; the probes some clients send on
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
-    /// method-not-found error their logs would show as a failure. `codegraph/releaseProject` (`release_project`)
-    /// and `codegraph/indexWrite` (`index_write`, a CLI's sync or seed routed to the builder, answered only on the CLI's
-    /// control connection) are the server's own control requests, not tool calls; an `index_write` error that has
-    /// a name carries it in `data.errorName`.
+    /// method-not-found error their logs would show as a failure. A `tools/call` is guarded by the session's own
+    /// anchor and never carries a CLI index root. `codegraph/releaseProject` (`release_project`),
+    /// `codegraph/indexWrite` (`index_write`, a CLI's sync or seed routed to the builder) and
+    /// `codegraph/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it
+    /// picked) are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last two
+    /// are answered only on the CLI's control connection. An `index_write` error that has a name carries it in
+    /// `data.errorName`.
     pub(super) fn dispatch(
         &self,
         method: &str,
@@ -41,7 +44,11 @@ impl Session {
             "tools/list" => {
                 json!({"tools": self.engine.registry.listed_definitions(&self.allowlist)})
             }
-            "tools/call" => match self.tools_call(params) {
+            "tools/call" => match self.tools_call(params, self.anchor.as_ref(), None) {
+                Ok(result) => result,
+                Err((code, message)) => return Some(error_reply(id, code, &message)),
+            },
+            "codegraph/cliToolCall" => match self.cli_tool_call(params) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },

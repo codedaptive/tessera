@@ -1,7 +1,7 @@
 //! `node` and `files` end to end through the binary (fork `codegraph.ts` 1872-2090 at `4fdda779`; `cli-node-command.test.ts`,
 //! `cli-no-color.test.ts`): what each prints for the shared fixture, against the owners' answers for the same index.
 
-use super::support::{fixture, language, tessera, Outcome, Project};
+use super::support::{fixture, language, tessera, Outcome, Project, ServerStop};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use ::cli_support::{ASCII_GLYPHS, UNICODE_GLYPHS};
@@ -163,7 +163,8 @@ fn validation_node_with_neither_name_nor_file_asks_for_one_even_without_an_index
     let p = fixture();
     assert_eq!(p.run(&["node", "-p", &p.repo_text()]), Outcome { code: 1, out: String::new(), err: text.clone() });
     let bare = TempDir::new("cli-nav-bare");
-    let r = tessera(&bare.path, &bare.join("state"), &[], &["node"]);
+    let server = ServerStop(bare.join("state"));
+    let r = tessera(&bare.path, &server.0, &[], &["node"]);
     assert_eq!(r, Outcome { code: 1, out: String::new(), err: text });
     assert!(!r.err.contains("missing required argument"));
 }
@@ -173,11 +174,12 @@ fn validation_node_and_files_without_an_index_say_so() {
     let _slot = process_slot(false);
     let bare = TempDir::new("cli-nav-uninit");
     let path = bare.path.to_str().unwrap();
-    let state = bare.join("state");
-    let files = tessera(&bare.path, &state, &[], &["files"]);
+    let server = ServerStop(bare.join("state"));
+    let state = &server.0;
+    let files = tessera(&bare.path, state, &[], &["files"]);
     let expected = format!("{} CodeGraph not initialized in {path}\n", UNICODE_GLYPHS.err);
     assert_eq!(files, Outcome { code: 1, out: String::new(), err: expected });
-    let node = tessera(std::path::Path::new("/"), &state, &[], &["node", "util", "-p", path]);
+    let node = tessera(std::path::Path::new("/"), state, &[], &["node", "util", "-p", path]);
     let expected = format!(
         "{} CodeGraph isn't available here — no .codegraph/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)\n",
         UNICODE_GLYPHS.err
@@ -371,7 +373,8 @@ fn validation_a_lone_color_flag_is_no_command_and_other_commands_are_unchanged()
 /// `args` from an empty folder with no index.
 fn without_index(args: &[&str]) -> Outcome {
     let tmp = TempDir::new("cli-nav-help");
-    tessera(&tmp.path, &tmp.join("state"), &[], args)
+    let server = ServerStop(tmp.join("state"));
+    tessera(&tmp.path, &server.0, &[], args)
 }
 
 #[test]

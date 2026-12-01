@@ -89,3 +89,13 @@ fn initialized_sent_as_a_request_is_not_answered() {
     let line = json!({"jsonrpc": "2.0", "id": 4, "method": "initialized"}).to_string();
     assert_eq!(session().handle_line(&line), None);
 }
+
+#[test]
+fn cli_tool_call_is_routed_to_its_control_handler() {
+    let line = json!({"jsonrpc": "2.0", "id": 6, "method": "codegraph/cliToolCall", "params": {}}).to_string();
+    let reply: Value = serde_json::from_str(&session().handle_line(&line).unwrap()).unwrap();
+    assert_eq!(
+        reply,
+        json!({"jsonrpc": "2.0", "id": 6, "error": {"code": -32600, "message": "codegraph/cliToolCall is only for the codegraph CLI"}})
+    );
+}

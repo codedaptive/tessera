@@ -3,6 +3,7 @@
 use super::daemon_housekeeping::DaemonHousekeeping;
 use super::{ClientEntry, ServerLock};
 use crate::engine::Engine;
+use crate::http::HttpListener;
 use crate::maintenance::MaintenanceTimer;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -11,8 +12,9 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 /// The machine server of one state dir (spec item 1), started with `Daemon::start`: it holds the lock, listens
-/// on its socket, and serves every connection with a session of its own over one shared `engine`, so every
-/// client on the machine is served by one process and one open-project table. It never stops for being idle;
+/// on its socket and, for MCP over HTTP, on its recorded 127.0.0.1 port, and serves every connection with a
+/// session of its own over one shared `engine`, so every client on the machine is served by one process and
+/// one open-project table. It never stops for being idle;
 /// `stop` ends it (the detached server process calls it on SIGTERM, SIGINT or an install change).
 pub struct Daemon {
     /// The socket it listens on (the first usable candidate).
@@ -23,6 +25,9 @@ pub struct Daemon {
     pub lock: ServerLock,
     /// What its sessions share: the tools and the open projects.
     pub engine: Arc<Engine>,
+    /// The port it serves MCP over HTTP on (127.0.0.1, the one recorded in the state dir); None when it could
+    /// not listen: no port could be recorded, or another program holds the recorded one.
+    pub http_port: Option<u16>,
     pub(super) stopping: Arc<AtomicBool>,
     /// The first install change, read by the process's main thread to request a clean shutdown.
     pub(super) install_change: Arc<Mutex<Option<String>>>,
@@ -36,4 +41,6 @@ pub struct Daemon {
     /// The accept loop and the idle closer, joined by `stop`. The pinned opener's pass threads are not kept: a
     /// pass can wait on the builder's `ensure`, so `stop` never joins one.
     pub(super) threads: Mutex<Vec<JoinHandle<()>>>,
+    /// The HTTP listener, when it listens; taken and stopped by `stop` before the engine.
+    pub(super) http: Mutex<Option<HttpListener>>,
 }

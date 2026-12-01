@@ -8,13 +8,13 @@ use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::Path;
 
-/// Runs the command with `args` and `stdin`; the exit code and stdout, which must be one JSON line or empty.
-fn bot(args: &[&str], launch_dir: Option<&Path>, stdin: &str) -> (i32, Option<Value>) {
+/// Runs the command in `env` with `args` and `stdin`; the exit code and stdout, which must be one JSON line or
+/// empty.
+fn bot(env: &ServeEnv, args: &[&str], launch_dir: Option<&Path>, stdin: &str) -> (i32, Option<Value>) {
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     let mut out = Vec::new();
     let mut input = Cursor::new(stdin.as_bytes().to_vec());
-    let env = ServeEnv::default();
-    let code = botlink_command(&args, &env, launch_dir, &mut input, &mut out);
+    let code = botlink_command(&args, env, launch_dir, &mut input, &mut out);
     let text = String::from_utf8(out).unwrap();
     if text.is_empty() {
         return (code, None);
@@ -25,7 +25,7 @@ fn bot(args: &[&str], launch_dir: Option<&Path>, stdin: &str) -> (i32, Option<Va
 
 #[test]
 fn usage_errors_exit_64_with_ok_false() {
-    let (code, out) = bot(&["fetch"], None, "");
+    let (code, out) = bot(&ServeEnv::default(), &["fetch"], None, "");
     assert_eq!(code, 64);
     let out = out.unwrap();
     assert_eq!(out["ok"], json!(false));
@@ -33,7 +33,7 @@ fn usage_errors_exit_64_with_ok_false() {
         .as_str()
         .unwrap()
         .contains("unknown botlink operation"));
-    let (code, out) = bot(&["rpc", "[1]"], None, "");
+    let (code, out) = bot(&ServeEnv::default(), &["rpc", "[1]"], None, "");
     assert_eq!(code, 64);
     assert_eq!(
         out.unwrap()["error"],
@@ -46,13 +46,19 @@ fn a_non_local_address_exits_64_and_nothing_connects() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let url = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
-    for args in [
-        &["ping", "--socket", url.as_str()][..],
-        &["list", "--http", url.as_str()],
+    let port = listener.local_addr().unwrap().port();
+    let (https, v6) = (format!("https://127.0.0.1:{port}"), format!("http://[::1]:{port}/mcp"));
+    for (args, part) in [
+        (&["ping", "--socket", url.as_str()][..], "local Unix socket"),
+        (&["list", "--http", https.as_str()], "botlink talks only to the Tessera server on this machine"),
+        (&["ping", "--http", v6.as_str()], "botlink talks only to the Tessera server on this machine"),
+        (&["ping", "--http", url.as_str(), "--socket", "/tmp/s.sock"], "give at most one of them"),
     ] {
-        let (code, out) = bot(args, Some(Path::new("/")), "");
+        let (code, out) = bot(&ServeEnv::default(), args, Some(Path::new("/")), "");
         assert_eq!(code, 64, "{args:?}");
-        assert_eq!(out.unwrap()["ok"], json!(false));
+        let out = out.unwrap();
+        assert_eq!(out["ok"], json!(false));
+        assert!(out["error"].as_str().unwrap().contains(part), "{args:?}: {out}");
     }
     let accepted = listener.accept();
     assert!(accepted.is_err(), "nothing may connect");
@@ -60,7 +66,7 @@ fn a_non_local_address_exits_64_and_nothing_connects() {
 
 #[test]
 fn no_working_directory_or_no_server_exits_1() {
-    let (code, out) = bot(&["ping"], None, "");
+    let (code, out) = bot(&ServeEnv::default(), &["ping"], None, "");
     assert_eq!(
         (code, out.unwrap()["error"].clone()),
         (1, json!("cannot read the working directory"))
@@ -68,6 +74,7 @@ fn no_working_directory_or_no_server_exits_1() {
     let tmp = TempDir::new("bot-cmd-none");
     let socket = tmp.path.join("nothing.sock");
     let (code, out) = bot(
+        &ServeEnv::default(),
         &["ping", "--socket", socket.to_str().unwrap()],
         Some(&tmp.path),
         "",
@@ -86,7 +93,7 @@ fn the_operations_against_a_server() {
     let run = |args: &[&str], stdin: &str| {
         let mut all = args.to_vec();
         all.extend(["--socket", socket.as_str()]);
-        bot(&all, Some(&repo), stdin)
+        bot(&ServeEnv::default(), &all, Some(&repo), stdin)
     };
 
     let (code, out) = run(&["ping"], "");
@@ -166,4 +173,65 @@ fn the_operations_against_a_server() {
     assert_eq!(code, 1);
     assert_eq!(out.unwrap()["error"]["code"], json!(-32601));
     daemon.stop();
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_the_operations_over_http() {
+        let _measurements = ::repo_state::measurement_test_lock();
+        let tmp = TempDir::new("bot-cmd-http");
+        let repo = init_repo(&tmp.path.join("repo"));
+        let state = tmp.path.join("state");
+        let daemon = start(&state, env!("CARGO_PKG_VERSION"));
+        let port = daemon.http_port.expect("the test server serves HTTP");
+        let recorded = ServeEnv {
+            state_dir: Some(state.display().to_string()),
+            ..ServeEnv::default()
+        };
+        let only_node = ServeEnv {
+            tools: Some("node".into()),
+            ..recorded.clone()
+        };
+        let empty = tmp.path.join("empty-state");
+        std::fs::create_dir_all(&empty).unwrap();
+        let no_record = ServeEnv {
+            state_dir: Some(empty.display().to_string()),
+            ..ServeEnv::default()
+        };
+        let url = format!("http://localhost:{port}/mcp");
+        let ping = |endpoint: String, count: usize| {
+            Some(json!({"ok": true, "transport": "http", "endpoint": endpoint, "toolCount": count, "build": env!("CARGO_PKG_VERSION")}))
+        };
+        for (env, args, want) in [
+            (&recorded, vec!["ping", "--http"], (0, ping(format!("http://127.0.0.1:{port}/mcp"), 1))),
+            (&ServeEnv::default(), vec!["ping", "--http", url.as_str()], (0, ping(url.clone(), 1))),
+            (&only_node, vec!["ping", "--http"], (0, ping(format!("http://127.0.0.1:{port}/mcp"), 1))),
+            (
+                &recorded,
+                vec!["rpc", "--http", r#"{"jsonrpc":"2.0","id":7,"method":"ping"}"#],
+                (0, Some(json!({"jsonrpc": "2.0", "id": 7, "result": {}}))),
+            ),
+            (
+                &recorded,
+                vec!["rpc", "--http", r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#],
+                (0, None),
+            ),
+        ] {
+            assert_eq!(bot(env, &args, Some(&repo), ""), want, "{args:?}");
+        }
+        let (code, out) = bot(&recorded, &["list", "--http"], Some(&repo), "");
+        assert_eq!((code, out.unwrap()["tools"][0]["name"].clone()), (0, json!("codegraph_explore")));
+        let (code, out) = bot(&recorded, &["call", "explore", r#"{"projectPath":"src"}"#, "--http"], Some(&repo), "");
+        assert_eq!(code, 0);
+        let text = out.unwrap()["content"][0]["text"].as_str().unwrap().to_string();
+        let echoed: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(echoed["projectPath"], json!(repo.join("src")));
+        let (code, out) = bot(&no_record, &["ping", "--http"], Some(&repo), "");
+        assert_eq!(code, 1);
+        let error = out.unwrap()["error"].as_str().unwrap().to_string();
+        assert!(error.starts_with("no Tessera server has recorded an HTTP port in"), "{error}");
+        daemon.stop();
+    }
 }

@@ -31,6 +31,7 @@ impl ServerPaths {
             state_id,
             pid_file: dir.join("server.pid"),
             log_file: dir.join("server.log"),
+            http_port_file: dir.join("http-port"),
             sockets,
         })
     }

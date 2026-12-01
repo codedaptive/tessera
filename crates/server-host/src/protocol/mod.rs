@@ -4,6 +4,7 @@ mod needs_builder_ensure;
 mod seed_worktree_index;
 pub mod serve_lines;
 mod session;
+mod session_cli_tool_call;
 mod session_dispatch;
 mod session_handle_line;
 mod session_index_write;
@@ -22,6 +23,8 @@ mod needs_builder_ensure_tests;
 mod seed_worktree_index_tests;
 #[cfg(test)]
 mod serve_lines_tests;
+#[cfg(test)]
+mod session_cli_tool_call_tests;
 #[cfg(test)]
 mod session_dispatch_tests;
 #[cfg(test)]

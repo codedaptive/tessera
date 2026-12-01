@@ -1,4 +1,4 @@
-//! `tessera daemon [--stop]`.
+//! `<program> daemon [--stop]`.
 
 use ::cli_support::format_duration;
 use ::cli_support::Glyphs;
@@ -8,6 +8,7 @@ use ::server_host::control::stop_server;
 use ::server_host::control::StopOutcome;
 use ::server_host::daemon::state_dir;
 use ::server_host::daemon::ServerPaths;
+use ::server_host::http::{probe_http_server, read_http_port, HttpProbe};
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -17,9 +18,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
 
 /// The fork's `codegraph daemon [--stop]` (alias `daemons`) for the one server of the state dir in `env`
-/// (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` when it is absolute, else `~/.local/state/tessera`): without arguments, prints
-/// its pid, version, uptime, socket and state dir to `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello,
-/// SIGTERM, a wait) and says how that went. Returns the exit code: 1 when the server could not be stopped or
+/// (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` when it is absolute, else `~/.local/state/tessera`):
+/// without arguments, prints its pid, version, uptime, socket, MCP over HTTP (`http_status`) and state dir to
+/// `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello, SIGTERM, a wait) and
+/// says how that went. Returns the exit code: 1 when the server could not be stopped or
 /// reached, or for an unknown argument (on `err`). Status lines colour their glyph as the fork's
 /// `success`/`info`/`error` helpers do (codegraph.ts:352-374): green, blue, red.
 pub fn daemon_command(
@@ -75,6 +77,7 @@ pub fn daemon_command(
         let up = format_duration(now.saturating_sub(server.started_at));
         let _ = writeln!(out, "pid {}  v{}  up {up}", server.pid, server.version);
         let _ = writeln!(out, "socket: {}", server.socket_path);
+        let _ = writeln!(out, "http: {}", http_status(&paths, server.pid));
         let _ = writeln!(out, "state dir: {}", server.state_dir);
         return 0;
     }
@@ -109,5 +112,24 @@ pub fn daemon_command(
             );
             1
         }
+    }
+}
+
+/// What serves MCP over HTTP for the server with `pid`: its URL when the recorded port answers with that pid;
+/// otherwise why sessions use the socket: no port recorded or readable, nothing listening on it, or
+/// another program holding it (something accepts a connection there but does not answer with this server's
+/// `Codegraph-Server-Pid`).
+fn http_status(paths: &ServerPaths, pid: u32) -> String {
+    let port = match read_http_port(&paths.http_port_file) {
+        Ok(Some(port)) => port,
+        Ok(None) => return "no port recorded".to_string(),
+        Err(e) => return format!("cannot read the port record: {e}"),
+    };
+    match probe_http_server(port) {
+        HttpProbe::Serves { pid: answered } if answered == pid => format!("http://127.0.0.1:{port}/mcp"),
+        HttpProbe::Serves { .. } | HttpProbe::Other => {
+            format!("port {port} is held by another program; sessions use the socket")
+        }
+        HttpProbe::Nothing => format!("not listening on port {port}"),
     }
 }

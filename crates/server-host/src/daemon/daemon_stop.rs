@@ -1,6 +1,6 @@
 //! `Daemon::stop`.
 
-use super::{remove_own_server_lock, Daemon};
+use super::{lock_ignoring_poison, remove_own_server_lock, Daemon};
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::sync::atomic::Ordering;
@@ -13,9 +13,11 @@ impl Daemon {
     /// after stop; an abandoned builder RPC ends when the builder's owner stops the builder. Then the pinned
     /// opener stops (no new pass, no new open) and the housekeeping timer is joined, before the clients and the
     /// engine; an opener pass already waiting on the builder's `ensure` is not waited for, and the open it then
-    /// tries finds the table closed and lets the builder go of the root (`Engine::open_pinned`). The first call
-    /// returns once the accept loop and idle closer have ended. Idempotent; a concurrent second call returns
-    /// at once without waiting for the first.
+    /// tries finds the table closed and lets the builder go of the root (`Engine::open_pinned`). The HTTP
+    /// listener stops after the socket clients are closed and before the engine: its accept loop is joined, so
+    /// its port is closed, and its connections are shut (`HttpListener::stop`). The first call returns once the
+    /// accept loops and the idle closer have ended. Idempotent; a concurrent second call returns at once
+    /// without waiting for the first.
     /// The stop transition locks the install-change slot so no change is recorded after stop begins.
     pub fn stop(&self) {
         if {
@@ -42,6 +44,10 @@ impl Daemon {
         }
         // The accept loop polls the stop flag; one connection can wake it to see the flag sooner.
         let _ = UnixStream::connect(&self.socket_path);
+        let http = lock_ignoring_poison(&self.http).take();
+        if let Some(mut http) = http {
+            http.stop();
+        }
         self.engine.stop();
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
         for thread in threads {

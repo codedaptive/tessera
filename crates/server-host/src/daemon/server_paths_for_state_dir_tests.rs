@@ -7,6 +7,7 @@ fn the_state_dir_socket_comes_first_then_the_tmp_fallback_keyed_on_identity() {
     let p = ServerPaths::for_state_dir(&tmp.path).unwrap();
     assert_eq!(p.pid_file, tmp.join("server.pid"));
     assert_eq!(p.log_file, tmp.join("server.log"));
+    assert_eq!(p.http_port_file, tmp.join("http-port"));
     // The fallback is last even when the lexical state socket path is too long to be included.
     let fallback_path = p.sockets.last().unwrap();
     assert_eq!(fallback_path.parent().unwrap(), std::env::temp_dir());
