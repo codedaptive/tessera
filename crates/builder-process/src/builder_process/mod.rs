@@ -7,7 +7,9 @@
 //! events between them (`ProcessEvent`), the job log file (`job_log_file`) and the exit grace setting (`exit_grace`).
 //!
 //! `BuilderClient` is the server's side: it runs the builder as a child (`BuilderClientOptions`, its waits in
-//! `BuilderClientTimings`), restarts it, and asks it again for what it held. Private to it: the state behind one lock
+//! `BuilderClientTimings`), restarts it, and asks it again for what it held. A reader asks it whether a layer root
+//! can answer (`BuilderClient::layer_ready`, a `LayerReadiness`), which has the builder catch the layer up when it is
+//! not current. Private to it: the state behind one lock
 //! (`ClientShared`, `ClientState`, the `RunningBuilder` and each `BuildAsk`), the child's start and reader thread
 //! (`spawn_builder`, `read_builder`, `supervise`), and the steps they share (`client_rpc`, `when_up`, `ensure_with`,
 //! `apply_message`, `record_outcome`, `resend_asks`, `builder_exited`, `schedule_restart`, `client_key`).
@@ -19,6 +21,7 @@ mod builder_client_caught_up;
 mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
+mod builder_client_layer_ready;
 mod builder_client_freshness;
 mod builder_client_options;
 mod builder_client_options_new;
@@ -42,6 +45,7 @@ mod client_state;
 mod ensure_with;
 mod exit_grace;
 mod job_log_file;
+mod layer_readiness;
 mod install_stop_signals;
 mod watch_stop_signal;
 mod line_sender;
@@ -66,6 +70,7 @@ pub use builder_client::BuilderClient;
 pub use builder_client_options::BuilderClientOptions;
 pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
+pub use layer_readiness::LayerReadiness;
 pub use run_builder::run_builder;
 #[cfg(test)]
 mod builder_client_test_support;

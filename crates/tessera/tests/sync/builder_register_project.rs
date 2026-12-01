@@ -1,4 +1,4 @@
-//! Tests of `register_project` and `register_project_over`, their layer records and removal by
+//! Tests of `register_project` and `register_project_over`, layer records, replaced index removal,
 //! `unregister_project`, and `copy_in_applies` on real registry files (zone integration tests).
 
 use ::builder::registry::{
@@ -198,31 +198,6 @@ refused_overlay_change_case!(overlay_to_index, RegisterOptions {
     ..RegisterOptions::default()
 });
 
-#[test]
-fn zit_base_and_kind_round_trip_refuses_index_to_overlay() {
-    let state = temp_dir("registry-index-refusal-state");
-    let root = temp_dir("registry-index-refusal-root");
-    let root_str = root.to_str().unwrap();
-    register_project(&state, &root, &RegisterOptions::default()).unwrap();
-    let record_file = record_path(&state, root_str);
-    let record_before = std::fs::read(&record_file).unwrap();
-
-    let result = register_project(&state, &root, &RegisterOptions {
-        kind: Some(ProjectKind::Overlay),
-        base: Some("/a/base/path".into()),
-        ..RegisterOptions::default()
-    });
-    assert!(result.is_err(), "changing an index to an overlay must be refused");
-    let error = result.unwrap_err();
-    assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
-    let message = error.to_string();
-    assert!(message.contains("registered as an index"));
-    assert!(!message.contains("unregister"));
-    assert!(project_layer_of(&state, &root).is_none());
-    assert!(!layer_path(&state, root_str).exists());
-    assert_eq!(std::fs::read(&record_file).unwrap(), record_before);
-}
-
 macro_rules! unreadable_layer_case {
     ($case:ident, $options:expr, $accepted:expr) => {
         mod $case {
@@ -287,11 +262,6 @@ refused_registration_case!(overlay_without_base, RegisterOptions {
     ..RegisterOptions::default()
 });
 refused_registration_case!(base_without_overlay, RegisterOptions {
-    base: Some("/a/base/path".into()),
-    ..RegisterOptions::default()
-});
-refused_registration_case!(index_with_base, RegisterOptions {
-    kind: Some(ProjectKind::Index),
     base: Some("/a/base/path".into()),
     ..RegisterOptions::default()
 });
@@ -449,4 +419,145 @@ fn zit_register_project_over_accepts_linked_worktree() {
     let before = std::fs::read(&file).unwrap();
     ::builder::registry::register_project_over(&state, &wt, &opts, &vcs).unwrap();
     assert_eq!(std::fs::read(file).unwrap(), before);
+}
+
+fn registration_worktrees(name: &str) -> (crate::support::TempTree, std::path::PathBuf, std::path::PathBuf) {
+    use crate::support::{git, temp_tree, write};
+
+    let tree = temp_tree(name);
+    let main = tree.root.join("main");
+    std::fs::create_dir_all(&main).unwrap();
+    git(&main, &["init", "-q"]);
+    write(&main, "a.rs", "pub fn base_marker() {}\n");
+    git(&main, &["add", "."]);
+    git(&main, &["commit", "-q", "-m", "base"]);
+    git(&main, &["worktree", "add", "-q", "--detach", "../wt", "HEAD"]);
+    let main = std::fs::canonicalize(main).unwrap();
+    let wt = std::fs::canonicalize(tree.root.join("wt")).unwrap();
+    (tree, main, wt)
+}
+
+fn index_base(main: &Path, vcs: &::repo_state::GitVcs) {
+    let store = ::store::Store::open_writer(&::store::location::database_path(main)).unwrap();
+    let opts = ::index::IndexOptions {
+        indexed_at: Some(1_000), threads: 1, files_per_batch: 1, git: Some(vcs),
+        ..::index::IndexOptions::default()
+    };
+    let result = ::index::index_repo(main, &store, &opts, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert_eq!(store.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(crate::support::git(main, &["rev-parse", "HEAD"])));
+    store.close().unwrap();
+}
+
+fn assert_overlay_builds(main: &Path, wt: &Path, vcs: &::repo_state::GitVcs) {
+    use ::store::{LayeredStore, Store};
+    let base_db = ::store::location::database_path(main);
+    let overlay_db = ::store::location::database_path(wt);
+    let base = Store::open_reader(&base_db).unwrap();
+    let revision = base.content_revision().unwrap();
+    let commit = ::repo_state::Revision(base.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap().unwrap());
+    let layer = LayeredStore::create(&overlay_db, Box::new(base)).unwrap();
+    crate::support::write(wt, "a.rs", "pub fn worktree_marker() {}\n");
+    let opts = ::index::IndexOptions {
+        indexed_at: Some(1_000), threads: 1, files_per_batch: 1, git: Some(vcs),
+        ..::index::IndexOptions::default()
+    };
+    let (handle, result) = ::index::overlay::build_overlay(layer, revision, vcs, wt, &commit, &opts, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(!handle.nodes_by_name("worktree_marker").unwrap().is_empty());
+    drop(handle);
+    let reopened = LayeredStore::open(&overlay_db, Box::new(Store::open_reader(&base_db).unwrap())).unwrap().into_store();
+    assert!(!reopened.nodes_by_name("worktree_marker").unwrap().is_empty());
+}
+
+fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: ProjectKind, vcs: &::repo_state::GitVcs) {
+    let opts = RegisterOptions { kind: Some(kind), base: Some(main.to_str().unwrap().into()), ..RegisterOptions::default() };
+    ::builder::registry::register_project_over(state, wt, &opts, vcs).unwrap();
+    let layer = project_layer_of(state, wt).unwrap();
+    assert_eq!(layer.root, wt.to_str().unwrap());
+    assert_eq!(layer.kind, kind);
+    assert_eq!(layer.base, main.to_str().unwrap());
+    assert!(!::store::location::database_path(wt).exists());
+    assert!(!copy_in_applies(state, wt));
+}
+
+fn seeded_first_layer(kind: ProjectKind) {
+    let (tree, main, wt) = registration_worktrees("registry-seeded-first-layer");
+    let state = tree.root.join("state");
+    let vcs = ::repo_state::GitVcs::default();
+    index_base(&main, &vcs);
+    let seeded = ::builder::seed::seed_from_sibling(&wt, &main, None).unwrap();
+    assert!(::store::location::database_path(&wt).is_file());
+    register_project(&state, &wt, &RegisterOptions {
+        seeded: true, seed_nonce: Some(seeded.nonce), ..RegisterOptions::default()
+    }).unwrap();
+    let ignore = ::store::location::code_graph_dir(&wt).join(".gitignore");
+    let ignore_before = std::fs::read(&ignore).unwrap();
+    assert_first_layer(&state, &wt, &main, kind, &vcs);
+    assert_eq!(std::fs::read(ignore).unwrap(), ignore_before);
+    if kind == ProjectKind::Overlay {
+        assert_overlay_builds(&main, &wt, &vcs);
+    }
+}
+
+macro_rules! seeded_first_layer_case {
+    ($case:ident, $kind:expr) => {
+        mod $case {
+            #[test]
+            fn zit_seed_then_register_over_base() {
+                super::seeded_first_layer($kind);
+            }
+        }
+    };
+}
+seeded_first_layer_case!(seeded_overlay, super::ProjectKind::Overlay);
+seeded_first_layer_case!(seeded_index, super::ProjectKind::Index);
+
+#[test]
+fn zit_pin_then_register_over_base() {
+    let (tree, main, wt) = registration_worktrees("registry-pinned-first-layer");
+    let state = tree.root.join("state");
+    let vcs = ::repo_state::GitVcs::default();
+    index_base(&main, &vcs);
+    register_project(&state, &wt, &RegisterOptions::default()).unwrap();
+    ::builder::registry::pin_project(&state, &wt).unwrap();
+    ::store::Store::open_writer(&::store::location::database_path(&wt)).unwrap().close().unwrap();
+    assert!(::store::location::database_path(&wt).is_file());
+    assert_first_layer(&state, &wt, &main, ProjectKind::Overlay, &vcs);
+    let record = ::builder::registry::registered_project_of(&state, &wt).unwrap();
+    assert_ne!(record.flags & ::builder::registry::PROJECT_FLAG_PINNED, 0);
+    assert_overlay_builds(&main, &wt, &vcs);
+}
+
+#[test]
+fn zit_index_over_base_refuses_change_and_accepts_same_layer() {
+    let (tree, main, wt) = registration_worktrees("registry-index-first-layer");
+    crate::support::git(&main, &["worktree", "add", "-q", "--detach", "../wt2", "HEAD"]);
+    let wt2 = std::fs::canonicalize(tree.root.join("wt2")).unwrap();
+    let state = tree.root.join("state");
+    let vcs = ::repo_state::GitVcs::default();
+    let opts = RegisterOptions {
+        kind: Some(ProjectKind::Index), base: Some(main.to_str().unwrap().into()), ..RegisterOptions::default()
+    };
+    ::builder::registry::register_project_over(&state, &wt, &opts, &vcs).unwrap();
+    let layer = project_layer_of(&state, &wt).unwrap();
+    assert_eq!(layer.root, wt.to_str().unwrap());
+    assert_eq!(layer.kind, ProjectKind::Index);
+    assert_eq!(layer.base, main.to_str().unwrap());
+    let layer_file = layer_path(&state, wt.to_str().unwrap());
+    let record_file = record_path(&state, wt.to_str().unwrap());
+    let layer_before = std::fs::read(&layer_file).unwrap();
+    let record_before = std::fs::read(&record_file).unwrap();
+    for (kind, base) in [(ProjectKind::Index, &wt2), (ProjectKind::Overlay, &main)] {
+        let change = RegisterOptions { kind: Some(kind), base: Some(base.to_str().unwrap().into()), ..RegisterOptions::default() };
+        let error = ::builder::registry::register_project_over(&state, &wt, &change, &vcs).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
+        let message = error.to_string();
+        assert!(message.contains(&format!("{} is registered as an index over {}", wt.display(), main.display())), "{message}");
+        assert!(!message.contains("unregister"), "{message}");
+        assert_eq!(std::fs::read(&layer_file).unwrap(), layer_before);
+        assert_eq!(std::fs::read(&record_file).unwrap(), record_before);
+    }
+    ::builder::registry::register_project_over(&state, &wt, &opts, &vcs).unwrap();
+    assert_eq!(std::fs::read(&layer_file).unwrap(), layer_before);
 }

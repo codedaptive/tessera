@@ -14,9 +14,10 @@ pub struct RegisterOptions {
     /// Replaces the recorded nonce when Some and non-empty; otherwise the recorded one stays.
     pub seed_nonce: Option<String>,
     /// The base the root is registered over; the caller passes the base's canonical root, stored as given. Given
-    /// with `Overlay` at a root's first registration; later, Some must equal the recorded base, and None keeps it.
+    /// with a kind (`Index` or `Overlay`) at a root's first layer; later, Some must equal the recorded base, and None
+    /// keeps it.
     pub base: Option<String>,
-    /// `Overlay` with a base records a layer at a root's first registration; later, Some must equal the root's
-    /// recorded kind (`Index` for a root with no layer), and None keeps whatever is recorded.
+    /// Either kind with a base records a layer at a root's first layer; later, Some must equal the layer's kind, and
+    /// None keeps whatever is recorded. A root with no layer has no kind.
     pub kind: Option<ProjectKind>,
 }

@@ -153,7 +153,7 @@ fn zit_fold_in_updates_only_the_landed_files() {
         (path, base.file_by_path(path).unwrap(), base.nodes_by_file(path).unwrap())
     }).collect();
     let head = land(&root);
-    let result = fold_in(&root, &base, &vcs, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().unwrap();
+    let result = fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
     assert!(result.success, "{result:?}");
     assert_eq!(result.added, ["add.rs"]);
     assert_eq!(result.modified, ["edit.rs"]);
@@ -167,7 +167,7 @@ fn zit_fold_in_updates_only_the_landed_files() {
     assert_eq!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head.clone()));
     assert_eq!(indexed_dirty_paths(&base, &head).unwrap(), Some(vec![]));
     assert!(base.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
-    assert!(fold_in(&root, &base, &vcs, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().is_none());
+    assert!(fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().is_none());
 }
 
 #[test]
@@ -186,13 +186,13 @@ fn zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again()
             cancel.store(true, Ordering::SeqCst);
         }
     };
-    let result = fold_in(&root, &base, &vcs, &options(&vcs), &mut NoSearchSink, &mut progress, Some(&cancel)).unwrap();
+    let result = fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut progress, Some(&cancel)).unwrap();
     assert!(cancel.load(Ordering::SeqCst), "the first file was not written");
     assert!(result.is_some_and(|r| r.cancelled));
     assert!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap().unwrap_or_default().is_empty());
     assert!(!base.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
     assert!(matches!(layer.file_by_path("keep.rs"), Err(StoreError::StaleLayer { .. })));
-    let completed = fold_in(&root, &base, &vcs, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().unwrap();
+    let completed = fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
     assert!(completed.success && !completed.cancelled, "{completed:?}");
     assert_eq!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
     let cold = build(&root, &tree.root.join("cold.db"), &vcs);

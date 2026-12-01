@@ -7,6 +7,7 @@ use std::time::Instant;
 
 use super::await_job_until::await_job_until;
 use super::discard_abandoned_root::discard_abandoned_root;
+use super::hold_indexed::hold_indexed;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::queue_seed::queue_seed;
@@ -15,11 +16,13 @@ use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::EnsureOutcome;
-use crate::registry::copy_in_applies;
+use crate::registry::{copy_in_applies, project_layer_of, ProjectKind};
 use ::store::location::is_initialized;
 
 /// `seed_or_build` with the worktree-and-source lookup (`find`) given: seed_or_build passes the git lookup, tests
-/// pass fakes. With a sibling to copy and `replace_abandoned`, the worktree's abandoned index is discarded right
+/// pass fakes. A layer root, the nearest folder at or above `path` with an overlay layer record (`project_layer_of`),
+/// is held (`hold_indexed`) before any lookup: its open builds the overlay, so it is never copied in or cold-built.
+/// Otherwise, with a sibling to copy and `replace_abandoned`, the worktree's abandoned index is discarded right
 /// before the seed is queued, under the lock the discard answers (`discard_abandoned_root`, `4fdda779
 /// seed.ts:1065-1067`); a refused discard answers `refused_discard_outcome` and queues nothing.
 pub(super) fn seed_or_build_with(
@@ -28,8 +31,16 @@ pub(super) fn seed_or_build_with(
     replace_abandoned: bool,
     find: &dyn Fn(&Path) -> Option<(PathBuf, PathBuf)>,
 ) -> Option<EnsureOutcome> {
+    let state_dir = &shared.options.state_dir;
+    let layer_root = path.ancestors().find(|dir| {
+        project_layer_of(state_dir, dir).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+    });
+    if let Some(layer_root) = layer_root {
+        return Some(hold_indexed(shared, layer_root, root_key(layer_root)));
+    }
     let (worktree, source) = find(path)?;
-    // A folder registered over a base never takes the copy-in path.
+    // Any other folder with a layer file (an index-kind layer, or one that cannot be read) never takes the copy-in
+    // path either.
     if !copy_in_applies(&shared.options.state_dir, &worktree) {
         return None;
     }

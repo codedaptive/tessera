@@ -1,9 +1,6 @@
 //! Unregistering a root (fork 4fdda779 project-registry.ts:353-360).
 
-use super::{
-    record_lock_wait::LOCK_WAIT, record_path, removal_outcome::removal_outcome,
-    store_layer::store_layer, with_record_lock,
-};
+use super::{record_lock_wait::LOCK_WAIT, remove_record_and_layer::remove_record_and_layer, with_record_lock};
 use shared::git::canonical_path;
 use std::io;
 use std::path::Path;
@@ -14,9 +11,5 @@ use std::path::Path;
 /// fine either way); any other failure to remove either is returned.
 pub fn unregister_project(state_dir: &Path, root: &Path) -> io::Result<bool> {
     let canonical = canonical_path(root).to_string_lossy().into_owned();
-    with_record_lock(state_dir, &canonical, LOCK_WAIT, || {
-        let removed = removal_outcome(std::fs::remove_file(record_path(state_dir, &canonical)))?;
-        store_layer(state_dir, &canonical, None)?;
-        Ok(removed)
-    })
+    with_record_lock(state_dir, &canonical, LOCK_WAIT, || remove_record_and_layer(state_dir, &canonical))
 }

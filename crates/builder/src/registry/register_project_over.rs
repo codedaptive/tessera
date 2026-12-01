@@ -1,7 +1,8 @@
 //! Registering a root over a base after checking the base: another working copy of the same repository, whose bases
 //! do not lead back to the root.
-//! Proved by zit_register_project_over_refuses_base and zit_register_project_over_accepts_linked_worktree in
-//! crates/tessera/tests/sync/builder_register_project.rs.
+//! Proved by zit_register_project_over_refuses_base, zit_register_project_over_accepts_linked_worktree,
+//! zit_seed_then_register_over_base, zit_pin_then_register_over_base and
+//! zit_index_over_base_refuses_change_and_accepts_same_layer in crates/tessera/tests/sync/builder_register_project.rs.
 
 use super::{
     invalid_input::invalid_input, layer_path, project_layer_of, register_project, RegisterOptions, RegisteredProject,
@@ -14,8 +15,8 @@ use std::path::{Path, PathBuf};
 
 /// `register_project`, after checking `opts.base` when the registration would record it: when there is a base and
 /// the root's layer file is known not to exist. Otherwise it goes to `register_project` unchecked, whose
-/// `layer_after` decides: a root with a readable layer keeps its base and refuses another; one whose layer file
-/// exists but cannot be read, or cannot be told to exist, is refused when `opts` names a kind or a
+/// `layer_after` decides: a root with a readable layer keeps its kind and base and refuses a change of either; one
+/// whose layer file exists but cannot be read, or cannot be told to exist, is refused when `opts` names a kind or a
 /// base. The base is refused (InvalidInput, nothing written) when it is the root itself, does not exist, is not a
 /// working copy of the root's repository (not the root of a working copy, or a working copy with another shared
 /// store), when its chain of recorded bases leads back to the root, or when a layer record on that chain exists but

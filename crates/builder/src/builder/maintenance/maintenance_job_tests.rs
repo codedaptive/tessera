@@ -38,15 +38,13 @@ fn clean_up_runs_the_queue_seam_and_is_done_with_its_count() {
 }
 
 #[test]
-fn remove_gone_is_not_available_until_teardown_is_ported() {
+fn remove_gone_is_done_with_its_counts() {
     let (shared, _) = idle_shared("maintenance-remove-gone");
-    let reason = not_available(&shared, &job("m3", JobKind::MaintainRemoveGone, MAINTENANCE_ROOT));
-    assert!(
-        reason.contains("teardown")
-            && reason.contains("sweepWorktrees")
-            && reason.contains("releaseVanishedRoots")
-            && !reason.contains("registry"),
-        "{reason}"
+    let outcome = maintenance_job(&shared, &job("m3", JobKind::MaintainRemoveGone, MAINTENANCE_ROOT));
+    assert_eq!(outcome, Ok(None));
+    assert_eq!(
+        recorded_outcome(&shared, "m3"),
+        StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into())
     );
 }
 

@@ -4,6 +4,8 @@ mod maintenance_job;
 mod maintenance_report;
 mod maintenance_step;
 mod release_registrations;
+mod release_vanished_roots;
+mod remove_gone_step;
 mod run_maintenance;
 mod step_outcome;
 mod step_outcome_of;
@@ -21,6 +23,10 @@ mod maintenance_report_tests;
 mod maintenance_step_tests;
 #[cfg(test)]
 mod release_registrations_tests;
+#[cfg(test)]
+mod release_vanished_roots_tests;
+#[cfg(test)]
+mod remove_gone_step_tests;
 #[cfg(test)]
 mod run_maintenance_tests;
 #[cfg(test)]

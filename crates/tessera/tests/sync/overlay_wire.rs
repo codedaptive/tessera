@@ -1,0 +1,224 @@
+//! Overlay catch-up and builder wiring over real repositories and stores.
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
+use ::builder::{read_layer_currency, EnsureOutcome};
+use ::builder_process::LayerReadiness;
+use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurrency, OverlayError, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
+use ::index::{index_repo, read_index_build_facts, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
+use ::repo_state::{GitVcs, Revision};
+use ::store::location::database_path;
+use ::store::{LayeredStore, Store};
+
+use crate::builder_process_support::{client_options, BUILDER_NO_WATCH};
+use crate::builder_service_support::in_process;
+use crate::support::{git, snapshot, temp_tree, write, TempTree};
+use crate::test_client::TestClient;
+
+fn options(vcs: &GitVcs) -> IndexOptions<'_> {
+    IndexOptions { indexed_at: Some(1_000), threads: 1, files_per_batch: 1, resolve: false, git: Some(vcs), ..IndexOptions::default() }
+}
+
+struct Fixture {
+    _tree: TempTree,
+    state: PathBuf,
+    base_root: PathBuf,
+    worktree: PathBuf,
+    base: Store,
+    commit: String,
+}
+
+impl Fixture {
+    fn new(name: &str, record_git: bool) -> Self {
+        let tree = temp_tree(name);
+        let base_root = tree.root.join("base");
+        for (path, body) in [("edit.rs", "pub fn edit() {}\n"), ("delete.rs", "pub fn delete() {}\n"),
+            ("dirty.rs", "pub fn dirty() {}\n"), ("keep.rs", "pub fn keep() {}\n")] {
+            write(&base_root, path, body);
+        }
+        git(&base_root, &["init", "-q"]);
+        write(&base_root, ".git/info/exclude", ".codegraph/\n");
+        git(&base_root, &["add", "."]);
+        git(&base_root, &["commit", "-q", "-m", "base"]);
+        let commit = git(&base_root, &["rev-parse", "HEAD"]);
+        let vcs = GitVcs::default();
+        let base = Store::open_writer(&database_path(&base_root)).unwrap();
+        let opts = IndexOptions { git: if record_git { Some(&vcs) } else { None }, ..options(&vcs) };
+        assert!(index_repo(&base_root, &base, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+        let worktree = tree.root.join("worktree");
+        git(&base_root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap(), "HEAD"]);
+        let state = tree.root.join("state");
+        register_project_over(&state, &worktree, &RegisterOptions {
+            base: Some(base_root.to_str().unwrap().into()), kind: Some(ProjectKind::Overlay), ..RegisterOptions::default()
+        }, &vcs).unwrap();
+        Self { _tree: tree, state, base_root, worktree, base, commit }
+    }
+
+    fn change_worktree(&self) {
+        land(&self.worktree);
+        write(&self.worktree, "dirty.rs", "pub fn dirty_changed() {}\n");
+    }
+
+    fn base_reader(&self) -> Box<Store> {
+        Box::new(Store::open_reader(self.base.path()).unwrap())
+    }
+
+    fn interrupted(&self) {
+        let vcs = GitVcs::default();
+        let layer = LayeredStore::create(&database_path(&self.worktree), self.base_reader()).unwrap();
+        let cancel = AtomicBool::new(false);
+        let mut progress = |p: &IndexProgress| {
+            if matches!(p.phase, IndexPhase::Storing) && p.current == 1 {
+                cancel.store(true, Ordering::SeqCst);
+            }
+        };
+        let (handle, result) = build_overlay(layer, self.base.content_revision().unwrap(), &vcs, &self.worktree,
+            &Revision(self.commit.clone()), &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+        assert!(result.cancelled && cancel.load(Ordering::SeqCst));
+        assert_eq!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
+    }
+}
+
+fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
+    let mut rows: Vec<_> = store.all_files().unwrap().into_iter().map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    rows
+}
+
+fn land(root: &Path) -> String {
+    write(root, "edit.rs", "pub fn edited() {}\n");
+    write(root, "add.rs", "pub fn added() {}\n");
+    std::fs::remove_file(root.join("delete.rs")).unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-q", "-m", "land"]);
+    git(root, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn zit_writer_open_finishes_a_stopped_overlay_build() {
+    let f = Fixture::new("wire-writer", true);
+    f.change_worktree();
+    f.interrupted();
+    let vcs = GitVcs::default();
+    let fresh = LayeredStore::create(&f._tree.root.join("fresh.db"), f.base_reader()).unwrap();
+    let (fresh, result) = build_overlay(fresh, f.base.content_revision().unwrap(), &vcs, &f.worktree,
+        &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success);
+    let (mut wire, _, serving) = in_process(&f.state);
+    let root = f.worktree.to_str().unwrap();
+    let reply = wire.request("ensure", serde_json::json!({"projectPath": root}));
+    assert_eq!(reply["result"]["kind"], "ready", "{reply}");
+    let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
+    assert!(layer.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
+    assert_eq!(files(&layer), files(&fresh));
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current() {
+    let f = Fixture::new("wire-reader", true);
+    f.change_worktree();
+    f.interrupted();
+    let mut opts = client_options(&f.state, Duration::from_secs(20));
+    opts.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+    let guard = TestClient::start(opts);
+    let client = guard.client.as_ref().unwrap();
+    let root = f.worktree.to_str().unwrap();
+    assert_eq!(client.ensure(root, None), EnsureOutcome::Ready { root: root.into() });
+    client.caught_up(root);
+    // Stage a stopped build after the hold, so the reader must actually ask the running builder.
+    let layer = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
+    layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1_000).unwrap();
+    drop(layer);
+    assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Marked));
+    assert_eq!(client.layer_ready(&f.state, &f.worktree), LayerReadiness::Current);
+    assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Current));
+}
+
+#[test]
+fn zit_reader_with_no_builder_reports_not_current() {
+    let f = Fixture::new("wire-no-builder", true);
+    f.change_worktree();
+    f.interrupted();
+    let guard = TestClient::start(client_options(&f.state, Duration::from_secs(20)));
+    let client = guard.client.as_ref().unwrap();
+    assert!(matches!(client.layer_ready(&f.state, &f.worktree), LayerReadiness::NotCurrent(_)));
+    let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
+    assert_eq!(layer.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
+}
+
+macro_rules! base_sync_case {
+    ($name:ident, $git:expr) => {
+        mod $name {
+            use super::*;
+            #[test]
+            fn zit_base_sync_folds_changed_paths_and_syncs_whole_tree_without_a_revision() {
+                let f = Fixture::new(stringify!($name), $git);
+                let keep = f.base.file_by_path("keep.rs").unwrap();
+                let head = land(&f.base_root);
+                let vcs = GitVcs::default();
+                let result = sync_base(&f.base_root, &f.base, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+                assert!(result.success, "{result:?}");
+                assert_eq!(result.added, ["add.rs"]);
+                assert_eq!(result.modified, ["edit.rs"]);
+                assert_eq!(result.removed, ["delete.rs"]);
+                assert_eq!(f.base.file_by_path("keep.rs").unwrap(), keep);
+                assert_eq!(f.base.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+                let cold = Store::open_writer(&f._tree.root.join("cold.db")).unwrap();
+                assert!(index_repo(&f.base_root, &cold, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+                assert_eq!(snapshot(&f.base), snapshot(&cold));
+            }
+        }
+    };
+}
+base_sync_case!(recorded_revision, true);
+base_sync_case!(no_revision, false);
+
+macro_rules! moving_base_case {
+    ($name:ident, $key:expr, $value:expr) => {
+        mod $name {
+            use super::*;
+            #[test]
+            fn zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base() {
+                let f = Fixture::new(stringify!($name), true);
+                let existing = database_path(&f.worktree);
+                let layer = LayeredStore::create(&existing, f.base_reader()).unwrap();
+                let vcs = GitVcs::default();
+                let (handle, _) = build_overlay(layer, f.base.content_revision().unwrap(), &vcs, &f.worktree,
+                    &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
+                drop(handle);
+                let before = std::fs::read(&existing).unwrap();
+                f.base.set_metadata($key, $value, 1_000).unwrap();
+                let result = catch_up_overlay(&existing, f.base_reader(), &vcs, &f.worktree, false, &options(&vcs), &mut |_| {}, None);
+                assert!(matches!(result, Err(OverlayError::BaseMoving)));
+                assert_eq!(std::fs::read(&existing).unwrap(), before);
+                assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Stale));
+                let missing = f._tree.root.join("missing.db");
+                let result = catch_up_overlay(&missing, f.base_reader(), &vcs, &f.worktree, false, &options(&vcs), &mut |_| {}, None);
+                assert!(matches!(result, Err(OverlayError::BaseMoving)));
+                assert!(!missing.exists());
+            }
+        }
+    };
+}
+moving_base_case!(empty_claim, INDEXED_AT_COMMIT_KEY, "");
+moving_base_case!(fold_mark, FOLD_IN_KEY, "in-progress");
+
+#[test]
+fn zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes() {
+    let f = Fixture::new("wire-equivalence", true);
+    f.change_worktree();
+    let vcs = GitVcs::default();
+    let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
+        false, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.unwrap().success);
+    let full = Store::open_writer(&f._tree.root.join("full.db")).unwrap();
+    assert!(index_repo(&f.worktree, &full, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    assert_eq!(files(&layer).iter().map(|f| f.0.as_str()).collect::<Vec<_>>(), ["add.rs", "dirty.rs", "edit.rs", "keep.rs"]);
+    assert_eq!(files(&layer), files(&full));
+    assert_eq!(read_index_build_facts(&layer).unwrap(), read_index_build_facts(&full).unwrap());
+}
