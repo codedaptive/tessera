@@ -9,6 +9,7 @@ mod nav_error;
 mod open_nav_project;
 mod parse_nav_args;
 pub mod strip_color_flags;
+mod warn_rebuild_in_progress;
 #[allow(unused_imports)]
 pub(crate) use js_number_text::js_number_text;
 pub(crate) use js_parse_int::js_parse_int;
@@ -19,6 +20,7 @@ pub(crate) use nav_error::nav_error;
 pub(crate) use open_nav_project::open_nav_project;
 pub(crate) use parse_nav_args::parse_nav_args;
 pub use strip_color_flags::strip_color_flags;
+pub(crate) use warn_rebuild_in_progress::warn_rebuild_in_progress;
 #[cfg(test)]
 mod js_number_text_tests;
 #[cfg(test)]
@@ -37,3 +39,5 @@ mod open_nav_project_tests;
 mod parse_nav_args_tests;
 #[cfg(test)]
 mod strip_color_flags_tests;
+#[cfg(test)]
+mod warn_rebuild_in_progress_tests;

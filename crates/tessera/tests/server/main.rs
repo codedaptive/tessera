@@ -8,6 +8,7 @@ mod builder_fresh_sync_paths;
 mod checkpoint_cli;
 mod fake_tool;
 mod fixture;
+mod http_server;
 mod machine_server;
 mod orphans_cli;
 mod serve_real_tools;

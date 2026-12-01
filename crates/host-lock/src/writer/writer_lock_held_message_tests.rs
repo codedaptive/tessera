@@ -10,7 +10,7 @@ fn executable_hints_use_program_name_in_the_writer_stop_guidance() {
         format!(
             "CodeGraph writer lock held by another process. Only one live MCP writer may serve a project (auto-sync / index). \
              Stop the other server (if it is the shared daemon, stop it with `{PROGRAM_NAME} daemon --stop`; otherwise end \
-             the other MCP session), or unset CODEGRAPH_NO_DAEMON so additional clients proxy to the shared daemon. \
+             the other MCP session). \
              If that process is not a CodeGraph server, delete /p/.codegraph/writer.pid"
         )
     );

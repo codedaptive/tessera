@@ -7,6 +7,7 @@ use super::{
 };
 use super::daemon_housekeeping::DaemonHousekeeping;
 use crate::engine::Engine;
+use crate::http::start_http_listener;
 use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
@@ -25,8 +26,10 @@ impl Daemon {
     /// rewrite the lock to name the socket bound (only while it still holds this process's record), then
     /// start maintenance when there is a builder; set the table's pin check, start the pinned opener's first
     /// pass when there is a builder (not waited for) and the housekeeping timer (`DaemonHousekeeping::start`);
-    /// then the idle closer and the accept loop. A failure after the lock was taken removes it and any socket,
-    /// so the next launcher does not wait on a lock naming a server that never listened.
+    /// then the idle closer and the accept loop; then the HTTP listener on the recorded port
+    /// (`start_http_listener`), whose failure is logged and leaves `http_port` None, never failing the start.
+    /// A failure after the lock was taken removes it and any socket, so the next launcher does not wait on a
+    /// lock naming a server that never listened.
     /// `process_tools` is this process's `CODEGRAPH_MCP_TOOLS`, the allowlist of a client whose hello names
     /// none.
     pub fn start(
@@ -96,7 +99,7 @@ impl Daemon {
         let shared = Accepting {
             engine: engine.clone(),
             hello_line: serde_json::to_string(&hello).unwrap_or_default(),
-            process_tools,
+            process_tools: process_tools.clone(),
             stopping: stopping.clone(),
             clients: clients.clone(),
         };
@@ -104,17 +107,27 @@ impl Daemon {
             spawn_idle_closer(engine.projects.clone()),
             std::thread::spawn(move || accept_connections(listener, shared)),
         ];
+        // The detached server's stderr is its server.log.
+        let http = start_http_listener(
+            &paths.http_port_file,
+            engine.clone(),
+            process_tools,
+            stopping.clone(),
+            &mut std::io::stderr(),
+        );
         Ok(Daemon {
             socket_path: bound,
             pid_file,
             lock,
             engine,
+            http_port: http.as_ref().map(|listener| listener.port),
             stopping,
             install_change: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
             clients,
             threads: Mutex::new(threads),
+            http: Mutex::new(http),
         })
     }
 }

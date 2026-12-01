@@ -1,9 +1,9 @@
 use super::parse_project_args::parse_project_args;
 use super::project_args::ProjectArgs;
-use shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 fn project_help_text() -> String {
-    format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  List registered projects\n  seed <path>     Give a worktree an index now, copied from its nearest sibling\n                  worktree that has one (exit 0 indexed, 3 no sibling has one, 1\n                  failed)\n  pin <path>      Keep a project open in the CodeGraph MCP server (never\n                  idle-released)\n  unpin <path>    Let a pinned project be idle-released again\n  remove <path>   Unregister a project (deletes nothing)\n  help [command]  display help for command\n")
+    format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the CodeGraph MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
 }
 fn pin_help_text() -> String {
     format!("Usage: {PROGRAM_NAME} project pin [options] <path>\n\nKeep a project open in the CodeGraph MCP server (never idle-released)\n\nOptions:\n  -h, --help  display help for command\n")
@@ -98,4 +98,41 @@ fn zut_list_options_are_consumed_even_after_an_unknown_and_short_options_split()
     fail(&["list", "--bad", "-j"], "error: unknown option '--bad'\n");
     fail(&["list", "-jX"], "error: unknown option '-X'\n");
     assert!(matches!(parse(&["list", "-j", "--json"]), ProjectArgs::List { json: true }));
+}
+
+#[test]
+fn zut_register_arguments() {
+    use ::builder::registry::ProjectKind::{Index, Overlay};
+    let register = |folder: &str, base: &str, kind| ProjectArgs::Register {
+        folder: folder.into(), base: base.into(), kind,
+    };
+    let register_help = format!("Usage: {PROGRAM_NAME} project register [options] <folder>\n\nRegister a folder over a base (overlay unless --kind index; does not pin)\n\nOptions:\n  --base <base>  the working copy the folder is registered over\n  --kind <kind>  overlay or index (default: overlay)\n  -h, --help     display help for command\n");
+    let cases: Vec<(Vec<&str>, ProjectArgs)> = vec![
+        (vec!["register", "F", "--base", "B"], register("F", "B", Overlay)),
+        (vec!["register", "F", "--base", "B", "--kind", "index"], register("F", "B", Index)),
+        (vec!["register", "F", "--base", "B", "--kind", "overlay"], register("F", "B", Overlay)),
+        (vec!["register", "F", "--base=B", "--kind=index"], register("F", "B", Index)),
+        (vec!["register", "--base", "B", "F"], register("F", "B", Overlay)),
+        (vec!["register", "F", "--base", "A", "--base", "B", "--kind", "overlay", "--kind", "index"], register("F", "B", Index)),
+        (vec!["register", "F", "--base", "-x"], register("F", "-x", Overlay)),
+        (vec!["register", "--help"], ProjectArgs::Help(register_help.clone())),
+        (vec!["register", "F", "-h"], ProjectArgs::Help(register_help.clone())),
+        (vec!["help", "register"], ProjectArgs::Help(register_help.clone())),
+        (vec!["register", "F", "G", "--bad", "--kind", "bogus", "--help"], ProjectArgs::Help(register_help.clone())),
+        (vec!["register", "F", "--base", "--help"], ProjectArgs::Help(register_help)),
+        (vec!["register", "F", "--base"], ProjectArgs::Fail("error: option '--base <base>' argument missing\n".into())),
+        (vec!["register", "F", "--kind"], ProjectArgs::Fail("error: option '--kind <kind>' argument missing\n".into())),
+        (vec!["register", "F", "--base", "B", "--kind", "bogus"], ProjectArgs::Fail("error: option '--kind <kind>' argument 'bogus' is invalid. Allowed choices are overlay, index.\n".into())),
+        (vec!["register", "F", "--bad", "--kind", "bogus", "--base"], ProjectArgs::Fail("error: option '--kind <kind>' argument 'bogus' is invalid. Allowed choices are overlay, index.\n".into())),
+        (vec!["register", "F", "--bad", "--kind", "index", "--base"], ProjectArgs::Fail("error: option '--base <base>' argument missing\n".into())),
+        (vec!["register", "F", "--base", "B", "--bad"], ProjectArgs::Fail("error: unknown option '--bad'\n".into())),
+        (vec!["register", "F", "G", "--bad"], ProjectArgs::Fail("error: unknown option '--bad'\n".into())),
+        (vec!["register", "--base", "B"], ProjectArgs::Fail("error: missing required argument 'folder'\n".into())),
+        (vec!["register", "F", "G", "--base", "B"], ProjectArgs::Fail("error: too many arguments for 'register'. Expected 1 argument but got 2.\n".into())),
+        (vec!["register", "F", "G"], ProjectArgs::Fail("error: too many arguments for 'register'. Expected 1 argument but got 2.\n".into())),
+        (vec!["register", "F"], ProjectArgs::Fail("error: required option '--base <base>' not specified\n".into())),
+    ];
+    for (args, expected) in cases {
+        assert_eq!(parse(&args), expected, "{args:?}");
+    }
 }

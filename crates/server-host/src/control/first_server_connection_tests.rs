@@ -14,6 +14,7 @@ mod integration {
             state_id: "test".into(),
             pid_file: temp.path.join("server.pid"),
             log_file: temp.path.join("server.log"),
+            http_port_file: temp.path.join("http-port"),
             sockets: vec![temp.path.join("missing-a.sock"), temp.path.join("missing-b.sock")],
         };
         assert!(first_server_connection(&paths, Duration::from_secs(1)).is_none());

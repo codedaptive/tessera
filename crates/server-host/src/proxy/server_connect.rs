@@ -2,7 +2,7 @@
 
 use std::os::unix::net::UnixStream;
 
-/// The outcome of `connect_with_hello`.
+/// The outcome of `connect_with_hello` and `connect_with_hello_line`.
 #[derive(Debug)]
 pub enum ServerConnect {
     /// A server of this version answered; its hello is read and the client hello sent, so the stream is ready

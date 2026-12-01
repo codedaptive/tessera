@@ -1,20 +1,11 @@
 //! The server's accept loop.
-//!
-//! Uses `unsafe` once: libc's `poll`, since std has no bounded wait for listener readiness.
 
-use super::{serve_connection, Accepting, ClientEntry};
+use super::{
+    listener_ready, lock_ignoring_poison, serve_connection, Accepting, ClientEntry, ACCEPT_RETRY,
+};
 use std::io::ErrorKind;
-use std::os::fd::AsRawFd;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::sync::atomic::Ordering;
-use std::sync::Mutex;
-use std::time::Duration;
-
-/// Pause after poll or accept errors so repeating failures cannot spin the server.
-const ACCEPT_RETRY: Duration = Duration::from_millis(10);
-
-/// Recheck shutdown even when an unlinked socket prevents the stopper's wake connection, without busy waiting.
-const STOP_POLL_MS: libc::c_int = 200;
 
 /// Polls for connections, checking `stopping` on every wake and after each nonblocking accept so shutdown
 /// needs no connection when the socket is unlinked or readiness goes stale. The stopper's wake connection
@@ -28,7 +19,7 @@ pub fn accept_connections(listener: UnixListener, shared: Accepting) {
     }
     let mut next = 0u64;
     while !shared.stopping.load(Ordering::SeqCst) {
-        if !listener_ready(&listener, &shared) {
+        if !listener_ready(&listener, &shared.stopping) {
             continue;
         }
         let Some(stream) = accept_stream(&listener, &shared) else {
@@ -43,40 +34,18 @@ pub fn accept_connections(listener: UnixListener, shared: Accepting) {
             stream: handle,
             peers: None,
         };
-        lock(&shared.clients).insert(id, entry);
+        lock_ignoring_poison(&shared.clients).insert(id, entry);
         let (engine, clients) = (shared.engine.clone(), shared.clients.clone());
         let (hello, tools) = (shared.hello_line.clone(), shared.process_tools.clone());
         std::thread::spawn(move || {
             let known = |peers: Option<&_>| {
-                if let Some(client) = lock(&clients).get_mut(&id) {
+                if let Some(client) = lock_ignoring_poison(&clients).get_mut(&id) {
                     client.peers = peers.cloned();
                 }
             };
             let _ = serve_connection(stream, engine, &hello, tools.as_deref(), &known);
-            lock(&clients).remove(&id);
+            lock_ignoring_poison(&clients).remove(&id);
         });
-    }
-}
-
-fn listener_ready(listener: &UnixListener, shared: &Accepting) -> bool {
-    let mut readiness = libc::pollfd {
-        fd: listener.as_raw_fd(),
-        events: libc::POLLIN,
-        revents: 0,
-    };
-    // SAFETY: readiness is one initialized pollfd, and listener owns its live fd throughout the call.
-    let ready = unsafe { libc::poll(&mut readiness, 1, STOP_POLL_MS) };
-    if shared.stopping.load(Ordering::SeqCst) {
-        return false;
-    }
-    match ready {
-        0 => false,
-        -1 if std::io::Error::last_os_error().kind() == ErrorKind::Interrupted => false,
-        n if n > 0 && readiness.revents & libc::POLLIN != 0 => true,
-        _ => {
-            std::thread::sleep(ACCEPT_RETRY);
-            false
-        }
     }
 }
 
@@ -97,8 +66,4 @@ fn accept_stream(listener: &UnixListener, shared: &Accepting) -> Option<UnixStre
             None
         }
     }
-}
-
-fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(|e| e.into_inner())
 }

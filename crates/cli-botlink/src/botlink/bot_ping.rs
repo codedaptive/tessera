@@ -5,9 +5,9 @@ use serde_json::{Map, Value};
 
 /// Liveness and identity, exit 0: `{"ok":true,"transport","endpoint","toolCount","build"}`. The proof of
 /// life is the server's `tools/list` answer (`bot_list`), which also gives `toolCount`, the tools this
-/// session is shown. `transport`, `endpoint` (the socket) and `build` (the server's release) come from the
-/// transport; a field it cannot fill is left out, never invented, as mootx01's botLink does. A failed listing
-/// is the outcome as it is (exit 1).
+/// session is shown. `transport`, `endpoint` (the socket path or the HTTP URL) and `build` (the server's
+/// release) come from the transport; a field it cannot fill is left out, never invented, as mootx01's botLink
+/// does. A failed listing is the outcome as it is (exit 1).
 pub fn bot_ping(transport: &mut BotTransport) -> BotOutcome {
     let listed = bot_list(transport);
     if listed.exit != BotExit::Ok {

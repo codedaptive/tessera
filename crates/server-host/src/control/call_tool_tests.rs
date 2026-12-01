@@ -1,0 +1,83 @@
+use super::call_tool;
+use crate::daemon::ServerPaths;
+use ::server_core::protocol::{ToolContent, ToolResult};
+use ::shared::test_repo::TempDir;
+use serde_json::{json, Map, Value};
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::net::UnixListener;
+use std::path::Path;
+
+/// A one-connection server on the first socket of `state`'s paths, of this build's version: it reads the client
+/// hello and the request, answers `reply` and closes; it returns the two lines it read, as JSON.
+fn scripted_server(state: &Path, reply: &'static str) -> std::thread::JoinHandle<(Value, Value)> {
+    let paths = ServerPaths::for_state_dir(state).unwrap();
+    let listener = UnixListener::bind(&paths.sockets[0]).unwrap();
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let version = env!("CARGO_PKG_VERSION");
+        writeln!(stream, "{{\"codegraph\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
+        let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+        let mut next = || -> Value { serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap() };
+        let read = (next(), next());
+        stream.write_all(reply.as_bytes()).unwrap();
+        read
+    })
+}
+
+fn text(text: &str, is_error: bool) -> ToolResult {
+    ToolResult { content: vec![ToolContent { kind: "text".into(), text: text.into() }], is_error }
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
+        let closed = "the CodeGraph server closed the connection before answering".to_string();
+        let rows: [(&str, &'static str, Result<ToolResult, String>); 6] = [
+            (
+                "result after a notification and another id",
+                "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}}\n",
+                Ok(text("hi", false)),
+            ),
+            (
+                "an error answer of the tool",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"bad\"}],\"isError\":true}}\n",
+                Ok(text("bad", true)),
+            ),
+            (
+                "error reply",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"error\":{\"code\":-32601,\"message\":\"no such tool\"}}\n",
+                Err("no such tool".to_string()),
+            ),
+            ("closed early", "", Err(closed.clone())),
+            ("not JSON", "garbage\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[]}}\n", Err(closed)),
+            (
+                "not a tool result",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":\"x\"}}\n",
+                Err("the CodeGraph server's answer is not a tool result".to_string()),
+            ),
+        ];
+        let mut arguments = Map::new();
+        arguments.insert("symbol".into(), json!("main"));
+        for (name, reply, expected) in rows {
+            let tmp = TempDir::new("call-tool");
+            let server = scripted_server(&tmp.path, reply);
+            let answer = call_tool(&tmp.path, "codegraph_node", arguments.clone(), Path::new("/launch"), Path::new("/root"));
+            assert_eq!(answer, expected, "{name}");
+            let (hello, request) = server.join().unwrap();
+            assert_eq!(
+                hello,
+                json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""}),
+                "{name}"
+            );
+            assert_eq!(
+                request,
+                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "codegraph/cliToolCall", "params": {
+                    "name": "codegraph_node", "arguments": {"symbol": "main"}, "launchDir": "/launch", "indexRoot": "/root"
+                }}),
+                "{name}"
+            );
+        }
+    }
+}

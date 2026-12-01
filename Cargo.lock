@@ -361,7 +361,9 @@ dependencies = [
 name = "cli-support"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "server-core",
+ "server-host",
  "shared",
  "store",
  "tool-support",

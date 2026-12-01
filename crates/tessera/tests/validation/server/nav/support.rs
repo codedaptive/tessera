@@ -34,15 +34,19 @@ pub struct Outcome {
     pub err: String,
 }
 
-/// A project at `repo/` with its machine state at `state/`, outside the project so nothing of it is indexed.
+/// A project at `repo/` with its machine state at `state/`, outside the project so nothing of it is indexed. The
+/// machine server a run starts there is stopped when the project is dropped.
 pub struct Project {
     pub dir: TempDir,
+    /// Held by a static (`indexed_once`), so never dropped: each run gets a state folder of its own instead, whose
+    /// server is stopped when the run ends.
+    shared: bool,
 }
 
 impl Project {
     /// `files` written under `repo/`, then `init --yes` through the binary.
     pub fn indexed(tag: &str, files: &[(&str, &str)]) -> Project {
-        Project::build(TempDir::new(tag), files)
+        Project::build(TempDir::new(tag), files, false)
     }
 
     /// `indexed`, for a fixture a static holds for the whole process: a static is never dropped, so its folder is
@@ -54,11 +58,11 @@ impl Project {
         let raw = std::env::temp_dir().join(format!("tessera-{tag}-{:x}", hasher.finish()));
         let _ = std::fs::remove_dir_all(&raw);
         std::fs::create_dir_all(&raw).unwrap();
-        Project::build(TempDir { path: std::fs::canonicalize(&raw).unwrap() }, files)
+        Project::build(TempDir { path: std::fs::canonicalize(&raw).unwrap() }, files, true)
     }
 
-    fn build(dir: TempDir, files: &[(&str, &str)]) -> Project {
-        let project = Project { dir };
+    fn build(dir: TempDir, files: &[(&str, &str)], shared: bool) -> Project {
+        let project = Project { dir, shared };
         for (path, text) in files {
             let path = project.repo().join(path);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -85,7 +89,12 @@ impl Project {
 
     /// The binary with `args` from `cwd`, with `env` on top of the harness's environment.
     pub fn run_in(&self, cwd: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
-        tessera(cwd, &self.dir.join("state"), env, args)
+        if !self.shared {
+            return tessera(cwd, &self.dir.join("state"), env, args);
+        }
+        let scratch = TempDir::new("cli-nav-run-state");
+        let server = ServerStop(scratch.join("state"));
+        tessera(cwd, &server.0, env, args)
     }
 
     /// The store's file records, in its order (by path).
@@ -111,6 +120,31 @@ impl Project {
     }
 }
 
+impl Drop for Project {
+    fn drop(&mut self) {
+        drop(ServerStop(self.dir.join("state")));
+    }
+}
+
+/// Stops the machine server of the state folder it holds when dropped (`daemon --stop` with that
+/// `CODEGRAPH_STATE_DIR`), so a server a run started is asked to stop before the folder goes: a caller declares
+/// it after the folder's owner, so it drops first. A folder that was never made had no server, so there is
+/// nothing to stop.
+pub struct ServerStop(pub PathBuf);
+
+impl Drop for ServerStop {
+    fn drop(&mut self) {
+        if self.0.exists() {
+            let _ = Command::new(env!("CARGO_BIN_EXE_tessera"))
+                .args(["daemon", "--stop"])
+                .current_dir(std::env::temp_dir())
+                .stdin(Stdio::null())
+                .env("CODEGRAPH_STATE_DIR", &self.0)
+                .output();
+        }
+    }
+}
+
 /// The language name a file record carries on the wire (`typescript`, `python`).
 pub fn language(record: &FileRecord) -> String {
     serde_json::to_value(&record.language).unwrap().as_str().unwrap().to_string()
@@ -122,15 +156,17 @@ pub fn fixture() -> &'static Project {
     FIXTURE.get_or_init(|| Project::indexed_once("cli-nav-fixture", FIXTURE_FILES))
 }
 
-/// The binary with `args` from `cwd`: no machine server, watchdog or watcher, the glyphs pinned to Unicode, and no
-/// colour signal from the environment unless `env` gives one.
+/// The binary with `args` from `cwd`, its machine server (which `explore`, `node` and `suspects` start when none
+/// runs) at `state`: no watchdog or watcher, `CODEGRAPH_NO_DAEMON` unset (set, it adds a stderr line to routed
+/// runs), the glyphs pinned to Unicode, and no colour signal from the environment unless `env` gives one. A
+/// caller that lets the binary start a server owns its stop (`ServerStop`, or a `Project`).
 pub fn tessera(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
     let output = Command::new(env!("CARGO_BIN_EXE_tessera"))
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::null())
         .env("CODEGRAPH_STATE_DIR", state)
-        .env("CODEGRAPH_NO_DAEMON", "1")
+        .env_remove("CODEGRAPH_NO_DAEMON")
         .env("CODEGRAPH_NO_WATCHDOG", "1")
         .env("CODEGRAPH_PPID_POLL_MS", "0")
         .env("CODEGRAPH_NO_WATCH", "1")

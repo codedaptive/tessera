@@ -1,14 +1,15 @@
-//! `explore <query...>`: the codegraph_explore answer on the command line
-//! (`codegraph.ts:1585-1619` at `4fdda779`).
+//! `explore <query...>`: the codegraph_explore answer on the command line (`codegraph.ts:1585-1619` at
+//! `4fdda779`), asked of the machine server (server spec rule 39).
 
 use super::explore_handler_args::explore_handler_args;
-use crate::nav_commands::support::{nav_error, open_nav_project, parse_nav_args};
+use crate::nav_commands::support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
+use ::cli_support::ask_server_tool;
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
-use ::tool_explore::handlers::explore::handle_explore;
-use ::tool_support::folder::{is_partial_folder, PARTIAL_INDEX_SIGN};
+use ::tool_support::folder::PARTIAL_INDEX_SIGN;
+use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
 
@@ -25,9 +26,13 @@ const EXPLORE_HELP: &str =
 
 const FAILURE: &str = "Explore failed";
 
-/// Parses `args`, prints the handler's first text on stdout, followed after a blank line by `PARTIAL_INDEX_SIGN`
-/// when the answer is not an error and the project root is a partial folder, and returns the exit status:
-/// 1 for a usage error, an uninitialized project, a handler error or an I/O failure.
+/// Parses `args` and sends `codegraph_explore` for the nearest index at or above the path (`resolve_project_path`,
+/// also the call's `projectPath`, launch dir and index root) through `ask_server_tool`, after printing
+/// `warn_rebuild_in_progress`'s warning on stderr while another process rebuilds the index. Prints the answer's first
+/// text on stdout, followed after a blank line by `PARTIAL_INDEX_SIGN` when the answer is not an error and carries
+/// the server's sign item (a partial folder's), and returns the exit status: 1 for a usage error, an uninitialized
+/// project, a server that cannot be named, reached or asked or cannot open the index (the why on stderr), a tool
+/// error or an I/O failure.
 pub fn explore_command(
     args: &[String],
     cwd: &Path,
@@ -62,27 +67,28 @@ pub fn explore_command(
             root.display()
         ));
     }
-    let project = match open_nav_project(&root, glyphs, err) {
-        Ok(project) => project,
-        Err(error) => return nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
-    };
-    let handler_args = explore_handler_args(
+    if let Err(error) = warn_rebuild_in_progress(&root, glyphs, err) {
+        return nav_error(glyphs, err, &format!("{FAILURE}: {error}"));
+    }
+    let mut arguments = explore_handler_args(
         &options.positionals,
         options.options.get("--max-files").map(String::as_str),
     );
-    let answer = handle_explore(&project, &handler_args, None);
-    let sign = if !answer.is_error && is_partial_folder(&root) {
+    arguments.insert("projectPath".to_string(), Value::String(root.to_string_lossy().into_owned()));
+    let answer = match ask_server_tool(&|name| std::env::var(name).ok(), "codegraph_explore", arguments, &root, &root, err) {
+        Ok(answer) => answer,
+        Err(why) => return nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
+    };
+    let sign = if !answer.is_error && answer.content.iter().skip(1).any(|item| item.text == PARTIAL_INDEX_SIGN) {
         format!("\n\n{PARTIAL_INDEX_SIGN}")
     } else {
         String::new()
     };
-    let printed = writeln!(
+    match writeln!(
         out,
         "{}{sign}",
         answer.content.first().map_or("", |item| item.text.as_str())
-    )
-    .map_err(|error| error.to_string());
-    match printed.and_then(|()| project.close()) {
+    ) {
         Ok(()) => i32::from(answer.is_error),
         Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
     }

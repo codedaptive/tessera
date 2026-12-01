@@ -1,0 +1,34 @@
+//! A command's tool call through the machine server.
+//!
+//! Owed no unit test of its own beyond `command_state_dir_tests` and `open_failure_reason_tests`: everything else
+//! it does needs a real server, which the ZITs in crates/tessera/tests/cli/routed_tool_commands.rs run.
+
+use super::command_state_dir;
+use super::open_failure_reason::open_failure_reason;
+use ::server_core::protocol::ToolResult;
+use ::server_host::control::call_tool;
+use serde_json::{Map, Value};
+use std::io::Write;
+use std::path::Path;
+
+/// The answer of `tool` run with `arguments` by the machine server, for a command launched in `launch_dir` that
+/// answers from the index at `index_root`: the state dir from `env` (`command_state_dir`, which also writes the
+/// ignored-`CODEGRAPH_NO_DAEMON` line on `err`), then `call_tool`, which reaches or starts the server. Err is the
+/// sentence the command prints before it exits 1: the bad state dir value (server spec rule 43), why the server
+/// could not be reached, started or asked (rule 44), or why the server could not open the index, without the
+/// server's MCP retry guidance (`open_failure_reason`; the command keeps its own text and exit code).
+pub fn ask_server_tool(
+    env: &dyn Fn(&str) -> Option<String>,
+    tool: &str,
+    arguments: Map<String, Value>,
+    launch_dir: &Path,
+    index_root: &Path,
+    err: &mut dyn Write,
+) -> Result<ToolResult, String> {
+    let state = command_state_dir(env, err)?;
+    let result = call_tool(&state, tool, arguments, launch_dir, index_root)?;
+    if let Some(reason) = open_failure_reason(&result) {
+        return Err(reason);
+    }
+    Ok(result)
+}

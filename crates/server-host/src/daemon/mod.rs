@@ -1,9 +1,11 @@
 //! The machine server (spec item 1): one server per user state dir, detached from every client, serving each
-//! connection over a Unix socket with a session of its own and one shared engine. Its lock, socket and log
-//! live in the state dir; a connection starts with the server hello and the optional client hello.
+//! socket connection with a session of its own, and MCP over HTTP on 127.0.0.1 (`crate::http`), over one shared
+//! engine. Its lock, socket, log and HTTP port record live in the state dir; a socket connection starts with
+//! the server hello and the optional client hello.
 //! Over 150 lines: this bridge declares each file in the folder on its own line and holds no code.
 
 mod accept_connections;
+mod accept_retry;
 mod accepting;
 mod acquire_server_lock;
 mod bind_first_usable_socket;
@@ -33,12 +35,14 @@ mod default_state_dir;
 pub mod ensure_state_dir;
 mod forward_client_lines;
 mod is_older_release;
+mod listener_ready;
 mod install_changed_line;
 mod install_changed_reason;
 mod install_check_interval;
 mod install_stamp;
 mod install_stamp_read;
 mod lock_acquire;
+mod lock_ignoring_poison;
 mod max_hello_line_bytes;
 mod parse_client_hello_line;
 mod peer_is_dead;
@@ -60,6 +64,7 @@ pub mod state_dir;
 mod state_dir_identity;
 pub mod wait_for_stop_signal;
 pub use accept_connections::accept_connections;
+pub use accept_retry::ACCEPT_RETRY;
 pub use accepting::Accepting;
 pub use acquire_server_lock::acquire_server_lock;
 pub use bind_first_usable_socket::bind_first_usable_socket;
@@ -77,7 +82,9 @@ pub use install_changed_line::install_changed_line;
 pub use install_changed_reason::install_changed_reason;
 pub use install_check_interval::install_check_interval;
 pub use install_stamp::InstallStamp;
+pub use listener_ready::listener_ready;
 pub use lock_acquire::LockAcquire;
+pub(crate) use lock_ignoring_poison::lock_ignoring_poison;
 pub use max_hello_line_bytes::MAX_HELLO_LINE_BYTES;
 pub use parse_client_hello_line::parse_client_hello_line;
 pub use peer_is_dead::peer_is_dead;
@@ -148,7 +155,11 @@ mod forward_client_lines_tests;
 #[cfg(test)]
 mod is_older_release_tests;
 #[cfg(test)]
+mod listener_ready_tests;
+#[cfg(test)]
 mod lock_acquire_tests;
+#[cfg(test)]
+mod lock_ignoring_poison_tests;
 #[cfg(test)]
 mod max_hello_line_bytes_tests;
 #[cfg(test)]

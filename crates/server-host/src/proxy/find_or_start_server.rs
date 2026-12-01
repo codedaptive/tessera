@@ -1,32 +1,16 @@
-//! Finding the machine server, or starting it.
+//! Finding the machine server, or starting it, for a relay.
 
-use super::{connect_with_hello, server_candidates, ServerConnect, SERVER_HELLO_TIMEOUT};
-use crate::daemon::ensure_state_dir;
+use super::other_version_notice::other_version_notice;
+use super::{reach_server, ReachFailure};
 use crate::daemon::ClientHello;
 use crate::daemon::ServerPaths;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
-use std::time::{Duration, Instant};
-
-/// How long a launcher waits for a server it started to answer, and how often it tries meanwhile (the
-/// fork's `DAEMON_CONNECT_BUDGET_MS` and retry delay).
-const START_BUDGET: Duration = Duration::from_secs(6);
-const RETRY: Duration = Duration::from_millis(25);
-
-/// What one round over the candidate sockets found.
-enum Found {
-    Server(UnixStream),
-    Older,
-    Other,
-    Nothing,
-}
 
 /// A connection to the server of `state_dir`, of exactly `version`, with `hello` sent, or None when the
-/// session must be served in-process. As the fork's launcher: try every candidate socket. A server of another
-/// version that is not older ends the search at once (None): the session is never piped through it. When an
-/// older one answers, or none does, `replace_older` is asked first (with whether an older one answered; it
-/// stops one of an older release and returns whether a server may be started now); then the state dir is
-/// created, `start` called (it spawns the detached server) and the sockets tried for up to 6 seconds.
+/// session must be served in-process: `reach_server`'s search with `hello` serialized. Of its failures, a
+/// server of another version that is not older and a start that failed are reported on stderr; the others
+/// pass silently, and the relay tries again later.
 pub fn find_or_start_server(
     state_dir: &Path,
     version: &str,
@@ -34,43 +18,16 @@ pub fn find_or_start_server(
     replace_older: &dyn Fn(bool) -> bool,
     start: &dyn Fn(&ServerPaths) -> std::io::Result<()>,
 ) -> Option<UnixStream> {
-    let try_all = || -> Found {
-        let Some(paths) = ServerPaths::for_state_dir(state_dir) else {
-            return Found::Nothing;
-        };
-        for socket in server_candidates(&paths) {
-            match connect_with_hello(&socket, version, SERVER_HELLO_TIMEOUT, hello) {
-                ServerConnect::Connected(stream) => return Found::Server(stream),
-                ServerConnect::OlderVersion(_) => return Found::Older,
-                ServerConnect::OtherVersion(_) => return Found::Other,
-                ServerConnect::Unreachable => {}
-            }
+    let line = serde_json::to_string(hello).unwrap_or_default();
+    let reached = reach_server(state_dir, version, &line, replace_older, start);
+    match &reached {
+        Err(ReachFailure::OtherVersion { socket, theirs, .. }) => {
+            eprintln!("{}", other_version_notice(socket, theirs, version));
         }
-        Found::Nothing
-    };
-    let answered = match try_all() {
-        Found::Server(stream) => return Some(stream),
-        Found::Other => return None,
-        Found::Older => true,
-        Found::Nothing => false,
-    };
-    if !replace_older(answered) {
-        return None;
-    }
-    ensure_state_dir(state_dir).ok()?;
-    let paths = ServerPaths::for_state_dir(state_dir)?;
-    if let Err(e) = start(&paths) {
-        eprintln!("[CodeGraph MCP] Could not start the CodeGraph server ({e}).");
-        return None;
-    }
-    let deadline = Instant::now() + START_BUDGET;
-    while Instant::now() < deadline {
-        std::thread::sleep(RETRY);
-        match try_all() {
-            Found::Server(stream) => return Some(stream),
-            Found::Older | Found::Other => return None,
-            Found::Nothing => {}
+        Err(ReachFailure::StartFailed { error }) => {
+            eprintln!("[CodeGraph MCP] Could not start the CodeGraph server ({error}).");
         }
+        _ => {}
     }
-    None
+    reached.ok()
 }

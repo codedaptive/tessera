@@ -1,26 +1,28 @@
-//! `tessera botlink`: one MCP operation for an agent that cannot hold an MCP connection.
+//! `<program> botlink`: one MCP operation for an agent that cannot hold an MCP connection.
 
 use super::{
-    bot_call, bot_failure, bot_list, bot_ping, bot_rpc, connect_bot_transport, parse_bot_args,
-    read_rpc_frame, BotExit, BotOutcome, BotVerb,
+    bot_call, bot_failure, bot_list, bot_ping, bot_rpc, connect_bot_transport, connect_http_transport,
+    parse_bot_args, read_rpc_frame, BotExit, BotOutcome, BotVerb,
 };
 use ::cli_support::ServeEnv;
 use std::io::{Read, Write};
 use std::path::Path;
 
-/// Runs `botlink` with `args` (after the command name) and returns the exit code, as mootx01's botLink (R-4):
-/// one process, one MCP operation (`ping`, `list`, `call`, `rpc`), and on `stdout` exactly one JSON value
+/// Runs `botlink` with `args` (after the command name) and returns the exit code, as mootx01's botLink does
+/// (spec item 23): one process, one MCP operation (`ping`, `list`, `call`, `rpc`), and on `stdout` exactly one
+/// JSON value
 /// and a newline (none for an `rpc` notification), never a banner; diagnostics go to stderr. Exit 0 for a
 /// result, 2 when the tool answered `isError: true`, 1 for a transport or server failure and 64 for bad
-/// arguments or a refused address (a non-local `--socket`, any `--http`). Exits 1 and 64 print
+/// arguments or a refused address (a non-local `--socket` or `--http` URL). Exits 1 and 64 print
 /// `{"ok":false,"error":...}`, except that an `rpc` reply carrying a JSON-RPC `error` exits 1 with that reply
 /// frame printed whole (`bot_rpc`).
 ///
 /// Everything that can be refused is checked before anything connects: the arguments (`parse_bot_args`), and
 /// for `rpc` its frame, from the command line or `stdin` (`read_rpc_frame`). Then the one Tessera server on
-/// this machine is reached (`connect_bot_transport`, which starts it when none runs), its session anchored at
-/// `launch_dir` (the working directory; None when it cannot be read, a failure) and allowed the tools
-/// `env.tools` (`CODEGRAPH_MCP_TOOLS`) allows.
+/// this machine is reached: over MCP streamable HTTP with `--http` (`connect_http_transport`, which never starts
+/// it), otherwise on its socket (`connect_bot_transport`, which starts it when none runs). Either way its session
+/// is anchored at `launch_dir` (the working directory; None when it cannot be read, a failure) and allowed the
+/// tools `env.tools` (`CODEGRAPH_MCP_TOOLS`) allows.
 pub fn botlink_command(
     args: &[String],
     env: &ServeEnv,
@@ -57,7 +59,10 @@ fn run(
     let Some(launch_dir) = launch_dir else {
         return bot_failure(BotExit::Transport, "cannot read the working directory");
     };
-    let mut transport = match connect_bot_transport(request.socket.as_deref(), env, launch_dir) {
+    let mut transport = match request.http.as_ref().map_or_else(
+        || connect_bot_transport(request.socket.as_deref(), env, launch_dir),
+        |http| connect_http_transport(http, env, launch_dir),
+    ) {
         Ok(transport) => transport,
         Err(e) => return bot_failure(BotExit::Transport, &e),
     };

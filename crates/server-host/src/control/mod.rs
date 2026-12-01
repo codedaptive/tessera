@@ -2,8 +2,9 @@
 //! and whether that holder is proven to be the server (its socket hello names the lock's pid and version).
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
 //! (`request_project_release`), or to sync one (`request_project_sync`) or seed one (`request_project_seed`)
-//! through its builder.
+//! through its builder, and has it run one tool for a command (`call_tool`), reaching or starting it first.
 
+pub mod call_tool;
 mod first_server_connection;
 mod index_write_reply;
 pub mod judge_lock_holder;
@@ -22,6 +23,7 @@ mod stop_report;
 pub mod stop_server;
 mod sync_exchange;
 mod sync_route_outcome;
+pub use call_tool::call_tool;
 pub use judge_lock_holder::judge_lock_holder;
 pub use lock_holder::LockHolder;
 pub use may_start_server::may_start_server;
@@ -37,6 +39,8 @@ pub use sync_route_outcome::SyncRouteOutcome;
 pub use stop_outcome::StopOutcome;
 pub use stop_report::StopReport;
 pub use stop_server::stop_server;
+#[cfg(test)]
+mod call_tool_tests;
 #[cfg(test)]
 mod first_server_connection_tests;
 #[cfg(test)]
