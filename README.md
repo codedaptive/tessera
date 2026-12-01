@@ -60,10 +60,10 @@ symlink to it, in the same folder. Put that folder on your `PATH`.
 At run time Tessera calls `git` for projects that are git repositories, and `tessera grep` and the
 `codegraph_grep` tool call ripgrep: install `rg`, or set `CODEGRAPH_RG` to its path.
 
-> **A fresh clone does not build yet.** The workspace manifest (`Cargo.toml`) names four dependencies by a path on
-> the build machine: the vendored grammar crate (`kernel-grammars/`, which is in this repository) and Moot's
-> PersistenceKit, QueueKit and CorpusKit. Until those lines point at the in-repository crate and at published
-> sources, `make bin-release` works only where those paths exist.
+> **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit, QueueKit
+> and CorpusKit from `https://github.com/codedaptive/mootx01-ee` at the pinned `rev`, and `ccvcslib` from
+> `https://github.com/codedaptive/ccvcslib` at its pinned `tag`. Cargo needs network access and read access to both
+> repositories. The grammar crate (`kernel-grammars/`) is in this repository.
 
 ### The two names
 
@@ -272,9 +272,8 @@ Tessera is built to serve the same MCP tools and CLI commands as CodeGraph, with
 
 It leaves out CodeGraph's UI, installer, upgrade and telemetry.
 
-The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, with one fix carried
-ahead of upstream ([`docs/KERNEL.md`](docs/KERNEL.md)). A parser fix belongs upstream; this copy takes one early only
-on the owner's agreement.
+The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, at the commit
+[`docs/KERNEL.md`](docs/KERNEL.md) records, unchanged. A parser fix goes to team-codegraph, and Tessera moves its pin.
 
 ## With Mortar and Temperare
 
