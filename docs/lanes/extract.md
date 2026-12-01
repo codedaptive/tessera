@@ -32,10 +32,10 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 - **Owns:** `crates/{extract,extract-arkts,extract-base,extract-cfml,extract-erlang,extract-nix,extract-objc,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
   `crates/extract/tests/extract/golden`).
 - **`kernel/` (the orchestrator's; the zone guard routes edits in it to extract):** upstream's walkers, used
-  unchanged except the col16 cache fix (`docs/KERNEL.md`), reached as `crate::<module>` (the crate root mounts them).
+  unchanged at the pin `docs/KERNEL.md` records, reached as `crate::<module>` (the crate root mounts them).
   Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its `extract_file` dispatch and its
-  `cfnptr_scan_files`. A parser fix goes upstream as a pull request; one is taken into `kernel/` ahead of upstream
-  only on Bob's agreement.
+  `cfnptr_scan_files`. A parser fix goes to team-codegraph, and Tessera moves its pin
+  (`docs/KERNEL.md`).
 - **`crates/shared/src` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
   `ExtractionResult`, `ExtractionError`, `FileRecord`, `Language`).
 - **Store:** extract writes nothing to the database and opens no store.
@@ -68,7 +68,9 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | Module | What it exports |
 |---|---|
 | `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback, Rust macro-body calls; no frameworks) |
-| `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages) |
+| `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages; `extract_file_within` with the base parse timeout `parse_timeout_ms()`) |
+| `extract_file_within` | `extract_file_within(file_path, content, language, parse_timeout_ms: u32) -> Result<ExtractionResult, KernelError>` (the kernel walk under the file's parse budget, `resolve_parse_budget_ms(parse_timeout_ms, utf16_len)` of the pre-parsed text; a parse past it is `Ok`: no symbols, one `parse_error` from `parse_timeout_result`; no walker runs after it) |
+| `parse_check` | `parse_check(path, content, overrides: Option<&HashMap<String, Language>>, root_dir: Option<&Path>) -> ParseCheckAnswer`: whether the text parses with the grammar, pre-parse pass and encoding the indexer uses; it writes nothing. `ParseCheckAnswer` (`Parses`, `Errors(Vec<ParseError>)`, `NoTree`, `Unsupported(UnsupportedReason)`), `ParseError` (`line`, 1-based; `col`, 0-based UTF-16 units; `message`), `UnsupportedReason` (`SeveralTrees`, `NotParsed`) (`crates/extract/src/parse_check/`) |
 | `extract_markup_file` | `extract_markup_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (hand-written extractors, file-level languages) |
 | `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`, `Cancelled`; `Display`, `Error`). `Cancelled`: the caller's `ExtractCancel` was set, or a kernel message started `cancel:`; sync records the file as Failed (S-123) |
 | `extract_cancel` | `ExtractCancel` (`new`, `set`, `is_set`): the token `extract_language_source_with` (crate `extract`) checks before the kernel, after it (so no walker fallback runs after a cancel), and inside the grammar walker (after pre-parse, in tree-sitter's progress callback, at each `visit_node`, before each reference flush). `extract_language_source`, `extract_markup_file` and `extract_tree_sitter` are the never-cancelled wrappers |
@@ -79,12 +81,16 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
 | `content` | `hash_content`, `indexed_text`, `is_valid_utf8` |
-| `discover` | `scan_directory`, `scan_directory_with_options(root, &ScanConfig, Option<&mut dyn FnMut(usize, &str)>, Option<&mut ScanSkipStats>) -> Vec<String>` (the same discovery, with per-file progress as the fork's scan loop reports it and caller-owned counts), `ScanSkipStats` (`unsupported_by_extension`: visible files `is_source_file` rejects, keyed by lowercase `path.extname`), `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
+| `discover` | `scan_directory`, `scan_directory_with_options(root, &ScanConfig, Option<&mut dyn FnMut(usize, &str)>, Option<&mut ScanSkipStats>) -> Vec<String>` (the same discovery, with per-file progress as the fork's scan loop reports it and caller-owned counts), `ScanSkipStats` (`unsupported_by_extension`: visible files `is_source_file` rejects, keyed by lowercase `path.extname`), `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir`, `would_index(root, path, &ScanConfig) -> IndexAnswer` and `would_index_all<P: AsRef<Path>>(root, &[P], &ScanConfig) -> Vec<IndexAnswer>` (whether `scan_directory_with_options` would list the path, or the same file under another case's spelling, and for a no, why; one scan of the root, run only when some path is an existing file under it; `would_index_all` answers many paths with that one scan), `IndexAnswer` (`Indexed`, `OutsideRoot`, `Missing`, `NotAFile`, `Excluded`, `Ignored`, `NotSource`; its `Display` words are "indexed", "outside the project root", "no file at this path", "not a file", "excluded by the project's exclude patterns", "ignored by discovery (...)" and "not a language Tessera parses") |
 | `generated` | `detect_generated_file`, `has_generated_header`; see Boundary |
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
-| `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
-| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); `is_word_name(&str) -> bool` (one ASCII word name, the pinned port's `/^[A-Za-z_]\w*$/`) and `RUST_RECEIVER_CHAIN_MAX_LINKS` (16, the longest Rust receiver chain the kernel keeps), which extract's macro-body reader (`rust_macro_calls/extend_receiver.rs`) shares with the walker's Rust receiver chains; and the extract-base walk entries and VB.NET helper: `strip_vb_type_args(&str) -> String` (its VB.NET code), `extract_tree_sitter_with` (the cancellable walk; it reads no clock and no environment: the caller passes `updated_at` and the `value_refs` switch, and `duration_ms` is 0) and `extract_tree_sitter_timed` (the same walk stamped with `now_ms` and timed, and the one place extract-base reads `CODEGRAPH_VALUE_REFS`; what `extract_tree_sitter`, the walker fallback and the markup dispatch call); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
+| `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s), and the index parse budget: `parse_timeout_ms()` (the base timeout from `CODEGRAPH_PARSE_TIMEOUT_MS`, 10 s when unset or not a positive number; the one place extract reads the variable), `resolve_parse_timeout_ms(Option<&str>) -> u32` (the same rule on a given value), `resolve_parse_budget_ms(base_ms, content_length) -> u32` (the base plus 10 s for each whole 100,000 units, capped at 20 s or the base if larger), `parse_timeout_result(file_path, budget_ms) -> ExtractionResult` (no symbols, one `parse_error`, `duration_ms` the budget) and `parse_timeout_message(budget_ms)` ("Parse timed out after {budget_ms}ms") |
+| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext` (a hook that walks a child calls `ExtractorContext::visit_from_hook`, the fork's `ctx.visitNode`), `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; the helpers the grammar crates call: `filtered_docstring(anchor, &WalkSource, &WalkerOptions) -> Option<String>` (the preceding-comment docstring, comment positions read through the layer; extract-erlang calls it), `named_children(node) -> Vec<Node>` and `strip_quotes(&str) -> &str` (extract-cfml calls both); `is_word_name(&str) -> bool` (one ASCII word name, the pinned port's `/^[A-Za-z_]\w*$/`) and `RUST_RECEIVER_CHAIN_MAX_LINKS` (16, the longest Rust receiver chain the kernel keeps), which extract's macro-body reader (`rust_macro_calls/extend_receiver.rs`) shares with the walker's Rust receiver chains; and the extract-base walk entries and VB.NET helper: `strip_vb_type_args(&str) -> String` (its VB.NET code), `extract_tree_sitter_with` (the cancellable walk; it reads no environment: the caller passes `updated_at`, the `value_refs` switch and `parse_timeout_ms: Option<u32>`; given a base timeout the parse is held to `resolve_parse_budget_ms(base, utf16_len)` and a parse past it returns `parse_timeout_result` with `duration_ms` 0, with `None` it reads no clock; `duration_ms` is 0) and `extract_tree_sitter_timed` (the same walk stamped with `now_ms` and timed, passing `Some(parse_timeout_ms())`, and the one place extract-base reads `CODEGRAPH_VALUE_REFS`; what `extract_tree_sitter`, the walker fallback and the markup dispatch call); and the position layer (S-115): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `WalkSource` (the walk's source text with its layer; hook traits take `&WalkSource`), `OffsetMap`, `ParseEncoding` |
+
+Source-files also exports `pascal::is_pascal_system_name(lowered: &str) -> bool` (the names Delphi's compiler and System
+unit define; extract-base's Pascal call reader, `tree_sitter/pascal/extract_pascal_call.rs`, skips a call to one inside
+a `with` block).
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
@@ -133,8 +139,11 @@ let record = build_file_record(path, &text, language, &source.stat, &extraction,
 
 Top-level files:
 
-- `extract_file.rs` the kernel entry: `pre_parse`, the kernel walk under `crate::stack::run_guarded` with upstream's
-  per-language dispatch, `decode_tables`, CommonJS `require` references, and for C++ the macro methods.
+- `extract_file.rs` the kernel entry: `extract_file_within` with the base parse timeout `parse_timeout_ms()`.
+- `extract_file_within.rs` the kernel walk: `pre_parse`, the walk under `kernel::stack::run_guarded` with upstream's
+  per-language dispatch and under upstream's deadline (`kernel::parse_budget::with_budget`), a timeout answered by
+  `parse_timeout_result`, then `decode_tables`, CommonJS `require` references, and for C++ the macro methods.
+- `parse_check/` the parse check: `parse_check`, `ParseCheckAnswer`, `ParseError`, `UnsupportedReason`.
 - `extract_markup_file.rs` the entry for the hand-written extractors (Svelte, Vue, Astro, Razor, Liquid, XML), the
   file-level languages, COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and CFQuery through the
   generic walker (`tree_sitter/`), and CFML and CFScript through `extract_cfml`; any other language is `NotMarkup`.
@@ -159,7 +168,8 @@ Folders:
   (per-file progress and unsupported-extension counts, tallied by `tally_skip`; extract-scan-stats); `git/` (listings, embedded repos, gitlinks, submodules,
   worktrees), `ignore/` (built-in defaults, build output below `src/`, workspace scope; the gitignore matcher itself
   is `crate::shared::GitignoreRules`, matched as npm `ignore` does, S-10), `walk/` (the directory walk, `include`,
-  path helpers, `is_codegraph_data_dir`).
+  path helpers, `is_codegraph_data_dir`); `would_index`, `would_index_all` and `IndexAnswer` (with its `Display`
+  words): whether discovery would index a path, and for a no, why.
 - `project_config/` the `codegraph.json` loader and writer: one mtime-cached parse per root shared by every field,
   the fork's warnings for invalid values, extension overrides, and the include-ignored writer (two-space JSON).
 - `language/` language detection from the path and, when given, the content (Flow pragma, `.h` as C++ or
@@ -167,7 +177,10 @@ Folders:
 - `content/` the indexed text, its SHA-256 hash, UTF-8 validity, and the first UTF-16 code units as an owned
   `String`: `utf16_prefix_lossy` (U+FFFD for a split surrogate pair, which nix and lua call). The borrowed form, a
   `&str` that leaves out a split pair, is `shared::utf16_prefix`.
-- `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget.
+- `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget and the index
+  parse budget (`parse_timeout_ms`, `resolve_parse_timeout_ms`, `resolve_parse_budget_ms`, `parse_timeout_result`,
+  `parse_timeout_message`).
+- `pascal/` Pascal's system names (`is_pascal_system_name`).
 - `generated/` the `generated` flag: path convention, header banner, unnamed minified scripts.
 - `decode/` the kernel's five tables (meta, nodes, edges, refs, arena) into the shared model.
 - `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`), Objective-C (`ccpp/objc/`, `pre_parse_objc`), C#
@@ -200,9 +213,9 @@ Taken from each module's doc comment.
 | `src/extraction/grammars.ts` `isFileLevelOnlyLanguage` | `file_level_languages.rs` |
 | `src/extraction/grammars.ts` `yieldsSymbols` | `crates/extract-base/src/yields_symbols.rs` |
 | `src/extraction/extraction-version.ts` | `extraction_version.rs` |
-| `src/file-limits.ts`, `src/extraction/parse-budget.ts` | `limits/` |
+| `src/file-limits.ts`, `src/extraction/parse-budget.ts` (`resolveParseTimeoutMs`, `resolveParseBudgetMs`, `parseTimeoutResult`, `parseTimeoutMessage`) | `limits/` |
 | `src/extraction/generated-detection.ts` | `generated/` |
-| `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `preparse/pre_parse.rs` |
+| `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `extract_file_within.rs`, `preparse/pre_parse.rs` |
 | `src/extraction/kernel/decode.ts` (`decodeExtractBuffers`) | `decode/` |
 | `src/extraction/languages/c-cpp.ts` (preParse), `languages/csharp.ts` (preParse) | `preparse/ccpp/`, `preparse/csharp/` |
 | `src/extraction/languages/c-cpp.ts` `maskCppRawStrings` | `cpp/` (source-files) |
@@ -218,7 +231,7 @@ Taken from each module's doc comment.
 
 ## Kernel or Rust: the defer rule
 
-What the code hands to the kernel and what it does itself (`crates/extract/src/extract_file.rs`,
+What the code hands to the kernel and what it does itself (`crates/extract/src/extract_file_within.rs`,
 `crates/extract-preparse/src/preparse/pre_parse.rs`, `crates/extract/src/extract_markup_file.rs`):
 
 - **Kernel:** the walk and the tree, for the 20 `KERNEL_LANGUAGES` only (`kernel_languages.rs`, checked against
@@ -241,9 +254,12 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   `crates/tessera/tests/parity/known-differences.tsv`). It costs
   about 9% of Rust extraction time and about 0.05% of a cold index (ripgrep, Orc #15174). `extract_file` does not run
   it.
+- **The kernel times out:** a kernel message starting `timeout:` (the parse ran past the file's budget) is not a defer:
+  `extract_file_within` returns `Ok(parse_timeout_result(..))`, and no walker fallback runs
+  (`crates/extract/src/extract_file_within.rs`).
 - **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless
   `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT=1`, `kernel/src/ccpp/mod.rs`), and the stack guard returns
-  `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
+  `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file_within` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
   Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
@@ -325,10 +341,10 @@ Tessera replaces the fork.
   script block without a warning and warns for a declined C# block. The fork recovers partial results.
 - **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`) and
   Swift (`joinSwiftCompositionContinuations`), nor the TypeScript re-export signature restore (`pre_parse.rs`,
-  `extract_file.rs`).
+  `extract_file_within.rs`).
 - **Twelve languages not extracted** (the table above).
-- **Kernel version:** Tessera's kernel is a newer upstream than the fork's, and the fork's extraction is its wasm path
-  (`docs/KERNEL.md`), so a kernel-language answer, and a component's script block, can differ for that reason alone.
+- **Kernel path:** the kernels are the same code, and the fork's extraction is its wasm path (`docs/KERNEL.md`), so a
+  kernel-language answer, and a component's script block, can differ for that reason alone.
 - **`duration_ms`** is fractional milliseconds from `Instant` on every entry that times itself (the markup notes
   record it as a difference from the fork; not checked against the fork here).
 - **`errors`** from the MyBatis and Liquid extractors is always empty (`mybatis/extract_mybatis.rs`,
