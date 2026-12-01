@@ -1,8 +1,11 @@
+//! Longer than its code: the override case reads the overlay's `edge_overrides` row back column by column, and the
+//! watermark case writes a base and then the overlay.
+
 mod integration {
     use persistence_kit::TypedValue;
     use shared::EdgeKind;
     use crate::database::test_store::{edge, writer};
-    use crate::{EdgeKey, EdgeWrites, IndexLayer, LayeredStore, StoreBatch};
+    use crate::{EdgeKey, EdgeWrites, FileWrites, IndexLayer, LayeredStore, StoreBatch};
 
     #[test]
     fn zit_deleting_base_edge_records_one_override_and_counts_only_visible_rows() {
@@ -28,12 +31,18 @@ mod integration {
         assert_eq!(rows[0].get("col"), Some(&TypedValue::Int(-1)));
     }
 
+    /// The watermark is `(depth << 40) | the overlay's highest edge row`: `1 << 40` over a base with edges and an
+    /// empty overlay, above every base id, then the overlay's second edge row once it holds two edges.
     #[test]
-    fn zit_edge_watermark_is_local_to_empty_overlay() {
+    fn zit_edge_watermark_is_the_overlays_highest_edge_as_a_layered_id() {
         let (dir, base) = writer("write-edge-watermark");
-        base.write_batch(&StoreBatch { edges: &[edge("a", "b", EdgeKind::Calls, Some(1))], ..Default::default() }).unwrap();
-        assert!(base.max_edge_id().unwrap() > 0);
+        let base_edges = [edge("a", "b", EdgeKind::Calls, Some(1)), edge("b", "a", EdgeKind::Calls, Some(2))];
+        base.write_batch(&StoreBatch { edges: &base_edges, ..Default::default() }).unwrap();
+        assert_eq!(base.max_edge_id().unwrap(), 2);
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        assert_eq!(EdgeWrites::max_edge_id(&layer).unwrap(), 0);
+        assert_eq!(EdgeWrites::max_edge_id(&layer).unwrap(), 1_099_511_627_776);
+        let own = [edge("c", "a", EdgeKind::Calls, Some(3)), edge("c", "b", EdgeKind::Calls, Some(4))];
+        FileWrites::write_batch(&layer, &StoreBatch { edges: &own, ..Default::default() }).unwrap();
+        assert_eq!(EdgeWrites::max_edge_id(&layer).unwrap(), 1_099_511_627_778);
     }
 }

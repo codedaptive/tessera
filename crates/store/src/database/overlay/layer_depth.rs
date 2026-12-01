@@ -1,5 +1,5 @@
-//! `LayerDepth`: the private supertrait that seals `OverlayBase`. Code outside the crate cannot name it, so it
-//! cannot implement `OverlayBase`.
+//! `LayerDepth`: a private supertrait that, with `LayeredRowIds`, seals `OverlayBase`. Code outside the crate cannot
+//! name it, so it cannot implement `OverlayBase`.
 
 /// How deep a layer sits in its stack.
 pub trait LayerDepth {

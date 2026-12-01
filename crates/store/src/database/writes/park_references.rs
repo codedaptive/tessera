@@ -11,11 +11,12 @@ impl Store {
     /// `reference_name_tail`, and `module_parked` 1 when that tail starts with `module:`. By row id, never by name,
     /// so a sibling reference with the same name in a later batch is not parked before it is tried (fork #1269). A
     /// reference without a `row_id` is skipped. Returns the number of rows changed.
-    /// An overlay write handle (`LayeredStore::into_store`) refuses it (`StoreError::RowIdOnOverlay`) before any
-    /// write: a base row id is never written into an overlay.
+    /// On an overlay write handle (`LayeredStore::into_store`) the row ids are the layered ids the handle's reads
+    /// hand out, and it does the same to the merged view in one overlay transaction, writing neither the base nor a
+    /// base row id into the overlay (`LayeredStore::layered_park_references`).
     pub fn park_references(&self, references: &[UnresolvedReference]) -> Result<usize, StoreError> {
-        if self.layer.is_some() {
-            return Err(StoreError::RowIdOnOverlay { call: "park_references" });
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_park_references(references);
         }
         self.write_transaction(|rows| park_reference_rows(rows, references))
     }

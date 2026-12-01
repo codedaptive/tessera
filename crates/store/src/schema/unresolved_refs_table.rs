@@ -7,7 +7,9 @@ use persistence_kit::{ColumnDeclaration as Col, TableDeclaration, TypedValue};
 /// `name_tail`. Two columns stand in for expressions in the fork's indexes, which a Kit index predicate cannot spell:
 /// `member_tail` (what follows the last dot of `reference_name`, the fork's `MEMBER_TAIL_SQL`) and `module_parked`
 /// (1 when `name_tail` starts with `module:`, the fork's `GLOB 'module:*'`). The partial indexes over these rows are
-/// declared in `store_indices`.
+/// declared in `store_indices`. `copy_ordinal` is set only on an overlay's copy of a base row (`copy_base_references`):
+/// the base row's index among the base's rows of its reference key, in `references_from` order, so the copy answers
+/// in that row's place (`in_place_pairs`). It is an ordinal, never a base row id, and it goes with its row.
 pub(super) fn unresolved_refs_table() -> TableDeclaration {
     let text_default =
         |name: &str, value: &str| Col::text(name).with_default(TypedValue::Text(value.into()));
@@ -27,6 +29,7 @@ pub(super) fn unresolved_refs_table() -> TableDeclaration {
             text_default("name_tail", ""),
             Col::text("member_tail"),
             Col::int("module_parked").with_default(TypedValue::Int(0)),
+            Col::int("copy_ordinal").nullable(),
         ],
         vec!["id".into()],
     )

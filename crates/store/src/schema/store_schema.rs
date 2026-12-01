@@ -12,6 +12,7 @@ use super::nodes_table::nodes_table;
 use super::overlay_migration::overlay_migration;
 use super::path_tombstones_table::path_tombstones_table;
 use super::project_metadata_table::project_metadata_table;
+use super::reference_copy_ordinal_migration::reference_copy_ordinal_migration;
 use super::reference_overrides_table::reference_overrides_table;
 use super::search_counts_migration::search_counts_migration;
 use super::search_lengths_table::search_lengths_table;
@@ -28,7 +29,7 @@ use super::unresolved_refs_table::unresolved_refs_table;
 /// `unresolved_refs`, `project_metadata`, `search_lengths`, `search_terms`, the overlay tables `path_tombstones`,
 /// `edge_overrides` and `reference_overrides`, and the segment vocabulary `name_segment_vocab`, under `STORE_KIT_ID`
 /// at `STORE_SCHEMA_VERSION`. Every column is `Int` or `Text`, so a reader that never calls `open` decodes every row
-/// exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT as `Text`). Seven migrations: version 1 to 2
+/// exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT as `Text`). Eight migrations: version 1 to 2
 /// (`synthesis_inputs_migration`) adds `synthesis_inputs` in SQL: it is not a declared table, because it has a
 /// foreign key to `files`, which the Kit cannot declare; version 2 to 3 (`search_counts_migration`) flags an index
 /// with nodes for `Store::fill_search_counts` (the count tables themselves are declared); version 3 to 4
@@ -38,7 +39,8 @@ use super::unresolved_refs_table::unresolved_refs_table;
 /// version 6 to 7 (`node_row_id_migration`) adds `nodes.row_id`, filled from each row's SQLite rowid, with its
 /// unique index `idx_nodes_row_id`; version 7 to 8 (`index_layout_migration`) drops the composite `unresolved_refs`
 /// indexes that the partial indexes `store_indices` declares replace, and the two `edges` indexes no read's plan
-/// uses.
+/// uses; version 8 to 9 (`reference_copy_ordinal_migration`) adds the nullable `unresolved_refs.copy_ordinal`
+/// and clears an overlay that holds a reference override.
 pub fn store_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         STORE_KIT_ID,
@@ -66,5 +68,6 @@ pub fn store_schema() -> SchemaDeclaration {
         search_terms_file_index_migration(),
         node_row_id_migration(),
         index_layout_migration(),
+        reference_copy_ordinal_migration(),
     ])
 }

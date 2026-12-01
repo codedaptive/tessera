@@ -15,16 +15,17 @@ impl Store {
     /// `unresolved_refs` rows whose row id is in `resolved_row_ids` (as `delete_references_by_row_id`), and mark
     /// `failed` failed by row id (as `park_references`). These are the three calls resolve makes per batch, fused:
     /// the revision moves once instead of three times, and a failure in any step rolls back all three.
-    /// An overlay write handle (`LayeredStore::into_store`) refuses it (`StoreError::RowIdOnOverlay`) before any
-    /// write: a base row id is never written into an overlay.
+    /// On an overlay write handle (`LayeredStore::into_store`) the ids are the layered ids the handle's reads hand
+    /// out, and it does the same to the merged view in one overlay transaction, writing neither the base nor a base
+    /// row id into the overlay (`LayeredStore::layered_persist_resolve_batch`).
     pub fn persist_resolve_batch(
         &self,
         edges: &[Edge],
         resolved_row_ids: &[i64],
         failed: &[UnresolvedReference],
     ) -> Result<ResolveBatchReport, StoreError> {
-        if self.layer.is_some() {
-            return Err(StoreError::RowIdOnOverlay { call: "persist_resolve_batch" });
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_persist_resolve_batch(edges, resolved_row_ids, failed);
         }
         self.write_transaction(|rows| {
             let written = write_rows(rows, &StoreBatch { edges, ..StoreBatch::default() })?;

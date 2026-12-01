@@ -12,8 +12,8 @@ use crate::database::layered::ReferenceReads;
 /// Each read runs the pin check (`shadowed_reads`) and drops the base references the overlay hides (from a hidden
 /// node, or with an overridden key). Row ids are layered (`encode`): a base row's id unchanged, an overlay
 /// row's `(depth << 40) | rowid`, so ids ascend base rows first and `pending_references_after` pages across both. An
-/// overlay row that replaces an overridden base row in place (`ShadowedReads::in_place`: a park or requeue a single
-/// index makes in place) answers with that base row's id, at its position, and only there. The two failed-reference
+/// overlay copy of an overridden base row (`ShadowedReads::in_place`: the row a park, requeue or row-id write a single
+/// index makes in place acts on) answers with that base row's id, at its position, and only there. The two failed-reference
 /// reads delegate to `layered_failed_references_named` and `layered_failed_references_from_nodes`.
 impl ReferenceReads for LayeredStore {
     fn references_from(

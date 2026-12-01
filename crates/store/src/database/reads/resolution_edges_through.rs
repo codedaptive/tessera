@@ -12,23 +12,27 @@ use crate::database::query::text_column::text_column;
 use crate::database::query::text_eq::text_eq;
 use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::database::reads::edge_source_nodes::edge_source_nodes;
+use crate::database::reads::id_and_edge::id_and_edge;
 use crate::database::reads::json_ref_name::json_ref_name;
 use crate::database::reads::resolution_edge::ResolutionEdge;
 use crate::database::reads::through_names::through_names;
-use crate::row::edge_from_row;
 use crate::row::sql_row;
-use crate::row::RowError;
 use crate::row::SqlValue;
 
 impl Store {
     /// Edges from stored nodes in `file_path` whose extracted `refName` is in `names`, or has a nonempty prefix
     /// before its first dot in `names` (the fork's `THROUGH_NAMES`). Both endpoints must exist. `contains` and
     /// heuristic edges are excluded; NULL provenance is kept. Order is unspecified, as in the fork's query.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view with layered edge
+    /// ids, the ids the handle's row-id writes take (`LayeredStore::layered_resolution_edges_through`).
     pub fn resolution_edges_through(
         &self,
         file_path: &str,
         names: &[&str],
     ) -> Result<Vec<(ResolutionEdge, String)>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_resolution_edges_through(file_path, names);
+        }
         let wanted: HashSet<_> = names.iter().copied().collect();
         if wanted.is_empty() {
             return Ok(Vec::new());
@@ -72,17 +76,7 @@ impl Store {
                 if !through_names(&name, &wanted) {
                     continue;
                 }
-                let id = match row.get("id") {
-                    Some(SqlValue::Integer(id)) => *id,
-                    found => {
-                        return Err(StoreError::Row(RowError::WrongType {
-                            column: "id",
-                            expected: "integer",
-                            found: found.cloned().unwrap_or(SqlValue::Null),
-                        }))
-                    }
-                };
-                edges.push((id, edge_from_row(&row).map_err(StoreError::Row)?));
+                edges.push(id_and_edge(&row).map_err(StoreError::Row)?);
             }
         }
         let sources = edge_source_nodes(rows, &edges)?;

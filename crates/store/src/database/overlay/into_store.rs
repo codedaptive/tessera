@@ -12,12 +12,13 @@ impl LayeredStore {
     /// method with a counterpart on the layered read traits (`IndexRead`, `SegmentVocabReads`, `SyncReads`) answers
     /// the stack's merged view through that trait's `LayeredStore` impl, and every one with a counterpart on the
     /// write traits (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`, `SynthesisWrites`) writes the
-    /// overlay only, never the base (`max_edge_id`, a read, answers the overlay's own watermark), as do the segment
-    /// vocabulary's heal, clear and prune. Refused with
-    /// `StoreError::RowIdOnOverlay`, since a base row id is never written into an overlay: the writes that name rows
-    /// by row id (`replace_edges_with_references`, `persist_resolve_batch`, `park_references`, `delete_edges_by_id`,
-    /// `delete_references_by_row_id`) and the two reads whose answer is those row ids
-    /// (`resolution_edges_by_source_language`, `resolution_edges_by_target_name`). Any other `Store` method answers
+    /// overlay only, never the base (`max_edge_id`, a read, answers the merged watermark), as do the segment
+    /// vocabulary's heal, clear and prune. The row-id calls, inherent on `Store` (`replace_edges_with_references`,
+    /// `persist_resolve_batch`, `park_references`, `delete_edges_by_id`, `delete_references_by_row_id`, and the
+    /// resolution-edge reads `resolution_edges_by_source_language`, `resolution_edges_by_target_name`,
+    /// `resolution_edges_through`), take and hand out layered row ids and act on the merged view, writing the overlay
+    /// only: a base reference they write is copied into the overlay with its key hidden, a base edge they delete is
+    /// hidden by its key, and no base row id is written into the overlay. Any other `Store` method answers
     /// the overlay file alone. The handle has the overlay's path, writability and busy timeout, and its connection is
     /// the overlay's (`Store::lock_connection`); it starts no WAL heal of its own. `Store::close` on it closes the
     /// overlay.

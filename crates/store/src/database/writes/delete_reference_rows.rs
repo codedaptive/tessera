@@ -9,7 +9,7 @@ use crate::database::writes::reference_ids_in::reference_ids_in;
 /// Delete the `unresolved_refs` rows whose row id is in `row_ids` on `rows` (the caller's transaction), one
 /// `DELETE ... WHERE id IN (...)` per `IN_CHUNK` ids in the order given. Returns the number of rows removed: an
 /// unknown id removes nothing, and a repeated id counts once. `Store::delete_references_by_row_id` and
-/// `Store::persist_resolve_batch` run it.
+/// `Store::persist_resolve_batch` run it, on one index and, with overlay row ids, on an overlay.
 pub(in crate::database) fn delete_reference_rows(
     rows: &dyn RowStore,
     row_ids: &[i64],

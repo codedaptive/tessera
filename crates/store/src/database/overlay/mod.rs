@@ -1,6 +1,6 @@
 //! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
 //! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
-//! `LayerDepth`, a supertrait code outside the crate cannot name. Its
+//! `LayerDepth` and `LayeredRowIds`, supertraits code outside the crate cannot name. Its
 //! lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads: the whole
 //! read API answered over the stack, base rows the overlay hides (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
@@ -11,6 +11,7 @@ mod base_pin;
 mod belongs_to_base;
 mod clear_overlay;
 mod content_paths;
+mod copy_base_key_groups;
 mod copy_base_references;
 mod copy_parked_base_references;
 mod create;
@@ -22,6 +23,7 @@ mod every_reference_kind;
 mod hidden_rows;
 mod hide_base_edge;
 mod hide_base_reference;
+mod in_place_pairs;
 mod in_place_references;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
@@ -29,6 +31,10 @@ pub(in crate::database) mod layer_depth;
 mod layered_catalog_reads;
 mod layered_count_reads;
 mod layered_distinct_node_names;
+mod layered_delete_edges_by_id;
+mod layered_delete_references_by_row_id;
+mod layered_edge_by_id;
+mod layered_edge_keys;
 mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_from_nodes;
@@ -41,24 +47,36 @@ mod layered_index_layer;
 mod layered_metadata_writes;
 mod layered_node_reads;
 mod layered_page;
+mod layered_park_references;
 mod layered_parsed_file_counts;
+mod layered_persist_resolve_batch;
 mod layered_prune_name_segment_vocab;
+pub(in crate::database) mod layered_row_ids;
 mod layered_pending_references_in_files_after;
+mod layered_reference_by_id;
 mod layered_reference_reads;
 mod layered_reference_writes;
+mod layered_replace_edges_with_references;
+mod layered_resolution_edges_by_source_language;
+mod layered_resolution_edges_by_target_name;
+mod layered_resolution_edges_through;
 mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
 mod layered_store;
+mod layered_store_layered_row_ids;
 mod layered_store_new;
 mod layered_store_overlay_base;
 mod layered_sync_reads;
 mod layered_synthesis_writes;
 mod layered_write_batch_with_metadata;
 mod local_bits;
+mod merged_by_edge_key;
 mod merged_catalog_after;
 mod merged_dominant_file;
 mod merged_edges;
+mod merged_edges_with_ids;
+mod merged_node_row_ids;
 mod merged_prefix_matches;
 mod merged_segmentable_name_pages;
 mod merged_substring_matches;
@@ -67,6 +85,8 @@ mod now_millis;
 mod open;
 mod open_reader;
 mod overlay_base;
+mod overlay_reference_ids;
+mod overlay_references;
 mod paged_row;
 mod parked_base_references;
 mod pending_in_place;
@@ -81,12 +101,14 @@ mod shadowed_reads_hides_node;
 mod shadowed_reads_hides_node_row;
 mod shadowed_reads_hides_path;
 mod shadowed_reads_hides_reference;
+mod shadowed_reads_in_place_local;
 mod shadowed_reads_new;
 mod shadowed_reads_replaces_node;
 mod shadowed_reads_with_in_place;
 mod shadowed_reads_with_replaced;
 mod shadowed_reads_with_stat_paths;
 mod stat_paths;
+mod store_layered_row_ids;
 mod store_overlay_base;
 mod tombstone_path;
 mod unpinned_shadow;
@@ -103,6 +125,8 @@ mod base_pin_tests;
 mod belongs_to_base_tests;
 #[cfg(test)]
 mod clear_overlay_tests;
+#[cfg(test)]
+mod copy_base_key_groups_tests;
 #[cfg(test)]
 mod copy_base_references_tests;
 #[cfg(test)]
@@ -124,6 +148,8 @@ mod hide_base_edge_tests;
 #[cfg(test)]
 mod hide_base_reference_tests;
 #[cfg(test)]
+mod in_place_pairs_tests;
+#[cfg(test)]
 mod in_place_references_tests;
 #[cfg(test)]
 mod insert_or_ignore_tests;
@@ -133,6 +159,14 @@ mod into_store_tests;
 mod layered_catalog_reads_tests;
 #[cfg(test)]
 mod layered_count_reads_tests;
+#[cfg(test)]
+mod layered_delete_edges_by_id_tests;
+#[cfg(test)]
+mod layered_delete_references_by_row_id_tests;
+#[cfg(test)]
+mod layered_edge_by_id_tests;
+#[cfg(test)]
+mod layered_edge_keys_tests;
 #[cfg(test)]
 mod layered_edge_reads_tests;
 #[cfg(test)]
@@ -158,9 +192,29 @@ mod layered_node_reads_tests;
 #[cfg(test)]
 mod layered_page_tests;
 #[cfg(test)]
+mod layered_park_references_tests;
+#[cfg(test)]
+mod layered_persist_resolve_batch_tests;
+#[cfg(test)]
+mod layered_reference_by_id_tests;
+#[cfg(test)]
 mod layered_reference_reads_tests;
 #[cfg(test)]
 mod layered_reference_writes_tests;
+#[cfg(test)]
+mod layered_replace_edges_with_references_tests;
+#[cfg(test)]
+mod layered_resolution_edges_by_source_language_tests;
+#[cfg(test)]
+mod layered_resolution_edges_by_target_name_tests;
+#[cfg(test)]
+mod layered_resolution_edges_through_tests;
+#[cfg(test)]
+mod layered_resolution_reads_fixture_tests;
+#[cfg(test)]
+mod layered_row_id_writes_fixture_tests;
+#[cfg(test)]
+mod layered_row_ids_fixture_tests;
 #[cfg(test)]
 mod layered_shadowed_reads_tests;
 #[cfg(test)]
@@ -172,6 +226,8 @@ mod layered_stats_reads_tests;
 #[cfg(test)]
 mod layered_store_equality_tests;
 #[cfg(test)]
+mod layered_store_layered_row_ids_tests;
+#[cfg(test)]
 mod layered_store_overlay_base_tests;
 #[cfg(test)]
 mod layered_synthesis_writes_tests;
@@ -182,11 +238,17 @@ mod layered_three_deep_tests;
 #[cfg(test)]
 mod layered_write_batch_with_metadata_tests;
 #[cfg(test)]
+mod merged_by_edge_key_tests;
+#[cfg(test)]
 mod merged_catalog_after_tests;
 #[cfg(test)]
 mod merged_dominant_file_tests;
 #[cfg(test)]
 mod merged_edges_tests;
+#[cfg(test)]
+mod merged_edges_with_ids_tests;
+#[cfg(test)]
+mod merged_node_row_ids_tests;
 #[cfg(test)]
 mod merged_prefix_matches_tests;
 #[cfg(test)]
@@ -201,6 +263,10 @@ mod open_reader_tests;
 mod open_tests;
 #[cfg(test)]
 mod overlay_fixture_tests;
+#[cfg(test)]
+mod overlay_reference_ids_tests;
+#[cfg(test)]
+mod overlay_references_tests;
 #[cfg(test)]
 mod paged_row_tests;
 #[cfg(test)]
@@ -230,6 +296,8 @@ mod shadowed_reads_hides_path_tests;
 #[cfg(test)]
 mod shadowed_reads_hides_reference_tests;
 #[cfg(test)]
+mod shadowed_reads_in_place_local_tests;
+#[cfg(test)]
 mod shadowed_reads_new_tests;
 #[cfg(test)]
 mod shadowed_reads_replaces_node_tests;
@@ -241,6 +309,8 @@ mod shadowed_reads_with_replaced_tests;
 mod shadowed_reads_with_stat_paths_tests;
 #[cfg(test)]
 mod stat_paths_tests;
+#[cfg(test)]
+mod store_layered_row_ids_tests;
 #[cfg(test)]
 mod store_overlay_base_tests;
 #[cfg(test)]
@@ -257,3 +327,5 @@ mod write_batch_pinned_tests;
 mod write_merged_rows_tests;
 #[cfg(test)]
 mod write_shadow_tests;
+#[cfg(test)]
+mod zit_resolution_equality_tests;

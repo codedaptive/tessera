@@ -36,8 +36,8 @@ pub struct Store {
     /// The writer open's optional Kit maintenance checkpoint worker, joined at close or when this field drops.
     pub(in crate::database) wal_heal: WalHealThread,
     /// On an overlay write handle (`LayeredStore::into_store`), the stack this store answers for: each method with a
-    /// layered-trait counterpart answers the stack's merged view or writes only the overlay, and the row-id writes
-    /// and the two resolution-edge reads are refused (`StoreError::RowIdOnOverlay`); `None` on every other store.
+    /// layered-trait counterpart answers the stack's merged view or writes only the overlay, and so do the row-id
+    /// writes and the resolution-edge reads, in layered row ids; `None` on every other store.
     /// The `LayeredStore`'s own overlay `Store` is never a handle.
     pub(in crate::database) layer: Option<Box<LayeredStore>>,
 }

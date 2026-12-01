@@ -23,7 +23,8 @@ use crate::database::keys::{EdgeKey, ReferenceKey};
 ///   at two paths, which a synthetic id can be and an extracted id (it hashes its file path) is not;
 /// - `edge_overrides`: the base edge keys the overlay's `edge_overrides` hide;
 /// - `reference_overrides`: the base reference keys the overlay's `reference_overrides` hide;
-/// - `in_place`: the overlay rows that replace overridden base rows in place (`in_place_references`).
+/// - `in_place`: the overlay's copies of overridden base rows, each mapped to the id of the base row it was copied
+///   from and answers in place of (`in_place_references`, by the copy's recorded ordinal).
 ///
 /// An overlay is a few files, so the set is small. Made by `LayeredStore::unpinned_shadow`, read through
 /// `LayeredStore::shadowed_reads`; its methods are one file each beside it (`shadowed_reads_*.rs`).
