@@ -58,6 +58,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `daemon::{Daemon, ServerPaths, ClientHello}`, `control::request_project_release`, `control::request_project_sync`
   and `control::request_project_seed`: local shared server lifecycle, session handshake, and the external
   project-release, sync and seed requests (the last two a CLI's `codegraph/indexWrite`).
+- `server_host::proxy::{reach_server, ReachFailure, connect_with_hello_line}`, `server_host::control::call_tool` and
+  `cli_support::{command_state_dir, ask_server_tool}`: how a CLI command reaches the server and sends its tool call
+  as `codegraph/cliToolCall` on the control connection.
 - `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
   the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
   stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
@@ -69,7 +72,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
   vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
 - `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project
-  list|seed|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
+  list|seed|register|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
   `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds from the
   nearest indexed sibling through the running server's builder (`control::request_project_seed`), else through a
   builder it starts as `env.builder_program`; exit 0 indexed, 3 no sibling, 1 failed.
@@ -162,6 +165,8 @@ The useful seams are deliberately smaller than the list of implementation files:
      The fork stops both too, in the other order (engine.ts:291 the timer, :294 the opener). An opener pass still waiting on the builder's `ensure` is never
      joined; its open then finds the table closed and `Engine::open_pinned` releases the builder's hold
      (server-project-pinned; the order is Orc #11707, which moved this from sync-pinned-open to the server lane).
+     The HTTP listener stops after the socket clients are closed and before the engine: its accept loop is joined,
+     so its port is closed, and its connections are shut (`HttpListener::stop`).
 
 Direct mode and the detached machine server use this builder wiring. The proxy's ordinary
 in-process fallback uses indexed projects **without** starting another builder. A state-directory
@@ -177,12 +182,12 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0, or 1 when stdout refuses the write; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
 | `tessera serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
 | `tessera serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
-| `tessera daemon` / `tessera daemons` | Reports the server; `--stop` requests a verified stop. |
+| `tessera daemon` / `tessera daemons` | Reports the server, with an `http:` line: `http://127.0.0.1:<port>/mcp` when the recorded port answers with this server's pid, else why sessions use the socket (no port recorded, the record unreadable, nothing listening, or the port held by another program); `--stop` requests a verified stop. |
 | `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
-| `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
+| `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process, over the socket or with `--http [<url>]` over the server's MCP HTTP port; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
 | `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; from a partial folder the explore answer starts with `PARTIAL_INDEX_SIGN` and a blank line, so the cap never cuts it; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
-| `tessera project list\|seed\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
+| `tessera project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `register <folder> --base <base> [--kind overlay\|index]` registers a folder over a base, as an overlay unless `--kind index`, and never pins it; a refusal from the registry (another kind or base already recorded) is printed as given, with exit 1; `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
@@ -247,7 +252,8 @@ Interactive stdin prints an explanation rather than waiting for MCP traffic.
 The real environment selects `ServeMode::Server` first for truthy `CODEGRAPH_DAEMON_INTERNAL`,
 otherwise `ServeMode::Direct` for truthy `CODEGRAPH_NO_DAEMON`, otherwise `ServeMode::Proxy`.
 Here truthy means nonempty, not `0`, and not case-insensitive `false`.
-The machine server is detached and serves multiple sessions over a Unix socket; its lock scopes
+The machine server is detached and serves multiple sessions over a Unix socket and, on the port recorded in
+`<state>/http-port`, over MCP streamable HTTP on 127.0.0.1; its lock scopes
 uniqueness to the user state directory, not globally across all possible state directories.
 
 ### Environment knobs
@@ -274,7 +280,12 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 
 - `initialize` resolves no project and opens no database; client `rootUri` does not select a default.
   The protocol handles `tools/list`, `tools/call`, `ping`, empty resource/prompt probes and the
-  separate `codegraph/releaseProject` and `codegraph/indexWrite` control methods. Notifications receive no reply.
+  separate `codegraph/releaseProject`, `codegraph/indexWrite` and `codegraph/cliToolCall` control methods.
+  Notifications receive no reply. `codegraph/cliToolCall {name, arguments, launchDir, indexRoot}` is answered only on
+  the codegraph CLI's control connection (hello `control: 1`, no `launchDir`). The anchor comes from `launchDir`, and
+  the call takes the tools/call path. `indexRoot`, the command's chosen index root (spec rule 39), goes to the seed
+  gate and the tool's `SessionCall.cli_index_root` in place of the server's own selection. It never appears in
+  `tools/list`.
   `codegraph/indexWrite` is a control request, CLI hello only: it is answered only on the codegraph CLI's control
   connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
   "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes `op:"sync"` and `op:"seed"` to the engine's builder. A sync answers
@@ -423,7 +434,7 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 | `writer/` | Project writer/rebuild lock records and ownership checks used by sync. |
 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
-`crates/cli-botlink/src/botlink/` holds single-operation transport and argument handling.
+`crates/cli-botlink/src/botlink/` holds the single-operation transports (socket and HTTP) and argument handling.
 Sibling unit-test files are declared in the bridges. `crates/tessera/tests/server/` exercises session policy,
 real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands in process;
 `crates/tessera/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
