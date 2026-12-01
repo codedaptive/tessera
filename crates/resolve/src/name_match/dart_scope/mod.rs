@@ -6,7 +6,8 @@
 //! typed receiver reaches (`match_dart_chain_link`, in `chain_type`), and the parameter-and-local gate
 //! (`gate_dart_local`, in `local_scope`) the driver applies, the getter a member read runs (`match_dart_member_read`,
 //! in `members`), which the driver asks before the chain link, whether a method is another library's unnamed extension
-//! member (`is_foreign_unnamed_dart_extension_member`, in `members`), which a by-name method guess drops, and the
+//! member (`is_foreign_unnamed_dart_extension_member`, in `members`), which a by-name method guess drops, the
+//! `extension` a class node stands for (`dart_extension_decl`, in `members`), which the fuzzy matcher reads, and the
 //! decision `match_reference` takes before name matching (`decide_dart_reference`): a call through an import prefix,
 //! then the project file a directive's URI names.
 
@@ -46,6 +47,7 @@ pub(crate) use chain_type::match_dart_chain_link;
 pub(crate) use is_dart_chain_link::is_dart_chain_link;
 pub(crate) use local_scope::gate_dart_local;
 pub(crate) use decide_dart_reference::decide_dart_reference;
+pub(crate) use members::dart_extension_decl;
 pub(crate) use members::is_foreign_unnamed_dart_extension_member;
 pub(crate) use members::match_dart_member_read;
 #[cfg(test)]

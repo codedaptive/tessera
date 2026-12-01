@@ -32,8 +32,9 @@ const GUESSED_RECEIVER_CONFIDENCE: f64 = 0.8;
 /// its class `TFoo` when that class starts with `T` or `I` (Delphi's type-naming convention): the method is looked up
 /// on it and its supertypes at 0.8. Neither guess fires when a return type was captured.
 ///
-/// The fork's Go (bare package factory) and Dart (generic factory) branches come with those languages. The caller
-/// (`match_chain`) asks this for Swift, Objective-C, Java, Kotlin, Scala and Pascal.
+/// The fork's Go bare package factory (`New().M`) is `match_go_dotted_call_chain`'s, which hands a dotted Go inner
+/// back here; the fork's Dart (generic factory) branch comes with that language. The caller (`match_chain`) asks this
+/// for Swift, Objective-C, Java, Kotlin, Scala and Pascal.
 pub(crate) fn match_dotted_call_chain(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

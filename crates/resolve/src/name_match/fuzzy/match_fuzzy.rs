@@ -2,11 +2,11 @@
 
 use ::resolve_base::context::ResolutionContext;
 use crate::driver::go::GoMemo;
+use super::is_fuzzy_survivor::is_fuzzy_survivor;
+use crate::name_match::dart_scope::dart_extension_decl;
 use crate::name_match::exact_name_filters::is_cfml_method_in_scope;
 use crate::name_match::method_call::rust_std_method_name;
 use crate::name_match::ExactNameMemo;
-use crate::name_match::visibility::is_lexically_reachable;
-use crate::name_match::visibility::is_visible_across_files;
 use crate::objc::ObjcSite;
 use crate::rust::call_shape::is_rust_call_target;
 use crate::rust::call_shape::rust_call_shape;
@@ -50,27 +50,28 @@ fn admits(
         && (!value_ref || same_language_family(n.language, r.language))
 }
 
-/// Resolves by name as a last resort (fork `matchFuzzy`, with Swift, Objective-C and Rust filters): Rust's scope and
-/// original-source call shape filter candidates before unique-survivor selection. Of the admitted candidates, the
-/// reference's own language's if it has any, else all. Exactly one is taken,
-/// at 0.5 (0.3 from another language), and only when the reference's file can name it (`is_visible_across_files`)
-/// and its scope reaches it (`is_lexically_reachable`); the visibility check reads Go package clauses through the
-/// caller's `go` memo. Those checks sit on the one survivor, never on the set:
-/// dropping an unreachable namesake from a crowd would leave a lone guess and hand it every call of the name (vite's
-/// `resolve`, #1709).
+/// Resolves by name as a last resort (fork `matchFuzzy`, name-matcher.ts:32087-32215, with Swift, Objective-C and
+/// Rust filters): Rust's scope and original-source call shape filter candidates before unique-survivor selection. Of
+/// the admitted candidates, the reference's own language's if it has any, else all. Exactly one is taken, at 0.5 when
+/// it is in the reference's language family (`same_language_family`) and 0.3 outside it (:32205-32209), and only when
+/// `is_fuzzy_survivor` takes it (the reference's file can name it and its scope reaches it).
 ///
 /// Names match exactly for a case-sensitive language and ASCII case aside for PHP, Pascal, CFML/CFScript/CFQuery,
-/// COBOL and VB.NET (`is_case_insensitive_language`; fork name-matcher.ts:32091-32094 and :32139): a Rust `bytes`
-/// never names `Bytes`, a PHP `formatprice` names `FormatPrice`. A bare CFML/CFScript call keeps only the methods
-/// `is_cfml_method_in_scope` admits (fork :32109, :32152): in a component, its own or its parents'. The fork's other
-/// languages' filters (Go, Python, Java, Kotlin, Dart, Ruby, VB.NET, C#, Scala, PHP, R, Solidity, C++ and the JS/TS
-/// guards) come with their features. The caller (`match_reference`'s `has_fuzzy_match`) lets only Swift, Objective-C
-/// and Rust references reach this matcher, so the case fold and the CFML filter are not reached through the pipeline
-/// today.
+/// COBOL and VB.NET (`is_case_insensitive_language`; fork `CASE_INSENSITIVE_LANGUAGES` :4302, filter :32139): a Rust
+/// `bytes` never names `Bytes`, a PHP `formatprice` names `FormatPrice`. A bare CFML/CFScript call keeps only the
+/// methods `is_cfml_method_in_scope` admits (fork :32109, :32152): in a component, its own or its parents'. The fork's
+/// other languages' filters (Go, Python, Java, Kotlin, Dart, Ruby, VB.NET, C#, Scala, PHP, R, Solidity, C++ and the
+/// JS/TS guards) come with their features. The Dart unnamed-extension refusal (:32147) drops a candidate that is an
+/// unnamed Dart `extension on X` (`dart_extension_decl`) before the own-language count; it tests the candidate, not the
+/// reference, so it applies to every reference language that reaches this matcher. The caller (`match_reference`'s
+/// `has_fuzzy_match`) lets Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL references reach this
+/// matcher, so CFML, CFScript, CFQuery and COBOL references take the case fold and bare CFML and CFScript calls the
+/// CFML filter.
 pub(crate) fn match_fuzzy(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     rust: &RustMemo,
+    exact: &ExactNameMemo,
     go: &GoMemo,
 ) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
@@ -86,14 +87,14 @@ pub(crate) fn match_fuzzy(
     let cfml_bare = matches!(r.language, Language::Cfml | Language::Cfscript)
         && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
         && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
-    let memo = cfml_bare.then(ExactNameMemo::default);
-    let cfml_scope = memo.as_ref().map(|memo| is_cfml_method_in_scope(r, ctx, memo));
+    let cfml_scope = cfml_bare.then(|| is_cfml_method_in_scope(r, ctx, exact));
     let admitted: Vec<&Node> = named
         .iter()
         .filter(|n| admits(n, r, &objc, &swift, ctx))
         .filter(|n| n.kind != NodeKind::Method || cfml_scope.as_ref().is_none_or(|in_scope| in_scope(n)))
         .filter(|n| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust }))
         .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
+        .filter(|n| dart_extension_decl(n, ctx, exact) != Some(false))
         .collect();
     let own = admitted.iter().filter(|n| n.language == r.language).count();
     let mut pool = admitted
@@ -102,10 +103,10 @@ pub(crate) fn match_fuzzy(
     let (Some(only), None) = (pool.next(), pool.next()) else {
         return None;
     };
-    if !is_visible_across_files(only, r, ctx, go) || !is_lexically_reachable(only, r, ctx) {
+    if !is_fuzzy_survivor(only, r, ctx, exact, go) {
         return None;
     }
-    let confidence = if only.language == r.language {
+    let confidence = if same_language_family(only.language, r.language) {
         0.5
     } else {
         0.3

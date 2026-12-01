@@ -16,7 +16,7 @@ fn zut_go_member_function_ref() {
     // Expected (target, confidence, resolvedBy): `resolveMethodOnType` at 0.9 'function-ref' (fork :330-347), the
     // unique-name fallback at 0.8 'function-ref' (:384-392).
     let by = ResolvedBy::FunctionRef;
-    let rows: [(&str, &str, &str, Option<(&str, f64, ResolvedBy)>); 10] = [
+    let rows: [(&str, &str, &str, Option<(&str, f64, ResolvedBy)>); 9] = [
         ("declared through a package", "c", "Save", Some(("store_save", 0.9, by))),
         ("an imported function's result", "a", "Save", Some(("store_save", 0.9, by))),
         ("asserted to a project interface", "l", "Save", Some(("saver_save", 0.9, by))),
@@ -24,7 +24,6 @@ fn zut_go_member_function_ref() {
         ("asserted to an outside type", "f", "Flush", None),
         ("declared as an outside type", "w", "Write", None),
         ("an outside package's call", "ctx", "Done", None),
-        ("a receiver with a field", "c.inner", "Save", None),
         ("a lone method whose owner shares the receiver's word", "printer", "Print", Some(("printer_print", 0.8, by))),
         ("a lone method whose owner the receiver is not named after", "out", "Print", None),
     ];

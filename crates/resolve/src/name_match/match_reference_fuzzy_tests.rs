@@ -1,5 +1,6 @@
-//! `match_reference` enables the fuzzy last resort for Swift, Objective-C and Rust (fork `matchReferenceInner`
-//! step 4); Rust scope and call-shape guards reject ineligible namesakes.
+//! `match_reference` enables the fuzzy last resort (fork `matchReferenceInner` step 4, name-matcher.ts:32939-32941)
+//! for Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL; Rust scope and call-shape guards
+//! reject ineligible namesakes.
 
 use crate::name_match::ExactNameMemo;
 use super::match_reference;
@@ -50,27 +51,37 @@ fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f6
     .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
+/// Each row: a language, the importing file and the file of its own-language `start` method; an admitted language
+/// falls to the fuzzy match when exact name has nothing.
 #[test]
-fn swift_and_objc_fall_to_the_fuzzy_match_when_exact_name_has_nothing() {
-    let swift = answer(
-        &import("App/Main.swift", Language::Swift),
-        vec![start("App/Loader.swift", Language::Swift)],
-    );
-    assert_eq!(swift, Some(("m".into(), ResolvedBy::Fuzzy, 0.5)));
-    let objc = answer(
-        &import("SD/Main.m", Language::Objc),
-        vec![start("SD/Loader.m", Language::Objc)],
-    );
-    assert_eq!(objc, Some(("m".into(), ResolvedBy::Fuzzy, 0.5)));
+fn the_admitted_languages_fall_to_the_fuzzy_match_when_exact_name_has_nothing() {
+    let rows = [
+        (Language::Swift, "App/Main.swift", "App/Loader.swift"),
+        (Language::Objc, "SD/Main.m", "SD/Loader.m"),
+        (Language::Cfml, "app/index.cfm", "app/Loader.cfc"),
+        (Language::Cfscript, "app/Main.cfc", "app/Loader.cfc"),
+        (Language::Cfquery, "app/report.cfm", "app/Loader.cfc"),
+        (Language::Lua, "src/main.lua", "src/loader.lua"),
+        (Language::Luau, "src/main.luau", "src/loader.luau"),
+        (Language::Cobol, "src/MAIN.cbl", "src/LOADER.cbl"),
+    ];
+    for (language, from, to) in rows {
+        let got = answer(&import(from, language), vec![start(to, language)]);
+        assert_eq!(got, Some(("m".into(), ResolvedBy::Fuzzy, 0.5)), "{language:?}");
+    }
 }
 
+/// A language whose fork fuzzy filters are not all ported takes no fuzzy match.
 #[test]
-fn other_languages_have_no_fuzzy_match_yet() {
-    let ts = answer(
-        &import("src/main.ts", Language::Typescript),
-        vec![start("src/loader.ts", Language::Typescript)],
-    );
-    assert_eq!(ts, None);
+fn a_language_without_its_fork_fuzzy_filters_ported_takes_no_fuzzy_match() {
+    let rows = [
+        (Language::Typescript, "src/main.ts", "src/loader.ts"),
+        (Language::Php, "src/main.php", "src/Loader.php"),
+        (Language::Go, "pkg/main.go", "pkg/loader.go"),
+    ];
+    for (language, from, to) in rows {
+        assert_eq!(answer(&import(from, language), vec![start(to, language)]), None, "{language:?}");
+    }
 }
 
 /// The file and start line of what `match_reference` answers for the Rust call `name`, written at `text` in

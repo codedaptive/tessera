@@ -1,7 +1,8 @@
 //! The members a Dart chain link's typed reading reaches (fork `name-matcher.ts` at 4fdda779): a type's lineage, its
 //! instance and static members, getters and setters, declared return types, and the names a library or a scope
-//! brings in; the getter a member read runs (`match_dart_member_read`) and whether a method is another library's
-//! unnamed extension member (`is_foreign_unnamed_dart_extension_member`).
+//! brings in; the getter a member read runs (`match_dart_member_read`), whether a method is another library's
+//! unnamed extension member (`is_foreign_unnamed_dart_extension_member`), and the `extension` a class node stands for
+//! (`dart_extension_decl`), which the fuzzy matcher reads to refuse unnamed extensions.
 
 mod accessor_tails;
 mod dart_enclosing_type;
@@ -27,8 +28,7 @@ mod match_dart_member_read;
 mod match_dart_prefixed_call;
 mod nearest_to_call;
 pub(super) use dart_enclosing_type::dart_enclosing_type;
-#[cfg(test)]
-use dart_extension_decl::dart_extension_decl;
+pub(crate) use dart_extension_decl::dart_extension_decl;
 #[cfg(test)]
 use dart_extension_owner_of::dart_extension_owner_of;
 pub(super) use dart_function_named::dart_function_named;

@@ -5,6 +5,8 @@
 
 #[path = "../promoted_rits/fixture.rs"]
 mod fixture;
+mod go_chain_rest;
+mod go_field_chain;
 mod go_local_receivers;
 mod go_package_function_ref;
 mod go_package_qualified;

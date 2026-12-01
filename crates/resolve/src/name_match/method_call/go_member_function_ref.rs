@@ -1,5 +1,6 @@
 //! `go_member_function_ref`: a Go method value through a variable or a type's name.
 
+use super::go_field_chain_call::go_field_chain_call;
 use super::receiver_link::receiver_link;
 use super::shares_receiver_word::shares_receiver_word;
 use crate::driver::go::types::{go_declared_type_package, go_has_no_project_methods, go_method_on_type};
@@ -17,8 +18,8 @@ use ::shared::{Language, NodeKind};
 /// value of such a type, none; a typed receiver the method of its type in the package that declares it
 /// (`go_method_on_type`); else, when exactly one Go struct or interface is named like the receiver (`Mux.Get`), that
 /// type's method, and none when several are. An untyped receiver no struct or interface is named like takes the
-/// fork's unique-name fallback (:384-392, `lone_member`). `None` for a receiver with a `.` of its own (the fork's
-/// `matchGoFieldChainCall` is not ported).
+/// fork's unique-name fallback (:384-392, `lone_member`). A receiver with a `.` of its own takes the field chain's
+/// answer alone (`go_field_chain_call`, :331), an instance-method edge at 0.85 or none.
 pub(crate) fn go_member_function_ref(
     receiver: &str,
     member: &str,
@@ -27,7 +28,7 @@ pub(crate) fn go_member_function_ref(
     go: &GoMemo,
 ) -> Option<ResolvedRef> {
     if receiver.contains('.') {
-        return None;
+        return go_field_chain_call(receiver, member, r, ctx, go);
     }
     let by = ResolvedBy::FunctionRef;
     let (inferred, decl) = infer_go_local_receiver(receiver, r, ctx, go);

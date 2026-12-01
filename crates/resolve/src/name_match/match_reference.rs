@@ -5,7 +5,7 @@ use crate::js::is_js_family;
 use super::is_collapsed_self_recursion::is_collapsed_self_recursion;
 use super::match_arkui_attribute::match_arkui_attribute;
 use super::exact_name_memo::ExactNameMemo;
-use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
+use super::call_chain::{match_dotted_call_chain, match_go_dotted_call_chain, match_scoped_call_chain};
 use super::dart_scope::decide_dart_reference;
 use super::fuzzy::match_fuzzy;
 use super::jvm_receiver::match_jvm_receiver_call;
@@ -14,6 +14,7 @@ use super::match_by_exact_name::match_by_exact_name;
 use super::match_by_file_path::match_by_file_path;
 use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_receiver::match_receiver;
+use super::method_call::{go_field_chain_call, split_method_ref};
 use super::other_supertype_named::other_supertype_named;
 use super::ts_this_field::{match_ts_this_field_call, ts_this_field_parts};
 use ::resolve_base::context::ResolutionContext;
@@ -34,25 +35,44 @@ fn match_chain(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    rust: &RustMemo,
+    exact: &ExactNameMemo,
+    go: &GoMemo,
 ) -> Option<ResolvedRef> {
     match r.language {
         Language::Rust => match_scoped_call_chain(r, ctx, swift),
-        // Fork name-matcher.ts:32891-32906, strategy 1d (its list also has C#, Go and Dart, not routed here):
+        // Fork name-matcher.ts:32891-32906, strategy 1d (its list also has C# and Dart, not routed here):
         // Objective-C's `[[X alloc] init]` is `X.alloc().init`; Java's `JavaFile.builder().build`, Kotlin's
-        // `Session.open().close`, Pascal's `TFoo.Create().Run`.
+        // `Session.open().close`, Pascal's `TFoo.Create().Run`; Go's `New().Method` has its own branch below.
         Language::Swift
         | Language::Objc
         | Language::Java
         | Language::Kotlin
         | Language::Scala
         | Language::Pascal => match_dotted_call_chain(r, ctx, swift),
+        Language::Go => match_go_dotted_call_chain(r, ctx, swift, rust, exact, go),
         _ => None,
     }
 }
 
-/// Only languages with their complete fuzzy candidate filters ported may take the unique-name last resort.
+/// The languages that take the unique-name last resort. The fork runs `matchFuzzy` for every language (step 4,
+/// name-matcher.ts:32939-32941); the port admits those whose own fork fuzzy filters are ported: Swift, Objective-C and
+/// Rust, and CFML, CFScript, CFQuery, Lua, Luau and COBOL. Ported for them: the case fold (:32139), the Dart
+/// unnamed-extension refusal (:32147), the bare CFML call's component scope (:32152) and the Objective-C file-local
+/// refusal (:32160).
 fn has_fuzzy_match(language: Language) -> bool {
-    matches!(language, Language::Swift | Language::Objc | Language::Rust)
+    matches!(
+        language,
+        Language::Swift
+            | Language::Objc
+            | Language::Rust
+            | Language::Cfml
+            | Language::Cfscript
+            | Language::Cfquery
+            | Language::Lua
+            | Language::Luau
+            | Language::Cobol
+    )
 }
 
 /// A match on the caller itself for a call recorded by its bare name but written on something other than the
@@ -68,6 +88,21 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
         })
 }
 
+/// The decided answer for a Go name whose receiver, the part before its last `.`, holds a `.` of its own: the field
+/// chain's (`go_field_chain_call`, fork name-matcher.ts:24939-24942) when the receiver is words and dots, else none
+/// (`r.Context().Exec`: the fork's `dotMatch` rejects it, :24462-24469, and no node is named the whole dotted name).
+/// `None`, leaving the reference open, for any other name.
+fn decide_go_chain_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, go: &GoMemo) -> Option<Option<ResolvedRef>> {
+    let (receiver, _) = r.reference_name.rsplit_once('.')?;
+    if r.language != Language::Go || !receiver.contains('.') {
+        return None;
+    }
+    Some(match split_method_ref(&r.reference_name) {
+        Some((receiver, method, true)) => go_field_chain_call(receiver, method, r, ctx, go),
+        _ => None,
+    })
+}
+
 /// An ArkTS name written with a leading dot (a chained UI attribute) answers first and alone, through the language
 /// gate and the collapsed-receiver refusal (`match_arkui_attribute`, fork `name-matcher.ts:32633-32663,32270-32275`).
 /// Then Rust-exclusive decisions, including authoritative no-targets; unread binding lines remain evidence for
@@ -75,12 +110,15 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// one declaration that import brings in, or nothing (the steps below take it when the receiver is no import prefix there,
 /// or a parameter, local or member hides it), and a directive's URI to the file node of the one project file
 /// it names, or nothing. Then file path (`match_by_file_path`, a path-like reference to its file node; fork
-/// `name-matcher.ts:32850-32853`), qualified name, Rust scoped or Swift, Objective-C, Java, Kotlin, Scala and Pascal
-/// dotted chain, then a Java, Kotlin or Scala call through its receiver's declared type (`match_jvm_receiver_call`, fork
+/// `name-matcher.ts:32850-32853`), qualified name, Rust scoped or Swift, Objective-C, Java, Kotlin, Scala, Pascal and Go
+/// dotted chain (a Go bare `New().M` whose `New` declares no return type takes the method's exact-name, then fuzzy,
+/// answer), then a Java, Kotlin or Scala call through its receiver's declared type (`match_jvm_receiver_call`, fork
 /// `name-matcher.ts:24560-24897`), whose decided answer, an edge or no target, ends the matching (receiver, exact name
-/// and fuzzy do not run after it); else receiver (`match_receiver`; a JS-family, Python, Objective-C, CFML, CFScript,
-/// Dart or Go typed receiver's no-target still lets exact name run), exact
-/// name, and (Swift, Objective-C, Rust) fuzzy. Rust never takes the dotted-chain strategy. A JS-family name the file
+/// and fuzzy do not run after it); likewise a Go name whose receiver holds a `.` (`t.conn.Exec`, `r.Context().Exec`)
+/// takes only the field-chain answer, or none (`decide_go_chain_call`, fork `name-matcher.ts:24939-24942`); else
+/// receiver (`match_receiver`; a JS-family, Python, Objective-C, CFML, CFScript or Dart typed receiver's no-target, or
+/// a Go one whose receiver has no `.`, still lets exact name run), exact name, and (Swift, Objective-C, Rust, CFML,
+/// CFScript, CFQuery, Lua, Luau, COBOL) fuzzy. Rust never takes the dotted-chain strategy. A JS-family name the file
 /// binds from a package outside the repository (`is_js_out_of_repo_ref`, fork name-matcher.ts:14506-14538) takes no
 /// exact-name answer, unless it is a receiver-less call that a declaration of the name inside a function or method of
 /// the file shadows: then exact name's answer stands only when it is one of those shadows. The fork narrows its pool to
@@ -127,12 +165,17 @@ pub fn match_reference(
     // Fork name-matcher.ts:32850-32853: strategy 0, a path-like reference binds the file node it names.
     let found = match_by_file_path(r, ctx)
         .or_else(|| match_by_qualified_name(r, ctx, go))
-        .or_else(|| match_chain(r, ctx, swift));
+        .or_else(|| match_chain(r, ctx, swift, rust, exact, go));
     // Fork `name-matcher.ts:24448-24459,24961-24974`: a JS-family `this` field call has the field's type or nothing.
     let found = match ts_this_field_parts(&r.reference_name, r.language) {
         Some((field, method)) => found.or_else(|| match_ts_this_field_call(field, method, r, ctx, imports)),
-        // Fork `name-matcher.ts:24560-24897`: a JVM typed receiver's call is decided before the other receiver steps.
-        None => match found.map(Some).or_else(|| match_jvm_receiver_call(r, ctx, swift)) {
+        // Fork `name-matcher.ts:24560-24897`: a JVM typed receiver's call is decided before the other receiver steps;
+        // fork `name-matcher.ts:24939-24942`: so is a Go call through a receiver chain.
+        None => match found
+            .map(Some)
+            .or_else(|| match_jvm_receiver_call(r, ctx, swift))
+            .or_else(|| decide_go_chain_call(r, ctx, go))
+        {
             Some(decided) => decided,
             None => match_receiver(r, ctx, swift, rust_binding_line, imports, go)
                 // Fork name-matcher.ts:14506-14538: a JS name bound from an out-of-repo package names no project
@@ -146,7 +189,7 @@ pub fn match_reference(
                 })
                 .or_else(|| {
                     has_fuzzy_match(r.language)
-                        .then(|| match_fuzzy(r, ctx, rust, go))
+                        .then(|| match_fuzzy(r, ctx, rust, exact, go))
                         .flatten()
                 }),
         },

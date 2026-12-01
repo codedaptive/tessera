@@ -1,13 +1,55 @@
-//! The fork's expected answers for the fuzzy last resort, through the whole pipeline (fuzzy-lexical-reach.test.ts's
-//! indexed case, fuzzy-case-sensitivity.test.ts's Java case). Fuzzy matching runs only for Swift, Objective-C and Rust,
-//! so these TypeScript and Java cases pass without reaching it: they pin the fork's answer against a wrong edge once
-//! those languages get it. `match_fuzzy`'s own cases, fuzzy-lexical-reach's direct ones among them, are its unit tests.
+//! The fork's expected answers for the fuzzy last resort, through the whole pipeline. Fuzzy matching runs for Swift,
+//! Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL. The TypeScript and Java cases pin the fork's
+//! answer for languages that do not reach fuzzy yet. `match_fuzzy`'s direct cases are its unit tests.
 //!
 //! Not ported: fuzzy-case-sensitivity's two PHP cases. A call written in another case than the function
 //! (`formatprice(10)` for `FormatPrice`) needs fuzzy matching to admit PHP and PHP's fuzzy filters, both with
 //! resolve-php; the case-insensitive lookup (`shared_nodes_by_lower_name`) exists.
 
-use crate::support::e2e::Graph;
+use crate::support::e2e::{at, Graph};
+use ::resolve::driver::ReferenceResolver;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::{node, uref};
+use ::resolve_base::types::ResolvedBy;
+use ::shared::{EdgeKind, Language, NodeKind};
+
+fn cfml_build_url(file: &str, text: &str, language: Language, line: u32) -> Option<(String, ResolvedBy, f64)> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file(file, text);
+    ctx.add_file("framework/one.cfc", "<cfcomponent>\n<cffunction name=\"buildURL\"></cffunction>\n</cfcomponent>\n");
+    ctx.add_node(node("caller", NodeKind::File, file, file, file, language, 1));
+    ctx.add_node(node("one::buildURL", NodeKind::Method, "buildURL", "one::buildURL", "framework/one.cfc", Language::Cfml, 107));
+    let r = uref("caller", "buildUrl", EdgeKind::Calls.into(), file, language, line);
+    ReferenceResolver::new(&ctx).resolve_one(&r).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+}
+
+#[test]
+fn rit_cfml_template_fuzzy_matches_component_method_case_insensitively() {
+    let found = cfml_build_url(
+        "examples/qBall/layouts/default.cfm",
+        "\n\n\n\n\n\n\n\n\n\n\n\n\n<cfoutput>#buildUrl('question.list')#</cfoutput>\n",
+        Language::Cfml,
+        14,
+    );
+    assert_eq!(found, Some(("one::buildURL".into(), ResolvedBy::Fuzzy, 0.5)));
+}
+
+#[test]
+fn rit_cfscript_call_fuzzy_matches_cfml_method_at_family_confidence() {
+    let found = cfml_build_url("app/main.cfs", "buildUrl('question.list');\n", Language::Cfscript, 1);
+    assert_eq!(found, Some(("one::buildURL".into(), ResolvedBy::Fuzzy, 0.5)));
+}
+
+#[test]
+fn rit_lua_bare_call_fuzzy_matches_a_method() {
+    let graph = Graph::index(&[
+        ("bench/http-cluster/worker.lua", "local function httpDecoder(emit)\n  return emit(err)\nend\n"),
+        ("deps/core.lua", "local Emitter = {}\nfunction Emitter:emit(name, ...)\nend\n"),
+    ]);
+    let edges = at(&graph, "bench/http-cluster/worker.lua", 2, &[EdgeKind::Calls]);
+    let targets: Vec<_> = edges.iter().map(|e| (e.3, e.4, e.6, e.7)).collect();
+    assert_eq!(targets, [("deps/core.lua", "Emitter::emit", Some(0.5), Some("fuzzy"))]);
+}
 
 #[test]
 fn rit_a_builtin_method_call_never_lands_on_another_files_closure_of_its_name() {

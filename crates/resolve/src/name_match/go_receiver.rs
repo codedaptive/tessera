@@ -13,22 +13,22 @@ use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
 
 /// The Go receiver step. The driver drops a call through a standard-library package name before this step
-/// (`is_go_stdlib_dropped_call`). For a dotted call whose receiver has no `.` of its own: a parameter or local named
+/// (`is_go_stdlib_dropped_call`), and `match_reference` decides a call whose receiver has a `.` of its own
+/// (`decide_go_chain_call`), so a dotted call here has a plain receiver. For a dotted call: a parameter or local named
 /// like a standard-library package decides by what its declaration says it holds (`go_stdlib_named_local`, fork
 /// name-matcher.ts:24510-24515), else a package-level variable or constant's declared type decides
 /// (`match_go_package_value_call`, :24518-24522), else the receiver's declaration in scope (`go_typed_receiver_call`,
 /// :24577-24900), each a no-target included; a call they leave open takes `match_class_method`, then the
 /// receiver-name guesses (the fork's strategies 2 and 3, :25242, :25314, which it runs for a receiver whose type the
-/// typed step leaves open: `cn.walk` on an untyped `cn` guesses `node::walk`). Any other call, a chain receiver
-/// (`r.Header.Add`) included, takes `match_class_method` alone: the fork's branch for a chain
-/// (`matchGoFieldChainCall`, :24939-24942, not ported) is exclusive and returns before the strategies.
+/// typed step leaves open: `cn.walk` on an untyped `cn` guesses `node::walk`). A name that is no dotted call takes
+/// `match_class_method` alone.
 pub(super) fn go_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     go: &GoMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    let simple = split_method_ref(&r.reference_name).filter(|(receiver, _, dotted)| *dotted && !receiver.contains('.'));
+    let simple = split_method_ref(&r.reference_name).filter(|(_, _, dotted)| *dotted);
     let Some((receiver, method, _)) = simple else {
         return match_class_method(r, ctx);
     };
