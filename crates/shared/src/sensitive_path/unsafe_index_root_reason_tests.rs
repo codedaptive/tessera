@@ -14,6 +14,7 @@ fn refuses_root_home_and_parent_but_not_a_project_or_prefix_sibling() {
     assert_eq!(unsafe_index_root_reason(&home.with_extension("sibling"), Some(&home)), None);
 }
 
+#[cfg(unix)]
 #[test]
 fn resolves_symlinks_and_missing_paths_and_folds_home_case_on_mac() {
     let tmp = TempDir::new("unsafe-index-link");

@@ -1,3 +1,6 @@
+//! Every case here needs a symlink, so the module is Unix-only.
+#![cfg(unix)]
+
 use super::canonical_with_missing_tail;
 use crate::test_repo::TempDir;
 

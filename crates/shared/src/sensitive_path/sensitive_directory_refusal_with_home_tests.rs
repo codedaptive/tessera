@@ -1,6 +1,7 @@
 //! Sensitive-directory refusal with an isolated home (fork security.test.ts:419-570).
 
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
@@ -22,6 +23,7 @@ impl Fixture {
         Self { dir, home, links: Vec::new() }
     }
 
+    #[cfg(unix)]
     fn link(&mut self, target: &Path, name: &str) -> PathBuf {
         let link = self.dir.join(name);
         symlink(target, &link).unwrap();
@@ -42,6 +44,7 @@ fn home_message(path: &Path) -> Option<String> {
     Some(format!("Refusing to operate on sensitive directory: {}", path.display()))
 }
 
+#[cfg(unix)]
 fn resolved_message(path: &Path, target: &Path, system: bool) -> Option<String> {
     let kind = if system { "sensitive system directory" } else { "sensitive directory" };
     Some(format!("Refusing to operate on {kind}: {} (resolves to {})", path.display(), target.display()))
@@ -63,6 +66,7 @@ fn macos_system_real_path_is_refused() {
 }
 
 // fork security.test.ts:503-520; utils.ts:369-388.
+#[cfg(unix)]
 #[test]
 fn symlink_to_system_directory_names_its_real_target() {
     let mut f = Fixture::new("sensitive-system-link");
@@ -71,6 +75,7 @@ fn symlink_to_system_directory_names_its_real_target() {
 }
 
 // fork security.test.ts:508-517.
+#[cfg(unix)]
 #[test]
 fn symlink_to_ssh_names_its_real_target() {
     let mut f = Fixture::new("sensitive-ssh-link");
@@ -80,6 +85,7 @@ fn symlink_to_ssh_names_its_real_target() {
 }
 
 // fork security.test.ts:508-515.
+#[cfg(unix)]
 #[test]
 fn symlink_to_config_and_its_child_are_refused() {
     let mut f = Fixture::new("sensitive-config-link");
@@ -90,6 +96,7 @@ fn symlink_to_config_and_its_child_are_refused() {
 }
 
 // fork security.test.ts:518-520.
+#[cfg(unix)]
 #[test]
 fn symlink_to_ordinary_directory_is_allowed() {
     let mut f = Fixture::new("sensitive-ordinary-link");
@@ -100,6 +107,7 @@ fn symlink_to_ordinary_directory_is_allowed() {
 }
 
 // fork security.test.ts:523-532.
+#[cfg(unix)]
 #[test]
 fn linked_ssh_refuses_its_real_target_and_another_link() {
     let mut f = Fixture::new("sensitive-dotfiles");
@@ -115,6 +123,7 @@ fn linked_ssh_refuses_its_real_target_and_another_link() {
 }
 
 // fork security.test.ts:535-543.
+#[cfg(unix)]
 #[test]
 fn linked_home_refuses_both_real_and_linked_spellings() {
     let mut f = Fixture::new("sensitive-linked-home");
