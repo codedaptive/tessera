@@ -9,11 +9,12 @@ impl Store {
     /// `deleteEdgesByIds`, the rebind's half of a re-resolution; `delete_edge_rows`). Returns the rows removed: an
     /// unknown id removes nothing, and a repeated id counts once. A rebind that puts each edge back as its
     /// reference uses `replace_edges_with_references`, which does both in one transaction.
-    /// An overlay write handle (`LayeredStore::into_store`) refuses it (`StoreError::RowIdOnOverlay`) before any
-    /// write: a base row id is never written into an overlay.
+    /// On an overlay write handle (`LayeredStore::into_store`) the ids are the layered ids the handle's reads hand
+    /// out, and it does the same to the merged view, by the edges' keys, writing the overlay only
+    /// (`LayeredStore::layered_delete_edges_by_id`).
     pub fn delete_edges_by_id(&self, edge_ids: &[i64]) -> Result<usize, StoreError> {
-        if self.layer.is_some() {
-            return Err(StoreError::RowIdOnOverlay { call: "delete_edges_by_id" });
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_delete_edges_by_id(edge_ids);
         }
         self.write_transaction(|rows| delete_edge_rows(rows, edge_ids))
     }

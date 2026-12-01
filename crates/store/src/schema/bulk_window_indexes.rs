@@ -8,10 +8,9 @@
 /// - Edges by source seek the unique constraint's index (`sqlite_autoindex_edges_1`).
 /// - The pending keyset reads `idx_unresolved_pending_id`.
 /// - `references_from` reads `idx_unresolved_from_name` mid-run, through
-///   `StoreContext::get_unresolved_supertype_names` (crates/resolve-base/src/store_context/
-///   store_context_resolution.rs:149-152), which the Swift supertype chain calls during resolution
-///   (crates/resolve/src/swift/type_visibility/swift_supertype_chain.rs:57). The fork drops its from_name index;
-///   Tessera's resolve reads this one.
+///   `StoreContext::get_unresolved_supertype_names` (`store_context_resolution.rs` in resolve-base), which the Swift
+///   supertype chain calls during resolution (`SwiftTypes::swift_supertype_chain` in `swift_supertype_chain.rs` in
+///   resolve). The fork drops its from_name index; Tessera's resolve reads this one.
 /// - The `nodes`, `files` and `search_*` indexes stay: the run writes none of those tables.
 ///
 /// The module-parked partials (`idx_unresolved_failed_module_name`, `idx_unresolved_failed_module_member`) are

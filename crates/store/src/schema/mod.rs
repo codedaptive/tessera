@@ -15,8 +15,10 @@ mod name_segment_vocab_table;
 mod node_row_id_migration;
 mod nodes_table;
 mod overlay_migration;
+mod overlay_tables;
 mod path_tombstones_table;
 mod project_metadata_table;
+mod reference_copy_ordinal_migration;
 mod reference_overrides_table;
 mod search_counts_migration;
 mod search_lengths_table;
@@ -34,6 +36,7 @@ pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
 pub use layer_kind_index::LAYER_KIND_INDEX;
 pub use layer_kind_key::LAYER_KIND_KEY;
 pub use layer_kind_overlay::LAYER_KIND_OVERLAY;
+pub(crate) use overlay_tables::OVERLAY_TABLES;
 pub use store_kit_id::STORE_KIT_ID;
 pub use store_schema::store_schema;
 pub use store_schema_version::STORE_SCHEMA_VERSION;
@@ -53,6 +56,8 @@ mod overlay_migration_tests;
 mod segment_vocab_migration_tests;
 #[cfg(test)]
 mod path_tombstones_table_tests;
+#[cfg(test)]
+mod reference_copy_ordinal_migration_tests;
 #[cfg(test)]
 mod reference_overrides_table_tests;
 #[cfg(test)]

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use persistence_kit::TypedValue;
+use persistence_kit::{Column, StoragePredicate, TypedValue};
 use shared::EdgeKind;
 
 use crate::database::test_store::{edge, file, node, reference, writer};
@@ -57,6 +57,10 @@ pub(super) fn fixture(label: &str) -> Fixture {
             ("from_node_id".into(), text("b1")), ("reference_name".into(), text("replace")),
             ("reference_kind".into(), text("calls")), ("line".into(), TypedValue::Int(1)), ("col".into(), TypedValue::Int(2)),
         ])).map_err(StoreError::Kit)?;
+        // The replacement stands for the copy a single index's in-place change makes: it answers for the key's base
+        // row 0 (`copy_ordinal`).
+        let replaced = StoragePredicate::Eq(Column::new("unresolved_refs", "reference_name"), text("replace"));
+        rows.update("unresolved_refs", BTreeMap::from([("copy_ordinal".into(), TypedValue::Int(0))]), &replaced).map_err(StoreError::Kit)?;
         Ok(())
     }).unwrap();
     Fixture { _dir: dir, layer, oracle }

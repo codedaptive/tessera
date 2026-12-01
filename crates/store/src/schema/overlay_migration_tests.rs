@@ -1,3 +1,6 @@
+//! Longer than its code: the integration case builds a version 3 file by hand, fills five tables by raw SQL and checks
+//! the rows survive the upgrade.
+
 use persistence_kit::SchemaOperation;
 
 use crate::schema::{overlay_migration::overlay_migration, store_schema};
@@ -55,7 +58,7 @@ mod integration {
         drop(raw);
         // The Kit creates declared tables before replaying migrations, so this proves the stamp and preserved rows, not that the step's creates ran.
         let store = Store::open_writer(&path).unwrap();
-        assert_eq!(store.schema_version().unwrap(), 8);
+        assert_eq!(store.schema_version().unwrap(), 9);
         let raw = Connection::open(&path).unwrap();
         for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
             let exists: i64 = raw.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0)).unwrap();

@@ -9,7 +9,7 @@ use crate::database::base::store_error::StoreError;
 /// outside this crate (sync's fake index) are not broken by it, as with `SegmentVocabReads`. `Store` answers its own
 /// tables; `LayeredStore` answers the stack's merged view. Each method answers as the `Store` method of the same
 /// name. The resolution edge reads a sync's rebind makes are not here: their answer is edge row ids for a row-id
-/// write, and the overlay write handle refuses them (`StoreError::RowIdOnOverlay`).
+/// write, and they are inherent on `Store` (on the overlay write handle, layered row ids).
 pub trait SyncReads {
     /// See `Store::metadata`.
     fn metadata(&self, key: &str) -> Result<Option<String>, StoreError>;

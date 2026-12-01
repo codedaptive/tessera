@@ -1,10 +1,9 @@
 //! `Store::resolution_edges_by_target_name`: the resolution edges into nodes of given names, for a sync's rebind.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use ::shared::Edge;
 use ::shared::Provenance;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
@@ -12,10 +11,9 @@ use crate::database::query::projected::projected;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::database::reads::edge_source_nodes::edge_source_nodes;
-use crate::database::reads::kept_target_names::kept_target_names;
+use crate::database::reads::id_and_edge::id_and_edge;
+use crate::database::reads::ranked_resolution_edges::ranked_resolution_edges;
 use crate::database::reads::resolution_edge::ResolutionEdge;
-use crate::row::edge_from_row;
-use crate::row::RowError;
 use crate::row::SqlValue;
 
 impl Store {
@@ -31,16 +29,19 @@ impl Store {
     /// 500-name chunks), then target node in row order, then edge kind (byte-wise), then edge id. The fork's query
     /// has no `ORDER BY`; this is the order its plan walks (the sorted `IN` list, `idx_nodes_name` on `name`, then
     /// `idx_edges_target_kind`), made explicit. No names read nothing.
-    /// On an overlay write handle (`LayeredStore::into_store`) it is refused (`StoreError::RowIdOnOverlay`): its
-    /// answer is edge row ids, whose only use is a row-id write (`replace_edges_with_references`).
+    /// The count, kept names and order are `ranked_resolution_edges`.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view with layered edge
+    /// ids, the ids the handle's row-id writes (`replace_edges_with_references`, `delete_edges_by_id`) take
+    /// (`LayeredStore::layered_resolution_edges_by_target_name`); there a target's place is its layered node row id
+    /// (`LayeredRowIds::node_row_ids`), the id the merged node catalog gives it.
     pub fn resolution_edges_by_target_name(
         &self,
         names: &[&str],
         per_name_ceiling: usize,
         counted_up_to_edge_id: Option<i64>,
     ) -> Result<Vec<ResolutionEdge>, StoreError> {
-        if self.layer.is_some() {
-            return Err(StoreError::RowIdOnOverlay { call: "resolution_edges_by_target_name" });
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_resolution_edges_by_target_name(names, per_name_ceiling, counted_up_to_edge_id);
         }
         let rows = self.rows();
         let rows = rows.as_ref();
@@ -71,36 +72,9 @@ impl Store {
                 id_and_edge,
             )?);
         }
-        let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
-        for (id, edge) in &edges {
-            if counted_up_to_edge_id.map_or(true, |last| *id <= last) {
-                *counts.entry(targets[&edge.target].0.as_str()).or_default() += 1;
-            }
-        }
-        let rank: HashMap<String, usize> = kept_target_names(names, &counts, per_name_ceiling)
-            .into_iter()
-            .enumerate()
-            .map(|(position, name)| (name, position))
-            .collect();
-        edges.retain(|(_, edge)| rank.contains_key(&targets[&edge.target].0));
-        let sources = edge_source_nodes(rows, &edges)?;
-        let mut found: Vec<ResolutionEdge> = edges
-            .into_iter()
-            .filter_map(|(edge_id, edge)| {
-                let (file, language) = sources.get(&edge.source)?.clone();
-                Some(ResolutionEdge {
-                    edge_id,
-                    edge,
-                    source_file_path: file,
-                    source_language: language,
-                })
-            })
-            .collect();
-        found.sort_by_cached_key(|e| {
-            let (name, row_id) = &targets[&e.edge.target];
-            (rank[name], *row_id, e.edge.kind.as_str(), e.edge_id)
-        });
-        Ok(found)
+        ranked_resolution_edges(names, per_name_ceiling, counted_up_to_edge_id, &targets, edges, |kept| {
+            edge_source_nodes(rows, kept)
+        })
     }
 }
 
@@ -116,17 +90,3 @@ fn not_heuristic() -> StoragePredicate {
     ])
 }
 
-/// An `edges` row as its `id` and its `Edge`.
-fn id_and_edge(row: &BTreeMap<String, SqlValue>) -> Result<(i64, Edge), RowError> {
-    let id = match row.get("id") {
-        Some(SqlValue::Integer(id)) => *id,
-        found => {
-            return Err(RowError::WrongType {
-                column: "id",
-                expected: "integer",
-                found: found.cloned().unwrap_or(SqlValue::Null),
-            })
-        }
-    };
-    Ok((id, edge_from_row(row)?))
-}

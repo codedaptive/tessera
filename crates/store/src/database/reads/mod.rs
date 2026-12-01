@@ -16,6 +16,7 @@ pub(super) mod failed_references_named;
 pub(super) mod failed_references_with_full_name;
 pub(super) mod file_by_path;
 pub(super) mod file_hashes;
+pub(super) mod id_and_edge;
 pub(super) mod import_into;
 pub(super) mod imports_into;
 pub(super) mod json_ref_name;
@@ -33,6 +34,7 @@ pub(super) mod nodes_by_name_prefix;
 pub(super) mod nodes_by_qualified_name;
 pub(super) mod pending_references_after;
 pub(super) mod pending_references_in_files_after;
+pub(super) mod ranked_resolution_edges;
 pub(super) mod references_from;
 pub(super) mod references_from_nodes;
 pub(super) mod resolution_edge;
@@ -75,6 +77,8 @@ mod file_by_path_tests;
 #[cfg(test)]
 mod file_hashes_tests;
 #[cfg(test)]
+mod id_and_edge_tests;
+#[cfg(test)]
 mod import_into_tests;
 #[cfg(test)]
 mod imports_into_tests;
@@ -108,6 +112,8 @@ mod nodes_by_qualified_name_tests;
 mod pending_references_after_tests;
 #[cfg(test)]
 mod pending_references_in_files_after_tests;
+#[cfg(test)]
+mod ranked_resolution_edges_tests;
 #[cfg(test)]
 mod references_from_nodes_tests;
 #[cfg(test)]

@@ -11,8 +11,8 @@ use crate::row::SqlValue;
 
 impl Store {
     /// The largest stored edge id, or 0 when no edges remain (the fork's `getMaxEdgeId`).
-    /// On an overlay write handle (`LayeredStore::into_store`)
-    /// it answers the overlay's own watermark (`EdgeWrites for LayeredStore`).
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the merged watermark (`EdgeWrites for
+    /// LayeredStore`): a layered id in the space the handle's resolution-edge reads hand out.
     pub fn max_edge_id(&self) -> Result<i64, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return EdgeWrites::max_edge_id(layer);

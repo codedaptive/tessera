@@ -1,9 +1,12 @@
+//! Longer than `into_store`'s code: the handle is the whole `Store` surface over a stack, so each test drives a group
+//! of `Store` calls through it and checks the base file.
+
 mod integration {
-    use shared::EdgeKind;
+    use shared::{Edge, EdgeKind, Language};
 
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::test_dir::TestDir;
-    use crate::{LayeredStore, Store, StoreBatch, StoreError};
+    use crate::{LayeredStore, Store, StoreBatch};
 
     fn base(label: &str) -> (TestDir, Store) {
         let (dir, base) = writer(label);
@@ -134,30 +137,33 @@ mod integration {
         }
     }
 
+    /// The eight row-id calls on the handle, each fed ids a handle read handed out: the base edge `a1 -> a2` and the
+    /// base reference `missing` by their base ids, the overlay's own references and edge by their layered ids.
     #[test]
-    fn zit_handle_refuses_row_id_writes() {
+    fn zit_handle_row_id_calls_answer_without_writing_the_base() {
         let (dir, base) = base("handle-row-ids");
         let base_path = base.path().to_path_buf();
         let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
-        let references = [reference("a1", "missing", "a.ts")];
-        for name in [
-            "replace_edges_with_references", "persist_resolve_batch", "park_references", "delete_edges_by_id",
-            "delete_references_by_row_id", "resolution_edges_by_source_language", "resolution_edges_by_target_name",
-        ] {
-            let result = match name {
-                "replace_edges_with_references" => handle.replace_edges_with_references(&[1], &references).map(|_| ()),
-                "persist_resolve_batch" => handle.persist_resolve_batch(&[], &[1], &references).map(|_| ()),
-                "park_references" => handle.park_references(&references).map(|_| ()),
-                "delete_edges_by_id" => handle.delete_edges_by_id(&[1]).map(|_| ()),
-                "delete_references_by_row_id" => handle.delete_references_by_row_id(&[1]).map(|_| ()),
-                "resolution_edges_by_source_language" => {
-                    handle.resolution_edges_by_source_language(shared::Language::Typescript).map(|_| ())
-                }
-                "resolution_edges_by_target_name" => handle.resolution_edges_by_target_name(&["beta"], 500, None).map(|_| ()),
-                _ => unreachable!(),
-            };
-            assert!(matches!(result, Err(StoreError::RowIdOnOverlay { call }) if call == name), "{name}");
-        }
+        let base_edge = edge("a1", "a2", EdgeKind::Calls, Some(1));
+        let by_name = handle.resolution_edges_by_target_name(&["beta"], 500, None).unwrap();
+        assert_eq!(by_name.iter().map(|found| &found.edge).collect::<Vec<_>>(), [&base_edge]);
+        let by_language = handle.resolution_edges_by_source_language(Language::Typescript).unwrap();
+        assert_eq!(by_language, by_name);
+
+        let requeued = [reference("a1", "beta", "a.ts"), reference("a1", "gamma", "a.ts")];
+        assert_eq!(handle.replace_edges_with_references(&[by_name[0].edge_id], &requeued).unwrap(), 1);
+        let pending = handle.pending_references_after(0, 10, None).unwrap();
+        let named = |name: &str| pending.iter().find(|found| found.reference_name == name).unwrap().clone();
+        assert_eq!(handle.park_references(&[named("missing")]).unwrap(), 1);
+        assert_eq!(handle.delete_references_by_row_id(&[named("gamma").row_id.unwrap()]).unwrap(), 1);
+
+        let ref_name = serde_json::Map::from_iter([("refName".to_string(), serde_json::Value::from("beta"))]);
+        let resolved = Edge { metadata: Some(ref_name), ..base_edge.clone() };
+        let report = handle.persist_resolve_batch(&[resolved.clone()], &[named("beta").row_id.unwrap()], &[]).unwrap();
+        assert_eq!((report.written.edges, report.deleted, report.parked), (1, 1, 0));
+        let through = handle.resolution_edges_through("a.ts", &["beta"]).unwrap();
+        assert_eq!(through.iter().map(|(found, file)| (&found.edge, file.as_str())).collect::<Vec<_>>(), [(&resolved, "a.ts")]);
+        assert_eq!(handle.delete_edges_by_id(&[through[0].0.edge_id]).unwrap(), 1);
         drop(handle);
         let base = Store::open_reader(&base_path).unwrap();
         let counts = base.counts().unwrap();

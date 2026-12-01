@@ -8,7 +8,9 @@ use ::shared::Language;
 /// from, and to delete it by `edge_id` (`Store::delete_edges_by_id`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ResolutionEdge {
-    /// The row's `id` (SQLite's row key): positive, unique, higher for an edge stored later.
+    /// The row's `id` (SQLite's row key): positive, unique, higher for an edge stored later. On an overlay write
+    /// handle (`LayeredStore::into_store`) it is the layered id the handle's row-id writes take: a base edge keeps its
+    /// id, an overlay edge is `encode(depth, local)`.
     pub edge_id: i64,
     /// The edge.
     pub edge: Edge,

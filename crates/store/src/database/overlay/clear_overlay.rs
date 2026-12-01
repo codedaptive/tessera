@@ -5,22 +5,7 @@ use persistence_kit::StoragePredicate;
 use super::layered_store::LayeredStore;
 use crate::database::base::store_error::StoreError;
 use crate::database::query::text_eq::text_eq;
-use crate::schema::BASE_CONTENT_REVISION_KEY;
-
-/// Every table an overlay holds rows of. `synthesis_inputs` goes before `files`, whose delete would cascade to it.
-const OVERLAY_TABLES: [&str; 11] = [
-    "synthesis_inputs",
-    "path_tombstones",
-    "edge_overrides",
-    "reference_overrides",
-    "name_segment_vocab",
-    "unresolved_refs",
-    "edges",
-    "search_terms",
-    "search_lengths",
-    "nodes",
-    "files",
-];
+use crate::schema::{BASE_CONTENT_REVISION_KEY, OVERLAY_TABLES};
 
 impl LayeredStore {
     /// Delete every row of the overlay's nodes, edges, references, files, BM25 counts, synthesis inputs, path

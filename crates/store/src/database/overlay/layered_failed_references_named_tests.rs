@@ -1,6 +1,9 @@
+//! Longer than its code: its fixture writes a base and an overlay holding in-place copies and a replaced node, by store
+//! writes and a few raw rows.
+
 use std::collections::BTreeMap;
 
-use persistence_kit::TypedValue;
+use persistence_kit::{Column, StoragePredicate, TypedValue};
 use shared::{Node, UnresolvedReference};
 use crate::database::test_store::{file, node, reference, writer};
 use crate::test_dir::TestDir;
@@ -42,6 +45,10 @@ pub(super) fn fixture(label: &str) -> Fixture {
             ("from_node_id".into(), text("b")), ("reference_name".into(), text("pkg.replace")),
             ("reference_kind".into(), text("calls")), ("line".into(), TypedValue::Int(1)), ("col".into(), TypedValue::Int(2)),
         ])).map_err(StoreError::Kit)?;
+        // The replacement stands for the copy a single index's in-place change makes: it answers for the key's base
+        // row 0 (`copy_ordinal`).
+        let replaced = StoragePredicate::Eq(Column::new("unresolved_refs", "reference_name"), text("pkg.replace"));
+        rows.update("unresolved_refs", BTreeMap::from([("copy_ordinal".into(), TypedValue::Int(0))]), &replaced).map_err(StoreError::Kit)?;
         Ok(())
     }).unwrap();
     // Base row order: the in-place rows (`replacement`, then `copied`) answer with their base rows' ids.

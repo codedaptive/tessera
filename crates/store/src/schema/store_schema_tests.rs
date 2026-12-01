@@ -1,4 +1,5 @@
 //! `store_schema`: every column is Int or Text, and every index names columns its table has.
+//! Longer than its code: the tests walk every declared table, column, index and migration step.
 
 use persistence_kit::ColumnType;
 
@@ -45,13 +46,13 @@ fn zut_migrations_form_a_contiguous_ladder_to_the_current_version() {
         assert_eq!(pair[0].to_version, pair[1].from_version);
     }
     assert_eq!(migrations.last().unwrap().to_version, STORE_SCHEMA_VERSION);
-    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8]);
+    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9]);
 }
 
 #[test]
-fn zut_schema_version_is_eight() {
-    assert_eq!(STORE_SCHEMA_VERSION, 8);
-    assert_eq!(store_schema().version, 8);
+fn zut_schema_version_is_nine() {
+    assert_eq!(STORE_SCHEMA_VERSION, 9);
+    assert_eq!(store_schema().version, 9);
 }
 
 #[test]

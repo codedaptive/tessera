@@ -1,6 +1,7 @@
 //! `EdgeWrites for LayeredStore`: the edge writes over a stack.
 
 use super::delete_merged_edges::delete_merged_edges;
+use super::encode::encode;
 use super::layered_store::LayeredStore;
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::EdgeKey;
@@ -15,9 +16,11 @@ impl EdgeWrites for LayeredStore {
         self.overlay.write_transaction(|rows| delete_merged_edges(rows, &*self.base, &shadow, keys))
     }
 
-    /// The overlay's own highest edge id: the watermark is per layer (design D3), so a rebind compares it with the
-    /// edge ids of the layer it writes.
+    /// The merged watermark: the overlay's own highest edge id as a layered id, `encode(depth, local)`. It is above
+    /// every id the base hands out and below every overlay edge written later, so a rebind that counts the merged
+    /// resolution edges up to it (`resolution_edges_by_target_name`) counts the edges one index's watermark counts
+    /// (server spec rule 11). An overlay with no edges answers `encode(depth, 0)`.
     fn max_edge_id(&self) -> Result<i64, StoreError> {
-        self.overlay.max_edge_id()
+        Ok(encode(self.depth, self.overlay.max_edge_id()?))
     }
 }
