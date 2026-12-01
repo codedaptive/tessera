@@ -1,6 +1,7 @@
 use super::canonical_path;
 use crate::test_repo::TempDir;
 
+#[cfg(unix)]
 #[test]
 fn an_existing_path_is_its_realpath() {
     let tmp = TempDir::new("canon-real");
