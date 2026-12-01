@@ -28,10 +28,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     milestone 2's builder step; until then a new or version-3-migrated index keeps its counts pending.
   - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
     sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
-  - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
-    Its readers hold no read transaction between calls (the Kit's reads step each statement to the end), so between calls they pin nothing.
+  - `open_reader(path)`: `open_layer_reader(path, false)`. A missing file is `NoIndex`; never calls the Kit's `open`;
+    checks the recorded version. Its readers hold no read transaction between calls (the Kit's reads step each
+    statement to the end), so between calls they pin nothing. `open_layer_reader(path, overlay)` is the crate-private
+    read-only open; `LayeredStore::open_reader` calls it with `true`, which refuses a file not marked as an overlay
+    (`NotAnOverlay`).
   - Either open of a file whose `layer_kind` is overlay is `StoreError::OverlayNeedsBase { path }`: an overlay opens
-    only through `LayeredStore::open`.
+    only as a `LayeredStore` over its base (`LayeredStore::open` or `LayeredStore::open_reader`; `LayeredStore::create`
+    makes a new one).
   - `close()`, `path()`, `schema_version()`.
 - Writes (writer only, else `StoreError::ReadOnly`):
   - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction, of one file's
@@ -41,8 +45,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     pages (about 128 MB; not turned off) for the build, then restored, and a TRUNCATE checkpoint runs at the end, also
     when `build` fails or panics (a panic unwinds through the Kit's bracket, which closes on the way out and lets the
     panic carry on; the store catches and resumes nothing). Call it outside any write transaction. A commit that fails inside it swaps the store to a new connection at the default
-    auto-checkpoint, so `build` should stop at its first write error. Sync runs every cold build inside it
-    (`crates/index/src/project_index/build_project_index.rs:70`).
+    auto-checkpoint, so any later write `build` makes runs at the default auto-checkpoint. The store does not stop
+    `build` after a write error: `build` decides, and its error is returned as it is. The index build ends on a failed
+    write during extraction, but after a failed resolve commit it carries on, reports the failure in its result and
+    makes its closing writes on the new connection, ignoring their errors. Sync runs every cold build inside it
+    (`crates/index/src/project_index/build_project_index.rs:70`). A WAL checkpoint valve (the fork's
+    `WalCheckpointValve`: auto-checkpoint off, Passive checkpoints on a second Kit connection, Truncate at writer
+    barriers) was measured against this bracket on mootx01-ce and dropped (store-wal-checkpoint-valve): peak WAL 523-605
+    MiB against 160 MiB, wall not resolved.
   - `with_bulk_index_window(f) -> Result<T, StoreError>`, `f: FnOnce(&Store) -> Result<T, StoreError>`: writer only
     (a reader gets `ReadOnly`; `f` never runs). Runs `f` inside the Kit's `Storage::with_indices_dropped` over
     `schema::BULK_WINDOW_INDEXES`, the seven non-unique indexes a full resolve run maintains and does not look up, and
@@ -90,11 +100,17 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     { written: BatchReport, deleted: usize, parked: usize }`: one resolve batch in one writer transaction, in this
     order: the edges written (as `write_batch` with edges only: duplicates kept, counted in `duplicate_edges`), the
     `unresolved_refs` rows with those row ids deleted (as `delete_references_by_row_id`), the failed references
-    parked by row id under their tail (as `park_references`). The revision moves once. A failure in any step rolls
+    parked by row id under their tail (as `park_references`). The revision moves once. On the overlay write handle,
+    the copy of any base reference it names is part of the same transaction. A failure in any step rolls
     back all three, so unlike the three calls in sequence it never leaves the edges written without the rows
     deleted; a re-run resolves those rows again. `write_batch`, `delete_references_by_row_id` and `park_references`
     remain, each its own transaction.
   - `set_metadata(key, value, updated_at)`.
+  - `write_batch_with_metadata(&StoreBatch, metadata: &[(&str, &str)], updated_at) -> BatchReport`: the batch
+    written as `write_batch` and each (key, value) set as `set_metadata`, in one write transaction: all of it or, on
+    an error, none, so a sync records the revision it landed beside the rows that land it (server spec rule 11). The
+    revision moves once; the content revision moves only when the batch changes index content (metadata is not
+    content). On the overlay write handle it is `LayeredStore::write_batch_with_metadata`.
   - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
     `heal_segment_vocab_if_empty() -> bool` (S-162: the caller holds the index lock; `true` when the table has rows or
     was empty and is rebuilt here, in pages of 2000 node rows; `false` when the graph has no nodes; on a reader it opens its own writer at `path()`,
@@ -210,26 +226,51 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   reference_name, reference_kind, line, col; `From<&UnresolvedReference>`). A reference key names every identical
   duplicate row together (the table has no unique constraint on those columns, S-120). The rowid forms
   (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`,
-  `persist_resolve_batch`) stay inherent on `Store` only.
+  `persist_resolve_batch`) are inherent on `Store`. On the overlay write handle they take layered row ids, act on the
+  merged view and write only the overlay. A base reference they name is copied into the overlay with its whole key
+  group and its key hidden, in the write's own transaction. A base edge is hidden by its key. No base row id is
+  written into an overlay.
 - The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
   OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
-  `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase` (`IndexRead + SegmentVocabReads`), sealed,
-  implemented by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
+  `open_reader(overlay_path, Box<dyn OverlayBase>)` (read-only, as `Store::open_reader`: no Kit `open`, so no
+  migration; a missing file is `NoIndex`, a file not marked as an overlay `NotAnOverlay`, another schema version
+  `SchemaVersion`, contention past the busy timeout the retryable `StoreError::Kit`; every write is `ReadOnly`,
+  refused before any base read), `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction),
+  `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch and the
+  pin in one) and `into_store` (below). `OverlayBase` (`IndexRead + SegmentVocabReads + SyncReads`), sealed by
+  `LayerDepth` and `LayeredRowIds`, implemented by `Store` and `LayeredStore`. `SyncReads` (`metadata`,
+  `distinct_node_names`, `pending_references_in_files_after`, `has_synthesized_edges_touching_file`,
+  `was_synthesis_input`) is the reads a sync makes beyond `IndexRead`; `Store` calls its inherent methods and
+  `LayeredStore` answers the merged view (`metadata`: the overlay's key, else the base's).
+  `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
   layers and hide what the overlay shadows, writes go to the overlay by key. The segment vocab is the union of base and overlay rows, each pair once, in
   `(segment, name)` order, with nothing shadowed (S-167: it has no file key); the pin is checked first, as for every
   layered read. `create` pins the base's content revision
   and refuses an existing path (`LayerExists`); a read before `pin_base` on a moved base is `StaleLayer`. Layered row ids
-  are `depth << 40 | rowid`. Where it answers differently from one full store (S-138, named limits): a reference
-  deleted by key and re-added with the same key answers at the base row's position; a synthetic node id written at two
-  paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length put a
-  re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a node;
-  `failed_references_named` leaves out a base failed reference whose from-node only the overlay holds; and
-  `parsed_file_counts` counts a base file as parsed through a node the overlay replaced at another path (one synthetic
-  id at two paths) (store-read-defaults-removal).
-  Precondition (S-138): `write_batch` with a `files` row for a base path the overlay does not hold, without deleting it
-  first, hides that path's base nodes; write such a path with `replace_file_rows`. Sync does not run over an overlay
-  yet; its S4 must make the stat refresh (`refresh_stats`, which writes every stored candidate) write only overlay-held
-  paths (S-138).
+  are `depth << 40 | rowid`. `max_edge_id` on a stack is `encode(depth, overlay's highest edge id)`. It is above every
+  base id and below every overlay edge written later, so a rebind's `counted_up_to` counts what one index's watermark
+  counts (server spec rule 11).
+  `LayeredStore::into_store` turns a stack into the overlay write handle, a `Store` whose methods with a layered-trait
+  counterpart answer the merged view or write the overlay only, never the base; its connection is the overlay's. The
+  row-id writes (above) and the resolution-edge reads (`resolution_edges_by_source_language`,
+  `resolution_edges_by_target_name`, `resolution_edges_through`) take and hand out layered row ids.
+  `write_batch_with_metadata` writes a batch and metadata in one overlay transaction; `write_batch_pinned` writes a
+  batch and the pin in one.
+  An overlay's copy of a base reference carries `unresolved_refs.copy_ordinal`, the base row's index among the base's
+  `references_from` rows of its key. A copy answers under the id of the base row at its ordinal. A row without one is
+  the overlay's own and keeps its layered id. Deleting a copy hides its base row and moves no other. The ordinal is not
+  a base row id.
+  Where it answers differently from one full store (server spec rule 11, named limits): a synthetic node id written at
+  two paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length
+  put a re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a
+  node; and `failed_references_named` leaves out a base failed reference whose from-node only the overlay holds
+  (store-read-defaults-removal).
+  A `files` row whose `content_hash` equals the base's record at its path, with no nodes of the batch at that path, is a
+  stat record: it replaces the base's file record and leaves the base's nodes, edges and references there visible
+  (`content_paths`, `stat_paths`). Any other row content-shadows its path. A path deleted first (`delete_file_rows`, or
+  `replace_file_rows` with no content row for it) is tombstoned and stays content-shadowed even when a same-hash row
+  follows. The stat refresh (`refresh_stats`) writes back every merged candidate; over the handle each unchanged one is
+  a stat record.
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
@@ -251,7 +292,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; the Kit has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (7), and the overlay's
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (9), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
@@ -314,7 +355,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
   `edge_overrides` and `reference_overrides` tables; `segment_vocab_migration.rs`, 4 to 5, with the
   `name_segment_vocab` table, `name_segment_vocab_table.rs`; `search_terms_file_index_migration.rs`, 5 to 6, which
-  drops `idx_search_terms_file`; `node_row_id_migration.rs`, 6 to 7, which adds `nodes.row_id`).
+  drops `idx_search_terms_file`; `node_row_id_migration.rs`, 6 to 7, which adds `nodes.row_id`;
+  `index_layout_migration.rs`, 7 to 8, which drops nine indexes; `reference_copy_ordinal_migration.rs`, 8 to 9, which
+  adds `unresolved_refs.copy_ordinal`).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -323,7 +366,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   because `location/probe_schema.rs` opens the index through the same Kit connection.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage, shared as an `Arc`, and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
-    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`, `with_cold_build`, `with_bulk_index_window`,
+    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `open_layer_reader`, `close`, `path`, `schema_version`, `with_cold_build`, `with_bulk_index_window`,
     `with_bulk_index_window_retrying` (the window's body with the BUSY retry, the wait passed in);
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
     `storage` (the Kit's storage on the current connection, which runs `in_transaction`'s transactions),
@@ -334,7 +377,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
     `delete_references_by_row_id`, `persist_resolve_batch` (`resolve_batch_report.rs`),
-    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; the key-named twins `delete_edges_by_key`,
+    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`, `write_batch_with_metadata` (helper
+    `upsert_metadata`); the key-named twins `delete_edges_by_key`,
     `delete_references_by_key`, `park_references_by_key` and `replace_edges_by_key_with_references` (helpers
     `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
     `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share;
@@ -373,8 +417,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
     `store_index_layer.rs`), `LayerId`, and `SegmentVocabReads` (`segment_vocab_reads.rs`,
     `store_segment_vocab_reads.rs`);
-  - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `base_pin`, `pin_base`,
-    `clear_overlay`), `OverlayBase`, `ShadowedReads` (what the overlay hides), the merged reads and writes
+  - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `open_reader`, `base_pin`,
+    `pin_base`, `clear_overlay`), `OverlayBase`, `ShadowedReads` (what the overlay hides), the merged reads and writes
     (`layered_*_reads.rs`, among them `layered_segment_vocab_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
@@ -417,18 +461,19 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
   `crates/store/tests/store/kit_contract.rs` fails if any of these Kit behaviours changes, including the switch to WAL
   on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:161).
-- **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
+- **One writer.** Each `write_batch` / `write_batch_with_metadata` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `persist_resolve_batch` / `delete_edges_by_id` / `delete_edges_by_key` /
   `delete_references_by_key` / `park_references_by_key` / `replace_edges_by_key_with_references` /
   `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`, run through the Kit's `Storage::transaction`).
+  On the overlay write handle each is one transaction on the overlay file; the base is never written.
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
   `project_metadata` row `revision` (decimal text). So each of the write transactions above that commits moves it
   by one (a `replace_file_rows` once, not once for its delete and once for its write), even one that changed no row (an empty batch, a path
   with nothing stored): a needless move costs a sidecar a check, a missed one a stale search. A rolled-back
   transaction or a failed `COMMIT` takes the new value with it. `set_metadata` is not a write transaction and does not
-  move it. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
+  move it; `write_batch_with_metadata` sets its metadata inside its one write transaction, so it moves it once. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
   rebuilt starts above every value the old one reached. An unreadable value is an error, never a restart.
   `revision_tests.rs`, `write_transaction_tests.rs` and `crates/store/tests/store/search_reads.rs` pin this.
 - **The content revision moves only when a commit changed index rows.** The work writes through
@@ -626,7 +671,12 @@ the PK's inserts.
   once. Version 7 (store-ee-migration, S-190) adds the nullable `nodes.row_id`, fills it with each row's rowid and
   indexes it unique (`idx_nodes_row_id`, created by the migration, not declared in `store_indices`); `insert_nodes`
   keeps it equal to the rowid, the catalog reads it in place of `rowid`, and a reader refuses a version 6 file until a
-  writer has opened it once. Not ported: the Go `contains` retag and
+  writer has opened it once. Version 8 (`index_layout_migration`) drops the composite `unresolved_refs` indexes the
+  partial indexes over pending and failed rows replace, and the two `edges` indexes no read's plan uses
+  (`idx_edges_source_kind`, `idx_edges_provenance`). Version 9 (`reference_copy_ordinal_migration`) adds the nullable
+  `unresolved_refs.copy_ordinal`. In the same transaction, an overlay that holds a reference override has its overlay
+  tables emptied and its pin removed, so it answers `StaleLayer` until rebuilt. Other files only gain the column. Not
+  ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.
