@@ -1,4 +1,5 @@
-//! Cold builds bracket writer commits with bulk WAL settings and a final checkpoint.
+//! Cold builds bracket writer commits with bulk WAL settings and a final checkpoint, after setting the incomplete
+//! mark that only a build finishing with `finish_index_job` clears.
 
 mod integration {
     use std::cell::Cell;
@@ -7,7 +8,7 @@ mod integration {
     use rusqlite::Connection;
 
     use crate::database::test_store;
-    use crate::database::{Store, StoreError};
+    use crate::database::{IndexCompletion, Store, StoreBatch, StoreError};
     use crate::test_dir::TestDir;
 
     fn write_many_commits(store: &Store) -> Result<(), StoreError> {
@@ -28,11 +29,15 @@ mod integration {
                 write_many_commits(store)?;
                 store.set_metadata("cold-success", "committed", 1)?;
                 assert!(store.wal_size_bytes() > 8_192_000);
+                assert_eq!(store.completion()?, IndexCompletion::Incomplete);
+                store.finish_index_job(&StoreBatch::default(), &[], 2)?;
                 Ok(73)
             })
             .unwrap();
         assert_eq!(value, 73);
         assert_eq!(store.wal_size_bytes(), 0);
+        assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+        assert_eq!(store.write_count().unwrap(), 1);
         assert_eq!(store.storage().wal_autocheckpoint_pages().unwrap(), 1000);
         let reader = Store::open_reader(store.path()).unwrap();
         assert_eq!(
@@ -65,6 +70,8 @@ mod integration {
             })
         ));
         assert_eq!(store.wal_size_bytes(), 0);
+        assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
+        assert_eq!(store.write_count().unwrap(), 0);
         assert_eq!(store.storage().wal_autocheckpoint_pages().unwrap(), 1000);
         let reader = Store::open_reader(store.path()).unwrap();
         assert_eq!(
@@ -90,6 +97,7 @@ mod integration {
         let panic = result.unwrap_err();
         assert_eq!(panic.downcast_ref::<&str>(), Some(&"cold build panic"));
         assert_eq!(store.wal_size_bytes(), 0);
+        assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
         assert_eq!(store.storage().wal_autocheckpoint_pages().unwrap(), 1000);
         let reader = Store::open_reader(store.path()).unwrap();
         assert_eq!(
@@ -119,7 +127,7 @@ mod integration {
 
     #[test]
     fn zit_cold_build_refuses_reader_without_calling_build() {
-        let (dir, _writer) = test_store::writer("cold-build-reader");
+        let (dir, writer) = test_store::writer("cold-build-reader");
         let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
         let called = Cell::new(false);
         let result = reader.with_cold_build(|_| {
@@ -128,5 +136,6 @@ mod integration {
         });
         assert!(matches!(result, Err(StoreError::ReadOnly)));
         assert!(!called.get());
+        assert_eq!(writer.completion().unwrap(), IndexCompletion::Unrecorded);
     }
 }

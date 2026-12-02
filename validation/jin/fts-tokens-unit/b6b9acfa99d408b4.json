@@ -1,0 +1,107 @@
+{
+  "build": "src+bdf968e91e01",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": {
+        "package": null
+      },
+      "env": {},
+      "file": "jin.toml",
+      "fresh": null,
+      "id": "fts-tokens-unit",
+      "ignore": [],
+      "kind": "test",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "crates/fts-tokens/Cargo.toml",
+        "--lib"
+      ],
+      "runner": "cargo",
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "a274bc20ca693a137fbd32ff2f9510427dfb586078992c8a7fce119807e20138",
+    "id": "fts-tokens-unit",
+    "kind": "test",
+    "level": "unit"
+  },
+  "code": {
+    "after": "ba87866e5c058c9b50c185ad2a6048dd87343e5f93254b152ad0af5acd067d86",
+    "before": "ba87866e5c058c9b50c185ad2a6048dd87343e5f93254b152ad0af5acd067d86",
+    "clean": false,
+    "commit": "cff1a48683a9ab53ae359b1d0ca0d44fa150270e",
+    "cover": "package",
+    "files": {
+      ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
+      "Cargo.lock": "4b865d7ea6b74278671b7d4eee3673e0d0736b12b94d5f67dfb78b20986303ec",
+      "Cargo.toml": "f6e1fe7c8e468b085c695ff933b1b84bf66cd22aa07dd66625c88726348ea48c",
+      "Makefile": "1c9242fd332563b356bfe48df025b8c76a6c945ebad1ee4a446678a0dd18bd7f",
+      "crates/fts-tokens/Cargo.toml": "a3a09642ac0e8f2e338f3a31a65892dd15b6987106d2daed3cf79b783cf40f6b",
+      "crates/fts-tokens/src/fts_token.rs": "b7ac72008b5ecca9f30c7d88130a72dd76b8f3675f4ae7af6c52590217cf86fc",
+      "crates/fts-tokens/src/fts_tokens.rs": "f6498291302d9d47f83ade7757b4fea82258b53532a4b76a79810f4bd48aaafd",
+      "crates/fts-tokens/src/fts_tokens_tests.rs": "31bb44ae70b0d882924337092b91be443d8d5863b9245d8c59a07ecdb467b5eb",
+      "crates/fts-tokens/src/is_diacritic.rs": "253b8388635f79479d6b57b615825b47094338ea10e12b249bbd06772ea82b65",
+      "crates/fts-tokens/src/is_diacritic_tests.rs": "2a77309a24e69c86b10a6103862f2af07dcd7de1380828a67bf9f78f07054f9a",
+      "crates/fts-tokens/src/is_token_char.rs": "e6e36ec201bfa9936256eb2f9c80ad11b2c3a399da0b62f97f3d692711a30bd8",
+      "crates/fts-tokens/src/is_token_char_tests.rs": "9a68a23af313fe4108a538475028ef8fe322c8ed0ef4ed430700f96476da9127",
+      "crates/fts-tokens/src/lib.rs": "c9bbf580cf89f616010a71afa9f8bf0991389b52d9caee5de740f954f635f5d3",
+      "crates/fts-tokens/src/remove_diacritic.rs": "fe1e48d26aca661937ffee46f450c2ac528c50db80ce8431c1a7d64249fbf34f",
+      "crates/fts-tokens/src/remove_diacritic_tests.rs": "d5b555f3923efe4b915b800b7287479ee6307bc30a9a77fff39f98cff48cc397",
+      "crates/fts-tokens/src/unicode61_category.rs": "151b58b49bac1551cffefc5562bc55afda43873e7dda0547fe4356e0e612e415",
+      "crates/fts-tokens/src/unicode61_category_data.rs": "48c8566907992459a4760b437f8d16e80982e6ccc2b84539ce571c42ab897796",
+      "crates/fts-tokens/src/unicode61_category_map.rs": "cbca6cbab8167c4a81707ddd169411e9868cb72e859982bdd189a975107b01ec",
+      "crates/fts-tokens/src/unicode61_category_tests.rs": "781879830ea966cb3d79887a66ba7070186b58c81f3763e42ccd1384a0db7ac6",
+      "crates/fts-tokens/src/unicode61_fold.rs": "344ae47113800069c3a432dd015ee188b364357724146884c4e489d7aaa2d4bc",
+      "crates/fts-tokens/src/unicode61_fold_tests.rs": "f5e695760a8efa003d41037a95cd96b18d1f83ea4d7f144efdc87f30ce811bbf",
+      "jin.toml": "2a5a264b0aca251a6dd54e1fecd4ff72696d95334a6ff3588a31ff212020b3f1",
+      "tao.toml": "03e9c28c903206f6e0d0acf8490054023b4514e901c8ade2cda39a67dd17e4b5"
+    },
+    "paths": [],
+    "sealed": false
+  },
+  "id": "b6b9acfa99d408b4",
+  "log": {
+    "chars": 1821,
+    "hash": "db1d16476a0cea7c0e0a88982b6e5d1a945b4969dc30af3333f3fb747a9cf8b0"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "0e4dd03043226b6f5ed0d76c19cfe65c741d7927476283fd87aa6605325ea038",
+  "tests": {
+    "earlier_list": null,
+    "failed": 0,
+    "failures": [],
+    "list": "07b977d594243cb9",
+    "missing": [],
+    "passed": 20,
+    "skipped": 0
+  },
+  "time": {
+    "build_seconds": null,
+    "cpu_seconds": 0.49,
+    "load": null,
+    "started_ms": 1796163258158,
+    "wall_seconds": 7.247392
+  },
+  "tools": {
+    "cargo": "1.95.0",
+    "rustc": "1.95.0"
+  }
+}

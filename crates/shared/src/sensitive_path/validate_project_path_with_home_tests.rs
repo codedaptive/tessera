@@ -2,6 +2,7 @@
 
 use std::fs;
 
+use super::native_real_path::native_real_path;
 use super::validate_project_path_with_home as validate;
 use crate::test_support::TempDir;
 
@@ -35,7 +36,8 @@ fn regular_file_reports_not_a_directory() {
 #[test]
 fn sensitive_missing_path_is_refused_before_existence_check() {
     let dir = TempDir::new("validate-sensitive-missing");
-    let home = dir.join("home");
-    let path = home.join(".ssh/missing");
+    // The plain spelling, as the fork's temp dir has; on unix TempDir's path already is.
+    let home = native_real_path(&dir.path).expect("temp dir resolves").join("home");
+    let path = home.join(".ssh").join("missing");
     assert_eq!(validate(&path, Some(&home)), Some(format!("Refusing to operate on sensitive directory: {}", path.display())));
 }

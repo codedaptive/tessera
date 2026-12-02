@@ -5,10 +5,13 @@ use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
+use super::native_real_path::native_real_path;
 use super::sensitive_directory_refusal_with_home as refusal;
 use crate::test_support::TempDir;
 
 struct Fixture {
+    // Keeps the temp dir alive; only the unix link helper reads it.
+    #[cfg_attr(not(unix), allow(dead_code))]
     dir: TempDir,
     home: PathBuf,
     links: Vec<PathBuf>,
@@ -17,7 +20,8 @@ struct Fixture {
 impl Fixture {
     fn new(name: &str) -> Self {
         let dir = TempDir::new(name);
-        let home = dir.join("home");
+        // The plain spelling, as the fork's temp dir has; on unix TempDir's path already is.
+        let home = native_real_path(&dir.path).expect("temp dir resolves").join("home");
         fs::create_dir_all(home.join(".ssh")).unwrap();
         fs::create_dir_all(home.join(".config/nvim")).unwrap();
         Self { dir, home, links: Vec::new() }
@@ -51,6 +55,7 @@ fn resolved_message(path: &Path, target: &Path, system: bool) -> Option<String> 
 }
 
 // fork security.test.ts:422-425; utils.ts:378-388.
+#[cfg(unix)]
 #[test]
 fn system_exact_paths_are_refused() {
     for path in ["/", "/etc", "/ETC"] {
@@ -138,7 +143,7 @@ fn linked_home_refuses_both_real_and_linked_spellings() {
 #[test]
 fn missing_descendant_of_ssh_is_refused_without_stat() {
     let f = Fixture::new("sensitive-missing");
-    let path = f.home.join(".ssh/missing");
+    let path = f.home.join(".ssh").join("missing");
     assert_eq!(refusal(&path, Some(&f.home)), home_message(&path));
 }
 
@@ -148,7 +153,7 @@ fn missing_descendant_of_ssh_is_refused_without_stat() {
 fn case_variants_of_sensitive_home_trees_are_refused() {
     let f = Fixture::new("sensitive-case");
     let upper_home = PathBuf::from(f.home.to_string_lossy().to_uppercase());
-    for path in [f.home.join(".SSH"), f.home.join(".Config/nvim"), upper_home.join(".config")] {
+    for path in [f.home.join(".SSH"), f.home.join(".Config").join("nvim"), upper_home.join(".config")] {
         assert_eq!(refusal(&path, Some(&f.home)), home_message(&path));
     }
 }

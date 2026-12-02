@@ -1,0 +1,94 @@
+{
+  "build": "src+bdf968e91e01",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": {
+        "package": null
+      },
+      "env": {},
+      "file": "jin.toml",
+      "fresh": null,
+      "id": "name-segments-unit",
+      "ignore": [],
+      "kind": "test",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "crates/name-segments/Cargo.toml",
+        "--lib"
+      ],
+      "runner": "cargo",
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "66bed25770a47150d77688322bb66b64091ee1ba0c996b403a2e9fcd36bdf357",
+    "id": "name-segments-unit",
+    "kind": "test",
+    "level": "unit"
+  },
+  "code": {
+    "after": "911c58637443f55413e9d23c618a26a51a28a77e35107e3dfd27643d248379bb",
+    "before": "911c58637443f55413e9d23c618a26a51a28a77e35107e3dfd27643d248379bb",
+    "clean": false,
+    "commit": "cff1a48683a9ab53ae359b1d0ca0d44fa150270e",
+    "cover": "package",
+    "files": {
+      ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
+      "Cargo.lock": "4b865d7ea6b74278671b7d4eee3673e0d0736b12b94d5f67dfb78b20986303ec",
+      "Cargo.toml": "f6e1fe7c8e468b085c695ff933b1b84bf66cd22aa07dd66625c88726348ea48c",
+      "Makefile": "1c9242fd332563b356bfe48df025b8c76a6c945ebad1ee4a446678a0dd18bd7f",
+      "crates/name-segments/Cargo.toml": "6050a272372bd9282a59db9b01c3660e29c30c6140a983426df9841ecd2b9625",
+      "crates/name-segments/src/lib.rs": "e26a871c47493f5e8b1d3dee8267629e6eff7647bec74a97314af5d31556ba6a",
+      "crates/name-segments/src/split_identifier_segments.rs": "cebe8c79558f424c392e005fb18a220e89946dafaa588fc035469dad9968e880",
+      "crates/name-segments/src/split_identifier_segments_tests.rs": "1eef35455127c50f30218d90a53c68e3c88276d33674f919e8a4f86284b6b5e0",
+      "jin.toml": "2a5a264b0aca251a6dd54e1fecd4ff72696d95334a6ff3588a31ff212020b3f1",
+      "tao.toml": "03e9c28c903206f6e0d0acf8490054023b4514e901c8ade2cda39a67dd17e4b5"
+    },
+    "paths": [],
+    "sealed": false
+  },
+  "id": "24329e572f0b882a",
+  "log": {
+    "chars": 866,
+    "hash": "ec348cd1e51a943040e743ce9f57cf9ad519880dd4e4875b2603342d8683dc5b"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "f16f2acc6b808c3bbfcfac5d05bd93d39eb4a5c07477457b324066aeef86aba3",
+  "tests": {
+    "earlier_list": null,
+    "failed": 0,
+    "failures": [],
+    "list": "bab6c909c754e74b",
+    "missing": [],
+    "passed": 7,
+    "skipped": 0
+  },
+  "time": {
+    "build_seconds": null,
+    "cpu_seconds": 0.55,
+    "load": null,
+    "started_ms": 1796163295415,
+    "wall_seconds": 9.831837791
+  },
+  "tools": {
+    "cargo": "1.95.0",
+    "rustc": "1.95.0"
+  }
+}

@@ -11,6 +11,9 @@ fn overlay_metadata_key_literals() {
     assert_eq!(crate::schema::LAYER_KIND_INDEX, "index");
     assert_eq!(crate::schema::LAYER_KIND_OVERLAY, "overlay");
     assert_eq!(crate::schema::BASE_CONTENT_REVISION_KEY, "base_content_revision");
+    assert_eq!(crate::schema::WRITE_COUNT_KEY, "write_count");
+    assert_eq!(crate::schema::INDEX_INCOMPLETE_KEY, "index_incomplete");
+    assert_eq!(crate::schema::INDEXED_AT_COMMIT_KEY, "indexed_at_commit");
 }
 
 #[test]
