@@ -15,6 +15,7 @@ mod validate_project_path;
 mod unsafe_index_root_reason;
 mod validate_project_path_with_home;
 
+pub(crate) use strip_win32_namespace_prefix::strip_win32_namespace_prefix;
 pub use real_home::real_home;
 pub use sensitive_directory_refusal::sensitive_directory_refusal;
 pub use sensitive_directory_refusal_with_home::sensitive_directory_refusal_with_home;

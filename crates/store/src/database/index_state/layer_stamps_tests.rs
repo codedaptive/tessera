@@ -43,7 +43,7 @@ mod integration {
             .unwrap();
         let finished = store.layer_stamps().unwrap();
         assert_eq!(finished.len(), 1);
-        assert_ne!(finished[0].0, 0, "a committed job moves the revision");
+        assert_eq!(finished[0].0, store.revision().unwrap(), "the store's revision");
         assert_eq!(
             finished[0].1,
             state(&path, Some("abc123"), 1, IndexCompletion::Complete)

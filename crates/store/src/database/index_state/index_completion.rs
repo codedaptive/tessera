@@ -1,4 +1,5 @@
 //! `IndexCompletion`: whether an index's last job finished.
+//! No sibling test: a plain enum. `zit_completion` (`completion_tests.rs`) proves which state shows each value.
 
 /// What an index's own metadata shows about its last job (server spec rule 56), read by `Store::completion`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -7,7 +8,8 @@ pub enum IndexCompletion {
     Complete,
     /// The incomplete mark is set: a job started and has not finished, because it is still running or was cut short.
     Incomplete,
-    /// Neither a write count nor a mark: an index made before rule 56. Nothing shows whether its last job finished,
-    /// so it is not complete, and an answer from it gives `incomplete-index`.
+    /// Neither a write count nor a mark: no job has finished on this index and none is marked as started; either never
+    /// indexed or made before rule 56. Nothing shows whether its last job finished, so it is not complete, and an
+    /// answer from it gives `incomplete-index`.
     Unrecorded,
 }

@@ -90,7 +90,6 @@ mod merged_prefix_matches;
 mod merged_segmentable_name_pages;
 mod merged_substring_matches;
 mod merged_value_counts;
-pub(in crate::database) mod now_millis;
 mod open;
 mod open_reader;
 mod overlay_base;
@@ -276,8 +275,6 @@ mod merged_prefix_matches_tests;
 mod merged_substring_matches_tests;
 #[cfg(test)]
 mod merged_value_counts_tests;
-#[cfg(test)]
-mod now_millis_tests;
 #[cfg(test)]
 mod open_reader_tests;
 #[cfg(test)]

@@ -17,6 +17,7 @@ mod explore;
 mod index_state;
 mod keys;
 mod layered;
+mod now_millis;
 mod overlay;
 mod query;
 mod reads;
@@ -75,6 +76,8 @@ pub use writes::BatchReport;
 pub use writes::ReplaceReport;
 pub use writes::ResolveBatchReport;
 pub use writes::StoreBatch;
+#[cfg(test)]
+mod now_millis_tests;
 #[cfg(test)]
 mod test_references;
 #[cfg(test)]

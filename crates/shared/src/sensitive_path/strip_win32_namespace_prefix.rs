@@ -2,9 +2,9 @@
 
 /// Fork src/utils.ts:263-270 (stripWin32NamespacePrefix): `\\?\C:\x` and `\\.\C:\x` are `C:\x`, and
 /// `\\?\UNC\host\share` is `\\host\share`. Other namespace paths (a `\\?\Volume{...}\` name, a device)
-/// come back unchanged. The rule is applied whatever the platform; callers apply it on Windows only,
-/// as the fork does.
-pub(super) fn strip_win32_namespace_prefix(path: &str) -> String {
+/// come back unchanged. The rule is applied whatever the platform; its callers (`native_real_path`,
+/// `sensitive_directory_refusal_with_home` and `git::canonical_path`) apply it on Windows only, as the fork does.
+pub(crate) fn strip_win32_namespace_prefix(path: &str) -> String {
     let bytes = path.as_bytes();
     let is_sep = |b: u8| b == b'\\' || b == b'/';
     let [a, b, mark, c, ..] = bytes else {
