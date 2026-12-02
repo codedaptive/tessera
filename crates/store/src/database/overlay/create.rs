@@ -3,10 +3,10 @@
 use std::path::Path;
 
 use super::layered_store::LayeredStore;
-use super::now_millis::now_millis;
 use super::overlay_base::OverlayBase;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::now_millis::now_millis;
 use crate::database::search_counts::clear_search_counts_pending::clear_search_counts_pending;
 use crate::schema::{BASE_CONTENT_REVISION_KEY, LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 

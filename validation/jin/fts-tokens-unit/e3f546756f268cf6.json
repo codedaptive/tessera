@@ -8,7 +8,7 @@
         "package": null
       },
       "env": {},
-      "file": "jin.toml",
+      "file": "crates/fts-tokens/jin.toml",
       "fresh": null,
       "id": "fts-tokens-unit",
       "ignore": [],
@@ -24,30 +24,34 @@
         "cargo",
         "test",
         "--manifest-path",
-        "crates/fts-tokens/Cargo.toml",
-        "--lib"
+        "Cargo.toml",
+        "--lib",
+        "--",
+        "--skip",
+        "integration::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "a274bc20ca693a137fbd32ff2f9510427dfb586078992c8a7fce119807e20138",
+    "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
     "id": "fts-tokens-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "ba87866e5c058c9b50c185ad2a6048dd87343e5f93254b152ad0af5acd067d86",
-    "before": "ba87866e5c058c9b50c185ad2a6048dd87343e5f93254b152ad0af5acd067d86",
+    "after": "251dcde0dbc2c53e4797ceab2905425bd36d870d6fc695f1ad145b82e916d2b6",
+    "before": "251dcde0dbc2c53e4797ceab2905425bd36d870d6fc695f1ad145b82e916d2b6",
     "clean": false,
-    "commit": "cff1a48683a9ab53ae359b1d0ca0d44fa150270e",
+    "commit": "b9af1e4bd6cd1ad0ea459239ff19ec9ed774c449",
     "cover": "package",
     "files": {
       ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
-      "Cargo.lock": "4b865d7ea6b74278671b7d4eee3673e0d0736b12b94d5f67dfb78b20986303ec",
+      "Cargo.lock": "55eba8998cd4ff3a202a09408efac5538a828b41ce1b6ea6bad2cfa5c3957689",
       "Cargo.toml": "f6e1fe7c8e468b085c695ff933b1b84bf66cd22aa07dd66625c88726348ea48c",
       "Makefile": "1c9242fd332563b356bfe48df025b8c76a6c945ebad1ee4a446678a0dd18bd7f",
       "crates/fts-tokens/Cargo.toml": "a3a09642ac0e8f2e338f3a31a65892dd15b6987106d2daed3cf79b783cf40f6b",
+      "crates/fts-tokens/jin.toml": "163f71aaea66996aeeec614d6af5e57b4608ba17f3285ed7d4652482d9451a5d",
       "crates/fts-tokens/src/fts_token.rs": "b7ac72008b5ecca9f30c7d88130a72dd76b8f3675f4ae7af6c52590217cf86fc",
       "crates/fts-tokens/src/fts_tokens.rs": "f6498291302d9d47f83ade7757b4fea82258b53532a4b76a79810f4bd48aaafd",
       "crates/fts-tokens/src/fts_tokens_tests.rs": "31bb44ae70b0d882924337092b91be443d8d5863b9245d8c59a07ecdb467b5eb",
@@ -64,16 +68,16 @@
       "crates/fts-tokens/src/unicode61_category_tests.rs": "781879830ea966cb3d79887a66ba7070186b58c81f3763e42ccd1384a0db7ac6",
       "crates/fts-tokens/src/unicode61_fold.rs": "344ae47113800069c3a432dd015ee188b364357724146884c4e489d7aaa2d4bc",
       "crates/fts-tokens/src/unicode61_fold_tests.rs": "f5e695760a8efa003d41037a95cd96b18d1f83ea4d7f144efdc87f30ce811bbf",
-      "jin.toml": "2a5a264b0aca251a6dd54e1fecd4ff72696d95334a6ff3588a31ff212020b3f1",
+      "jin.toml": "714e15051e037f2e3c7688a1638941fa813ef3d6468d2b7298268421b7e769ac",
       "tao.toml": "03e9c28c903206f6e0d0acf8490054023b4514e901c8ade2cda39a67dd17e4b5"
     },
     "paths": [],
     "sealed": false
   },
-  "id": "b6b9acfa99d408b4",
+  "id": "e3f546756f268cf6",
   "log": {
-    "chars": 1821,
-    "hash": "db1d16476a0cea7c0e0a88982b6e5d1a945b4969dc30af3333f3fb747a9cf8b0"
+    "chars": 1951,
+    "hash": "e8b501787db5d414ee9678dd4088448fbd7f6af4646922046703bae89e525103"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -83,7 +87,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "0e4dd03043226b6f5ed0d76c19cfe65c741d7927476283fd87aa6605325ea038",
+  "signature": "bdc1dd1db00062dfd1323bc237ee45131fa42765ff3c5fea9d44663577ab3b7c",
   "tests": {
     "earlier_list": null,
     "failed": 0,
@@ -95,10 +99,10 @@
   },
   "time": {
     "build_seconds": null,
-    "cpu_seconds": 0.49,
+    "cpu_seconds": 0.58,
     "load": null,
-    "started_ms": 1796163258158,
-    "wall_seconds": 7.247392
+    "started_ms": 1796216779571,
+    "wall_seconds": 16.665665459
   },
   "tools": {
     "cargo": "1.95.0",

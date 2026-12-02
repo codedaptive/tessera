@@ -5,7 +5,7 @@ use persistence_kit::Storage;
 use crate::database::base::bracket_error::bracket_error;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::database::overlay::now_millis::now_millis;
+use crate::database::now_millis::now_millis;
 
 impl Store {
     /// Run `build` once inside `Storage::with_bulk_writes`, on a writer only (a reader gets `StoreError::ReadOnly`,

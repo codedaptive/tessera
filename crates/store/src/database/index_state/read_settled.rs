@@ -1,12 +1,13 @@
-//! `read_settled`: run a read between two readings of the layers' stamps, until no commit lands during it.
+//! `read_settled`: run a read between two readings of the layers' stamps, up to `STATE_READ_TRIES` times.
 
 use crate::database::base::store_error::StoreError;
 use crate::database::index_state::layer_state::LayerState;
 use crate::database::index_state::state_read::StateRead;
 use crate::database::index_state::state_read_tries::STATE_READ_TRIES;
 
-/// Up to `STATE_READ_TRIES` times: read `stamps`, run `read`, read `stamps` again. Equal stamps mean no commit landed
-/// while it read, so its outcome is the answer: `StateRead::Read` with the stamps' layer states, or its error as it
+/// Up to `STATE_READ_TRIES` times: read `stamps`, run `read`, read `stamps` again. Equal stamps mean no write
+/// transaction committed and none of the three state keys `LayerState` reads changed while it read, so its outcome is
+/// the answer: `StateRead::Read` with the stamps' layer states, or its error as it
 /// is. Stamps that moved are tried again, an error included, since the commit may have caused it. When every try
 /// moved: `StateRead::Unsettled` with the last stamps seen. PersistenceKit has no read snapshot, so this bracket
 /// stands in for one; it takes no writer lock and writes nothing. An error reading the stamps is returned at once.

@@ -1,8 +1,8 @@
 //! `LayeredStore::pin_base`: record the base content revision the overlay now matches.
 
 use super::layered_store::LayeredStore;
-use super::now_millis::now_millis;
 use crate::database::base::store_error::StoreError;
+use crate::database::now_millis::now_millis;
 use crate::schema::BASE_CONTENT_REVISION_KEY;
 
 impl LayeredStore {

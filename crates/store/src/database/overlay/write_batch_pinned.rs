@@ -1,8 +1,8 @@
 //! `LayeredStore::write_batch_pinned`: a batch's rows and the overlay's pin in one transaction.
 
 use super::layered_store::LayeredStore;
-use super::now_millis::now_millis;
 use crate::database::base::store_error::StoreError;
+use crate::database::now_millis::now_millis;
 use crate::database::writes::batch_report::BatchReport;
 use crate::database::writes::store_batch::StoreBatch;
 use crate::schema::BASE_CONTENT_REVISION_KEY;

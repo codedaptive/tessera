@@ -1,4 +1,5 @@
 //! `LayerState`: one layer's index state, as a read saw it.
+//! No sibling test: a plain struct. `zit_layer_stamps` (`layer_stamps_tests.rs`) proves the values a store fills in.
 
 use crate::database::index_state::index_completion::IndexCompletion;
 use crate::database::layered::LayerId;

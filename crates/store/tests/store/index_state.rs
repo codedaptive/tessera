@@ -1,6 +1,6 @@
 //! An index's state over real files (server spec rules 52, 54 and 56): the write count a finished job raises and the
 //! incomplete mark it clears, on an index and on an overlay; and `read_one_state`, which runs a read again while a
-//! write commits on another connection, gives up after `STATE_READ_TRIES` tries, and names each layer's state.
+//! write commits on another connection, gives up after `STATE_READ_TRIES` tries, and names the state it read.
 
 use std::cell::Cell;
 
@@ -128,25 +128,4 @@ fn zit_read_one_state_gives_up_when_every_try_sees_a_write() {
     assert_eq!(calls.get(), STATE_READ_TRIES);
     assert_eq!(states.len(), 1);
     assert_eq!(states[0].writes, 3);
-}
-
-#[test]
-fn zit_layered_read_one_state_names_each_layer_top_first() {
-    let dir = TempDir::new("index-state-layered");
-    let base = Store::open_writer(&dir.index()).unwrap();
-    finish_adding(&base, "a").unwrap();
-    let base_id = base.layer_id();
-    let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-    for _ in 0..2 {
-        layer.begin_index_job(AT).unwrap();
-        layer.finish_index_job(&StoreBatch::default(), &[], AT).unwrap();
-    }
-    let StateRead::Read { value, states } = layer.read_one_state(|stack: &LayeredStore| stack.write_count()).unwrap()
-    else {
-        panic!("no write ran, so the read settles");
-    };
-    assert_eq!(value, 2);
-    assert_eq!(states.len(), 2);
-    assert_eq!((&states[0].layer, states[0].writes), (&layer.layer_id(), 2));
-    assert_eq!((&states[1].layer, states[1].writes), (&base_id, 1));
 }
