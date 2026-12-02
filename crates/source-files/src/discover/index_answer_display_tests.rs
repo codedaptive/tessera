@@ -1,21 +1,21 @@
-use std::collections::HashSet;
-
 use crate::discover::IndexAnswer;
 
 #[test]
-fn every_answer_has_its_own_nonempty_words() {
-    let answers = [
-        IndexAnswer::Indexed,
-        IndexAnswer::OutsideRoot,
-        IndexAnswer::Missing,
-        IndexAnswer::NotAFile,
-        IndexAnswer::Excluded,
-        IndexAnswer::Ignored,
-        IndexAnswer::NotSource,
+fn each_answer_shows_its_own_words() {
+    let rows = [
+        (IndexAnswer::Indexed, "indexed"),
+        (IndexAnswer::OutsideRoot, "outside the project root"),
+        (IndexAnswer::Missing, "no file at this path"),
+        (IndexAnswer::NotAFile, "not a file"),
+        (IndexAnswer::Excluded, "excluded by the project's exclude patterns"),
+        (
+            IndexAnswer::Ignored,
+            "ignored by discovery (.gitignore, a built-in default, a .git or index folder, a folder already walked \
+             under another path, or not listed by git)",
+        ),
+        (IndexAnswer::NotSource, "not a language Tessera parses"),
     ];
-    let texts: HashSet<String> = answers.iter().map(ToString::to_string).collect();
-    for answer in answers {
-        assert!(!answer.to_string().is_empty(), "{answer:?} renders empty");
+    for (answer, expected) in rows {
+        assert_eq!(answer.to_string(), expected, "{answer:?}");
     }
-    assert_eq!(texts.len(), 7, "two answers share their words: {texts:?}");
 }

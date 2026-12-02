@@ -1,4 +1,7 @@
 //! `parse_timeout_ms`: the base indexing parse timeout this process runs with.
+//!
+//! No sibling test: this file only reads the environment, which a unit test may not touch; the pure part,
+//! `resolve_parse_timeout_ms`, is tested in `resolve_parse_timeout_ms_tests.rs`.
 
 use super::resolve_parse_timeout_ms;
 

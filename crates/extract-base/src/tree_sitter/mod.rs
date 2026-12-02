@@ -38,6 +38,7 @@ mod node_extra;
 mod owned_member;
 mod owned_object;
 mod owned_object_value;
+mod parse_units;
 mod parser_error_result;
 mod pascal;
 mod pop_scope;
