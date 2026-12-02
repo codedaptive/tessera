@@ -27,7 +27,7 @@ pub(super) mod integration {
 
     #[test]
     fn zit_is_unfinished_index_reads_the_build_state() {
-        let rows: [(&str, fn(&Path), bool); 9] = [
+        let rows: [(&str, fn(&Path), bool); 8] = [
             ("no file", |_| {}, true),
             ("indexing", |root| index_with_state(root, Some("indexing")), true),
             ("complete", |root| index_with_state(root, Some("complete")), false),
@@ -43,11 +43,6 @@ pub(super) mod integration {
                     .execute_batch("CREATE TABLE fixture(x INTEGER); INSERT INTO fixture VALUES (1);")
                     .unwrap();
             }, true),
-            ("broken symlink", |root| {
-                let db = database_path(root);
-                std::fs::create_dir_all(db.parent().unwrap()).unwrap();
-                std::os::unix::fs::symlink(root.join("missing-target"), db).unwrap();
-            }, true),
         ];
         let mut failed = Vec::new();
         for (row, (name, setup, expected)) in rows.into_iter().enumerate() {
@@ -59,5 +54,15 @@ pub(super) mod integration {
             }
         }
         assert!(failed.is_empty(), "{failed:#?}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn zit_is_unfinished_index_treats_a_broken_symlink_as_unfinished() {
+        let root = temp_dir("unfinished-index-broken-symlink");
+        let db = database_path(&root);
+        std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(root.join("missing-target"), &db).unwrap();
+        assert!(is_unfinished_index(&db));
     }
 }

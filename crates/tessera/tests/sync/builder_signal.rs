@@ -2,6 +2,8 @@
 //!
 //! Uses `unsafe` 2 times: libc::kill, since std has no API to send SIGTERM to a child.
 
+#![cfg(unix)]
+
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;

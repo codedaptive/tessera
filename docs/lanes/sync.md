@@ -25,8 +25,9 @@ the worktree seed and the project registry are ported (`crates/builder` `seed` a
 records a folder registered over a base (server spec rule 11; see "registry/" below). Ensure seeds a
 worktree with no index from its nearest indexed sibling (`builder/seed_or_build.rs`, worktree-seed U3), else queues the
 root's cold build after the fork's admission (`builder/cold_build_root.rs`, `admit_cold_build.rs`), and replaces a
-worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass are not ported; the fork's
-`cold-build.ts` subprocess runner is not either, since Tessera builds in process (`builder/cold_build_job.rs`). The
+worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass run as the maintenance window's remove-gone step
+(`registry/sweep_worktrees.rs`, `tear_down_root.rs`); the fork's
+`cold-build.ts` subprocess runner is not ported, since Tessera builds in process (`builder/cold_build_job.rs`). The
 lifecycle CLI (`tessera project`) is the server lane's (`crates/cli-host/src/project_command/`), and the fresh check is
 tools' (tool-support `checkpoint/`).
 Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03; ensure, seed, cold build and the list of
@@ -173,7 +174,7 @@ Test-only items are not listed.
   (`InvalidInput`, nothing written), with a message naming the folder's current kind and base; an overlay with no
   base, and a base for a root that is not an overlay, are refused the same way; a layer record that cannot be read is
   left in place, and a registration that names a kind or base over it is refused. `register_project` writes the layer
-  before the record and never removes one. `unregister_project` removes the record, then the layer. `copy_in_applies`
+  before the record and removes the layer it wrote when dropping the replaced index fails. `unregister_project` removes the record, then the layer. `copy_in_applies`
   answers false whenever a root has a layer file, read or not, so a folder registered over a base never takes the
   copy-in path. `register_project_over` registers a folder over a base after checking the base through the
   version-control seam. It refuses the base (`InvalidInput`, nothing written) when the base is the folder itself, does
@@ -183,7 +184,9 @@ Test-only items are not listed.
   refuses another. A version-control failure other than "not a working copy", or a failure to tell whether the base
   exists, is returned as an error with nothing written. `register_project` takes the base as given.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
-  `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side); `BuilderClient::sync_paths`.
+  `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side); `BuilderClient::sync_paths`;
+  `BuilderClient::register(root, base, kind)`: registers `root` over `base` as a `kind` layer in the builder and answers
+  the `RegisteredProject`; refusals carry the registry's message.
 - **index (path scope):** `path_scope`, `ScopeVerdict` (`ScopeVerdict::of`): whether sync takes one named path.
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
   `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`; `BUILDER_LEASE_TTL` (3 s,
@@ -297,7 +300,7 @@ builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wa
 
 The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fork 4fdda779
 `builder/main.ts:148-175`, `service.ts:190-206`):
-- **Signals.** SIGTERM and SIGINT handlers are installed before `builder.pid` and give grace 0. A closed pipe gives the 30 s `exit_grace`, unless a signal was already recorded. The first shutdown wins, so a SIGTERM after the pipe closed is ignored and the grace runs: the parity adapter signals the builder after the server, as the fork's harness does.
+- **Signals.** On unix, SIGTERM and SIGINT handlers are installed before `builder.pid` and give grace 0; off unix none are installed, so the builder stops through its stop request or a closed stdin, with the `exit_grace`. `builder.pid` keeps `serverPid`: the parent pid on unix, `null` elsewhere. A closed pipe gives the 30 s `exit_grace`, unless a signal was already recorded. The first shutdown wins, so a SIGTERM after the pipe closed is ignored and the grace runs: the parity adapter signals the builder after the server, as the fork's harness does.
 - **Every path.** Shutdown is idempotent: stop, remove `builder.pid`, exit 0.
 - **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
 - **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
@@ -322,6 +325,11 @@ The accepted paths, normalized, sorted and de-duplicated, are synced as one watc
 is `PathsSync { accepted, refused: [{path, reason}], changed }`. No accepted path queues nothing and answers
 `changed: 0`. A root another process owns fails with `LockUnavailable`, with nothing accepted; one the builder doesn't
 hold fails with `NotHeld`. A refused path that was indexed keeps its rows.
+
+`register` (`root`, `base`, `kind`), Tessera's own op: the builder runs the registration with the base checked
+(`register_root`). When the root has an index and no layer yet, it closes that index while keeping its `writer.pid`,
+drops it without taking a lock and opens the root again: an overlay builds through catch-up, and an index layer
+cold-builds. The reply is the `RegisteredProject`, or `Failed` with the registry's reason unchanged.
 
 The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
 `BuilderClient::run_maintenance(&self) -> Result<MaintenanceReport, WatchSyncError>` (op `runMaintenance`). It has
@@ -349,7 +357,7 @@ What runs today:
 - Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
   `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
   `NotAvailable`.
-- Remove-gone is `NotAvailable`: teardown (breakdown item 9) is not ported. Pins is `NotAvailable` too: the step reads no registry
+- Remove-gone runs `sweep_worktrees` over the registry and releases vanished held roots (`remove_gone_step`); it is `Done` with both counts, and never fails. Pins is `NotAvailable` too: the step reads no registry
   and does nothing (`maintenance/maintenance_job.rs:24-31`); the builder has no pinned-root step, and the server host opens
   pinned roots (`crates/server-host/src/pinned_open/`).
 
@@ -416,8 +424,8 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
 | `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure calls it through `builder/seed_or_build.rs` (U3) and replaces a worktree's own abandoned index (`seed/is_abandoned_index.rs`, `seed/discard_abandoned_index.rs`, `builder/discard_abandoned_root.rs`). |
-| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (the cold build, in process); none (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process, queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown is not ported (item 9). |
-| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is not (item 6; `HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
+| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (the cold build, in process); `registry/tear_down_root.rs`, `registry/sweep_worktrees.rs` (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process, queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown runs as the maintenance window's remove-gone step (`builder/maintenance/remove_gone_step.rs`). |
+| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is the maintenance window's remove-gone step (`HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
 ## Settled points that bind sync
@@ -513,7 +521,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    or environment change (`issues.md`, "Disposition").
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
    Tessera's sync asks for the release and fails closed (S-26).
-5. **Not ported.** Worktree-teardown (breakdown item 9) and the builder's housekeeping pass (breakdown item 6); `fresh` is
+5. **Teardown and housekeeping.** Worktree-teardown (breakdown item 9) and the builder's housekeeping pass (breakdown item 6) run as the maintenance window's remove-gone step (`builder/maintenance/remove_gone_step.rs`); `fresh` is
    tools' (tool-support `checkpoint/`, tools-fresh), and the lifecycle CLI is the server lane's (`crates/cli-host/src/project_command/`).
    The worktree registry (`crates/builder/src/registry/`) and
    worktree-seed (`crates/builder/src/seed/`) are ported and wired into ensure (worktree-seed U3,
@@ -530,8 +538,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    any other answers `none`. An explicit `seedWorktree` that seeds ok also holds its root
    (`builder/seed_worktree.rs` `seed_from`, `hold_root`), so its catch-up follows as after an `ensure`'s seed (spec
    rule 9); the answer stays `seeded` whatever the hold makes of it. `HousekeepingHook`
-   (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by the service but not called; the timer and pass
-   are not built.
+   (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by the service but not called; the pass runs as the remove-gone step.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
    unchanged tree is not implemented, and the `pending_refs_*` fields are absent. Parked as group 3.
@@ -652,4 +659,4 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
    (`synthesis_step`) and sync-time synthesis (`sync-refresh-synthesis`, `refresh_step`); next are importers and
    workspace. Of the named backlog, the registry, seed and
    cold build are ported, fresh is tools' and the lifecycle CLI is the server lane's; teardown and the builder's
-   housekeeping pass remain (item 5 of "Known differences and open points").
+   housekeeping pass run as the remove-gone step (item 5 of "Known differences and open points").

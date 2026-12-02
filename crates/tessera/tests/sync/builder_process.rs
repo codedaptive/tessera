@@ -8,13 +8,18 @@
 //! test runs under kills a child that outlives its bound and leaves alone one whose watchdog was cancelled.
 
 use std::io::{BufRead, BufReader, Write};
+#[cfg(unix)]
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
-use std::process::{Command, ExitStatus};
+use std::process::Command;
+#[cfg(unix)]
+use std::process::ExitStatus;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::Arc;
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(unix)]
+use std::time::Instant;
 
 use ::builder_process::run_builder;
 use ::builder_process::BuilderClientTimings;
@@ -117,6 +122,7 @@ fn kill_after(pid: u32, bound: Duration) -> (mpsc::Sender<()>, JoinHandle<bool>,
 
 /// Polls `child` every 25 ms until it exits or `bound` has elapsed, returning its status or `None`.
 /// Polling bounds the wait because the watchdog's kill attempt may not make the child exit.
+#[cfg(unix)]
 fn exit_within(child: &mut TestChild, bound: Duration) -> Option<ExitStatus> {
     let deadline = Instant::now() + bound;
     loop {
@@ -130,6 +136,7 @@ fn exit_within(child: &mut TestChild, bound: Duration) -> Option<ExitStatus> {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn the_hang_watchdog_kills_a_child_that_outlives_its_bound() {
     let mut child = TestChild(Command::new("sleep").arg("60").spawn().unwrap());

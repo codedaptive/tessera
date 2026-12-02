@@ -1,4 +1,5 @@
 use super::BuilderRequest;
+use crate::registry::ProjectKind;
 
 #[test]
 fn every_op_gives_its_id() {
@@ -9,9 +10,10 @@ fn every_op_gives_its_id() {
         BuilderRequest::Release { id: 4, root: "/p".into() },
         BuilderRequest::SeedWorktree { id: 5, project_path: "/p".into() },
         BuilderRequest::SyncPaths { id: 6, root: "/p".into(), paths: vec!["src/a.rs".into()] },
+        BuilderRequest::Register { id: 7, root: "/p".into(), base: "/b".into(), kind: ProjectKind::Overlay },
     ];
     let ids: Vec<u64> = requests.iter().map(BuilderRequest::id).collect();
-    assert_eq!(ids, [1, 2, 3, 4, 5, 6]);
+    assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7]);
 }
 
 #[test]

@@ -91,6 +91,7 @@ fn zit_s124_registration_leaves_no_temporary_or_lock_files() {
     assert_eq!(entries, vec![record_path(&state, root.to_str().unwrap())]);
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_s124_registration_stores_canonical_root_through_symlink() {
     let state = temp_dir("registry-symlink-state");

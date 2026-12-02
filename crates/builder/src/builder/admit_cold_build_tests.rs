@@ -1,4 +1,4 @@
-//! Tests of `admit_cold_build`. They make real directories and a symlink, so they are ZITs.
+//! Tests of `admit_cold_build`. They make real directories, and on unix a symlink, so they are ZITs.
 
 mod integration {
     use std::path::{Path, PathBuf};
@@ -15,30 +15,19 @@ mod integration {
         let home = temp_dir("admit-home");
         let other_home = temp_dir("admit-other-home");
         let plain = temp_dir("admit-plain");
-        let target = temp_dir("admit-link-target");
-        let holder = temp_dir("admit-link-holder");
         let gained_git = temp_dir("admit-gained-git");
         std::fs::create_dir(gained_git.join(".git")).unwrap();
-        let link = holder.join("link");
-        std::os::unix::fs::symlink(&*target, &link).unwrap();
-        let moved = format!(
-            "{} now resolves to {}, not {} as when the build was approved",
-            link.display(),
-            target.display(),
-            link.display()
-        );
         let in_git = format!("{} is now inside a git repository", gained_git.display());
         let (home, other_home) = (home.as_path(), other_home.as_path());
         // A refusal for any reason but git, and one for git (the fork's `why === 'git'`, seed.ts:802).
         let other = |reason: &str| Err(ColdBuildRefusal { git: false, reason: reason.into() });
         let git = |reason: &str| Err(ColdBuildRefusal { git: true, reason: reason.into() });
         // (row, root, plain, home, the answer)
-        let rows: [(&str, PathBuf, bool, &Path, Result<(), ColdBuildRefusal>); 8] = [
+        let rows: [(&str, PathBuf, bool, &Path, Result<(), ColdBuildRefusal>); 7] = [
             ("the home directory", home.to_path_buf(), false, home, other("your home directory")),
             ("a parent of home", home.parent().unwrap().to_path_buf(), false, home, other("a parent of your home directory")),
             ("the filesystem root", PathBuf::from("/"), false, home, other("the filesystem root")),
             ("a plain directory", plain.to_path_buf(), true, other_home, Ok(())),
-            ("a link to another directory", link, true, other_home, other(&moved)),
             ("a plain root now inside git", gained_git.to_path_buf(), true, other_home, git(&in_git)),
             ("a worktree root", gained_git.to_path_buf(), false, other_home, Ok(())),
             ("a plain home now inside git: git comes first", gained_git.to_path_buf(), true, gained_git.as_path(), git(&in_git)),
@@ -51,5 +40,26 @@ mod integration {
             })
             .collect();
         assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    // A plain root that is a link to another directory has moved since approval: refused, not for git.
+    #[cfg(unix)]
+    #[test]
+    fn admit_cold_build_refuses_a_link_to_another_directory_as_moved() {
+        let other_home = temp_dir("admit-link-other-home");
+        let target = temp_dir("admit-link-target");
+        let holder = temp_dir("admit-link-holder");
+        let link = holder.join("link");
+        std::os::unix::fs::symlink(&*target, &link).unwrap();
+        let moved = format!(
+            "{} now resolves to {}, not {} as when the build was approved",
+            link.display(),
+            target.display(),
+            link.display()
+        );
+        assert_eq!(
+            admit_cold_build(&link, true, Some(other_home.as_path())),
+            Err(ColdBuildRefusal { git: false, reason: moved })
+        );
     }
 }

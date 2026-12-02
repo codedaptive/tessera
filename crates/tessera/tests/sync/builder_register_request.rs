@@ -1,0 +1,188 @@
+//! Registration through a real builder holding a seeded worktree.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+use std::time::{Duration, Instant};
+
+use ::builder::registry::{layer_path, project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions, PROJECT_FLAG_SEEDED};
+use ::builder::seed::{read_seed_nonce, seed_from_sibling};
+use ::builder::EnsureOutcome;
+use ::builder_process::BuilderClient;
+use ::store::location::database_path;
+use ::store::{LayeredStore, Store};
+use ::watch_sync::WatchSyncError;
+
+use crate::builder_process_support::{builder_log, client_options, job_ended_ok, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::support::{git, snapshot, temp_tree, write, TempTree};
+use crate::test_client::TestClient;
+
+struct Fixture {
+    tree: TempTree,
+    state: PathBuf,
+    base: PathBuf,
+    root: PathBuf,
+    nonce: String,
+}
+
+impl Fixture {
+    fn new(name: &str) -> Self {
+        let tree = temp_tree(name);
+        let base = tree.root.join("base");
+        write(&base, "a.rs", "pub fn base_marker() {}\n");
+        git(&base, &["init", "-q"]);
+        git(&base, &["add", "."]);
+        git(&base, &["commit", "-q", "-m", "base"]);
+        git(&base, &["worktree", "add", "-q", "--detach", "../root", "HEAD"]);
+        let root = std::fs::canonicalize(tree.root.join("root")).unwrap();
+        let base = std::fs::canonicalize(base).unwrap();
+        let vcs = ::repo_state::GitVcs::default();
+        let store = Store::open_writer(&database_path(&base)).unwrap();
+        let opts = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
+        assert!(::index::index_repo(&base, &store, &opts, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+        store.close().unwrap();
+        let nonce = seed_from_sibling(&root, &base, None).unwrap().nonce;
+        let state = tree.root.join("state");
+        register_project(&state, &root, &RegisterOptions {
+            seeded: true, seed_nonce: Some(nonce.clone()), ..Default::default()
+        }).unwrap();
+        assert_ne!(registered_project_of(&state, &root).unwrap().flags & PROJECT_FLAG_SEEDED, 0);
+        assert_eq!(read_seed_nonce(&root).as_deref(), Some(nonce.as_str()));
+        Self { tree, state, base, root, nonce }
+    }
+
+    fn client(&self, gate: Option<&Path>) -> TestClient {
+        let mut options = client_options(&self.state, Duration::from_secs(20));
+        options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+        if let Some(gate) = gate {
+            options.envs.push(("TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.into()));
+        }
+        TestClient::start(options)
+    }
+
+    fn root(&self) -> &str { self.root.to_str().unwrap() }
+    fn base(&self) -> &str { self.base.to_str().unwrap() }
+
+    fn overlay(&self) -> Store {
+        let base = Store::open_reader(&database_path(&self.base)).unwrap();
+        LayeredStore::open_reader(&database_path(&self.root), Box::new(base)).unwrap().into_store()
+    }
+}
+
+// The request and caught_up have no reply timeout. Kill the builder if either stops answering.
+fn hang_guard(pid: u32) -> Sender<()> {
+    let (cancel, cancelled) = mpsc::channel();
+    std::thread::spawn(move || {
+        if let Err(RecvTimeoutError::Timeout) = cancelled.recv_timeout(Duration::from_secs(600)) {
+            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+        }
+    });
+    cancel
+}
+
+fn held(client: &BuilderClient, f: &Fixture) -> Sender<()> {
+    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Ready { root: f.root().into() });
+    let pid = client.pid().unwrap();
+    let guard = hang_guard(pid);
+    client.caught_up(f.root());
+    assert_eq!(writer_pid(&f.root), Some(pid));
+    guard
+}
+
+fn ready(client: &BuilderClient, root: &str) {
+    let deadline = Instant::now() + LIMIT;
+    loop {
+        match client.ensure(root, None) {
+            EnsureOutcome::Ready { root: answer } => { assert_eq!(answer, root); return; }
+            EnsureOutcome::Building { root: answer } => assert_eq!(answer, root),
+            other => panic!("unexpected ensure: {other:?}"),
+        }
+        assert!(Instant::now() < deadline, "builder never became ready");
+    }
+}
+
+#[test]
+fn zit_register_over_a_held_seeded_root_drops_its_index_and_builds_the_overlay() {
+    let f = Fixture::new("register-request-overlay");
+    write(&f.root, "a.rs", "pub fn worktree_marker() {}\n");
+    let guard = f.client(None);
+    let client = guard.client.as_ref().unwrap();
+    let _hang = held(client, &f);
+    let record = client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    assert_eq!(record.root, f.root());
+    assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
+    let layer = project_layer_of(&f.state, &f.root).unwrap();
+    assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
+    assert_eq!(writer_pid(&f.root), client.pid());
+    let overlay = f.overlay();
+    assert!(!overlay.nodes_by_name("worktree_marker").unwrap().is_empty());
+    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Ready { root: f.root().into() });
+}
+
+macro_rules! refusal_case {
+    ($name:ident, $scenario:literal) => {
+        mod $name {
+            use super::*;
+            #[test]
+            fn zit_a_refused_register_comes_back_with_the_registry_reason() {
+                let f = Fixture::new(concat!("register-refusal-", $scenario));
+                let guard = f.client(None);
+                let client = guard.client.as_ref().unwrap();
+                let _hang = held(client, &f);
+                let missing = f.tree.root.join("missing");
+                let other = f.tree.root.join("other");
+                let (base, kind, expected) = if $scenario == "missing" {
+                    (missing.to_str().unwrap(), ProjectKind::Overlay, "does not exist".to_owned())
+                } else {
+                    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+                    if $scenario == "base" {
+                        git(&f.base, &["worktree", "add", "-q", "--detach", other.to_str().unwrap(), "HEAD"]);
+                    }
+                    (if $scenario == "base" { other.to_str().unwrap() } else { f.base() },
+                     if $scenario == "kind" { ProjectKind::Index } else { ProjectKind::Overlay },
+                     format!("{} is registered as an overlay over {}", f.root(), f.base()))
+                };
+                let layer_file = layer_path(&f.state, f.root());
+                let layer_before = std::fs::read(&layer_file).ok();
+                let before = if layer_before.is_some() { snapshot(&f.overlay()) }
+                    else { snapshot(&Store::open_reader(&database_path(&f.root)).unwrap()) };
+                let nonce_before = read_seed_nonce(&f.root);
+                let err = client.register(f.root(), base, kind).unwrap_err();
+                match err {
+                    WatchSyncError::Failed(message) => assert!(message.contains(&expected), "{message}"),
+                    other => panic!("expected registry refusal, got {other:?}"),
+                }
+                assert_eq!(std::fs::read(layer_file).ok(), layer_before);
+                let after = if layer_before.is_some() { snapshot(&f.overlay()) }
+                    else { snapshot(&Store::open_reader(&database_path(&f.root)).unwrap()) };
+                assert_eq!(after, before);
+                assert_eq!(read_seed_nonce(&f.root), nonce_before);
+            }
+        }
+    };
+}
+refusal_case!(missing_base, "missing");
+refusal_case!(another_kind, "kind");
+refusal_case!(another_base, "base");
+
+#[test]
+fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
+    let f = Fixture::new("register-request-index");
+    write(&f.root, "a.rs", "pub fn cold_build_marker() {}\n");
+    let gate = f.tree.root.join("release-cold-build");
+    let guard = f.client(Some(&gate));
+    let client = guard.client.as_ref().unwrap();
+    let _hang = held(client, &f);
+    let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
+    assert_eq!(record.root, f.root());
+    let layer = project_layer_of(&f.state, &f.root).unwrap();
+    assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Index, f.base()));
+    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
+    std::fs::write(&gate, "").unwrap();
+    ready(client, f.root());
+    client.caught_up(f.root());
+    assert!(wait_until(|| job_ended_ok(&f.state, "cold-build", f.root())), "{:?}", builder_log(&f.state));
+    assert_ne!(read_seed_nonce(&f.root).as_deref(), Some(f.nonce.as_str()));
+    let index = Store::open_reader(&database_path(&f.root)).unwrap();
+    assert!(!index.nodes_by_name("cold_build_marker").unwrap().is_empty());
+}

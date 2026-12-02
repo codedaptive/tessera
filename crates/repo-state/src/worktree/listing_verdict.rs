@@ -4,7 +4,8 @@
 /// `worktree_in_listing` answers it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ListingVerdict {
-    /// A listed root is the same directory as the worktree (same device and inode).
+    /// A listed root is the same directory as the worktree (same device and inode on unix, same canonical path case
+    /// folded elsewhere).
     Listed,
     /// Every listed root was checked and none is the worktree.
     NotListed,

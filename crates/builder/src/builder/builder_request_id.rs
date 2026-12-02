@@ -13,7 +13,8 @@ impl BuilderRequest {
             | BuilderRequest::SyncPaths { id, .. }
             | BuilderRequest::Release { id, .. }
             | BuilderRequest::CleanUpQueue { id }
-            | BuilderRequest::RunMaintenance { id } => *id,
+            | BuilderRequest::RunMaintenance { id }
+            | BuilderRequest::Register { id, .. } => *id,
         }
     }
 }

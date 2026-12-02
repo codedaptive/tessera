@@ -3,6 +3,7 @@
 //! a base also has a layer record under `<state dir>/project-layers/`.
 
 mod copy_in_applies;
+mod create_private_dir;
 mod invalid_input;
 mod is_absent;
 mod is_stale_record_lock;
@@ -30,6 +31,8 @@ mod record_settlement;
 mod register_options;
 mod register_project;
 mod register_project_over;
+mod register_project_over_with;
+mod register_project_with;
 mod registered_project;
 mod registered_project_of;
 mod registry_dir;
@@ -67,6 +70,8 @@ pub use record_settlement::RecordSettlement;
 pub use register_options::RegisterOptions;
 pub use register_project::register_project;
 pub use register_project_over::register_project_over;
+pub(crate) use register_project_over_with::register_project_over_with;
+pub(crate) use register_project_with::register_project_with;
 pub use registered_project::RegisteredProject;
 pub use registered_project_of::registered_project_of;
 pub use registry_dir::registry_dir;
@@ -79,6 +84,8 @@ pub use teardown_verdict::TeardownVerdict;
 pub use unpin_project::unpin_project;
 pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
+#[cfg(test)]
+mod create_private_dir_tests;
 #[cfg(test)]
 mod invalid_input_tests;
 #[cfg(test)]
@@ -121,6 +128,8 @@ mod record_lock_wait_tests;
 mod record_path_tests;
 #[cfg(test)]
 mod register_options_tests;
+#[cfg(test)]
+mod register_project_with_tests;
 #[cfg(test)]
 mod registered_project_of_tests;
 #[cfg(test)]

@@ -4,8 +4,9 @@
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; the `seedWorktree`
-//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, and the `syncPaths` request a
-//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`); `format_job_line` writes its job-log lines.
+//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, the `syncPaths` request a
+//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`), and the `register` request the registry's
+//! `RegisteredProject`; `format_job_line` writes its job-log lines.
 //! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree` failure for a root another process's rebuild holds.
 //! `open_layer_base` opens a layer's base read-only and `read_layer_currency` reads whether a layer root's overlay is
 //! current, for readers that must not answer from a stale layer. State, jobs, threads, watchers and search writers
@@ -37,6 +38,7 @@ mod builder_to_server_to_line;
 mod build_outcome;
 mod caught_up;
 mod clean_up_queue;
+mod close_held_root;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
@@ -80,6 +82,9 @@ mod rebuild_in_progress_message;
 mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
+mod register_root;
+mod rehold_root;
+mod release_hold;
 mod release_root;
 mod root_key;
 mod run_job;
@@ -172,6 +177,8 @@ mod caught_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
 #[cfg(test)]
+mod close_held_root_tests;
+#[cfg(test)]
 mod build_outcome_tests;
 #[cfg(test)]
 mod cold_build_delay_tests;
@@ -233,6 +240,10 @@ mod rearm_watch_tests;
 mod rebuild_in_progress_message_tests;
 #[cfg(test)]
 mod refused_discard_outcome_tests;
+#[cfg(test)]
+mod rehold_root_tests;
+#[cfg(test)]
+mod release_hold_tests;
 #[cfg(test)]
 mod release_root_tests;
 #[cfg(test)]

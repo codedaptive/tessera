@@ -6,6 +6,7 @@ fn a_path_that_does_not_exist_is_normalised() {
     assert_eq!(client_key("/x/./r/"), "/x/r");
 }
 
+#[cfg(unix)]
 #[test]
 fn an_existing_path_is_its_real_path() {
     let dir = temp_dir("client-key");

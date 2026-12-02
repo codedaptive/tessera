@@ -32,13 +32,17 @@ fn record(pid: u32, start_time: Option<String>) -> String {
 mod integration {
     use super::*;
 
+    #[cfg(unix)]
     #[test]
     fn rit_an_empty_folder_is_taken_and_the_lock_names_this_process() {
         let dir = temp_dir("state-lock-empty");
         let lock = take_state_lock(&dir).unwrap();
         let body: serde_json::Value = serde_json::from_str(&fs::read_to_string(dir.join(BUILDER_LOCK_FILE)).unwrap()).unwrap();
         assert_eq!(body["pid"], std::process::id());
+        #[cfg(unix)]
         assert_eq!(body["serverPid"], std::os::unix::process::parent_id());
+        #[cfg(not(unix))]
+        assert_eq!(body["serverPid"], serde_json::Value::Null);
         assert_eq!(body["startTime"].as_str().map(str::to_string), process_start_time(std::process::id()));
         drop(lock);
         assert!(!dir.join(BUILDER_LOCK_FILE).exists(), "dropping the lock removes it");

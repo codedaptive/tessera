@@ -3,11 +3,13 @@
 
 use serde::{Deserialize, Deserializer, Serialize};
 
+use crate::registry::ProjectKind;
+
 /// One request, a JSON object `{ "id", "op", ...args }` on one line, answered by exactly one `BuilderReply` with the
 /// same `id`. The fork's ops and field names kept here are `ensure` (`projectPath`, `anchorRoot`), and `caughtUp`,
 /// `sync` and `release` (`root`); the fork's `fence`, `drain` and `unfence` are not ported. `seedWorktree`
 /// (`projectPath`) is not the fork's: the fork at pin 4fdda779 has no such op. Tessera's `syncPaths` (`root`,
-/// `paths`), `cleanUpQueue` and `runMaintenance` ops are not the fork's.
+/// `paths`), `cleanUpQueue`, `runMaintenance` and `register` (`root`, `base`, `kind`) ops are not the fork's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum BuilderRequest {
@@ -36,6 +38,9 @@ pub enum BuilderRequest {
     CleanUpQueue { id: u64 },
     /// Run a lowest-priority maintenance window; the reply's result is its ordered `MaintenanceReport`.
     RunMaintenance { id: u64 },
+    /// Tessera's own op: register `root` over `base` as a `kind` layer (`kind` written as its string), dropping and
+    /// rebuilding the index the registration replaces; the reply's result is the `RegisteredProject` record.
+    Register { id: u64, root: String, base: String, kind: ProjectKind },
 }
 
 /// The fork's `typeof request.anchorRoot === 'string'`: a string is kept, any other JSON value is no anchor.

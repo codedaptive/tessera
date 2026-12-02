@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use super::server_pid_value::server_pid_value;
 use super::state_lock::{StateLock, BUILDER_LOCK_FILE};
 use ::host_lock::lockfile::create_lock_file;
 use ::host_lock::lockfile::is_process_alive;
@@ -15,17 +16,18 @@ use ::host_lock::lockfile::LockSnapshot;
 const ATTEMPTS: usize = 3;
 
 /// Creates `<state_dir>/builder.pid` exclusively (`create_lock_file`), its body `{"pid", "serverPid",
-/// "startTime"}`: this process, its parent (the server that started it) and this process's OS start time. A lock
-/// already there is judged from one read: it is live while its pid is alive, is not this process (a leftover of an
-/// earlier process with this pid) and, when it carries a start time, that pid still has it (a pid the OS gave to
-/// another process is not the builder). A stale lock is removed only while it is still the file judged
-/// (`remove_lock_if_unchanged`). `Err` names the live builder, or the failure, when the folder cannot be taken.
+/// "startTime"}`: this process, on unix its parent (the server that started it) and elsewhere `null`, and this
+/// process's OS start time. A lock already there is judged from one read: it is live while its pid is alive, is not
+/// this process (a leftover of an earlier process with this pid) and, when it carries a start time, that pid still
+/// has it (a pid the OS gave to another process is not the builder). A stale lock is removed only while it is still
+/// the file judged (`remove_lock_if_unchanged`). `Err` names the live builder, or the failure, when the folder
+/// cannot be taken.
 pub(super) fn take_state_lock(state_dir: &Path) -> Result<StateLock, String> {
     let path = state_dir.join(BUILDER_LOCK_FILE);
     let pid = std::process::id();
     let body = serde_json::json!({
         "pid": pid,
-        "serverPid": std::os::unix::process::parent_id(),
+        "serverPid": server_pid_value(server_pid()),
         "startTime": process_start_time(pid),
     })
     .to_string();
@@ -42,6 +44,19 @@ pub(super) fn take_state_lock(state_dir: &Path) -> Result<StateLock, String> {
         remove_lock_if_unchanged(&path, &judged);
     }
     Err(format!("cannot take {}: other builders keep taking it", path.display()))
+}
+
+/// This process's parent, the server that started it.
+#[cfg(unix)]
+fn server_pid() -> Option<u32> {
+    Some(std::os::unix::process::parent_id())
+}
+
+/// `None`: std gives no parent pid off unix, and nothing in production reads `serverPid`; the record keeps it so its
+/// keys stay the fork's.
+#[cfg(not(unix))]
+fn server_pid() -> Option<u32> {
+    None
 }
 
 /// The pid of the live builder `lock` names, `None` when the lock is stale. A body that is not a builder's record

@@ -1,5 +1,6 @@
 //! Uses `unsafe` 9 times: pre_exec, libc::signal and libc::raise; std has no signal-disposition or signal-raising API.
 use std::io::{Cursor, Write};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
 use std::sync::mpsc;
 use std::time::Instant;
@@ -51,6 +52,7 @@ fn options(state_dir: &std::path::Path) -> BuilderProcessOptions {
 }
 
 // The actual process handlers are exercised only in disposable child test processes.
+#[cfg(unix)]
 fn signal_handler_child(name: &str) {
     use std::os::unix::process::CommandExt;
     let mut command = Command::new(std::env::current_exe().unwrap());
@@ -67,14 +69,24 @@ fn signal_handler_child(name: &str) {
             });
         }
     }
+    // The child's libtest lines and summary would otherwise be counted in the parent's output. A file, not a pipe:
+    // nothing drains a pipe while the loop polls, so a full one could hang the child.
+    let dir = temp_dir("signal-child");
+    let output_path = dir.join("output");
+    let output = std::fs::File::create(&output_path).unwrap();
+    command.stdout(output.try_clone().unwrap()).stderr(output);
     let mut child = Other(command.spawn().unwrap());
     let deadline = Instant::now() + Duration::from_secs(60);
     let status = loop {
         if let Some(status) = child.0.try_wait().unwrap() { break status; }
-        assert!(Instant::now() < deadline, "signal handler child did not exit");
+        if Instant::now() >= deadline {
+            let _ = child.0.kill();
+            let _ = child.0.wait();
+            panic!("signal handler child did not exit\n{}", std::fs::read_to_string(&output_path).unwrap());
+        }
         std::thread::sleep(Duration::from_millis(25));
     };
-    assert!(status.success(), "signal handler child failed: {status}");
+    assert!(status.success(), "signal handler child failed: {status}\n{}", std::fs::read_to_string(&output_path).unwrap());
 }
 
 struct Other(Child);
@@ -166,6 +178,7 @@ mod integration {
     }
 
     // slow: maintenance runs real queue jobs before reaching its blocked Kit release.
+    #[cfg(unix)]
     #[test]
     fn rit_closing_with_a_request_past_grace_removes_builder_pid() {
         const LONG: Duration = Duration::from_secs(60);
@@ -207,6 +220,7 @@ mod integration {
     }
 
     // slow: a real maintenance window must reach the blocked Kit release before the signal.
+    #[cfg(unix)]
     #[test]
     fn rit_injected_stop_signal_uses_zero_grace_and_removes_builder_pid() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -248,6 +262,7 @@ mod integration {
     }
 
     // slow: the first builder runs real maintenance jobs before its Kit release is blocked.
+    #[cfg(unix)]
     #[test]
     fn rit_a_running_job_keeps_the_queue_after_its_runner_returns() {
         const LONG: Duration = Duration::from_secs(60);
@@ -293,6 +308,7 @@ mod integration {
     }
 
     // slow: the first maintenance window reaches a blocked real job before the second is queued.
+    #[cfg(unix)]
     #[test]
     fn rit_closing_rejects_a_queued_request_without_starting_its_job() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -400,6 +416,7 @@ mod integration {
     }
 
     // slow: the 1 s grace is the behavior under test, after a real maintenance job starts.
+    #[cfg(unix)]
     #[test]
     fn rit_pipe_close_grants_the_running_job_its_grace() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -443,6 +460,7 @@ mod integration {
         assert!(!ended_before_return, "the running job remained blocked through exit");
     }
 
+    #[cfg(unix)]
     #[test]
     #[ignore = "isolated signal-handler child"]
     fn signal_guards_child() {
@@ -473,6 +491,7 @@ mod integration {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     #[ignore = "isolated signal-handler child"]
     fn signal_delivery_child() {
@@ -488,19 +507,20 @@ mod integration {
         assert!(first_source() && second_source(), "a signal reaches every active run");
     }
 
-    // slow: starts a separate test process to isolate its signal handlers.
+    #[cfg(unix)]
     #[test]
     fn handlers_keep_installed_until_the_last_drop() {
         signal_handler_child("builder_process::run_builder_tests::integration::signal_guards_child");
     }
 
-    // slow: starts a separate test process to isolate its signal handlers.
+    #[cfg(unix)]
     #[test]
     fn handlers_second_install_does_not_erase_a_signal() {
         signal_handler_child("builder_process::run_builder_tests::integration::signal_delivery_child");
     }
 
     // slow: real queue startup and shutdown are guarded for load.
+    #[cfg(unix)]
     #[test]
     fn rit_injected_signal_passes_zero_grace_to_service_stop() {
         use ::builder::builder::take_stop_graces;
