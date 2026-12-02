@@ -35,3 +35,4 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0031](0031-cli-through-the-server.md) (2026-11-28): The command line goes through the server, with no in-process fallback.
 - [0036](0036-the-command-is-ccting.md) (2026-11-29): The command is `ccting`, with no second name. Supersedes 0018.
 - [0037](0037-windows-done-on-gammaai.md) (2026-11-29): Done item 10 is met on gammaAI through `make windows-run`.
+- [0045](0045-the-promises-kept.md) (2026-12-02): Done gains a third part, the promises an outside review checked: two scorecards, absence, uncertainty, freshness and a portable build.

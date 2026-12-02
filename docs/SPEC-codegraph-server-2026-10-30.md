@@ -156,3 +156,62 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
 43. **A state directory that cannot be named** (for example a relative `CODEGRAPH_STATE_DIR`) is an error. Without it no command can find the server, so the command names the bad value on stderr and exits 1.
 44. **A command that can neither reach nor start the server** says why on stderr and exits 1. The exception is `prompt-hook`: it prints nothing and exits 0, so the hook never stands in the way of a prompt.
 
+## Absence: what an answer did not find
+
+MISSION, Done, item 13. These rules add lines and fields to answers; they change no entry, so the entries still match the fork's (MISSION, Done, item 1: output text and JSON fields are not compared).
+
+45. **Every `callers`, `impact`, `orphans` and `affected` answer says whether it is complete.** It is complete only when none of the reasons in rule 46 applies to it. Otherwise it may be missing edges, and it names each reason that applies, with the files, names or counts behind it.
+   - In text: after the entries, and before the index lines (rule 53), one line: `Complete.` or `May be missing edges: <reason>; <reason>`. Each reason is its plain words from rule 46 followed by what it applies to (for example `3 unresolved references named parse`).
+   - In JSON: `"completeness": {"complete": <bool>, "reasons": [{"kind": "<kind>", "detail": "<plain words>"}]}`.
+   - The CLI command and the MCP tool give the same line and the same object.
+46. **The reasons an answer may be missing edges.** The list is closed; a new reason is a change to this rule.
+   - `unresolved`: the index holds references that the resolver left unresolved under a name the answer asked about or passed through.
+   - `name-only`: an edge in the answer was bound by name only (rule 50), so a same-named symbol elsewhere may own the call.
+   - `dynamic`: the answer asked about or passed through a method that dynamic dispatch can reach (a member of an interface, trait or protocol, a method a subclass can override, or any method in a dynamically typed language), and the index binds such a call only where it can see the receiver's type.
+   - `not-indexed`: files that could hold a caller are not in the index: files that failed to parse or were read only by the fallback walker, paths the index ignores, files in a language Tessera does not parse, and paths a sparse folder with no base does not hold (rule 3). The detail gives their count.
+   - `stale`: a file the answer used differs on disk from the index (rule 53).
+   - `cut-short`: a limit or a depth stopped the answer before it was finished. The detail names the limit.
+   - `incomplete-index`: the index's last build or sync did not finish (rule 56).
+47. **An empty answer says what was searched, never what exists.** An answer with no entries says, for example, `No callers found in the index`, then its completeness line. It never says that a symbol has no callers, is unused or is dead. `orphans` calls its entries symbols with no callers found.
+48. **`affected` says what it measures.** Its text opens with the line `Tests reached through the code graph, not tests shown to cover the change.`, and its JSON carries `"basis": "graph-reachability"`. A test that reaches the change only by a path the graph cannot follow is not listed, and its completeness line says so where rule 46 gives a reason.
+
+## Uncertainty: edges the index is not sure of
+
+MISSION, Done, item 14.
+
+49. **`explore`, `impact` and `affected` mark each low-confidence or name-only edge where it appears.** `suspects` keeps its own list too.
+   - In text, the edge's line carries `[name only]`, `[low confidence <n>]`, or both.
+   - In JSON, the edge carries `"confidence": <n>` and `"nameOnly": <bool>`.
+   - In `impact` and `affected`, an entry reached only through marked edges is marked `[reached only through uncertain edges]` (JSON `"uncertainPath": true`).
+50. **Which edges are marked.** Both tests are the ones `suspects` already uses (`crates/tool-support/src/queries_shared/is_candidate_edge.rs`; `crates/tool-suspects/src/suspects/edge_flags.rs`), so the marks and `suspects` never disagree.
+   - **Name-only:** a call edge the resolver bound by `fuzzy`; by `exact-match` from another file; or by `instance-method` below the declared-instance confidence.
+   - **Low-confidence:** an edge whose confidence is below 0.8, the fork's line for `suspects`. An edge with no confidence recorded counts as 1.
+51. **What the confidence number means.** The resolver gives each edge a fixed score for the way it bound that edge. Every resolution method, and each case inside one, has its own value, the same as the fork's.
+   - The score puts edges in order, from those bound by an import, a qualified name or a known type, down to those bound by a name alone.
+   - It is not a probability, and it is not calibrated: 0.9 does not mean nine in ten such edges are right.
+   - `docs/lanes/resolve.md` lists each value with the method and case that give it. Every tool's help that shows the number says, in one line, that it is a ranking of how the edge was bound and not a probability. Both land before or with the first answer that shows the number (rule 49).
+   - The one measured statement about it is the correct-answers scorecard (MISSION, Done, item 12): for each band of the score, how many edges in the labelled set were right.
+
+## Freshness: which index an answer came from
+
+MISSION, Done, item 15.
+
+52. **Each index has a state:** the version-control revision it records (rule 11), and its write count. The builder raises the write count by one in the same write as each cold build, sync, catch-up or fold it finishes on that index. A layered answer's state is the states of its layers, top layer first.
+   - The count starts at 0. An index that has no count yet, including every index made before this rule, reads `write 0`. It is a count of finished jobs, not a time or a revision stamp.
+53. **Every answer names the state it came from.**
+   - In text, the answer ends with `Index: <revision> write <count>`; a layered answer gives one such line per layer, top first.
+   - In JSON: `"indexState": [{"folder": "<path>", "revision": "<revision>", "writes": <count>}]`, top layer first.
+   - The answer lists each file it used that is stale: its content on disk differs from the index's copy (rule 33's hash test).
+54. **One answer reads one state.** Every row an answer uses from one index comes from the same state. A write the builder finishes while the answer is being read is not seen by that answer; the next answer sees it.
+55. **Source and relationships come from the same state.** An answer that shows a file's source (`explore`, `node` with code, `symbol`) shows it as that state indexed it.
+   - When the disk differs from the index for that file, the file is caught up first and then answered, as rule 36 does.
+   - If the catch-up does not finish within the call's time bound, the answer leaves the file's source out and lists the file as stale. Lines read from disk are never shown beside relationships from an older state.
+   - A folder whose revision has moved since the index recorded it (a branch switch or a checkout) is caught up first in the same way, and an answer that cannot wait names both revisions and lists the files that differ as stale.
+   - An index copied in from a sibling (rules 11 and 12) keeps the sibling's state until its catch-up finishes. Until then its answers name that state, never the folder's own revision.
+56. **A build or sync cut short is never shown as finished.** A cold build, sync, catch-up or fold that stops before it finishes (killed, crashed, or the machine lost power) leaves the index at its last finished state, or marks the index incomplete.
+   - A job that can be cut short partway sets the incomplete mark in its first write. It clears the mark in the same write that raises the write count (rule 52), so a job that stops leaves the mark set.
+   - An index made before this rule has neither a count nor a mark, so nothing shows whether its last job finished. It is not read as complete: the first time it is opened, one sync is queued on it, and until that sync finishes its answers give `incomplete-index`.
+   - An answer from an incomplete index names its state and gives `incomplete-index` (rule 46).
+   - The next build or sync on that index finishes the work or starts it again.
+   - MISSION, Done, item 15 names the tests: an edit made while a query runs, a branch switch, a sibling copy, and a build or sync killed partway.
+
