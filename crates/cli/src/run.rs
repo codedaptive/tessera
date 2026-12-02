@@ -27,7 +27,7 @@ use std::io::IsTerminal;
 /// with the process's working directory, environment (`ServeEnv`, with this binary as the index builder's
 /// program), stdio and the tools lane's registry (`tools::registry::tool_registry`), whose tools answer from
 /// the projects' indexes. `daemon` (alias `daemons`)
-/// shows or stops the machine server. `botlink` (also run when the binary is invoked as `tessera-botLink`,
+/// shows or stops the machine server. `botlink` (also run when the binary is invoked as `<program>-botLink`,
 /// `botlink_argv`) runs one MCP operation against the machine server from the working directory, printing one
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and

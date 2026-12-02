@@ -8,6 +8,7 @@ use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+#[cfg(unix)]
 use std::time::SystemTime;
 use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
 use ::server_host::daemon::Daemon;
@@ -121,6 +122,7 @@ fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     daemon.stop();
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_a_non_local_address_is_refused_with_64_and_nothing_starts() {
     let _slot = process_slot(true);
@@ -142,6 +144,7 @@ fn validation_a_non_local_address_is_refused_with_64_and_nothing_starts() {
     assert!(!state.exists(), "no server was started");
 }
 
+#[cfg(unix)]
 // slow: waiting for the detached server to exit during teardown can exceed 5 s under machine load.
 #[test]
 fn validation_invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
@@ -171,12 +174,14 @@ fn validation_invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_
     assert_eq!(tools[0]["inputSchema"]["type"], json!("object"));
 }
 
+#[cfg(unix)]
 /// Waits for this guard's discoverable servers to exit before Repo deletes their state directory.
 struct StopServer {
     state: PathBuf,
     created: SystemTime,
 }
 
+#[cfg(unix)]
 impl Drop for StopServer {
     fn drop(&mut self) {
         crate::server::stop_servers::stop_servers_of(&self.state, self.created);

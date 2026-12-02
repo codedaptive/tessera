@@ -3,6 +3,7 @@
 use super::{read_index_identity, IndexIdentity, WriterLockInfo};
 use crate::lockfile::is_process_alive;
 use crate::lockfile::process_start_time;
+#[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
@@ -14,7 +15,8 @@ use std::path::Path;
 /// - both non-empty recorded identities, each differing from the caller-selected identity;
 /// - a caller-selected identity whose database has exactly one hard link;
 /// - the recorded root's index identity, read now, absent or having a different database identity;
-/// - the recorded root's `.codegraph` directory, stat'd now, absent or differing from the selected dir_id.
+/// - the recorded root's `.codegraph` directory, stat'd now, absent or differing from the selected dir_id
+///   (off unix it has no identity, so this always holds).
 /// These checks exempt a matching root, either matching recorded identity, a multiply linked selected
 /// database, and a recorded root whose current directory or database identity matches the selected identity.
 pub(crate) fn is_foreign_lock_record_with_identity(
@@ -47,7 +49,21 @@ pub(crate) fn is_foreign_lock_record_with_identity(
             && *db_id != current.db_id
             && !read_index_identity(Path::new(root))
                 .is_some_and(|recorded| recorded.db_id == current.db_id)
-            && !std::fs::metadata(Path::new(root).join(".codegraph"))
-                .is_ok_and(|dir| format!("{}:{}", dir.dev(), dir.ino()) == current.dir_id)
+            && !dir_identity(&Path::new(root).join(".codegraph"))
+                .is_some_and(|id| id == current.dir_id)
     })
+}
+
+/// The `dev:ino` of `path`, None when it cannot be stat'd.
+#[cfg(unix)]
+fn dir_identity(path: &Path) -> Option<String> {
+    std::fs::metadata(path)
+        .ok()
+        .map(|dir| format!("{}:{}", dir.dev(), dir.ino()))
+}
+
+/// None off unix, which has no `dev:ino`, as the fork's `statInode` on win32.
+#[cfg(not(unix))]
+fn dir_identity(_path: &Path) -> Option<String> {
+    None
 }

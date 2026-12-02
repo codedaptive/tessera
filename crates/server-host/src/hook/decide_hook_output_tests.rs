@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::decide_hook_output;
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;

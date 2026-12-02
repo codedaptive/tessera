@@ -1,5 +1,5 @@
 //! The project writer lock, as the fork's `writer-lock`: at most one long-lived writer (the process that owns a
-//! project's watcher and sync) per project, across state dirs and direct sessions. `writer.pid` (or
+//! project's watcher and sync) per project, across state dirs. `writer.pid` (or
 //! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
 //! Records carry the root and, when readable, an index identity and process start time for detecting copied
 //! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs

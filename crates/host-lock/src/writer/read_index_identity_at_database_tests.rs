@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::read_index_identity;
 use super::read_index_identity_at_database;
 use super::test_project::project;

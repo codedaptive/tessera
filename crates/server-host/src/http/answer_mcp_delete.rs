@@ -2,14 +2,15 @@
 
 use super::find_header::find_header;
 use super::{HttpRequest, HttpResponse, HttpShared};
+use std::time::Instant;
 
 /// Ends the session `request`'s `Mcp-Session-Id` names: 200 with an empty body when it was live (not 204,
 /// which RFC 9110 forbids to carry the `Content-Length` every response here has), 404 when no live session
-/// has that id, 400 when the request names none.
+/// has that id (one gone idle included, as a `POST` would find it), 400 when the request names none.
 pub fn answer_mcp_delete(request: &HttpRequest, shared: &HttpShared) -> HttpResponse {
     HttpResponse::empty(match find_header(&request.headers, "Mcp-Session-Id") {
         None => 400,
-        Some(id) if shared.sessions.end(id) => 200,
+        Some(id) if shared.sessions.end(id, Instant::now()) => 200,
         Some(_) => 404,
     })
 }

@@ -154,6 +154,7 @@ fn selected_db_cleans_both_locks_when_the_rebuild_unwinds() {
     assert!(!root.join("data").join(WRITER_LOCK_FILE).exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn selected_db_keeps_its_exact_paths_when_the_root_is_retargeted() {
     let (tmp, a_root) = project("selected-rebuild-drift-a", "repo");

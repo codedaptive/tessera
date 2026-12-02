@@ -3,31 +3,6 @@ use super::test_daemon::start;
 use ::cli_support::ServeEnv;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
-use ::shared::PROGRAM_NAME;
-
-#[test]
-fn executable_hints_use_program_name_when_automatic_botlink_connection_fails() {
-    let _measurements = ::repo_state::measurement_test_lock();
-    let tmp = TempDir::new("bot-connect-newer-hint");
-    // A newer server refuses automatic replacement immediately, without starting a detached process.
-    let daemon = start(&tmp.path, "999999.0.0");
-    let env = ServeEnv {
-        state_dir: Some(tmp.path.display().to_string()),
-        ..ServeEnv::default()
-    };
-    let err = connect_bot_transport(None, &env, &tmp.path)
-        .err()
-        .expect("a newer server must not accept this release's connection");
-    daemon.stop();
-    assert_eq!(
-        err,
-        format!(
-            "no Tessera server of version {VERSION} answered for {} and none could be started \
-             (a server of another version may hold it; see `{PROGRAM_NAME} daemon`)",
-            tmp.path.display()
-        )
-    );
-}
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 

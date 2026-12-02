@@ -1,4 +1,6 @@
 //! Uses unsafe libc calls to inspect signal dispositions and signal isolated children.
+#![cfg(unix)]
+
 /// These tests use child processes and process-wide signal handlers, so they are integration tests (rule 11).
 mod integration {
     use super::super::wait_for_stop_signal;

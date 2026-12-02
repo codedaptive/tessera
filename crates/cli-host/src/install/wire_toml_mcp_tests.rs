@@ -40,6 +40,7 @@ mod integration {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_dangling_config_symlink_is_not_written_through() {
         let t = TempDir::new("wire-toml-dangling");

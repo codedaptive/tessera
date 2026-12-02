@@ -1,4 +1,4 @@
-//! How a proxy serving in-process keeps trying the server.
+//! How a proxy with no server keeps trying to reach one.
 
 use std::time::Duration;
 

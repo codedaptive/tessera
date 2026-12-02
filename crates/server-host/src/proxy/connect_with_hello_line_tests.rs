@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::{connect_with_hello_line, ServerConnect};
 use ::shared::test_repo::TempDir;
 use std::io::{BufRead, BufReader, Write};

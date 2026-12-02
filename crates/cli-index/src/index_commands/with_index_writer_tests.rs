@@ -17,6 +17,7 @@ fn zit_command_owns_the_writer_for_work_and_releases_it_on_error() {
     assert!(read_writer_lock(&tmp.path, WRITER_LOCK_FILE).is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_selected_target_writer_is_released_where_taken_after_retarget() {
     // `.codegraph` is a symlink to the selected folder; the work relinks it to another folder before failing, and

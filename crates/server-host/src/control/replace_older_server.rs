@@ -5,7 +5,8 @@ use crate::daemon::ServerPaths;
 use std::time::Duration;
 
 /// How long the launcher waits for an older server to finish shutting down. Short, because the session's tool
-/// calls wait meanwhile: a server that takes longer leaves the session in-process until a later retry.
+/// calls wait meanwhile: a server that takes longer leaves the session without a server, its calls answered
+/// with an error, until a later retry.
 const OLDER_SERVER_SHUTDOWN_GRACE: Duration = Duration::from_secs(5);
 
 /// Stops the server of `paths`' state dir when it runs a release older than `version`, so the launcher can
@@ -29,8 +30,8 @@ pub fn replace_older_server(paths: &ServerPaths, version: &str, answered: bool) 
             eprintln!("[CodeGraph MCP] Asked {server} to stop, but it has not exited yet.");
         }
         StopOutcome::Kept | StopOutcome::Unverified if answered => eprintln!(
-            "[CodeGraph MCP] Found {server} but could not verify it, so left it running; serving this session \
-             in-process."
+            "[CodeGraph MCP] Found {server} but could not verify it, so left it running; this session cannot use \
+             it until it stops."
         ),
         StopOutcome::Kept | StopOutcome::Unverified => {}
     }

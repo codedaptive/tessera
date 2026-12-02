@@ -2,10 +2,12 @@ mod integration {
     use super::super::test_support::{read, Fixture};
     use serde_json::{json, Value};
     use shared::PROGRAM_NAME;
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
 
     fn bin(name: &str) -> String { format!(".local/bin/{name}") }
 
+    #[cfg(unix)]
     #[test]
     fn zit_places_executable_without_links_and_manifest() {
         let f = Fixture::new();
@@ -21,6 +23,7 @@ mod integration {
         assert!(!items.iter().any(|item| item["kind"] == "link"), "a link item: {manifest}");
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_install_retires_a_recorded_link_and_leaves_a_changed_one() {
         let f = Fixture::new();
@@ -38,6 +41,7 @@ mod integration {
         assert_eq!(links, [changed.to_str().unwrap()], "{manifest}");
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_dangling_json_config_reports_error() {
         let f = Fixture::new();

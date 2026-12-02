@@ -1,10 +1,14 @@
-use super::{Daemon, DaemonStartError, ServerHello, ServerLock, ServerPaths};
+use super::{Daemon, DaemonStartError, ServerPaths};
+#[cfg(unix)]
+use super::{ServerHello, ServerLock};
 use crate::engine::Engine;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
+#[cfg(unix)]
 use std::io::{BufRead, BufReader};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
 
 pub fn engine() -> Engine {
@@ -98,6 +102,7 @@ fn overdue_builder_runs_one_window_and_appends_a_record() {
     assert!(last.error.is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
     let _measurements = ::repo_state::measurement_test_lock();

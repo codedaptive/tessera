@@ -9,33 +9,35 @@ fn env(vars: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
 }
 
 #[test]
-fn zut_the_proxy_unless_this_is_the_server_or_the_server_is_opted_out() {
-    assert_eq!(ServeEnv::from_process(&env(&[]), 5).mode, ServeMode::Proxy);
-    let internal = env(&[
-        ("CODEGRAPH_DAEMON_INTERNAL", "1"),
-        ("CODEGRAPH_NO_DAEMON", "1"),
-    ]);
-    assert_eq!(ServeEnv::from_process(&internal, 5).mode, ServeMode::Server);
-    assert_eq!(
-        ServeEnv::from_process(&env(&[("CODEGRAPH_NO_DAEMON", "yes")]), 5).mode,
-        ServeMode::Direct
-    );
-    for off in ["", "0", "FALSE"] {
-        let e = env(&[
-            ("CODEGRAPH_NO_DAEMON", off),
-            ("CODEGRAPH_DAEMON_INTERNAL", off),
-        ]);
-        assert_eq!(
-            ServeEnv::from_process(&e, 5).mode,
-            ServeMode::Proxy,
-            "{off:?}"
-        );
+fn zut_the_proxy_unless_this_is_the_server() {
+    // (CODEGRAPH_DAEMON_INTERNAL, CODEGRAPH_NO_DAEMON, mode, no_daemon)
+    let rows: [(Option<&str>, Option<&str>, ServeMode, Option<&str>); 11] = [
+        (None, None, ServeMode::Proxy, None),
+        (None, Some(""), ServeMode::Proxy, Some("")),
+        (None, Some("0"), ServeMode::Proxy, Some("0")),
+        (None, Some("FALSE"), ServeMode::Proxy, Some("FALSE")),
+        (None, Some("1"), ServeMode::Proxy, Some("1")),
+        (None, Some("yes"), ServeMode::Proxy, Some("yes")),
+        (Some("1"), None, ServeMode::Server, None),
+        (Some("1"), Some("1"), ServeMode::Server, Some("1")),
+        (Some(""), None, ServeMode::Proxy, None),
+        (Some("0"), None, ServeMode::Proxy, None),
+        (Some("FALSE"), None, ServeMode::Proxy, None),
+    ];
+    for (internal, no_daemon, mode, kept) in rows {
+        let mut vars = Vec::new();
+        vars.extend(internal.map(|v| ("CODEGRAPH_DAEMON_INTERNAL", v)));
+        vars.extend(no_daemon.map(|v| ("CODEGRAPH_NO_DAEMON", v)));
+        let got = ServeEnv::from_process(&env(&vars), 5);
+        assert_eq!(got.mode, mode, "{internal:?} {no_daemon:?}");
+        assert_eq!(got.no_daemon.as_deref(), kept, "{internal:?} {no_daemon:?}");
     }
 }
 
 #[test]
 fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     let e = env(&[
+        ("CODEGRAPH_NO_DAEMON", "1"),
         ("CODEGRAPH_MCP_TOOLS", "node"),
         ("CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS", "100"),
         ("CODEGRAPH_STATE_DIR", "/s"),
@@ -52,6 +54,7 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
         ("CODEGRAPH_DAEMON_RETRY_MAX_MS", "5"),
     ]);
     let got = ServeEnv::from_process(&e, 77);
+    assert_eq!(got.no_daemon.as_deref(), Some("1"));
     assert_eq!(got.tools.as_deref(), Some("node"));
     assert_eq!(got.project_idle.as_deref(), Some("100"));
     assert_eq!(got.state_dir.as_deref(), Some("/s"));

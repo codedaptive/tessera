@@ -6,7 +6,7 @@ use serde_json::Value;
 /// socket and `connect_http_transport` one on its MCP streamable HTTP port; tests make one from a closure with
 /// canned replies, so every operation is tested without a server.
 pub struct BotTransport {
-    /// What carries the frames, reported by `ping`: `socket` (the machine server's Unix socket) or `http` (its
+    /// What carries the frames, reported by `ping`: `socket` (the machine server's socket or pipe) or `http` (its
     /// MCP streamable HTTP port).
     pub kind: String,
     /// The socket path or the HTTP URL, reported by `ping`; None (and left out of `ping`) when it cannot be named.

@@ -2,21 +2,19 @@
 
 use super::install_liveness_watchdog;
 use super::install_ppid_watchdog;
-use super::serve_direct;
-use super::serve_engine;
 use ::cli_support::ServeEnv;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::resolve_repo_anchor;
-use ::server_host::control::may_start_server;
-use ::server_host::daemon::state_dir;
-use ::server_host::daemon::ClientHello;
-use ::server_core::projects::project_idle_timeout;
-use ::server_core::projects::spawn_idle_closer;
-use ::server_host::protocol::Session;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolRegistry;
-use ::server_host::proxy::find_or_start_server;
+use ::server_host::control::may_start_server;
+use ::server_host::daemon::ClientHello;
+use ::server_host::engine::Engine;
+use ::server_host::protocol::Session;
 use ::server_host::proxy::parse_daemon_retry;
 use ::server_host::proxy::parse_host_ppid;
+use ::server_host::proxy::reach_server;
 use ::server_host::proxy::run_proxy;
 use ::server_host::proxy::spawn_detached_server;
 use ::server_host::proxy::ProxyLink;
@@ -25,14 +23,17 @@ use std::path::Path;
 use std::sync::Arc;
 
 /// Proxies the session on `input`/`output` to the machine server of this user's state dir (`ProxyLink`,
-/// `run_proxy`), finding or starting it in the background. The client hello carries this process's pid, its
-/// host's (`CODEGRAPH_HOST_PPID`, else its parent), `launch_dir`, `focus` and its raw `CODEGRAPH_MCP_TOOLS`;
-/// the in-process fallback serves the same anchor, focus and allowlist from `registry`. The parent-pid
-/// watchdog (`install_ppid_watchdog`) exits the process when its host is gone, and the liveness watchdog
-/// beats through the link. Before starting a server it stops one of an older release
-/// (`may_start_server`); while no server serves the session it tries again with the
-/// `CODEGRAPH_DAEMON_RETRY_MS` backoff. A state dir that cannot be named (a relative `CODEGRAPH_STATE_DIR`) is
-/// reported and the session served directly, as the fork does.
+/// `run_proxy`), finding or starting it in the background (`reach_server`). The state dir is decided as every
+/// command decides it (`ServeEnv::state_dir_for_serve`): a set `CODEGRAPH_NO_DAEMON` gets its one "ignored" line
+/// on `errors` (server spec rule 42), and a state dir that cannot be named is Err with the sentence naming the bad
+/// value, before anything is served (rule 43). The client hello carries this process's pid, its host's
+/// (`CODEGRAPH_HOST_PPID`, else its parent), `launch_dir`, `focus` and its raw `CODEGRAPH_MCP_TOOLS`. The link's
+/// own session, anchored at `launch_dir` with the same focus and allowlist over `registry`, answers only the
+/// handshake and the listings; while no server serves the session, each other request is answered with the
+/// error saying why (`ReachFailure`), and no index is ever opened here (rule 41). The parent-pid watchdog
+/// (`install_ppid_watchdog`) exits the process when its host is gone, and the liveness watchdog beats through the
+/// link. Before starting a server it stops one of an older release (`may_start_server`); while no server serves
+/// the session it tries again with the `CODEGRAPH_DAEMON_RETRY_MS` backoff.
 pub fn serve_through_server(
     launch_dir: &Path,
     focus: &[String],
@@ -43,24 +44,10 @@ pub fn serve_through_server(
     errors: &mut dyn Write,
 ) -> std::io::Result<()> {
     install_ppid_watchdog(env);
-    let state = match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
-        Ok(state) => state,
-        Err(why) => {
-            let _ = writeln!(
-                errors,
-                "[CodeGraph MCP] {why} Serving this session in-process."
-            );
-            return serve_direct(launch_dir, focus, registry, env, input, output);
-        }
-    };
+    let state = env.state_dir_for_serve(errors).map_err(std::io::Error::other)?;
     let tools = env.tools.clone().unwrap_or_default();
-    let idle = project_idle_timeout(env.project_idle.as_deref());
-    // The fallback opens projects from their indexes but runs no builder: the machine server's builder is
-    // the one builder of this state dir, so a session served here answers from the indexes that exist. Its idle
-    // close keeps the roots pinned in this state dir's registry, as every engine's does.
-    let engine = Arc::new(serve_engine(registry, idle, None, Some(&state)));
-    spawn_idle_closer(engine.projects.clone());
-    let fallback = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, engine)
+    let engine = Engine::new(registry, OpenProjects::new(Arc::new(opens_nothing), None));
+    let local = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, Arc::new(engine))
         .with_allowlist(ToolAllowlist::told(&tools));
     let host = parse_host_ppid(env.host_ppid.as_deref());
     let hello = ClientHello {
@@ -71,16 +58,23 @@ pub fn serve_through_server(
         focus: focus.to_vec(),
         tools,
     };
-    let link = ProxyLink::new(fallback, Box::new(output));
+    let hello_line = serde_json::to_string(&hello).map_err(std::io::Error::other)?;
+    let link = ProxyLink::new(local, Box::new(output));
     let beat = link.clone();
     install_liveness_watchdog(env, move || beat.heartbeat());
     let version = env!("CARGO_PKG_VERSION");
     let connect = move || {
         // An older server is stopped first; one that stays (not proven, or still shutting down) after it
-        // answered this launcher leaves the session in-process.
+        // answered this launcher is the failure the proxy answers calls with.
         let replace = |answered: bool| may_start_server(&state, version, answered);
-        find_or_start_server(&state, version, &hello, &replace, &spawn_detached_server)
+        reach_server(&state, version, &hello_line, &replace, &spawn_detached_server).map_err(|f| f.to_string())
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());
     run_proxy(link, connect, retry, input)
+}
+
+/// The local session's opener. The proxy sends the session no tool call, so it is never reached; it opens no
+/// index all the same, because only the machine server opens projects.
+fn opens_nothing(_: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
+    Err("serve --mcp opens no index; the CodeGraph server answers tool calls.".to_string())
 }

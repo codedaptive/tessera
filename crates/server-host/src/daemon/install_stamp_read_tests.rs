@@ -12,5 +12,8 @@ fn reading_the_same_file_twice_yields_equal_stamps() {
 #[test]
 fn missing_file_preserves_enoent() {
     let tmp = TempDir::new("stamp-missing");
+    #[cfg(unix)]
     assert_eq!(InstallStamp::read(&tmp.path.join("missing")).unwrap_err().raw_os_error(), Some(libc::ENOENT));
+    #[cfg(not(unix))]
+    assert_eq!(InstallStamp::read(&tmp.path.join("missing")).unwrap_err().kind(), std::io::ErrorKind::NotFound);
 }

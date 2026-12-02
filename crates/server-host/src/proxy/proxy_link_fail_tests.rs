@@ -1,23 +1,41 @@
 use super::test_out::{fallback, SharedOut};
 use super::{LinkStatus, ProxyLink};
-use serde_json::json;
+use serde_json::{json, Value};
+
+fn call(id: u64) -> String {
+    json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "x"}}).to_string()
+}
+
+fn error(id: u64, why: &str) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32603, "message": why}})
+}
 
 #[test]
-fn serves_what_waited_once_and_a_second_failure_does_nothing() {
+fn answers_what_waited_with_the_reason_and_a_second_failure_only_changes_the_reason() {
     let out = SharedOut::default();
     let link = ProxyLink::new(fallback(), Box::new(out.clone()));
-    link.route(json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}).to_string());
-    link.state.lock().unwrap().inflight.push((
-        json!(2),
-        json!({"jsonrpc": "2.0", "id": 2, "method": "ping"}).to_string(),
-    ));
-    link.fail("test");
+    link.route(call(1));
+    link.state.lock().unwrap().inflight.push((json!(2), call(2)));
+    link.fail("first reason.");
     assert!(matches!(
         link.state.lock().unwrap().status,
         LinkStatus::Failed
     ));
     assert_eq!(out.wait_lines(2).len(), 2);
-    link.fail("again");
+    link.fail("second reason.");
+    link.route(call(3));
     link.close();
-    assert_eq!(out.lines().len(), 2);
+    let got: Vec<Value> = out
+        .lines()
+        .iter()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(
+        got,
+        [
+            error(1, "first reason."),
+            error(2, "first reason."),
+            error(3, "second reason.")
+        ]
+    );
 }

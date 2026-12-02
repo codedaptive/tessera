@@ -2,8 +2,8 @@
 
 use crate::daemon::ServerHello;
 use crate::daemon::MAX_HELLO_LINE_BYTES;
+use crate::local_ipc::LocalStream;
 use std::io::Read;
-use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
 /// The server hello on `stream`, or None when none arrives within `timeout` per read, the line is not one
@@ -11,7 +11,7 @@ use std::time::Duration;
 /// so nothing after the newline is taken from the stream: the session's replies follow it. A healthy server
 /// sends its hello the moment it accepts; one whose accept loop is wedged accepts at the OS level and never
 /// does, which is what the timeout is for (the fork's is 3 s).
-pub fn read_server_hello(stream: &mut UnixStream, timeout: Duration) -> Option<ServerHello> {
+pub fn read_server_hello(stream: &mut LocalStream, timeout: Duration) -> Option<ServerHello> {
     // macOS refuses the option on a socket whose peer has already closed; the read then ends at once anyway.
     let _ = stream.set_read_timeout(Some(timeout));
     let mut line = Vec::new();

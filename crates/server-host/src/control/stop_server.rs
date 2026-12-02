@@ -1,6 +1,7 @@
 //! Stopping the server from outside it.
 //!
-//! Uses `unsafe` once: libc's `kill` to send SIGTERM, since std can only signal a process it spawned itself.
+//! On unix uses `unsafe` once: libc's `kill` to send SIGTERM, since std can only signal a process it spawned
+//! itself.
 
 use super::{probe_server_identity, StopOutcome, StopReport};
 use crate::daemon::is_older_release;
@@ -17,11 +18,11 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 const POLL: Duration = Duration::from_millis(50);
 
 /// Stops the server of `paths`' state dir, as the fork's `stopServer`: proves it by its socket hello, sends
-/// SIGTERM (its graceful shutdown) and waits up to `grace` for the pid to go. A pid that fails the proof is
-/// never signalled. With `only_if_older_than` it is the launcher's replace step: a server of the same, a newer
-/// or an unknown release is `Kept`. The lock is read once and acted on only while it is still that record. A
-/// server that stopped removes its own lock and socket; what it could not remove is swept here (the sockets
-/// first, then the lock, both only while the lock is still the stopped record).
+/// SIGTERM (its graceful shutdown; off unix it is killed) and waits up to `grace` for the pid to go. A pid that
+/// fails the proof is never signalled. With `only_if_older_than` it is the launcher's replace step: a server of
+/// the same, a newer or an unknown release is `Kept`. The lock is read once and acted on only while it is still
+/// that record. A server that stopped removes its own lock and socket; what it could not remove is swept here
+/// (the sockets first, then the lock, both only while the lock is still the stopped record).
 pub fn stop_server(
     paths: &ServerPaths,
     only_if_older_than: Option<&str>,
@@ -69,11 +70,24 @@ fn report(outcome: StopOutcome, lock: Option<&ServerLock>) -> StopReport {
     }
 }
 
+#[cfg(unix)]
 fn terminate(pid: u32) {
     if let Ok(pid) = libc::pid_t::try_from(pid) {
         // SAFETY: kill only sends a signal; a pid that has exited meanwhile gives ESRCH, which is ignored.
         unsafe { libc::kill(pid, libc::SIGTERM) };
     }
+}
+
+/// Off unix there is no graceful stop signal: `taskkill /F` ends the process, the command the fork names for a
+/// server that will not stop on Windows. Its failure (a pid that has exited meanwhile) is ignored.
+#[cfg(not(unix))]
+fn terminate(pid: u32) {
+    use std::process::{Command, Stdio};
+    let _ = Command::new("taskkill")
+        .args(["/PID", &pid.to_string(), "/F"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
 fn wait_for_exit(pid: u32, grace: Duration) -> bool {

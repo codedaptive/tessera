@@ -1,7 +1,10 @@
 use super::test_project::project;
 use super::try_acquire_writer_lock_at_path;
-use super::{read_index_identity_at_database, IndexIdentity, WriterAcquire, WriterLockInfo};
+#[cfg(unix)]
+use super::read_index_identity_at_database;
+use super::{IndexIdentity, WriterAcquire, WriterLockInfo};
 use ::shared::test_pids::dead_pid;
+#[cfg(unix)]
 use std::os::unix::{fs::symlink, process::parent_id};
 use std::path::Path;
 
@@ -124,6 +127,7 @@ fn selected_db_takes_over_a_copied_holder_only_when_the_selected_identity_differ
     ));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_selected_acquisition_keeps_a_live_alias_holder_but_replaces_an_independent_copy() {
     let (tmp, root) = project("fork-delta-selected-acquire", "p");

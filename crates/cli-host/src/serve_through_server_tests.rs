@@ -5,36 +5,35 @@ use ::cli_support::ServeMode;
 use ::server_core::protocol::ToolRegistry;
 use std::io::Cursor;
 
+const IGNORED: &str = "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.\n";
+
 #[test]
-fn a_relative_state_dir_is_reported_and_the_session_served_directly() {
-    let _measurements = ::repo_state::measurement_test_lock();
-    let env = ServeEnv {
-        mode: ServeMode::Proxy,
-        state_dir: Some("relative/state".into()),
-        ppid_poll: Some("0".into()),
-        ..ServeEnv::default()
-    };
-    let out = SharedOut::default();
-    let mut errors = Vec::new();
-    let input = Cursor::new("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n");
-    serve_through_server(
-        &std::env::temp_dir(),
-        &[],
-        ToolRegistry::new(),
-        &env,
-        input,
-        out.clone(),
-        &mut errors,
-    )
-    .unwrap();
-    let errors = String::from_utf8(errors).unwrap();
-    assert!(
-        errors.starts_with("[CodeGraph MCP] CODEGRAPH_STATE_DIR must be an absolute path"),
-        "{errors}"
-    );
-    assert!(
-        errors.ends_with("Serving this session in-process.\n"),
-        "{errors}"
-    );
-    assert_eq!(out.text(), "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\n");
+fn zut_a_relative_state_dir_is_the_error_and_nothing_is_served() {
+    // (CODEGRAPH_NO_DAEMON, what is written on errors)
+    let rows: [(Option<&str>, &str); 2] = [(None, ""), (Some(""), IGNORED)];
+    for (no_daemon, written) in rows {
+        let env = ServeEnv {
+            mode: ServeMode::Proxy,
+            state_dir: Some("relative/state".into()),
+            no_daemon: no_daemon.map(String::from),
+            ppid_poll: Some("0".into()),
+            ..ServeEnv::default()
+        };
+        let out = SharedOut::default();
+        let mut errors = Vec::new();
+        let input = Cursor::new("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n");
+        let served = serve_through_server(
+            &std::env::temp_dir(),
+            &[],
+            ToolRegistry::new(),
+            &env,
+            input,
+            out.clone(),
+            &mut errors,
+        );
+        let why = served.expect_err("a relative state dir served a session").to_string();
+        assert!(why.contains("(it is \"relative/state\")"), "{no_daemon:?}: {why}");
+        assert_eq!(String::from_utf8(errors).unwrap(), written, "{no_daemon:?}");
+        assert_eq!(out.text(), "", "{no_daemon:?}");
+    }
 }

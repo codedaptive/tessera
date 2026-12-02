@@ -6,6 +6,7 @@
 
 pub mod create_lock_file;
 pub mod is_process_alive;
+pub mod parent_pid;
 mod lock_removal;
 mod lock_snapshot;
 pub mod process_start_time;
@@ -15,6 +16,7 @@ mod with_takeover_guard;
 pub mod write_exclusive_temp;
 pub use create_lock_file::create_lock_file;
 pub use is_process_alive::is_process_alive;
+pub use parent_pid::parent_pid;
 pub use lock_removal::LockRemoval;
 pub use lock_snapshot::LockSnapshot;
 pub use process_start_time::process_start_time;
@@ -30,6 +32,8 @@ mod is_process_alive_tests;
 mod lock_removal_tests;
 #[cfg(test)]
 mod lock_snapshot_tests;
+#[cfg(test)]
+mod parent_pid_tests;
 #[cfg(test)]
 mod process_start_time_tests;
 #[cfg(test)]

@@ -64,6 +64,7 @@ fn rit_no_server_continues_and_a_build_error_still_releases_both_locks() {
     assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_cleanup_follows_the_locks_taken_at_the_root_when_the_root_is_retargeted() {
     // Deterministic drift: the root symlink is retargeted inside the work, after both locks are taken.

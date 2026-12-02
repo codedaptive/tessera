@@ -20,8 +20,8 @@ const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
 /// The fork's `codegraph daemon [--stop]` (alias `daemons`) for the one server of the state dir in `env`
 /// (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` when it is absolute, else `~/.local/state/tessera`):
 /// without arguments, prints its pid, version, uptime, socket, MCP over HTTP (`http_status`) and state dir to
-/// `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello, SIGTERM, a wait) and
-/// says how that went. Returns the exit code: 1 when the server could not be stopped or
+/// `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello, SIGTERM (a kill off unix), a wait)
+/// and says how that went. Returns the exit code: 1 when the server could not be stopped or
 /// reached, or for an unknown argument (on `err`). Status lines colour their glyph as the fork's
 /// `success`/`info`/`error` helpers do (codegraph.ts:352-374): green, blue, red.
 pub fn daemon_command(

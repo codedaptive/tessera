@@ -1,7 +1,9 @@
 use super::daemon_start_tests::engine;
 use super::{Daemon, ServerPaths};
 use ::shared::test_repo::TempDir;
+#[cfg(unix)]
 use std::io::{BufRead, BufReader, Read};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
 
 #[test]
@@ -33,6 +35,7 @@ fn stop_abandons_blocked_maintenance_without_recording_after_release() {
     assert_eq!(std::fs::read(path).unwrap(), prior);
 }
 
+#[cfg(unix)]
 #[test]
 fn closes_its_clients_and_removes_its_lock_and_socket() {
     let _measurements = ::repo_state::measurement_test_lock();
@@ -53,6 +56,7 @@ fn closes_its_clients_and_removes_its_lock_and_socket() {
     daemon.stop();
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_daemon_stop_settles_live_measurement() {
     let _measurements = ::repo_state::measurement_test_lock();

@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::daemon_start_tests::engine;
 use super::{Daemon, ServerPaths};
 use ::shared::test_repo::TempDir;

@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::write_exclusive_temp;
 use ::shared::test_repo::TempDir;
 use std::os::unix::fs::PermissionsExt;

@@ -6,7 +6,7 @@ use ::server_host::builder::ProjectBuilder;
 use ::server_host::daemon::state_dir;
 use std::sync::Arc;
 
-/// The builder of a process that serves projects (a direct session, the machine server): `env.builder_program`
+/// The builder of the machine server, the one process that serves projects: `env.builder_program`
 /// run as `<program> builder` for the state dir `env` names (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera`
 /// when it is absolute, else `~/.local/state/tessera`), not started until a call needs it (`BuilderOnDemand`). None when `env` has no builder program (a test's session
 /// builds nothing) or the state dir cannot be named; the process then answers from whatever indexes exist.

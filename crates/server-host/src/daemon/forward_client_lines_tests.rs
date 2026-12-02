@@ -1,10 +1,18 @@
 use super::forward_client_lines::forward_client_lines;
-use crate::maintenance::{LastCall, MaintenanceClock};
-use std::io::{self, BufRead, BufReader, Cursor, Read, Write};
+use crate::maintenance::LastCall;
+#[cfg(unix)]
+use crate::maintenance::MaintenanceClock;
+use std::io::{self, BufReader, Read};
+#[cfg(unix)]
+use std::io::{BufRead, Cursor, Write};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
+#[cfg(unix)]
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{mpsc, Arc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(unix)]
+use std::time::Instant;
 
 // A hang guard, not a timing budget: server threads may be delayed under load.
 const HANG_GUARD: Duration = Duration::from_secs(60);
@@ -12,6 +20,7 @@ const HANG_GUARD: Duration = Duration::from_secs(60);
 mod integration {
     use super::*;
 
+    #[cfg(unix)]
     #[test]
     fn zit_unread_queued_line_is_stamped_on_arrival() {
         let (mut client, server) = UnixStream::pair().unwrap();
@@ -54,6 +63,7 @@ mod integration {
         done.recv_timeout(HANG_GUARD).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_put_back_non_utf8_and_final_unterminated_line_pass_through() {
         let (mut client, server) = UnixStream::pair().unwrap();
@@ -76,6 +86,7 @@ mod integration {
         done.recv_timeout(HANG_GUARD).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_shutdown_wakes_blocked_producer_and_consumer() {
         let (client, server) = UnixStream::pair().unwrap();

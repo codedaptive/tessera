@@ -6,8 +6,8 @@ use std::path::PathBuf;
 
 /// The request `args` (after `botlink`) make, or the usage error to exit 64 with. The first token is the
 /// operation (`ping`, `list`, `call`, `rpc`); after it, anywhere and at most once, comes either `--socket
-/// <path>` (or `--socket=<path>`), which must name a local Unix socket (`local_socket_address`), or `--http
-/// [<url>]` (or `--http=<url>`), which must name the server on this machine (`LocalHttpUrl::parse`); never both
+/// <path>` (or `--socket=<path>`), which must name a local socket path or pipe name (`local_socket_address`), or
+/// `--http [<url>]` (or `--http=<url>`), which must name the server on this machine (`LocalHttpUrl::parse`); never both
 /// (`take_address`). `ping` and `list` take nothing else; `call` takes the tool name and its arguments
 /// (`parse_call_arguments`); `rpc` takes at most one frame (none: read from stdin). Everything is checked here,
 /// before anything connects.

@@ -1,6 +1,7 @@
 mod integration {
     use super::super::{item_kind::ItemKind, manifest_item::ManifestItem, remove_item::remove_item};
     use shared::test_support::TempDir;
+    #[cfg(unix)]
     use std::os::unix::fs::symlink;
 
     #[test]
@@ -31,6 +32,7 @@ mod integration {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_removes_only_what_is_still_as_placed() {
         let t = TempDir::new("remove-item");

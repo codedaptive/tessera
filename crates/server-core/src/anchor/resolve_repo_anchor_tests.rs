@@ -40,6 +40,7 @@ fn a_launch_outside_any_repository_is_its_own_root_with_no_common_dir() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn reports_the_realpath_of_a_launch_directory_given_through_a_link() {
     let tmp = TempDir::new("anchor-link");

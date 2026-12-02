@@ -1,4 +1,4 @@
-//! The exit codes of `tessera botlink`.
+//! The exit codes of `<program> botlink`, the program being `PROGRAM_NAME`.
 
 /// The process exit code of one botLink operation, as the table of mootx01's botLink spec (section 4): the
 /// caller tells a tool that ran and failed (`ToolError`) from a dead hop (`Transport`) without parsing prose.

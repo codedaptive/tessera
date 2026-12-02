@@ -8,23 +8,16 @@ use ::server_core::serve_env::HOST_PPID_ENV;
 
 impl ServeEnv {
     /// The environment `env` describes (one variable's value by name; `std::env::var(..).ok()` in the binary)
-    /// for a process whose parent was `parent_pid` at startup. The mode, as the fork decides it: a truthy
-    /// `CODEGRAPH_DAEMON_INTERNAL` makes this process the server (checked first, so the server never starts
-    /// another); a truthy `CODEGRAPH_NO_DAEMON` a direct session; otherwise the proxy. Truthy is set, non-empty,
-    /// and neither `0` nor `false` (any case). The builder program is not the environment's: it is left None.
+    /// for a process whose parent was `parent_pid` at startup. The mode: a truthy `CODEGRAPH_DAEMON_INTERNAL`
+    /// makes this process the server; otherwise it is the proxy. Truthy is set, non-empty, and neither `0` nor
+    /// `false` (any case). `CODEGRAPH_NO_DAEMON` chooses nothing: its raw value is kept in `no_daemon`, so serving
+    /// can say it is ignored. The builder program is not the environment's: it is left None.
     pub fn from_process(env: &dyn Fn(&str) -> Option<String>, parent_pid: u32) -> ServeEnv {
-        let truthy = |name: &str| {
-            env(name).is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
-        };
-        let mode = if truthy(DAEMON_INTERNAL_ENV) {
-            ServeMode::Server
-        } else if truthy("CODEGRAPH_NO_DAEMON") {
-            ServeMode::Direct
-        } else {
-            ServeMode::Proxy
-        };
+        let internal = env(DAEMON_INTERNAL_ENV)
+            .is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"));
         ServeEnv {
-            mode,
+            mode: if internal { ServeMode::Server } else { ServeMode::Proxy },
+            no_daemon: env("CODEGRAPH_NO_DAEMON"),
             tools: env(MCP_TOOLS_ENV),
             project_idle: env(PROJECT_IDLE_ENV),
             state_dir: env("CODEGRAPH_STATE_DIR"),

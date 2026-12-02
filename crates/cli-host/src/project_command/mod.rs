@@ -40,8 +40,6 @@ mod run_project_list_tests;
 #[cfg(test)]
 mod run_project_pin_tests;
 #[cfg(test)]
-mod run_project_register_tests;
-#[cfg(test)]
 mod run_project_remove_tests;
 #[cfg(test)]
 mod run_project_seed_tests;

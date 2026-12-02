@@ -1,8 +1,8 @@
 //! Reading the optional client hello off a new connection.
 
 use super::{parse_client_hello_line, ClientPeers, MAX_HELLO_LINE_BYTES};
+use crate::local_ipc::LocalStream;
 use std::io::{BufRead, BufReader, Read};
-use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
 /// The client's peers when its first line is a client hello, else None with the bytes already read, which the
@@ -11,7 +11,7 @@ use std::time::Duration;
 /// the line is bounded by `timeout` per read, and the line by `MAX_HELLO_LINE_BYTES`; a timeout, an early close
 /// or a longer line give None with whatever was read.
 pub fn read_client_hello(
-    reader: &mut BufReader<UnixStream>,
+    reader: &mut BufReader<LocalStream>,
     timeout: Duration,
 ) -> (Option<ClientPeers>, Vec<u8>) {
     let _ = reader.get_ref().set_read_timeout(Some(timeout));

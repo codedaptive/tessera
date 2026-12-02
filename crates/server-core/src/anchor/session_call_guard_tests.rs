@@ -141,6 +141,7 @@ fn a_relative_project_path_resolves_against_the_launch_directory() {
     assert!(session_call_guard(&args(json!({"projectPath": "../.."})), Some(&f.anchor)).is_err());
 }
 
+#[cfg(unix)]
 #[test]
 fn a_link_inside_the_repository_to_another_repository_is_outside() {
     let f = fixture("guard-link");
@@ -149,6 +150,7 @@ fn a_link_inside_the_repository_to_another_repository_is_outside() {
     assert!(session_call_guard(&path_arg(&f.repo.join("src/escape")), Some(&f.anchor)).is_err());
 }
 
+#[cfg(unix)]
 #[test]
 fn outside_git_the_launch_directory_and_below_are_inside_and_a_lookalike_sibling_is_not() {
     let tmp = TempDir::new("guard-plain");

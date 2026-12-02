@@ -32,6 +32,7 @@ fn rit_directories_empty_or_foreign_databases_do_not_capture_the_walk() {
     }
     assert_eq!(nearest_index_root(&tmp.join("unindexed")), None);
 }
+#[cfg(unix)]
 #[test]
 fn rit_a_data_folder_without_a_database_is_no_index_and_recovery_lexical_alias_keeps_its_spelling() {
     let tmp = TempDir::new("anchor-nearest-alias");
@@ -41,6 +42,7 @@ fn rit_a_data_folder_without_a_database_is_no_index_and_recovery_lexical_alias_k
     let link = tmp.join("alias"); std::os::unix::fs::symlink(&root, &link).unwrap();
     assert_eq!(nearest_index_root(&link.join("missing/tail")), Some(link));
 }
+#[cfg(unix)]
 #[test]
 fn rit_recovery_lexical_parent_index_wins_over_the_index_above_a_symlink_target() {
     let tmp = TempDir::new("anchor-nearest-lexical-parent");

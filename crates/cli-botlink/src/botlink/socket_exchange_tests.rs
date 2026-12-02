@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::socket_exchange;
 use serde_json::json;
 use std::io::{BufRead, BufReader, Write};

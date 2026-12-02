@@ -27,7 +27,7 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// a lock held by a live server (`judge_lock_holder`) makes this one redundant, so it says so and exits 0 (its
 /// launcher connects to the holder); a stale lock is cleared (`clear_stale_server_lock`, only while it still holds the
 /// text judged) and taken on the next round; a state dir it cannot name, create or bind in exits 1, and the
-/// launcher serves its session in-process. Once serving, it sweeps for dead clients and runs the liveness
+/// launcher answers each call with why. Once serving, it sweeps for dead clients and runs the liveness
 /// watchdog (its heartbeat goes through the shared open-project table). Its engine opens projects from their
 /// indexes and runs the index builder of the state dir (`serve_builder`: started by the first tool call,
 /// stopped once the server has stopped). The server never exits for being idle. The stop runs under
@@ -66,7 +66,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 0;
         }
         attempts += 1;
-        let engine = serve_engine(registry.clone(), idle, builder.clone(), Some(&paths.state_dir));
+        let engine = serve_engine(registry.clone(), idle, builder.clone(), &paths.state_dir);
         let (existing, contents) = match Daemon::start(&paths, engine, version, env.tools.clone()) {
             Ok(daemon) => break daemon,
             Err(DaemonStartError::LockHeld { existing, contents }) => (existing, contents),

@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::test_out::{fallback, SharedOut};
 use super::ProxyLink;
 use std::net::Shutdown;

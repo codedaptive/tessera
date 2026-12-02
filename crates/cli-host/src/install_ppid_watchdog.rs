@@ -6,7 +6,7 @@ use ::server_host::proxy::parse_host_ppid;
 use ::server_host::proxy::ppid_poll;
 use ::server_host::proxy::spawn_ppid_watchdog;
 
-/// Starts the parent-pid watchdog for a proxy or a direct session (never the detached server, which outlives
+/// Starts the parent-pid watchdog for the proxy (never the detached server, which outlives
 /// every client on purpose): it exits this process once its parent or its host (`CODEGRAPH_HOST_PPID`) is
 /// gone, which a host killed outright never signals through stdin. Not started when `CODEGRAPH_PPID_POLL_MS`
 /// is `0` or the parent at startup is unknown (0); with init (1) as the parent there is no change to measure,

@@ -1,18 +1,24 @@
 use super::with_command_supervision;
 use ::cli_support::ServeEnv;
 use std::path::Path;
+#[cfg(unix)]
 use std::time::{Duration, Instant};
 
 /// The children's watchdog deadline. Each activity loop waits `PULSE` before pulsing or writing; the longer
 /// deadline leaves scheduler slack. Storage activity refreshes liveness when the watcher observes a changed stamp.
+#[cfg(unix)]
 const DEADLINE_MS: u64 = 1000;
+#[cfg(unix)]
 const PULSE: Duration = Duration::from_millis(20);
 /// Progress and storage each keep working for twice the deadline, so a watchdog that ignored them would fire inside it.
+#[cfg(unix)]
 const SPAN: Duration = Duration::from_millis(2 * DEADLINE_MS);
 /// Wait before the wedged child's sentinel exit 77. The watchdog checks every fifth of the deadline and should
 /// kill at the first poll past the idle deadline; this longer wait detects a watchdog that fails to kill.
+#[cfg(unix)]
 const WEDGE_SENTINEL: Duration = Duration::from_secs(5);
 
+#[cfg(unix)]
 #[test]
 fn command_watchdog_child() {
     let Ok(case) = std::env::var("TESSERA_TEST_COMMAND_WATCH") else { return; };
@@ -44,6 +50,7 @@ fn command_watchdog_child() {
 
 // slow: the progress and storage children must each outlive the 1 s watchdog deadline (2 s of real pulses or database
 // writes), and the wedged child waits for its kill one deadline after its last stamp.
+#[cfg(unix)]
 #[test]
 fn parent_loss_aborts_with_one_true_wedges_are_killed_and_progress_survives() {
     use std::os::unix::process::ExitStatusExt;

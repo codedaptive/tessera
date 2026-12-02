@@ -4,7 +4,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 /// What `reach_server`'s search found when it ends without a connection. Its `Display` is one plain-words
-/// sentence a command prints on stderr before it exits 1 (server spec rule 44).
+/// sentence a command prints on stderr before it exits 1 (server spec rule 44); botlink puts it in the `error`
+/// of its stdout JSON instead (rule 23).
 #[derive(Debug)]
 pub enum ReachFailure {
     /// The state dir was created, yet it cannot be read as a directory, so it names no socket.

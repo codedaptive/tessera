@@ -6,6 +6,7 @@ fn the_state_holds_what_waits_for_the_server() {
     let state = LinkState {
         init_line: None,
         offline: std::sync::mpsc::channel().0,
+        why: String::new(),
         closed: false,
         status: LinkStatus::Failed,
         pending: vec!["a".into()],

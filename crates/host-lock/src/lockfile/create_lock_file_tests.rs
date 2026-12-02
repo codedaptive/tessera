@@ -1,7 +1,9 @@
 use super::create_lock_file;
 use ::shared::test_repo::TempDir;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
+#[cfg(unix)]
 #[test]
 fn only_the_first_create_wins_and_leaves_the_whole_record_and_no_temp_file() {
     let tmp = TempDir::new("create-lock");

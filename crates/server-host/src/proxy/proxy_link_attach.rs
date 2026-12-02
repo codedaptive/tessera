@@ -1,9 +1,9 @@
 //! `ProxyLink::attach`: the server answered.
 
 use super::{link_send, LinkStatus, ProxyLink};
+use crate::local_ipc::LocalStream;
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
 
@@ -13,12 +13,16 @@ impl ProxyLink {
     /// its reply dropped like the first one's; then the client lines kept while connecting are sent in order,
     /// then a reader thread passes every server line to the client, except the reply to the forwarded
     /// `initialize`, and settles the requests it answers. When the server closes the connection (it stopped,
-    /// or crashed) the proxy does not end: `fail` serves the session in-process from then on. A proxy whose
-    /// client has gone attaches nothing and closes `stream`.
-    pub fn attach(self: &Arc<Self>, stream: UnixStream, replay_init: bool) {
-        let (Ok(reader), Ok(writer)) = (stream.try_clone(), stream.try_clone()) else {
-            self.fail("Shared daemon unavailable; serving this session in-process (degraded).");
-            return;
+    /// or crashed) the proxy does not end: `fail` says so, and the requests it had not answered and every
+    /// call after get that error until a server is attached again. A stream that cannot be cloned fails the
+    /// link the same way. A proxy whose client has gone attaches nothing and closes `stream`.
+    pub fn attach(self: &Arc<Self>, stream: LocalStream, replay_init: bool) {
+        let (reader, writer) = match (stream.try_clone(), stream.try_clone()) {
+            (Ok(reader), Ok(writer)) => (reader, writer),
+            (Err(e), _) | (_, Err(e)) => {
+                self.fail(&format!("cannot use the connection to the CodeGraph server ({e})."));
+                return;
+            }
         };
         {
             let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -45,10 +49,7 @@ impl ProxyLink {
                 }
                 link.write_line(&line);
             }
-            link.fail(
-                "Shared daemon connection lost; serving this session in-process (degraded), re-serving any \
-                 in-flight requests.",
-            );
+            link.fail("the connection to the CodeGraph server closed (it stopped or crashed).");
         });
     }
 
@@ -72,7 +73,7 @@ impl ProxyLink {
 
 /// The writer thread of an attached link: writes each queued line to the server until the link drops its
 /// sender or a write fails (the reader then sees the same broken connection).
-fn write_lines(mut writer: UnixStream, lines: Receiver<String>) {
+fn write_lines(mut writer: LocalStream, lines: Receiver<String>) {
     for line in lines {
         if writer
             .write_all(line.as_bytes())

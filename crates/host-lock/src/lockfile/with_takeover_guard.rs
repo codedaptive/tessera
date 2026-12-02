@@ -1,7 +1,9 @@
 //! The guard every removal of another's lock runs under.
 
 use super::{create_lock_file, is_process_alive, snapshot_lock, LockSnapshot};
+use std::fs::Metadata;
 use std::io::{ErrorKind, Read};
+#[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -97,11 +99,8 @@ fn clear_dead_guard(guard: &Path) -> bool {
     {
         return false;
     }
-    let read = LockSnapshot {
-        raw,
-        dev: meta.dev(),
-        ino: meta.ino(),
-    };
+    let (dev, ino) = file_identity(&meta);
+    let read = LockSnapshot { raw, dev, ino };
     match snapshot_lock(guard) {
         Ok(None) => true,
         Ok(Some(now)) if now == read => match std::fs::remove_file(guard) {
@@ -110,6 +109,17 @@ fn clear_dead_guard(guard: &Path) -> bool {
         },
         _ => false,
     }
+}
+
+#[cfg(unix)]
+fn file_identity(meta: &Metadata) -> (u64, u64) {
+    (meta.dev(), meta.ino())
+}
+
+/// `0:0` off unix, matching `snapshot_lock` there, so the guard compare is by bytes alone.
+#[cfg(not(unix))]
+fn file_identity(_meta: &Metadata) -> (u64, u64) {
+    (0, 0)
 }
 
 /// Removes the guard when the takeover ends, only while it is still the one this call created.

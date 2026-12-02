@@ -4,7 +4,7 @@ use super::{LinkState, LinkStatus};
 use serde_json::Value;
 
 /// Queues `line` for the server `state` is attached to (its writer thread writes it), remembering a request
-/// other than `initialize` until its answer comes back (`inflight`), so it can be re-served in-process if the
+/// other than `initialize` until its answer comes back (`inflight`), so it is answered with the error if the
 /// server goes away first. A write that fails is left to the server reader, which sees the same broken
 /// connection. Nothing is sent unless the link is `Ready`.
 pub(super) fn link_send(state: &mut LinkState, line: String) {

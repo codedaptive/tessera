@@ -4,10 +4,11 @@ use super::ProxyLink;
 use serde_json::{json, Value};
 
 impl ProxyLink {
-    /// Answers `line` in-process, as the fork's `serveLocally`: a `tools/call` goes through the fallback
-    /// session (the same dispatch, guard and allowlist as the server's sessions), a `ping` is answered, and any
-    /// other request but `initialize` (already answered) gets an internal error naming the missing server, so
-    /// the client never waits for a reply that will not come. Notifications and unparsable lines get nothing.
+    /// Answers `line` while no server serves the session, opening no index and running no tool: a `ping` gets
+    /// an empty result, `initialize` nothing (the client already has the proxy's reply), and every other
+    /// request, `tools/call` included, an internal error whose message is the link's `why`, so the client
+    /// never waits for a reply that will not come and is told why. Notifications and unparsable lines get
+    /// nothing.
     pub(super) fn serve_offline(&self, line: &str) {
         let Ok(message) = serde_json::from_str::<Value>(line) else {
             return;
@@ -16,16 +17,13 @@ impl ProxyLink {
             return;
         };
         let reply = match message.get("method").and_then(Value::as_str) {
-            Some("tools/call") => self.fallback.handle_line(line),
-            Some("ping") => Some(json!({"jsonrpc": "2.0", "id": id, "result": {}}).to_string()),
-            Some("initialize") | None => None,
-            Some(_) => Some(
-                json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32603, "message": "CodeGraph daemon unavailable"}})
-                    .to_string(),
-            ),
+            Some("ping") => json!({"jsonrpc": "2.0", "id": id, "result": {}}),
+            Some("initialize") | None => return,
+            Some(_) => {
+                let why = self.state.lock().unwrap_or_else(|e| e.into_inner()).why.clone();
+                json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32603, "message": why}})
+            }
         };
-        if let Some(reply) = reply {
-            self.write_line(&reply);
-        }
+        self.write_line(&reply.to_string());
     }
 }
