@@ -5,6 +5,7 @@ use std::path::Path;
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
+use super::register_root::register_root;
 use super::release_root::release_root;
 use super::maintenance::run_maintenance;
 use super::seed_worktree::seed_worktree;
@@ -17,7 +18,7 @@ use ::watch_sync::WatchSyncError;
 /// Runs `request` and sends its one reply, whatever happens: `ensure` answers its `EnsureOutcome`, `seedWorktree` its
 /// `SeedOutcome` (`seed_worktree`; a seed that failed is still an `ok` reply), `sync` `{ "filesChanged": n }`,
 /// `syncPaths` its `PathsSync` (`{ "accepted", "refused", "changed" }`), `cleanUpQueue` `{ "removed": n }`,
-/// `runMaintenance` its `MaintenanceReport`, and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
+/// `runMaintenance` its `MaintenanceReport`, `register` the `RegisteredProject` record written (`register_root`), and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
 /// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder
 /// does not hold, else `Error`). Blocks for as long as the request takes; `BuilderService::serve` runs each request
 /// on its own thread.
@@ -49,6 +50,9 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         }
         BuilderRequest::RunMaintenance { .. } => {
             run_maintenance(shared).map(|report| Some(serde_json::json!(report)))
+        }
+        BuilderRequest::Register { root, base, kind, .. } => {
+            register_root(shared, &root, &base, kind).map(|rec| serde_json::to_value(rec).ok())
         }
     };
     (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));

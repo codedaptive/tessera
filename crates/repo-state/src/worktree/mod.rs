@@ -10,11 +10,13 @@ mod commit_distance;
 mod common_dir_answer;
 mod common_dir_answer_of;
 mod detect_worktree_index_mismatch;
+mod directory_identity;
 mod git_commit_distance;
 mod git_commit_distance_distance;
 mod git_common_dir;
 mod git_worktree_entry;
 mod git_worktree_root;
+mod identity_of;
 mod list_git_worktrees;
 mod list_worktrees_of_common_dir;
 mod listing_verdict;
@@ -25,6 +27,7 @@ mod nested_repository_below;
 mod nested_verdict;
 mod pick_nearest_indexed_sibling;
 mod same_directory;
+mod same_identity;
 mod sibling_index;
 mod worktree_in_listing;
 mod worktree_index_mismatch;
@@ -64,6 +67,8 @@ mod git_common_dir_tests;
 #[cfg(test)]
 mod git_worktree_root_tests;
 #[cfg(test)]
+mod identity_of_tests;
+#[cfg(test)]
 mod list_git_worktrees_tests;
 #[cfg(test)]
 mod list_worktrees_of_common_dir_tests;
@@ -75,6 +80,8 @@ mod nested_repository_below_tests;
 mod pick_nearest_indexed_sibling_tests;
 #[cfg(test)]
 mod same_directory_tests;
+#[cfg(test)]
+mod same_identity_tests;
 #[cfg(test)]
 mod worktree_in_listing_tests;
 #[cfg(test)]

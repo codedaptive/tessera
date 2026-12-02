@@ -10,7 +10,7 @@ use crate::Vcs;
 /// `git --git-dir=<common> worktree list --porcelain` fails for a folder that is not a repository. Here
 /// `Vcs::shared_store` is asked in `common_dir` first: only when it names `common_dir` itself (both canonical) is
 /// `Vcs::sibling_working_copies` asked there, and its roots come back as git printed them, not canonicalized
-/// (`worktree_in_listing` compares them by device and inode). A store elsewhere (a plain folder inside another
+/// (`worktree_in_listing` compares them by directory identity). A store elsewhere (a plain folder inside another
 /// repository) or any error gives `None`. A store replaced between the two calls is not caught: the same race the
 /// fork has between locating the repository and its git call.
 pub fn list_worktrees_of_common_dir(vcs: &dyn Vcs, common_dir: &Path) -> Option<Vec<PathBuf>> {

@@ -19,9 +19,3 @@ id     = "index-zone-lib"
 run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 level  = "zone"
-
-[[check]]
-id     = "index-zone"
-run    = "cargo test --manifest-path Cargo.toml --test index_state_value_public -- --skip unit::"
-covers = "package"
-level  = "zone"

@@ -26,6 +26,7 @@ mod builder_process;
 mod builder_process_support;
 mod builder_queue;
 mod builder_register_project;
+mod builder_register_request;
 mod builder_registry;
 mod builder_search;
 mod builder_seed_from_sibling;

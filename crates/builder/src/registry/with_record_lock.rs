@@ -1,9 +1,11 @@
 //! The lock every change to one record runs under (fork 4fdda779 project-registry.ts:133-254).
 
-use super::{is_stale_record_lock, next_pause, now_iso::now_iso, record_path, registry_dir};
+use super::{
+    create_private_dir::create_private_dir, is_stale_record_lock, next_pause, now_iso::now_iso, record_path,
+    registry_dir,
+};
 use host_lock::lockfile::{create_lock_file, is_process_alive, remove_lock_if_unchanged, snapshot_lock};
 use std::io;
-use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
@@ -34,7 +36,7 @@ pub fn with_record_lock<T>(
     f: impl FnOnce() -> io::Result<T>,
 ) -> io::Result<T> {
     let _turn = IN_PROCESS.lock().unwrap_or_else(PoisonError::into_inner);
-    std::fs::DirBuilder::new().recursive(true).mode(0o700).create(registry_dir(state_dir))?;
+    create_private_dir(&registry_dir(state_dir))?;
     let mut name = record_path(state_dir, canonical_root).into_os_string();
     name.push(".lock");
     let lock = PathBuf::from(name);

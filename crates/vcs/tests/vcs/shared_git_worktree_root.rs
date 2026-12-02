@@ -23,6 +23,7 @@ fn a_linked_worktree_is_its_own_root() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn a_path_reached_through_a_link_gives_the_real_root() {
     let tmp = TempDir::new("gwr-link");

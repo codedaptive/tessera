@@ -6,6 +6,7 @@ mod cleanup_plan;
 mod clear_data_folder;
 mod clone_or_copy;
 mod discard_abandoned_index;
+mod discard_index_files;
 mod discard_replaced_index;
 mod fenced_snapshot;
 mod install_seed;
@@ -44,6 +45,7 @@ mod wal_verdict;
 mod write_target_gitignore;
 pub use cleanup_plan::cleanup_plan;
 pub use discard_abandoned_index::discard_abandoned_index;
+pub(crate) use discard_index_files::discard_index_files;
 pub(crate) use discard_replaced_index::discard_replaced_index;
 pub use is_abandoned_index::is_abandoned_index;
 pub use is_dead_staging::is_dead_staging;
@@ -102,7 +104,7 @@ mod clone_or_copy_tests;
 mod fenced_snapshot_tests;
 #[cfg(test)]
 mod install_seed_tests;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod own_file_read_tests;
 #[cfg(test)]
 mod random_bytes_tests;
@@ -124,6 +126,10 @@ mod is_unfinished_index_tests;
 mod is_abandoned_index_tests;
 #[cfg(test)]
 mod discard_abandoned_index_tests;
+#[cfg(test)]
+mod discard_index_files_tests;
+#[cfg(test)]
+mod discard_replaced_index_tests;
 #[cfg(test)]
 mod read_seed_nonce_tests;
 #[cfg(test)]

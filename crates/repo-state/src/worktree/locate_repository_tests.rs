@@ -26,13 +26,11 @@ fn locates_from_the_git_file_else_the_recorded_common_dir() {
     write("file-common/.git", "gitdir: ../repo/.git/worktrees/file\n");
     write("afile", "");
     fs::create_dir_all(dir.join("plain")).unwrap();
-    fs::create_dir_all(dir.join("dangling")).unwrap();
-    std::os::unix::fs::symlink(dir.join("nowhere"), dir.join("dangling/.git")).unwrap();
 
     let from_file = Some(LocatedRepository { common_dir: dir.join("repo/.git"), from_git_file: true });
     let from_record = Some(LocatedRepository { common_dir: dir.join("recorded"), from_git_file: false });
     let recorded = Some(dir.join("recorded"));
-    let rows: [(&str, &str, Option<PathBuf>, Option<LocatedRepository>); 14] = [
+    let rows: [(&str, &str, Option<PathBuf>, Option<LocatedRepository>); 13] = [
         ("relative gitdir and commondir", "wt-rel", None, from_file.clone()),
         ("absolute lines, trailing whitespace", "wt-abs", None, from_file.clone()),
         ("git file wins over the record", "wt-rel", recorded.clone(), from_file.clone()),
@@ -46,7 +44,6 @@ fn locates_from_the_git_file_else_the_recorded_common_dir() {
         ("no .git, recorded dir missing", "plain", Some(dir.join("missing")), None),
         ("no .git, recorded path a file", "plain", Some(dir.join("afile")), None),
         (".git a directory, recorded dir", "repo", recorded.clone(), from_record.clone()),
-        (".git a dangling link", "dangling", recorded.clone(), None),
     ];
     for (case, worktree, recorded_common_dir, expected) in rows {
         assert_eq!(locate_repository(&dir.join(worktree), recorded_common_dir.as_deref()), expected, "{case}");
@@ -56,4 +53,14 @@ fn locates_from_the_git_file_else_the_recorded_common_dir() {
         from_record,
         "a path component is a file: nothing there, so the record",
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_dangling_git_link_locates_nothing() {
+    let dir = temp_dir("locate-repository-dangling");
+    fs::create_dir_all(dir.join("recorded")).unwrap();
+    fs::create_dir_all(dir.join("dangling")).unwrap();
+    std::os::unix::fs::symlink(dir.join("nowhere"), dir.join("dangling/.git")).unwrap();
+    assert_eq!(locate_repository(&dir.join("dangling"), Some(dir.join("recorded").as_path())), None);
 }

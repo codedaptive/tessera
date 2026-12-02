@@ -31,6 +31,7 @@ mod builder_client_run_maintenance;
 mod builder_client_seed_worktree;
 mod builder_client_start;
 mod builder_client_stop;
+mod builder_client_register;
 mod builder_client_sync;
 mod builder_client_sync_paths;
 mod builder_client_timings;
@@ -58,6 +59,7 @@ mod resend_asks;
 mod run_builder;
 mod running_builder;
 mod schedule_restart;
+mod server_pid_value;
 mod spawn_builder;
 mod start_service;
 mod start_until_stopped;
@@ -101,6 +103,8 @@ mod builder_client_start_tests;
 #[cfg(test)]
 mod builder_client_stop_tests;
 #[cfg(test)]
+mod builder_client_register_tests;
+#[cfg(test)]
 mod builder_client_sync_tests;
 #[cfg(test)]
 mod builder_client_sync_paths_tests;
@@ -122,6 +126,8 @@ mod record_outcome_tests;
 mod resend_asks_tests;
 #[cfg(test)]
 mod schedule_restart_tests;
+#[cfg(test)]
+mod server_pid_value_tests;
 #[cfg(test)]
 mod spawn_builder_tests;
 #[cfg(test)]
