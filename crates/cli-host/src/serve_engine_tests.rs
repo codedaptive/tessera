@@ -8,7 +8,7 @@ use std::time::Duration;
 #[test]
 fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
     let tmp = TempDir::new("serve-engine-plain");
-    let engine = serve_engine(ToolRegistry::new(), Some(Duration::from_secs(7)), None, None);
+    let engine = serve_engine(ToolRegistry::new(), Some(Duration::from_secs(7)), None, &tmp.path.join("state"));
     assert!(engine.builder.is_none());
     assert_eq!(engine.projects.idle_timeout(), Some(Duration::from_secs(7)));
     let Err(refused) = engine.projects.open(&tmp.path) else {
@@ -24,7 +24,7 @@ fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
 fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
     let tmp = TempDir::new("serve-engine-builder");
     let recording = Arc::new(RecordingBuilder::default());
-    let engine = serve_engine(ToolRegistry::new(), None, Some(recording.clone()), None);
+    let engine = serve_engine(ToolRegistry::new(), None, Some(recording.clone()), &tmp.path.join("state"));
     let builder = engine.builder.as_ref().expect("the engine's builder");
     builder.ensure(&tmp.path, &tmp.path);
     engine.projects.release(&tmp.path);
@@ -67,7 +67,7 @@ mod integration {
         register_project(&state.path, &pinned_root, &RegisterOptions::default()).unwrap();
         pin_project(&state.path, &pinned_root).unwrap();
         let idle = Duration::from_secs(60);
-        let engine = serve_engine(ToolRegistry::new(), Some(idle), None, Some(state.path.as_path()));
+        let engine = serve_engine(ToolRegistry::new(), Some(idle), None, &state.path);
         drop(engine.projects.open(&pinned.path).unwrap());
         drop(engine.projects.open(&peer.path).unwrap());
         assert_eq!(engine.projects.close_idle(Instant::now() + idle), [peer_root]);

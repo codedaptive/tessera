@@ -3,8 +3,8 @@
 use super::{
     listener_ready, lock_ignoring_poison, serve_connection, Accepting, ClientEntry, ACCEPT_RETRY,
 };
+use crate::local_ipc::{LocalListener, LocalStream};
 use std::io::ErrorKind;
-use std::os::unix::net::{UnixListener, UnixStream};
 use std::sync::atomic::Ordering;
 
 /// Polls for connections, checking `stopping` on every wake and after each nonblocking accept so shutdown
@@ -13,7 +13,7 @@ use std::sync::atomic::Ordering;
 /// is restored to blocking I/O before being served on its own thread (`serve_connection`) and kept in
 /// `clients`, with its hello once read (for the dead-client sweep). Poll and accept errors pause before retry,
 /// except interrupted polls and stale readiness; streams that cannot be made blocking are dropped.
-pub fn accept_connections(listener: UnixListener, shared: Accepting) {
+pub fn accept_connections(listener: LocalListener, shared: Accepting) {
     if listener.set_nonblocking(true).is_err() {
         return;
     }
@@ -49,7 +49,7 @@ pub fn accept_connections(listener: UnixListener, shared: Accepting) {
     }
 }
 
-fn accept_stream(listener: &UnixListener, shared: &Accepting) -> Option<UnixStream> {
+fn accept_stream(listener: &LocalListener, shared: &Accepting) -> Option<LocalStream> {
     let stream = listener.accept();
     if shared.stopping.load(Ordering::SeqCst) {
         return None;

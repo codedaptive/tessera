@@ -1,4 +1,4 @@
-//! The state dir a command reaches the machine server through.
+//! The state dir a command, or `serve --mcp`, reaches the machine server through.
 
 use ::server_host::daemon::state_dir;
 use std::io::Write;

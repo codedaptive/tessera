@@ -1,4 +1,4 @@
-//! Test-only: a client stdout the test can read back, and a fallback session.
+//! Test-only: a client stdout the test can read back, and a local session for the proxy.
 
 use crate::engine::Engine;
 use ::server_core::projects::open_fake_project;
@@ -38,7 +38,7 @@ impl SharedOut {
     }
 }
 
-/// A fallback session with no tools and no anchor.
+/// A local session with no tools and no anchor.
 pub fn fallback() -> Session {
     let engine = Engine::new(
         ToolRegistry::new(),

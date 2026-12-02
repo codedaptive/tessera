@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::read_client_hello;
 use std::io::{BufReader, Read, Write};
 use std::os::unix::net::UnixStream;

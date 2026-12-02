@@ -1,11 +1,12 @@
 //! `tessera serve --mcp` as hosts run it: real processes over a real socket. Each test has its own state dir
 //! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. A deliberately unregistered tool
 //! probe proves request routing by its "Unknown tool" answer without triggering indexing.
+#![cfg(unix)]
 
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::cell::RefCell;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::rc::Rc;
@@ -24,6 +25,10 @@ struct Launcher {
 
 impl Launcher {
     fn start(fixture: &Fixture, extra: &[(&str, &str)]) -> Launcher {
+        Self::start_inner(fixture, extra, false)
+    }
+
+    fn start_inner(fixture: &Fixture, extra: &[(&str, &str)], capture_stderr: bool) -> Launcher {
         let mut child = Command::new(env!("CARGO_BIN_EXE_tessera"))
             .args(["serve", "--mcp"])
             .current_dir(fixture.repo())
@@ -33,7 +38,7 @@ impl Launcher {
             .envs(extra.iter().copied())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(if capture_stderr { Stdio::piped() } else { Stdio::null() })
             .spawn()
             .expect("spawn tessera");
         let stdout = child.stdout.take().unwrap();
@@ -60,6 +65,15 @@ impl Launcher {
         let reply: Value = serde_json::from_str(&reply).unwrap();
         assert_eq!(reply["id"], json!(id), "{reply}");
         reply
+    }
+
+    fn finish_with_stderr(mut self) -> (i32, String) {
+        drop(self.stdin.take());
+        let mut child = self.child.borrow_mut();
+        let code = child.wait().unwrap().code().unwrap_or(-1);
+        let mut stderr = String::new();
+        child.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+        (code, stderr)
     }
 
     /// Closes stdin, as a host that exits does, and returns the exit code.
@@ -175,8 +189,8 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     assert!(alive(server_pid));
 
     // Stop while the launcher that spawned the server still runs: the server removes its lock and socket and
-    // exits, and is reaped rather than left a zombie a pid probe would take for live. The client is served
-    // in-process from then on.
+    // exits, and is reaped rather than left a zombie a pid probe would take for live. Requests then fail
+    // with the connection-closed reason while ping remains local.
     // SAFETY: signalling the test's own server process.
     unsafe { libc::kill(server_pid as libc::pid_t, libc::SIGTERM) };
     assert!(
@@ -186,9 +200,10 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     assert!(f.server_lock().is_none());
     assert!(!f.state().join("server.sock").exists());
     let offline = first.request(4, "codegraph/releaseProject", json!({"root": f.repo()}));
+    assert_eq!(offline["error"]["code"], -32603);
     assert_eq!(
         offline["error"]["message"],
-        json!("CodeGraph daemon unavailable")
+        json!("the connection to the CodeGraph server closed (it stopped or crashed).")
     );
     assert_eq!(first.request(5, "ping", json!({}))["result"], json!({}));
     assert_eq!(first.finish(), 0);
@@ -196,15 +211,16 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
-fn validation_no_daemon_serves_the_session_directly_without_a_server() {
+fn validation_no_daemon_is_ignored_and_the_session_goes_through_the_server() {
     let _slot = process_slot(true);
-    let f = Fixture::new("direct");
-    let mut direct = Launcher::start(&f, &[("CODEGRAPH_NO_DAEMON", "1")]);
-    assert_eq!(direct.request(1, "ping", json!({}))["result"], json!({}));
-    let released = direct.request(2, "codegraph/releaseProject", json!({"root": f.repo()}));
+    let f = Fixture::new("ignored-no-daemon");
+    let mut client = Launcher::start_inner(&f, &[("CODEGRAPH_NO_DAEMON", "1")], true);
+    let released = client.request(1, "codegraph/releaseProject", json!({"root": f.repo()}));
     assert_eq!(released["result"], json!({"released": true}));
-    assert_eq!(direct.finish(), 0);
-    assert!(!f.state().exists());
+    f.wait_for_lock();
+    let (code, stderr) = client.finish_with_stderr();
+    assert_eq!(code, 0);
+    assert_eq!(stderr.lines().filter(|line| *line == "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.").count(), 1, "{stderr}");
 }
 
 // slow: real process startup, replies or exit waits can exceed 5 s under machine load.
@@ -232,7 +248,6 @@ fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
     let _slot = process_slot(true);
     let f = Fixture::new("abandoned");
     let extra = [
-        ("CODEGRAPH_NO_DAEMON", "1"),
         ("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS", "200"),
     ];
     // Its stdin stays open, as a host that killed the launcher chain but kept the pipes leaves it.
@@ -253,7 +268,7 @@ fn validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one(
     let first_pid = f.wait_for_lock()["pid"].clone();
     let (code, _) = daemon(&f.state(), &["--stop"]);
     assert_eq!(code, 0);
-    // In-process the request has no server to answer it; once the proxy has started and attached a new one,
+    // While offline the request has no server to answer it; once the proxy has started and attached a new one,
     // it is the server's again.
     let mut id = 1;
     let attached = wait_until(|| {

@@ -1,9 +1,9 @@
 //! The proxy's client loop.
 
 use super::{keep_link, DaemonRetry, ProxyLink};
+use crate::local_ipc::LocalStream;
 use serde_json::{json, Value};
 use std::io::BufRead;
-use std::os::unix::net::UnixStream;
 use std::sync::Arc;
 
 /// Methods the proxy answers itself, as the fork's local handshake: the listings depend only on this
@@ -16,16 +16,16 @@ const LOCAL: [&str; 4] = [
     "prompts/list",
 ];
 
-/// Runs the proxy for the client on `input` until it closes: `connect` (finding or starting the server) runs
-/// on a thread of its own, so the handshake never waits for it, and attaches the link or fails it, then tries
-/// again with `retry`'s backoff whenever the session is served in-process (`keep_link`). Each client
-/// line: `initialize` is answered from the fallback session (the same payload the server sends) and also
-/// forwarded, to give the server's session the client's info; the listings are answered locally;
+/// Runs the proxy for the client on `input` until it closes: `connect` (finding or starting the server, or
+/// saying why it could not) runs on a thread of its own, so the handshake never waits for it, and attaches
+/// the link or fails it with that reason, then tries again with `retry`'s backoff while no server serves the
+/// session (`keep_link`). Each client line: `initialize` is answered from the local session (the same payload
+/// the server sends) and also forwarded, to give the server's session the client's info; the listings are answered locally;
 /// `server/discover` (probed by some clients before `initialize`) gets method-not-found; everything else goes
 /// to `ProxyLink::route`. At the end of `input` the server connection is closed. Returns the first read error.
 pub fn run_proxy(
     link: Arc<ProxyLink>,
-    connect: impl Fn() -> Option<UnixStream> + Send + 'static,
+    connect: impl Fn() -> Result<LocalStream, String> + Send + 'static,
     retry: Option<DaemonRetry>,
     mut input: impl BufRead,
 ) -> std::io::Result<()> {
@@ -50,12 +50,12 @@ pub fn run_proxy(
             state.init_id = id;
             state.init_line = Some(line.clone());
             drop(state);
-            if let Some(reply) = link.fallback.handle_line(&line) {
+            if let Some(reply) = link.local.handle_line(&line) {
                 link.write_line(&reply);
             }
             link.route(line);
         } else if LOCAL.contains(&method) {
-            if let Some(reply) = link.fallback.handle_line(&line) {
+            if let Some(reply) = link.local.handle_line(&line) {
                 link.write_line(&reply);
             }
         } else if let (true, Some(id)) = (method == "server/discover", id) {

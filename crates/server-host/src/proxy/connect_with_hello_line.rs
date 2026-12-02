@@ -2,8 +2,8 @@
 
 use super::{read_server_hello, ServerConnect};
 use crate::daemon::is_older_release;
+use crate::local_ipc::LocalStream;
 use std::io::Write;
-use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
@@ -17,7 +17,7 @@ pub fn connect_with_hello_line(
     hello_timeout: Duration,
     hello_line: &str,
 ) -> ServerConnect {
-    let Ok(mut stream) = UnixStream::connect(socket) else {
+    let Ok(mut stream) = LocalStream::connect(socket) else {
         return ServerConnect::Unreachable;
     };
     let Some(server) = read_server_hello(&mut stream, hello_timeout) else {

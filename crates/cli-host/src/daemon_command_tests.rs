@@ -125,12 +125,15 @@ mod integration {
         let free = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let (closer, closed) = answered_port(drop);
         let (impostor, answered) = answered_port(|s| answer_with_pid(s, std::process::id() + 1));
+        let silent_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let silent = silent_listener.local_addr().unwrap().port();
         let held = |port: u16| format!("http: port {port} is held by another program; sessions use the socket");
         let rows = [
             ("no record", None, None, "http: no port recorded".to_string()),
             ("nothing listens", Some(free), None, format!("http: not listening on port {free}")),
             ("closes without answering", Some(closer), Some(closed), held(closer)),
             ("another server's pid", Some(impostor), Some(answered), held(impostor)),
+            ("never answers", Some(silent), None, held(silent)),
         ];
         for (case, port, answering, expected) in rows {
             let _ = std::fs::remove_file(&paths.http_port_file);

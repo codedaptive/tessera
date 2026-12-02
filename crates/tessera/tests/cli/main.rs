@@ -1,10 +1,11 @@
-//! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool (`echo`) in a git repository
+//! `serve --mcp` end to end through the CLI's `serve_command` and an in-process machine server, with a fake tool (`echo`) in a git repository
 //! fixture (`repo`): launch settings (the anchor from `-p` or the working directory, `--focus`) reach the session
 //! and the tool. `process_slot` coordinates the tests that start processes; `affected_route` runs `affected --help`
 //! through `cli::run`; `partial_answer_sign` checks CLI answers in sparse folders (`explore`, `node` text and
 //! `suspects` through the built binary and a machine server); `routed_tool_commands` runs those three through the
 //! built binary; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
-//! `project register` through the built binary. The other tests that run the built binary are in
+//! `project register` through the built binary; `project_register_command` runs `project register` through
+//! `project_command` over git working copies. The other tests that run the built binary are in
 //! tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
 
@@ -17,6 +18,7 @@ mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
 mod project_register;
+mod project_register_command;
 mod project_seed;
 mod repo;
 mod routed_tool_commands;
@@ -25,65 +27,79 @@ use crate::echo::Echo;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use serde_json::{json, Value};
-use std::io::Cursor;
+use std::io::{BufRead, BufReader, Write};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use ::cli_support::ServeMode;
+use ::server_core::projects::{open_fake_project, OpenProjects};
+use ::server_host::daemon::{Daemon, ServerPaths};
+use ::server_host::engine::Engine;
 use std::path::Path;
 use ::cli_support::glyphs_for_terminal;
 use ::cli_host::serve_command;
 use ::cli_support::ServeEnv;
 use ::server_core::protocol::ToolRegistry;
 
-/// Serves `requests` (one JSON value per line) with `args` from `cwd`; returns the exit code and the replies.
+fn registry() -> ToolRegistry {
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(Echo));
+    registry
+}
+
+struct RunningDaemon(Daemon);
+impl Drop for RunningDaemon {
+    fn drop(&mut self) { self.0.stop(); }
+}
+
 fn serve(args: &[&str], cwd: &Path, requests: &[Value]) -> (i32, Vec<Value>, String) {
     serve_with_tools(args, cwd, None, requests)
 }
 
-/// `serve` with `tools_env` as the process's `CODEGRAPH_MCP_TOOLS`.
-fn serve_with_tools(
-    args: &[&str],
-    cwd: &Path,
-    tools_env: Option<&str>,
-    requests: &[Value],
-) -> (i32, Vec<Value>, String) {
-    let input: String = requests.iter().map(|r| format!("{r}\n")).collect();
-    let mut registry = ToolRegistry::new();
-    registry.register(Box::new(Echo));
-    let out = SharedOut::default();
-    let mut err = Vec::new();
-    let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-    let env = ServeEnv {
-        tools: tools_env.map(String::from),
-        ..ServeEnv::default()
-    };
-    let code = serve_command(
-        &args,
-        cwd,
-        registry,
-        &env,
-        false,
-        Cursor::new(input),
-        out.clone(),
-        &mut err,
-    );
-    let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
-    let replies = text
-        .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
-        .collect();
-    (code, replies, String::from_utf8(err).unwrap())
+fn serve_with_tools(args: &[&str], cwd: &Path, tools: Option<&str>, requests: &[Value]) -> (i32, Vec<Value>, String) {
+    serve_case(args, cwd, tools, None, requests, false)
 }
 
-/// A stdout the test reads back once `serve_command` has returned.
-#[derive(Clone, Default)]
-struct SharedOut(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
-
-impl std::io::Write for SharedOut {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
+fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<&str>, requests: &[Value], offline: bool) -> (i32, Vec<Value>, String) {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let fixture = Repo::new(&format!("serve-machine-{}", NEXT.fetch_add(1, Ordering::Relaxed)));
+    let state = if offline {
+        let file = fixture.dir.join("file");
+        std::fs::write(&file, "not a directory").unwrap();
+        file.join("state")
+    } else {
+        fixture.dir.join("state")
+    };
+    let _daemon = if offline { None } else {
+        std::fs::create_dir_all(&state).unwrap();
+        let engine = Engine::new(registry(), OpenProjects::new(open_fake_project(), None));
+        let paths = ServerPaths::for_state_dir(&state).unwrap();
+        Some(RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap()))
+    };
+    let env = ServeEnv {
+        mode: ServeMode::Proxy,
+        state_dir: Some(state.to_string_lossy().into_owned()),
+        ppid_poll: Some("0".into()),
+        no_watchdog: Some("1".into()),
+        daemon_retry: Some("0".into()),
+        no_daemon: no_daemon.map(String::from),
+        tools: tools.map(String::from),
+        ..ServeEnv::default()
+    };
+    let (input, mut writer) = std::io::pipe().unwrap();
+    let (output, out) = std::io::pipe().unwrap();
+    for request in requests { writeln!(writer, "{request}").unwrap(); }
+    let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+    let cwd = cwd.to_path_buf();
+    let worker = std::thread::spawn(move || {
+        let mut err = Vec::new();
+        let code = serve_command(&args, &cwd, registry(), &env, false, BufReader::new(input), out, &mut err);
+        (code, String::from_utf8(err).unwrap())
+    });
+    let mut replies: Vec<Value> = BufReader::new(output).lines().take(requests.len())
+        .map(|line| serde_json::from_str(&line.unwrap()).unwrap()).collect();
+    drop(writer);
+    let (code, err) = worker.join().unwrap();
+    replies.sort_by_key(|reply| reply["id"].as_u64());
+    (code, replies, err)
 }
 
 fn call(id: u64, project_path: &str) -> Value {
@@ -185,6 +201,39 @@ fn the_processs_tool_allowlist_decides_the_listing_and_refuses_what_it_leaves_ou
     assert_eq!(replies[0]["result"]["tools"], json!([]));
     assert_eq!(
         replies[1]["result"],
-        json!({"content": [{"type": "text", "text": "Error: Tool codegraph_explore is disabled via CODEGRAPH_MCP_TOOLS"}], "isError": true})
+        json!({"content": [{"type": "text", "text": "Error: Tool codegraph_explore is not enabled for this session (CODEGRAPH_MCP_TOOLS)"}], "isError": true})
     );
+}
+
+#[test]
+fn zit_no_daemon_set_even_empty_is_ignored_with_one_line_and_the_session_goes_through_the_server() {
+    let _slot = process_slot(false);
+    let repo = Repo::new("ignored-no-daemon");
+    for value in ["", "1"] {
+        let (code, replies, err) = serve_case(&["--mcp"], &repo.repo(), None, Some(value), &[call(1, ".")], false);
+        assert_eq!(code, 0, "{err}");
+        let echoed: Value = serde_json::from_str(&text(&replies[0])).unwrap();
+        assert_eq!(echoed["projectPath"], json!(repo.repo()));
+        assert_eq!(err, "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.\n", "value {value:?}");
+    }
+}
+
+#[test]
+fn zit_with_no_server_each_call_is_answered_with_why_and_no_index_is_opened() {
+    let _slot = process_slot(false);
+    let repo = Repo::new("offline-no-index");
+    let requests = [
+        json!({"jsonrpc":"2.0", "id":0, "method":"initialize", "params":{}}),
+        json!({"jsonrpc":"2.0", "id":1, "method":"tools/list"}),
+        call(2, "."),
+        json!({"jsonrpc":"2.0", "id":3, "method":"ping"}),
+    ];
+    let (code, replies, err) = serve_case(&["--mcp"], &repo.repo(), None, None, &requests, true);
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "codegraph");
+    assert_eq!(replies[1]["result"]["tools"][0]["name"], "codegraph_explore");
+    assert_eq!(replies[2]["error"]["code"], -32603);
+    assert!(replies[2]["error"]["message"].as_str().unwrap().starts_with("cannot reach or start the CodeGraph server: "));
+    assert_eq!(replies[3]["result"], json!({}));
+    assert!(!repo.repo().join(".codegraph").exists());
 }

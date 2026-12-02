@@ -1043,6 +1043,7 @@ dependencies = [
  "serde_json",
  "shared",
  "store",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1953,6 +1954,7 @@ dependencies = [
  "shared",
  "store",
  "watch-sync",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

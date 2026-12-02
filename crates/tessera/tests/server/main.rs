@@ -2,13 +2,16 @@
 //! from one OS pipe and writing answers to another, as a client's stdio would. `machine_server` drives the
 //! machine server over its Unix socket. `serve_real_tools` serves the tools lane's tools over a real index.
 //! `checkpoint_cli` runs the `checkpoint` command over a real index. `orphans_cli` runs the `orphans` command over a
-//! real index.
+//! real index. `botlink_starts_server` checks that botlink starts a machine server for socket and HTTP pings.
+//! `local_ipc_round_trip` drives the server's local connection (Unix socket, Windows named pipe).
 
+mod botlink_starts_server;
 mod builder_fresh_sync_paths;
 mod checkpoint_cli;
 mod fake_tool;
 mod fixture;
 mod http_server;
+mod local_ipc_round_trip;
 mod machine_server;
 mod orphans_cli;
 mod serve_real_tools;

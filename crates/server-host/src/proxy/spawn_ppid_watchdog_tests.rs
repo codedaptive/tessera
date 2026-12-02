@@ -18,6 +18,8 @@ fn reports_a_changed_parent_once() {
     );
 }
 
+// `true` is a unix command.
+#[cfg(unix)]
 #[test]
 fn a_dead_host_is_reported_and_a_steady_parent_is_not() {
     let mut child = std::process::Command::new("true").spawn().unwrap();

@@ -2,9 +2,12 @@ mod integration {
     use super::super::take_index_lock::take_index_lock;
     use host_lock::writer::WriterLockInfo;
     use shared::test_support::TempDir;
+    #[cfg(unix)]
     use std::process::{Child, Command};
 
+    #[cfg(unix)]
     struct LiveChild(Child);
+    #[cfg(unix)]
     impl Drop for LiveChild {
         fn drop(&mut self) {
             let _ = self.0.kill();
@@ -26,6 +29,7 @@ mod integration {
         assert!(!pid_path.exists());
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_live_other_writer_keeps_its_record_and_prevents_lock() {
         let tmp = TempDir::new("vocab-heal-busy-lock");

@@ -1,14 +1,18 @@
-//! `serve --mcp` in direct mode (`cli::serve_direct`) with the tools lane's registry over a real index: a
-//! repository indexed by sync's `index_repo`, its `codegraph_status` and `codegraph_files` answered from that
-//! index over a pipe, with the index builder this binary runs (`tessera builder`) started by the first call and
-//! stopped when the session ends.
+//! `serve --mcp` proxies real tool requests to an in-process machine server over a real index.
+//! Status and files come from an indexed repository, and maintenance records stay private.
 
 use super::fixture::{init_repo, TempDir};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
-use ::cli_host::serve_direct;
+use std::time::Duration;
+use std::sync::Arc;
+use ::cli_host::serve_command;
+use ::cli_support::ServeMode;
+use ::server_core::projects::OpenProjects;
+use ::server_host::daemon::{Daemon, ServerPaths};
+use ::server_host::engine::Engine;
+use ::tool_support::project::open_indexed_project;
 use ::cli_support::ServeEnv;
 use ::store::location::database_path;
 use ::store::Store;
@@ -39,33 +43,30 @@ fn indexed_repo(dir: &Path) -> PathBuf {
     repo
 }
 
-/// One direct session on a thread, its stdio two pipes.
+/// One proxy session on a thread, connected to an in-process machine server.
 struct Session {
     to_server: Option<std::io::PipeWriter>,
     from_server: BufReader<std::io::PipeReader>,
-    server: Option<std::thread::JoinHandle<std::io::Result<()>>>,
+    server: Option<std::thread::JoinHandle<i32>>,
+    daemon: Daemon,
 }
 
 impl Session {
     fn start(launch_dir: &Path, env: ServeEnv) -> Session {
+        let state = PathBuf::from(env.state_dir.as_ref().unwrap());
+        std::fs::create_dir_all(&state).unwrap();
+        let engine = Engine::new(tool_registry(), OpenProjects::new(Arc::new(open_indexed_project), None));
+        let paths = ServerPaths::for_state_dir(&state).unwrap();
+        let daemon = Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap();
         let (server_in, to_server) = std::io::pipe().unwrap();
         let (from_server, server_out) = std::io::pipe().unwrap();
         let launch_dir = launch_dir.to_path_buf();
+        let env = ServeEnv { mode: ServeMode::Proxy, ppid_poll: Some("0".into()), ..env };
         let server = std::thread::spawn(move || {
-            serve_direct(
-                &launch_dir,
-                &[],
-                tool_registry(),
-                &env,
-                BufReader::new(server_in),
-                server_out,
-            )
+            serve_command(&["--mcp".into()], &launch_dir, tool_registry(), &env, false,
+                BufReader::new(server_in), server_out, &mut Vec::new())
         });
-        Session {
-            to_server: Some(to_server),
-            from_server: BufReader::new(from_server),
-            server: Some(server),
-        }
+        Session { to_server: Some(to_server), from_server: BufReader::new(from_server), server: Some(server), daemon }
     }
 
     fn call_text(&mut self, id: u64, tool: &str, arguments: Value) -> String {
@@ -83,27 +84,29 @@ impl Session {
             .to_string()
     }
 
-    /// Closes the session's stdin and waits for `serve_direct` to return.
+    /// Closes stdin and checks that the proxy exited successfully.
     fn close(mut self) {
         drop(self.to_server.take());
-        let ended = self.server.take().unwrap().join().unwrap();
-        assert!(ended.is_ok(), "{ended:?}");
+        assert_eq!(self.server.take().unwrap().join().unwrap(), 0);
     }
 }
 
-// slow: under machine load, waiting for the exiting builder to remove builder.pid can exceed 5 s.
-#[test]
-fn rit_a_direct_session_answers_status_and_files_from_the_index_with_the_builder_running() {
-    // Hang guard under machine load, not a shutdown-time bound under test.
-    const BUILDER_EXIT_HANG_GUARD: Duration = Duration::from_secs(60);
+impl Drop for Session {
+    fn drop(&mut self) {
+        drop(self.to_server.take());
+        if let Some(server) = self.server.take() { let _ = server.join(); }
+        self.daemon.stop();
+    }
+}
 
+#[test]
+fn rit_a_session_through_the_server_answers_status_and_files_from_the_index() {
     let tmp = TempDir::new("serve-real");
     let repo = indexed_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
     let env = ServeEnv {
         state_dir: Some(state.display().to_string()),
         no_watchdog: Some("1".into()),
-        builder_program: Some(PathBuf::from(env!("CARGO_BIN_EXE_tessera"))),
         ..ServeEnv::default()
     };
     let mut session = Session::start(&repo, env);
@@ -121,21 +124,7 @@ fn rit_a_direct_session_answers_status_and_files_from_the_index_with_the_builder
     assert!(files.contains("- src/app/main.ts ("), "{files}");
     assert!(files.contains("- src/lib.rs ("), "{files}");
 
-    // The first call started this process's builder: it holds the state dir for this server.
-    let lock = std::fs::read_to_string(state.join("builder.pid")).expect("a running builder");
-    let lock: Value = serde_json::from_str(&lock).unwrap();
-    assert_eq!(lock["serverPid"], json!(std::process::id()), "{lock}");
-
-    // The session's end stops the builder, which removes builder.pid as it exits; observe the file's removal.
     session.close();
-    let deadline = Instant::now() + BUILDER_EXIT_HANG_GUARD;
-    while state.join("builder.pid").exists() && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert!(
-        !state.join("builder.pid").exists(),
-        "the builder still runs"
-    );
 }
 
 #[test]
@@ -193,16 +182,3 @@ fn rit_maintenance_record_is_absent_from_real_tool_answers() {
     worker.join().unwrap();
 }
 
-#[test]
-fn rit_without_a_builder_a_direct_session_still_answers_from_the_index() {
-    let tmp = TempDir::new("serve-real-nobuilder");
-    let repo = indexed_repo(&tmp.path.join("repo"));
-    let env = ServeEnv {
-        no_watchdog: Some("1".into()),
-        ..ServeEnv::default()
-    };
-    let mut session = Session::start(&repo.join("src"), env);
-    let status = session.call_text(1, "codegraph_status", json!({"projectPath": repo}));
-    assert!(status.contains("\n**Files indexed:** 2\n"), "{status}");
-    session.close();
-}

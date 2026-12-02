@@ -194,6 +194,7 @@ fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_ini
     assert!(p.names().iter().any(|n| n == "alpha"));
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_index_fences_then_requests_release_and_never_recreates_without_confirmation() {
     let _slot = process_slot(false);
@@ -271,11 +272,14 @@ fn validation_init_help_documents_yes_and_legacy_index() {
     assert!(r.1.contains("-y, --yes")); assert!(r.1.contains("-i, --index"));
 }
 
+#[cfg(unix)]
 /// What a fake machine server saw of one `codegraph/releaseProject` request, and the project's lock files then.
 struct ReleaseSeen { request: serde_json::Value, fence_held: bool, writer_held: bool }
 
+#[cfg(unix)]
 struct FakeServer { socket: PathBuf, handle: std::thread::JoinHandle<Option<ReleaseSeen>> }
 
+#[cfg(unix)]
 /// A machine server on `state` that answers one release request with `released`.
 fn fake_release_server(state: &Path, root: &Path, released: bool) -> FakeServer {
     use std::io::{BufRead, BufReader, Write};
@@ -306,6 +310,7 @@ fn fake_release_server(state: &Path, root: &Path, released: bool) -> FakeServer 
     FakeServer { socket, handle }
 }
 
+#[cfg(unix)]
 impl FakeServer {
     /// The request the server saw, or None when the command never asked. Unblocks an accept nothing made.
     fn finish(self) -> Option<ReleaseSeen> {
@@ -316,11 +321,13 @@ impl FakeServer {
     }
 }
 
+#[cfg(unix)]
 fn assert_no_locks(root: &Path) {
     assert!(!root.join(".codegraph/rebuild.pid").exists());
     assert!(!root.join(".codegraph/writer.pid").exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_recovery_cli_sync_requests_the_release_then_syncs_when_it_is_confirmed() {
     let _slot = process_slot(false);
@@ -342,6 +349,7 @@ fn validation_recovery_cli_sync_requests_the_release_then_syncs_when_it_is_confi
     assert_no_locks(&p.0);
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_recovery_cli_sync_fails_closed_when_the_release_is_not_confirmed() {
     let _slot = process_slot(false);
@@ -360,6 +368,7 @@ fn validation_recovery_cli_sync_fails_closed_when_the_release_is_not_confirmed()
     assert_no_locks(&p.0);
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_recovery_cli_sync_asks_for_the_release_before_refusing_a_live_foreign_writer() {
     let _slot = process_slot(false);
@@ -451,6 +460,7 @@ fn validation_selected_target_rebuild_from_a_child_writes_the_custom_target() {
     assert!(!names.iter().any(|n| n == "alpha"), "{names:?}");
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_selected_target_rebuild_then_sync_reuses_the_database_file() {
     let _slot = process_slot(false);

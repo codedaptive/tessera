@@ -12,6 +12,11 @@ fn args(items: &[&str]) -> Vec<String> {
 
 /// Runs `serve` with `input` on stdin; returns (exit code, stdout, stderr).
 fn serve(a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
+    serve_in(&ServeEnv::default(), a, interactive, input)
+}
+
+/// `serve` as `serve`, in the environment `env`.
+fn serve_in(env: &ServeEnv, a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
     let out = SharedOut::default();
     let mut err = Vec::new();
     let tmp = std::env::temp_dir();
@@ -19,7 +24,7 @@ fn serve(a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
         &args(a),
         Path::new(&tmp),
         ToolRegistry::new(),
-        &ServeEnv::default(),
+        env,
         interactive,
         Cursor::new(input.to_string()),
         out.clone(),
@@ -29,15 +34,22 @@ fn serve(a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
 }
 
 #[test]
-fn with_mcp_it_serves_stdin_until_it_closes() {
-    let _measurements = ::repo_state::measurement_test_lock();
-    let (code, out, err) = serve(
-        &["--mcp"],
-        false,
-        "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n",
-    );
-    assert_eq!(code, 0, "{err}");
-    assert_eq!(out, "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\n");
+fn zut_with_mcp_a_state_dir_it_cannot_name_fails_naming_the_bad_value() {
+    // (CODEGRAPH_STATE_DIR, text the one stderr line names). No HOME and no XDG_STATE_HOME in either row. The
+    // startup alarm is off: the session is refused before it reads stdin, and the alarm would end the test process.
+    let rows: [(Option<&str>, &str); 2] =
+        [(None, "set CODEGRAPH_STATE_DIR"), (Some("relative/state"), "(it is \"relative/state\")")];
+    for (state_dir, named) in rows {
+        let env = ServeEnv {
+            state_dir: state_dir.map(String::from),
+            startup_handshake: Some("0".into()),
+            ..ServeEnv::default()
+        };
+        let (code, out, err) = serve_in(&env, &["--mcp"], false, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n");
+        assert_eq!((code, out.as_str()), (1, ""), "{state_dir:?}: {err}");
+        let line = err.strip_prefix(&format!("{} ", glyphs_for_terminal().err)).unwrap_or_else(|| panic!("{err}"));
+        assert!(line.contains(named) && line.ends_with('\n') && line.lines().count() == 1, "{state_dir:?}: {err}");
+    }
 }
 
 #[test]

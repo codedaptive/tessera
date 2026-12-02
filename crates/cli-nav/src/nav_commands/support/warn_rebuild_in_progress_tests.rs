@@ -1,5 +1,6 @@
 //! The fork's rebuild warning (`codegraph.ts:393-398`): written on stderr only while another live process holds
 //! the rebuild lock, its glyph alone painted.
+#![cfg(unix)]
 
 use super::warn_rebuild_in_progress;
 use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS};

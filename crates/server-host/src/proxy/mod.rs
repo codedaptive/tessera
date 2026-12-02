@@ -1,6 +1,6 @@
 //! The proxy an MCP host spawns (`serve --mcp`, spec item 2): it finds or starts the machine server, checks it
-//! runs this version, answers the handshake itself, pipes every other message to it, serves in-process while
-//! no server answers, and ends with its host (stdin closed, or the parent-pid watchdog). Its search for the
+//! runs this version, answers the handshake itself, pipes every other message to it, answers each call with
+//! an error saying why while no server serves the session (it never opens an index itself), and ends with its host (stdin closed, or the parent-pid watchdog). Its search for the
 //! server (`reach_server`) also serves the CLI's control client, which is told why when it fails (`ReachFailure`).
 
 pub mod connect_with_hello;

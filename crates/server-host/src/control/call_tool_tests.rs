@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::call_tool;
 use crate::daemon::ServerPaths;
 use ::server_core::protocol::{ToolContent, ToolResult};

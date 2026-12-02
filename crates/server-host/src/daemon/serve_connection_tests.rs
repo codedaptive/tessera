@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::serve_connection;
 use crate::engine::Engine;
 use ::server_core::projects::open_fake_project;

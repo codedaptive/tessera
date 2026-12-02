@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::daemon_start_tests::engine;
 use super::{accept_connections, Accepting};
 use ::shared::test_repo::TempDir;

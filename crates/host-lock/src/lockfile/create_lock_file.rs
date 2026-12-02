@@ -2,16 +2,17 @@
 
 use super::write_exclusive_temp;
 use std::io::{ErrorKind, Write};
+#[cfg(unix)]
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
-/// Creates `path` holding `body` (mode 0600), exclusively, as the fork's `createLockFile`: the body goes to a
-/// private temp file that is hard-linked into place. `link` fails if the target exists, so the lock appears in
-/// one step already complete, and a reader never sees it empty (it could take that for a dead holder's and
-/// remove the winner's lock). True when this call created it, false when a lock was already there. A
-/// filesystem without hard links (FAT, some network mounts) gets an exclusive create with the body written in
-/// a second step; there a reader can see the lock partly written for a moment. The temp file is removed on
-/// every path. Other errors (no directory, no permission) are returned.
+/// Creates `path` holding `body` (mode 0600 on unix, default permissions off unix), exclusively, as the fork's
+/// `createLockFile`: the body goes to a private temp file that is hard-linked into place. `link` fails if the
+/// target exists, so the lock appears in one step already complete, and a reader never sees it empty (it could
+/// take that for a dead holder's and remove the winner's lock). True when this call created it, false when a
+/// lock was already there. A filesystem without hard links (FAT, some network mounts) gets an exclusive create
+/// with the body written in a second step; there a reader can see the lock partly written for a moment. The
+/// temp file is removed on every path. Other errors (no directory, no permission) are returned.
 pub fn create_lock_file(path: &Path, body: &str) -> std::io::Result<bool> {
     let tmp = write_exclusive_temp(path, body)?;
     let linked = std::fs::hard_link(&tmp, path);
@@ -25,12 +26,11 @@ pub fn create_lock_file(path: &Path, body: &str) -> std::io::Result<bool> {
 
 /// The no-hard-links path: an exclusive create, then the body. False when the file already exists.
 fn create_exclusively(path: &Path, body: &str) -> std::io::Result<bool> {
-    let opened = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(path);
-    match opened {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+    match options.open(path) {
         Ok(mut file) => file.write_all(body.as_bytes()).map(|_| true),
         Err(e) if e.kind() == ErrorKind::AlreadyExists => Ok(false),
         Err(e) => Err(e),

@@ -6,7 +6,6 @@ use super::{
     package_manager_prefix::package_manager_prefix, record_item::record_item, recorded_item::recorded_item,
 };
 use std::io::Write;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 /// Places the binary unless `no_place`, the binary is under a package manager prefix, or the target exists and is
@@ -66,10 +65,25 @@ fn copy_over(source: &Path, target: &Path, manifest: &mut InstallManifest) -> Re
     let temp = dir.join(format!(".{}.install-{}", shared::PROGRAM_NAME, std::process::id()));
     let fail = |e: std::io::Error| format!("cannot place {}: {e}", target.display());
     let copied = std::fs::copy(source, &temp)
-        .and_then(|_| std::fs::set_permissions(&temp, std::fs::Permissions::from_mode(0o755)))
+        .and_then(|_| make_executable(&temp))
         .and_then(|_| std::fs::rename(&temp, target));
     if copied.is_err() {
         let _ = std::fs::remove_file(&temp);
     }
     copied.map_err(fail)
+}
+
+/// Marks the copy executable for everyone (0o755) on Unix. Windows has no executable bit, so off Unix the copy
+/// keeps the permissions it was created with, as the fork's `chmodExecutable` treats chmod as a no-op there
+/// (src/sync/git-hooks.ts:215-219).
+#[cfg(unix)]
+fn make_executable(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
+}
+
+/// Off Unix there is no executable bit to set: the copy keeps the permissions it was created with.
+#[cfg(not(unix))]
+fn make_executable(_path: &Path) -> std::io::Result<()> {
+    Ok(())
 }

@@ -2,11 +2,11 @@
 
 use ::host_lock::control::ReleaseOutcome;
 use crate::daemon::ServerPaths;
+use crate::local_ipc::LocalStream;
 use crate::proxy::read_server_hello;
 use crate::proxy::server_candidates;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
@@ -30,7 +30,7 @@ pub fn request_project_release(
 }
 
 fn release_over(socket: &Path, root: &Path, timeout: Duration) -> ReleaseOutcome {
-    let Ok(mut stream) = UnixStream::connect(socket) else {
+    let Ok(mut stream) = LocalStream::connect(socket) else {
         return ReleaseOutcome::NoServer;
     };
     match read_server_hello(&mut stream, timeout) {

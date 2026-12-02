@@ -75,6 +75,7 @@ mod integration {
             "—  \n\n"), tmp.path.display()));
     }
 
+    #[cfg(unix)]
     #[test]
     fn rit_selected_target_init_through_a_symlinked_folder_gives_no_windows_notice() {
         // `.codegraph` links to `selected/` inside the project: that physical folder's different name is not

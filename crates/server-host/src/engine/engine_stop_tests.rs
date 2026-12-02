@@ -8,6 +8,7 @@ fn engine() -> Engine {
     Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_engine_stop_settles_live_measurement() {
     let _measurements = ::repo_state::measurement_test_lock();

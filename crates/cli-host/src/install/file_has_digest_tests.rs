@@ -29,6 +29,7 @@ mod integration {
         assert_eq!(file_has_digest(&path, Some(DIGEST_OF_A)), Ok(false));
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_symlink_to_a_matching_file_is_false() {
         let t = TempDir::new("file-has-digest");

@@ -2,10 +2,12 @@ mod integration {
     use super::super::test_support::{read, Fixture};
     use serde_json::{json, Value};
     use shared::PROGRAM_NAME;
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
 
     fn bin(name: &str) -> String { format!(".local/bin/{name}") }
 
+    #[cfg(unix)]
     /// Makes `~/.local/bin/<name>` a link to the placed binary and records it as a link item in the manifest.
     fn record_link(f: &Fixture, name: &str) {
         let (link, binary) = (f.home(&bin(name)), f.home(&bin(PROGRAM_NAME)));
@@ -46,6 +48,7 @@ mod integration {
         assert_eq!(read(f.home("file")), "x");
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
         let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
@@ -67,6 +70,7 @@ mod integration {
         assert_eq!(read(f.home(".local/state/tessera/other")), "state");
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_uninstall_preserves_changed_entries_and_links() {
         let f = Fixture::new(); f.dir(".claude");
@@ -84,21 +88,25 @@ mod integration {
         assert!(out.to_lowercase().contains("skip") || out.to_lowercase().contains("changed"));
     }
 
+    #[cfg(unix)]
     /// Makes a directory read-only and gives it back its write bit when dropped, so the temp dir can be removed even
     /// when an assertion fails first.
     struct ReadOnly(std::path::PathBuf);
+    #[cfg(unix)]
     impl ReadOnly {
         fn new(dir: std::path::PathBuf) -> Self {
             std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
             Self(dir)
         }
     }
+    #[cfg(unix)]
     impl Drop for ReadOnly {
         fn drop(&mut self) {
             let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o755));
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_failed_removal_stays_recorded_until_a_later_uninstall_removes_it() {
         let f = Fixture::new(); f.dir(".claude");
@@ -136,6 +144,7 @@ mod integration {
         assert_eq!(read(f.home(&bin(PROGRAM_NAME))), "foreign");
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_uninstall_on_a_terminal_asks_nothing_and_removes() {
         let mut f = Fixture::new();

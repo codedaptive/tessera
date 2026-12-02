@@ -2,6 +2,7 @@ mod integration {
     use super::super::{harness::Harness, install_manifest::InstallManifest, item_kind::ItemKind, write_skill::write_skill};
     use shared::test_support::TempDir;
 
+    #[cfg(unix)]
     #[test]
     fn zit_dangling_skill_link_is_left_untouched() {
         let t = TempDir::new("dangling-skill");
@@ -34,6 +35,7 @@ mod integration {
         assert!(String::from_utf8(out).unwrap().contains("skipped"));
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_recorded_skill_needs_a_matching_digest_and_regular_file() {
         use super::super::manifest_item::ManifestItem;

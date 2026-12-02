@@ -1,6 +1,7 @@
 //! A private temporary file beside the lock.
 
 use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -8,9 +9,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
-/// Writes `text` to a new file beside `target` (`<target>.<pid>.<nanos>.<n>.tmp`, mode 0600) and returns its
-/// path. The name is fresh per call and the file is created exclusively, so racing writers, threads of one
-/// process included, never share one, and nothing planted at the name is written through, as the fork's
+/// Writes `text` to a new file beside `target` (`<target>.<pid>.<nanos>.<n>.tmp`, mode 0600 on unix) and
+/// returns its path. The name is fresh per call and the file is created exclusively, so racing writers, threads
+/// of one process included, never share one, and nothing planted at the name is written through, as the fork's
 /// `writeExclusiveTemp`. On a write failure the file is removed.
 pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBuf> {
     let nanos = SystemTime::now()
@@ -21,11 +22,11 @@ pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBu
     let mut name = target.as_os_str().to_owned();
     name.push(format!(".{}.{nanos}.{n}.tmp", std::process::id()));
     let path = PathBuf::from(name);
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&path)?;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+    let mut file = options.open(&path)?;
     if let Err(e) = file
         .write_all(text.as_bytes())
         .and_then(|_| file.sync_all())

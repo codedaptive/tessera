@@ -9,7 +9,7 @@ mod engine_stop;
 mod engine_with_builder;
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
-#[cfg(any(test, feature = "test-support"))]
+#[cfg(all(unix, any(test, feature = "test-support")))]
 pub mod shutdown_settles_measurement;
 #[cfg(test)]
 mod engine_is_pinned_open_tests;

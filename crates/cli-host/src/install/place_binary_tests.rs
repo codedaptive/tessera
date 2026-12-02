@@ -5,6 +5,7 @@ mod integration {
     };
     use shared::test_support::TempDir;
     use shared::PROGRAM_NAME;
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
 
     fn setup(t: &TempDir) -> (InstallEnv, InstallManifest) {
@@ -49,6 +50,7 @@ mod integration {
         assert_eq!(saved.items, [expected]);
     }
 
+    #[cfg(unix)]
     #[test]
     fn zit_places_an_executable_copy_and_replaces_only_its_own() {
         let t = TempDir::new("place-binary");

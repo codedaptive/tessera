@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::{link_send, LinkState, LinkStatus};
 use serde_json::json;
 use std::os::unix::net::UnixStream;
@@ -10,6 +12,7 @@ fn queues_the_line_and_remembers_requests_but_not_initialize_or_notifications() 
     let mut state = LinkState {
         init_line: None,
         offline: std::sync::mpsc::channel().0,
+        why: String::new(),
         closed: false,
         status: LinkStatus::Ready(ours, to_server),
         pending: vec![],

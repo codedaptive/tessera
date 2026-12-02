@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 // A real Unix listener and the bounded poll: an integration test (rule 11).
 mod integration {
     use super::super::listener_ready;

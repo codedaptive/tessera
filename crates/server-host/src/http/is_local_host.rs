@@ -8,9 +8,9 @@ pub fn is_local_host(host: &str) -> bool {
         Some(rest) => ("[::1]", rest),
         None => host.find(':').map_or((host, ""), |at| host.split_at(at)),
     };
-    let port_ok = port.is_empty()
+    (port.is_empty()
         || port.strip_prefix(':').is_some_and(|digits| {
             !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) && digits.parse::<u16>().is_ok()
-        });
-    port_ok && (name == "127.0.0.1" || name == "[::1]" || name.eq_ignore_ascii_case("localhost"))
+        }))
+        && (name == "127.0.0.1" || name == "[::1]" || name.eq_ignore_ascii_case("localhost"))
 }

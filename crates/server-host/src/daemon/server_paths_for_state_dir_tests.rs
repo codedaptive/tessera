@@ -52,3 +52,29 @@ fn a_long_state_dir_uses_the_fallback_alone_and_a_missing_one_has_no_paths() {
     assert!(p.sockets[0].starts_with(std::env::temp_dir()));
     assert_eq!(ServerPaths::for_state_dir(&tmp.join("missing")), None);
 }
+
+#[cfg(windows)]
+#[test]
+fn on_windows_the_one_socket_is_the_named_pipe_of_the_identity() {
+    let tmp = TempDir::new("paths-pipe");
+    std::fs::create_dir(tmp.join("x")).unwrap();
+    // (case, spelling of the state dir)
+    let rows = [
+        ("plain", tmp.path.clone()),
+        ("another spelling", tmp.join("x/..")),
+    ];
+    let first = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    for (case, dir) in rows {
+        let p = ServerPaths::for_state_dir(&dir).unwrap();
+        assert_eq!(p.sockets.len(), 1, "{case}");
+        let name = p.sockets[0].to_str().unwrap();
+        let hash = name.strip_prefix(r"\\.\pipe\codegraph-server-").unwrap();
+        assert_eq!(hash.len(), 16, "{case}");
+        assert!(
+            hash.bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+            "{case}"
+        );
+        assert_eq!(p.sockets, first.sockets, "{case}");
+    }
+}

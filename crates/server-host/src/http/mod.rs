@@ -80,7 +80,7 @@ mod answer_mcp_post_tests;
 #[cfg(test)]
 mod find_header_tests;
 #[cfg(test)]
-mod http_exchange_tests;
+mod http_sessions_end_tests;
 #[cfg(test)]
 mod http_sessions_find_tests;
 #[cfg(test)]
@@ -94,8 +94,6 @@ mod new_session_id_tests;
 #[cfg(test)]
 mod peers_from_headers_tests;
 #[cfg(test)]
-mod probe_http_server_tests;
-#[cfg(test)]
 mod push_header_lines_tests;
 #[cfg(test)]
 mod read_http_port_tests;
@@ -103,11 +101,5 @@ mod read_http_port_tests;
 mod read_http_request_tests;
 #[cfg(test)]
 mod read_http_response_tests;
-#[cfg(test)]
-mod record_http_port_tests;
-#[cfg(test)]
-mod serve_http_connection_tests;
-#[cfg(test)]
-mod start_http_listener_tests;
 #[cfg(test)]
 mod write_http_response_tests;

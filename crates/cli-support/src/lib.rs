@@ -27,6 +27,7 @@ pub mod glyphs_for_terminal;
 pub mod index_commands;
 mod serve_env;
 mod serve_env_from_process;
+mod serve_env_state_dir;
 mod serve_mode;
 mod supports_unicode;
 mod unicode_clack;
@@ -90,6 +91,8 @@ mod glyphs_tests;
 pub mod test_out;
 #[cfg(test)]
 mod serve_env_from_process_tests;
+#[cfg(test)]
+mod serve_env_state_dir_tests;
 #[cfg(test)]
 mod serve_env_tests;
 #[cfg(test)]

@@ -1,12 +1,20 @@
 use super::test_out::{fallback, SharedOut};
-use super::{run_proxy, DaemonRetry, ProxyLink};
+use super::{run_proxy, ProxyLink};
+#[cfg(unix)]
+use super::DaemonRetry;
 use serde_json::{json, Value};
-use std::io::{BufRead, BufReader, Cursor, Write};
+use std::io::{BufReader, Write};
+#[cfg(unix)]
+use std::io::{BufRead, Cursor};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
+#[cfg(unix)]
 use std::sync::mpsc::channel;
+#[cfg(unix)]
 use std::sync::Mutex;
 use std::time::Duration;
 
+#[cfg(unix)]
 fn lines(items: &[Value]) -> Cursor<String> {
     Cursor::new(items.iter().map(|v| format!("{v}\n")).collect())
 }
@@ -17,6 +25,7 @@ fn parsed(out: &[String]) -> Vec<Value> {
         .collect()
 }
 
+#[cfg(unix)]
 #[test]
 fn the_handshake_is_local_calls_go_to_the_server_and_its_initialize_reply_is_dropped() {
     let (proxy_end, server_end) = UnixStream::pair().unwrap();
@@ -47,7 +56,7 @@ fn the_handshake_is_local_calls_go_to_the_server_and_its_initialize_reply_is_dro
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
     let running = std::thread::spawn(move || {
         let slot = Mutex::new(Some(proxy_end));
-        let connect = move || slot.lock().unwrap().take();
+        let connect = move || slot.lock().unwrap().take().ok_or("taken".to_string());
         run_proxy(link, connect, None, BufReader::new(proxy_in))
     });
     client_in.write_all(input.get_ref().as_bytes()).unwrap();
@@ -69,12 +78,13 @@ fn the_handshake_is_local_calls_go_to_the_server_and_its_initialize_reply_is_dro
 }
 
 #[test]
-fn with_no_server_calls_are_served_in_process() {
+fn with_no_server_each_call_is_answered_with_why_the_server_cannot_be_reached() {
     let out = SharedOut::default();
     let link = ProxyLink::new(fallback(), Box::new(out.clone()));
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
+    let connect = || Err("cannot reach or start the CodeGraph server: test.".into());
     let running =
-        std::thread::spawn(move || run_proxy(link, || None, None, BufReader::new(proxy_in)));
+        std::thread::spawn(move || run_proxy(link, connect, None, BufReader::new(proxy_in)));
     for line in [
         json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
         json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "codegraph_explore"}}),
@@ -86,33 +96,33 @@ fn with_no_server_calls_are_served_in_process() {
     let got = parsed(&out.wait_lines(3));
     drop(client_in);
     running.join().unwrap().unwrap();
-    assert_eq!(got[0], json!({"jsonrpc": "2.0", "id": 1, "result": {}}));
+    let why = json!({"code": -32603, "message": "cannot reach or start the CodeGraph server: test."});
     assert_eq!(
-        got[1]["error"]["message"],
-        json!("Unknown tool: codegraph_explore")
+        got,
+        [
+            json!({"jsonrpc": "2.0", "id": 1, "result": {}}),
+            json!({"jsonrpc": "2.0", "id": 2, "error": why}),
+            json!({"jsonrpc": "2.0", "id": 3, "error": why}),
+        ]
     );
-    assert_eq!(
-        got[2]["error"],
-        json!({"code": -32603, "message": "CodeGraph daemon unavailable"})
-    );
-    assert_eq!(got.len(), 3);
 }
 
+#[cfg(unix)]
 #[test]
-fn a_server_lost_mid_call_has_the_call_re_served_in_process() {
+fn a_server_lost_mid_call_has_the_call_answered_with_the_lost_connection() {
     let (proxy_end, server_end) = UnixStream::pair().unwrap();
     let out = SharedOut::default();
     let link = ProxyLink::new(fallback(), Box::new(out.clone()));
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
     let running = std::thread::spawn(move || {
         let slot = Mutex::new(Some(proxy_end));
-        let connect = move || slot.lock().unwrap().take();
+        let connect = move || slot.lock().unwrap().take().ok_or("taken".to_string());
         run_proxy(link, connect, None, BufReader::new(proxy_in))
     });
     writeln!(
         client_in,
         "{}",
-        json!({"jsonrpc": "2.0", "id": 9, "method": "ping"})
+        json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "x"}})
     )
     .unwrap();
     // The server reads the call and dies without answering.
@@ -125,11 +135,16 @@ fn a_server_lost_mid_call_has_the_call_re_served_in_process() {
     let got = parsed(&out.wait_lines(1));
     drop(client_in);
     running.join().unwrap().unwrap();
-    assert_eq!(got, [json!({"jsonrpc": "2.0", "id": 9, "result": {}})]);
+    let lost = "the connection to the CodeGraph server closed (it stopped or crashed).";
+    assert_eq!(
+        got,
+        [json!({"jsonrpc": "2.0", "id": 9, "error": {"code": -32603, "message": lost}})]
+    );
 }
 
 /// A server on one end of a pair: answers every request with `{"from": tag}`, reports each method it sees,
 /// and closes after `answers` replies.
+#[cfg(unix)]
 fn fake_server(
     end: UnixStream,
     tag: &'static str,
@@ -152,6 +167,7 @@ fn fake_server(
     });
 }
 
+#[cfg(unix)]
 #[test]
 fn a_lost_server_is_tried_again_and_a_new_one_gets_the_clients_initialize() {
     let (first_proxy, first_server) = UnixStream::pair().unwrap();
@@ -162,7 +178,7 @@ fn a_lost_server_is_tried_again_and_a_new_one_gets_the_clients_initialize() {
     fake_server(first_server, "first", 2, first_seen);
     fake_server(second_server, "second", 2, second_seen);
     let streams = Mutex::new(vec![second_proxy, first_proxy]);
-    let connect = move || streams.lock().unwrap().pop();
+    let connect = move || streams.lock().unwrap().pop().ok_or("none left".to_string());
     let retry = DaemonRetry {
         base: Duration::from_millis(20),
         max: Duration::from_millis(100),
@@ -203,15 +219,16 @@ fn a_lost_server_is_tried_again_and_a_new_one_gets_the_clients_initialize() {
 }
 
 #[test]
-fn in_process_replies_keep_the_clients_order_every_time() {
+fn replies_without_a_server_keep_the_clients_order_every_time() {
     // The connect thread fails while the client is still writing: lines queued while connecting and lines
     // routed after the failure must be answered in the order they were sent.
     for round in 0..200 {
         let out = SharedOut::default();
         let link = ProxyLink::new(fallback(), Box::new(out.clone()));
         let (proxy_in, mut client_in) = std::io::pipe().unwrap();
+        let connect = || Err("none".into());
         let running =
-            std::thread::spawn(move || run_proxy(link, || None, None, BufReader::new(proxy_in)));
+            std::thread::spawn(move || run_proxy(link, connect, None, BufReader::new(proxy_in)));
         for id in 1..=4 {
             writeln!(
                 client_in,

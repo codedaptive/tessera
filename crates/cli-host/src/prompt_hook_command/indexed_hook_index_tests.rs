@@ -7,6 +7,7 @@ mod integration {
     use shared::test_repo::{add_worktree, init_repo};
     use shared::test_support::TempDir;
     use std::path::Path;
+    #[cfg(unix)]
     use std::process::{Child, Command};
     use std::time::Duration;
     use store::location::database_path;
@@ -45,9 +46,11 @@ mod integration {
         index.project.graph().store().is_name_segment_vocab_empty().unwrap()
     }
 
+    #[cfg(unix)]
     /// `sleep 30`, a live process other than this one, recorded as the holder of the index's `writer.pid`; killed
     /// on drop.
     struct OtherWriter(Child);
+    #[cfg(unix)]
     impl OtherWriter {
         fn holding(root: &Path) -> Self {
             let child = OtherWriter(Command::new("sleep").arg("30").spawn().unwrap());
@@ -57,6 +60,7 @@ mod integration {
             child
         }
     }
+    #[cfg(unix)]
     impl Drop for OtherWriter {
         fn drop(&mut self) {
             let _ = self.0.kill();
@@ -73,6 +77,7 @@ mod integration {
         index.close();
     }
 
+    #[cfg(unix)]
     #[test]
     fn rit_heal_with_the_lock_held_by_another_writer_is_false_and_leaves_the_vocab_empty() {
         let tmp = TempDir::new("hook-index-heal-busy");
@@ -83,6 +88,7 @@ mod integration {
         index.close();
     }
 
+    #[cfg(unix)]
     #[test]
     fn rit_heal_of_a_populated_vocab_is_true_even_with_the_lock_held_by_another_writer() {
         let tmp = TempDir::new("hook-index-heal-populated");

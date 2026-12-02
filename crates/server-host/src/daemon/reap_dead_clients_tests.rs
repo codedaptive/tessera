@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 use super::{reap_dead_clients, ClientEntry, ClientPeers};
 use std::collections::HashMap;
 use std::io::Read;

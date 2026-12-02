@@ -12,7 +12,6 @@ pub mod prompt_hook_command;
 pub mod project_command;
 mod run_server_process;
 pub mod serve_command;
-pub mod serve_direct;
 mod serve_builder;
 mod serve_engine;
 mod serve_info_text;
@@ -32,7 +31,6 @@ pub use prompt_hook_command::prompt_hook_command;
 pub use project_command::project_command;
 pub use run_server_process::run_server_process;
 pub use serve_command::serve_command;
-pub use serve_direct::serve_direct;
 pub use serve_options::ServeOptions;
 pub use serve_through_server::serve_through_server;
 pub use tool_forms::{grep_command, blast_command, suspects_command, orphans_command};
@@ -55,8 +53,6 @@ mod parse_serve_args_tests;
 mod run_server_process_tests;
 #[cfg(test)]
 mod serve_command_tests;
-#[cfg(test)]
-mod serve_direct_tests;
 #[cfg(test)]
 mod serve_builder_tests;
 #[cfg(test)]

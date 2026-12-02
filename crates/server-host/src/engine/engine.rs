@@ -9,8 +9,8 @@ use std::sync::{Arc, Mutex};
 
 /// The heavyweight, shared part of a server (the fork's `MCPEngine`): the tool registry, the open-project
 /// table, the latest client activity, and the index builder when it has one. The machine server makes one and
-/// every connection's session serves from it; a direct session has one of its own. A session keeps only what
-/// is its client's: its anchor, focus, allowlist and opaque tool state.
+/// every connection's session serves from it; the proxy's handshake session has one of its own that opens
+/// nothing. A session keeps only what is its client's: its anchor, focus, allowlist and opaque tool state.
 pub struct Engine {
     pub registry: Arc<ToolRegistry>,
     pub projects: Arc<OpenProjects>,

@@ -120,12 +120,9 @@ mod integration {
     }
 
     #[test]
-    fn zit_no_record_no_server_or_a_wrong_path_is_a_failure() {
+    fn zit_no_server_at_a_given_url_or_a_wrong_path_is_a_failure() {
         let _measurements = ::repo_state::measurement_test_lock();
         let tmp = TempDir::new("bot-http-fail");
-        let empty = tmp.path.join("empty-state");
-        std::fs::create_dir_all(&empty).unwrap();
-        let missing = tmp.path.join("missing-state");
         let daemon = start(&tmp.path.join("state"), VERSION);
         let port = daemon.http_port.expect("the test server serves HTTP");
         let closed = std::net::TcpListener::bind("127.0.0.1:0")
@@ -133,21 +130,7 @@ mod integration {
             .local_addr()
             .unwrap()
             .port();
-        let in_state = |dir: &std::path::Path| ServeEnv {
-            state_dir: Some(dir.display().to_string()),
-            ..ServeEnv::default()
-        };
         for (target, env, want) in [
-            (
-                BotHttp::Recorded,
-                in_state(&empty),
-                format!("no Tessera server has recorded an HTTP port in {}", empty.join("http-port").display()),
-            ),
-            (
-                BotHttp::Recorded,
-                in_state(&missing),
-                format!("no Tessera server has recorded an HTTP port in {}", missing.display()),
-            ),
             (
                 at("127.0.0.1", closed, "/mcp"),
                 ServeEnv::default(),

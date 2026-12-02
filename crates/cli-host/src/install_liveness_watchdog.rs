@@ -6,7 +6,7 @@ use ::server_host::supervise::liveness_timeout;
 use ::server_host::supervise::spawn_liveness_watchdog;
 
 /// Starts the liveness watchdog for this process (`spawn_liveness_watchdog`) with `beat` as its heartbeat, as
-/// the fork installs one in every long-lived mode (server, proxy, direct): a heartbeat silent for longer than
+/// the fork installs one in every long-lived mode (server, proxy): a heartbeat silent for longer than
 /// `CODEGRAPH_WATCHDOG_TIMEOUT_MS` (60 s) kills this process (`kill_wedged_process`), so the next launch starts
 /// a fresh one instead of every request hanging on a wedged one. Returns whether it was started: not when
 /// `CODEGRAPH_NO_WATCHDOG` opts out.

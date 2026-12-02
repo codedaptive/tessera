@@ -1,9 +1,10 @@
 //! When a process started, as the OS reports it.
 
 /// The OS start time of `pid`, None when it cannot be read (no such process, no permission), as the fork's
-/// `processStartTime`: on Linux `linux:<boot id>:<start ticks>` from `/proc`, elsewhere the `ps` start time in
-/// UTC to the second (`YYYY-MM-DDTHH:MM:SSZ`). Two readings of one process agree; a pid reused by a process
-/// started at another moment does not. Used to tell a lock's writer from a later process with its pid.
+/// `processStartTime`: on Linux `linux:<boot id>:<start ticks>` from `/proc`, on other unix the `ps` start time
+/// in UTC to the second (`YYYY-MM-DDTHH:MM:SSZ`), None off unix. Two readings of one process agree; a pid reused
+/// by a process started at another moment does not. Used to tell a lock's writer from a later process with its
+/// pid.
 pub fn process_start_time(pid: u32) -> Option<String> {
     #[cfg(target_os = "linux")]
     {
@@ -13,7 +14,7 @@ pub fn process_start_time(pid: u32) -> Option<String> {
         let boot = std::fs::read_to_string("/proc/sys/kernel/random/boot_id").ok()?;
         Some(format!("linux:{}:{ticks}", boot.trim()))
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(all(unix, not(target_os = "linux")))]
     {
         let out = std::process::Command::new("ps")
             .args(["-o", "lstart=", "-p", &pid.to_string()])
@@ -32,5 +33,10 @@ pub fn process_start_time(pid: u32) -> Option<String> {
         let month = MONTHS.iter().position(|m| m == month)? + 1;
         let day: u32 = day.parse().ok()?;
         Some(format!("{year}-{month:02}-{day:02}T{time}Z"))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = pid;
+        None
     }
 }

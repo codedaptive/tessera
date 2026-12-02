@@ -3,15 +3,19 @@
 use super::{LinkStatus, ProxyLink};
 
 impl ProxyLink {
-    /// Marks the link failed, says so on stderr with `why`, and queues for in-process service every client
-    /// line that was waiting for the server or sent to it and not answered, so the client gets a reply to
-    /// each. They are queued under the lock, before any line routed after the failure, so the in-process
+    /// Marks the link failed with `why`, says so on stderr once, and queues for the offline worker every
+    /// client line that was waiting for the server or sent to it and not answered, so the client gets the
+    /// error for each. They are queued under the lock, before any line routed after the failure, so the
     /// replies keep the client's order (the proxy's own local answers, such as the listings, are not queued).
-    /// Called when no server could be reached, and when an attached server's connection ends;
-    /// a link already failed (or closed) does nothing more.
+    /// Called when no server could be reached, and when an attached server's connection ends. A link already
+    /// failed only takes the new `why` for the errors that follow; a closed link does nothing more.
     pub fn fail(&self, why: &str) {
         {
             let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if state.closed {
+                return;
+            }
+            state.why = why.to_string();
             if matches!(state.status, LinkStatus::Failed) {
                 return;
             }
@@ -27,6 +31,6 @@ impl ProxyLink {
                 let _ = state.offline.send(line);
             }
         }
-        eprintln!("[CodeGraph MCP] {why}");
+        eprintln!("[CodeGraph MCP] {why} Calls get this error until a server serves the session.");
     }
 }

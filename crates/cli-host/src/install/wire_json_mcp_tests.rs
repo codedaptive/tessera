@@ -2,6 +2,7 @@ mod integration {
     use super::super::{harness::Harness, install_manifest::InstallManifest, wire_json_mcp::wire_json_mcp};
     use shared::test_support::TempDir;
 
+    #[cfg(unix)]
     #[test]
     fn zit_dangling_config_link_is_an_error() {
         let t = TempDir::new("dangling-config");

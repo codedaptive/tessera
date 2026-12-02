@@ -3,7 +3,7 @@
 use super::{connect_with_hello_line, server_candidates, ReachFailure, ServerConnect, SERVER_HELLO_TIMEOUT};
 use crate::daemon::ensure_state_dir;
 use crate::daemon::ServerPaths;
-use std::os::unix::net::UnixStream;
+use crate::local_ipc::LocalStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -15,7 +15,7 @@ const RETRY: Duration = Duration::from_millis(25);
 /// What one round over the candidate sockets found: a connection, or the socket and version of a server
 /// that answered with an older or another version.
 enum Found {
-    Server(UnixStream),
+    Server(LocalStream),
     Older(PathBuf, String),
     Other(PathBuf, String),
     Nothing,
@@ -33,7 +33,7 @@ pub fn reach_server(
     hello_line: &str,
     replace_older: &dyn Fn(bool) -> bool,
     start: &dyn Fn(&ServerPaths) -> std::io::Result<()>,
-) -> Result<UnixStream, ReachFailure> {
+) -> Result<LocalStream, ReachFailure> {
     let other = |socket: PathBuf, theirs: String| ReachFailure::OtherVersion { socket, theirs, ours: version.into() };
     let older_answered = match try_all(state_dir, version, hello_line) {
         Found::Server(stream) => return Ok(stream),

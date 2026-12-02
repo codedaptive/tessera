@@ -3,11 +3,11 @@
 use super::forward_client_lines::forward_client_lines;
 use super::{read_client_hello, session_for_peers, ClientPeers};
 use crate::engine::Engine;
+use crate::local_ipc::LocalStream;
 use crate::maintenance::wall_clock_ms;
 use crate::protocol::serve_lines;
 use std::io::{BufReader, Cursor, Read, Write};
 use std::net::Shutdown;
-use std::os::unix::net::UnixStream;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -27,7 +27,7 @@ const CLIENT_HELLO_TIMEOUT: Duration = Duration::from_secs(3);
 /// answers. Returns when the client closes the connection (or the server shuts it down) and the first I/O error
 /// otherwise.
 pub fn serve_connection(
-    stream: UnixStream,
+    stream: LocalStream,
     engine: Arc<Engine>,
     hello_line: &str,
     process_tools: Option<&str>,

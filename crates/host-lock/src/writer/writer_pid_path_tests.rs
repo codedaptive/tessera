@@ -5,6 +5,7 @@ use std::process::{Command, Output};
 
 const CHILD: &str = "writer::writer_pid_path_tests::writer_path_environment_child";
 
+#[cfg(unix)]
 #[test]
 fn rit_is_in_the_projects_index_folder_by_its_real_path() {
     let (tmp, root) = project("writer-path", "p");
@@ -71,6 +72,7 @@ fn rit_recovery_writer_pid_path_follows_the_owner_selected_data_directory() {
     environment_case(Some(".custom"), &root, &real.join(".custom").join(WRITER_LOCK_FILE));
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_recovery_writer_pid_path_resolves_symlink_spellings_into_the_owner_directory() {
     let (tmp, root) = project("writer-owner-link", "p");

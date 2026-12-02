@@ -3,11 +3,16 @@ use crate::engine::Engine;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
+#[cfg(unix)]
 use ::shared::test_pids::dead_pid;
 use ::shared::test_repo::TempDir;
+#[cfg(unix)]
 use serde_json::json;
+#[cfg(unix)]
 use std::io::{BufRead, BufReader, Read, Write};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
+#[cfg(unix)]
 use std::time::{Duration, Instant};
 
 pub(super) fn start(tag: &str) -> (TempDir, Daemon) {
@@ -22,6 +27,7 @@ pub(super) fn start(tag: &str) -> (TempDir, Daemon) {
 }
 
 /// A client whose hello names `pid`, connected and greeted.
+#[cfg(unix)]
 pub(super) fn client(daemon: &Daemon, pid: u32) -> BufReader<UnixStream> {
     let mut stream = UnixStream::connect(&daemon.socket_path).unwrap();
     let hello = json!({"codegraph_client": 1, "pid": pid, "hostPid": null});
@@ -32,6 +38,7 @@ pub(super) fn client(daemon: &Daemon, pid: u32) -> BufReader<UnixStream> {
     reader
 }
 
+#[cfg(unix)]
 pub(super) fn closed_within(reader: &mut BufReader<UnixStream>, wait: Duration) -> bool {
     // macOS refuses the option once the peer has closed; the read then ends at once anyway.
     let _ = reader.get_ref().set_read_timeout(Some(wait));
@@ -39,6 +46,7 @@ pub(super) fn closed_within(reader: &mut BufReader<UnixStream>, wait: Duration) 
     matches!(reader.read(&mut byte), Ok(0))
 }
 
+#[cfg(unix)]
 #[test]
 fn a_client_whose_process_died_is_reaped_and_a_live_one_kept() {
     let _measurements = ::repo_state::measurement_test_lock();

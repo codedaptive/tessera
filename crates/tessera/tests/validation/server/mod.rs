@@ -10,7 +10,9 @@ mod index_commands;
 mod nav;
 mod server_process;
 mod status_json;
+#[cfg(unix)]
 mod stop_servers;
+#[cfg(unix)]
 mod stop_servers_tests;
 mod top_level_usage;
 mod version_binary;

@@ -1,19 +1,22 @@
 //! One frame to the machine server's socket, one reply back.
 
+use super::frame_awaits_reply;
+use ::server_host::local_ipc::LocalStream;
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
 use std::net::Shutdown;
-use std::os::unix::net::UnixStream;
 
 /// Writes `frame` and a newline to `stream` and reads the server's reply. The server answers the lines of a
 /// connection one at a time, in order, and sends nothing of its own, so the next line it writes is the reply
 /// to this frame, whatever its id. When `last`, the sending side is shut down after the frame: the server
 /// ends the session once it has answered, so a frame it does not answer (a notification, or a response)
-/// reads end of stream, `Ok(None)`, instead of waiting forever. Otherwise end of stream is an error. A reply
-/// line that is not JSON is an error. No read timeout: a long tool call is legitimate, and the caller owns
-/// its own wait (mootx01's botLink sets an hour for the same reason).
+/// reads end of stream, `Ok(None)`, instead of waiting forever. On Windows the named pipe has no half-close,
+/// so the server never sees that end: a last frame it does not answer (`frame_awaits_reply`) returns
+/// `Ok(None)` at once without reading, and the caller dropping the stream ends the session. Otherwise end of
+/// stream is an error. A reply line that is not JSON is an error. No read timeout: a long tool call is
+/// legitimate, and the caller owns its own wait (mootx01's botLink sets an hour for the same reason).
 pub fn socket_exchange(
-    stream: &mut UnixStream,
+    stream: &mut LocalStream,
     frame: &str,
     last: bool,
 ) -> Result<Option<Value>, String> {
@@ -24,6 +27,9 @@ pub fn socket_exchange(
     if last {
         // A peer that has already closed refuses the shutdown; the read below then ends at once anyway.
         let _ = stream.shutdown(Shutdown::Write);
+    }
+    if last && cfg!(windows) && !frame_awaits_reply(frame) {
+        return Ok(None);
     }
     // A reader made per reply and dropped after it: it could swallow bytes past the reply line only if the
     // server wrote a second line for one request, which it never does.

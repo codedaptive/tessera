@@ -35,6 +35,7 @@ fn zit_absent_server_runs_with_both_locks_and_work_errors_release_them() {
     assert!(!tmp.join("home").exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_selected_target_failed_work_releases_fence_and_writer_where_taken() {
     // `.codegraph` is a symlink to the selected folder; the work relinks it to another folder, as a moved data

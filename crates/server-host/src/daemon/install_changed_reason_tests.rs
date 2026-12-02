@@ -1,5 +1,6 @@
 use super::{install_changed_reason, InstallStamp};
 use ::shared::test_repo::TempDir;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 
 #[test]
@@ -53,6 +54,7 @@ fn unchanged_install_is_not_reported() {
     assert_eq!(install_changed_reason(&exe, &stamp, "1.2.3"), None);
 }
 
+#[cfg(unix)]
 #[test]
 fn symlink_loop_is_not_reported_as_removed() {
     let tmp = TempDir::new("install-loop");

@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 mod integration {
     use super::super::{
         install_manifest::InstallManifest, item_kind::ItemKind, manifest_item::ManifestItem,

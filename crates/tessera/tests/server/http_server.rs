@@ -1,11 +1,14 @@
 //! The machine server's HTTP transport alongside its Unix-socket transport.
 
 use super::fake_tool::EchoTool;
-use super::fixture::{init_repo, TempDir};
+#[cfg(unix)]
+use super::fixture::init_repo;
+use super::fixture::TempDir;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{TcpListener, TcpStream, UdpSocket};
+#[cfg(unix)]
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::sync::atomic::AtomicUsize;
@@ -53,11 +56,13 @@ impl Drop for Server {
     fn drop(&mut self) { self.0.stop(); }
 }
 
+#[cfg(unix)]
 struct Socket {
     writer: UnixStream,
     reader: BufReader<UnixStream>,
 }
 
+#[cfg(unix)]
 impl Socket {
     fn connect(server: &Server, launch: &Path, focus: &[&str], tools: &str) -> Self {
         let writer = UnixStream::connect(&server.0.socket_path).unwrap();
@@ -135,13 +140,27 @@ fn initialize(port: u16, launch: &Path, focus: &str, tools: &str) -> Response {
 }
 
 #[test]
-fn zit_http_port_is_recorded_bound_and_closed_on_stop() {
+fn zit_http_port_is_recorded_loopback_only_and_released_on_stop() {
     let tmp = TempDir::new("http-port");
     let server = Server::start(&tmp.path);
     let port = server.port(&tmp.path);
     assert!(TcpStream::connect(("127.0.0.1", port)).is_ok());
+    let non_loopback = UdpSocket::bind("0.0.0.0:0")
+        .and_then(|socket| {
+            socket.connect("192.0.2.1:9")?;
+            socket.local_addr()
+        })
+        .ok()
+        .map(|addr| addr.ip())
+        .filter(|ip| !ip.is_loopback() && !ip.is_unspecified());
+    if let Some(ip) = non_loopback {
+        assert!(TcpStream::connect((ip, port)).is_err(), "HTTP listener is reachable at {ip}");
+    } else {
+        eprintln!("No non-loopback address available; skipping non-loopback reachability check");
+    }
+    assert_eq!(TcpListener::bind(("127.0.0.1", port)).unwrap_err().kind(), std::io::ErrorKind::AddrInUse);
     server.0.stop();
-    assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
+    assert!(TcpListener::bind(("127.0.0.1", port)).is_ok());
 }
 
 #[test]
@@ -199,6 +218,7 @@ fn zit_http_rejects_nonlocal_origins_and_accepts_local_or_absent() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_http_and_socket_sessions_share_scope_allowlist_and_tool_results() {
     let tmp = TempDir::new("http-parity");
@@ -239,6 +259,7 @@ fn zit_http_and_socket_sessions_share_scope_allowlist_and_tool_results() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_http_cannot_issue_control_index_write() {
     let tmp = TempDir::new("http-control");
@@ -256,6 +277,7 @@ fn zit_http_cannot_issue_control_index_write() {
     assert_eq!(response.json()["error"], socket_reply["error"]);
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_occupied_recorded_port_does_not_stop_the_socket() {
     let tmp = TempDir::new("http-occupied");

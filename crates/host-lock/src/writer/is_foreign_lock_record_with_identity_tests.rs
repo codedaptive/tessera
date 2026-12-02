@@ -1,9 +1,10 @@
 use super::test_project::project;
-use super::{
-    is_foreign_lock_record_with_identity, read_index_identity, read_index_identity_at_database,
-    IndexIdentity, WriterLockInfo,
-};
+use super::{is_foreign_lock_record_with_identity, IndexIdentity, WriterLockInfo};
+#[cfg(unix)]
+use super::{read_index_identity, read_index_identity_at_database};
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
+#[cfg(unix)]
 use std::path::Path;
 
 fn record(root: &str, dir: &str, db: &str) -> WriterLockInfo {
@@ -27,6 +28,7 @@ fn selected(dir: &str, db: &str, links: u64) -> Option<IndexIdentity> {
     })
 }
 
+#[cfg(unix)]
 fn stale_record(root: &Path, current: &IndexIdentity) -> WriterLockInfo {
     assert_eq!(current.db_links, 1);
     assert_ne!(current.dir_id, "9:9");
@@ -38,6 +40,7 @@ fn stale_record(root: &Path, current: &IndexIdentity) -> WriterLockInfo {
     )
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_shared_index_directory_is_not_foreign() {
     let (tmp, root) = project("fork-delta-dir", "p");
@@ -51,6 +54,7 @@ fn fork_delta_shared_index_directory_is_not_foreign() {
     }));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_shared_database_in_another_directory_is_not_foreign() {
     let (tmp, root) = project("fork-delta-db", "p");
@@ -68,6 +72,7 @@ fn fork_delta_shared_database_in_another_directory_is_not_foreign() {
     }));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_shared_directory_without_readable_database_is_not_foreign() {
     let (tmp, root) = project("fork-delta-dir-no-db", "p");
@@ -84,6 +89,7 @@ fn fork_delta_shared_directory_without_readable_database_is_not_foreign() {
     }));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_independent_copy_is_foreign() {
     let (tmp, root) = project("fork-delta-copy", "p");
@@ -101,6 +107,7 @@ fn fork_delta_independent_copy_is_foreign() {
     }));
 }
 
+#[cfg(unix)]
 fn selected_index_identity(root: &Path) -> IndexIdentity {
     std::fs::create_dir(root.join("sel")).unwrap();
     std::fs::write(root.join("sel/index.db"), "selected db").unwrap();
@@ -111,6 +118,7 @@ fn selected_index_identity(root: &Path) -> IndexIdentity {
     current
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_selected_directory_alias_is_not_foreign() {
     let (tmp, root) = project("fork-delta-selected-dir", "p");
@@ -125,6 +133,7 @@ fn fork_delta_selected_directory_alias_is_not_foreign() {
     }));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_root_based_directory_alias_is_foreign_to_selected_index() {
     let (tmp, root) = project("fork-delta-root-based-dir", "p");
@@ -138,6 +147,7 @@ fn fork_delta_root_based_directory_alias_is_foreign_to_selected_index() {
     }));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_selected_database_alias_is_not_foreign() {
     let (tmp, root) = project("fork-delta-selected-db", "p");
@@ -152,6 +162,7 @@ fn fork_delta_selected_database_alias_is_not_foreign() {
     }));
 }
 
+#[cfg(unix)]
 #[test]
 fn fork_delta_root_based_database_alias_is_foreign_to_selected_index() {
     let (tmp, root) = project("fork-delta-root-based-db", "p");
