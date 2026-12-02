@@ -9,6 +9,7 @@ use crate::paths::dir_of;
 use crate::paths::escapes_root;
 use crate::paths::join_path;
 use crate::paths::lexical_normalize;
+use crate::paths::node_is_absolute;
 
 /// The fork's `${base}.json` as a project-relative path, its `base` from `path.resolve` for an absolute, `./` or `../`
 /// value (path-aliases.ts:160-161) and from `path.join` in the package walk (:169-170). When `base` ends in a name, it
@@ -43,8 +44,10 @@ fn first_file(ctx: &dyn ResolutionContext, base: &str, root: Option<&Path>) -> O
 /// `.json` is implied and a directory means its `tsconfig.json`; every branch probes through `first_file` with the
 /// project root, so a base naming the root or an ancestor gets the fork's `${path.resolve(...)}.json`
 /// (path-aliases.ts:159-161).
-/// - An absolute value (`path.isAbsolute`, :159) is taken as written, made project-relative lexically against
-///   `ctx.project_root()`; with no project root it is not followed.
+/// - An absolute value (`path.isAbsolute` on the platform's rule, :159; on win32 a leading `/` or `\`, or a drive
+///   with a separator) is joined onto `ctx.project_root()`, so a rooted value without a drive takes the root's drive
+///   where the fork's `path.resolve(fromDir, spec)` (:160) takes `from_dir`'s, and made project-relative lexically;
+///   with no project root it is not followed.
 /// - A `./` or `../` value is relative to the referencing config's directory `from_dir`.
 /// - Anything else is a package: `node_modules/<spec>` is probed in `from_dir` and then in each parent up to and
 ///   including the file-system root, where the fork's `path.dirname(dir) === dir` ends the walk; each step uses the
@@ -58,8 +61,8 @@ pub(super) fn resolve_extends_target(
 ) -> Option<String> {
     let root = ctx.project_root();
     let root = root.as_deref();
-    if Path::new(spec).is_absolute() {
-        let base = lexical_root_relative(root?, Path::new(spec))?;
+    if node_is_absolute(spec, cfg!(windows)) {
+        let base = root.and_then(|root| lexical_root_relative(root, &root.join(spec)))?;
         return first_file(ctx, &base, root);
     }
     if spec.starts_with("./") || spec.starts_with("../") {

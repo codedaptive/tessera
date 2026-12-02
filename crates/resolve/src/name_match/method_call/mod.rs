@@ -45,6 +45,7 @@ mod new_receiver_shape;
 mod objc_lone_guess_allowed;
 mod objc_receiver_call;
 mod owner_name;
+mod php_lone_guess_allowed;
 mod python_std_method_name;
 mod reachable_classes;
 mod receiver_link;
@@ -60,20 +61,26 @@ mod split_method_ref;
 mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
+pub(crate) use capitalized_receiver_strategy::capitalized_receiver_strategy;
+pub(crate) use class_receiver_strategy::class_receiver_strategy;
 pub(crate) use declared_supertypes::declared_supertypes;
 pub(crate) use go_field_chain_call::go_field_chain_call;
 pub(crate) use go_member_function_ref::go_member_function_ref;
 pub(crate) use go_typed_receiver_call::go_typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
+pub(crate) use keeps_type_receiver_open::keeps_type_receiver_open;
 pub(crate) use match_go_package_value_call::match_go_package_value_call;
 pub(crate) use match_go_stdlib_named_local_call::match_go_stdlib_named_local_call;
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use match_new_receiver_call::match_new_receiver_call;
+pub(crate) use method_name_strategy::method_name_strategy;
+pub(crate) use names_external_type::names_external_type;
 pub(crate) use objc_receiver_call::objc_receiver_call;
 pub(crate) use receiver_name_guesses::receiver_name_guesses;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
+pub(crate) use split_camel_case::split_camel_case;
 pub(crate) use split_method_ref::split_method_ref;
 pub(crate) use ts_imported_type_file::ts_imported_type_file;
 pub(crate) use ts_outside_type_declaration::ts_outside_type_declaration;
@@ -162,6 +169,8 @@ mod objc_lone_guess_allowed_tests;
 mod objc_receiver_call_tests;
 #[cfg(test)]
 mod owner_name_tests;
+#[cfg(test)]
+mod php_lone_guess_allowed_tests;
 #[cfg(test)]
 mod python_std_method_name_tests;
 #[cfg(test)]

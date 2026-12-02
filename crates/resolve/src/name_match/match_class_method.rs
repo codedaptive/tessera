@@ -35,8 +35,8 @@ fn split_receiver(name: &str) -> Option<(&str, &str)> {
 
 /// Resolves `Receiver.method` where a class, struct, interface, union or trait named `Receiver` exists and a method
 /// named `method` has a qualified name ending in `Receiver::method` (the same language family as the reference; the
-/// call site's own file first). The fork reaches this through its receiver-type scope logic, which is later work;
-/// this narrow form keeps `User.save` and `Widgetly.init` resolving. Confidence 0.9.
+/// call site's own file first). Confidence 0.85 (fork name-matcher.ts:25161, the class-receiver strategy's own-method
+/// case).
 pub fn match_class_method(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
     let (receiver, method) = split_receiver(&r.reference_name)?;
     if !ctx.get_nodes_by_name(receiver).iter().any(is_method_owner) {
@@ -55,7 +55,7 @@ pub fn match_class_method(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Opt
     Some(ResolvedRef::new(
         r,
         &chosen.id,
-        0.9,
+        0.85,
         ResolvedBy::QualifiedName,
     ))
 }

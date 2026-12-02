@@ -145,6 +145,8 @@ mod resolve_one_go_gate_tests;
 #[cfg(test)]
 mod resolve_one_pascal_tests;
 #[cfg(test)]
+mod resolve_one_pascal_receiver_tests;
+#[cfg(test)]
 mod resolve_one_pascal_create_tests;
 #[cfg(test)]
 mod resolve_one_qualified_supertype_tests;

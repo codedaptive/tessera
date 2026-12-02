@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_files::detect_language;
-use ::extract::extract_file;
+use ::extract::{extract_file, extract_language_source};
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::store_context::StoreContext;
 use ::resolve::store_driver::resolve_store_references;
@@ -70,12 +70,16 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
         let full = root.join(path);
         std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");
         std::fs::write(&full, content).expect("write the file");
-        if path.ends_with(".csproj") || path.ends_with(".props") {
+        if path.ends_with(".csproj") || path.ends_with(".vbproj") || path.ends_with(".props") {
             continue;
         }
         let language = detect_language(path, Some(content), None, None);
-        let mut found = extract_file(path, content, language)
-            .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
+        let extraction = if language == ::shared::Language::Vbnet {
+            extract_language_source(path, content, language)
+        } else {
+            extract_file(path, content, language)
+        };
+        let mut found = extraction.unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         // As the fork's builder (`extraction/index.ts`, `language: ref.language ?? language`): each reference is
         // stored with its file and language, which the store would otherwise write as `''` and `'unknown'`.
         for r in &mut found.unresolved_references {

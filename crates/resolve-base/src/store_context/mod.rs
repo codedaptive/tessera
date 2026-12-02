@@ -7,6 +7,7 @@ mod context_memo_new;
 mod context_profile;
 mod disk_entry_exists;
 mod is_known_path;
+mod is_within_dir;
 mod lexical_path_within_root;
 mod list_subdirectories;
 mod memo_bounds;
@@ -43,6 +44,8 @@ mod context_memo_new_tests;
 mod disk_entry_exists_tests;
 #[cfg(test)]
 mod is_known_path_tests;
+#[cfg(test)]
+mod is_within_dir_tests;
 #[cfg(test)]
 mod lexical_path_within_root_tests;
 #[cfg(test)]

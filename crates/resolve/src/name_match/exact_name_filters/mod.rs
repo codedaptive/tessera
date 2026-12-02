@@ -38,6 +38,7 @@ mod is_sealed_module;
 mod is_unexported_module_binding;
 mod objc_declared_type_pool;
 mod opens_call;
+mod php_exact_name_filter;
 mod python_bound_below;
 mod python_exact_name_filter;
 mod python_file_bound_below;
@@ -135,6 +136,8 @@ mod has_match_tests;
 mod is_esm_family_tests;
 #[cfg(test)]
 mod opens_call_tests;
+#[cfg(test)]
+mod php_exact_name_filter_tests;
 #[cfg(test)]
 mod ref_line_tests;
 #[cfg(test)]

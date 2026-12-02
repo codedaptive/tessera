@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use super::relative_to_root::relative_to_root;
 use super::shlex_split::shlex_split;
+use crate::paths::node_is_absolute;
 
 /// JavaScript's truthiness of a JSON value, which the fork's `||` and `if` tests read.
 fn truthy(value: &Value) -> bool {
@@ -71,7 +72,7 @@ pub(crate) fn read_compile_db_include_dirs(content: &str, project_root: &Path) -
         let directory = entry.get("directory").filter(|d| truthy(d));
         for include in include_flags(&entry_args(entry))? {
             let absolute = match directory {
-                _ if Path::new(include).is_absolute() => Path::new(include).to_path_buf(),
+                _ if node_is_absolute(include, cfg!(windows)) => Path::new(include).to_path_buf(),
                 None => project_root.join(include),
                 Some(Value::String(d)) => project_root.join(d).join(include),
                 Some(_) => return None,

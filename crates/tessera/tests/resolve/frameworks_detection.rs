@@ -38,7 +38,10 @@ impl PinContext {
     fn open() -> PinContext {
         let repo = std::env::var_os("PARITY_WORK")
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| std::path::PathBuf::from(std::env::var_os("HOME").expect("HOME")).join(".cache/tessera-parity"))
+            .unwrap_or_else(|| {
+                let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"));
+                std::path::PathBuf::from(home.expect("HOME or USERPROFILE")).join(".cache/tessera-parity")
+            })
             .join("corpus");
         let listing = Command::new("git")
             .arg("-C").arg(&repo).args(["ls-tree", "-r", "-z", "--name-only", PIN])

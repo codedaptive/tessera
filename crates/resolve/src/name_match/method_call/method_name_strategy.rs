@@ -10,6 +10,7 @@ use super::is_unnamed_test_double::is_unnamed_test_double;
 use super::js_file_assigns_member::js_file_assigns_member;
 use super::method_name_candidates::method_name_candidates;
 use super::objc_lone_guess_allowed::objc_lone_guess_allowed;
+use super::php_lone_guess_allowed::php_lone_guess_allowed;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
@@ -36,8 +37,8 @@ fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
 /// standard-library method names as the fork's `isStdMethodName` does (:25429, :25474): Go's from
 /// `go_std_method_name`, since `is_std_method_name` does not answer for Go; the other languages' from
 /// `is_std_method_name`. Of the fork's
-/// untyped-receiver languages (:25432-25435) Objective-C and CFML are gated here, and a Lua or Luau library call is
-/// no lone guess (:25421); its Ruby and PHP gates and C++ namespace rules come with those languages.
+/// untyped-receiver languages (:25432-25435) Objective-C, CFML and PHP are gated here, and a Lua or Luau library call
+/// is no lone guess (:25421); its Ruby gate and C++ namespace rules come with those languages.
 pub(crate) fn method_name_strategy(
     receiver: &str,
     method: &str,
@@ -73,8 +74,9 @@ pub(crate) fn method_name_strategy(
 /// that does not name its owner, unless a Swift member of an outside type the
 /// project extends fits the call's labels (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); an Objective-C
 /// receiver, which nothing types, is the sender itself, named after the owner or of a type that reaches it
-/// (`objc_lone_guess_allowed`, :25432-25434); and a CFML or CFScript receiver, which nothing types either, is the
-/// sender itself or named after the owner (`cfml_lone_guess_allowed`, :25432-25435).
+/// (`objc_lone_guess_allowed`, :25432-25434); a CFML or CFScript receiver, which nothing types either, is the
+/// sender itself or named after the owner (`cfml_lone_guess_allowed`, :25432-25435); and a PHP receiver is the sender
+/// itself, named after the owner or after a class that reaches it (`php_lone_guess_allowed`, :25432-25435).
 fn is_lone_guess(
     only: &Node,
     receiver: &str,
@@ -92,4 +94,5 @@ fn is_lone_guess(
         && !(std_name && !receiver_names_owner(receiver_link(receiver), only, ctx) && !is_swift_std_name_kept(only, r, ctx))
         && (r.language != Language::Objc || objc_lone_guess_allowed(receiver, only, ctx))
         && (!matches!(r.language, Language::Cfml | Language::Cfscript) || cfml_lone_guess_allowed(receiver, only))
+        && (r.language != Language::Php || php_lone_guess_allowed(receiver, only, ctx))
 }

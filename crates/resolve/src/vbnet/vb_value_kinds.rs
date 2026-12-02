@@ -1,13 +1,8 @@
-//! `VB_VALUE_KINDS`: the kinds of VB.NET member a name can read as a value, or run.
+//! `VB_VALUE_KINDS`: the kinds of VB.NET member a name can read as a value.
 
 use ::shared::NodeKind;
 
-/// The kinds of member a name can read as a value, or run: the fork's `VB_VALUE_KINDS` and `method`
-/// (vbnet-receivers.ts:1032).
-pub(crate) const VB_VALUE_KINDS: [NodeKind; 5] = [
-    NodeKind::Field,
-    NodeKind::Property,
-    NodeKind::Constant,
-    NodeKind::Variable,
-    NodeKind::Method,
-];
+/// The kinds of member a name can read as a value: a field, property, constant or variable (fork `VB_VALUE_KINDS`,
+/// vbnet-receivers.ts:94). A method, which VB.NET runs when it is named, is added by the users that allow it.
+pub(crate) const VB_VALUE_KINDS: [NodeKind; 4] =
+    [NodeKind::Field, NodeKind::Property, NodeKind::Constant, NodeKind::Variable];

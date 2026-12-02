@@ -1,4 +1,5 @@
-//! A VB.NET read through a type's name (`Win32.SWP_NOSIZE`) goes first; then frameworks precede imports and names;
+//! A VB.NET member read (`Win32.SWP_NOSIZE`, `x.Normal`) and a `With` block's path call (`Me._h.Run`) are answered
+//! alone first; then frameworks precede imports and names;
 //! a COBOL copybook member stops before the name match; only an empty candidate set permits the Rust scoped retry.
 
 use super::{
@@ -8,17 +9,25 @@ use super::{
 };
 use ::resolve_base::import_resolver::is_cobol_copybook_ref;
 use crate::name_match::gate_language_match;
+use crate::name_match::is_std_method_name;
+use ::shared::Language;
 use crate::name_match::match_reference;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
 
 impl ReferenceResolver<'_> {
     pub(super) fn resolve_framework_or_ordinary(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        if r.language == Language::Vbnet {
-            if let Some(read) = crate::vbnet::match_vb_type_member_read(r, self.ctx) {
-                return gate_language_match(Some(read), r, self.ctx);
-            }
+        // A VB.NET member read means what VB.NET's scoping says its receiver is, and a `With` block's call through a
+        // receiver path what the path's type has; no framework, import or name strategy guesses past either (fork
+        // index.ts:1899-1908).
+        if crate::vbnet::is_vb_member_read(r) {
+            return gate_language_match(crate::vbnet::match_vb_member_read(r, self.ctx), r, self.ctx);
+        }
+        if crate::vbnet::is_vb_path_call(r) {
+            let answer = crate::vbnet::call::match_vb_path_call(r, self.ctx, &|name| {
+                is_std_method_name(Language::Vbnet, name)
+            });
+            return gate_language_match(answer, r, self.ctx);
         }
         let framework = self.framework_candidates(r);
         if framework.finished {

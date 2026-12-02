@@ -94,3 +94,35 @@ fn c_and_cpp_nesting_is_no_scope() {
     let ctx = context_of(vec![f, g.clone()]);
     assert!(is_lexically_reachable(&g, &from("b.c", 5), &ctx));
 }
+
+#[test]
+fn js_object_literal_members_and_path_holders_are_not_bare_names() {
+    let mut users = at(NodeKind::Variable, "users", "index.js", 1, 3, Language::Javascript);
+    (users.start_column, users.end_column, users.signature) = (4, 1, Some("= {".into()));
+    let mut get = at(NodeKind::Function, "users::get", "index.js", 2, 2, Language::Javascript);
+    (get.start_column, get.end_column) = (2, 27);
+    let mut utils = at(NodeKind::Constant, "App.utils", "index.js", 5, 5, Language::Javascript);
+    (utils.end_column, utils.signature) = (14, Some("= {}".into()));
+    let mut global = at(NodeKind::Constant, "window.App", "index.js", 6, 6, Language::Javascript);
+    (global.end_column, global.signature) = (15, Some("= {}".into()));
+    let plain = at(NodeKind::Function, "get", "get.js", 1, 1, Language::Javascript);
+    let mut ctx = context_of(vec![users, get.clone(), utils.clone(), global.clone(), plain.clone()]);
+    ctx.add_file(
+        "index.js",
+        "var users = {\n  get: function(req, res){},\n};\n\nApp.utils = {};\nwindow.App = {};\n",
+    );
+    let call = |name: &str| {
+        let mut r = uref("h", name, EdgeKind::Calls.into(), "request.js", Language::Javascript, 3);
+        r.column = 14;
+        r
+    };
+    for (candidate, name, expected) in [
+        (&get, "get", false),
+        (&plain, "get", true),
+        (&utils, "utils", false),
+        (&utils, "App.utils", true),
+        (&global, "App", true),
+    ] {
+        assert_eq!(is_lexically_reachable(candidate, &call(name), &ctx), expected, "{} by {name}", candidate.qualified_name);
+    }
+}

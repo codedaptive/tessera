@@ -1,4 +1,4 @@
-use super::match_vb_type_member_read_tests::{fixture, reference, vb};
+use super::vb_test_support::{fixture, reference, vb};
 use super::read_through;
 use ::shared::NodeKind;
 

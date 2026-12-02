@@ -49,7 +49,7 @@ fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<String> {
     match_class_method(r, &context_of(nodes)).map(|m| {
         assert_eq!(
             (m.resolved_by, m.confidence),
-            (ResolvedBy::QualifiedName, 0.9)
+            (ResolvedBy::QualifiedName, 0.85)
         );
         m.target_node_id
     })
