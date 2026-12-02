@@ -1,10 +1,12 @@
 //! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
 //! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
-//! `LayerDepth` and `LayeredRowIds`, supertraits code outside the crate cannot name. Its
+//! `LayerDepth`, `LayeredRowIds` and `LayerStamps`, supertraits code outside the crate cannot name. Its
 //! lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads: the whole
 //! read API answered over the stack, base rows the overlay hides (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
-//! write API, which write only the overlay and answer what a single index answers after the same writes.
+//! write API, which write only the overlay and answer what a single index answers after the same writes; and its
+//! index-job state, the overlay's own write count and incomplete mark, and its one-state read: the stamps of every
+//! layer of the stack (`LayerStamps`), read around a read.
 //! Past the 150-line limit by permission: it is the folder's bridge, one declaration per file.
 
 mod base_pin;
@@ -28,7 +30,10 @@ mod in_place_references;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 pub(in crate::database) mod layer_depth;
+pub(in crate::database) mod layer_stamps;
+mod layered_begin_index_job;
 mod layered_catalog_reads;
+mod layered_completion;
 mod layered_count_reads;
 mod layered_distinct_node_names;
 mod layered_delete_edges_by_id;
@@ -41,15 +46,18 @@ mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
 mod layered_file_reads;
 mod layered_file_writes;
+mod layered_finish_index_job;
 mod layered_heal_segment_vocab_if_empty;
 mod layered_hidden_rows;
 mod layered_index_layer;
+mod layered_layer_stamps;
 mod layered_metadata_writes;
 mod layered_node_reads;
 mod layered_page;
 mod layered_park_references;
 mod layered_parsed_file_counts;
 mod layered_persist_resolve_batch;
+mod layered_read_one_state;
 mod layered_prune_name_segment_vocab;
 pub(in crate::database) mod layered_row_ids;
 mod layered_pending_references_in_files_after;
@@ -70,6 +78,7 @@ mod layered_store_overlay_base;
 mod layered_sync_reads;
 mod layered_synthesis_writes;
 mod layered_write_batch_with_metadata;
+mod layered_write_count;
 mod local_bits;
 mod merged_by_edge_key;
 mod merged_catalog_after;
@@ -81,7 +90,7 @@ mod merged_prefix_matches;
 mod merged_segmentable_name_pages;
 mod merged_substring_matches;
 mod merged_value_counts;
-mod now_millis;
+pub(in crate::database) mod now_millis;
 mod open;
 mod open_reader;
 mod overlay_base;
@@ -156,7 +165,11 @@ mod insert_or_ignore_tests;
 #[cfg(test)]
 mod into_store_tests;
 #[cfg(test)]
+mod layered_begin_index_job_tests;
+#[cfg(test)]
 mod layered_catalog_reads_tests;
+#[cfg(test)]
+mod layered_completion_tests;
 #[cfg(test)]
 mod layered_count_reads_tests;
 #[cfg(test)]
@@ -182,9 +195,13 @@ mod layered_file_reads_tests;
 #[cfg(test)]
 mod layered_file_writes_tests;
 #[cfg(test)]
+mod layered_finish_index_job_tests;
+#[cfg(test)]
 mod layered_hidden_rows_tests;
 #[cfg(test)]
 mod layered_index_layer_tests;
+#[cfg(test)]
+mod layered_layer_stamps_tests;
 #[cfg(test)]
 mod layered_metadata_writes_tests;
 #[cfg(test)]
@@ -195,6 +212,8 @@ mod layered_page_tests;
 mod layered_park_references_tests;
 #[cfg(test)]
 mod layered_persist_resolve_batch_tests;
+#[cfg(test)]
+mod layered_read_one_state_tests;
 #[cfg(test)]
 mod layered_reference_by_id_tests;
 #[cfg(test)]
@@ -237,6 +256,8 @@ mod layered_sync_reads_tests;
 mod layered_three_deep_tests;
 #[cfg(test)]
 mod layered_write_batch_with_metadata_tests;
+#[cfg(test)]
+mod layered_write_count_tests;
 #[cfg(test)]
 mod merged_by_edge_key_tests;
 #[cfg(test)]

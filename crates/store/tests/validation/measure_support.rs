@@ -2,8 +2,9 @@
 //! `Sequence` the data comes from, node ids and file paths drawn from it, and `Spent`, the wall time, CPU time and
 //! instructions retired of one phase.
 //!
-//! Uses `unsafe` in four blocks, for the process's CPU time (`getrusage`) and instructions retired (`proc_pid_rusage`):
-//! std reads neither, and wall time alone cannot judge a change on a shared machine.
+//! Uses `unsafe` in four blocks, for the process's CPU time (`getrusage`, unix only) and instructions retired
+//! (`proc_pid_rusage`, macOS only): std reads neither, and wall time alone cannot judge a change on a shared machine.
+//! Where the platform has no reader, CPU time and instructions read zero.
 
 use std::time::{Duration, Instant};
 
@@ -39,14 +40,22 @@ pub(crate) fn file_path(f: usize) -> String {
     format!("src/module_{:03}/file_{f:05}.rs", f % 200)
 }
 
-/// User plus system CPU time of this process so far (run with `--test-threads=1`, so it is this test's). The
-/// machine the measurement runs on is shared, so wall time swings with its load.
+/// User plus system CPU time of this process so far (unix; zero elsewhere). Run with `--test-threads=1`, so it is
+/// this test's. The machine the measurement runs on is shared, so wall time swings with its load.
+#[cfg(unix)]
 pub(crate) fn cpu() -> Duration {
     // SAFETY: `getrusage` only writes the struct it is given, which is zeroed and owned here.
     let mut usage: libc::rusage = unsafe { std::mem::zeroed() };
     unsafe { libc::getrusage(libc::RUSAGE_SELF, &mut usage) };
     let seconds = |t: libc::timeval| Duration::new(t.tv_sec as u64, t.tv_usec as u32 * 1_000);
     seconds(usage.ru_utime) + seconds(usage.ru_stime)
+}
+
+/// Zero: std has no process CPU time and `getrusage` is unix-only. The measurements are `#[ignore]`d validation
+/// runs whose wall time still means something here; their CPU and instruction columns read zero.
+#[cfg(not(unix))]
+pub(crate) fn cpu() -> Duration {
+    Duration::ZERO
 }
 
 /// Instructions this process has retired so far (macOS; 0 elsewhere). Load on the machine barely moves it, so it

@@ -1,4 +1,6 @@
-//! Home lookup is read-only and uses the configured home when nonempty.
+//! Home lookup is read-only and uses a nonempty HOME on unix. Windows' USERPROFILE order is
+//! std's home_dir; no test covers it yet.
+#![cfg(unix)]
 
 use std::path::PathBuf;
 

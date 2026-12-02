@@ -1,12 +1,12 @@
 //! Sensitive home trees, including a linked home and linked credential directories.
 
 use std::collections::HashSet;
-use std::fs;
 use std::path::Path;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use super::fold_path_case::fold_path_case;
+use super::native_real_path::native_real_path;
 use crate::git::resolve_path;
 
 // Fork src/utils.ts:55-62: reuse these trees for two seconds to avoid repeated filesystem lookups
@@ -34,7 +34,7 @@ pub(super) fn sensitive_home_trees(home: Option<&Path>) -> Vec<String> {
         }
     }
     let mut trees = HashSet::new();
-    let real_home = fs::canonicalize(home).ok();
+    let real_home = native_real_path(home);
     for dir in SENSITIVE_HOME_DIRS {
         // Fork src/utils.ts:317-323 includes lexical, real-home, and real-folder spellings.
         let spelled = resolve_path(Path::new(""), &home.join(dir));
@@ -42,7 +42,7 @@ pub(super) fn sensitive_home_trees(home: Option<&Path>) -> Vec<String> {
         if let Some(real_home) = &real_home {
             trees.insert(fold_path_case(&real_home.join(dir).to_string_lossy()));
         }
-        if let Ok(real) = fs::canonicalize(&spelled) {
+        if let Some(real) = native_real_path(&spelled) {
             trees.insert(fold_path_case(&real.to_string_lossy()));
         }
     }

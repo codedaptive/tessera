@@ -1,9 +1,10 @@
-//! A cold build exiting without closing leaves committed WAL frames readable after a writer reopens.
+//! A cold build exiting without closing leaves committed WAL frames readable after a writer reopens, and leaves the
+//! incomplete mark set with the write count unchanged, since it exits before its finish (server spec rule 56).
 
 use std::io::Write;
 use std::path::Path;
 
-use ::store::Store;
+use ::store::{IndexCompletion, Store};
 use rusqlite::Connection;
 
 use crate::temp_dir::TempDir;
@@ -56,6 +57,8 @@ fn zit_cold_build_crash_reopens_committed_rows() {
     ] {
         assert_eq!(store.metadata(key).unwrap().as_deref(), Some(value));
     }
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
+    assert_eq!(store.write_count().unwrap(), 0);
     let db = Connection::open(&path).unwrap();
     let integrity: String = db
         .query_row("PRAGMA integrity_check", [], |row| row.get(0))

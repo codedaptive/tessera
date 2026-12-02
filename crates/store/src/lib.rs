@@ -1,8 +1,10 @@
 //! Store: Tessera's index database, on PersistenceKit (rulings R-2, R-3). It holds the format (`schema`), the
 //! database itself (`Store`: open, write, look up, delete, count), where the index file is, the mapping between
 //! `::shared` types and column values, and the tails failed references are parked under.
-//! The database API includes `Store` and re-exported types such as `TruncateOutcome`, as well as the free WAL
-//! functions `checkpoint_wal_only` and `resolve_wal_heal_bytes`.
+//! The database API includes `Store` and re-exported types such as `TruncateOutcome`, `IndexCompletion` (whether
+//! an index's last job finished, beside its write count) and `StateRead` (an answer read from one state of the index,
+//! with each layer's `LayerState`, tried up to `STATE_READ_TRIES` times), as well as the free WAL functions `checkpoint_wal_only` and
+//! `resolve_wal_heal_bytes`.
 //! The read API is `IndexRead` and its parts (`IndexLayer`, `NodeReads`, `EdgeReads`, `FileReads`, `ReferenceReads`,
 //! `CountReads`, `CatalogReads`, `StatsReads`): the reads a reader can make of the index, with `Store` as a single
 //! layer. `StatsReads` answers BM25 counts in `SearchTotals` and per-term maps, over the tokens
@@ -37,6 +39,8 @@ pub use database::FileReads;
 pub use database::FileWrites;
 pub use database::GraphCounts;
 pub use database::ImportInto;
+pub use database::IndexCompletion;
+pub use database::LayerState;
 pub use database::IndexLayer;
 pub use database::IndexRead;
 pub use database::IndexWrite;
@@ -53,6 +57,8 @@ pub use database::ReferenceWrites;
 pub use database::ReplaceReport;
 pub use database::ResolveBatchReport;
 pub use database::SegmentVocabReads;
+pub use database::StateRead;
+pub use database::STATE_READ_TRIES;
 pub use database::ResolutionEdge;
 pub use database::SearchTotals;
 pub use database::Store;

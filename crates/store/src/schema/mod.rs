@@ -1,13 +1,16 @@
 //! The store's format: its tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`, the kit id its
-//! version is recorded under, that version, and the `project_metadata` keys and values that mark a store file's
-//! layer kind.
+//! version is recorded under, that version, the `project_metadata` keys and values that mark a store file's
+//! layer kind and its pin, and the keys of an index's state: its write count, its incomplete mark and the
+//! version-control revision it records.
 
 mod base_content_revision_key;
 mod bulk_window_indexes;
 mod edge_overrides_table;
 mod edges_table;
 mod files_table;
+mod index_incomplete_key;
 mod index_layout_migration;
+mod indexed_at_commit_key;
 mod layer_kind_index;
 mod layer_kind_key;
 mod layer_kind_overlay;
@@ -31,8 +34,11 @@ pub mod store_schema;
 mod store_schema_version;
 mod synthesis_inputs_migration;
 mod unresolved_refs_table;
+mod write_count_key;
 pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
 pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
+pub use index_incomplete_key::INDEX_INCOMPLETE_KEY;
+pub use indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
 pub use layer_kind_index::LAYER_KIND_INDEX;
 pub use layer_kind_key::LAYER_KIND_KEY;
 pub use layer_kind_overlay::LAYER_KIND_OVERLAY;
@@ -40,6 +46,7 @@ pub(crate) use overlay_tables::OVERLAY_TABLES;
 pub use store_kit_id::STORE_KIT_ID;
 pub use store_schema::store_schema;
 pub use store_schema_version::STORE_SCHEMA_VERSION;
+pub use write_count_key::WRITE_COUNT_KEY;
 #[cfg(test)]
 mod bulk_window_indexes_tests;
 #[cfg(test)]
