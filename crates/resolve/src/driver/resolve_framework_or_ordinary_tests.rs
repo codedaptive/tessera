@@ -64,6 +64,33 @@ fn low_imports_compete_after_frameworks_and_equal_confidence_keeps_the_framework
     }
 }
 
+// Fork index.ts:2004 keeps the first of equal confidences; a class method (0.85, name-matcher.ts:25161) ties the
+// framework's 0.85 and loses to it.
+#[test]
+fn a_class_method_at_equal_confidence_keeps_the_framework_answer() {
+    use ::resolve_base::test_support::{node, uref};
+    use ::shared::{EdgeKind, Language, NodeKind};
+    let r = uref("caller", "User.save", EdgeKind::Calls.into(), "main.ts", Language::Typescript, 5);
+    let mut registry = FrameworkRegistry::default();
+    registry.register(Arc::new(Stub {
+        claims: true,
+        answer: Some(ResolvedRef::new(&r, "framework-target", 0.85, ResolvedBy::Framework)),
+        ..Default::default()
+    }));
+    let mut ctx = MemoryContext::default();
+    for n in [
+        node("class", NodeKind::Class, "User", "user.ts::User", "user.ts", Language::Typescript, 5),
+        node("save", NodeKind::Method, "save", "user.ts::User::save", "user.ts", Language::Typescript, 15),
+    ] {
+        ctx.add_node(n);
+    }
+    let resolver = ReferenceResolver::new(&ctx).with_frameworks(registry);
+    assert_eq!(
+        resolver.resolve_framework_or_ordinary(&r).unwrap().target_node_id,
+        "framework-target"
+    );
+}
+
 // Fork index.ts:2059-2078: a copybook member no file holds stays unresolved, never name-matched.
 #[test]
 fn zut_a_cobol_copybook_member_without_a_file_is_not_name_matched() {

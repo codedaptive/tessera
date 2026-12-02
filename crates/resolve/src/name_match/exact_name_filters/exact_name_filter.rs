@@ -14,6 +14,7 @@ use super::is_define_constant::is_define_constant;
 use crate::js::is_js_family;
 use super::is_js_locally_bound::is_js_locally_bound;
 use super::is_receiver_less_call::is_receiver_less_call;
+use super::php_exact_name_filter::php_exact_name_filter;
 use super::python_exact_name_filter;
 use crate::type_member_kinds::TYPE_MEMBER_KINDS;
 use ::resolve_base::context::ResolutionContext;
@@ -85,7 +86,8 @@ fn is_lua_name(name: &str) -> bool {
 /// The candidates `r` may keep in exact-name matching by its language's rules: the call-shape kind rules above, and
 /// the Java, Scala, Dart and C# (with Razor's type arity) scope filters, Python's bare-call filter
 /// (`python_exact_name_filter`, fork `name-matcher.ts:14549`, `14606`) and CFML's bare-call component scope
-/// (`cfml_exact_name_filter`, fork `14558`, `14590`), and the JS-family local-binding rule: a receiver-less JS-family
+/// (`cfml_exact_name_filter`, fork `14558`, `14590`), PHP's `$this`/`self`/`static`/`parent` call scope
+/// (`php_exact_name_filter`, fork `14573`, `14605`), and the JS-family local-binding rule: a receiver-less JS-family
 /// call to a name its own file binds (`is_js_locally_bound`) keeps no candidate in another file (fork `14684-14686`).
 ///
 /// Every per-reference fact (the define namesake, the source line, whether a Python or JS call is bare) is read here,
@@ -120,6 +122,7 @@ pub(crate) fn exact_name_filter<'a>(
         csharp_exact_name_filter(r, ctx, memo),
         python_exact_name_filter(r, ctx, memo),
         cfml_exact_name_filter(r, ctx, memo),
+        php_exact_name_filter(r, ctx, memo),
     ]
     .into_iter()
     .flatten()

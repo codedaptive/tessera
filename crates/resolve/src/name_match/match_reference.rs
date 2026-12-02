@@ -116,8 +116,9 @@ fn decide_go_chain_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, go: &GoM
 /// `name-matcher.ts:24560-24897`), whose decided answer, an edge or no target, ends the matching (receiver, exact name
 /// and fuzzy do not run after it); likewise a Go name whose receiver holds a `.` (`t.conn.Exec`, `r.Context().Exec`)
 /// takes only the field-chain answer, or none (`decide_go_chain_call`, fork `name-matcher.ts:24939-24942`); else
-/// receiver (`match_receiver`; a JS-family, Python, Objective-C, CFML, CFScript or Dart typed receiver's no-target, or
-/// a Go one whose receiver has no `.`, still lets exact name run), exact name, and (Swift, Objective-C, Rust, CFML,
+/// receiver (`match_receiver`; a JS-family, Python, Objective-C, CFML, CFScript, Dart or Pascal typed receiver's
+/// no-target, or a Go one whose receiver has no `.`, still lets exact name run), exact name, and (Swift, Objective-C,
+/// Rust, CFML,
 /// CFScript, CFQuery, Lua, Luau, COBOL) fuzzy. Rust never takes the dotted-chain strategy. A JS-family name the file
 /// binds from a package outside the repository (`is_js_out_of_repo_ref`, fork name-matcher.ts:14506-14538) takes no
 /// exact-name answer, unless it is a receiver-less call that a declaration of the name inside a function or method of

@@ -3,7 +3,7 @@
 //! resolution.test.ts, tsconfig path alias and re-export chain cases, path-alias-overlap, import-path-spelling,
 //! commonjs-require-imports, import-default-as, named-reexport-module, catch-all-path-alias,
 //! workspace-package-entries, workspace-nested-globs and import-emitted-specifier; and, through the parsing kernel's
-//! extractor (`support::e2e`), hand-made Objective-C nodes or hand-made CFML nodes (`cfml_indexed`, `cfml_receivers`), the fork's swift-*, objc-* and cfml-* resolution
+//! extractor (`support::e2e`), hand-made Objective-C, CFML (`cfml_indexed`, `cfml_receivers`) or PHP (`php_receivers`) nodes, the fork's swift-*, objc-*, cfml-* resolution
 //! tests (each file names what of its fork test it leaves out), and minified-call-targets, prod-to-test-suite, fuzzy-lexical-reach and
 //! fuzzy-case-sensitivity (`cross_file_visibility`, `fuzzy_matching`). `store_parity` runs the store-backed driver
 //! (`resolve_store_references` over a `StoreContext` on a temp-folder store, `support::store_index`) against the
@@ -81,6 +81,7 @@ mod interface_fixture;
 mod interface_override_edges;
 mod js_builtin_external_rits;
 mod js_default_export_parity_rits;
+mod js_object_literal_d3;
 mod js_over_links_d3;
 mod js_self_target;
 mod js_typed_receivers_fo6d;
@@ -93,6 +94,7 @@ mod objc_typed_receiver_rits;
 mod objc_typed_receivers;
 mod parallel_store_outcomes;
 mod path_spelling;
+mod php_receivers;
 mod project_config_per_call;
 mod promoted_rits;
 mod python_factory_chain;
@@ -190,6 +192,7 @@ mod synthesize_store;
 mod type_receiver_kinds_fo5a;
 mod ts_this_field_bases_rits;
 mod untyped_receiver_extracted_rits;
+mod vbnet_projects;
 mod vbnet_read_through;
 mod vue_router_rits;
 mod workspace_entries;

@@ -179,10 +179,13 @@ fn rit_js_new_receiver_call_es5_prototype_resolves_as_an_instance_function() {
     let calls = call_edges_at(&g, "src/app.js", 2);
     assert_eq!(calls.len(), 1, "one prototype call; edges {:?}; failed {:?}", g.edges(), g.failed());
     let target = g.nodes().iter().find(|node| node.id == calls[0].target).expect("extracted target");
+    // The kernel at e338c283 extracts `Params.prototype.render = function` as the method `Params::render` (fork
+    // e338c283 js-prototype-methods.test.ts:172, :179-180), so the call is the constructed type's method at 0.9 (fork
+    // 4fdda779 matchNewReceiverCall name-matcher.ts:31209), before the ES5 prototype step at 0.8 (:31220) is asked.
     assert_eq!((target.file_path.as_str(), target.qualified_name.as_str(), target.kind),
-        ("src/params.js", "render", NodeKind::Function));
+        ("src/params.js", "Params::render", NodeKind::Method));
     let metadata = calls[0].metadata.as_ref().expect("resolved edge metadata");
-    assert_eq!(metadata.get("confidence").and_then(|value| value.as_f64()), Some(0.8));
+    assert_eq!(metadata.get("confidence").and_then(|value| value.as_f64()), Some(0.9));
     assert_eq!(metadata.get("resolvedBy").and_then(|value| value.as_str()), Some("instance-method"));
 }
 

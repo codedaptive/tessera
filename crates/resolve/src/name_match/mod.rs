@@ -2,16 +2,17 @@
 //! reference to the file node it names), qualified name, `Receiver.method`, exact name,
 //! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
 //! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`, which
-//! Rust, Python, the JS family, Objective-C, CFML, Dart, Lua and Luau also read), member calls through their receiver
+//! Rust, Python, the JS family, Objective-C, CFML, Dart, Lua, Luau and PHP also read), member calls through their receiver
 //! (`method_call`, which they also take in part) and lexical reach (`visibility`); whether another file can name a
 //! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
 //! TypeScript/JavaScript/Python chain-call path); the Lua and Luau receiver step, library-call rule and bare-call
-//! step with its memo (`lua`); the
+//! step with its memo (`lua`); PHP's type model, receiver step and `$this`/`self` call scope (`php`); the
 //! per-language exact-name candidate filters (`exact_name_filters`, with the `java_scope`, `scala_scope`, `dart_scope` (which also holds the Dart member-read and chain-link checks and
 //! local-scope gate the driver applies) and `csharp_scope` folders it draws on, and the files they read
 //! kept per resolver in `ExactNameMemo`); the member of the caller's own class, or what it inherits or is nested in,
 //! that an exact-name call means (`enclosing_scope`); TypeScript and JavaScript calls on a field of the caller's class
-//! (`ts_this_field`); and the fuzzy last resort (`fuzzy`).
+//! (`ts_this_field`); JavaScript object literals that own their members, which `visibility` asks whether a bare name
+//! reaches (`literal_holder`); and the fuzzy last resort (`fuzzy`).
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (charter rule 5); the bridge
 //! itself is under 90.
@@ -42,6 +43,7 @@ mod is_decisive_same_file_match;
 mod is_js_global_self;
 mod java_scope;
 mod jvm_receiver;
+mod literal_holder;
 mod lua;
 mod match_arkui_attribute;
 mod match_by_exact_name;
@@ -56,6 +58,7 @@ mod method_on_type;
 mod other_supertype_named;
 mod owner_path_of;
 mod path_proximity_from_dirs;
+mod php;
 mod prefer_call_site_file;
 mod receiver_type;
 mod scala_scope;
@@ -81,6 +84,7 @@ pub use match_by_qualified_name::match_by_qualified_name;
 pub use match_class_method::match_class_method;
 pub use match_reference::match_reference;
 pub use method_call::is_std_method_name;
+pub(crate) use method_call::declared_supertypes;
 pub(crate) use method_call::go_member_function_ref;
 pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;

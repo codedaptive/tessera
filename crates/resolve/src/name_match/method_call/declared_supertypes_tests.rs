@@ -87,3 +87,55 @@ fn zut_js_supertypes_no_heritage() {
     assert!(js_supers("class A {}", "A", Language::Javascript, 1).is_empty());
     assert_eq!(js_supers("class A extends B {}", "A", Language::Javascript, 1), ["B"]);
 }
+
+// Fork 4fdda779 name-matcher.ts:23142-23147: the class's line and the two after it, `= class(...)`'s list.
+const PASCAL_TYPES: &str = "  TECDSA = class(TSigningBase)
+  TChild = class sealed (Unit.TBase, IFoo,
+    Ns::IBar)
+  end;
+  TMeta = CLASS abstract(TFoo, object, metaclass)
+  end;
+  TPlain = class
+  end;
+  TEnd = record
+  end;
+
+  TSealed = class sealed(TBase, IFoo)
+";
+
+#[test]
+fn zut_pascal_supertypes() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("u.pas", PASCAL_TYPES);
+    let rows: [(&str, u32, Vec<&str>); 6] = [
+        ("TECDSA", 1, vec!["TSigningBase"]),
+        ("TChild", 2, vec!["TBase", "IFoo", "IBar"]),
+        ("TMeta", 5, vec!["TFoo"]),
+        ("TPlain", 7, vec![]),
+        ("TEnd", 9, vec![]),
+        ("TSealed", 12, vec!["TBase", "IFoo"]),
+    ];
+    for (name, line, expected) in rows {
+        let cls = node(name, NodeKind::Class, name, name, "u.pas", Language::Pascal, line);
+        assert_eq!(declared_supertypes(&cls, &ctx), expected, "{name}");
+    }
+}
+
+/// Fork name-matcher.ts:23142-23145, 23160: the name `extends` gives in the class's first three lines, by its last
+/// `\` segment.
+#[test]
+fn zut_a_php_class_extends_in_its_first_three_lines() {
+    let rows: [(&str, &[&str]); 5] = [
+        ("<?php\nnamespace App;\nclass Page extends \\App\\Models\\Entity {\n}\n", &["Entity"]),
+        ("<?php\nnamespace App;\nclass Page\n    extends Base\n{\n}\n", &["Base"]),
+        ("<?php\nnamespace App;\nclass Page\n\n\n    extends Base\n{\n}\n", &[]),
+        ("<?php\nnamespace App;\nclass Page implements Countable {\n}\n", &[]),
+        ("<?php\nnamespace App;\nclass Page extends Base implements Countable {\n}\n", &["Base"]),
+    ];
+    for (source, expected) in rows {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("app/Page.php", source);
+        let cls = node("cls", NodeKind::Class, "Page", "App::Page", "app/Page.php", Language::Php, 3);
+        assert_eq!(declared_supertypes(&cls, &ctx), expected, "{source}");
+    }
+}

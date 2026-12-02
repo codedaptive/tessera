@@ -201,3 +201,19 @@ objc_case!(zut_objc_nearest_declaration, "- (void)read {\nFoo *rs;\nBar *rs; [rs
 fn zut_objc_declaration_outside_enclosing_method_is_not_read() {
     assert_eq!(objc_infer("- (void)first {\nFoo *rs;\n}\n- (void)second {\n[rs next];\n}", "rs", 5, 4), None);
 }
+
+// Fork name-matcher.ts:23503-23521, :22885-22891: a PHP `this->prop` receiver is typed by the property's declaration
+// below the calling method, never by a same-named local; a plain PHP local by the local patterns in its function.
+#[test]
+fn zut_php_property_and_local_receivers() {
+    let source = "<?php\nclass A {\n    function check() {\n        $validator = new Wrong();\n        $this->validator->go();\n        $lg = new \\App\\Logger();\n        $lg->log();\n    }\n    public function __construct(private readonly Validator $validator) {}\n}\n";
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("A.php", source);
+    let mut check = node("check", NodeKind::Method, "check", "A::check", "A.php", Language::Php, 3);
+    check.end_line = 8;
+    ctx.add_node(check);
+    for (receiver, line, expected) in [("this->validator", 5, Some("Validator")), ("lg", 7, Some("\\App\\Logger"))] {
+        let r = uref("check", "x.y", EdgeKind::Calls.into(), "A.php", Language::Php, line);
+        assert_eq!(infer_local_receiver_type(receiver, &r, &ctx).as_deref(), expected, "{receiver}");
+    }
+}

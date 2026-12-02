@@ -5,11 +5,13 @@ mod dir_of;
 mod escapes_root;
 mod join_path;
 mod lexical_normalize;
+mod node_is_absolute;
 pub mod normalize_path;
 pub use dir_of::dir_of;
 pub use escapes_root::escapes_root;
 pub use join_path::join_path;
 pub use lexical_normalize::lexical_normalize;
+pub(crate) use node_is_absolute::node_is_absolute;
 pub use normalize_path::normalize_path;
 #[cfg(test)]
 mod dir_of_tests;
@@ -19,5 +21,7 @@ mod escapes_root_tests;
 mod join_path_tests;
 #[cfg(test)]
 mod lexical_normalize_tests;
+#[cfg(test)]
+mod node_is_absolute_tests;
 #[cfg(test)]
 mod normalize_path_tests;

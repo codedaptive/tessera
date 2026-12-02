@@ -1,5 +1,5 @@
 use super::is_vb_module;
-use super::match_vb_type_member_read_tests::vb;
+use super::vb_test_support::vb;
 use ::resolve_base::context::MemoryContext;
 use ::shared::NodeKind;
 

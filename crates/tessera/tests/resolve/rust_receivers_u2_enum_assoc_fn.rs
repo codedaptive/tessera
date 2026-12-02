@@ -28,7 +28,9 @@ fn referencers(g: &Graph, file: &str, name: &str) -> Vec<String> {
 fn rit_an_associated_const_or_function_read_through_a_type_is_not_a_variant_path_and_links_the_function(
 ) {
     // fork :228-262: `Limits::MAX` (cap), `Mode::ALL` (all), `Limits::new()` and `Limits::new` (make). Only the variants
-    // reference `Mode`; `Limits` is referenced by nothing; `make` links `Limits::new` (the function), and nothing else.
+    // reference `Mode`; `Limits` is referenced by nothing; `make` links `Limits::new` (the function), and nothing else:
+    // called, and passed as a value (the kernel at e338c283 extracts `let _f = Limits::new` as a reference; fork
+    // e338c283 rust-enum-variant-reference.test.ts:257-262, #3254).
     let mode = format!(
         "{MODE}\nimpl Mode {{\n    pub const ALL: [u8; 2] = [0, 1];\n    pub fn count() -> usize {{ Self::ALL.len() }}\n}}\n"
     );
@@ -54,8 +56,8 @@ fn rit_an_associated_const_or_function_read_through_a_type_is_not_a_variant_path
         referencers(&g, "src/limits.rs", "Limits"),
         Vec::<String>::new()
     );
-    // `Limits::new` links the function, not the type (the fork's `calls:Limits::new`).
-    let make = g
+    // `Limits::new` links the function, not the type: called (`Limits::new()`) and read as a value (`Limits::new`).
+    let mut make = g
         .out_of(
             |n| n.file_path == "src/user.rs" && n.kind == NodeKind::Function && n.name == "make",
             &[],
@@ -63,5 +65,6 @@ fn rit_an_associated_const_or_function_read_through_a_type_is_not_a_variant_path
         .into_iter()
         .map(|(e, t)| format!("{}:{}", e.kind.as_str(), t.qualified_name))
         .collect::<Vec<String>>();
-    assert_eq!(make, ["calls:Limits::new"]);
+    make.sort();
+    assert_eq!(make, ["calls:Limits::new", "references:Limits::new"]);
 }

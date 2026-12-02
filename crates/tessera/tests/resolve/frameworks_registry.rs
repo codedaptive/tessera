@@ -1009,23 +1009,21 @@ fn read_file(ctx: &mut MemoryContext, path: &str, content: &str, language: Langu
     found.unresolved_references
 }
 
-/// The kernel's reference named `head`, renamed to the dotted spelling `written`. The kernel keeps only the head of
-/// `class QC: Kit.Runner` (its inheritance reference is `Kit`), so this is resolver input written in the fork's shape:
-/// the kernel's line, column, kind and source node stay, and only the spelling is the test's. It is not native dotted
-/// extraction, which this test does not claim.
-fn dotted_supertype(refs: &[UnresolvedReference], head: &str, written: &str, ctx: &MemoryContext) -> UnresolvedRef {
+/// The kernel's inheritance reference spelled `written`, as resolver input. The kernel gives a qualified Swift
+/// inheritance entry as one dotted reference (`class QC: Kit.Runner` extends `Kit.Runner`, at the user type; kernel
+/// swift.rs `extract_inheritance`, fork e338c283 `__tests__/swift-qualified-inheritance.test.ts` header), so the test
+/// takes it as extracted.
+fn dotted_supertype(refs: &[UnresolvedReference], written: &str, ctx: &MemoryContext) -> UnresolvedRef {
     let kernel = refs
         .iter()
-        .find(|r| r.reference_name == head)
+        .find(|r| r.reference_name == written)
         .expect("the kernel's inheritance reference");
-    let mut r = UnresolvedRef::from_reference(kernel, ctx);
-    r.reference_name = written.into();
-    r
+    UnresolvedRef::from_reference(kernel, ctx)
 }
 
 #[test]
 fn rit_a_qualified_swift_supertype_is_the_type_its_path_names_before_any_framework_is_asked() {
-    // Fork index.ts 1695–1701: a qualified Swift inheritance entry returns the type its path names, before the pre-filter
+    // Fork index.ts 1845–1857: a qualified Swift inheritance entry returns the type its path names, before the pre-filter
     // and before the framework strategy. The framework's own answer, at 0.95, is a decoy that must not be taken.
     let decoy = hand_node(NodeKind::Protocol, "zz_qual_decoy", "zz_qual_decoy", "App/Decoy.swift", Language::Swift, 1);
     let log: Log = Default::default();
@@ -1033,7 +1031,7 @@ fn rit_a_qualified_swift_supertype_is_the_type_its_path_names_before_any_framewo
     read_file(&mut ctx, "App/Kit.swift", KIT, Language::Swift);
     let uses = read_file(&mut ctx, "App/Uses.swift", "class QC: Kit.Runner {}\n", Language::Swift);
     ctx.add_node(decoy.clone());
-    let supertype = dotted_supertype(&uses, "Kit", "Kit.Runner", &ctx);
+    let supertype = dotted_supertype(&uses, "Kit.Runner", &ctx);
     let resolver = ReferenceResolver::new(&ctx).with_frameworks(claimer(
         Language::Swift,
         "Kit.Runner",
@@ -1061,7 +1059,7 @@ fn rit_a_qualified_swift_supertype_whose_path_names_no_type_is_no_answer_and_no_
     let uses = read_file(&mut ctx, "App/Uses.swift", "class QC: Missing.Runner {}\n", Language::Swift);
     ctx.add_node(decoy.clone());
     assert!(!ctx.get_nodes_by_name("Runner").is_empty(), "the namesake is indexed");
-    let supertype = dotted_supertype(&uses, "Missing", "Missing.Runner", &ctx);
+    let supertype = dotted_supertype(&uses, "Missing.Runner", &ctx);
     let resolver = ReferenceResolver::new(&ctx).with_frameworks(claimer(
         Language::Swift,
         "Missing.Runner",

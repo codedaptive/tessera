@@ -9,6 +9,8 @@ use super::js_receiver_matcher::js_receiver_matcher;
 use super::lua_receiver_matcher::lua_receiver_matcher;
 use super::normalize_inferred_type_name::normalize_inferred_type_name;
 use super::objc_receiver_matcher::objc_receiver_matcher;
+use super::pascal_local_receiver_reading::pascal_local_receiver_reading;
+use super::php_receiver_matcher::php_receiver_matcher;
 use super::python_receiver_matcher::python_receiver_matcher;
 use super::rust_receiver_matcher::rust_receiver_matcher;
 use super::swift_receiver_matcher::swift_receiver_matcher;
@@ -18,24 +20,32 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
 /// Skip lines over 10,000 units to bound regex work on generated statements. Rust, Python, the JS family,
-/// Objective-C, CFML, Dart, Lua, Luau and Go count UTF-16 units, matching the fork's source strings (`line.length`,
+/// Objective-C, CFML, Dart, Lua, Luau, Go and PHP count UTF-16 units, matching the fork's source strings (`line.length`,
 /// name-matcher.ts:23621); Swift counts bytes.
 const MAX_LINE: usize = 10_000;
 
-/// Swift, Rust, Python, TypeScript, JavaScript, TSX, JSX, Objective-C, CFML, CFScript, Dart, Lua, Luau and Go (fork
-/// `inferLocalReceiverType`'s pattern scan); other languages answer `None`. The answer is the normalized type, the
+/// Swift, Rust, Python, TypeScript, JavaScript, TSX, JSX, Objective-C, CFML, CFScript, Dart, Lua, Luau, Go, Pascal
+/// and PHP (fork `inferLocalReceiverType`'s pattern scan); other languages answer `None`. Pascal bounds its scan by
+/// the calling routine's header and nested routines, so it reads through `pascal_local_receiver_reading`
+/// (name-matcher.ts:23596-23631, :23706-23709). The answer is the normalized type, the
 /// 1-based line that declares it and the capture as that line writes it (the fork's `lastRaw`, name-matcher.ts:
 /// 23613-23631: Go's `chi.Mux` says which package declares `Mux`).
 /// Scans nearest line first, bounded by the enclosing function (to line one outside any), and then in the language's
 /// pattern order. A CFML receiver in a scope (`variables.svc`, `local.svc`) is scanned as its bare name
 /// (`cfml_scan_receiver`); a component-scoped one (`variables.`, `this.`) is scanned from line one and, when nothing
 /// above the call declares it, on down to the end of the file (fork name-matcher.ts:23592-23594, :23718-23727): a
-/// pseudoconstructor's assignment or a `property` may sit below the calling function.
+/// pseudoconstructor's assignment or a `property` may sit below the calling function. A PHP `$this->prop` receiver
+/// is read by `php_property_type` instead, through `infer_local_receiver_type`. Every pattern writes the receiver
+/// out, so the fork's line prefilter (a substring test for PHP, name-matcher.ts:23606-23617) drops no line a pattern
+/// would match and is not needed.
 pub(crate) fn infer_local_receiver_reading(
     receiver: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> Option<(String, usize, String)> {
+    if r.language == Language::Pascal {
+        return pascal_local_receiver_reading(receiver, r, ctx);
+    }
     let (receiver, component_scoped) = cfml_scan_receiver(receiver, r.language);
     let declares: Box<dyn Fn(&str) -> Vec<String>> = match r.language {
         Language::Swift => Box::new(swift_receiver_matcher(receiver)?),
@@ -49,6 +59,7 @@ pub(crate) fn infer_local_receiver_reading(
         Language::Dart => Box::new(dart_receiver_matcher(receiver)?),
         Language::Lua | Language::Luau => Box::new(lua_receiver_matcher(receiver)?),
         Language::Go => Box::new(go_receiver_matcher(receiver)?),
+        Language::Php => Box::new(php_receiver_matcher(receiver)?),
         _ => return None,
     };
     let lines = file_lines(ctx, &r.file_path)?;

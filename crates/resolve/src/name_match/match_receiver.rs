@@ -2,16 +2,19 @@
 
 use super::go_receiver::go_receiver;
 use super::is_browser_host_global::is_browser_host_global;
+use super::literal_holder::match_object_path_member;
 use super::lua::match_lua_receiver;
 use super::match_class_method::match_class_method;
 use super::method_call::{
-    match_method_call, match_new_receiver_call, objc_receiver_call, receiver_name_guesses, split_method_ref,
-    typed_receiver_call,
+    is_std_method_name, match_method_call, match_new_receiver_call, objc_receiver_call, receiver_name_guesses,
+    split_method_ref, typed_receiver_call,
 };
+use super::php::php_receiver;
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
 use crate::driver::go::GoMemo;
 use crate::python::attr_call::match_python_factory_chain;
 use crate::swift::type_visibility::SwiftMemo;
+use crate::vbnet::call::match_vb_typed_call;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedRef;
@@ -22,13 +25,17 @@ use ::shared::ReferenceKind;
 
 /// The receiver step. Swift and Rust, whose exclusive receiver guards are ported, take `match_method_call`: its
 /// typed-receiver step, then the receiver-name guesses (`receiver_name_guesses`, fork name-matcher.ts:25106-25546).
+/// Pascal takes `match_method_call` too, the fork's `matchMethodCall` after its dotted chain (matches fork
+/// name-matcher.ts:32932; the chain step, :32905, runs earlier in `match_reference`).
 /// TypeScript, JavaScript, TSX and JSX first send a constructor receiver, a name starting `new ` and holding `().`, to
 /// `match_new_receiver_call`, whose answer ends the receiver step (the fork's gate in `matchReference`,
 /// :32915-32929, takes no later strategy; here exact name still runs after a `None` but no node carries such a name;
 /// the fork's Java and C# branch, :31204-31206, is not ported). Their other calls: a dotted call on a browser host
 /// object the file neither binds nor imports takes no receiver match (:24479); a dotted receiver typed by its
-/// declaration decides when it can (`typed_receiver_call`), a no-target included; otherwise `match_class_method`,
-/// then the receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
+/// declaration decides when it can (`typed_receiver_call`), a no-target included; otherwise a receiver with no `.`
+/// of its own naming an object-literal holder the call can see whose member the call reaches
+/// (`match_object_path_member`, fork matchMethodCall :25082-25086, its answer taken only as an edge); otherwise
+/// `match_class_method`, then the receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
 /// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend` and no imported
 /// project module `backend`; index.ts:3780-3818) takes none of its steps and goes on to
 /// `match_class_method`, the fork's way back for it (name-matcher.ts:28892) not being ported; else a local type read
@@ -50,8 +57,13 @@ use ::shared::ReferenceKind;
 /// (`typed_receiver_call`, a no-target included), else `match_class_method`, then the receiver-name guesses. Lua and
 /// Luau take the same steps in `match_lua_receiver`, which also splits the `receiver:method` call. Go takes
 /// `go_receiver`: its typed steps, then `match_class_method` and the receiver-name guesses for a call they leave open
-/// (a call through a standard-library package name is dropped by the driver before this step). Other languages take
-/// `match_class_method`. `go` is the run's Go memo.
+/// (a call through a standard-library package name is dropped by the driver before this step). PHP takes
+/// `php_receiver` (the fork's `matchMethodCall`, :24374-25546, which has no `match_class_method` step for it): a
+/// `this->prop.method` call through the property's type alone, a dotted call's declared receiver type, then the
+/// receiver-name guesses, strategy 1 being `class_receiver_strategy` at 0.85. VB.NET's dotted call takes
+/// `match_vb_typed_call`, whose answer, an edge or none, decides when it gives one (fork :24577-24585), else
+/// `match_class_method`. Other languages, Pascal not among them, take `match_class_method`. `go` is the run's Go
+/// memo.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -68,7 +80,9 @@ pub(super) fn match_receiver(
             }
             match js_typed_receiver(r, ctx, swift, imports) {
                 Some(answer) => answer,
-                None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
+                None => js_object_literal_call(r, ctx, imports)
+                    .or_else(|| match_class_method(r, ctx))
+                    .or_else(|| guesses(r, ctx, imports)),
             }
         }
         Language::Python => python_receiver(r, ctx, swift, imports),
@@ -82,6 +96,16 @@ pub(super) fn match_receiver(
         Language::Cfml | Language::Cfscript | Language::Dart => typed_then_guesses(r, ctx, swift, imports),
         Language::Lua | Language::Luau => match_lua_receiver(r, ctx, swift, imports),
         Language::Go => go_receiver(r, ctx, go, imports),
+        Language::Pascal => match_method_call(r, ctx, swift, None, imports),
+        Language::Php => php_receiver(r, ctx, swift, imports),
+        Language::Vbnet => match split_method_ref(&r.reference_name)
+            .filter(|(_, _, dotted)| *dotted)
+            .and_then(|(receiver, method, _)| {
+                match_vb_typed_call(receiver, method, r, ctx, &|name| is_std_method_name(Language::Vbnet, name))
+            }) {
+            Some(answer) => answer,
+            None => match_class_method(r, ctx),
+        },
         _ => match_class_method(r, ctx),
     }
 }
@@ -143,6 +167,17 @@ fn js_typed_receiver(
         return Some(None);
     }
     typed_receiver_call(receiver, method, r, ctx, swift, None, imports)
+}
+
+/// A JS-family dotted call whose receiver holds no `.`, reaching the member of an object-literal holder the call can
+/// see (`match_object_path_member`); `None` for any other call, and for a holder without the member (fork
+/// matchMethodCall :25082-25086).
+fn js_object_literal_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<ResolvedRef> {
+    let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
+    if !dotted || receiver.contains('.') {
+        return None;
+    }
+    match_object_path_member(receiver, method, r, ctx, imports).flatten()
 }
 
 /// A Python dotted call's decided answer: from `python_receiver_call` for a receiver that is one name; for one with a

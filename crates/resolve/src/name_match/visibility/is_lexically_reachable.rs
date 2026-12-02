@@ -2,6 +2,8 @@
 
 use super::lexical_scope_of::lexical_scope_of;
 use super::local_declaration_scope::local_declaration_scope;
+use crate::is_plain_identifier::is_plain_identifier;
+use crate::name_match::literal_holder::{is_object_literal_owner, is_object_member_reachable_by_name, is_path_holder};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
@@ -21,11 +23,23 @@ fn is_local_type_kind(kind: NodeKind) -> bool {
     )
 }
 
-/// Whether the reference is where the candidate's scope lets it be named (fork `isLexicallyReachable`): a variable or
-/// constant local to a function body (`local_declaration_scope`) only from inside that body; a function, method or
-/// type declared inside a function (`lexical_scope_of`) only from inside it, so `join(…)` in one function never binds
-/// a `join` another function nests. Everything else, and anything C or C++ (whose nesting is an artifact), is
-/// reachable. The fork's JS object-literal rules (`isObjectMemberReachableByName`, path holders) come with resolve-js-ts.
+/// Whether a path holder hangs on the global object: its qualified name's last `::` segment starts `window.` or
+/// `globalThis.` (fork `HOST_GLOBAL_PREFIX` read at name-matcher.ts:1773), so `window.App = {…}` is the global `App`.
+fn is_hung_on_global(candidate: &Node) -> bool {
+    candidate
+        .qualified_name
+        .rsplit("::")
+        .next()
+        .is_some_and(|last| last.starts_with("window.") || last.starts_with("globalThis."))
+}
+
+/// Whether the reference is where the candidate's scope lets it be named (fork `isLexicallyReachable`): a JS object
+/// literal's member function never by a plain name, except the ways `is_object_member_reachable_by_name` allows, and an
+/// object literal hung on a path other than the global object's (`App.utils = {…}`) never by a plain name at all
+/// (fork name-matcher.ts:1763-1774); a variable or constant local to a function body (`local_declaration_scope`) only
+/// from inside that body; a function, method or type declared inside a function (`lexical_scope_of`) only from inside
+/// it, so `join(…)` in one function never binds a `join` another function nests. Everything else, and anything C or
+/// C++ (whose nesting is an artifact), is reachable.
 pub(crate) fn is_lexically_reachable(
     candidate: &Node,
     r: &UnresolvedRef,
@@ -34,6 +48,13 @@ pub(crate) fn is_lexically_reachable(
     let within = |(start, end): (u32, u32)| {
         r.file_path == candidate.file_path && r.line >= start && r.line <= end
     };
+    let plain = is_plain_identifier(&r.reference_name);
+    if candidate.kind == NodeKind::Function && plain && !is_object_member_reachable_by_name(candidate, r, ctx) {
+        return false;
+    }
+    if plain && is_path_holder(candidate) && is_object_literal_owner(candidate) && !is_hung_on_global(candidate) {
+        return false;
+    }
     let scala_field = candidate.kind == NodeKind::Field && candidate.language == Language::Scala;
     if matches!(candidate.kind, NodeKind::Variable | NodeKind::Constant) || scala_field {
         return local_declaration_scope(candidate, ctx).is_none_or(within);

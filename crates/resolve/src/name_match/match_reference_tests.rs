@@ -328,7 +328,7 @@ fn another_language_keeps_the_class_method_match() {
         &call("User.save", "main.ts", Language::Typescript, 1),
         nodes.clone(),
     );
-    assert_eq!(got, Some(("s".into(), ResolvedBy::QualifiedName, 0.9)));
+    assert_eq!(got, Some(("s".into(), ResolvedBy::QualifiedName, 0.85)));
     // Fork name-matcher.ts:25243-25292: `user.save` is a guess through the class its capitalized receiver names.
     assert_eq!(
         answer(

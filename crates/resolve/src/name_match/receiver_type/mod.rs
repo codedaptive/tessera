@@ -1,5 +1,6 @@
 //! A receiver's type, read from its declaration: a local or parameter in the function around the call (fork
-//! `inferLocalReceiverType`; a Go one through its declaration in scope too, `infer_go_local_receiver`), or a field or
+//! `inferLocalReceiverType`; a Go one through its declaration in scope too, `infer_go_local_receiver`; a PHP
+//! `$this->prop` through the property's declaration or assignment, `php_property_type`), or a field or
 //! property of the class around it and its supertypes (fork `inferMemberReceiverType`), and what a type parameter is
 //! bounded by (fork `typeParameterBound`); and the Python receiver step that adds pytest fixtures, outside modules and
 //! module globals (`python_receiver_call`).
@@ -29,6 +30,11 @@ mod lua_receiver_matcher;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
 mod objc_receiver_matcher;
+mod pascal_local_receiver_reading;
+mod pascal_pointee;
+mod pascal_receiver_matcher;
+mod php_property_type;
+mod php_receiver_matcher;
 mod python_receiver_call;
 mod python_receiver_matcher;
 mod rust_receiver_matcher;
@@ -99,6 +105,16 @@ mod member_type_through_hierarchy_tests;
 mod normalize_inferred_type_name_tests;
 #[cfg(test)]
 mod objc_receiver_matcher_tests;
+#[cfg(test)]
+mod pascal_local_receiver_reading_tests;
+#[cfg(test)]
+mod pascal_pointee_tests;
+#[cfg(test)]
+mod pascal_receiver_matcher_tests;
+#[cfg(test)]
+mod php_property_type_tests;
+#[cfg(test)]
+mod php_receiver_matcher_tests;
 #[cfg(test)]
 mod python_receiver_call_tests;
 #[cfg(test)]

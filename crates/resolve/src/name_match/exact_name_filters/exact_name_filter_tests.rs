@@ -88,11 +88,12 @@ fn bare_r_call_drops_type_members() {
     assert_eq!(kept(Language::R, EdgeKind::Calls, "range", Some("obj$range(x)"), &[]), KINDS);
 }
 
-/// Fork name-matcher.ts:14626-14627: a bare PHP call keeps functions only.
+/// Fork name-matcher.ts:14626-14627: a bare PHP call keeps functions only; a `$this->` call (:14605) keeps methods
+/// only (`php_exact_name_filter`).
 #[test]
 fn bare_php_call_keeps_functions() {
     assert_eq!(kept(Language::Php, EdgeKind::Calls, "view", Some("view('x')"), &[]), [NodeKind::Function]);
-    assert_eq!(kept(Language::Php, EdgeKind::Calls, "view", Some("$this->view()"), &[]), KINDS);
+    assert_eq!(kept(Language::Php, EdgeKind::Calls, "view", Some("$this->view()"), &[]), [NodeKind::Method]);
 }
 
 /// Fork name-matcher.ts:14505,14628-14629: a Lua/Luau call to a plain name drops methods, without reading the line.

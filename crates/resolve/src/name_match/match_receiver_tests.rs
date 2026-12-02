@@ -57,6 +57,27 @@ fn zut_python_match_receiver_preserves_js_dispatch() {
     assert_eq!(answer(&ctx, &r), Some(("QueueKit::send".into(), ResolvedBy::InstanceMethod, 0.9)));
 }
 
+// Fork name-matcher.ts:25082-25086: an object-literal holder with the member answers; one without it leaves the call
+// to the class step.
+#[test]
+fn zut_js_match_receiver_tries_the_object_literal_holder() {
+    for (member, source, expected) in [
+        ("send", "const api = { send() {} };\napi.send();", ("send", ResolvedBy::InstanceMethod, 0.85)),
+        ("other", "const api = { other() {} };\napi.send();", ("api::send", ResolvedBy::QualifiedName, 0.85)),
+    ] {
+        let (mut ctx, r) = fixture(source, "api.send", Language::Javascript, 2);
+        let mut holder = node("api", NodeKind::Constant, "api", "api", "use.py", Language::Javascript, 1);
+        (holder.end_line, holder.start_column, holder.end_column) = (1, 6, source.find(';').unwrap_or(0) as u32);
+        let mut function = node(member, NodeKind::Function, member, &format!("api::{member}"), "use.py", Language::Javascript, 1);
+        (function.end_line, function.start_column, function.end_column) = (1, 14, 23);
+        ctx.add_node(holder);
+        ctx.add_node(function);
+        class(&mut ctx, "api", Language::Javascript);
+        method(&mut ctx, "api", "send", Language::Javascript);
+        assert_eq!(answer(&ctx, &r), Some((expected.0.into(), expected.1, expected.2)), "{source}");
+    }
+}
+
 // Fork name-matcher.ts:1186-1188,1266-1306: an imported module's unknown production write leaves class fallback open.
 #[test]
 fn zut_python_global_unknown_external_write_leaves_class_fallback() {
@@ -65,8 +86,8 @@ fn zut_python_global_unknown_external_write_leaves_class_fallback() {
     ctx.add_file("other.py", "import svc\nsvc._svc = make()\n");
     class(&mut ctx, "_svc", Language::Python);
     method(&mut ctx, "_svc", "delete", Language::Python);
-    assert_eq!(match_class_method(&r, &ctx).map(|m| (m.target_node_id, m.resolved_by, m.confidence)), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
-    assert_eq!(answer(&ctx, &r), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.9)));
+    assert_eq!(match_class_method(&r, &ctx).map(|m| (m.target_node_id, m.resolved_by, m.confidence)), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.85)));
+    assert_eq!(answer(&ctx, &r), Some(("_svc::delete".into(), ResolvedBy::QualifiedName, 0.85)));
 }
 
 // Fork name-matcher.ts:25446-25537: an open Objective-C receiver can be scored by its final word.
@@ -249,7 +270,7 @@ mod integration {
         class(&mut ctx, "QueueKit", Language::Python);
         class(&mut ctx, "kit", Language::Python);
         method(&mut ctx, "kit", "missing", Language::Python);
-        assert_eq!(answer(&ctx, &r), Some(("kit::missing".into(), ResolvedBy::QualifiedName, 0.9)));
+        assert_eq!(answer(&ctx, &r), Some(("kit::missing".into(), ResolvedBy::QualifiedName, 0.85)));
     }
 
     // Fork name-matcher.ts:24503,24985: dotted Python attribute receivers are not the local typed step.
@@ -372,7 +393,7 @@ mod integration {
         ctx.add_file("subprocess.py", "");
         class(&mut ctx, "subprocess", Language::Python);
         method(&mut ctx, "subprocess", "run", Language::Python);
-        assert_eq!(answer(&ctx, &r), Some(("subprocess::run".into(), ResolvedBy::QualifiedName, 0.9)));
+        assert_eq!(answer(&ctx, &r), Some(("subprocess::run".into(), ResolvedBy::QualifiedName, 0.85)));
     }
 
     // Fork name-matcher.ts:4743-4774,24639: a reachable fixture types its test parameter.
@@ -404,7 +425,7 @@ mod integration {
         class(&mut ctx, "subprocess", Language::Python);
         method(&mut ctx, "subprocess", "run", Language::Python);
         let r = uref("caller", "subprocess.run", EdgeKind::Calls.into(), "use.py", Language::Python, 4);
-        assert_eq!(answer(&ctx, &r), Some(("subprocess::run".into(), ResolvedBy::QualifiedName, 0.9)));
+        assert_eq!(answer(&ctx, &r), Some(("subprocess::run".into(), ResolvedBy::QualifiedName, 0.85)));
     }
 
     // Fork name-matcher.ts:32932-32937: a no-target receiver does not stop exact-name matching.
@@ -649,4 +670,23 @@ mod integration {
             .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
         assert_eq!(got, Some(("QueueKit::send".into(), ResolvedBy::InstanceMethod, 0.9)));
     }
+}
+
+// Fork name-matcher.ts:24428-24446: PHP takes `php_receiver`, where a `this->prop.method` call is decided by the
+// property's type alone; an untyped property links nothing, though a class `Thing` has the method.
+#[test]
+fn zut_php_match_receiver_routes_to_php_receiver() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("use.php", "<?php\nclass A {\n    function run() {\n        $this->thing->go();\n        $this->kit->go();\n    }\n    public function __construct(private Kit $kit) {}\n}\n");
+    let mut caller = node("caller", NodeKind::Method, "run", "A::run", "use.php", Language::Php, 3);
+    caller.end_line = 6;
+    ctx.add_node(caller);
+    for name in ["Thing", "Kit"] {
+        class(&mut ctx, name, Language::Php);
+        method(&mut ctx, name, "go", Language::Php);
+    }
+    let untyped = uref("caller", "this->thing.go", EdgeKind::Calls.into(), "use.php", Language::Php, 4);
+    let typed = uref("caller", "this->kit.go", EdgeKind::Calls.into(), "use.php", Language::Php, 5);
+    assert_eq!(answer(&ctx, &untyped), None);
+    assert_eq!(answer(&ctx, &typed), Some(("Kit::go".into(), ResolvedBy::InstanceMethod, 0.9)));
 }

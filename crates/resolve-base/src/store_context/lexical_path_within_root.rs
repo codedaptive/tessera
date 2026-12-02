@@ -1,13 +1,15 @@
 //! `lexical_path_within_root`: the fork's `lexicalPathWithinRoot` (src/utils.ts:110-126), with the containment test
 //! of `isWithinDir`/`isSameOrUnder` (:86-108).
 
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
+use super::is_within_dir::is_within_dir;
 use crate::paths::lexical_normalize;
 
 /// The root joined with `path` (an absolute `path` replaces the root) and normalized by `lexical_normalize`, when it
 /// is the normalized root itself or lies under it by whole components (`/r2/x` is not under `/r`); `None` when it
-/// escapes.
+/// escapes. On Windows the containment test ignores case, as the fork's `isWithinDir` does on win32; the path is
+/// returned in its own case.
 ///
 /// Purely lexical: no filesystem call, so a symlink is not followed. The fork's resolution `fileExists` probe
 /// (resolution/index.ts:1015-1045, #1631) uses it because it is a per-candidate hot path where the realpath check
@@ -16,8 +18,5 @@ use crate::paths::lexical_normalize;
 pub(super) fn lexical_path_within_root(root: &Path, path: &str) -> Option<PathBuf> {
     let root = lexical_normalize(root);
     let resolved = lexical_normalize(&root.join(path));
-    let under = resolved
-        .strip_prefix(&root)
-        .is_ok_and(|rest| rest.components().all(|c| matches!(c, Component::Normal(_))));
-    under.then_some(resolved)
+    is_within_dir(&resolved, &root, cfg!(windows)).then_some(resolved)
 }
