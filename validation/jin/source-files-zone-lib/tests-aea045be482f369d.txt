@@ -1,0 +1,2 @@
+discover::ignore::read_git_exclude_extra_patterns_tests::integration::a_linked_worktree_reads_its_own_info_exclude_and_not_the_common_one
+discover::ignore::read_git_exclude_extra_patterns_tests::integration::reads_info_exclude_and_the_configured_excludes_file

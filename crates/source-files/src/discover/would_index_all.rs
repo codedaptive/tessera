@@ -14,19 +14,23 @@ use crate::discover::ScanConfig;
 use crate::is_source_file;
 
 /// One answer per path, in order. `Indexed` when `scan_directory_with_options(root, config, ..)` lists the path, or,
-/// on a case-insensitive volume, lists the same file under another spelling (`SRC/A.rs` for `src/a.rs`; the index
-/// holds it under the listing's spelling). The answer is membership in that scan's listing: the mode follows the scan
-/// (git's listing, or the walk where git does not list the root), and the two modes' differences are kept, e.g. a
-/// tracked file under a nested `.gitignore` is indexed on a git root and not on a walk root.
+/// on a case-insensitive volume, when the path is an existing file the scan lists under another spelling (`SRC/A.rs`
+/// for `src/a.rs`; the index holds it under the listing's spelling). The answer is membership in that scan's listing:
+/// the mode follows the scan (git's listing, or the walk where git does not list the root), and the two modes'
+/// differences are kept, e.g. a tracked file under a nested `.gitignore` is indexed on a git root and not on a walk
+/// root. On a git root the listing holds the tracked paths whatever the disk holds, so a tracked path answers
+/// `Indexed` even with no file on disk.
 ///
 /// A path is root-relative (`/` or `\`, with `.` and `..` resolved) or absolute under `root`,
 /// spelled with the raw `root` or with an ancestor that names the same folder (macOS `/var`, `/private/var`).
-/// Cost: one scan per call, run only when some path is an existing file under the root; nothing is cached past the
-/// call. Callers pass the project's `config` from `load_scan_config(root)`.
+/// Cost: one scan per call unless every path is `OutsideRoot`; nothing is cached past the call. Callers pass the
+/// project's `config` from `load_scan_config(root)`.
 ///
-/// For a no, the reason: `OutsideRoot`, `Missing` or `NotAFile` before any scan; then, for a file the scan does not
-/// list, `Excluded` when `exclude` matches, `NotSource` when `is_source_file` rejects it, else `Ignored`. The yes or
-/// no is the scan's, apart from the case-folded match of a listed file; that order only names the reason.
+/// For a no, the reason: `OutsideRoot` before the scan; then, for a path the scan does not list, `Missing` or
+/// `NotAFile` from its metadata (a skip-worktree or sparse entry missing from disk is not listed, so it answers
+/// `Missing`), then `Excluded` when `exclude` matches, `NotSource` when `is_source_file` rejects it, else `Ignored`.
+/// A deleted file's other case spelling answers `Missing`: the case-folded match needs the file. The yes or no is
+/// the scan's, apart from the case-folded match; the exclude, source-file and default checks only name the reason.
 pub fn would_index_all<P: AsRef<Path>>(root: &Path, paths: &[P], config: &ScanConfig) -> Vec<IndexAnswer> {
     let candidates: Vec<Result<String, IndexAnswer>> =
         paths.iter().map(|path| candidate(root, path.as_ref())).collect();
@@ -40,21 +44,29 @@ pub fn would_index_all<P: AsRef<Path>>(root: &Path, paths: &[P], config: &ScanCo
         .into_iter()
         .map(|candidate| match candidate {
             Err(answer) => answer,
-            Ok(rel) if listed.contains(&rel) || listed_under_other_case(root, &rel, &listed) => IndexAnswer::Indexed,
-            Ok(rel) if exclude.as_ref().is_some_and(|rules| rules.ignores(&rel)) => IndexAnswer::Excluded,
-            Ok(rel) if !is_source_file(&rel, Some(&config.overrides), Some(root)) => IndexAnswer::NotSource,
-            Ok(_) => IndexAnswer::Ignored,
+            Ok(rel) if listed.contains(&rel) => IndexAnswer::Indexed,
+            Ok(rel) => match unlisted_file(root, &rel) {
+                Some(answer) => answer,
+                None if listed_under_other_case(root, &rel, &listed) => IndexAnswer::Indexed,
+                None if exclude.as_ref().is_some_and(|rules| rules.ignores(&rel)) => IndexAnswer::Excluded,
+                None if !is_source_file(&rel, Some(&config.overrides), Some(root)) => IndexAnswer::NotSource,
+                None => IndexAnswer::Ignored,
+            },
         })
         .collect()
 }
 
-/// The root-relative path of an existing file under `root`, or the answer that rules it out before the scan. The
-/// metadata follows symlinks, as the walk does.
+/// The root-relative path of `path`, or `OutsideRoot` when it is not under `root`.
 fn candidate(root: &Path, path: &Path) -> Result<String, IndexAnswer> {
-    let rel = root_relative_path(root, path).ok_or(IndexAnswer::OutsideRoot)?;
-    match fs::metadata(root.join(&rel)) {
-        Err(_) => Err(IndexAnswer::Missing),
-        Ok(meta) if !meta.is_file() => Err(IndexAnswer::NotAFile),
-        Ok(_) => Ok(rel),
+    root_relative_path(root, path).ok_or(IndexAnswer::OutsideRoot)
+}
+
+/// For a path the scan does not list: `Missing` or `NotAFile` from its metadata, or `None` for an existing file. The
+/// metadata follows symlinks, as the walk does.
+fn unlisted_file(root: &Path, rel: &str) -> Option<IndexAnswer> {
+    match fs::metadata(root.join(rel)) {
+        Err(_) => Some(IndexAnswer::Missing),
+        Ok(meta) if !meta.is_file() => Some(IndexAnswer::NotAFile),
+        Ok(_) => None,
     }
 }

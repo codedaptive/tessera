@@ -10,6 +10,7 @@ mod extract_markup_file_with;
 mod kernel_message_error;
 mod liquid;
 mod mybatis;
+mod non_kernel_walker_extractor;
 pub mod parse_check;
 mod rust_macro_calls;
 mod sfc;
@@ -24,6 +25,8 @@ pub use parse_check::{parse_check, ParseCheckAnswer, ParseError, UnsupportedReas
 #[cfg(test)]
 mod extract_file_tests;
 #[cfg(test)]
+mod extract_file_within_tests;
+#[cfg(test)]
 mod extract_language_source_tests;
 #[cfg(test)]
 mod extract_language_source_with_tests;
@@ -33,6 +36,8 @@ mod extract_markup_file_tests;
 mod extract_markup_file_with_tests;
 #[cfg(test)]
 mod kernel_message_error_tests;
+#[cfg(test)]
+mod non_kernel_walker_extractor_tests;
 #[cfg(test)]
 mod walker_fallback_tests;
 #[cfg(test)]

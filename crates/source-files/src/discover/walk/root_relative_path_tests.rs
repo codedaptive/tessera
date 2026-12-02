@@ -1,7 +1,11 @@
+#[cfg(unix)]
 use std::path::Path;
 
+#[cfg(unix)]
 use crate::discover::root_relative_path;
 
+// Unix only: the rows use "/r" as an absolute root; on Windows "/r" has no drive prefix, so is not absolute.
+#[cfg(unix)]
 #[test]
 fn reads_each_path_form_from_the_root() {
     let rows: [(&str, &str, Option<&str>); 12] = [

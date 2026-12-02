@@ -9,9 +9,11 @@ pub enum IndexAnswer {
     Indexed,
     /// The path is not under the root by the root's raw spelling, nor under any ancestor naming the same folder.
     OutsideRoot,
-    /// Under the root, but nothing exists at the path (a broken symlink counts as missing).
+    /// Under the root, not listed by the scan, and nothing exists at the path (a broken symlink the scan does not list
+    /// counts as missing; on a git root a tracked one is listed and answers `Indexed`).
     Missing,
-    /// Under the root, but the path (after symlinks) is not a regular file: a folder, the root itself included.
+    /// Under the root, not listed by the scan, and the path (after symlinks) is not a regular file: a folder, the root
+    /// itself included.
     NotAFile,
     /// A file the scan does not list that the project's `exclude` patterns match.
     Excluded,

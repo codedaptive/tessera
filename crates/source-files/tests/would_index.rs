@@ -151,6 +151,51 @@ fn git_root_lists_tracked_symlinks_without_descending() {
     ]);
 }
 
+#[cfg(unix)]
+#[test]
+fn git_root_lists_tracked_paths_missing_from_disk() {
+    use std::os::unix::fs::symlink;
+
+    let tree = TempDir::new("would-index-git-metadata");
+    let outside = TempDir::new("would-index-git-metadata-targets");
+    let root = &tree.path;
+    write(root, "gone.ts", "x");
+    write(root, "skipped.ts", "x");
+    fs::create_dir(outside.path.join("dir")).unwrap();
+    symlink(outside.path.join("missing"), root.join("dangling.ts")).unwrap();
+    symlink(outside.path.join("dir"), root.join("dirlink.ts")).unwrap();
+    git(root, &["init", "-q"]);
+    git(root, &["add", "gone.ts", "skipped.ts", "dangling.ts", "dirlink.ts"]);
+    git(root, &["commit", "-qm", "tracked paths"]);
+    git(root, &["update-index", "--skip-worktree", "skipped.ts"]);
+    fs::remove_file(root.join("gone.ts")).unwrap();
+    fs::remove_file(root.join("skipped.ts")).unwrap();
+    check(root, &ScanConfig::default(), &[
+        ("gone.ts".into(), Indexed),
+        ("dangling.ts".into(), Indexed),
+        ("dirlink.ts".into(), Indexed),
+        ("skipped.ts".into(), Missing),
+    ]);
+}
+
+#[cfg(unix)]
+#[test]
+fn walk_root_answers_missing_paths_and_folder_links_from_disk() {
+    use std::os::unix::fs::symlink;
+
+    let tree = TempDir::new("would-index-walk-metadata");
+    let outside = TempDir::new("would-index-walk-metadata-targets");
+    let root = &tree.path;
+    fs::create_dir(outside.path.join("dir")).unwrap();
+    symlink(outside.path.join("missing"), root.join("dangling.ts")).unwrap();
+    symlink(outside.path.join("dir"), root.join("dirlink.ts")).unwrap();
+    check(root, &ScanConfig::default(), &[
+        ("gone.ts".into(), Missing),
+        ("dangling.ts".into(), Missing),
+        ("dirlink.ts".into(), NotAFile),
+    ]);
+}
+
 #[test]
 fn embedded_repos_follow_their_own_ignore_and_opt_in() {
     let tree = TempDir::new("would-index-embedded");
@@ -258,8 +303,6 @@ fn path_forms_and_canonical_root_aliases_reach_the_same_files() {
         ("a.rs".into(), Indexed),
         ("./a.rs".into(), Indexed),
         ("sub\\a.rs".into(), Indexed),
-        (raw.join("a.rs"), Indexed),
-        (raw.join("missing_dir/a.rs"), Missing),
     ]);
     check(&raw, &ScanConfig::default(), &[
         ("a.rs".into(), Indexed),
