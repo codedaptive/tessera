@@ -247,7 +247,7 @@ imported class at 0.9, else an ES5 prototype function at 0.8); Objective-C takes
 `receiver_name_guesses` (fork :32932, :25099-25546); CFML, CFScript, Dart, Lua and Luau take the typed-receiver step,
 then `match_class_method`, then the receiver-name guesses (`typed_then_guesses`; Lua and Luau in `match_lua_receiver`,
 which also splits a `receiver:method` call), Java, Kotlin and Scala take `match_jvm_receiver_call` ahead of the
-receiver step, PHP takes `php_receiver` (a typed receiver, then the receiver-name guesses, never `match_class_method`), and a VB.NET dotted call takes `match_vb_typed_call` before `match_class_method`; fuzzy matching is enabled for Swift, Objective-C and Rust.
+receiver step, PHP takes `php_receiver` (a typed receiver, then the receiver-name guesses, never `match_class_method`), and a VB.NET dotted call takes `match_vb_typed_call` before `match_class_method`; fuzzy matching is enabled for Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL.
 Rust scope and original-source call-shape filters run before exact ranking and fuzzy unique-survivor selection.
 Rust’s broad shared standard-method list remains separate from typed-owner tables.
 
@@ -502,10 +502,11 @@ to both products, it brings its guards.
     from production code, an Objective-C source file's own C types and globals, a Lua or Luau `local` (`is_lua_local`), a `private` one in Kotlin, Java, C#,
     Swift, Scala and PHP are not, and a Go name that is unexported in another directory, or in another package of
     the same directory: `is_go_name_visible`, fork `isGoNameVisible`, name-matcher.ts:4139-4147).
-  - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
-    callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
-    and lexically reachable. `match_fuzzy` also reads names ASCII case aside for PHP, Pascal, CFML, CFScript, CFQuery,
-    COBOL and VB.NET and keeps a bare CFML call to the methods in scope, but `has_fuzzy_match` admits none of them.
+  - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and
+    COBOL only (`has_fuzzy_match`, name_match/match_reference.rs:63-76), the one callable of the name that passes the
+    site filters, at 0.5 (0.3 from another language), when it is visible and lexically reachable. `match_fuzzy` reads
+    names ASCII case aside for PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET and keeps a bare CFML call to
+    the methods in scope; of those, `has_fuzzy_match` admits CFML, CFScript, CFQuery and COBOL.
   - JS-family exact-name matching follows the fork's `matchByExactName` (name-matcher.ts:14506-14538):
     - A name the file binds from a package outside the repository takes no exact-name answer, unless it is a
       receiver-less call that a declaration inside one of the file's functions shadows; then only those shadows may
@@ -866,7 +867,7 @@ gate admits those languages; Pascal's parenless names have their own case-insens
 `driver/pascal/pascal_name_index`) and the bridge evidence of the cross-language gate are not in name matching yet; a Go
 dotted `function_ref` member resolves as that package's member when the file imports its head (`go_package_function_ref`); any other is a method value through its receiver (`go_member_function_ref`), ending at the unique-name fallback; and a `this.`
 member only through `this_member_fn_ref` (one only a supertype declares gives nothing); a Python dotted `function_ref` member resolves only for a
-`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.9); a dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.85); a dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
 an imported instance member are not resolved (each is in a later feature); a JS object-literal member of a holder in the calling file is reached through name matching (`match_object_path_member`); a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
@@ -941,3 +942,150 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
 document must follow the trait above (20 methods, project-relative paths except `project_root`).
+
+## Confidence values
+
+The resolver gives each edge a fixed score for the way it bound that edge, the same as the fork's for each method
+and case (server spec, rule 51). The score ranks edges from those bound by an import, a qualified name or a known
+type down to those bound by a name alone. It is not a probability and is not calibrated: 0.9 does not mean nine in
+ten such edges are right. A Rust-only case with no fork line takes the value of the fork's nearest case.
+
+Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/src. Fork (pin 4fdda779, src/resolution): IR = import-resolver.ts, NM = name-matcher.ts, IX = index.ts, `fw/` = frameworks/. IM = InstanceMethod, QN = QualifiedName, EM = ExactMatch, FR = FunctionRef. All rows are **match** unless marked.
+
+| # | Value | Method | Case | Rust file:line | Fork file:line |
+|---|---|---|---|---|---|
+| 1 | 0.9 | Import | JS/TS whole-module or namespace import, to the module file | rb/resolve_via_import.rs:21,67 | IR:3959 (via :3380-3395) |
+| 2 | 0.9 | Import | named class import, member reached through it | rb/resolve_via_import.rs:116 | IR:3454 |
+| 3 | 0.9 | Import | named import's exported symbol | rb/resolve_via_import.rs:124 | IR:3505 |
+| 4 | 0.9 | Import | barrel re-export, through its source module | rb/resolve_via_import.rs:155 | IR:3528 |
+| 5 | 0.92 | Import | C/C++ quoted include, same-directory header | rb/resolve_c_include.rs:11,35 | IR:3223 |
+| 6 | 0.9 | Import | C/C++ include found through the include dirs | rb/resolve_c_include.rs:13,39 | IR:3234 |
+| 7 | 0.9 | Import | COBOL copybook | rb/resolve_cobol_copybook.rs:9,36 | IR:3257 |
+| 8 | 0.9 | Import | Python named import's exported symbol | rb/resolve_python_import.rs:68 | IR:3505 |
+| 9 | 0.9 | Import | Python absolute dotted module, to its file | rb/resolve_python_module_import.rs:17,42 | IR:3985 |
+| 10 | 0.85 | Import | Python module member (`mod.func`) | rb/resolve_python_module_member.rs:42 | IR:3720 (also :3792, :3799) |
+| 11 | 0.9 | Import | Python submodule import, to its file | rb/resolve_python_submodule_import.rs:55 | IR:3953 |
+| 12 | 0.9 | Import | module import, to its file | rb/resolve_module_import_to_file.rs:49 | IR:3959 |
+| 13 | 0.95 | Import | JVM import, the declaration by FQN | rb/jvm/resolve_jvm_import.rs:31 | IR:2694 |
+| 14 | 0.9 | Import | JVM import, to the file | rb/jvm/resolve_jvm_import.rs:51 | IR:2681 |
+| 15 | 0.9 | Import | Java/Kotlin imported reference | rb/jvm/resolve_java_imported_reference.rs:47 | IR:4142, 4151, 4169 |
+| 16 | 0.9 | Import | Rust `crate::`/`self::`/`super::` path | r/driver/via_rust_path.rs:24 | IR:4003 |
+| 17 | 0.9 | Import | Lua `require`, to the module file | r/driver/match_lua_require.rs:26 | IR:3882 |
+| 18 | 0.9 | Import | Go `pkg.Member` through an import | r/name_match/match_by_qualified_name/match_go_qualified.rs:27 | IR:4235 |
+| 19 | 0.9 | Import | Dart import/export/part URI, to the file | r/name_match/dart_scope/decide_dart_reference.rs:36 | IR:3198 |
+| 20 | 0.9 | Import | Dart prefixed call | r/name_match/dart_scope/members/match_dart_prefixed_call.rs:39 | NM:5280 |
+| 21 | 0.9 | Import | Lua local alias target | r/name_match/lua/lua_alias_target.rs:25 | NM:2531 |
+| 22 | 0.9 | Import | Rust `use`-bound name | r/rust/scope/match_rust_use_bound_name.rs:134 | NM:11051, 11078 |
+| 23 | 0.9 / 0.8 | QN | CFML dotted component path. Rule: `best >= 2 ? 0.9 : 0.8`, where Rust scores in half segments (:84-86), so it equals the fork's `bestScore >= 1` | r/driver/cfml_component_path.rs:50 | IX:4066 |
+| 24 | 0.95 | FilePath | CFML relative component path | r/driver/cfml_component_path.rs:81 | IX:4019 |
+| 25 | 0.9 | IM | CFML `new X().m()` | r/driver/match_cfml_constructed_call.rs:54 | IX:4087 |
+| 26 | 0.9 | FR | scoped member function value, same file or the only one | r/driver/resolve_function_ref.rs:66 | NM:1586 |
+| 27 | 0.9 | FR | Go `pkg.Func` value | r/driver/resolve_function_ref.rs:87 | NM:300,305 (`result` default) |
+| 28 | 0.95 / 0.9 | FR | bare function value. Rule: one same-file candidate gives 0.95, else 0.9 | r/driver/resolve_function_ref.rs:174 | NM:1675 |
+| 29 | 0.8 | FR | bare function value, lone cross-file guess | r/driver/resolve_function_ref.rs:186 | NM:1695 |
+| 30 | 0.95 | FR | `this.name` value, a member of the enclosing type | r/driver/resolve_function_ref/this_member_fn_ref.rs:57 | IX:4201 |
+| 31 | 0.9 | FR | Python member function value | r/python/match_python_member_function_ref.rs:38 | NM:349-351, 363 |
+| 32 | 0.9 | FR (passed in) | Go member function value on an asserted, declared or unique receiver type | r/name_match/method_call/go_member_function_ref.rs:36, 52, 61 | NM:335, 343, 347 |
+| 33 | 0.8 | FR | Go member function value by unique name | r/name_match/method_call/go_member_function_ref.rs:81 | NM:381, 390 |
+| 34 | 0.95 | EM | Pascal nested routine in scope | r/driver/pascal/nested_routine_in_scope.rs:10,36 | pascal-scope.ts:381 |
+| 35 | 0.9 | IM | Pascal member of the enclosing class | r/driver/pascal/declaration_in_scope.rs:13,38 | pascal-scope.ts:497 |
+| 36 | 0.9 | EM | Pascal own declaration | r/driver/pascal/declaration_in_scope.rs:13,40 | pascal-scope.ts:501 |
+| 37 | 0.85 | Import | Pascal declaration from a used unit | r/driver/pascal/declaration_in_scope.rs:15,46 | pascal-scope.ts:506 |
+| 38 | 0.9 | Import or IM | Pascal dotted path member (a unit gives Import) | r/driver/pascal/member_through_path.rs:10,30 | pascal-scope.ts:523 |
+| 39 | 0.9 | IM | Go type-asserted call | r/driver/go/match_go_asserted_call.rs:34 | NM:26068 |
+| 40 | 0.9 | IM | Go method on a range element | r/driver/go/value/go_method_on_element.rs:52 | NM:26985 |
+| 41 | 0.9 | IM | Go package value call | r/name_match/method_call/match_go_package_value_call.rs:60 | NM:26304 |
+| 42 | 0.9 | IM | Go typed receiver: asserted type; declared type | r/name_match/method_call/go_typed_receiver_call.rs:50; :57 | NM:24777; 24748 |
+| 43 | 0.85 | IM | Go field chain call | r/name_match/method_call/go_field_chain_call.rs:130 | NM:29287 |
+| 44 | 0.85 | IM | Go dotted call chain on a return type | r/name_match/call_chain/match_go_dotted_call_chain.rs:40 | NM:20972 |
+| 45 | 0.9 / 0.8 / 0.7 | passed in | Go stdlib-named local: typed value; one method in the pool; one non-std method | r/name_match/method_call/match_go_stdlib_named_local_call.rs:33, 56, 61 | NM:26242, 26249, 26252 |
+| 46 | 0.95 | FilePath | exact file path | r/name_match/match_by_file_path.rs:34 | NM:91 |
+| 47 | 0.85 | FilePath | closest of several files | r/name_match/match_by_file_path.rs:41 | NM:110 |
+| 48 | 0.7 | FilePath | the only file | r/name_match/match_by_file_path.rs:44 | NM:120 |
+| 49 | 0.95 | QN | exact qualified name, only hit | r/name_match/match_by_qualified_name.rs:63 | NM:15275 |
+| 50 | 0.95 | QN | exact qualified name, call site's own file among several | r/name_match/match_by_qualified_name.rs:68 | NM:15290 |
+| 51 | 0.85 | QN | suffix match at a scope boundary | r/name_match/match_by_qualified_name.rs:99 | NM:15344 |
+| 52 | 0.85 | QN | Erlang qualified name, one arity | r/name_match/match_by_qualified_name/erlang/match_erlang_qualified.rs:37 | NM:15318 |
+| 53 | 0.95 | EM | Erlang local arity | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:49 | NM:32744 |
+| 54 | 0.9 | EM | Erlang chosen arity | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:56 | NM:32752 |
+| 55 | 0.8 | EM | Erlang single candidate | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:65 | NM:32760 |
+| 56 | 0.7 / 0.4 | EM | Erlang. Rule: near gives 0.7, else 0.4 | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:69 | NM:32768 |
+| 57 | 0.9 | EM | exact name, Rust/Go member short-cut | r/name_match/match_by_exact_name.rs:73 | NM:14728 |
+| 58 | 0.9 / 0.5 | EM | exact name. Rule: 0.5 across language families, else 0.9 | r/name_match/match_by_exact_name.rs:149,151 | NM:14709 |
+| 59 | 0.9 | EM | exact name among several: unique or decisive | r/name_match/exact_name_confidence.rs:28 | NM:14764 |
+| 60 | 0.8 | EM | exact name: the closest copy | r/name_match/exact_name_confidence.rs:32 | NM:14765 |
+| 61 | 0.7 / 0.4 | EM | exact name. Rule: proximity >= 30 gives 0.7, else 0.4 | r/name_match/exact_name_confidence.rs:34,36 | NM:14766 |
+| 62 | 0.5 / 0.3 | Fuzzy | in the language family / across families | r/name_match/fuzzy/match_fuzzy.rs:110,112 | NM:32209 |
+| 63 | 0.85 | EM | ArkUI attribute | r/name_match/match_arkui_attribute.rs:42 | NM:32660 |
+| 64 | 0.8 | QN | other supertype named | r/name_match/other_supertype_named.rs:74 | NM:32344 |
+| 65 | 0.85 | QN | class receiver: the class's own method, or a PHP facade's | r/name_match/method_call/class_receiver_strategy.rs:48 | NM:25161, 25166 |
+| 66 | 0.8 | QN | class receiver: inherited class method | r/name_match/method_call/class_receiver_strategy.rs:66 | NM:25172 |
+| 67 | 0.8 | IM | capitalized receiver | r/name_match/method_call/capitalized_receiver_strategy.rs:37 | NM:25285 |
+| 68 | 0.7 / 0.65 | IM | method-name guess: the only candidate / a receiver-word guess | r/name_match/method_call/method_name_strategy.rs:59 / :66 | NM:25441 / 25535 |
+| 69 | 0.85 | QN | `Receiver.method` through a class named `Receiver` (every language but Rust and Swift) | r/name_match/match_class_method.rs:58 | NM:25161 |
+| 70 | 0.8 | IM | ES5 prototype method | r/name_match/method_call/es5_prototype_method.rs:51 | NM:31220 |
+| 71 | 0.9 | IM | `new X().m()` receiver | r/name_match/method_call/match_new_receiver_call.rs:36 | NM:31209 |
+| 72 | 0.9 | IM | typed receiver (declared local or member) | r/name_match/method_call/typed_receiver_call.rs:127 | NM:24817, 25066 |
+| 73 | 0.9 | IM | Objective-C receiver | r/name_match/method_call/objc_receiver_call.rs:31 | NM:24839 |
+| 74 | 0.9 | IM | PHP `$this->prop` call | r/name_match/php/php_this_property_call.rs:38, 40 | NM:24436, 24442 |
+| 75 | 0.9 | IM | PHP typed receiver | r/name_match/php/php_typed_receiver.rs:43, 50 | NM:24827, 24839 |
+| 76 | 0.9 | IM | Python receiver: typed local; module-global instance | r/name_match/receiver_type/python_receiver_call.rs:51; :65 | NM:24748; 24655 |
+| 77 | 0.9 | IM | JVM receiver's declared type | r/name_match/jvm_receiver/match_jvm_receiver_call.rs:24,83 | NM:25066 |
+| 78 | 0.9 | IM | Java static field call | r/name_match/jvm_receiver/match_java_static_field_call.rs:25, 65, 70, 118 | NM:21712-21785 (:21734) |
+| 79 | 0.9 | IM | Rust shared receiver: Pin wrapper; declared type | r/name_match/method_call/rust_shared_receiver_call.rs:53; :81 | NM:29544; 24748 |
+| 80 | 0.85 | IM | dotted chain on a constructor or declared return type | r/name_match/call_chain/match_dotted_call_chain.rs:51 | NM:21004, 21057 |
+| 81 | 0.8 | IM | dotted chain, guessed receiver class (ObjC, Pascal) | r/name_match/call_chain/match_dotted_call_chain.rs:17,80 | NM:21041, 21053 |
+| 82 | 0.85 | IM | Rust scoped chain (`T::new().m`) | r/name_match/call_chain/match_scoped_call_chain.rs:32 | NM:20931 |
+| 83 | 0.85 | QN / IM | Dart chain link: static member / instance member | r/name_match/dart_scope/chain_type/match_dart_chain_link.rs:15,49 / :54 | NM:5402 / 5405 |
+| 84 | 0.9 | IM | Dart member read (getter) | r/name_match/dart_scope/members/match_dart_member_read.rs:61 | NM:6391 |
+| 85 | 0.85 | IM | member on an object-path holder | r/name_match/literal_holder/match_object_path_member.rs:14,57 | NM:16113 |
+| 86 | 0.85 | IM | object-literal binding: local / target | r/name_match/literal_holder/resolve_object_literal_binding.rs:17,143,151 | NM:15618, 15624 |
+| 87 | 0.85 | IM | TS this-field call | r/name_match/ts_this_field/ts_field_call.rs:14, 55, 58, 69 | NM:31041, 31053, 31066, 31068 |
+| 88 | 0.9 | IM | JS `super` call | r/js/super_calls/match_js_super_call.rs:32 | js-super-calls.ts:59 |
+| 89 | 0.85 / 0.8 | IM | Python method on a class. Rule: own 0.85, inherited 0.8 | r/python/attr_call/python_method_on_class.rs:22 | NM:28511 |
+| 90 | 0.8 | IM | Python subclass method | r/python/attr_call/python_subclass_method.rs:31 | NM:28533 |
+| 91 | 0.9 | QN | C++ constructor | r/cpp/receiver/match_cpp_constructor.rs:170 | cpp-constructor.ts:138 |
+| 92 | 0.9 | IM | C++ typed receiver / implicit `this` | r/cpp/receiver/match_cpp_receiver_call.rs:55 | NM:18488, 18742 |
+| 93 | 0.85 | IM | C/C++ call chain | r/cpp/receiver/match_cpp_call_chain.rs:68 | NM:20881 |
+| 94 | 0.9 | QN | C/C++ declared type found by lookup | r/cpp/match_cpp_declared_type.rs:55 | cpp-supertypes.ts:185 |
+| 95 | 0.7 | EM | C/C++ declared type: sole C type of the tail, or an includer's type | r/cpp/match_cpp_declared_type.rs:56, 61 | cpp-supertypes.ts:186 |
+| 96 | 0.85 | IM | Rust trait-provided method | r/rust/calls/rust_provided_method.rs:44 | NM:13311 |
+| 97 | 0.9 | IM | Rust method of the traits a value implements | r/rust/calls/rust_traits_method_call.rs:44 | NM:13420 |
+| 98 | 0.85 | IM | Rust outside type, project trait impl | r/rust/calls/rust_outside_type_call.rs:111 | NM:13463, 13469, 13475 (folded into one pick) |
+| 99 | 0.9 | IM | Rust typed value: own method; wrapper's method | r/rust/calls/rust_typed_method_call.rs:79; r/rust/calls/rust_wrapper_method.rs:59 | NM:13511; 13528 |
+| 100 | 0.9 | IM | Rust alias's inherent method; specialised inherent method; trait impl by first argument | r/rust/calls/rust_named_type_call.rs:70, 109; r/rust/calls/rust_trait_impl_call.rs:48 | NM:13548, 13564, 13590 |
+| 101 | 0.85 | IM | Rust alias impl fallback | r/rust/calls/rust_type_method_fallback.rs:25 | NM:13598 |
+| 102 | 0.9 | IM | Rust Pin pointee call | r/rust/receivers/rust_lent_call.rs:103 | NM:29544 |
+| 103 | 0.85 | IM | Rust derived trait method | r/rust/calls/rust_derived_trait_method.rs:56 | NM:29663 |
+| 104 | 0.9 | QN | Rust `self.m()` (including through a wrapper) | r/rust/receivers/match_rust_self_call.rs:89 | NM:29400, 29409 |
+| 105 | 0.9 / 0.8 | QN | Rust `Self::m` path. Rule: same file 0.9, else 0.8 | r/rust/paths/match_rust_self_path.rs:51, 58 | NM:11794 |
+| 106 | 0.9 / 0.8 | QN | Rust multi-segment type path method, same rule | r/rust/paths/match_rust_type_path_method.rs:70, 72 | **no fork line found** (same rule as NM:11794) |
+| 107 | 0.9 | IM | Rust outside-trait alias path | r/rust/paths/match_rust_trait_path.rs:54 | **no fork line found** |
+| 108 | 0.9 | QN | Swift type path call | r/swift/type_visibility/resolve_swift_type_path_call.rs:105 | swift-type-visibility.ts:646 |
+| 109 | 0.9 | QN | Swift qualified supertype | r/swift/type_visibility/resolve_swift_qualified_supertype.rs:27 | swift-type-visibility.ts:664 |
+| 110 | 0.9 | QN | Swift type call | r/swift/type_visibility/resolve_swift_type_call.rs:137 | swift-type-visibility.ts:1183 |
+| 111 | 0.8 | metadata `swift-external-member` | Swift unresolved type-member edge | r/swift/type_visibility/swift_unresolved_type_member_edges.rs:70 | swift-type-visibility.ts:1368 |
+| 112 | 0.85 / 0.7 | IM | VB.NET extension method / loose extension | r/vbnet/call/vb_extension_for.rs:50 / :56 | vbnet-receivers.ts:1338 / 1342 |
+| 113 | 0.85 | QN | VB.NET typed call on a shared member; indexed member read through (`read_through` default) | r/vbnet/call/match_vb_typed_call.rs:65; :68 then r/vbnet/read_through.rs:32 | vbnet-receivers.ts:1371; 1375, 1583 |
+| 114 | 0.9 | IM | VB.NET call on a value: own method / indexed (a `references` edge) | r/vbnet/call/vb_call_on_value.rs:25 / :31 | vbnet-receivers.ts:1400 / 1404 |
+| 115 | 0.9 | IM | VB.NET member read: head; read through a value or "Color Color" | r/vbnet/match_vb_member_read.rs:100; :124, 142 | vbnet-receivers.ts:1751; 1741 |
+| 116 | 0.85 / 0.9 | QN | VB.NET member read. Rule: a method 0.85, else 0.9 | r/vbnet/match_vb_member_read.rs:116 | vbnet-receivers.ts:1762 |
+| 117 | 0.85 / 0.9 / 0.9 | QN | VB.NET read through a type name: method; read through; named through another type | r/vbnet/match_vb_member_read.rs:145, 150, 152 | vbnet-receivers.ts:1795, 1802, 1803 |
+| 118 | 1.0 / 0.8 | Framework | Astro: framework-provided / component | r/frameworks/astro/resolve_astro.rs:24,40 / :27,52 | fw/astro.ts:63,74 / :95 |
+| 119 | 0.95 | Framework | Astro page component | r/frameworks/astro/resolve_page_component.rs:10,26 | fw/page-component.ts:43 |
+| 120 | 0.85 | Framework | CICS transaction id | r/frameworks/cics/cics_framework.rs:45 | fw/cics.ts:88 |
+| 121 | 0.8, 0.8, 0.7; 0.95 / 0.6 | Framework | Rust framework: handler, service, model; workspace crate / not | r/frameworks/rust/resolve_rust.rs:21, 22, 24; :41 | fw/rust.ts:41, 54, 67; :85 |
+| 122 | 0.95; 0.85; 0.9 / 0.75 | Framework | Spring: handler; config prefix; config key (rule: one candidate 0.9, else 0.75) | r/frameworks/spring/resolve_spring.rs:14; resolve_config_prefix.rs:18; resolve_config_key.rs:39 | fw/java.ts:67; 88; 119, 133 |
+| 123 | 0.85 ×3, 0.7, 0.8 | Framework | Spring conventions: Service, Repository, Controller; entity; Component/Config | r/frameworks/spring/resolve_spring_convention.rs:38-42 | fw/java.ts:153, 166, 179, 192, 205 |
+| 124 | 0.9; 1.0 | Framework | Svelte `$lib/` alias; `$app/` and `$env/` modules | r/frameworks/svelte/resolve_svelte_lib_alias.rs:13,26; resolve_sveltekit_module.rs:22,31 | fw/svelte.ts:119; 132 |
+| 125 | 0.95 | Framework | SvelteKit navigation | r/frameworks/sveltekit_router/resolve_sveltekit_navigation.rs:53 | fw/sveltekit-router.ts:175 |
+| 126 | 0.85, 0.85, 0.7 | Framework | SwiftUI | r/frameworks/swift/resolve_swiftui.rs:30, 50, 61 | fw/swift.ts:53, 66, 79 |
+| 127 | 0.85, 0.8, 0.85, 0.8 | Framework | UIKit | r/frameworks/swift/resolve_uikit.rs:25, 31, 43, 49 | fw/swift.ts:122, 135, 148, 161 |
+| 128 | 0.9, 0.85, 0.75, 0.8 | Framework | Vapor | r/frameworks/swift/resolve_vapor.rs:27, 35, 47, 58 | fw/swift.ts:213, 223, 236, 249 |
+| 129 | 0.6 | Framework | Swift↔ObjC bridge, both directions | r/frameworks/swift_objc/resolve_swift_call_to_objc.rs:20; resolve_objc_call_to_swift.rs:29 | fw/swift-objc.ts:198; 239 |
+| 130 | 0.95; 0.9 ×2; 0.9; 0.95 | Framework | Terraform: same directory; ancestor (two cases); remote output; scoped module | r/frameworks/terraform/resolve_terraform.rs:20; :25, 32; resolve_remote_output.rs:60; resolve_scoped_module_ref.rs:54 | fw/terraform.ts:79; 90, 102; 184; 202, 210 |
+| 131 | 0.95 | Framework | vue-router: layout, component; navigation | r/frameworks/vue_router/resolve_vue_router.rs:24, 29; resolve_vue_navigation.rs:42 | fw/vue-router.ts:485, 497; 520, 550 |
+| 132 | rule | — | a framework answer at >= 0.9 returns at once | r/driver/framework_candidates.rs:25 | IX:1990 |
+| 133 | rule | — | an import answer at >= 0.9 returns at once | r/driver/resolve_framework_or_ordinary.rs:58 | IX:2055 |
+| 134 | rule | — | between candidates the higher wins; of two equal ones the first stays | r/driver/higher_confidence.rs:11 | IX:2004, 2075, 2139 |
+| 135 | rule | — | each `also_targets` edge carries the resolution's confidence; the edge metadata records it | r/driver/create_edges.rs:10; r/driver/edge_metadata.rs:18 | IX:2219 |

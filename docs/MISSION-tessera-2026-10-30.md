@@ -90,7 +90,7 @@ The UI (`ui/`, `ui-server/`), the fork's installer, upgrade, telemetry and hub-r
 
 Done has three parts, and Tessera is finished when all three are met: the core answers at least as fast, the rest of the charter, and the promises an outside reviewer checked.
 
-### First half: the core answers, at least as fast
+### First part: the core answers, at least as fast
 
 The TypeScript fork is the validation test for the core answers: where a name is defined, what calls it, what it calls, and what a change reaches. On those, Tessera gives the same answers as the fork or better, at least as fast. What the fork does beyond them is not a requirement of Done.
 
@@ -109,7 +109,7 @@ The TypeScript fork is the validation test for the core answers: where a name is
    - The bar is the fork's wall time in the same counted run, at whatever load that run sees.
    - The load, CPU (user and sys) and peak memory are written beside each wall time.
 
-### Second half: the rest of Tessera's charter
+### Second part: the rest of Tessera's charter
 
 5. **MCP over HTTP:** agents reach the one server over MCP streamable HTTP on 127.0.0.1, and `serve --mcp` is the fallback (server spec, rules 20 to 22).
 6. **The overlay index:** a working folder that changed only some files is answered from a small index of those files, read on top of the index of the folder it came from. Nothing is copied. When that work lands, the base index is updated for the changed files only.
