@@ -57,7 +57,7 @@ An edit rebuilds its own crate and the crates above it, never the rest, and each
    - A fix goes to team-codegraph, and Tessera moves its pin. Tessera carries no change of its own.
    - `docs/KERNEL.md` records the commit pinned.
 2. **Moot:**
-   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release. Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead: a commit, never the branch. They move together because they share PersistenceKit's types. `Cargo.toml` names the commit.
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release. Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead: a commit, never the branch. They move together because they share PersistenceKit's types. `Cargo.toml` names the commit. That pin is a stage on the way, not Done: Done needs the published repos, since a clone that must fetch a private repo cannot build (Done, item 16).
    - **All work in a Kit's domain goes through that Kit's public surface:** the index store through PersistenceKit, the builder queue through QueueKit, search through CorpusKit. There are no side doors: no direct SQLite or other engine access beside a Kit, no reading or writing a Kit's own tables or files behind its API, and no second implementation beside a Kit of what the Kit does. Production code does not use `rusqlite`; it is a dev-dependency, for test oracles and making fixtures.
    - **A Kit problem is listed and worked around, not patched.** Each one goes in `docs/MOOT-KIT-ISSUES.md` with its workaround, and the workaround stays inside the Kit's API. The list is rechecked at each new Moot release; a fixed problem is closed and its workaround removed.
    - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
@@ -88,7 +88,7 @@ The UI (`ui/`, `ui-server/`), the fork's installer, upgrade, telemetry and hub-r
 
 ## Done
 
-Done has two halves, and Tessera is finished when both are met.
+Done has three parts, and Tessera is finished when all three are met: the core answers at least as fast, the rest of the charter, and the promises an outside reviewer checked.
 
 ### First half: the core answers, at least as fast
 
@@ -119,4 +119,23 @@ The TypeScript fork is the validation test for the core answers: where a name is
 10. **Windows:** Tessera builds and runs on Windows. It is met when `make windows-run` on gammaAI passes `make check` and the whole suite at one develop commit. It holds up no other landing.
 11. **The Xiu contract:** Tessera serves parts A, B and C of `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md`.
 
-When both halves are met, Tessera replaces the TypeScript fork.
+### Third part: the promises kept
+
+A blind outside review of Tessera (Bob, 2026-12-02) found promises the answers do not yet keep. The code is brought up to each promise; a promise is never weakened to fit the code. The rules for items 13 to 15 are in the server spec, rules 45 to 56.
+
+12. **Two scorecards, kept apart:** one for parity, one for correct answers. Both numbers are published at the commit Done is judged on, side by side, and never added together or averaged.
+    - **Parity** is item 1's count over the core answers: matched, better, known difference and failed.
+    - **Correct answers** are measured against a labelled example set. Each example is a small repo with its correct answers written down: where each name is defined, what calls it, what it calls, and what a change reaches. It covers four kinds of hard case: ambiguous names, dynamic dispatch, generated code and incomplete repos (a missing dependency, a file that does not parse, a sparse folder with no base).
+    - **The labels are independent.** Whoever writes them has never seen an answer from Tessera or the fork for that repo, and is not in a lane that writes the resolver. The labels are committed before either tool is run on the set, and they are never changed to agree with a tool. A label later shown wrong is corrected with the reason, and the correction is listed beside the scorecard.
+    - **What is counted:** for each kind of case and each core answer, how many expected entries Tessera returned (recall) and how many entries it returned were right (precision). The same is counted for the fork, beside it. The number of right and wrong edges in each confidence band is also counted (server spec, rule 51).
+    - **Where they are published:** the README gives both numbers. `docs/SCORECARD.md` gives the full tables, the commit they were run at, and every example Tessera gets wrong.
+    - The correct-answers number has no pass mark. Item 12 is met when both scorecards are published for the Done commit, every wrong answer is listed, and each one is either fixed or sent to the lane that owns it as an open order.
+13. **No answer passes an absence off as a fact:** every `callers`, `impact`, `orphans` and `affected` answer says whether it is complete or may be missing edges, and why (server spec, rules 45 to 48). "No callers found" is never shown as "no callers exist". `affected` says it is graph reachability, not test coverage.
+14. **Uncertainty travels with the answer:** `explore`, `impact` and `affected` mark each low-confidence or name-only edge where it appears, not only in `suspects`. What the confidence number means is documented before any answer shows it, and it is never presented as a probability (server spec, rules 49 to 51).
+15. **A freshness contract:** each answer names the index state it came from, and the source and the relationships in one answer come from the same state (server spec, rules 52 to 56). Tests cover edits made while a query runs, branch switches, indexes copied in from a sibling worktree, and rebuilds that are cut short.
+16. **A portable build:** anyone can clone Tessera and build it on macOS, Linux and Windows.
+    - No path names one machine: not in a `Cargo.toml`, a build script, the `Makefile`, cargo's config or a script the build runs.
+    - The build fetches nothing private. Every dependency comes from a public source: crates.io, a public repo at a tag or a commit, or the repo itself. The Moot Kits come from the published Moot repos ("What it's built from", item 2).
+    - It is met when a fresh clone builds and passes `make check` on each of the three systems, as a user with no access to any private repo and no settings carried over from this team's machines. The record names the commit, the system and the command run. Windows is the same gammaAI run as item 10.
+
+When all three parts are met, Tessera replaces the TypeScript fork.
