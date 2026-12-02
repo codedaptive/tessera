@@ -1,5 +1,5 @@
 //! `node --file <path> --symbols-only --json` and its `-j` form on a real index: the JSON symbols of an indexed file
-//! and of a missing file. The text answer asks the server: the ZITs in crates/tessera/tests/cli prove it.
+//! and of a missing file. The text answer asks the server: routed_tool_commands.rs `zit_node_file_symbols_only` proves it.
 
 mod integration {
     use super::super::nav_command;

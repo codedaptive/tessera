@@ -15,8 +15,8 @@ use std::path::Path;
 /// answers from the index at `index_root`: the state dir from `env` (`command_state_dir`, which also writes the
 /// ignored-`CODEGRAPH_NO_DAEMON` line on `err`), then `call_tool`, which reaches or starts the server. Err is the
 /// sentence the command prints before it exits 1: the bad state dir value (server spec rule 43), why the server
-/// could not be reached, started or asked (rule 44), or why the server could not open the index, without the
-/// server's MCP retry guidance (`open_failure_reason`; the command keeps its own text and exit code).
+/// could not be reached, started or asked (rule 44), or the server's message on why it could not open the index,
+/// with its `Error: ` prefix and its MCP retry guidance removed (`open_failure_reason`, rule 39).
 pub fn ask_server_tool(
     env: &dyn Fn(&str) -> Option<String>,
     tool: &str,

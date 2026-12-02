@@ -10,7 +10,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn rit_the_rebuild_warning_is_written_only_while_another_process_rebuilds() {
+    fn zit_the_rebuild_warning_is_written_only_while_another_process_rebuilds() {
         let painted = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
         let rows: [(&str, bool, &Glyphs, String); 3] = [
             ("no lock", false, &UNICODE_GLYPHS, String::new()),

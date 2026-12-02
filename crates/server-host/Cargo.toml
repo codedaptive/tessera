@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
+ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
 index = { path = "../index", optional = true }
 repo-state = { path = "../repo-state" }

@@ -26,11 +26,10 @@ fn at(host: &str, port: u16, path: &str) -> BotHttp {
     })
 }
 
-/// A fake MCP HTTP server on a free port of 127.0.0.1. It answers every request 200 with the session id `s-1`:
-/// a POST with the result `{"tools": [], "content": []}` for the frame's id, a DELETE with no body; with
-/// `json_initialize` false, the `initialize` POST (the one without a session id) gets the body `not json`
-/// instead. It records each request's method and `Mcp-Session-Id` until a `STOP` request, and returns the record.
-fn fake_server(json_initialize: bool) -> (u16, JoinHandle<Vec<(String, Option<String>)>>) {
+/// A fake MCP HTTP server on a free port of 127.0.0.1. It answers every request 200 with session id `s-1`.
+/// The initialize POST gets serverInfo with the given version, or `not json` if no version is given.
+/// Other POSTs get empty tools and content; DELETE gets no body. Records requests until a STOP request.
+fn fake_server(initialize_version: Option<&'static str>) -> (u16, JoinHandle<Vec<(String, Option<String>)>>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let server = std::thread::spawn(move || {
@@ -61,7 +60,13 @@ fn fake_server(json_initialize: bool) -> (u16, JoinHandle<Vec<(String, Option<St
             reader.read_exact(&mut body).unwrap();
             let reply = match method.as_str() {
                 "DELETE" => String::new(),
-                _ if !json_initialize && session.is_none() => "not json".to_string(),
+                _ if session.is_none() => match initialize_version {
+                    None => "not json".to_string(),
+                    Some(version) => {
+                        let frame: Value = serde_json::from_slice(&body).unwrap();
+                        json!({"jsonrpc": "2.0", "id": frame["id"], "result": {"tools": [], "content": [], "serverInfo": {"name": "codegraph", "version": version}}}).to_string()
+                    }
+                },
                 _ => {
                     let frame: Value = serde_json::from_slice(&body).unwrap();
                     json!({"jsonrpc": "2.0", "id": frame["id"], "result": {"tools": [], "content": []}}).to_string()
@@ -170,7 +175,7 @@ mod integration {
             vec!["call", "explore"],
             vec!["rpc", r#"{"jsonrpc":"2.0","id":3,"method":"ping"}"#],
         ] {
-            let (port, server) = fake_server(true);
+            let (port, server) = fake_server(Some(VERSION));
             let url = format!("http://127.0.0.1:{port}/mcp");
             let mut all: Vec<String> = args.iter().map(|s| s.to_string()).collect();
             all.extend(["--http".to_string(), url]);
@@ -199,9 +204,34 @@ mod integration {
     }
 
     #[test]
+    fn zit_a_server_of_another_version_is_refused_and_its_session_ended() {
+        let tmp = TempDir::new("bot-http-other-version");
+        let (port, server) = fake_server(Some("0.0.0-other"));
+        let mut stdout = Vec::new();
+        let code = botlink_command(
+            &["ping".into(), "--http".into(), format!("http://127.0.0.1:{port}/mcp")],
+            &ServeEnv::default(),
+            Some(&tmp.path),
+            &mut std::io::empty(),
+            &mut stdout,
+        );
+        TcpStream::connect(("127.0.0.1", port))
+            .unwrap()
+            .write_all(b"STOP / HTTP/1.1\r\n\r\n")
+            .unwrap();
+        let seen = server.join().unwrap();
+        assert_eq!(code, 1);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&stdout).unwrap(),
+            json!({"ok": false, "error": format!("the Tessera server on http://127.0.0.1:{port}/mcp runs version 0.0.0-other, not {VERSION}")})
+        );
+        assert_eq!(seen, vec![("POST".to_string(), None), ("DELETE".to_string(), Some("s-1".to_string()))]);
+    }
+
+    #[test]
     fn zit_a_connect_that_fails_after_the_session_id_ends_that_session() {
         let tmp = TempDir::new("bot-http-bad-init");
-        let (port, server) = fake_server(false);
+        let (port, server) = fake_server(None);
         let err = connect_http_transport(&at("127.0.0.1", port, "/mcp"), &ServeEnv::default(), &tmp.path)
             .err()
             .unwrap();

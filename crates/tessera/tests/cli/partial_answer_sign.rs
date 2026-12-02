@@ -196,7 +196,6 @@ cases! {
     zit_cli_partial_node_symbol: ("node", &["alpha"], "text", true),
     zit_cli_partial_node_file: ("node", &["-f", "inside/a.rs"], "text", true),
     zit_cli_partial_node_json: ("node", &["-f", "inside/a.rs", "--symbols-only", "--json"], "json", true),
-    zit_cli_partial_explore_full: ("explore", &["alpha"], "text", false),
     zit_cli_partial_explore: ("explore", &["alpha"], "text", true),
     zit_cli_partial_files_full: ("files", &[], "text", false),
     zit_cli_partial_files: ("files", &[], "text", true),

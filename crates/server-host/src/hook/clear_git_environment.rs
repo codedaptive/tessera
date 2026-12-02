@@ -1,7 +1,6 @@
 //! The worktree hook's own environment, cleared of git variables before it does anything.
 
-use ::shared::git::git_env_removes;
-use ::shared::git::GitEnvPolicy;
+use ccvcslib::{git_env_removed, GitEnvPolicy};
 use std::ffi::{OsStr, OsString};
 
 /// Calls `remove` with each name in `names` that `GitEnvPolicy::Hook` removes: every `GIT_*` variable (any
@@ -14,12 +13,7 @@ pub fn clear_git_environment(
     names: impl IntoIterator<Item = OsString>,
     mut remove: impl FnMut(&OsStr),
 ) {
-    for name in names {
-        if name
-            .to_str()
-            .is_some_and(|text| git_env_removes(GitEnvPolicy::Hook, text))
-        {
-            remove(&name);
-        }
+    for name in git_env_removed(GitEnvPolicy::Hook, names) {
+        remove(&name);
     }
 }
