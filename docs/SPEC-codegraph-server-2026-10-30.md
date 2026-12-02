@@ -100,7 +100,9 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 23. **`ccting botlink` is the one-shot command path** for agents that cannot hold an MCP connection, such as cloud sandbox agents.
    - It has four operations: `ping`, `list`, `call` and `rpc`.
    - It runs one process per MCP operation, and writes JSON on stdout only.
+   - It writes nothing on stderr, even where rules 42 to 44 give other commands a stderr line. A failure, including a state directory that cannot be named and a server it can neither reach nor start, is `{"ok":false,"error":"<why>"}` on stdout, with exit 1.
    - It is local only: it talks to the one Tessera server on the machine.
+   - Given no socket and no URL, it finds or starts the machine server as every command does (rule 39). A socket or URL given to it is only reached, never started.
    - The binary invoked by the name `ccting-botLink` runs `botlink`.
    - It behaves as mootx01's botLink does (mootx01-ee `docs/specs/MOOTX01_BOTLINK_SPEC.md`, `apps/mootx01/rust/src/commands/botlink.rs`).
 
@@ -151,10 +153,10 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
    - Each command answers from the index it picks today: the nearest index at or above its path; `blast` and `orphans` also keep their check for a nested repo. Every request a command sends, tool calls included, carries that choice to the server. The server's own choice for MCP sessions does not apply to it.
 40. **Index writes go to the builder through the server** (rule 9). `init`, `index`, `sync` and `checkpoint --fresh` ask the server, which queues the work on the builder and answers when it is done. The builder takes any root it is asked for. No command writes an index itself, not even as a fallback when the builder does not answer.
-41. **`serve --mcp` never answers from an index it opens itself.** It reaches or starts the machine server (rule 22). If it cannot, each call is answered with an error that says why in plain words.
+41. **`serve --mcp` never answers from an index it opens itself.** It reaches or starts the machine server (rule 22). If it cannot, each tool call is answered with an error that says why in plain words. Requests that read no index, such as `initialize`, `ping` and `tools/list`, are still answered, so the session sees its tools and gets the reason when it calls one.
 42. **`CODEGRAPH_NO_DAEMON` changes nothing.** A command or `serve --mcp` that finds it set writes one line on stderr saying the variable is ignored, and goes on through the server.
 43. **A state directory that cannot be named** (for example a relative `CODEGRAPH_STATE_DIR`) is an error. Without it no command can find the server, so the command names the bad value on stderr and exits 1.
-44. **A command that can neither reach nor start the server** says why on stderr and exits 1. The exception is `prompt-hook`: it prints nothing and exits 0, so the hook never stands in the way of a prompt.
+44. **A command that can neither reach nor start the server** says why on stderr and exits 1. There are two exceptions. `prompt-hook` prints nothing and exits 0, so the hook never stands in the way of a prompt. `botlink` gives the reason as JSON on stdout and exits 1 (rule 23).
 
 ## Absence: what an answer did not find
 
