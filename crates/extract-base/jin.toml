@@ -13,3 +13,9 @@ id     = "extract-base-zone-lib"
 run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 level  = "zone"
+
+[[check]]
+id     = "extract-base-zone"
+run    = "cargo test --manifest-path Cargo.toml --test parse_budget"
+covers = "package"
+level  = "zone"
