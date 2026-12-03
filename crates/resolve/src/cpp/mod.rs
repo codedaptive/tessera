@@ -78,6 +78,7 @@ mod pick;
 mod receiver;
 mod seen_from;
 mod sole_c_tail;
+mod split_cpp_arguments;
 mod split_cpp_top_level;
 mod strip_cpp_template_arguments;
 mod template_parameters_around;
@@ -91,7 +92,9 @@ pub(crate) use cpp_template_memo::CppTemplateMemo;
 pub(crate) use cpp_using_memo::CppUsingMemo;
 pub(crate) use is_cpp_declared_type_ref::is_cpp_declared_type_ref;
 pub(crate) use match_cpp_declared_type::match_cpp_declared_type;
+pub(crate) use receiver::cpp_paren_list_after;
 pub(crate) use receiver::match_cpp_receiver_call;
+pub(crate) use split_cpp_arguments::split_cpp_arguments;
 #[cfg(test)]
 mod c_macro_header_renames_tests;
 #[cfg(test)]
@@ -148,6 +151,8 @@ mod pick_tests;
 mod seen_from_tests;
 #[cfg(test)]
 mod sole_c_tail_tests;
+#[cfg(test)]
+mod split_cpp_arguments_tests;
 #[cfg(test)]
 mod split_cpp_top_level_tests;
 #[cfg(test)]

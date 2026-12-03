@@ -11,12 +11,20 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+/// Files whose block index one thread keeps; past it the least recently used file is evicted. A minified bundle's
+/// dotted calls each ask for the same file's index in turn, and a batch resolves a handful of files at a time, so a
+/// few recent files cover the repeats while the memo holds at most this many sources and indexes.
+const FILE_BLOCKS_CAPACITY: usize = 16;
 
 /// The lines of the JS-family function a reference sits in when that function binds `name` itself, a parameter or a
 /// `var`/`let`/`const` above the reference (fork `jsFunctionLocalScope`, name-matcher.ts:13694-13709): the reference's
 /// from-node, when it is a function or method whose lines hold the reference's and whose code binds `name`
 /// (`js_code_binds_name`). `None` otherwise, a reference whose from-node is its file included. The fork memoises the
-/// answer per context; this reads it on every call.
+/// answer per context; here the from-node is read through the context on every call, and the costly part,
+/// `js_code_binds_name`, answers from its own per-thread memo.
 fn js_function_local_scope(name: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<(u32, u32)> {
     if !is_js_family(r.language) || !is_plain_identifier(name) {
         return None;
@@ -31,14 +39,11 @@ fn js_function_local_scope(name: &str, r: &UnresolvedRef, ctx: &dyn ResolutionCo
 
 /// The innermost block around the holder's start, as its `{` and `}` offsets, and the reference's offset, both in
 /// the holder's file read with comments and string contents blanked (fork `jsBlockIndex`, `jsOffset`, `jsBlockAt`,
-/// name-matcher.ts:16027-16030). `None` for an unreadable file or a holder at the file's top level.
+/// name-matcher.ts:16027-16030). The index comes from `file_blocks`, so the file is blanked and indexed once while
+/// its text stays the same. `None` for an unreadable file or a holder at the file's top level.
 fn holder_block(holder: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<((usize, usize), usize)> {
-    let source = ctx.read_file(&holder.file_path)?;
+    let index = file_blocks(&holder.file_path, &ctx.read_file(&holder.file_path)?);
     let lines = ctx.read_lines(&holder.file_path)?;
-    let index = JsBlockIndex::read(&blank_string_contents(
-        &strip_comments_for_regex(&source, CommentLang::TypeScript),
-        None,
-    ));
     let offset = |line: u32, column: u32| {
         let line = usize::try_from(line).unwrap_or(usize::MAX);
         let text = line.checked_sub(1).and_then(|at| lines.get(at)).map_or("", String::as_str);
@@ -46,6 +51,36 @@ fn holder_block(holder: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -
     };
     let block = index.block_at(offset(holder.start_line, holder.start_column))?;
     Some((block, offset(r.line, r.column)))
+}
+
+/// The block index of `source`, the text of `path` read just now, with comments and string contents blanked (fork
+/// `jsBlockIndex`, kept per context in name-matcher.ts:15923). This thread keeps the last `FILE_BLOCKS_CAPACITY`
+/// files' indexes, most recent first, each with the path and the exact text it was built from. A hit needs both to
+/// match, so the index is always the one `source` itself gives: a file whose text has changed misses, its old entry
+/// is replaced, and no cache clear has to reach this memo.
+fn file_blocks(path: &str, source: &str) -> Rc<JsBlockIndex> {
+    thread_local! {
+        static FILE_BLOCKS: RefCell<Vec<(String, Rc<str>, Rc<JsBlockIndex>)>> = const { RefCell::new(Vec::new()) };
+    }
+    FILE_BLOCKS.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let same_path = memo.iter().position(|(held, _, _)| held == path).map(|at| memo.remove(at));
+        let entry = match same_path {
+            Some(entry) if *entry.1 == *source => entry,
+            _ => (
+                path.to_string(),
+                Rc::from(source),
+                Rc::new(JsBlockIndex::read(&blank_string_contents(
+                    &strip_comments_for_regex(source, CommentLang::TypeScript),
+                    None,
+                ))),
+            ),
+        };
+        let index = Rc::clone(&entry.2);
+        memo.insert(0, entry);
+        memo.truncate(FILE_BLOCKS_CAPACITY);
+        index
+    })
 }
 
 /// Where a holder in the reference's own file can be seen from (fork `holderScopeAt`, name-matcher.ts:16014-16039),

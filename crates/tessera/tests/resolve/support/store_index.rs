@@ -74,7 +74,8 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
             continue;
         }
         let language = detect_language(path, Some(content), None, None);
-        let extraction = if language == ::shared::Language::Vbnet {
+        // VB.NET and Razor are no kernel languages: their extraction is the grammar walker's and the markup reader's.
+        let extraction = if matches!(language, ::shared::Language::Vbnet | ::shared::Language::Razor) {
             extract_language_source(path, content, language)
         } else {
             extract_file(path, content, language)

@@ -101,3 +101,96 @@ fn a_php_receiver_named_after_a_class_the_file_names_first() {
         assert_eq!(m.map(|m| m.target_node_id), expected.map(String::from), "{second_theme} {receiver}.{method}");
     }
 }
+
+/// Fork name-matcher.ts:25276-25277: for a C# standard method name only the class's own method counts; another name
+/// still reaches an inherited one. Each row: the method and the method reached.
+#[test]
+fn a_csharp_standard_name_takes_only_the_classs_own_method() {
+    use ::shared::NodeKind::{Class, Method};
+    let cs = |kind, qn: &str, start, end| {
+        let name = qn.rsplit("::").next().unwrap_or(qn);
+        let mut n = ::resolve_base::test_support::node(qn, kind, name, qn, "Year.cs", Language::Csharp, start);
+        n.end_line = end;
+        n
+    };
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_file("Year.cs", "class Year : Period\n{\n    public int Add(int n) { return n; }\n}\nclass Period\n{\n    public string ToString() { return \"\"; }\n    public int Span() { return 0; }\n}\n");
+    for n in [
+        cs(Class, "Year", 1, 4),
+        cs(Method, "Year::Add", 3, 3),
+        cs(Class, "Period", 5, 9),
+        cs(Method, "Period::ToString", 7, 7),
+        cs(Method, "Period::Span", 8, 8),
+    ] {
+        ctx.add_node(n);
+    }
+    let r = uref("c", "year.x", EdgeKind::Calls.into(), "Use.cs", Language::Csharp, 1);
+    let rows = [("Add", Some("Year::Add")), ("ToString", None), ("Span", Some("Period::Span"))];
+    for (method, expected) in rows {
+        let got = capitalized_receiver_strategy("year", method, &r, &ctx).map(|m| m.target_node_id);
+        assert_eq!(got.as_deref(), expected, "{method}");
+    }
+}
+
+#[test]
+fn zut_a_kotlin_extension_the_file_cannot_see_moves_on_to_the_next_class() {
+    // name-matcher.ts:25280: `p`'s extension `fun Modes.hidden()` needs an import of its own from package `c`;
+    // without one the loop takes `r`'s member.
+    use ::shared::NodeKind::{Class, Method};
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_file("p/Modes.kt", "package p\nclass Modes\nfun Modes.hidden() = 1\n");
+    ctx.add_file("r/Modes.kt", "package r\nclass Modes {\n  fun hidden() = 2\n}\n");
+    ctx.add_file("c/Use.kt", "package c\n");
+    ctx.add_file("c/Imp.kt", "package c\nimport p.hidden\n");
+    for (id, kind, name, qn, file, start, end) in [
+        ("pModes", Class, "Modes", "p::Modes", "p/Modes.kt", 2, 2),
+        ("pHidden", Method, "hidden", "Modes::hidden", "p/Modes.kt", 3, 3),
+        ("rModes", Class, "Modes", "r::Modes", "r/Modes.kt", 2, 4),
+        ("rHidden", Method, "hidden", "r::Modes::hidden", "r/Modes.kt", 3, 3),
+    ] {
+        let mut n = ::resolve_base::test_support::node(id, kind, name, qn, file, Language::Kotlin, start);
+        n.end_line = end;
+        ctx.add_node(n);
+    }
+    for (from, expected) in [("c/Use.kt", "rHidden"), ("c/Imp.kt", "pHidden")] {
+        let r = uref("c", "modes.hidden", EdgeKind::Calls.into(), from, Language::Kotlin, 2);
+        let m = capitalized_receiver_strategy("modes", "hidden", &r, &ctx).expect("resolved");
+        assert_eq!((m.target_node_id.as_str(), m.confidence), (expected, 0.8), "{from}");
+    }
+}
+
+/// Fork name-matcher.ts:25254-25258: of two Ruby `Request` classes, the one Ruby's constant lookup finds from the
+/// call (`HTTParty::Request` inside `HTTParty::Logger::CurlFormatter`) comes before the one indexed first; from
+/// outside `HTTParty` the lookup finds neither, and the first indexed stays first.
+#[test]
+fn zut_a_ruby_receiver_takes_the_class_constant_lookup_finds() {
+    use crate::name_match::ruby_scope::ruby_fixture::ruby_node;
+    use ::shared::NodeKind::{Class, Method, Module};
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    let (other, own, logger) = ("lib/other/request.rb", "lib/httparty/request.rb", "lib/httparty/logger/curl.rb");
+    ctx.add_file(other, "module Other\n  class Request\n    def raw_body; end\n  end\nend\n");
+    ctx.add_file(own, "module HTTParty\n  class Request\n    def raw_body; end\n  end\nend\n");
+    ctx.add_file(
+        logger,
+        "module HTTParty\n  module Logger\n    class CurlFormatter\n      def log_request\n        request.raw_body\n      end\n    end\n  end\nend\n",
+    );
+    for n in [
+        ruby_node("other", Module, "Other", other, (1, 5), false),
+        ruby_node("other-request", Class, "Other::Request", other, (2, 4), false),
+        ruby_node("other-raw", Method, "Other::Request::raw_body", other, (3, 3), false),
+        ruby_node("httparty", Module, "HTTParty", own, (1, 5), false),
+        ruby_node("own-request", Class, "HTTParty::Request", own, (2, 4), false),
+        ruby_node("own-raw", Method, "HTTParty::Request::raw_body", own, (3, 3), false),
+        ruby_node("httparty-2", Module, "HTTParty", logger, (1, 9), false),
+        ruby_node("logger", Module, "HTTParty::Logger", logger, (2, 8), false),
+        ruby_node("curl", Class, "HTTParty::Logger::CurlFormatter", logger, (3, 7), false),
+        ruby_node("log-request", Method, "HTTParty::Logger::CurlFormatter::log_request", logger, (4, 6), false),
+    ] {
+        ctx.add_node(n);
+    }
+    for (file, line, expected) in [(logger, 5, "own-raw"), ("lib/top.rb", 1, "other-raw")] {
+        let r = uref("c", "request.raw_body", EdgeKind::Calls.into(), file, Language::Ruby, line);
+        let m = capitalized_receiver_strategy("request", "raw_body", &r, &ctx).expect("resolved");
+        assert_eq!((m.target_node_id.as_str(), m.confidence), (expected, 0.8), "{file}");
+    }
+}

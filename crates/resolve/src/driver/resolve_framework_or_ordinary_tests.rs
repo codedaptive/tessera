@@ -111,6 +111,32 @@ fn zut_a_cobol_copybook_member_without_a_file_is_not_name_matched() {
     assert_eq!(resolver.resolve_framework_or_ordinary(&r), None);
 }
 
+// Fork index.ts:1955-1963: a Razor name resolves through its file's `@using` lines and the `_Imports.razor` files above
+// it, at 0.9 by import, before the frameworks; two namespaces naming it, or a C# file, leave it to the later steps.
+#[test]
+fn zut_a_razor_name_resolves_through_its_usings() {
+    use ::resolve_base::test_support::{node, uref};
+    use ::shared::{EdgeKind, Language, NodeKind};
+    let rows = [
+        ("own using", Language::Razor, "Pages/Index.razor", "@using Lib.Models\n<Widget />\n", "", Some("models")),
+        ("static using", Language::Razor, "Pages/Index.razor", "  @using static Lib.Models\n<Widget />\n", "", Some("models")),
+        ("folder imports", Language::Razor, "Pages/Sub/Index.razor", "<Widget />\n", "@using Lib.Models\n", Some("models")),
+        ("two namespaces", Language::Razor, "Pages/Index.razor", "@using Lib.Models\n@using Lib.Other\n<Widget />\n", "", None),
+        ("a C# file", Language::Csharp, "Pages/Index.cs", "@using Lib.Models\n<Widget />\n", "", None),
+    ];
+    for (label, language, path, text, imports, expected) in rows {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file(path, text);
+        ctx.add_file("Pages/_Imports.razor", imports);
+        ctx.add_node(node("other", NodeKind::Class, "Widget", "Lib.Other::Widget", "Other/Widget.cs", Language::Csharp, 1));
+        ctx.add_node(node("models", NodeKind::Class, "Widget", "Lib.Models::Widget", "Models/Widget.cs", Language::Csharp, 1));
+        let r = uref("caller", "Widget", EdgeKind::References.into(), path, language, 2);
+        let found = ReferenceResolver::new(&ctx).resolve_framework_or_ordinary(&r);
+        let by_import = found.filter(|f| f.resolved_by == ResolvedBy::Import && f.confidence == 0.9);
+        assert_eq!(by_import.map(|f| f.target_node_id).as_deref(), expected, "{label}");
+    }
+}
+
 mod integration {
     use super::ReferenceResolver;
     use ::resolve_base::context::MemoryContext;

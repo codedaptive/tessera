@@ -11,7 +11,7 @@ use ::shared::Node;
 /// the first `::` (a nested type is judged by its outermost type's): an alias of `r`'s name in `r`'s file decides
 /// alone, by naming exactly that type; else the type is seen from its namespace and the namespaces inside it, and
 /// through a `using` of it.
-pub(super) fn is_csharp_type_visible(
+pub(crate) fn is_csharp_type_visible(
     n: &Node,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

@@ -14,6 +14,7 @@ use super::php_lone_guess_allowed::php_lone_guess_allowed;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
+use super::ruby_lone_guess_allowed::ruby_lone_guess_allowed;
 use crate::js::is_js_family;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -36,9 +37,12 @@ fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
 /// called through such a chain, the receiver-word score's pick (`receiver_word_guess`): 0.65. Both read the
 /// standard-library method names as the fork's `isStdMethodName` does (:25429, :25474): Go's from
 /// `go_std_method_name`, since `is_std_method_name` does not answer for Go; the other languages' from
-/// `is_std_method_name`. Of the fork's
-/// untyped-receiver languages (:25432-25435) Objective-C, CFML and PHP are gated here, and a Lua or Luau library call
-/// is no lone guess (:25421); its Ruby gate and C++ namespace rules come with those languages.
+/// `is_std_method_name` (C#'s `ToString`, `Add` and `FirstOrDefault` among them). The fork's untyped-receiver
+/// languages (:25432-25435), Objective-C, CFML, PHP and Ruby, are gated here, and a Lua or Luau library call is no
+/// lone guess (:25421). A Ruby method ending in `!` or `?` called through a receiver whose link (`receiver_link`)
+/// starts lowercase or with `_` takes no receiver-word guess among several (:25446-25456): `options.key?` on a Hash
+/// is no project `key?`, while a constant receiver (`MarshalWithFallback.dumped?`) still names its owner. Its C++
+/// namespace rules come with C++.
 pub(crate) fn method_name_strategy(
     receiver: &str,
     method: &str,
@@ -56,11 +60,11 @@ pub(crate) fn method_name_strategy(
         };
     if let [only] = targets.as_slice() {
         if !narrowed && !scoped_out && !python_chain && is_lone_guess(only, receiver, method, std_name, r, ctx) {
-            return (!is_foreign_receiver_self_loop(only, receiver, r)).then(|| guess(r, only, 0.7));
+            return (!is_foreign_receiver_self_loop(only, receiver, r, ctx)).then(|| guess(r, only, 0.7));
         }
     }
     let several = targets.len() > 1 || (targets.len() == 1 && (scoped_out || python_chain) && !narrowed);
-    if !several {
+    if !several || is_ruby_bang_or_predicate(receiver, method, r.language) {
         return None;
     }
     receiver_word_guess(targets, receiver, std_name, python_chain, r, ctx).map(|best| guess(r, &best, 0.65))
@@ -75,8 +79,9 @@ pub(crate) fn method_name_strategy(
 /// project extends fits the call's labels (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); an Objective-C
 /// receiver, which nothing types, is the sender itself, named after the owner or of a type that reaches it
 /// (`objc_lone_guess_allowed`, :25432-25434); a CFML or CFScript receiver, which nothing types either, is the
-/// sender itself or named after the owner (`cfml_lone_guess_allowed`, :25432-25435); and a PHP receiver is the sender
-/// itself, named after the owner or after a class that reaches it (`php_lone_guess_allowed`, :25432-25435).
+/// sender itself or named after the owner (`cfml_lone_guess_allowed`, :25432-25435); a PHP receiver is the sender
+/// itself, named after the owner or after a class that reaches it (`php_lone_guess_allowed`, :25432-25435); and a
+/// Ruby receiver is the sender itself or, read whole, named after the owner (`ruby_lone_guess_allowed`, :25432-25435).
 fn is_lone_guess(
     only: &Node,
     receiver: &str,
@@ -95,4 +100,13 @@ fn is_lone_guess(
         && (r.language != Language::Objc || objc_lone_guess_allowed(receiver, only, ctx))
         && (!matches!(r.language, Language::Cfml | Language::Cfscript) || cfml_lone_guess_allowed(receiver, only))
         && (r.language != Language::Php || php_lone_guess_allowed(receiver, only, ctx))
+        && (r.language != Language::Ruby || ruby_lone_guess_allowed(receiver, only))
+}
+
+/// The fork's `rubyBangOrPredicate` (:25455): a Ruby method ending in `!` or `?` on a receiver whose link starts with
+/// a lowercase letter or `_`.
+fn is_ruby_bang_or_predicate(receiver: &str, method: &str, language: Language) -> bool {
+    language == Language::Ruby
+        && method.ends_with(['!', '?'])
+        && receiver_link(receiver).starts_with(|c: char| c.is_ascii_lowercase() || c == '_')
 }

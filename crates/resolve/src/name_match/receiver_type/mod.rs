@@ -1,5 +1,5 @@
 //! A receiver's type, read from its declaration: a local or parameter in the function around the call (fork
-//! `inferLocalReceiverType`; a Go one through its declaration in scope too, `infer_go_local_receiver`; a PHP
+//! `inferLocalReceiverType`, C#'s included; a Go one through its declaration in scope too, `infer_go_local_receiver`; a PHP
 //! `$this->prop` through the property's declaration or assignment, `php_property_type`), or a field or
 //! property of the class around it and its supertypes (fork `inferMemberReceiverType`), and what a type parameter is
 //! bounded by (fork `typeParameterBound`); and the Python receiver step that adds pytest fixtures, outside modules and
@@ -12,6 +12,7 @@ mod class_head_supertypes;
 mod class_member_lines;
 mod class_member_type;
 mod class_type_parameters;
+mod csharp_receiver_matcher;
 mod dart_receiver_matcher;
 mod enclosing_scope_start_line;
 mod go_receiver_decl;
@@ -37,6 +38,7 @@ mod php_property_type;
 mod php_receiver_matcher;
 mod python_receiver_call;
 mod python_receiver_matcher;
+mod ruby_receiver_matcher;
 mod rust_receiver_matcher;
 mod swift_receiver_matcher;
 mod type_parameter_bound;
@@ -69,6 +71,8 @@ mod class_member_lines_tests;
 mod class_member_type_tests;
 #[cfg(test)]
 mod class_type_parameters_tests;
+#[cfg(test)]
+mod csharp_receiver_matcher_tests;
 #[cfg(test)]
 mod dart_receiver_matcher_tests;
 #[cfg(test)]
@@ -119,6 +123,8 @@ mod php_receiver_matcher_tests;
 mod python_receiver_call_tests;
 #[cfg(test)]
 mod python_receiver_matcher_tests;
+#[cfg(test)]
+mod ruby_receiver_matcher_tests;
 #[cfg(test)]
 mod rust_receiver_matcher_tests;
 #[cfg(test)]

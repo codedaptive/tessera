@@ -10,6 +10,7 @@ use super::exact_name_filters::{is_cross_file_reachable, is_sealed_module};
 use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
 use super::method_call::rust_std_method_name;
+use super::ruby_scope::{is_ruby_bare_call, ruby_methods_of_caller_kind};
 use super::visibility::{is_go_name_visible, is_lexically_reachable};
 use ::resolve_base::context::ResolutionContext;
 use crate::objc::ObjcSite;
@@ -99,13 +100,14 @@ fn pick_among(
 /// (`is_go_name_visible`, fork `name-matcher.ts:14667-14670`, package clauses in the `go` memo). Rust's source shape
 /// filters: bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's
 /// word. The other filters are `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare
-/// PHP, R and Lua calls, Java, Scala, Dart and C# (with Razor's type arity) scope, bare Python calls (no method, and no
+/// PHP, R and Lua calls, Java, Scala, Ruby, Dart and C# (with Razor's type arity) scope, bare Python calls (no method, and no
 /// other file's node the calling file imports from outside or binds itself) and receiver-less JS-family calls to a name
 /// the calling file binds itself (no other file's node), reading files through the `exact` memo. Then the type an
 /// Objective-C struct member or alias is declared with keeps only type kinds, preferring its own header
 /// (`objc_declared_type_pool`, fork `:14584`, `:14693`); a Dart bare call or plain type name its own library's
 /// declarations over imported namesakes, and a bare call its nearest members (`dart_rank`, fork
-/// `name-matcher.ts:14688-14689`). An `imports` reference keeps only a candidate in its own file, outside the ESM
+/// `name-matcher.ts:14688-14689`); a bare Ruby call, of a class's instance and class method of one name, the one of
+/// its caller's kind (`ruby_methods_of_caller_kind`, fork `:14692`). An `imports` reference keeps only a candidate in its own file, outside the ESM
 /// family or in a file that is no sealed module (`is_sealed_module`, fork `:14681-14683`).
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
@@ -139,6 +141,7 @@ pub fn match_by_exact_name(
         .cloned()
         .collect();
     let nodes = dart_rank(swift.nearest(objc_declared_type_pool(r, nodes)), r, ctx, exact);
+    let nodes = if is_ruby_bare_call(r) { ruby_methods_of_caller_kind(nodes, r, ctx) } else { nodes };
     let candidates: Vec<&Node> = nodes.iter().collect();
     match candidates.as_slice() {
         [] => None,

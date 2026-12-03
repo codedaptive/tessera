@@ -30,6 +30,25 @@ fn keep_for_ref(n: &Node, r: &UnresolvedRef) -> bool {
             && matches!(n.language, Language::Yaml | Language::Properties))
 }
 
+/// A C# `using X.Y;` names a namespace (fork name-matcher.ts:15261-15269): the first of the project's namespace nodes
+/// of that name, the call site's file first; with none, the file's own (external) using, never another file's using
+/// of that name. The driver's `gate_imports_target` then drops the own using, so the reference stays unresolved.
+/// Other references keep every candidate.
+fn csharp_using_pool(candidates: Vec<Node>, r: &UnresolvedRef) -> Vec<Node> {
+    if r.language != Language::Csharp || r.reference_kind != ReferenceKind::Edge(EdgeKind::Imports) {
+        return candidates;
+    }
+    let (namespaces, rest): (Vec<Node>, Vec<Node>) =
+        candidates.into_iter().partition(|n| n.kind == NodeKind::Namespace);
+    if namespaces.is_empty() {
+        return rest
+            .into_iter()
+            .filter(|n| n.kind != NodeKind::Import || n.file_path == r.file_path)
+            .collect();
+    }
+    prefer_call_site_file(namespaces, &r.file_path).into_iter().take(1).collect()
+}
+
 fn resolved(r: &UnresolvedRef, node: &Node, confidence: f64) -> ResolvedRef {
     ResolvedRef::new(r, &node.id, confidence, ResolvedBy::QualifiedName)
 }
@@ -37,8 +56,8 @@ fn resolved(r: &UnresolvedRef, node: &Node, confidence: f64) -> ResolvedRef {
 /// A Go reference written through a project import is first bound to that package's exported member by
 /// `match_go_qualified`, bare names read from their line included (the fork runs that import step ahead of every name
 /// matcher, index.ts:2052-2055). Otherwise resolves a name containing `::` or `.` (fork `matchByQualifiedName`,
-/// without the C/C++ and C# rules). An exact qualified-name hit gets 0.95: the only one, or the call site's own file
-/// among several. A qualified Erlang name that missed it is answered by `match_erlang_qualified` alone (fork
+/// without the C/C++ rules). A C# `using` keeps only what `csharp_using_pool` leaves of the exact hits. An exact
+/// qualified-name hit gets 0.95: the only one, or the call site's own file among several. A qualified Erlang name that missed it is answered by `match_erlang_qualified` alone (fork
 /// name-matcher.ts:15296-15323). Otherwise nodes named like the last segment whose qualified name ends at a scope
 /// boundary with the written name win with 0.85, those of the reference's own language family first and the call
 /// site's own file first among them.
@@ -54,11 +73,13 @@ pub fn match_by_qualified_name(
     if !name.contains("::") && !name.contains('.') {
         return None;
     }
-    let exact: Vec<Node> = ctx
-        .get_nodes_by_qualified_name(name)
-        .into_iter()
-        .filter(|n| keep_for_ref(n, r))
-        .collect();
+    let exact = csharp_using_pool(
+        ctx.get_nodes_by_qualified_name(name)
+            .into_iter()
+            .filter(|n| keep_for_ref(n, r))
+            .collect(),
+        r,
+    );
     if let [only] = exact.as_slice() {
         return Some(resolved(r, only, 0.95));
     }

@@ -3,15 +3,17 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (the charter's Tests section);
-//! the bridge itself is 80 lines.
+//! the bridge itself is 88 lines.
 
 mod capitalized_receiver_strategy;
 mod cfml_lone_guess_allowed;
 mod class_receiver_strategy;
 mod class_strategy_method;
+mod csharp_std_method_name;
 mod dart_std_method_name;
 mod declared_supertypes;
 mod es5_prototype_method;
+mod find_own_method;
 mod flat_word;
 mod go_field_chain_call;
 mod go_member_function_ref;
@@ -20,6 +22,8 @@ mod go_typed_receiver_call;
 mod inherited_class_method;
 mod is_foreign_receiver_self_loop;
 mod is_imported_module_receiver;
+mod is_kotlin_extension_in_scope;
+mod is_kotlin_number_bitwise;
 mod is_method_owner_kind;
 mod is_react_lifecycle_method;
 mod is_sender_receiver;
@@ -32,6 +36,7 @@ mod js_builtin_methods;
 mod js_file_assigns_member;
 mod js_leading_identifier;
 mod keeps_type_receiver_open;
+mod kotlin_std_method_name;
 mod match_go_package_value_call;
 mod match_go_stdlib_named_local_call;
 mod match_method_call;
@@ -52,12 +57,16 @@ mod receiver_link;
 mod receiver_name_guesses;
 mod receiver_names_owner;
 mod receiver_word_guess;
+mod ruby_lone_guess_allowed;
+mod ruby_std_method_name;
 mod rust_shared_receiver_call;
 mod rust_std_method_name;
 mod says_test_double;
+mod scala_std_method_name;
 mod shares_receiver_word;
 mod split_camel_case;
 mod split_method_ref;
+mod split_ruby_method_ref;
 mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
@@ -82,6 +91,7 @@ pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 pub(crate) use split_camel_case::split_camel_case;
 pub(crate) use split_method_ref::split_method_ref;
+pub(crate) use split_ruby_method_ref::split_ruby_method_ref;
 pub(crate) use ts_imported_type_file::ts_imported_type_file;
 pub(crate) use ts_outside_type_declaration::ts_outside_type_declaration;
 pub(crate) use typed_receiver_call::typed_receiver_call;
@@ -98,11 +108,15 @@ mod class_receiver_strategy_tests;
 #[cfg(test)]
 mod class_strategy_method_tests;
 #[cfg(test)]
+mod csharp_std_method_name_tests;
+#[cfg(test)]
 mod dart_std_method_name_tests;
 #[cfg(test)]
 mod declared_supertypes_tests;
 #[cfg(test)]
 mod es5_prototype_method_tests;
+#[cfg(test)]
+mod find_own_method_tests;
 #[cfg(test)]
 mod flat_word_tests;
 #[cfg(test)]
@@ -119,6 +133,10 @@ mod inherited_class_method_tests;
 mod is_foreign_receiver_self_loop_tests;
 #[cfg(test)]
 mod is_imported_module_receiver_tests;
+#[cfg(test)]
+mod is_kotlin_extension_in_scope_tests;
+#[cfg(test)]
+mod is_kotlin_number_bitwise_tests;
 #[cfg(test)]
 mod is_method_owner_kind_tests;
 #[cfg(test)]
@@ -143,6 +161,8 @@ mod js_file_assigns_member_tests;
 mod js_leading_identifier_tests;
 #[cfg(test)]
 mod keeps_type_receiver_open_tests;
+#[cfg(test)]
+mod kotlin_std_method_name_tests;
 #[cfg(test)]
 mod match_go_package_value_call_tests;
 #[cfg(test)]
@@ -184,17 +204,25 @@ mod receiver_names_owner_tests;
 #[cfg(test)]
 mod receiver_word_guess_tests;
 #[cfg(test)]
+mod ruby_lone_guess_allowed_tests;
+#[cfg(test)]
+mod ruby_std_method_name_tests;
+#[cfg(test)]
 mod rust_shared_receiver_call_tests;
 #[cfg(test)]
 mod rust_std_method_name_tests;
 #[cfg(test)]
 mod says_test_double_tests;
 #[cfg(test)]
+mod scala_std_method_name_tests;
+#[cfg(test)]
 mod shares_receiver_word_tests;
 #[cfg(test)]
 mod split_camel_case_tests;
 #[cfg(test)]
 mod split_method_ref_tests;
+#[cfg(test)]
+mod split_ruby_method_ref_tests;
 #[cfg(test)]
 mod ts_imported_type_file_tests;
 #[cfg(test)]

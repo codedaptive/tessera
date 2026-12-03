@@ -16,5 +16,6 @@ impl ExactNameMemo {
         self.csharp.clear();
         self.dart.clear();
         self.python.clear();
+        self.ruby.clear();
     }
 }

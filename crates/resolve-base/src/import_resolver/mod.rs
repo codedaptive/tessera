@@ -35,11 +35,13 @@ mod follow_re_exports;
 mod has_esm_default_export;
 mod import_strategy_impl;
 mod is_cobol_copybook_ref;
+mod is_declaration_file;
 mod is_js_bare_module_ref;
 mod is_js_family_file;
 mod is_js_path_import_ref;
 mod is_js_path_specifier;
 mod is_python_from_import_module;
+mod is_stated_default_export;
 mod js_import_resolver;
 mod js_import_resolver_config;
 mod js_import_resolver_new;
@@ -57,6 +59,7 @@ mod read_default_export;
 mod reexport_max_depth;
 mod resolve_c_include;
 mod resolve_cobol_copybook;
+mod resolve_import_binding;
 mod resolve_module_import_to_file;
 mod resolve_path;
 mod resolve_python_import;
@@ -101,11 +104,15 @@ mod import_strategy_impl_tests;
 #[cfg(test)]
 mod is_cobol_copybook_ref_tests;
 #[cfg(test)]
+mod is_declaration_file_tests;
+#[cfg(test)]
 mod is_js_family_file_tests;
 #[cfg(test)]
 mod is_js_path_specifier_tests;
 #[cfg(test)]
 mod is_python_from_import_module_tests;
+#[cfg(test)]
+mod is_stated_default_export_tests;
 #[cfg(test)]
 mod js_import_resolver_config_tests;
 #[cfg(test)]

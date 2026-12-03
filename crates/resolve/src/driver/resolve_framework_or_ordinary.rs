@@ -1,9 +1,9 @@
 //! A VB.NET member read (`Win32.SWP_NOSIZE`, `x.Normal`) and a `With` block's path call (`Me._h.Run`) are answered
-//! alone first; then frameworks precede imports and names;
+//! alone first; then a Razor name through its `@using` namespaces; then frameworks precede imports and names;
 //! a COBOL copybook member stops before the name match; only an empty candidate set permits the Rust scoped retry.
 
 use super::{
-    higher_confidence::higher_confidence, is_chain_call::is_chain_call,
+    higher_confidence::higher_confidence, razor, is_chain_call::is_chain_call,
     is_unresolved_js_member_call::is_unresolved_js_member_call,
     match_rust_scoped_fallback::match_rust_scoped_fallback, ReferenceResolver,
 };
@@ -28,6 +28,11 @@ impl ReferenceResolver<'_> {
                 is_std_method_name(Language::Vbnet, name)
             });
             return gate_language_match(answer, r, self.ctx);
+        }
+        // A Razor name one of the file's `@using` namespaces declares is that declaration, ahead of the frameworks
+        // (fork index.ts:1955-1963).
+        if let Some(found) = razor::resolve_razor_using(r, self.ctx) {
+            return Some(found);
         }
         let framework = self.framework_candidates(r);
         if framework.finished {

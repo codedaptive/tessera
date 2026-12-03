@@ -2,12 +2,15 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::override_filter::override_filter;
 use crate::synthesis::MAX_CALLBACKS_PER_CHANNEL;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Language, Node, Provenance};
 
 /// Calls from each of a base's methods to the implementation methods sharing its `key` (the base's `method_key`),
-/// at most `MAX_CALLBACKS_PER_CHANNEL`, skipping pairs already in `seen`.
+/// at most `MAX_CALLBACKS_PER_CHANNEL`, skipping pairs already in `seen`. Where the name is overloaded on either side,
+/// a base pairs only with the methods `override_filter` keeps (4fdda779:1781, :1860-1861): a C# base with the
+/// overloads repeating its parameter types.
 pub(super) fn interface_method_edges(
     base_methods: &[Node],
     impl_methods: &[Node],
@@ -27,7 +30,7 @@ pub(super) fn interface_method_edges(
             continue;
         };
         let candidates = if impls.len() > 1 || bases_by_name[&base.name].len() > 1 {
-            overrides_of(base, impls, ctx)
+            override_filter(base, impls, ctx)
         } else {
             impls.clone()
         };
@@ -65,16 +68,6 @@ fn group_methods(methods: &[Node], key: fn(&Node) -> String) -> HashMap<String, 
         by_key.entry(key(method)).or_default().push(method);
     }
     by_key
-}
-
-fn overrides_of<'a>(
-    _base: &Node,
-    methods: &[&'a Node],
-    _ctx: &dyn ResolutionContext,
-) -> Vec<&'a Node> {
-    // Pass-through (4fdda779, override-parameters.ts:79-81); the java/kotlin/csharp/scala
-    // parameter branch is owed to resolve-jvm. Swift and Rust retain every overload.
-    methods.to_vec()
 }
 
 fn unrelated(base: &Node, method: &Node) -> bool {

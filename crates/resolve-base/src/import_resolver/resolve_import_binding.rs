@@ -1,0 +1,95 @@
+//! `JsImportResolver::resolve_import_binding`: what one import of the file gives a reference.
+
+use std::collections::HashSet;
+
+use super::export_want::ExportWant;
+use super::is_stated_default_export::is_stated_default_export;
+use super::js_import_resolver::JsImportResolver;
+use super::resolve_static_member::resolve_static_member;
+use super::resolve_via_import::CONFIDENCE;
+use crate::context::ResolutionContext;
+use crate::import_path::is_esm_language;
+use crate::types::ImportMapping;
+use crate::types::ResolvedBy;
+use crate::types::ResolvedRef;
+use crate::types::UnresolvedRef;
+use ::shared::Node;
+
+impl JsImportResolver {
+    /// What `imp` gives `r` when it binds `r`'s name or the receiver of `Name.member`: the export the import names,
+    /// through re-export chains; `None` when it binds neither, or binds no answer (import-resolver.ts:3404-3510 at
+    /// 4fdda779). A member read through a non-namespace binding goes on:
+    /// - Through a default binding (ES-module family only), the member is first looked up as what the module exports
+    ///   under that name, `require('./m')` being the whole module. Where the default found is only the guess at the
+    ///   module's first export (not `is_stated_default_export`), that export wins, even where no default is found
+    ///   at all (:3418-3428).
+    /// - Otherwise the member of a named class import (`Foo.bar()`) resolves to the member; else the module's export
+    ///   of that name (`module.exports = main; module.exports.extra = ...`, :3487); else, under a guessed default,
+    ///   nothing, since the receiver is unknown (:3498); else the binding's own target.
+    ///
+    /// The fork's object-literal and imported-instance member steps between them (:3462-3485) are not taken here:
+    /// the name matcher resolves those.
+    pub(super) fn resolve_import_binding(
+        &self,
+        imp: &ImportMapping,
+        r: &UnresolvedRef,
+        ctx: &dyn ResolutionContext,
+    ) -> Option<ResolvedRef> {
+        let member = r
+            .reference_name
+            .strip_prefix(imp.local_name.as_str())
+            .and_then(|rest| rest.strip_prefix('.'));
+        if imp.local_name != r.reference_name && member.is_none() {
+            return None;
+        }
+        let path = self.resolve_path(ctx, &imp.source, &r.file_path, r.language)?;
+        let want = ExportWant {
+            is_default: imp.is_default,
+            is_namespace: imp.is_namespace,
+            exported_name: if imp.is_default {
+                "default".to_string()
+            } else {
+                imp.exported_name.clone()
+            },
+            // The fork's `ref.referenceName.replace(imp.localName + '.', '')` (:3419-3421): the name itself when it
+            // reads no member.
+            member_name: imp
+                .is_namespace
+                .then(|| r.reference_name.replacen(&format!("{}.", imp.local_name), "", 1)),
+        };
+        let find = |want: &ExportWant| {
+            self.find_exported_symbol(ctx, &path, want, r.language, &mut HashSet::new(), 0)
+        };
+        let target = find(&want);
+        let member_read = member.filter(|_| !imp.is_namespace);
+        let through_default = member_read.filter(|_| imp.is_default && is_esm_language(r.language));
+        let exported = through_default.and_then(|member| {
+            find(&ExportWant {
+                is_default: false,
+                is_namespace: true,
+                member_name: Some(member.to_string()),
+                ..want.clone()
+            })
+        });
+        let guessed = through_default.is_some()
+            && !target
+                .as_ref()
+                .is_some_and(|t| is_stated_default_export(t, ctx));
+        let link = |node: &Node| Some(ResolvedRef::new(r, &node.id, CONFIDENCE, ResolvedBy::Import));
+        if let (true, Some(exported)) = (guessed, &exported) {
+            return link(exported);
+        }
+        let target = target?;
+        if member_read.is_some() {
+            // `Foo.bar()` on a NAMED class import: `Foo` resolved to the class; descend to the member, or the call
+            // would link to the class and be promoted to an `instantiates` edge.
+            if let Some(found) = resolve_static_member(&target, r, &imp.local_name, ctx).or(exported) {
+                return link(&found);
+            }
+            if guessed {
+                return None;
+            }
+        }
+        link(&target)
+    }
+}

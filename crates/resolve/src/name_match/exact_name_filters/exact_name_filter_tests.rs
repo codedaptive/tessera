@@ -157,6 +157,34 @@ fn zut_locally_bound_js_name_keeps_own_file_only() {
     }
 }
 
+/// Fork name-matcher.ts:14557,14589,8866-8876: httparty's `ConnectionAdapter#connection` reads its local `http`, so
+/// the bare `http` inside the class keeps no method outside the class's ancestry: `Request#http` is dropped, a method
+/// of the class itself kept. Written in a module body, or as `a.http`, the call keeps both.
+#[test]
+fn ruby_bare_call_keeps_only_methods_of_its_class_ancestry() {
+    let mut ctx = MemoryContext::default();
+    let source = "module HTTParty\n  class ConnectionAdapter\n    def connection\n      http = Net::HTTP.new\n      http\n    end\n  end\n\
+                  def self.top\n    http\n  end\nend\n";
+    ctx.add_file("lib/connection_adapter.rb", source);
+    let file = "lib/connection_adapter.rb";
+    let mut module = node("mod", NodeKind::Module, "HTTParty", "HTTParty", file, Language::Ruby, 1);
+    module.end_line = 11;
+    let adapter_qn = "HTTParty::ConnectionAdapter";
+    let mut adapter = node("adapter", NodeKind::Class, "ConnectionAdapter", adapter_qn, file, Language::Ruby, 2);
+    adapter.end_line = 7;
+    ctx.add_node(module);
+    ctx.add_node(adapter);
+    let method =
+        |owner: &str| node("m", NodeKind::Method, "http", &format!("{owner}::http"), "o.rb", Language::Ruby, 1);
+    for (name, line, expected) in [("http", 5, (false, true)), ("http", 9, (true, true)), ("a.http", 5, (true, true))] {
+        let r = uref("connection", name, EdgeKind::Calls.into(), file, Language::Ruby, line);
+        let memo = ExactNameMemo::default();
+        let admits = exact_name_filter(&r, &ctx, &[], &memo);
+        let got = (admits(&method("HTTParty::Request")), admits(&method("HTTParty::ConnectionAdapter")));
+        assert_eq!(got, expected, "{name} at line {line}");
+    }
+}
+
 mod integration {
     use super::*;
 

@@ -16,6 +16,7 @@ use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_receiver::match_receiver;
 use super::method_call::{go_field_chain_call, split_method_ref};
 use super::other_supertype_named::other_supertype_named;
+use super::retarget_self_overload::retarget_self_overload;
 use super::ts_this_field::{match_ts_this_field_call, ts_this_field_parts};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -137,7 +138,10 @@ fn decide_go_chain_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, go: &GoM
 /// Rust-exclusive answers included; bare and `self.` recursion keep the caller, and in the JS family so does
 /// `this.<field>.` where the field is typed as the caller's class. On the shared path a self-inheritance match falls
 /// back to a unique eligible namesake, filtered by any written qualifier and preferred by same file, then by
-/// conformance kind for implements; it scores 0.8 as qualified-name. The resolver memos retain scope, typed visibility,
+/// conformance kind for implements; it scores 0.8 as qualified-name. Last, a Kotlin or Scala call whose argument count
+/// its target's parameters do not take moves to the one same-owner overload in the target's file that takes it
+/// (`retarget_self_overload`, fork `name-matcher.ts:32316,32391-32442`); the ArkTS, Rust-exclusive and Dart decided
+/// answers above return before it, and are of no language it covers. The resolver memos retain scope, typed visibility,
 /// the files exact-name matching reads (`exact`) and Go's (`go`); `imports` is the run's import resolver, through which
 /// a JS-family typed receiver's type is pinned.
 pub fn match_reference(
@@ -200,5 +204,6 @@ pub fn match_reference(
     if found.target_node_id == r.from_node_id && is_inheritance_ref(r) {
         return other_supertype_named(r, ctx);
     }
-    Some(found)
+    // Fork `name-matcher.ts:32316`: the answer moves to the overload of its owner the call's argument count fits.
+    Some(retarget_self_overload(found, r, ctx))
 }

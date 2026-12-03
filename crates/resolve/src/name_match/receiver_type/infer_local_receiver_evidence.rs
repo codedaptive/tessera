@@ -5,7 +5,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
 /// The normalized type and 1-based line `infer_local_receiver_reading` finds for the receiver, in the same languages
-/// (Swift, Rust, Python, the JS family, Objective-C, CFML, CFScript, Dart, Lua, Luau, Go and PHP). The evidence line
+/// (Swift, Rust, Python, the JS family, Objective-C, CFML, CFScript, Dart, Lua, Luau, Go, PHP and C#). The evidence line
 /// lets Rust discard a declaration hidden by the binding its exclusive reader found.
 pub(crate) fn infer_local_receiver_evidence(
     receiver: &str,

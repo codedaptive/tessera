@@ -167,6 +167,24 @@ cases! {
         ],
         checks: [Check { source: "src/use.js", line: 2, kind: EdgeKind::Calls, name: "data", candidate_file: "src/use.js", expected: None }]
     },
+    // Fork 4fdda779 drops it: the local `var View` shadows the import (index.ts:1652, name-matcher.ts:13919-13938).
+    zit_import_shadowed_by_local_var: {
+        files: &[
+            ("lib/view.js", "function View(name, options) {}\nmodule.exports = View;\n"),
+            ("lib/application.js", "var View = require('./view');\nfunction render(name) {\n  var View = this.get('view');\n  var v = new View(name);\n}\n"),
+        ],
+        checks: [Check { source: "lib/application.js", line: 4, kind: EdgeKind::Instantiates, name: "View", candidate_file: "lib/view.js", expected: None }]
+    },
+    // Fork 4fdda779: a member read through a default require of a forwarding module is what the module exports under
+    // that name, the variable `exports.Router` binds (import-resolver.ts:3424-3428, 3487).
+    zit_member_through_forwarded_default_require: {
+        files: &[
+            ("index.js", "module.exports = require('./lib/express');\n"),
+            ("lib/express.js", "var Router = require('router');\nexports = module.exports = createApplication;\nfunction createApplication() { return {}; }\nexports.Router = Router;\n"),
+            ("examples/api.js", "var express = require('..');\nvar apiv1 = express.Router();\n"),
+        ],
+        checks: [Check { source: "examples/api.js", line: 2, kind: EdgeKind::Calls, name: "Router", candidate_file: "lib/express.js", expected: Some(("Router", NodeKind::Variable)) }]
+    },
 }
 
 #[test]

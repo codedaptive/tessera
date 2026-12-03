@@ -4,6 +4,7 @@
 mod cfml_chain;
 mod cfml_component_files;
 mod cfml_exact_name_filter;
+mod dotnet_type_position_filter;
 mod esm_export_list;
 mod exact_name_filter;
 mod fits_bare_python_call;
@@ -55,6 +56,7 @@ pub(crate) use is_bare_python_call::is_bare_python_call;
 pub(crate) use is_cfml_method_in_scope::is_cfml_method_in_scope;
 pub(crate) use is_cross_file_reachable::is_cross_file_reachable;
 pub(crate) use is_define_constant::is_define_constant;
+pub(crate) use is_js_locally_bound::is_js_locally_bound;
 pub(crate) use is_objc_declared_type_ref::is_objc_declared_type_ref;
 pub(crate) use is_python_locally_bound::is_python_locally_bound;
 pub(crate) use is_python_name_imported_from_outside::is_python_name_imported_from_outside;
@@ -86,6 +88,8 @@ mod has_no_receiver_on_line_tests;
 mod cfml_component_files_tests;
 #[cfg(test)]
 mod cfml_exact_name_filter_tests;
+#[cfg(test)]
+mod dotnet_type_position_filter_tests;
 #[cfg(test)]
 mod is_cfml_method_in_scope_tests;
 #[cfg(test)]

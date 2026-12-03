@@ -1,5 +1,6 @@
-//! Fourteen framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,66,68,76,79,82,86-90,102,104).
+//! Fifteen framework resolvers in fork discovery order (fork frameworks/index.ts:50,59,61,66,68,76,79,82,84,86-90,102,104).
 
+use super::aspnet::AspnetFramework;
 use super::astro::AstroFramework;
 use super::cics::CicsFramework;
 use super::express::ExpressFramework;
@@ -29,6 +30,7 @@ impl Default for FrameworkRegistry {
                 Arc::new(SpringFramework),
                 Arc::new(GoFramework),
                 Arc::new(RustFramework),
+                Arc::new(AspnetFramework),
                 Arc::new(SwiftuiFramework),
                 Arc::new(UikitFramework),
                 Arc::new(VaporFramework),

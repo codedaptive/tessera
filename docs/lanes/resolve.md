@@ -11,11 +11,11 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
 
 A CFML or CFScript include (`driver/match_cfml_include`, fork index.ts:1806-1819, `isCfmlTemplatePath` :4845-4847) is decided before the steps below: a template file or nothing. It takes only the file-path match of step 2, never binds the including file, and the fork's written-path resolution, `resolveCfmlIncludePath`, is not ported.
 
-1. the import strategy (what the file imports, re-export chains, default exports, static members), returning at once from 0.9;
+1. the import strategy (what the file imports, re-export chains, default exports, a member read through a default binding, static members), returning at once from 0.9;
 2. name matching (for Dart, first a call through an import prefix or a directive's URI (`decide_dart_reference`); file path (below), then qualified name (a Go reference written through a project import first binds that package's member, `match_go_qualified`); then a chained call: for Swift, Objective-C (`[[X alloc] init]`, `X.alloc().init`), Java, Kotlin, Scala and Pascal through `match_dotted_call_chain`, for Rust through `match_scoped_call_chain`; for Java, Kotlin and Scala next a call through its receiver's declared type (`match_jvm_receiver_call`), whose decided answer, an edge or none, ends the matching; for Swift a member call through its receiver, for Rust and Pascal the same
    member call, for TypeScript, JavaScript, TSX and JSX its typed-receiver step, then a call on an object-literal holder's path (`match_object_path_member`), then `match_class_method`; for Python its typed-receiver step, then `match_class_method`,
-   then the receiver-name guesses (`receiver_name_guesses`), for CFML, CFScript, Dart, Lua and Luau the same three steps, for Objective-C, after that chain, a dotted call's typed receiver (a local, parameter, ivar or property) through `objc_receiver_call`, then for a call it leaves open `match_class_method` and the receiver-name guesses, for Go, a dotted call whose receiver is one name: a local named like a standard-library package read by its declaration, a package-level variable's type, then the receiver's declaration in scope (`go_typed_receiver_call`), then for a call they leave open `match_class_method` and the receiver-name guesses (a Go chain receiver takes `match_class_method` alone), for PHP `php_receiver` (a typed receiver, then the receiver-name guesses, never `match_class_method`), for a VB.NET dotted call `match_vb_typed_call`, then `match_class_method`, for the other languages
-   class-method; exact name; with a language gate). A Go dotted name whose first segment is a standard-library package, with no project import, asserted local or project local of that name, is dropped in the driver before any strategy (`is_go_stdlib_dropped_call`). A C or C++ call its receiver decides (`cpp/receiver/`) is answered before all of this, in the driver's `match_name`. A Swift call written on another receiver never binds
+   then the receiver-name guesses (`receiver_name_guesses`), for CFML, CFScript, Dart, Lua and Luau the same three steps, for Objective-C, after that chain, a dotted call's typed receiver (a local, parameter, ivar or property) through `objc_receiver_call`, then for a call it leaves open `match_class_method` and the receiver-name guesses, for Go, a dotted call whose receiver is one name: a local named like a standard-library package read by its declaration, a package-level variable's type, then the receiver's declaration in scope (`go_typed_receiver_call`), then for a call they leave open `match_class_method` and the receiver-name guesses (a Go chain receiver takes `match_class_method` alone), for PHP `php_receiver` (a typed receiver, then the receiver-name guesses, never `match_class_method`), for C# `csharp_receiver` (a typed receiver, then the receiver-name guesses with C#'s rules, never `match_class_method`; the fork's `matchMethodCall` C# branch), for Kotlin and Scala, a call `match_jvm_receiver_call` leaves open, `match_class_method`, then the receiver-name guesses, for Ruby its typed-receiver step, then the receiver-name guesses (never `match_class_method`), for a VB.NET dotted call `match_vb_typed_call`, then `match_class_method`, for the other languages
+   class-method; exact name; with a language gate; last, a Kotlin or Scala call's answer moves to the one same-owner overload its argument count fits, `retarget_self_overload`, fork name-matcher.ts:32316, :32391-32442). A Go dotted name whose first segment is a standard-library package, with no project import, asserted local or project local of that name, is dropped in the driver before any strategy (`is_go_stdlib_dropped_call`). A C or C++ call its receiver decides (`cpp/receiver/`) is answered before all of this, in the driver's `match_name`. A Swift call written on another receiver never binds
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
@@ -84,8 +84,9 @@ index.ts:1700-1703).
 
 Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
 `#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
-(`gateDartLocal`, dart-local-scope.ts:50-676, FO-9c) and Rust scope; last, a Dart `references` answer whose target is
-the reference's own source is dropped (index.ts:1632-1636, FO-9c). A Pascal `calls` answer then passes
+(`gateDartLocal`, dart-local-scope.ts:50-676, FO-9c) and Rust scope; then a Dart `references` answer whose target is
+the reference's own source is dropped (index.ts:1632-1636, FO-9c); last, an import's answer for a name the calling
+JS/TS function binds itself in scope at the reference is dropped (index.ts:1652, `is_import_shadowed_by_js_binding`). A Pascal `calls` answer then passes
 `gate_pascal_call` (fork index.ts:1666), which re-decides a call that landed on data or on a nested routine by the
 call's Delphi scope.
 
@@ -102,7 +103,7 @@ registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Fr
 function values and the own-caller gate (`resolve-swift-function-ref-and-bare-method`, FO-3) and the Go target-kind
 gate (`resolve-go-type-position-gate`, FO-10); then Express and Go route extraction (FO-18,
 `resolve-express-chi-routes`); then the Spring and Astro framework resolvers (`resolve-spring-framework`).
-What the other languages have ported (C and C++, Java, Kotlin, Scala, Dart, Lua, Pascal, CFML, COBOL imports, Go
+What the other languages have ported (C and C++, C#, Java, Kotlin, Scala, Ruby, Dart, Lua, Pascal, CFML, COBOL imports, Go
 package members, Terraform) is in "Internal map" and the divergences paragraph after the mapping table; the rest, and
 every framework resolver outside the default registry ("Framework resolution" below), is a later feature (the list is at
 the end). Callback
@@ -146,7 +147,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `context` | `trait ResolutionContext` (20 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `is_case_insensitive_language` (PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET name things case aside; fork name-matcher.ts:4302), `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python or Dart; every other language answers false; public so tool-suspects can call it, #8528) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref`, `is_cobol_copybook_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -157,10 +158,11 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `cargo_manifest` | `read_cargo_crate_map` (the workspace's alias to member-directory pairs), `parse_package_name`, `parse_target_paths`, `rust_manifest_dependencies`, `RustTargetPaths`, `ManifestDependency`, `DependencyKind`: the Cargo manifest readers and Cargo glob matching, moved down from `resolve::rust::cargo` so `module_config` can key the members (fork frameworks/cargo-workspace.ts, name-matcher.ts) |
 | `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
-| `type_parameters` | `gate_type_parameter`, `TypeParameterMemo` |
+| `type_parameters` | `gate_type_parameter`, `TypeParameterMemo`, `type_parameters_in_scope` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
 | `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (an LRU of 1024 per thread; least recently used evicted); `ALWAYS_COMPILES_UP_TO` (10,000: the longest name in bytes whose name-built pattern always compiles, so a caller skips compiling it to find out); `resolve` imports it |
+| `lru_memo` (resolve-base) | `LruMemo` (`new`, `get`, `insert`; its `remove` is crate-internal): a map from a text key to an answer that evicts the least recently used entry, used by resolve's per-thread memos |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -247,7 +249,8 @@ imported class at 0.9, else an ES5 prototype function at 0.8); Objective-C takes
 `receiver_name_guesses` (fork :32932, :25099-25546); CFML, CFScript, Dart, Lua and Luau take the typed-receiver step,
 then `match_class_method`, then the receiver-name guesses (`typed_then_guesses`; Lua and Luau in `match_lua_receiver`,
 which also splits a `receiver:method` call), Java, Kotlin and Scala take `match_jvm_receiver_call` ahead of the
-receiver step, PHP takes `php_receiver` (a typed receiver, then the receiver-name guesses, never `match_class_method`), and a VB.NET dotted call takes `match_vb_typed_call` before `match_class_method`; fuzzy matching is enabled for Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL.
+receiver step (Kotlin and Scala then `match_class_method`, then the receiver-name guesses, and their answer moves to
+the same-owner overload the call's argument count fits, `retarget_self_overload`), PHP takes `php_receiver` (a typed receiver, then the receiver-name guesses, never `match_class_method`), C# takes `csharp_receiver` (the same two steps with C#'s rules, never `match_class_method`), Ruby takes its typed-receiver step, then the receiver-name guesses, and a VB.NET dotted call takes `match_vb_typed_call` before `match_class_method`; fuzzy matching is enabled for Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL.
 Rust scope and original-source call-shape filters run before exact ranking and fuzzy unique-survivor selection.
 Rust’s broad shared standard-method list remains separate from typed-owner tables.
 
@@ -267,15 +270,19 @@ each Go file's package clause and dot imports until `clear_caches`. `RustMemo` a
 typed-reference marks and retained receiver chains among them) and each framework's caches, and replaces the name
 matcher's `JsImportResolver` with a fresh one, so the project configuration is read again. Typed JS calls read the
 project configuration once per resolver run through that resolver (fork index.ts:461, :485, :521-524, :3390-3397).
+Three per-thread memos outlive a run and are not cleared by `clear_caches`. `js_code_binds_name` answers (4096) and
+stripped function text (64, `js_function_code_through`) are used only for the very same lines allocation they were
+computed from; the `holder_block` file index (16 files, `file_blocks`) only on an exact source match. A changed file
+never hits.
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
 
 ## Framework resolution
 
-The default registry (`framework_registry_default.rs`) holds fourteen resolvers in the fork's discovery order
-(frameworks/index.ts:50, 59, 61, 66, 68, 76, 79, 82, 86-90, 102, 104): Express, Svelte, sveltekit-router (FO-17), vue-router,
-Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor, swift-objc-bridge, cics and terraform. cics maps a `cics-transid:XXXX`
+The default registry (`framework_registry_default.rs`) holds fifteen resolvers in the fork's discovery order
+(frameworks/index.ts:50, 59, 61, 66, 68, 76, 79, 82, 84, 86-90, 102, 104): Express, Svelte, sveltekit-router (FO-17), vue-router,
+Astro, Spring, Go, Rust, aspnet, SwiftUI, UIKit, Vapor, swift-objc-bridge, cics and terraform. cics maps a `cics-transid:XXXX`
 call to the COBOL program whose `*TRAN*` data item declares `VALUE 'XXXX'`. terraform resolves a `var.`, `local.`,
 `module.`, resource or `provider.` reference to the declaration in its own directory (a `.tfvars` `var.` and a
 `provider.` also to the nearest ancestor directory's), and the extractor's `module.M:` bridges across a module boundary
@@ -367,8 +374,9 @@ to both products, it brings its guards.
   `new C().m` call to `match_new_receiver_call`, whose answer ends the receiver step), and for Objective-C, after its class-message chain (`match_dotted_call_chain`), a dotted call's typed
   receiver (`objc_receiver_call`), then for a call it leaves open `match_class_method` and the receiver-name guesses,
   and for CFML, CFScript, Dart, Lua and Luau in the same three steps (`typed_then_guesses`; Lua's in `match_lua_receiver`),
-  and for Java, Kotlin and Scala a call through its receiver's declared type (`match_jvm_receiver_call`), whose decided answer ends the matching;
-  Go takes `go_receiver` (as in step 2); PHP takes `php_receiver` and a VB.NET dotted call `match_vb_typed_call` (as in step 2); every other language
+  and for Java, Kotlin and Scala a call through its receiver's declared type (`match_jvm_receiver_call`), whose decided answer ends the matching
+  (Kotlin and Scala then `match_class_method` and the receiver-name guesses, with `retarget_self_overload` on the answer);
+  Go takes `go_receiver` (as in step 2); PHP takes `php_receiver`, C# `csharp_receiver`, Ruby its typed-receiver step and the receiver-name guesses, and a VB.NET dotted call `match_vb_typed_call` (as in step 2); every other language
   keeps `match_class_method` until its feature ports its guards, except that a
   TypeScript, JavaScript, TSX or JSX call named `this.<field>.<method>`, `this.#<field>.<method>` or
   `this.<field>[].<method>` takes only `ts_this_field/` after qualified name (fork name-matcher.ts:24448-24459,
@@ -479,8 +487,8 @@ to both products, it brings its guards.
     method is a JS runtime one (`JS_BUILTIN_METHODS`) on a receiver other than `this`/`super` or its receiver is a
     namespace import or an outside package's binding (`is_imported_module_receiver`), a receiver written as an outside type (no edge, unless a same-family node of that name
     keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
-    module, trait or type alias, `keeps_type_receiver_open`; C# and Java calls reach `match_class_method` instead,
-    which has no such gate yet), a receiver named after a class (0.8), the one method of
+    module, trait or type alias, `keeps_type_receiver_open`; a Java call reaches `match_class_method` instead,
+    which has no such gate yet, and C# has the gate in `csharp_receiver_guesses`), a receiver named after a class (0.8), the one method of
     the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double, test-suite,
     dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers. The by-name guess's filters
     (`method_name_candidates`, `method_name_strategy`, `receiver_word_guess`): a receiver the JS-family file imports
@@ -506,7 +514,10 @@ to both products, it brings its guards.
     COBOL only (`has_fuzzy_match`, name_match/match_reference.rs:63-76), the one callable of the name that passes the
     site filters, at 0.5 (0.3 from another language), when it is visible and lexically reachable. `match_fuzzy` reads
     names ASCII case aside for PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET and keeps a bare CFML call to
-    the methods in scope; of those, `has_fuzzy_match` admits CFML, CFScript, CFQuery and COBOL.
+    the methods in scope; of those, `has_fuzzy_match` admits CFML, CFScript, CFQuery and COBOL. A COBOL
+    `CALL 'subprog'` whose program is declared `PROGRAM-ID. SUBPROG` gets no edge: exact name is case-sensitive, and
+    the fuzzy step that folds case takes only functions, methods and classes (fork name-matcher.ts:32094, :32097),
+    while a PROGRAM-ID is a module. Fork behaviour kept to match the fork.
   - JS-family exact-name matching follows the fork's `matchByExactName` (name-matcher.ts:14506-14538):
     - A name the file binds from a package outside the repository takes no exact-name answer, unless it is a
       receiver-less call that a declaration inside one of the file's functions shadows; then only those shadows may
@@ -537,7 +548,8 @@ to both products, it brings its guards.
   around it binds is dropped, a type called through an expression is dropped, a type position takes a type of the
   package Go reads it from (`go_type_position_target`), an `extends`/`implements`, or a `references` from a type
   declaration, written through a qualifier none of the file's imports binds is dropped, and a bare embedding moves to
-  the dot-imported package's type (`go_dot_imported_supertype`)), the `function_ref` path (`resolve_function_ref`; in Swift a
+  the dot-imported package's type (`go_dot_imported_supertype`); the rest of the gates follow in the order under
+  "Purpose", last the drop of an import's answer for a name the calling JS/TS function binds itself in scope), the `function_ref` path (`resolve_function_ref`; in Swift a
   bare name reaches a method only through implicit `self`, `swift_implicit_self_methods`, and a same-file pool of
   several methods alone is an overload family that gives nothing, fork name-matcher.ts:1623-1667, FO-3; a Python
   `self.m`/`cls.m` goes to `match_python_member_function_ref`, `python/`, fork name-matcher.ts:296-354, :1529-1531; a Go
@@ -572,6 +584,15 @@ to both products, it brings its guards.
   (`match_jvm_receiver_call`, fork `matchMethodCall`'s JVM branches, name-matcher.ts:24560-24897): the type read from a
   local or parameter, in Java from a field, a chain of fields or a static field's value, in Java and Kotlin from a member
   of the class or its supertypes; the method found on it is an edge at 0.9, and a decided answer without one is no edge.
+  A Kotlin or Scala call it leaves open takes `match_class_method`, then the receiver-name guesses; a Kotlin or Scala
+  call's answer then moves to the one same-owner overload in the target's file whose arity takes the call's argument
+  count, when the target's does not (`name_match/retarget_self_overload`, fork name-matcher.ts:32316, :32391-32442).
+- `name_match/csharp_receiver/` a C# member call (`csharp_receiver`, fork `matchMethodCall`'s C# branch,
+  name-matcher.ts:24374-25546): a dotted call's declared receiver type first (`typed_receiver_call`), whose decided
+  answer ends the step; else `csharp_receiver_guesses`: a class receiver, a `using` alias's type, the outside-type
+  gate (`keeps_type_receiver_open`), a keyword type (no edge), a receiver named after a class, then the guess by the
+  method's name. No `match_class_method` step. Ruby's receiver step is in `match_receiver`: a local `x = Foo.new`
+  types the receiver (`typed_receiver_call`), else the receiver-name guesses, with no `match_class_method` step.
 - `paths/`, `jsonc/` path arithmetic that never touches the file system: project-relative `/`-separated paths
   (`normalize_path`, `join_path`, `dir_of`, `escapes_root`), and `lexical_normalize`, the one `.`/`..` collapse on a
   native `&Path` (`..` at a root stays there, a relative path keeps the leading `..` it cannot pop).
@@ -644,7 +665,10 @@ to both products, it brings its guards.
   `find_exported_symbol`, static member, barrel `export { A } from`, re-export chains to depth 8, default exports (the
   file's own statement, then CommonJS `module.exports`, then the component or first exported function/class; fork
   import-resolver.ts:4316-4329), a namespace member through a module `module.exports = require(…)` forwards
-  (:4340-4344), local export clauses and CommonJS member assignments. A JS-family file's own bindings come before the
+  (:4340-4344), local export clauses and CommonJS member assignments. A member read through a default binding
+  (ES-module family) looks up what the module exports under that member name; where the default is only the guess at
+  the module's first export, that member export wins, and with none (and no static member of the guess) the read
+  binds nothing (import-resolver.ts:3433-3438, 3488, 3499). A JS-family file's own bindings come before the
   members that share their name (`module_bindings_first`, :323-327). A Python importer follows `.py` barrels (`from .impl import foo`;
   `from .more import *` filtered by `__all__`). A dotted Python name whose receiver names an imported module resolves
   to that module's member at 0.85 (`resolve_python_module_member`, fork `resolvePythonModuleMember` :3698-3803:
@@ -878,10 +902,10 @@ the instance-method machinery the fork shares across languages is ported for Swi
 language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
 `declaredSupertypes` (apart from the readers of the JS family, PHP and Pascal) and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above, the JS family's and Python's typed-receiver step and receiver-name guesses, Objective-C's receiver-name guesses, the
 typed-receiver step and receiver-name guesses of CFML, CFScript, Dart, Lua and Luau, `match_jvm_receiver_call` for Java,
-Kotlin and Scala, `match_method_call` for Pascal, `php_receiver` for PHP, `match_vb_typed_call` for VB.NET, and the C and C++ receiver calls (`cpp/receiver/`).
+Kotlin and Scala, the receiver-name guesses of Kotlin and Scala, `match_method_call` for Pascal, `php_receiver` for PHP, `csharp_receiver` for C#, Ruby's typed-receiver step and receiver-name guesses, `match_vb_typed_call` for VB.NET, and the C and C++ receiver calls (`cpp/receiver/`).
 Of the fork's untyped-receiver gates on the lone guess (:25432-25435), the Objective-C, CFML and PHP ones are ported (PHP's adds
 `phpReceiverReaches`), not the Ruby one; nor are the fork's C++ namespace rules (its Lua library-call rule is ported).
-`isStdMethodName` is ported for Python and Dart too (the JS family has no list in the fork). The Python
+`isStdMethodName` is ported for Python, Dart, C#, Kotlin, Scala and Ruby too (the JS family has no list in the fork). The Python
 `declaredSupertypes` reader is not ported (the JS family's reads its class head's `extends`, not `implements`, fork
 name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
 `capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either,
@@ -903,6 +927,11 @@ needed (the trait's `get_unresolved_supertype_names` lists every name). The fork
 receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Tessera, with the
 fork's JS-only parts (the `this` links, `isJsGlobalSelf`) ported. Known fork-wrong pin: a receiver typed as a project
 type that lacks the method falls to the guesses by name (`zit_fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses`).
+`list_match_end` (`earlier_parameter_ends`, synthesis/js_code_binds_name/list_match_end.rs:117-118) takes an earlier
+parameter's `{…}` or `[…]` group end from the `group_ends` tables at any head, without checking that the head is a
+`{` or `[`; the fork's PARAM_BRACE and PARAM_BRACKET (name-matcher.ts:14025-14026, in the `param` pattern at :14063)
+need the opener, so the port can read a parameter list as binding a name where the fork's pattern finds none. A
+fix-forward is owed.
 
 ## Validation commands
 
@@ -916,8 +945,10 @@ type that lacks the method falls to the guesses by name (`zit_fork_a_typed_recei
 
 ## Next features, in order
 
-1. `resolve-shared-helpers` (done: strip-comments, type-parameters, resurrect-ref; `override-parameters.ts` and `synth-utils.ts`
-   serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
+1. `resolve-shared-helpers` (done: strip-comments, type-parameters, resurrect-ref; `override-parameters.ts`'s C# branch
+   is ported in `synthesis/interface` (`override_filter`), while its Java, Kotlin and Scala branches are not, so those
+   bases keep every overload; `synth-utils.ts` serves only the callback synthesizers and the frameworks and moves to
+   `resolve-conformance-and-synthesis`)
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, class expressions, jsx-code, alias-binding,
    ambient modules, instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half: its `self`/`cls` part done, FO-6c, and its import branch

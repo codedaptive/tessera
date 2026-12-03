@@ -1,10 +1,13 @@
 //! `method_name_candidates`: the methods a by-name guess for a member call chooses among.
 
+use super::is_kotlin_extension_in_scope::is_kotlin_extension_in_scope;
+use super::is_kotlin_number_bitwise::is_kotlin_number_bitwise;
 use super::is_react_lifecycle_method::is_react_lifecycle_method;
 use super::is_vue_component_method::is_vue_component_method;
 use super::owner_name::owner_name;
 use crate::js::is_import_binding;
 use crate::name_match::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
+use crate::name_match::csharp_receiver::{is_csharp_built_in_receiver, is_csharp_extension_method};
 use crate::name_match::dart_scope::is_foreign_unnamed_dart_extension_member;
 use crate::name_match::ExactNameMemo;
 use crate::js::is_js_family;
@@ -53,14 +56,18 @@ fn is_dispatched_owner(owner: &str) -> bool {
 }
 
 /// The methods named `method` a by-name guess may take, and how they were narrowed (fork `matchMethodCall` strategy
-/// 3's filters, name-matcher.ts:25314-25401): every method of the name, of the reference's language when there is
-/// one; for a JS-family receiver the file imports (`is_import_binding`), none in the calling file, since the receiver
-/// is another module's value (`narrowed` when one went, :25341-25352); none that is a framework view's dispatched
-/// action (`narrowed`); none of another library's unnamed Dart extension (`is_foreign_unnamed_dart_extension_member`,
-/// `narrowed`, :25361-25366); none of a test suite's from production code; only those lexically reachable
-/// (`scoped_out` when one went); then none of the JS family's framework-called methods (`js_component_methods`,
-/// `narrowed`). `None` above the ambiguous-name ceiling (#999), where no receiver-word score picks reliably. The
-/// fork's Kotlin extension and number filters come with that language.
+/// 3's filters, name-matcher.ts:25314-25401): every method of the name, for a Kotlin call none the calling file cannot
+/// see (`is_kotlin_extension_in_scope`, :25329-25335, as if no method had the name there, so not `narrowed`), of the
+/// reference's language when there is one; for a C# receiver that is a local of a built-in type
+/// (`is_csharp_built_in_receiver`), only extension methods (`is_csharp_extension_method`, :25340); for a JS-family
+/// receiver the file imports (`is_import_binding`), none in the calling file, since the receiver is another module's
+/// value (`narrowed` when one went, :25341-25352); none that is a framework view's dispatched action or, for a Kotlin
+/// call, a bitwise infix on a number type (`is_kotlin_number_bitwise`, :25354-25360; `narrowed`); none of another
+/// library's unnamed Dart extension (`is_foreign_unnamed_dart_extension_member`, `narrowed`, :25361-25366); none of a
+/// test suite's from production code; only those lexically reachable (`scoped_out` when one went); then none of the
+/// JS family's framework-called methods (`js_component_methods`, `narrowed`). `None` above the ambiguous-name ceiling
+/// (#999), where no receiver-word score picks reliably. The fork's exception for a Kotlin object expression's member
+/// out of reach, which leaves `scoped_out` unset (:25380-25383), is not ported.
 pub(crate) fn method_name_candidates(
     receiver: &str,
     method: &str,
@@ -75,6 +82,7 @@ pub(crate) fn method_name_candidates(
     let methods: Vec<Node> = named
         .into_iter()
         .filter(|n| n.kind == NodeKind::Method && n.name == method)
+        .filter(|n| r.language != Language::Kotlin || is_kotlin_extension_in_scope(n, r, ctx))
         .collect();
     let same_language: Vec<Node> = methods
         .iter()
@@ -86,6 +94,10 @@ pub(crate) fn method_name_candidates(
     } else {
         same_language
     };
+    if r.language == Language::Csharp && is_csharp_built_in_receiver(receiver, r, ctx) {
+        let memo = ExactNameMemo::default();
+        targets.retain(|m| is_csharp_extension_method(m, ctx, &memo));
+    }
     let js = is_js_family(r.language);
     let mut narrowed = js
         && is_import_binding(receiver, r, ctx, imports)
@@ -93,6 +105,7 @@ pub(crate) fn method_name_candidates(
     narrowed |= drops(&mut targets, |m| {
         !(DISPATCHED_ACTIONS.contains(&m.name.as_str())
             && is_dispatched_owner(owner_name(m).unwrap_or("")))
+            && !is_kotlin_number_bitwise(m, r)
     });
     if targets.iter().any(|m| m.language == Language::Dart && m.kind == NodeKind::Method) {
         // This step's callers carry no resolver memo; one for this call caches across its candidates.

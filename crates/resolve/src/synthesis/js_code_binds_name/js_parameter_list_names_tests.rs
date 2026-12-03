@@ -48,3 +48,20 @@ fn keyword_suffix_of_a_longer_name_still_opens_a_list() {
 fn name_prefix_of_a_longer_parameter_does_not_count() {
     assert!(!js_parameter_list_names("function f(Cards) {", "Card"));
 }
+
+/// Many `(` in one text, whose walks share parameter heads: the answer is still whether some list names the name.
+#[test]
+fn many_lists_in_one_text() {
+    let calls = "function g() { a.call(this, b), c.apply(this, d), e(this); }\n".repeat(4);
+    let typed_this = format!("{calls}function f(this: Foo, x) {{");
+    let rows: [(&str, &str, &str, bool); 4] = [
+        ("call arguments naming the name, no list", &calls, "this", false),
+        ("a typed `this` parameter after the calls", &typed_this, "this", true),
+        ("second parameter after a nested call", "f(g(a, b), function (b, name) {", "name", true),
+        // The walk from `g(` runs from `w` past the bare `]` to `z`; the walk from `f(` reaches `z` the same way.
+        ("second parameter of a list sharing a head", "g(w); function f(a, name) {} ], z", "name", true),
+    ];
+    for (case, text, name, expected) in rows {
+        assert_eq!(js_parameter_list_names(text, name), expected, "{case}");
+    }
+}

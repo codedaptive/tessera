@@ -8,7 +8,7 @@ use ::shared::Language;
 fn zut_is_std_method_name_public_path_dispatches_by_language() {
     assert!(public_is_std_method_name(Language::Rust, "unwrap"));
     assert!(public_is_std_method_name(Language::Swift, "sorted"));
-    assert!(!public_is_std_method_name(Language::Kotlin, "sorted"));
+    assert!(!public_is_std_method_name(Language::Java, "sorted"));
 }
 
 #[test]
@@ -16,7 +16,7 @@ fn zut_swifts_list_and_none_yet_for_the_others() {
     assert!(is_std_method_name(Language::Swift, "sorted"));
     assert!(is_std_method_name(Language::Swift, "map"));
     assert!(!is_std_method_name(Language::Swift, "imageCachedType"));
-    assert!(!is_std_method_name(Language::Kotlin, "map"));
+    assert!(!is_std_method_name(Language::Java, "map"));
 }
 
 #[test]
@@ -48,4 +48,46 @@ fn zut_dart_answers_from_its_list() {
     assert!(is_std_method_name(Language::Dart, "endsWith"));
     assert!(is_std_method_name(Language::Dart, "firstWhere"));
     assert!(!is_std_method_name(Language::Dart, "endswith"));
+}
+
+#[test]
+fn zut_csharp_answers_from_its_list() {
+    // name-matcher.ts:6820ff stdMethodNames gives C# CSHARP_STD_METHODS (:6708-6721), case as written.
+    assert!(is_std_method_name(Language::Csharp, "ToString"));
+    assert!(is_std_method_name(Language::Csharp, "FirstOrDefault"));
+    assert!(!is_std_method_name(Language::Csharp, "tostring"));
+    assert!(!is_std_method_name(Language::Csharp, "NullOrWhiteSpace"));
+}
+
+#[test]
+fn zut_kotlin_and_scala_answer_from_their_own_lists() {
+    // name-matcher.ts:6818-6833 stdMethodNames: Kotlin's list (:6686-6699) holds `firstOrNull` and `forEach`, Scala's
+    // (:6746-6756) `foreach` and `mkString`; neither holds the other's spelling nor the project name `asErr`.
+    for (language, name, std) in [
+        (Language::Kotlin, "firstOrNull", true),
+        (Language::Kotlin, "forEach", true),
+        (Language::Kotlin, "foreach", false),
+        (Language::Kotlin, "asErr", false),
+        (Language::Scala, "foreach", true),
+        (Language::Scala, "mkString", true),
+        (Language::Scala, "forEach", false),
+        (Language::Scala, "parse", false),
+    ] {
+        assert_eq!(is_std_method_name(language, name), std, "{language:?} {name}");
+    }
+}
+
+#[test]
+fn zut_ruby_answers_from_its_own_list() {
+    // name-matcher.ts:6830 stdMethodNames gives Ruby RUBY_STD_METHODS (:6840-6853): `empty?` and `merge!` are on it,
+    // Kotlin's `isEmpty` and the project's `raw_body` are not; Kotlin does not take Ruby's `empty?`.
+    for (language, name, std) in [
+        (Language::Ruby, "empty?", true),
+        (Language::Ruby, "merge!", true),
+        (Language::Ruby, "isEmpty", false),
+        (Language::Ruby, "raw_body", false),
+        (Language::Kotlin, "empty?", false),
+    ] {
+        assert_eq!(is_std_method_name(language, name), std, "{language:?} {name}");
+    }
 }

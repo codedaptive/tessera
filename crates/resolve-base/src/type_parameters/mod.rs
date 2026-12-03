@@ -20,8 +20,10 @@ mod split_top_level;
 mod trailing_identifier;
 mod type_parameter_memo;
 mod type_parameter_memo_clear;
+mod type_parameters_in_scope;
 pub use gate_type_parameter::gate_type_parameter;
 pub use type_parameter_memo::TypeParameterMemo;
+pub use type_parameters_in_scope::type_parameters_in_scope;
 #[cfg(test)]
 mod collect_cpp_templates_tests;
 #[cfg(test)]
@@ -54,3 +56,5 @@ mod split_top_level_tests;
 mod trailing_identifier_tests;
 #[cfg(test)]
 mod type_parameter_memo_clear_tests;
+#[cfg(test)]
+mod type_parameters_in_scope_tests;

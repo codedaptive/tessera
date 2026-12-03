@@ -15,7 +15,8 @@ const MAX_DEPTH: usize = 5;
 /// The first method named `name` a supertype of `classes` declares, nearest level first (fork
 /// `inheritedClassMethod`): each level's supertypes by name (`declared_supertypes`), their same-language owner
 /// declarations, and in each declaration's file the first method of the name whose owner is that declaration. A class
-/// already seen is not walked again. The fork's Ruby class/instance split comes with Ruby.
+/// already seen is not walked again. The fork's `kind` argument (name-matcher.ts:23192) is not taken: only a Ruby class
+/// asks for a kind, and its ancestors are `ruby_ancestor_method`'s (`class_strategy_method`, :31107).
 pub(crate) fn inherited_class_method(
     classes: &[Node],
     name: &str,

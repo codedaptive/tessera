@@ -8,7 +8,7 @@ use ::shared::Node;
 /// Fork `csharpDeclarationSource` (`name-matcher.ts:8191-8195`): the lines of `node` (start to end, joined by `\n`)
 /// from past the attribute lists it opens with, as a node starts at its attributes. The file is read through `memo`;
 /// an unreadable one has no source.
-pub(super) fn csharp_declaration_source(node: &Node, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> String {
+pub(crate) fn csharp_declaration_source(node: &Node, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> String {
     let Some(file) = memo.file(ctx, &node.file_path) else {
         return String::new();
     };
