@@ -5,9 +5,11 @@ use std::process::Command;
 
 pub fn ps_shim_running(root: &Path) -> bool {
     let script = root.join("shim/ps_shim.mjs").display().to_string();
+    // output() pipes pgrep's PID lines: inherited, they would reach the test run's real stdout.
     Command::new("pgrep")
         .args(["-f", script.as_str()])
-        .status()
+        .output()
         .expect("pgrep runs")
+        .status
         .success()
 }

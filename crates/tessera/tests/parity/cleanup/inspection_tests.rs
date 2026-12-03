@@ -6,7 +6,7 @@
 use std::fs;
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use crate::test_dir::TestDir;
@@ -82,6 +82,8 @@ fn assert_never_terminated(root: &Path, role: &str, pid: u32) {
         if unreaped {
             Command::new("/bin/kill")
                 .args(["-WINCH", &pid.to_string()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
                 .status()
                 .expect("kill runs");
         }

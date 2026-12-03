@@ -113,5 +113,7 @@ fn ps_field(field: &str, pid: u32) -> String {
 fn signal(name: &str, pid: u32) {
     let _ = Command::new("/bin/kill")
         .args([&format!("-{name}"), &pid.to_string()])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
         .status();
 }

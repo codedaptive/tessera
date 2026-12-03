@@ -13,7 +13,8 @@
 //! exists, are checked on the right set (each failure fails the step) and move a judged difference to better when
 //! Tessera's answer shows a fact for it that the fork's does not (split_better).
 //! Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
-//! Ignored in ordinary tests because it needs real answer sets; any judged difference still fails the step.
+//! Ignored in ordinary tests because it needs real answer sets; any judged difference still fails the step, and so
+//! does a pair of empty answer sets (nothing was compared, require_compared).
 
 #[cfg(test)]
 mod entry {
@@ -33,6 +34,7 @@ mod entry {
     use crate::read_correct_answers::read_correct_answers;
     use crate::read_known_differences::read_known_differences;
     use crate::render_parity_report::render_parity_report;
+    use crate::require_compared::require_compared;
     use crate::split_better::split_better;
     use crate::tally_tools::tally_tools;
 
@@ -141,6 +143,9 @@ mod entry {
             outcome.skipped.len(), outcome.differences.iter().filter(|(_, tag)| tag.is_some()).count(),
             outcome.better.len(), outcome.reported.len());
         write_artifacts(&outcome);
+        require_compared(outcome.left.len() + outcome.right.len(),
+            &format!("no answers in either set ({} and {})", left.display(), right.display()))
+            .unwrap_or_else(|e| panic!("{e}"));
         assert!(outcome.differences.is_empty() && failures.is_empty(),
             "{} differences, {} correctness failures (listed above)", outcome.differences.len(), failures.len());
     }

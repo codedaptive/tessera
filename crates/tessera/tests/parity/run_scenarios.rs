@@ -7,7 +7,8 @@
 //! against RIGHT/<name>.txt (judge_scenario; an absent transcript leaves every verdict missing), then its `== core`
 //! steps by their entries (judge_scenario_core, ADR 0028), in the same tally, and lists the side's steps not
 //! run (steps_not_run). It prints one block per scenario and a total line, then fails when any verdict is
-//! different or missing; verdicts not run alone pass.
+//! different or missing; verdicts not run alone pass. A LEFT folder with no `.txt` also fails the step: nothing was
+//! compared (require_compared).
 
 #[cfg(test)]
 mod entry {
@@ -16,6 +17,7 @@ mod entry {
 
     use crate::judge_scenario::judge_scenario;
     use crate::judge_scenario_core::judge_scenario_core;
+    use crate::require_compared::require_compared;
     use crate::steps_not_run::steps_not_run;
     use crate::verdict_judgement::VerdictJudgement;
 
@@ -91,6 +93,8 @@ mod entry {
         let summary = format!("scenarios: {} equal, {} different, {} not run, {} missing",
             total[0], total[1], total[2], total[3]);
         println!("{summary}");
+        require_compared(goldens.len(), &format!("no .txt scenario in {}", left.display()))
+            .unwrap_or_else(|e| panic!("{e}"));
         assert!(total[1] == 0 && total[3] == 0, "{summary}");
     }
 }

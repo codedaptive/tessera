@@ -1,7 +1,8 @@
 //! Takes the rule-49 marks off one line of a text answer.
 
+use crate::uncertain_mark::UNCERTAIN_MARK;
+
 const NAME_ONLY: &str = "[name only]";
-const UNCERTAIN: &str = "[reached only through uncertain edges]";
 const LOW_CONFIDENCE: &str = "[low confidence ";
 
 /// `line` without its server spec rule-49 marks (`[name only]`, `[low confidence <n>]`,
@@ -11,7 +12,7 @@ const LOW_CONFIDENCE: &str = "[low confidence ";
 pub fn strip_marks(line: &str) -> (String, Option<f64>, bool) {
     let mut out = line.to_string();
     let name_only = remove_all(&mut out, NAME_ONLY);
-    remove_all(&mut out, UNCERTAIN);
+    remove_all(&mut out, UNCERTAIN_MARK);
     let confidence = remove_low_confidence(&mut out);
     (out, confidence, name_only)
 }

@@ -26,6 +26,56 @@ const ORPHANS_JSON_TESSERA: &str = concat!(
     "      }\n    ]\n  }\n}\n--- exit 0 ---\n",
 );
 const ORPHANS_JSON_FORK: &str = "{\n  \"added\": 46,\n  \"orphans\": [],\n  \"searchUnread\": 0\n}\n--- exit 0 ---\n";
+// Orphans JSON as tools print it now: `completeness`, then `indexState` and `staleFiles`.
+const ORPHANS_JSON_STATE: &str = concat!(
+    "{\n  \"added\": 46,\n  \"orphans\": [],\n  \"searchUnread\": 0,\n  \"completeness\": {\n",
+    "    \"complete\": true,\n    \"reasons\": []\n  },\n  \"indexState\": [\n    {\n",
+    "      \"folder\": \"/repo\",\n      \"revision\": \"a1\",\n      \"writes\": 3\n    }\n  ],\n",
+    "  \"staleFiles\": [\n    \"src/a.rs\"\n  ]\n}\n--- exit 0 ---\n",
+);
+// Impact JSON as tools print it (serde_json pretty, 2-space indent): entries with `uncertainPath`, one
+// edge marked with `confidence` and `nameOnly` after its own `metadata.confidence`, then `completeness`,
+// `indexState` and `staleFiles`.
+const IMPACT_JSON_TESSERA: &str = concat!(
+    "{\n  \"symbol\": \"r\",\n  \"depth\": 2,\n  \"definitions\": [\n    {\n",
+    "      \"affected\": [\n        {\n          \"id\": \"c\",\n          \"name\": \"c\",\n",
+    "          \"filePath\": \"b.rs\",\n          \"startLine\": 4,\n",
+    "          \"uncertainPath\": true\n        }\n      ],\n      \"edges\": [\n        {\n",
+    "          \"source\": \"c\",\n          \"target\": \"r\",\n          \"metadata\": {\n",
+    "            \"confidence\": 0.9,\n            \"resolvedBy\": \"exact-match\"\n          },\n",
+    "          \"provenance\": null,\n          \"confidence\": 0.9,\n",
+    "          \"nameOnly\": true\n        },\n        {\n          \"source\": \"d\",\n",
+    "          \"target\": \"r\",\n          \"provenance\": null\n        }\n      ]\n    }\n",
+    "  ],\n  \"affected\": [\n    {\n      \"name\": \"c\",\n      \"filePath\": \"b.rs\",\n",
+    "      \"startLine\": 4,\n      \"uncertainPath\": false\n    }\n  ],\n  \"completeness\": {\n",
+    "    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"stale\",\n",
+    "        \"detail\": \"1 file changed on disk\"\n      }\n    ]\n  },\n  \"indexState\": [\n",
+    "    {\n      \"folder\": \"/repo\",\n      \"revision\": \"a1\",\n      \"writes\": 3\n",
+    "    }\n  ],\n  \"staleFiles\": [\n    \"b.rs\"\n  ]\n}\n--- exit 0 ---\n",
+);
+// The same answer as the fork prints it.
+const IMPACT_JSON_FORK: &str = concat!(
+    "{\n  \"symbol\": \"r\",\n  \"depth\": 2,\n  \"definitions\": [\n    {\n",
+    "      \"affected\": [\n        {\n          \"id\": \"c\",\n          \"name\": \"c\",\n",
+    "          \"filePath\": \"b.rs\",\n          \"startLine\": 4\n        }\n      ],\n",
+    "      \"edges\": [\n        {\n          \"source\": \"c\",\n          \"target\": \"r\",\n",
+    "          \"metadata\": {\n            \"confidence\": 0.9,\n",
+    "            \"resolvedBy\": \"exact-match\"\n          },\n          \"provenance\": null\n",
+    "        },\n        {\n          \"source\": \"d\",\n          \"target\": \"r\",\n",
+    "          \"provenance\": null\n        }\n      ]\n    }\n  ],\n  \"affected\": [\n    {\n",
+    "      \"name\": \"c\",\n      \"filePath\": \"b.rs\",\n      \"startLine\": 4\n    }\n  ]\n",
+    "}\n--- exit 0 ---\n",
+);
+// A read the index kept changing under: only `completeness` and `indexState`.
+const UNSETTLED_JSON_TESSERA: &str = concat!(
+    "{\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": []\n  },\n",
+    "  \"indexState\": []\n}\n",
+);
+// `completeness` as the first key, another key after it.
+const FIRST_KEY_JSON_TESSERA: &str = concat!(
+    "{\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  },\n",
+    "  \"added\": 1\n}\n",
+);
 
 #[test]
 fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
@@ -90,6 +140,21 @@ fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
         ("flow kind with brackets", "   ↓ calls[x] y\n", "   ↓ calls[x] y\n"),
         ("completeness word not alone", "x\nComplete. Done\n", "x\nComplete. Done\n"),
         ("quoted source", "  12\tlet x = \"[name only]\";\n", "  12\tlet x = \"[name only]\";\n"),
+        (
+            "quoted source holding an impact entry and its mark",
+            "  12\tlet m = \"a, x:3 [reached only through uncertain edges]\";\n",
+            "  12\tlet m = \"a, x:3 [reached only through uncertain edges]\";\n",
+        ),
+        (
+            "impact mark not after a name:line entry",
+            "note: a, b [reached only through uncertain edges]\n",
+            "note: a, b [reached only through uncertain edges]\n",
+        ),
+        ("orphans json with index state", ORPHANS_JSON_STATE, ORPHANS_JSON_FORK),
+        ("impact json", IMPACT_JSON_TESSERA, IMPACT_JSON_FORK),
+        ("fork-shaped impact json", IMPACT_JSON_FORK, IMPACT_JSON_FORK),
+        ("json of only stripped keys", UNSETTLED_JSON_TESSERA, "{}\n"),
+        ("json whose first key is stripped", FIRST_KEY_JSON_TESSERA, "{\n  \"added\": 1\n}\n"),
         ("fork-shaped orphans", ORPHANS_FORK, ORPHANS_FORK),
         ("fork-shaped json", ORPHANS_JSON_FORK, ORPHANS_JSON_FORK),
     ];

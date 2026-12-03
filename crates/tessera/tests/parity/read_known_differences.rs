@@ -4,7 +4,8 @@ use crate::known_difference::KnownDifference;
 /// The rows in `text`: one per line, tab-separated `id`, `handling`, `where`, `difference`, `reason`, `source`.
 /// `handling` is `normalise:<from>=><to>` (`\s` in either literal stands for a space, so a trailing one survives
 /// editors; a leading `\<`, the word-start mark normalise_text reads, is passed through unchanged, and so is a
-/// leading `\R`, normalise_text's regex mark, whose rest must compile as a regex) or
+/// leading `\R`, normalise_text's regex mark, whose rest must compile as a regex; a leading `\X`, the expanding
+/// regex only output_text_strips uses, is refused) or
 /// `answers:<pattern>,<pattern>...` (`answers:-` for none). Blank lines and `#` comments are skipped.
 /// A malformed row is an error naming its line number: a half-written row must never excuse a difference.
 pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String> {
@@ -29,6 +30,11 @@ pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String
             // Checked as normalise_text will compile it, after `\s` becomes a space.
             if let Some(pattern) = from.strip_prefix("\\R") {
                 regex::Regex::new(pattern).map_err(|_| bad("normalise \\R wants a valid regex"))?;
+            }
+            if from.starts_with("\\X") {
+                return Err(bad(
+                    "normalise \\X is not a row form (output_text_strips' expanding regex)",
+                ));
             }
             (Some((from, to.replace("\\s", " "))), Vec::new())
         } else if let Some(list) = f[1].strip_prefix("answers:") {

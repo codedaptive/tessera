@@ -59,6 +59,7 @@ fn refused_bins(root: &Path) -> Vec<(&'static str, Option<PathBuf>)> {
 fn assert_refused(root: &Path, who: &str, case: &str, out: &ShRun) {
     assert_eq!(out.code, 3, "{who}, {case}: {}{}", out.stdout, out.stderr);
     assert!(out.stderr.contains(&format!("{who}: {REFUSAL}")), "{who}, {case}: {}", out.stderr);
+    assert!(out.stderr.contains("target/release/ccting"), "{who}, {case}: {}", out.stderr);
     assert!(!root.join("work/runs").exists(), "{who}, {case}: a run folder was made");
     assert!(!root.join("ccjin.log").exists(), "{who}, {case}: the Rust step ran");
 }

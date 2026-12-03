@@ -21,10 +21,11 @@ fn tesseras_side_gets_the_r1_mappings_after_the_paths() {
     assert_eq!(subs[0], ("/w/run".to_string(), "<RUN>".to_string()));
     assert!(subs[1..].contains(&("tessera.db".to_string(), "codegraph.db".to_string())));
     assert!(subs[1..].contains(&("tessera ".to_string(), "codegraph ".to_string())));
+    assert!(subs[1..].contains(&("ccting ".to_string(), "codegraph ".to_string())));
 }
 
 #[test]
-fn zut_tesseras_side_ends_with_the_output_text_strips_and_the_forks_lacks_them() {
+fn zit_tesseras_side_ends_with_the_output_text_strips_and_the_forks_lacks_them() {
     let strips = output_text_strips();
     let tessera = side_substitutions(SUBST, "tessera").unwrap();
     let fork = side_substitutions(SUBST, "fork").unwrap();
@@ -33,12 +34,14 @@ fn zut_tesseras_side_ends_with_the_output_text_strips_and_the_forks_lacks_them()
 }
 
 #[test]
-fn zut_tessera_hints_normalise_ts_without_changing_other_text() {
+fn zit_tessera_hints_normalise_ts_and_ccting_without_changing_other_text() {
     let subs = side_substitutions(SUBST, "tessera").unwrap();
     for (input, expected) in [
         ("Run `ts sync` after changing files.", "Run `codegraph sync` after changing files.\n"),
         ("Run \"ts init -i\" in this worktree", "Run \"codegraph init -i\" in this worktree\n"),
         ("Run `tessera sync`", "Run `codegraph sync`\n"),
+        ("Run `ccting sync`", "Run `codegraph sync`\n"),
+        ("Run \"ccting init -i\" in this worktree", "Run \"codegraph init -i\" in this worktree\n"),
         ("src/app.ts ", "src/app.ts\n"),
         ("foo.ts", "foo.ts\n"),
         ("hints ", "hints\n"),
@@ -49,9 +52,9 @@ fn zut_tessera_hints_normalise_ts_without_changing_other_text() {
     ] {
         assert_eq!(normalise_text(input, &subs), expected, "input: {input:?}");
     }
-    assert!(!side_substitutions(SUBST, "fork")
-        .unwrap()
-        .contains(&("\\<ts ".into(), "codegraph ".into())));
+    let fork = side_substitutions(SUBST, "fork").unwrap();
+    assert!(!fork.contains(&("\\<ts ".into(), "codegraph ".into())));
+    assert!(!fork.contains(&("ccting ".into(), "codegraph ".into())));
 }
 
 #[test]
