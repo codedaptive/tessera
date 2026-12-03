@@ -18,7 +18,7 @@ use crate::rust::rust_byte_column;
 
 /// JavaScript's `\s` in a `regex` pattern: White_Space without U+0085, plus U+FEFF.
 const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";
-/// A function longer than this, in UTF-16 units through the reference, is not read again (`:13811`).
+/// A function longer than this, in UTF-16 units through the reference, is not read again (`:13812`).
 const CUT_LIMIT: usize = 100_000;
 
 /// Whether `func`, the function `r` sits in, binds `name` in a scope that holds at `r` (the fork's

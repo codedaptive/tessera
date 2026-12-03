@@ -22,12 +22,12 @@ impl JsImportResolver {
     /// - Through a default binding (ES-module family only), the member is first looked up as what the module exports
     ///   under that name, `require('./m')` being the whole module. Where the default found is only the guess at the
     ///   module's first export (not `is_stated_default_export`), that export wins, even where no default is found
-    ///   at all (:3418-3428).
+    ///   at all (:3433-3438).
     /// - Otherwise the member of a named class import (`Foo.bar()`) resolves to the member; else the module's export
-    ///   of that name (`module.exports = main; module.exports.extra = ...`, :3487); else, under a guessed default,
-    ///   nothing, since the receiver is unknown (:3498); else the binding's own target.
+    ///   of that name (`module.exports = main; module.exports.extra = ...`, :3488); else, under a guessed default,
+    ///   nothing, since the receiver is unknown (:3499); else the binding's own target.
     ///
-    /// The fork's object-literal and imported-instance member steps between them (:3462-3485) are not taken here:
+    /// The fork's object-literal and imported-instance member steps between them (:3458-3485) are not taken here:
     /// the name matcher resolves those.
     pub(super) fn resolve_import_binding(
         &self,
