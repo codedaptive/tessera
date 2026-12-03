@@ -12,6 +12,7 @@ mod session_dispatch;
 mod session_handle_line;
 mod session_index_write;
 mod session_new;
+mod session_project_register;
 mod session_release_project;
 mod session_shared;
 mod session_tools_call;
@@ -42,6 +43,8 @@ mod session_new_tests;
 mod session_release_project_tests;
 #[cfg(test)]
 mod session_index_write_tests;
+#[cfg(test)]
+mod session_project_register_tests;
 #[cfg(test)]
 mod sync_answer_tests;
 #[cfg(test)]
