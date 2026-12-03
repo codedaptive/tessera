@@ -2,7 +2,7 @@
 
 use super::is_php_method_in_scope::is_php_method_in_scope;
 use super::php_fixture::{php, project};
-use super::php_self_receiver::PhpSelfVia::{self, Parent, SelfOwn};
+use super::php_self_via::PhpSelfVia::{self, Parent, SelfOwn};
 use ::resolve_base::test_support::uref;
 use ::shared::{EdgeKind, Language, NodeKind};
 

@@ -51,8 +51,7 @@ pub(crate) fn php_typed_receiver(
             return (Some(Some(found)), declared);
         }
     }
-    let last = inferred.rsplit('.').next().unwrap_or(&inferred);
-    if is_undeclared_type_name(last, r, ctx) {
+    if is_undeclared_type_name(inferred.rsplit('.').next().unwrap_or(&inferred), r, ctx) {
         return (Some(None), declared);
     }
     (None, declared)

@@ -3,7 +3,7 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (the charter's Tests section);
-//! the bridge itself is 91 lines.
+//! the bridge itself is 93 lines.
 
 mod capitalized_receiver_strategy;
 mod cfml_lone_guess_allowed;
@@ -32,6 +32,7 @@ mod is_std_method_name;
 mod is_undeclared_type_name;
 mod is_unnamed_test_double;
 mod is_vue_component_method;
+mod is_word;
 mod js_builtin_methods;
 mod js_file_assigns_member;
 mod js_leading_identifier;
@@ -79,6 +80,7 @@ pub(crate) use go_member_function_ref::go_member_function_ref;
 pub(crate) use go_typed_receiver_call::go_typed_receiver_call;
 pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
+pub(crate) use is_word::is_word;
 pub(crate) use keeps_type_receiver_open::keeps_type_receiver_open;
 pub(crate) use match_go_package_value_call::match_go_package_value_call;
 pub(crate) use match_go_stdlib_named_local_call::match_go_stdlib_named_local_call;
@@ -154,6 +156,8 @@ mod is_undeclared_type_name_tests;
 mod is_unnamed_test_double_tests;
 #[cfg(test)]
 mod is_vue_component_method_tests;
+#[cfg(test)]
+mod is_word_tests;
 #[cfg(test)]
 mod js_builtin_methods_tests;
 #[cfg(test)]

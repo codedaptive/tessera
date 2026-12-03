@@ -2,6 +2,10 @@
 
 use ::resolve_base::cached_regex::cached_regex;
 
+/// A type as PHP writes it, captured, a namespace `\` allowed (`\w` ASCII, as JavaScript's); the property patterns
+/// (`php_property_type`) read the same shape.
+pub(super) const TYPED: &str = r"([A-Za-z_\\][A-Za-z0-9_\\]*)";
+
 /// The raw types a PHP line declares `receiver` with, one per fork PHP pattern that matches
 /// (`buildLocalReceiverTypePatterns`, name-matcher.ts:22885-22891), in the fork's order: `$receiver = new Type` and a
 /// typed parameter or `catch` variable `Type $receiver` (by reference `&$receiver` too), a namespace `\` allowed in
@@ -12,10 +16,9 @@ use ::resolve_base::cached_regex::cached_regex;
 pub(crate) fn php_receiver_matcher(receiver: &str) -> Option<impl Fn(&str) -> Vec<String>> {
     let r = regex::escape(receiver);
     let b = r"(?-u:\b)";
-    let typed = r"([A-Za-z_\\][A-Za-z0-9_\\]*)";
     let patterns = [
-        format!(r"\$?{r}{b}\s*=\s*new\s+{typed}"),
-        format!(r"{b}{typed}\s+&?\${r}{b}"),
+        format!(r"\$?{r}{b}\s*=\s*new\s+{TYPED}"),
+        format!(r"{b}{TYPED}\s+&?\${r}{b}"),
     ]
     .iter()
     .map(|p| cached_regex(p))

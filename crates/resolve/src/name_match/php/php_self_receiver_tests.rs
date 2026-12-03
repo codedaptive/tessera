@@ -1,6 +1,7 @@
 //! How a bare PHP method name was written at its call site (fork `name-matcher.ts:9177-9190`).
 
-use super::php_self_receiver::{php_self_receiver, PhpSelfVia};
+use super::php_self_receiver::php_self_receiver;
+use super::php_self_via::PhpSelfVia;
 use ::resolve_base::test_support::uref;
 use ::shared::{EdgeKind, Language};
 

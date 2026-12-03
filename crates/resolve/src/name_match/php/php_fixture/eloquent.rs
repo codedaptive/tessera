@@ -1,31 +1,12 @@
-//! Fixtures for the PHP type model's tests: a PHP node with its lines, and a project of files and nodes.
+//! `eloquent`: Laravel's Eloquent hierarchy as a project fixture.
 
+use super::php::php;
+use super::project::project;
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
-use ::shared::{Language, Node, NodeKind};
-
-/// A PHP node, its id its qualified name, spanning `start..=end`.
-pub(super) fn php(kind: NodeKind, qn: &str, file: &str, start: u32, end: u32) -> Node {
-    let name = qn.rsplit("::").next().unwrap_or(qn).rsplit('\\').next().unwrap_or(qn);
-    let mut n = node(qn, kind, name, qn, file, Language::Php, start);
-    n.end_line = end;
-    n
-}
-
-/// A context holding `files` (indexed and on disk) and `nodes`.
-pub(super) fn project(files: &[(&str, &str)], nodes: Vec<Node>) -> MemoryContext {
-    let mut ctx = MemoryContext::default();
-    for (path, text) in files {
-        ctx.add_file(path, text);
-    }
-    for n in nodes {
-        ctx.add_node(n);
-    }
-    ctx
-}
+use ::shared::NodeKind;
 
 /// Laravel's `Pivot` (trait `AsPivot`, then `Model`, then `Base`), and `A`/`B`, which extend each other.
-pub(super) fn eloquent() -> MemoryContext {
+pub(in crate::name_match::php) fn eloquent() -> MemoryContext {
     let ns = "<?php\nnamespace Eloquent;\n";
     project(
         &[
@@ -50,10 +31,4 @@ pub(super) fn eloquent() -> MemoryContext {
             php(NodeKind::Class, "B", "b.php", 2, 3),
         ],
     )
-}
-
-/// The node of `ctx` qualified `qn`, which a test declared.
-pub(super) fn decl(ctx: &MemoryContext, qn: &str) -> Node {
-    use ::resolve_base::context::ResolutionContext;
-    ctx.get_nodes_by_qualified_name(qn).remove(0)
 }
