@@ -11,12 +11,12 @@ use std::sync::mpsc::Receiver;
 /// The fork's `DEFAULT_POLL_MS` (checkpoint.ts:52): the pause between syncs that left files pending.
 const POLL_MS: u64 = 250;
 
-/// `raced_fresh_wait` over `measure`, each round syncing `root` through `fresh_sync.sync_racing` with the time left
-/// of `timeout_ms`, then the checkpoint it ended at (`checkpoint_of_wait`, head and dirty read through `vcs`) and
-/// the receiver of a sync still running at the bound, which ended the wait timed out. Lock contention retries
-/// after a poll until the bound, which ends the wait timed out. Err is why a sync failed, or that the handle has no
-/// builder while files are pending: the command's error, not a checkpoint. Time comes only from `clock_ms` and
-/// passes only through `sleep_ms`.
+/// `fresh_sync.hold` of `root` once, so the index builder holds it, then `raced_fresh_wait` over `measure`, each
+/// round syncing `root` through `fresh_sync.sync_racing` with the time left of `timeout_ms`, then the checkpoint it
+/// ended at (`checkpoint_of_wait`, head and dirty read through `vcs`) and the receiver of a sync still running at
+/// the bound, which ended the wait timed out. Lock contention retries after a poll until the bound, which ends the
+/// wait timed out. Err is why a sync failed, or that the handle has no builder while files are pending: the
+/// command's error, not a checkpoint. Time comes only from `clock_ms` and passes only through `sleep_ms`.
 pub(crate) fn fresh_checkpoint(
     root: &Path,
     vcs: &dyn Vcs,
@@ -26,6 +26,7 @@ pub(crate) fn fresh_checkpoint(
     clock_ms: &dyn Fn() -> u64,
     sleep_ms: &mut dyn FnMut(u64),
 ) -> Result<(AnswerCheckpoint, Option<Receiver<Result<usize, FreshSyncError>>>), String> {
+    fresh_sync.hold(root);
     let mut outcome = raced_fresh_wait(
         measure,
         &mut |left| fresh_sync.sync_racing(root, left),

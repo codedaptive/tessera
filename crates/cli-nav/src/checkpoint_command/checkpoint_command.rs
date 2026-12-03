@@ -16,7 +16,7 @@ const ENV: &[&str] = &["CODEGRAPH_FRESH_TIMEOUT_MS", "CODEGRAPH_FRESH_SETTLE_TIM
 /// (`CheckpointCliCommand`, server spec rule 39): the CLI sends the `[path]` operand resolved against `cwd` as
 /// the start, the server answers from the nearest initialized index at or above it, and the CLI prints what the
 /// server answers. The answer is the checkpoint of that index: text, or one JSON line with `-j`; `--fresh` first has the server's
-/// index builder sync until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes, and a `--fresh` that ends
+/// index builder hold the root and sync it until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes, and a `--fresh` that ends
 /// not fresh says why (the text's `Note:` line, on `err` with `-j`). A sync still running at that bound is waited
 /// for after the checkpoint, up to CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS, before the answer comes; past it, a line on
 /// `err` says the sync keeps running in the server's index builder. Exit 0 fresh, 3 not fresh, 1 on an argument

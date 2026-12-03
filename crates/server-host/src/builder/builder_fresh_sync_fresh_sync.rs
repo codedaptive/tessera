@@ -1,4 +1,4 @@
-//! `BuilderFreshSync` as a tool's `FreshSync`: `sync_now`, `sync_within`, `sync_racing` and `sync_paths`.
+//! `BuilderFreshSync` as a tool's `FreshSync`: `hold`, `sync_now`, `sync_within`, `sync_racing` and `sync_paths`.
 
 use super::{BuilderFreshSync, ProjectBuilder};
 use ::builder::PathsSync;
@@ -10,6 +10,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 impl FreshSync for BuilderFreshSync {
+    /// `ProjectBuilder::ensure` of `root` anchored at `root`. Its outcome is not read: the sync that follows
+    /// answers for the root, a writer lock another process holds included.
+    fn hold(&self, root: &Path) {
+        self.builder.ensure(root, root);
+    }
+
     /// `ProjectBuilder::sync` on the same root, its answer translated as `translated_sync` says.
     fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
         translated_sync(self.builder.as_ref(), root)

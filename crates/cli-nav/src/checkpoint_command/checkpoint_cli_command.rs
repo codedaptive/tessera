@@ -23,7 +23,7 @@ pub struct CheckpointCliCommand;
 impl CliCommand for CheckpointCliCommand {
     /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
     /// opened through the server's table: the warning of a rebuild in progress, then the checkpoint (`print_checkpoint`).
-    /// `--fresh` first syncs through `call.fresh_sync` (`fresh_checkpoint`), bounded by the request's
+    /// `--fresh` first has `call.fresh_sync` hold the root, then syncs through it (`fresh_checkpoint`), bounded by the request's
     /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder, or a sync that fails, is the command's failure line,
     /// exit 1. A sync still running at that bound is waited for after the checkpoint is printed, up to the
     /// request's CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (10 minutes by default, at most 1 hour), so the answer waits
@@ -96,7 +96,7 @@ fn print_answer(
     code
 }
 
-/// The `--fresh` wait through `call.fresh_sync`, bounded by the request's CODEGRAPH_FRESH_TIMEOUT_MS
+/// The `--fresh` hold and wait through `call.fresh_sync`, bounded by the request's CODEGRAPH_FRESH_TIMEOUT_MS
 /// (`fresh_checkpoint`); a call with no fresh-sync handle is `READ_ONLY_SYNC_ERROR`.
 fn waited_checkpoint(
     call: &CliCommandCall<'_>,

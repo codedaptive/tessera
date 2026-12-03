@@ -1,3 +1,4 @@
+use super::test_builder::RecordingBuilder;
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{PathsSync, RefusalReason, RefusedPath};
 use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
@@ -27,6 +28,13 @@ impl ProjectBuilder for FakeBuilder {
 
 fn builder(answer: Option<Result<usize, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, roots: Mutex::new(Vec::new()) })
+}
+
+#[test]
+fn zut_hold_asks_the_builder_to_ensure_the_root_anchored_at_itself() {
+    let builder = Arc::new(RecordingBuilder::default());
+    BuilderFreshSync::new(builder.clone()).hold(Path::new("/fresh/root"));
+    assert_eq!(builder.asked(), ["ensure /fresh/root /fresh/root"]);
 }
 
 #[test]

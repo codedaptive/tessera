@@ -5,8 +5,13 @@ use std::path::Path;
 use std::time::Duration;
 
 /// A way to bring one root's index up to date on demand, lent to a tool for one call through `SessionCall`: the
-/// whole root (`sync_now`, `sync_within`, `sync_racing`) or named paths of it (`sync_paths`).
+/// whole root (`sync_now`, `sync_within`, `sync_racing`) or named paths of it (`sync_paths`), after `hold` has had
+/// the index builder hold the root.
 pub trait FreshSync: Send + Sync {
+    /// Have the index builder hold `root` before a sync of it. Returns once the builder has answered; the sync's
+    /// own answer says what came of it. The default, for a handle with no builder, does nothing.
+    fn hold(&self, _root: &Path) {}
+
     /// Sync `root` now and return when done, with the count of files the sync added, changed or removed. `0` is
     /// not proof the root is fresh: it also comes back, with nothing synced here, when another writer process
     /// holds the root (that process syncs it).

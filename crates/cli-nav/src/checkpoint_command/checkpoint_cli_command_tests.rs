@@ -96,7 +96,9 @@ mod integration {
     fn zit_fresh_sync_still_running_is_waited_for_up_to_the_settle_cap() {
         let dir = indexed();
         std::fs::write(dir.path.join("src/added.ts"), "export const y = 2;\n").unwrap();
-        let env = [("CODEGRAPH_FRESH_TIMEOUT_MS", "50"), ("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS", "1")];
+        // The bound leaves the first count of pending files room on a loaded machine, so a sync is always raced; the
+        // fake then takes the time left, and the 1 ms settle cap runs out on its sender that never sends.
+        let env = [("CODEGRAPH_FRESH_TIMEOUT_MS", "5000"), ("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS", "1")];
         let never_ends = Arc::new(NeverEnds { running: Mutex::new(Vec::new()) });
 
         let fresh = answer(&dir.path, &["--fresh"], &env, Some(never_ends.clone()));
