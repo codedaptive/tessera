@@ -641,6 +641,7 @@ paths::escapes_root_tests::a_parent_path_escapes
 paths::join_path_tests::joins_a_directory_and_a_relative_path
 paths::lexical_normalize_tests::zut_lexical_normalize
 paths::node_is_absolute_tests::zut_node_is_absolute
+paths::node_relative_tests::zut_node_relative
 paths::normalize_path_tests::a_dotted_name_is_not_a_parent_segment
 paths::normalize_path_tests::dots_and_empty_segments_collapse
 paths::normalize_path_tests::leading_parent_segments_are_kept
