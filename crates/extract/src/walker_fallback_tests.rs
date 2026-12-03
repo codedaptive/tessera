@@ -14,7 +14,7 @@ fn defer_fallback_non_defer_errors_are_returned_unchanged() {
 #[test]
 fn defer_fallback_without_an_extractor_returns_the_original_defer() {
     let error = KernelError::Defer("original defer".into());
-    assert_eq!(walker_fallback("a.py", "def f(:", Language::Python, error.clone(), &ExtractCancel::new()), Err(error));
+    assert_eq!(walker_fallback("a.go", "package a\nfunc f( {\n", Language::Go, error.clone(), &ExtractCancel::new()), Err(error));
 }
 
 #[test]

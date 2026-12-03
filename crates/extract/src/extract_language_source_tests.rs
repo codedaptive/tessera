@@ -28,12 +28,12 @@ fn deferred_swift_runs_the_walker() {
 }
 
 #[test]
-fn deferred_python_without_a_walker_returns_the_original_error() {
-    let file = "broken.py";
-    let broken = "def f(:\n";
-    let expected = extract_file(file, broken, Language::Python);
+fn deferred_go_without_a_walker_returns_the_original_error() {
+    let file = "broken.go";
+    let broken = "package broken\nfunc f( {\n";
+    let expected = extract_file(file, broken, Language::Go);
     assert!(matches!(expected, Err(KernelError::Defer(_))), "{expected:?}");
-    assert_eq!(extract_language_source(file, broken, Language::Python), expected);
+    assert_eq!(extract_language_source(file, broken, Language::Go), expected);
 }
 
 #[test]
