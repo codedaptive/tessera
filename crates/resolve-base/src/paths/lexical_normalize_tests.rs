@@ -1,4 +1,5 @@
-//! Compare normalized paths as paths, including on Windows.
+//! Compare normalized paths as text with `\` turned to `/`, so a row fails unless `lexical_normalize` itself
+//! rewrote the path (`Path` equality would collapse `.` and doubled separators on its own).
 
 use std::path::Path;
 
@@ -20,8 +21,9 @@ fn zut_lexical_normalize() {
     ];
     let mut failures = Vec::new();
     for (input, expected) in cases {
-        let actual = lexical_normalize(Path::new(input));
-        if actual != Path::new(expected) {
+        let actual = lexical_normalize(Path::new(input)).to_string_lossy().replace('\\', "/");
+        let expected = expected.replace('\\', "/");
+        if actual != expected {
             failures.push(format!("input={input:?}: expected {expected:?}, got {actual:?}"));
         }
     }

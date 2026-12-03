@@ -1,30 +1,20 @@
 //! `relative_to_root`: an absolute directory as a `/`-separated path from the project root (Node's `path.relative`).
 
-use std::path::{Component, Path};
+use std::ffi::OsString;
+use std::path::Path;
 
-use crate::paths::lexical_normalize;
+use crate::paths::{lexical_normalize, node_relative};
 
-/// The names of a path with `.` and `..` worked out on the text alone by `lexical_normalize`, as `path.resolve` does:
-/// no link is followed and `..` at the filesystem root stays there. The root, any prefix and a leading `..` that
-/// pops nothing are left out.
-fn segments(path: &Path) -> Vec<String> {
-    lexical_normalize(path)
-        .components()
-        .filter_map(|c| match c {
-            Component::Normal(name) => Some(name.to_string_lossy().into_owned()),
-            _ => None,
-        })
-        .collect()
+/// The components of a path with `.` and `..` worked out on the text alone by `lexical_normalize`, as `path.resolve`
+/// does: no link is followed and `..` at the filesystem root stays there. The root and any prefix stay leading
+/// components, so two paths on different drives share none.
+fn segments(path: &Path) -> Vec<OsString> {
+    lexical_normalize(path).components().map(|c| c.as_os_str().to_os_string()).collect()
 }
 
-/// `dir` relative to `root`, both absolute: `""` for the root itself, leading `..` segments for a directory outside it
-/// (`/usr/include` from `/project` is `../usr/include`).
+/// `dir` relative to `root`, both absolute, by `node_relative` on the host's rule: `""` for the root itself, leading
+/// `..` segments for a directory outside it (`/usr/include` from `/project` is `../usr/include`), case folded on
+/// Windows, where a directory on another drive gives its own absolute `/`-separated text.
 pub(super) fn relative_to_root(root: &Path, dir: &Path) -> String {
-    let root = segments(root);
-    let dir = segments(dir);
-    let shared = root.iter().zip(&dir).take_while(|(a, b)| a == b).count();
-    let ups = std::iter::repeat_n("..", root.len() - shared);
-    ups.chain(dir[shared..].iter().map(String::as_str))
-        .collect::<Vec<_>>()
-        .join("/")
+    node_relative(&segments(root), &segments(dir), cfg!(windows))
 }
