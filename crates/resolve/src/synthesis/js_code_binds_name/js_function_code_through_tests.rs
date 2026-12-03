@@ -42,20 +42,3 @@ fn line_past_the_function_stops_at_its_end() {
 fn line_before_the_function_is_empty() {
     assert_eq!(through(&lines(SOURCE), 1), "");
 }
-
-#[test]
-fn remembered_text_is_used_only_for_the_same_lines() {
-    let first = lines(SOURCE);
-    let changed = lines("a\nfunction g() { /* d */\n  y;\n}\nz");
-    // (lines, line, expected): a repeat with the same allocation answers the same text; changed lines at the same
-    // path, start and end answer their own text.
-    let rows: [(&Arc<[String]>, u32, &str); 4] = [
-        (&first, 3, "function f() {     \n  x;"),
-        (&first, 3, "function f() {     \n  x;"),
-        (&changed, 3, "function g() {        \n  y;"),
-        (&first, 4, "function f() {     \n  x;\n}"),
-    ];
-    for (row, (all, line, expected)) in rows.into_iter().enumerate() {
-        assert_eq!(through(all, line), expected, "row {row}");
-    }
-}

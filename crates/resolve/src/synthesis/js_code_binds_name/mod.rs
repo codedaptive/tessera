@@ -20,6 +20,8 @@ mod list_match_end;
 mod list_rest_ends;
 mod list_scan;
 mod param_part;
+mod stripped_function;
+mod stripped_function_type;
 
 pub(crate) use js_binding_encloses_reference::js_binding_encloses_reference;
 pub use js_code_binds_name::js_code_binds_name;
@@ -58,3 +60,7 @@ mod js_for_statement_open_at_end_tests;
 mod js_parameter_list_matches_tests;
 #[cfg(test)]
 mod list_match_end_tests;
+#[cfg(test)]
+mod list_scan_tests;
+#[cfg(test)]
+mod stripped_function_tests;

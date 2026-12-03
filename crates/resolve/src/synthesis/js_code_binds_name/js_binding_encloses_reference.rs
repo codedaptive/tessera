@@ -60,9 +60,6 @@ fn declared_in_scope(code: &str, n: &str) -> bool {
     )) else {
         return false;
     };
-    let Some(for_head) = cached_regex(&format!(r"(?-u:\b)for{S}*(?:await{S}*)?\({S}*$")) else {
-        return false;
-    };
     let mut from = 0;
     while let Some(m) = declaration.captures_at(code, from) {
         let (Some(whole), Some(named)) = (m.get(0), m.get(1).or_else(|| m.get(3))) else {
@@ -78,21 +75,28 @@ fn declared_in_scope(code: &str, n: &str) -> bool {
         if m.get(2).is_some() {
             continue;
         }
-        let at = whole.start();
-        let mut window = at.saturating_sub(16);
-        while !code.is_char_boundary(window) {
-            window += 1;
-        }
-        let open = if for_head.is_match(&code[window..at]) {
-            js_for_statement_open_at_end(code, at)
-        } else {
-            js_block_end(code, at) == code.len()
-        };
-        if open {
+        if declaration_open_at_end(code, whole.start()) {
             return true;
         }
     }
     false
+}
+
+/// Whether the declaration starting at byte `at` still holds at `code`'s end: through its statement when the 16
+/// bytes before it end in a `for (` head, else through its block.
+fn declaration_open_at_end(code: &str, at: usize) -> bool {
+    let Some(for_head) = cached_regex(&format!(r"(?-u:\b)for{S}*(?:await{S}*)?\({S}*$")) else {
+        return false;
+    };
+    let mut window = at.saturating_sub(16);
+    while !code.is_char_boundary(window) {
+        window += 1;
+    }
+    if for_head.is_match(&code[window..at]) {
+        js_for_statement_open_at_end(code, at)
+    } else {
+        js_block_end(code, at) == code.len()
+    }
 }
 
 /// Each parameter list naming `name` (`:13827-13830`) whose body, a block after `{` or an arrow's after `=>`, is open.

@@ -10,6 +10,7 @@
 //! on the nearest holder the call can see (`holder_scope_at`), the property read by `object_literal_property`.
 
 mod destructures_member;
+mod file_blocks;
 mod has_parameter_binding;
 mod holder_extent;
 mod holder_path;
@@ -35,6 +36,8 @@ pub(crate) use is_path_holder::is_path_holder;
 pub(crate) use match_object_path_member::match_object_path_member;
 #[cfg(test)]
 mod destructures_member_tests;
+#[cfg(test)]
+mod file_blocks_tests;
 #[cfg(test)]
 mod has_parameter_binding_tests;
 #[cfg(test)]
