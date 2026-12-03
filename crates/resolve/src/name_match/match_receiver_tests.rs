@@ -78,7 +78,7 @@ fn zut_js_match_receiver_tries_the_object_literal_holder() {
     }
 }
 
-// Fork name-matcher.ts:15396, :25082-25086: ArkTS and the Vue, Svelte and Astro script blocks reach a same-file
+// Fork name-matcher.ts:15396, :25082-25086: ArkTS and the Vue and Svelte script blocks reach a same-file
 // object-literal holder's member (0.85, instance-method); :24479: a Vue call on a browser host object the file never
 // binds takes no receiver match, though a class `window` declares `open`.
 #[test]

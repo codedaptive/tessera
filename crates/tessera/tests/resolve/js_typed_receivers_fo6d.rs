@@ -1,6 +1,5 @@
-//! FO-6d and S-168's import pin join real JavaScript/TypeScript extraction to resolve's public graph driver.
-//! Orc #11922's local receiver cases remain; #12327/#12332 and #12366 add import-pin cases 4a/4b and 3-6.
-//! Orc #12664 activates the namespace constructor and adds four constructor-receiver extraction/resolution cases.
+//! JavaScript/TypeScript typed receivers through real extraction and resolve's public graph driver: local receivers,
+//! receivers pinned by their imports, and constructor receivers (`new T().m()`, a namespace constructor included).
 //! Declared external packages have no target unless project ambient types supply it; undeclared ones may bind namesakes.
 
 use crate::support::e2e::Graph;
@@ -113,7 +112,7 @@ fn rit_js_typed_receiver_builtin_map_missing_get_does_not_bind_another_type() {
     assert_unresolved_call(&g, "src/app.js", 3);
 }
 
-// S-168 amended: the same undeclared package import keeps the fork's namesake answer (case 4b).
+// An import from a package no manifest declares keeps the fork's namesake answer.
 #[test]
 fn rit_js_typed_receiver_undeclared_package_logger_binds_the_project_namesake() {
     let g = Graph::index_with_imports(&[

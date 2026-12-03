@@ -66,11 +66,11 @@ use ::shared::ReferenceKind;
 /// receiver-name guesses, strategy 1 being `class_receiver_strategy` at 0.85. C# takes `csharp_receiver` (the fork's
 /// `matchMethodCall`, which has no `match_class_method` step for it either): a dotted call's declared receiver type,
 /// then the receiver-name guesses with C#'s rules, so a chained `Guard.Against.NullOrWhiteSpace` is guessed by the
-/// method's name. VB.NET's dotted call takes `match_vb_typed_call`, whose answer, an edge or none, decides when it
-/// gives one (fork :24577-24585), else the receiver-name guesses (the fork's `matchMethodCall` strategies 1-3,
-/// :25106-25546, which have no `match_class_method` step for it). Kotlin and Scala take `match_class_method`, then the
-/// receiver-name guesses (the fork runs `matchMethodCall`'s strategies for every language, :32932, :25106-25546, with
-/// no reference-kind gate at its head, :24374-24420); a call through a receiver whose declared type
+/// method's name. VB.NET takes `match_vb_typed_call` for a dotted call, whose answer, an edge or none, decides when
+/// it gives one (fork :24577-24585); any other call, or one it leaves open, takes the receiver-name guesses (the
+/// fork's `matchMethodCall` strategies 1-3, :25106-25546, which have no `match_class_method` step for it). Kotlin
+/// and Scala take `match_class_method`, then the receiver-name guesses (the fork runs `matchMethodCall`'s strategies
+/// for every language, :32932, :25106-25546, with no reference-kind gate at its head, :24374-24420); a call through a receiver whose declared type
 /// `match_jvm_receiver_call` reads was decided before this step, in `match_reference`. Ruby takes `ruby_receiver`:
 /// the fork's `matchMethodCall` (:24374-25546) splits its name with a method that may end in `!` or `?`
 /// (`split_ruby_method_ref`, :24400-24402); a dotted receiver typed by a local `x = Foo.new` decides when it can
@@ -185,8 +185,8 @@ fn guesses(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportRes
     receiver_name_guesses(receiver, method, dotted, r, ctx, imports)
 }
 
-/// A JS-family dotted call's decided answer: `Some(None)` for a browser host global's call, else what
-/// `typed_receiver_call` decides; `None` leaves the call open.
+/// A TypeScript, JavaScript, TSX or JSX dotted call's decided answer: `Some(None)` for a browser host global's call,
+/// else what `typed_receiver_call` decides; `None` leaves the call open.
 fn js_typed_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -212,8 +212,8 @@ fn is_browser_host_call(receiver: &str, r: &UnresolvedRef, ctx: &dyn ResolutionC
 /// The receiver step of ArkTS and of Vue, Svelte and Astro components, the object-literal languages outside
 /// TypeScript, JavaScript, TSX and JSX (fork `OBJECT_LITERAL_LANGUAGES`, :15396): a dotted call on a browser host
 /// object takes no receiver match (:24479; ArkTS is no JS-family language there, so it never stops here); else the
-/// object-literal holder's member (`js_object_literal_call`, :25082-25086); else `match_class_method`. The constructor
-/// receiver, the typed-receiver step and the receiver-name guesses are TypeScript, JavaScript, TSX and JSX's only.
+/// object-literal holder's member (`js_object_literal_call`, :25082-25086); else `match_class_method`. Unlike
+/// TypeScript, JavaScript, TSX and JSX, they take no constructor receiver, typed-receiver step or receiver-name guesses.
 fn object_literal_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<ResolvedRef> {
     match split_method_ref(&r.reference_name) {
         Some((receiver, _, true)) if is_browser_host_call(receiver, r, ctx) => None,

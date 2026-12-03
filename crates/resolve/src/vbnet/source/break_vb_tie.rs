@@ -6,7 +6,7 @@ use ::shared::Node;
 
 use super::{same_vb_project, vb_project_of};
 
-/// The one of `tied`, equally good guesses for `r`, the call means (fork `breakVbTie`, vbnet-receivers.ts:962-990):
+/// The one of `tied`, equally good guesses for `r`, the call means (fork `breakVbTie`, vbnet-receivers.ts:962-988):
 /// nodes of one project and one qualified name (case aside) are one guess, its first standing for them (a type's
 /// overloads and partial parts); with one such guess left it is the answer. Else the guesses in the call's own file,
 /// or with none there those in its VB.NET project, or with none there all of them; one left is the answer. Else the

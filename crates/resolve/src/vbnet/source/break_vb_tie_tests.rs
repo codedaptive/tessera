@@ -7,7 +7,7 @@ fn run(id: &str, qn: &str, file: &str) -> Node {
     vb(id, NodeKind::Method, "Run", qn, file, 1, 1)
 }
 
-// Fork vbnet-receivers.ts:948-990, with no project root (so no file is in a project): one qualified name (case aside)
+// Fork vbnet-receivers.ts:948-988, with no project root (so no file is in a project): one qualified name (case aside)
 // is one guess; else the caller's own file; else the most leading directories shared with the caller; else none. Each
 // row: the calling file, the tied guesses, the pick.
 #[test]
