@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
-use super::vb_binding_patterns::{vb_binding_patterns, VbPatterns};
+use super::vb_binding_patterns::vb_binding_patterns;
+use super::vb_patterns::VbPatterns;
 use super::{read_vb_type, vb_value_binding, VbBinding, VbType};
 
 /// What every binding of a name has on its line: a declaring keyword, or a type character. Most lines naming a
