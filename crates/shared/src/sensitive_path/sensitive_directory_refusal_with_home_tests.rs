@@ -10,8 +10,8 @@ use super::sensitive_directory_refusal_with_home as refusal;
 use crate::test_support::TempDir;
 
 struct Fixture {
-    // Keeps the temp dir alive; only the unix link helper reads it.
-    #[cfg_attr(not(unix), allow(dead_code))]
+    // Keeps the temp dir alive; the link tests read it.
+    #[cfg_attr(not(any(unix, windows)), allow(dead_code))]
     dir: TempDir,
     home: PathBuf,
     links: Vec<PathBuf>,
@@ -39,6 +39,10 @@ impl Fixture {
 impl Drop for Fixture {
     fn drop(&mut self) {
         for link in self.links.iter().rev() {
+            // A Windows directory link is removed as a directory; a unix link as a file.
+            #[cfg(windows)]
+            fs::remove_dir(link).unwrap();
+            #[cfg(not(windows))]
             fs::remove_file(link).unwrap();
         }
     }
@@ -165,4 +169,22 @@ fn home_cache_is_keyed_by_home() {
     let b = Fixture::new("sensitive-cache-b");
     assert_eq!(refusal(&a.home.join(".ssh"), Some(&a.home)), home_message(&a.home.join(".ssh")));
     assert_eq!(refusal(&b.home.join(".ssh"), Some(&b.home)), home_message(&b.home.join(".ssh")));
+}
+
+// The `\\?\` strip keeps a lone surrogate, so realpath follows the link (a lossy strip names no file).
+#[cfg(windows)]
+#[test]
+fn prefixed_link_under_a_surrogate_named_folder_is_refused() {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+    let mut f = Fixture::new("sensitive-wide");
+    let name = [vec![u16::from(b'a'), 0xD800], "b".encode_utf16().collect()].concat();
+    let folder = f.dir.path.join(OsString::from_wide(&name));
+    fs::create_dir(&folder).unwrap();
+    let link = folder.join("link");
+    std::os::windows::fs::symlink_dir(f.home.join(".ssh"), &link).unwrap();
+    f.links.push(link.clone());
+    // TempDir's path is the `\\?\` spelling on Windows, so `link` is the prefixed form.
+    let got = refusal(&link, Some(&f.home));
+    assert!(got.is_some_and(|m| m.starts_with("Refusing to operate on sensitive directory: ")));
 }

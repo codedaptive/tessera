@@ -9,6 +9,7 @@ use super::resolved_path::resolved_path;
 use super::sensitive_home_trees::sensitive_home_trees;
 use super::sensitive_paths::SENSITIVE_PATHS;
 use super::sensitive_system_paths::sensitive_system_paths;
+#[cfg(windows)]
 use super::strip_win32_namespace_prefix::strip_win32_namespace_prefix;
 
 /// Fork src/utils.ts:369-399 checks all system candidates before checking any home tree.
@@ -17,12 +18,11 @@ pub fn sensitive_directory_refusal_with_home(dir_path: &Path, home: Option<&Path
     let resolved = requested.to_string_lossy().into_owned();
     // Fork src/utils.ts:263-270,371: on Windows a `\\?\` or `\\.\` prefix is stripped before
     // resolving, so `\\?\C:\Windows` is checked as `C:\Windows`; refusals still name the spelling
-    // the caller gave.
-    let lexical = if cfg!(windows) {
-        resolved_path(Path::new(&strip_win32_namespace_prefix(&dir_path.to_string_lossy())))
-    } else {
-        requested
-    };
+    // the caller gave. The strip keeps every UTF-16 unit, so realpath below sees the exact path.
+    #[cfg(windows)]
+    let lexical = resolved_path(&strip_win32_namespace_prefix(dir_path));
+    #[cfg(not(windows))]
+    let lexical = requested;
     let lexical_spelling = lexical.to_string_lossy().into_owned();
     // Fork src/utils.ts:277-283,372-374: failed realpath leaves the lexical check intact.
     let real = native_real_path(&lexical).map(|real| real.to_string_lossy().into_owned());

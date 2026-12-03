@@ -10,11 +10,15 @@ mod sensitive_directory_refusal_with_home;
 mod sensitive_home_trees;
 mod sensitive_paths;
 mod sensitive_system_paths;
+#[cfg(windows)]
 mod strip_win32_namespace_prefix;
+#[cfg(any(windows, test))]
+mod strip_win32_namespace_prefix_wide;
 mod validate_project_path;
 mod unsafe_index_root_reason;
 mod validate_project_path_with_home;
 
+#[cfg(windows)]
 pub(crate) use strip_win32_namespace_prefix::strip_win32_namespace_prefix;
 pub use real_home::real_home;
 pub use sensitive_directory_refusal::sensitive_directory_refusal;
@@ -39,8 +43,10 @@ mod sensitive_home_trees_tests;
 mod sensitive_paths_tests;
 #[cfg(test)]
 mod sensitive_system_paths_tests;
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod strip_win32_namespace_prefix_tests;
+#[cfg(test)]
+mod strip_win32_namespace_prefix_wide_tests;
 #[cfg(test)]
 mod sensitive_directory_refusal_tests;
 #[cfg(test)]
