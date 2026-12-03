@@ -1,8 +1,10 @@
-//! `fold_in`: bring a base index up to the revision that landed, syncing only the paths that changed.
+//! `fold_in`: bring a base index up to the revision that landed, syncing the paths that changed (the whole tree
+//! when one of them is a scope file).
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs).
+//! (crates/tessera/tests/sync/overlay_engine.rs), and `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`
+//! and `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` (crates/tessera/tests/sync/seed_catch_up_fold.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -17,8 +19,9 @@ use ::search::search::corpus::SearchWriter;
 use ::store::Store;
 
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
-/// the revision checked out now, plus the uncommitted paths it held and those dirty now, are synced with
-/// `sync_project_with_store` (the project's scan config, and `search`, the caller's search writer, fed); then the
+/// the revision checked out now, plus the uncommitted paths it held, those dirty now and the paths of the wiped
+/// zero-node rows `fold_start` heals, are synced with `sync_project_with_store` (the project's scan config, and
+/// `search`, the caller's search writer, fed), as a whole-tree reconcile when one of them is a scope file; then the
 /// landed revision is recorded. `None` when the base already records the revision checked out, no fold is under way,
 /// and no path is dirty now or held. Rows go first and the landed revision is recorded last, only after those paths are
 /// synced and only when the sync succeeded and was not cancelled. Before the first row the base stops claiming its old

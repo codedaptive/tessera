@@ -1,4 +1,4 @@
-//! `heal_zero_node_rows`: drop wiped records so full reconciliation can extract them again.
+//! `heal_zero_node_rows`: drop wiped records so a sync can extract them again.
 
 use ::extract_base::FILE_LEVEL_LANGUAGES;
 use ::store::{Store, StoreError};
@@ -7,16 +7,16 @@ use ::store::{Store, StoreError};
 /// symbol-bearing language keeps a file node, so an error-free zero-node record is a wiped parse. Its matching
 /// hash would otherwise keep reconciliation from repairing it. File-level languages legitimately have no nodes;
 /// rows with recorded errors are deliberate skip markers, so both are kept. Like the fork, healing has no
-/// cancellation checkpoint. Returns the number of records deleted, not the number of nodes.
-pub(super) fn heal_zero_node_rows(store: &Store) -> Result<usize, StoreError> {
-    let mut healed = 0;
+/// cancellation checkpoint. Returns the deleted records' paths, in `Store::all_files` order (by path).
+pub(crate) fn heal_zero_node_rows(store: &Store) -> Result<Vec<String>, StoreError> {
+    let mut healed = Vec::new();
     for record in store.all_files()? {
         if record.node_count == 0
             && !FILE_LEVEL_LANGUAGES.contains(&record.language)
             && record.errors.as_ref().is_none_or(Vec::is_empty)
         {
             store.delete_file_rows(&record.path)?;
-            healed += 1;
+            healed.push(record.path);
         }
     }
     Ok(healed)

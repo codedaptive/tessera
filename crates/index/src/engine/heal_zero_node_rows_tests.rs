@@ -45,7 +45,7 @@ fn rit_only_error_free_zero_node_rows_of_symbol_languages_are_deleted() {
         record("full.rs", Language::Rust, 1, None),
     ];
     store.write_batch(&StoreBatch { files: &records, ..StoreBatch::default() }).unwrap();
-    assert_eq!(heal_zero_node_rows(&store).unwrap(), 2);
+    assert_eq!(heal_zero_node_rows(&store).unwrap(), ["no-errors.rs", "wiped.py"]);
     assert_eq!(paths(&store), ["app.properties", "config.yaml", "full.rs", "page.twig", "skipped.rs"]);
     assert_eq!(store.nodes_by_file("full.rs").unwrap().len(), 1, "a row with nodes keeps them");
     assert_eq!(store.file_by_path("skipped.rs").unwrap().unwrap().errors, Some(vec![skip_marker()]));
@@ -57,7 +57,7 @@ fn rit_a_store_with_nothing_to_heal_deletes_nothing() {
     let records = [record("full.rs", Language::Rust, 3, None), record("config.yaml", Language::Yaml, 0, None)];
     store.write_batch(&StoreBatch { files: &records, ..StoreBatch::default() }).unwrap();
     let revision = store.revision().unwrap();
-    assert_eq!(heal_zero_node_rows(&store).unwrap(), 0);
+    assert_eq!(heal_zero_node_rows(&store).unwrap(), Vec::<String>::new());
     assert_eq!(paths(&store), ["config.yaml", "full.rs"]);
     assert_eq!(store.revision().unwrap(), revision, "no delete was committed");
 }
