@@ -31,6 +31,7 @@ mod is_cpp_word_char;
 mod match_cpp_call_chain;
 mod match_cpp_constructor;
 mod match_cpp_receiver_call;
+mod non_type_tokens;
 pub(crate) use cpp_paren_list_after::cpp_paren_list_after;
 pub(crate) use match_cpp_receiver_call::match_cpp_receiver_call;
 #[cfg(test)]

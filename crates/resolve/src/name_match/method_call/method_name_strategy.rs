@@ -1,6 +1,5 @@
 //! `method_name_strategy`: a member call guessed by its method's name.
 
-use super::cfml_lone_guess_allowed::cfml_lone_guess_allowed;
 use crate::name_match::lua::is_lua_library_call;
 use super::go_std_method_name::go_std_method_name;
 use super::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
@@ -14,7 +13,7 @@ use super::php_lone_guess_allowed::php_lone_guess_allowed;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
-use super::ruby_lone_guess_allowed::ruby_lone_guess_allowed;
+use super::untyped_lone_guess_allowed::untyped_lone_guess_allowed;
 use crate::js::is_js_family;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -78,10 +77,10 @@ pub(crate) fn method_name_strategy(
 /// that does not name its owner, unless a Swift member of an outside type the
 /// project extends fits the call's labels (`is_swift_std_name_kept`: `xs.sorted(limit: 1)`); an Objective-C
 /// receiver, which nothing types, is the sender itself, named after the owner or of a type that reaches it
-/// (`objc_lone_guess_allowed`, :25432-25434); a CFML or CFScript receiver, which nothing types either, is the
-/// sender itself or named after the owner (`cfml_lone_guess_allowed`, :25432-25435); a PHP receiver is the sender
-/// itself, named after the owner or after a class that reaches it (`php_lone_guess_allowed`, :25432-25435); and a
-/// Ruby receiver is the sender itself or, read whole, named after the owner (`ruby_lone_guess_allowed`, :25432-25435).
+/// (`objc_lone_guess_allowed`, :25432-25434); a CFML, CFScript or Ruby receiver, which nothing types either, is the
+/// sender itself or, read whole, named after the owner (`untyped_lone_guess_allowed`, :25432-25435); and a PHP
+/// receiver is the sender itself, named after the owner or after a class that reaches it (`php_lone_guess_allowed`,
+/// :25432-25435).
 fn is_lone_guess(
     only: &Node,
     receiver: &str,
@@ -98,9 +97,9 @@ fn is_lone_guess(
         && !(matches!(r.language, Language::Lua | Language::Luau) && is_lua_library_call(receiver, method, r, only))
         && !(std_name && !receiver_names_owner(receiver_link(receiver), only, ctx) && !is_swift_std_name_kept(only, r, ctx))
         && (r.language != Language::Objc || objc_lone_guess_allowed(receiver, only, ctx))
-        && (!matches!(r.language, Language::Cfml | Language::Cfscript) || cfml_lone_guess_allowed(receiver, only))
+        && (!matches!(r.language, Language::Cfml | Language::Cfscript | Language::Ruby)
+            || untyped_lone_guess_allowed(receiver, only))
         && (r.language != Language::Php || php_lone_guess_allowed(receiver, only, ctx))
-        && (r.language != Language::Ruby || ruby_lone_guess_allowed(receiver, only))
 }
 
 /// The fork's `rubyBangOrPredicate` (:25455): a Ruby method ending in `!` or `?` on a receiver whose link starts with

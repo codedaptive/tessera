@@ -3,12 +3,15 @@
 //! (`support::store_index`), whose project root is where the C# rules list `.csproj` and `.props` files. Two types
 //! share a name in two namespaces; which one a bare name in `App` lands on is decided by the project files alone:
 //! a project `<Using Include>`, `<ImplicitUsings>`, a `global using` kept to its own project, and a project
-//! `<Using … Static="true">` for a bare static call.
+//! `<Using … Static="true">` for a bare static call. Also the C# `using X.Y;` rule of qualified-name matching: a
+//! project namespace, or no edge.
 //!
 //! Each test is a `rit_` (S-151, Orc #10545): it runs three lane zones' code for real: extract's `extract_file`,
 //! the store lane's real database, and resolve's `resolve_store_references` over it.
 
+use crate::razor_usings::targets;
 use crate::support::store_index::store_index;
+use ::shared::{EdgeKind, NodeKind};
 
 /// A `Widget` in `Lib.Core` and one in `Lib.Other`.
 const WIDGETS: [(&str, &str); 2] = [
@@ -123,4 +126,22 @@ fn rit_a_project_static_using_brings_a_types_members_into_scope() {
     let mut files = helpers.to_vec();
     files.push(("App/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n    <Using Include=\"Lib.Core.Text\" Static=\"true\" />\n  </ItemGroup>\n</Project>\n"));
     assert_eq!(format_targets(&files), ["Lib/Core/Text.cs"]);
+}
+
+// Fork name-matcher.ts:15261-15269 and index.ts:4412-4416: a C# `using` of a project namespace reaches a namespace
+// node; a `using` of a namespace the project does not declare has no edge.
+#[test]
+fn rit_a_csharp_using_reaches_a_namespace_or_nothing() {
+    let using = "using Lib.Core;\nusing System.Text;\n\nnamespace App\n{\n    public class A\n    {\n    }\n}\n";
+    let files = [
+        ("Lib/Core/Widget.cs", "namespace Lib.Core\n{\n    public class Widget\n    {\n    }\n}\n"),
+        ("Lib/Core/Gadget.cs", "namespace Lib.Core\n{\n    public class Gadget\n    {\n    }\n}\n"),
+        ("App/A.cs", using),
+        ("App/B.cs", using),
+    ];
+    for from in ["App/A.cs", "App/B.cs"] {
+        let core = targets(&files, from, "Lib.Core", EdgeKind::Imports);
+        assert!(!core.is_empty() && core.iter().all(|(_, kind)| *kind == NodeKind::Namespace), "{from}: {core:?}");
+        assert_eq!(targets(&files, from, "System.Text", EdgeKind::Imports), [], "{from}");
+    }
 }
