@@ -165,7 +165,6 @@ fn check_case(case: &Case) {
     let calls: Vec<_> = edges.iter().filter(|edge| edge.kind == EdgeKind::Calls && edge.line == Some(case.line)).collect();
     if case.reject_self {
         assert!(calls.iter().all(|edge| edge.target != from.id), "parent call linked to itself: {calls:?}");
-        return;
     }
     match case.expected {
         None => assert!(calls.is_empty(), "unexpected calls: {calls:?}"),

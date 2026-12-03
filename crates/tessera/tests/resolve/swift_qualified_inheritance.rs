@@ -1,8 +1,8 @@
 //! Qualified Swift inheritance entries, `class QC: Kit.Runner` (fork `swift-qualified-inheritance.test.ts`).
 //!
-//! The kernel extracts a qualified entry as its dotted path (`Kit.Runner`), as the fork does; cases a-d, g and h are
-//! kept `#[ignore]`d with the correct answer,
-//! and the resolution of a dotted entry is unit-tested in `crates/resolve/src/driver/resolve_one_qualified_supertype_tests.rs`.
+//! The kernel extracts a qualified entry as its dotted path (`Kit.Runner`), as the fork does, so a qualified entry lands
+//! on the nested type on its path (a-d) and a module-qualified one never lands on a project namesake (g, h); the
+//! resolution of a dotted entry is unit-tested in `crates/resolve/src/driver/resolve_one_qualified_supertype_tests.rs`.
 //! Not ported: j (the extraction itself, the extract lane's) and the wasm/kernel arms (one extractor here).
 
 use std::sync::OnceLock;
@@ -49,7 +49,6 @@ fn rit_f_a_module_qualified_external_type_with_no_project_declaration_gets_no_ed
 }
 
 #[test]
-#[ignore = "kernel: a qualified entry is extracted as its first segment (`Kit`), so QC, QG and QD extend enum Kit; the fork extracts the dotted path"]
 fn rit_a_to_d_a_qualified_entry_lands_on_the_nested_type_on_its_path() {
     assert_eq!(supers("QC"), ["Kit::Runner (Kit.swift:2)"]);
     assert_eq!(supers("QG"), ["Kit::Runner (Kit.swift:2)"]);
@@ -57,7 +56,6 @@ fn rit_a_to_d_a_qualified_entry_lands_on_the_nested_type_on_its_path() {
 }
 
 #[test]
-#[ignore = "kernel: a qualified entry is extracted as its first segment (`Swift`, `Foundation`), so the module qualifier is lost; the fork extracts the dotted path"]
 fn rit_g_h_a_module_qualified_entry_never_lands_on_a_project_namesake() {
     assert!(supers("Y").is_empty());
     assert!(supers("Z").is_empty());
