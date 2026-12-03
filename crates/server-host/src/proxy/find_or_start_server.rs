@@ -7,8 +7,8 @@ use crate::daemon::ServerPaths;
 use crate::local_ipc::LocalStream;
 use std::path::Path;
 
-/// A connection to the server of `state_dir`, of exactly `version`, with `hello` sent, or None when the
-/// session must be served in-process: `reach_server`'s search with `hello` serialized. Of its failures, a
+/// A connection to the server of `state_dir`, of exactly `version`, with `hello` sent, or None when no such
+/// server could be reached or started: `reach_server`'s search with `hello` serialized. Of its failures, a
 /// server of another version that is not older and a start that failed are reported on stderr; the others
 /// pass silently, and the relay tries again later.
 pub fn find_or_start_server(

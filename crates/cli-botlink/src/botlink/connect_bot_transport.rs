@@ -10,7 +10,9 @@ use std::path::Path;
 
 /// A transport on a session of the machine server, or the failure to report (exit 1). The server is the one
 /// at `socket` when given (never started), otherwise the one of the state dir `env` names, found or started
-/// as every CLI command finds or starts it (`reach_bot_server`), its failure being `ReachFailure`'s text.
+/// as every CLI command finds or starts it (`reach_bot_server`): a state dir that cannot be named fails with
+/// its own error before any server is looked for, and a server that cannot be reached or started fails with
+/// `ReachFailure`'s text.
 /// Either way it must run this release; at a given `socket`, a server of another version is refused with
 /// `other_version_refusal`, the message `connect_http_transport` refuses one with. The client hello
 /// (`bot_client_hello`) makes the session any MCP client's: anchored at `launch_dir`, no focus, and this

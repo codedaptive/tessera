@@ -209,7 +209,6 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     assert_eq!(first.finish(), 0);
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_no_daemon_is_ignored_and_the_session_goes_through_the_server() {
     let _slot = process_slot(true);

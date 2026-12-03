@@ -1,5 +1,6 @@
-//! Botlink writes nothing on stderr, ever (server spec rule 23): every failure is one line
-//! `{"ok":false,"error":"<why>"}` on stdout and exit 1, and a given socket or URL is never started.
+//! Botlink writes nothing on stderr, ever (server spec rule 23): every failure is one JSON line on stdout,
+//! `{"ok":false,"error":"<why>"}` (or, for an `rpc` reply carrying a JSON-RPC `error`, that reply whole), and a
+//! given socket or URL is never started. The failures here are transport failures: exit 1.
 
 use crate::fixture::{init_repo, TempDir};
 use serde_json::{json, Value};
