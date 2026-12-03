@@ -1,25 +1,16 @@
-//! The plain spelling of a Win32 namespace path.
+//! The plain spelling of a Win32 namespace path, as a path.
 
-/// Fork src/utils.ts:263-270 (stripWin32NamespacePrefix): `\\?\C:\x` and `\\.\C:\x` are `C:\x`, and
-/// `\\?\UNC\host\share` is `\\host\share`. Other namespace paths (a `\\?\Volume{...}\` name, a device)
-/// come back unchanged. The rule is applied whatever the platform; its callers (`native_real_path`,
-/// `sensitive_directory_refusal_with_home` and `git::canonical_path`) apply it on Windows only, as the fork does.
-pub(crate) fn strip_win32_namespace_prefix(path: &str) -> String {
-    let bytes = path.as_bytes();
-    let is_sep = |b: u8| b == b'\\' || b == b'/';
-    let [a, b, mark, c, ..] = bytes else {
-        return path.to_owned();
-    };
-    if !(is_sep(*a) && is_sep(*b) && matches!(mark, b'?' | b'.') && is_sep(*c)) {
-        return path.to_owned();
-    }
-    let rest = &path[4..];
-    let rest_bytes = rest.as_bytes();
-    if rest_bytes.len() >= 4 && rest_bytes[..3].eq_ignore_ascii_case(b"UNC") && is_sep(rest_bytes[3]) {
-        return format!("\\\\{}", &rest[4..]);
-    }
-    match rest_bytes {
-        [drive, b':', sep, ..] if drive.is_ascii_alphabetic() && is_sep(*sep) => rest.to_owned(),
-        _ => path.to_owned(),
-    }
+use std::ffi::OsString;
+use std::os::windows::ffi::{OsStrExt, OsStringExt};
+use std::path::{Path, PathBuf};
+
+use super::strip_win32_namespace_prefix_wide::strip_win32_namespace_prefix_wide;
+
+/// `path` without its `\\?\` or `\\.\` prefix, by the rule in `strip_win32_namespace_prefix_wide`, applied to
+/// the path's UTF-16 units so a name that is not valid Unicode keeps every unit. Windows only; its callers
+/// (`native_real_path`, `sensitive_directory_refusal_with_home` and `git::canonical_path`) apply it on Windows
+/// only, as the fork does.
+pub(crate) fn strip_win32_namespace_prefix(path: &Path) -> PathBuf {
+    let units: Vec<u16> = path.as_os_str().encode_wide().collect();
+    PathBuf::from(OsString::from_wide(&strip_win32_namespace_prefix_wide(&units)))
 }

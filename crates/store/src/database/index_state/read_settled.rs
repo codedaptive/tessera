@@ -9,7 +9,8 @@ use crate::database::index_state::state_read_tries::STATE_READ_TRIES;
 /// transaction committed and none of the three state keys `LayerState` reads changed while it read, so its outcome is
 /// the answer: `StateRead::Read` with the stamps' layer states, or its error as it
 /// is. Stamps that moved are tried again, an error included, since the commit may have caused it. When every try
-/// moved: `StateRead::Unsettled` with the last stamps seen. PersistenceKit has no read snapshot, so this bracket
+/// moved: `StateRead::Unsettled` with the last stamps seen, which the caller answers as `cut-short`, naming
+/// `STATE_READ_TRIES` (server spec rule 46; `incomplete-index` is for a build or sync that did not finish). PersistenceKit has no read snapshot, so this bracket
 /// stands in for one; it takes no writer lock and writes nothing. An error reading the stamps is returned at once.
 pub(in crate::database) fn read_settled<T>(
     stamps: impl Fn() -> Result<Vec<(u64, LayerState)>, StoreError>,

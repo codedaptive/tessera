@@ -8,8 +8,8 @@ pub enum IndexCompletion {
     Complete,
     /// The incomplete mark is set: a job started and has not finished, because it is still running or was cut short.
     Incomplete,
-    /// Neither a write count nor a mark: no job has finished on this index and none is marked as started; either never
-    /// indexed or made before rule 56. Nothing shows whether its last job finished, so it is not complete, and an
+    /// Neither a write count nor a mark: no finished job is recorded on this index and none is marked as started; either
+    /// never indexed or made before rule 56. Nothing shows whether its last job finished, so it is not complete, and an
     /// answer from it gives `incomplete-index`.
     Unrecorded,
 }
