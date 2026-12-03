@@ -203,7 +203,9 @@ MISSION, Done, item 15.
 53. **Every answer names the state it came from.**
    - In text, the answer ends with `Index: <revision> write <count>`; a layered answer gives one such line per layer, top first.
    - In JSON: `"indexState": [{"folder": "<path>", "revision": "<revision>", "writes": <count>}]`, top layer first.
-   - The answer lists each file it used that is stale: its content on disk differs from the index's copy (rule 33's hash test).
+   - The answer lists each file it used that is stale: its content on disk differs from the index's copy (rule 33's hash test). Every stale file is listed, none cut by a limit, by its path relative to the project root, as the answer's entries name files.
+     - In text, one line `Stale: <path>` per file, after the completeness line (rule 45) and before the `Index:` lines.
+     - In JSON: `"staleFiles": ["<path>"]`, after `indexState`. It is left out when no file the answer used is stale.
 54. **One answer reads one state.** Every row an answer uses from one index comes from the same state. A write the builder finishes while the answer is being read is not seen by that answer; the next answer sees it.
 55. **Source and relationships come from the same state.** An answer that shows a file's source (`explore`, `node` with code, `symbol`) shows it as that state indexed it.
    - When the disk differs from the index for that file, the file is caught up first and then answered, as rule 36 does.
