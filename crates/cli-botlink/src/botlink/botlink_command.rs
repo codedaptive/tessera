@@ -11,7 +11,8 @@ use std::path::Path;
 /// Runs `botlink` with `args` (after the command name) and returns the exit code, as mootx01's botLink does
 /// (spec item 23): one process, one MCP operation (`ping`, `list`, `call`, `rpc`), and on `stdout` exactly one
 /// JSON value
-/// and a newline (none for an `rpc` notification), never a banner; diagnostics go to stderr. Exit 0 for a
+/// and a newline (none for an `rpc` notification), never a banner; it writes nothing on stderr (rule 23): every
+/// failure is the JSON on stdout. Exit 0 for a
 /// result, 2 when the tool answered `isError: true`, 1 for a transport or server failure and 64 for bad
 /// arguments or a refused address (a non-local `--socket` or `--http` URL). Exits 1 and 64 print
 /// `{"ok":false,"error":...}`, except that an `rpc` reply carrying a JSON-RPC `error` exits 1 with that reply

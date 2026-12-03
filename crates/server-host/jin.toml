@@ -13,3 +13,9 @@ id     = "server-host-zone-lib"
 run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 level  = "zone"
+
+[[check]]
+id     = "server-host-zone-http"
+run    = "cargo test --manifest-path Cargo.toml --test http"
+covers = "package"
+level  = "zone"

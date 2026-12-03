@@ -1,4 +1,4 @@
-//! The unlinked-callers note of the `callers` text answer, the same note the MCP callers answer ends with
+//! The unlinked-callers note of the `callers` text answer, the same note the MCP callers answer carries
 //! (`tool_support`'s `neighbour_answer`). It reads a real store, so the validation test of the CLI graph commands
 //! covers it rather than a sibling `_tests.rs`.
 
