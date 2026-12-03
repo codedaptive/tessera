@@ -42,7 +42,6 @@ fn the_command_picks_the_result_key_and_what_the_number_means() {
     assert!(impact.get("affected").is_some() && impact.get("limit").is_none());
     assert_eq!(impact["depth"].as_f64(), Some(3.0));
     assert!(text(&answer("callers", vec![definition("t", "t.go", &[])], &[], 20.0)).starts_with("\nCallers of \"Run\" (0):\n"));
-    assert!(text(&answer("impact", vec![definition("t", "t.go", &[])], &[], 2.0)).starts_with("\nImpact of changing \"Run\" — 0 affected symbols:\n"));
 }
 
 #[test]

@@ -38,9 +38,9 @@ pub(super) fn seed_worktree_index(
 ) -> Option<String> {
     let builder = engine.builder.as_deref()?;
     if let Some(root) = cli_index_root {
-        // `root` stands in for `project_path`: the commands that send this call (explore, node, suspects) send
-        // projectPath = their picked index root, so the two are one path and needs_builder_ensure's git entry
-        // below the index cannot occur.
+        // `root` stands in for `project_path`: the index the command picked is the one to ensure, whatever start
+        // below it the call names (blast and orphans send their start path; explore, node and suspects send the
+        // root itself), so needs_builder_ensure's git entry below the index is not asked.
         if index_root_admission(anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root)) {
             builder.ensure(root, &anchor.root);
         }

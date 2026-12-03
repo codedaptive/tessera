@@ -1,4 +1,4 @@
-//! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`, impact `2823-2850`. `console.log` adds the
+//! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`. `console.log` adds the
 //! newline after each line; `warn` and `info` print on stdout.
 
 use super::{print_graph_text, CollectedDefinition, GraphAnswer};
@@ -16,7 +16,7 @@ fn color_callers_paints_header_description_relationships_and_limit() {
 use ::shared::{Edge, Node};
 use serde_json::json;
 
-pub(super) fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {
+fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {
     serde_json::from_value(json!({
         "id": id, "kind": kind, "name": id, "qualifiedName": "", "filePath": path,
         "language": "typescript", "startLine": line, "endLine": line, "startColumn": 0, "endColumn": 0, "updatedAt": 0,
@@ -28,7 +28,7 @@ fn edge(source: &str, target: &str, kind: &str) -> Edge {
     serde_json::from_value(json!({"source": source, "target": target, "kind": kind})).unwrap()
 }
 
-pub(super) fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
+fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
     CollectedDefinition { group, nodes, edges, ..CollectedDefinition::default() }
 }
 
@@ -110,17 +110,5 @@ fn several_definitions_get_one_header_and_a_heading_each() {
              \nfunction t (typescript) — u.ts:7 (0):\n\n  (no callers)\n",
             G.warn
         )
-    );
-}
-
-#[test]
-fn impact_with_several_definitions_heads_each_radius() {
-    let one = entry(vec![node("t", "function", "t.ts", 1)], vec![node("t", "function", "t.ts", 1)], vec![]);
-    let two = entry(vec![node("t", "function", "u.ts", 4)], vec![node("t", "function", "u.ts", 4)], vec![]);
-    assert_eq!(
-        print("impact", vec![one, two], 2.0, None),
-        "\nImpact of changing \"t\" — 2 distinct definitions (each with its own blast radius; narrow with --file):\n\
-         \nfunction t (typescript) — t.ts:1 — 1 affected symbols:\n\nt.ts\n  function    t:1\n\n\
-         \nfunction t (typescript) — u.ts:4 — 1 affected symbols:\n\nu.ts\n  function    t:4\n\n"
     );
 }

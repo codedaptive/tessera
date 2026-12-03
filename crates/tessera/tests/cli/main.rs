@@ -1,9 +1,11 @@
 //! `serve --mcp` end to end through the CLI's `serve_command` and an in-process machine server, with a fake tool (`echo`) in a git repository
 //! fixture (`repo`): launch settings (the anchor from `-p` or the working directory, `--focus`) reach the session
 //! and the tool. `process_slot` coordinates the tests that start processes; `affected_route` runs `affected --help`
-//! through `cli::run`; `partial_answer_sign` checks CLI answers in sparse folders (`explore`, `node` text and
-//! `suspects` through the built binary and a machine server); `routed_tool_commands` runs those three through the
-//! built binary; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
+//! through `cli::run` and proves through the built binary that `affected` reads piped stdin only under `--stdin`; `partial_answer_sign` checks CLI answers in sparse folders (each command through the built
+//! binary and a machine server); `routed_tool_commands` runs `explore`, `node` text and `suspects` through the
+//! built binary, and `tool_form_commands` runs `blast` and `orphans`; `nav_through_server` runs the navigation
+//! commands through the built binary and a machine server; `server_answered_commands` runs `context`, `affected`
+//! and `grep` the same way; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
 //! `project register` through the built binary; `project_register_command` runs `project register` through
 //! `project_command` over git working copies. The other tests that run the built binary are in
 //! tests/validation/server, and
@@ -14,6 +16,10 @@ mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
 mod hold_slot;
+// Its proof that no command opens the index runs each command under macOS `sandbox-exec`.
+#[cfg(target_os = "macos")]
+mod no_cli_index_open;
+mod nav_through_server;
 mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
@@ -22,6 +28,8 @@ mod project_register_command;
 mod project_seed;
 mod repo;
 mod routed_tool_commands;
+mod server_answered_commands;
+mod tool_form_commands;
 
 use crate::echo::Echo;
 use crate::process_slot::process_slot;

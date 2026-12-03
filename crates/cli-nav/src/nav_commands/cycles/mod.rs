@@ -6,10 +6,10 @@ mod cycles_help;
 mod cycles_options;
 mod print_cycles_json;
 mod print_cycles_text;
-use answer_cycles::answer_cycles;
+pub(in crate::nav_commands) use answer_cycles::answer_cycles;
 pub use cycles_command::cycles_command;
 use cycles_help::cycles_help;
-use cycles_options::CYCLES_OPTIONS;
+pub(in crate::nav_commands) use cycles_options::CYCLES_OPTIONS;
 use print_cycles_json::print_cycles_json;
 use print_cycles_text::print_cycles_text;
 #[cfg(test)]

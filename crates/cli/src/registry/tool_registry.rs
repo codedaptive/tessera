@@ -4,6 +4,7 @@ use ::server_core::protocol::ToolRegistry;
 use ::tool_blast::handlers::blast::blast_definition;
 use ::tool_blast::handlers::blast::handle_blast;
 use ::tool_blast::handlers::blast::BlastTool;
+use ::tool_changed::handlers::xiu_changed::{changed_definition, handle_changed, ChangedTool};
 use ::tool_nav::handlers::callees::callees_definition;
 use ::tool_nav::handlers::callees::handle_callees;
 use ::tool_nav::handlers::callers::callers_definition;
@@ -29,6 +30,9 @@ use ::tool_status::handlers::status::status_definition;
 use ::tool_suspects::handlers::suspects::handle_suspects;
 use ::tool_suspects::handlers::suspects::suspects_definition;
 use ::tool_suspects::handlers::suspects::SuspectsTool;
+use ::tool_symbol::handlers::xiu_symbol::{
+    handle_symbol, handle_symbols_in, symbol_definition, symbols_in_definition, SymbolTool, SymbolsInTool,
+};
 
 use ::tool_explore::registry::explore_tool::ExploreTool;
 use ::tool_support::registry::project_answer::ProjectAnswer;
@@ -38,7 +42,10 @@ use ::tool_support::registry::project_tool::ProjectTool;
 /// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
 /// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
-/// `tools::project::open_indexed_project`.
+/// `tools::project::open_indexed_project`. Xiu's `codegraph_symbol`, `codegraph_symbols_in` and `codegraph_changed`
+/// follow suspects. The registry also holds what only the CLI's control connection reaches, never listed as tools:
+/// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
+/// `codegraph/cliCommand` (server spec rule 39).
 pub fn tool_registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
     let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 5] = [
@@ -108,5 +115,38 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: true,
         },
     }));
+    // Xiu's tools answer JSON, so no worktree notice goes before their answers.
+    registry.register(Box::new(SymbolTool {
+        project: ProjectTool {
+            name: "codegraph_symbol",
+            definition: symbol_definition,
+            answer: handle_symbol,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(SymbolsInTool {
+        project: ProjectTool {
+            name: "codegraph_symbols_in",
+            definition: symbols_in_definition,
+            answer: handle_symbols_in,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(ChangedTool {
+        project: ProjectTool {
+            name: "codegraph_changed",
+            definition: changed_definition,
+            answer: handle_changed,
+            worktree_notice: false,
+        },
+    }));
+    registry.set_cli_index_gate(Box::new(::cli_host::tool_forms::ToolFormIndexGate));
+    for name in ["node", "files", "query", "callers", "callees", "impact", "implementations", "cycles"] {
+        registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));
+    }
+    registry.register_cli_command("checkpoint", Box::new(::cli_nav::checkpoint_command::CheckpointCliCommand));
+    registry.register_cli_command("context", Box::new(::cli_nav::explore_commands::ContextCliCommand));
+    registry.register_cli_command("affected", Box::new(::cli_nav::explore_commands::AffectedCliCommand));
+    registry.register_cli_command("grep", Box::new(::cli_host::tool_forms::grep::GrepCliCommand));
     registry
 }

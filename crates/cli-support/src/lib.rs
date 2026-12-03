@@ -1,8 +1,9 @@
 //! Command-line terminal glyphs, duration formatting, program help, index commands, server settings, and a
-//! command's tool call through the machine server.
+//! command's tool call or CLI-only command through the machine server.
 
 mod ansi_colors;
 mod ansi_colors_enabled;
+mod ask_server_command;
 mod ask_server_tool;
 mod ascii_clack;
 mod ascii_glyphs;
@@ -21,7 +22,11 @@ mod effective_home;
 mod plain_colors;
 mod program_help;
 pub mod format_duration;
+mod glyph_choice;
+mod glyph_choice_glyphs;
+mod glyph_choice_of;
 mod glyphs;
+mod nearest_codegraph_folder;
 mod open_failure_reason;
 pub mod glyphs_for_terminal;
 pub mod index_commands;
@@ -35,7 +40,9 @@ mod unicode_glyphs;
 mod write_partial_index_sign;
 pub use ansi_colors::ANSI_COLORS;
 pub use ansi_colors_enabled::ansi_colors_enabled;
+pub use ask_server_command::ask_server_command;
 pub use ask_server_tool::ask_server_tool;
+pub use ::server_host::control::ControlFailure;
 pub use ascii_clack::ASCII_CLACK;
 pub use ascii_glyphs::ASCII_GLYPHS;
 pub use clack_intro::clack_intro;
@@ -51,7 +58,9 @@ pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
 pub use program_help::program_help;
 pub use format_duration::format_duration;
+pub use glyph_choice::GlyphChoice;
 pub use glyphs::Glyphs;
+pub use nearest_codegraph_folder::nearest_codegraph_folder;
 pub use glyphs_for_terminal::glyphs_for_terminal;
 pub use serve_env::ServeEnv;
 pub use serve_mode::ServeMode;
@@ -86,7 +95,15 @@ mod format_duration_tests;
 #[cfg(test)]
 mod glyphs_for_terminal_tests;
 #[cfg(test)]
+mod glyph_choice_glyphs_tests;
+#[cfg(test)]
+mod glyph_choice_of_tests;
+#[cfg(test)]
+mod glyph_choice_tests;
+#[cfg(test)]
 mod glyphs_tests;
+#[cfg(test)]
+mod nearest_codegraph_folder_tests;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_out;
 #[cfg(test)]

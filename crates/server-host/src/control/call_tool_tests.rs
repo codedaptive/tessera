@@ -1,6 +1,7 @@
 #![cfg(unix)]
 
 use super::call_tool;
+use super::ControlFailure;
 use crate::daemon::ServerPaths;
 use ::server_core::protocol::{ToolContent, ToolResult};
 use ::shared::test_repo::TempDir;
@@ -11,7 +12,7 @@ use std::path::Path;
 
 /// A one-connection server on the first socket of `state`'s paths, of this build's version: it reads the client
 /// hello and the request, answers `reply` and closes; it returns the two lines it read, as JSON.
-fn scripted_server(state: &Path, reply: &'static str) -> std::thread::JoinHandle<(Value, Value)> {
+pub(super) fn scripted_server(state: &Path, reply: &'static str) -> std::thread::JoinHandle<(Value, Value)> {
     let paths = ServerPaths::for_state_dir(state).unwrap();
     let listener = UnixListener::bind(&paths.sockets[0]).unwrap();
     std::thread::spawn(move || {
@@ -35,8 +36,8 @@ mod integration {
 
     #[test]
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
-        let closed = "the CodeGraph server closed the connection before answering".to_string();
-        let rows: [(&str, &'static str, Result<ToolResult, String>); 6] = [
+        let closed = ControlFailure::Failed("the CodeGraph server closed the connection before answering".into());
+        let rows: [(&str, &'static str, Result<ToolResult, ControlFailure>); 6] = [
             (
                 "result after a notification and another id",
                 "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}}\n",
@@ -50,14 +51,14 @@ mod integration {
             (
                 "error reply",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"error\":{\"code\":-32601,\"message\":\"no such tool\"}}\n",
-                Err("no such tool".to_string()),
+                Err(ControlFailure::Failed("no such tool".into())),
             ),
             ("closed early", "", Err(closed.clone())),
             ("not JSON", "garbage\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[]}}\n", Err(closed)),
             (
                 "not a tool result",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":\"x\"}}\n",
-                Err("the CodeGraph server's answer is not a tool result".to_string()),
+                Err(ControlFailure::Failed("the CodeGraph server's answer is not a tool result".into())),
             ),
         ];
         let mut arguments = Map::new();

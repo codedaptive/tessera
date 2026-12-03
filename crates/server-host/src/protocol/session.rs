@@ -19,7 +19,7 @@ pub struct Session {
     /// What `tools/list` shows this session and which tools it may call.
     pub(super) allowlist: ToolAllowlist,
     /// True on the codegraph CLI's control connection (its hello's `control: 1` and no `launchDir`), the only
-    /// session `codegraph/indexWrite` and `codegraph/cliToolCall` are answered on.
+    /// session `codegraph/indexWrite`, `codegraph/cliToolCall` and `codegraph/cliCommand` are answered on.
     pub(super) control_client: bool,
     /// Tools own the stored type; the session owns its lifetime, independently of the shared engine.
     pub(super) session_state: Mutex<Option<Box<dyn Any + Send + Sync>>>,

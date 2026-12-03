@@ -1,15 +1,16 @@
 use super::orphans_answer::orphans_answer;
-use std::path::PathBuf;
-use store::StoreError;
+use server_core::protocol::ToolResult;
+use tool_support::handlers::{error_result, tool_failure};
 
 #[test]
-fn zut_ok_text_passes_through_byte_for_byte() {
+fn zut_orphans_answer_turns_only_a_store_failure_into_a_cross_line() {
     let text = "first line\n✗ second line\n\0";
-    assert_eq!(orphans_answer(Ok(text.into())).as_bytes(), text.as_bytes());
-}
-
-#[test]
-fn zut_store_error_is_prefixed_with_cross() {
-    let error = StoreError::NoIndex { path: PathBuf::from("/x") };
-    assert_eq!(orphans_answer(Err(error)), "✗ no index at /x");
+    let rows = [
+        (tool_failure("no index at /x"), ToolResult::text("✗ no index at /x")),
+        (ToolResult::text(text), ToolResult::text(text)),
+        (error_result("base must be a string"), error_result("base must be a string")),
+    ];
+    for (given, expected) in rows {
+        assert_eq!(orphans_answer(given.clone()), expected, "{given:?}");
+    }
 }

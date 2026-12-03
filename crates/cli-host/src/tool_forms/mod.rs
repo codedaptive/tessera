@@ -1,5 +1,6 @@
 //! The CLI forms of the grep, blast, suspects and orphans tools: `<program> grep`, `<program> blast`,
-//! `<program> suspects`, `<program> orphans`.
+//! `<program> suspects`, `<program> orphans`, and the server's nested-repo check for blast and orphans
+//! (`ToolFormIndexGate`).
 
 pub mod grep;
 pub mod blast;
@@ -8,9 +9,10 @@ pub mod orphans;
 mod commander_options;
 #[cfg(test)]
 mod commander_options_tests;
-mod open_tool_form_project;
+mod ask_tool_form;
+mod tool_form_index_gate;
 #[cfg(test)]
-mod open_tool_form_project_tests;
+mod tool_form_index_gate_tests;
 mod has_files_under;
 #[cfg(test)]
 mod has_files_under_tests;
@@ -21,3 +23,4 @@ pub use blast::blast_command;
 pub use grep::grep_command;
 pub use orphans::orphans_command;
 pub use suspects::suspects_command;
+pub use tool_form_index_gate::ToolFormIndexGate;

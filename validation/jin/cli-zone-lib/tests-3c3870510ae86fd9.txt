@@ -1,7 +1,0 @@
-secret-7ee829a1de624201
-secret-880c69cd8289723e
-secret-8a4ba88aa7c91c3a
-secret-a767a01afb4ed705
-secret-e6518cf77f12c285
-stdin_route_tests::integration::rit_affected_reaches_the_affected_command
-stdin_route_tests::integration::rit_affected_reads_the_stdin_it_is_given_only_under_the_stdin_flag

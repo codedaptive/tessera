@@ -17,10 +17,11 @@ impl Session {
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
     /// method-not-found error their logs would show as a failure. A `tools/call` is guarded by the session's own
     /// anchor and never carries a CLI index root. `codegraph/releaseProject` (`release_project`),
-    /// `codegraph/indexWrite` (`index_write`, a CLI's sync or seed routed to the builder) and
-    /// `codegraph/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it
-    /// picked) are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last two
-    /// are answered only on the CLI's control connection. An `index_write` error that has a name carries it in
+    /// `codegraph/indexWrite` (`index_write`, a CLI's sync or seed routed to the builder),
+    /// `codegraph/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it picked) and
+    /// `codegraph/cliCommand` (`cli_command`, a CLI-only command the server answers with its output and exit code)
+    /// are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last three are
+    /// answered only on the CLI's control connection. An error of the last three that has a name carries it in
     /// `data.errorName`.
     pub(super) fn dispatch(
         &self,
@@ -50,7 +51,11 @@ impl Session {
             },
             "codegraph/cliToolCall" => match self.cli_tool_call(params) {
                 Ok(result) => result,
-                Err((code, message)) => return Some(error_reply(id, code, &message)),
+                Err(error) => return Some(named_error_reply(id, error)),
+            },
+            "codegraph/cliCommand" => match self.cli_command(params) {
+                Ok(result) => result,
+                Err(error) => return Some(named_error_reply(id, error)),
             },
             "codegraph/releaseProject" => match self.release_project(params) {
                 Ok(result) => result,
@@ -58,10 +63,7 @@ impl Session {
             },
             "codegraph/indexWrite" => match self.index_write(params) {
                 Ok(result) => result,
-                Err((code, message, Some(name))) => {
-                    return Some(error_reply_named(id, code, &message, name))
-                }
-                Err((code, message, None)) => return Some(error_reply(id, code, &message)),
+                Err(error) => return Some(named_error_reply(id, error)),
             },
             other => {
                 let message = format!("Method not found: {other}");
@@ -69,5 +71,13 @@ impl Session {
             }
         };
         Some(result_reply(id, result))
+    }
+}
+
+/// The error reply for `(code, message, name)`: named in `data.errorName` when `name` is Some.
+fn named_error_reply(id: Value, (code, message, name): (ErrorCode, String, Option<&'static str>)) -> Value {
+    match name {
+        Some(name) => error_reply_named(id, code, &message, name),
+        None => error_reply(id, code, &message),
     }
 }

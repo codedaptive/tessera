@@ -1,16 +1,16 @@
 //! `cycles [path]`: circular imports between files (fork 4fdda779 src/bin/codegraph.ts:3160-3200).
 
-use super::super::support::{nav_error, open_nav_project, parse_nav_args};
-use super::{answer_cycles, cycles_help, CYCLES_OPTIONS};
-use ::cli_support::index_commands::resolve_project_path;
+use super::super::ask_nav_server;
+use super::super::support::{nav_error, nav_start, parse_nav_args};
+use super::{cycles_help, CYCLES_OPTIONS};
 use ::cli_support::Glyphs;
-use ::store::location::is_initialized;
 use std::io::Write;
 use std::path::Path;
 
-/// Runs `cycles` with the arguments after the command name. A parse error goes to stderr unpainted, `--help`
-/// prints the help, and a project without an index, a failed open or a failed read is an error line on stderr
-/// with a red glyph.
+/// Runs `cycles` with the arguments after the command name. A parse error goes to stderr unpainted and `--help`
+/// prints the help, with no index involved. Otherwise the machine server answers from the nearest index at or above
+/// the path (`ask_nav_server`; `NavCliCommand` there): a project without an index, a failed open or a failed read is
+/// an error line on stderr with a red glyph.
 /// Returns the exit status: 1 when there are cycles or on any error, else 0.
 pub fn cycles_command(
     args: &[String],
@@ -32,24 +32,6 @@ pub fn cycles_command(
             Err(error) => nav_error(glyphs, err, &format!("cycles failed: {error}")),
         };
     }
-    let root = resolve_project_path(options.positionals.first().map(String::as_str), cwd);
-    if !is_initialized(&root) {
-        return nav_error(
-            glyphs,
-            err,
-            &format!("CodeGraph not initialized in {}", root.display()),
-        );
-    }
-    let project = match open_nav_project(&root, glyphs, err) {
-        Ok(project) => project,
-        Err(error) => return nav_error(glyphs, err, &format!("cycles failed: {error}")),
-    };
-    let answered = answer_cycles(&project, &options, glyphs, out);
-    // The fork closes the index in `finally` (3193-3195), so it closes on either path; a failed close reaches the
-    // same `catch` (3196-3199), and like a throw from `finally` it replaces the answer's own error.
-    let closed = project.close();
-    match closed.and_then(|()| answered) {
-        Ok(status) => status,
-        Err(error) => nav_error(glyphs, err, &format!("cycles failed: {error}")),
-    }
+    let start = nav_start(options.positionals.first().map(String::as_str), cwd);
+    ask_nav_server("cycles", args, &start, cwd, glyphs, out, err)
 }

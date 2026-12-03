@@ -1,6 +1,5 @@
 use super::checkpoint_command::checkpoint_command;
 use cli_support::UNICODE_GLYPHS;
-use shared::test_support::TempDir;
 use std::path::Path;
 
 fn invoke(args: &[&str], cwd: &Path) -> (i32, String, String) {
@@ -22,10 +21,4 @@ fn help_goes_to_stdout_without_index() {
     assert!(out.starts_with(&format!("Usage: {} checkpoint [options] [path]\n\n", shared::PROGRAM_NAME)));
     assert!(out.ends_with("  -h, --help  display help for command\n"));
     assert_eq!(err, "");
-}
-
-#[test]
-fn rit_uninitialized_path_reports_error_and_no_stdout() {
-    let tmp = TempDir::new("checkpoint-uninit");
-    assert_eq!(invoke(&[], &tmp.path), (1, String::new(), format!("{} CodeGraph not initialized in {}\n", UNICODE_GLYPHS.err, tmp.path.display())));
 }

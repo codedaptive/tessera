@@ -1,7 +1,24 @@
-//! `orphans_answer`: the text `<program> orphans` writes for one `orphans_text` answer
+//! `orphans_answer`: the server's `codegraph_orphans` answer as `<program> orphans` writes it
 //! (fork orphans/extension.ts:58-60).
 
-/// The answer's text as it is; a failed store read is `✗ <message>`.
-pub(crate) fn orphans_answer(answer: Result<String, ::store::StoreError>) -> String {
-    answer.unwrap_or_else(|error| format!("✗ {error}"))
+use ::server_core::protocol::ToolResult;
+
+/// The start of `tool_failure`'s text (crates/tool-support/src/handlers/tool_failure.rs), which the tool answers
+/// a failed store read with.
+const FAILURE_HEAD: &str = "Error: Tool execution failed: ";
+
+/// The end of `tool_failure`'s text: MCP guidance for an agent, not command text.
+const FAILURE_TAIL: &str = ". This is an internal codegraph error — retry the call once; if it persists, continue \
+without codegraph for this task.";
+
+/// `result` as it is, except a failed store read (an error whose text is `tool_failure`'s): that is the success-shaped
+/// `✗ <message>` the fork's CLI prints for it, which `write_tool_form_result` writes on `err` with exit 1.
+pub(crate) fn orphans_answer(result: ToolResult) -> ToolResult {
+    let message = result.content.first().filter(|_| result.is_error).and_then(|first| {
+        first.text.strip_prefix(FAILURE_HEAD).and_then(|text| text.strip_suffix(FAILURE_TAIL))
+    });
+    match message {
+        Some(message) => ToolResult::text(format!("✗ {message}")),
+        None => result,
+    }
 }

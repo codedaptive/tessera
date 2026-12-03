@@ -18,7 +18,8 @@ use std::{io::Write, path::Path};
 /// (`codegraph.ts:366-367,2770` at `4fdda779`), and store errors are fatal. The `callers` text answer ends with
 /// the unlinked-callers note (`unlinked_callers_text`) when some definition has no callers and failed references
 /// carry the definitions' name. A `--file` hint that matched no definition gives the note `file_miss_note_text`
-/// words, told whether the hint lies outside the partial folder at `root`.
+/// words, told whether the hint lies outside the partial folder at `root`. `impact` always answers in JSON: its text
+/// form is the codegraph_impact tool's answer, which the CLI asks for itself.
 pub(crate) fn graph_command(
     command: &str,
     project: &IndexedProject,
@@ -77,7 +78,7 @@ pub(crate) fn graph_command(
             .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
         collected, union, number,
     };
-    if options.options.contains_key("--json") {
+    if command == "impact" || options.options.contains_key("--json") {
         print_graph_json(&graph_json(&answer), out).map_err(|error| error.to_string())?;
         return Ok(0);
     }
