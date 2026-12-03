@@ -1,6 +1,9 @@
 //! The HTTP transport's tests that open real loopback sockets or write real files, against the crate's public
 //! surface.
 
+// The unit tests' `test_shared` file, shared rather than copied; it reaches the crate through these names.
+use ::server_host::{engine, http};
+#[path = "../../src/http/test_shared.rs"]
 mod support;
 
 mod http_exchange;

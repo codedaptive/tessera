@@ -53,7 +53,7 @@ pub use clack_outro::clack_outro;
 pub use clack_symbols::ClackSymbols;
 pub use clack_symbols_for::clack_symbols_for;
 pub use colors::Colors;
-pub use command_state_dir::command_state_dir;
+use command_state_dir::command_state_dir;
 pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
 pub use program_help::program_help;

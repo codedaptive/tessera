@@ -1,15 +1,11 @@
-use super::{Daemon, DaemonStartError, ServerPaths};
-#[cfg(unix)]
-use super::{ServerHello, ServerLock};
+use super::{Daemon, DaemonStartError, ServerHello, ServerLock, ServerPaths};
 use crate::engine::Engine;
+use crate::local_ipc::LocalStream;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
-#[cfg(unix)]
 use std::io::{BufRead, BufReader};
-#[cfg(unix)]
-use std::os::unix::net::UnixStream;
 
 pub fn engine() -> Engine {
     Engine::new(
@@ -102,7 +98,6 @@ fn overdue_builder_runs_one_window_and_appends_a_record() {
     assert!(last.error.is_none());
 }
 
-#[cfg(unix)]
 #[test]
 fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
     let _measurements = ::repo_state::measurement_test_lock();
@@ -119,7 +114,7 @@ fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
     assert_eq!(lock.socket_path, daemon.socket_path.to_str().unwrap());
     assert_eq!(lock.state_id, paths.state_id);
     let mut line = String::new();
-    BufReader::new(UnixStream::connect(&daemon.socket_path).unwrap())
+    BufReader::new(LocalStream::connect(&daemon.socket_path).unwrap())
         .read_line(&mut line)
         .unwrap();
     let hello: ServerHello = serde_json::from_str(&line).unwrap();

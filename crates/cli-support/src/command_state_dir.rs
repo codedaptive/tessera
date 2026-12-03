@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 /// `XDG_STATE_HOME`, and `HOME` when non-empty (`state_dir`). `CODEGRAPH_NO_DAEMON` set to any value changes
 /// nothing: one line on `err` says it is ignored (server spec rule 42). Err is `state_dir`'s sentence naming the
 /// bad value, or the missing home (rule 43); the caller prints it and exits 1.
-pub fn command_state_dir(env: &dyn Fn(&str) -> Option<String>, err: &mut dyn Write) -> Result<PathBuf, String> {
+pub(crate) fn command_state_dir(env: &dyn Fn(&str) -> Option<String>, err: &mut dyn Write) -> Result<PathBuf, String> {
     if env("CODEGRAPH_NO_DAEMON").is_some() {
         // A failed write to stderr leaves nothing to tell; the command goes on through the server.
         let _ = writeln!(err, "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.");
