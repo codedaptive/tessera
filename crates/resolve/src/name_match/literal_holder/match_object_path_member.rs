@@ -15,14 +15,15 @@ const CONFIDENCE: f64 = 0.85;
 
 /// `member` on the object `path` names at `r` (fork `resolveObjectPathMember`, name-matcher.ts:16087-16149), for a
 /// call written on the path itself (the fork's `host` null): `App` for `App.init()` (the caller passes only a
-/// receiver holding no `.`, so `App.utils.fmt()` never reaches here). The holders are the constants and variables of the object-literal languages and the
-/// reference's language family whose path (`holder_path`) is `path`. `None` when there are none (the fork's
-/// `undefined`: the caller tries its other strategies). Of those in the reference's file that it can see
-/// (`holder_scope_at`), only the nearest are tried, an outer one being shadowed where an inner one exists: the first
-/// with the member (`resolve_object_literal_member` at 0.85, instance-method, else `resolve_object_literal_binding`)
-/// answers, and `Some(None)` when none has it (the fork's `null`). With holders but none the reference can see in
-/// its file, `Some(None)`: the fork's global-holder branch (a `window.App = {…}` anywhere, or a classic script's
-/// top-level `App`, when the file neither imports nor binds the root, with its directory tie-break) is not ported.
+/// receiver holding no `.`, so `App.utils.fmt()` never reaches here). The holders are the constants and variables of
+/// the object-literal languages and the reference's language family whose path (`holder_path`) is `path`. `None` when
+/// there are none (the fork's `undefined`: the caller tries its other strategies). Of those in the reference's file
+/// that it can see (`holder_scope_at`), only the nearest are tried, an outer one being shadowed where an inner one
+/// exists: the first with the member (`resolve_object_literal_member` at 0.85, instance-method, else
+/// `resolve_object_literal_binding`) answers, and `Some(None)` when none has it (the fork's `null`). With holders but
+/// none the reference can see in its file, `Some(None)`: the fork's global-holder branch (a `window.App = {…}`
+/// anywhere, or a classic script's top-level `App`, when the file neither imports nor binds the root, with its
+/// directory tie-break) is not ported.
 pub(crate) fn match_object_path_member(
     path: &str,
     member: &str,

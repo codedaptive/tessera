@@ -1,95 +1,6 @@
-use ::resolve_base::driver::ImportStrategy;
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
-use crate::frameworks::test_support::reference;
-use crate::frameworks::test_support::Stub;
-use crate::frameworks::FrameworkRegistry;
 use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use std::sync::Arc;
-
-struct Imported(f64);
-impl ImportStrategy for Imported {
-    fn resolve_via_import(
-        &self,
-        r: &UnresolvedRef,
-        _ctx: &dyn ResolutionContext,
-    ) -> Option<ResolvedRef> {
-        Some(ResolvedRef::new(
-            r,
-            "import-target",
-            self.0,
-            ResolvedBy::Import,
-        ))
-    }
-    fn admits(&self, _r: &UnresolvedRef, _ctx: &dyn ResolutionContext) -> bool {
-        true
-    }
-}
-
-#[test]
-fn low_imports_compete_after_frameworks_and_equal_confidence_keeps_the_framework() {
-    for (fw, imp, expected) in [
-        (0.8, 0.7, "framework-target"),
-        (0.7, 0.8, "import-target"),
-        (0.8, 0.8, "framework-target"),
-        (0.85, 0.9, "import-target"),
-    ] {
-        let r = reference("claimed");
-        let mut registry = FrameworkRegistry::default();
-        registry.register(Arc::new(Stub {
-            claims: true,
-            answer: Some(ResolvedRef::new(
-                &r,
-                "framework-target",
-                fw,
-                ResolvedBy::Framework,
-            )),
-            ..Default::default()
-        }));
-        let ctx = MemoryContext::default();
-        let imports = Imported(imp);
-        let resolver = ReferenceResolver::new(&ctx)
-            .with_frameworks(registry)
-            .with_imports(&imports);
-        assert_eq!(
-            resolver
-                .resolve_framework_or_ordinary(&r)
-                .unwrap()
-                .target_node_id,
-            expected
-        );
-    }
-}
-
-// Fork index.ts:2137-2138 (the final reduce) keeps the first of equal confidences; a class method (0.85, name-matcher.ts:25161) ties the
-// framework's 0.85 and loses to it.
-#[test]
-fn a_class_method_at_equal_confidence_keeps_the_framework_answer() {
-    use ::resolve_base::test_support::{node, uref};
-    use ::shared::{EdgeKind, Language, NodeKind};
-    let r = uref("caller", "User.save", EdgeKind::Calls.into(), "main.ts", Language::Typescript, 5);
-    let mut registry = FrameworkRegistry::default();
-    registry.register(Arc::new(Stub {
-        claims: true,
-        answer: Some(ResolvedRef::new(&r, "framework-target", 0.85, ResolvedBy::Framework)),
-        ..Default::default()
-    }));
-    let mut ctx = MemoryContext::default();
-    for n in [
-        node("class", NodeKind::Class, "User", "user.ts::User", "user.ts", Language::Typescript, 5),
-        node("save", NodeKind::Method, "save", "user.ts::User::save", "user.ts", Language::Typescript, 15),
-    ] {
-        ctx.add_node(n);
-    }
-    let resolver = ReferenceResolver::new(&ctx).with_frameworks(registry);
-    assert_eq!(
-        resolver.resolve_framework_or_ordinary(&r).unwrap().target_node_id,
-        "framework-target"
-    );
-}
 
 // Fork index.ts:2059-2078: a copybook member no file holds stays unresolved, never name-matched.
 #[test]
@@ -211,5 +122,102 @@ mod integration {
     #[test]
     fn zit_vb_cast_receiver_has_no_owner_edge() {
         assert!(!edges(&fixture(), &reference("move", "{Win32}.SWP_NOSIZE", "Caller.vb", 3)).iter().any(|e| e.1 == "win32"));
+    }
+
+    // The framework-tie tests fake the zone's FrameworkResolver with `Stub`, so they sit in their own module: the
+    // frameworks' `reference` helper would clash with this module's.
+    mod framework_tie {
+        use super::super::ReferenceResolver;
+        use ::resolve_base::context::MemoryContext;
+        use ::resolve_base::context::ResolutionContext;
+        use ::resolve_base::driver::ImportStrategy;
+        use ::resolve_base::types::ResolvedBy;
+        use ::resolve_base::types::ResolvedRef;
+        use ::resolve_base::types::UnresolvedRef;
+        use crate::frameworks::test_support::reference;
+        use crate::frameworks::test_support::Stub;
+        use crate::frameworks::FrameworkRegistry;
+        use std::sync::Arc;
+
+        struct Imported(f64);
+        impl ImportStrategy for Imported {
+            fn resolve_via_import(
+                &self,
+                r: &UnresolvedRef,
+                _ctx: &dyn ResolutionContext,
+            ) -> Option<ResolvedRef> {
+                Some(ResolvedRef::new(
+                    r,
+                    "import-target",
+                    self.0,
+                    ResolvedBy::Import,
+                ))
+            }
+            fn admits(&self, _r: &UnresolvedRef, _ctx: &dyn ResolutionContext) -> bool {
+                true
+            }
+        }
+
+        #[test]
+        fn zit_low_imports_compete_after_frameworks_and_equal_confidence_keeps_the_framework() {
+            for (fw, imp, expected) in [
+                (0.8, 0.7, "framework-target"),
+                (0.7, 0.8, "import-target"),
+                (0.8, 0.8, "framework-target"),
+                (0.85, 0.9, "import-target"),
+            ] {
+                let r = reference("claimed");
+                let mut registry = FrameworkRegistry::default();
+                registry.register(Arc::new(Stub {
+                    claims: true,
+                    answer: Some(ResolvedRef::new(
+                        &r,
+                        "framework-target",
+                        fw,
+                        ResolvedBy::Framework,
+                    )),
+                    ..Default::default()
+                }));
+                let ctx = MemoryContext::default();
+                let imports = Imported(imp);
+                let resolver = ReferenceResolver::new(&ctx)
+                    .with_frameworks(registry)
+                    .with_imports(&imports);
+                assert_eq!(
+                    resolver
+                        .resolve_framework_or_ordinary(&r)
+                        .unwrap()
+                        .target_node_id,
+                    expected
+                );
+            }
+        }
+
+        // Fork index.ts:2137-2139 (the final reduce) keeps the first of equal confidences; a class method (0.85,
+        // name-matcher.ts:25161) ties the framework's 0.85 and loses to it.
+        #[test]
+        fn zit_a_class_method_at_equal_confidence_keeps_the_framework_answer() {
+            use ::resolve_base::test_support::{node, uref};
+            use ::shared::{EdgeKind, Language, NodeKind};
+            let r = uref("caller", "User.save", EdgeKind::Calls.into(), "main.ts", Language::Typescript, 5);
+            let mut registry = FrameworkRegistry::default();
+            registry.register(Arc::new(Stub {
+                claims: true,
+                answer: Some(ResolvedRef::new(&r, "framework-target", 0.85, ResolvedBy::Framework)),
+                ..Default::default()
+            }));
+            let mut ctx = MemoryContext::default();
+            for n in [
+                node("class", NodeKind::Class, "User", "user.ts::User", "user.ts", Language::Typescript, 5),
+                node("save", NodeKind::Method, "save", "user.ts::User::save", "user.ts", Language::Typescript, 15),
+            ] {
+                ctx.add_node(n);
+            }
+            let resolver = ReferenceResolver::new(&ctx).with_frameworks(registry);
+            assert_eq!(
+                resolver.resolve_framework_or_ordinary(&r).unwrap().target_node_id,
+                "framework-target"
+            );
+        }
     }
 }

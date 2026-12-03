@@ -1,7 +1,7 @@
 //! Supported resolved-edge assertions from fork 4fdda779 vbnet-*.test.ts, through real extraction/index/resolve/store.
-//! Fixtures retain the fork's source text. The shared-member-refs Weird.vb CRLF fixture is omitted because its
-//! assertions (vbnet-shared-member-refs.test.ts:178,185,187) are not ported. Tests needing VB.NET receiver,
-//! namespace, overload or project scope matching are not ported here (Orc #11964).
+//! Fixtures retain the fork's source text, except the shared-member-refs Weird.vb CRLF fixture, which is omitted, so
+//! its assertions (vbnet-shared-member-refs.test.ts:178,185,187) are not asserted here. Each test asserts only the
+//! fork assertions its comment cites.
 
 use super::fixture::Indexed;
 use ::shared::EdgeKind;
@@ -96,7 +96,8 @@ fn rit_vbnet_custom_event_resolves_its_handler_without_giving_member_edges_to_th
     assert!(targets(&index, "Box.vb", "Box", EdgeKind::Instantiates).is_empty());
 }
 
-// vbnet-bare-member-scope.test.ts:87-93, supported Logger::Log assertion only (inherited-name selection is unported).
+// vbnet-bare-member-scope.test.ts:87-93, the Logger::Log target only; the inherited UserDataBase targets (:89-90)
+// are not asserted here.
 #[test]
 fn rit_vbnet_bare_call_resolves_the_unique_module_method() {
     let index = Indexed::from_json("rit-vb-bare-module", BARE);
@@ -119,7 +120,7 @@ fn rit_vbnet_nested_class_bare_call_resolves_the_unique_enclosing_method() {
     );
 }
 
-// vbnet-member-access.test.ts:107-109. Its unresolved-receiver Add/Size negatives are not ported here.
+// vbnet-member-access.test.ts:107-109. Its unresolved-receiver Add/Size negatives (:105-106) are not asserted here.
 #[test]
 fn rit_vbnet_member_access_keeps_supported_module_and_unique_bare_calls() {
     let index = Indexed::from_json("rit-vb-member-access", ACCESS);
@@ -137,7 +138,7 @@ fn rit_vbnet_member_access_keeps_supported_module_and_unique_bare_calls() {
     }
 }
 
-// vbnet-member-access.test.ts:120; the negative AppsForm scope assertion at :119 needs VB-specific scope rules.
+// vbnet-member-access.test.ts:120. The negative AppsForm assertion at :119 is not asserted here.
 #[test]
 fn rit_vbnet_nested_point_constructor_resolves_the_project_type() {
     let index = Indexed::from_json("rit-vb-nested-point", ACCESS);
@@ -147,7 +148,7 @@ fn rit_vbnet_nested_point_constructor_resolves_the_project_type() {
     );
 }
 
-// vbnet-keyword-prefixed-names.test.ts:238,240. The typed-local NewItem call at :239 is not ported here.
+// vbnet-keyword-prefixed-names.test.ts:238,240. The typed-local NewItem call at :239 is not asserted here.
 #[test]
 fn rit_vbnet_keyword_prefixed_static_and_module_methods_resolve() {
     let index = Indexed::from_json("rit-vb-keyword-methods", KEYWORDS);
@@ -186,7 +187,7 @@ fn rit_vbnet_address_of_shared_method_is_a_reference_not_a_call() {
         .contains(&"AppSession::OnTick".to_string()));
 }
 
-// vbnet-std-methods.test.ts:68-70. The owner-word receiver heuristic at :72-74 is not ported here.
+// vbnet-std-methods.test.ts:68-70. The owner-word receiver case at :72-74 is not asserted here.
 #[test]
 fn rit_vbnet_standard_method_on_an_untyped_receiver_does_not_bind_a_project_namesake() {
     let index = Indexed::from_json("rit-vb-standard-method", STDLIB);

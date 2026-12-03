@@ -42,7 +42,9 @@ fn php(kind: ::shared::NodeKind, qn: &str, file: &str, start: u32, end: u32) -> 
 }
 
 /// Fork name-matcher.ts:31104-31110: a PHP class's own method, else what its traits and ancestors reach
-/// (`phpAncestorMethod`, :9349-9368). Laravel's `Pivot` takes `getForeignKey` from its trait `AsPivot`, not `Model`.
+/// (`phpAncestorMethod`, :9349-9368). The route under test is `class_strategy_method`'s own: `find_own_method` answers
+/// `own` (which `php_ancestor_method` alone leaves unanswered), and the PHP branch then hands the rest to
+/// `php_ancestor_method`, so Laravel's `Pivot` takes `getForeignKey` from its trait `AsPivot`, not `Model`.
 #[test]
 fn a_php_class_reaches_its_traits_before_its_parent() {
     use ::shared::NodeKind::{Class, Method, Trait};
