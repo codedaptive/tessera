@@ -22,7 +22,7 @@ fn zut_resolve_razor_using_answers_only_one_node() {
     ];
     for (label, name, expected) in rows {
         let r = uref("caller", name, EdgeKind::References.into(), "Pages/Index.razor", Language::Razor, 4);
-        let found = resolve_razor_using(&r, &ctx);
+        let found = resolve_razor_using(&r, &ctx, &Default::default());
         assert!(found.as_ref().is_none_or(|f| f.confidence == 0.9 && f.resolved_by == ResolvedBy::Import), "{label}");
         assert_eq!(found.map(|f| f.target_node_id).as_deref(), expected, "{label}");
     }

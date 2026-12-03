@@ -1,5 +1,6 @@
 //! A member call guessed by its method's name.
 
+use crate::name_match::ExactNameMemo;
 use super::method_name_strategy::method_name_strategy;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -32,7 +33,7 @@ fn guess(
         Language::Swift,
         1,
     );
-    let m = method_name_strategy(receiver, method_name, &r, ctx, &JsImportResolver::new())?;
+    let m = method_name_strategy(receiver, method_name, &r, ctx, &ExactNameMemo::default(), &JsImportResolver::new())?;
     assert_eq!(
         (m.resolved_by, m.by_name),
         (ResolvedBy::InstanceMethod, true)
@@ -91,7 +92,7 @@ fn zut_several_are_scored_by_the_receivers_words() {
 
 fn guess_in(ctx: &MemoryContext, file: &str, language: Language, receiver: &str, name: &str) -> Option<(String, f64)> {
     let r = uref("c", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), file, language, 2);
-    let m = method_name_strategy(receiver, name, &r, ctx, &JsImportResolver::new())?;
+    let m = method_name_strategy(receiver, name, &r, ctx, &ExactNameMemo::default(), &JsImportResolver::new())?;
     Some((ctx.get_node_by_id(&m.target_node_id)?.qualified_name, m.confidence))
 }
 
@@ -143,7 +144,7 @@ fn untyped_guess(ctx: &MemoryContext, file: &str, lang: Language, receiver: &str
     let mut r = uref("caller", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), file, lang, 2);
     // The call starts its line: Swift's keep reads the call site from the ref's column (fork :7619).
     r.column = 0;
-    let m = method_name_strategy(receiver, name, &r, ctx, &JsImportResolver::new())?;
+    let m = method_name_strategy(receiver, name, &r, ctx, &ExactNameMemo::default(), &JsImportResolver::new())?;
     Some((m.target_node_id, m.resolved_by, m.by_name, m.confidence))
 }
 
@@ -256,7 +257,7 @@ fn zut_a_lua_library_call_is_no_guess() {
     ] {
         let ctx = context_of(vec![node("m", NodeKind::Method, method_name, qualified, "deps/m.lua", Language::Lua, 1)]);
         let r = uref("c", &format!("{receiver}.{method_name}"), EdgeKind::Calls.into(), "deps/m.lua", Language::Lua, 1);
-        let got = method_name_strategy(receiver, method_name, &r, &ctx, &JsImportResolver::new())
+        let got = method_name_strategy(receiver, method_name, &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new())
             .and_then(|m| Some((ctx.get_node_by_id(&m.target_node_id)?.qualified_name, m.confidence)));
         assert_eq!(got, expected, "{receiver}.{method_name}");
     }

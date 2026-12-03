@@ -182,7 +182,7 @@ pub fn match_reference(
             .or_else(|| decide_go_chain_call(r, ctx, go))
         {
             Some(decided) => decided,
-            None => match_receiver(r, ctx, swift, rust_binding_line, imports, go)
+            None => match_receiver(r, ctx, exact, swift, rust_binding_line, imports, go)
                 // Fork name-matcher.ts:14506-14538: a JS name bound from an out-of-repo package names no project
                 // symbol, bar a declaration that shadows it inside a function or method of the file.
                 .or_else(|| match is_js_out_of_repo_ref(r, ctx, imports, exact) {

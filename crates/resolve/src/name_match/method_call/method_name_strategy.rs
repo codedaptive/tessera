@@ -15,6 +15,7 @@ use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
 use super::untyped_lone_guess_allowed::untyped_lone_guess_allowed;
 use crate::js::is_js_family;
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::ResolvedBy;
@@ -47,9 +48,10 @@ pub(crate) fn method_name_strategy(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    let (targets, narrowed, scoped_out) = method_name_candidates(receiver, method, r, ctx, imports)?;
+    let (targets, narrowed, scoped_out) = method_name_candidates(receiver, method, r, ctx, exact, imports)?;
     let python_chain = r.language == Language::Python && receiver.contains('.');
     let own_receiver = matches!(receiver, "self" | "Self" | "this" | "base");
     let std_name = !own_receiver
@@ -59,7 +61,7 @@ pub(crate) fn method_name_strategy(
         };
     if let [only] = targets.as_slice() {
         if !narrowed && !scoped_out && !python_chain && is_lone_guess(only, receiver, method, std_name, r, ctx) {
-            return (!is_foreign_receiver_self_loop(only, receiver, r, ctx)).then(|| guess(r, only, 0.7));
+            return (!is_foreign_receiver_self_loop(only, receiver, r, ctx, exact)).then(|| guess(r, only, 0.7));
         }
     }
     let several = targets.len() > 1 || (targets.len() == 1 && (scoped_out || python_chain) && !narrowed);

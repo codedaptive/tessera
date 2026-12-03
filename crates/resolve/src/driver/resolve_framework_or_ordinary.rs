@@ -31,7 +31,7 @@ impl ReferenceResolver<'_> {
         }
         // A Razor name one of the file's `@using` namespaces declares is that declaration, ahead of the frameworks
         // (fork index.ts:1955-1963).
-        if let Some(found) = razor::resolve_razor_using(r, self.ctx) {
+        if let Some(found) = razor::resolve_razor_using(r, self.ctx, &self.razor_usings) {
             return Some(found);
         }
         let framework = self.framework_candidates(r);

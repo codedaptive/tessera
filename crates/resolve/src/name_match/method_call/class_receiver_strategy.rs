@@ -9,6 +9,7 @@ use crate::name_match::csharp_receiver::csharp_visible_first;
 use crate::name_match::php::php_facade_method;
 use crate::name_match::php::php_file_names_class;
 use crate::name_match::ruby_scope::RubyMethodKind;
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use crate::name_match::prefer_call_site_file;
 use crate::vbnet::source::prefer_vb_project;
@@ -47,18 +48,19 @@ pub(crate) fn class_receiver_strategy(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
 ) -> Option<ResolvedRef> {
     let php = r.language == Language::Php;
     let ruby = r.language == Language::Ruby;
-    let mut classes = near_first(reachable_classes(receiver, r, ctx), receiver, r, ctx);
+    let mut classes = near_first(reachable_classes(receiver, r, ctx), receiver, r, ctx, exact);
     if php {
         let (named, rest): (Vec<Node>, Vec<Node>) =
             classes.into_iter().partition(|c| php_file_names_class(c, &r.file_path, ctx));
         classes = named.into_iter().chain(rest).collect();
     }
     for class in classes {
-        let found = class_strategy_method(&class, method, ctx, ruby.then_some(RubyMethodKind::Class))
-            .filter(|m| r.language != Language::Kotlin || is_kotlin_extension_in_scope(m, r, ctx))
+        let found = class_strategy_method(&class, method, ctx, &exact.ruby, ruby.then_some(RubyMethodKind::Class))
+            .filter(|m| r.language != Language::Kotlin || is_kotlin_extension_in_scope(m, r, ctx, exact))
             .or_else(|| if php { php_facade_method(&class, method, ctx) } else { None });
         if let Some(found) = found {
             return Some(ResolvedRef::new(
@@ -77,7 +79,7 @@ pub(crate) fn class_receiver_strategy(
         .into_iter()
         .filter(|c| is_method_owner_kind(c) && c.language == r.language)
         .collect();
-    let same_language = near_first(prefer_call_site_file(owners, &r.file_path), receiver, r, ctx);
+    let same_language = near_first(prefer_call_site_file(owners, &r.file_path), receiver, r, ctx, exact);
     let inherited = inherited_class_method(&same_language, method, ctx)?;
     Some(ResolvedRef::new(
         r,
@@ -89,9 +91,15 @@ pub(crate) fn class_receiver_strategy(
 
 /// `classes` in the order the call's language reads them first: C#'s visible to the call's namespaces
 /// (`csharp_visible_first`), VB.NET's in the calling file, then its project (`prefer_vb_project`); others as given.
-fn near_first(classes: Vec<Node>, receiver: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Vec<Node> {
+fn near_first(
+    classes: Vec<Node>,
+    receiver: &str,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
+) -> Vec<Node> {
     match r.language {
-        Language::Csharp => csharp_visible_first(classes, receiver, r, ctx),
+        Language::Csharp => csharp_visible_first(classes, receiver, r, ctx, exact),
         Language::Vbnet => prefer_vb_project(classes, r, ctx),
         _ => classes,
     }

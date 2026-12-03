@@ -1,5 +1,6 @@
 //! The methods a by-name guess chooses among.
 
+use crate::name_match::ExactNameMemo;
 use super::method_name_candidates::method_name_candidates;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -35,7 +36,7 @@ fn zut_same_language_first_and_no_test_method_from_production() {
         Language::Swift,
         1,
     );
-    let (targets, narrowed, scoped) = method_name_candidates("x", "save", &r, &ctx, &JsImportResolver::new()).unwrap();
+    let (targets, narrowed, scoped) = method_name_candidates("x", "save", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
     assert_eq!((ids(&targets), narrowed, scoped), (vec!["s"], false, false));
     let r = uref(
         "c",
@@ -45,7 +46,7 @@ fn zut_same_language_first_and_no_test_method_from_production() {
         Language::Swift,
         1,
     );
-    let (targets, _, _) = method_name_candidates("x", "save", &r, &ctx, &JsImportResolver::new()).unwrap();
+    let (targets, _, _) = method_name_candidates("x", "save", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
     assert_eq!(ids(&targets), ["s", "t"]);
 }
 
@@ -83,7 +84,7 @@ fn zut_a_dispatched_view_action_narrows_and_a_nested_method_scopes_out() {
         Language::Swift,
         20,
     );
-    let (targets, narrowed, scoped) = method_name_candidates("x", "update", &r, &ctx, &JsImportResolver::new()).unwrap();
+    let (targets, narrowed, scoped) = method_name_candidates("x", "update", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
     assert_eq!((ids(&targets), narrowed, scoped), (vec!["m"], true, true));
 }
 
@@ -108,13 +109,13 @@ fn zut_above_the_ceiling_there_is_no_guess() {
         Language::Swift,
         1,
     );
-    assert!(method_name_candidates("x", "go", &r, &ctx, &JsImportResolver::new()).is_none());
+    assert!(method_name_candidates("x", "go", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).is_none());
 }
 
 fn js_candidates(ctx: &MemoryContext, receiver: &str, name: &str) -> (Vec<String>, bool, bool) {
     let r = uref("c", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), "app.js", Language::Javascript, 2);
     let (targets, narrowed, scoped) =
-        method_name_candidates(receiver, name, &r, ctx, &JsImportResolver::new()).unwrap();
+        method_name_candidates(receiver, name, &r, ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
     let mut ids: Vec<String> = targets.into_iter().map(|n| n.id).collect();
     ids.sort();
     (ids, narrowed, scoped)
@@ -126,7 +127,7 @@ fn zut_the_js_filters_leave_other_languages_alone() {
     ctx.add_file("Sources/U.swift", "import Cam\nCam.open()\n");
     ctx.add_node(method("own", "App::open", "Sources/U.swift", Language::Swift));
     let r = uref("c", "Cam.open", EdgeKind::Calls.into(), "Sources/U.swift", Language::Swift, 2);
-    let (targets, narrowed, _) = method_name_candidates("Cam", "open", &r, &ctx, &JsImportResolver::new()).unwrap();
+    let (targets, narrowed, _) = method_name_candidates("Cam", "open", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
     assert_eq!((ids(&targets), narrowed), (vec!["own"], false));
 }
 
@@ -149,7 +150,7 @@ fn zut_a_csharp_built_in_local_keeps_only_extension_methods() {
     ctx.add_node(own);
     for (receiver, expected) in [("s", vec!["ext"]), ("t", vec!["ext", "own"])] {
         let r = uref("go", &format!("{receiver}.Trim2"), EdgeKind::Calls.into(), "Use.cs", Language::Csharp, 5);
-        let (targets, narrowed, scoped) = method_name_candidates(receiver, "Trim2", &r, &ctx, &JsImportResolver::new()).unwrap();
+        let (targets, narrowed, scoped) = method_name_candidates(receiver, "Trim2", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
         assert_eq!((ids(&targets), narrowed, scoped), (expected, false, false), "{receiver}");
     }
 }
@@ -180,7 +181,7 @@ mod integration {
         assert_eq!(js_candidates(&ctx, "form", "handleLogin"), (vec![], true, false));
         let r = uref("c", "this.handleLogin", EdgeKind::Calls.into(), "index.vue", Language::Javascript, 2);
         let (targets, narrowed, _) =
-            method_name_candidates("this", "handleLogin", &r, &ctx, &JsImportResolver::new()).unwrap();
+            method_name_candidates("this", "handleLogin", &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
         assert_eq!((ids(&targets), narrowed), (vec!["vue"], false));
     }
 
@@ -221,7 +222,7 @@ fn zut_kotlin_extension_scope_and_number_bitwise_filters() {
     ] {
         let r = uref("c", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), from, Language::Kotlin, 2);
         let (targets, narrowed, scoped) =
-            method_name_candidates(receiver, name, &r, &ctx, &JsImportResolver::new()).unwrap();
+            method_name_candidates(receiver, name, &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new()).unwrap();
         assert_eq!((ids(&targets), narrowed, scoped), expected, "{receiver}.{name} from {from}");
     }
 }

@@ -3,7 +3,7 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (the charter's Tests section);
-//! the bridge itself is 93 lines.
+//! the bridge itself is 94 lines.
 
 mod capitalized_receiver_strategy;
 mod class_receiver_strategy;
@@ -82,6 +82,7 @@ pub use is_std_method_name::is_std_method_name;
 pub(crate) use is_undeclared_type_name::is_undeclared_type_name;
 pub(crate) use is_word::is_word;
 pub(crate) use keeps_type_receiver_open::keeps_type_receiver_open;
+pub(crate) use kotlin_file_scope::KotlinFileScope;
 pub(crate) use match_go_package_value_call::match_go_package_value_call;
 pub(crate) use match_go_stdlib_named_local_call::match_go_stdlib_named_local_call;
 pub(crate) use match_method_call::match_method_call;

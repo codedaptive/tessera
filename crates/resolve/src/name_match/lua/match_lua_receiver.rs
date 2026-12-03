@@ -4,6 +4,7 @@ use super::split_lua_method_ref::split_lua_method_ref;
 use crate::name_match::match_class_method;
 use crate::name_match::method_call::receiver_name_guesses;
 use crate::name_match::method_call::typed_receiver_call;
+use crate::name_match::ExactNameMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -17,6 +18,7 @@ use ::resolve_base::types::UnresolvedRef;
 pub(crate) fn match_lua_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -28,7 +30,7 @@ pub(crate) fn match_lua_receiver(
         Some(answer) => answer,
         None => match_class_method(r, ctx).or_else(|| {
             let (receiver, method, dotted) = split?;
-            receiver_name_guesses(receiver, method, dotted, r, ctx, imports)
+            receiver_name_guesses(receiver, method, dotted, r, ctx, exact, imports)
         }),
     }
 }

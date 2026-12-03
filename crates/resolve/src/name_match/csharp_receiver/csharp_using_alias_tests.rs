@@ -1,5 +1,6 @@
 //! A C# file's `using` aliases. Expected values from fork name-matcher.ts:6932-6949.
 
+use crate::name_match::ExactNameMemo;
 use super::csharp_using_alias::csharp_using_alias;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;
@@ -22,8 +23,8 @@ fn zut_csharp_using_alias() {
         ("not one identifier", "Assert.That", None),
     ];
     for (label, name, expected) in rows {
-        assert_eq!(csharp_using_alias(name, &r, &ctx).as_deref(), expected, "{label}");
+        assert_eq!(csharp_using_alias(name, &r, &ctx, &ExactNameMemo::default()).as_deref(), expected, "{label}");
     }
     let gone = uref("t", "x.y", EdgeKind::Calls.into(), "Gone.cs", Language::Csharp, 1);
-    assert_eq!(csharp_using_alias("Assert", &gone, &ctx), None, "an unreadable file");
+    assert_eq!(csharp_using_alias("Assert", &gone, &ctx, &ExactNameMemo::default()), None, "an unreadable file");
 }

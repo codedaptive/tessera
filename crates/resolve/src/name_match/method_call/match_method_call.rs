@@ -3,6 +3,7 @@
 use super::receiver_name_guesses::receiver_name_guesses;
 use super::split_method_ref::split_method_ref;
 use super::typed_receiver_call::typed_receiver_call;
+use crate::name_match::ExactNameMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -22,6 +23,7 @@ use ::resolve_base::types::UnresolvedRef;
 pub(crate) fn match_method_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
     imports: &JsImportResolver,
@@ -34,5 +36,5 @@ pub(crate) fn match_method_call(
             return decided;
         }
     }
-    receiver_name_guesses(receiver, method, dotted, r, ctx, imports)
+    receiver_name_guesses(receiver, method, dotted, r, ctx, exact, imports)
 }

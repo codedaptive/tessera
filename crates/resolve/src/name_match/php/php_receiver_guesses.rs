@@ -4,6 +4,7 @@ use super::super::method_call::{
     capitalized_receiver_strategy, class_receiver_strategy, keeps_type_receiver_open, method_name_strategy,
     names_external_type,
 };
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::same_language_family;
@@ -22,9 +23,10 @@ pub(crate) fn php_receiver_guesses(
     declared: bool,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx) {
+    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, exact) {
         return Some(found);
     }
     if names_external_type(receiver, r.language)
@@ -34,6 +36,6 @@ pub(crate) fn php_receiver_guesses(
     {
         return None;
     }
-    let capitalized = if declared { None } else { capitalized_receiver_strategy(receiver, method, r, ctx) };
-    capitalized.or_else(|| method_name_strategy(receiver, method, r, ctx, imports))
+    let capitalized = if declared { None } else { capitalized_receiver_strategy(receiver, method, r, ctx, exact) };
+    capitalized.or_else(|| method_name_strategy(receiver, method, r, ctx, exact, imports))
 }

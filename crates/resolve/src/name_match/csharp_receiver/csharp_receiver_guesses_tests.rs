@@ -1,5 +1,6 @@
 //! The receiver-name guesses for a C# call. Expected values from fork name-matcher.ts:25106-25542.
 
+use crate::name_match::ExactNameMemo;
 use super::csharp_fixture::{cs, project};
 use super::csharp_receiver_guesses::csharp_receiver_guesses;
 use crate::swift::type_visibility::SwiftMemo;
@@ -36,7 +37,7 @@ fn zut_csharp_receiver_guesses() {
     ];
     for (label, receiver, declared, expected) in rows {
         let r = uref("Use::Go", &format!("{receiver}.Save"), EdgeKind::Calls.into(), "Use.cs", Language::Csharp, 5);
-        let got = csharp_receiver_guesses(receiver, "Save", declared, &r, &ctx, &SwiftMemo::default(), &JsImportResolver::new());
+        let got = csharp_receiver_guesses(receiver, "Save", declared, &r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), &JsImportResolver::new());
         let got = got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by));
         assert_eq!(got, expected, "{label}");
     }

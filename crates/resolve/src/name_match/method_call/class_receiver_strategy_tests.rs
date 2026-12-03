@@ -1,5 +1,6 @@
 //! A call through a class named like its receiver.
 
+use crate::name_match::ExactNameMemo;
 use super::class_receiver_strategy::class_receiver_strategy;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -28,7 +29,7 @@ fn project() -> MemoryContext {
 
 fn reached(ctx: &MemoryContext, receiver: &str, method: &str, file: &str) -> Option<(String, f64)> {
     let r = uref("c", "x", EdgeKind::Calls.into(), file, Language::Swift, 1);
-    let m = class_receiver_strategy(receiver, method, &r, ctx)?;
+    let m = class_receiver_strategy(receiver, method, &r, ctx, &ExactNameMemo::default())?;
     assert_eq!(m.resolved_by, ResolvedBy::QualifiedName);
     let n = ctx.get_node_by_id(&m.target_node_id)?;
     Some((
@@ -123,7 +124,7 @@ fn a_php_class_the_file_names_or_a_facade_and_no_inherited_guess() {
         ("FakeMailer", "queue", None),
     ];
     for (receiver, method, expected) in rows {
-        let m = class_receiver_strategy(receiver, method, &r, &ctx);
+        let m = class_receiver_strategy(receiver, method, &r, &ctx, &ExactNameMemo::default());
         if let Some(m) = &m {
             assert_eq!(m.resolved_by, ResolvedBy::QualifiedName, "{receiver}::{method}");
         }
@@ -174,7 +175,7 @@ fn a_csharp_class_the_namespaces_see_first() {
         ("tests", "Inherited", Some(("Lib.Support::SupportBase::Inherited", 0.8))),
     ];
     for (dir, method, expected) in rows {
-        let got = class_receiver_strategy("Some", method, &r, &csharp_project(dir)).map(|m| (m.target_node_id, m.confidence));
+        let got = class_receiver_strategy("Some", method, &r, &csharp_project(dir), &ExactNameMemo::default()).map(|m| (m.target_node_id, m.confidence));
         assert_eq!(got, expected.map(|(id, c)| (id.to_string(), c)), "{dir}: {method}");
     }
 }
@@ -208,7 +209,7 @@ fn zut_a_kotlin_extension_the_file_cannot_see_moves_on_to_the_next_class() {
     let ctx = kotlin_modes();
     for (from, expected) in [("c/Use.kt", "rHidden"), ("c/Imp.kt", "pHidden")] {
         let r = uref("c", "Modes.hidden", EdgeKind::Calls.into(), from, Language::Kotlin, 2);
-        let m = class_receiver_strategy("Modes", "hidden", &r, &ctx).expect("resolved");
+        let m = class_receiver_strategy("Modes", "hidden", &r, &ctx, &ExactNameMemo::default()).expect("resolved");
         assert_eq!((m.target_node_id.as_str(), m.confidence), (expected, 0.85), "{from}");
     }
 }
@@ -232,7 +233,7 @@ fn zut_a_ruby_call_on_a_class_takes_its_class_method() {
         ("Widget", "gone", None),
     ] {
         let r = uref("c", &format!("{receiver}.{method}"), EdgeKind::Calls.into(), "lib/base.rb", Language::Ruby, 21);
-        let found = class_receiver_strategy(receiver, method, &r, &ctx).map(|m| (m.target_node_id, m.confidence));
+        let found = class_receiver_strategy(receiver, method, &r, &ctx, &ExactNameMemo::default()).map(|m| (m.target_node_id, m.confidence));
         assert_eq!(found, expected.map(|id| (id.to_string(), 0.85)), "{receiver}.{method}");
     }
 }

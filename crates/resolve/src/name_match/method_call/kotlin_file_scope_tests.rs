@@ -1,6 +1,7 @@
 //! A Kotlin file's package and imports, read from its header. Expected values from the fork's `kotlinFileScope`
 //! patterns (name-matcher.ts:9120-9136).
 
+use crate::name_match::ExactNameMemo;
 use super::kotlin_file_scope::kotlin_file_scope;
 use ::resolve_base::context::MemoryContext;
 
@@ -27,9 +28,9 @@ fn zut_kotlin_file_scope() {
         ctx.add_file(file, text);
     }
     for (file, _, pkg, imports, stars) in rows.into_iter().chain([("Missing.kt", "", "", &[][..], &[][..])]) {
-        let scope = kotlin_file_scope(file, &ctx);
+        let scope = kotlin_file_scope(file, &ctx, &ExactNameMemo::default());
         assert_eq!(scope.pkg, pkg, "{file} package");
-        assert_eq!(sorted(scope.imports), imports, "{file} imports");
-        assert_eq!(sorted(scope.stars), stars, "{file} stars");
+        assert_eq!(sorted(scope.imports.clone()), imports, "{file} imports");
+        assert_eq!(sorted(scope.stars.clone()), stars, "{file} stars");
     }
 }

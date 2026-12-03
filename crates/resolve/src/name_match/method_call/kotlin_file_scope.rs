@@ -1,11 +1,13 @@
 //! `kotlin_file_scope`: a Kotlin file's `package` and what its `import`s bring in, read from its header.
 
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use std::collections::HashSet;
+use std::sync::{Arc, PoisonError};
 
 /// A Kotlin file's `package` and what its `import`s bring in: whole names, and the packages of star imports.
-#[derive(Default)]
-pub(super) struct KotlinFileScope {
+#[derive(Debug, Default)]
+pub(crate) struct KotlinFileScope {
     pub(super) pkg: String,
     pub(super) imports: HashSet<String>,
     pub(super) stars: HashSet<String>,
@@ -13,8 +15,19 @@ pub(super) struct KotlinFileScope {
 
 /// The file's scope (fork `kotlinFileScope`, name-matcher.ts:9120-9136), read from its text with block comments turned
 /// to a space and backticks dropped: the first `package` line's name, and each `import a.b.C` (`as` alias and `;`
-/// allowed, a trailing `//` comment too) or `import a.b.*`. An unreadable file has an empty scope.
-pub(super) fn kotlin_file_scope(file: &str, ctx: &dyn ResolutionContext) -> KotlinFileScope {
+/// allowed, a trailing `//` comment too) or `import a.b.*`. An unreadable file has an empty scope. The scope is kept
+/// in `memo` per file (fork `KOTLIN_FILE_SCOPES`, :9109), so each file is read once until `memo` is cleared.
+pub(super) fn kotlin_file_scope(file: &str, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> Arc<KotlinFileScope> {
+    if let Some(known) = memo.kotlin_file_scopes.lock().unwrap_or_else(PoisonError::into_inner).get(file) {
+        return Arc::clone(known);
+    }
+    let scope = Arc::new(read_kotlin_file_scope(file, ctx));
+    memo.kotlin_file_scopes.lock().unwrap_or_else(PoisonError::into_inner).insert(file.to_owned(), Arc::clone(&scope));
+    scope
+}
+
+/// The file's scope as its text gives it now.
+fn read_kotlin_file_scope(file: &str, ctx: &dyn ResolutionContext) -> KotlinFileScope {
     let text = drop_block_comments(&ctx.read_file(file).unwrap_or_default()).replace('`', "");
     let mut scope = KotlinFileScope { pkg: package_of(&text).unwrap_or_default(), ..KotlinFileScope::default() };
     for (path, star) in text.split('\n').filter_map(import_of) {

@@ -36,7 +36,7 @@ fn method(ctx: &mut MemoryContext, owner: &str, name: &str, language: Language) 
 }
 
 fn answer(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<(String, ResolvedBy, f64)> {
-    match_receiver(r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+    match_receiver(r, ctx, &ExactNameMemo::default(), &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
 // Fork name-matcher.ts:24834: a typed receiver resolves its method as an instance edge.

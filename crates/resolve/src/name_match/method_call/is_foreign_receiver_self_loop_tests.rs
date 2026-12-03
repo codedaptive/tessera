@@ -1,5 +1,6 @@
 //! A by-name guess landing on the caller through another object.
 
+use crate::name_match::ExactNameMemo;
 use super::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
@@ -28,8 +29,8 @@ fn another_objects_call_to_the_callers_name_is_no_recursion() {
         2,
     );
     let ctx = MemoryContext::default();
-    assert!(is_foreign_receiver_self_loop(&m, "wrapped", &r, &ctx));
-    assert!(!is_foreign_receiver_self_loop(&m, "self", &r, &ctx));
+    assert!(is_foreign_receiver_self_loop(&m, "wrapped", &r, &ctx, &ExactNameMemo::default()));
+    assert!(!is_foreign_receiver_self_loop(&m, "self", &r, &ctx, &ExactNameMemo::default()));
     let other = uref(
         "other",
         "wrapped.unbind",
@@ -38,7 +39,7 @@ fn another_objects_call_to_the_callers_name_is_no_recursion() {
         Language::Swift,
         2,
     );
-    assert!(!is_foreign_receiver_self_loop(&m, "wrapped", &other, &ctx));
+    assert!(!is_foreign_receiver_self_loop(&m, "wrapped", &other, &ctx, &ExactNameMemo::default()));
     let go = uref(
         "unbind",
         "w.unbind",
@@ -47,7 +48,7 @@ fn another_objects_call_to_the_callers_name_is_no_recursion() {
         Language::Go,
         2,
     );
-    assert!(!is_foreign_receiver_self_loop(&m, "w", &go, &ctx));
+    assert!(!is_foreign_receiver_self_loop(&m, "w", &go, &ctx, &ExactNameMemo::default()));
 }
 
 /// Fork name-matcher.ts:25802-25805: a C# extension method calling itself on a lambda's element is recursion; on
@@ -61,6 +62,6 @@ fn a_csharp_extension_calling_itself_on_a_lambdas_element_is_recursion() {
     for (receiver, column, expected) in [("e", 70, false), ("w", 15, true)] {
         let mut r = uref("lv", &format!("{receiver}.LiteralValue"), EdgeKind::Calls.into(), "Ext.cs", Language::Csharp, 5);
         r.column = column;
-        assert_eq!(is_foreign_receiver_self_loop(&m, receiver, &r, &ctx), expected, "{receiver}");
+        assert_eq!(is_foreign_receiver_self_loop(&m, receiver, &r, &ctx, &ExactNameMemo::default()), expected, "{receiver}");
     }
 }
