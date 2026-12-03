@@ -17,6 +17,14 @@ run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --skip un
 covers = "package"
 level  = "integration"
 
+# The tests that spend real time on purpose, marked #[ignore = "validation: <reason>"] so the two checks above skip
+# them. Each is named exactly, so the harness's ignored steps (harness_*) never run here.
+[[check]]
+id     = "tessera-parity-validation"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget"
+covers = "package"
+level  = "validation"
+
 # The drive scripts' Rust steps. Each script starts its step with `ccjin run --live <id>`, so the step leaves a
 # receipt under validation/jin/. The PARITY_* variables come from the caller's environment and are not in the
 # receipt's key, hence fresh = true. Kind command: a test check reruns its failing tests, and a rerun step repeats

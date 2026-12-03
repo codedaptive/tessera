@@ -21,14 +21,14 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 
 Other forms:
 
-    TESSERA_BIN=<repo>/target/release/ts crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
-    PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=<repo>/target/release/ts crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
+    TESSERA_BIN=<repo>/target/release/ccting crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
+    PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=<repo>/target/release/ccting crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
     crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
     crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
     crates/tessera/tests/parity/bin/run-harness.sh <side> --only-scenarios --out DIR  # the scenarios alone (--out is required)
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
     crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # default: golden/fork-mcp against PARITY_WORK/answers/tessera
-    TESSERA_BIN=<release ts> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]   # the scorecard run, see "Tests"
+    TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]   # the scorecard run, see "Tests"
 
 ## Tessera corpus run and reports
 
@@ -36,8 +36,8 @@ For every verb except `db-name`, `TESSERA_BIN` must name an executable regular f
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
 
-A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN`: `make bin-release` builds it and leaves the
-`ts` link beside it, `<repo>/target/release/ts` (`$CARGO_TARGET_DIR/release/ts` when `CARGO_TARGET_DIR` is set). `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
+A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN`: `make bin-release` builds it as
+`<repo>/target/release/ccting` (`$CARGO_TARGET_DIR/release/ccting` when `CARGO_TARGET_DIR` is set). `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
 before any run folder or comparison. A release build is recognised by its symbols: the workspace's `[profile.release]` sets
 `strip = "symbols"`, so the check wants `nm -U` to read the binary and list no symbol with a lowercase type letter (a
 local symbol); a binary that lists one is refused as a debug build. The check holds for a copy of the binary. The driver of a
@@ -157,8 +157,8 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | Path | What |
 |---|---|
 | `bin/run-harness.sh` | the one command; exits 1 when the normalise step printed no `parity: normalised` line |
-| `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows); prints the step's output after it ends and exits 1 when the `parity: ` summary line is missing |
-| `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line |
+| `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows); prints the step's output after it ends and exits 1 when the `parity: ` summary line is missing; the step also fails when both answer sets are empty |
+| `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line; the step also fails when the golden folder has no `.txt` scenario |
 | `bin/scorecard-harness.sh` | the scorecard run: both tools on every labelled example, scored once, written as the SCORECARD text |
 | `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both) |
 | `bin/lib.sh` | shell helpers shared by bin/ and scenarios/ |
@@ -184,10 +184,10 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `main.rs` and the other `.rs` files | the normaliser and the comparer, with their tests |
 | `cleanup/` | sandbox harness regressions, real local process fixtures and bounded inspection evidence |
 
-When available in the resolve test suite, the ignored framework-detection tests read `$PARITY_WORK/corpus` (default
+When available in the validation suite's resolve tests, the ignored framework-detection tests read `$PARITY_WORK/corpus` (default
 `~/.cache/tessera-parity/corpus`), as cached by `bin/prepare-corpus.sh`. Run them with:
 
-    make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'
+    make zone-test-one DIR=crates/tessera/tests/validation CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'
 
 ## The query set
 
@@ -251,14 +251,19 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 
 On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a replace;
 a `<from>` beginning `\<` matches only at a word start, and one beginning `\R` is a regex whose every
-match is replaced by the token taken literally ("Known differences (R-1)").
+match is replaced by the token taken literally ("Known differences (R-1)"); a `normalise:` row whose `<from>` begins `\X` is refused (that is the expanding regex only `output_text_strips.rs` uses).
 
 On Tessera's side only, after the R-1 mappings, the normaliser removes the output text the server spec adds and the
-fork never prints (rules 45, 47 and 49, `output_text_strips.rs`, joined in by `side_substitutions.rs`). It drops the
-completeness line and orphans' JSON `completeness` object, maps the rule 47 empty wording back to the fork's, and
-drops the rule 49 marks: `[name only]` and `[low confidence <n>]` on explore's relationship and flow lines, and
-`[reached only through uncertain edges]` on impact's entries. Output text is not compared (MISSION Done 1), and the
-fork's goldens are never rewritten.
+fork never prints (rules 45, 47, 49 and 53, `output_text_strips.rs`, joined in by
+`side_substitutions.rs`). It drops the completeness line; the rule 53 `Stale: <path>` and
+`Index: <revision> write <count>` lines at an answer's foot, with the blank line before them (a
+`Checkpoint:` footer and a stderr or exit trailer stay after them); an unsettled read's whole answer
+(its `May be missing edges` line and its `Index:` lines); and, from the callers, impact and orphans
+JSON answers, the top-level `completeness`, `indexState` and `staleFiles` keys. It maps the rule 47
+empty wording back to the fork's, and drops the rule 49 marks:
+`[name only]` and `[low confidence <n>]` on explore's relationship and flow lines, `[reached only through uncertain
+edges]` on impact's entries, and in impact's JSON an entry's `uncertainPath` and a marked edge's `confidence` and
+`nameOnly`. Output text is not compared (MISSION Done 1), and the fork's goldens are never rewritten.
 
 Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
 distinct `PARITY_WORK` folders and separate `--out` directories, then compare those answer sets with `diff -r`.
@@ -307,9 +312,9 @@ The two fresh runs used for this set had empty diffs against each other and the 
 (docs/RULINGS.md R-1), as data. Each row is handled one of two ways (`known_difference.rs`):
 
 - `normalise:<from>=><to>`: the normaliser maps Tessera's spelling or count to the fork's in Tessera's answers only
-  (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (two lines, `tessera ` and
-  `\<ts `, both to `codegraph `). Row 1 maps only
-  `tessera` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
+  (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (three lines, `tessera `, `\<ts ` and
+  `ccting `, each to `codegraph `). Row 1 maps only
+  `tessera` or `ccting` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
   hint's form); other spellings stay differences until Tessera's real output shows what the row must cover. Row 5,
   the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
@@ -325,10 +330,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
   `"builtWithVersion":"1.6.2"`, team/settled.md S-655; both `<from>` values follow the workspace version, which
   `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
   and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 1059` to `**Total edges:** 951`, Tessera better under
+  Rust sample's status edge total (`**Total edges:** 1061` to `**Total edges:** 951`, Tessera better under
   docs/RULINGS.md R-5: it keeps the calls inside macro bodies that extract's Tessera-side reader adds
   (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it resolves
-  `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines; parity-d3-edge-diff R1), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference under MISSION :100; parity-d3-edge-diff R1), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
@@ -345,21 +350,24 @@ The two fresh runs used for this set had empty diffs against each other and the 
 - A `<from>` beginning `\R` is a regex (the rest of the `<from>`, after `\s` becomes a space): every match is
   replaced by `<to>` taken literally, so a `$1` in `<to>` stays `$1`. A row whose regex does not compile is refused
   with its line number.
+- A `<from>` beginning `\X` is refused with its line number: it is the expanding regex only `output_text_strips` uses, not a row form.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
-  enum cases, R-1). Row 11 excuses `implementations/embedding-provider@corpus` (a Rust impl inside a function body
-  or one whose type name an earlier function declares, kernel-only, R-1, fork kernel f4366f6d and 705b5307); an
-  `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. S-188 accepts this one
-  narrow row, deleted when the kernel fix is pulled and that run shows the answer equal.
+  enum cases, R-1).
   Rows 27 and 28 excuse `blast/base-json@javascript` and `blast/base-json@typescript`. There the kernel pin's
   `constructor_member` makes a function assigned to a member of a function or class declared in the same scope into a
-  method, and the fork 4fdda779 does not list it. Rows 29 and 30 excuse `status/text@yaml` and `status/text@twig`,
+  method, and the fork 4fdda779 does not list it. On typescript, row 28 also covers the test-d/ group's label and
+  seedNames order, where the fork's const-alias pass adds a calls edge Tessera does not make (resolve). Rows 29 and 30 excuse `status/text@yaml` and `status/text@twig`,
   where the kernel pin's `php_directory_include_path` adds 4 import nodes and their contains edges in symfony/demo
   (993 edges to the fork's 989); status is not a core answer, so the rows change its label from REPORTED to KNOWN.
   Rows 31 and 32 excuse `files/dir-flat@yaml` and `files/dir-tree@yaml`, where the same kernel function gives
-  config/preload.php 2 symbols to the fork's 1. Each excuses its whole answer, so a later difference in it also reads
-  KNOWN until the row is narrowed.
+  config/preload.php 2 symbols to the fork's 1. Row 33 excuses `status/text@razor`, where the kernel pin rewrites a C#
+  null-conditional receiver `?.` to `.` in a call's callee name (kernel/src/csharp.rs:1183-1188), so three
+  `_countdownTimer?.` calls in Blazored/Toast link to CountdownTimer's Pause, UnPause and Dispose (1188 edges to the
+  fork's 1185); the fork 4fdda779 makes that rewrite only for Kotlin and TypeScript/JavaScript receiver chains. Status
+  is not a core answer, so the row changes its label from REPORTED to KNOWN. Each of rows 29 to 33 excuses its whole
+  answer, so a later difference in it also reads KNOWN until the row is narrowed.
   No row covers the answers that row 21's macro-body edges change. In the Rust impact/type-depth1 answer and the
   mootx01-ce blast/base, base-depth1, base-strict, base-markdown and near-base-json answers, the core entries are the
   same on both sides: only blast's area label, the order of seedNames and impact's section order differ, and none of
@@ -497,7 +505,12 @@ steps, run by `bin/run-harness.sh`, `bin/compare.sh`, `bin/judge-scenarios.sh`, 
 receipt under `validation/jin/`. The five checks are in `jin.toml` at level `harness` (kind command, fresh, limit
 30m); always run them by id. Each script exits 1 when its step printed no summary line.
 
-    TESSERA_BIN=<release ts> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]
+One more test is ignored:
+`cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget`
+(a real 21 s SIGSTOP stall). The zone check skips it. It runs as the
+`tessera-parity-validation` check in `jin.toml`, level `validation`.
+
+    TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]
 
 scores every labelled example (`scorecard/labels/<example>.tsv`) and writes under `PARITY_WORK/scorecard` (it must
 not exist); the SCORECARD text goes to `PARITY_WORK/scorecard/SCORECARD.md` or to `--out` (a relative path is from the

@@ -3,7 +3,7 @@
 # the verdicts that are different, not run or missing, and exits non-zero when any is different or missing. Runs the
 # Rust judge through `ccjin run --live tessera-parity-scenarios`, which records the judgement as a receipt under
 # validation/jin/. The step's output goes to a temporary log and is printed to stdout only after the step ends; a run
-# whose output has no `scenarios: ` summary line did not run the step and exits 1.
+# whose output has no `scenarios: ` summary line did not finish the step and exits 1.
 #
 #   crates/tessera/tests/parity/bin/judge-scenarios.sh [LEFT] [RIGHT]
 #

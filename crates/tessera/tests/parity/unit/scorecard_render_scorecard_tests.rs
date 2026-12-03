@@ -27,10 +27,11 @@ fn zut_render_scorecard() {
             "| high | no | 2 | 1 | 4 | 0 |",
             "| low | yes | 1 | 2 | 0 | 0 |\n\nThe confidence score is a ranking of how an edge was bound, not a probability (server spec rule 51).",
             "Recall per band is not counted: a missed edge has no band.",
-            "Expected completeness reasons named: Tessera 1/3, fork 2/4.",
-            "### Tessera misses\n- ex callers/q: missing a a.rs:1",
+            "Expected completeness reasons named: Tessera 1/3, fork 2/4.\n",
         ]),
-        ("no misses", SideTotals::default(), SideTotals::default(), vec!["### Tessera misses\nNone."]),
+        ("empty sides", SideTotals::default(), SideTotals::default(), vec![
+            "Expected completeness reasons named: Tessera 0/0, fork 0/0.\n",
+        ]),
     ] {
         let got = render_scorecard("abc123", &tessera, &fork);
         let mut previous = 0;
@@ -38,5 +39,7 @@ fn zut_render_scorecard() {
             let offset = got[previous..].find(line).unwrap_or_else(|| panic!("{case}: missing or out-of-order {line:?} in {got}"));
             previous += offset + line.len();
         }
+        // The reasons line ends the card: the misses are listed once, by render_scorecard_text.
+        assert_eq!(&got[previous..], "", "{case}: text after the reasons line in {got}");
     }
 }

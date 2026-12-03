@@ -17,8 +17,8 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert_eq!(
         ids,
         [
-            "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32"
+            "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19",
+            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33"
         ]
     );
     assert_eq!(
@@ -30,12 +30,16 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         Some(("\\<ts ".into(), "codegraph ".into()))
     );
     assert_eq!(
-        rows[5].normalise,
+        rows[2].normalise,
+        Some(("ccting ".into(), "codegraph ".into()))
+    );
+    assert_eq!(
+        rows[6].normalise,
         Some(("tessera.db".into(), "codegraph.db".into()))
     );
-    assert_eq!(rows[3].normalise, None);
+    assert_eq!(rows[4].normalise, None);
     assert_eq!(
-        rows[3].answers,
+        rows[4].answers,
         [
             "files/queuekit-flat@corpus",
             "files/queuekit-grouped@corpus",
@@ -43,31 +47,29 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ]
     );
     assert_eq!(
-        rows[7].normalise,
+        rows[8].normalise,
         Some((
             "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".into(),
             "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".into(),
-        ))
-    );
-    assert!(rows[7].answers.is_empty());
-    assert_eq!(
-        rows[8].normalise,
-        Some((
-            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
-            "Backend:   node:sqlite — built-in (full WAL)".into(),
         ))
     );
     assert!(rows[8].answers.is_empty());
     assert_eq!(
         rows[9].normalise,
         Some((
+            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
+            "Backend:   node:sqlite — built-in (full WAL)".into(),
+        ))
+    );
+    assert!(rows[9].answers.is_empty());
+    assert_eq!(
+        rows[10].normalise,
+        Some((
             "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
             "\"backend\":\"node-sqlite\"".into(),
         ))
     );
-    assert!(rows[9].answers.is_empty());
-    assert_eq!(rows[10].normalise, None);
-    assert_eq!(rows[10].answers, ["implementations/embedding-provider@corpus"]);
+    assert!(rows[10].answers.is_empty());
     assert_eq!(
         rows[13].normalise,
         Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
@@ -75,7 +77,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert!(rows[13].answers.is_empty());
     assert_eq!(
         rows[16].normalise,
-        Some(("**Total edges:** 1059".into(), "**Total edges:** 951".into()))
+        Some(("**Total edges:** 1061".into(), "**Total edges:** 951".into()))
     );
     assert!(rows[16].answers.is_empty());
     assert_eq!(
@@ -94,11 +96,12 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         (23, "status/text@twig"),
         (24, "files/dir-flat@yaml"),
         (25, "files/dir-tree@yaml"),
+        (26, "status/text@razor"),
     ] {
         assert_eq!(rows[index].normalise, None, "row {index}");
         assert_eq!(rows[index].answers, [pattern], "row {index}");
     }
-    let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
+    let listed = [&rows[3], &rows[5], &rows[7], &rows[11], &rows[12]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));
@@ -111,16 +114,16 @@ fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
     for (side, input, expected) in [
         (
             &tessera_subs,
-            "**Total nodes:** 278\n**Total edges:** 1059\n",
+            "**Total nodes:** 278\n**Total edges:** 1061\n",
             "**Total nodes:** 278\n**Total edges:** 951\n",
         ),
         (&tessera_subs, "**Total edges:** 952\n", "**Total edges:** 952\n"),
-        (&fork_subs, "**Total edges:** 1059\n", "**Total edges:** 1059\n"),
+        (&fork_subs, "**Total edges:** 1061\n", "**Total edges:** 1061\n"),
     ] {
         assert_eq!(normalise_text(input, side), expected, "input: {input}");
     }
     let tessera = normalise_text(
-        "**Total nodes:** 278\n**Total edges:** 1059\n",
+        "**Total nodes:** 278\n**Total edges:** 1061\n",
         &tessera_subs,
     );
     let fork = normalise_text(

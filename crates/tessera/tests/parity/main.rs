@@ -6,6 +6,11 @@
 //! through five ignored tests, `harness_normalise`, `harness_compare`, `harness_lang`, `harness_scenarios` and
 //! `harness_score`, which read inputs from the environment. Other tests use hand-made answers or local cleanup
 //! fixtures, not the real fork or network.
+//!
+//! The target builds on unix only: the harness runs `sh` scripts, the cleanup fixtures signal and observe process
+//! groups through `libc` (`kill`, `waitid`, errno values), and many tests use `std::os::unix` (symlinks, modes,
+//! `process_group`). Off unix the target compiles to an empty test crate, so nothing in it reaches `libc`.
+#![cfg(unix)]
 
 mod append_burndown;
 mod build_parity_outcome;
@@ -58,9 +63,11 @@ mod mcp_text_entries;
 mod normalise_answer_dir;
 mod normalise_text;
 mod output_text_strips;
+mod uncertain_mark;
 mod read_correct_answers;
 mod read_known_differences;
 mod read_substitutions;
+mod require_compared;
 mod run_compare;
 mod run_lang;
 mod run_normalise;

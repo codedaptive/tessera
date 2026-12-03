@@ -23,6 +23,10 @@ fn zut_said_none() {
         ("sections, rule 47 none", "**Callers of run — 2 distinct definitions (narrow with `file`)**\n\n### src/a.rs:1\n- (no callers found in the index)\n\n### src/b.rs:2\n- (no callers found in the index)\n\n> 7 references named \"run\" were not linked to any definition; callers may be among them:\n> - src/a.rs:12\n> - src/b.rs:23\n\nComplete.\n--- exit 0 ---\n", true),
         ("sections, mixed none forms", "### src/a.rs:1\n- (no callers)\n\n### src/b.rs:2\n- (no callers found in the index)\n--- exit 0 ---\n", true),
         ("sections, one real entry", "### src/a.rs:1\n- (no callers)\n\n### src/b.rs:2\n- main (function) - src/main.rs:44\n--- exit 0 ---\n", false),
+        ("sections, real entry first", concat!(
+            "### src/a.rs:1\n- main (function) - src/main.rs:44\n\n",
+            "### src/b.rs:2\n- (no callers)\n--- exit 0 ---\n",
+        ), false),
         ("one section, fork none", "### src/a.rs:1\n- (no callers)\n--- exit 0 ---\n", true),
         ("sections, no dash", "### src/a.rs:1\n  (no callers)\n\n### src/b.rs:2\n  (no callers)\n--- exit 0 ---\n", false),
         ("no callees", "No callees found for \"x\"\n--- exit 0 ---\n", true),

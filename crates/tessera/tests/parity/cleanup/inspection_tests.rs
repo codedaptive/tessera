@@ -6,7 +6,7 @@
 use std::fs;
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use crate::test_dir::TestDir;
@@ -82,6 +82,8 @@ fn assert_never_terminated(root: &Path, role: &str, pid: u32) {
         if unreaped {
             Command::new("/bin/kill")
                 .args(["-WINCH", &pid.to_string()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
                 .status()
                 .expect("kill runs");
         }
@@ -308,6 +310,7 @@ const STALL: Duration = Duration::from_secs(21);
 // host a real ps lookup can time out twice and the stop legitimately fails closed at that cap. That outcome is
 // accepted only with nothing signalled; fork_stop_tests covers the successful stop strictly.
 #[test]
+#[ignore = "validation: a real 21 s SIGSTOP stall against the stop's real 20 s budget, the point of the test"]
 fn cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget() {
     let root = TestDir::new("cleanup-inspection-stall-clock");
     let _evidence = ShimEvidence {

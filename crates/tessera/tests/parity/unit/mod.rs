@@ -9,6 +9,7 @@ mod mcp_text_entries_core_shapes_tests;
 mod normalise_text_tests;
 mod output_text_strips_tests;
 mod read_known_differences_tests;
+mod require_compared_tests;
 mod said_none_tests;
 mod scorecard_add_bands_tests;
 mod scorecard_add_tally_tests;

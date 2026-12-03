@@ -2,7 +2,7 @@
 # The comparer, run on two answer sets (folders of <tool>/<id>.txt): prints one entry per difference, by tool and
 # query, and exits non-zero when there is any. Runs the Rust comparer through `ccjin run --live tessera-parity-compare`,
 # which records the comparison as a receipt under validation/jin/. The step's output goes to a temporary log and is
-# printed to stdout only after the step ends; a run whose output has no `parity: ` summary line did not run the step
+# printed to stdout only after the step ends; a run whose output has no `parity: ` summary line did not finish the step
 # and exits 1.
 #
 #   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]

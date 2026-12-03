@@ -15,12 +15,13 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn zit_checked_in_normalise_rows_give_eleven_mappings_in_order_row_26() {
+fn zit_checked_in_normalise_rows_give_twelve_mappings_in_order_row_26() {
     assert_eq!(
         checked_in_mappings(),
         vec![
             ("tessera ".to_string(), "codegraph ".to_string()),
             ("\\<ts ".to_string(), "codegraph ".to_string()),
+            ("ccting ".to_string(), "codegraph ".to_string()),
             ("tessera.db".to_string(), "codegraph.db".to_string()),
             (
                 "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
@@ -39,7 +40,7 @@ fn zit_checked_in_normalise_rows_give_eleven_mappings_in_order_row_26() {
                 "v1.6.2 (extraction ".to_string(),
             ),
             (
-                "**Total edges:** 1059".to_string(),
+                "**Total edges:** 1061".to_string(),
                 "**Total edges:** 951".to_string(),
             ),
             (
