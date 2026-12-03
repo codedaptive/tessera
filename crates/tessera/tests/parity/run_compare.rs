@@ -1,4 +1,5 @@
-//! The recorded comparison step, invoked by bin/compare.sh through make.
+//! The recorded comparison step, invoked by bin/compare.sh through `ccjin run --live tessera-parity-compare` (the
+//! check in jin.toml).
 //!
 //! PARITY_LEFT and PARITY_RIGHT name the reference and candidate answer sets. PARITY_LANGUAGE defaults to corpus for
 //! the known-differences list. Each side's skipped.tsv can explain a missing answer; an absent skip file means an empty

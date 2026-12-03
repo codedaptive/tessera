@@ -1,8 +1,9 @@
 //! The one normaliser: what a raw answer becomes before it is a golden (crates/tessera/tests/parity/README.md, "What is
 //! normalised"). Every rule replaces a value that changes from run to run, or machine to machine, with a fixed
 //! token, and each literal pair maps a spelling to its token (a literal starting `\<` only at a word start; one
-//! starting `\R` is a regex whose matches become the token); nothing else is touched. Line order is never changed:
-//! order is part of an answer.
+//! starting `\R` is a regex whose matches become the token; one starting `\X` is a regex whose token's `${1}` takes
+//! its first group, the form output_text_strips uses); nothing else is touched. Line order is never changed: order
+//! is part of an answer.
 use std::sync::OnceLock;
 
 use regex::{NoExpand, Regex};
@@ -48,8 +49,10 @@ fn ansi() -> &'static Regex {
 /// its token. A literal starting `\<` is a word-start literal: the rest of it is replaced only where it starts the
 /// text or follows a blank, backtick, quote or `(` (see `replace_at_word_start`). A literal starting `\R` is a
 /// regex: every match of the rest of it is replaced with the token taken literally, so a `$1` in the token stays
-/// `$1`. Every other literal is a plain substring replace. Then the rules run, trailing blanks on each line go, and
-/// the text ends in exactly one newline (an empty text stays empty). Running it on its own output changes nothing.
+/// `$1`. A literal starting `\X` is a regex whose token is expanded, `${1}` being its first group: output_text_strips
+/// uses it, it is not a known-differences row form. Every other literal is a plain substring replace. Then the rules
+/// run, trailing blanks on each line go, and the text ends in exactly one newline (an empty text stays empty).
+/// Running it on its own output changes nothing.
 pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
     let mut out = ansi().replace_all(text, "").replace('\r', "");
     for (literal, token) in literals {
@@ -60,6 +63,11 @@ pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
             Regex::new(pattern)
                 .expect("a \\R literal is a valid regex")
                 .replace_all(&out, NoExpand(token))
+                .into_owned()
+        } else if let Some(pattern) = literal.strip_prefix("\\X") {
+            Regex::new(pattern)
+                .expect("a \\X literal is a valid regex")
+                .replace_all(&out, token.as_str())
                 .into_owned()
         } else {
             out.replace(literal.as_str(), token)

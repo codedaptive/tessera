@@ -25,8 +25,9 @@
 # languages were skipped, or the code of the step that stopped the run.
 #
 # Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<mode>/<lang>/repo,
-# build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through make, so the run
-# is recorded) normalises, judges, checks correct/<language>.tsv and compares.
+# build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through
+# `ccjin run --live tessera-parity-lang`, which records it as a receipt under validation/jin/) normalises, judges,
+# checks correct/<language>.tsv and compares.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -78,8 +79,8 @@ for lang in $langs; do
   echo "  $lang: $state"
 done
 
-PARITY_OUTCOMES="$outcomes" PARITY_SIDE="$SIDE" make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
-  ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_lang -- --ignored --nocapture" >"$root/lang.log" 2>&1
+(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_OUTCOMES="$outcomes" PARITY_SIDE="$SIDE" \
+  ccjin run --live tessera-parity-lang) >"$root/lang.log" 2>&1
 rc=$?
 grep -E '^(lang |lang-samples:|  [a-z])' "$root/lang.log"
 grep -q '^lang-samples:' "$root/lang.log" || { echo "lang-harness: the Rust step did not run; see $root/lang.log" >&2; tail -20 "$root/lang.log" >&2; exit 1; }
@@ -87,6 +88,6 @@ if [ "$SIDE" = fork ]; then
   awk -F '\t' '$2 == "answered" { print $1 }' "$outcomes" | while read -r lang; do place_golden "$lang" "$root/$lang/answers"; done
 fi
 [ "$failed" = 0 ] || rc=1
-# Skipped is never passed: a run with nothing passed or failed exits 6, distinct from every code this script and its tools return (1-4, 129/130/143) and from make's (2).
+# Skipped is never passed: a run with nothing passed or failed exits 6, distinct from every code this script and its tools return (1-4, 129/130/143) and from ccjin's (1-5 and 7; its 6, unproven, never follows a run of a fresh check).
 if [ "$rc" = 0 ] && grep -qE '^lang-samples: 0 passed, 0 failed, [1-9][0-9]* skipped' "$root/lang.log"; then rc=6; fi
 exit "$rc"

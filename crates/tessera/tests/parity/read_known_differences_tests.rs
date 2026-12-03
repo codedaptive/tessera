@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ids,
         [
             "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21", "22", "25", "26"
+            "20", "21", "22", "25", "26", "27", "28", "31", "32"
         ]
     );
     assert_eq!(
@@ -85,6 +85,14 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert!(rows[17].answers.is_empty());
     assert!(rows[18].answers.is_empty());
     assert!(rows[19].answers.is_empty());
+    assert_eq!(rows[20].normalise, None);
+    assert_eq!(rows[20].answers, ["blast/base-json@javascript"]);
+    assert_eq!(rows[21].normalise, None);
+    assert_eq!(rows[21].answers, ["blast/base-json@typescript"]);
+    for (index, pattern) in [(22, "files/dir-flat@yaml"), (23, "files/dir-tree@yaml")] {
+        assert_eq!(rows[index].normalise, None, "row {index}");
+        assert_eq!(rows[index].answers, [pattern], "row {index}");
+    }
     let listed = [&rows[2], &rows[4], &rows[6], &rows[11], &rows[12]];
     assert!(listed
         .iter()
@@ -133,6 +141,8 @@ fn zit_row_22_unlinked_callers_notes_compare_with_bare_answers() {
     let cases = [
         ("mcp single", "No callers found for \"parse\"\n\n> 1 reference named \"parse\" was not linked to any definition; it may be a caller:\n> - src/a.rs:12\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", true),
         ("mcp sectioned", concat!("**Callers of run — 2 distinct definitions (narrow with `file`)**\n\n", "### src/a.rs:1\n- (no callers)\n\n### src/b.rs:2\n- (no callers)\n\n", "> 7 references named \"run\" were not linked to any definition; callers may be among them:\n", "> - src/a.rs:12\n> - src/b.rs:23\n> - src/c.rs:34\n> - src/d.rs:45\n> - src/e.rs:56\n> - … +2 more\n--- exit 0 ---\n"), concat!("**Callers of run — 2 distinct definitions (narrow with `file`)**\n\n", "### src/a.rs:1\n- (no callers)\n\n### src/b.rs:2\n- (no callers)\n--- exit 0 ---\n"), true),
+        ("mcp single, rule 47 wording and completeness line", "No callers found in the index for \"parse\"\n\n> 1 reference named \"parse\" was not linked to any definition; it may be a caller:\n> - src/a.rs:12\n\nMay be missing edges: 1 unresolved reference named parse\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", true),
+        ("mcp sectioned, rule 47 wording and completeness line", concat!("**Callers of run — 2 distinct definitions (narrow with `file`)**\n\n", "### src/a.rs:1\n- (no callers found in the index)\n\n### src/b.rs:2\n- (no callers found in the index)\n\n", "> 7 references named \"run\" were not linked to any definition; callers may be among them:\n", "> - src/a.rs:12\n> - src/b.rs:23\n> - src/c.rs:34\n> - src/d.rs:45\n> - src/e.rs:56\n> - … +2 more\n\nComplete.\n--- exit 0 ---\n"), concat!("**Callers of run — 2 distinct definitions (narrow with `file`)**\n\n", "### src/a.rs:1\n- (no callers)\n\n### src/b.rs:2\n- (no callers)\n--- exit 0 ---\n"), true),
         ("cli three", "No callers found for \"parse\"\n\n> 3 references named \"parse\" were not linked to any definition; callers may be among them:\n> - src/a.rs:12\n> - src/b.rs:23\n> - src/c.rs:34", "No callers found for \"parse\"", true),
         ("extra line", "No callers found for \"parse\"\n\n> 1 reference named \"parse\" was not linked to any definition; it may be a caller:\n> - src/a.rs:12\nsee also\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", false),
         ("singular two sites", "No callers found for \"parse\"\n\n> 1 reference named \"parse\" was not linked to any definition; it may be a caller:\n> - src/a.rs:12\n> - src/b.rs:23\n--- exit 0 ---\n", "No callers found for \"parse\"\n--- exit 0 ---\n", false),

@@ -1,4 +1,4 @@
-//! The checked-in R-1 list on rows 3 and 11: each excuses only its own answers.
+//! The checked-in R-1 list on rows 3, 11, 27, 28, 31 and 32: each excuses only its own answers.
 use crate::missing::missing;
 use crate::read_known_differences::read_known_differences;
 use crate::split_known::split_known;
@@ -54,4 +54,104 @@ fn zit_checked_in_known_row_11_excuses_only_the_embedding_provider_corpus_answer
     assert_eq!(excused.len(), 1);
     assert_eq!(excused[0].0, embedding_provider);
     assert!(excused[0].1.starts_with("#11 "));
+}
+
+#[test]
+fn zit_checked_in_known_rows_27_and_28_excuse_only_the_blast_base_json_answers() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/parity/known-differences.tsv"
+    ))
+    .unwrap();
+    let known = read_known_differences(&text).unwrap();
+    let blast = missing("blast", "base-json");
+    let node = missing("node", "type");
+    let js_other = vec![
+        node.clone(),
+        missing("node", "type.checkpoint"),
+        missing("node", "type.fresh"),
+        missing("impact", "type-depth1"),
+        missing("impact", "func-depth1"),
+        missing("impact", "func-depth1.checkpoint"),
+        missing("impact", "func-depth1.fresh"),
+    ];
+    let cases = [
+        ("javascript", js_other, Some("#27 ")),
+        ("typescript", vec![node], Some("#28 ")),
+        ("tsx", vec![], None),
+        ("jsx", vec![], None),
+        ("rust", vec![], None),
+    ];
+    let mut mismatches = Vec::new();
+    for (language, other, prefix) in cases {
+        let input = std::iter::once(blast.clone())
+            .chain(other.clone())
+            .collect();
+        let (failures, excused) = split_known(input, &known, language);
+        let expected_failures = if prefix.is_some() {
+            other
+        } else {
+            vec![blast.clone()]
+        };
+        let excused_ok = match prefix {
+            Some(prefix) => {
+                excused.len() == 1 && excused[0].0 == blast && excused[0].1.starts_with(prefix)
+            }
+            None => excused.is_empty(),
+        };
+        if failures != expected_failures || !excused_ok {
+            mismatches.push((language, failures, excused));
+        }
+    }
+    assert_eq!(mismatches, vec![]);
+}
+
+#[test]
+fn zit_checked_in_known_rows_31_and_32_excuse_only_the_yaml_files_answers() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/parity/known-differences.tsv"
+    ))
+    .unwrap();
+    let known = read_known_differences(&text).unwrap();
+    let status = missing("status", "text");
+    let flat = missing("files", "dir-flat");
+    let tree = missing("files", "dir-tree");
+    let blast = missing("blast", "base");
+    let callers = missing("callers", "func");
+    let cases = [
+        (
+            "yaml",
+            vec![
+                status.clone(),
+                flat.clone(),
+                tree.clone(),
+                blast.clone(),
+                callers.clone(),
+            ],
+            vec![status.clone(), blast.clone(), callers],
+            vec![(flat.clone(), "#31 "), (tree.clone(), "#32 ")],
+        ),
+        (
+            "twig",
+            vec![status.clone(), flat.clone(), tree.clone(), blast.clone()],
+            vec![status.clone(), flat, tree, blast],
+            vec![],
+        ),
+        ("php", vec![status.clone()], vec![status], vec![]),
+    ];
+    let mut mismatches = Vec::new();
+    for (language, input, expected_failures, expected_excused) in cases {
+        let (failures, excused) = split_known(input, &known, language);
+        let excused_ok = excused.len() == expected_excused.len()
+            && excused.iter().zip(&expected_excused).all(
+                |((actual, reason), (expected, prefix))| {
+                    actual == expected && reason.starts_with(prefix)
+                },
+            );
+        if failures != expected_failures || !excused_ok {
+            mismatches.push((language, failures, excused));
+        }
+    }
+    assert_eq!(mismatches, vec![]);
 }

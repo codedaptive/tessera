@@ -1,5 +1,5 @@
 //! The language-sample run's Rust step, run by bin/lang-harness.sh through
-//! `make zone-test-one DIR=crates/tessera/tests/parity CARGO_TEST_ARGS="harness_lang -- --ignored --nocapture"`.
+//! `ccjin run --live tessera-parity-lang` (the check in jin.toml).
 //!
 //! Ignored so the plain test run never needs a harness run's files. `PARITY_OUTCOMES` names the run's outcome
 //! file: one line per language, tab-separated `language`, `state`, `indexed_as`, `raw`, `out`, `subst`, `left`

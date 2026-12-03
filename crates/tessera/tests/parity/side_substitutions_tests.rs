@@ -1,6 +1,8 @@
-//! Each side's substitutions: the run's paths for both, the R-1 mappings for Tessera's alone, after the paths.
+//! Each side's substitutions: the run's paths for both; the R-1 mappings and then the output text strips for
+//! Tessera's alone, after the paths.
 
 use crate::normalise_text::normalise_text;
+use crate::output_text_strips::output_text_strips;
 use crate::side_substitutions::side_substitutions;
 
 const SUBST: &str = "<RUN>\t/w/run\n";
@@ -19,6 +21,15 @@ fn tesseras_side_gets_the_r1_mappings_after_the_paths() {
     assert_eq!(subs[0], ("/w/run".to_string(), "<RUN>".to_string()));
     assert!(subs[1..].contains(&("tessera.db".to_string(), "codegraph.db".to_string())));
     assert!(subs[1..].contains(&("tessera ".to_string(), "codegraph ".to_string())));
+}
+
+#[test]
+fn zut_tesseras_side_ends_with_the_output_text_strips_and_the_forks_lacks_them() {
+    let strips = output_text_strips();
+    let tessera = side_substitutions(SUBST, "tessera").unwrap();
+    let fork = side_substitutions(SUBST, "fork").unwrap();
+    assert!(tessera.ends_with(&strips));
+    assert!(strips.iter().all(|strip| !fork.contains(strip)));
 }
 
 #[test]

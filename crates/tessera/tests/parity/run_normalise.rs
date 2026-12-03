@@ -1,5 +1,5 @@
 //! The harness's normalise step, run by bin/run-harness.sh through
-//! `make zone-test-one DIR=crates/tessera/tests/parity CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture"`.
+//! `ccjin run --live tessera-parity-normalise` (the check in jin.toml).
 //!
 //! Ignored so the plain test run never needs a harness run's files. Inputs come from the environment:
 //! `PARITY_RAW` (the raw answers), `PARITY_OUT` (the goldens folder to write) and `PARITY_SUBST` (the run's
