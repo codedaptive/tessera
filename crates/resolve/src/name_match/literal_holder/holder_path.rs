@@ -1,10 +1,8 @@
 //! `holder_path`: the path an object-literal holder is reached by (fork name-matcher.ts:15656).
 
+use super::host_global_prefixes::HOST_GLOBAL_PREFIXES;
 use ::shared::Node;
 
-/// A path on the global object, `window.` or `globalThis.` (fork `HOST_GLOBAL_PREFIX`, name-matcher.ts:15643).
-/// `self.` is not one: in page code `self` is far more often `var self = this`.
-const HOST_GLOBAL_PREFIXES: [&str; 2] = ["window.", "globalThis."];
 
 /// The last `::` segment of a qualified name (fork `lastQualifiedSegment`, name-matcher.ts:15646).
 fn last_qualified_segment(qualified_name: &str) -> &str {

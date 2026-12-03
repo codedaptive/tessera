@@ -3,6 +3,7 @@
 use super::holder_path::holder_path;
 use super::is_path_holder::is_path_holder;
 use super::js_block_index::JsBlockIndex;
+use super::line_at::line_at;
 use crate::is_plain_identifier::is_plain_identifier;
 use crate::js::is_js_family;
 use crate::rust::rust_byte_column;
@@ -45,9 +46,7 @@ fn holder_block(holder: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -
     let index = file_blocks(&holder.file_path, &ctx.read_file(&holder.file_path)?);
     let lines = ctx.read_lines(&holder.file_path)?;
     let offset = |line: u32, column: u32| {
-        let line = usize::try_from(line).unwrap_or(usize::MAX);
-        let text = line.checked_sub(1).and_then(|at| lines.get(at)).map_or("", String::as_str);
-        index.offset(line, rust_byte_column(text, column))
+        index.offset(usize::try_from(line).unwrap_or(usize::MAX), rust_byte_column(line_at(&lines, line), column))
     };
     let block = index.block_at(offset(holder.start_line, holder.start_column))?;
     Some((block, offset(r.line, r.column)))

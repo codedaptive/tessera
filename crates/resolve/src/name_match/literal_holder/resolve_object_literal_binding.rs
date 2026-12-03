@@ -1,10 +1,11 @@
 //! `resolve_object_literal_binding`: `container.member` through the binding an object literal's property names (fork
 //! name-matcher.ts:15571).
 
+use super::has_parameter_binding::has_parameter_binding;
 use super::js_block_index::JsBlockIndex;
+use super::line_at::line_at;
 use super::object_literal_property::object_literal_property;
 use super::range_within::range_within;
-use crate::js::is_js_word_char;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
@@ -16,69 +17,14 @@ use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for
 /// The confidence and strategy of a member reached through its binding (fork name-matcher.ts:15618, :15624).
 const CONFIDENCE: f64 = 0.85;
 
-/// Whether `name` stands at `at` in `text` as a whole word: no `[\w$]` on either side.
-fn is_word_at(text: &str, at: usize, name: &str) -> bool {
-    !text[..at].ends_with(is_js_word_char) && !text[at + name.len()..].starts_with(is_js_word_char)
-}
-
-/// Whether the text before a `(` ends with a control-flow word, `if`, `while`, `for`, `switch` or `with`, on a word
-/// boundary (fork name-matcher.ts:31725, `\b(?:if|while|for|switch|with)\s*$`).
-fn ends_with_control_word(before: &str) -> bool {
-    let before = before.trim_end();
-    ["if", "while", "for", "switch", "with"].iter().any(|word| {
-        before
-            .strip_suffix(word)
-            .is_some_and(|rest| !rest.ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_'))
-    })
-}
-
-/// Whether a parameter list's close is followed by a body: `=>` or `{`, after an optional `: Type` (fork
-/// name-matcher.ts:31732, `^\s*(?::[^=;{]*)?(?:=>|\{)`).
-fn opens_body(after: &str) -> bool {
-    let rest = after.trim_start();
-    let rest = rest.strip_prefix(':').map_or(rest, |typed| &typed[typed.find(['=', ';', '{']).unwrap_or(typed.len())..]);
-    rest.starts_with("=>") || rest.starts_with('{')
-}
-
-/// Whether `code` takes `name` as a parameter (fork `hasParameterBinding`, name-matcher.ts:31721-31735): a bare
-/// `name =>`, or a balanced `(…)` that is no control-flow head's, names `name` as a whole word, and opens a body.
-fn has_parameter_binding(code: &str, name: &str) -> bool {
-    let arrow = code.match_indices(name).any(|(at, _)| {
-        !code[..at].ends_with(is_js_word_char) && code[at + name.len()..].trim_start().starts_with("=>")
-    });
-    if arrow {
-        return true;
-    }
-    let bytes = code.as_bytes();
-    (0..bytes.len()).filter(|&i| bytes[i] == b'(').any(|i| {
-        if ends_with_control_word(&code[..i]) {
-            return false;
-        }
-        let mut depth = 1;
-        let mut j = i + 1;
-        while j < bytes.len() && depth > 0 {
-            match bytes[j] {
-                b'(' => depth += 1,
-                b')' => depth -= 1,
-                _ => {}
-            }
-            j += 1;
-        }
-        if depth != 0 {
-            return false;
-        }
-        let list = &code[i + 1..j - 1];
-        list.match_indices(name).any(|(at, _)| is_word_at(list, at, name)) && opens_body(&code[j..])
-    })
-}
-
 /// The offsets of the `{` of every block open at a node's start in `code`, outermost first (the fork's `scopeAt`,
 /// name-matcher.ts:15591-15599). Columns are read as UTF-16 units on the node's line.
 fn scope_at(n: &Node, lines: &[String], index: &JsBlockIndex) -> Vec<usize> {
-    let line = usize::try_from(n.start_line).unwrap_or(usize::MAX);
-    let text = line.checked_sub(1).and_then(|at| lines.get(at)).map_or("", String::as_str);
     let mut scope = Vec::new();
-    let mut at = index.offset(line, rust_byte_column(text, n.start_column));
+    let mut at = index.offset(
+        usize::try_from(n.start_line).unwrap_or(usize::MAX),
+        rust_byte_column(line_at(lines, n.start_line), n.start_column),
+    );
     while let Some((open, _)) = index.block_at(at) {
         scope.push(open);
         at = open;
