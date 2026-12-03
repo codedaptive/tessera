@@ -46,6 +46,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
      - A merged answer equals the answer from one index synced with the same changes.
    - **No mixed revisions.** A layer records the content revision of the base it was built over. When the base has moved, the layer is brought up to date before it answers.
    - **A landing folds into the base.** When a folder's changes land in its base, the base's index is synced over the paths changed between its revision and the landed one. The same write records the landed revision. Nothing is rebuilt from scratch. A zone lands in integration the same way.
+   - **Scope files.** The files that set which paths a folder's index holds are the folder's `codegraph.json`, its `.gitignore` files, the repository's `info/exclude` and git's `core.excludesFile`. A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it, as the fork's catch-up sees it by walking the tree again under the scope it reads afresh. A path the change brings into scope is indexed. A path it puts out of scope leaves the index.
    - **Cleanup.** When a registered folder is gone, its layer and its registration are removed, as copied indexes are.
 12. **The copy comes from the indexed sibling with the nearest commit.**
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
@@ -200,7 +201,7 @@ MISSION, Done, item 15.
 
 52. **Each index has a state:** the version-control revision it records (rule 11), and its write count. The builder raises the write count by one in the same write as each cold build, sync, catch-up or fold it finishes on that index. A layered answer's state is the states of its layers, top layer first.
    - The count starts at 0. An index that has no count yet, including every index made before this rule, reads `write 0`. It is a count of finished jobs, not a time or a revision stamp.
-   - A job that writes no row to a complete index has nothing to finish: the count stays, and the index stays at its last finished state. Such a job may still record the revision it found, in one write that sets no mark (rule 56); that changes the state's revision and leaves its rows as they were. A job run on an index that is not complete finishes it even when it writes no row, and that finish raises the count and clears the mark (rule 56).
+   - A job that writes no row to a complete index has nothing to finish: the count and the rows stay as they were. Such a job may still record the revision it found, in one write that sets no mark (rule 56); that changes the state's revision and nothing else. A job run on an index that is not complete finishes it even when it writes no row, and that finish raises the count and clears the mark (rule 56).
 53. **Every answer names the state it came from.**
    - In text, the answer ends with `Index: <revision> write <count>`; a layered answer gives one such line per layer, top first.
    - In JSON: `"indexState": [{"folder": "<path>", "revision": "<revision>", "writes": <count>}]`, top layer first.
