@@ -1,9 +1,9 @@
 //! Control of the machine server from outside it, as the fork's `server-control`: who holds the server lock
 //! and whether that holder is proven to be the server (its socket hello names the lock's pid and version).
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
-//! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it run one
-//! tool for a command (`call_tool`) or answer a CLI-only command (`ask_cli_command`), reaching or starting it
-//! first (`control_request`).
+//! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it register a
+//! root over a base through its builder (`request_project_register`), run one tool for a command (`call_tool`) or
+//! answer a CLI-only command (`ask_cli_command`), reaching or starting it first (`control_request`).
 
 pub mod ask_cli_command;
 pub mod call_tool;
@@ -20,6 +20,7 @@ pub mod probe_server_identity;
 mod read_server_lock;
 mod replace_older_server;
 mod reply_outcome;
+pub mod request_project_register;
 pub mod request_project_release;
 pub mod request_project_seed;
 mod stop_outcome;
@@ -36,6 +37,7 @@ pub use probe_server::probe_server;
 pub use probe_server_identity::probe_server_identity;
 pub use read_server_lock::read_server_lock;
 pub use replace_older_server::replace_older_server;
+pub use request_project_register::request_project_register;
 pub use request_project_release::request_project_release;
 pub use request_project_seed::request_project_seed;
 pub use stop_outcome::StopOutcome;
@@ -67,6 +69,8 @@ mod read_server_lock_tests;
 mod replace_older_server_tests;
 #[cfg(test)]
 mod reply_outcome_tests;
+#[cfg(test)]
+mod request_project_register_tests;
 #[cfg(test)]
 mod request_project_release_tests;
 #[cfg(test)]
