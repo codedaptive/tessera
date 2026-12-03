@@ -35,7 +35,7 @@ fn zut_two_positionals_are_rejected_before_index_lookup() {
 /// reads it through the store and graph crates.
 mod integration {
     use super::*;
-    use crate::nav_commands::nav_cli_command_tests::serve;
+    use crate::nav_commands::nav_cli_command_tests::integration::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::shared::test_support::TempDir;
     use ::shared::Language;

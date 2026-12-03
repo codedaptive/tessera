@@ -40,7 +40,7 @@ fn zut_too_many_arguments_are_an_error() {
 
 mod integration {
     use super::*;
-    use crate::nav_commands::nav_cli_command_tests::serve;
+    use crate::nav_commands::nav_cli_command_tests::integration::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::store::location::database_path;
     use serde_json::Value;

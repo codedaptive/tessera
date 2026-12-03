@@ -3,7 +3,7 @@
 //! routed_tool_commands.rs `zit_node_file_symbols_only` proves it.
 
 mod integration {
-    use crate::nav_commands::nav_cli_command_tests::serve;
+    use crate::nav_commands::nav_cli_command_tests::integration::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
