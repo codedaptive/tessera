@@ -38,7 +38,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **Registration.** A caller can register a folder over a *base*: another working copy of the same repo. The base's index answers for what the folder's own layer doesn't hold. A base can have a base of its own, so the folders form a stack. Registration is always explicit and never inferred from version control. codeteam registers each zone over integration (which has a full index) and each request over its zone.
    - **A registered folder has its own index or an overlay, chosen when it is registered.** Neither is a copy of another index.
      - An index holds every path the folder holds (rule 3).
-     - An overlay holds only the paths that differ from the base: those that version control reports as changed since the base's revision, plus uncommitted changes.
+     - An overlay holds only the paths that differ from the base: those that version control reports as changed since the base's revision, plus uncommitted changes, plus the paths whose scope differs from the base's (rule 11, Scope files).
    - **The overlay is built by the existing sync.** The sync reads through the base and writes only to the overlay.
    - **Merged answers.** Where a folder's own layer holds a path, including a deleted path, its rows win and the base's rows for that path are hidden. This applies all the way down the stack.
      - An edge in a base that points into a hidden row is resolved again, by name, against the merged view. It either finds where its target now is or is reported as unresolved.
@@ -49,6 +49,8 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **Scope files.** The files that set which paths a folder's index holds are the folder's `codegraph.json`, its `.gitignore` files, the repository's `info/exclude` and git's `core.excludesFile`. A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it, as the fork's catch-up sees it by walking the tree again under the scope it reads afresh. This holds for a folder's own index and for each layer (an overlay or a base) alike. A path the change brings into scope is indexed. A path it puts out of scope leaves the index.
      - Each index and each layer records a digest of its scope files with its revision, in the same write (rule 52). A catch-up that finds the digest changed walks the tree again under the new scope.
      - A scope file that version control reports when it changes, such as a nested `.gitignore`, may be left out of the digest.
+     - An index or layer with no digest recorded, which includes every one made before the digest, reads as changed: its next catch-up walks the tree once and records one.
+     - A layer whose digest changed is rebuilt by walking its folder against the base under the new scope. It holds a path the new scope brings in that the base does not hold, and a hidden marker (a deleted path, as Merged answers has it) for each base path the new scope puts out. It then answers as one index synced under that scope would.
    - **Cleanup.** When a registered folder is gone, its layer and its registration are removed, as copied indexes are.
 12. **The copy comes from the indexed sibling with the nearest commit.**
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
