@@ -7,12 +7,13 @@ use super::csharp_scope::CsharpMemo;
 use super::dart_scope::DartMemo;
 use super::exact_name_filters::PythonMemo;
 use super::file_text::FileText;
+use super::ruby_scope::RubyMemo;
 
 /// What the exact-name candidate filters read, one per resolver beside `RustMemo` (the fork's per-context memos of
 /// `name-matcher.ts` at 4fdda779): each file's text and lines, read once per path, whether each reference site has a
 /// receiver on its line (shared by C#'s and CFML's scope filters), the project's Scala package
 /// objects, scanned once, C#'s and Dart's scope evidence (`csharp`, `dart`), Python's bare-call
-/// evidence (`python`), per JS/TS file whether it is a sealed module and the names its export lists give, and per file
+/// evidence (`python`), Ruby's scope reading (`ruby`), per JS/TS file whether it is a sealed module and the names its export lists give, and per file
 /// and name whether the file binds that name itself. A file that cannot be read is kept as `None`, so it is not asked for again. `clear` drops
 /// everything when the graph or the files change. A memo serves one context.
 #[derive(Debug, Default)]
@@ -40,4 +41,6 @@ pub struct ExactNameMemo {
     /// Python's bare-call evidence: the module index, built once per memo (until `clear`), and per-file code lines,
     /// imports and bindings.
     pub(crate) python: PythonMemo,
+    /// Ruby's scope reading: mixins, ancestries, method owners and file scopes (fork `name-matcher.ts:8852-9039`).
+    pub(crate) ruby: RubyMemo,
 }

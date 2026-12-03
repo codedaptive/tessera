@@ -42,3 +42,30 @@ fn zut_holder_scope_at_ranks_by_block_and_respects_local_bindings() {
         assert_eq!(holder_scope_at(holder, &r, &ctx), expected, "{} from {from} at {line}:{column}", holder.qualified_name);
     }
 }
+
+/// `SOURCE` with `g` renamed `gg`, so `g`'s block opens one byte later (69).
+const MOVED: &str = "const App = { a() {} };\nfunction f(App) {\n  App.a();\n}\nfunction gg() {\n  const Local = { b() {} };\n  Local.b();\n}\nLocal.b();\nApp.a();\n";
+
+/// The file's block index is kept between calls: a repeat over the same text gives the cold answer, and a call after
+/// the text at the same path changes answers from the new text, then from the old one again.
+#[test]
+fn zut_holder_scope_at_follows_the_file_text_across_calls() {
+    let local = at(NodeKind::Constant, "Local", (6, 8), (6, 26));
+    let mut ctx = context_of(vec![
+        at(NodeKind::File, "app.js", (1, 0), (10, 8)),
+        at(NodeKind::Function, "g", (5, 0), (8, 1)),
+        local.clone(),
+    ]);
+    let mut r = uref("g", "x.y", EdgeKind::Calls.into(), "app.js", Language::Javascript, 7);
+    r.column = 2;
+    for (row, text, expected) in [
+        ("cold", SOURCE, Some(Some(68))),
+        ("repeat", SOURCE, Some(Some(68))),
+        ("moved", MOVED, Some(Some(69))),
+        ("moved repeat", MOVED, Some(Some(69))),
+        ("back", SOURCE, Some(Some(68))),
+    ] {
+        ctx.add_file("app.js", text);
+        assert_eq!(holder_scope_at(&local, &r, &ctx), expected, "{row}");
+    }
+}

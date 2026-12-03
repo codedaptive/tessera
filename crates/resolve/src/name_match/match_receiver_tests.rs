@@ -190,6 +190,32 @@ fn zut_go_stdlib_named_local_takes_its_declared_value() {
     assert_eq!(answer(&ctx, &r), Some(("formatter::Println".to_string(), ResolvedBy::InstanceMethod, 0.8)));
 }
 
+// Fork name-matcher.ts:24400-24402 (a Ruby method may end in `!` or `?`), :24591 with :24834 (a local `x = Foo.new`
+// types its receiver, 0.9), :25151-25153 (a call on a class takes `def self.make`, 0.85) and :25409-25444 (the lone
+// method of a receiver named after its owner, 0.7).
+#[test]
+fn zut_ruby_match_receiver_takes_the_typed_step_then_the_strategies() {
+    let source = "def run\n  test_server = SSLTestServer.new(1)\n  test_server.start\n  writer.flush!\n  Gadget.make\nend\n";
+    let rows: [(&str, u32, Option<(&str, ResolvedBy, f64)>); 3] = [
+        ("test_server.start", 3, Some(("SSLTestServer::start", ResolvedBy::InstanceMethod, 0.9))),
+        ("writer.flush!", 4, Some(("Writer::flush!", ResolvedBy::InstanceMethod, 0.7))),
+        ("Gadget.make", 5, Some(("gadget-self-make", ResolvedBy::QualifiedName, 0.85))),
+    ];
+    for (reference, line, want) in rows {
+        let (mut ctx, r) = fixture(source, reference, Language::Ruby, line);
+        class(&mut ctx, "SSLTestServer", Language::Ruby);
+        method(&mut ctx, "SSLTestServer", "start", Language::Ruby);
+        method(&mut ctx, "Writer", "flush!", Language::Ruby);
+        class(&mut ctx, "Gadget", Language::Ruby);
+        ctx.add_node(node("gadget-make", NodeKind::Method, "make", "Gadget::make", "defs.py", Language::Ruby, 2));
+        let mut class_make = node("gadget-self-make", NodeKind::Method, "make", "Gadget::make", "defs.py", Language::Ruby, 2);
+        class_make.is_static = Some(true);
+        ctx.add_node(class_make);
+        let want = want.map(|(id, by, confidence)| (id.to_string(), by, confidence));
+        assert_eq!(answer(&ctx, &r), want, "{reference}");
+    }
+}
+
 mod integration {
     use super::*;
 
@@ -689,4 +715,16 @@ fn zut_php_match_receiver_routes_to_php_receiver() {
     let typed = uref("caller", "this->kit.go", EdgeKind::Calls.into(), "use.php", Language::Php, 5);
     assert_eq!(answer(&ctx, &untyped), None);
     assert_eq!(answer(&ctx, &typed), Some(("Kit::go".into(), ResolvedBy::InstanceMethod, 0.9)));
+}
+
+// Fork name-matcher.ts:24374-24409, :25314-25436: C# takes `matchMethodCall`, whose receiver allows dots, so a chained
+// `Guard.Against.NullOrWhiteSpace` gets the one method of the name, an extension method: 0.7, instance-method.
+#[test]
+fn zut_csharp_chained_receiver_takes_the_lone_method_of_the_name() {
+    let (mut ctx, r) = fixture("Guard.Against.NullOrWhiteSpace(x);", "Guard.Against.NullOrWhiteSpace", Language::Csharp, 1);
+    ctx.add_file("Ext.cs", "static class GuardExt\n{\n    public static string NullOrWhiteSpace(this IGuardClause g, string x) { return x; }\n}\n");
+    let mut ext = node("GuardExt::NullOrWhiteSpace", NodeKind::Method, "NullOrWhiteSpace", "GuardExt::NullOrWhiteSpace", "Ext.cs", Language::Csharp, 3);
+    ext.end_line = 3;
+    ctx.add_node(ext);
+    assert_eq!(answer(&ctx, &r), Some(("GuardExt::NullOrWhiteSpace".into(), ResolvedBy::InstanceMethod, 0.7)));
 }

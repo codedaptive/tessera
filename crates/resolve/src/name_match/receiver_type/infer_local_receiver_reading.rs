@@ -2,6 +2,7 @@
 //! the type as written there.
 
 use super::cfml_receiver_matcher::cfml_receiver_matcher;
+use super::csharp_receiver_matcher::csharp_receiver_matcher;
 use super::dart_receiver_matcher::dart_receiver_matcher;
 use super::enclosing_scope_start_line::enclosing_scope_start_line;
 use super::go_receiver_matcher::go_receiver_matcher;
@@ -12,6 +13,7 @@ use super::objc_receiver_matcher::objc_receiver_matcher;
 use super::pascal_local_receiver_reading::pascal_local_receiver_reading;
 use super::php_receiver_matcher::php_receiver_matcher;
 use super::python_receiver_matcher::python_receiver_matcher;
+use super::ruby_receiver_matcher::ruby_receiver_matcher;
 use super::rust_receiver_matcher::rust_receiver_matcher;
 use super::swift_receiver_matcher::swift_receiver_matcher;
 use ::resolve_base::context::file_lines;
@@ -20,12 +22,12 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
 /// Skip lines over 10,000 units to bound regex work on generated statements. Rust, Python, the JS family,
-/// Objective-C, CFML, Dart, Lua, Luau, Go and PHP count UTF-16 units, matching the fork's source strings (`line.length`,
+/// Objective-C, CFML, Dart, Lua, Luau, Go, PHP, C# and Ruby count UTF-16 units, matching the fork's source strings (`line.length`,
 /// name-matcher.ts:23621); Swift counts bytes.
 const MAX_LINE: usize = 10_000;
 
-/// Swift, Rust, Python, TypeScript, JavaScript, TSX, JSX, Objective-C, CFML, CFScript, Dart, Lua, Luau, Go, Pascal
-/// and PHP (fork `inferLocalReceiverType`'s pattern scan); other languages answer `None`. Pascal bounds its scan by
+/// Swift, Rust, Python, TypeScript, JavaScript, TSX, JSX, Objective-C, CFML, CFScript, Dart, Lua, Luau, Go, Pascal,
+/// PHP, C# and Ruby (fork `inferLocalReceiverType`'s pattern scan); other languages answer `None`. Pascal bounds its scan by
 /// the calling routine's header and nested routines, so it reads through `pascal_local_receiver_reading`
 /// (name-matcher.ts:23596-23631, :23706-23709). The answer is the normalized type, the
 /// 1-based line that declares it and the capture as that line writes it (the fork's `lastRaw`, name-matcher.ts:
@@ -60,6 +62,8 @@ pub(crate) fn infer_local_receiver_reading(
         Language::Lua | Language::Luau => Box::new(lua_receiver_matcher(receiver)?),
         Language::Go => Box::new(go_receiver_matcher(receiver)?),
         Language::Php => Box::new(php_receiver_matcher(receiver)?),
+        Language::Csharp => Box::new(csharp_receiver_matcher(receiver)?),
+        Language::Ruby => Box::new(ruby_receiver_matcher(receiver)?),
         _ => return None,
     };
     let lines = file_lines(ctx, &r.file_path)?;

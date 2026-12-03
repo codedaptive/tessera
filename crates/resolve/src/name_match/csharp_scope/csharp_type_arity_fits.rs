@@ -16,7 +16,7 @@ use ::shared::ReferenceKind;
 /// arguments means a type (of `is_csharp_type_kind`, or a Razor component) declaring as many:
 /// `new List<CatalogBrand>()` is not a non-generic page `List`. Any other reference or candidate, and a name written without them or with a list
 /// that does not close on its line, fits.
-pub(super) fn csharp_type_arity_fits(
+pub(crate) fn csharp_type_arity_fits(
     ty: &Node,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

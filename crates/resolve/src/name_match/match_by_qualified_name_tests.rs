@@ -135,3 +135,25 @@ fn a_dotted_config_key_is_matched_at_a_dot_boundary() {
         None
     );
 }
+
+// Fork name-matcher.ts:15261-15269: a C# `using X.Y;` reaches a project namespace node, the call site's file first,
+// else the file's own using, never another file's; GuardClauses' `using Ardalis.GuardClauses;` and
+// `using System.Collections.Generic;`.
+#[test]
+fn a_csharp_using_names_a_namespace_or_its_own_statement() {
+    let lang = Language::Csharp;
+    let at = |id: &str, kind: NodeKind, qn: &str, file: &str| node(id, kind, qn, qn, file, lang, 1);
+    let guard = "Ardalis.GuardClauses";
+    let generic = "System.Collections.Generic";
+    let rows = [
+        ("first namespace", guard, EdgeKind::Imports, vec![at("other-using", NodeKind::Import, guard, "test/B.cs"), at("ns-ex", NodeKind::Namespace, guard, "src/Ex.cs"), at("ns-guard", NodeKind::Namespace, guard, "src/Guard.cs")], Some("ns-ex")),
+        ("own file's namespace", guard, EdgeKind::Imports, vec![at("ns-ex", NodeKind::Namespace, guard, "src/Ex.cs"), at("ns-own", NodeKind::Namespace, guard, "test/A.cs")], Some("ns-own")),
+        ("own using", generic, EdgeKind::Imports, vec![at("other-using", NodeKind::Import, generic, "test/B.cs"), at("own-using", NodeKind::Import, generic, "test/A.cs")], Some("own-using")),
+        ("another file's using", generic, EdgeKind::Imports, vec![at("other-using", NodeKind::Import, generic, "test/B.cs")], None),
+        ("not an import", generic, EdgeKind::References, vec![at("other-using", NodeKind::Import, generic, "test/B.cs")], Some("other-using")),
+    ];
+    for (label, name, kind, nodes, expected) in rows {
+        let r = uref("caller", name, kind.into(), "test/A.cs", lang, 1);
+        assert_eq!(target(&r, nodes).map(|(id, _)| id).as_deref(), expected, "{label}");
+    }
+}

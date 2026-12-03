@@ -19,18 +19,18 @@ class Store: Base {
 fn its_own_method_then_an_inherited_one() {
     let ctx = swift_project(&[("Sources/A/S.swift", FILE)]);
     let store = node_at(&ctx, "Sources/A/S.swift", 4);
-    let save = class_strategy_method(&store, "save", &ctx).expect("save");
+    let save = class_strategy_method(&store, "save", &ctx, None).expect("save");
     assert_eq!(save.qualified_name, "Store::save");
-    let check = class_strategy_method(&store, "check", &ctx).expect("check");
+    let check = class_strategy_method(&store, "check", &ctx, None).expect("check");
     assert_eq!(check.qualified_name, "Base::check");
-    assert!(class_strategy_method(&store, "gone", &ctx).is_none());
+    assert!(class_strategy_method(&store, "gone", &ctx, None).is_none());
 }
 
 #[test]
 fn a_nested_class_reaches_its_own_method() {
     let ctx = swift_project(&[("Sources/A/S.swift", FILE)]);
     let inner = node_at(&ctx, "Sources/A/S.swift", 6);
-    let save = class_strategy_method(&inner, "save", &ctx).expect("save");
+    let save = class_strategy_method(&inner, "save", &ctx, None).expect("save");
     assert_eq!(save.qualified_name, "Store::Inner::save");
 }
 
@@ -70,7 +70,37 @@ fn a_php_class_reaches_its_traits_before_its_parent() {
         ("gone", None),
     ];
     for (name, expected) in rows {
-        let found = class_strategy_method(&pivot, name, &ctx);
+        let found = class_strategy_method(&pivot, name, &ctx, None);
         assert_eq!(found.map(|m| m.qualified_name), expected.map(String::from), "{name}");
+    }
+}
+
+/// Fork name-matcher.ts:31086-31110: `kind` puts a Ruby class's `def self.build` or `def build` (one qualified name)
+/// first; a Ruby class's inherited method is what its ancestry reaches (`rubyAncestorMethod`, :9086-9098), a `Class`
+/// kind's through what the class extends.
+#[test]
+fn zut_a_ruby_class_takes_the_kind_asked_for_then_its_ancestors() {
+    use crate::name_match::ruby_scope::ruby_fixture::{ruby_node, ruby_project};
+    use crate::name_match::ruby_scope::RubyMethodKind::{Class, Instance};
+    use ::shared::NodeKind;
+    let mut ctx = ruby_project();
+    let w = "lib/widget.rb";
+    ctx.add_file(w, "class Gadget\n  def make; end\n  def self.make; end\nend\n");
+    let gadget = ruby_node("gadget", NodeKind::Class, "Gadget", w, (1, 4), false);
+    ctx.add_node(gadget.clone());
+    ctx.add_node(ruby_node("gadget-make", NodeKind::Method, "Gadget::make", w, (2, 2), false));
+    ctx.add_node(ruby_node("gadget-self-make", NodeKind::Method, "Gadget::make", w, (3, 3), true));
+    let widget = ruby_node("widget", NodeKind::Class, "Shop::Widget", "lib/base.rb", (16, 25), false);
+    for (class, name, kind, expected) in [
+        (&gadget, "make", Some(Class), Some("gadget-self-make")),
+        (&gadget, "make", Some(Instance), Some("gadget-make")),
+        (&gadget, "make", None, Some("gadget-make")),
+        (&widget, "go", Some(Class), Some("widget-go")),
+        (&widget, "helper", None, Some("helpers-helper")),
+        (&widget, "find", Some(Class), Some("finder-find")),
+        (&widget, "gone", None, None),
+    ] {
+        let found = class_strategy_method(class, name, &ctx, kind);
+        assert_eq!(found.map(|m| m.id), expected.map(String::from), "{} {name} {kind:?}", class.qualified_name);
     }
 }

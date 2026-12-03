@@ -1,4 +1,5 @@
-//! C++ receiver and constructor calls, using the shapes stored for argparse and doctest.
+//! C++ receiver and constructor calls, using the shapes stored for argparse and doctest; an overloaded method by the
+//! call's arguments.
 
 use ::resolve::driver::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
@@ -9,6 +10,7 @@ use ::shared::{EdgeKind, Language, NodeKind};
 const HEADER: &str = "include/argparse/argparse.hpp";
 const TEST: &str = "test/test_help.cpp";
 const DOCTEST: &str = "test/doctest.hpp";
+const SAMPLE: &str = "samples/positional_argument.cpp";
 
 const HEADER_TEXT: &str = r#"namespace argparse {
 class Argument {
@@ -44,7 +46,8 @@ public:
     Argument &add_argument(auto... names) { return argument; }
   };
   MutuallyExclusiveGroup &add_mutually_exclusive_group(bool required = false) { return group; }
-  void parse_args(auto args) {}
+  void parse_args(const std::vector<std::string> &arguments) {}
+  void parse_args(int argc, const char *const argv[]) {}
   std::stringstream help() const { return {}; }
 };
 }
@@ -73,13 +76,20 @@ bool parseIntOption(int argc, const char* const* argv, const char* pattern, opti
 }
 "#;
 
+const SAMPLE_TEXT: &str = r#"#include <argparse/argparse.hpp>
+int main(int argc, char *argv[]) {
+  argparse::ArgumentParser program("main");
+  program.parse_args(argc, argv);
+}
+"#;
+
 fn line(text: &str, fragment: &str) -> u32 {
     u32::try_from(text.lines().position(|line| line.contains(fragment)).unwrap() + 1).unwrap()
 }
 
 fn project() -> MemoryContext {
     let mut ctx = MemoryContext::default();
-    for (path, text) in [(HEADER, HEADER_TEXT), (TEST, TEST_TEXT), (DOCTEST, DOCTEST_TEXT)] {
+    for (path, text) in [(HEADER, HEADER_TEXT), (TEST, TEST_TEXT), (DOCTEST, DOCTEST_TEXT), (SAMPLE, SAMPLE_TEXT)] {
         ctx.add_file(path, text);
         let basename = path.rsplit('/').next().unwrap();
         let mut file = node(path, NodeKind::File, basename, basename, path, Language::Cpp, 1);
@@ -89,6 +99,9 @@ fn project() -> MemoryContext {
     let mut import = node("include", NodeKind::Import, "argparse/argparse.hpp", "argparse/argparse.hpp", TEST, Language::Cpp, 1);
     import.signature = Some("#include <argparse/argparse.hpp>".into());
     ctx.add_node(import);
+    let mut sample_import = node("sample_include", NodeKind::Import, "argparse/argparse.hpp", "argparse/argparse.hpp", SAMPLE, Language::Cpp, 1);
+    sample_import.signature = Some("#include <argparse/argparse.hpp>".into());
+    ctx.add_node(sample_import);
 
     for (id, kind, qualified, file, text, start, end, return_type, signature) in [
         ("argument", NodeKind::Class, "argparse::Argument", HEADER, HEADER_TEXT, "class Argument {", "NArgsRange m_num_args_range", None, None),
@@ -107,7 +120,8 @@ fn project() -> MemoryContext {
         ("group", NodeKind::Class, "argparse::ArgumentParser::MutuallyExclusiveGroup", HEADER, HEADER_TEXT, "class MutuallyExclusiveGroup", "    Argument &add_argument", None, None),
         ("group_add", NodeKind::Method, "argparse::ArgumentParser::MutuallyExclusiveGroup::add_argument", HEADER, HEADER_TEXT, "    Argument &add_argument", "    Argument &add_argument", Some("Argument"), None),
         ("make_group", NodeKind::Method, "argparse::ArgumentParser::add_mutually_exclusive_group", HEADER, HEADER_TEXT, "MutuallyExclusiveGroup &add_mutually_exclusive_group", "MutuallyExclusiveGroup &add_mutually_exclusive_group", Some("MutuallyExclusiveGroup"), None),
-        ("parse_args", NodeKind::Method, "argparse::ArgumentParser::parse_args", HEADER, HEADER_TEXT, "void parse_args", "void parse_args", None, None),
+        ("parse_args_vector", NodeKind::Method, "argparse::ArgumentParser::parse_args", HEADER, HEADER_TEXT, "void parse_args(const std::vector", "void parse_args(const std::vector", None, None),
+        ("parse_args_argv", NodeKind::Method, "argparse::ArgumentParser::parse_args", HEADER, HEADER_TEXT, "void parse_args(int argc", "void parse_args(int argc", None, None),
         ("parser_help", NodeKind::Method, "argparse::ArgumentParser::help", HEADER, HEADER_TEXT, "std::stringstream help()", "std::stringstream help()", None, None),
         ("string", NodeKind::Class, "doctest::String", DOCTEST, DOCTEST_TEXT, "class String", "String(const char* in);", None, None),
         ("string_decl", NodeKind::Method, "doctest::String::String", DOCTEST, DOCTEST_TEXT, "  String();", "  String();", None, Some("();")),
@@ -115,9 +129,10 @@ fn project() -> MemoryContext {
         ("string_def", NodeKind::Method, "doctest::String::String", DOCTEST, DOCTEST_TEXT, "String::String()", "String::String()", None, Some("()")),
         ("string_def_char", NodeKind::Method, "doctest::String::String", DOCTEST, DOCTEST_TEXT, "String::String(const char* in)", "String::String(const char* in)", None, Some("(const char* in)")),
         ("parse_int", NodeKind::Function, "doctest::parseIntOption", DOCTEST, DOCTEST_TEXT, "bool parseIntOption", "return false;", None, None),
+        ("main", NodeKind::Function, "main", SAMPLE, SAMPLE_TEXT, "int main(", "program.parse_args(argc", None, None),
     ] {
         let mut n = node(id, kind, qualified.rsplit("::").next().unwrap(), qualified, file, Language::Cpp, line(text, start));
-        n.end_line = line(text, end) + u32::from(matches!(id, "argument" | "range" | "parser" | "group" | "string" | "consume" | "operator" | "parser_ctor" | "parse_int"));
+        n.end_line = line(text, end) + u32::from(matches!(id, "argument" | "range" | "parser" | "group" | "string" | "consume" | "operator" | "parser_ctor" | "parse_int" | "main"));
         n.return_type = return_type.map(str::to_owned);
         n.signature = signature.map(str::to_owned);
         ctx.add_node(n);
@@ -152,7 +167,8 @@ macro_rules! cases {
 }
 
 cases! {
-    zit_cpp_receiver_calls_local: (TEST, "program.parse_args", TEST, TEST_TEXT, "program.parse_args", "parse_args", 0.9, ResolvedBy::InstanceMethod),
+    zit_cpp_receiver_calls_local: (TEST, "program.parse_args", TEST, TEST_TEXT, "program.parse_args", "parse_args_vector", 0.9, ResolvedBy::InstanceMethod),
+    zit_cpp_receiver_calls_overload_by_arguments: ("main", "program.parse_args", SAMPLE, SAMPLE_TEXT, "program.parse_args", "parse_args_argv", 0.9, ResolvedBy::InstanceMethod),
     zit_cpp_receiver_calls_chain: (TEST, "program.add_argument().flag", TEST, TEST_TEXT, "program.add_argument", "flag", 0.85, ResolvedBy::InstanceMethod),
     zit_cpp_receiver_calls_field: ("consume", "m_num_args_range.get_max", HEADER, HEADER_TEXT, "m_num_args_range.get_max", "get_max", 0.9, ResolvedBy::InstanceMethod),
     zit_cpp_receiver_calls_parameter: ("operator", "argument.is_positional", HEADER, HEADER_TEXT, "argument.is_positional", "positional", 0.9, ResolvedBy::InstanceMethod),

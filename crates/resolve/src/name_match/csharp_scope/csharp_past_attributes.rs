@@ -31,7 +31,7 @@ fn past_trivia(text: &str, mut at: usize) -> usize {
 /// Fork `csharpPastAttributes` (`name-matcher.ts:8167-8185`): the byte offset where `text` goes on past the attribute
 /// lists (`[…]`, brackets inside literals not counting) that open at `from`, trivia between them skipped. A list that
 /// never closes ends the scan where it opens.
-pub(super) fn csharp_past_attributes(text: &str, from: usize) -> usize {
+pub(crate) fn csharp_past_attributes(text: &str, from: usize) -> usize {
     let Ok(piece) = &*PIECE else {
         return past_trivia(text, from);
     };

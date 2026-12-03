@@ -282,3 +282,33 @@ fn zut_a_go_std_name_on_an_untyped_receiver_is_no_guess() {
     let wanted: Vec<_> = rows.into_iter().map(|(receiver, method_name, _, expected)| (receiver, method_name, expected)).collect();
     assert_eq!(got, wanted);
 }
+
+#[test]
+fn zut_ruby_untyped_receiver_gate_and_bang_or_predicate_rule() {
+    // name-matcher.ts:25432-25435: the one method of a name needs `self` or a receiver sharing a word with its owner;
+    // :25429-25431 with RUBY_STD_METHODS (:6840-6853): a core predicate needs the receiver to name the owner;
+    // :25455-25456: a `!`/`?` method on a lowercase receiver link takes no receiver-word guess among several, while a
+    // constant receiver still does (0.65).
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("lib/app.rb", "request.raw_body\n");
+    for (id, qn, file) in [
+        ("raw", "HTTParty::Request::raw_body", "lib/request.rb"),
+        ("key", "Config::key?", "lib/config.rb"),
+        ("marshal", "MarshalWithFallback::dumped?", "lib/marshal.rb"),
+        ("cache", "Cache::dumped?", "lib/cache.rb"),
+    ] {
+        ctx.add_node(owned(id, qn, file, Language::Ruby));
+    }
+    for (receiver, name, expected) in [
+        ("request", "raw_body", Some(("HTTParty::Request::raw_body", 0.7))),
+        ("self", "raw_body", Some(("HTTParty::Request::raw_body", 0.7))),
+        ("logger", "raw_body", None),
+        ("options", "key?", None),
+        ("config", "key?", Some(("Config::key?", 0.7))),
+        ("marshal_with_fallback", "dumped?", None),
+        ("MarshalWithFallback", "dumped?", Some(("MarshalWithFallback::dumped?", 0.65))),
+    ] {
+        let expected = expected.map(|(qn, confidence)| (qn.to_string(), confidence));
+        assert_eq!(guess_in(&ctx, "lib/app.rb", Language::Ruby, receiver, name), expected, "{receiver}.{name}");
+    }
+}

@@ -60,3 +60,21 @@ fn zut_dart_extension_is_owned_by_its_on_type() {
         assert_eq!(receiver_names_owner(receiver, &method(owner), &ctx), names, "{receiver} on {owner}");
     }
 }
+
+#[test]
+fn zut_ruby_method_is_owned_by_its_class_not_its_modules() {
+    // name-matcher.ts:6880-6885: `Sinatra::Cookies::Jar` is no `bad_cookies`; a receiver naming the class itself is;
+    // a method with no owner in its qualified name names none.
+    let ctx = context_of(vec![]);
+    let method = |qn: &str| node("m", NodeKind::Method, "empty?", qn, "lib/jar.rb", Language::Ruby, 1);
+    for (receiver, qn, names) in [
+        ("bad_cookies", "Sinatra::Cookies::Jar::empty?", false),
+        ("jar", "Sinatra::Cookies::Jar::empty?", true),
+        ("cookie_jar", "Sinatra::Cookies::Jar::empty?", true),
+        ("sinatra", "Sinatra::Cookies::Jar::empty?", false),
+        ("cookies", "Cookies::empty?", true),
+        ("cookies", "empty?", false),
+    ] {
+        assert_eq!(receiver_names_owner(receiver, &method(qn), &ctx), names, "{receiver} on {qn}");
+    }
+}

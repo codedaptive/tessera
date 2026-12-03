@@ -5,10 +5,12 @@ use super::rust_inherent_methods::rust_inherent_methods;
 use super::supertype_names::supertype_names;
 use ::resolve_base::context::ResolutionContext;
 use crate::name_match::prefer_call_site_file;
+use crate::name_match::ruby_scope::{ruby_instance_method_of, ruby_methods_of_kind_first, RubyMemo, RubyMethodKind};
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 use ::shared::ReferenceKind;
 
 /// How deep the walk through supertypes goes (the fork's `depth < 4`).
@@ -21,8 +23,13 @@ const MAX_SUPERTYPE_DEPTH: u32 = 4;
 /// gives no edge. Rust narrows a mixed inherent/trait pool when at most one declared type has the name. Then among
 /// several, the call site's own file first, then index order; a function value needs exactly one.
 ///
+/// Ruby (name-matcher.ts:16366-16371, :16490-16492): with no method on the type, a Ruby value's supertypes are its
+/// class's real ones, so the method is the one its ancestry answers (`ruby_instance_method_of`, through a `RubyMemo`
+/// of this call's own), and no supertype walk by name follows; among several, an instance method (`def m`) comes
+/// before a class method (`def self.m`) of the same order.
+///
 /// The fork's other ordering branches for Go packages, Kotlin extensions, Dart
-/// extensions, C++ translation units and Ruby method kinds come with those languages; its Java/Kotlin import-FQN
+/// extensions and C++ translation units come with those languages; its Java/Kotlin import-FQN
 /// preference and `preferredFqn` argument are not ported (it says nothing for Swift); a TS/JS imported class's file is preferred by
 /// `resolve_method_on_pinned_type`.
 pub(crate) fn resolve_method_on_type(
@@ -48,8 +55,15 @@ fn on_type(
     by: ResolvedBy,
     depth: u32,
 ) -> Option<ResolvedRef> {
+    let ruby = r.language == Language::Ruby;
     let matches = methods_of(type_name, method_name, r, ctx);
     if matches.is_empty() {
+        if ruby {
+            let inherited = (depth == 0)
+                .then(|| ruby_instance_method_of(type_name, method_name, r, ctx, &RubyMemo::default()))
+                .flatten()?;
+            return Some(ResolvedRef::new(r, &inherited.id, confidence, by));
+        }
         if depth >= MAX_SUPERTYPE_DEPTH {
             return None;
         }
@@ -61,7 +75,8 @@ fn on_type(
     if r.reference_kind == ReferenceKind::FunctionRef && matches.len() != 1 {
         return None;
     }
-    let chosen = prefer_call_site_file(matches, &r.file_path)
+    let ordered = prefer_call_site_file(matches, &r.file_path);
+    let chosen = ruby_methods_of_kind_first(ordered, ruby.then_some(RubyMethodKind::Instance))
         .into_iter()
         .next()?;
     Some(ResolvedRef::new(r, &chosen.id, confidence, by))

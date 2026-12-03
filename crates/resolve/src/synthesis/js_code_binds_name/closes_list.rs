@@ -5,12 +5,13 @@ use super::chain_ends::chain_ends;
 use super::group_end::group_end;
 use crate::frameworks::object_literal::skip_js_space as ws;
 
-/// `\)\s*(?::(?:[^=;{}()\n]|PARAM_BRACE)*)?(?:=>|\{)`: the list closes and a body or arrow follows, past a return
-/// type that stays on its line.
-pub(super) fn closes_list(text: &str, p: usize) -> bool {
+/// `\)\s*(?::(?:[^=;{}()\n]|PARAM_BRACE)*)?(?:=>|\{)` at `p`: where the match ends, past the `=>` or `{` that
+/// follows the list's `)` and a return type that stays on its line; `None` when it does not match. The return type
+/// is greedy, so the regex ends at the last place in it where `=>` or `{` starts.
+pub(super) fn closes_list(text: &str, p: usize) -> Option<usize> {
     let t = text.as_bytes();
     if t.get(p) != Some(&b')') {
-        return false;
+        return None;
     }
     let r = ws(text, p + 1);
     let mut bodies = vec![r];
@@ -23,7 +24,9 @@ pub(super) fn closes_list(text: &str, p: usize) -> bool {
             }
         }));
     }
-    bodies
-        .into_iter()
-        .any(|x| t[x..].starts_with(b"=>") || t.get(x) == Some(&b'{'))
+    bodies.into_iter().rev().find_map(|x| match t.get(x..)? {
+        [b'=', b'>', ..] => Some(x + 2),
+        [b'{', ..] => Some(x + 1),
+        _ => None,
+    })
 }

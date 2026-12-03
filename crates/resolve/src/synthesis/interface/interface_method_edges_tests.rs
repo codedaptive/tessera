@@ -96,10 +96,52 @@ fn self_pairs_and_seen_pairs_do_not_spend_the_forty_edge_budget() {
         methods.push(n(&format!("m{i}"), NodeKind::Method, "f", i + 4));
     }
     let mut seen = HashSet::from(["a>seen".into()]);
-    let result = interface_method_edges(&[base], &methods, name, &MemoryContext::default(), &mut seen);
+    let result = interface_method_edges(
+        &[base],
+        &methods,
+        name,
+        &MemoryContext::default(),
+        &mut seen,
+    );
     assert_eq!(result.len(), 40);
     assert_eq!(result[0].target, "m0");
     assert_eq!(result[39].target, "m39");
     assert!(!seen.contains("a>a"));
     assert!(!seen.contains("a>m40"));
+}
+
+#[test]
+fn csharp_overloads_pair_each_base_with_the_impl_repeating_its_parameters() {
+    let source = "public interface IToast
+{
+    void Show(string m);
+    void Show(RenderFragment m);
+}
+public class Toast : IToast
+{
+    public void Show(string m) { }
+    public void Show(RenderFragment m) { }
+}";
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Toast.cs", source);
+    let show = |id: &str, line| Node {
+        file_path: "Toast.cs".into(),
+        language: Language::Csharp,
+        end_line: line,
+        ..n(id, NodeKind::Method, "Show", line)
+    };
+    let result = interface_method_edges(
+        &[show("a", 3), show("b", 4)],
+        &[show("x", 8), show("y", 9)],
+        name,
+        &ctx,
+        &mut HashSet::new(),
+    );
+    assert_eq!(
+        result
+            .iter()
+            .map(|edge| (edge.source.as_str(), edge.target.as_str()))
+            .collect::<Vec<_>>(),
+        [("a", "x"), ("b", "y")]
+    );
 }

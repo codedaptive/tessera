@@ -34,6 +34,7 @@ mod match_name;
 mod match_rust_scoped_fallback;
 mod pascal;
 mod promote_edge_kind;
+mod razor;
 mod reference_resolver;
 mod reference_resolver_new;
 mod reference_resolver_with_imports;

@@ -130,6 +130,30 @@ fn zut_the_js_filters_leave_other_languages_alone() {
     assert_eq!((ids(&targets), narrowed), (vec!["own"], false));
 }
 
+/// Fork name-matcher.ts:24833, :25340: a C# receiver that is a local of a built-in type keeps only extension
+/// methods; a project-typed one keeps them all. Each row: the receiver of `Trim2` on line 5 and the ids kept.
+#[test]
+fn zut_a_csharp_built_in_local_keeps_only_extension_methods() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Use.cs", "class Use\n{\n    void Go(string s, Text t)\n    {\n        s.Trim2(); t.Trim2();\n    }\n}\n");
+    ctx.add_file("Ext.cs", "static class Ext\n{\n    public static string Trim2(this string s) { return s; }\n}\n");
+    ctx.add_file("Text.cs", "class Text\n{\n    public string Trim2() { return \"\"; }\n}\n");
+    let mut go = node("go", NodeKind::Method, "Go", "Use::Go", "Use.cs", Language::Csharp, 3);
+    go.end_line = 6;
+    ctx.add_node(go);
+    let mut ext = node("ext", NodeKind::Method, "Trim2", "Ext::Trim2", "Ext.cs", Language::Csharp, 3);
+    ext.end_line = 3;
+    ctx.add_node(ext);
+    let mut own = node("own", NodeKind::Method, "Trim2", "Text::Trim2", "Text.cs", Language::Csharp, 3);
+    own.end_line = 3;
+    ctx.add_node(own);
+    for (receiver, expected) in [("s", vec!["ext"]), ("t", vec!["ext", "own"])] {
+        let r = uref("go", &format!("{receiver}.Trim2"), EdgeKind::Calls.into(), "Use.cs", Language::Csharp, 5);
+        let (targets, narrowed, scoped) = method_name_candidates(receiver, "Trim2", &r, &ctx, &JsImportResolver::new()).unwrap();
+        assert_eq!((ids(&targets), narrowed, scoped), (expected, false, false), "{receiver}");
+    }
+}
+
 mod integration {
     use super::*;
 
@@ -174,5 +198,30 @@ mod integration {
         ctx.add_node(render);
         assert_eq!(js_candidates(&ctx, "root", "render"), (vec![], true, false));
         assert_eq!(js_candidates(&ctx, "super", "render"), (vec!["render".to_string()], false, false));
+    }
+}
+
+#[test]
+fn zut_kotlin_extension_scope_and_number_bitwise_filters() {
+    // name-matcher.ts:25329-25335: a Kotlin extension the calling file cannot see is no candidate and narrows
+    // nothing; :25354-25360: a bitwise infix on a number type goes and narrows.
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("lib/Result.kt", "package com.r\nfun Result.asErr() = this\n");
+    ctx.add_file("a/Bits.kt", "package com.a\ninfix fun Byte.and(m: Int) = 0\n");
+    ctx.add_file("a/Flags.kt", "package com.a\nclass Flags {\n  infix fun and(o: Flags) = o\n}\n");
+    ctx.add_file("a/Use.kt", "package com.a\n");
+    ctx.add_file("a/Imp.kt", "package com.a\nimport com.r.asErr\n");
+    ctx.add_node(method("asErr", "Result::asErr", "lib/Result.kt", Language::Kotlin));
+    ctx.add_node(method("byte", "Byte::and", "a/Bits.kt", Language::Kotlin));
+    ctx.add_node(method("flags", "com.a::Flags::and", "a/Flags.kt", Language::Kotlin));
+    for (receiver, name, from, expected) in [
+        ("firstError", "asErr", "a/Use.kt", (vec![], false, false)),
+        ("firstError", "asErr", "a/Imp.kt", (vec!["asErr"], false, false)),
+        ("mask", "and", "a/Use.kt", (vec!["flags"], true, false)),
+    ] {
+        let r = uref("c", &format!("{receiver}.{name}"), EdgeKind::Calls.into(), from, Language::Kotlin, 2);
+        let (targets, narrowed, scoped) =
+            method_name_candidates(receiver, name, &r, &ctx, &JsImportResolver::new()).unwrap();
+        assert_eq!((ids(&targets), narrowed, scoped), expected, "{receiver}.{name} from {from}");
     }
 }

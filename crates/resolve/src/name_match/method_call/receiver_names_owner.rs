@@ -22,9 +22,14 @@ static TYPE_PUNCTUATION: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r
 /// word or the owner's name (`shares_receiver_word`). A Dart method declared in an `extension … on T` is owned, for
 /// this, by `T` with its type punctuation dropped: getx's `ext.endsWith(".avi")` on a String shares a word with
 /// `RxStringExt`, none with its `Rx<String>`. The extension is the first Dart node named after the method's owner in
-/// the method's file, its head read from its start line. The fork's Go rule (the owner's name itself) and Ruby rule
-/// (the owning class, not its modules) come with those languages.
+/// the method's file, its head read from its start line. A Ruby method is owned, for this, by the class or module
+/// that declares it, not the modules around that one (:6880-6885): `Sinatra::Cookies::Jar` is no `bad_cookies`; a
+/// Ruby method with no owner in its qualified name names none. The fork's Go rule (the owner's name itself) comes
+/// with Go.
 pub(crate) fn receiver_names_owner(receiver: &str, method: &Node, ctx: &dyn ResolutionContext) -> bool {
+    if method.language == Language::Ruby {
+        return ruby_owner_named(receiver, method);
+    }
     match dart_extension_on(method, ctx) {
         Some(on) => {
             let mut owned_by_on = method.clone();
@@ -33,6 +38,17 @@ pub(crate) fn receiver_names_owner(receiver: &str, method: &Node, ctx: &dyn Reso
         }
         None => shares_receiver_word(receiver, method),
     }
+}
+
+/// Whether `receiver` shares a word with, or is the name of, the last segment of the Ruby method's owner path.
+fn ruby_owner_named(receiver: &str, method: &Node) -> bool {
+    let Some(cut) = method.qualified_name.rfind("::").filter(|&cut| cut > 0) else {
+        return false;
+    };
+    let owner = method.qualified_name[..cut].rsplit("::").next().unwrap_or_default();
+    let mut owned_by_class = method.clone();
+    owned_by_class.qualified_name = format!("{owner}::{}", method.name);
+    shares_receiver_word(receiver, &owned_by_class)
 }
 
 /// The `on` type of the Dart extension declaring `method`, its `<>, ?` runs removed; `None` for a method of any other

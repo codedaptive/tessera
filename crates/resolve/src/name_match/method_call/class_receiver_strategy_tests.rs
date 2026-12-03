@@ -130,3 +130,108 @@ fn a_php_class_the_file_names_or_a_facade_and_no_inherited_guess() {
         assert_eq!(got, expected.map(|(id, c)| (id.to_string(), c)), "{receiver}::{method}");
     }
 }
+
+fn cs(kind: ::shared::NodeKind, qn: &str, file: &str, start: u32, end: u32) -> ::shared::Node {
+    let name = qn.rsplit("::").next().unwrap_or(qn);
+    let mut n = ::resolve_base::test_support::node(qn, kind, name, qn, file, Language::Csharp, start);
+    n.end_line = end;
+    n
+}
+
+/// Two C# `Some` classes, `Perf`'s indexed first, each with its own `Event` and a base declaring `Inherited`, in
+/// files under `dir`; the caller's file uses `Lib.Support`.
+fn csharp_project(dir: &str) -> MemoryContext {
+    use ::shared::NodeKind::{Class, Method};
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("App/Run.cs", "using Lib.Support;\nnamespace App\n{\n}\n");
+    let mut nodes = Vec::new();
+    for (ns, base) in [("Perf", "PerfBase"), ("Lib.Support", "SupportBase")] {
+        let file = format!("{dir}/{base}.cs");
+        let text = format!("namespace {ns}\n{{\n    class Some : {base}\n    {{\n        public void Event() {{ }}\n    }}\n    class {base}\n    {{\n        public void Inherited() {{ }}\n    }}\n}}\n");
+        ctx.add_file(&file, &text);
+        nodes.extend([
+            cs(Class, &format!("{ns}::Some"), &file, 3, 6),
+            cs(Method, &format!("{ns}::Some::Event"), &file, 5, 5),
+            cs(Class, &format!("{ns}::{base}"), &file, 7, 10),
+            cs(Method, &format!("{ns}::{base}::Inherited"), &file, 9, 9),
+        ]);
+    }
+    for n in nodes {
+        ctx.add_node(n);
+    }
+    ctx
+}
+
+/// Fork name-matcher.ts:25115-25119, :25172: the `Some` the caller's namespaces see comes first, in the loop and in
+/// the supertypes' fallback after it (the classes under `tests/` being ones production code never names). Each row:
+/// the classes' folder, the method, and the method reached with its confidence.
+#[test]
+fn a_csharp_class_the_namespaces_see_first() {
+    let r = uref("c", "Some.x", EdgeKind::Calls.into(), "App/Run.cs", Language::Csharp, 3);
+    let rows = [
+        ("src", "Event", Some(("Lib.Support::Some::Event", 0.85))),
+        ("tests", "Inherited", Some(("Lib.Support::SupportBase::Inherited", 0.8))),
+    ];
+    for (dir, method, expected) in rows {
+        let got = class_receiver_strategy("Some", method, &r, &csharp_project(dir)).map(|m| (m.target_node_id, m.confidence));
+        assert_eq!(got, expected.map(|(id, c)| (id.to_string(), c)), "{dir}: {method}");
+    }
+}
+
+/// `p`'s class `Modes` with the extension `fun Modes.hidden()` beside it, indexed first; `r`'s class `Modes` with a
+/// member `hidden`; a calling file that imports neither and one that imports `p.hidden`.
+fn kotlin_modes() -> MemoryContext {
+    use ::shared::NodeKind::{Class, Method};
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("p/Modes.kt", "package p\nclass Modes\nfun Modes.hidden() = 1\n");
+    ctx.add_file("r/Modes.kt", "package r\nclass Modes {\n  fun hidden() = 2\n}\n");
+    ctx.add_file("c/Use.kt", "package c\n");
+    ctx.add_file("c/Imp.kt", "package c\nimport p.hidden\n");
+    for (id, kind, name, qn, file, start, end) in [
+        ("pModes", Class, "Modes", "p::Modes", "p/Modes.kt", 2, 2),
+        ("pHidden", Method, "hidden", "Modes::hidden", "p/Modes.kt", 3, 3),
+        ("rModes", Class, "Modes", "r::Modes", "r/Modes.kt", 2, 4),
+        ("rHidden", Method, "hidden", "r::Modes::hidden", "r/Modes.kt", 3, 3),
+    ] {
+        let mut n = ::resolve_base::test_support::node(id, kind, name, qn, file, Language::Kotlin, start);
+        n.end_line = end;
+        ctx.add_node(n);
+    }
+    ctx
+}
+
+#[test]
+fn zut_a_kotlin_extension_the_file_cannot_see_moves_on_to_the_next_class() {
+    // name-matcher.ts:25155-25157: `p`'s extension needs an import of its own from package `c`; without one the
+    // loop takes `r`'s member.
+    let ctx = kotlin_modes();
+    for (from, expected) in [("c/Use.kt", "rHidden"), ("c/Imp.kt", "pHidden")] {
+        let r = uref("c", "Modes.hidden", EdgeKind::Calls.into(), from, Language::Kotlin, 2);
+        let m = class_receiver_strategy("Modes", "hidden", &r, &ctx).expect("resolved");
+        assert_eq!((m.target_node_id.as_str(), m.confidence), (expected, 0.85), "{from}");
+    }
+}
+
+/// Fork name-matcher.ts:25151-25153, :25170: a Ruby call on a class takes its class method (`def self.make` before
+/// `def make`; what the class extends, or a `ClassMethods` module of one it includes), 0.85, and nothing else.
+#[test]
+fn zut_a_ruby_call_on_a_class_takes_its_class_method() {
+    use crate::name_match::ruby_scope::ruby_fixture::{ruby_node, ruby_project};
+    use ::shared::NodeKind;
+    let mut ctx = ruby_project();
+    let w = "lib/gadget.rb";
+    ctx.add_file(w, "class Gadget\n  def make; end\n  def self.make; end\nend\n");
+    ctx.add_node(ruby_node("gadget", NodeKind::Class, "Gadget", w, (1, 4), false));
+    ctx.add_node(ruby_node("gadget-make", NodeKind::Method, "Gadget::make", w, (2, 2), false));
+    ctx.add_node(ruby_node("gadget-self-make", NodeKind::Method, "Gadget::make", w, (3, 3), true));
+    for (receiver, method, expected) in [
+        ("Gadget", "make", Some("gadget-self-make")),
+        ("Widget", "make", Some("loud-make")),
+        ("Widget", "find", Some("finder-find")),
+        ("Widget", "gone", None),
+    ] {
+        let r = uref("c", &format!("{receiver}.{method}"), EdgeKind::Calls.into(), "lib/base.rb", Language::Ruby, 21);
+        let found = class_receiver_strategy(receiver, method, &r, &ctx).map(|m| (m.target_node_id, m.confidence));
+        assert_eq!(found, expected.map(|id| (id.to_string(), 0.85)), "{receiver}.{method}");
+    }
+}

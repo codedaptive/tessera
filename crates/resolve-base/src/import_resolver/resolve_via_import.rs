@@ -8,7 +8,6 @@ use super::is_cobol_copybook_ref::is_cobol_copybook_ref;
 use super::js_import_resolver::JsImportResolver;
 use super::jvm::resolve_java_imported_reference;
 use super::resolve_cobol_copybook::resolve_cobol_copybook;
-use super::resolve_static_member::resolve_static_member;
 use crate::context::ResolutionContext;
 use crate::import_path::is_esm_language;
 use crate::types::ResolvedBy;
@@ -18,7 +17,8 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 
-const CONFIDENCE: f64 = 0.9;
+/// The confidence of every link an import explains.
+pub(super) const CONFIDENCE: f64 = 0.9;
 
 impl JsImportResolver {
     /// Resolves a reference of the ES-module family through the imports of its file; `None` for another language (C,
@@ -36,7 +36,9 @@ impl JsImportResolver {
     ///    extensions, `index` files, aliases.
     /// 2. A default or namespace import's binding name links to the module file.
     /// 3. A name an import binds (or the receiver of `Name.member`) resolves to the export it names, through re-export
-    ///    chains; a member of a named class import resolves to the member.
+    ///    chains; a member read through a default binding to what the module exports under that name, where the
+    ///    default is only a guess or has no such member; a member of a named class import to the member
+    ///    (`resolve_import_binding`).
     /// 4. A barrel's own `export { A } from './x'` resolves `A` through the module the statement names.
     pub fn resolve_via_import(
         &self,
@@ -78,57 +80,10 @@ impl JsImportResolver {
         if let Some(module) = self.resolve_module_import_to_file(r, ctx) {
             return Some(module);
         }
-        for imp in imports.iter() {
-            let through_member = r
-                .reference_name
-                .strip_prefix(imp.local_name.as_str())
-                .is_some_and(|rest| rest.starts_with('.'));
-            if imp.local_name != r.reference_name && !through_member {
-                continue;
-            }
-            let Some(path) = self.resolve_path(ctx, &imp.source, &r.file_path, r.language) else {
-                continue;
-            };
-            let member_name = imp.is_namespace.then(|| {
-                r.reference_name
-                    .replacen(&format!("{}.", imp.local_name), "", 1)
-            });
-            let want = ExportWant {
-                is_default: imp.is_default,
-                is_namespace: imp.is_namespace,
-                exported_name: if imp.is_default {
-                    "default".to_string()
-                } else {
-                    imp.exported_name.clone()
-                },
-                member_name,
-            };
-            let mut visited = HashSet::new();
-            let Some(target) =
-                self.find_exported_symbol(ctx, &path, &want, r.language, &mut visited, 0)
-            else {
-                continue;
-            };
-            // `Foo.bar()` on a NAMED class import: `Foo` resolved to the class; descend to the member, or the call
-            // would link to the class and be promoted to an `instantiates` edge.
-            if !imp.is_namespace && through_member {
-                if let Some(member) = resolve_static_member(&target, r, &imp.local_name, ctx) {
-                    return Some(ResolvedRef::new(
-                        r,
-                        &member.id,
-                        CONFIDENCE,
-                        ResolvedBy::Import,
-                    ));
-                }
-            }
-            return Some(ResolvedRef::new(
-                r,
-                &target.id,
-                CONFIDENCE,
-                ResolvedBy::Import,
-            ));
-        }
-        self.resolve_barrel_re_export(r, ctx)
+        imports
+            .iter()
+            .find_map(|imp| self.resolve_import_binding(imp, r, ctx))
+            .or_else(|| self.resolve_barrel_re_export(r, ctx))
     }
 
     /// A barrel's own `export { A, B as C } from './x'` names `A` and `B` the way the module calls them and binds

@@ -5,9 +5,11 @@ use std::cell::OnceCell;
 use super::super::csharp_scope::csharp_exact_name_filter;
 use super::super::dart_scope::dart_exact_name_filter;
 use super::super::java_scope::java_exact_name_filter;
+use super::super::ruby_scope::ruby_exact_name_filter;
 use super::super::scala_scope::scala_exact_name_filter;
 use super::super::ExactNameMemo;
 use super::cfml_exact_name_filter::cfml_exact_name_filter;
+use super::dotnet_type_position_filter::dotnet_type_position_filter;
 use super::is_bare_php_call::is_bare_php_call;
 use super::is_bare_r_call::is_bare_r_call;
 use super::is_define_constant::is_define_constant;
@@ -84,7 +86,10 @@ fn is_lua_name(name: &str) -> bool {
 }
 
 /// The candidates `r` may keep in exact-name matching by its language's rules: the call-shape kind rules above, and
-/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters, Python's bare-call filter
+/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters, the C# and VB.NET type-position rule (no
+/// member where a type is written, `dotnet_type_position_filter`, fork `14546`, `14609`), Ruby's bare-call class scope
+/// (a method only of the ancestry of the class whose body holds the call, `ruby_exact_name_filter`, fork `14557`,
+/// `14589`), Python's bare-call filter
 /// (`python_exact_name_filter`, fork `name-matcher.ts:14549`, `14606`) and CFML's bare-call component scope
 /// (`cfml_exact_name_filter`, fork `14558`, `14590`), PHP's `$this`/`self`/`static`/`parent` call scope
 /// (`php_exact_name_filter`, fork `14573`, `14605`), and the JS-family local-binding rule: a receiver-less JS-family
@@ -93,7 +98,8 @@ fn is_lua_name(name: &str) -> bool {
 /// Every per-reference fact (the define namesake, the source line, whether a Python or JS call is bare) is read here,
 /// once. Python's import and binding facts, CFML's receiver and extends chain and whether the JS file binds the name
 /// are worked out on the first candidate that needs them. The returned predicate judges each candidate on those
-/// facts. Files are read through `memo`, the resolver's, so each is read once per resolver.
+/// facts. Files are read through `memo`, the resolver's, so each is read once per resolver; Ruby's scope reading is
+/// kept in its `ruby` memo.
 ///
 /// `same_name` is every node named like `r`, before any filter: the caller passes `ctx.shared_nodes_by_name` of
 /// `r`'s name. It is the fork's `sameName` (`name-matcher.ts:14536-14538`) without that line's narrowing to the
@@ -118,8 +124,10 @@ pub(crate) fn exact_name_filter<'a>(
     let by_language: Vec<_> = [
         java_exact_name_filter(r, ctx, memo),
         scala_exact_name_filter(r, ctx, memo),
+        ruby_exact_name_filter(r, ctx, &memo.ruby),
         dart_exact_name_filter(r, ctx, memo),
         csharp_exact_name_filter(r, ctx, memo),
+        dotnet_type_position_filter(r, ctx, memo),
         python_exact_name_filter(r, ctx, memo),
         cfml_exact_name_filter(r, ctx, memo),
         php_exact_name_filter(r, ctx, memo),

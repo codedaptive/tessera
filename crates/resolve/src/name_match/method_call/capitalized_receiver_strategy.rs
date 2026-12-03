@@ -1,10 +1,14 @@
 //! `capitalized_receiver_strategy`: a call on an instance named after its class.
 
 use super::class_strategy_method::class_strategy_method;
+use super::find_own_method::find_own_method;
+use super::is_kotlin_extension_in_scope::is_kotlin_extension_in_scope;
 use super::is_method_owner_kind::is_method_owner_kind;
+use super::is_std_method_name::is_std_method_name;
 use super::reachable_classes::reachable_classes;
 use crate::name_match::php::php_file_names_class;
 use crate::name_match::php::php_unnamed_class_method;
+use crate::name_match::ruby_scope::{ruby_constant_qn, ruby_scope_at, RubyMemo};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
@@ -16,7 +20,13 @@ use ::shared::Node;
 /// class (`permissionEngine` for `PermissionEngine`, `store` for `Store`) calls that class's method or one it inherits,
 /// on the first class the call may mean (`reachable_classes`): 0.8, instance-method, a guess by name. `None` when
 /// capitalizing changes nothing (the receiver already was a class name, which strategy 1 tried). PHP's order and
-/// method lookup are `php_class_method`'s.
+/// method lookup are `php_class_method`'s. A C# standard method name (`is_std_method_name`) is taken only as the
+/// class's own method (`find_own_method`, :25276-25277): a `ToString` a class only inherits says nothing of a
+/// receiver that shares a word with it. A Kotlin method the calling file cannot see (`is_kotlin_extension_in_scope`,
+/// :25280) is skipped and the next class tried. Among several Ruby classes, the one Ruby's constant lookup finds for
+/// the capitalized name where the call is written (`ruby_constant_qn` from `ruby_scope_at`, through a `RubyMemo` of
+/// this call's own) comes first, the rest in their order (:25254-25258); either of a Ruby class's two methods of the
+/// name, `def self.m` or `def m`, is taken as declared first (:25268-25271).
 pub(crate) fn capitalized_receiver_strategy(
     receiver: &str,
     method: &str,
@@ -28,11 +38,24 @@ pub(crate) fn capitalized_receiver_strategy(
     if capitalized == receiver {
         return None;
     }
-    let classes = reachable_classes(&capitalized, r, ctx);
+    let mut classes = reachable_classes(&capitalized, r, ctx);
+    if r.language == Language::Ruby && classes.len() > 1 {
+        let looked = ruby_constant_qn(&capitalized, &ruby_scope_at(r, ctx, &RubyMemo::default()), ctx);
+        let (found, rest): (Vec<Node>, Vec<Node>) = classes.into_iter().partition(|c| c.qualified_name == looked);
+        classes = found.into_iter().chain(rest).collect();
+    }
+    let own_only = r.language == Language::Csharp && is_std_method_name(Language::Csharp, method);
     let found = if r.language == Language::Php {
         php_class_method(classes, &capitalized, method, r, ctx)
     } else {
-        classes.iter().find_map(|class| class_strategy_method(class, method, ctx))
+        classes.iter().find_map(|class| {
+            let reached = if own_only {
+                find_own_method(class, method, ctx, None)
+            } else {
+                class_strategy_method(class, method, ctx, None)
+            };
+            reached.filter(|m| r.language != Language::Kotlin || is_kotlin_extension_in_scope(m, r, ctx))
+        })
     }?;
     let mut m = ResolvedRef::new(r, &found.id, 0.8, ResolvedBy::InstanceMethod);
     m.by_name = true;
@@ -60,7 +83,7 @@ fn php_class_method(
         classes.into_iter().partition(|c| php_file_names_class(c, &r.file_path, ctx));
     named
         .iter()
-        .find_map(|class| class_strategy_method(class, method, ctx))
+        .find_map(|class| class_strategy_method(class, method, ctx, None))
         .or_else(|| {
             rest.iter()
                 .find_map(|class| php_unnamed_class_method(class, method, only_of_name, ctx))

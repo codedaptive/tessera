@@ -208,3 +208,26 @@ fn csharp_exact_name_arity_filter_leaves_kotlin_unchanged() {
     assert_eq!(target(Language::Kotlin, "class C {\n fun run() { List<Int>() }\n}\n", 2, "List", EdgeKind::Instantiates,
         vec![class("list", "List", "List", "list.cs", Language::Kotlin, 1, 1)], &[("list.cs", "class List {}\n")]), Some("list".into()));
 }
+
+// Fork name-matcher.ts:4594-4629,14546,14609: a .NET type position drops a namesake property or constructor; Razor
+// sample InMemoryToast.cs:12 and CountdownTimer.cs:19 (Blazored/Toast).
+#[test]
+fn csharp_exact_name_type_position_drops_members() {
+    let type_file = ("type.cs", "namespace N;\nclass ToastParameters {}\n");
+    let owner = || class("owner", "InMemoryToast", "N::InMemoryToast", "main.cs", Language::Csharp, 2, 4);
+    let property = || node("prop", NodeKind::Property, "ToastParameters", "N::InMemoryToast::ToastParameters", "main.cs", Language::Csharp, 3);
+    let parameters = || class("type", "ToastParameters", "N::ToastParameters", "type.cs", Language::Csharp, 2, 2);
+    let timer = || class("timer", "CountdownTimer", "N::CountdownTimer", "main.cs", Language::Csharp, 2, 5);
+    let ctor = || node("ctor", NodeKind::Method, "CountdownTimer", "N::CountdownTimer::CountdownTimer", "main.cs", Language::Csharp, 3);
+    let toast = "namespace N;\nclass InMemoryToast {\n    public ToastParameters? ToastParameters { get; set; }\n}\n";
+    let read = "namespace N;\nclass InMemoryToast {\n    void Run() { Use(ToastParameters); }\n}\n";
+    let countdown = "namespace N;\nclass CountdownTimer {\n    internal CountdownTimer(int t) {}\n    internal CountdownTimer OnTick(int d) { return this; }\n}\n";
+    let rows = [
+        ("property type", toast, 3, "ToastParameters", EdgeKind::References, vec![owner(), property(), parameters()], Some("type")),
+        ("member read keeps the property", read, 3, "ToastParameters", EdgeKind::References, vec![owner(), property(), parameters()], Some("prop")),
+        ("return type", countdown, 4, "CountdownTimer", EdgeKind::Returns, vec![timer(), ctor()], Some("timer")),
+    ];
+    for (label, source, line, name, kind, nodes, expected) in rows {
+        assert_eq!(target(Language::Csharp, source, line, name, kind, nodes, &[type_file]).as_deref(), expected, "{label}");
+    }
+}

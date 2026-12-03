@@ -1,5 +1,6 @@
 //! `match_receiver`: the receiver step of a reference's name match.
 
+use super::csharp_receiver::csharp_receiver;
 use super::go_receiver::go_receiver;
 use super::is_browser_host_global::is_browser_host_global;
 use super::literal_holder::match_object_path_member;
@@ -7,7 +8,7 @@ use super::lua::match_lua_receiver;
 use super::match_class_method::match_class_method;
 use super::method_call::{
     is_std_method_name, match_method_call, match_new_receiver_call, objc_receiver_call, receiver_name_guesses,
-    split_method_ref, typed_receiver_call,
+    split_method_ref, split_ruby_method_ref, typed_receiver_call,
 };
 use super::php::php_receiver;
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
@@ -60,10 +61,21 @@ use ::shared::ReferenceKind;
 /// (a call through a standard-library package name is dropped by the driver before this step). PHP takes
 /// `php_receiver` (the fork's `matchMethodCall`, :24374-25546, which has no `match_class_method` step for it): a
 /// `this->prop.method` call through the property's type alone, a dotted call's declared receiver type, then the
-/// receiver-name guesses, strategy 1 being `class_receiver_strategy` at 0.85. VB.NET's dotted call takes
-/// `match_vb_typed_call`, whose answer, an edge or none, decides when it gives one (fork :24577-24585), else
-/// `match_class_method`. Other languages, Pascal not among them, take `match_class_method`. `go` is the run's Go
-/// memo.
+/// receiver-name guesses, strategy 1 being `class_receiver_strategy` at 0.85. C# takes `csharp_receiver` (the fork's
+/// `matchMethodCall`, which has no `match_class_method` step for it either): a dotted call's declared receiver type,
+/// then the receiver-name guesses with C#'s rules, so a chained `Guard.Against.NullOrWhiteSpace` is guessed by the
+/// method's name. VB.NET's dotted call takes `match_vb_typed_call`, whose answer, an edge or none, decides when it
+/// gives one (fork :24577-24585), else `match_class_method`. Kotlin and Scala take `match_class_method`, then the
+/// receiver-name guesses (the fork runs `matchMethodCall`'s strategies for every language, :32932, :25106-25546, with
+/// no reference-kind gate at its head, :24374-24420); a call through a receiver whose declared type
+/// `match_jvm_receiver_call` reads was decided before this step, in `match_reference`. Ruby takes `ruby_receiver`:
+/// the fork's `matchMethodCall` (:24374-25546) splits its name with a method that may end in `!` or `?`
+/// (`split_ruby_method_ref`, :24400-24402); a dotted receiver typed by a local `x = Foo.new` decides when it can
+/// (`typed_receiver_call`, a no-target included, its method looked up through the class's real ancestry,
+/// :16366-16371); else the receiver-name guesses. The fork has no `match_class_method` step, and Ruby takes none: its
+/// strategy 1 takes a class's class method first (:25151-25153), which `match_class_method`'s first-by-name pick
+/// would pass over. Other languages, Razor among them, Pascal not among them, take `match_class_method`. `go` is the
+/// run's Go memo.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -98,6 +110,9 @@ pub(super) fn match_receiver(
         Language::Go => go_receiver(r, ctx, go, imports),
         Language::Pascal => match_method_call(r, ctx, swift, None, imports),
         Language::Php => php_receiver(r, ctx, swift, imports),
+        Language::Csharp => csharp_receiver(r, ctx, swift, imports),
+        Language::Kotlin | Language::Scala => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
+        Language::Ruby => ruby_receiver(r, ctx, swift, imports),
         Language::Vbnet => match split_method_ref(&r.reference_name)
             .filter(|(_, _, dotted)| *dotted)
             .and_then(|(receiver, method, _)| {
@@ -125,6 +140,22 @@ fn typed_then_guesses(
     {
         Some(answer) => answer,
         None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
+    }
+}
+
+/// The Ruby receiver step: the name split by `split_ruby_method_ref`; a dotted call's answer from
+/// `typed_receiver_call` when it decides one, a no-target included; else the receiver-name guesses.
+fn ruby_receiver(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    imports: &JsImportResolver,
+) -> Option<ResolvedRef> {
+    let (receiver, method, dotted) = split_ruby_method_ref(&r.reference_name)?;
+    let typed = if dotted { typed_receiver_call(receiver, method, r, ctx, swift, None, imports) } else { None };
+    match typed {
+        Some(answer) => answer,
+        None => receiver_name_guesses(receiver, method, dotted, r, ctx, imports),
     }
 }
 
