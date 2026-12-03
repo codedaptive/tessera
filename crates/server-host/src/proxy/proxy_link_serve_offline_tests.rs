@@ -1,4 +1,4 @@
-use super::test_out::{fallback, SharedOut};
+use super::test_out::{local_session, SharedOut};
 use super::ProxyLink;
 use serde_json::{json, Value};
 
@@ -34,7 +34,7 @@ fn answers_pings_gives_every_other_request_the_reason_and_ignores_the_rest() {
     ];
     for (line, expected) in rows {
         let out = SharedOut::default();
-        let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+        let link = ProxyLink::new(local_session(), Box::new(out.clone()));
         link.state.lock().unwrap().why = WHY.to_string();
         link.serve_offline(&line);
         let got: Vec<Value> = out

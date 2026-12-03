@@ -1,4 +1,4 @@
-use super::test_out::{fallback, SharedOut};
+use super::test_out::{local_session, SharedOut};
 use super::{LinkStatus, ProxyLink};
 use serde_json::{json, Value};
 
@@ -13,7 +13,7 @@ fn error(id: u64, why: &str) -> Value {
 #[test]
 fn answers_what_waited_with_the_reason_and_a_second_failure_only_changes_the_reason() {
     let out = SharedOut::default();
-    let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+    let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     link.route(call(1));
     link.state.lock().unwrap().inflight.push((json!(2), call(2)));
     link.fail("first reason.");
