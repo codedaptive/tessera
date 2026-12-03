@@ -47,7 +47,20 @@ pub fn search_nodes_core(
     }
     let text = parsed.text.as_str();
     let budgets = SearchBudgets::of(limit, filters.fields.is_some());
-    let mut candidates = candidate_page(store, catalog, reader, text, &filters, &budgets, options.offset)?;
+    let layer_ids = options
+        .layer_node_ids
+        .as_deref()
+        .map_or(&[][..], Vec::as_slice);
+    let mut candidates = candidate_page(
+        store,
+        catalog,
+        reader,
+        text,
+        layer_ids,
+        &filters,
+        &budgets,
+        options.offset,
+    )?;
     if !query.is_empty() {
         exact_name_supplement(catalog, query, &filters, &mut candidates);
     }
@@ -83,6 +96,7 @@ fn candidate_page(
     catalog: &NodeCatalog,
     reader: &mut Option<SearchReader>,
     text: &str,
+    layer_ids: &[String],
     filters: &CandidateFilters,
     budgets: &SearchBudgets,
     offset: usize,
@@ -93,7 +107,16 @@ fn candidate_page(
     // A rejected numeric FTS limit is caught by the fork (queries.ts:2214-2216),
     // but is not a sidecar failure: its empty page leaves the reader available for the next call.
     let found = reader.as_mut().map(|sidecar| {
-        fts_candidate_page(store, catalog, sidecar, text, filters, || budgets.fts(), offset)
+        fts_candidate_page(
+            store,
+            catalog,
+            sidecar,
+            text,
+            layer_ids,
+            filters,
+            || budgets.fts(),
+            offset,
+        )
     });
     let mut candidates = match found {
         Some(Ok(found)) => found,

@@ -8,7 +8,6 @@ mod cargo_members;
 mod compare_code_units;
 mod compare_edges;
 mod compare_targets;
-mod confidence_json;
 mod edge_flags;
 mod facts_cache;
 mod facts_cache_definitions;
@@ -52,12 +51,12 @@ use cargo_members::cargo_members;
 use compare_code_units::compare_code_units;
 use compare_edges::compare_edges;
 use compare_targets::compare_targets;
-use confidence_json::confidence_json;
 use edge_flags::edge_flags;
 use facts_cache::FactsCache;
 use missing_import::missing_import;
 use module_of::module_of;
 use rust_crate::rust_crate;
+use tool_support::queries_shared::confidence_json;
 
 #[cfg(test)]
 pub(crate) mod test_reads;
@@ -84,8 +83,6 @@ mod compare_code_units_tests;
 mod compare_edges_tests;
 #[cfg(test)]
 mod compare_targets_tests;
-#[cfg(test)]
-mod confidence_json_tests;
 #[cfg(test)]
 mod edge_flags_tests;
 #[cfg(test)]

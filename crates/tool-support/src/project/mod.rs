@@ -2,12 +2,20 @@
 //! indexed project, its opener (`open_indexed_project`), the seam from a handle back to it (`with_indexed_project`)
 //! and the stat of its index files (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host
 //! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
+//! `IndexedProject::open_overlay` opens an overlay over its base: reads through the graph's store answer the merged
+//! view, except the unlinked-references full-name read, which answers the overlay file alone. Status answers with
+//! merged counts, the base's sidecar flag, the overlay file's size and no pending-changes figure. Search reads the
+//! base's sidecar with the overlay's own node ids (`layer_ids`) offered beside its hits. Both opens word a refusal with
+//! `database_open_error`.
 //! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
 //! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.
 //! `IndexedProject::segment_matches` returns the segment vocabulary's names for prompt words, each verified against
 //! the store as a `SegmentMatch` with its representative definition; explore's segment seeds are their names.
 
+mod database_open_error;
+#[cfg(test)]
+mod database_open_error_tests;
 mod index_stat;
 mod indexed_project_context_segment_seeds;
 mod indexed_project_segment_matches;
@@ -31,7 +39,9 @@ mod indexed_project_deprioritized_paths;
 #[cfg(test)]
 mod indexed_project_deprioritized_paths_tests;
 mod indexed_project_graph;
+mod indexed_project_layer_ids;
 mod indexed_project_open;
+mod indexed_project_open_overlay;
 mod indexed_project_project_name_tokens;
 #[cfg(test)]
 mod indexed_project_project_name_tokens_tests;

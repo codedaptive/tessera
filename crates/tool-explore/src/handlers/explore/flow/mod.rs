@@ -48,6 +48,8 @@ mod container_of;
 pub(crate) use container_of::container_of;
 mod explore_flow;
 pub(crate) use explore_flow::ExploreFlow;
+mod flow_edge_marks;
+pub(crate) use flow_edge_marks::flow_edge_marks;
 mod flow_step;
 pub(crate) use flow_step::FlowStep;
 mod longest_named_chain;
@@ -108,6 +110,8 @@ mod collect_synth_links_tests;
 mod container_of_tests;
 #[cfg(test)]
 mod flow_branch_label_tests;
+#[cfg(test)]
+mod flow_edge_marks_tests;
 #[cfg(test)]
 mod focus_named_flow_tests;
 #[cfg(test)]

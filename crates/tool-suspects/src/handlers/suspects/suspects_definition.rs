@@ -2,7 +2,8 @@ use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
 
 /// Port of extension.ts `suspectsTool.definition`, with the read-only annotations the fork's registry sets on every
-/// extension tool. The defaults written into the descriptions are `MCP_DEFAULT_LIMIT` and `DEFAULT_MAX_EDGES`.
+/// extension tool. The tool description is the fork's plus one help note, that confidence is not a probability
+/// (SPEC rule 51). The defaults written into the descriptions are `MCP_DEFAULT_LIMIT` and `DEFAULT_MAX_EDGES`.
 pub fn suspects_definition() -> Value {
     json!({
         "name": "codegraph_suspects",
@@ -14,7 +15,8 @@ pub fn suspects_definition() -> Value {
             "does not import the target's), several-definitions (more than one definition of the name exists) or ",
             "low-confidence. Returns ranked targets, each with its edge count, flags and up to maxEdgesPerTarget ",
             "sample edges (caller, file, line). Use it to audit the call graph before trusting a flow through ",
-            "a common name."
+            "a common name.",
+            " Confidence ranks how an edge was bound; it is not a probability."
         ),
         "inputSchema": {
             "type": "object",

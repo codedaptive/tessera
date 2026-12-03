@@ -76,18 +76,20 @@ fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
         "**Callers of is_match — 3 distinct definitions (narrow with `file`)**\n\
          \n\
          **LiteralStrategy::is_match** (method) — src/lib.rs:11\n\
-         - (no callers)\n\
+         - (no callers found in the index)\n\
          \n\
          **PrefixStrategy::is_match** (method) — src/lib.rs:15\n\
-         - (no callers)\n\
+         - (no callers found in the index)\n\
          \n\
          **SuffixStrategy::is_match** (method) — src/lib.rs:19\n\
-         - (no callers)\n\
+         - (no callers found in the index)\n\
          \n\
          > 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
          > - src/lib.rs:24\n\
          > - src/lib.rs:25\n\
-         > - src/lib.rs:26"
+         > - src/lib.rs:26\n\
+         \n\
+         May be missing edges: 3 unresolved references named is_match"
     );
 }
 
@@ -99,23 +101,27 @@ fn rit_unlinked_callers_note_follows_a_single_definition_without_callers() {
     );
     assert_eq!(
         text,
-        "No callers found for \"LiteralStrategy::is_match\"\n\
+        "No callers found in the index for \"LiteralStrategy::is_match\"\n\
          \n\
          > 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
          > - src/lib.rs:24\n\
          > - src/lib.rs:25\n\
-         > - src/lib.rs:26"
+         > - src/lib.rs:26\n\
+         \n\
+         May be missing edges: 3 unresolved references named is_match"
     );
 }
 
 #[test]
 fn rit_unlinked_callers_note_lists_exact_name_references_once() {
-    let expected = "No callers found for \"LiteralStrategy::is_match\"\n\
+    let expected = "No callers found in the index for \"LiteralStrategy::is_match\"\n\
          \n\
          > 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
          > - src/lib.rs:24\n\
          > - src/lib.rs:25\n\
-         > - src/lib.rs:26";
+         > - src/lib.rs:26\n\
+         \n\
+         May be missing edges: 3 unresolved references named is_match";
     let cases = [
         (
             "exact-name-only",
@@ -145,7 +151,7 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
 #[test]
 fn rit_unlinked_callers_no_note_without_failed_references_of_the_name() {
     let text = repo("unlinked-none").text("codegraph_callers", json!({"symbol": "lonely"}));
-    assert_eq!(text, "No callers found for \"lonely\"");
+    assert_eq!(text, "No callers found in the index for \"lonely\"\n\nComplete.");
 }
 
 #[test]
@@ -185,5 +191,5 @@ fn rit_unlinked_callers_a_failed_read_of_the_references_fails_the_call() {
     assert!(result.is_error, "{text}");
     assert!(text.starts_with("Error: Tool execution failed: "), "{text}");
     let other = repo.text("codegraph_callers", json!({"symbol": "lonely"}));
-    assert_eq!(other, "No callers found for \"lonely\"");
+    assert_eq!(other, "No callers found in the index for \"lonely\"\n\nComplete.");
 }

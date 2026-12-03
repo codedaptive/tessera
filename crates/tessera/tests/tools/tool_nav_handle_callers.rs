@@ -23,6 +23,6 @@ fn rit_answers_the_callers_of_the_symbol() {
     let result = handle_callers(&project.open(), &args, None);
     assert_eq!(
         result.content[0].text,
-        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3"
+        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\nComplete."
     );
 }

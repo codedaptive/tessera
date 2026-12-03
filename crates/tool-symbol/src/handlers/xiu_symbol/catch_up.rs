@@ -1,0 +1,17 @@
+//! `catch_up`: one bounded sync of the project's root before an answer reads a stale file.
+
+use ::server_core::projects::ProjectHandle;
+use ::server_core::protocol::FreshSync;
+use ::tool_support::checkpoint::resolve_fresh_timeout_ms;
+use ::tool_support::project::IndexedProject;
+use std::time::Duration;
+
+/// Syncs the whole root through `fresh_sync`, bounded by the `fresh` wait's bound (`CODEGRAPH_FRESH_TIMEOUT_MS`), so a
+/// stale file is caught up before it is answered (server spec rule 36). The sync's result is not read: an error, a
+/// held writer lock or `Ok(0)` under another writer all leave the file as it was, so the caller re-checks staleness
+/// after this and answers stale when the file is still behind.
+pub fn catch_up(project: &IndexedProject, fresh_sync: &dyn FreshSync) {
+    let bound =
+        resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref());
+    let _ = fresh_sync.sync_within(project.root(), Duration::from_millis(bound));
+}

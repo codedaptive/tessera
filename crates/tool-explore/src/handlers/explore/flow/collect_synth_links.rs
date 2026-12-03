@@ -1,6 +1,7 @@
-//! Incident synthesized links remain visible even when a two-node chain is too short for a Flow strip.
+//! Incident synthesized links remain visible even when a two-node chain is too short for a Flow strip; each link's
+//! line ends with its uncertainty marks (SPEC rule 49).
 use super::super::rank::is_low_value_file;
-use super::{synth_edge_note, ExploreFlow};
+use super::{flow_edge_marks, synth_edge_note, ExploreFlow};
 use ::shared::Edge;
 use ::shared::Node;
 use ::shared::Provenance;
@@ -42,10 +43,11 @@ pub(crate) fn collect_synth_links(
             }
         };
         format!(
-            "- {} → {}   [{}]",
+            "- {} → {}   [{}]{}",
             name(src),
             name(tgt),
-            synth_edge_note(Some(e), prefixes).unwrap_or_else(|| e.kind.to_string())
+            synth_edge_note(Some(e), prefixes).unwrap_or_else(|| e.kind.to_string()),
+            flow_edge_marks(e, src, tgt)
         )
     };
     let mut seen = HashSet::new();

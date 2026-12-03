@@ -1,22 +1,23 @@
 use crate::render::{json_report, JSON_EVIDENCE_CAP};
 use crate::report::{Excluded, GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, OrphansReport, UnresolvedEvidence};
+use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
 
 fn entry() -> OrphanEntry {
     OrphanEntry { id: "x".into(), name: "unused".into(), kind: "function".into(), path: "src/x.rs".into(), span: "L1-L3".into(), external_conformances: None }
 }
 
 fn output() -> OrphansOutput {
-    OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 } }
+    OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 }, completeness: Completeness::default() }
 }
 
 #[test]
 fn base_json_golden() {
-    let out = OrphansOutput { basis: "df3fc8295...HEAD".into(), merge_base: "df3fc82950efc58845d02ebd864e6bc5e9772db9".into(), report: OrphansReport { added: 46, orphans: vec![], guessed: vec![], excluded: Excluded { test: 27, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 } };
-    assert_eq!(json_report(&out), "{\n  \"basis\": \"df3fc8295...HEAD\",\n  \"mergeBase\": \"df3fc82950efc58845d02ebd864e6bc5e9772db9\",\n  \"added\": 46,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 27,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0\n}");
+    let out = OrphansOutput { basis: "df3fc8295...HEAD".into(), merge_base: "df3fc82950efc58845d02ebd864e6bc5e9772db9".into(), report: OrphansReport { added: 46, orphans: vec![], guessed: vec![], excluded: Excluded { test: 27, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 }, completeness: Completeness::default() };
+    assert_eq!(json_report(&out), "{\n  \"basis\": \"df3fc8295...HEAD\",\n  \"mergeBase\": \"df3fc82950efc58845d02ebd864e6bc5e9772db9\",\n  \"added\": 46,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 27,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  }\n}");
 }
 
 #[test]
-fn json_uses_fork_key_order_optional_conformances_and_js_numbers() {
+fn json_uses_fork_key_order_optional_conformances_js_numbers_and_completeness_last() {
     let mut out = output();
     out.report.orphans.push(entry());
     let mut with_conformance = entry();
@@ -24,6 +25,7 @@ fn json_uses_fork_key_order_optional_conformances_and_js_numbers() {
     let edge = GuessEdge { source: "s".into(), source_name: "caller".into(), source_path: "a.rs".into(), line: 2, kind: "calls".into(), resolved_by: None, confidence: None };
     let mut one = edge.clone(); one.resolved_by = Some("exact-match".into()); one.confidence = Some(1.0);
     let mut fractional = edge.clone(); fractional.confidence = Some(0.4);
+    out.completeness = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file failed to parse".into() }] };
     out.report.guessed.push(GuessedEntry { entry: with_conformance, edges: vec![edge, one, fractional], unresolved: vec![], mentions: vec![], edge_count: 3, unresolved_count: 0, mention_count: 0 });
     assert_eq!(json_report(&out), r#"{
   "basis": "main...HEAD",
@@ -91,7 +93,16 @@ fn json_uses_fork_key_order_optional_conformances_and_js_numbers() {
     "entry": 0
   },
   "preImageUnread": 0,
-  "searchUnread": 0
+  "searchUnread": 0,
+  "completeness": {
+    "complete": false,
+    "reasons": [
+      {
+        "kind": "not-indexed",
+        "detail": "1 file failed to parse"
+      }
+    ]
+  }
 }"#);
 }
 

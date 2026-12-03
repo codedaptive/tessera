@@ -9,8 +9,9 @@ use crate::project::IndexedProject;
 use std::collections::HashMap;
 
 /// The fork's collectors (src/mcp/tools.ts, 4fdda779): merge callers' sites across overloads, keeping
-/// first-row labels and recursion. Callees keep declaration locations. Read failures remain in the
-/// graph's error slot for `neighbour_answer` to report on this call.
+/// first-row labels and recursion. Callees keep declaration locations. Callers keep every call-site edge by caller id
+/// in `sites`, and their `locations` are read from those edges. Read failures remain in the graph's error slot for
+/// `neighbour_answer` to report on this call.
 pub(crate) fn neighbour_nodes(
     project: &IndexedProject,
     group: &[Node],
@@ -45,6 +46,7 @@ pub(crate) fn neighbour_nodes(
         found.locations = found.nodes.iter().map(|node| {
             (node.id.clone(), call_site_location(node, &sites[&node.id]))
         }).collect();
+        found.sites = sites;
     }
     found
 }

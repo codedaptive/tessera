@@ -31,7 +31,15 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
     fn details(&self, ids: &[String]) -> Result<HashMap<String, NodeDetail>, StoreError> {
         Ok(nodes(self.reads, ids)?
             .into_iter()
-            .map(|n| (n.id, NodeDetail { language: n.language.as_str().to_owned(), start_column: n.start_column, end_column: n.end_column }))
+            .map(|n| {
+                (n.id, NodeDetail {
+                    language: n.language.as_str().to_owned(),
+                    start_column: n.start_column,
+                    end_column: n.end_column,
+                    visibility: n.visibility,
+                    is_static: n.is_static,
+                })
+            })
             .collect())
     }
 

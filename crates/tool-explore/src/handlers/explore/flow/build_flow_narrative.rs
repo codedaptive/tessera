@@ -1,6 +1,7 @@
-//! Narrative is optional; precise named identity survives even when no three-node flow connects.
+//! Narrative is optional; precise named identity survives even when no three-node flow connects. Each hop line
+//! ends with its edge's uncertainty marks (SPEC rule 49).
 use super::{
-    build_dynamic_boundaries, build_polymorphic_boundaries, collect_synth_links,
+    build_dynamic_boundaries, build_polymorphic_boundaries, collect_synth_links, flow_edge_marks,
     polymorphic_section, synth_edge_note, ExploreFlow,
 };
 use ::tool_support::project::IndexedProject;
@@ -73,8 +74,11 @@ pub(crate) fn build_flow_narrative(
         ]);
         for (i, step) in flow.chain.iter().enumerate() {
             if let Some(edge) = &step.edge {
+                // A step's edge runs from the previous step's node to this one; a first step has no previous
+                // node, so its own node stands for both ends.
+                let from = i.checked_sub(1).map_or(&step.node, |p| &flow.chain[p].node);
                 let condition = if i > 0 {
-                    super::flow_branch_label(project, &flow.chain[i - 1].node, edge)?
+                    super::flow_branch_label(project, from, edge)?
                 } else {
                     String::new()
                 };
@@ -84,8 +88,9 @@ pub(crate) fn build_flow_narrative(
                     format!(" (when {condition})")
                 };
                 lines.push(format!(
-                    "   ↓ {}{when}",
-                    synth_edge_note(Some(edge), prefixes).unwrap_or_else(|| edge.kind.to_string())
+                    "   ↓ {}{when}{}",
+                    synth_edge_note(Some(edge), prefixes).unwrap_or_else(|| edge.kind.to_string()),
+                    flow_edge_marks(edge, from, &step.node)
                 ));
             }
             lines.push(format!(

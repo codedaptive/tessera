@@ -15,6 +15,7 @@ impl IndexedProject {
         kinds: &[NodeKind],
         limit: usize,
     ) -> Result<Vec<SearchResult>, String> {
+        let layer_node_ids = self.base.is_some().then(|| self.layer_ids()).transpose()?;
         let mut reader = self.search()?;
         let had_reader = reader.is_some();
         let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
@@ -27,6 +28,7 @@ impl IndexedProject {
                 kinds: kinds.to_vec(),
                 limit,
                 deprioritized: self.deprioritized_paths(),
+                layer_node_ids,
                 ..self.search_options.clone()
             },
         )?;

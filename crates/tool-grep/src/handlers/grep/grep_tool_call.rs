@@ -12,6 +12,7 @@ use ::server_core::protocol::ToolResult;
 use ::shared::sensitive_path::validate_project_path;
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use ::tool_support::handlers::error_result;
+use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
 use ::tool_support::project::with_indexed_project;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::refuse_sensitive_path;
@@ -89,9 +90,7 @@ pub(super) fn answer_from_nearest(
     }
     let handle = match call.projects.open(&nearest) {
         Ok(handle) => handle,
-        Err(message) => return error_result(&format!(
-            "{message}\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above on to the user."
-        )),
+        Err(message) => return error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}")),
     };
     with_indexed_project(handle.as_ref(), |project| handle_grep(project, args, mismatch))
         .unwrap_or_else(|| error_result(&format!(

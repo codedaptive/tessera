@@ -1,4 +1,4 @@
-# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src`, `crates/tessera/tests/tools`)
+# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, `crates/tessera/tests/tools`)
 
 ## Purpose
 
@@ -12,15 +12,15 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/graph/` into `crates/graph/src/graph/`: traversal, queries, symbol lookup, the graph reader.
 - `src/search/` into `crates/search/src/search/`: query parsing, tokenizing, BM25 ranking, node scoring.
 - `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
-- The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/handlers/`, one folder per tool.
+- The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`) are handlers and tools in their own crates, not yet registered by `tool_registry()`. "Tools served" has the table.
 
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-nav`, `tool-status`, `tool-blast`, `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
 
-**Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src`, not every use reviewed):**
+**Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
 - `crate::store`: a read-only `Store` (`Store::open_reader`, `crates/graph/src/graph/store_reader/store_graph_open.rs`),
   its reads and `store::location::database_path`. Store code is the store lane's.
@@ -48,7 +48,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 
 ## Public surface
 
-One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/` unless shown.
+One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src/` unless shown.
 
 **Registry** (`registry/`)
 
@@ -57,6 +57,8 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `registry/project_tool_answer_call.rs`.
 - `ProjectAnswer`: `registry/project_answer.rs`. The answer function a project tool is served by.
 - `refuse_path_argument()`, `not_indexed_text()`: `registry/`. Refusal and not-indexed answers.
+- `OPEN_FAILURE_GUIDANCE`: `handlers/open_failure_guidance.rs`. The text appended to the message when a project's
+  index cannot be opened, by the admission path and by grep's nearest-root open.
 
 **Project** (`project/`)
 
@@ -68,16 +70,39 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `SegmentMatch`, `IndexedProject::segment_matches()`: `project/segment_match.rs`,
   `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
   store with its representative definition, up to a limit.
+- `IndexedProject::open_overlay(overlay_root, base_root)`: `project/indexed_project_open_overlay.rs`. Opens an overlay
+  over its base for reading: the graph's store is `LayeredStore::open_reader` (merged reads), and search uses the
+  base's sidecar plus the overlay's own node ids (`SearchOptions::layer_node_ids`). Failures take `open`'s message
+  form (`database_open_error`); a read of an overlay whose base has moved fails with `StoreError::StaleLayer`'s text.
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
 
-- `disk_hash(path) -> io::Result<String>`: SHA-256 of the file's raw bytes, lowercase hex.
+- `bytes_hash(bytes: &[u8]) -> String`: the lowercase hex SHA-256 of a file's raw disk bytes, the answers' `hash`.
 - `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record; tool-node's
   `is_file_stale_on_disk` calls it.
-- `byte_range(text, start_line, start_col_utf16, end_line, end_col_utf16) -> (usize, usize)`: the UTF-8 byte span.
+- `byte_range(bytes: &[u8], start_line, start_col_utf16, end_line, end_col_utf16) -> (usize, usize)`: the byte span in
+  the file's raw disk bytes; each invalid UTF-8 run counts as one UTF-16 unit (one U+FFFD).
 - `SymbolId { file, qualified_name }`: `SymbolId::parse(&str) -> Option<SymbolId>` splits at the first `::`; `Display`
   writes `file::qualified_name`.
-- `SymbolAnswer`, `SymbolsInAnswer`: `to_json`; `candidates_json(&[SymbolAnswer])` for the several-matches answer.
+- `SymbolAnswer` (start/end line and byte are `None` when absent; a stale answer has no lines, bytes or source) and
+  `SymbolsInAnswer` (`not_indexed`: plain words for a file Tessera does not index): `to_json`;
+  `candidates_json(&[SymbolAnswer])` for the several-matches answer.
+
+**Xiu answers** (`crates/tool-symbol/src/handlers/xiu_symbol/`, A1 `codegraph_symbol` and A2 `codegraph_symbols_in`;
+server spec rules 33-36)
+
+- `SymbolTool`, `SymbolsInTool`: the server's tools; a session call lends the fresh-sync handle for the catch-up.
+- `symbol_definition()`, `symbols_in_definition()`: the MCP definitions.
+- `handle_symbol`, `handle_symbols_in`: the `ProjectAnswer` form, with no catch-up.
+- `answer_symbol(project, args, fresh_sync)`, `answer_symbols_in(project, args, fresh_sync)`: the answers; a stale
+  or unrecorded file is caught up within the fresh bound first, and an id in a file Tessera does not index answers
+  `not_indexed` (rule 35).
+
+**Xiu changed** (`crates/tool-changed/src/handlers/xiu_changed/`, A4 `codegraph_changed`; server spec rule 38)
+
+- `ChangedTool`, `changed_definition()`, `handle_changed`, `answer_changed(project, args, fresh_sync)`: asks the lent
+  builder to re-read the `paths` argument and answers `{"accepted", "refused", "changed"}`. With no builder, or when
+  another process holds the writer lock, nothing is accepted.
 
 **Graph** (`graph/`)
 
@@ -95,7 +120,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
   CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
 - Unlinked callers (tools-callers-unlinked, Tessera's own, a known difference from the fork): a `codegraph_callers`
-  answer that prints no callers for a definition (`No callers found for "X"`, or a section's `- (no callers)`) ends,
+  answer that prints no callers for a definition (`No callers found in the index for "X"`, or a section's `- (no callers found in the index)`) ends,
   after a blank line, with `unlinked_callers_note(name, sites)`: `> 1 reference named "X" was not linked to any
   definition; it may be a caller:` or `> N references named "X" were not linked to any definition; callers may be
   among them:`, then up to five `> - path:line` sites and `> - … +N more` (`handlers/symbols/unlinked_callers_note.rs`).
@@ -107,7 +132,30 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   (`handlers/symbols/unlinked_names_note.rs`): the definitions' distinct names in first-seen order, joined with
   `, `, then the bare note (no leading blank line), empty when no failed reference carries them.
   `unlinked_callers_note` and `unlinked_reference_sites` stay public. A failed read fails the call. In the sectioned answer the body is
-  cut shorter so the note stays whole (`truncate_output_leaving`). Callees never read them.
+  cut shorter so the note and the completeness line stay whole (`truncate_output_leaving`). Every callers answer for a
+  found symbol then ends, after a blank line, with the completeness line (`Complete.` or `May be missing edges: ...`).
+  Callees never read the note or carry the line.
+- Completeness (SPEC-codegraph-server rules 45-47; `::tool_support::completeness`): `Completeness`, `CompletenessReason`,
+  `ReasonKind`, `reason_details`, `completeness_line` and `completeness_json` (`{"complete", "reasons": [{"kind",
+  "detail"}]}`, in rule 46's order). `nodes_completeness(project, nodes, name_only, cut_short)` judges an answer over
+  a set of nodes: `unresolved`, `name-only`, `dynamic` (`dispatch_reachable`, rule 46's dispatch set), `not-indexed`
+  (`failed_parse_count`: files with an Error-severity extraction error only, until sync's per-index counts are read)
+  and, when given, `cut-short`. `incomplete-index` and `stale` (callers and impact) are not judged yet.
+  `callers_completeness(project, definitions, shown, edges, cut_at)` (name-only over the callers shown) and
+  `::tool_nav::handlers::impact::impact_completeness(project, traverser, radii, depth)` are public for a CLI form;
+  the MCP callers and impact answers call them. An empty callers or impact answer names what was searched
+  (`No callers found in the index for "X"`, `No impact found in the index for "X"`, rule 47) and still ends with the
+  completeness line. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
+  headings read `symbols with no callers found (N)` and `symbols with no callers found unless the guess is right (N)`.
+- Edge marks (rules 49-51; `::tool_support::queries_shared`): `mark_edge(kind, metadata, source_file, target_file) ->
+  EdgeMarks { name_only, low_confidence, confidence }`: name-only is `is_candidate_edge`; low-confidence is
+  `edge_confidence` strictly below `SUSPECT_CONFIDENCE_CUTOFF` (0.8; absent confidence is 1, a NaN is not low), on any
+  edge kind. `edge_marks_text` writes `[name only]` and `[low confidence <n>]`; `edge_marks_json` writes
+  `"confidence"` and `"nameOnly"` on a marked edge and `None` otherwise; `confidence_json(f64)`. Suspects, explore's
+  Relationships, Flow hop and dynamic-dispatch link lines (`flow_edge_marks`) and impact use them. Impact marks an
+  entry reached from the symbol only through marked edges `[reached only through uncertain edges]`
+  (`uncertain_entries`; entry mark only, impact has no JSON form). The explore, orphans and suspects tool help
+  say confidence ranks how an edge was bound and is not a probability (rule 51).
 
 **Handlers** (`handlers/`)
 
@@ -125,7 +173,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
 - `handle_callees()`, `callees_definition()`: `handlers/callees/`.
-- `handle_impact()`, `impact_definition()`: `handlers/impact/`.
+- `handle_impact()`, `impact_definition()`, `impact_completeness()`: `handlers/impact/`.
 - `handle_files()`, `files_definition()`: `handlers/files/`.
 - `handle_status()`, `status_definition()`: `handlers/status/`.
 - `find_all_symbols()`, `SymbolMatches`: `handlers/symbols/`. The definitions a name names, with the did-you-mean
@@ -138,8 +186,13 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `outside`, else `file_filter_note_text`'s; `file_filter_note` adds the quoted-note prefix. Exported as
   `::tool_support::handlers::symbols::file_miss_note_text`.
 - `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry.
+- Explore's Relationships, Flow hop and dynamic-dispatch link lines end with the edge's marks (`flow_edge_marks`
+  for the Flow lines; "Edge marks" above).
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
   `node_listed` flag.
+- `codegraph_orphans` (`crates/tool-orphans`): the text ends with `completeness_line` and the JSON carries
+  `completeness` after `searchUnread` (`orphans_completeness`: `unresolved`, `name-only`, `dynamic`, `not-indexed`;
+  never `stale`, `cut-short` or `incomplete-index`).
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
@@ -193,7 +246,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 
 ## Tools served
 
-Source: `crates/cli/src/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers eight
+Source: `crates/cli/src/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers twelve
 tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 
 | MCP name | Handler file | State |
@@ -266,7 +319,7 @@ argument named `has_builder` has no influence on `SessionCall.has_builder` (`doc
 
 ## Module map
 
-Folders under `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/`. Each folder's `mod.rs` is the export map. The `explore/` folders and `handlers/explore/`
+Folders under `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src/`. Each folder's `mod.rs` is the export map. The `explore/` folders and `handlers/explore/`
 come with tools-explore.
 
 | Folder | Holds |
@@ -279,6 +332,7 @@ come with tools-explore.
 | `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
 | `explore/source/` | Source accounting: symbols between and outside delivered ranges, header symbols. |
 | `folder/` | Partial folders (a sparse working copy): `is_partial_folder`, `is_outside_folder`, the partial-index sign and the outside-folder text. |
+| `completeness/` | The completeness judge: reasons, `Completeness`, its line and JSON, `nodes_completeness`, `callers_completeness`. |
 | `graph/reader/` | `GraphReader` and `InMemoryGraph`. |
 | `graph/store_reader/` | `StoreGraph`, the reader over the index database, and its symbol host. |
 | `graph/symbol_lookup/` | Exact and qualified name lookup, arity and scope text rules. |
@@ -293,6 +347,8 @@ come with tools-explore.
 | `handlers/files/` | `codegraph_files`: argument reading, glob matching, flat, grouped and tree formats. |
 | `handlers/focus/` | Session focus: prefixes, in-focus tests, nothing-in-focus text. |
 | `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice. |
+| `handlers/xiu_symbol/` (`tool-symbol`) | `codegraph_symbol` and `codegraph_symbols_in`: id or name lookup, bounded catch-up, stale and not-indexed answers. |
+| `handlers/xiu_changed/` (`tool-changed`) | `codegraph_changed`: the accepted and refused paths, re-read through the lent builder. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
 | `handlers/status/` | `codegraph_status`: facts, the changes since the index (measured by sync), rendering. |
 | `handlers/symbols/` | `find_all_symbols` and the did-you-mean and aggregation notes; shared neighbour and node-list text. |
@@ -377,13 +433,16 @@ Each item says where the difference is recorded.
 Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/zone-tests`).
 
 ```sh
-make zone-test-one DIR=crates/<crate>        # each of the eight crates: lib and integration tests
+make zone-test-one DIR=crates/<crate>        # each crate the lane owns: lib and integration tests
 make zone-test-one DIR=crates/tessera/tests/tools
 make check
 make lines DIR=crates/<crate>
 make fmt-one DIR=crates/<crate>/src/<folder>
 make zone-test-status
 ```
+
+`tool-symbol` and `tool-changed` declare their own `jin.toml` checks: `tool-symbol-unit`, `tool-symbol-zone-lib` and
+`tool-symbol-zone` (`--test tool_symbol`); `tool-changed-unit` and `tool-changed-zone` (`--test changed`).
 
 `make lines` lists source files over roughly 150 lines of code, test files left out, counted as R-10 counts them
 (`scripts/code_lines.py`). A test-support file such as `graph/test_support/graph_fixture.rs` would be listed if it
@@ -410,6 +469,8 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
 - **Renderers.** `format::{format_grep_result, zero_hit_note, grep_result_json}`.
 - **Search root.** grep searches `nearest_index_root(projectPath)`, as the fork's handler does.
 - **Shared predicate.** `queries_shared::is_candidate_edge` and `DECLARED_INSTANCE_CONFIDENCE`; tool-suspects' `candidate_rows` calls `is_candidate_edge` (`crates/tool-suspects/src/suspects/candidate_rows.rs:19`, `:32`).
+  `queries_shared` also holds the uncertainty marks (rules 49-50; "Edge marks" above): `mark_edge` takes name-only from
+  `is_candidate_edge` and low confidence from `SUSPECT_CONFIDENCE_CUTOFF`, the two tests suspects uses (`edge_flags`).
 - **Known differences.**
   - Non-ASCII path order (S-35, known difference 12).
   - The 160-unit cut on an astral character gives U+FFFD in MCP text (S-69, known difference 15).

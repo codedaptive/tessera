@@ -1,7 +1,9 @@
-//! Relationship metadata is tier-gated and preserves the subgraph's edge order.
-use ::shared::EdgeKind;
+//! Relationship metadata is tier-gated and preserves the subgraph's edge order; each edge's line carries its
+//! uncertainty marks (`[name only]`, `[low confidence <n>]`; SPEC rule 49).
 use crate::explore::diagnostics::ExploreOutputBudget;
 use ::graph::graph::traversal::Subgraph;
+use ::shared::EdgeKind;
+use ::tool_support::queries_shared::{edge_marks_text, mark_edge};
 pub(crate) fn build_explore_relationships(graph: &Subgraph, budget: ExploreOutputBudget) -> String {
     if !budget.include_relationships {
         return String::new();
@@ -15,7 +17,17 @@ pub(crate) fn build_explore_relationships(graph: &Subgraph, budget: ExploreOutpu
         else {
             continue;
         };
-        let line = format!("- {} → {}", source.name, target.name);
+        let marks = edge_marks_text(&mark_edge(
+            edge.kind,
+            edge.metadata.as_ref(),
+            Some(&source.file_path),
+            Some(&target.file_path),
+        ));
+        let line = if marks.is_empty() {
+            format!("- {} → {}", source.name, target.name)
+        } else {
+            format!("- {} → {} {marks}", source.name, target.name)
+        };
         match groups.iter_mut().find(|(kind, _)| *kind == edge.kind) {
             Some((_, lines)) => lines.push(line),
             None => groups.push((edge.kind, vec![line])),

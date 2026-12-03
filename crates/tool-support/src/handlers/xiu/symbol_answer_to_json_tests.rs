@@ -7,8 +7,8 @@ fn zut_symbol_answer_to_json() {
         name: "work".into(),
         kind: "method".into(),
         file: "a.rs".into(),
-        start_line: 3,
-        end_line: 5,
+        start_line: Some(3),
+        end_line: Some(5),
         start_byte: Some(20),
         end_byte: Some(48),
         hash: "abc123".into(),
@@ -16,6 +16,8 @@ fn zut_symbol_answer_to_json() {
         source: Some("fn work() {}".into()),
     };
     let stale = SymbolAnswer {
+        start_line: None,
+        end_line: None,
         start_byte: None,
         end_byte: None,
         hash: "def456".into(),
@@ -32,7 +34,7 @@ fn zut_symbol_answer_to_json() {
         (
             "stale",
             &stale,
-            r#"{"id":"a.rs::Widget::work","name":"work","kind":"method","file":"a.rs","start_line":3,"end_line":5,"hash":"def456","stale":true}"#,
+            r#"{"id":"a.rs::Widget::work","name":"work","kind":"method","file":"a.rs","hash":"def456","stale":true}"#,
         ),
     ];
     for &(name, answer, expected) in cases {

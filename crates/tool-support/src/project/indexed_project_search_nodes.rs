@@ -11,7 +11,7 @@ impl IndexedProject {
     /// with a count limit; it calls `rank::search_nodes_core` on the store, catalog and available sidecar, using the
     /// project's search options, supplied kinds and per-call `deprioritize` predicate. Empty `kinds` adds no kind
     /// restriction, though the query can supply one. If the sidecar cannot be opened or read, search continues without
-    /// it. Returns `Err` if the catalog refresh or final hit read fails.
+    /// it. Returns `Err` if the catalog refresh, the layer ids read (on an overlay) or the final hit read fails.
     pub fn search_nodes(
         &self,
         query: &str,

@@ -10,7 +10,7 @@ impl IndexedProject {
     /// `parseInt` and `+ 1`. The project's `options.limit` is not read.
     /// Without field filters, a SQLite-rejected filter-only limit (`limit * 5`) or gate-passed LIKE limit (`limit`)
     /// returns exactly `"datatype mismatch"`. A SQLite-rejected FTS limit skips FTS without dropping the reader;
-    /// unreadable sidecars fall back to LIKE/fuzzy, and catalog or final-hit read failures return `Err`.
+    /// unreadable sidecars fall back to LIKE/fuzzy, and catalog, layer-id (on an overlay) or final-hit read failures return `Err`.
     pub fn search_nodes_js_limit(
         &self,
         query: &str,

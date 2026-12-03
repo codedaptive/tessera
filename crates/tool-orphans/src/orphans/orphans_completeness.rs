@@ -1,0 +1,99 @@
+//! `orphans_completeness`: the reasons an orphans report may be missing edges (SPEC-codegraph-server rules 45-46).
+
+use super::OrphansStore;
+use crate::report::{GuessEdge, OrphanEntry, OrphansReport};
+use serde_json::Map;
+use shared::{EdgeKind, Language, NodeKind};
+use std::collections::{BTreeSet, HashMap};
+use store::{FileReads, StoreError};
+use tool_support::completeness::{dispatch_reachable, failed_parse_count, reason_details, Completeness, ReasonKind};
+use tool_support::queries_shared::is_candidate_edge;
+
+/// The judgement of one report: `unresolved` for the guessed entries' unresolved references by name, `name-only`
+/// for their guess edges bound by name only, `dynamic` for the listed symbols (both lists) in rule 46's dispatch set
+/// (`dispatch_reachable`), and `not-indexed` for the indexed files with an error-severity extraction error. `stale`
+/// never applies (a stale index is answered with guidance before any report), nor do `cut-short` and
+/// `incomplete-index`.
+pub(crate) fn orphans_completeness(
+    report: &OrphansReport,
+    store: &dyn OrphansStore,
+    files: &dyn FileReads,
+) -> Result<Completeness, StoreError> {
+    let mut completeness = Completeness::default();
+    let unresolved = report.guessed.iter().filter(|g| g.unresolved_count > 0);
+    completeness.add(reason_details(
+        ReasonKind::Unresolved,
+        unresolved.clone().map(|g| g.unresolved_count).sum(),
+        &distinct(unresolved.map(|g| g.entry.name.as_str())),
+    ));
+    let name_only = report
+        .guessed
+        .iter()
+        .flat_map(|g| g.edges.iter().filter(|edge| bound_by_name(edge, &g.entry.path)))
+        .count();
+    completeness.add(reason_details(ReasonKind::NameOnly, name_only, &[]));
+    completeness.add(reason_details(ReasonKind::Dynamic, 0, &dispatch_names(report, store)?));
+    completeness.add(reason_details(ReasonKind::NotIndexed, failed_parse_count(files)?, &[]));
+    Ok(completeness)
+}
+
+/// Whether tool-support's candidate rule marks a guess edge into a symbol of `target_path` as bound by name only;
+/// its metadata is rebuilt from the `resolvedBy` and `confidence` the edge carries.
+fn bound_by_name(edge: &GuessEdge, target_path: &str) -> bool {
+    let Ok(kind) = edge.kind.parse::<EdgeKind>() else {
+        return false;
+    };
+    let mut metadata = Map::new();
+    if let Some(resolved_by) = &edge.resolved_by {
+        metadata.insert("resolvedBy".into(), resolved_by.clone().into());
+    }
+    if let Some(confidence) = edge.confidence {
+        metadata.insert("confidence".into(), confidence.into());
+    }
+    is_candidate_edge(kind, Some(&metadata), Some(&edge.source_path), Some(target_path))
+}
+
+/// The distinct names of the listed entries, orphaned first then guessed, that dynamic dispatch can reach, judged
+/// from their kind, the language, visibility and static flag `store.details` reads, and the kinds of the nodes
+/// holding them. An entry with no detail or an unparsed language is read as `Language::Unknown` with neither modifier
+/// known; an unparsed kind as not reachable.
+fn dispatch_names<'a>(report: &'a OrphansReport, store: &dyn OrphansStore) -> Result<Vec<&'a str>, StoreError> {
+    let entries: Vec<&OrphanEntry> = report.orphans.iter().chain(report.guessed.iter().map(|g| &g.entry)).collect();
+    let ids: Vec<String> = entries.iter().map(|e| e.id.clone()).collect();
+    let details = store.details(&ids)?;
+    let owners = owner_kinds(store, &ids)?;
+    let reachable = |e: &&OrphanEntry| {
+        let Ok(kind) = e.kind.parse::<NodeKind>() else {
+            return false;
+        };
+        let detail = details.get(&e.id);
+        let language = detail.and_then(|d| d.language.parse().ok()).unwrap_or(Language::Unknown);
+        let (visibility, is_static) = detail.map_or((None, None), |d| (d.visibility, d.is_static));
+        dispatch_reachable(kind, language, visibility, is_static, || owners.get(&e.id).cloned().unwrap_or_default())
+    };
+    Ok(distinct(entries.into_iter().filter(reachable).map(|e| e.name.as_str())))
+}
+
+/// Per id in `ids`, the kinds of the nodes holding it by a `contains` edge, in two batched reads; a holder with no
+/// node or an unparsed kind is left out.
+fn owner_kinds(store: &dyn OrphansStore, ids: &[String]) -> Result<HashMap<String, Vec<NodeKind>>, StoreError> {
+    let parents = store.parents(ids)?;
+    let parent_ids: Vec<String> = parents.values().flatten().cloned().collect::<BTreeSet<_>>().into_iter().collect();
+    let kinds: HashMap<String, NodeKind> =
+        store.nodes_by_ids(&parent_ids)?.into_iter().filter_map(|n| Some((n.id, n.kind.parse().ok()?))).collect();
+    Ok(parents
+        .into_iter()
+        .map(|(child, holders)| (child, holders.iter().filter_map(|h| kinds.get(h).copied()).collect()))
+        .collect())
+}
+
+/// `names` without repeats, in first-seen order.
+fn distinct<'a>(names: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut out = Vec::new();
+    for name in names {
+        if !out.contains(&name) {
+            out.push(name);
+        }
+    }
+    out
+}

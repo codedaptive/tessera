@@ -2,16 +2,18 @@
 
 use super::{js_number_value, TEXT_EVIDENCE_CAP};
 use crate::report::{GuessEdge, GuessedEntry, OrphanEntry, OrphansOutput};
+use tool_support::completeness::completeness_line;
 
-/// The fork's `textReport` (render.ts): the header with the merge base's first seven characters, the orphaned list
-/// (followed by the unread-file note when the text search could not read some files), the guessed list with each
-/// entry's evidence, the excluded summary, the added count, the pre-image note when some pre-images were unread,
-/// and the line saying which kinds were checked. Ends with a newline.
+/// The fork's `textReport` (render.ts): the header with the merge base's first seven characters, the list of
+/// symbols with no callers found (followed by the unread-file note when the text search could not read some files),
+/// the list of those with no callers found unless the guess is right, each with its evidence, the excluded summary,
+/// the added count, the pre-image note when some pre-images were unread, the line saying which kinds were checked,
+/// and last the completeness line (`completeness_line`). Ends with a newline.
 pub fn text_report(out: &OrphansOutput) -> String {
     let r = &out.report;
     let merge_base: String = out.merge_base.chars().take(7).collect();
     let mut lines = vec![format!("orphans — {} (merge base {merge_base})", out.basis), String::new()];
-    lines.push(format!("orphaned ({})", r.orphans.len()));
+    lines.push(format!("symbols with no callers found ({})", r.orphans.len()));
     lines.extend(r.orphans.iter().map(entry_line));
     if r.search_unread > 0 {
         lines.push(format!(
@@ -20,7 +22,7 @@ pub fn text_report(out: &OrphansOutput) -> String {
         ));
     }
     lines.push(String::new());
-    lines.push(format!("orphaned unless the guess is right ({})", r.guessed.len()));
+    lines.push(format!("symbols with no callers found unless the guess is right ({})", r.guessed.len()));
     for g in &r.guessed {
         lines.push(entry_line(&g.entry));
         guess_lines(g, &mut lines);
@@ -42,6 +44,7 @@ pub fn text_report(out: &OrphansOutput) -> String {
         "checked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)"
             .into(),
     );
+    lines.push(completeness_line(&out.completeness));
     format!("{}\n", lines.join("\n"))
 }
 

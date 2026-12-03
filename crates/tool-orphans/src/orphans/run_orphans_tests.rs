@@ -8,6 +8,7 @@ use super::fake_file_reads_tests::FakeFileReads;
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{node, FakeStore};
 use super::fake_vcs_tests::FakeVcs;
+use super::orphans_completeness_tests::{record, Files};
 use vcs::{ChangedPath, ChangeKind, Changes};
 
 struct BorrowedIo<'a>(&'a FakeIo);
@@ -98,9 +99,9 @@ fn unread_ranges_in_modified_and_renamed_files_are_refused() {
 fn output_format_is_selected_and_json_ends_with_newline() {
     let vcs = FakeVcs::default(); let store = FakeStore::default(); let io = FakeIo::default();
     let text = run(&vcs, &store, &io, Some("base"), None);
-    assert_eq!(text, "orphans — base...HEAD (merge base 0123456)\n\norphaned (0)\n\norphaned unless the guess is right (0)\n\nexcluded: test 0, implementation 0, constructor 0, entry 0\nadded symbols: 0\nchecked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\n");
+    assert_eq!(text, "orphans — base...HEAD (merge base 0123456)\n\nsymbols with no callers found (0)\n\nsymbols with no callers found unless the guess is right (0)\n\nexcluded: test 0, implementation 0, constructor 0, entry 0\nadded symbols: 0\nchecked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\nComplete.\n");
     let json = run(&vcs, &store, &io, Some("base"), Some("json"));
-    assert_eq!(json, "{\n  \"basis\": \"base...HEAD\",\n  \"mergeBase\": \"0123456789abcdef\",\n  \"added\": 0,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0\n}\n");
+    assert_eq!(json, "{\n  \"basis\": \"base...HEAD\",\n  \"mergeBase\": \"0123456789abcdef\",\n  \"added\": 0,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  }\n}\n");
 }
 
 #[test]
@@ -118,4 +119,14 @@ fn incomplete_search_becomes_guidance() {
     let io = FakeIo::default();
     for _ in 0..2 { io.answers.borrow_mut().push_back(Ok(SearchHits { hits: vec![], truncated: true, unread: 0 })); }
     assert_eq!(run(&vcs, &store, &io, Some("base"), None), "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again");
+}
+
+#[test]
+fn run_orphans_judges_completeness_from_the_file_reads() {
+    let vcs = FakeVcs::default(); let io = FakeIo::default();
+    let files = Files(vec![record("a.rs", true), record("b.rs", true)]);
+    let answer = |format: &str| run_orphans(&vcs, &FakeStore::default(), &files, &|_| Box::new(BorrowedIo(&io)), Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: Some(format.into()) }).unwrap();
+    assert!(answer("text").ends_with("under-edged)\nMay be missing edges: 2 files failed to parse\n"), "{}", answer("text"));
+    let json: serde_json::Value = serde_json::from_str(&answer("json")).unwrap();
+    assert_eq!(json["completeness"], serde_json::json!({"complete": false, "reasons": [{"kind": "not-indexed", "detail": "2 files failed to parse"}]}));
 }

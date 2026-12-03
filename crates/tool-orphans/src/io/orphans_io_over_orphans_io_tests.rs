@@ -67,6 +67,7 @@ fn search_forwards_pattern_and_limit_and_returns_error() {
 mod integration {
     use super::*;
     use ::shared::test_support::TempDir;
+    #[cfg(unix)]
     use std::os::unix::fs::symlink;
 
     fn source_at(root: &Path, path: &str) -> Option<String> {
@@ -82,6 +83,7 @@ mod integration {
         assert_eq!(source_at(&root.path, "src/a.rs"), Some("fn a() {}\n".into()));
     }
 
+    #[cfg(unix)]
     #[test]
     fn source_refuses_a_symlink_leading_outside_the_root() {
         let root = TempDir::new("orphans-source-root");

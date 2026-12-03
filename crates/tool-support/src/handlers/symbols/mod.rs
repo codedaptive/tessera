@@ -1,6 +1,6 @@
 //! What the symbol tools share: definitions plus lookup notes for callers/callees/impact (`find_all_symbols`),
 //! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
-//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`), and the note a
+//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`), the note a
 //! callers answer without linked callers carries about failed references of the asked name
 //! (`unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`), and the note
 //! for a `file` argument that matched no definition (`file_filter_note`, its bare wording `file_filter_note_text`,
