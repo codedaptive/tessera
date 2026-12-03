@@ -16,9 +16,10 @@ use ::store::Store;
 use ::watcher::ChangeSet;
 
 /// Syncs the index root `root` into `store`. It folds first (`fold_in`): a fold's result is the answer. When there is
-/// nothing to fold (the base is at HEAD with no fold under way), no revision to fold from, or version control cannot
-/// answer, it runs a whole-tree `sync_project_with_store` with git state on (`vcs`), which records the commit so the
-/// next sync can fold. A store error from the fold is returned with no warnings.
+/// nothing to fold (the base is at HEAD with no fold under way and no uncommitted paths now or held), no revision to
+/// fold from, or version control cannot answer, it runs a whole-tree `sync_project_with_store` with git state on
+/// (`vcs`), which records the commit so the next sync can fold. A store error from the fold is returned with no
+/// warnings.
 pub fn sync_base(
     root: &Path,
     store: &Store,

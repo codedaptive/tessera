@@ -15,12 +15,12 @@ use ::repo_state::{Revision, Vcs};
 use ::store::{Store, StoreBatch};
 use ::watcher::ChangeSet;
 
-/// The fold's plan, or `None` when no fold is under way and the base's commit is the revision checked out at `root`
-/// (nothing is written then). The fold starts from the mark's old commit when `FOLD_IN_KEY` holds one (an unfinished
-/// fold), else from `INDEXED_AT_COMMIT_KEY`; neither, or a mark that does not read back, is
-/// `OverlayError::NoRevision`. The paths are those `changed_between` that commit and HEAD, the mark's paths, the
-/// uncommitted paths the index held at that commit (`indexed_dirty_paths`; without a mark only, since the mark's
-/// paths already hold them, and an untrusted set is `NoRevision`), and the paths dirty now.
+/// The fold's plan, or `None` when no fold is under way, the base's commit is the revision checked out at `root`, and
+/// no path is dirty now or held as uncommitted by the base (nothing is written then). The fold starts from the mark's
+/// old commit when `FOLD_IN_KEY` holds one (an unfinished fold), else from `INDEXED_AT_COMMIT_KEY`; neither, or a mark
+/// that does not read back, is `OverlayError::NoRevision`. The paths are those `changed_between` that commit and HEAD,
+/// the mark's paths, the uncommitted paths the index held at that commit (`indexed_dirty_paths`; without a mark only,
+/// since the mark's paths already hold them, and an untrusted set is `NoRevision`), and the paths dirty now.
 ///
 /// Before returning it writes, in one transaction, the mark (old commit and paths) and empty commit and dirty-set
 /// keys: before the first row the base stops claiming its old revision, and a fold that stops before its stamp is
@@ -42,17 +42,20 @@ pub(super) fn fold_start(
             .ok_or(OverlayError::NoRevision)?,
     };
     let head = vcs.revision(root).map_err(OverlayError::Vcs)?;
-    if mark.is_none() && from == head.0 {
-        return Ok(None);
-    }
+    let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
     let held = match mark {
         Some((_, paths)) => paths,
-        None => indexed_dirty_paths(store, &from)
-            .map_err(OverlayError::Store)?
-            .ok_or(OverlayError::NoRevision)?,
+        None => {
+            let held = indexed_dirty_paths(store, &from)
+                .map_err(OverlayError::Store)?
+                .ok_or(OverlayError::NoRevision)?;
+            if from == head.0 && held.is_empty() && dirty.is_empty() {
+                return Ok(None);
+            }
+            held
+        }
     };
     let committed = vcs.changed_between(root, &Revision(from.clone()), &head).map_err(OverlayError::Vcs)?;
-    let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
     let paths: Vec<String> = committed
         .into_iter()
         .map(|change| change.path)

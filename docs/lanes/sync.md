@@ -118,10 +118,10 @@ Test-only items are not listed.
   one write before any row; resolution is off and there is no search sink. `finish_overlay` (`finish_overlay.rs`):
   finishes a build its mark shows stopped, by syncing again; `None` when no build is under way. `OVERLAY_BUILD_KEY`
   (`overlay_build_key.rs`): the overlay's mark of a build under way. `fold_in` (`fold_in.rs`): folds the paths changed
-  between the base's recorded commit and HEAD into the base. Before the first row it marks the fold (`FOLD_IN_KEY`)
+  between the base's recorded commit and HEAD, and the uncommitted paths it held and those dirty now, into the base;
+  `None` when the base is at HEAD, no fold is under way and no path is dirty now or held. Before the first row it marks the fold (`FOLD_IN_KEY`)
   and stops claiming a revision; it records the landed revision last; an unfinished fold is folded again.
-  `FOLD_IN_KEY` (`fold_in_key.rs`) and `OverlayError` (`overlay_error.rs`). None has a production caller yet; the job
-  wiring calls them.
+  `FOLD_IN_KEY` (`fold_in_key.rs`) and `OverlayError` (`overlay_error.rs`).
 - **resolve_pool/:** `effective_resolve_workers` (`effective_resolve_workers.rs`), how many resolver workers a run gets,
   `None` for sequential (the fork's `resolvePoolSize`: none with parallel resolution off; an explicit count, 0 for
   none, capped at 16; else the machine's parallelism less one, at most 4 and within its memory budget, and no pool
