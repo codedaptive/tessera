@@ -3,7 +3,8 @@
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
 //! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it register a
 //! root over a base through its builder (`request_project_register`), run one tool for a command (`call_tool`) or
-//! answer a CLI-only command (`ask_cli_command`), reaching or starting it first (`control_request`).
+//! answer a CLI-only command (`ask_cli_command`), reaching or starting it first (`control_request`, through
+//! `reach_or_start_server`, which every launcher uses).
 
 pub mod ask_cli_command;
 pub mod call_tool;
@@ -17,6 +18,7 @@ pub mod may_start_server;
 mod older_server;
 pub mod probe_server;
 pub mod probe_server_identity;
+pub mod reach_or_start_server;
 mod read_server_lock;
 mod replace_older_server;
 mod reply_outcome;
@@ -35,6 +37,7 @@ pub use may_start_server::may_start_server;
 pub use older_server::OlderServer;
 pub use probe_server::probe_server;
 pub use probe_server_identity::probe_server_identity;
+pub use reach_or_start_server::reach_or_start_server;
 pub use read_server_lock::read_server_lock;
 pub use replace_older_server::replace_older_server;
 pub use request_project_register::request_project_register;
@@ -63,6 +66,8 @@ mod older_server_tests;
 mod probe_server_identity_tests;
 #[cfg(test)]
 mod probe_server_tests;
+#[cfg(test)]
+mod reach_or_start_server_tests;
 #[cfg(test)]
 mod read_server_lock_tests;
 #[cfg(test)]
