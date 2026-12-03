@@ -311,9 +311,6 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
     if json {
         let value: serde_json::Value = serde_json::from_str(&full.out).unwrap();
         assert_eq!(value["note"], old);
-    } else if command == "impact" {
-        // impact's text is the codegraph_impact tool's answer, which carries its quoted note on a line of its own.
-        assert!(full.out.contains(&format!("\n> **Note:** {old}\n")), "{full:?}");
     } else {
         assert_eq!(full.out.lines().next().unwrap(), format!("{} {old}", UNICODE_GLYPHS.warn));
     }
