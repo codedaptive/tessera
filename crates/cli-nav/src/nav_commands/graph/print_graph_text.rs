@@ -1,9 +1,9 @@
-//! Human-readable CLI graph answers (`codegraph.ts:2692-2720,2824-2826` at `4fdda779`).
+//! Human-readable CLI `callers` and `callees` answers (`codegraph.ts:2692-2720` at `4fdda779`); `impact`'s text is the
+//! codegraph_impact tool's answer.
 
 use super::super::support::js_slice_end;
 use super::connection_location;
 use super::describe_symbol_node;
-use super::print_impact_text;
 use super::relationships;
 use super::CollectedDefinition;
 use super::GraphAnswer;
@@ -11,7 +11,7 @@ use ::cli_support::Glyphs;
 use ::shared::EdgeKind;
 use std::io::{self, Write};
 
-/// Prints warnings on stdout and keeps each definition's traversal in its own section.
+/// Prints warnings on stdout and keeps each definition's callers or callees in its own section.
 pub(super) fn print_graph_text(
     answer: &GraphAnswer<'_>,
     glyphs: &Glyphs,
@@ -28,32 +28,17 @@ pub(super) fn print_graph_text(
     };
     if ambiguous {
         let count = answer.collected.len();
-        if answer.command == "impact" {
-            writeln!(
-                out,
-                "{}",
-                c.paint(c.bold, &format!(
-                    "\nImpact of changing \"{}\" — {count} distinct definitions (each with its own blast radius; narrow with --file):",
-                    answer.symbol
-                ))
-            )?;
-        } else {
-            writeln!(
-                out,
-                "{}",
-                c.paint(c.bold, &format!(
-                    "\n{title} of \"{}\" — {count} distinct definitions (narrow with --file):",
-                    answer.symbol
-                ))
-            )?;
-        }
+        writeln!(
+            out,
+            "{}",
+            c.paint(c.bold, &format!(
+                "\n{title} of \"{}\" — {count} distinct definitions (narrow with --file):",
+                answer.symbol
+            ))
+        )?;
     }
     for entry in &answer.collected {
-        if answer.command == "impact" {
-            print_impact_text(answer, entry, ambiguous, glyphs, out)?;
-        } else {
-            print_connections(answer, entry, ambiguous, title, glyphs, out)?;
-        }
+        print_connections(answer, entry, ambiguous, title, glyphs, out)?;
     }
     Ok(())
 }

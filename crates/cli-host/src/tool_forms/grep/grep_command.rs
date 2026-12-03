@@ -1,30 +1,26 @@
-//! `<program> grep`: search the indexed files and group the hits by symbol (fork grep-command.ts `runGrepCommand`).
+//! `<program> grep`: search the indexed files and group the hits by symbol (fork grep-command.ts `runGrepCommand`),
+//! asked of the machine server.
 
 use super::grep_usage::grep_usage;
-use super::open_grep_project::open_grep_project;
 use super::parse_grep_args::parse_grep_args;
-use super::write_grep_answer::write_grep_answer;
-use ::cli_support::Glyphs;
-use ::server_core::projects::ProjectHandle;
-use ::tool_grep::grep::grep_index;
-use ::tool_support::folder::{is_outside_folder, is_partial_folder, outside_folder_text};
-use ::tool_support::text_search::{GrepError, GrepOptions};
+use ::cli_support::{ask_server_command, nearest_codegraph_folder, ControlFailure, GlyphChoice, Glyphs};
+use ::server_core::protocol::CliCommandRequest;
+use ::shared::git::resolve_path;
+use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;
 
-/// Runs `grep` on `args` (the words after the command) from `cwd` and returns the exit code: 0 for an answer,
-/// zero hits included; 1 with `✗` lines on `err` for bad arguments (plus the usage), a missing index, a bad
-/// pattern or scope, or a failed search. It calls `grep_index` and the grep formatters rather than the MCP
-/// handler, which answers a bad pattern, a bad scope and zero hits alike as success text, where the exit codes
-/// tell them apart. An `--in` scope with nothing indexed under it that lies outside a partial folder
-/// (`is_outside_folder`) is reported as `outside_folder_text`, still exit 1: the CLI says it cannot search there,
-/// where the MCP form answers it as success text since MCP has no exit code. An answer from a partial folder
-/// (`is_partial_folder`) carries the partial-index sign. The CLI has no session, so there is no focus. `_glyphs` is
-/// unused: the lines carry a literal `✗`.
+/// Runs `grep` on `args` (the words after the command) from `cwd` and returns the exit code. Bad arguments are
+/// answered here: `✗` and the error, then the usage, on `err`, exit 1. The index root is `-p|--path` resolved
+/// against `cwd` when given (no upward walk), else the nearest folder at or above `cwd` holding the index data
+/// folder, found without opening an index; with none, or when the server finds no initialized index there, one
+/// `✗` line on `err` says so, exit 1. Otherwise the machine server answers (`GrepCliCommand`, server spec rule 39)
+/// and its stdout, stderr and exit code are the command's; a server that cannot be reached or asked is `✗` and
+/// why, exit 1. The lines carry a literal `✗`, so `glyphs` only travels with the request.
 pub fn grep_command(
     args: &[String],
     cwd: &Path,
-    _glyphs: &Glyphs,
+    glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -35,29 +31,41 @@ pub fn grep_command(
             return 1;
         }
     };
-    let project = match open_grep_project(parsed.project_path.as_deref(), cwd) {
-        Ok(project) => project,
-        Err(line) => {
-            let _ = writeln!(err, "{line}");
-            return 1;
+    let explicit = parsed.project_path.as_deref().map(|path| resolve_path(cwd, Path::new(path)));
+    let no_index = |err: &mut dyn Write| {
+        let _ = match &explicit {
+            Some(root) => writeln!(err, "✗ no codegraph index at {} — run {PROGRAM_NAME} init there first", root.display()),
+            None => writeln!(
+                err,
+                "✗ no codegraph index at or above {} — run {PROGRAM_NAME} init in the project first",
+                cwd.display()
+            ),
+        };
+        1
+    };
+    let found = match &explicit {
+        Some(root) => nearest_codegraph_folder(root).filter(|found| found == root),
+        None => nearest_codegraph_folder(cwd),
+    };
+    let Some(index_root) = found else {
+        return no_index(err);
+    };
+    let request = CliCommandRequest {
+        command: "grep".to_string(),
+        args: args.to_vec(),
+        launch_dir: cwd.to_path_buf(),
+        index_root,
+        glyphs: serde_json::json!(GlyphChoice::of(glyphs)),
+        // The server-side answer reads no environment variable of the command's.
+        env: Default::default(),
+        stdin: None,
+    };
+    match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
+        Ok(code) => code,
+        Err(ControlFailure::NotInitialized) => no_index(err),
+        Err(ControlFailure::Failed(why)) => {
+            let _ = writeln!(err, "✗ {why}");
+            1
         }
-    };
-    let options = GrepOptions {
-        in_prefix: parsed.in_prefix,
-        fixed: parsed.fixed,
-        ignore_case: parsed.ignore_case,
-        strict: parsed.strict,
-        ..GrepOptions::default()
-    };
-    let answer = match (
-        grep_index(&project, &parsed.pattern, &options),
-        options.in_prefix.as_deref(),
-    ) {
-        (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(project.root(), prefix) => {
-            Err(GrepError::Scope(outside_folder_text(prefix)))
-        }
-        (answer, _) => answer,
-    };
-    let partial = answer.is_ok() && is_partial_folder(project.root());
-    write_grep_answer(answer, &parsed.pattern, parsed.json, partial, out, err)
+    }
 }

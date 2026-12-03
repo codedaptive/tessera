@@ -1,44 +1,19 @@
 //! `affected [files...]`: the test files that depend, directly or transitively, on changed files
-//! (`codegraph.ts:3018-3146` at `4fdda779`).
+//! (`codegraph.ts:3018-3146` at `4fdda779`), asked of the machine server.
 
-use super::affected_report::affected_report;
-use super::normalize_index_path::normalize_index_path;
-use crate::nav_commands::support::{nav_error, parse_nav_args, NavArgs};
-use ::cli_support::index_commands::resolve_project_path;
-use ::cli_support::Glyphs;
-use ::shared::PROGRAM_NAME;
-use ::store::location::is_initialized;
+use super::parse_affected_command::{parse_affected_command, FAILURE};
+use crate::nav_commands::support::{nav_error, nav_start, not_initialized_text};
+use ::cli_support::{ask_server_command, nearest_codegraph_folder, ControlFailure, GlyphChoice, Glyphs};
+use ::server_core::protocol::CliCommandRequest;
 use std::io::{Read, Write};
 use std::path::Path;
 
-const AFFECTED_OPTIONS: &[&str] = &[
-    "-p, --path <path>",
-    "--stdin",
-    "-d, --depth <number>",
-    "-f, --filter <glob>",
-    "-j, --json",
-    "-q, --quiet",
-];
-
-/// Commander's help after the usage line, in its 80-column layout: the filter's description wraps under the
-/// description column.
-const AFFECTED_HELP: &str = "Find test files affected by changed source files\n\nOptions:\n\
-    \x20 -p, --path <path>     Project path\n\
-    \x20 --stdin               Read file list from stdin (one per line)\n\
-    \x20 -d, --depth <number>  Max dependency traversal depth (default: \"5\")\n\
-    \x20 -f, --filter <glob>   Glob for the files that count as tests, matched against\n\
-    \x20                       the whole name: \"*_test.go\" matches the file name at\n\
-    \x20                       any depth, \"e2e/*.spec.ts\" that folder at any depth,\n\
-    \x20                       \"/tests/**/*.py\" from the project root only\n\
-    \x20 -j, --json            Output as JSON\n\
-    \x20 -q, --quiet           Only output file paths, no decoration\n\
-    \x20 -h, --help            display help for command\n";
-
-const FAILURE: &str = "Affected analysis failed";
-
-/// Parses `args`, reads more changed files from `input` under `--stdin`, prints the affected test files on
-/// stdout and returns the exit status: 1 for a usage error, an uninitialized project, a malformed `--filter`,
-/// or a failure to read, open, query, print or close; 0 otherwise, also when no changed file is given.
+/// Parses `args` (usage errors and help are answered here), picks the index root, the nearest `.codegraph` folder
+/// at or above `--path` resolved against `cwd` (`nav_start`), without opening an index, reads `input` whole under
+/// `--stdin`, and has the machine server answer (`AffectedCliCommand`, server spec rule 39) with the words and
+/// that text; the server's stdout and stderr are printed as they are. Exit 1 for an uninitialized project (no
+/// folder, or the server finds no initialized index in it), a failure to read `input`, a server that cannot be
+/// reached or asked, or any failure the server reports; otherwise the server's exit status.
 pub fn affected_command(
     args: &[String],
     cwd: &Path,
@@ -47,45 +22,35 @@ pub fn affected_command(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    let options = match parse_nav_args("affected", args, AFFECTED_OPTIONS, usize::MAX) {
+    let options = match parse_affected_command(args, glyphs, out, err) {
         Ok(options) => options,
-        Err(message) => {
-            let _ = writeln!(err, "{message}");
-            return 1;
-        }
+        Err(code) => return code,
     };
-    if options.options.contains_key("--help") {
-        return match write!(out, "Usage: {PROGRAM_NAME} affected [options] [files...]\n\n{AFFECTED_HELP}") {
-            Ok(()) => 0,
-            Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
-        };
-    }
-    let root = resolve_project_path(options.options.get("--path").map(String::as_str), cwd);
-    if !is_initialized(&root) {
-        return nav_error(glyphs, err, &format!("CodeGraph not initialized in {}", root.display()));
-    }
-    let changed = match changed_files(&options, &root, input) {
-        Ok(changed) => changed,
-        Err(error) => return nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
+    let start = nav_start(options.options.get("--path").map(String::as_str), cwd);
+    let Some(index_root) = nearest_codegraph_folder(&start) else {
+        return nav_error(glyphs, err, &not_initialized_text("affected", &start));
     };
-    match affected_report(&changed, &options, &root, glyphs, out, err) {
-        Ok(()) => 0,
-        Err(message) => nav_error(glyphs, err, &message),
-    }
-}
-
-/// The positional files, then under `--stdin` each trimmed non-empty line of `input`, all normalized to the
-/// index's form with the blank ones dropped.
-fn changed_files(options: &NavArgs, root: &Path, input: &mut dyn Read) -> Result<Vec<String>, String> {
-    let mut files = options.positionals.clone();
+    let mut stdin = None;
     if options.options.contains_key("--stdin") {
         let mut text = String::new();
-        input.read_to_string(&mut text).map_err(|error| error.to_string())?;
-        files.extend(text.split('\n').map(str::trim).filter(|line| !line.is_empty()).map(String::from));
+        if let Err(error) = input.read_to_string(&mut text) {
+            return nav_error(glyphs, err, &format!("{FAILURE}: {error}"));
+        }
+        stdin = Some(text);
     }
-    Ok(files
-        .iter()
-        .map(|file| normalize_index_path(file, root))
-        .filter(|file| !file.is_empty())
-        .collect())
+    let request = CliCommandRequest {
+        command: "affected".to_string(),
+        args: args.to_vec(),
+        launch_dir: cwd.to_path_buf(),
+        index_root,
+        glyphs: serde_json::json!(GlyphChoice::of(glyphs)),
+        // The server-side answer reads no environment variable of the command's.
+        env: Default::default(),
+        stdin,
+    };
+    match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
+        Ok(code) => code,
+        Err(ControlFailure::NotInitialized) => nav_error(glyphs, err, &not_initialized_text("affected", &start)),
+        Err(ControlFailure::Failed(why)) => nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
+    }
 }

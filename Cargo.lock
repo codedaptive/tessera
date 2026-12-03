@@ -265,6 +265,7 @@ dependencies = [
  "shared",
  "store",
  "tool-blast",
+ "tool-changed",
  "tool-explore",
  "tool-grep",
  "tool-nav",
@@ -273,6 +274,7 @@ dependencies = [
  "tool-status",
  "tool-support",
  "tool-suspects",
+ "tool-symbol",
 ]
 
 [[package]]
@@ -361,6 +363,7 @@ dependencies = [
 name = "cli-support"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "serde_json",
  "server-core",
  "server-host",

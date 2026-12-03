@@ -13,12 +13,6 @@ mod integration {
     }
 
     #[test]
-    fn rit_no_index_reports_resolved_start() {
-        let p = TempDir::new("suspects-unindexed");
-        assert_eq!(run(&["-p", p.path.to_str().unwrap()], &p.path), (1, String::new(), format!("✗ No CodeGraph index at or above {}. Run `tessera init` in the project first.\n", p.path.display())));
-    }
-
-    #[test]
     fn rit_invalid_limit_is_reported_before_root_lookup() {
         let p = TempDir::new("suspects-limit");
         for value in ["0", "x"] {

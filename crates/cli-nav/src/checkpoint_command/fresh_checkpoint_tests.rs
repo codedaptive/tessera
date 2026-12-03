@@ -1,103 +1,83 @@
-use super::{fresh_checkpoint::fresh_checkpoint, fresh_outcome::FreshOutcome};
+use super::fresh_checkpoint::fresh_checkpoint;
 use repo_state::{fake_vcs::FakeVcs, Revision};
-use std::path::{Path, PathBuf};
+use server_core::protocol::{FreshSync, FreshSyncError};
+use std::cell::Cell;
+use std::collections::VecDeque;
+use std::path::Path;
+use std::sync::Mutex;
+use std::time::Duration;
 use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
-use vcs::{ChangedPath, PathContent, SiblingWorkingCopy, UncommittedPath, VcsError, WorkingCopyFiles};
 
-#[test]
-fn zut_copies_wait_fields_and_head() {
-    let vcs = FakeVcs { revision: Box::new(|_| Ok(Revision("abc123".into()))), dirty_paths: Box::new(|_| Ok(vec!["file.rs".into()])), ..FakeVcs::default() };
-    let outcome = FreshOutcome { pending: Some(2), waited_ms: 42, timed_out: true, sync_error: Some("boom".into()), settled: None };
-    let cp = fresh_checkpoint(Path::new("/project"), &vcs, &outcome);
-    assert_eq!(cp.head.as_deref(), Some("abc123"));
-    assert_eq!(cp.pending, Some(2));
-    assert!(!cp.fresh);
-    assert_eq!(cp.waited_ms, 42);
-    assert!(cp.timed_out);
-    assert_eq!(cp.sync_error.as_deref(), Some("boom"));
+/// Answers each `sync_within` with the next scripted outcome and records the time it was passed.
+struct ScriptedSync {
+    answers: Mutex<VecDeque<Result<usize, FreshSyncError>>>,
+    passed: Mutex<Vec<Duration>>,
 }
 
-struct DirtyVcs;
-
-impl ::repo_state::Vcs for DirtyVcs {
-    fn revision(&self, _: &Path) -> Result<Revision, VcsError> {
-        Ok(Revision("abc123".into()))
+impl FreshSync for ScriptedSync {
+    fn sync_now(&self, _: &Path) -> Result<usize, FreshSyncError> {
+        unreachable!("the wait syncs through sync_within")
     }
 
-    fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Ok(vec!["b.rs".into(), "a.rs".into()])
-    }
-
-    fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> {
-        Ok(PathBuf::from("/project"))
-    }
-
-    fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> {
-        Err(VcsError::Unavailable)
-    }
-
-    fn uncommitted_paths(&self, _: &Path) -> Result<Vec<UncommittedPath>, VcsError> {
-        Ok(vec![
-            UncommittedPath { path: b"a.rs".to_vec(), content: PathContent::Id("ce013625030ba8dba906f756967f9e9ca394464a".into()) },
-            UncommittedPath { path: b"b.rs".to_vec(), content: PathContent::Missing },
-        ])
+    fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
+        assert_eq!(root, Path::new("/project"));
+        self.passed.lock().unwrap().push(within);
+        self.answers.lock().unwrap().pop_front().expect("unexpected sync")
     }
 }
 
-#[test]
-fn zut_fresh_checkpoint_reports_fork_dirty_hash_for_dirty_tree() {
-    let outcome = FreshOutcome { pending: Some(0), waited_ms: 42, timed_out: true, sync_error: Some("boom".into()), settled: None };
-    let cp = fresh_checkpoint(Path::new("/project"), &DirtyVcs, &outcome);
-    // The fork's computeUncommittedHash (fork 4fdda779 checkpoint.ts:196-230): entries sorted by path (:220), each
-    // `${path}\0${blob}\n`, a gone file's blob forty zeros (DELETED_BLOB, :59), sha256 hex. Input:
-    // a.rs\0ce013625030ba8dba906f756967f9e9ca394464a\nb.rs\0<40 zeros>\n
-    assert_eq!(cp.dirty, Dirty::Hash("ea3b0999671945a5cfced03494c4bdd2fdb7e67ae5f76c675c0648e570e3a69a".into()));
-    assert_eq!(cp.pending, Some(0));
-    assert!(cp.fresh);
-    assert_eq!(cp.waited_ms, 42);
-    assert!(cp.timed_out);
-    assert_eq!(cp.sync_error.as_deref(), Some("boom"));
+fn checkpoint(pending: Option<usize>, waited_ms: u64, timed_out: bool) -> AnswerCheckpoint {
+    let fresh = pending == Some(0);
+    AnswerCheckpoint { head: Some("abc123".into()), dirty: Dirty::None, pending, fresh, waited_ms, timed_out, sync_error: None }
 }
 
-#[test]
-fn zut_zero_pending_is_fresh_even_when_wait_metadata_is_present() {
+/// Runs the wait from clock 100 with a 1000 ms bound unless `timeout` says otherwise: its result, the times each
+/// sync was passed, and the sleeps.
+fn run(
+    measures: &[Option<usize>],
+    answers: Vec<Result<usize, FreshSyncError>>,
+    timeout: u64,
+) -> (Result<AnswerCheckpoint, String>, Vec<Duration>, Vec<u64>) {
     let vcs = FakeVcs { revision: Box::new(|_| Ok(Revision("abc123".into()))), dirty_paths: Box::new(|_| Ok(vec![])), ..FakeVcs::default() };
-    let outcome = FreshOutcome { pending: Some(0), waited_ms: 3, timed_out: true, sync_error: None, settled: None };
-    assert_eq!(fresh_checkpoint(Path::new("/project"), &vcs, &outcome), AnswerCheckpoint { head: Some("abc123".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 3, timed_out: true, sync_error: None });
+    let sync = ScriptedSync { answers: Mutex::new(answers.into()), passed: Mutex::new(Vec::new()) };
+    let mut measures: VecDeque<_> = measures.iter().copied().collect();
+    let clock = Cell::new(100);
+    let mut sleeps = Vec::new();
+    let result = fresh_checkpoint(
+        Path::new("/project"),
+        &vcs,
+        &mut || measures.pop_front().expect("unexpected measure"),
+        &sync,
+        timeout,
+        &|| clock.get(),
+        &mut |ms| {
+            sleeps.push(ms);
+            clock.set(clock.get() + ms);
+        },
+    );
+    assert!(measures.is_empty(), "unconsumed measurements");
+    assert!(sync.answers.lock().unwrap().is_empty(), "unconsumed syncs");
+    let passed = sync.passed.lock().unwrap().clone();
+    (result, passed, sleeps)
+}
+
+#[test]
+fn zut_fresh_checkpoint_waits_syncs_and_reports() {
+    let ms = Duration::from_millis;
+    let contended = || Err(FreshSyncError::LockContended("held".into()));
+    let rows: Vec<(&str, Vec<Option<usize>>, Vec<Result<usize, FreshSyncError>>, u64, Result<AnswerCheckpoint, String>, Vec<Duration>, Vec<u64>)> = vec![
+        ("fresh at once", vec![Some(0)], vec![], 1000, Ok(checkpoint(Some(0), 0, false)), vec![], vec![]),
+        ("one sync", vec![Some(2), Some(0)], vec![Ok(2)], 1000, Ok(checkpoint(Some(0), 0, false)), vec![ms(1000)], vec![]),
+        ("contention retries after a poll", vec![Some(2), Some(2), Some(2), Some(0)], vec![contended(), contended(), Ok(2)], 1000,
+            Ok(checkpoint(Some(0), 500, false)), vec![ms(1000), ms(750), ms(500)], vec![250, 250]),
+        ("contention to the bound", vec![Some(1), Some(1), Some(1)], vec![contended(), contended()], 300,
+            Ok(checkpoint(Some(1), 300, true)), vec![ms(300), ms(50)], vec![250, 50]),
+        ("a failed sync is an error", vec![Some(2), Some(1)], vec![Err(FreshSyncError::Failed("boom".into()))], 1000,
+            Err("boom".into()), vec![ms(1000)], vec![]),
+        ("no builder with files pending is an error", vec![Some(2), Some(2)], vec![Err(FreshSyncError::NoBuilder)], 1000,
+            Err("this session holds the index read-only".into()), vec![ms(1000)], vec![]),
+    ];
+    for (name, measures, answers, timeout, expected, passed, sleeps) in rows {
+        assert_eq!(run(&measures, answers, timeout), (expected, passed, sleeps), "{name}");
+    }
 }

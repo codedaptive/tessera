@@ -11,7 +11,7 @@ use std::io::Write;
 /// there are none, so the whole report is written before the status (the fork sets `process.exitCode`, 3192). A
 /// store read error during the query is an `Err`, never an empty report: `StoreGraph` turns a failed read into a
 /// neutral result and keeps the error for `take_error`.
-pub(super) fn answer_cycles(
+pub(in crate::nav_commands) fn answer_cycles(
     project: &IndexedProject,
     options: &NavArgs,
     glyphs: &Glyphs,

@@ -2,9 +2,9 @@
 //! Owed no ZUT (rule 11: every path past the arguments needs a real server); the ZITs in
 //! crates/tessera/tests/cli/routed_tool_commands.rs and partial_answer_sign.rs run it through the built binary.
 
-use super::super::support::{nav_error, warn_rebuild_in_progress, NavArgs};
+use super::super::support::{nav_error, not_initialized_text, warn_rebuild_in_progress, NavArgs};
 use super::{node_args, node_offset, node_wire_offset};
-use ::cli_support::{ask_server_tool, write_partial_index_sign, Glyphs};
+use ::cli_support::{ask_server_tool, write_partial_index_sign, ControlFailure, Glyphs};
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use serde_json::Value;
 use std::io::Write;
@@ -16,7 +16,8 @@ use std::path::Path;
 /// a +Infinity offset, its past-the-end sentence saying `offset Infinity`) and a newline, then, when the answer
 /// is not an error and carries the server's sign item (a partial folder's), `PARTIAL_INDEX_SIGN` after a blank line.
 /// Returns 1 for a tool error, or after `Node lookup failed: <why>` on stderr when the server cannot be named,
-/// reached or asked, cannot open the index, or a write (the warning's included) fails; else 0.
+/// reached or asked, cannot open the index, or a write (the warning's included) fails, or after the
+/// CodeGraph-isn't-available text when the server finds no initialized index at `root`; else 0.
 pub(crate) fn node_text_answer(
     options: &NavArgs,
     root: &Path,
@@ -36,7 +37,8 @@ pub(crate) fn node_text_answer(
     }
     let reply = match ask_server_tool(&|name| std::env::var(name).ok(), "codegraph_node", arguments, root, root, err) {
         Ok(reply) => reply,
-        Err(why) => return nav_error(glyphs, err, &format!("Node lookup failed: {why}")),
+        Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_initialized_text("node", root)),
+        Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("Node lookup failed: {why}")),
     };
     let first = reply.content.first().map_or("", |item| item.text.as_str());
     let text = match &restore {

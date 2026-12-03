@@ -3,9 +3,7 @@ use std::io::Cursor;
 use std::path::Path;
 use std::process::Command;
 
-use ::cli_host::{blast_command, grep_command, orphans_command, prompt_hook_command};
-use ::cli_nav::explore_commands::context_command;
-use ::cli_nav::nav_commands::nav_command;
+use ::cli_host::prompt_hook_command;
 use ::cli_support::UNICODE_GLYPHS;
 use ::shared::{Edge, Language, Node, NodeKind};
 use ::tool_support::folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
@@ -92,36 +90,15 @@ struct Answer {
     err: String,
 }
 
+/// `command` with `args` and `-p <root>`, run as the built binary from `root`, so a machine server answers it.
 fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
-    if command == "explore" || command == "suspects" || (command == "node" && !args.contains(&"--json")) {
-        let _slot = crate::process_slot::process_slot(false);
-        let server = crate::routed_tool_commands::Server::new(root.join(".test-state"));
-        let output = server.command(root).arg(command).args(args).args(["-p", root.to_str().unwrap()]).output().unwrap();
-        return Answer {
-            code: output.status.code().unwrap(),
-            out: String::from_utf8(output.stdout).unwrap(),
-            err: String::from_utf8(output.stderr).unwrap(),
-        };
-    }
-    let mut args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-    args.extend(["-p".into(), root.to_str().unwrap().into()]);
-    let (mut out, mut err) = (Vec::new(), Vec::new());
-    let glyphs = &UNICODE_GLYPHS;
-    let code = match command {
-        "node" | "files" | "callers" | "callees" | "impact" | "query" => {
-            nav_command(command, &args, root, glyphs, &mut out, &mut err).unwrap()
-        }
-        "implementations" => ::cli_nav::nav_commands::implementations_command(&args, root, glyphs, &mut out, &mut err),
-        "context" => context_command(&args, root, glyphs, &mut out, &mut err),
-        "orphans" => orphans_command(&args, root, glyphs, &mut out, &mut err),
-        "blast" => blast_command(&args, root, glyphs, &mut out, &mut err),
-        "grep" => grep_command(&args, root, glyphs, &mut out, &mut err),
-        _ => unreachable!(),
-    };
+    let _slot = crate::process_slot::process_slot(false);
+    let server = crate::routed_tool_commands::Server::new(root.join(".test-state"));
+    let output = server.command(root).arg(command).args(args).args(["-p", root.to_str().unwrap()]).output().unwrap();
     Answer {
-        code,
-        out: String::from_utf8(out).unwrap(),
-        err: String::from_utf8(err).unwrap(),
+        code: output.status.code().unwrap(),
+        out: String::from_utf8(output.stdout).unwrap(),
+        err: String::from_utf8(output.stderr).unwrap(),
     }
 }
 
@@ -135,7 +112,7 @@ fn signed(text: &str) -> String {
 fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
     let fixture = if command == "implementations" {
         shape_project()
-    } else if command == "explore" || command == "suspects" || (command == "node" && !args.contains(&"--json")) {
+    } else if matches!(command, "explore" | "suspects" | "node" | "blast" | "orphans") {
         project_with_source("pub fn alpha() {}\n", true, true, &[symbol("alpha", NodeKind::Function, "alpha", "inside/a.rs", 1)], &[])
     } else {
         project()
@@ -334,6 +311,9 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
     if json {
         let value: serde_json::Value = serde_json::from_str(&full.out).unwrap();
         assert_eq!(value["note"], old);
+    } else if command == "impact" {
+        // impact's text is the codegraph_impact tool's answer, which carries its quoted note on a line of its own.
+        assert!(full.out.contains(&format!("\n> **Note:** {old}\n")), "{full:?}");
     } else {
         assert_eq!(full.out.lines().next().unwrap(), format!("{} {old}", UNICODE_GLYPHS.warn));
     }

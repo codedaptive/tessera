@@ -1,6 +1,6 @@
 //! Argument handling (fork 4fdda779 src/bin/codegraph.ts:2905-2911), the uninitialized-project error (2916-2919),
 //! and the fork's own `codegraph implementations` tests (4fdda779 __tests__/cli-implementations.test.ts:109-170)
-//! on its fixture (beforeAll, lines 40-82), indexed for real.
+//! on its fixture (beforeAll, lines 40-82), indexed for real and answered as the server answers (`serve`).
 
 use super::implementations_command;
 use ::cli_support::UNICODE_GLYPHS;
@@ -40,8 +40,8 @@ fn zut_too_many_arguments_are_an_error() {
 
 mod integration {
     use super::*;
+    use crate::nav_commands::nav_cli_command_tests::serve;
     use ::index::{build_project_index, IndexOptions};
-    use ::shared::test_support::TempDir;
     use ::store::location::database_path;
     use serde_json::Value;
     use std::collections::hash_map::DefaultHasher;
@@ -113,11 +113,11 @@ mod integration {
         })
     }
 
-    /// `implementations -p <fixture> <args>` (the fork's `run`, lines 26-32).
+    /// `implementations -p <fixture> <args>` (the fork's `run`, lines 26-32), answered by the server.
     fn run_fixture(args: &[&str]) -> (i32, String, String) {
         let mut full = vec!["-p", fixture()];
         full.extend_from_slice(args);
-        run(&full)
+        serve("implementations", &full, Path::new(fixture()))
     }
 
     /// The fork's `json` (lines 34-38): `--json`, status 0, stdout parsed.
@@ -233,8 +233,8 @@ mod integration {
     /// Fork src/bin/codegraph.ts:2916-2919: an uninitialized project is an error with the error glyph.
     #[test]
     fn rit_an_uninitialized_path_is_an_error() {
-        let dir = TempDir::new("nav-implementations-uninit");
-        let path = dir.path.to_str().unwrap();
+        // No index data folder at or above it (a temp folder may lie under a home holding a `.codegraph` folder).
+        let path = "/tessera-implementations-no-index";
         assert_eq!(
             run(&["-p", path, "Store"]),
             (1, String::new(), format!("{} CodeGraph not initialized in {path}\n", UNICODE_GLYPHS.err))

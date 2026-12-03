@@ -1,9 +1,12 @@
 //! Line-based protocol serving and server session dispatch.
 
+mod absolute_param;
 mod needs_builder_ensure;
+mod not_initialized_error;
 mod seed_worktree_index;
 pub mod serve_lines;
 mod session;
+mod session_cli_command;
 mod session_cli_tool_call;
 mod session_dispatch;
 mod session_handle_line;
@@ -18,11 +21,15 @@ mod sync_answer;
 pub use serve_lines::serve_lines;
 pub use session::Session;
 #[cfg(test)]
+mod absolute_param_tests;
+#[cfg(test)]
 mod needs_builder_ensure_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
 #[cfg(test)]
 mod serve_lines_tests;
+#[cfg(test)]
+mod session_cli_command_tests;
 #[cfg(test)]
 mod session_cli_tool_call_tests;
 #[cfg(test)]

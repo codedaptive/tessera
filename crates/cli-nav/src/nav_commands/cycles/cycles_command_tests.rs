@@ -1,4 +1,5 @@
-//! Argument handling before opening an index; in `integration`, the command end to end on real temp folders.
+//! Argument handling before any index is looked for; in `integration`, a folder without an index through the command,
+//! and the answers over real temp indexes as the server gives them (`serve`).
 
 use super::cycles_command;
 use ::cli_support::UNICODE_GLYPHS;
@@ -30,10 +31,11 @@ fn zut_two_positionals_are_rejected_before_index_lookup() {
 }
 
 /// The fork's end-to-end cases (fork 4fdda779 __tests__/cli-cycles.test.ts), each on a fresh temp folder: every rit_
-/// case except the unreadable-index one builds a real index with the index lane's cold build and reads it through the
-/// store and graph crates.
+/// case except the unreadable-index one builds a real index with the index lane's cold build, and the server's answer
+/// reads it through the store and graph crates.
 mod integration {
     use super::*;
+    use crate::nav_commands::nav_cli_command_tests::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::shared::test_support::TempDir;
     use ::shared::Language;
@@ -72,7 +74,7 @@ mod integration {
 
     fn run_in(dir: &TempDir, extra: &[&str]) -> (i32, String, String) {
         let root = dir.path.to_str().unwrap();
-        run(&[&[root], extra].concat())
+        serve("cycles", &[&[root], extra].concat(), &dir.path)
     }
 
     const A_TO_B: (&str, &str) = ("src/a.ts", "import { b } from './b';\nexport function a() { return b(); }\n");
@@ -81,9 +83,9 @@ mod integration {
     #[test]
     fn zit_a_folder_without_an_index_fails_plainly() {
         // fork 4fdda779 __tests__/cli-cycles.test.ts:111
-        let tmp = TempDir::new("cycles-none");
-        let expected = format!("✗ CodeGraph not initialized in {}\n", tmp.path.display());
-        assert_eq!(run_in(&tmp, &[]), (1, String::new(), expected));
+        // No index data folder at or above it (a temp folder may lie under a home holding a `.codegraph` folder).
+        let expected = "✗ CodeGraph not initialized in /tessera-cycles-no-index\n".to_string();
+        assert_eq!(run(&["/tessera-cycles-no-index"]), (1, String::new(), expected));
     }
 
     #[test]
@@ -145,7 +147,7 @@ mod integration {
         bytes[100] = 0;
         std::fs::write(&db, bytes).unwrap();
         assert!(is_initialized(project.root()), "a corrupt page one still counts as initialized");
-        let (status, out, err) = run(&[project.root().to_str().unwrap()]);
+        let (status, out, err) = serve("cycles", &[], project.root());
         assert_eq!((status, out.as_str()), (1, ""), "{err}");
         assert!(err.starts_with("✗ cycles failed: "), "{err}");
     }

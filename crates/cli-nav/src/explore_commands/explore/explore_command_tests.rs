@@ -1,6 +1,6 @@
-//! The explore command's CLI side: its options, help and not-initialized refusal, all answered before the server
-//! is asked. Its routed answers are the ZITs in crates/tessera/tests/cli/routed_tool_commands.rs and
-//! partial_answer_sign.rs.
+//! The explore command's CLI side: its options and help, all answered before any index is looked for. Its
+//! not-initialized guidance is a ZIT in crates/tessera/tests/cli/tool_form_commands.rs, and its routed answers are
+//! the ZITs in crates/tessera/tests/cli/routed_tool_commands.rs and partial_answer_sign.rs.
 
 use ::cli_support::ASCII_GLYPHS;
 use ::shared::PROGRAM_NAME;
@@ -50,29 +50,5 @@ fn zut_both_help_flags_print_commander_help() {
         \x20 -h, --help            display help for command\n");
     for flag in ["-h", "--help"] {
         assert_eq!(run(&[flag], Path::new("/")), (0, help.clone(), String::new()), "{flag}");
-    }
-}
-
-mod integration {
-    use super::run;
-    use ::cli_support::ASCII_GLYPHS;
-    use ::shared::{test_support::TempDir, PROGRAM_NAME};
-    use std::path::Path;
-
-    fn not_initialized(path: &Path) -> String {
-        format!("{} CodeGraph isn't available here — no .codegraph/ index exists in {}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)\n", ASCII_GLYPHS.err, path.display())
-    }
-
-    #[test]
-    fn zit_explicit_uninitialized_path_reports_guidance() {
-        let dir = TempDir::new("explore-uninitialized-path");
-        assert_eq!(run(&["alpha", "-p", dir.path.to_str().unwrap()], Path::new("/")),
-                   (1, String::new(), not_initialized(&dir.path)));
-    }
-
-    #[test]
-    fn zit_uninitialized_cwd_reports_guidance() {
-        let dir = TempDir::new("explore-uninitialized-cwd");
-        assert_eq!(run(&["alpha"], &dir.path), (1, String::new(), not_initialized(&dir.path)));
     }
 }

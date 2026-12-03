@@ -1,16 +1,15 @@
-//! `node --file <path> --symbols-only --json` and its `-j` form on a real index: the JSON symbols of an indexed file
-//! and of a missing file. The text answer asks the server: routed_tool_commands.rs `zit_node_file_symbols_only` proves it.
+//! `node --file <path> --symbols-only --json` and its `-j` form on a real index, as the server answers it (`serve`):
+//! the JSON symbols of an indexed file and of a missing file. The text answer asks the server for `codegraph_node`:
+//! routed_tool_commands.rs `zit_node_file_symbols_only` proves it.
 
 mod integration {
-    use super::super::nav_command;
-    use ::cli_support::UNICODE_GLYPHS;
+    use crate::nav_commands::nav_cli_command_tests::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
     use ::tool_node::handlers::node::handle_node;
     use ::tool_support::project::IndexedProject;
     use serde_json::{json, Value};
-    use std::path::Path;
     use std::time::Duration;
 
     fn indexed(label: &str, source: Option<&str>) -> TempDir {
@@ -26,18 +25,11 @@ mod integration {
         dir
     }
 
-    fn node(dir: &TempDir, extra: &[&str]) -> (Option<i32>, String, String) {
+    fn json_node(dir: &TempDir, extra: &[&str]) -> Value {
         let mut args = vec!["-p", dir.path.to_str().unwrap()];
         args.extend_from_slice(extra);
-        let args: Vec<String> = args.into_iter().map(str::to_owned).collect();
-        let (mut out, mut err) = (Vec::new(), Vec::new());
-        let status = nav_command("node", &args, Path::new("/"), &UNICODE_GLYPHS, &mut out, &mut err);
-        (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
-    }
-
-    fn json_node(dir: &TempDir, args: &[&str]) -> Value {
-        let (status, out, err) = node(dir, args);
-        assert_eq!((status, err.as_str()), (Some(0), ""), "{out}");
+        let (status, out, err) = serve("node", &args, &dir.path);
+        assert_eq!((status, err.as_str()), (0, ""), "{out}");
         let object = out.strip_suffix('\n').expect("JSON must end in a newline");
         assert!(!object.ends_with('\n'));
         serde_json::from_str(object).unwrap()

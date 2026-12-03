@@ -1,30 +1,32 @@
 //! `affected_report`: the affected command's work once the changed files are known: the no-files notice, the
-//! `--filter` compile, then the walk, the report and the close (`codegraph.ts:3053-3145` at `4fdda779`).
+//! `--filter` compile, then the walk and the report (`codegraph.ts:3053-3145` at `4fdda779`).
 
 use super::affected_filter_matcher::affected_filter_matcher;
 use super::collect_affected_tests::collect_affected_tests;
 use super::print_affected::print_affected;
-use crate::nav_commands::support::{js_parse_int, open_nav_project, NavArgs};
+use crate::nav_commands::support::{js_parse_int, warn_rebuild_in_progress, NavArgs};
 use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
+use ::server_core::projects::ProjectHandle;
 use ::shared::is_test_path;
-use ::tool_support::project::IndexedProject;
+use ::tool_support::project::{with_indexed_project, IndexedProject};
 use std::io::Write;
-use std::path::Path;
+use std::sync::Arc;
 
 const FAILURE: &str = "Affected analysis failed";
 
 /// With no `changed` file, writes the info line (nothing under `--quiet`) and stops before `--filter` is read, as
-/// the fork exits there. Otherwise compiles `--filter` before the project at `root` is opened, so a bad pattern
-/// fails fast, then prints the report. Errs with the whole diagnostic: `Invalid --filter pattern "…": …` for a
-/// malformed glob, `Affected analysis failed: …` for a failure to write, open, query or close.
+/// the fork exits there. Otherwise compiles `--filter` before the project is opened (`open`, the server's open
+/// project, never closed here), so a bad pattern fails fast, then writes the rebuild warning on `err` while another
+/// process rebuilds the index, and prints the report. Errs with the whole diagnostic: `Invalid --filter pattern
+/// "…": …` for a malformed glob, `Affected analysis failed: …` for a failure to write, open or query.
 pub(super) fn affected_report(
     changed: &[String],
     options: &NavArgs,
-    root: &Path,
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
+    open: &dyn Fn() -> Result<Arc<dyn ProjectHandle>, String>,
 ) -> Result<(), String> {
     let failure = |error: String| format!("{FAILURE}: {error}");
     if changed.is_empty() {
@@ -45,15 +47,19 @@ pub(super) fn affected_report(
         ),
     };
     let is_test = |path: &str| filter.as_ref().map_or_else(|| is_test_path(path), |matches| matches(path));
-    open_nav_project(root, glyphs, err)
-        .and_then(|project| report(project, changed, options, &is_test, glyphs, out))
-        .map_err(failure)
+    let handle = open().map_err(failure)?;
+    with_indexed_project(handle.as_ref(), |project| {
+        warn_rebuild_in_progress(handle.root(), glyphs, err)?;
+        report(project, changed, options, &is_test, glyphs, out)
+    })
+    .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", handle.root().display())))
+    .map_err(failure)
 }
 
 /// Walks the dependents of `changed` to `--depth` (`parseInt` of it, `"5"` when absent or empty), fails on
-/// the first store error the reads met, prints the report and closes the project.
+/// the first store error the reads met and prints the report.
 fn report(
-    project: IndexedProject,
+    project: &IndexedProject,
     changed: &[String],
     options: &NavArgs,
     is_test: &dyn Fn(&str) -> bool,
@@ -69,6 +75,5 @@ fn report(
     }
     let json = options.options.contains_key("--json");
     let quiet = options.options.contains_key("--quiet");
-    print_affected(changed, &tests, traversed, json, quiet, glyphs, out).map_err(|error| error.to_string())?;
-    project.close()
+    print_affected(changed, &tests, traversed, json, quiet, glyphs, out).map_err(|error| error.to_string())
 }

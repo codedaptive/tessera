@@ -3,7 +3,6 @@
 use super::affected_report::affected_report;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::ASCII_GLYPHS;
-use std::path::Path;
 
 fn options(pairs: &[(&str, &str)]) -> NavArgs {
     NavArgs {
@@ -12,12 +11,13 @@ fn options(pairs: &[(&str, &str)]) -> NavArgs {
     }
 }
 
-/// Runs against `/`, which is never opened on these paths: the result, stdout and stderr.
+/// Runs with an opener that fails the test, since these paths never open the project: the result, stdout and
+/// stderr.
 fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String, String) {
     let changed: Vec<String> = changed.iter().map(|file| (*file).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let result = affected_report(&changed, &options(pairs), Path::new("/"), &ASCII_GLYPHS, &mut out, &mut err);
+    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, &|| panic!("the project was opened"));
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

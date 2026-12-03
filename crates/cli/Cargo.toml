@@ -15,6 +15,7 @@ server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 tool-blast = { path = "../tool-blast" }
+tool-changed = { path = "../tool-changed" }
 tool-explore = { path = "../tool-explore" }
 tool-grep = { path = "../tool-grep" }
 tool-nav = { path = "../tool-nav" }
@@ -23,6 +24,7 @@ tool-orphans = { path = "../tool-orphans" }
 tool-status = { path = "../tool-status" }
 tool-support = { path = "../tool-support" }
 tool-suspects = { path = "../tool-suspects" }
+tool-symbol = { path = "../tool-symbol" }
 
 [dev-dependencies]
 persistence-kit.workspace = true

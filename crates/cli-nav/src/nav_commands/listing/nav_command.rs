@@ -1,40 +1,22 @@
-//! Injectable dispatch for CLI navigation over an indexed project.
+//! Injectable dispatch for CLI navigation through the machine server.
 
-use super::super::graph::graph_options;
-use super::super::query::QUERY_OPTIONS;
-use super::super::signed_answer;
-use super::super::support::{nav_command_help, nav_error, open_nav_project, parse_nav_args};
-use super::{files_command, node_args, node_text_answer};
-use ::cli_support::index_commands::resolve_project_path;
-use ::cli_support::Glyphs;
+use super::super::support::{nav_command_help, nav_error, nav_start, not_initialized_text, parse_nav_args};
+use super::super::{ask_nav_server, nav_command_form};
+use super::{impact_text_answer, node_args, node_text_answer};
+use ::cli_support::{nearest_codegraph_folder, Glyphs};
 use ::shared::PROGRAM_NAME;
-use ::store::location::is_initialized;
 use std::io::Write;
 use std::path::Path;
 
-const NODE_OPTIONS: &[&str] = &[
-    "-p, --path <path>",
-    "-f, --file <file>",
-    "--offset <number>",
-    "--limit <number>",
-    "--symbols-only",
-    "-j, --json",
-];
-const FILES_OPTIONS: &[&str] = &[
-    "-p, --path <path>",
-    "--filter <dir>",
-    "--pattern <glob>",
-    "--format <format>",
-    "--max-depth <number>",
-    "--no-metadata",
-    "-j, --json",
-];
-
-/// Answers supported navigation commands; an unhandled command leaves both streams untouched. `node` without
-/// `--json` asks the machine server (`node_text_answer`); the others open the index. An exit-0 answer of `node`,
-/// `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer included, is followed by
-/// `PARTIAL_INDEX_SIGN` through `write_partial_index_sign`: on stderr for `--json`, after a blank line on stdout for
-/// text. `files` signs its own answers.
+/// Answers `node`, `files`, `query`, `callers`, `callees` and `impact`; any other command is `None`, both streams
+/// untouched. The arguments are parsed here (usage errors, help, a missing search or symbol, `node`'s argument
+/// checks), with no index involved. Every answer comes from the machine server, from the nearest index at or above
+/// `--path` (or `cwd`): `node` without `--json` sends `codegraph_node` (`node_text_answer`), `impact` without `--json`
+/// sends `codegraph_impact` (`impact_text_answer`), and the others are computed by the server (`ask_nav_server`,
+/// answered there by `NavCliCommand`). No index data folder at or above the start is the not-initialized line. An
+/// exit-0 answer of `node`, `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer
+/// included, is followed by `PARTIAL_INDEX_SIGN`: on stderr for `--json`, after a blank line on stdout for text.
+/// `files` signs its own answers.
 pub fn nav_command(
     command: &str,
     args: &[String],
@@ -43,15 +25,10 @@ pub fn nav_command(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Option<i32> {
-    let (declarations, positional_limit, failure) = match command {
-        "node" => (NODE_OPTIONS, 1, "Node lookup failed"),
-        "files" => (FILES_OPTIONS, 0, "Failed to list files"),
-        "query" => (QUERY_OPTIONS, 1, "Search failed"),
-        "callers" => (graph_options(command), 1, "callers failed"),
-        "callees" => (graph_options(command), 1, "callees failed"),
-        "impact" => (graph_options(command), 1, "impact failed"),
-        _ => return None,
-    };
+    if matches!(command, "implementations" | "cycles") {
+        return None;
+    }
+    let (declarations, positional_limit, failure) = nav_command_form(command)?;
     let options = match parse_nav_args(command, args, declarations, positional_limit) {
         Ok(options) => options,
         Err(message) => {
@@ -91,29 +68,18 @@ pub fn nav_command(
             "--json lists a file's symbols: pass --file <path> with --symbols-only.",
         ));
     }
-    let root = resolve_project_path(options.options.get("--path").map(String::as_str), cwd);
-    if !is_initialized(&root) {
-        let path = root.display();
-        let message = match command {
-            "node" => format!("CodeGraph isn't available here — no .codegraph/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)"),
-            _ => format!("CodeGraph not initialized in {path}"),
-        };
-        return Some(nav_error(glyphs, err, &message));
+    let start = nav_start(options.options.get("--path").map(String::as_str), cwd);
+    let text = !options.options.contains_key("--json");
+    match command {
+        "node" | "impact" if text => {
+            let Some(root) = nearest_codegraph_folder(&start) else {
+                return Some(nav_error(glyphs, err, &not_initialized_text(command, &start)));
+            };
+            Some(match command {
+                "node" => node_text_answer(&options, &root, glyphs, out, err),
+                _ => impact_text_answer(&options, &start, &root, glyphs, out, err),
+            })
+        }
+        _ => Some(ask_nav_server(command, args, &start, cwd, glyphs, out, err)),
     }
-    if command == "node" && !json {
-        return Some(node_text_answer(&options, &root, glyphs, out, err));
-    }
-    let project = match open_nav_project(&root, glyphs, err) {
-        Ok(project) => project,
-        Err(error) => return Some(nav_error(glyphs, err, &format!("{failure}: {error}"))),
-    };
-    let result = match command {
-        "files" => files_command(&project, &options, glyphs, out, err)
-            .and_then(|status| project.close().map(|()| status)),
-        _ => signed_answer(command, project, &root, &options, glyphs, out, err),
-    };
-    Some(match result {
-        Ok(status) => status,
-        Err(error) => nav_error(glyphs, err, &format!("{failure}: {error}")),
-    })
 }

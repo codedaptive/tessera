@@ -21,7 +21,10 @@ fn zit_grep_blast_orphans_and_suspects_register_in_fork_order_with_project_paths
             "codegraph_grep",
             "codegraph_blast",
             "codegraph_orphans",
-            "codegraph_suspects"
+            "codegraph_suspects",
+            "codegraph_symbol",
+            "codegraph_symbols_in",
+            "codegraph_changed"
         ]
     );
     for definition in &definitions {

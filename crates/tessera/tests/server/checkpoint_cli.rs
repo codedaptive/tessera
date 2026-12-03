@@ -1,15 +1,12 @@
-//! `checkpoint [path] [--fresh] [-j]` over a real index (Orc #9634; server-cli-checkpoint hand-back): a synced tree
-//! counts 0 pending and is fresh, one edit counts 1, a writer lock another process holds makes `--fresh` contention
-//! that ends not fresh at its bound with nothing synced, and a store the count cannot read gives pending unknown.
-//! The lock case runs the command in a child process of this test binary, so its fresh bounds and its server state
-//! dir (one under the test's TempDir that holds no server, so `--fresh` finds no machine server to route to and
-//! syncs in process) are that child's environment alone, and this process (holding the lock) is the other writer.
+//! `checkpoint [path] [--fresh] [-j]` over a real index, run as the built binary, so the machine server answers it
+//! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh, one edit counts 1, a writer lock
+//! this test process holds makes `--fresh` contention that ends not fresh at its bound with nothing synced, and a
+//! store the count cannot read gives pending unknown. Each test has its own state dir, so its own server, which
+//! `Server`'s drop stops.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use ::cli_nav::checkpoint_command::checkpoint_command;
-use ::cli_support::ASCII_GLYPHS;
 use ::host_lock::writer::{
     read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path, WriterAcquire,
     WRITER_LOCK_FILE,
@@ -21,8 +18,31 @@ use serde_json::Value;
 
 use crate::fixture::{init_repo, TempDir};
 
-/// Set only for `checkpoint_child`: the project it runs `checkpoint --fresh -j` on.
-const CHILD_ROOT: &str = "TESSERA_CHECKPOINT_CHILD_ROOT";
+/// The machine server of one state dir, stopped when dropped.
+struct Server {
+    state: PathBuf,
+}
+
+impl Server {
+    /// The binary run from `cwd` against this state dir, with `env` added.
+    fn command(&self, cwd: &Path, env: &[(&str, &str)]) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        command
+            .current_dir(cwd)
+            .env("CODEGRAPH_STATE_DIR", &self.state)
+            .env("CODEGRAPH_NO_WATCHDOG", "1")
+            .env("CODEGRAPH_PPID_POLL_MS", "0")
+            .env_remove("CODEGRAPH_NO_DAEMON")
+            .envs(env.iter().copied());
+        command
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.command(&std::env::temp_dir(), &[]).args(["daemon", "--stop"]).output();
+    }
+}
 
 /// A git repository (`src/app/main.ts`, committed) indexed as `codegraph index` does, into its own `.codegraph`.
 fn indexed(tag: &str) -> TempDir {
@@ -35,12 +55,15 @@ fn indexed(tag: &str) -> TempDir {
     tmp
 }
 
-/// `checkpoint <args>` run in this process: exit code, stdout, stderr.
-fn checkpoint(args: &[&str], cwd: &Path) -> (i32, String, String) {
-    let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
-    let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = checkpoint_command(&args, cwd, &ASCII_GLYPHS, &mut out, &mut err);
-    (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+/// `checkpoint <args>` run from `cwd` through the server of `tmp`'s state dir: exit code, stdout, stderr.
+fn checkpoint(tmp: &TempDir, args: &[&str], cwd: &Path, env: &[(&str, &str)]) -> (i32, String, String) {
+    let server = Server { state: tmp.path.join("state") };
+    let output = server.command(cwd, env).arg("checkpoint").args(args).output().unwrap();
+    (
+        output.status.code().unwrap(),
+        String::from_utf8(output.stdout).unwrap(),
+        String::from_utf8(output.stderr).unwrap(),
+    )
 }
 
 fn json_line(out: &str) -> Value {
@@ -51,7 +74,7 @@ fn json_line(out: &str) -> Value {
 fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
     let tmp = indexed("checkpoint-synced");
     let root = tmp.path.join("repo");
-    let (code, out, err) = checkpoint(&["-j"], &root);
+    let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
     assert_eq!(code, 0, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(0), Value::Bool(true)), "{cp}");
@@ -62,7 +85,7 @@ fn rit_one_edited_file_counts_one_pending_and_is_not_fresh() {
     let tmp = indexed("checkpoint-edit");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 2;\n").unwrap();
-    let (code, out, err) = checkpoint(&["-j", root.to_str().unwrap()], &tmp.path);
+    let (code, out, err) = checkpoint(&tmp, &["-j", root.to_str().unwrap()], &tmp.path, &[]);
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(1), Value::Bool(false)), "{cp}");
@@ -75,22 +98,10 @@ fn rit_a_store_the_count_cannot_read_gives_pending_unknown() {
     let connection = rusqlite::Connection::open(database_path(&root)).unwrap();
     connection.execute_batch("DROP TABLE files;").unwrap();
     drop(connection);
-    let (code, out, err) = checkpoint(&["-j"], &root);
+    let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::Null, Value::Bool(false)), "{cp}");
-}
-
-/// The child's half: runs only in the child `rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound`
-/// spawns (a normal run returns at once), printing the command's exit code and its stdout line.
-#[test]
-#[ignore = "run only as the lock test's child process"]
-fn checkpoint_child() {
-    let Ok(root) = std::env::var(CHILD_ROOT) else { return };
-    let (code, out, err) = checkpoint(&["--fresh", "-j"], Path::new(&root));
-    println!("CHECKPOINT-EXIT {code}");
-    println!("CHECKPOINT-OUT {}", out.trim_end());
-    println!("CHECKPOINT-ERR {}", err.trim_end().replace('\n', " | "));
 }
 
 #[test]
@@ -98,26 +109,16 @@ fn rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     let tmp = indexed("checkpoint-held");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 3;\n").unwrap();
-    // The lock `--fresh`'s in-process sync takes (sync_in_process.rs), taken here by this process.
+    // The index's writer lock, taken by this process: the server's builder is the other writer.
     let db = canonical_with_missing_tail(&database_path(&root));
     let lock = db.with_file_name(WRITER_LOCK_FILE);
     let held = try_acquire_writer_lock_at_path(&root, &lock, "test-hold", || read_index_identity_at_database(&db));
     assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
 
-    let child = Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "checkpoint_cli::checkpoint_child", "--ignored", "--nocapture", "-q", "--test-threads=1"])
-        .env(CHILD_ROOT, &root)
-        .env("CODEGRAPH_STATE_DIR", tmp.path.join("state"))
-        .env("CODEGRAPH_FRESH_TIMEOUT_MS", "300")
-        .env("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS", "0")
-        .output()
-        .expect("child runs");
+    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "300")]);
     release_writer_lock_at_path(&lock);
-    let stdout = String::from_utf8_lossy(&child.stdout).into_owned();
-    assert!(child.status.success(), "{stdout}{}", String::from_utf8_lossy(&child.stderr));
-    let line = |tag: &str| stdout.lines().find_map(|l| l.strip_prefix(tag)).unwrap_or_else(|| panic!("{tag}: {stdout}"));
-    assert_eq!(line("CHECKPOINT-EXIT "), "3", "{stdout}");
-    let cp = json_line(line("CHECKPOINT-OUT "));
+    assert_eq!(code, 3, "{out}{err}");
+    let cp = json_line(&out);
     assert_eq!(cp["fresh"], Value::Bool(false), "{cp}");
     assert_eq!(cp["timedOut"], Value::Bool(true), "contention retries to the bound: {cp}");
     assert_eq!(cp["pending"], Value::from(1), "no sync ran under the held lock: {cp}");

@@ -1,22 +1,46 @@
-//! `tessera orphans --base <ref>` (`cli_host::orphans_command`) over a real git repository and a real index: the
-//! text and JSON reports name the one added symbol nothing calls, and an unknown ref fails on stderr.
+//! `tessera orphans --base <ref>` through the built binary and a machine server over a real git repository and a
+//! real index: the text and JSON reports name the one added symbol nothing calls, and an unknown ref fails on stderr.
 
-use ::cli_host::orphans_command;
-use cli_support::ASCII_GLYPHS;
 use index::{build_project_index, IndexOptions};
 use shared::test_repo::git;
 use shared::test_support::TempDir;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 use store::location::database_path;
 
-fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
-    let mut out = Vec::new();
-    let mut err = Vec::new();
-    let argv: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-    let code = orphans_command(&argv, cwd, &ASCII_GLYPHS, &mut out, &mut err);
-    (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+/// The binary run with its machine server's state in `state`; the server is stopped on drop.
+struct Server {
+    state: PathBuf,
+}
+
+impl Server {
+    fn command(&self, args: &[&str]) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        command
+            .args(args)
+            .current_dir("/")
+            .env("CODEGRAPH_STATE_DIR", &self.state)
+            .env("CODEGRAPH_NO_WATCHDOG", "1")
+            .env("CODEGRAPH_PPID_POLL_MS", "0")
+            .env_remove("CODEGRAPH_NO_DAEMON")
+            .env_remove("CODEGRAPH_MCP_TOOLS");
+        command
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.command(&["daemon", "--stop"]).output();
+    }
+}
+
+/// `orphans <args>` run from `/` with a machine server of its own.
+fn run(args: &[&str]) -> (i32, String, String) {
+    let state = TempDir::new("cli-orphans-state");
+    let server = Server { state: state.path.clone() };
+    let output = server.command(&[&["orphans"][..], args].concat()).output().unwrap();
+    (output.status.code().unwrap(), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap())
 }
 
 const UTIL: &str = "export function helper(): number {\n  return 1;\n}\n";
@@ -59,7 +83,7 @@ fn short_c1(root: &Path) -> String {
 fn rit_base_text_report_lists_lonely_new() {
     let p = fixture("cli-orphans-text");
     let repo = p.path.to_str().unwrap();
-    let (code, out, err) = run(&["--base", "C1", "-p", repo], Path::new("/"));
+    let (code, out, err) = run(&["--base", "C1", "-p", repo]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let lines: Vec<&str> = out.split('\n').collect();
     assert_eq!(lines[0], format!("orphans — C1...HEAD (merge base {})", short_c1(&p.path)));
@@ -81,7 +105,7 @@ fn rit_base_text_report_lists_lonely_new() {
 fn rit_base_json_report_parses_and_names_lonely_new() {
     let p = fixture("cli-orphans-json");
     let repo = p.path.to_str().unwrap();
-    let (code, out, err) = run(&["--base", "C1", "--json", "-p", repo], Path::new("/"));
+    let (code, out, err) = run(&["--base", "C1", "--json", "-p", repo]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let report: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(report["basis"], "C1...HEAD");
@@ -94,7 +118,7 @@ fn rit_base_json_report_parses_and_names_lonely_new() {
 fn rit_unknown_base_is_stderr_and_failure() {
     let p = fixture("cli-orphans-bad-base");
     let repo = p.path.to_str().unwrap();
-    let (code, out, err) = run(&["--base", "nope", "-p", repo], Path::new("/"));
+    let (code, out, err) = run(&["--base", "nope", "-p", repo]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert!(err.contains("nope"), "{err}");
 }

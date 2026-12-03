@@ -4,10 +4,11 @@
 use super::explore_handler_args::explore_handler_args;
 use crate::nav_commands::support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
 use ::cli_support::ask_server_tool;
-use ::cli_support::index_commands::resolve_project_path;
+use ::cli_support::nearest_codegraph_folder;
+use ::cli_support::ControlFailure;
 use ::cli_support::Glyphs;
+use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::is_initialized;
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use serde_json::Value;
 use std::io::Write;
@@ -26,12 +27,13 @@ const EXPLORE_HELP: &str =
 
 const FAILURE: &str = "Explore failed";
 
-/// Parses `args` and sends `codegraph_explore` for the nearest index at or above the path (`resolve_project_path`,
-/// also the call's `projectPath`, launch dir and index root) through `ask_server_tool`, after printing
-/// `warn_rebuild_in_progress`'s warning on stderr while another process rebuilds the index. Prints the answer's first
-/// text on stdout, followed after a blank line by `PARTIAL_INDEX_SIGN` when the answer is not an error and carries
-/// the server's sign item (a partial folder's), and returns the exit status: 1 for a usage error, an uninitialized
-/// project, a server that cannot be named, reached or asked or cannot open the index (the why on stderr), a tool
+/// Parses `args` and sends `codegraph_explore` for the nearest index data folder at or above the path
+/// (`nearest_codegraph_folder`, which opens no database; also the call's `projectPath`, launch dir and index root)
+/// through `ask_server_tool`, after printing `warn_rebuild_in_progress`'s warning on stderr while another process
+/// rebuilds the index. Prints the answer's first text on stdout, followed after a blank line by `PARTIAL_INDEX_SIGN`
+/// when the answer is not an error and carries the server's sign item (a partial folder's), and returns the exit
+/// status: 1 for a usage error, no data folder or one the server finds not initialized (both the guidance naming
+/// the path), a server that cannot be named, reached or asked or cannot open the index (the why on stderr), a tool
 /// error or an I/O failure.
 pub fn explore_command(
     args: &[String],
@@ -60,13 +62,15 @@ pub fn explore_command(
         let _ = writeln!(err, "error: missing required argument 'query'");
         return 1;
     }
-    let root = resolve_project_path(options.options.get("--path").map(String::as_str), cwd);
-    if !is_initialized(&root) {
-        return nav_error(glyphs, err, &format!(
-            "CodeGraph isn't available here — no .codegraph/ index exists in {}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)",
-            root.display()
-        ));
-    }
+    let path = options.options.get("--path").map(String::as_str).filter(|path| !path.is_empty());
+    let start = resolve_path(cwd, Path::new(path.unwrap_or(".")));
+    let not_available = format!(
+        "CodeGraph isn't available here — no .codegraph/ index exists in {}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)",
+        start.display()
+    );
+    let Some(root) = nearest_codegraph_folder(&start) else {
+        return nav_error(glyphs, err, &not_available);
+    };
     if let Err(error) = warn_rebuild_in_progress(&root, glyphs, err) {
         return nav_error(glyphs, err, &format!("{FAILURE}: {error}"));
     }
@@ -77,7 +81,8 @@ pub fn explore_command(
     arguments.insert("projectPath".to_string(), Value::String(root.to_string_lossy().into_owned()));
     let answer = match ask_server_tool(&|name| std::env::var(name).ok(), "codegraph_explore", arguments, &root, &root, err) {
         Ok(answer) => answer,
-        Err(why) => return nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
+        Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_available),
+        Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
     };
     let sign = if !answer.is_error && answer.content.iter().skip(1).any(|item| item.text == PARTIAL_INDEX_SIGN) {
         format!("\n\n{PARTIAL_INDEX_SIGN}")

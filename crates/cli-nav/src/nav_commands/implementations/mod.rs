@@ -21,7 +21,7 @@ pub use implementations_command::implementations_command;
 use implementations_depth::implementations_depth;
 use implementations_help::implementations_help;
 use implementations_json::implementations_json;
-use implementations_options::IMPLEMENTATIONS_OPTIONS;
+pub(in crate::nav_commands) use implementations_options::IMPLEMENTATIONS_OPTIONS;
 use print_implementations_text::print_implementations_text;
 use relation_name::relation_name;
 #[cfg(test)]

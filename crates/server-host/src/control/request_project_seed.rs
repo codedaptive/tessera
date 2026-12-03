@@ -16,9 +16,8 @@ const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before th
 /// The answer when the server routed the seed but its result is not a `SeedOutcome`.
 const NOT_AN_OUTCOME: &str = "the CodeGraph server's seed reply is not a seed outcome";
 
-/// Asks the server of `paths`' state dir to seed `root` through its builder, as `request_project_sync` asks for a
-/// sync: the first candidate socket whose protocol-1 hello comes within `hello_timeout` (`first_server_connection`)
-/// carries one `codegraph/indexWrite` `{op: "seed", root}` request (`index_write_reply`); the seed itself has no
+/// Asks the server of `paths`' state dir to seed `root` through its builder: the first candidate socket whose
+/// protocol-1 hello comes within `hello_timeout` (`first_server_connection`) carries one `codegraph/indexWrite` `{op: "seed", root}` request (`index_write_reply`); the seed itself has no
 /// timeout. None when no candidate answered or the server did not route the seed (`routed: false`): the caller
 /// seeds in process. Otherwise the builder's `SeedOutcome`, or `Failed` with the error's message, `NOT_AN_OUTCOME`
 /// or `CLOSED_EARLY`.

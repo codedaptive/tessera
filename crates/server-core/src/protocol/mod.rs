@@ -1,14 +1,21 @@
 //! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call`, `codegraph/releaseProject`, `codegraph/indexWrite`, `codegraph/cliToolCall` and the
-//! probes), and the tool registry tool implementations plug into through `Tool`.
+//! `tools/call`, `codegraph/releaseProject`, `codegraph/indexWrite`, `codegraph/cliToolCall`,
+//! `codegraph/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
+//! and CLI-only commands through `CliCommand`.
 
 pub mod building_note;
+mod cli_command;
+mod cli_command_answer;
+mod cli_command_call;
+mod cli_command_request;
+mod cli_index_gate;
 mod error_code;
 pub mod error_reply;
 mod error_reply_named;
 mod fresh_sync;
 mod fresh_sync_error;
 pub mod insert_bounded;
+mod not_initialized;
 pub mod unbuilt_directory_note;
 pub mod unseeded_worktree_note;
 mod protocol_version;
@@ -24,13 +31,23 @@ mod tool_content;
 mod tool_registry;
 mod tool_registry_default;
 mod tool_registry_definitions;
+mod tool_registry_cli_command;
+mod tool_registry_cli_index_gate;
 mod tool_registry_get;
 mod tool_registry_listed_definitions;
 mod tool_registry_new;
 mod tool_registry_register;
+mod tool_registry_register_cli_command;
+mod tool_registry_set_cli_index_gate;
 mod tool_result;
 mod tool_result_text;
+pub use cli_command::CliCommand;
+pub use cli_command_answer::CliCommandAnswer;
+pub use cli_command_call::CliCommandCall;
+pub use cli_command_request::CliCommandRequest;
+pub use cli_index_gate::CliIndexGate;
 pub use error_code::ErrorCode;
+pub use not_initialized::NOT_INITIALIZED;
 pub use fresh_sync::FreshSync;
 pub use fresh_sync_error::FreshSyncError;
 pub use protocol_version::PROTOCOL_VERSION;
@@ -48,6 +65,10 @@ pub use result_reply::result_reply;
 pub mod fake_tool;
 #[cfg(test)]
 mod building_note_tests;
+#[cfg(test)]
+mod cli_command_answer_tests;
+#[cfg(test)]
+mod cli_command_request_tests;
 #[cfg(test)]
 mod unbuilt_directory_note_tests;
 #[cfg(test)]
@@ -85,6 +106,10 @@ mod tool_registry_default_tests;
 #[cfg(test)]
 mod tool_registry_definitions_tests;
 #[cfg(test)]
+mod tool_registry_cli_command_tests;
+#[cfg(test)]
+mod tool_registry_cli_index_gate_tests;
+#[cfg(test)]
 mod tool_registry_get_tests;
 #[cfg(test)]
 mod tool_registry_listed_definitions_tests;
@@ -92,6 +117,10 @@ mod tool_registry_listed_definitions_tests;
 mod tool_registry_new_tests;
 #[cfg(test)]
 mod tool_registry_register_tests;
+#[cfg(test)]
+mod tool_registry_register_cli_command_tests;
+#[cfg(test)]
+mod tool_registry_set_cli_index_gate_tests;
 #[cfg(test)]
 mod tool_registry_tests;
 #[cfg(test)]

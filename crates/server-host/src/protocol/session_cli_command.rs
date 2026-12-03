@@ -1,0 +1,50 @@
+//! `Session::cli_command`: the `codegraph/cliCommand` request.
+
+use super::absolute_param::absolute_param;
+use super::not_initialized_error::not_initialized_error;
+use super::Session;
+use crate::builder::BuilderFreshSync;
+use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
+use ::store::location::is_initialized;
+use serde_json::Value;
+
+impl Session {
+    /// The `result` of `codegraph/cliCommand` (a `CliCommandRequest`), or the error to reply with (code, message,
+    /// and the `errorName` for `data` when the error has one): a CLI-only command answered by the server (server
+    /// spec rule 39, third bullet). A session that is not the codegraph CLI's control connection is refused first,
+    /// invalid request ("codegraph/cliCommand is only for the codegraph CLI"), before any param is read. Then each
+    /// of `launchDir` and `indexRoot`, in that order, must be an absolute path (`absolute_param`); params that are
+    /// not a request are invalid params ("Invalid params: <why>"), and a command the registry does not hold is
+    /// invalid params ("Unknown CLI command: <name>"). An `indexRoot` holding no initialized index is the error
+    /// named `NOT_INITIALIZED`. Otherwise the result is the command's `CliCommandAnswer`, given the engine's
+    /// open-project table and, when the engine has a builder, a fresh-sync handle that syncs through it.
+    pub(super) fn cli_command(
+        &self,
+        params: Option<&Value>,
+    ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+        if !self.control_client {
+            let message = "codegraph/cliCommand is only for the codegraph CLI".to_string();
+            return Err((ErrorCode::InvalidRequest, message, None));
+        }
+        let unnamed = |(code, message)| (code, message, None);
+        absolute_param(params, "launchDir").map_err(unnamed)?;
+        absolute_param(params, "indexRoot").map_err(unnamed)?;
+        let request = serde_json::from_value::<CliCommandRequest>(params.cloned().unwrap_or_default())
+            .map_err(|e| (ErrorCode::InvalidParams, format!("Invalid params: {e}"), None))?;
+        let Some(command) = self.engine.registry.cli_command(&request.command) else {
+            let message = format!("Unknown CLI command: {}", request.command);
+            return Err((ErrorCode::InvalidParams, message, None));
+        };
+        if !is_initialized(&request.index_root) {
+            return Err(not_initialized_error(&request.index_root));
+        }
+        let fresh_sync = self.engine.builder.clone().map(BuilderFreshSync::new);
+        let call = CliCommandCall {
+            request: &request,
+            projects: self.engine.projects.clone(),
+            fresh_sync: fresh_sync.as_ref().map(|handle| handle as &dyn FreshSync),
+        };
+        serde_json::to_value(command.answer(&call))
+            .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
+    }
+}

@@ -89,7 +89,7 @@ fn rit_grep_blast_and_suspects_reach_their_tool_forms() {
 #[test]
 fn rit_orphans_reaches_its_tool_form() {
     // Before the route, orphans was an unknown command, so reaching the no-index line on a folder with no index
-    // (the shared lookup `open_tool_form_project`, which orphans calls after its `--base` check) proves the route.
+    // (the shared lookup `ask_tool_form`, which orphans calls after its `--base` check) proves the route.
     let (code, out, err) = routed("orphans", &["--base", "main"]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert!(
