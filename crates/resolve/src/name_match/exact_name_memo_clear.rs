@@ -17,5 +17,6 @@ impl ExactNameMemo {
         self.dart.clear();
         self.python.clear();
         self.ruby.clear();
+        self.ts_field.clear();
     }
 }

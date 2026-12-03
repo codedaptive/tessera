@@ -1,6 +1,7 @@
 //! `match_ts_this_field_call`: resolve a TS/JS call on a field of the caller's own class.
 
 use super::ts_field_call::ts_field_call;
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_field_read::TsFieldRead;
 use super::ts_field_through_bases::ts_field_through_bases;
 use ::resolve_base::context::ResolutionContext;
@@ -18,6 +19,7 @@ fn field_type(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
+    memo: &TsFieldMemo,
 ) -> Option<(String, Node)> {
     let caller = ctx.get_node_by_id(&r.from_node_id)?;
     let cut = caller.qualified_name.rfind("::").filter(|&cut| cut > 0)?;
@@ -26,7 +28,7 @@ fn field_type(
         .into_iter()
         .filter(|n| matches!(n.kind, NodeKind::Class | NodeKind::Component))
         .filter(|n| same_language_family(n.language, r.language) && n.file_path == r.file_path)
-        .find_map(|cls| match ts_field_through_bases(&cls, field, r, ctx, imports, 0)? {
+        .find_map(|cls| match ts_field_through_bases(&cls, field, r, ctx, imports, memo, 0)? {
             (TsFieldRead::Type(type_name), declaring) => Some((type_name, declaring)),
             (TsFieldRead::Unhandled, _) => None,
         })
@@ -48,12 +50,13 @@ pub(crate) fn match_ts_this_field_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
+    memo: &TsFieldMemo,
 ) -> Option<ResolvedRef> {
     // Fork :30828 declines an empty or dotted field. `ts_field_on_line` matches neither, nor `next[]`, so of these
     // declines only `#` changes an answer; the rest keep the fork's early exit.
     if field.is_empty() || field.contains(['.', '#', '[']) {
         return None;
     }
-    let (written, declaring) = field_type(field, r, ctx, imports)?;
+    let (written, declaring) = field_type(field, r, ctx, imports, memo)?;
     ts_field_call(&written, &declaring, method, r, ctx, imports)
 }

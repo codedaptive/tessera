@@ -1,4 +1,5 @@
 use super::match_ts_this_field_call::match_ts_this_field_call;
+use super::ts_field_memo::TsFieldMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
@@ -35,7 +36,7 @@ fn fixture() -> MemoryContext {
 #[test] fn zut_base_walk_imported_base() {
     let ctx = fixture();
     let r = uref("RemoteChild::book", "this.ledger.record", EdgeKind::Calls.into(), "src/sub_remote.ts", Language::Typescript, 6);
-    let found = match_ts_this_field_call("ledger", "record", &r, &ctx, &JsImportResolver::new());
+    let found = match_ts_this_field_call("ledger", "record", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default());
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("Ledger::record".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
@@ -43,7 +44,7 @@ fn fixture() -> MemoryContext {
 #[test] fn zut_base_walk_aliased_imported_base() {
     let ctx = fixture();
     let r = uref("AliasChild::book", "this.ledger.record", EdgeKind::Calls.into(), "src/sub_remote.ts", Language::Typescript, 12);
-    let found = match_ts_this_field_call("ledger", "record", &r, &ctx, &JsImportResolver::new());
+    let found = match_ts_this_field_call("ledger", "record", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default());
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("Ledger::record".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
@@ -59,7 +60,7 @@ fn fixture() -> MemoryContext {
     add(&mut ctx, file, NodeKind::Class, "Target", "Target", 8, 10);
     add(&mut ctx, file, NodeKind::Method, "use", "Target::use", 9, 9);
     let r = uref("Child::run", "this.x.use", EdgeKind::Calls.into(), file, Language::Typescript, 3);
-    assert!(match_ts_this_field_call("x", "use", &r, &ctx, &JsImportResolver::new()).is_none());
+    assert!(match_ts_this_field_call("x", "use", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default()).is_none());
 }
 
 fn add_id(ctx: &mut MemoryContext, id: &str, file: &str, kind: NodeKind, name: &str, qn: &str, start: u32, end: u32) {
@@ -88,7 +89,7 @@ fn imported_field(namespace: bool) -> MemoryContext {
 
 fn check_imported_field(ctx: &MemoryContext) {
     let r = uref("Child::run", "this.service.go", EdgeKind::Calls.into(), "src/child.ts", Language::Typescript, 3);
-    let found = match_ts_this_field_call("service", "go", &r, ctx, &JsImportResolver::new());
+    let found = match_ts_this_field_call("service", "go", &r, ctx, &JsImportResolver::new(), &TsFieldMemo::default());
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("target-go".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
@@ -126,14 +127,14 @@ fn outside_supertype(ambient: bool) -> MemoryContext {
 #[test] fn zut_base_walk_outside_supertype_is_complete() {
     let ctx = outside_supertype(false);
     let r = uref("Owner::run", "this.service.go", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 6);
-    assert!(match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new()).is_none());
+    assert!(match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default()).is_none());
 }
 
 // Fork :30570-30572, :30965-30974 use the ambient declaration for the supertype.
 #[test] fn zut_base_walk_outside_supertype_uses_ambient_interface() {
     let ctx = outside_supertype(true);
     let r = uref("Owner::run", "this.service.go", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 6);
-    let found = match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new());
+    let found = match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default());
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("ambient-go".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
@@ -149,7 +150,7 @@ fn outside_supertype(ambient: bool) -> MemoryContext {
         add_id(&mut ctx, id, file, NodeKind::Method, "go", "Service::go", 2, 2);
     }
     let r = uref("Owner::run", "this.service.go", EdgeKind::Calls.into(), "src/app/use.ts", Language::Typescript, 3);
-    let found = match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new());
+    let found = match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default());
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("near".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 
@@ -167,7 +168,7 @@ fn outside_supertype(ambient: bool) -> MemoryContext {
         add_id(&mut ctx, id, file, NodeKind::Method, "go", "Other::Service::go", 5, 5);
     }
     let r = uref("Owner::run", "this.service.go", EdgeKind::Calls.into(), "src/app/use.ts", Language::Typescript, 4);
-    let found = match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new());
+    let found = match_ts_this_field_call("service", "go", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default());
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)), Some(("imported".into(), 0.85, ResolvedBy::InstanceMethod)));
 }
 

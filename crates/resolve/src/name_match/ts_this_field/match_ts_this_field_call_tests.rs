@@ -1,4 +1,5 @@
 use super::match_ts_this_field_call::match_ts_this_field_call;
+use super::ts_field_memo::TsFieldMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
@@ -20,20 +21,20 @@ fn zut_private_and_element_fields_are_declined() {
     ctx.add_node(caller);
     let private = uref("caller", "this.#next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
     let element = uref("caller", "this.next[].register", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
-    assert!(match_ts_this_field_call("#next", "register", &private, &ctx, &JsImportResolver::new()).is_none());
-    assert!(match_ts_this_field_call("next[]", "register", &element, &ctx, &JsImportResolver::new()).is_none());
+    assert!(match_ts_this_field_call("#next", "register", &private, &ctx, &JsImportResolver::new(), &TsFieldMemo::default()).is_none());
+    assert!(match_ts_this_field_call("next[]", "register", &element, &ctx, &JsImportResolver::new(), &TsFieldMemo::default()).is_none());
 }
 // Fork :30821-30872 needs a caller.
 #[test]
 fn zut_missing_caller_is_declined() {
     let ctx = MemoryContext::default();
     let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-    assert!(match_ts_this_field_call("next", "register", &r, &ctx, &JsImportResolver::new()).is_none());
+    assert!(match_ts_this_field_call("next", "register", &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default()).is_none());
 }
 
 fn answer(ctx: &MemoryContext) -> Option<::resolve_base::types::ResolvedRef> {
     let r = uref("caller", "this.next.register", EdgeKind::Calls.into(), FILE, Language::Typescript, 4);
-    match_ts_this_field_call("next", "register", &r, ctx, &JsImportResolver::new())
+    match_ts_this_field_call("next", "register", &r, ctx, &JsImportResolver::new(), &TsFieldMemo::default())
 }
 // Fork :30610-30625 walks supertypes to find the inherited method.
 #[test] fn zut_base_walk_inherited_method_is_walked() {

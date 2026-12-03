@@ -3,7 +3,6 @@
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::import_text::extract_import_mappings;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Node, ReferenceKind};
 
@@ -22,11 +21,7 @@ pub(super) fn ts_imported_node(
     imports: &JsImportResolver,
 ) -> Option<Option<Node>> {
     let binding = written.split('.').next()?;
-    let content = ctx.read_file(&from.file_path)?;
-    if !extract_import_mappings(&from.file_path, &content, from.language)
-        .iter()
-        .any(|m| m.local_name == binding)
-    {
+    if !imports.file_imports(ctx, &from.file_path, from.language).iter().any(|m| m.local_name == binding) {
         return None;
     }
     let mut probe = r.clone();

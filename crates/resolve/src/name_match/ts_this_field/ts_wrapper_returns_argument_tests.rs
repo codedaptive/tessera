@@ -1,3 +1,4 @@
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_wrapper_returns_argument::ts_wrapper_returns_argument;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -28,7 +29,7 @@ fn vouched(child_body: &str, holder: Option<&str>, method: &str) -> bool {
     let child = ctx.get_node_by_id("Child").unwrap();
     let r = uref("Child::run", "this.x.go", EdgeKind::Calls.into(), FILE, Language::Typescript, 9);
     let via = (holder.map(str::to_owned), method.to_owned());
-    ts_wrapper_returns_argument(&child, &via, &r, &ctx, &JsImportResolver::new(), &mut HashSet::new())
+    ts_wrapper_returns_argument(&child, &via, &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default(), &mut HashSet::new())
 }
 
 // Fork name-matcher.ts:30469,30474-30475: `this.<method>` inherited from a base that returns its argument.
@@ -67,7 +68,7 @@ fn zut_mixed_overloads_not_vouched() {
     }
     let r = uref("Child::run", "this.x.go", EdgeKind::Calls.into(), FILE, Language::Typescript, 6);
     let via = (Some("_store".to_string()), "add".to_string());
-    assert!(!ts_wrapper_returns_argument(&child, &via, &r, &ctx, &JsImportResolver::new(), &mut HashSet::new()));
+    assert!(!ts_wrapper_returns_argument(&child, &via, &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default(), &mut HashSet::new()));
 }
 
 // Fork :30472: a holder of a value's type or an array has no owner; nor one that is not declared.

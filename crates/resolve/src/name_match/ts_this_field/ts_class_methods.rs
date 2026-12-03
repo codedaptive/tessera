@@ -2,6 +2,7 @@
 
 use super::is_ts_class_member::is_ts_class_member;
 use super::ts_base_walk_depth::TS_BASE_WALK_DEPTH;
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_named_class::ts_named_class;
 use crate::name_match::method_call::declared_supertypes;
 use ::resolve_base::context::ResolutionContext;
@@ -19,6 +20,7 @@ pub(super) fn ts_class_methods(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
+    memo: &TsFieldMemo,
     depth: usize,
 ) -> Vec<Node> {
     let own: Vec<Node> = ctx
@@ -31,8 +33,8 @@ pub(super) fn ts_class_methods(
     }
     declared_supertypes(cls, ctx)
         .iter()
-        .filter_map(|sup| ts_named_class(sup, cls, r, ctx, imports).filter(|base| base.id != cls.id))
-        .map(|base| ts_class_methods(&base, name, r, ctx, imports, depth + 1))
+        .filter_map(|sup| ts_named_class(sup, cls, r, ctx, imports, memo).filter(|base| base.id != cls.id))
+        .map(|base| ts_class_methods(&base, name, r, ctx, imports, memo, depth + 1))
         .find(|found| !found.is_empty())
         .unwrap_or_default()
 }

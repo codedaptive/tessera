@@ -1,3 +1,4 @@
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_named_class::ts_named_class;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -7,7 +8,7 @@ use ::shared::{EdgeKind, Language, NodeKind};
 fn named(ctx: &MemoryContext, name: &str) -> Option<String> {
     let from = node("from", NodeKind::Class, "Child", "Child", "a.ts", Language::Typescript, 1);
     let r = uref("caller", "this.x.y", EdgeKind::Calls.into(), "b.ts", Language::Typescript, 2);
-    ts_named_class(name, &from, &r, ctx, &JsImportResolver::new()).map(|n| n.id)
+    ts_named_class(name, &from, &r, ctx, &JsImportResolver::new(), &TsFieldMemo::default()).map(|n| n.id)
 }
 
 // Fork name-matcher.ts:30933-30934: without an import, the first class of that name in `from`'s file.
@@ -35,4 +36,22 @@ fn zut_unimported_non_class_is_none() {
     ctx.add_node(node("iface", NodeKind::Interface, "Base", "Base", "a.ts", Language::Typescript, 3));
     ctx.add_node(node("comp", NodeKind::Component, "Base", "Base", "a.ts", Language::Typescript, 5));
     assert_eq!(named(&ctx, "Base"), None);
+}
+// Fork :30919-30938 keeps the class per file and name; here not for a Python `from`, whose probe reads `r`'s position.
+#[test]
+fn zut_named_class_memo_skips_python() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_node(node("first", NodeKind::Class, "Base", "Base", "a.ts", Language::Typescript, 5));
+    ctx.add_node(node("py", NodeKind::Class, "Base", "Base", "a.py", Language::Python, 5));
+    let r = uref("caller", "this.x.y", EdgeKind::Calls.into(), "b.ts", Language::Typescript, 2);
+    let (imports, memo) = (JsImportResolver::new(), TsFieldMemo::default());
+    let ts_from = node("from", NodeKind::Class, "Child", "Child", "a.ts", Language::Typescript, 1);
+    let found = ts_named_class("Base", &ts_from, &r, &ctx, &imports, &memo).map(|n| n.id);
+    assert_eq!(found.as_deref(), Some("first"));
+    assert_eq!(memo.named_classes.lock().unwrap().len(), 1);
+    let py_from = node("from_py", NodeKind::Class, "Child", "Child", "a.py", Language::Python, 1);
+    let found = ts_named_class("Base", &py_from, &r, &ctx, &imports, &memo).map(|n| n.id);
+    assert_eq!(found.as_deref(), Some("py"));
+    assert_eq!(memo.named_classes.lock().unwrap().len(), 1);
+    assert_eq!(memo.position_probes.load(std::sync::atomic::Ordering::Relaxed), 1);
 }
