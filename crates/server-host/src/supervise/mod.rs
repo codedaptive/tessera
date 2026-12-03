@@ -10,12 +10,16 @@ pub mod kill_wedged_process;
 pub mod liveness_timeout;
 pub mod spawn_liveness_watchdog;
 pub mod startup_handshake_timeout;
+#[cfg(not(unix))]
+pub mod taskkill_process;
 pub use arm_startup_alarm::arm_startup_alarm;
 pub use heard_input::HeardInput;
 pub use kill_wedged_process::kill_wedged_process;
 pub use liveness_timeout::liveness_timeout;
 pub use spawn_liveness_watchdog::spawn_liveness_watchdog;
 pub use startup_handshake_timeout::startup_handshake_timeout;
+#[cfg(not(unix))]
+pub use taskkill_process::taskkill_process;
 #[cfg(test)]
 mod arm_startup_alarm_tests;
 #[cfg(test)]
@@ -32,3 +36,5 @@ mod liveness_timeout_tests;
 mod spawn_liveness_watchdog_tests;
 #[cfg(test)]
 mod startup_handshake_timeout_tests;
+#[cfg(all(test, not(unix)))]
+mod taskkill_process_tests;

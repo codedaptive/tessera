@@ -25,17 +25,12 @@ pub fn kill_wedged_process(pid: u32, stalled: Duration) {
             unsafe { libc::kill(pid, libc::SIGKILL) };
         }
     }
-    // Off unix std's stderr carries the note (its lock is taken), and `taskkill /F` ends the process as the
-    // fork's `process.kill(pid, 'SIGKILL')` does on Windows (TerminateProcess). Failures are ignored.
+    // Off unix std's stderr carries the note (its lock is taken), and `taskkill_process` ends the process as
+    // the fork's `process.kill(pid, 'SIGKILL')` does on Windows (TerminateProcess). Failures are ignored.
     #[cfg(not(unix))]
     {
         use std::io::Write;
-        use std::process::{Command, Stdio};
         let _ = std::io::stderr().write_all(note.as_bytes());
-        let _ = Command::new("taskkill")
-            .args(["/PID", &pid.to_string(), "/F"])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+        super::taskkill_process(pid);
     }
 }
