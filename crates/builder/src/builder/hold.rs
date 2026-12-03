@@ -18,9 +18,9 @@ pub(super) struct Hold {
     pub(super) generation: u64,
     pub(super) phase: HoldPhase,
     pub(super) store: Option<Arc<Store>>,
-    /// The search sidecar writer of `store`, opened by the hold's first sync (`open_hold_search`) and kept for the
-    /// next; a sync job takes it out while it runs. Dropped, closing it, when the hold is released or a failed sidecar
-    /// call made the builder discard the sidecar (`settle_search`).
+    /// The search sidecar writer of `store`, opened before the hold's first sync write (`take_hold_search`, with
+    /// `open_hold_search`) and kept for the next; a sync job takes it out while it runs. Dropped, closing it, when the
+    /// hold is released or a failed sidecar call made the builder discard the sidecar (`settle_search`).
     pub(super) search: Option<SearchWriter>,
     /// Shared so a re-arm can run with the service's lock released (`rearm_watch`).
     pub(super) watch: Option<Arc<WatchSync>>,

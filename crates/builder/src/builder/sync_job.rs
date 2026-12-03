@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use super::hold_search::put_back_search;
+use super::hold_search::{put_back_search, take_hold_search};
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::root_key::root_key;
@@ -33,10 +33,11 @@ use ::watcher::ChangeSet;
 /// An index root syncs with this job's retained store and search writer, git state on: a `watch-sync` the paths it
 /// names (`sync_project_with_store`), every other kind (and a `watch-sync` with no paths) through `sync_base`, which
 /// folds in what landed since the recorded commit and the uncommitted paths when it can and syncs the whole tree when
-/// it cannot. The shared composition opens/checks search only when the hold has no writer, compacts a healthy sidecar
-/// delta when due, and discards one that fell behind the store. This job returns a healthy writer to its original hold
-/// only if that generation remains open (`put_back_search`). Sidecar failures are warnings, never failed syncs; the job
-/// logs result warnings and failed-discard diagnostics, since no reply carries them.
+/// it cannot. Before the job's first write it takes the hold's writer, or opens and checks one against the store
+/// (`take_hold_search`), so the check sees the revision the last job left; the shared composition compacts a healthy
+/// sidecar delta when due and discards one that fell behind the store. This job returns a healthy writer to its
+/// original hold only if that generation remains open (`put_back_search`). Sidecar failures are warnings, never failed
+/// syncs; the job logs result warnings and failed-discard diagnostics, since no reply carries them.
 pub(super) fn sync_job(
     shared: &ServiceShared,
     job: &QueuedJob,
@@ -102,7 +103,7 @@ fn index_sync(
         return Err(WatchSyncError::Failed(format!("{} is no longer registered over a base", job.root)));
     }
     let path = Path::new(&job.root);
-    let mut search = shared.lock().hold_mut(key, generation).and_then(|hold| hold.search.take());
+    let mut search = take_hold_search(shared, key, generation, store);
     let vcs = GitVcs::default();
     let options = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
     let synced = if job.kind == JobKind::WatchSync && !job.paths.is_empty() {

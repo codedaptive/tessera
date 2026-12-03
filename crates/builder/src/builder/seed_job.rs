@@ -17,7 +17,7 @@ use ::watch_sync::WatchSyncError;
 /// The source's open store is passed only when this builder holds the source as its owner and the hold is not
 /// being released: then this process has the source's `writer.pid`, which the seed could not take itself, and the
 /// release of that hold waits for this job (`release_root`), so the store stays open for the whole copy
-/// (seed_from_sibling.rs:36-39). Otherwise the seed fences the source on its own.
+/// (seed_from_sibling.rs:37-40). Otherwise the seed fences the source on its own.
 ///
 /// Refuses before copying when the job names no source. Every
 /// failure (a refusal, the seed's error, the registration's) is logged once, as "Could not seed {target} from

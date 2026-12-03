@@ -1,0 +1,35 @@
+//! `take_hold_search`: a sync job's search sidecar writer, taken before the job's first write.
+
+use super::super::service_shared::ServiceShared;
+use ::index::project_index::open_hold_search;
+use ::search::search::corpus::SearchWriter;
+use ::store::Store;
+
+/// The search writer of a sync job on the hold of `key` and `generation`, taken before the job writes, so a sidecar
+/// opened here is checked against the revision `store` has now: the hold's own writer when it keeps one (taken off the hold;
+/// `put_back_search` returns it), else one opened and checked with `open_hold_search`, which rebuilds a missing sidecar
+/// or one stamped with another revision. A hold that is closed or of another generation is left as it is and the job
+/// gets an opened writer, which `put_back_search` then drops. A warning from the open or the check is logged under
+/// `key` and the writer dropped, so the job never runs with a sidecar its check did not pass.
+pub(in crate::builder) fn take_hold_search(
+    shared: &ServiceShared,
+    key: &str,
+    generation: u64,
+    store: &Store,
+) -> Option<SearchWriter> {
+    let held = shared
+        .lock()
+        .hold_mut(key, generation)
+        .filter(|hold| !hold.closed)
+        .and_then(|hold| hold.search.take());
+    if held.is_some() {
+        return held;
+    }
+    match open_hold_search(store, store.path()) {
+        (writer, None) => writer,
+        (_, Some(warning)) => {
+            shared.log(&format!("{key}: {warning}"));
+            None
+        }
+    }
+}

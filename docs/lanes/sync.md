@@ -423,7 +423,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/service.ts`, `holder.ts`, `protocol.ts` | `builder/` | On main: the service, held roots and the JSON-line messages (`builder/mod.rs` header). |
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
-| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure calls it through `builder/seed_or_build.rs` (U3) and replaces a worktree's own abandoned index (`seed/is_abandoned_index.rs`, `seed/discard_abandoned_index.rs`, `builder/discard_abandoned_root.rs`). |
+| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); copies the search sidecar with the database when it can (below); ensure calls it through `builder/seed_or_build.rs` (U3) and replaces a worktree's own abandoned index (`seed/is_abandoned_index.rs`, `seed/discard_abandoned_index.rs`, `builder/discard_abandoned_root.rs`). |
 | `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (the cold build, in process); `registry/tear_down_root.rs`, `registry/sweep_worktrees.rs` (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process, queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown runs as the maintenance window's remove-gone step (`builder/maintenance/remove_gone_step.rs`). |
 | `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is the maintenance window's remove-gone step (`HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
@@ -529,7 +529,14 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    indexed sibling, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
    if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
-   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. With no sibling, ensure queues the root's cold build
+   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. The copy takes the search sidecar
+   (`tessera-search*.db`) with `tessera.db` from the same fenced snapshot (`seed/fenced_snapshot.rs`,
+   `seed/stage_search_sidecar.rs`), all or nothing: only when every sidecar file's WAL is empty before and after its copy;
+   otherwise the target rebuilds the sidecar once, at its first open. The sidecar is installed before the database
+   (`seed/install_seed.rs`). A copied sidecar whose stamp differs from the copied store's revision is rebuilt
+   (`index/search/check_search.rs`). The first job on a held root takes or opens the search writer before its first
+   write (`builder/hold_search/take_hold_search.rs`), and a fold restamps the sidecar after its finish moves the
+   revision (`overlay/fold_in.rs`). With no sibling, ensure queues the root's cold build
    (`builder/cold_build_root.rs`, the fork's `seedOrBuild`, seed.ts:1095-1106) after the admission (`admit_cold_build`,
    seed.ts:781-811), which refuses with nothing queued; a failed build answers `none` and is not tried again until the builder restarts.
    A worktree's own abandoned index (`is_abandoned_index`, seed.ts:280-303) is discarded right before its seed or cold

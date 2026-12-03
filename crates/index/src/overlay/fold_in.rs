@@ -3,8 +3,10 @@
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs), and `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`
-//! and `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` (crates/tessera/tests/sync/seed_catch_up_fold.rs).
+//! (crates/tessera/tests/sync/overlay_engine.rs), `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`
+//! and `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
+//! and `zit_a_folded_one_file_catch_up_leaves_the_sidecar_stamped_and_a_reopen_does_not_rebuild`
+//! (crates/tessera/tests/sync/sidecar_catch_up.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -12,7 +14,7 @@ use std::sync::atomic::AtomicBool;
 use super::fold_start::fold_start;
 use super::fold_stamp::fold_stamp;
 use super::overlay_error::OverlayError;
-use crate::project_index::sync_project_with_store;
+use crate::project_index::{settle_search, sync_project_with_store};
 use crate::{now_ms, IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::Vcs;
 use ::search::search::corpus::SearchWriter;
@@ -30,6 +32,9 @@ use ::store::Store;
 /// sync runs with `options.git` off, since this function owns the git keys, and as a job step (`job_step`), since the
 /// fold is one job: `fold_start` begins it and `fold_stamp` finishes it, so a fold cut short leaves the base
 /// incomplete (server spec rule 56). `options.indexed_at`, or the clock, stamps the metadata.
+/// The finish moves the store's revision past the stamp the sync gave the sidecar, so once `fold_stamp` returns the
+/// writer in `search` is stamped again at the store's revision; a warning from that stamp is in the result's warnings,
+/// and the writer is then discarded and dropped (its discard warning added), so no writer whose batch failed goes back.
 /// `OverlayError::NoRevision` means there is no set of paths to fold, or a base whose last job did not finish, and the
 /// caller runs a whole-tree sync.
 pub fn fold_in(
@@ -46,10 +51,21 @@ pub fn fold_in(
         return Ok(None);
     };
     let sync_options = IndexOptions { git: None, job_step: true, ..options.clone() };
-    let result = sync_project_with_store(root, store, search, &plan.changes, &sync_options, progress, cancel)
+    let mut result = sync_project_with_store(root, store, search, &plan.changes, &sync_options, progress, cancel)
         .map_err(|error| OverlayError::Store(error.error))?;
     if result.success && !result.cancelled {
         fold_stamp(store, vcs, root, &plan, &result.failed, updated_at)?;
+        stamp_after_finish(store, search, &mut result.warnings);
     }
     Ok(Some(result))
+}
+
+/// Stamps the writer in `search`, if any, at `store`'s revision now; on a warning, pushes it to `warnings` and
+/// discards and drops the writer (`settle_search`), adding its discard warning.
+fn stamp_after_finish(store: &Store, search: &mut Option<SearchWriter>, warnings: &mut Vec<String>) {
+    let Some(warning) = search.as_mut().and_then(|writer| crate::stamp_batch(store, writer)) else {
+        return;
+    };
+    warnings.push(warning);
+    warnings.extend(settle_search(search.take(), store.path(), true).1);
 }

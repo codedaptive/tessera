@@ -7,15 +7,18 @@ use super::seed_files::SeedFiles;
 use super::side_file::side_file;
 use super::{cleanup_plan, still_own, OwnFile};
 
-/// The fork's `removeOwnFiles` (seed.ts:694-702): the staged copy and its side files always go; the WAL and the
-/// `.gitignore` as `cleanup_plan` decides, `locked` saying whether this seed holds the target's writer lock.
+/// The fork's `removeOwnFiles` (seed.ts:694-702): the staged copy, its side files and its staged sidecar copies
+/// always go; the WAL and the `.gitignore` as `cleanup_plan` decides, `locked` saying whether this seed holds the
+/// target's writer lock. The sidecar files this seed installed go only while no database is at the target path,
+/// as the WAL: a database there was installed by another process, which relies on the sidecar beside it.
 pub(super) fn clean_up_seed_files(files: &mut SeedFiles, locked: bool) {
     files.cleaned = true;
     remove_staged(&files.staged);
     let wal = side_file(&files.db, "-wal");
     let gitignore = files.dir.join(".gitignore");
+    let database_present = files.db.exists();
     let plan = cleanup_plan(
-        files.db.exists(),
+        database_present,
         locked,
         owned(files.wal.as_ref(), &wal),
         owned(files.gitignore.as_ref(), &gitignore),
@@ -25,6 +28,11 @@ pub(super) fn clean_up_seed_files(files: &mut SeedFiles, locked: bool) {
     }
     if plan.remove_gitignore {
         let _ = std::fs::remove_file(gitignore);
+    }
+    if !database_present {
+        for installed in files.installed_search.drain(..) {
+            let _ = std::fs::remove_file(installed);
+        }
     }
 }
 

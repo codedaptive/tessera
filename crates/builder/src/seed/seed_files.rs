@@ -14,6 +14,10 @@ pub(super) struct SeedFiles {
     pub(super) db: PathBuf,
     /// The staged copy (`staging_name`) in `dir`.
     pub(super) staged: PathBuf,
+    /// The search sidecar's staged copies (`stage_search_sidecar`), each with the file name it is installed under.
+    pub(super) staged_search: Vec<(PathBuf, String)>,
+    /// The sidecar files this seed installed in `dir`.
+    pub(super) installed_search: Vec<PathBuf>,
     /// The `.gitignore` this seed wrote, as written.
     pub(super) gitignore: Option<super::OwnFile>,
     /// The empty `<db>-wal` this seed wrote, as written.
