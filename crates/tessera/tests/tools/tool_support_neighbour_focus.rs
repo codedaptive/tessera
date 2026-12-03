@@ -38,7 +38,7 @@ fn rit_nav_rework_inside_and_outside_are_capped_independently_with_relationship_
         &edges,
         json!({"symbol":"target", "limit":1.5, "__cgSessionFocus":["src"]}),
     );
-    assert_eq!(text, "**Callers of target (1 found)**\n\n- a (function) - src/a.rs:2\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\n## Outside focus (2)\n\n- c (function) - srcx/c.rs:4 — via import\n- … +0.5 more (pass `limit` to widen)");
+    assert_eq!(text, "**Callers of target (1 found)**\n\n- a (function) - src/a.rs:2\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\n## Outside focus (2)\n\n- c (function) - srcx/c.rs:4 — via import\n- … +0.5 more (pass `limit` to widen)\n\nMay be missing edges: cut short by the limit of 1.5");
 }
 
 #[test]
@@ -55,11 +55,11 @@ fn rit_nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_
         json!({"symbol":"target", "__cgSessionFocus":["src"]}),
     );
     assert!(
-        all.contains("- (no callers inside the focus)\n\n## Outside focus (1)"),
+        all.contains("- (no callers found inside the focus)\n\n## Outside focus (1)"),
         "{all}"
     );
     assert!(
-        all.contains("**target** (function) — lib/b.rs:2\n- (no callers)"),
+        all.contains("**target** (function) — lib/b.rs:2\n- (no callers found in the index)"),
         "{all}"
     );
     let narrowed = answer(
@@ -81,7 +81,7 @@ fn rit_nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_
         json!({"symbol":"target", "file":"missing.rs", "__cgSessionFocus":["src"]}),
     );
     assert!(bad_file.contains("## Outside focus (1)"));
-    assert!(bad_file.ends_with("no definition of \"target\" matches file \"missing.rs\" — showing all definitions instead."), "{bad_file}");
+    assert!(bad_file.ends_with("no definition of \"target\" matches file \"missing.rs\" — showing all definitions instead.\n\nComplete."), "{bad_file}");
 }
 
 #[test]

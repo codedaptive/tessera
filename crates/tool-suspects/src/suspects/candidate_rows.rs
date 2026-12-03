@@ -6,7 +6,7 @@ use serde_json::Value;
 use shared::{Edge, EdgeKind, Node};
 use std::collections::{BTreeSet, HashMap};
 use store::{EdgeReads, NodeReads, StoreError};
-use tool_support::queries_shared::is_candidate_edge;
+use tool_support::queries_shared::{edge_confidence, is_candidate_edge};
 
 /// The candidate rows in the store's `edges.id` order (the fork's query sets no order). An edge whose caller or
 /// target node is missing is dropped, as the fork's inner joins drop it.
@@ -45,7 +45,7 @@ fn row(edge: &Edge, source: &Node, target: &Node) -> CandidateRow {
         line: edge.line,
         ref_name: ref_name(metadata.and_then(|m| m.get("refName"))),
         resolved_by: metadata.and_then(|m| m.get("resolvedBy")).and_then(Value::as_str).unwrap_or_default().into(),
-        confidence: confidence(metadata.and_then(|m| m.get("confidence"))),
+        confidence: edge_confidence(metadata.and_then(|m| m.get("confidence"))),
         target_id: target.id.clone(),
         target_name: target.name.clone(),
         target_qualified_name: target.qualified_name.clone(),
@@ -63,21 +63,5 @@ fn ref_name(value: Option<&Value>) -> Option<String> {
         Value::Null => None,
         Value::String(text) => Some(text.clone()),
         other => Some(other.to_string()),
-    }
-}
-
-/// The fork's `Number(COALESCE(json_extract(metadata, '$.confidence'), 1))`: null or absent is 1, a boolean 1 or 0,
-/// a string is its trimmed Rust `f64` parse (blank is 0, unparsable NaN; JavaScript's
-/// `Number` accepts other spellings), an object or array NaN.
-fn confidence(value: Option<&Value>) -> f64 {
-    match value {
-        None | Some(Value::Null) => 1.0,
-        Some(Value::Bool(flag)) => f64::from(u8::from(*flag)),
-        Some(Value::Number(number)) => number.as_f64().unwrap_or(f64::NAN),
-        Some(Value::String(text)) => match text.trim() {
-            "" => 0.0,
-            trimmed => trimmed.parse().unwrap_or(f64::NAN),
-        },
-        Some(Value::Array(_) | Value::Object(_)) => f64::NAN,
     }
 }

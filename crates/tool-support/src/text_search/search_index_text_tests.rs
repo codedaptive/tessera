@@ -3,6 +3,7 @@ use super::{
 };
 use crate::project::test_project::TestProject;
 use ::shared::Language;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 
 #[test]
@@ -595,6 +596,7 @@ fn zit_scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
     assert_eq!(result.hits[0].path, "src/a");
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_unreadable_indexed_file_counts_as_truncated() {
     use std::os::unix::fs::PermissionsExt;
@@ -626,6 +628,7 @@ fn zit_unreadable_indexed_file_counts_as_truncated() {
     assert_eq!(result.hits[0].path, "ok");
 }
 
+#[cfg(unix)]
 #[test]
 fn zit_missing_and_external_symlinks_count_as_truncated_files() {
     let p = TestProject::new(

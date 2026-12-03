@@ -45,7 +45,7 @@ fn rit_the_depth_bounds_the_radius() {
     let project = chain("impact-depth");
     assert_eq!(
         answer(&project, json!({"symbol": "dispatch", "depth": 1})),
-        "**Impact: \"dispatch\" affects 2 symbols**\n\n**src/commands/mod.rs:**\ndispatch:31\n\n**src/main.rs:**\nmain:15\n"
+        "**Impact: \"dispatch\" affects 2 symbols**\n\n**src/commands/mod.rs:**\ndispatch:31\n\n**src/main.rs:**\nmain:15\n\nMay be missing edges: cut short by depth 1"
     );
     let default = answer(&project, json!({"symbol": "dispatch"}));
     assert!(
@@ -74,12 +74,12 @@ fn rit_several_definitions_get_a_radius_each() {
         answer(&project, json!({"symbol": "insert"})),
         "**Impact of insert — 2 distinct definitions (each with its own blast radius; narrow with `file`)**\n\n\
          **Impact: \"Fed::insert (src/fed.rs:31)\" affects 1 symbols**\n\n**src/fed.rs:**\ninsert:31\n\n\n\
-         **Impact: \"Outbox::insert (src/outbox.rs:44)\" affects 1 symbols**\n\n**src/outbox.rs:**\ninsert:44\n"
+         **Impact: \"Outbox::insert (src/outbox.rs:44)\" affects 1 symbols**\n\n**src/outbox.rs:**\ninsert:44\n\nMay be missing edges: dynamic dispatch can reach insert"
     );
     let narrowed = answer(&project, json!({"symbol": "insert", "file": "fed.rs"}));
     assert_eq!(
         narrowed,
-        "**Impact: \"insert\" affects 1 symbols**\n\n**src/fed.rs:**\ninsert:31\n"
+        "**Impact: \"insert\" affects 1 symbols**\n\n**src/fed.rs:**\ninsert:31\n\nMay be missing edges: dynamic dispatch can reach insert"
     );
 }
 

@@ -44,7 +44,7 @@ fn rit_one_definition_is_the_flat_list_with_labels() {
     let callers = answer(&project, NeighbourSide::Callers, json!({"symbol": "run"}));
     assert_eq!(
         callers,
-        "**Callers of run (2 found)**\n\n- main (function) - src/main.rs:3\n- serve (function) - src/serve.rs:7 — via import"
+        "**Callers of run (2 found)**\n\n- main (function) - src/main.rs:3\n- serve (function) - src/serve.rs:7 — via import\n\nComplete."
     );
     let callees = answer(&project, NeighbourSide::Callees, json!({"symbol": "run"}));
     assert_eq!(
@@ -63,7 +63,7 @@ fn rit_the_limit_cut_is_said() {
     );
     assert_eq!(
         text,
-        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen."
+        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1"
     );
 }
 
@@ -71,7 +71,7 @@ fn rit_the_limit_cut_is_said() {
 fn rit_none_found_and_not_found_have_the_forks_answers() {
     let project = project("neighbours-none");
     let none = answer(&project, NeighbourSide::Callers, json!({"symbol": "main"}));
-    assert_eq!(none, "No callers found for \"main\"");
+    assert_eq!(none, "No callers found in the index for \"main\"\n\nComplete.");
     let missing = answer(
         &project,
         NeighbourSide::Callees,
@@ -114,8 +114,8 @@ fn rit_several_definitions_get_a_section_each_and_file_narrows() {
     assert_eq!(
         text,
         "**Callers of insert — 2 distinct definitions (narrow with `file`)**\n\n\
-         **Fed::insert** (method) — src/fed.rs:31\n- (no callers)\n\n\
-         **Outbox::insert** (method) — src/outbox.rs:44\n- append (method) - src/outbox.rs:76"
+         **Fed::insert** (method) — src/fed.rs:31\n- (no callers found in the index)\n\n\
+         **Outbox::insert** (method) — src/outbox.rs:44\n- append (method) - src/outbox.rs:76\n\nMay be missing edges: dynamic dispatch can reach insert"
     );
     let narrowed = answer(
         &project,
@@ -124,7 +124,7 @@ fn rit_several_definitions_get_a_section_each_and_file_narrows() {
     );
     assert_eq!(
         narrowed,
-        "**Callers of insert (1 found)**\n\n- append (method) - src/outbox.rs:76"
+        "**Callers of insert (1 found)**\n\n- append (method) - src/outbox.rs:76\n\nMay be missing edges: dynamic dispatch can reach insert"
     );
     let unmatched = answer(
         &project,
@@ -132,7 +132,7 @@ fn rit_several_definitions_get_a_section_each_and_file_narrows() {
         json!({"symbol": "insert", "file": "nope.rs"}),
     );
     assert!(unmatched.ends_with(
-        "\n\n> **Note:** no definition of \"insert\" matches file \"nope.rs\" — showing all definitions instead."
+        "\n\n> **Note:** no definition of \"insert\" matches file \"nope.rs\" — showing all definitions instead.\n\nMay be missing edges: dynamic dispatch can reach insert"
     ));
 }
 
@@ -263,9 +263,9 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
     drop(connection);
 
     let text = answer(&fixture, NeighbourSide::Callers, json!({"symbol": "target", "limit": 100}));
-    assert!(text.contains("- (no callers)"));
+    assert!(text.contains("- (no callers found in the index)"));
     assert!(text.contains("... (output truncated)"));
-    assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26"), "unlinked note missing after truncation");
+    assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n\nMay be missing edges: 3 unresolved references named target"), "unlinked note or completeness line missing after truncation");
     let units = text.encode_utf16().count();
     assert!(units <= 15_024, "answer has {units} UTF-16 units; maximum is 15024");
 }

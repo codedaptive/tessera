@@ -1,5 +1,6 @@
 //! `run_orphans`: one orphans call from its arguments to the answer text (fork index.ts `runOrphans`).
 
+use super::orphans_completeness::orphans_completeness;
 use super::{base_required, find_orphans, OrphansError, OrphansIo, OrphansStore};
 use crate::freshness::{check_index_currency, currency_failure};
 use crate::handlers::orphans::OrphansArgs;
@@ -12,8 +13,8 @@ use vcs::{Revision, Vcs};
 
 /// The fork's `runOrphans`: checks in order base given, format, base ref known, merge base, diff, readable changed
 /// lines of modified and renamed files, and index currency, each failure answered with its guidance text; then
-/// `find_orphans` and the report as text, or as JSON with a closing newline. A search that cannot run or a name the
-/// text-mention check cannot settle is guidance (`✗ <message>`) too. Only a failed store read is an `Err`.
+/// `find_orphans`, its completeness (`orphans_completeness`), and the report as text, or as JSON with a closing
+/// newline. A search that cannot run or a name the text-mention check cannot settle is guidance (`✗ <message>`) too. Only a failed store read is an `Err`.
 /// `io` builds the file reads and search from the merge base (the pre-image is read there): it is called once, with
 /// the trimmed merge-base id, after every check has passed, and never when one fails.
 pub fn run_orphans<'a>(
@@ -62,6 +63,7 @@ pub fn run_orphans<'a>(
         Err(OrphansError::Store(err)) => return Err(err),
         Err(err) => return Ok(format!("✗ {err}")),
     };
-    let out = OrphansOutput { basis: diff.basis, merge_base, report };
+    let completeness = orphans_completeness(&report, store, files)?;
+    let out = OrphansOutput { basis: diff.basis, merge_base, report, completeness };
     Ok(if format == "json" { format!("{}\n", json_report(&out)) } else { text_report(&out) })
 }

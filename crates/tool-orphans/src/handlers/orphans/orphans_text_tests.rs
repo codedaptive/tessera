@@ -91,7 +91,7 @@ impl ReferenceReads for Reads {
     fn failed_references_from_nodes(&self, _: &[&str], _: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>, StoreError> { Ok(vec![]) }
 }
 impl FileReads for Reads {
-    fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> { unimplemented!() }
+    fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> { Ok(vec![]) }
     fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError> {
         self.file_calls.borrow_mut().push(path.into());
         if self.fail_file {

@@ -206,7 +206,7 @@ fn rit_callers_and_impact_keep_outside_results_while_node_and_callees_ignore_foc
         &["peripheral"],
     );
     assert!(
-        impact.starts_with("**Impact: \"leaf\" affects 0 symbols**"),
+        impact.starts_with("No impact found in the index for \"leaf\""),
         "{impact}"
     );
     assert!(
@@ -253,7 +253,7 @@ fn rit_fractional_neighbour_limit_retains_the_number_in_the_notice() {
         "{answer}"
     );
     assert!(
-        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen."),
+        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1.5"),
         "{answer}"
     );
     let callees = repo.text("codegraph_callees", json!({"symbol":"first", "limit":1.5}));

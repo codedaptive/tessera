@@ -1,6 +1,6 @@
 use super::{fake_reads_tests::{edge, ids, node, reference, Reads}, orphans_store_over};
 use crate::orphans::{FailedRef, IncomingUse, NodeDetail, OrphanNode, OrphansStore};
-use shared::EdgeKind;
+use shared::{EdgeKind, Visibility};
 use serde_json::json;
 use std::collections::{BTreeSet, HashMap};
 
@@ -23,11 +23,14 @@ fn nodes_by_ids_maps_selected_nodes_to_blast_nodes() {
 }
 
 #[test]
-fn details_map_selected_nodes_columns_and_language() {
-    let reads = Reads { nodes: vec![node("a", "Alpha", "class", "a.rs"), node("b", "Beta", "function", "b.rs")], ..Default::default() };
-    let got = orphans_store_over(&reads).details(&ids(&["a", "missing"])).unwrap();
-    assert_eq!(got.len(), 1);
-    assert_eq!(got.get("a"), Some(&NodeDetail { language: "rust".into(), start_column: 2, end_column: 9 }));
+fn details_map_selected_nodes_columns_language_and_modifiers() {
+    let mut a = node("a", "Alpha", "method", "a.rs");
+    a.visibility = Some(Visibility::Protected); a.is_static = Some(true);
+    let reads = Reads { nodes: vec![a, node("b", "Beta", "function", "b.rs")], ..Default::default() };
+    let got = orphans_store_over(&reads).details(&ids(&["a", "b", "missing"])).unwrap();
+    assert_eq!(got.len(), 2);
+    assert_eq!(got.get("a"), Some(&NodeDetail { language: "rust".into(), start_column: 2, end_column: 9, visibility: Some(Visibility::Protected), is_static: Some(true) }));
+    assert_eq!(got.get("b").map(|d| (d.visibility, d.is_static)), Some((None, None)));
 }
 
 #[test]

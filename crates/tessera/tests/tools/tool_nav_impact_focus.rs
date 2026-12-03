@@ -21,7 +21,7 @@ fn rit_nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_r
     let args = json!({"symbol":"root", "depth":2, "__cgSessionFocus":["src"]});
     let result = handle_impact(&project.open(), args.as_object().unwrap(), None);
     assert!(!result.is_error, "{}", result.content[0].text);
-    assert_eq!(result.content[0].text, "**Impact: \"root\" affects 2 symbols**\n\n**src/root.rs:**\nroot:1\n\n**src/top.rs:**\ntop:3\n\n## Outside focus (1)\n\n**lib/middle.rs:**\nmiddle:2\n");
+    assert_eq!(result.content[0].text, "**Impact: \"root\" affects 2 symbols**\n\n**src/root.rs:**\nroot:1\n\n**src/top.rs:**\ntop:3\n\n## Outside focus (1)\n\n**lib/middle.rs:**\nmiddle:2\n\nComplete.");
     let args = json!({"symbol":"root", "depth":1, "__cgSessionFocus":["src"]});
     let result = handle_impact(&project.open(), args.as_object().unwrap(), None);
     assert!(result.content[0]
@@ -43,7 +43,7 @@ fn rit_nav_rework_ambiguity_and_file_narrowing_partition_each_definition_separat
     let text = &result.content[0].text;
     assert!(
         text.contains(
-            "**Impact: \"shared (lib/b.rs:2)\" affects 0 symbols**\n\n## Outside focus (1)"
+            "No impact found in the index for \"shared (lib/b.rs:2)\"\n\n## Outside focus (1)"
         ),
         "{text}"
     );
@@ -53,5 +53,5 @@ fn rit_nav_rework_ambiguity_and_file_narrowing_partition_each_definition_separat
     );
     let args = json!({"symbol":"shared", "file":"lib/b.rs", "__cgSessionFocus":["src"]});
     let result = handle_impact(&opened, args.as_object().unwrap(), None);
-    assert_eq!(result.content[0].text, "**Impact: \"shared\" affects 0 symbols**\n\n## Outside focus (1)\n\n**lib/b.rs:**\nshared:2\n");
+    assert_eq!(result.content[0].text, "No impact found in the index for \"shared\"\n\n## Outside focus (1)\n\n**lib/b.rs:**\nshared:2\n\nComplete.");
 }

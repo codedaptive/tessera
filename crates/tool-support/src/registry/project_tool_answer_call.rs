@@ -10,6 +10,7 @@ use crate::checkpoint::{
 use crate::folder::{append_partial_index_sign, is_partial_folder};
 use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
+use crate::handlers::OPEN_FAILURE_GUIDANCE;
 use crate::project::with_indexed_project;
 use crate::project::IndexedProject;
 use ::repo_state::detect_worktree_index_mismatch;
@@ -79,9 +80,7 @@ impl ProjectTool {
         };
         let handle = match call.projects.open(&root) {
             Ok(handle) => handle,
-            Err(message) => return Ok(error_result(&format!(
-                "{message}\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above on to the user."
-            ))),
+            Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };
         let mismatch =
             detect_worktree_index_mismatch(&GitVcs::default(), &call.project_path, &root);

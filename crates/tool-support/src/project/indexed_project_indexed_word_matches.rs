@@ -21,13 +21,16 @@ impl IndexedProject {
             return Ok(Some(Vec::new()));
         }
         let tokens = phrase.iter().map(|t| t.text.clone()).collect::<Vec<_>>();
-        let offered = {
+        let mut offered = {
             let mut slot = self.search()?;
             let Some(reader) = slot.as_mut() else {
                 return Ok(None);
             };
             reader.phrase_matches(&tokens, true)?.ids.into_iter().collect::<Vec<_>>()
         };
+        // On an overlay the sidecar is the base's, which never indexed the overlay's own nodes; each offered row is
+        // checked against its columns below.
+        offered.extend(self.layer_ids()?.iter().cloned());
         let ordered = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
             catalog.refresh(self.graph.store())?;

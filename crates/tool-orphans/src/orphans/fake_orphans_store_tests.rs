@@ -1,5 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 use crate::orphans::{FailedRef, IncomingUse, NodeDetail, OrphanNode, OrphansStore};
+use shared::Visibility;
 use store::StoreError;
 use tool_support::queries_shared::{BlastNode, ChangedFile, ChangeStatus, LineRange};
 
@@ -12,6 +13,8 @@ pub(super) struct FakeStore {
     pub members: HashMap<String, BTreeSet<String>>,
     pub external: HashMap<String, Vec<String>>,
     pub failed: Vec<FailedRef>,
+    /// Per node id, the visibility and static flag `details` answers; a node not listed has neither.
+    pub modifiers: HashMap<String, (Option<Visibility>, Option<bool>)>,
 }
 
 pub(super) fn node(id: &str, name: &str, kind: &str, path: &str, start: u32, end: u32, language: &str) -> OrphanNode {
@@ -42,7 +45,10 @@ impl OrphansStore for FakeStore {
         Ok(self.nodes.iter().filter(|n| ids.contains(&n.id)).map(blast).collect())
     }
     fn details(&self, ids: &[String]) -> Result<HashMap<String, NodeDetail>, StoreError> {
-        Ok(self.nodes.iter().filter(|n| ids.contains(&n.id)).map(|n| (n.id.clone(), NodeDetail { language: n.language.clone(), start_column: n.start_column, end_column: n.end_column })).collect())
+        Ok(self.nodes.iter().filter(|n| ids.contains(&n.id)).map(|n| (n.id.clone(), {
+            let (visibility, is_static) = self.modifiers.get(&n.id).copied().unwrap_or_default();
+            NodeDetail { language: n.language.clone(), start_column: n.start_column, end_column: n.end_column, visibility, is_static }
+        })).collect())
     }
     fn incoming_uses(&self, ids: &[String]) -> Result<Vec<IncomingUse>, StoreError> {
         Ok(self.uses.iter().filter(|e| ids.contains(&e.target)).cloned().collect())

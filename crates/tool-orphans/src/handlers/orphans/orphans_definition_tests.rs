@@ -24,7 +24,7 @@ fn definition_name_description_and_schema_match_the_fork() {
         "of used types are excluded and counted. Symbols whose only uses are name-only or low-confidence resolver ",
         "guesses, unresolved references by name, or text mentions (comments and strings included) are listed ",
         "separately as \"orphaned unless the guess is right\", with that evidence. Use it before review to find ",
-        "code a change added but never wired in."
+        "code a change added but never wired in. Confidence ranks how an edge was bound; it is not a probability."
     ));
     assert_eq!(definition["inputSchema"], json!({
         "type": "object",

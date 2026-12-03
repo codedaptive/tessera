@@ -1,7 +1,11 @@
+#[cfg(unix)]
 use super::searchable_paths::searchable_paths;
+#[cfg(unix)]
 use ::shared::test_support::TempDir;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 
+#[cfg(unix)]
 #[test]
 fn accepts_internal_regular_files_and_links_but_not_external_or_missing_paths() {
     let root = TempDir::new("grep-searchable");

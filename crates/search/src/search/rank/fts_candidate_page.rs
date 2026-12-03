@@ -22,7 +22,8 @@ use ::fts_tokens::FtsToken;
 /// The phrases are `fts_phrases(text)`, each tokenized as FTS5 does (`fts_tokens`), its last token a prefix; none
 /// means no FTS query (empty). A phrase whose text has no tokens (`->`) matches nothing and adds nothing, as FTS5
 /// does (the oracle's R4 probe). The sidecar offers the nodes holding every token of a phrase
-/// (`SearchReader::phrase_matches`); each offered node is read from the store (`nodes_by_ids`; one the store no
+/// (`SearchReader::phrase_matches`), and `layer_ids` (an overlay's own nodes, which the sidecar never indexed) are
+/// offered beside them, so both are matched, filtered, scored and cut together; each offered node is read from the store (`nodes_by_ids`; one the store no
 /// longer has is dropped) and its five columns tokenized again, which settles adjacency per column and gives the
 /// instance counts. Every node holding at least one phrase is a match; a phrase's match count, the sidecar's corpus
 /// totals and the node's token count give FTS5's bm25 exactly (`fts5_bm25`).
@@ -36,6 +37,7 @@ pub(crate) fn fts_candidate_page(
     catalog: &NodeCatalog,
     reader: &mut SearchReader,
     text: &str,
+    layer_ids: &[String],
     filters: &CandidateFilters,
     take: impl FnOnce() -> Option<usize>,
     offset: usize,
@@ -52,6 +54,7 @@ pub(crate) fn fts_candidate_page(
         let tokens: Vec<String> = phrase.iter().map(|t| t.text.clone()).collect();
         offered.extend(reader.phrase_matches(&tokens, true)?.ids);
     }
+    offered.extend(layer_ids.iter().cloned());
     let ids: Vec<&str> = offered.iter().map(String::as_str).collect();
     let nodes = store
         .nodes_by_ids(&ids)

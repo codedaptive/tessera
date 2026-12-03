@@ -90,7 +90,7 @@ fn rit_callers_list_the_calling_functions() {
     );
     let cut = repo.text("codegraph_callers", json!({"symbol": "helper", "limit": 1}));
     assert!(
-        cut.ends_with("\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen."),
+        cut.ends_with("\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1"),
         "{cut}"
     );
 }

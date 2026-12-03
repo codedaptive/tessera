@@ -35,6 +35,7 @@ pub fn fts_candidates(
         catalog,
         reader,
         text,
+        &[],
         filters,
         || Some((limit * 5).max(100)),
         offset,

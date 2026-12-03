@@ -6,9 +6,11 @@
 //! `queries_shared` holds the candidate-edge predicate, the diff source blast is to share with orphans and its
 //! types, the blast walk's store queries, `TEST_PATH` and `BlastNode`; `checkpoint` holds the answer checkpoint and
 //! its footer; `folder` tells a partial folder (a sparse working copy) and holds the texts that say so;
-//! `text_search` is grep's in-process search of the indexed files, kept here so orphans can share it.
+//! `text_search` is grep's in-process search of the indexed files, kept here so orphans can share it;
+//! `completeness` judges whether a callers, impact or orphans answer may be missing edges, and prints it.
 
 pub mod checkpoint;
+pub mod completeness;
 pub mod folder;
 pub mod handlers;
 pub mod project;

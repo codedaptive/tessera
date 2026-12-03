@@ -1,29 +1,42 @@
 //! `IndexedProject`: the tools' open project.
 
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::corpus::SearchReader;
 use ::search::search::rank::NodeCatalog;
 use ::search::search::rank::SearchOptions;
+use ::store::Store;
 
 use super::index_stat::IndexStat;
 
 /// One indexed project as the server's open-project table holds it (`ProjectHandle`), opened by
-/// `open_indexed_project`: its canonical root, the index read through a `StoreGraph` (whose `Store` was opened with
-/// `Store::open_reader`, so the server never takes the builder's lock), the search sidecar's reader, and the stat of
-/// the index files taken when it opened. Closing is dropping, as the table does; `close` does it explicitly.
+/// `open_indexed_project`: its canonical root, the index read through a `StoreGraph`, the search sidecar's reader,
+/// and the stat of the index files taken when it opened. Closing is dropping, as the table does; `close` does it
+/// explicitly.
+///
+/// The `StoreGraph`'s `Store` never writes, so the server never takes the builder's lock: on a plain index
+/// (`open`) it is a `Store::open_reader`; on an overlay (`open_overlay`) it is the overlay's handle over its base,
+/// answering the merged view, and search reads the base's sidecar with the ids of the overlay's own nodes
+/// (`layer_ids`) offered beside its hits.
 ///
 /// No sidecar (none written yet, a format this Tessera cannot read, no corpus yet) is the fork with FTS5 unavailable:
 /// search answers by LIKE and fuzzy only. `search` tries to open one again on each use while there is none.
 pub struct IndexedProject {
     /// The canonical root the project was opened for.
     pub(super) root: PathBuf,
-    /// The index file (`store::location::database_path` of the root).
+    /// The index file (`store::location::database_path` of the root): on an overlay, the overlay file.
     pub(super) db_path: PathBuf,
-    /// The graph and the store reader under it.
+    /// The index whose search sidecar `search` reads: `db_path` on a plain index, the base's database on an overlay.
+    pub(super) search_path: PathBuf,
+    /// The graph and the store under it.
     pub(super) graph: StoreGraph,
+    /// On an overlay, a second reader on the base, which `layer_ids` compares the merged files with; `None` on a
+    /// plain index.
+    pub(super) base: Option<Store>,
+    /// The last `layer_ids` answer with the merged store's revision it was read at; `None` until the first.
+    pub(super) layer_ids: Mutex<Option<(u64, Arc<Vec<String>>)>>,
     /// The search sidecar's reader; `None` while there is none to read.
     pub(super) search: Mutex<Option<SearchReader>>,
     /// The store's node catalog the node search reads (`search_nodes`), loaded on the first search and reloaded when

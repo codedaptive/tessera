@@ -22,4 +22,8 @@ fn schema_matches_pinned_explore() {
         .as_str()
         .unwrap()
         .starts_with("PRIMARY TOOL — call FIRST"));
+    assert!(d["description"]
+        .as_str()
+        .unwrap()
+        .ends_with("Confidence ranks how an edge was bound; it is not a probability."));
 }
