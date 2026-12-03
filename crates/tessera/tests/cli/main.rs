@@ -39,6 +39,8 @@ use crate::repo::Repo;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::RecvTimeoutError;
+use std::time::Duration;
 use ::cli_support::ServeMode;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_host::daemon::{Daemon, ServerPaths};
@@ -54,6 +56,11 @@ fn registry() -> ToolRegistry {
     registry.register(Box::new(Echo));
     registry
 }
+
+/// How long `serve_case` waits for each next reply before failing the test. It guards against a hang only and
+/// measures nothing: the proxy answers the handshake and the listings from its own session, and the in-process
+/// server answers the echo tool in well under a second, so a reply missing after a minute is lost, not slow.
+const REPLY_WAIT: Duration = Duration::from_secs(60);
 
 struct RunningDaemon(Daemon);
 impl Drop for RunningDaemon {
@@ -104,8 +111,30 @@ fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<
         let code = serve_command(&args, &cwd, registry(), &env, false, BufReader::new(input), out, &mut err);
         (code, String::from_utf8(err).unwrap())
     });
-    let mut replies: Vec<Value> = BufReader::new(output).lines().take(requests.len())
-        .map(|line| serde_json::from_str(&line.unwrap()).unwrap()).collect();
+    // The replies are read before `writer` is dropped: the proxy, as the fork's, ends at stdin EOF and drops
+    // the replies it has not written yet. The lines come through a thread so each wait is bounded, and a
+    // reply that never comes fails the test instead of hanging it; a closed output (a refused launch) ends the
+    // reading with the replies so far.
+    let (sent, received) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(output).lines() {
+            if sent.send(line).is_err() {
+                return;
+            }
+        }
+    });
+    let mut replies: Vec<Value> = Vec::new();
+    while replies.len() < requests.len() {
+        match received.recv_timeout(REPLY_WAIT) {
+            Ok(line) => replies.push(serde_json::from_str(&line.unwrap()).unwrap()),
+            Err(RecvTimeoutError::Disconnected) => break,
+            Err(RecvTimeoutError::Timeout) => panic!(
+                "serve --mcp gave {} of {} replies and no other within {REPLY_WAIT:?}",
+                replies.len(),
+                requests.len()
+            ),
+        }
+    }
     drop(writer);
     let (code, err) = worker.join().unwrap();
     replies.sort_by_key(|reply| reply["id"].as_u64());
