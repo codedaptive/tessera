@@ -1,4 +1,4 @@
-//! `UNATTENDED_PROGRAM_NAME` is the binary's one name, `ccting` (docs/MISSION), a bare command name.
+//! `UNATTENDED_PROGRAM_NAME` is the one command name the spec sets, `ccting` (docs/MISSION), a bare command name.
 
 use super::UNATTENDED_PROGRAM_NAME;
 
