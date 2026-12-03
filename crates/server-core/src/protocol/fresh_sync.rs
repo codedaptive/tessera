@@ -1,11 +1,11 @@
 //! `FreshSync`: a handle a tool uses to have a root synced before it answers.
 
-use super::FreshSyncError;
+use super::{FreshSyncError, FreshSyncRace};
 use std::path::Path;
 use std::time::Duration;
 
 /// A way to bring one root's index up to date on demand, lent to a tool for one call through `SessionCall`: the
-/// whole root (`sync_now`, `sync_within`) or named paths of it (`sync_paths`).
+/// whole root (`sync_now`, `sync_within`, `sync_racing`) or named paths of it (`sync_paths`).
 pub trait FreshSync: Send + Sync {
     /// Sync `root` now and return when done, with the count of files the sync added, changed or removed. `0` is
     /// not proof the root is fresh: it also comes back, with nothing synced here, when another writer process
@@ -16,6 +16,13 @@ pub trait FreshSync: Send + Sync {
     /// `sync_now`'s. The default, for a handle that cannot race its sync, is `sync_now`, which waits for it.
     fn sync_within(&self, root: &Path, _within: Duration) -> Result<usize, FreshSyncError> {
         self.sync_now(root)
+    }
+
+    /// Sync `root` raced against `within`: `Done` with `sync_within`'s answer when it comes in time, or
+    /// `StillRunning` with the receiver of the answer of a sync still running at the bound. The default, for a
+    /// handle that cannot race its sync, is `Done` with `sync_within`'s answer, waited for.
+    fn sync_racing(&self, root: &Path, within: Duration) -> FreshSyncRace {
+        FreshSyncRace::Done(self.sync_within(root, within))
     }
 
     /// Sync the named root-relative `paths` of `root` now and return the builder's answer: the accepted paths,

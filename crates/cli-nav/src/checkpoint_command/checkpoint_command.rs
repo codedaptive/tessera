@@ -8,15 +8,18 @@ use ::shared::git::resolve_path;
 use std::io::Write;
 use std::path::Path;
 
-/// The environment the server-side answer (`CheckpointCliCommand`) reads from the request: the `--fresh` bound.
-const ENV: &[&str] = &["CODEGRAPH_FRESH_TIMEOUT_MS"];
+/// The environment the server-side answer (`CheckpointCliCommand`) reads from the request: the `--fresh` bound and
+/// the settle wait's cap.
+const ENV: &[&str] = &["CODEGRAPH_FRESH_TIMEOUT_MS", "CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS"];
 
 /// Parses `args` (argument errors and help are answered here) and has the machine server answer the rest
 /// (`CheckpointCliCommand`, server spec rule 39): the CLI sends the `[path]` operand resolved against `cwd` as
 /// the start, the server answers from the nearest initialized index at or above it, and the CLI prints what the
 /// server answers. The answer is the checkpoint of that index: text, or one JSON line with `-j`; `--fresh` first has the server's
 /// index builder sync until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes, and a `--fresh` that ends
-/// not fresh says why (the text's `Note:` line, on `err` with `-j`). Exit 0 fresh, 3 not fresh, 1 on an argument
+/// not fresh says why (the text's `Note:` line, on `err` with `-j`). A sync still running at that bound is waited
+/// for after the checkpoint, up to CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS, before the answer comes; past it, a line on
+/// `err` says the sync keeps running in the server's index builder. Exit 0 fresh, 3 not fresh, 1 on an argument
 /// error, an uninitialized project (the server finds no initialized index at or above the start) or a failure; help
 /// is 0. Error lines carry the error glyph uncoloured, as the fork's extension commands print them.
 pub fn checkpoint_command(

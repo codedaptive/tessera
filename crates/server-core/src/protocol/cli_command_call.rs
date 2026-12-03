@@ -13,5 +13,5 @@ pub struct CliCommandCall<'a> {
     /// The root of the initialized index the server picked from the request's `start`.
     pub index_root: PathBuf,
     pub projects: Arc<OpenProjects>,
-    pub fresh_sync: Option<&'a dyn FreshSync>,
+    pub fresh_sync: Option<Arc<dyn FreshSync>>,
 }

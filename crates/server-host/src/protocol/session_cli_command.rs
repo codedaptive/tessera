@@ -8,6 +8,7 @@ use ::server_core::anchor::nearest_index_root;
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::store::location::is_initialized;
 use serde_json::Value;
+use std::sync::Arc;
 
 impl Session {
     /// The `result` of `codegraph/cliCommand` (a `CliCommandRequest`), or the error to reply with (code, message,
@@ -46,12 +47,11 @@ impl Session {
         let Some(index_root) = index_root else {
             return Err(not_initialized_error(&request.start));
         };
-        let fresh_sync = self.engine.builder.clone().map(BuilderFreshSync::new);
         let call = CliCommandCall {
             request: &request,
             index_root,
             projects: self.engine.projects.clone(),
-            fresh_sync: fresh_sync.as_ref().map(|handle| handle as &dyn FreshSync),
+            fresh_sync: self.engine.builder.clone().map(|builder| Arc::new(BuilderFreshSync::new(builder)) as Arc<dyn FreshSync>),
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))

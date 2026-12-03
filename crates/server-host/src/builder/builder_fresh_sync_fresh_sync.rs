@@ -1,8 +1,8 @@
-//! `BuilderFreshSync` as a tool's `FreshSync`: `sync_now`, `sync_within` and `sync_paths`.
+//! `BuilderFreshSync` as a tool's `FreshSync`: `sync_now`, `sync_within`, `sync_racing` and `sync_paths`.
 
 use super::{BuilderFreshSync, ProjectBuilder};
 use ::builder::PathsSync;
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -15,26 +15,34 @@ impl FreshSync for BuilderFreshSync {
         translated_sync(self.builder.as_ref(), root)
     }
 
-    /// `sync_now`'s sync on its own thread, raced against `within`, as the fork races its sync against the
-    /// time left (fork 4fdda779 src/extensions/host/fresh/checkpoint.ts:355-366). A sync that has not answered
-    /// by then is `Failed` and left running: the builder runs the job to its end, and the server does not wait
-    /// for it (checkpoint.ts:312-319). A sync thread that ends without an answer (the builder panicked) is
-    /// `Failed("sync failed")`, the fork's text for a failure with no message (checkpoint.ts:369).
+    /// `sync_racing`'s answer; a sync still running at `within` is `Failed` and left running: the builder runs
+    /// the job to its end, and nothing waits for it (fork 4fdda779 src/extensions/host/fresh/checkpoint.ts:312-319).
     fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
+        match self.sync_racing(root, within) {
+            FreshSyncRace::Done(answer) => answer,
+            FreshSyncRace::StillRunning(_) => Err(FreshSyncError::Failed(format!(
+                "the index builder did not answer within {} ms",
+                within.as_millis()
+            ))),
+        }
+    }
+
+    /// `sync_now`'s sync on its own thread, raced against `within`, as the fork races its sync against the time
+    /// left (checkpoint.ts:355-366): its answer in time is `Done`; past `within` the sync keeps running and its
+    /// receiver is `StillRunning`. A sync thread that ends without an answer (the builder panicked) is
+    /// `Done(Failed("sync failed"))`, the fork's text for a failure with no message (checkpoint.ts:369).
+    fn sync_racing(&self, root: &Path, within: Duration) -> FreshSyncRace {
         let (answer, answered) = mpsc::channel();
         let builder = Arc::clone(&self.builder);
         let root = root.to_path_buf();
         std::thread::spawn(move || {
-            // After a timeout the receiver is gone and the send fails; the sync itself has still run.
+            // A receiver dropped after the race makes the send fail; the sync itself has still run.
             let _ = answer.send(translated_sync(builder.as_ref(), &root));
         });
         match answered.recv_timeout(within) {
-            Ok(result) => result,
-            Err(RecvTimeoutError::Timeout) => Err(FreshSyncError::Failed(format!(
-                "the index builder did not answer within {} ms",
-                within.as_millis()
-            ))),
-            Err(RecvTimeoutError::Disconnected) => Err(FreshSyncError::Failed("sync failed".into())),
+            Ok(result) => FreshSyncRace::Done(result),
+            Err(RecvTimeoutError::Timeout) => FreshSyncRace::StillRunning(answered),
+            Err(RecvTimeoutError::Disconnected) => FreshSyncRace::Done(Err(FreshSyncError::Failed("sync failed".into()))),
         }
     }
 

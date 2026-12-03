@@ -1,6 +1,6 @@
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{PathsSync, RefusalReason, RefusedPath};
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
@@ -145,6 +145,45 @@ fn zut_sync_within_maps_builder_panic_to_failed() {
         handle.sync_within(Path::new("/fresh/root"), Duration::from_secs(30)),
         Err(FreshSyncError::Failed("sync failed".into()))
     );
+}
+
+#[test]
+fn zut_sync_racing_answers_done_with_the_translated_answer() {
+    let rows: [(&str, Option<Result<usize, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
+        ("an answer", Some(Ok(5)), Ok(5)),
+        ("no builder", None, Err(FreshSyncError::NoBuilder)),
+        ("a held lock", Some(Err(WatchSyncError::LockUnavailable("m".into()))), Err(FreshSyncError::LockContended("m".into()))),
+    ];
+    for (case, answer, expected) in rows {
+        let FreshSyncRace::Done(got) = BuilderFreshSync::new(builder(answer)).sync_racing(Path::new("/fresh/root"), Duration::from_secs(30)) else {
+            panic!("{case}: the builder answered within the bound");
+        };
+        assert_eq!(got, expected, "{case}");
+    }
+}
+
+#[test]
+fn zut_sync_racing_maps_builder_panic_to_failed() {
+    let FreshSyncRace::Done(got) = BuilderFreshSync::new(Arc::new(PanickingBuilder)).sync_racing(Path::new("/fresh/root"), Duration::from_secs(30)) else {
+        panic!("a sync thread that ends without an answer is done");
+    };
+    assert_eq!(got, Err(FreshSyncError::Failed("sync failed".into())));
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_sync_racing_hands_back_the_still_running_sync() {
+        let (release, blocked) = mpsc::channel();
+        let handle = BuilderFreshSync::new(Arc::new(BlockingBuilder(Mutex::new(blocked))));
+
+        let FreshSyncRace::StillRunning(settled) = handle.sync_racing(Path::new("/fresh/root"), Duration::from_millis(20)) else {
+            panic!("the builder has not answered by the bound");
+        };
+        release.send(()).unwrap();
+        assert_eq!(settled.recv(), Ok(Ok(1)));
+    }
 }
 
 struct PathsBuilder {
