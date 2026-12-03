@@ -166,12 +166,16 @@ fn zit_http_port_is_recorded_loopback_only_and_released_on_stop() {
 #[test]
 fn zit_http_uses_an_existing_port_record() {
     let tmp = TempDir::new("http-record");
+    // The port is held until it is recorded and released only for the server to bind it. Were another socket to
+    // take it in that moment, the server's listener could not start and `http_port` would be None: the case
+    // fails rather than passing on someone else's listener.
     let reserved = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = reserved.local_addr().unwrap().port();
-    drop(reserved);
     std::fs::write(tmp.path.join("http-port"), format!("{port}\n")).unwrap();
+    drop(reserved);
     let server = Server::start(&tmp.path);
     assert_eq!(server.port(&tmp.path), port);
+    assert_eq!(server.0.http_port, Some(port));
     assert!(TcpStream::connect(("127.0.0.1", port)).is_ok());
 }
 
@@ -205,6 +209,10 @@ fn zit_http_sessions_enforce_methods_and_lifecycle() {
     assert_eq!(http(port, "POST", &headers, &request).status, 404);
 }
 
+// Each request in this case reaches this test's own server, so `http()` reads that server's answer: with no
+// port record, the server binds a free port and records the port its listener already holds
+// (`start_http_listener`), and keeps it until `stop`, so no other test's listener can answer on the recorded
+// port while this case runs.
 #[test]
 fn zit_http_rejects_nonlocal_origins_and_accepts_local_or_absent() {
     let tmp = TempDir::new("http-origin");

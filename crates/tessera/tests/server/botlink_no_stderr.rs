@@ -1,7 +1,9 @@
 //! Botlink writes nothing on stderr, ever (server spec rule 23): every failure is one JSON line on stdout,
 //! `{"ok":false,"error":"<why>"}` (or, for an `rpc` reply carrying a JSON-RPC `error`, that reply whole), and a
-//! given socket or URL is never started. The failures here are transport failures: exit 1.
+//! given socket or URL is never started. The failures here are transport failures: exit 1. The
+//! `CODEGRAPH_NO_DAEMON` case is a ping that succeeds, since botlink ignores the variable and starts the server.
 
+use super::botlink_starts_server::StopServer;
 use crate::fixture::{init_repo, TempDir};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -84,16 +86,34 @@ fn zit_botlink_no_stderr_when_the_given_socket_runs_another_version() {
     assert_eq!(code, Some(1), "{out}");
 }
 
+// With no address given, the ping goes through find-or-start: the variable is ignored, so the server is started
+// and answers, and nothing is said about it on stderr.
 #[test]
 fn zit_botlink_no_stderr_with_no_daemon_set() {
     let tmp = TempDir::new("nodaemon");
+    let server = StopServer {
+        repo: init_repo(&tmp.path.join("repo")),
+        state: tmp.path.join("state"),
+    };
+    let state = server.state.to_str().unwrap();
+    let (code, out, stderr) = botlink(&server.repo, state, &["ping"], &[("CODEGRAPH_NO_DAEMON", "1")]);
+    assert_eq!(stderr, "");
+    assert_eq!(out["ok"], json!(true), "{out}");
+    assert_eq!(out["transport"], json!("socket"), "{out}");
+    assert_eq!(code, Some(0), "{out}");
+}
+
+#[test]
+fn zit_botlink_no_stderr_when_the_state_dir_cannot_be_made() {
+    let tmp = TempDir::new("nostate");
     let repo = init_repo(&tmp.path.join("repo"));
-    let socket = tmp.path.join("none.sock");
-    let state = tmp.path.join("state");
-    let args = ["ping", "--socket", socket.to_str().unwrap()];
-    let (code, out, stderr) = botlink(&repo, state.to_str().unwrap(), &args, &[("CODEGRAPH_NO_DAEMON", "1")]);
+    let file = tmp.path.join("file");
+    std::fs::write(&file, "not a directory").unwrap();
+    let state = file.join("state");
+    let (code, out, stderr) = botlink(&repo, state.to_str().unwrap(), &["ping"], &[]);
     assert_eq!(stderr, "");
     assert_eq!(out["ok"], json!(false), "{out}");
+    assert!(out["error"].is_string(), "{out}");
     assert_eq!(code, Some(1), "{out}");
 }
 

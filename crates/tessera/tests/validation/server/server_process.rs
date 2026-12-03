@@ -151,7 +151,6 @@ fn alive(pid: i64) -> bool {
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     let _slot = process_slot(true);
@@ -222,7 +221,6 @@ fn validation_no_daemon_is_ignored_and_the_session_goes_through_the_server() {
     assert_eq!(stderr.lines().filter(|line| *line == "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.").count(), 1, "{stderr}");
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_the_server_outlives_the_launcher_that_started_it() {
     let _slot = process_slot(true);
@@ -241,7 +239,6 @@ fn validation_the_server_outlives_the_launcher_that_started_it() {
     assert_eq!(second.finish(), 0);
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
     let _slot = process_slot(true);
@@ -255,7 +252,6 @@ fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
     assert_eq!(exited.expect("the abandoned launch exits").code(), Some(0));
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
     let _slot = process_slot(true);
@@ -294,7 +290,6 @@ fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
     (out.status.code().unwrap_or(-1), stdout)
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_daemon_shows_the_server_and_stop_ends_it() {
     let _slot = process_slot(true);
@@ -331,7 +326,6 @@ fn validation_daemon_shows_the_server_and_stop_ends_it() {
     assert_eq!(client.finish(), 0);
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     let _slot = process_slot(true);
@@ -377,7 +371,6 @@ fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     assert_eq!(client.finish(), 0);
 }
 
-// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn validation_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
     let _slot = process_slot(true);
@@ -408,7 +401,6 @@ fn validation_a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over(
     assert_eq!(client.finish(), 0);
 }
 
-// slow: real process startup and the exit hang guard can exceed 5 s.
 #[test]
 fn validation_a_server_that_lost_its_state_dir_exits_on_sigterm() {
     let _slot = process_slot(true);
@@ -434,7 +426,6 @@ fn validation_a_server_that_lost_its_state_dir_exits_on_sigterm() {
     assert!(exited.is_some(), "the server exits after its state dir is removed");
 }
 
-// slow: real process startup and replies can exceed 5 s under machine load.
 #[test]
 fn validation_a_test_that_panics_after_its_server_started_leaves_no_process() {
     let _slot = process_slot(true);
@@ -564,7 +555,6 @@ fn server_log(f: &Fixture) -> String {
     std::fs::read_to_string(f.state().join("server.log")).unwrap_or_default()
 }
 
-// slow: the shutdown backstop deliberately waits eight seconds.
 #[test]
 fn validation_a_server_whose_stop_hangs_exits_within_the_backstop() {
     let _slot = process_slot(true);
@@ -587,7 +577,6 @@ fn validation_a_server_whose_stop_hangs_exits_within_the_backstop() {
     );
 }
 
-// slow: real process startup and shutdown waiting on held discovery.
 #[test]
 fn validation_a_second_sigterm_ends_a_server_whose_stop_hangs() {
     let _slot = process_slot(true);
@@ -610,7 +599,6 @@ fn validation_a_second_sigterm_ends_a_server_whose_stop_hangs() {
     );
 }
 
-// slow: real process startup and cleanup can exceed 5 s under machine load.
 #[test]
 fn validation_a_test_that_panics_before_its_server_published_leaves_no_process() {
     let _slot = process_slot(true);
