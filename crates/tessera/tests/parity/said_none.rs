@@ -21,6 +21,8 @@ enum Known {
 /// answer with none (`No callers found in the index for "X"`). An empty entry set from a body the readers cannot
 /// place, or from a failed run, is no evidence that the answers match, so only an answer that said none counts
 /// (MISSION Done 1: each core answer matches, the same symbols, files and lines; output text is not compared).
+/// The sectioned callers form, every section's entry `- (no callers)` or `- (no callers found in the index)`, is
+/// recognised by `every_entry_empty`, not by a KNOWN line.
 const KNOWN: [Known; 8] = [
     Known::First("No results found for \"", ""),
     Known::First("No results inside this session's focus (", ""),
@@ -33,11 +35,23 @@ const KNOWN: [Known; 8] = [
 ];
 
 /// The run exited 0 (its `--- exit 0 ---` line) and its body (the lines before the first `--- ` line) is blank,
-/// empty JSON, or holds a KNOWN line.
+/// empty JSON, holds a KNOWN line, or is a sectioned callers answer whose every entry line is an empty-callers line.
 pub fn said_none(text: &str) -> bool {
     let body: Vec<&str> = text.lines().take_while(|l| !l.starts_with("--- ")).collect();
     text.lines().find_map(|l| l.strip_prefix("--- exit ")?.strip_suffix(" ---")?.parse::<i64>().ok()) == Some(0)
-        && (body.iter().all(|l| l.trim().is_empty()) || empty_json(text) || holds_known(&body))
+        && (body.iter().all(|l| l.trim().is_empty())
+            || empty_json(text)
+            || holds_known(&body)
+            || every_entry_empty(&body))
+}
+
+/// At least one entry line (trimmed, starting `- `), and each says the section has no callers: the fork prints
+/// `- (no callers)` under each definition's heading, Tessera prints rule 47's `- (no callers found in the index)`.
+/// Headings, `> ` note lines and `Complete.` are not entry lines. One real entry beside an empty one is not none.
+fn every_entry_empty(body: &[&str]) -> bool {
+    let mut entries = body.iter().map(|l| l.trim()).filter(|l| l.starts_with("- ")).peekable();
+    entries.peek().is_some()
+        && entries.all(|l| l == "- (no callers)" || l == "- (no callers found in the index)")
 }
 
 /// `[]`, or an object each of whose values is an empty array (`{}` included).

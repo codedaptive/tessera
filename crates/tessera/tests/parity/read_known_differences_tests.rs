@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ids,
         [
             "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "11", "15", "16", "18", "19",
-            "20", "21", "22", "25", "26", "27", "28", "31", "32"
+            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32"
         ]
     );
     assert_eq!(
@@ -89,7 +89,12 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert_eq!(rows[20].answers, ["blast/base-json@javascript"]);
     assert_eq!(rows[21].normalise, None);
     assert_eq!(rows[21].answers, ["blast/base-json@typescript"]);
-    for (index, pattern) in [(22, "files/dir-flat@yaml"), (23, "files/dir-tree@yaml")] {
+    for (index, pattern) in [
+        (22, "status/text@yaml"),
+        (23, "status/text@twig"),
+        (24, "files/dir-flat@yaml"),
+        (25, "files/dir-tree@yaml"),
+    ] {
         assert_eq!(rows[index].normalise, None, "row {index}");
         assert_eq!(rows[index].answers, [pattern], "row {index}");
     }

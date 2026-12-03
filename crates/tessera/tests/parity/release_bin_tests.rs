@@ -125,6 +125,7 @@ fn a_stripped_binary_passes_all_three_gates() {
     fs::create_dir_all(&right).unwrap();
     let out = script(&root.path, "compare.sh", &[left.to_str().unwrap(), right.to_str().unwrap()], &env);
     assert_eq!(out.code, 0, "compare: {}{}", out.stdout, out.stderr);
+    assert_eq!(fs::read_to_string(root.path.join("ccjin.log")).unwrap(), "run --live tessera-parity-compare\n");
 
     let root = TestDir::new("release-stripped-lang");
     let bin = stripped(&root.path);

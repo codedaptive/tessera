@@ -1,9 +1,11 @@
-//! The parity harness's Rust half (docs/MISSION "Done" 1 and 2; crates/tessera/tests/parity/README.md).
+//! The parity harness's Rust half (docs/MISSION "Done" 1, 2 and 12; crates/tessera/tests/parity/README.md).
 //!
-//! The shell half (`bin/run-harness.sh`, `tool/`, `scenarios/`) runs a tool and keeps its raw answers outside the
-//! repo; this half turns raw answers into goldens with the one normaliser, compares two answer sets and judges
-//! scenario transcripts. The harness reaches it through four ignored tests, `harness_normalise`, `harness_compare`,
-//! `harness_lang` and `harness_scenarios`, which read inputs from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
+//! The shell half (`bin/run-harness.sh` and the other `bin/` scripts, `tool/`, `scenarios/`) runs a tool and keeps
+//! its raw answers outside the repo; this half turns raw answers into goldens with the one normaliser, compares two
+//! answer sets, judges scenario transcripts and scores answers against the scorecard labels. The harness reaches it
+//! through five ignored tests, `harness_normalise`, `harness_compare`, `harness_lang`, `harness_scenarios` and
+//! `harness_score`, which read inputs from the environment. Other tests use hand-made answers or local cleanup
+//! fixtures, not the real fork or network.
 
 mod append_burndown;
 mod build_parity_outcome;
@@ -63,6 +65,7 @@ mod run_compare;
 mod run_lang;
 mod run_normalise;
 mod run_scenarios;
+mod scorecard;
 mod side_substitutions;
 mod skipped_from;
 mod split_known;
@@ -177,6 +180,8 @@ mod skipped_absent_tests;
 #[cfg(test)]
 mod compare_sh_tests;
 #[cfg(test)] mod harness_check_ids_tests;
+#[cfg(test)] mod harness_check_paths_tests;
+#[cfg(test)] mod scorecard_harness_sh_tests;
 #[cfg(test)] mod release_bin_tests;
 #[cfg(test)] mod errors_log_tests;
 #[cfg(test)] mod target_dir_tests;

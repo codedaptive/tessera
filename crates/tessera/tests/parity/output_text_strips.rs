@@ -3,7 +3,8 @@
 //! and the fork's goldens are never rewritten to Tessera's wording, so the same entries still judge equal.
 
 /// The `(literal, token)` pairs normalise_text runs on Tessera's answers, in order: rule 45's completeness line and
-/// JSON object go, rule 47's empty wording becomes the fork's, rule 49's marks leave explore's relationship lines.
+/// JSON object go, rule 47's empty wording becomes the fork's, rule 49's marks leave explore's relationship and flow
+/// lines and impact's entries.
 /// `\R` literals take their token literally, `\X` ones expand `${1}`; the rest are plain substrings.
 pub fn output_text_strips() -> Vec<(String, String)> {
     [
@@ -23,6 +24,10 @@ pub fn output_text_strips() -> Vec<(String, String)> {
         (r"\R(?m)^symbols with no callers found \(", "orphaned ("),
         // Rule 49: explore's relationship line marks, `[name only]`, `[low confidence <n>]` or both, in that order.
         (r"\X(?m)^(- .+ → .+?)(?: \[name only\])?(?: \[low confidence [^\]\n]+\])?$", "${1}"),
+        // Rule 49: impact's entry mark, a plain substring so a name holding brackets stays whole.
+        (" [reached only through uncertain edges]", ""),
+        // Rule 49: explore's flow line marks, `[name only]`, `[low confidence <n>]` or both, in that order.
+        (r"\X(?m)^(   ↓ .*?)(?: \[name only\])?(?: \[low confidence [^\]\n]+\])?$", "${1}"),
     ]
     .into_iter()
     .map(|(literal, token)| (literal.to_string(), token.to_string()))

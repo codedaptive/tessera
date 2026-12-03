@@ -60,3 +60,12 @@ kind   = "command"
 level  = "harness"
 limit  = "30m"
 fresh  = true
+
+[[check]]
+id     = "tessera-parity-score"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture scorecard::run_score::entry::harness_score"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true

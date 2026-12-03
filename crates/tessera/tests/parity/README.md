@@ -7,7 +7,7 @@ through `TESSERA_BIN`; unsupported queries are explicitly skipped, never counted
 
 ## The one command
 
-From the repo root, in a codeteam shell (the normalise step runs through `make zone-test-one`):
+From the repo root, in a codeteam shell (each Rust step runs through `ccjin run --live tessera-parity-<step>`; the checks, level harness, are in `jin.toml`):
 
     PARITY_WORK=<a folder outside the repo> crates/tessera/tests/parity/bin/run-harness.sh
 
@@ -28,6 +28,7 @@ Other forms:
     crates/tessera/tests/parity/bin/run-harness.sh <side> --only-scenarios --out DIR  # the scenarios alone (--out is required)
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
     crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # default: golden/fork-mcp against PARITY_WORK/answers/tessera
+    TESSERA_BIN=<release ts> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]   # the scorecard run, see "Tests"
 
 ## Tessera corpus run and reports
 
@@ -77,8 +78,9 @@ excuses nothing. A difference is judged only in a core answer (node except `*-li
 impact, blast). There it passes when the entries are the same in other wording, when a known-differences row covers
 it, or when it is better: a fact in `correct/<language>.tsv` (`correct/corpus.tsv` for the corpus) for that answer
 that Tessera's answer shows and the fork's does not. Two answers with no entries pass only when both runs exited 0
-and both said there are none: a blank answer, an empty JSON answer, or the tool's own no-results line (such as
-`No results found for "x"`). Any other answer with no entries fails, whether the harness cannot read it or its run
+and both said there are none: a blank answer, an empty JSON answer, the tool's own no-results line (such as
+`No results found for "x"`), or a sectioned callers answer whose every section reads `- (no callers)` or
+`- (no callers found in the index)`. Any other answer with no entries fails, whether the harness cannot read it or its run
 failed. Any other difference, explore and context included, is reported, never failed.
 
 Set `PARITY_REPORT=/path/report.md` for a dated Markdown report with the Tessera and corpus commits, per-tool
@@ -154,14 +156,16 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 
 | Path | What |
 |---|---|
-| `bin/run-harness.sh` | the one command |
-| `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows) |
+| `bin/run-harness.sh` | the one command; exits 1 when the normalise step printed no `parity: normalised` line |
+| `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows); prints the step's output after it ends and exits 1 when the `parity: ` summary line is missing |
+| `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line |
+| `bin/scorecard-harness.sh` | the scorecard run: both tools on every labelled example, scored once, written as the SCORECARD text |
 | `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both) |
 | `bin/lib.sh` | shell helpers shared by bin/ and scenarios/ |
 | `bin/own_run.sh`, `bin/owned_paths.mjs`, `bin/safe_path.mjs` | exit ownership, root identity and link-free path checks |
 | `bin/archive_tool_logs.mjs` | log-set preparation, exclusive archive ownership and all-files proof before disposal |
 | `bin/archive_copy_log.mjs`, `bin/archive_read_log.mjs` | exclusive descriptor copies and stable, regular single-link byte/identity proofs |
-| `bin/lang-harness.sh`, `bin/lang-fetch.sh`, `bin/lang-lib.sh` | the language-sample run, its fetch, their helpers |
+| `bin/lang-harness.sh`, `bin/lang-fetch.sh`, `bin/lang-lib.sh` | the language-sample run, its fetch, their helpers; lang-harness.sh exits 1 when the step printed no `lang-samples:` line |
 | `samples.tsv`, `lang-symbols.tsv`, `lang-queries.tsv` | the samples, their symbols, their query set (data) |
 | `correct/<language>.tsv` | hand-checked correct answers (Swift, Rust, Objective-C) |
 | `known-differences.tsv` | the R-1 list the normaliser and comparer read |
@@ -223,7 +227,8 @@ steps run its CLI `checkpoint` command, and `--fresh` queries and `fresh:true` c
 
 `bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
 `golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally
-and the verdicts that are different, not run or missing, and fails on any different or missing. It also judges each
+and the verdicts that are different, not run or missing, and fails on any different or missing. The step's output is printed only after the step ends, and a run with no
+`scenarios: ` summary line fails with exit 1. It also judges each
 `== core <title>` step's entries; a core step with no entries on both sides fails, whatever its text, and a step with
 entries on one side only fails as different. Other answer text is reported, not judged: the fork's
 transcripts hold CLI output and Tessera's MCP text (S-60).
@@ -247,6 +252,13 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a replace;
 a `<from>` beginning `\<` matches only at a word start, and one beginning `\R` is a regex whose every
 match is replaced by the token taken literally ("Known differences (R-1)").
+
+On Tessera's side only, after the R-1 mappings, the normaliser removes the output text the server spec adds and the
+fork never prints (rules 45, 47 and 49, `output_text_strips.rs`, joined in by `side_substitutions.rs`). It drops the
+completeness line and orphans' JSON `completeness` object, maps the rule 47 empty wording back to the fork's, and
+drops the rule 49 marks: `[name only]` and `[low confidence <n>]` on explore's relationship and flow lines, and
+`[reached only through uncertain edges]` on impact's entries. Output text is not compared (MISSION Done 1), and the
+fork's goldens are never rewritten.
 
 Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
 distinct `PARITY_WORK` folders and separate `--out` directories, then compare those answer sets with `diff -r`.
@@ -319,7 +331,9 @@ The two fresh runs used for this set had empty diffs against each other and the 
   `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines; parity-d3-edge-diff R1), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
-  answers (MCP text, and the CLI `callers` text once server's cli-nav prints it). The shapes are exactly: a singular
+  answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
+  `No callers found in the index for "X"` or a section's `- (no callers found in the index)` (SPEC-codegraph-server
+  rule 47); the note is dropped before the completeness line is stripped. The shapes are exactly: a singular
   head with one site; or a plural head with 2 to 5 sites, or with 5 sites listed and a `> - … +N more` line (the head counts 6 or more). The
   head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
   difference (Tessera better under Orc's decision for every language, moot fact f67d83be item (5), which Orc reads
@@ -338,6 +352,14 @@ The two fresh runs used for this set had empty diffs against each other and the 
   or one whose type name an earlier function declares, kernel-only, R-1, fork kernel f4366f6d and 705b5307); an
   `answers:` row excuses the whole answer, so row 11 also hides any later difference in it. S-188 accepts this one
   narrow row, deleted when the kernel fix is pulled and that run shows the answer equal.
+  Rows 27 and 28 excuse `blast/base-json@javascript` and `blast/base-json@typescript`. There the kernel pin's
+  `constructor_member` makes a function assigned to a member of a function or class declared in the same scope into a
+  method, and the fork 4fdda779 does not list it. Rows 29 and 30 excuse `status/text@yaml` and `status/text@twig`,
+  where the kernel pin's `php_directory_include_path` adds 4 import nodes and their contains edges in symfony/demo
+  (993 edges to the fork's 989); status is not a core answer, so the rows change its label from REPORTED to KNOWN.
+  Rows 31 and 32 excuse `files/dir-flat@yaml` and `files/dir-tree@yaml`, where the same kernel function gives
+  config/preload.php 2 symbols to the fork's 1. Each excuses its whole answer, so a later difference in it also reads
+  KNOWN until the row is narrowed.
   No row covers the answers that row 21's macro-body edges change. In the Rust impact/type-depth1 answer and the
   mootx01-ce blast/base, base-depth1, base-strict, base-markdown and near-base-json answers, the core entries are the
   same on both sides: only blast's area label, the order of seedNames and impact's section order differ, and none of
@@ -468,5 +490,19 @@ exercise ownership refusal, partial clones, signals and unwind, and verify real 
 The `ps` fixtures cover transient/persistent timeouts, identity changes, atomic reservations and direct free-path
 execution without Node startup. These tests need local git, Node and OS process tools, but neither the real fork
 nor the network. The ignored tests
-`harness_normalise`, `harness_compare` and `harness_lang` are the harness's own steps, run by `bin/run-harness.sh`,
-`bin/compare.sh` and `bin/lang-harness.sh`.
+`harness_normalise`, `harness_compare`, `harness_scenarios`, `harness_lang` and `harness_score` are the harness's
+steps, run by `bin/run-harness.sh`, `bin/compare.sh`, `bin/judge-scenarios.sh`, `bin/lang-harness.sh` and
+`bin/scorecard-harness.sh`. Each script starts its step as its ccjin check, `tessera-parity-<step>` (`normalise`,
+`compare`, `scenarios`, `lang`, `score`; `ccjin run --live <id>` passes `--ignored --exact`), so the step leaves a
+receipt under `validation/jin/`. The five checks are in `jin.toml` at level `harness` (kind command, fresh, limit
+30m); always run them by id. Each script exits 1 when its step printed no summary line.
+
+    TESSERA_BIN=<release ts> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]
+
+scores every labelled example (`scorecard/labels/<example>.tsv`) and writes under `PARITY_WORK/scorecard` (it must
+not exist); the SCORECARD text goes to `PARITY_WORK/scorecard/SCORECARD.md` or to `--out` (a relative path is from the
+caller's folder). It exits 2 on a usage error, a label file with no example, or an existing folder; 3 for a
+`TESSERA_BIN` that is not a release build; 1 when a step failed or printed no `scorecard: ` summary line. `harness_score`
+(`scorecard/run_score.rs`) reads the answer sets under `PARITY_SCORE_ANSWERS`, renders the whole SCORECARD text
+(`render_scorecard_text`) with `PARITY_SCORE_RUN` and `PARITY_SCORE_COMMIT`, prints it, and writes it to
+`PARITY_SCORECARD` when set.
