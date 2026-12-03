@@ -19,7 +19,7 @@ fn zut_is_import_shadowed_by_js_binding_reads_the_calling_function() {
         ("(name) {\n  const View = require('./view');\n  view = new View(name);\n};", EdgeKind::Instantiates, 13, NodeKind::Class, false),
         ("(name) {\n  if (name) { let View = 1; }\n  view = new View(name);\n};", EdgeKind::Instantiates, 13, NodeKind::Class, false),
         ("(View) {\n  var x = 1;\n  view = new View(name);\n};", EdgeKind::Instantiates, 13, NodeKind::Class, true),
-        ("(name) {\n  var x = 1;\n  [1].map(View => new View(name));\n};", EdgeKind::Instantiates, 21, NodeKind::Class, true),
+        ("(name) {\n  var x = 1;\n  [1].map(View => new View(name));\n};", EdgeKind::Instantiates, 22, NodeKind::Class, true),
         ("(name) {\n  var View = this.get('view');\n  this.View(name);\n};", EdgeKind::Calls, 2, NodeKind::Function, false),
         ("(name) {\n  var View = this.get('view');\n  view = new View(name);\n};", EdgeKind::Instantiates, 13, NodeKind::Interface, false),
     ];
