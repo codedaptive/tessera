@@ -39,3 +39,4 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - 0038 to 0044: written and committed, held until Bob's go-ahead; each is listed here when it lands.
 - [0045](0045-the-promises-kept.md) (2026-12-02): Done gains a third part, the promises an outside review checked: two scorecards, absence, uncertainty, freshness and a portable build.
 - [0046](0046-botlink-fails-on-stdout.md) (2026-12-02): `botlink` fails on stdout; `serve --mcp` still lists its tools when no server can be had.
+- [0047](0047-stale-files-named-in-answers.md) (2026-12-03): Stale files are named as `Stale:` lines in text and `staleFiles` in JSON.
