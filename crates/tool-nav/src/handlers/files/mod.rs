@@ -4,6 +4,7 @@
 mod files_args;
 pub mod files_definition;
 mod files_format;
+mod files_parts;
 mod format_files_flat;
 mod format_files_grouped;
 mod format_files_tree;

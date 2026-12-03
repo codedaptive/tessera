@@ -30,9 +30,9 @@ fn project(label: &str, size: u64, modified_at: i64, now: &str) -> TestProject {
 }
 
 #[test]
-fn rit_the_same_size_and_mtime_is_fresh_without_reading() {
+fn rit_the_same_size_and_mtime_with_other_content_is_stale() {
     let project = project("stale-stat", 10, 5_000, "fn z() {}\n");
-    assert!(!is_file_stale_on_disk(&project.open(), "src/a.rs"));
+    assert!(is_file_stale_on_disk(&project.open(), "src/a.rs"));
 }
 
 #[test]

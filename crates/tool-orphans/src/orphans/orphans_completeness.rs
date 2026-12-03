@@ -12,8 +12,9 @@ use tool_support::queries_shared::is_candidate_edge;
 /// The judgement of one report: `unresolved` for the guessed entries' unresolved references by name, `name-only`
 /// for their guess edges bound by name only, `dynamic` for the listed symbols (both lists) in rule 46's dispatch set
 /// (`dispatch_reachable`), and `not-indexed` for the indexed files with an error-severity extraction error. `stale`
-/// never applies (a stale index is answered with guidance before any report), nor do `cut-short` and
-/// `incomplete-index`.
+/// and `incomplete-index` are added when the answer finishes, from the state it was read from and the listed files
+/// that differ on disk (`Completeness::add_state` in `render_orphans_answer`); `cut-short` applies only to a read whose every try saw the
+/// index change, which has no report.
 pub(crate) fn orphans_completeness(
     report: &OrphansReport,
     store: &dyn OrphansStore,

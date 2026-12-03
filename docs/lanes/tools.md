@@ -132,21 +132,41 @@ server spec rules 33-36)
   (`handlers/symbols/unlinked_names_note.rs`): the definitions' distinct names in first-seen order, joined with
   `, `, then the bare note (no leading blank line), empty when no failed reference carries them.
   `unlinked_callers_note` and `unlinked_reference_sites` stay public. A failed read fails the call. In the sectioned answer the body is
-  cut shorter so the note and the completeness line stay whole (`truncate_output_leaving`). Every callers answer for a
-  found symbol then ends, after a blank line, with the completeness line (`Complete.` or `May be missing edges: ...`).
-  Callees never read the note or carry the line.
+  cut shorter so the note and the completeness line stay whole (`truncate_output_leaving`). Every callers answer that
+  reads the index then ends, after a blank line, with its completeness line (`Complete.` or `May be missing edges:
+  ...`; `callers_completeness` for a found symbol, `not_found_completeness` for a symbol not found), then a `Stale:
+  <path>` line for each used file that differs on disk (`stale_file_lines`), then the `Index:` lines. Callees never
+  read the note and carry no completeness line, but end with the same `Stale:` and `Index:` lines. A symbol not found
+  uses no files, so it has no `Stale:` lines.
 - Completeness (SPEC-codegraph-server rules 45-47; `::tool_support::completeness`): `Completeness`, `CompletenessReason`,
   `ReasonKind`, `reason_details`, `completeness_line` and `completeness_json` (`{"complete", "reasons": [{"kind",
   "detail"}]}`, in rule 46's order). `nodes_completeness(project, nodes, name_only, cut_short)` judges an answer over
   a set of nodes: `unresolved`, `name-only`, `dynamic` (`dispatch_reachable`, rule 46's dispatch set), `not-indexed`
   (`failed_parse_count`: files with an Error-severity extraction error only, until sync's per-index counts are read)
-  and, when given, `cut-short`. `incomplete-index` and `stale` (callers and impact) are not judged yet.
+  and, when given, `cut-short`. It does not judge `incomplete-index` (any layer whose last job did not finish) or
+  `stale` (used files whose content hash differs from the index, rule 33): `Completeness::add_state` adds both when
+  the answer finishes, so a shown answer has judged both.
   `callers_completeness(project, definitions, shown, edges, cut_at)` (name-only over the callers shown) and
   `::tool_nav::handlers::impact::impact_completeness(project, traverser, radii, depth)` are public for a CLI form;
-  the MCP callers and impact answers call them. An empty callers or impact answer names what was searched
+  the MCP callers and impact answers call them. `not_found_completeness(project, symbol)` judges a symbol not found (callers and impact); `add_state` adds `incomplete-index`. An empty callers or impact answer names what was searched
   (`No callers found in the index for "X"`, `No impact found in the index for "X"`, rule 47) and still ends with the
-  completeness line. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
+  completeness line. A callers or impact answer for a symbol not found carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol, `unlinked_reference_sites`), then `not-indexed` (`failed_parse_count`); then its `Index:` lines. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
   headings read `symbols with no callers found (N)` and `symbols with no callers found unless the guess is right (N)`.
+- Index state (rules 53-55, ADR 0047; `::tool_support::completeness`, `::tool_support::handlers`):
+  `IndexedProject::read_state` runs a read in one state of the index. `answer_in_one_state` (explore: `read_state` +
+  `one_state_text`, its session recording the settled try's emission) ends a text answer, after a blank line, with the
+  completeness line when it has one, a `Stale: <path>` line for each used file that fails rule 33's hash test
+  (`stale_files`, `stale_file_lines`), then one `Index: <revision> write <count>` line per layer, top first, `no
+  revision` when none is recorded (`index_state_line`). The callers, callees, impact, orphans, files, search, grep,
+  suspects, blast, node and explore text answers do this. A refusal before any read (a missing query, symbol or pattern, a bad
+  `strict`, an invalid regex) and `codegraph_changed` carry no `Index:` line; not-found, no-match and outside-folder
+  answers come after a read and have them. A read that never settled has no rows: `unsettled_completeness`'s line
+  (`cut-short`) and the last states' `Index:` lines. In JSON, `indexState` (`index_state_json`) is followed by
+  `staleFiles`, left out when no file is stale; orphans, impact, grep (`json: true`), suspects (`format: json`) and blast
+  (`format: json`) JSON have them. The last three are read by `answer_json_in_one_state` (`read_state` + `one_state_json`),
+  which splices the keys into the object as text and never cuts it; JSON answered with guidance, such as grep's `in` naming
+  nothing indexed, is text with `Stale:` and `Index:` lines. The other answers (symbol, symbols_in, status) do not carry them yet. Node (symbol and file mode) and explore leave a stale file's source out and list the
+  file as stale (rule 55).
 - Edge marks (rules 49-51; `::tool_support::queries_shared`): `mark_edge(kind, metadata, source_file, target_file) ->
   EdgeMarks { name_only, low_confidence, confidence }`: name-only is `is_candidate_edge`; low-confidence is
   `edge_confidence` strictly below `SUSPECT_CONFIDENCE_CUTOFF` (0.8; absent confidence is 1, a NaN is not low), on any
@@ -154,8 +174,11 @@ server spec rules 33-36)
   `"confidence"` and `"nameOnly"` on a marked edge and `None` otherwise; `confidence_json(f64)`. Suspects, explore's
   Relationships, Flow hop and dynamic-dispatch link lines (`flow_edge_marks`) and impact use them. Impact marks an
   entry reached from the symbol only through marked edges `[reached only through uncertain edges]`
-  (`uncertain_entries`; entry mark only, impact has no JSON form). The explore, orphans and suspects tool help
-  say confidence ranks how an edge was bound and is not a probability (rule 51).
+  (`uncertain_entries`). `codegraph_impact` takes `format` (`text` or `json`, default text; any other string is refused
+  as `✗ format must be text or json, got "<format>"`, any other value as `✗ format must be text or json.`). Its JSON
+  is the CLI's `impact --json` object plus `completeness`, `indexState` and `staleFiles` (when any). Marked edges
+  carry `confidence` and `nameOnly`; every affected entry carries `uncertainPath`. The explore, impact, orphans and
+  suspects tool help say confidence ranks how an edge was bound and is not a probability (rule 51).
 
 **Handlers** (`handlers/`)
 
@@ -173,7 +196,8 @@ server spec rules 33-36)
   (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
 - `handle_callees()`, `callees_definition()`: `handlers/callees/`.
-- `handle_impact()`, `impact_definition()`, `impact_completeness()`: `handlers/impact/`.
+- `handle_impact()`, `impact_definition()`, `impact_completeness()`: `handlers/impact/`. `format` is read by
+  `read_impact_args`; `json` is `impact_json_answer` over `impact_json`.
 - `handle_files()`, `files_definition()`: `handlers/files/`.
 - `handle_status()`, `status_definition()`: `handlers/status/`.
 - `find_all_symbols()`, `SymbolMatches`: `handlers/symbols/`. The definitions a name names, with the did-you-mean
@@ -190,17 +214,35 @@ server spec rules 33-36)
   for the Flow lines; "Edge marks" above).
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
   `node_listed` flag.
-- `codegraph_orphans` (`crates/tool-orphans`): the text ends with `completeness_line` and the JSON carries
-  `completeness` after `searchUnread` (`orphans_completeness`: `unresolved`, `name-only`, `dynamic`, `not-indexed`;
-  never `stale`, `cut-short` or `incomplete-index`).
+- `one_state_json(outcome: StateRead<OneStateAnswer>, stale: &[String]) -> ToolResult`,
+  `answer_json_in_one_state(project, read: impl FnMut(&IndexedProject) -> OneStateAnswer) -> ToolResult`:
+  `::tool_support::handlers`. The JSON sibling of `one_state_text` and `answer_in_one_state`: the answer gets
+  `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; a store error is a tool failure.
+- `tool_suspects::handlers::suspects::run_suspects(reads, context, args: &SuspectsArgs) -> Result<(Vec<Suspect>, String),
+  StoreError>`: `crates/tool-suspects`. The ranked suspects and their report in `args.format`, built once from the
+  options; `suspects_parts` runs it inside one state.
+- `codegraph_blast` (`crates/tool-blast`): `read_blast_args` and `check_blast` (which also does the git reads, base ref
+  and diff) refuse wrong-type, bad-format, bad-depth, unknown-base and no-diff calls before any read, with no state. The report (`blast_parts`, over
+  `run_blast`) is read in one state and never cut. Text and markdown end, after a blank line, with a `Stale: <path>` line
+  for each file the report names that differs on disk, then the `Index:` lines; JSON carries `indexState`, then
+  `staleFiles`. `run_blast`, `check_blast`, `CheckedBlast` and `blast_parts` are crate-private.
+- `codegraph_orphans` (`crates/tool-orphans`): the text ends with `completeness_line`, a `Stale: <path>` line for each
+  listed file that differs on disk, then the `Index:` lines. The JSON carries `completeness` after `searchUnread`, then
+  `indexState`, then `staleFiles`, the last two left out when empty. `orphans_completeness` judges `unresolved`,
+  `name-only`, `dynamic` and `not-indexed`; `render_orphans_answer` adds `incomplete-index` and `stale` when the answer
+  finishes; `cut-short` applies only to a read that never settled. Guidance given after the index was read
+  (`OrphansAnswer::ReadGuidance`) is its text, a blank line, the `Stale:` lines and the `Index:` lines, in either
+  format; guidance given before any read (`Guidance`) has none.
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
   one place; it is there for a CLI to call before it opens an index (fork index.ts:72-74); no CLI calls it yet. The MCP missing-base answer stays
   `read_orphans_args`'s own wording (`✗ base is required: ...`), as in the fork.
 - `tool_orphans::handlers::orphans::orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String,
-  StoreError>`: `crates/tool-orphans`. `run_orphans` on an opened project, its result unchanged; the text includes any
-  guidance, and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
+  StoreError>`: `crates/tool-orphans`. `run_orphans` (returning `Result<OrphansAnswer, StoreError>`) inside
+  `IndexedProject::read_state`, its `OrphansAnswer` rendered by `render_orphans_answer` with the state's `Stale:` lines,
+  `Index:` lines and `indexState`; the text includes any guidance (`ReadGuidance` with its `Stale:` and `Index:`
+  lines), and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
   there for a CLI, which would print `✗ <message>` on the `Err` as the fork's CLI does (extension.ts:58-60); no CLI
   calls it yet.
 
@@ -256,7 +298,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_search` | `handlers/search/handle_search.rs` | On main. |
 | `codegraph_callers` | `handlers/callers/handle_callers.rs` | On main. |
 | `codegraph_callees` | `handlers/callees/handle_callees.rs` | On main. |
-| `codegraph_impact` | `handlers/impact/handle_impact.rs` | On main. |
+| `codegraph_impact` | `handlers/impact/handle_impact.rs`, `read_impact_args.rs`, `impact_json.rs`, `impact_json_answer.rs` | On main. |
 | `codegraph_files` | `handlers/files/handle_files.rs` | On main. |
 | `codegraph_status` | `handlers/status/handle_status.rs` | On main. |
 | `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `codegraph_files`. |
@@ -346,7 +388,7 @@ come with tools-explore.
 | `handlers/explore/` | Explore's definition, entry points, builder, and the `flow/`, `gather/`, `rank/`, `rendering/` steps. |
 | `handlers/files/` | `codegraph_files`: argument reading, glob matching, flat, grouped and tree formats. |
 | `handlers/focus/` | Session focus: prefixes, in-focus tests, nothing-in-focus text. |
-| `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice. |
+| `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice (the source is left out; the notice points to Read). |
 | `handlers/xiu_symbol/` (`tool-symbol`) | `codegraph_symbol` and `codegraph_symbols_in`: id or name lookup, bounded catch-up, stale and not-indexed answers. |
 | `handlers/xiu_changed/` (`tool-changed`) | `codegraph_changed`: the accepted and refused paths, re-read through the lent builder. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |

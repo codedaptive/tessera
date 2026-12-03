@@ -1,6 +1,7 @@
-use super::orphans_text::orphans_text_over;
+use super::orphans_text::{listed_paths, orphans_text_over};
 use super::OrphansArgs;
-use crate::orphans::SearchHits;
+use crate::orphans::{OrphansAnswer, SearchHits};
+use crate::report::{GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansReport, UnresolvedEvidence};
 use shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -125,7 +126,7 @@ fn zut_unknown_ref_uses_given_vcs_and_root() {
 fn zut_missing_merge_base_mentions_given_root() {
     let vcs = FakeVcs { ancestor: None, ..Default::default() };
     let text = orphans_text_over(&vcs, &Reads::default(), &no_search, Path::new("/fake/root"), &args()).unwrap();
-    assert_eq!(text, "✗ \"base\" and HEAD have no merge base in /fake/root");
+    assert_eq!(text, OrphansAnswer::Guidance("✗ \"base\" and HEAD have no merge base in /fake/root".into()));
 }
 
 #[test]
@@ -160,7 +161,7 @@ fn zut_search_uses_given_reads_and_closure() {
         Err("search seam failed".into())
     };
     let text = orphans_text_over(&vcs, &reads, &search, Path::new("/fake/root"), &args()).unwrap();
-    assert_eq!(text, "✗ search seam failed");
+    assert_eq!(text, OrphansAnswer::ReadGuidance { text: "✗ search seam failed".into(), used: vec![] });
     assert_eq!(calls.borrow().len(), 1);
     assert!(calls.borrow()[0].0.contains("alpha"));
 }
@@ -173,3 +174,15 @@ fn zut_pre_image_uses_given_vcs_root_and_merge_base() {
     assert_eq!(*vcs.pre_image_calls.borrow(), [(PathBuf::from("/fake/root"), "0123456789abcdef".into(), "a.ts".into())]);
 }
 
+#[test]
+fn zut_listed_paths_are_every_file_the_report_names() {
+    let entry = |path: &str| OrphanEntry { id: "x".into(), name: "x".into(), kind: "function".into(), path: path.into(), span: "L1-L1".into(), external_conformances: None };
+    let edge = GuessEdge { source: "s".into(), source_name: "s".into(), source_path: "src/edge.rs".into(), line: 1, kind: "calls".into(), resolved_by: None, confidence: None };
+    let unresolved = UnresolvedEvidence { name: "x".into(), kind: "call".into(), path: "src/unresolved.rs".into(), line: 2 };
+    let mention = MentionEvidence { path: "src/mention.rs".into(), line: 3 };
+    let guessed = GuessedEntry { entry: entry("src/guessed.rs"), edges: vec![edge], unresolved: vec![unresolved], mentions: vec![mention], edge_count: 1, unresolved_count: 1, mention_count: 1 };
+    let report = OrphansReport { orphans: vec![entry("src/a.rs"), entry("src/a.rs")], guessed: vec![guessed], ..Default::default() };
+    let paths: Vec<&str> = listed_paths(&report).collect();
+    assert_eq!(paths, ["src/a.rs", "src/a.rs", "src/guessed.rs", "src/edge.rs", "src/unresolved.rs", "src/mention.rs"]);
+    assert_eq!(listed_paths(&OrphansReport::default()).count(), 0);
+}

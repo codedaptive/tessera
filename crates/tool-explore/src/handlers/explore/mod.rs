@@ -11,8 +11,9 @@ pub use handle_explore::handle_explore;
 mod build_explore;
 pub use build_explore::build_explore;
 mod build_explore_with_capabilities;
-pub(crate) use build_explore_with_capabilities::build_explore_with_capabilities;
 mod handle_explore_with_capabilities;
+mod explore_parts;
+pub(crate) use explore_parts::explore_parts;
 pub(crate) use handle_explore_with_capabilities::handle_explore_with_capabilities;
 #[cfg(test)]
 mod assemble_explore_text_tests;

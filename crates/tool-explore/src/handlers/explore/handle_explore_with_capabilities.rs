@@ -1,24 +1,22 @@
 //! An untracked explore answer using a trusted listing decision for follow-up text.
-use super::build_explore_with_capabilities::build_explore_with_capabilities;
-use ::server_core::protocol::ToolResult;
+use super::explore_parts::explore_parts;
 use ::repo_state::WorktreeIndexMismatch;
+use ::server_core::protocol::ToolResult;
 use ::tool_support::handlers::required_string;
-use ::tool_support::handlers::tool_failure;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
+/// Explore's answer with no session record. A missing or empty `query` is refused before any read, with no `Index:`
+/// line; otherwise the answer is read in one state of the index and ends with its `Stale:` and `Index:` lines
+/// (`explore_parts`). `node_listed` says whether follow-up hints may name `codegraph_node`.
 pub(crate) fn handle_explore_with_capabilities(
     project: &IndexedProject,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
     node_listed: bool,
 ) -> ToolResult {
-    let query = match required_string(args, "query") {
-        Ok(query) => query,
-        Err(result) => return result,
-    };
-    match build_explore_with_capabilities(project, query, args, None, node_listed) {
-        Ok(answer) => ToolResult::text(answer.text),
-        Err(message) => tool_failure(&message),
+    match required_string(args, "query") {
+        Ok(query) => explore_parts(project, query, args, None, node_listed).0,
+        Err(result) => result,
     }
 }

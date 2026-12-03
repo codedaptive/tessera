@@ -4,7 +4,7 @@ use super::{edge_confidence, is_candidate_edge, EdgeMarks, SUSPECT_CONFIDENCE_CU
 use ::shared::EdgeKind;
 use serde_json::{Map, Value};
 
-/// The edge's marks, from the two tests suspects uses, so the marks and suspects never disagree (rule 50):
+/// The edge's marks, from the two tests suspects uses (rule 50):
 /// name-only is `is_candidate_edge`; low-confidence is a confidence strictly below `SUSPECT_CONFIDENCE_CUTOFF`, on
 /// any edge kind (a NaN confidence is not low).
 pub fn mark_edge(

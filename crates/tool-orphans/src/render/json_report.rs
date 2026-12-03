@@ -3,11 +3,13 @@
 use super::{js_number_value, JSON_EVIDENCE_CAP};
 use crate::report::{GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, UnresolvedEvidence};
 use serde_json::{Map, Value};
-use tool_support::completeness::completeness_json;
+use tool_support::completeness::{completeness_json, index_state_json};
 
 /// The fork's `jsonReport` (render.ts): `JSON.stringify(_, null, 2)` of `basis`, `mergeBase`, `added`, `orphans`,
-/// `guessed`, `excluded`, `preImageUnread`, `searchUnread`, then `completeness` (`completeness_json`), in that order,
-/// with camelCase keys. Each entry carries `id`, `name`, `kind`, `path`, `span`, then `externalConformances` only
+/// `guessed`, `excluded`, `preImageUnread`, `searchUnread`, `completeness` (`completeness_json`), then `indexState`
+/// (`index_state_json`; left out when `index_state` is empty), then `staleFiles`, the paths of the listed files that
+/// differ on disk (left out when `stale_files` is empty), in that order, with camelCase keys. Each entry carries `id`,
+/// `name`, `kind`, `path`, `span`, then `externalConformances` only
 /// when set; a guessed entry follows them with its `edges`, `unresolved` and `mentions` (at most
 /// `JSON_EVIDENCE_CAP` of each) and its full counts. Numbers
 /// print as JavaScript prints them. No trailing newline.
@@ -28,6 +30,12 @@ pub fn json_report(out: &OrphansOutput) -> String {
     map.insert("preImageUnread".into(), r.pre_image_unread.into());
     map.insert("searchUnread".into(), r.search_unread.into());
     map.insert("completeness".into(), completeness_json(&out.completeness));
+    if !out.index_state.is_empty() {
+        map.insert("indexState".into(), index_state_json(&out.index_state));
+    }
+    if !out.stale_files.is_empty() {
+        map.insert("staleFiles".into(), out.stale_files.clone().into());
+    }
     // Serializing a `Value` cannot fail: every key is a string.
     serde_json::to_string_pretty(&Value::from(map)).unwrap_or_default()
 }

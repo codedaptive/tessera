@@ -53,9 +53,6 @@ pub(crate) fn build_whole_source(
     if symbols.len() > shown.len() {
         suffix.push_str(&format!(", +{} more", symbols.len() - shown.len()));
     }
-    if snapshot.stale {
-        suffix.push_str(" · ⚠ changed since last index sync — source below is current; the symbol list may be outdated");
-    }
     let header = file_section_header(&group.path, &suffix);
     let language = group
         .nodes

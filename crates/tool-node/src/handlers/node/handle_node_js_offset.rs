@@ -4,26 +4,22 @@ use serde_json::{Map, Value};
 
 use ::server_core::protocol::ToolResult;
 use ::repo_state::WorktreeIndexMismatch;
-use ::tool_support::handlers::symbols::find_symbol_matches;
+use ::tool_support::handlers::answer_in_one_state;
 use ::tool_support::handlers::required_string;
-use ::tool_support::handlers::tool_failure;
 use ::tool_support::project::IndexedProject;
-use ::tool_support::text::truncate_output;
 
 use super::handle_file_view::handle_file_view;
 use super::js_whole_number::js_whole_number;
-use super::narrow_matches::narrow_matches;
+use super::node_parts::node_parts;
 use super::read_node_args::read_node_args;
-use super::render_definitions::render_definitions;
-use super::render_node_section::render_node_section;
 
 /// The fork's `handleNode`, with `offset` (a JavaScript number, such as the CLI's `parseInt` of `--offset`) read
 /// in place of `args["offset"]`, kept only above 0 and floored (`js_whole_number`; `Infinity` stays). A `file` with
-/// no `symbol` is the file mode (`handle_file_view`). Otherwise `symbol` is required (as given, untrimmed); its
-/// definitions (`find_symbol_matches`), when several, narrow by `file` and `line` (`narrow_matches`). One definition
-/// is its section (`render_node_section`); several are `render_definitions`. No definition is the fork's sentence,
-/// with no did-you-mean (the fork's node lookup offers none). A store read that failed on the way is the fork's
-/// tool failure. The worktree notice is the caller's (`_mismatch` is unread).
+/// no `symbol` is the file mode (`handle_file_view`). Otherwise `symbol` is required (as given, untrimmed): a
+/// missing or empty one is refused before any read, with no `Index:` line. The symbol answer (`node_parts`) is read
+/// in one state of the index (`answer_in_one_state`; SPEC-codegraph-server rules 53-55): it ends with a blank line,
+/// a `Stale:` line for each stale file among the definitions' files, and the `Index:` lines. A store read that failed
+/// is the fork's tool failure, with no `Index:` line. The worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_node_js_offset(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -41,22 +37,5 @@ pub fn handle_node_js_offset(
         Ok(symbol) => symbol,
         Err(refused) => return refused,
     };
-    let mut matches = find_symbol_matches(project, symbol);
-    if let Some(err) = project.graph().take_error() {
-        return tool_failure(&err.to_string());
-    }
-    if matches.is_empty() {
-        return ToolResult::text(format!("Symbol \"{symbol}\" not found in the codebase"));
-    }
-    if matches.len() > 1 && (read.file.is_some() || read.line.is_some()) {
-        matches = narrow_matches(matches, read.file.as_deref(), read.line);
-    }
-    let text = match matches.as_slice() {
-        [one] => truncate_output(&render_node_section(project, one, read.include_code)),
-        several => render_definitions(project, symbol, several, read.include_code),
-    };
-    if let Some(err) = project.graph().take_error() {
-        return tool_failure(&err.to_string());
-    }
-    ToolResult::text(text)
+    answer_in_one_state(project, |p| node_parts(p, &read, symbol))
 }

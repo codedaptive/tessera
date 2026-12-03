@@ -68,8 +68,9 @@ fn rit_a_changed_file_is_never_sliced() {
     .unwrap();
     let text = render_node_section(&project.open(), &nodes[1], true);
     assert!(text.contains("— ⚠ as of the last index sync;"), "{text}");
+    assert!(!text.contains("```"), "{text}");
     assert!(
-        text.ends_with("```rust\n1\tfn helper() -> f64 { 1.0 }\n```"),
+        text.ends_with("> ⚠ `src/lib.rs` changed on disk since this index, so its source is left out and the file is listed as stale at the end. Read the file for its current content; the change is picked up on that project's next index sync."),
         "{text}"
     );
 }

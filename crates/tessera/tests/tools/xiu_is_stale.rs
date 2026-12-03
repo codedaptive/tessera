@@ -29,7 +29,7 @@ fn zit_is_stale() {
             0,
             false,
             false,
-            false,
+            true,
         ),
         (
             "size-diff-same-content",

@@ -66,7 +66,7 @@ fn rit_a_single_clean_commit_has_nothing_changed() {
     assert_eq!(
         repo.blast_text(json!({}), &[]),
         "blast radius — working tree vs HEAD (depth 2)\n  changed: 0 files in 0 areas, 0 seed symbols\n  \
-         impacted: 0 symbols in 0 areas\n\nno indexed dependents outside the changed files themselves\n"
+         impacted: 0 symbols in 0 areas\n\nno indexed dependents outside the changed files themselves\n\nIndex: no revision write 1"
     );
 }
 

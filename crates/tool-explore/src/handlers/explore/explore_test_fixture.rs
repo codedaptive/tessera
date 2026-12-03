@@ -5,7 +5,9 @@ use super::{
     rank::{ExploreFileGroup, RankedExplore},
     rendering::{FileSection, RenderContext, RenderLedger},
 };
+use ::shared::FileRecord;
 use ::shared::Language;
+use ::source_files::hash_content;
 use ::shared::NodeKind;
 use crate::explore::dedup::file_fingerprint;
 use crate::explore::diagnostics::get_explore_output_budget;
@@ -15,6 +17,7 @@ use ::graph::graph::traversal::Subgraph;
 use ::tool_support::project::test_project::file_record;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
+/// `src/a.ts` on disk. Its record carries this text's size and rule 33 hash, so the file is current, not stale.
 pub const SOURCE: &str = "export function alphaFlow() { return 1; }\n";
 pub fn project() -> TestProject {
     let p = TestProject::with_rows(
@@ -26,7 +29,11 @@ pub fn project() -> TestProject {
             Language::Typescript,
         )],
         &[],
-        &[file_record("src/a.ts", Language::Typescript, 1)],
+        &[FileRecord {
+            content_hash: hash_content(SOURCE),
+            size: SOURCE.len() as u64,
+            ..file_record("src/a.ts", Language::Typescript, 1)
+        }],
         true,
     );
     std::fs::create_dir_all(p.root().join("src")).unwrap();

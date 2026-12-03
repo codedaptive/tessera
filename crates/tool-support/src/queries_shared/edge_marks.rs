@@ -7,6 +7,7 @@ pub struct EdgeMarks {
     pub name_only: bool,
     /// The edge's confidence is below `SUSPECT_CONFIDENCE_CUTOFF` (`[low confidence <n>]`).
     pub low_confidence: bool,
-    /// The edge's confidence: 1 when none is recorded, NaN when the recorded value is not a number.
+    /// The edge's confidence: 1 when none is recorded, booleans and numeric strings read as numbers, NaN
+    /// when the recorded value cannot be read as one.
     pub confidence: f64,
 }

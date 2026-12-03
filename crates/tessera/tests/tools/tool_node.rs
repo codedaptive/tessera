@@ -109,13 +109,14 @@ fn rit_symbols_only_is_the_files_symbol_map() {
     assert!(text.contains("- `dispatch` (function) "), "{text}");
     assert!(text.contains("- `run_all` (function) "), "{text}");
     assert!(text.ends_with(
-        "\n\n> Drop `symbolsOnly` (or pass `offset`/`limit`) to read the source, like Read."
-    ));
+        "\n\n> Drop `symbolsOnly` (or pass `offset`/`limit`) to read the source, like Read.\n\nIndex: no revision write 1"
+    ), "{text}");
 }
 
 #[test]
-fn rit_a_changed_file_is_served_whole_not_sliced() {
-    // The staleness rule of the fork's renderNodeSection (#1474), over golden node/codex-memory-store's query shape.
+fn rit_a_changed_file_shows_no_source_and_is_listed_stale() {
+    // The staleness rule of the fork's renderNodeSection (#1474) under SPEC-codegraph-server rule 55, over golden
+    // node/codex-memory-store's query shape: no line read from disk, and the file listed stale before the Index line.
     let repo = repo("node-stale");
     std::fs::write(
         repo.root().join("src/commands/run.rs"),
@@ -130,8 +131,14 @@ fn rit_a_changed_file_is_served_whole_not_sliced() {
         text.contains("**Location:** src/commands/run.rs:1 — ⚠ as of the last index sync;"),
         "{text}"
     );
+    assert!(!text.contains("moved down"), "{text}");
+    assert!(!text.contains("```"), "{text}");
     assert!(
-        text.contains("```rust\n1\t// moved down\n2\t\n3\tpub fn go(c: u8) -> u8 { c }\n```"),
+        text.contains("> ⚠ `src/commands/run.rs` changed on disk since this index, so its source is left out"),
+        "{text}"
+    );
+    assert!(
+        text.ends_with("\n\nStale: src/commands/run.rs\nIndex: no revision write 1"),
         "{text}"
     );
 }
@@ -141,7 +148,7 @@ fn rit_a_missing_symbol_is_not_found() {
     // No golden runs this query: the fork's not-found sentence, not in queries.tsv.
     let repo = repo("node-missing");
     let text = repo.text("codegraph_node", json!({"symbol": "zzzqqq"}));
-    assert_eq!(text, "Symbol \"zzzqqq\" not found in the codebase");
+    assert_eq!(text, "Symbol \"zzzqqq\" not found in the codebase\n\nIndex: no revision write 1");
 }
 
 #[test]
@@ -176,5 +183,5 @@ fn rit_an_ambiguous_name_returns_every_definition() {
         "codegraph_node",
         json!({"symbol": "start", "file": "run.rs"}),
     );
-    assert_eq!(pinned, "**start** (function)\n\n**Location:** src/commands/run.rs:4\n**Signature:** `(c: u8) -> u8`");
+    assert_eq!(pinned, "**start** (function)\n\n**Location:** src/commands/run.rs:4\n**Signature:** `(c: u8) -> u8`\n\nIndex: no revision write 1");
 }

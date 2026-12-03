@@ -1,6 +1,8 @@
 use std::path::Path;
 use crate::handlers::orphans::OrphansArgs;
-use crate::orphans::{run_orphans, OrphansIo, SearchHits};
+use crate::orphans::{run_orphans, OrphansAnswer, OrphansIo, SearchHits};
+use crate::report::{OrphansOutput, OrphansReport};
+use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
 use std::cell::RefCell;
 use tool_support::queries_shared::ChangedFile;
 use vcs::Revision;
@@ -19,7 +21,7 @@ impl OrphansIo for BorrowedIo<'_> {
     fn search(&self, pattern: &str, max_hits: usize) -> Result<SearchHits, String> { self.0.search(pattern, max_hits) }
 }
 
-fn run(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>) -> String {
+fn run(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>) -> OrphansAnswer {
     run_orphans(vcs, store, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }).unwrap()
 }
 
@@ -32,7 +34,8 @@ fn run_orphans_calls_factory_once_with_trimmed_merge_base() {
         revisions.borrow_mut().push(revision.0.clone());
         Box::new(BorrowedIo(&io))
     }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }).unwrap();
-    assert!(result.starts_with("orphans — base...HEAD (merge base 0123456)"));
+    let OrphansAnswer::Report { output, .. } = result else { panic!("expected a report, got {result:?}") };
+    assert_eq!((output.basis.as_str(), output.merge_base.as_str()), ("base...HEAD", "0123456789abcdef"));
     assert_eq!(*revisions.borrow(), ["0123456789abcdef"]);
 }
 
@@ -52,7 +55,7 @@ fn run_orphans_does_not_call_factory_on_guidance_failures() {
             calls.borrow_mut().push(revision.0.clone());
             Box::new(BorrowedIo(&io))
         }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }).unwrap();
-        assert!(result.starts_with('✗'), "{result}");
+        assert!(matches!(&result, OrphansAnswer::Guidance(text) if text.starts_with('✗')), "{result:?}");
         assert!(calls.borrow().is_empty());
     }
 }
@@ -60,48 +63,48 @@ fn run_orphans_does_not_call_factory_on_guidance_failures() {
 #[test]
 fn missing_base_precedes_invalid_format_and_unknown_ref() {
     let vcs = FakeVcs { exists: false, ..Default::default() };
-    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), None, Some("xml")), "✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD");
+    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), None, Some("xml")), OrphansAnswer::Guidance("✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD".into()));
 }
 
 #[test]
 fn invalid_format_precedes_unknown_ref() {
     let vcs = FakeVcs { exists: false, ..Default::default() };
-    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("bad"), Some("xml")), "✗ format must be text or json, got \"xml\"");
+    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("bad"), Some("xml")), OrphansAnswer::Guidance("✗ format must be text or json, got \"xml\"".into()));
 }
 
 #[test]
 fn unknown_ref_precedes_missing_merge_base() {
     let vcs = FakeVcs { exists: false, ancestor: None, ..Default::default() };
-    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("bad"), None), "✗ base ref \"bad\" is not in this checkout.\n  In CI, fetch enough history for the merge base: actions/checkout with `fetch-depth: 0`.");
+    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("bad"), None), OrphansAnswer::Guidance("✗ base ref \"bad\" is not in this checkout.\n  In CI, fetch enough history for the merge base: actions/checkout with `fetch-depth: 0`.".into()));
 }
 
 #[test]
 fn missing_merge_base_precedes_unreadable_diff() {
     let vcs = FakeVcs { ancestor: None, changes: None, ..Default::default() };
-    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), "✗ \"base\" and HEAD have no merge base in /fixture");
+    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), OrphansAnswer::Guidance("✗ \"base\" and HEAD have no merge base in /fixture".into()));
 }
 
 #[test]
 fn unreadable_diff_is_guidance() {
     let vcs = FakeVcs { changes: None, ..Default::default() };
-    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), "✗ could not read a diff in /fixture — is this a git repository?");
+    assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), OrphansAnswer::Guidance("✗ could not read a diff in /fixture — is this a git repository?".into()));
 }
 
 #[test]
 fn unread_ranges_in_modified_and_renamed_files_are_refused() {
     for kind in [ChangeKind::Changed, ChangeKind::Renamed { from: "old.ts".into() }] {
         let vcs = FakeVcs { changes: Some(Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind }], patch: None }), ..Default::default() };
-        assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), "✗ git could not read the changed lines of the diff (a very large diff can exceed the buffer the read allows), so no added symbol was checked; narrow the diff and run again");
+        assert_eq!(run(&vcs, &FakeStore::default(), &FakeIo::default(), Some("base"), None), OrphansAnswer::Guidance("✗ git could not read the changed lines of the diff (a very large diff can exceed the buffer the read allows), so no added symbol was checked; narrow the diff and run again".into()));
     }
 }
 
 #[test]
-fn output_format_is_selected_and_json_ends_with_newline() {
+fn output_format_is_selected() {
     let vcs = FakeVcs::default(); let store = FakeStore::default(); let io = FakeIo::default();
-    let text = run(&vcs, &store, &io, Some("base"), None);
-    assert_eq!(text, "orphans — base...HEAD (merge base 0123456)\n\nsymbols with no callers found (0)\n\nsymbols with no callers found unless the guess is right (0)\n\nexcluded: test 0, implementation 0, constructor 0, entry 0\nadded symbols: 0\nchecked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\nComplete.\n");
-    let json = run(&vcs, &store, &io, Some("base"), Some("json"));
-    assert_eq!(json, "{\n  \"basis\": \"base...HEAD\",\n  \"mergeBase\": \"0123456789abcdef\",\n  \"added\": 0,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  }\n}\n");
+    let output = OrphansOutput { basis: "base...HEAD".into(), merge_base: "0123456789abcdef".into(), report: OrphansReport::default(), completeness: Completeness::default(), index_state: vec![], stale_files: vec![] };
+    for (format, json) in [(None, false), (Some("text"), false), (Some("json"), true)] {
+        assert_eq!(run(&vcs, &store, &io, Some("base"), format), OrphansAnswer::Report { output: output.clone(), json }, "{format:?}");
+    }
 }
 
 #[test]
@@ -109,7 +112,7 @@ fn search_error_becomes_guidance() {
     let vcs = FakeVcs { changes: Some(Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind: ChangeKind::Added }], patch: Some(String::new()) }), ..Default::default() };
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default(); io.answers.borrow_mut().push_back(Err("ripgrep unavailable".into()));
-    assert_eq!(run(&vcs, &store, &io, Some("base"), None), "✗ ripgrep unavailable");
+    assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ ripgrep unavailable".into(), used: vec![] });
 }
 
 #[test]
@@ -118,15 +121,14 @@ fn incomplete_search_becomes_guidance() {
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     for _ in 0..2 { io.answers.borrow_mut().push_back(Ok(SearchHits { hits: vec![], truncated: true, unread: 0 })); }
-    assert_eq!(run(&vcs, &store, &io, Some("base"), None), "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again");
+    assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again".into(), used: vec![] });
 }
 
 #[test]
 fn run_orphans_judges_completeness_from_the_file_reads() {
     let vcs = FakeVcs::default(); let io = FakeIo::default();
     let files = Files(vec![record("a.rs", true), record("b.rs", true)]);
-    let answer = |format: &str| run_orphans(&vcs, &FakeStore::default(), &files, &|_| Box::new(BorrowedIo(&io)), Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: Some(format.into()) }).unwrap();
-    assert!(answer("text").ends_with("under-edged)\nMay be missing edges: 2 files failed to parse\n"), "{}", answer("text"));
-    let json: serde_json::Value = serde_json::from_str(&answer("json")).unwrap();
-    assert_eq!(json["completeness"], serde_json::json!({"complete": false, "reasons": [{"kind": "not-indexed", "detail": "2 files failed to parse"}]}));
+    let answer = run_orphans(&vcs, &FakeStore::default(), &files, &|_| Box::new(BorrowedIo(&io)), Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }).unwrap();
+    let OrphansAnswer::Report { output, .. } = answer else { panic!("expected a report, got {answer:?}") };
+    assert_eq!(output.completeness, Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files failed to parse".into() }] });
 }

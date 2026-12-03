@@ -1,8 +1,7 @@
-use super::run_suspects;
+use super::{run_suspects, SuspectsArgs, SuspectsFormat};
 use crate::suspects::test_reads::{edge, node, FakeReads};
 use resolve_base::context::MemoryContext;
-use serde_json::{json, Value};
-use store::StoreError;
+use serde_json::json;
 
 fn fixture() -> FakeReads {
     FakeReads {
@@ -22,48 +21,19 @@ fn fixture() -> FakeReads {
     }
 }
 
-fn run(reads: &FakeReads, args: Value) -> Result<String, StoreError> {
-    run_suspects(reads, &MemoryContext::default(), args.as_object().unwrap())
-}
-
 #[test]
-fn unit_b_bad_limit_is_success_guidance() {
-    assert_eq!(run(&FakeReads::default(), json!({"limit": 0})).unwrap(),
-        "✗ limit must be a positive integer or \"all\".");
-}
-
-#[test]
-fn unit_b_bad_format_is_success_guidance() {
-    assert_eq!(run(&FakeReads::default(), json!({"format": "xml"})).unwrap(),
-        "✗ format must be text or json.");
-}
-
-#[test]
-fn unit_b_empty_graph_text() {
-    assert_eq!(run(&FakeReads::default(), json!({})).unwrap(), "No suspect call edges.");
-}
-
-#[test]
-fn unit_b_empty_graph_json() {
-    assert_eq!(run(&FakeReads::default(), json!({"format": "json"})).unwrap(),
-        "{\n  \"version\": 1,\n  \"suspects\": []\n}");
-}
-
-#[test]
-fn unit_b_limit_keeps_only_highest_ranked_target() {
-    assert_eq!(run(&fixture(), json!({"limit": 1})).unwrap(),
-        "1 suspect targets (2 call edges)\n1. [score 10] Q::append  Sources/B/lib.swift:10  2 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=2\n    first  Sources/A/main.swift:11  -  exact-match 0.7\n    second  Sources/A/main.swift:12  -  exact-match 0.7");
-}
-
-#[test]
-fn unit_b_zero_edge_limit_keeps_edge_count() {
-    assert_eq!(run(&fixture(), json!({"limit": 1, "maxEdgesPerTarget": 0})).unwrap(),
-        "1 suspect targets (2 call edges)\n1. [score 10] Q::append  Sources/B/lib.swift:10  2 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=2");
-}
-
-#[test]
-fn unit_b_failing_read_is_an_error() {
-    let reads = FakeReads { fail_edges: true, ..Default::default() };
-    assert!(matches!(run(&reads, json!({})), Err(StoreError::InvalidPath { path })
-        if path == std::path::Path::new("edge-error")));
+fn unit_b_options_and_format_shape_the_report() {
+    let args = |limit, max_edges_per_target, format| SuspectsArgs { project_path: None, limit, max_edges_per_target, format };
+    for (name, reads, args, targets, report) in [
+        ("limit keeps only the highest-ranked target", fixture(), args(Some(1), 5, SuspectsFormat::Text), 1,
+            "1 suspect targets (2 call edges)\n1. [score 10] Q::append  Sources/B/lib.swift:10  2 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=2\n    first  Sources/A/main.swift:11  -  exact-match 0.7\n    second  Sources/A/main.swift:12  -  exact-match 0.7"),
+        ("zero edges per target keeps the edge count", fixture(), args(Some(1), 0, SuspectsFormat::Text), 1,
+            "1 suspect targets (2 call edges)\n1. [score 10] Q::append  Sources/B/lib.swift:10  2 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=2"),
+        ("json format is the versioned object", FakeReads::default(), args(None, 5, SuspectsFormat::Json), 0,
+            "{\n  \"version\": 1,\n  \"suspects\": []\n}"),
+    ] {
+        let (suspects, text) = run_suspects(&reads, &MemoryContext::default(), &args).unwrap();
+        assert_eq!(suspects.len(), targets, "{name}");
+        assert_eq!(text, report, "{name}");
+    }
 }

@@ -90,7 +90,7 @@ fn rit_fractional_search_limit_overfetches_before_integer_slicing() {
         json!({"query":"leaf", "kind":"function", "limit":1}),
         &["src"],
     );
-    assert_eq!(integer, "No results inside this session's focus (src). Pass scope: \"repo\" to search the whole repository.");
+    assert_eq!(integer, "No results inside this session's focus (src). Pass scope: \"repo\" to search the whole repository.\n\nIndex: no revision write 1");
     let whole = repo.text(
         "codegraph_search",
         json!({"query":"leaf", "kind":"function", "limit":1.5}),
@@ -139,7 +139,7 @@ fn rit_search_distinguishes_outside_only_hits_from_no_hits_and_ignores_forged_fo
         json!({"query":"first"}),
         &["peripheral"],
     );
-    assert_eq!(outside, "No results inside this session's focus (peripheral). Pass scope: \"repo\" to search the whole repository.");
+    assert_eq!(outside, "No results inside this session's focus (peripheral). Pass scope: \"repo\" to search the whole repository.\n\nIndex: no revision write 1");
     assert_eq!(
         text(
             &repo,
@@ -147,7 +147,7 @@ fn rit_search_distinguishes_outside_only_hits_from_no_hits_and_ignores_forged_fo
             json!({"query":"zzzzqqqq"}),
             &["peripheral"]
         ),
-        "No results found for \"zzzzqqqq\""
+        "No results found for \"zzzzqqqq\"\n\nIndex: no revision write 1"
     );
     let forged = text(
         &repo,
@@ -253,7 +253,7 @@ fn rit_fractional_neighbour_limit_retains_the_number_in_the_notice() {
         "{answer}"
     );
     assert!(
-        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1.5"),
+        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1"),
         "{answer}"
     );
     let callees = repo.text("codegraph_callees", json!({"symbol":"first", "limit":1.5}));
@@ -296,7 +296,7 @@ fn rit_lookup_failures_are_errors_on_the_same_call_and_do_not_leak_after_repair(
         .unwrap();
     assert_eq!(
         repo.text("codegraph_callers", json!({"symbol":"zzzzqqqq"})),
-        "Symbol \"zzzzqqqq\" not found in the codebase"
+        "Symbol \"zzzzqqqq\" not found in the codebase\n\nComplete.\nIndex: no revision write 1"
     );
     assert!(repo
         .text("codegraph_callers", json!({"symbol":"leaf"}))

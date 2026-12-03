@@ -47,7 +47,7 @@ fn rit_search_lists_the_hits_in_the_node_searchs_order() {
         }
         expected.push(String::new());
     }
-    assert_eq!(text, expected.join("\n"));
+    assert_eq!(text, format!("{}\n\nIndex: no revision write 1", expected.join("\n")));
     assert!(text.contains("**area** (function)\nsrc/lib.rs:2"), "{text}");
 }
 
@@ -64,7 +64,7 @@ fn rit_search_by_kind_keeps_that_kind() {
         "{text}"
     );
     let none = repo.text("codegraph_search", json!({"query": "zzzqqq"}));
-    assert_eq!(none, "No results found for \"zzzqqq\"");
+    assert_eq!(none, "No results found for \"zzzqqq\"\n\nIndex: no revision write 1");
 }
 
 #[test]
@@ -90,7 +90,7 @@ fn rit_callers_list_the_calling_functions() {
     );
     let cut = repo.text("codegraph_callers", json!({"symbol": "helper", "limit": 1}));
     assert!(
-        cut.ends_with("\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1"),
+        cut.ends_with("\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1\nIndex: no revision write 1"),
         "{cut}"
     );
 }
