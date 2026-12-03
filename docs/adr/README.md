@@ -44,3 +44,4 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0049](0049-botlink-name-is-not-installed.md) (2026-12-03): `ccting-botLink` runs `botlink` when the binary is invoked by that name; install places no such link.
 - [0050](0050-a-no-row-sync-records-its-revision-without-a-mark.md) (2026-12-03): A sync that writes no row on a complete index records the revision it found in one write, with no mark.
 - [0051](0051-scope-file-changes-seen-by-catch-up.md) (2026-12-03): A catch-up sees a scope-file change that version control does not report, such as an edit to `info/exclude`.
+- [0052](0052-scope-digest-recorded-with-the-revision.md) (2026-12-03): Each index and layer records a digest of its scope files with its revision; a no-row job may record both in one write.
