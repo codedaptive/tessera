@@ -6,8 +6,10 @@ use super::receiver_names_owner::receiver_names_owner;
 use super::says_test_double::says_test_double;
 use super::split_camel_case::split_camel_case;
 use crate::name_match::prefer_call_site_file;
+use crate::vbnet::source::break_vb_tie;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 use ::shared::Node;
 
 /// The words of the receiver link a guess scores owners against.
@@ -28,7 +30,9 @@ struct LinkWords {
 /// dropped on both, or its joined words are the whole link (`self.session` names a `SessionStore`, mealie's
 /// `database.group_shopping_lists` no `GroupRepositoryAIProvider`; :25462, :25485-25486). A standard-library method
 /// name (`std_name`) only counts an owner the receiver names; a test double's method only one the receiver or the
-/// calling file names. Needs a score of two or more, and never the calling method itself.
+/// calling file names. Needs a score of two or more, and never the calling method itself. Among several owners at the
+/// best score the first is the pick, except in VB.NET, where `break_vb_tie` picks among them (the caller's own file,
+/// then its project, then the nearer directory) and there is no guess when it decides none (:25513-25517).
 pub(crate) fn receiver_word_guess(
     targets: Vec<Node>,
     receiver: &str,
@@ -49,7 +53,7 @@ pub(crate) fn receiver_word_guess(
         words,
     };
     let caller_text = ctx.read_file(&r.file_path).unwrap_or_default();
-    let mut best: Option<Node> = None;
+    let mut tied: Vec<Node> = Vec::new();
     let mut best_score = 0;
     for method in prefer_call_site_file(targets, &r.file_path) {
         if std_name && !receiver_names_owner(receiver_link(receiver), &method, ctx) {
@@ -60,10 +64,20 @@ pub(crate) fn receiver_word_guess(
         };
         if score > best_score {
             best_score = score;
-            best = Some(method);
+            tied = vec![method];
+        } else if score == best_score {
+            tied.push(method);
         }
     }
-    best.filter(|m| best_score >= 2 && m.id != r.from_node_id)
+    if best_score < 2 {
+        return None;
+    }
+    let best = if r.language == Language::Vbnet && tied.len() > 1 {
+        break_vb_tie(tied, r, ctx)
+    } else {
+        tied.into_iter().next()
+    };
+    best.filter(|m| m.id != r.from_node_id)
 }
 
 /// `method`'s owner's score against the link's words, `None` when the owner may not be guessed: in a Python chain an

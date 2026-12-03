@@ -118,7 +118,8 @@ fn a_php_class_the_file_names_or_a_facade_and_no_inherited_guess() {
         ("Mailer", "send", Some(("App\\Mail::Mailer::send", 0.85))),
         ("Pay", "charge", Some(("App\\Services::Payments::charge", 0.85))),
         ("Pay", "refund", None),
-        // Production code never names the test suite's `FakeMailer`; its parent's `queue` is not guessed after.
+        // `reachable_classes`'s test-path filter drops `tests/FakeMailer.php`: production code never names a test-path
+        // class. PHP takes nothing from supertypes after the loop, so its parent's `queue` is not guessed either.
         ("FakeMailer", "queue", None),
     ];
     for (receiver, method, expected) in rows {

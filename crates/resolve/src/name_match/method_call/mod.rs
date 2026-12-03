@@ -3,7 +3,7 @@
 //! helpers the guesses share.
 //!
 //! Past 150 lines only by the `#[cfg(test)]` declarations of its sibling test files (the charter's Tests section);
-//! the bridge itself is 88 lines.
+//! the bridge itself is 91 lines.
 
 mod capitalized_receiver_strategy;
 mod cfml_lone_guess_allowed;
@@ -70,6 +70,7 @@ mod split_ruby_method_ref;
 mod ts_imported_type_file;
 mod ts_outside_type_declaration;
 mod typed_receiver_call;
+mod vbnet_std_method_name;
 pub(crate) use capitalized_receiver_strategy::capitalized_receiver_strategy;
 pub(crate) use class_receiver_strategy::class_receiver_strategy;
 pub(crate) use declared_supertypes::declared_supertypes;
@@ -229,3 +230,5 @@ mod ts_imported_type_file_tests;
 mod ts_outside_type_declaration_tests;
 #[cfg(test)]
 mod typed_receiver_call_tests;
+#[cfg(test)]
+mod vbnet_std_method_name_tests;

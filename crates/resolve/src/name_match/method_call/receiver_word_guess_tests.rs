@@ -123,3 +123,28 @@ fn zut_a_python_chain_owner_sharing_only_another_word_is_no_guess() {
     let leaf = vec![py_method("leaf", "Leaf::flush_all")];
     assert_eq!(chain_pick(leaf, "self.a.b"), None);
 }
+
+fn owner(id: &str, qn: &str, file: &str, language: Language) -> Node {
+    node(id, NodeKind::Method, "Run", qn, file, language, 1)
+}
+
+/// Fork name-matcher.ts:25500-25517: two `Color`s score alike against `color` (5 each). VB.NET breaks the tie with
+/// `breakVbTie` (the nearer directory here, no project root) and makes no guess when it decides none; another
+/// language keeps the first. Each row: language, the tied owners' files, the pick.
+#[test]
+fn zut_a_vbnet_tie_is_broken_or_left_unguessed() {
+    for (language, files, want) in [
+        (Language::Vbnet, ["Tool/Color.vb", "App/Color.vb"], Some("second")),
+        (Language::Vbnet, ["Tool/Color.vb", "Lib/Color.vb"], None),
+        (Language::Swift, ["Tool/Color.vb", "App/Color.vb"], Some("first")),
+    ] {
+        let targets = vec![
+            owner("first", "Tool::Color::Run", files[0], language),
+            owner("second", "App::Color::Run", files[1], language),
+        ];
+        let ctx = MemoryContext::default();
+        let r = uref("caller", "color.Run", EdgeKind::Calls.into(), "App/Main/Form.vb", language, 1);
+        let got = receiver_word_guess(targets, "color", false, false, &r, &ctx).map(|n| n.id);
+        assert_eq!(got.as_deref(), want, "{language:?} {files:?}");
+    }
+}
