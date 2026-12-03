@@ -16,13 +16,13 @@ use ::repo_state::Vcs;
 use ::search::search::corpus::SearchWriter;
 use ::store::Store;
 
-/// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records
-/// and the revision checked out now, plus the uncommitted paths it held and those dirty now, are synced with
+/// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
+/// the revision checked out now, plus the uncommitted paths it held and those dirty now, are synced with
 /// `sync_project_with_store` (the project's scan config, and `search`, the caller's search writer, fed); then the
-/// landed revision is recorded. `None` when the base already records the revision checked out and no fold is under
-/// way. Rows go first and the landed revision is recorded last, only after those paths are synced and only when the
-/// sync succeeded and was not cancelled. Before the first row the base stops claiming its old revision, so an
-/// unfinished fold leaves it claiming none; `base_claim`, through `catch_up_overlay` and the builder's
+/// landed revision is recorded. `None` when the base already records the revision checked out, no fold is under way,
+/// and no path is dirty now or held. Rows go first and the landed revision is recorded last, only after those paths are
+/// synced and only when the sync succeeded and was not cancelled. Before the first row the base stops claiming its old
+/// revision, so an unfinished fold leaves it claiming none; `base_claim`, through `catch_up_overlay` and the builder's
 /// `read_layer_currency`, reads that empty claim as a moved base. The next `fold_in` syncs the same paths again. The
 /// sync runs with `options.git` off, since this function owns the git keys; `options.indexed_at`, or the clock, stamps
 /// the metadata. `OverlayError::NoRevision` means there is no set of paths to fold, and the caller runs a whole-tree

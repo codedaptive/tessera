@@ -32,11 +32,11 @@ use ::watcher::ChangeSet;
 ///
 /// An index root syncs with this job's retained store and search writer, git state on: a `watch-sync` the paths it
 /// names (`sync_project_with_store`), every other kind (and a `watch-sync` with no paths) through `sync_base`, which
-/// folds in what landed since the recorded commit when it can and syncs the whole tree when it cannot. The shared
-/// composition opens/checks search only when the hold has no writer, compacts a healthy sidecar delta when due, and
-/// discards one that fell behind the store. This job returns a healthy writer to its original hold only if that
-/// generation remains open (`put_back_search`). Sidecar failures are warnings, never failed syncs; the job logs
-/// result warnings and failed-discard diagnostics, since no reply carries them.
+/// folds in what landed since the recorded commit and the uncommitted paths when it can and syncs the whole tree when
+/// it cannot. The shared composition opens/checks search only when the hold has no writer, compacts a healthy sidecar
+/// delta when due, and discards one that fell behind the store. This job returns a healthy writer to its original hold
+/// only if that generation remains open (`put_back_search`). Sidecar failures are warnings, never failed syncs; the job
+/// logs result warnings and failed-discard diagnostics, since no reply carries them.
 pub(super) fn sync_job(
     shared: &ServiceShared,
     job: &QueuedJob,

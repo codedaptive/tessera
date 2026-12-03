@@ -248,6 +248,7 @@ secret-d3096ac0c654ba06
 secret-dbc078d2174b8e81
 secret-e393ad10f76eff34
 secret-f655d571a3ae93db
+seed_catch_up_fold::zit_seed_catch_up_folds_the_uncommitted_edit
 support_tests::git_global_config_is_empty_without_an_owned_scratch_file
 support_tests::scratch_tree_is_removed_on_unwind
 support_tests::scratch_tree_is_removed_with_nested_contents_on_drop
