@@ -14,6 +14,7 @@ use super::sync_scope::SyncScope;
 use ::source_files::build_scope_ignore;
 use ::source_files::ScopeIgnore;
 use ::source_files::SourceStat;
+use ::store::IndexCompletion;
 use ::store::Store;
 use ::store::StoreError;
 use crate::now_ms;
@@ -40,7 +41,7 @@ use crate::SyncResult;
 /// The heal is advisory: its error is dropped and never fails the sync. Names this sync deletes keep their rows
 /// until the next full index's prune, as the fork's incremental syncs leave them. A heal moves `Store::revision`
 /// without a search batch, so a sync that then sends no batch leaves the sidecar's stamp behind and it is rebuilt on
-/// its next open, as for `run_sync`'s stat-only refreshes; a batch stamps the revision it finds.
+/// its next open, as for `run_sync`'s refresh-only step of a caller's job; a batch stamps the revision it finds.
 ///
 /// A supplied `scope` judges named paths without another `build_scope_ignore` and its `git ls-files` pass.
 /// `FileWatcher::scope` supplies the watcher's current matcher; the caller must keep it coherent with the effective
@@ -48,8 +49,12 @@ use crate::SyncResult;
 /// builds the matcher from the effective scan. Scope-file changes rebuild the watcher's matcher and request a
 /// full rescan, which never reads the supplied `scope`.
 ///
-/// A change set with `full_rescan` does not describe the change fully, so it runs `sync_repo` instead. The other
-/// arguments and the errors are `sync_repo`'s; the git state, with `options.git`, is recorded as a partial write.
+/// A change set with `full_rescan` does not describe the change fully, so it runs `sync_repo` instead. So does a sync
+/// that owns its job (`IndexOptions::job_step` off) over an index that is not complete (`Store::completion`:
+/// `IndexCompletion::Incomplete`, a job cut short, or `IndexCompletion::Unrecorded`, no job ever finished): only a
+/// whole-tree sync may finish that index as complete (server spec rule 56). The other arguments and the errors are
+/// `sync_repo`'s, plus a failed read of the completion. A routed sync is whole-tree, so with `options.git` its git
+/// state is a full write; only a named-path sync writes it partially.
 #[allow(clippy::too_many_arguments)] // sync_repo's six plus the change set and the matcher: no natural grouping.
 pub fn sync_paths(
     root: &Path,
@@ -62,7 +67,7 @@ pub fn sync_paths(
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
     let _ = store.heal_segment_vocab_if_empty();
-    if changes.full_rescan {
+    if changes.full_rescan || (!options.job_step && store.completion()? != IndexCompletion::Complete) {
         return sync_repo(root, store, options, search, progress, cancel);
     }
     let started = Instant::now();

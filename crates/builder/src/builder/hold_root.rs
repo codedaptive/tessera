@@ -16,9 +16,9 @@ use ::host_lock::writer::is_rebuild_in_progress;
 /// A root already held answers as soon as its open has run; one being released is waited out first, so the new
 /// hold never takes `writer.pid` for the old one's teardown to free. A root with no hold that a rebuild holds
 /// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `Rebuilding`
-/// with no open queued, as does one in `building` (its seed, its cold build, or the discard of its abandoned index
-/// is under way here): checked under the lock the hold is made under, so no open of it starts meanwhile. See
-/// `HoldResult` for the answers.
+/// with no open queued, as does one in `building` (its seed, its cold build, the discard of its abandoned index, or
+/// its close for a registration, until `rehold_root`, is under way here): checked under the lock the hold is made
+/// under, so no open of it starts meanwhile. See `HoldResult` for the answers.
 pub(super) fn hold_root(shared: &ServiceShared, root: &Path) -> HoldResult {
     let key = root_key(root);
     let deadline = Instant::now() + shared.options.timing.open_wait;

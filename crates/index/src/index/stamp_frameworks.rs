@@ -18,14 +18,15 @@ use ::store::Store;
 /// where a stat reads metadata only, no file contents. Otherwise detection runs again over the store's files. `markers` is taken
 /// right after the post-scan detection, so an edit made while that detection was still reading can be missed; so can
 /// an edit that keeps both the size and the modification time.
-/// Advisory like the fork's: a failed read of the store's files skips the stamp and a failed write is dropped.
+/// Advisory like the fork's: a failed read of the store's files skips the stamp. The stamp's pairs go to `write`
+/// (`stamp_indexed_frameworks`); the cold build collects them into its finishing write (`finish_index_build`).
 pub(crate) fn stamp_frameworks(
     store: &Store,
     root: &Path,
     scanned: &[String],
     frameworks: &[String],
     markers: &[(String, Option<(SystemTime, u64)>)],
-    indexed_at: i64,
+    write: &mut dyn FnMut(&str, &str),
 ) {
     let Ok(files) = store.all_files() else { return };
     let mut stored: Vec<String> = files.into_iter().map(|file| file.path).collect();
@@ -33,7 +34,5 @@ pub(crate) fn stamp_frameworks(
     let probed: Vec<String> = markers.iter().map(|(path, _)| path.clone()).collect();
     let unchanged = stored == scanned && stat_markers(root, &probed) == markers;
     let detected = (!unchanged).then(|| DetectionContext::new(root, &stored).framework_names());
-    stamp_indexed_frameworks(frameworks, detected.as_deref().unwrap_or(frameworks), &mut |key, value| {
-        let _ = store.set_metadata(key, value, indexed_at);
-    });
+    stamp_indexed_frameworks(frameworks, detected.as_deref().unwrap_or(frameworks), write);
 }

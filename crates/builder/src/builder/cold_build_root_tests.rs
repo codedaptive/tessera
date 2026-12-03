@@ -42,7 +42,7 @@ mod integration {
             let key = root_key(&root);
             let had_index = database_path(&root).is_file();
             let want = answer(key.clone());
-            let got = cold_build_root(&shared, &root, key.clone(), false);
+            let got = cold_build_root(&shared, &root, key.clone(), false, false);
             let state = shared.lock();
             let cold_builds = state.queue.state().waiting.iter().filter(|job| job.kind == JobKind::ColdBuild).count();
             let have = (got, cold_builds, state.building.contains(&key), database_path(&root).is_file());

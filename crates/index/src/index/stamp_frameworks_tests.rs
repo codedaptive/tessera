@@ -5,7 +5,7 @@ mod integration {
     use super::super::index_test_support::{store_in, write};
     use super::super::stamp_frameworks::stamp_frameworks;
     use super::super::{extract_one, write_bundles};
-    use crate::{FRAMEWORKS_AT_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+    use crate::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
 
     #[test]
     fn zit_stamp_frameworks_reuses_the_passed_set_only_for_the_scanned_files_and_unchanged_markers() {
@@ -34,9 +34,17 @@ mod integration {
             ("the store's files differ from the scan: detected again", &stored[..1], &markers, r#"["vapor"]"#),
         ];
         for (row, scanned, markers, resolver) in rows {
-            stamp_frameworks(&store, &root, scanned, &passed, markers, 7);
-            assert_eq!(store.metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY).unwrap().as_deref(), Some(resolver), "{row}");
-            assert_eq!(store.metadata(FRAMEWORKS_AT_INDEX_KEY).unwrap().as_deref(), Some(r#"["passed-in"]"#), "{row}");
+            let mut pairs = Vec::new();
+            stamp_frameworks(&store, &root, scanned, &passed, markers, &mut |key, value| {
+                pairs.push((key.to_string(), value.to_string()));
+            });
+            let expected = [
+                (FRAMEWORKS_AT_INDEX_KEY, r#"["passed-in"]"#),
+                (FRAMEWORKS_SINCE_INDEX_KEY, ""),
+                (RESOLVER_FRAMEWORKS_AT_INDEX_KEY, resolver),
+            ]
+            .map(|(key, value)| (key.to_string(), value.to_string()));
+            assert_eq!(pairs, expected, "{row}");
         }
     }
 }

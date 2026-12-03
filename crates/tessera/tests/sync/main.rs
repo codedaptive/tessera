@@ -73,6 +73,7 @@ mod seed_catch_up_fold;
 mod support;
 mod support_tests;
 mod sync_engine;
+mod sync_freshness;
 mod sync_heal;
 mod sync_measurement;
 mod sync_module_config;

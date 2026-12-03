@@ -31,8 +31,9 @@ use ::watch_sync::WatchSyncError;
 /// holds the root (`is_rebuild_in_progress`: another live process's `rebuild.pid`, so `writer.pid` is not taken) or
 /// another live process owns `writer.pid`, the hold serves nothing and is tried again after `own_retry`
 /// (`poll_tick`); that is not a failure.
-/// Fails, with `writer.pid` let go, when an index root has no index, or the store cannot be opened or the layer
-/// caught up (another connection holding SQLite's lock past the busy timeout too).
+/// Fails when an index root has no index, or `writer.pid` cannot be taken (neither has taken it), or the store cannot
+/// be opened or the layer caught up (another connection holding SQLite's lock past the busy timeout too), with
+/// `writer.pid` let go in this last case.
 pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
     let key = root_key(path);

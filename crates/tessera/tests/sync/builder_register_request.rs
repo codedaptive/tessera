@@ -6,7 +6,7 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use ::builder::registry::{layer_path, project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions, PROJECT_FLAG_SEEDED};
-use ::builder::seed::{read_seed_nonce, seed_from_sibling};
+use ::builder::seed::{read_seed_nonce, seed_from_sibling, SEED_NONCE_KEY};
 use ::builder::EnsureOutcome;
 use ::builder_process::BuilderClient;
 use ::store::location::database_path;
@@ -116,6 +116,9 @@ fn zit_register_over_a_held_seeded_root_drops_its_index_and_builds_the_overlay()
     assert_eq!(writer_pid(&f.root), client.pid());
     let overlay = f.overlay();
     assert!(!overlay.nodes_by_name("worktree_marker").unwrap().is_empty());
+    // Through the overlay's merged view: the dropped index's seed nonce is gone. read_seed_nonce cannot show it, since
+    // its plain reader refuses an overlay (OverlayNeedsBase) and it answers None.
+    assert_ne!(overlay.metadata(SEED_NONCE_KEY).unwrap().as_deref(), Some(f.nonce.as_str()));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Ready { root: f.root().into() });
 }
 

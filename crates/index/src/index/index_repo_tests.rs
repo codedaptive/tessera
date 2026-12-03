@@ -3,7 +3,7 @@ use std::sync::atomic::AtomicBool;
 use super::index_test_support::write;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, ResolutionOutcome};
 use ::shared::EdgeKind;
-use ::store::Store;
+use ::store::{IndexCompletion, Store};
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::Revision;
@@ -11,6 +11,7 @@ use crate::NoSearchSink;
 use crate::RecordingSearchSink;
 use crate::SinkCall;
 use crate::INDEXED_AT_COMMIT_KEY;
+use crate::INDEX_STATE_KEY;
 
 #[test]
 fn rit_a_store_write_that_fails_ends_the_build_with_its_error() {
@@ -190,6 +191,23 @@ fn rit_with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stam
     let cancel = AtomicBool::new(true);
     index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(""));
+}
+
+#[test]
+fn rit_only_a_build_that_succeeded_finishes_its_job() {
+    // (row, cancelled, completion, write count, INDEX_STATE_KEY)
+    let rows = [
+        ("succeeded: finished, the mark cleared", false, IndexCompletion::Complete, 1, "complete"),
+        ("cancelled: not finished, the mark kept", true, IndexCompletion::Incomplete, 0, "failed"),
+    ];
+    for (i, (row, cancelled, completion, count, state)) in rows.into_iter().enumerate() {
+        let (root, store) = project(&format!("index-repo-finish-{i}"));
+        store.begin_index_job(1).unwrap();
+        let cancel = AtomicBool::new(cancelled);
+        index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+        assert_eq!((store.completion().unwrap(), store.write_count().unwrap()), (completion, count), "{row}");
+        assert_eq!(store.metadata(INDEX_STATE_KEY).unwrap().as_deref(), Some(state), "{row}");
+    }
 }
 
 #[test]

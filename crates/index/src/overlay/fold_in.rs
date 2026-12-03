@@ -24,9 +24,11 @@ use ::store::Store;
 /// synced and only when the sync succeeded and was not cancelled. Before the first row the base stops claiming its old
 /// revision, so an unfinished fold leaves it claiming none; `base_claim`, through `catch_up_overlay` and the builder's
 /// `read_layer_currency`, reads that empty claim as a moved base. The next `fold_in` syncs the same paths again. The
-/// sync runs with `options.git` off, since this function owns the git keys; `options.indexed_at`, or the clock, stamps
-/// the metadata. `OverlayError::NoRevision` means there is no set of paths to fold, and the caller runs a whole-tree
-/// sync.
+/// sync runs with `options.git` off, since this function owns the git keys, and as a job step (`job_step`), since the
+/// fold is one job: `fold_start` begins it and `fold_stamp` finishes it, so a fold cut short leaves the base
+/// incomplete (server spec rule 56). `options.indexed_at`, or the clock, stamps the metadata.
+/// `OverlayError::NoRevision` means there is no set of paths to fold, or a base whose last job did not finish, and the
+/// caller runs a whole-tree sync.
 pub fn fold_in(
     root: &Path,
     store: &Store,
@@ -40,7 +42,7 @@ pub fn fold_in(
     let Some(plan) = fold_start(store, vcs, root, updated_at)? else {
         return Ok(None);
     };
-    let sync_options = IndexOptions { git: None, ..options.clone() };
+    let sync_options = IndexOptions { git: None, job_step: true, ..options.clone() };
     let result = sync_project_with_store(root, store, search, &plan.changes, &sync_options, progress, cancel)
         .map_err(|error| OverlayError::Store(error.error))?;
     if result.success && !result.cancelled {

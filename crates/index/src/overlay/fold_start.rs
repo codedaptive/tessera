@@ -2,7 +2,8 @@
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs).
+//! (crates/tessera/tests/sync/overlay_engine.rs) and `zit_seed_catch_up_folds_the_uncommitted_edit`
+//! (crates/tessera/tests/sync/seed_catch_up_fold.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -12,20 +13,24 @@ use super::overlay_error::OverlayError;
 use super::FOLD_IN_KEY;
 use crate::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
-use ::store::{Store, StoreBatch};
+use ::store::{IndexCompletion, Store, StoreBatch};
 use ::watcher::ChangeSet;
 
 /// The fold's plan, or `None` when no fold is under way, the base's commit is the revision checked out at `root`, and
 /// no path is dirty now or held as uncommitted by the base (nothing is written then). The fold starts from the mark's
-/// old commit when `FOLD_IN_KEY` holds one (an unfinished fold), else from `INDEXED_AT_COMMIT_KEY`; neither, or a mark
-/// that does not read back, is `OverlayError::NoRevision`. The paths are those `changed_between` that commit and HEAD,
+/// old commit when `FOLD_IN_KEY` holds one (an unfinished fold, resumed whatever `Store::completion` says, since the
+/// fold's own job left it incomplete), else from `INDEXED_AT_COMMIT_KEY`. Without a mark, a base whose last job did
+/// not finish (`IndexCompletion::Incomplete`) or that records none (`Unrecorded`, an index made before server spec
+/// rule 56) is `OverlayError::NoRevision`, so the caller's whole-tree sync finishes it (rule 56); so are no commit
+/// and a mark that does not read back. The paths are those `changed_between` that commit and HEAD,
 /// the mark's paths, the uncommitted paths the index held at that commit (`indexed_dirty_paths`; without a mark only,
 /// since the mark's paths already hold them, and an untrusted set is `NoRevision`), and the paths dirty now.
 ///
-/// Before returning it writes, in one transaction, the mark (old commit and paths) and empty commit and dirty-set
-/// keys: before the first row the base stops claiming its old revision, and a fold that stops before its stamp is
-/// folded again over the same paths. The mark keeps the old commit and names exactly the paths to fold, so the next
-/// run needs no whole-tree reconcile. `updated_at` stamps the metadata.
+/// Before returning it begins the fold's job (`Store::begin_index_job`, the incomplete mark that `fold_stamp`'s
+/// `Store::finish_index_job` clears), then writes, in one transaction, the fold mark (old commit and paths) and empty
+/// commit and dirty-set keys: before the first row the base stops claiming its old revision, and a fold that stops
+/// before its stamp is folded again over the same paths. The fold mark keeps the old commit and names exactly the
+/// paths to fold, so the next run needs no whole-tree reconcile. `updated_at` stamps the metadata and the mark.
 pub(super) fn fold_start(
     store: &Store,
     vcs: &dyn Vcs,
@@ -35,11 +40,7 @@ pub(super) fn fold_start(
     let mark = read_mark(store)?;
     let from = match &mark {
         Some((from, _)) => from.clone(),
-        None => store
-            .metadata(INDEXED_AT_COMMIT_KEY)
-            .map_err(OverlayError::Store)?
-            .filter(|commit| !commit.is_empty())
-            .ok_or(OverlayError::NoRevision)?,
+        None => unmarked_from(store)?,
     };
     let head = vcs.revision(root).map_err(OverlayError::Vcs)?;
     let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
@@ -65,6 +66,7 @@ pub(super) fn fold_start(
         .into_iter()
         .collect();
     let mark = serde_json::json!({ "from": from, "paths": paths }).to_string();
+    store.begin_index_job(updated_at).map_err(OverlayError::Store)?;
     store
         .write_batch_with_metadata(
             &StoreBatch::default(),
@@ -74,6 +76,19 @@ pub(super) fn fold_start(
         .map_err(OverlayError::Store)?;
     let changes = ChangeSet { added: Vec::new(), changed: paths, removed: Vec::new(), full_rescan: false };
     Ok(Some(FoldPlan { head, changes, dirty }))
+}
+
+/// The commit a fold with no mark of its own starts from: the base's `INDEXED_AT_COMMIT_KEY`, when its last job
+/// finished (`IndexCompletion::Complete`) and the commit is non-empty; else `NoRevision`.
+fn unmarked_from(store: &Store) -> Result<String, OverlayError> {
+    if store.completion().map_err(OverlayError::Store)? != IndexCompletion::Complete {
+        return Err(OverlayError::NoRevision);
+    }
+    store
+        .metadata(INDEXED_AT_COMMIT_KEY)
+        .map_err(OverlayError::Store)?
+        .filter(|commit| !commit.is_empty())
+        .ok_or(OverlayError::NoRevision)
 }
 
 /// The fold under way as (old commit, paths); `None` when `FOLD_IN_KEY` is empty or absent. A mark that is not the

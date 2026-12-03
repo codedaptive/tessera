@@ -97,5 +97,5 @@ fn sensitive_root(shared: &ServiceShared, root: &Path) -> bool {
 /// `replace_abandoned`: `root` holds its own abandoned index, which either half discards right before it queues.
 fn seed_or_cold_build(shared: &ServiceShared, root: &Path, key: String, replace_abandoned: bool) -> EnsureOutcome {
     seed_or_build(shared, root, replace_abandoned)
-        .unwrap_or_else(|| cold_build_root(shared, root, key, replace_abandoned))
+        .unwrap_or_else(|| cold_build_root(shared, root, key, replace_abandoned, false))
 }

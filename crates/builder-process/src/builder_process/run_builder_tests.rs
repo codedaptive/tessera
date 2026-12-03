@@ -69,8 +69,9 @@ fn signal_handler_child(name: &str) {
             });
         }
     }
-    // The child's libtest lines and summary would otherwise be counted in the parent's output. A file, not a pipe:
-    // nothing drains a pipe while the loop polls, so a full one could hang the child.
+    // The child's output goes to a file, kept out of the parent's output and read after it exits to prove that
+    // exactly one test ran. A file, not a pipe: nothing drains a pipe while the loop polls, so a full one could hang
+    // the child.
     let dir = temp_dir("signal-child");
     let output_path = dir.join("output");
     let output = std::fs::File::create(&output_path).unwrap();
@@ -86,7 +87,10 @@ fn signal_handler_child(name: &str) {
         }
         std::thread::sleep(Duration::from_millis(25));
     };
-    assert!(status.success(), "signal handler child failed: {status}\n{}", std::fs::read_to_string(&output_path).unwrap());
+    let text = std::fs::read_to_string(&output_path).unwrap();
+    assert!(status.success(), "signal handler child failed: {status}\n{text}");
+    // libtest exits 0 when --exact matches no test, so a misspelt name would pass on the status alone.
+    assert!(text.contains("test result: ok. 1 passed; 0 failed"), "signal handler child {name} did not run exactly one test\n{text}");
 }
 
 struct Other(Child);
@@ -177,7 +181,6 @@ mod integration {
         assert_eq!(messages.len(), 3, "the line with no id is only logged: {messages:?}");
     }
 
-    // slow: maintenance runs real queue jobs before reaching its blocked Kit release.
     #[cfg(unix)]
     #[test]
     fn rit_closing_with_a_request_past_grace_removes_builder_pid() {
@@ -219,7 +222,6 @@ mod integration {
         assert!(pid_removed, "builder.pid must be removed even with a request past grace");
     }
 
-    // slow: a real maintenance window must reach the blocked Kit release before the signal.
     #[cfg(unix)]
     #[test]
     fn rit_injected_stop_signal_uses_zero_grace_and_removes_builder_pid() {
@@ -261,7 +263,6 @@ mod integration {
         assert!(pid_removed, "signal shutdown must remove builder.pid");
     }
 
-    // slow: the first builder runs real maintenance jobs before its Kit release is blocked.
     #[cfg(unix)]
     #[test]
     fn rit_a_running_job_keeps_the_queue_after_its_runner_returns() {
@@ -307,7 +308,6 @@ mod integration {
         assert_eq!(second, 2, "a running job still owns the in-process queue");
     }
 
-    // slow: the first maintenance window reaches a blocked real job before the second is queued.
     #[cfg(unix)]
     #[test]
     fn rit_closing_rejects_a_queued_request_without_starting_its_job() {
@@ -377,7 +377,7 @@ mod integration {
         assert_eq!(cleanup_starts, 1, "only the first window's cleanup job may start");
     }
 
-    // slow: the queue remains busy until the signal is observed or the 60 s hang guard expires.
+    // The held queue stays busy until the signal is observed; LONG is only the hang guard.
     #[test]
     fn rit_signal_interrupts_the_startup_queue_wait() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -415,7 +415,7 @@ mod integration {
         assert!(messages.is_empty(), "startup interrupted before ready: {messages:?}");
     }
 
-    // slow: the 1 s grace is the behavior under test, after a real maintenance job starts.
+    // The 1 s grace is the behavior under test, after the maintenance job starts.
     #[cfg(unix)]
     #[test]
     fn rit_pipe_close_grants_the_running_job_its_grace() {
@@ -519,7 +519,6 @@ mod integration {
         signal_handler_child("builder_process::run_builder_tests::integration::signal_delivery_child");
     }
 
-    // slow: real queue startup and shutdown are guarded for load.
     #[cfg(unix)]
     #[test]
     fn rit_injected_signal_passes_zero_grace_to_service_stop() {
@@ -548,7 +547,6 @@ mod integration {
         assert!(graces.iter().all(|entry| entry.teardown_wait <= Duration::from_secs(2)), "the teardown wait is bounded");
     }
 
-    // slow: real queue startup and shutdown are guarded for load.
     #[test]
     fn rit_pipe_close_passes_exit_grace_to_service_stop() {
         use ::builder::builder::take_stop_graces;

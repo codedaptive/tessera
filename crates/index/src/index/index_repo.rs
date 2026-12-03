@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::index_repo_with::index_repo_with;
 use super::index_seams::IndexSeams;
-use super::{now_ms, stamp_index_build, stamp_index_state, IndexOptions, IndexProgress, IndexResult};
+use super::{now_ms, IndexOptions, IndexProgress, IndexResult};
 use ::search::SearchSink;
 use ::store::Store;
 use ::store::StoreError;
@@ -39,24 +39,29 @@ use ::store::StoreError;
 /// dropped): what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
 /// zero-config settings here; only project entry points load `codegraph.json`.
 ///
-/// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
-/// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write); whether the store is fresh is read
+/// Around the writes: with `options.git`, the git state is begun before discovery; whether the store is fresh is read
 /// before the git state is begun. `INDEX_STATE_KEY` is set to "indexing" right after the git state is begun, and a
 /// fresh store's vocabulary is cleared after it. After resolution and synthesis, a successful build over an existing
 /// graph prunes the vocabulary (`Store::prune_name_segment_vocab`). Cancelled or not, `search` is rebuilt from every
-/// node the store holds after extraction, on a scoped thread, from nodes read first, beside resolution, synthesis and the prune; its
-/// stamp is taken after the prune, so it is the revision the prune leaves; a sidecar failure is a warning in the
-/// result. A build that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`), reusing the post-scan detection only when the store's files are the scanned paths and the files that detection probed are unchanged, and detecting again over the store's files otherwise (`stamp_frameworks`). A build
-/// that succeeded with at least one file indexed then stamps `INDEXED_WITH_VERSION_KEY` and
-/// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got. Last,
-/// `INDEX_STATE_KEY` gets how the build ended (`stamp_index_state`); a build that returns an error before then
-/// leaves "indexing".
+/// node the store holds after extraction, on a scoped thread, from nodes read first, beside resolution, synthesis, the
+/// prune and the finish; its stamp is taken after them, so it is the revision the finish leaves; a sidecar failure is
+/// a warning in the result. A build that succeeded finishes its job right after the prune, in one
+/// `Store::finish_index_job` stamped with the same `indexed_at` its rows got (`finish_index_build`, server spec rules
+/// 52 and 56): the module-config snapshot; the frameworks (`stamp_indexed_frameworks`), reusing the post-scan
+/// detection only when the store's files are the scanned paths and the files that detection probed are unchanged, and
+/// detecting again over the store's files otherwise (`stamp_frameworks`); with `options.git`, the git state as a full
+/// write (`finish_git_index_state`); with at least one file indexed, `INDEXED_WITH_VERSION_KEY` and
+/// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`); and `INDEX_STATE_KEY`, how the build ended
+/// (`stamp_index_state`). That write raises the write count and clears the incomplete mark. A build that did not
+/// succeed is not finished: an incomplete mark its caller set (`Store::with_cold_build`) stays, and only
+/// `INDEX_STATE_KEY` is written, with how it ended. A build that returns an error before then leaves "indexing".
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
 /// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
 /// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure, or a failure to clear the pending flag
-/// after it, is a warning in the result, never an error or `success = false`. A failed stamp write, vocabulary clear
-/// or prune is ignored: it is neither an error nor a warning, and `success` stays as it was.
+/// after it, is a warning in the result, never an error or `success = false`. A failed finish write ends the build
+/// with its error. A failed `INDEX_STATE_KEY` write on a build that did not succeed, vocabulary clear or prune is
+/// ignored: it is neither an error nor a warning, and `success` stays as it was.
 pub fn index_repo(
     root: &Path,
     store: &Store,
@@ -67,14 +72,5 @@ pub fn index_repo(
 ) -> Result<IndexResult, StoreError> {
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     let options = IndexOptions { indexed_at: Some(indexed_at), ..options.clone() };
-    let result = index_repo_with(root, store, &options, search, progress, cancel, IndexSeams::default())?;
-    // The fork treats the stamp as advisory and never fails an index over it, so a failed write is dropped.
-    stamp_index_build(&result, &mut |key, value| {
-        let _ = store.set_metadata(key, value, indexed_at);
-    });
-    // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
-    stamp_index_state(&result, &mut |key, value| {
-        let _ = store.set_metadata(key, value, indexed_at);
-    });
-    Ok(result)
+    index_repo_with(root, store, &options, search, progress, cancel, IndexSeams::default())
 }

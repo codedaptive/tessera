@@ -1,4 +1,4 @@
-//! `release_hold`: let go of a root's hold, freeing `writer.pid` or keeping it (the body of `release_root`).
+//! `release_hold`: let go of a root's hold, freeing `writer.pid` or keeping it (what `release_root` and `close_held_root` call).
 
 use std::path::Path;
 use std::sync::Arc;
