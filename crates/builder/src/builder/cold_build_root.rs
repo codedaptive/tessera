@@ -27,7 +27,8 @@ use ::repo_state::{git_worktree_root, GitVcs};
 /// that replaces it (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused
 /// discard answers `refused_discard_outcome`. With `held`, the caller already holds `key` in `building` (the marker
 /// is the caller's): the build is queued even though `key` is in `building`, and the cold-build job removes it at its
-/// end. The job runs the admission again when it starts (`cold_build_job`).
+/// end; where nothing is queued (a rebuild holds the root, or the answer is `none`) the caller's marker stays its
+/// own. The job runs the admission again when it starts (`cold_build_job`).
 pub(super) fn cold_build_root(
     shared: &ServiceShared,
     root: &Path,
