@@ -200,6 +200,7 @@ MISSION, Done, item 15.
 
 52. **Each index has a state:** the version-control revision it records (rule 11), and its write count. The builder raises the write count by one in the same write as each cold build, sync, catch-up or fold it finishes on that index. A layered answer's state is the states of its layers, top layer first.
    - The count starts at 0. An index that has no count yet, including every index made before this rule, reads `write 0`. It is a count of finished jobs, not a time or a revision stamp.
+   - A job that writes no row to a complete index has nothing to finish: the count stays, and the index stays at its last finished state. Such a job may still record the revision it found; that changes the state's revision and leaves its rows as they were. A job run on an index that is not complete finishes it even when it writes no row, and that finish raises the count and clears the mark (rule 56).
 53. **Every answer names the state it came from.**
    - In text, the answer ends with `Index: <revision> write <count>`; a layered answer gives one such line per layer, top first.
    - In JSON: `"indexState": [{"folder": "<path>", "revision": "<revision>", "writes": <count>}]`, top layer first.
@@ -214,6 +215,7 @@ MISSION, Done, item 15.
    - An index copied in from a sibling (rules 11 and 12) keeps the sibling's state until its catch-up finishes. Until then its answers name that state, never the folder's own revision.
 56. **A build or sync cut short is never shown as finished.** A cold build, sync, catch-up or fold that stops before it finishes (killed, crashed, or the machine lost power) leaves the index at its last finished state, or marks the index incomplete.
    - A job that can be cut short partway sets the incomplete mark in its first write. It clears the mark in the same write that raises the write count (rule 52), so a job that stops leaves the mark set.
+   - A write may come before the mark only if a job stopped right after it would still leave the index at its last finished state, with nothing the next job needs to see lost. A row written or removed, or a change to the recorded revision, never qualifies.
    - An index made before this rule has neither a count nor a mark, so nothing shows whether its last job finished. It is not read as complete: the first time it is opened, one sync is queued on it, and until that sync finishes its answers give `incomplete-index`.
    - An answer from an incomplete index names its state and gives `incomplete-index` (rule 46).
    - The next build or sync on that index finishes the work or starts it again.
