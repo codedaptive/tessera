@@ -5,7 +5,7 @@
 //! binary and a machine server); `routed_tool_commands` runs `explore`, `node` text and `suspects` through the
 //! built binary, and `tool_form_commands` runs `blast` and `orphans`; `nav_through_server` runs the navigation
 //! commands through the built binary and a machine server; `server_answered_commands` runs `context`, `affected`
-//! and `grep` the same way; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
+//! and `grep` the same way, and `server_index_walk` runs commands from below a 0-byte index file; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
 //! `project register` through the built binary and a machine server; `project_register_command` runs `project
 //! register` through `project_command` and an in-process machine server over git working copies; `project_register_base_check` runs `project register` through the
 //! built binary and a machine server against bad and good bases. The other tests that run the built binary are in
@@ -31,6 +31,7 @@ mod project_seed;
 mod repo;
 mod routed_tool_commands;
 mod server_answered_commands;
+mod server_index_walk;
 mod tool_form_commands;
 
 use crate::echo::Echo;
