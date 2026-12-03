@@ -41,3 +41,5 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0046](0046-botlink-fails-on-stdout.md) (2026-12-02): `botlink` fails on stdout; `serve --mcp` still lists its tools when no server can be had.
 - [0047](0047-stale-files-named-in-answers.md) (2026-12-03): Stale files are named as `Stale:` lines in text and `staleFiles` in JSON.
 - [0048](0048-a-sync-that-writes-nothing-finishes-nothing.md) (2026-12-03): A sync that writes no row on a complete index finishes nothing; a write may come before the incomplete mark only if a job stopped there loses nothing.
+- [0049](0049-botlink-name-is-not-installed.md) (2026-12-03): `ccting-botLink` runs `botlink` when the binary is invoked by that name; install places no such link.
+- [0050](0050-a-no-row-sync-records-its-revision-without-a-mark.md) (2026-12-03): A sync that writes no row on a complete index records the revision it found in one write, with no mark.
