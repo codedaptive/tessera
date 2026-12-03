@@ -2,8 +2,10 @@
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs) and `zit_seed_catch_up_folds_the_uncommitted_edit`
-//! (crates/tessera/tests/sync/seed_catch_up_fold.rs).
+//! (crates/tessera/tests/sync/overlay_engine.rs), and `zit_seed_catch_up_folds_the_uncommitted_edit`,
+//! `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`,
+//! `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` and
+//! `zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -11,10 +13,11 @@ use std::path::Path;
 use super::fold_plan::FoldPlan;
 use super::overlay_error::OverlayError;
 use super::FOLD_IN_KEY;
+use crate::engine::heal_zero_node_rows;
 use crate::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::store::{IndexCompletion, Store, StoreBatch};
-use ::watcher::ChangeSet;
+use ::watcher::{is_scope_file, ChangeSet};
 
 /// The fold's plan, or `None` when no fold is under way, the base's commit is the revision checked out at `root`, and
 /// no path is dirty now or held as uncommitted by the base (nothing is written then). The fold starts from the mark's
@@ -24,13 +27,18 @@ use ::watcher::ChangeSet;
 /// rule 56) is `OverlayError::NoRevision`, so the caller's whole-tree sync finishes it (rule 56); so are no commit
 /// and a mark that does not read back. The paths are those `changed_between` that commit and HEAD,
 /// the mark's paths, the uncommitted paths the index held at that commit (`indexed_dirty_paths`; without a mark only,
-/// since the mark's paths already hold them, and an untrusted set is `NoRevision`), and the paths dirty now.
+/// since the mark's paths already hold them, and an untrusted set is `NoRevision`), the paths dirty now, and the paths of the healed rows (below).
 ///
 /// Before returning it begins the fold's job (`Store::begin_index_job`, the incomplete mark that `fold_stamp`'s
-/// `Store::finish_index_job` clears), then writes, in one transaction, the fold mark (old commit and paths) and empty
-/// commit and dirty-set keys: before the first row the base stops claiming its old revision, and a fold that stops
-/// before its stamp is folded again over the same paths. The fold mark keeps the old commit and names exactly the
-/// paths to fold, so the next run needs no whole-tree reconcile. `updated_at` stamps the metadata and the mark.
+/// `Store::finish_index_job` clears), then heals the base's wiped zero-node rows (`heal_zero_node_rows`) inside that
+/// job and adds the healed paths to the fold's, so the sync extracts them again. Then it writes, in one transaction,
+/// the fold mark (old commit and paths) and empty commit and dirty-set keys: before the first row the base stops
+/// claiming its old revision, and a fold that stops before its stamp is folded again over the same paths, healed ones
+/// included. The fold mark keeps the old commit and names exactly the paths to fold, so the next run folds them again
+/// from that commit. The plan's change set names the paths; it asks for a whole-tree reconcile (`full_rescan`)
+/// when any of them is a scope file (`is_scope_file`), committed, held or dirty, so rows the new scope rules exclude
+/// are removed and the folded base answers as one index synced with the same changes (server spec rule 11).
+/// `updated_at` stamps the metadata and the mark.
 pub(super) fn fold_start(
     store: &Store,
     vcs: &dyn Vcs,
@@ -57,16 +65,12 @@ pub(super) fn fold_start(
         }
     };
     let committed = vcs.changed_between(root, &Revision(from.clone()), &head).map_err(OverlayError::Vcs)?;
-    let paths: Vec<String> = committed
-        .into_iter()
-        .map(|change| change.path)
-        .chain(held)
-        .chain(dirty.iter().cloned())
-        .collect::<BTreeSet<String>>()
-        .into_iter()
-        .collect();
-    let mark = serde_json::json!({ "from": from, "paths": paths }).to_string();
+    let mut paths: BTreeSet<String> =
+        committed.into_iter().map(|change| change.path).chain(held).chain(dirty.iter().cloned()).collect();
     store.begin_index_job(updated_at).map_err(OverlayError::Store)?;
+    paths.extend(heal_zero_node_rows(store).map_err(OverlayError::Store)?);
+    let paths: Vec<String> = paths.into_iter().collect();
+    let mark = serde_json::json!({ "from": from, "paths": paths }).to_string();
     store
         .write_batch_with_metadata(
             &StoreBatch::default(),
@@ -74,7 +78,8 @@ pub(super) fn fold_start(
             updated_at,
         )
         .map_err(OverlayError::Store)?;
-    let changes = ChangeSet { added: Vec::new(), changed: paths, removed: Vec::new(), full_rescan: false };
+    let full_rescan = paths.iter().any(|path| is_scope_file(path));
+    let changes = ChangeSet { added: Vec::new(), changed: paths, removed: Vec::new(), full_rescan };
     Ok(Some(FoldPlan { head, changes, dirty }))
 }
 

@@ -12,6 +12,7 @@ pub struct ChangeSet {
     pub removed: Vec<String>,
     /// The lists do not fully describe the change: a folder was removed or appeared (its files have no events of
     /// their own), the watch scope changed (`.gitignore`, `codegraph.json`), or the OS dropped events. The consumer
-    /// reconciles the whole tree against disk.
+    /// reconciles the whole tree against disk. A fold sets it when one of its paths is a scope file by name
+    /// (`is_scope_file`).
     pub full_rescan: bool,
 }

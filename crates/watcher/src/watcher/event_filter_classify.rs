@@ -6,7 +6,8 @@ use super::path_verdict::PathVerdict;
 use ::source_files::is_source_file;
 
 impl EventFilter {
-    /// The fork's `handleChange` filters, in its order, for a root-relative file path:
+    /// The fork's `handleChange` filters, in its order, for a root-relative file path. The names `is_scope_file` gives are
+    /// the scope files; this order counts a nested `.gitignore` only inside the scope:
     /// - `.git/info/exclude` feeds the scope, so it is a scope file although `.git/` is otherwise always ignored;
     /// - the root `codegraph.json` and `.gitignore` are scope files before the scope is asked, so an `exclude`
     ///   pattern that covers them (`*.json`, `.*`) cannot hide their own edits;

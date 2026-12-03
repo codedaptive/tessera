@@ -1,6 +1,6 @@
 //! Engine: incremental sync of an index with its tree, from the fork's `ExtractionOrchestrator.sync` and its
 //! helpers (`src/extraction/index.ts`). Whole-tree syncs (`sync_repo`) heal wiped zero-node rows before loading
-//! tracked records. Reconciles of the whole tree or the paths a change set names (`sync_paths`) pre-filter by size
+//! tracked records, and a fold (`fold_start`) heals them before its sync. Reconciles of the whole tree or the paths a change set names (`sync_paths`) pre-filter by size
 //! and nonzero whole-ms mtime, then compare content hashes; a matching hash under a new stat refreshes only the stat.
 //! Tracked grammar-load failures bypass both shortcuts and are re-extracted even when their bytes match.
 //! Removed files' rows are deleted and
@@ -67,6 +67,7 @@ mod sweep_step;
 mod sync_scope;
 mod sync_synthesis_due;
 mod synthesis_marks;
+pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
 pub use scope_verdict::ScopeVerdict;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;

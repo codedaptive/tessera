@@ -22,6 +22,7 @@ mod file_watcher_scope;
 mod file_watcher_start;
 mod file_watcher_stop;
 mod is_always_ignored;
+mod is_scope_file;
 mod max_dir_watches;
 mod path_verdict;
 mod pending_set;
@@ -57,6 +58,7 @@ mod watch_tree;
 mod worker_message;
 pub use change_set::ChangeSet;
 pub use file_watcher::FileWatcher;
+pub use is_scope_file::is_scope_file;
 pub use watch_options::WatchOptions;
 pub use watch_start_error::WatchStartError;
 #[cfg(test)]
@@ -89,6 +91,8 @@ mod file_watcher_start_tests;
 mod file_watcher_stop_tests;
 #[cfg(test)]
 mod is_always_ignored_tests;
+#[cfg(test)]
+mod is_scope_file_tests;
 #[cfg(test)]
 mod max_dir_watches_tests;
 #[cfg(test)]

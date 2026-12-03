@@ -1,10 +1,12 @@
-//! A seeded worktree catches up an uncommitted edit by folding only its dirty path.
+//! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does.
 
 use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
-use ::store::{location::database_path, Store};
+use ::store::{location::database_path, Store, StoreBatch};
+use std::path::Path;
+use std::time::Duration;
 
 use crate::support::{git, snapshot, temp_tree, write};
 
@@ -53,6 +55,94 @@ fn zit_seed_catch_up_folds_the_uncommitted_edit() {
     assert!(index_repo(&target, &cold, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
     assert_eq!(files(&store), files(&cold));
     assert_eq!(answers(&store), answers(&cold));
+}
+
+fn seeded_store(root: &Path, vcs: &GitVcs) -> Store {
+    let source = root.join("source");
+    let target = root.join("target");
+    for (path, body) in [
+        ("edit.rs", "pub fn edit() {}\n"),
+        ("one.rs", "pub fn one() {}\n"),
+        ("two.rs", "pub fn two() {}\n"),
+        ("three.rs", "pub fn three() {}\n"),
+        ("gen.rs", "pub fn generated() {}\n"),
+    ] {
+        write(&source, path, body);
+    }
+    git(&source, &["init", "-q"]);
+    write(&source, ".git/info/exclude", ".codegraph/\n");
+    git(&source, &["add", "."]);
+    git(&source, &["commit", "-q", "-m", "fixture"]);
+    let source_store = Store::open_writer(&database_path(&source)).unwrap();
+    assert!(index_repo(&source, &source_store, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    source_store.close().unwrap();
+    git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
+    seed_from_sibling(&target, &source, None).unwrap();
+    Store::open_writer(&database_path(&target)).unwrap()
+}
+
+fn assert_cold(root: &Path, store: &Store, vcs: &GitVcs) {
+    let cold = Store::open_writer(&root.join("cold.db")).unwrap();
+    assert!(index_repo(&root.join("target"), &cold, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    assert_eq!(files(store), files(&cold));
+    assert_eq!(answers(store), answers(&cold));
+}
+
+#[test]
+fn zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes() {
+    let tree = temp_tree("seed-catch-up-ignore");
+    let vcs = GitVcs::default();
+    let store = seeded_store(&tree.root, &vcs);
+    let target = tree.root.join("target");
+    assert!(store.file_by_path("gen.rs").unwrap().is_some());
+    write(&target, ".gitignore", "gen.rs\n");
+
+    let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(store.file_by_path("gen.rs").unwrap().is_none(), "excluded file remains indexed");
+    assert_cold(&tree.root, &store, &vcs);
+}
+
+#[test]
+fn zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path() {
+    let tree = temp_tree("seed-catch-up-heal");
+    let vcs = GitVcs::default();
+    let store = seeded_store(&tree.root, &vcs);
+    let target = tree.root.join("target");
+    let before = store.file_by_path("one.rs").unwrap().unwrap();
+    assert!(!store.nodes_by_file("one.rs").unwrap().is_empty());
+    store.delete_file_rows("one.rs").unwrap();
+    let wiped = ::shared::FileRecord { node_count: 0, errors: None, ..before };
+    store.write_batch(&StoreBatch { files: &[wiped], ..StoreBatch::default() }).unwrap();
+    write(&target, "edit.rs", "pub fn edited() {}\n");
+
+    let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(result.files_checked < 4, "fold checked the whole tree: {result:?}");
+    assert!(!store.nodes_by_file("one.rs").unwrap().is_empty(), "wiped file was not re-extracted");
+    assert_cold(&tree.root, &store, &vcs);
+}
+
+#[test]
+fn zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers() {
+    let tree = temp_tree("seed-catch-up-revert");
+    let vcs = GitVcs::default();
+    let store = seeded_store(&tree.root, &vcs);
+    let target = tree.root.join("target");
+    write(&target, "edit.rs", "pub fn edited() {}\n");
+    let first = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(first.success, "{first:?}");
+    assert_eq!(first.modified, ["edit.rs"]);
+
+    let edit = target.join("edit.rs");
+    let modified = std::fs::metadata(&edit).unwrap().modified().unwrap();
+    write(&target, "edit.rs", "pub fn edit() {}\n");
+    std::fs::File::options().write(true).open(&edit).unwrap().set_modified(modified + Duration::from_secs(3600)).unwrap();
+    assert!(git(&target, &["status", "--porcelain"]).is_empty());
+    let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert_eq!(result.files_checked, 1, "{result:?}");
+    assert_cold(&tree.root, &store, &vcs);
 }
 
 /// Each file record without `modified_at`: the seed copies the sibling's rows, and a fold does not read the files it
