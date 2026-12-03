@@ -70,6 +70,7 @@ mod pascal_includes;
 mod repo_state_whole_tree_candidates;
 mod search_rebuild_beside_resolve;
 mod seed_catch_up_fold;
+mod sidecar_catch_up;
 mod support;
 mod support_tests;
 mod sync_engine;

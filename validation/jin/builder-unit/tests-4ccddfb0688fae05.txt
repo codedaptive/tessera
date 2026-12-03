@@ -72,6 +72,7 @@ builder::hold_search::put_back_search_tests::the_writer_goes_back_to_the_hold_it
 builder::hold_search::settle_search_tests::a_writer_whose_sidecar_kept_up_is_kept
 builder::hold_search::settle_search_tests::no_writer_settles_to_nothing
 builder::hold_search::settle_search_tests::rit_a_sidecar_that_fell_behind_is_discarded_and_its_writer_dropped
+builder::hold_search::take_hold_search_tests::take_hold_search_takes_the_holds_writer_or_opens_one_checked_against_the_store
 builder::kind_name_tests::a_kind_is_named_as_the_queue_file_writes_it
 builder::lock_unavailable_tests::rit_a_free_root_or_one_this_process_writes_is_available
 builder::maintenance::maintenance_job_tests::clean_up_runs_the_queue_seam_and_is_done_with_its_count
@@ -272,6 +273,7 @@ registry::valid_records_by_root_tests::zut_no_texts_list_nothing
 registry::valid_records_by_root_tests::zut_valid_records_come_back_sorted_by_root
 secret-0a733ff6eb8c716f
 secret-0c61f51577cd3bcf
+secret-0f14abb9a6e1441d
 secret-21c2d06e0866b71b
 secret-2712a0616c6782e5
 secret-2b6810a0e35d54fd
@@ -296,11 +298,11 @@ secret-cc9801bf58835f46
 secret-db763f1412ab4e04
 secret-e1918f4313677ee2
 secret-e30b30b8b4013e86
-secret-e45764fe534c5644
 secret-e6621f1c38668025
 secret-e95b6090c34bfe57
 secret-f12497c329afc663
 secret-f971fc432b2b050e
+seed::clean_up_seed_files_tests::cleanup_removes_staged_sidecar_copies_always_and_installed_ones_only_without_a_database
 seed::cleanup_plan_tests::cleanup_requires_ownership_no_database_and_lock_for_gitignore
 seed::discard_index_files_tests::discard_index_files_keeps_the_locks_and_gitignore
 seed::discard_replaced_index_tests::discard_replaced_index_refuses_this_process_own_locks
@@ -319,6 +321,7 @@ seed::seed_error_from_io_tests::an_io_error_becomes_io_carrying_its_message
 seed::seed_error_from_store_tests::a_store_error_becomes_store_carrying_its_message
 seed::seed_nonce_key_tests::the_key_is_the_forks
 seed::side_file_tests::appends_the_suffix_to_the_file_name
+seed::stage_search_sidecar_tests::stage_search_sidecar_stages_every_sidecar_file_or_none
 seed::staging_name_tests::staging_name_contains_the_pid_and_tag
 seed::staging_pid_tests::staging_pid_accepts_only_the_contract_names
 seed::still_own_tests::ownership_requires_same_device_inode_and_bytes

@@ -70,7 +70,7 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// `search` gets the batch: a
 /// replace per file written, a remove per file removed, and the stamp of the revision the finish left, sent even with
 /// no file when the finish moved it (`notify_search`). A refresh-only sync that is a step of its caller's job
-/// advances `Store::revision` but sends no batch; `check_search` then rebuilds the sidecar on startup.
+/// advances `Store::revision` but sends no batch; the caller stamps the sidecar after its own finish (`fold_in` does), else `check_search` rebuilds it at the next open.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,

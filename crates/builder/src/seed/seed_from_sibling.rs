@@ -20,9 +20,10 @@ use super::{nonce_hex, staging_name, SeedError, SeedResult};
 
 /// Copy `source`'s index into `target` (both worktree roots) and say how, with the seed nonce stamped into it (the
 /// fork's `seedFromSibling`, seed.ts:632-770). `source_store` is this builder's open writer on the source when it
-/// holds the source's `writer.pid`; without it the seed takes that lock itself (`fenced_snapshot`). Only
-/// `tessera.db` is copied, as the fork copies only its database (seed.ts:51-56). The target ends with that file, an empty WAL and a `.gitignore` (one already
-/// there, else the source's, else the standard one).
+/// holds the source's `writer.pid`; without it the seed takes that lock itself (`fenced_snapshot`). `tessera.db` is
+/// copied, and the search sidecar's files with it from the same fenced snapshot when none of them may be torn
+/// (`stage_search_sidecar`); otherwise the target gets no sidecar and its first open rebuilds one. The target ends
+/// with those files, an empty WAL and a `.gitignore` (one already there, else the source's, else the standard one).
 ///
 /// The copy is staged under `staging_name`, and installed under the target's `writer.pid`, never over a database
 /// (`install_seed`). Staged copies a killed seeder left are removed first. Fails when the source has no database
@@ -66,6 +67,8 @@ pub fn seed_from_sibling(
         dir,
         gitignore: None,
         wal: None,
+        staged_search: Vec::new(),
+        installed_search: Vec::new(),
         cleaned: false,
     };
     let seeded = copy_and_install(&mut files, &source_db, source, source_store);
@@ -93,7 +96,8 @@ fn copy_and_install(
     remove_dead_staging(&files.dir);
     // Before the copy is staged, so the worktree's git never lists it.
     files.gitignore = write_target_gitignore(&files.source_dir, &files.dir)?;
-    let method = fenced_snapshot(source, source_db, &files.staged, source_store)?;
+    let (method, staged_search) = fenced_snapshot(source, source_db, &files.staged, source_store)?;
+    files.staged_search = staged_search;
     let nonce = install_seed(files)?;
     Ok(SeedResult { method, nonce })
 }

@@ -36,6 +36,7 @@ mod seed_result;
 mod sibling_indexes;
 mod side_file;
 mod stamp_seed_nonce;
+mod stage_search_sidecar;
 mod staging_name;
 mod staging_pid;
 mod still_own;
@@ -132,5 +133,7 @@ mod discard_index_files_tests;
 mod discard_replaced_index_tests;
 #[cfg(test)]
 mod read_seed_nonce_tests;
+#[cfg(test)]
+mod stage_search_sidecar_tests;
 #[cfg(test)]
 pub(crate) mod live_holder;
