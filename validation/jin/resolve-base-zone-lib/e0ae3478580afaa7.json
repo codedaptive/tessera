@@ -39,15 +39,15 @@
     "level": "zone"
   },
   "code": {
-    "after": "77d8dafb54d69acec82d033d782d5d499cecdfcf24465aa08769bfaedb1fd12d",
-    "before": "77d8dafb54d69acec82d033d782d5d499cecdfcf24465aa08769bfaedb1fd12d",
+    "after": "5a335892155ef050806807181adf3e70b90a6325a577f5a36ed6eb8fe8937612",
+    "before": "5a335892155ef050806807181adf3e70b90a6325a577f5a36ed6eb8fe8937612",
     "clean": true,
-    "commit": "9aa8532fa61b57191cbc6931f898048af09d2ce6",
+    "commit": "80e85d17e541682a2471b9a58d1126e9e093a59c",
     "cover": "package",
     "files": {
       ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
       ".gitignore": "daa266d41693ffd962d4f0298217efa55074404eed441acc0a6a21db4d9ebcea",
-      "Cargo.lock": "32d4732b2d363b4557b9992cf5c84afbb97c32817c4ecab6f81c081eec7e94fa",
+      "Cargo.lock": "085023317f0d78b61f5e1938accff7827b2b84331f792953001711f6f8d67f29",
       "Cargo.toml": "f6e1fe7c8e468b085c695ff933b1b84bf66cd22aa07dd66625c88726348ea48c",
       "LICENSE": "93bf5c83a3b2cbecfddf6e7ce65d6b71c07e5c9ae09778f451d0ae5ec80c621b",
       "Makefile": "1c9242fd332563b356bfe48df025b8c76a6c945ebad1ee4a446678a0dd18bd7f",
@@ -495,7 +495,7 @@
       "crates/resolve-base/src/path_aliases/apply_aliases.rs": "975f92d8a2bf63c0d52e658d11987089359ebb626418a27fc36ceff4997246fd",
       "crates/resolve-base/src/path_aliases/apply_aliases_tests.rs": "ee076c19ada035e13cae7151500a62e64d749baafd2e908f2f1957b7660e8917",
       "crates/resolve-base/src/path_aliases/effective_options.rs": "80e18d6be09945f14acf43e48934d1d4c8ab0011027b777d83bf1e1d36030e90",
-      "crates/resolve-base/src/path_aliases/lexical_root_relative.rs": "db966370e81ad4948981b2d61e82434e757025ee45c738b50a27c72b338e5b62",
+      "crates/resolve-base/src/path_aliases/lexical_root_relative.rs": "77f2bef3c16df2bab129b83e1f28ae146e3b2f68a3eed88b1d2facb35774fdff",
       "crates/resolve-base/src/path_aliases/lexical_root_relative_tests.rs": "97f0592ea48c0751457cf973830e053a950ccdcdabacf8eaf7db7f2c3b3b2c5e",
       "crates/resolve-base/src/path_aliases/load_effective_options.rs": "0d8516435c8fb948ec19005fca34de53a700f158175c278d663c56a36077e4d8",
       "crates/resolve-base/src/path_aliases/load_nearest_aliases.rs": "f093f19e62f6cc566b54c528dbf68e98e3c78c8e9afbf60d3f927433efecbe69",
@@ -503,7 +503,7 @@
       "crates/resolve-base/src/path_aliases/load_project_aliases.rs": "521dbb9774edb14734cbc70cf53ff0eae9b43a80d6052638073e98a7c9dc7c0e",
       "crates/resolve-base/src/path_aliases/load_project_aliases_tests.rs": "9f1136726f363f3100936f6322009d4928fb43c11f696615c9843cd26271a865",
       "crates/resolve-base/src/path_aliases/mod.rs": "7d59ca988d4cb75ac0162f232d2829e6a32cd346e72ac931b2c5be6fd698aa3e",
-      "crates/resolve-base/src/path_aliases/resolve_extends_target.rs": "59fb98525b811885b90ac90d884e297fe60938f43a64f5ec669a87703f9122d0",
+      "crates/resolve-base/src/path_aliases/resolve_extends_target.rs": "9916f0cec1ce06f91fc285e96845c2df068ec5fbc71ca7701a350e36a8a000ac",
       "crates/resolve-base/src/path_aliases/resolve_extends_target_tests.rs": "54f1bd531ed41210dca5c95170d0bccabee1ca05b983ac12656ecbc22416bd46",
       "crates/resolve-base/src/path_aliases/root_relative_candidate.rs": "011e897ccf36c010ed566e02a37d9b948818cc71a533fb8e496042be2f9c7783",
       "crates/resolve-base/src/path_aliases/root_relative_candidate_tests.rs": "95842cd853bd243281a76a15cf7e7f00e5d9943acfbfdf4f080fd3728578cce9",
@@ -518,10 +518,12 @@
       "crates/resolve-base/src/paths/join_path.rs": "a0386d59cedcbbe82e6cf9f486378b0e87c1e19b2995e9564f563ba321d97c69",
       "crates/resolve-base/src/paths/join_path_tests.rs": "8b6dab6ba0d4c6066d5a78e5511f3bc46a87a80431b1a187467b445efcdf6c05",
       "crates/resolve-base/src/paths/lexical_normalize.rs": "413f067944b1116db01e453fc411daae61299cdb9d8c6b86ea67223276528fb5",
-      "crates/resolve-base/src/paths/lexical_normalize_tests.rs": "b275d728b34dc7a3ef042844671e8f8820d0d6589265e535923d8050b9ffa946",
-      "crates/resolve-base/src/paths/mod.rs": "5257de1823b92c852b5b363ad20d7abb9493c925878229fc3b4fb04cf71c2b2b",
+      "crates/resolve-base/src/paths/lexical_normalize_tests.rs": "c2b260aeebb2c89b46f306bc8d699ba5d37322479bc4eb8675a2f94b3e5a2175",
+      "crates/resolve-base/src/paths/mod.rs": "b9e45d0f1862c0426edaf8f3c1505a9eaa8f7d55047995601c2c1d804c1b075b",
       "crates/resolve-base/src/paths/node_is_absolute.rs": "d6b6de06473c985b4dcc908957c10fdef9e4d1def9d35157a1c7cf06eb01c418",
       "crates/resolve-base/src/paths/node_is_absolute_tests.rs": "1a57fff93dbdb33fdd6cc01a80bddf0315bb40dbe2a758342b947a2e9e58b7be",
+      "crates/resolve-base/src/paths/node_relative.rs": "a07518e3afb1bde1894cd6c00ee1a9e59a9d520a15f89615c6065f6bfa664601",
+      "crates/resolve-base/src/paths/node_relative_tests.rs": "9233887150e2b851d546ecd6bfaa42c2096057bbca279a18933b840949bbbfef",
       "crates/resolve-base/src/paths/normalize_path.rs": "01aa21f6867cb072fc364a28fd12ecd93eaa8fd02a27ff8363f253adb1d63d69",
       "crates/resolve-base/src/paths/normalize_path_tests.rs": "ba25709d01498ae61a56d6d5c7b691cb2eee97b84e49d7dee94dd937de67f9e5",
       "crates/resolve-base/src/project_config/aliases.rs": "17eef9a48f63754c85a9da4e674d6a395406159041d364d1715fa14a7bd75d3a",
@@ -537,10 +539,10 @@
       "crates/resolve-base/src/project_config/node_builtins.rs": "7e1c5de0372e9e43689c65af8343e49de675dec7c3e8de75698d9c148d057462",
       "crates/resolve-base/src/project_config/project_config.rs": "a3affcefc093003cdac7a446e185a3a06579c606367260d00f1eba979bb23713",
       "crates/resolve-base/src/project_config/project_config_tests.rs": "59d6de33581398ee331d2e5f743d4a04b1e73019644b3c473d7c0510d4affbce",
-      "crates/resolve-base/src/project_config/read_compile_db_include_dirs.rs": "491fe0df848e7160f2276f547fa5da6d0099e7431a9b9b6ad669148782e05f11",
+      "crates/resolve-base/src/project_config/read_compile_db_include_dirs.rs": "8a5982f898e168d16370cf27a75e90a234add3f4e04d7ed9afc0f2c15b4be3a6",
       "crates/resolve-base/src/project_config/read_compile_db_include_dirs_tests.rs": "e5ca890a36fe92f4b43844312a9ad8d6197c4fd096488cdf3fb267d9cdf9c772",
       "crates/resolve-base/src/project_config/read_manifest_scope.rs": "7e9dad5ea322e56b8ab5ad5873160db5fa9dd094f0595d67bf69eddf71a3cd6e",
-      "crates/resolve-base/src/project_config/relative_to_root.rs": "3298970eed31ce88ba228ba9717d4d95466e7cd74ceef1f3ad8f66540c2bb22c",
+      "crates/resolve-base/src/project_config/relative_to_root.rs": "1bcb56b8139e0b235d52630bd5e2e9528bba0c7beef30126aabd3e2ad63a24ab",
       "crates/resolve-base/src/project_config/relative_to_root_tests.rs": "270050e4b4f7cf21f7fcba2cdb1a8dc4327bbdb2ee15a01aabe33678d57142e1",
       "crates/resolve-base/src/project_config/shlex_split.rs": "92f63e9f417d43e814b1e59fdc46d32e622d7ed9dc908574a07bc4cfbb35c7a3",
       "crates/resolve-base/src/project_config/shlex_split_tests.rs": "cd82218f11140de7e49d3f7ab93756467f242fdf55c54ced7e75f283bee521d0",
@@ -1986,10 +1988,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "7ce965bf863ca2a6",
+  "id": "e0ae3478580afaa7",
   "log": {
-    "chars": 2983,
-    "hash": "210c0d13a97278d1ad9cd40fd9fc373a78dce6c6c7ef115c9be79619590c96dc"
+    "chars": 2716,
+    "hash": "b47ce9227409096dc943eeace095072037a78d1cf2885824414cff2d635b27ab"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1999,7 +2001,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "ca6be6753122d37542490815ed00334f06ca568b056f818c8d5c05108c62272e",
+  "signature": "033b279738e2466d0b1ceed08d45d50261166f6f3996bd0cb9b583d298de19ac",
   "tests": {
     "earlier_list": "82ce8b98d84048c3",
     "failed": 0,
@@ -2013,11 +2015,11 @@
     ]
   },
   "time": {
-    "build_seconds": 109.0,
-    "cpu_seconds": 8.96,
+    "build_seconds": 137.0,
+    "cpu_seconds": 9.05,
     "load": null,
-    "started_ms": 1796296299281,
-    "wall_seconds": 202.540642084
+    "started_ms": 1796310062281,
+    "wall_seconds": 146.761708833
   },
   "tools": {
     "cargo": "1.95.0",
