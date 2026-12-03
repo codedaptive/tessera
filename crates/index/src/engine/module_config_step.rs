@@ -15,7 +15,8 @@ use ::store::StoreError;
 /// The fork's module-config check on every sync (fork `4fdda779`, `src/index.ts`:1324-1345): the snapshot of the
 /// config files resolution reads (`module_config_snapshot`, keeping the stored snapshot's keys) is compared with the
 /// one stored under `MODULE_CONFIG_METADATA_KEY` (`changed_module_configs`; none stored compares as nothing changed).
-/// On a change, synthesis is marked pending (`open_synthesis`, unconditionally as the fork does), and for each
+/// On a change, synthesis is marked pending (`open_synthesis`, unconditionally as the fork does), `before_write` is
+/// called before the first reopen write (the sync's incomplete mark, `JobMark::mark`), and for each
 /// language the changed files govern (`module_config_languages`) every resolution edge from that language's nodes
 /// is turned back into its pending reference (`plan_rebind` with no file skipped, then
 /// `replace_edges_with_references`) and its parked references are requeued: the fork's
@@ -26,8 +27,12 @@ use ::store::StoreError;
 /// With resolution off (`IndexOptions::resolve`) it does nothing, a Tessera choice: the fork's sync always resolves,
 /// and reopening or stamping here would spend the change before any sync resolves it, so the next resolving sync
 /// still sees the snapshot move.
-/// Returns whether a config changed; a store error while reading or reopening is returned.
-pub(super) fn module_config_step(run: &SyncRun, pending: &mut bool) -> Result<bool, StoreError> {
+/// Returns whether a config changed; a store error while reading or reopening, or from `before_write`, is returned.
+pub(super) fn module_config_step(
+    run: &SyncRun,
+    pending: &mut bool,
+    before_write: &mut dyn FnMut() -> Result<(), StoreError>,
+) -> Result<bool, StoreError> {
     if !run.options.resolve {
         return Ok(false);
     }
@@ -36,6 +41,7 @@ pub(super) fn module_config_step(run: &SyncRun, pending: &mut bool) -> Result<bo
     let changed = changed_module_configs(stored.as_deref(), &now);
     if !changed.is_empty() {
         open_synthesis(pending, || Ok(true), || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at))?;
+        before_write()?;
         for language in module_config_languages(&changed) {
             let (ids, references) =
                 plan_rebind(run.store.resolution_edges_by_source_language(language)?, &HashSet::new());

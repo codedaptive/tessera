@@ -8,10 +8,11 @@ use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// Registers `root` over `base` as a `kind` layer in the builder, which drops the index the registration replaces
-    /// and opens or rebuilds the root, and answers the record written. Waits with no timeout, as `sync` does: the reply
-    /// comes after the overlay's build. Fails with the builder's failure, its message kept (the registry's reason for a
-    /// refused registration); `Failed` when the reply carries no readable record, or when the builder is down past the
-    /// up wait, exits or is stopped first.
+    /// (closing the root's hold first and opening it again afterwards only when the root has an index and no layer
+    /// yet), opens or rebuilds the root, and answers the record written. Waits with no timeout, as `sync` does: the
+    /// reply comes after the overlay's build. Fails with the builder's failure, its message kept (the registry's
+    /// reason for a refused registration); `Failed` when the reply carries no readable record, or when the builder is
+    /// down past the up wait, exits or is stopped first.
     pub fn register(&self, root: &str, base: &str, kind: ProjectKind) -> Result<RegisteredProject, WatchSyncError> {
         let request = |id| BuilderRequest::Register { id, root: root.to_string(), base: base.to_string(), kind };
         client_rpc(&self.shared, request, None)?

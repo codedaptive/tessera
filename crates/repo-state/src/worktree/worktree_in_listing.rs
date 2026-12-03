@@ -12,11 +12,13 @@ use super::ListingVerdict;
 /// The identity half of the fork's `verdictFromListing` (teardown.ts:296-335, fork 4fdda779). `Listed` when a
 /// root in `listed` is the same directory as `worktree` (links followed; same device and inode on unix, same
 /// canonical path case folded elsewhere); `NotListed` when none is and every root was checked; `Unchecked`
-/// otherwise. `worktree`'s identity unreadable (or, on unix, inode 0) gives `Unchecked`, and so does a line break
-/// in its path, since git's porcelain listing cannot carry one. A root that is not absolute, or whose stat fails
-/// other than by absence, or (on unix) reports inode 0, is unchecked; a root with nothing at it (a prunable entry)
-/// is skipped.
-/// Off unix a worktree removed and recreated at the same path reads `Listed`, so it is kept rather than torn down.
+/// otherwise. A root is checked when it is absolute and its stat succeeds with an identity (on unix, a nonzero
+/// inode) or fails because nothing is at it (a prunable entry), which counts as not the same directory. Any other
+/// root (not absolute, another stat failure, on unix inode 0) is unchecked. `worktree` gives `Unchecked` when its
+/// identity cannot be read (any stat failure, or on unix inode 0) and when a line break is in its path, since git's
+/// porcelain listing cannot carry one.
+/// Off unix the identity is the path, so a worktree removed and recreated at the same path reads `Listed` and is kept,
+/// not torn down.
 pub fn worktree_in_listing(worktree: &Path, listed: &[PathBuf]) -> ListingVerdict {
     if worktree.as_os_str().as_encoded_bytes().iter().any(|b| matches!(b, b'\r' | b'\n')) {
         return ListingVerdict::Unchecked;

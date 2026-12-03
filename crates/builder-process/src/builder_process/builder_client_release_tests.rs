@@ -85,7 +85,6 @@ mod integration {
 
     #[test]
     fn a_released_root_is_forgotten_and_the_builder_told() {
-        // slow: process setup, the 90 s observation and the 180 s stop bound allow delayed scheduling.
         // Put the in-flight own-root push before the reply: stdout order places release's final cleanup after it.
         let answering = ANSWERING.replace(
             "  case \"$line\" in",
@@ -126,7 +125,6 @@ mod integration {
 
     #[test]
     fn an_alive_builder_that_never_answers_release_is_bounded() {
-        // slow: process setup and separate 90 s completion/marker waits allow a delayed child or reader to run.
         // A timeout can precede the child's read, and later freshness is accepted. Send only the separate marker;
         // the answered fixture covers an own-root push ordered before release's final cleanup.
         let unanswered = ANSWERING.replace(
@@ -169,7 +167,6 @@ mod integration {
 
     #[test]
     fn a_builder_that_is_down_is_not_waited_for() {
-        // slow: the down-path check allows 30 s of scheduling delay against a 60 s up_wait.
         let (mut options, _) = script("");
         options.program = "/nonexistent/tessera".into();
         options.timings.up_wait = Duration::from_secs(60);

@@ -40,9 +40,9 @@ fn rit_language_output_precedes_framework_output() {
 fn rit_language_error_is_returned_unchanged_without_running_frameworks() {
     let fake = Fake::new("framework", false);
     let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
-    let expected = ::extract::extract_language_source("broken.py", "def broken( :\n", Language::Python);
+    let expected = ::extract::extract_language_source("broken.go", "func broken( {\n", Language::Go);
     assert!(expected.is_err());
-    assert_eq!(extract_from_source("broken.py", "def broken( :\n", Language::Python, &frameworks, &ExtractCancel::new()), expected);
+    assert_eq!(extract_from_source("broken.go", "func broken( {\n", Language::Go, &frameworks, &ExtractCancel::new()), expected);
     assert!(fake.seen.lock().unwrap().is_empty());
 }
 

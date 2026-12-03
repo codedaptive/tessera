@@ -110,8 +110,8 @@ fn rit_rust_kernel_defer_uses_the_recovering_walker() {
 #[test]
 fn rit_a_language_without_a_walker_retains_the_defer_error() {
     let root = temp_dir("extract-one-defer");
-    write(&root, "broken.py", b"def broken( :\n");
-    let bundle = one(&root, "broken.py");
+    write(&root, "broken.go", b"func broken( {\n");
+    let bundle = one(&root, "broken.go");
     assert_eq!(bundle.outcome, FileOutcome::Deferred);
     assert!(bundle.nodes.is_empty());
     assert_eq!(bundle.errors[0].code.as_deref(), Some("kernel_defer"));
@@ -199,11 +199,11 @@ fn rit_frameworks_do_not_run_for_oversize_or_language_errors() {
     use ::resolve::frameworks::FrameworkResolver;
     let root = temp_dir("extract-one-framework-errors");
     write(&root, "big.swift", &vec![b' '; MAX_SOURCE_FILE_SIZE_BYTES as usize + 1]);
-    write(&root, "broken.py", b"def broken( :\n");
+    write(&root, "broken.go", b"func broken( {\n");
     let fake = Fake::new("framework", false);
     let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
     let big = extract_one(&root, "big.swift", &HashMap::new(), 42, &frameworks);
-    let broken = extract_one(&root, "broken.py", &HashMap::new(), 42, &frameworks);
+    let broken = extract_one(&root, "broken.go", &HashMap::new(), 42, &frameworks);
     assert_eq!(big.outcome, FileOutcome::Oversize);
     assert_eq!(broken.outcome, FileOutcome::Deferred);
     assert!(big.nodes.is_empty() && broken.nodes.is_empty());

@@ -287,7 +287,7 @@ fn rit_a_sync_cancelled_before_it_starts_does_not_refresh_a_stat() {
 }
 
 #[test]
-fn rit_a_stat_only_refresh_sends_search_nothing_and_leaves_its_stamp() {
+fn rit_a_stat_only_refresh_sends_search_no_file_and_stamps_the_finished_revision() {
     let (root, store) = built("sync-repo-restat-search", &[("a.rs", "pub fn a() {}\n")]);
     let old = store.file_by_path("a.rs").unwrap().unwrap();
     set_mtime(&root, "a.rs", old.modified_at + 3_600_000);
@@ -295,11 +295,12 @@ fn rit_a_stat_only_refresh_sends_search_nothing_and_leaves_its_stamp() {
     let mut sink = RecordingSearchSink { stamp: Some(before), ..RecordingSearchSink::default() };
     let result = sync_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
     assert!(result.success && result.added.is_empty() && result.modified.is_empty(), "{result:?}");
-    // notify_search sends no batch when nothing was written or removed, so the sidecar keeps its stamp while the
-    // refresh moved the store's revision; check_search rebuilds a stamped sidecar whose stamp differs.
-    assert!(sink.calls.is_empty(), "{:?}", sink.calls);
-    assert!(store.revision().unwrap() > before, "the stat refresh committed a write");
-    assert_eq!(sink.stamp, Some(before));
+    // The refresh and the finish moved the store's revision; with no file written or removed, the sidecar still gets
+    // an empty batch stamped at the revision the finish left, so its stamp matches the store.
+    let revision = store.revision().unwrap();
+    assert!(revision > before, "the stat refresh committed a write");
+    assert_eq!(sink.calls, vec![SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]);
+    assert_eq!(sink.stamp, Some(revision));
 }
 
 #[test]

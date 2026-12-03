@@ -18,7 +18,7 @@ use ::store::Store;
 /// more reports since the last, is one pulse to `progress`; the thread is then joined (re-raising its panic). Returns
 /// `during`'s value with the sidecar's warning. When the rebuild succeeded, the stamp is taken on `store` after
 /// `during` returns (`stamp_batch`), so it is the revision `during`'s writes leave: a full index stamps the revision
-/// its vocabulary prune leaves (fork `src/index.ts`:858-865). Nothing after the parse writes node rows, so the nodes
+/// its finish (`finish_index_build`) leaves (fork `src/index.ts`:858-865). Nothing after the parse writes node rows, so the nodes
 /// read first are the ones a rebuild after `during` would read. When the read fails, `during` still runs and its value
 /// comes back with the read's warning, with no rebuild and no stamp.
 ///

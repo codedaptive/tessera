@@ -162,7 +162,7 @@ macro_rules! base_sync_case {
                 let head = land(&f.base_root);
                 let vcs = GitVcs::default();
                 let result = sync_base(&f.base_root, &f.base, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
-                // files_checked distinguishes fold from whole-tree sync; seed_catch_up_fold covers an uncommitted edit.
+                // seed_catch_up_fold asserts files_checked (fold versus whole-tree sync) and covers an uncommitted edit.
                 assert!(result.success, "{result:?}");
                 assert_eq!(result.added, ["add.rs"]);
                 assert_eq!(result.modified, ["edit.rs"]);

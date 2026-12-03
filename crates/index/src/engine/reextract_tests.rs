@@ -86,19 +86,19 @@ fn rit_scan_config_low_level_reextract_default_reads_no_codegraph_json() {
 }
 
 #[test]
-fn rit_deferred_python_is_reported_as_failed_on_reextract() {
-    let (root, store) = built("reextract-python-defer", &[("a.rs", "pub fn a() {}\n")]);
-    put(&root, "broken.py", "def broken( :\n");
+fn rit_deferred_go_is_reported_as_failed_on_reextract() {
+    let (root, store) = built("reextract-go-defer", &[("a.rs", "pub fn a() {}\n")]);
+    put(&root, "broken.go", "func broken( {\n");
     let options = IndexOptions::default();
     let run = SyncRun { root: &root, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
-    let paths = ["broken.py".to_string()];
+    let paths = ["broken.go".to_string()];
     let rewritten = paths.iter().cloned().collect();
     let mut result = empty_sync_result(1);
     reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}, &[], &mut false).unwrap();
-    assert_eq!(result.failed, ["broken.py"]);
+    assert_eq!(result.failed, ["broken.go"]);
     assert_eq!((result.extraction.files_indexed, result.extraction.files_errored), (0, 1));
     assert_eq!(result.extraction.errors[0].code.as_deref(), Some("kernel_defer"));
-    assert_eq!(store.file_by_path("broken.py").unwrap().unwrap().node_count, 0);
+    assert_eq!(store.file_by_path("broken.go").unwrap().unwrap().node_count, 0);
 }
 
 mod integration {

@@ -20,6 +20,7 @@ mod extract_one;
 mod extract_one_with;
 mod file_bundle;
 mod file_outcome;
+mod finish_index_build;
 mod flush_bundles;
 mod framework_reference;
 mod frameworks_named;
@@ -38,6 +39,7 @@ mod index_state_value;
 mod index_timings;
 mod kernel_error_entry;
 mod kernel_error_outcome;
+mod link_and_prune;
 mod new_index_result;
 mod now_ms;
 mod parallel_resolve_for;
@@ -108,6 +110,8 @@ mod extract_one_tests;
 #[cfg(test)]
 mod extract_one_with_tests;
 #[cfg(test)]
+mod finish_index_build_tests;
+#[cfg(test)]
 mod flush_bundles_tests;
 #[cfg(test)]
 mod index_options_tests;
@@ -125,6 +129,8 @@ mod index_repo_with_window_tests;
 mod index_seams_default_tests;
 #[cfg(test)]
 mod kernel_error_entry_tests;
+#[cfg(test)]
+mod link_and_prune_tests;
 #[cfg(test)]
 mod new_index_result_tests;
 #[cfg(test)]

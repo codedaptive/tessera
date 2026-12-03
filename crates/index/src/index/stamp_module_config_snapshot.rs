@@ -19,12 +19,12 @@ use ::store::Store;
 /// `go.mod` but whose stored snapshot lacks that key re-resolves Go once on its next resolving sync (accepted, as the
 /// fork does). A stored snapshot without a `Cargo.toml` key does not re-resolve anything for Cargo manifests or
 /// compilation databases: `changed_module_configs` skips them then. Advisory: a failed read of the stored snapshot
-/// counts as none (the fork's try block skips the stamp instead), and a failed write is dropped, as the fork's is.
-pub(crate) fn stamp_module_config_snapshot(store: &Store, root: &Path, indexed_at: i64) {
+/// counts as none (the fork's try block skips the stamp instead). The stamp goes to `write`, once, with
+/// `MODULE_CONFIG_METADATA_KEY`; the cold build collects it into its finishing write (`finish_index_build`).
+pub(crate) fn stamp_module_config_snapshot(store: &Store, root: &Path, write: &mut dyn FnMut(&str, &str)) {
     let stored = store.metadata(MODULE_CONFIG_METADATA_KEY).ok().flatten();
-    let _ = store.set_metadata(
+    write(
         MODULE_CONFIG_METADATA_KEY,
         &resolved_module_config_snapshot(&StoreContext::new(store, root), stored.as_deref()),
-        indexed_at,
     );
 }

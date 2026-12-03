@@ -81,12 +81,14 @@ pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
     }
 }
 
-/// A fresh store in a temp folder holding exactly `nodes` and `edges` (no file records).
+/// A fresh store in a temp folder holding exactly `nodes` and `edges` (no file records), finished as one job (write
+/// count 1, `IndexCompletion::Complete`), so a named-path sync of it stays partial as on a built index.
 #[cfg(test)]
 pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     store.write_batch(&StoreBatch { nodes, edges, ..StoreBatch::default() }).unwrap();
+    store.finish_index_job(&StoreBatch::default(), &[], 1).unwrap();
     (dir, store)
 }
 

@@ -1,0 +1,238 @@
+//! Completion and recovery of real index jobs.
+
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use ::index::overlay::{catch_up_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
+use ::index::project_index::sync_project_with_store;
+use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY};
+use ::repo_state::GitVcs;
+use ::search::search::corpus::SearchWriter;
+use ::shared::{FileRecord, Language};
+use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
+use ::watcher::ChangeSet;
+use serde_json::json;
+
+use crate::builder_service_support::in_process;
+use crate::support::{git, temp_tree, write};
+
+fn repository(root: &Path) {
+    for (path, body) in [("a.rs", "pub fn old_a() {}\n"), ("b.rs", "pub fn old_b() {}\n"), ("c.rs", "pub fn old_c() {}\n")] {
+        write(root, path, body);
+    }
+    git(root, &["init", "-q"]);
+    write(root, ".git/info/exclude", ".codegraph/\n");
+    git(root, &["add", "."]);
+    git(root, &["commit", "-q", "-m", "initial"]);
+}
+
+fn options(vcs: &GitVcs) -> IndexOptions<'_> {
+    IndexOptions { threads: 1, files_per_batch: 1, resolve: false, git: Some(vcs), ..IndexOptions::default() }
+}
+
+fn edit_and_commit(root: &Path) -> String {
+    for (path, body) in [("a.rs", "pub fn new_a() {}\n"), ("b.rs", "pub fn new_b() {}\n"), ("c.rs", "pub fn new_c() {}\n")] {
+        write(root, path, body);
+    }
+    git(root, &["add", "."]);
+    git(root, &["commit", "-q", "-m", "changes"]);
+    git(root, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn zit_cold_build_finishes_before_the_search_stamp() {
+    let tree = temp_tree("freshness-cold");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    let result = build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    let store = Store::open_reader(&db).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.write_count().unwrap(), 1);
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+    assert_eq!(store.metadata(::index::INDEX_STATE_KEY).unwrap().as_deref(), Some("complete"));
+    assert!(store.metadata(::index::INDEXED_WITH_VERSION_KEY).unwrap().is_some());
+    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.revision().unwrap()));
+}
+
+#[test]
+fn zit_whole_tree_sync_finishes_before_the_search_stamp() {
+    let tree = temp_tree("freshness-sync");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let before = Store::open_reader(&db).unwrap().write_count().unwrap();
+    let head = edit_and_commit(&root);
+    let result = sync_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    let store = Store::open_reader(&db).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.write_count().unwrap(), before + 1);
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.revision().unwrap()));
+}
+
+#[test]
+fn zit_fold_in_finishes_one_job_on_the_base() {
+    let tree = temp_tree("freshness-fold");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    assert!(sync_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let store = Store::open_writer(&db).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(git(&root, &["rev-parse", "HEAD"])));
+    let before = store.write_count().unwrap();
+    let head = edit_and_commit(&root);
+    let result = fold_in(&root, &store, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
+    assert!(result.success && !result.cancelled, "{result:?}");
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.write_count().unwrap(), before + 1);
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+    assert!(store.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
+}
+
+#[test]
+fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
+    let tree = temp_tree("freshness-overlay");
+    let root = tree.root.join("base");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let base = Store::open_reader(&db).unwrap();
+    let before = base.write_count().unwrap();
+    let worktree = tree.root.join("worktree");
+    git(&root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap(), "HEAD"]);
+    write(&worktree, "a.rs", "pub fn changed_in_worktree() {}\n");
+    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
+        &vcs, &worktree, false, &options(&vcs), &mut |_| {}, None).unwrap();
+    let result = result.unwrap();
+    assert!(result.success && !result.cancelled, "{result:?}");
+    assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_in_worktree"));
+    assert_eq!(overlay.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(overlay.write_count().unwrap(), 1);
+    assert!(overlay.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
+    assert_eq!(base.write_count().unwrap(), before);
+}
+
+#[test]
+fn zit_cancelled_sync_is_incomplete_and_named_sync_recovers_the_whole_tree() {
+    let tree = temp_tree("freshness-cancel");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let store = Store::open_writer(&db).unwrap();
+    // One more empty finish, so `before` is the write count of a finished index.
+    store.finish_index_job(&StoreBatch::default(), &[], 1).unwrap();
+    let before = store.write_count().unwrap();
+    edit_and_commit(&root);
+    let cancel = AtomicBool::new(false);
+    let mut progress = |p: &IndexProgress| {
+        if p.phase == IndexPhase::Storing && p.total > 0 && p.current == 1 {
+            cancel.store(true, Ordering::SeqCst);
+        }
+    };
+    let full = ChangeSet { full_rescan: true, ..ChangeSet::default() };
+    let mut search = None;
+    let result = sync_project_with_store(&root, &store, &mut search, &full, &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+    assert!(cancel.load(Ordering::SeqCst) && result.cancelled, "{result:?}");
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
+    assert_eq!(store.write_count().unwrap(), before);
+    // The named path differs from whichever file the interrupted job stored first.
+    let first = ["a.rs", "b.rs", "c.rs"].into_iter().find(|path| {
+        store.nodes_by_file(path).unwrap().iter().any(|node| node.name.starts_with("new_"))
+    }).unwrap();
+    let other = if first == "c.rs" { "b.rs" } else { "c.rs" };
+    let named = ChangeSet { changed: vec![other.into()], ..ChangeSet::default() };
+    let result = sync_project_with_store(&root, &store, &mut search, &named, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success && !result.cancelled, "{result:?}");
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.write_count().unwrap(), before + 1);
+    for (path, name) in [("a.rs", "new_a"), ("b.rs", "new_b"), ("c.rs", "new_c")] {
+        assert!(store.nodes_by_file(path).unwrap().iter().any(|node| node.name == name), "{path} missing {name}");
+    }
+}
+
+#[test]
+fn zit_a_named_sync_on_an_unrecorded_index_checks_the_whole_tree() {
+    let tree = temp_tree("freshness-unrecorded-named");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let store = Store::open_writer(&database_path(&root)).unwrap();
+    let files: Vec<_> = ["a.rs", "b.rs", "c.rs"].into_iter().map(|path| FileRecord {
+        path: path.into(), content_hash: "old".into(), language: Language::Rust,
+        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, generated: None,
+    }).collect();
+    store.write_batch(&StoreBatch { files: &files, ..StoreBatch::default() }).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Unrecorded);
+    let named = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
+    let result = sync_project_with_store(&root, &store, &mut None, &named, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success && !result.cancelled, "{result:?}");
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    for (path, name) in [("b.rs", "old_b"), ("c.rs", "old_c")] {
+        assert!(store.nodes_by_file(path).unwrap().iter().any(|node| node.name == name), "{path} missing {name}");
+    }
+}
+
+#[test]
+fn zit_a_whole_tree_sync_cut_before_its_first_row_reads_incomplete() {
+    let tree = temp_tree("freshness-cancel-before-row");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    edit_and_commit(&root);
+    let store = Store::open_writer(&db).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+    let cancel = AtomicBool::new(false);
+    let mut progress = |p: &IndexProgress| {
+        if !cancel.load(Ordering::SeqCst) {
+            assert_eq!(p.phase, IndexPhase::Scanning);
+            cancel.store(true, Ordering::SeqCst);
+        }
+    };
+    let full = ChangeSet { full_rescan: true, ..ChangeSet::default() };
+    let result = sync_project_with_store(&root, &store, &mut None, &full, &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+    assert!(result.cancelled, "{result:?}");
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(""));
+}
+
+#[test]
+fn zit_builder_catches_up_an_unrecorded_index_when_first_held() {
+    let tree = temp_tree("freshness-unrecorded");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let db = database_path(&root);
+    let store = Store::open_writer(&db).unwrap();
+    let file = FileRecord { path: "a.rs".into(), content_hash: "old".into(), language: Language::Rust,
+        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, generated: None };
+    store.write_batch(&StoreBatch { files: &[file], ..StoreBatch::default() }).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Unrecorded);
+    store.close().unwrap();
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root_text = root.to_string_lossy().into_owned();
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
+    assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+    let store = Store::open_reader(&db).unwrap();
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(store.write_count().unwrap(), 1);
+    assert!(jobs.ended_ok("catch-up", &root_text));
+    wire.close();
+    serving.join().unwrap();
+}

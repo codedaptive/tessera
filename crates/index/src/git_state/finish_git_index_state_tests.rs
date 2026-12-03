@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use super::git_state_test_support::{git, store};
-use super::{finish_git_index_state, GitIndexSnapshot, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
+use super::git_state_test_support::git;
+use super::{finish_git_index_state, GitIndexSnapshot};
 
 fn snapshot(dirty: Option<&[&str]>) -> GitIndexSnapshot {
     let dirty = dirty.map(|d| d.iter().map(|p| p.to_string()).collect());
@@ -9,38 +9,35 @@ fn snapshot(dirty: Option<&[&str]>) -> GitIndexSnapshot {
 }
 
 #[test]
-fn rit_a_full_write_stamps_head_and_stores_the_sorted_union() {
-    let (_dir, store) = store("finish-full");
-    let git = git("head2", Some(&["z.rs", "b.rs"]));
-    let retries = ["failed.rs".to_string()];
-    finish_git_index_state(&store, &git, Path::new("/r"), &snapshot(Some(&["b.rs", "a.rs"])), true, &retries, 3)
-        .unwrap();
-    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some("head1"));
-    assert_eq!(
-        store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().as_deref(),
-        Some(r#"{"commit":"head1","paths":["a.rs","b.rs","failed.rs","z.rs"]}"#)
-    );
-}
-
-#[test]
-fn rit_a_partial_write_keeps_the_stamp_it_started_with() {
-    let (_dir, store) = store("finish-partial");
-    store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
-    finish_git_index_state(&store, &git("h", Some(&[])), Path::new("/r"), &snapshot(Some(&["a.rs"])), false, &[], 3)
-        .unwrap();
-    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some("old"));
-    assert_eq!(
-        store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().as_deref(),
-        Some(r#"{"commit":"old","paths":["a.rs"]}"#)
-    );
-}
-
-#[test]
-fn without_a_dirty_set_or_a_git_answer_nothing_is_recorded() {
-    let (_dir, store) = store("finish-nothing");
-    finish_git_index_state(&store, &git("h", Some(&[])), Path::new("/r"), &snapshot(None), true, &[], 3).unwrap();
-    finish_git_index_state(&store, &git("h", None), Path::new("/r"), &snapshot(Some(&["a.rs"])), true, &[], 3)
-        .unwrap();
-    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), None);
-    assert_eq!(store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap(), None);
+fn finish_git_index_state_returns_the_dirty_set_then_a_full_writes_commit() {
+    let failed = ["failed.rs".to_string()];
+    // (row, git's dirty paths, the snapshot's dirty set, full, retries, the pairs)
+    let rows: [(&str, Option<&'static [&'static str]>, Option<&[&str]>, bool, &[String], &[(&str, &str)]); 4] = [
+        (
+            "a full write: the sorted union under HEAD, then HEAD",
+            Some(&["z.rs", "b.rs"]),
+            Some(&["b.rs", "a.rs"]),
+            true,
+            &failed,
+            &[
+                ("indexed_dirty_paths", r#"{"commit":"head1","paths":["a.rs","b.rs","failed.rs","z.rs"]}"#),
+                ("indexed_at_commit", "head1"),
+            ],
+        ),
+        (
+            "a partial write: the set under the stamp it started with, no commit",
+            Some(&[]),
+            Some(&["a.rs"]),
+            false,
+            &[],
+            &[("indexed_dirty_paths", r#"{"commit":"old","paths":["a.rs"]}"#)],
+        ),
+        ("no dirty set: nothing", Some(&[]), None, true, &[], &[]),
+        ("git cannot answer: nothing", None, Some(&["a.rs"]), true, &[], &[]),
+    ];
+    for (row, now, dirty, full, retries, expected) in rows {
+        let pairs = finish_git_index_state(&git("h", now), Path::new("/r"), &snapshot(dirty), full, retries);
+        let pairs: Vec<(&str, &str)> = pairs.iter().map(|(key, value)| (*key, value.as_str())).collect();
+        assert_eq!(pairs, expected, "{row}");
+    }
 }

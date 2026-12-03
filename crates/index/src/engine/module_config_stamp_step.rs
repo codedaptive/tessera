@@ -3,10 +3,11 @@
 
 use ::store::StoreError;
 
-/// The fork's `stampModuleConfigSnapshotIfMoved` (fork `4fdda779`, `src/index.ts`:1027-1033), called last in its
-/// sync (:1875, after `finishGitIndexState`): the stored snapshot (`stored`) is read, a new one is taken keeping its
-/// keys (`snapshot`), and it is written (`write`) only when it differs from the stored one or none is stored. The
-/// stamp is advisory, as the fork's try/catch: a read error stops it, and `write` drops its own error.
+/// The fork's `stampModuleConfigSnapshotIfMoved` (fork `4fdda779`, `src/index.ts`:1027-1033, called at :1875, after
+/// `finishGitIndexState`): the stored snapshot (`stored`) is read, a new one is taken keeping its keys (`snapshot`),
+/// and it goes to `write` only when it differs from the stored one or none is stored. `finish_sync`'s `write` adds it
+/// to the sync's finishing pairs, after the git state's. The stamp is advisory, as the fork's try/catch: a read error
+/// stops it.
 /// `enabled` exists because Tessera's sync differs from the fork's in two ways. The fork's sync has no cancel path,
 /// and a resolution error throws before :1875 (`resolveAndPersist` :1391 has no catch), so a cancelled or failed sync
 /// must not stamp. With resolution off, stamping would spend a config change before any sync resolves it, the

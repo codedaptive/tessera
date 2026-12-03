@@ -11,7 +11,7 @@ use ::repo_state::Vcs;
 /// The fork's `beginGitIndexState`, run before a build (`full`, every file) or a sync (`full` for a whole-tree
 /// reconcile, not for named paths) reads a file. Takes HEAD (`vcs.revision`, empty when it cannot answer), the
 /// stored stamp and the trusted dirty set, and the paths `vcs` reports changed now. A full write, or one where the
-/// stored set or that answer is missing, clears both keys: until `finish_git_index_state` writes them again, the
+/// stored set or that answer is missing, clears both keys: until the pairs `finish_git_index_state` returns are written, the
 /// index claims no commit, so an interrupted or failed write cannot claim a freshness it did not reach. A partial
 /// write keeps the stamp and stores the prior dirty set plus the reported paths first, so a crash cannot forget an
 /// uncommitted edit it was about to index. `updated_at` stamps the metadata rows (milliseconds since the epoch).

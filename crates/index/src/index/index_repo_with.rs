@@ -11,30 +11,25 @@ use super::elapsed_ms::elapsed_ms;
 use super::flush_bundles::flush_bundles;
 use super::index_pool_events::IndexPoolEvents;
 use super::index_seams::IndexSeams;
+use super::link_and_prune::link_and_prune;
 use super::new_index_result::new_index_result;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::rebuild_search_beside::rebuild_search_beside;
-use super::resolve_step::resolve_step;
 use super::scan_index_paths::scan_index_paths;
-use super::stamp_frameworks::stamp_frameworks;
+use super::finish_index_build::finish_index_build;
 use super::summarize_scan_skips::summarize_scan_skips;
-use super::synthesis_step::synthesis_step;
 use super::with_cancel_mirror::with_cancel_mirror;
 use super::{
-    frameworks_named, index_state_value, run_watched_pool,
-    stamp_module_config_snapshot, write_bundles, FileBundle, IndexOptions, IndexProgress, IndexResult,
-    ResolutionOutcome,
+    frameworks_named, index_state_value, run_watched_pool, stamp_index_state, write_bundles, FileBundle, IndexOptions,
+    IndexProgress, IndexResult,
 };
 use crate::{IndexState, INDEX_STATE_KEY};
 use ::extract_base::ExtractCancel;
-use ::resolve::synthesis::{synthesize_store, SYNTHESIS_PENDING_KEY};
-use ::resolve_base::store_context::StoreContext;
 use ::source_files::ScanSkipStats;
 use ::store::Store;
 use ::store::StoreError;
 use crate::begin_git_index_state;
-use crate::finish_git_index_state;
 use ::search::SearchSink;
 
 /// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
@@ -43,9 +38,12 @@ use ::search::SearchSink;
 /// (on a store with no nodes, clearing the segment vocabulary beside it). The search rebuild runs beside resolution,
 /// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a scoped thread
 /// (`rebuild_search_beside`); it reads the nodes first, pulsing `progress` per file read, and is joined after them,
-/// pulsing `progress` with the sidecar's progress, and stamped. A
-/// successful run then stamps the module-config snapshot (`stamp_module_config_snapshot`) and the frameworks
-/// (`stamp_indexed_frameworks`) before finishing the git state; all of these writes are advisory.
+/// pulsing `progress` with the sidecar's progress, and stamped. A successful run finishes its job inside that
+/// bracket, right after resolution, synthesis and the prune (`finish_index_build`: the module-config snapshot, the
+/// frameworks, the git state, the build stamp and `INDEX_STATE_KEY` in one `Store::finish_index_job`), so the finish
+/// is the build's last store write and the sidecar's stamp is the revision it leaves; the finish's error is returned
+/// after the rebuild is joined. A run that did not succeed does not finish (an incomplete mark its caller set stays)
+/// and writes only `INDEX_STATE_KEY` (`stamp_index_state`), advisory, with `Store::set_metadata`.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
@@ -127,57 +125,25 @@ pub(crate) fn index_repo_with(
     }
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
-    // The sidecar rebuild runs beside resolution, synthesis and the prune, on a scoped thread from nodes read first; at
-    // the join it pulses progress from the sidecar's progress, and it is stamped after the prune, so the stamp is
-    // the revision the prune leaves (fork :858-865).
-    let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
-        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
+    // The sidecar rebuild runs beside resolution, synthesis, the prune and the finish, on a scoped thread from nodes
+    // read first; at the join it pulses progress from the sidecar's progress, and it is stamped after the finish, so
+    // the stamp is the revision the finish leaves (fork :858-865).
+    let (finished, warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
+        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress);
+        if !result.success {
+            return Ok(());
+        }
+        let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
+        finish_index_build(store, root, git, &paths, &frameworks, &markers, &result, indexed_at)
     });
     result.warnings.extend(warning);
-    if result.success {
-        stamp_module_config_snapshot(store, root, indexed_at);
-        stamp_frameworks(store, root, &paths, &frameworks, &markers, indexed_at);
-    }
-    if let (Some((git, snapshot)), true) = (&git_state, result.success) {
-        finish_git_index_state(store, *git, root, snapshot, true, &[], indexed_at)?;
+    finished?;
+    if !result.success {
+        // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
+        stamp_index_state(&result, &mut |key, value| {
+            let _ = store.set_metadata(key, value, indexed_at);
+        });
     }
     result.timings.total_ms = elapsed_ms(started.elapsed());
     Ok(result)
-}
-
-/// The build's work after the writes, in order: resolution (`resolve_step`, inside the store's bulk index window,
-/// `Store::with_bulk_index_window`, when it will run), synthesis (`synthesis_step`, after it, outside the window), the
-/// result's `success`, and, when it succeeded over an existing graph (`fresh` false), the vocabulary prune. It runs
-/// beside the sidecar rebuild (`rebuild_search_beside`); the prune is last, so the stamp taken after it is the revision
-/// the prune leaves. A failed prune is ignored.
-fn link_and_prune(
-    store: &Store,
-    root: &Path,
-    options: &IndexOptions,
-    fresh: bool,
-    indexed_at: i64,
-    result: &mut IndexResult,
-    progress: &mut dyn FnMut(&IndexProgress),
-) {
-    // Only resolve_step is inside the window: synthesis reads edges by target (edges_in), and the window drops
-    // idx_edges_target_kind. The window's seven dropped indexes are rebuilt once after the resolve's writes instead
-    // of maintained per row. The guard copies resolve_scoped_step.rs:45, so a resolve that would return NotRun opens
-    // no window. A Kit failure is never hidden: a failed drop means the resolve never runs and resolution is Failed;
-    // a failed recreate after the resolve committed is Failed too, and the next `open_writer` recreates the indexes.
-    result.resolution = if !result.cancelled && options.resolve {
-        store
-            .with_bulk_index_window(|store| Ok(resolve_step(store, root, options, result, progress)))
-            .unwrap_or_else(|e| ResolutionOutcome::Failed { error: e.to_string() })
-    } else {
-        resolve_step(store, root, options, result, progress)
-    };
-    synthesis_step(
-        result,
-        progress,
-        || synthesize_store(store, &StoreContext::new(store, root)),
-        || store.set_metadata(SYNTHESIS_PENDING_KEY, "0", indexed_at),
-        || store.counts().map(|counts| counts.edges),
-    );
-    result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
-    let _ = (!fresh && result.success).then(|| store.prune_name_segment_vocab());
 }

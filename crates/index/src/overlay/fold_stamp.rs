@@ -14,10 +14,11 @@ use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::Vcs;
 use ::store::{Store, StoreBatch};
 
-/// Writes, in one transaction, the dirty set under `plan.head` (the plan's dirty paths, those dirty now, and
-/// `failed`, sorted without repeats, in the `{"commit", "paths"}` shape `indexed_dirty_paths` reads), `plan.head` as
-/// the base's commit, and an empty `FOLD_IN_KEY`: the stamp, its dirty set and the cleared mark land together or not
-/// at all. `updated_at` stamps the metadata.
+/// Finishes the fold's job (`Store::finish_index_job`, server spec rules 52 and 56) with, in its one transaction, the
+/// dirty set under `plan.head` (the plan's dirty paths, those dirty now, and `failed`, sorted without repeats, in the
+/// `{"commit", "paths"}` shape `indexed_dirty_paths` reads), `plan.head` as the base's commit, and an empty
+/// `FOLD_IN_KEY`: the stamp, its dirty set, the cleared fold mark, the raised write count and the cleared incomplete
+/// mark land together or not at all. `updated_at` stamps the metadata.
 pub(super) fn fold_stamp(
     store: &Store,
     vcs: &dyn Vcs,
@@ -30,7 +31,7 @@ pub(super) fn fold_stamp(
     let dirty: BTreeSet<&str> = plan.dirty.iter().chain(&now).chain(failed).map(String::as_str).collect();
     let state = serde_json::json!({ "commit": plan.head.0, "paths": dirty }).to_string();
     store
-        .write_batch_with_metadata(
+        .finish_index_job(
             &StoreBatch::default(),
             &[(INDEXED_DIRTY_PATHS_KEY, state.as_str()), (INDEXED_AT_COMMIT_KEY, plan.head.0.as_str()), (FOLD_IN_KEY, "")],
             updated_at,

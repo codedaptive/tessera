@@ -45,6 +45,12 @@ pub struct IndexOptions<'a> {
     /// 2 there is no pool; `automatic_pool_size` caps an automatic count at 4). The effective count is
     /// `effective_resolve_workers(parallel_resolve, resolve_workers, ..)`.
     pub resolve_workers: Option<usize>,
+    /// Whether a sync (`sync_repo`, `sync_paths`) is one step of a job its caller begins and finishes (a fold, an
+    /// overlay build): `true` sets no incomplete mark, never finishes the job (`Store::finish_index_job`) and writes
+    /// its closing metadata with `Store::set_metadata`. `false`, the default, makes the sync the whole job: it
+    /// finishes the job exactly when it set its incomplete mark (server spec rules 52 and 56). A cold build
+    /// (`index_repo`) is always a whole job and ignores it.
+    pub job_step: bool,
 }
 
 impl Default for IndexOptions<'_> {
@@ -60,6 +66,7 @@ impl Default for IndexOptions<'_> {
             git: None,
             parallel_resolve: parallel_resolve_from_env(&|name| std::env::var(name).ok()),
             resolve_workers: resolve_workers_from_env(&|name| std::env::var(name).ok()),
+            job_step: false,
         }
     }
 }

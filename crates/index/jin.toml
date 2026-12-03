@@ -1,5 +1,6 @@
-# index's checks, as scripts/test_one.sh runs them for make zone-test-one (zone-tool maps its groups to
-# levels: unit -> unit, integration -> zone, validation -> validation). covers = "package": this crate, the
+# index's checks: the library's unit and `integration::` tests and the `unit::` module of tests/index_state_value_public
+# (zone-tool maps test_one.sh's groups to levels: unit -> unit, integration -> zone, validation -> validation). The
+# integration group's tests/ targets, minus `unit::`, have no check here. covers = "package": this crate, the
 # crates it depends on by path, and the files at the top of the repository.
 
 [[check]]

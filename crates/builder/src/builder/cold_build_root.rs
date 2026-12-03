@@ -25,12 +25,15 @@ use ::repo_state::{git_worktree_root, GitVcs};
 /// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `building` with nothing queued. With
 /// `replace_abandoned` (`root` holds its own abandoned index), the index is discarded only now, right before the build
 /// that replaces it (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused
-/// discard answers `refused_discard_outcome`. The job runs the admission again when it starts (`cold_build_job`).
+/// discard answers `refused_discard_outcome`. With `held`, the caller already holds `key` in `building` (the marker
+/// is the caller's): the build is queued even though `key` is in `building`, and the cold-build job removes it at its
+/// end. The job runs the admission again when it starts (`cold_build_job`).
 pub(super) fn cold_build_root(
     shared: &ServiceShared,
     root: &Path,
     key: String,
     replace_abandoned: bool,
+    held: bool,
 ) -> EnsureOutcome {
     let plain = git_worktree_root(&GitVcs::default(), root).is_none();
     let failed = || shared.lock().failed_builds.contains(&key);
@@ -48,12 +51,12 @@ pub(super) fn cold_build_root(
         return EnsureOutcome::Building { root: key };
     }
     if !replace_abandoned {
-        return queue_cold_build(shared, state, key, plain);
+        return queue_cold_build(shared, state, key, plain, held);
     }
     // The discard reads lock files and opens the database: no lock is held across it.
     drop(state);
     match discard_abandoned_root(shared, root) {
-        Some(state) => queue_cold_build(shared, state, key, plain),
+        Some(state) => queue_cold_build(shared, state, key, plain, held),
         None => refused_discard_outcome(shared, root, key),
     }
 }
@@ -77,15 +80,16 @@ fn refused(key: String, refusal: Option<ColdBuildRefusal>, replace_abandoned: bo
 }
 
 /// Under `state`, queues the cold build of `key`, unless its seed or cold build was queued while the lock was
-/// released (`building`); a `plain` one is also noted in `plain_cold_builds` for the job's admission. A queue error
-/// is logged and answers `none`.
+/// released (`building`; not checked when the caller `held` the marker); a `plain` one is also noted in
+/// `plain_cold_builds` for the job's admission. A queue error is logged and answers `none`.
 fn queue_cold_build(
     shared: &ServiceShared,
     mut state: MutexGuard<'_, ServiceState>,
     key: String,
     plain: bool,
+    held: bool,
 ) -> EnsureOutcome {
-    if state.building.contains(&key) {
+    if !held && state.building.contains(&key) {
         return EnsureOutcome::Building { root: key };
     }
     match state.queue.enqueue(JobKind::ColdBuild, &key, &[]) {
