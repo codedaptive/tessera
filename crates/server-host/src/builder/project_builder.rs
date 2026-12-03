@@ -6,8 +6,9 @@ use std::path::Path;
 /// The server's side of the index builder: the builder does every index write and the server is its only
 /// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
 /// is not already open and held, or may need a seed or rebuild. A tool asks it to `sync` a root or `sync_paths`
-/// named paths of one through the session's fresh-sync handle, and a CLI's `project seed` routed through the
-/// server asks it to `seed` a worktree.
+/// named paths of one through the session's fresh-sync handle, a CLI's `project seed` routed through the
+/// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
+/// `register` a root over a base.
 /// The engine's table asks it to `release` roots it lets go of; the maintenance timer asks it to `run_maintenance`.
 /// Whoever made the engine `stop`s it once the engine has shut down.
 /// A builder that cannot help answers `None`.
@@ -48,6 +49,17 @@ pub trait ProjectBuilder: Send + Sync {
     /// Seed the worktree `project_path` names from its nearest indexed sibling now and return when done, with the
     /// builder's outcome. `None` means this builder cannot help.
     fn seed(&self, _project_path: &Path) -> Option<::builder::SeedOutcome> {
+        None
+    }
+
+    /// Register `root` over `base` as a `kind` layer now and return when done, with the record written, or the
+    /// builder's failure (a refused base carries the registry's reason). `None` means this builder cannot help.
+    fn register(
+        &self,
+        _root: &Path,
+        _base: &str,
+        _kind: ::builder::registry::ProjectKind,
+    ) -> Option<Result<::builder::registry::RegisteredProject, ::watch_sync::WatchSyncError>> {
         None
     }
 
