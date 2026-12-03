@@ -134,6 +134,8 @@ if [ -s "$skips" ]; then
 else
   rm -f "$out/skipped.tsv"
 fi
-grep 'parity: normalised' "$run/normalise.log"
+# A command check whose filter matched no test still exits 0, so the summary line is the proof the step ran.
+grep '^parity: normalised' "$run/normalise.log" || {
+  echo "run-harness: the normalise step did not run; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 echo "run-harness: $(find "$out" -name '*.txt' | wc -l | tr -d ' ') answers, $(du -sk "$out" | cut -f1) KB in $out"
 exit "$scenario_rc"

@@ -11,6 +11,7 @@
 # on stderr (the reason is the last line, as C1 has it), and exits 4, the adapter's skipped code.
 # FAKE_BUILDER_HOLDS (any value): `open-dbs builder` names the database of the last call, as a builder that never
 # closes it; otherwise it prints nothing. Each call appends the PARITY_IDLE_MS it saw to $FAKE_DIR/idle.log.
+# cli (the tool's own CLI, unmapped) prints `{}`, a fake answer, and exits 0.
 set -u
 verb=$2
 shift 2
@@ -44,6 +45,7 @@ case "$verb" in
       *" $2 "*) printf 'fake: skipping %s\ntessera: skipped: not served: %s\n' "$2" "$2" >&2; exit 4 ;;
     esac
     seen "$1"; echo "fake answer to $*" ;;
+  cli) echo "{}" ;;
   call)
     echo "$1" >"$FAKE_DIR/db-state"; echo "$1" >"$FAKE_DIR/last-call"
     echo "${PARITY_IDLE_MS-<unset>}" >>"$FAKE_DIR/idle.log"

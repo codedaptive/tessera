@@ -1,0 +1,45 @@
+# example generated-python; language python; kind generated
+# questions: OrderRequest, OrderLookup, OrderReply, add_OrderServiceServicer_to_server, place_order, fetch_order
+# The protobuf message classes are built at runtime from the serialized descriptor by an external library; this example has no source definition line for those classes, so their constructor calls are omitted from callees rows.
+OrderRequest	def	-	-	-
+OrderRequest	callers	place_order	order_client.py	8
+OrderRequest	callees	-	-	-
+OrderRequest	reach	place_order	order_client.py	8
+OrderRequest	reach	quote_and_place	order_client.py	17
+OrderRequest	reach	run	order_client.py	23
+OrderRequest	reach	__init__	orders_pb2_grpc.py	10
+OrderRequest	reach	add_OrderServiceServicer_to_server	orders_pb2_grpc.py	36
+OrderRequest	reach	PlaceOrder	orders_pb2_grpc.py	57
+OrderRequest	reach	serve	order_service.py	37
+OrderLookup	def	-	-	-
+OrderLookup	callers	fetch_order	order_client.py	13
+OrderLookup	callees	-	-	-
+OrderLookup	reach	fetch_order	order_client.py	13
+OrderLookup	reach	run	order_client.py	23
+OrderLookup	reach	__init__	orders_pb2_grpc.py	10
+OrderLookup	reach	add_OrderServiceServicer_to_server	orders_pb2_grpc.py	36
+OrderLookup	reach	GetOrder	orders_pb2_grpc.py	74
+OrderLookup	reach	serve	order_service.py	37
+OrderReply	def	-	-	-
+OrderReply	callers	PlaceOrder	order_service.py	16
+OrderReply	callees	-	-	-
+OrderReply	reach	PlaceOrder	order_service.py	16
+OrderReply	reach	__init__	orders_pb2_grpc.py	10
+OrderReply	reach	add_OrderServiceServicer_to_server	orders_pb2_grpc.py	36
+OrderReply	reach	PlaceOrder	orders_pb2_grpc.py	57
+OrderReply	reach	GetOrder	orders_pb2_grpc.py	74
+OrderReply	reach	serve	order_service.py	37
+add_OrderServiceServicer_to_server	def	add_OrderServiceServicer_to_server	orders_pb2_grpc.py	36
+add_OrderServiceServicer_to_server	callers	serve	order_service.py	37
+add_OrderServiceServicer_to_server	callees	-	-	-
+add_OrderServiceServicer_to_server	reach	serve	order_service.py	37
+# The client receives a stub argument; run constructs OrderServiceStub, but another caller may supply a different object or connect to a different server. The stub's PlaceOrder and GetOrder callables come from grpc and have no source definitions here, so they are omitted from callees rows.
+place_order	def	place_order	order_client.py	8
+place_order	callers	quote_and_place	order_client.py	17
+place_order	callees	-	-	-
+place_order	reach	quote_and_place	order_client.py	17
+place_order	reach	run	order_client.py	23
+fetch_order	def	fetch_order	order_client.py	13
+fetch_order	callers	run	order_client.py	23
+fetch_order	callees	-	-	-
+fetch_order	reach	run	order_client.py	23

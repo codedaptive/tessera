@@ -1,4 +1,4 @@
-//! The checked-in R-1 list on rows 3, 11, 27, 28, 31 and 32: each excuses only its own answers.
+//! The checked-in R-1 list on rows 3, 11, 27, 28, 29, 30, 31 and 32: each excuses only its own answers.
 use crate::missing::missing;
 use crate::read_known_differences::read_known_differences;
 use crate::split_known::split_known;
@@ -107,7 +107,7 @@ fn zit_checked_in_known_rows_27_and_28_excuse_only_the_blast_base_json_answers()
 }
 
 #[test]
-fn zit_checked_in_known_rows_31_and_32_excuse_only_the_yaml_files_answers() {
+fn zit_checked_in_known_rows_29_to_32_excuse_only_the_php_include_answers() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
@@ -129,14 +129,18 @@ fn zit_checked_in_known_rows_31_and_32_excuse_only_the_yaml_files_answers() {
                 blast.clone(),
                 callers.clone(),
             ],
-            vec![status.clone(), blast.clone(), callers],
-            vec![(flat.clone(), "#31 "), (tree.clone(), "#32 ")],
+            vec![blast.clone(), callers],
+            vec![
+                (status.clone(), "#29 "),
+                (flat.clone(), "#31 "),
+                (tree.clone(), "#32 "),
+            ],
         ),
         (
             "twig",
             vec![status.clone(), flat.clone(), tree.clone(), blast.clone()],
-            vec![status.clone(), flat, tree, blast],
-            vec![],
+            vec![flat, tree, blast],
+            vec![(status.clone(), "#30 ")],
         ),
         ("php", vec![status.clone()], vec![status], vec![]),
     ];

@@ -1,7 +1,9 @@
 #!/bin/sh
 # The comparer, run on two answer sets (folders of <tool>/<id>.txt): prints one entry per difference, by tool and
 # query, and exits non-zero when there is any. Runs the Rust comparer through `ccjin run --live tessera-parity-compare`,
-# which records the comparison as a receipt under validation/jin/.
+# which records the comparison as a receipt under validation/jin/. The step's output goes to a temporary log and is
+# printed to stdout only after the step ends; a run whose output has no `parity: ` summary line did not run the step
+# and exits 1.
 #
 #   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]
 #
@@ -32,6 +34,14 @@ for d in "$left" "$right"; do
 done
 # Absolute before the cd: a relative LEFT or RIGHT names a folder from the caller's directory, not the repo root.
 left_abs=$(cd "$left" && pwd); right_abs=$(cd "$right" && pwd)
-# ccjin --live sends the step's output to stderr; 2>&1 keeps the difference lines on this script's stdout.
+# ccjin --live sends the step's output to stderr; the log takes both streams and cat keeps the difference lines on
+# this script's stdout.
+log=$(mktemp) || exit 1
+trap 'rm -f "$log"' EXIT
 (cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_LEFT="$left_abs" PARITY_RIGHT="$right_abs" \
-  ccjin run --live tessera-parity-compare) 2>&1
+  ccjin run --live tessera-parity-compare) >"$log" 2>&1
+rc=$?
+cat "$log"
+# A command check whose filter matched no test still exits 0, so a run without the summary line is a failure.
+grep -q '^parity: ' "$log" || { echo "compare: the compare step did not run (no 'parity: ' line)" >&2; exit 1; }
+exit "$rc"

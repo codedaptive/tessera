@@ -3,12 +3,20 @@
 # `ccjin run --live tessera-parity-<step>`. harness_normalise copies the raw answers into PARITY_OUT.
 # harness_lang judges PARITY_OUTCOMES the way judge_lang_run does for the states these cases produce: answered
 # passes, no-location and no-sample are skipped, any other state (index-failed, a failed stop) fails. Its exit is
-# non-zero when a language failed.
+# non-zero when a language failed. harness_compare and harness_scenarios print an empty run's summary line.
+# harness_score prints a three-line stand-in SCORECARD text naming PARITY_SCORE_RUN and PARITY_SCORE_COMMIT, and
+# writes it to PARITY_SCORECARD when that is set. Each step prints its summary line (parity:, lang-samples:,
+# scenarios:, scorecard:) as the Rust step does; with FAKE_NO_SUMMARY set, none does and each exits 0, as a command
+# check whose filter matched no test does (normalise still copies the answers, score still writes its text).
+summary() {
+  [ -n "${FAKE_NO_SUMMARY:-}" ] || echo "$1"
+}
 case "$1" in
   harness_normalise*)
     cp -R "$PARITY_RAW/." "$PARITY_OUT/" || exit 1
-    echo "parity: normalised $(find "$PARITY_RAW" -name '*.txt' | wc -l | tr -d ' ') answers from $PARITY_RAW into $PARITY_OUT" ;;
+    summary "parity: normalised $(find "$PARITY_RAW" -name '*.txt' | wc -l | tr -d ' ') answers from $PARITY_RAW into $PARITY_OUT" ;;
   harness_lang*)
+    [ -z "${FAKE_NO_SUMMARY:-}" ] || exit 0
     p=0; f=0; s=0
     tab=$(printf '\t')
     while IFS=$tab read -r lang state _indexed _raw _out _subst _left; do
@@ -20,4 +28,13 @@ case "$1" in
     done <"$PARITY_OUTCOMES"
     echo "lang-samples: $p passed, $f failed, $s skipped ($((p + f + s)) languages)"
     [ "$f" -eq 0 ] ;;
+  harness_compare*)
+    summary "parity: 0 left, 0 right, 0 differences, 0 known, 0 skipped, 0 K-28, 0 better, 0 reported" ;;
+  harness_scenarios*)
+    summary "scenarios: 0 equal, 0 different, 0 not run, 0 missing" ;;
+  harness_score*)
+    card=$(printf 'STAND-IN SCORECARD\nrun: %s\ncommit: %s' "$PARITY_SCORE_RUN" "$PARITY_SCORE_COMMIT")
+    echo "$card"
+    [ -z "${PARITY_SCORECARD:-}" ] || echo "$card" >"$PARITY_SCORECARD"
+    summary "scorecard: scored $(ls crates/tessera/tests/parity/scorecard/labels/*.tsv | wc -l | tr -d ' ') examples" ;;
 esac
