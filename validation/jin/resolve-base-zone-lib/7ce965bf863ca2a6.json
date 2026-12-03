@@ -39,10 +39,10 @@
     "level": "zone"
   },
   "code": {
-    "after": "412ed6e8c240259ec9dd2b04da0c5388d7445ac13b46789c3ee8617c32541f1b",
-    "before": "412ed6e8c240259ec9dd2b04da0c5388d7445ac13b46789c3ee8617c32541f1b",
+    "after": "77d8dafb54d69acec82d033d782d5d499cecdfcf24465aa08769bfaedb1fd12d",
+    "before": "77d8dafb54d69acec82d033d782d5d499cecdfcf24465aa08769bfaedb1fd12d",
     "clean": true,
-    "commit": "74df9242730834f6cb64c1a02c33f8e5ba99f990",
+    "commit": "9aa8532fa61b57191cbc6931f898048af09d2ce6",
     "cover": "package",
     "files": {
       ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
@@ -357,7 +357,7 @@
       "crates/resolve-base/src/import_resolver/resolve_c_include_tests.rs": "6da5051d0ad114db2e27e0f10f99a5264049eb0994fd8a7e4d893172f0bd7def",
       "crates/resolve-base/src/import_resolver/resolve_cobol_copybook.rs": "52baaeb30642168f508bd2340a6928a729f4db165617c8a9bff1c2e7b79459d5",
       "crates/resolve-base/src/import_resolver/resolve_cobol_copybook_tests.rs": "fd06b61887b92e5935c941e43c2540fc60b480bc010b9e47f24d31cbec89876e",
-      "crates/resolve-base/src/import_resolver/resolve_import_binding.rs": "5df8a619bd23499918fcb987c21eecb8b377208e89e2b31a7669aa17be6b9996",
+      "crates/resolve-base/src/import_resolver/resolve_import_binding.rs": "4668b2f60aee24800b1634eafbea3666fcd8f90c3af15dfbcdd4576c7be4f6cd",
       "crates/resolve-base/src/import_resolver/resolve_module_import_to_file.rs": "aba681f5c15b12965ad4333ac02be9f9059ab23ca4f0d15176cc30dcc8f21a9a",
       "crates/resolve-base/src/import_resolver/resolve_path.rs": "1b7faa8533d6ce95042ffc3404ba67618d47f212906ca7408d70cb3e234de50a",
       "crates/resolve-base/src/import_resolver/resolve_path_tests.rs": "2f78d93ef5409fb47f65e7adc9ecd822dc9258536c254e5bceb5d7dba377485d",
@@ -371,7 +371,7 @@
       "crates/resolve-base/src/import_resolver/resolve_static_member.rs": "6c8d6805416ee569374cc528b7af89eb5e65f73ef20aba84f5f2397e569aa3d1",
       "crates/resolve-base/src/import_resolver/resolve_static_member_tests.rs": "dc1277b7891b63189096e85769335770158d834dde72140745632d4765eab6b9",
       "crates/resolve-base/src/import_resolver/resolve_via_import.rs": "a628630a4bc7d3cd0e6809ac9ba038c9d5ce0baad00c2834719370a310d93b8e",
-      "crates/resolve-base/src/import_resolver/resolve_via_import_tests.rs": "b847410e8d997baefe32d9de23d4e510cf88421e12b93da3fb6a0a5dfd374785",
+      "crates/resolve-base/src/import_resolver/resolve_via_import_tests.rs": "09dbbe69684337f5906329e31a974c9344b3c68107c7c5b23ed4427c60a24000",
       "crates/resolve-base/src/import_resolver/stated_default.rs": "3546b64ec2c836adbb9223fdcab13630f72b2244bedeb46d1436f0d4667c31ed",
       "crates/resolve-base/src/import_resolver/stated_default_export.rs": "a9876eb20f3348f7c1b789d2d103789a6b777911fb3c9429ddefa2534159308d",
       "crates/resolve-base/src/import_resolver/stated_default_export_tests.rs": "884fb0a23af9b4e16507d18778b187cdd6075750e77abfc7ea5558264a884cef",
@@ -1986,10 +1986,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "8b7ce2871defd163",
+  "id": "7ce965bf863ca2a6",
   "log": {
-    "chars": 2716,
-    "hash": "f0e911710acdae7066abd9d7a846a64a9626c3607fc745492a4ad5a01a3862a9"
+    "chars": 2983,
+    "hash": "210c0d13a97278d1ad9cd40fd9fc373a78dce6c6c7ef115c9be79619590c96dc"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1999,7 +1999,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "b964346542a7a5c0eff9b5996074b4b420b123c0bee34e75a6386a4db2daf55e",
+  "signature": "ca6be6753122d37542490815ed00334f06ca568b056f818c8d5c05108c62272e",
   "tests": {
     "earlier_list": "82ce8b98d84048c3",
     "failed": 0,
@@ -2013,11 +2013,11 @@
     ]
   },
   "time": {
-    "build_seconds": 55.86,
-    "cpu_seconds": 8.73,
+    "build_seconds": 109.0,
+    "cpu_seconds": 8.96,
     "load": null,
-    "started_ms": 1796282329756,
-    "wall_seconds": 64.578146417
+    "started_ms": 1796296299281,
+    "wall_seconds": 202.540642084
   },
   "tools": {
     "cargo": "1.95.0",
