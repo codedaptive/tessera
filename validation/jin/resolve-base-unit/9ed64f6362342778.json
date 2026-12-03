@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "1375b1152fbca5ab53d3bba0fc50e6a481e32feda995e9df23fae924e64f1de1",
-    "before": "1375b1152fbca5ab53d3bba0fc50e6a481e32feda995e9df23fae924e64f1de1",
+    "after": "bf5495c3b70f6a74658b51453c2f34734f80cfaa728f9d87f04d9beb26cfeb90",
+    "before": "bf5495c3b70f6a74658b51453c2f34734f80cfaa728f9d87f04d9beb26cfeb90",
     "clean": true,
-    "commit": "2ea348c796623a090eff3fd8af95c3f86d13f3ef",
+    "commit": "6947d861af85be7f0ce6b64e20d37fb2a42002e1",
     "cover": "package",
     "files": {
       ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
@@ -339,7 +339,7 @@
       "crates/resolve-base/src/import_resolver/jvm/test_fixture.rs": "21e02b04651d6127448c38ce64394bd7ae98cb370443c2ed8377907522c2f8b5",
       "crates/resolve-base/src/import_resolver/local_export_aliases.rs": "7d3a1c975cc4b0d53ea9ccdad8f2956c3912d6ebe82cf33f8fdee5077989bcb7",
       "crates/resolve-base/src/import_resolver/local_export_aliases_tests.rs": "b3d9bf4a1c5e21dbf5389c2629801e3157d7739de3debf12996090bb29f37058",
-      "crates/resolve-base/src/import_resolver/mod.rs": "f4d17f77810420dfec94d34d69e1786a110834c012fc5c477ebea528a8dde263",
+      "crates/resolve-base/src/import_resolver/mod.rs": "950fd57ec4be63573635f1bd66b7652a7b3ffc8732715853d2712abedeea4324",
       "crates/resolve-base/src/import_resolver/module_bindings_first.rs": "2f356bb71fd9e63b5b2018b005572466e7541ae577544077dcef9d6117a8e220",
       "crates/resolve-base/src/import_resolver/module_bindings_first_tests.rs": "09e11255dfe580dc3ea658489d88f60057a9f81fe6cdcfc57be332e853dd000f",
       "crates/resolve-base/src/import_resolver/module_member_through.rs": "7db3d9eda1b594edd0fe03438ac35d90b097970ad737d7d64926adb198119301",
@@ -358,7 +358,8 @@
       "crates/resolve-base/src/import_resolver/resolve_c_include_tests.rs": "6da5051d0ad114db2e27e0f10f99a5264049eb0994fd8a7e4d893172f0bd7def",
       "crates/resolve-base/src/import_resolver/resolve_cobol_copybook.rs": "52baaeb30642168f508bd2340a6928a729f4db165617c8a9bff1c2e7b79459d5",
       "crates/resolve-base/src/import_resolver/resolve_cobol_copybook_tests.rs": "fd06b61887b92e5935c941e43c2540fc60b480bc010b9e47f24d31cbec89876e",
-      "crates/resolve-base/src/import_resolver/resolve_import_binding.rs": "5df8a619bd23499918fcb987c21eecb8b377208e89e2b31a7669aa17be6b9996",
+      "crates/resolve-base/src/import_resolver/resolve_import_binding.rs": "7ff16a854ad4e217fc7ee19865ce27eb6b60429579ef0595a5eb50762e639f60",
+      "crates/resolve-base/src/import_resolver/resolve_import_binding_tests.rs": "ae014ba8657040b55a404c1a7e78b32ddbe5476a1ddbaa5b05773bf46be14c26",
       "crates/resolve-base/src/import_resolver/resolve_module_import_to_file.rs": "aba681f5c15b12965ad4333ac02be9f9059ab23ca4f0d15176cc30dcc8f21a9a",
       "crates/resolve-base/src/import_resolver/resolve_path.rs": "1b7faa8533d6ce95042ffc3404ba67618d47f212906ca7408d70cb3e234de50a",
       "crates/resolve-base/src/import_resolver/resolve_path_tests.rs": "2f78d93ef5409fb47f65e7adc9ecd822dc9258536c254e5bceb5d7dba377485d",
@@ -1987,10 +1988,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "3f7f5d140d18483f",
+  "id": "9ed64f6362342778",
   "log": {
-    "chars": 101271,
-    "hash": "7e8f04b5775963ef475f8d03016506067d20d09df8054c883c76de717386f060"
+    "chars": 101467,
+    "hash": "2069ee424f75bad4e9691bf230bc7261c3d11a156b3404e7c8f07404652ba3a0"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -2000,14 +2001,14 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "ee4242c57917b93fc583404bde6fe7f5c68e524106150ae26b350437da28f41f",
+  "signature": "5bc6223a82d8cbaa9f4832fdb45290027026f212dd72ce070da2513136a96288",
   "tests": {
     "earlier_list": "70eb8861090add4d",
     "failed": 0,
     "failures": [],
-    "list": "70eb8861090add4d",
+    "list": "3a3c3b3039ac681c",
     "missing": [],
-    "passed": 961,
+    "passed": 962,
     "skipped": 6,
     "skipped_names": [
       "import_resolver::exported_by_name_tests::zut_correct_python_docstring_export_clause_binds_nothing",
@@ -2019,11 +2020,11 @@
     ]
   },
   "time": {
-    "build_seconds": 5.36,
-    "cpu_seconds": 0.87,
+    "build_seconds": 14.59,
+    "cpu_seconds": 1.32,
     "load": null,
-    "started_ms": 1796295539239,
-    "wall_seconds": 12.724710583
+    "started_ms": 1796310764806,
+    "wall_seconds": 30.641708042
   },
   "tools": {
     "cargo": "1.95.0",
