@@ -160,6 +160,7 @@ database::layered::store_reference_writes_tests::integration::zit_requeue_retrya
 database::layered::store_segment_vocab_reads_tests::integration::zit_segment_vocab_store_trait_matches_inherent_read
 database::layered::store_sync_reads_tests::integration::zit_sync_reads_store_trait_matches_inherent_reads
 database::layered::store_synthesis_writes_tests::integration::zit_replace_synthesized_edges_writes_edges_and_indexed_inputs
+database::layered::store_top_level_signature_reads_tests::integration::zit_top_level_signatures_mentioning_answers_the_fork_sync_cases
 database::overlay::base_pin_tests::integration::zit_a_cleared_overlay_has_no_pin
 database::overlay::base_pin_tests::integration::zit_a_pin_that_is_not_a_number_is_an_error
 database::overlay::base_pin_tests::integration::zit_reads_the_stored_pin
@@ -316,6 +317,7 @@ database::overlay::layered_sync_reads_tests::integration::zit_synthesis_checks_a
 database::overlay::layered_synthesis_writes_tests::integration::zit_base_synthesized_edges_are_hidden_and_a_plain_base_edge_is_a_duplicate
 database::overlay::layered_synthesis_writes_tests::integration::zit_the_overlays_own_set_is_replaced_and_its_files_recorded
 database::overlay::layered_three_deep_tests::integration::zit_top_layer_hides_middle_rows_and_pages_with_depth_two_ids
+database::overlay::layered_top_level_signature_reads_tests::integration::zit_top_level_signatures_mentioning_over_a_stack
 database::overlay::layered_write_batch_with_metadata_tests::integration::zit_rows_and_metadata_land_in_overlay_only
 database::overlay::layered_write_count_tests::integration::zit_layered_write_count
 database::overlay::merged_catalog_after_tests::integration::zit_a_replaced_base_row_answers_with_the_overlay_node_at_the_base_row_id
@@ -441,6 +443,7 @@ database::reads::resolution_edges_by_target_name_tests::integration::zit_orders_
 database::reads::resolution_edges_by_target_name_tests::integration::zit_reads_edges_into_nodes_of_the_names_with_their_source_file
 database::reads::resolution_edges_through_tests::integration::zit_resurrect_imports_through_metadata_matches_the_fork_sqlite_oracle
 database::reads::resolution_edges_through_tests::integration::zit_resurrect_imports_through_uses_first_dot_exact_names_and_both_endpoint_joins
+database::reads::top_level_signature_nodes_tests::integration::zit_top_level_signature_nodes_filters_and_orders
 database::search::bump_counter_tests::integration::zit_an_unreadable_counter_is_an_error_and_is_left_as_it_is
 database::search::bump_counter_tests::integration::zit_counts_on_from_a_stored_value
 database::search::bump_counter_tests::integration::zit_starts_from_the_clock_then_counts_by_one_under_its_key
