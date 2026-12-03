@@ -64,7 +64,7 @@ fn low_imports_compete_after_frameworks_and_equal_confidence_keeps_the_framework
     }
 }
 
-// Fork index.ts:2004 keeps the first of equal confidences; a class method (0.85, name-matcher.ts:25161) ties the
+// Fork index.ts:2137-2138 (the final reduce) keeps the first of equal confidences; a class method (0.85, name-matcher.ts:25161) ties the
 // framework's 0.85 and loses to it.
 #[test]
 fn a_class_method_at_equal_confidence_keeps_the_framework_answer() {

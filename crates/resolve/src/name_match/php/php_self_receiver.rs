@@ -14,7 +14,7 @@ pub(crate) enum PhpSelfVia {
 }
 
 /// How PHP `calls` reference `r` to a plain name (`^\w+$`) was written on `line`, the text of its line (fork
-/// `phpSelfReceiver`, `name-matcher.ts:9177-9190`): `$this\s*?->name(`, `self::name(` or `static::name(` give
+/// `phpSelfReceiver`, `name-matcher.ts:9177-9190`): `$this\s*\??->\s*name\s*\(`, `self\s*::\s*name\s*\(` or `static\s*::\s*name\s*\(` give
 /// `SelfOwn`, `parent::name(` gives `Parent`, anything else (or an empty line) `None`. A line the file lacks is the
 /// caller's `None`. The name goes into the patterns unescaped, as the fork's does; it is word characters only.
 pub(crate) fn php_self_receiver(r: &UnresolvedRef, line: &str) -> Option<PhpSelfVia> {

@@ -14,8 +14,8 @@ use ::shared::NodeKind;
 const CONFIDENCE: f64 = 0.85;
 
 /// `member` on the object `path` names at `r` (fork `resolveObjectPathMember`, name-matcher.ts:16087-16149), for a
-/// call written on the path itself (the fork's `host` null): `App` for `App.init()`, `App.utils` for
-/// `App.utils.fmt()`. The holders are the constants and variables of the object-literal languages and the
+/// call written on the path itself (the fork's `host` null): `App` for `App.init()` (the caller passes only a
+/// receiver holding no `.`, so `App.utils.fmt()` never reaches here). The holders are the constants and variables of the object-literal languages and the
 /// reference's language family whose path (`holder_path`) is `path`. `None` when there are none (the fork's
 /// `undefined`: the caller tries its other strategies). Of those in the reference's file that it can see
 /// (`holder_scope_at`), only the nearest are tried, an outer one being shadowed where an inner one exists: the first

@@ -1,7 +1,7 @@
 //! Qualified Swift inheritance entries, `class QC: Kit.Runner` (fork `swift-qualified-inheritance.test.ts`).
 //!
-//! The kernel extracts a qualified entry as its first segment (`Kit` for `Kit.Runner`), where the fork extracts the
-//! dotted path, so cases a-d, g and h cannot hold end to end yet; each is kept `#[ignore]`d with the correct answer,
+//! The kernel extracts a qualified entry as its dotted path (`Kit.Runner`), as the fork does; cases a-d, g and h are
+//! kept `#[ignore]`d with the correct answer,
 //! and the resolution of a dotted entry is unit-tested in `crates/resolve/src/driver/resolve_one_qualified_supertype_tests.rs`.
 //! Not ported: j (the extraction itself, the extract lane's) and the wasm/kernel arms (one extractor here).
 

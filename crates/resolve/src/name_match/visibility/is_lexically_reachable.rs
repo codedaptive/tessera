@@ -24,7 +24,7 @@ fn is_local_type_kind(kind: NodeKind) -> bool {
 }
 
 /// Whether a path holder hangs on the global object: its qualified name's last `::` segment starts `window.` or
-/// `globalThis.` (fork `HOST_GLOBAL_PREFIX` read at name-matcher.ts:1773), so `window.App = {…}` is the global `App`.
+/// `globalThis.` (fork `HOST_GLOBAL_PREFIX` read at name-matcher.ts:1772), so `window.App = {…}` is the global `App`.
 fn is_hung_on_global(candidate: &Node) -> bool {
     candidate
         .qualified_name

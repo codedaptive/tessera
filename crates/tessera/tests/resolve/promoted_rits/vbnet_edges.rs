@@ -1,7 +1,7 @@
 //! Supported resolved-edge assertions from fork 4fdda779 vbnet-*.test.ts, through real extraction/index/resolve/store.
 //! Fixtures retain the fork's source text. The shared-member-refs Weird.vb CRLF fixture is omitted because its
 //! assertions (vbnet-shared-member-refs.test.ts:178,185,187) are not ported. Tests needing VB.NET receiver,
-//! namespace, overload or project scope matching are deliberately not claimed (Orc #11964).
+//! namespace, overload or project scope matching are not ported here (Orc #11964).
 
 use super::fixture::Indexed;
 use ::shared::EdgeKind;
@@ -147,7 +147,7 @@ fn rit_vbnet_nested_point_constructor_resolves_the_project_type() {
     );
 }
 
-// vbnet-keyword-prefixed-names.test.ts:238,240. The typed-local NewItem call at :239 is not ported.
+// vbnet-keyword-prefixed-names.test.ts:238,240. The typed-local NewItem call at :239 is not ported here.
 #[test]
 fn rit_vbnet_keyword_prefixed_static_and_module_methods_resolve() {
     let index = Indexed::from_json("rit-vb-keyword-methods", KEYWORDS);
@@ -186,7 +186,7 @@ fn rit_vbnet_address_of_shared_method_is_a_reference_not_a_call() {
         .contains(&"AppSession::OnTick".to_string()));
 }
 
-// vbnet-std-methods.test.ts:68-70. The owner-word receiver heuristic at :72-74 is not ported.
+// vbnet-std-methods.test.ts:68-70. The owner-word receiver heuristic at :72-74 is not ported here.
 #[test]
 fn rit_vbnet_standard_method_on_an_untyped_receiver_does_not_bind_a_project_namesake() {
     let index = Indexed::from_json("rit-vb-standard-method", STDLIB);
