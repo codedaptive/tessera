@@ -38,13 +38,14 @@ mod integration {
             command: "checkpoint".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
             launch_dir: root.to_path_buf(),
-            index_root: root.to_path_buf(),
+            start: root.to_path_buf(),
+            start_is_root: false,
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CheckpointCliCommand.answer(&CliCommandCall { request: &request, projects, fresh_sync })
+        CheckpointCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync })
     }
 
     #[test]

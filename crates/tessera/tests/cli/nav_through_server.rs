@@ -52,7 +52,7 @@ fn zit_navigation_commands_print_the_servers_answer() {
     std::fs::write(uninitialized.join(".codegraph/tessera.db"), "").unwrap();
     let server = Server::new(repo.dir.join("state"));
 
-    // The index file exists, so the CLI asks the server, whose schema check finds no initialized index in it.
+    // The server's schema check finds no initialized index in the index file.
     assert!(!server_running(&server, &uninitialized));
     let output = server.command(&uninitialized).args(["callers", "beta"]).output().unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr);

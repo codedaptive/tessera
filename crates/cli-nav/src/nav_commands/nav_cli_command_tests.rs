@@ -20,13 +20,14 @@ pub(in crate::nav_commands) mod integration {
             command: command.to_string(),
             args: args.iter().map(|arg| (*arg).to_string()).collect(),
             launch_dir: root.to_path_buf(),
-            index_root: root.to_path_buf(),
+            start: root.to_path_buf(),
+            start_is_root: false,
             glyphs,
             env: Default::default(),
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = NavCliCommand.answer(&CliCommandCall { request: &request, projects, fresh_sync: None });
+        let answer = NavCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

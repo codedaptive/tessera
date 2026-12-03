@@ -1,6 +1,7 @@
 //! A command started below an initialized index, in a folder whose own `.codegraph/tessera.db` holds no index (a
 //! 0-byte file), answers from the initialized index above it (server spec rule 39: the nearest index at or above its
-//! path), through the built binary and a machine server.
+//! path), through the built binary and a machine server. `grep -p` names its index root with no upward walk, so it
+//! says no index is at that folder.
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
@@ -13,10 +14,12 @@ const FILES: &[(&str, &str)] = &[
     ("src/auth.ts", "export function parseToken(t: string){ return t.trim().length; }\n"),
 ];
 
-/// What a row expects: exit 0 with each text on stdout, or `checkpoint`'s exit 0 or 3.
+/// What a row expects: exit 0 with each text on stdout, `checkpoint`'s exit 0 or 3, or exit 1 with exactly this
+/// line on stderr and nothing on stdout.
 enum Expect {
     Answer(&'static [&'static str]),
     Checkpoint,
+    Fails(String),
 }
 
 #[test]
@@ -39,6 +42,8 @@ fn zit_a_command_below_a_zero_byte_index_answers_from_the_initialized_index_abov
     let callers: &[&str] = &["Callers of \"util\"", "helper", "src/helper.ts"];
     let explore: &[&str] = &["parseToken", "src/auth.ts"];
     let grep: &[&str] = &["src/auth.ts:L1"];
+    let grep_no_index =
+        format!("✗ no codegraph index at {sub_arg} — run {} init there first\n", ::shared::PROGRAM_NAME);
     let rows: [(&str, &Path, Vec<&str>, Expect); 7] = [
         ("callers from sub", &sub, vec!["callers", "util"], Expect::Answer(callers)),
         ("callers -p sub", &elsewhere, vec!["callers", "util", "-p", sub_arg], Expect::Answer(callers)),
@@ -46,7 +51,7 @@ fn zit_a_command_below_a_zero_byte_index_answers_from_the_initialized_index_abov
         ("explore from sub", &sub, vec!["explore", "parseToken"], Expect::Answer(explore)),
         ("explore --path sub", &elsewhere, vec!["explore", "parseToken", "--path", sub_arg], Expect::Answer(explore)),
         ("grep from sub", &sub, vec!["grep", "parseToken"], Expect::Answer(grep)),
-        ("grep -p sub", &elsewhere, vec!["grep", "parseToken", "-p", sub_arg], Expect::Answer(grep)),
+        ("grep -p sub", &elsewhere, vec!["grep", "parseToken", "-p", sub_arg], Expect::Fails(grep_no_index)),
     ];
     let mut failures = Vec::new();
     for (row, cwd, args, expect) in rows {
@@ -57,6 +62,7 @@ fn zit_a_command_below_a_zero_byte_index_answers_from_the_initialized_index_abov
         let ok = match expect {
             Expect::Answer(texts) => code == Some(0) && texts.iter().all(|text| stdout.contains(text)),
             Expect::Checkpoint => matches!(code, Some(0) | Some(3)) && !stderr.contains("not initialized"),
+            Expect::Fails(line) => code == Some(1) && stdout.is_empty() && stderr == line,
         };
         if !ok {
             failures.push(format!("{row}: exit {code:?}; stdout {stdout:?}; stderr {stderr:?}"));

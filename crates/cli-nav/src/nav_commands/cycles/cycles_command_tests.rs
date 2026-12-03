@@ -1,5 +1,5 @@
-//! Argument handling before any index is looked for; in `integration`, a folder without an index through the command,
-//! and the answers over real temp indexes as the server gives them (`serve`).
+//! Argument handling before any index is looked for; in `integration`, the answers over real temp indexes as the
+//! server gives them (`serve`).
 
 use super::cycles_command;
 use ::cli_support::UNICODE_GLYPHS;
@@ -79,14 +79,6 @@ mod integration {
 
     const A_TO_B: (&str, &str) = ("src/a.ts", "import { b } from './b';\nexport function a() { return b(); }\n");
     const B_TO_A: (&str, &str) = ("src/b.ts", "import { a } from './a';\nexport function b() { return a(); }\n");
-
-    #[test]
-    fn zit_a_folder_without_an_index_fails_plainly() {
-        // fork 4fdda779 __tests__/cli-cycles.test.ts:111
-        // No index data folder at or above it (a temp folder may lie under a home holding a `.codegraph` folder).
-        let expected = "✗ CodeGraph not initialized in /tessera-cycles-no-index\n".to_string();
-        assert_eq!(run(&["/tessera-cycles-no-index"]), (1, String::new(), expected));
-    }
 
     #[test]
     fn rit_a_circular_import_lists_its_files_and_exits_one() {

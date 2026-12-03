@@ -31,7 +31,7 @@ impl CliCommand for NavCliCommand {
             Ok(choice) => answer_command(
                 &request.command,
                 &request.args,
-                &request.index_root,
+                &call.index_root,
                 &call.projects,
                 &choice.glyphs(),
                 &mut out,

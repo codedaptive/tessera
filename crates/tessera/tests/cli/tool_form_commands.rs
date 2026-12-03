@@ -88,7 +88,7 @@ fn zit_blast_and_orphans_answer_through_the_server() {
     }
 }
 
-/// With no index data folder at or above the path, or one the server finds not initialized, each command prints its
+/// With no `.codegraph` folder at or above the path, or one whose index file holds no index, each command prints its
 /// own no-index text and exits 1, with nothing on stdout.
 #[test]
 fn zit_no_or_an_uninitialized_index_is_each_commands_no_index_text() {
@@ -97,7 +97,7 @@ fn zit_no_or_an_uninitialized_index_is_each_commands_no_index_text() {
         let fixture_repo = Repo::new(if uninitialized { "tool-forms-uninitialized" } else { "tool-forms-no-index" });
         let root = fixture_repo.repo();
         if uninitialized {
-            // An index file, so the CLI asks the server, whose schema check finds no initialized index in it.
+            // An index file the server's schema check finds holds no initialized index.
             std::fs::create_dir_all(root.join(".codegraph")).unwrap();
             std::fs::write(root.join(".codegraph/tessera.db"), "").unwrap();
         }

@@ -26,7 +26,6 @@ mod glyph_choice;
 mod glyph_choice_glyphs;
 mod glyph_choice_of;
 mod glyphs;
-mod nearest_codegraph_folder;
 mod open_failure_reason;
 pub mod glyphs_for_terminal;
 pub mod index_commands;
@@ -60,7 +59,6 @@ pub use program_help::program_help;
 pub use format_duration::format_duration;
 pub use glyph_choice::GlyphChoice;
 pub use glyphs::Glyphs;
-pub use nearest_codegraph_folder::nearest_codegraph_folder;
 pub use glyphs_for_terminal::glyphs_for_terminal;
 pub use serve_env::ServeEnv;
 pub use serve_mode::ServeMode;
@@ -102,8 +100,6 @@ mod glyph_choice_of_tests;
 mod glyph_choice_tests;
 #[cfg(test)]
 mod glyphs_tests;
-#[cfg(test)]
-mod nearest_codegraph_folder_tests;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_out;
 #[cfg(test)]

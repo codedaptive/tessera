@@ -16,8 +16,8 @@ use std::io::Write;
 pub struct GrepCliCommand;
 
 impl CliCommand for GrepCliCommand {
-    /// What `grep_command` prints for the request's words, searched in the index at its `index_root`, opened
-    /// through the server's table: exit 0 for an answer, zero hits included; 1 with `✗` lines on stderr for bad
+    /// What `grep_command` prints for the request's words, searched in the index at the call's `index_root`,
+    /// opened through the server's table: exit 0 for an answer, zero hits included; 1 with `✗` lines on stderr for bad
     /// arguments (plus the usage), a failed open, a bad pattern or scope, or a failed search. It calls
     /// `grep_index` and the grep formatters rather than the MCP handler, which answers a bad pattern, a bad scope
     /// and zero hits alike as success text, where the exit codes tell them apart. An `--in` scope with nothing
@@ -45,7 +45,7 @@ fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Wri
             return 1;
         }
     };
-    let root = &call.request.index_root;
+    let root = &call.index_root;
     let searched = call.projects.open(root).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| search(project, &parsed, out, err))
             .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))

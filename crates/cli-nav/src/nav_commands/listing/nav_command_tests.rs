@@ -12,31 +12,8 @@ fn nav(command: &str, args: &[&str], cwd: &Path) -> (Option<i32>, String, String
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
-/// A start with no index data folder at or above it: the command answers not-initialized without asking a server.
-/// A temp folder will not do where the temp dir lies under a home holding a `.codegraph` folder.
-const NO_INDEX: &str = "/tessera-nav-no-index";
-
 fn refused(text: &str) -> (Option<i32>, String, String) {
     (Some(1), String::new(), format!("{text}\n"))
-}
-
-#[test]
-fn rit_query_is_answered_and_needs_an_index() {
-    let path = NO_INDEX;
-    let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
-    assert_eq!(nav("query", &["x"], Path::new(NO_INDEX)), refused(&text));
-    assert_eq!(nav("query", &["x", "-p", path, "-j"], Path::new("/")), refused(&text));
-}
-
-#[test]
-fn rit_callers_callees_and_impact_are_answered_and_need_an_index() {
-    let path = NO_INDEX;
-    let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
-    for command in ["callers", "callees", "impact"] {
-        assert_eq!(nav(command, &["x"], Path::new(NO_INDEX)), refused(&text), "{command}");
-        assert_eq!(nav(command, &["x", "-p", path, "-j"], Path::new("/")), refused(&text), "{command}");
-        assert_eq!(nav(command, &[&format!("--path={path}"), "--", "x"], Path::new("/")), refused(&text), "{command}");
-    }
 }
 
 #[test]
@@ -130,27 +107,6 @@ fn excess_positional_arguments_are_commanders_error() {
         nav("files", &["src"], &tmp.path),
         refused("error: too many arguments for 'files'. Expected 0 arguments but got 1.")
     );
-}
-
-#[test]
-fn rit_files_in_a_folder_with_no_index_is_not_initialized() {
-    let path = NO_INDEX;
-    let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
-    assert_eq!(nav("files", &[], Path::new(NO_INDEX)), refused(&text));
-    assert_eq!(nav("files", &["-p", path, "-j"], Path::new("/")), refused(&text));
-    assert_eq!(nav("files", &[&format!("--path={path}")], Path::new("/")), refused(&text));
-}
-
-#[test]
-fn rit_node_in_a_folder_with_no_index_says_codegraph_is_not_available() {
-    let path = NO_INDEX;
-    let text = format!(
-        "{} CodeGraph isn't available here — no .codegraph/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)",
-        UNICODE_GLYPHS.err
-    );
-    assert_eq!(nav("node", &["util"], Path::new(NO_INDEX)), refused(&text));
-    assert_eq!(nav("node", &["-f", "a.ts", "-p", path], Path::new("/")), refused(&text));
-    assert_eq!(nav("node", &["util", &format!("--path={path}")], Path::new("/")), refused(&text));
 }
 
 #[test]

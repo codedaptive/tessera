@@ -17,8 +17,8 @@ use std::time::{Duration, Instant};
 pub struct CheckpointCliCommand;
 
 impl CliCommand for CheckpointCliCommand {
-    /// What `checkpoint_command` prints for the request's words, computed on the index at its `index_root`, opened
-    /// through the server's table: the warning of a rebuild in progress, then the checkpoint (`print_checkpoint`).
+    /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
+    /// opened through the server's table: the warning of a rebuild in progress, then the checkpoint (`print_checkpoint`).
     /// `--fresh` first syncs through `call.fresh_sync` (`fresh_checkpoint`), bounded by the request's
     /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder, or a sync that fails, is the command's failure line,
     /// exit 1. Glyphs are the request's.
@@ -47,13 +47,13 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
             return 1;
         }
     };
-    let handle = match call.projects.open(&request.index_root) {
+    let handle = match call.projects.open(&call.index_root) {
         Ok(handle) => handle,
         Err(message) => return failed(&glyphs, err, &message),
     };
     with_indexed_project(handle.as_ref(), |project| print_answer(call, project, &args, &glyphs, out, err))
         .unwrap_or_else(|| {
-            let message = format!("the project at {} is not an indexed project", request.index_root.display());
+            let message = format!("the project at {} is not an indexed project", call.index_root.display());
             failed(&glyphs, err, &message)
         })
 }
@@ -67,7 +67,7 @@ fn print_answer(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    let root = &call.request.index_root;
+    let root = &call.index_root;
     if let Err(message) = warn_rebuild_in_progress(root, glyphs, err) {
         return failed(glyphs, err, &message);
     }

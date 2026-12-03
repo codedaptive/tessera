@@ -10,7 +10,7 @@ use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-/// Answers with the anchor root and the CLI index root its call carries, and counts its calls.
+/// Answers with the anchor root, the project path and the CLI index root its call carries, and counts its calls.
 struct RootProbe {
     calls: Arc<AtomicUsize>,
 }
@@ -32,6 +32,7 @@ impl Tool for RootProbe {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let seen = json!({
             "anchorRoot": call.anchor.root,
+            "projectPath": call.project_path,
             "cliIndexRoot": session.cli_index_root,
         });
         Ok(ToolResult::text(seen.to_string()))
@@ -74,90 +75,88 @@ fn text_of(reply: &Value) -> String {
     reply["result"]["content"][0]["text"].as_str().unwrap().to_string()
 }
 
+fn named(at: &Path) -> Value {
+    json!({"code": -32602, "message": format!("CodeGraph not initialized in {}", at.display()),
+           "data": {"errorName": "notInitialized"}})
+}
+
 mod integration {
     use super::*;
 
     #[test]
     fn zit_cli_tool_call() {
-        let launch = TempDir::new("cli-tool-call-launch");
         let outside = TempDir::new("cli-tool-call-outside");
         let index = TempDir::new("cli-tool-call-index");
         marker(&index.path);
+        let sub = index.join("sub");
+        std::fs::create_dir_all(sub.join(".codegraph")).unwrap();
+        std::fs::write(sub.join(".codegraph/tessera.db"), "").unwrap();
         let root = index.path.to_str().unwrap();
-        let call = |project: &str| {
-            json!({"name": "codegraph_explore", "arguments": {"projectPath": project},
-                   "launchDir": launch.path, "indexRoot": root})
-        };
-        let inside = launch.path.to_str().unwrap();
+        let call = |arguments: Value, start: &Path| json!({"name": "codegraph_explore", "arguments": arguments, "start": start});
 
         let (refused, calls) = session(false, None);
         assert_eq!(
-            reply(&refused, call(inside))["error"],
+            reply(&refused, call(json!({}), &index.path))["error"],
             json!({"code": -32600, "message": "codegraph/cliToolCall is only for the codegraph CLI"})
         );
         assert_eq!(calls.load(Ordering::SeqCst), 0);
 
         let (control, calls) = session(true, None);
-        let tool = json!({"name": "codegraph_explore", "arguments": {"projectPath": inside}});
+        let tool = json!({"name": "codegraph_explore", "arguments": {}});
         let with = |extra: Value| {
             let mut params = tool.clone();
             params.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
             params
         };
         let rows = [
-            ("no launchDir", with(json!({"indexRoot": "/idx/root"})), "Missing launchDir"),
-            ("blank launchDir", with(json!({"launchDir": " ", "indexRoot": "/idx/root"})), "Missing launchDir"),
-            ("non-string launchDir", with(json!({"launchDir": 5, "indexRoot": "/idx/root"})), "Missing launchDir"),
-            ("relative launchDir", with(json!({"launchDir": "rel", "indexRoot": "/idx/root"})), "The launchDir must be an absolute path: rel"),
-            ("no indexRoot", with(json!({"launchDir": "/l"})), "Missing indexRoot"),
-            ("relative indexRoot", with(json!({"launchDir": "/l", "indexRoot": "idx"})), "The indexRoot must be an absolute path: idx"),
+            ("no start", with(json!({})), "Missing start"),
+            ("blank start", with(json!({"start": " "})), "Missing start"),
+            ("non-string start", with(json!({"start": 5})), "Missing start"),
+            ("relative start", with(json!({"start": "rel"})), "The start must be an absolute path: rel"),
         ];
         for (case, params, message) in rows {
             assert_eq!(reply(&control, params)["error"], json!({"code": -32602, "message": message}), "{case}");
         }
         assert_eq!(calls.load(Ordering::SeqCst), 0);
 
-        let seen: Value = serde_json::from_str(&text_of(&reply(&control, call(inside)))).unwrap();
-        assert_eq!(seen, json!({"anchorRoot": inside, "cliIndexRoot": root}));
+        // From the root and from below it past a 0-byte index file: the root answers, stands as the absent
+        // projectPath and the anchor, and the reply names it.
+        let seen = json!({"anchorRoot": root, "projectPath": root, "cliIndexRoot": root});
+        for start in [&index.path, &sub] {
+            let answer = reply(&control, call(json!({}), start));
+            assert_eq!(serde_json::from_str::<Value>(&text_of(&answer)).unwrap(), seen, "{}", start.display());
+            assert_eq!(answer["result"]["indexRoot"], json!(root), "{}", start.display());
+        }
 
-        let elsewhere = outside.path.to_str().unwrap();
-        let guarded = text_of(&reply(&control, call(elsewhere)));
-        let expected = format!("This codegraph session answers only for the repository it was launched in, {inside}, and its git worktrees");
+        let guarded = text_of(&reply(&control, call(json!({"projectPath": outside.path}), &index.path)));
+        let expected = format!("This codegraph session answers only for the repository it was launched in, {root}, and its git worktrees");
         assert!(guarded.starts_with(&expected), "{guarded}");
-        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
     }
 
     #[test]
-    fn zit_cli_tool_call_answers_not_initialized_for_an_unindexed_root_or_an_uncovered_start() {
-        let launch = TempDir::new("cli-tool-call-gate-launch");
+    fn zit_cli_tool_call_answers_not_initialized_for_an_unindexed_start_or_an_uncovered_one() {
         let nested = TempDir::new("cli-tool-call-gate-nested");
         let index = TempDir::new("cli-tool-call-gate-index");
         marker(&index.path);
         let bare = TempDir::new("cli-tool-call-gate-bare");
-        let named = |at: &Path| {
-            json!({"code": -32602, "message": format!("CodeGraph not initialized in {}", at.display()),
-                   "data": {"errorName": "notInitialized"}})
-        };
-        let call = |arguments: Value, root: &Path| {
-            json!({"name": "codegraph_explore", "arguments": arguments, "launchDir": launch.path, "indexRoot": root})
-        };
+        let call = |arguments: Value, start: &Path| json!({"name": "codegraph_explore", "arguments": arguments, "start": start});
         let (control, calls) = session(true, Some(UncoveredAt(nested.path.clone())));
-        let nested_project = json!({"projectPath": nested.path});
-        let launched_project = json!({"projectPath": launch.path});
         let rows = [
-            ("unindexed root", call(launched_project.clone(), &bare.path), Some(named(&bare.path))),
-            ("uncovered projectPath", call(nested_project, &index.path), Some(named(&nested.path))),
-            ("relative projectPath starts at launchDir", call(json!({"projectPath": "x"}), &index.path), None),
-            ("covered projectPath", call(launched_project, &index.path), None),
+            ("unindexed start", call(json!({}), &bare.path), Some(named(&bare.path))),
+            ("uncovered projectPath", call(json!({"projectPath": nested.path}), &index.path), Some(named(&nested.path))),
+            ("relative projectPath starts at the root", call(json!({"projectPath": "x"}), &index.path), None),
+            ("covered projectPath", call(json!({"projectPath": index.path}), &index.path), None),
         ];
         for (case, params, error) in rows {
             assert_eq!(reply(&control, params).get("error").cloned(), error, "{case}");
         }
         assert_eq!(calls.load(Ordering::SeqCst), 2);
 
-        let (launch_gated, _) = session(true, Some(UncoveredAt(launch.path.clone())));
-        let relative = call(json!({"projectPath": "x"}), &index.path);
-        assert_eq!(reply(&launch_gated, relative)["error"], named(&launch.path));
+        let (root_gated, _) = session(true, Some(UncoveredAt(index.path.clone())));
+        for arguments in [json!({"projectPath": "x"}), json!({})] {
+            assert_eq!(reply(&root_gated, call(arguments.clone(), &index.path))["error"], named(&index.path), "{arguments}");
+        }
     }
 
     #[test]
@@ -171,8 +170,7 @@ mod integration {
         marker(&outer.path);
         let root = outer.path.to_str().unwrap();
         let call = |project: &Path| {
-            json!({"name": "codegraph_explore", "arguments": {"projectPath": project},
-                   "launchDir": root, "indexRoot": root})
+            json!({"name": "codegraph_explore", "arguments": {"projectPath": project}, "start": root})
         };
         let (control, calls) = session(true, None);
 

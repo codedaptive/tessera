@@ -4,6 +4,7 @@ use super::absolute_param::absolute_param;
 use super::not_initialized_error::not_initialized_error;
 use super::Session;
 use crate::builder::BuilderFreshSync;
+use ::server_core::anchor::nearest_index_root;
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::store::location::is_initialized;
 use serde_json::Value;
@@ -13,11 +14,13 @@ impl Session {
     /// and the `errorName` for `data` when the error has one): a CLI-only command answered by the server (server
     /// spec rule 39, third bullet). A session that is not the codegraph CLI's control connection is refused first,
     /// invalid request ("codegraph/cliCommand is only for the codegraph CLI"), before any param is read. Then each
-    /// of `launchDir` and `indexRoot`, in that order, must be an absolute path (`absolute_param`); params that are
+    /// of `launchDir` and `start`, in that order, must be an absolute path (`absolute_param`); params that are
     /// not a request are invalid params ("Invalid params: <why>"), and a command the registry does not hold is
-    /// invalid params ("Unknown CLI command: <name>"). An `indexRoot` holding no initialized index is the error
-    /// named `NOT_INITIALIZED`. Otherwise the result is the command's `CliCommandAnswer`, given the engine's
-    /// open-project table and, when the engine has a builder, a fresh-sync handle that syncs through it.
+    /// invalid params ("Unknown CLI command: <name>"). The server picks the index root from `start`: `start`
+    /// itself when `startIsRoot` (initialized there or none), else the nearest initialized index at or above it
+    /// (`nearest_index_root`). No root is the error named `NOT_INITIALIZED`, naming `start`. Otherwise the result
+    /// is the command's `CliCommandAnswer`, given the picked root, the engine's open-project table and, when the
+    /// engine has a builder, a fresh-sync handle that syncs through it.
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
@@ -28,19 +31,25 @@ impl Session {
         }
         let unnamed = |(code, message)| (code, message, None);
         absolute_param(params, "launchDir").map_err(unnamed)?;
-        absolute_param(params, "indexRoot").map_err(unnamed)?;
+        absolute_param(params, "start").map_err(unnamed)?;
         let request = serde_json::from_value::<CliCommandRequest>(params.cloned().unwrap_or_default())
             .map_err(|e| (ErrorCode::InvalidParams, format!("Invalid params: {e}"), None))?;
         let Some(command) = self.engine.registry.cli_command(&request.command) else {
             let message = format!("Unknown CLI command: {}", request.command);
             return Err((ErrorCode::InvalidParams, message, None));
         };
-        if !is_initialized(&request.index_root) {
-            return Err(not_initialized_error(&request.index_root));
-        }
+        let index_root = if request.start_is_root {
+            is_initialized(&request.start).then(|| request.start.clone())
+        } else {
+            nearest_index_root(&request.start)
+        };
+        let Some(index_root) = index_root else {
+            return Err(not_initialized_error(&request.start));
+        };
         let fresh_sync = self.engine.builder.clone().map(BuilderFreshSync::new);
         let call = CliCommandCall {
             request: &request,
+            index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.as_ref().map(|handle| handle as &dyn FreshSync),
         };
