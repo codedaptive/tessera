@@ -1,0 +1,145 @@
+{
+  "build": "src+e7049aef4a59",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": {
+        "package": null
+      },
+      "env": {},
+      "file": "crates/strip-comments/jin.toml",
+      "fresh": null,
+      "id": "strip-comments-unit",
+      "ignore": [],
+      "kind": "test",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "Cargo.toml",
+        "--lib",
+        "--",
+        "--skip",
+        "integration::"
+      ],
+      "runner": "cargo",
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
+    "id": "strip-comments-unit",
+    "kind": "test",
+    "level": "unit"
+  },
+  "code": {
+    "after": "957d62ddd7af6462757e981a5df02163dd166dd11e47e21497601dcb29ce7a38",
+    "before": "957d62ddd7af6462757e981a5df02163dd166dd11e47e21497601dcb29ce7a38",
+    "clean": false,
+    "commit": "2ea348c796623a090eff3fd8af95c3f86d13f3ef",
+    "cover": "package",
+    "files": {
+      ".gitattributes": "c3cb1ed4eb581437f01e2fee5e040112d91c2f31e595a3608652183598fe8858",
+      ".gitignore": "daa266d41693ffd962d4f0298217efa55074404eed441acc0a6a21db4d9ebcea",
+      "Cargo.lock": "32d4732b2d363b4557b9992cf5c84afbb97c32817c4ecab6f81c081eec7e94fa",
+      "Cargo.toml": "f6e1fe7c8e468b085c695ff933b1b84bf66cd22aa07dd66625c88726348ea48c",
+      "LICENSE": "93bf5c83a3b2cbecfddf6e7ce65d6b71c07e5c9ae09778f451d0ae5ec80c621b",
+      "Makefile": "1c9242fd332563b356bfe48df025b8c76a6c945ebad1ee4a446678a0dd18bd7f",
+      "crates/strip-comments/Cargo.toml": "da7772c8a8f9df4a8bd4089a0414bef77db021b057bb0b6f585d624cd1b56016",
+      "crates/strip-comments/src/blank_rust_code.rs": "91b8513756802126ccaf63e353e4d9115eb21250e6da1c2e38c77d5d438e54e4",
+      "crates/strip-comments/src/blank_rust_code_tests.rs": "9fa27ef9517bfadf77c489f30ae5de8fbafce55e13939a3d816baec55d2b7216",
+      "crates/strip-comments/src/is_ident_char.rs": "c8e054e16dd408cd83aa5032f9becb530ea4923e2df2a220a69ff7196ca7da69",
+      "crates/strip-comments/src/is_ident_char_tests.rs": "95dcdfd1df2cc73f46116b708747598e399546954489a09900a0410be8a4db75",
+      "crates/strip-comments/src/lib.rs": "fa7b43fb6a86ceb50aacc14f17c42466e8ab4a22331f260cc7a7319575db75e8",
+      "crates/strip-comments/src/strip_comments/blank_range.rs": "8f48461c2811c3f2ac971921d3db2d13a6bb7a93741d383bc7b831efc78998d8",
+      "crates/strip-comments/src/strip_comments/blank_range_tests.rs": "f03ce8c67c37b59264bc74ce58f74b1e5d250507e45828bfe906d21947fa264b",
+      "crates/strip-comments/src/strip_comments/blank_string_contents.rs": "42c6965b236c3cf1279a6a03f782a38ecce507a526bfdfd7cbf36d0ad3f361b6",
+      "crates/strip-comments/src/strip_comments/blank_string_contents_tests.rs": "efee358235198b22d0623424e8fc67c00dd57b322ec8be0fa67b378110911f06",
+      "crates/strip-comments/src/strip_comments/byte_at.rs": "6c71dd060400cc5e6a2a9867748dd3156f1194c607c0b17e408dafb5fa0d0eb9",
+      "crates/strip-comments/src/strip_comments/byte_at_tests.rs": "c0ce7d420ef72a9baa3f99716fdb1cc5b46f93a1acd7d67d4b8e11c9c5460152",
+      "crates/strip-comments/src/strip_comments/comment_lang.rs": "cfe2b0f3a33baccfd4bd57edafdfeff6cd55dcf3aae522b4a6038d4a0807fa2b",
+      "crates/strip-comments/src/strip_comments/into_text.rs": "78eece6df00a31693729c0d6e648e85a300be8b9fd78334e317ea3fc2e7026c7",
+      "crates/strip-comments/src/strip_comments/into_text_tests.rs": "2e12f9ddc4c76643b4cc90c722009a8c87d002bec498539941d2bd807d36c0b6",
+      "crates/strip-comments/src/strip_comments/is_regex_start_before.rs": "994d429942f2fe96740e1cf1d31ebcdf1a0fc9b36c7bc97b72a10adcfcc9a618",
+      "crates/strip-comments/src/strip_comments/is_regex_start_before_tests.rs": "61bf3e1b679428f0b8bc32f3cab2a396e0c0501c0bbc6e6a8865e13d73a14905",
+      "crates/strip-comments/src/strip_comments/mod.rs": "1afaf2b9da21536b7eb2138b8278572f44b160b358e268f2b24b59b47c3d1f38",
+      "crates/strip-comments/src/strip_comments/skip_block.rs": "1fa75025e5fb3fc06b90c0f35a21933fd86214462ca53215753335448b58c646",
+      "crates/strip-comments/src/strip_comments/skip_block_tests.rs": "6237fd5831e39e04e6393a4c0472bc6131455d2198e52e47decd72dde516499b",
+      "crates/strip-comments/src/strip_comments/skip_line.rs": "1a9b892dbf1b9990b37a9f96d1ef8ae1070bd93ac9ee11440afe2b29da8bd8ca",
+      "crates/strip-comments/src/strip_comments/skip_line_tests.rs": "c039fc85fc08a7f62a01d3d8786b9fc5317f23e34f97d9e9fce5ab492a906973",
+      "crates/strip-comments/src/strip_comments/skip_quoted.rs": "f8dbb98bc9fa3811dabe06f2754c98ede726d2c380ed471ffdbb6c641111bec9",
+      "crates/strip-comments/src/strip_comments/skip_quoted_tests.rs": "ce26e1546ca8d692241f1fd81c51221ede6264d5647b1155dfa2626cc083b1d5",
+      "crates/strip-comments/src/strip_comments/strip_c_style.rs": "4033b84b4e4c4fcc0c9b6c46a2ebd04d38d0ffcd9259647d00e0040690218bb0",
+      "crates/strip-comments/src/strip_comments/strip_c_style_tests.rs": "7e6a13e03a11ab1bcbacc37e9d4b71ba2efdc7da7c7e637e70919b2b5422d17e",
+      "crates/strip-comments/src/strip_comments/strip_comments_for_regex.rs": "7f089588f223ed76a2a1bef952f142b14b8de6fac014403ae0738af7a78a18f9",
+      "crates/strip-comments/src/strip_comments/strip_comments_for_regex_tests.rs": "bc7ec1daced9e5ec9571240f234ba9bf2768c14b30ccba3deba0fb2b2f46d3f2",
+      "crates/strip-comments/src/strip_comments/strip_erlang.rs": "40bd1567a48309620a05a3a4aa636871310657c54f5b2a70f1feb07470e6ccfa",
+      "crates/strip-comments/src/strip_comments/strip_erlang_tests.rs": "0ee74735c497b9499184f9edaf0bcd27aacea4753c1c35c24ce0b070a20bb181",
+      "crates/strip-comments/src/strip_comments/strip_fork_wrong_tests.rs": "6e7ea6e0bc44c910dd281bcef9e42ba9dbbe155901323b938aaec8a9eb734ac7",
+      "crates/strip-comments/src/strip_comments/strip_go.rs": "a37f25736bcd81fbd9e507b96108512ca0079b8dfbff25d1e075911167450a8d",
+      "crates/strip-comments/src/strip_comments/strip_go_tests.rs": "03199a7a158caf7969f6c67660df70dea8578aab6d89a6d47773910d324549c7",
+      "crates/strip-comments/src/strip_comments/strip_php.rs": "dd9853e86de0cb2f3cf1d818c019c7e1fe74adab88309bf74e35eb0d91584505",
+      "crates/strip-comments/src/strip_comments/strip_php_tests.rs": "c83b7696b61431236610dd319d64ebe4a85503a02e4d10fe3ef49104d29b79e2",
+      "crates/strip-comments/src/strip_comments/strip_python.rs": "0f9537aacd585d0fd29d67c910572525021d41fca0f1ebdd083cc8e2a257a34d",
+      "crates/strip-comments/src/strip_comments/strip_python_tests.rs": "8a5cf8fa2adb45a34c7fc010fa8f8e10e9e7c20bffb7095ad1577db74da77bb8",
+      "crates/strip-comments/src/strip_comments/strip_ruby.rs": "3cbe31247ebcbf6ebdbfa00422d8d6229ce5e0f980b40e7e3212a62d8e887e5e",
+      "crates/strip-comments/src/strip_comments/strip_ruby_tests.rs": "1c42a0acc371826f57b9b33c4c6ad171c27a63c255f671536fe0da0efa00795a",
+      "crates/strip-comments/src/strip_comments/strip_rust.rs": "f7918fe12daf80bb17429f4b8fb23fe7de3ab2f1305b2d932008fe534f1d65e1",
+      "crates/strip-comments/src/strip_comments/strip_rust_tests.rs": "42d9230d7348fbf9b50b317e9dad189a3706aa68f401bfdafd71b51ce4ac8575",
+      "llms.txt": "76ee02200b0e341d436ec215cbdcf7f486fffe070332bf6adeb82f2e4a980801",
+      "tao.toml": "03e9c28c903206f6e0d0acf8490054023b4514e901c8ade2cda39a67dd17e4b5"
+    },
+    "paths": [],
+    "sealed": false
+  },
+  "durations": {
+    "build": "measured",
+    "cpu": "measured",
+    "wall": "measured"
+  },
+  "id": "89598aa7ba931d10",
+  "log": {
+    "chars": 8249,
+    "hash": "76fde1c8a56a53df3e392b30e0969bf70b71d69bf38e8ed489f4fdf28b1b0888"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "4118d4e5b99aed1774a6dc2e67dfbc7999bd2cccbd581984cd42d3a9ad06442b",
+  "tests": {
+    "earlier_list": null,
+    "failed": 0,
+    "failures": [],
+    "list": "1e2fbc6fe1e1e4e2",
+    "missing": [],
+    "passed": 81,
+    "skipped": 2,
+    "skipped_names": [
+      "strip_comments::strip_fork_wrong_tests::rust_lifetime_hides_the_comment_correct_answer",
+      "strip_comments::strip_fork_wrong_tests::swift_nested_block_comment_correct_answer"
+    ]
+  },
+  "time": {
+    "build_seconds": 2.78,
+    "cpu_seconds": 0.53,
+    "load": null,
+    "started_ms": 1796295780677,
+    "wall_seconds": 8.034272875
+  },
+  "tools": {
+    "cargo": "1.95.0",
+    "rustc": "1.95.0"
+  }
+}
