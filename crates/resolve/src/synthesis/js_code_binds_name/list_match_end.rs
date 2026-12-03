@@ -114,8 +114,12 @@ fn earlier_parameter_ends(text: &str, head: usize, groups: &Groups) -> Vec<usize
         .into_iter()
         .filter_map(|m| word_end(t, if text[m..].starts_with("...") { m + 3 } else { m }))
         .collect();
-    bindings.extend(groups.braces.get(head).copied().flatten());
-    bindings.extend(groups.brackets.get(head).copied().flatten());
+    // PARAM_BRACE and PARAM_BRACKET start with their opener; `group_ends` answers at every offset, so read it only there.
+    match t.get(head) {
+        Some(b'{') => bindings.extend(groups.braces[head]),
+        Some(b'[') => bindings.extend(groups.brackets[head]),
+        _ => {}
+    }
     let mut ends = Vec::new();
     for binding in bindings {
         let q = ws(text, binding);
