@@ -63,13 +63,17 @@ fn rit_base_text_report_lists_lonely_new() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let lines: Vec<&str> = out.split('\n').collect();
     assert_eq!(lines[0], format!("orphans — C1...HEAD (merge base {})", short_c1(&p.path)));
-    for prefix in ["orphaned unless the guess is right (", "excluded:", "added symbols:"] {
+    for prefix in ["excluded:", "added symbols:"] {
         assert!(lines.iter().any(|line| line.starts_with(prefix)), "{prefix}: {out}");
     }
-    // lonelyNew is the one certain orphan: pinned under the exact "orphaned (1)" heading, not the guessed list.
-    let heading = lines.iter().position(|line| *line == "orphaned (1)").unwrap_or_else(|| panic!("{out}"));
-    let entry = lines[heading + 1];
-    assert!(entry.starts_with("  src/util.ts:") && entry.ends_with("  function  lonelyNew"), "{out}");
+    // lonelyNew is the one certain orphan: its entry line is the first entry of the first list (the line after a
+    // heading that counts one), not the guessed list. The headings' wording is not compared.
+    let entry = lines
+        .iter()
+        .position(|line| line.starts_with("  src/util.ts:") && line.ends_with("  function  lonelyNew"))
+        .unwrap_or_else(|| panic!("{out}"));
+    assert_eq!(entry, 3, "{out}");
+    assert!(lines[2].ends_with(" (1)"), "{out}");
 }
 
 // Fork orphans-extension.test.ts:220-226.

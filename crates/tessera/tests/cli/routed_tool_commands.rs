@@ -73,12 +73,24 @@ fn fixture() -> TestProject {
     project
 }
 
+/// Asserts from `daemon`'s status that the machine server is running (`pid ` and `socket:`) or is not ("No CodeGraph
+/// server running"). Checked not running before a CLI call and running after it, it shows the call started the
+/// machine server, which every CLI call reaches (server spec rule 39); an answer made in-process starts no server.
+fn assert_server_running(server: &Server, cwd: &Path, running: bool) {
+    let status = server.command(cwd).arg("daemon").output().unwrap();
+    let status = String::from_utf8_lossy(&status.stdout).into_owned();
+    if running {
+        assert!(status.contains("pid ") && status.contains("socket:"), "server not running: {status}");
+    } else {
+        assert!(status.contains("No CodeGraph server running"), "server already running: {status}");
+    }
+}
+
 fn starts_and_answers(args: &[&str], expected: &[&str]) {
     let _slot = process_slot(false);
     let project = fixture();
     let server = Server::new(project.root().join("state"));
-    let before = server.command(project.root()).arg("daemon").output().unwrap();
-    assert!(String::from_utf8_lossy(&before.stdout).contains("No CodeGraph server running"));
+    assert_server_running(&server, project.root(), false);
     let output = server.command(project.root()).args(args).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
@@ -89,9 +101,7 @@ fn starts_and_answers(args: &[&str], expected: &[&str]) {
             assert!(text.contains(part), "missing {part:?} in {text:?}");
         },
     }
-    let status = server.command(project.root()).arg("daemon").output().unwrap();
-    let status = String::from_utf8(status.stdout).unwrap();
-    assert!(status.contains("pid ") && status.contains("socket:"), "server not running: {status}");
+    assert_server_running(&server, project.root(), true);
 }
 
 macro_rules! starts_cases {
@@ -200,12 +210,19 @@ fn guidance_note_case(case: &str) {
     assert!(!result.is_error, "{result:?}");
     let expected = format!("{}\n", result.content[0].text);
     let server = Server::new(repo.dir.join("state"));
+    let node = case == "node";
+    if node {
+        assert_server_running(&server, &repo.repo(), false);
+    }
     let output = server.command(&repo.repo()).args(args).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(!text.contains("isn't indexed with codegraph, and"), "{text}");
     assert!(!text.contains("isn't indexed with codegraph yet"), "{text}");
     assert_eq!(text, expected);
+    if node {
+        assert_server_running(&server, &repo.repo(), true);
+    }
 }
 
 routed_cases! { guidance_note_case;
@@ -287,6 +304,7 @@ fn node_file_symbols_only_case(case: &str) {
     let result = ::tool_node::handlers::node::handle_node(&project.open(), args.as_object().unwrap(), None);
     assert!(!result.is_error, "{result:?}");
     let server = Server::new(project.root().join("state"));
+    assert_server_running(&server, project.root(), false);
     let output = server.command(project.root()).args(["node", "-f", "inside/a.rs", "--symbols-only"]).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
@@ -294,6 +312,7 @@ fn node_file_symbols_only_case(case: &str) {
     if case == "over_limit" {
         assert!(text.contains("+52 more"), "{text}");
     }
+    assert_server_running(&server, project.root(), true);
 }
 
 routed_cases! { node_file_symbols_only_case;

@@ -8,9 +8,11 @@ use std::path::Path;
 /// `reach_server` asks, with `answered` saying an older server answered the launcher's probe. A state
 /// dir that cannot be described holds no server to replace (yes). Otherwise an older server is stopped first
 /// (`replace_older_server`); one that stays (not older, not proven, or still shutting down) after it answered
-/// this launcher means no, so the launcher never starts a second server beside one that answers.
-pub fn may_start_server(state: &Path, version: &str, answered: bool) -> bool {
+/// this launcher means no, so the launcher never starts a second server beside one that answers. `notice` is
+/// the caller's sink for the replace step's lines: stderr for `serve --mcp` and the CLI commands, silent for
+/// `botlink`.
+pub fn may_start_server(state: &Path, version: &str, answered: bool, notice: &dyn Fn(&str)) -> bool {
     ServerPaths::for_state_dir(state).is_none_or(|paths| {
-        replace_older_server(&paths, version, answered) != OlderServer::Kept || !answered
+        replace_older_server(&paths, version, answered, notice) != OlderServer::Kept || !answered
     })
 }

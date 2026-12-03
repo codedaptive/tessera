@@ -66,7 +66,8 @@ pub fn serve_through_server(
     let connect = move || {
         // An older server is stopped first; one that stays (not proven, or still shutting down) after it
         // answered this launcher is the failure the proxy answers calls with.
-        let replace = |answered: bool| may_start_server(&state, version, answered);
+        let replace =
+            |answered: bool| may_start_server(&state, version, answered, &|line: &str| eprintln!("{line}"));
         reach_server(&state, version, &hello_line, &replace, &spawn_detached_server).map_err(|f| f.to_string())
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());

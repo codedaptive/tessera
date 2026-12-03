@@ -49,3 +49,15 @@ fn a_same_version_server_gets_the_client_hello() {
     let peers = parse_client_hello_line(&got.join().unwrap()).unwrap();
     assert_eq!(peers.pid, 77);
 }
+
+#[test]
+fn a_newer_server_is_other_version() {
+    let tmp = TempDir::new("connect-other");
+    let path = tmp.join("s.sock");
+    let _server = server(&path, "9.9.9");
+    let outcome = connect_with_hello(&path, "1.2.3", Duration::from_secs(3), &hello());
+    assert!(
+        matches!(&outcome, ServerConnect::OtherVersion(v) if v == "9.9.9"),
+        "not OtherVersion(9.9.9)"
+    );
+}

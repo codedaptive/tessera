@@ -32,7 +32,8 @@ pub fn call_tool(
 ) -> Result<ToolResult, String> {
     let version = env!("CARGO_PKG_VERSION");
     let hello = json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
-    let replace = |answered: bool| may_start_server(state_dir, version, answered);
+    let replace =
+        |answered: bool| may_start_server(state_dir, version, answered, &|line: &str| eprintln!("{line}"));
     let stream = reach_server(state_dir, version, &hello.to_string(), &replace, &spawn_detached_server)
         .map_err(|failure| failure.to_string())?;
     let params = json!({"name": name, "arguments": arguments, "launchDir": launch_dir, "indexRoot": index_root});
