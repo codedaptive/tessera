@@ -49,6 +49,8 @@ mod walker_fallback_kotlin_tests;
 #[cfg(test)]
 mod walker_fallback_dart_tests;
 #[cfg(test)]
+mod walker_fallback_python_tests;
+#[cfg(test)]
 mod walker_fallback_lua_tests;
 #[cfg(test)]
 mod walker_fallback_luau_tests;

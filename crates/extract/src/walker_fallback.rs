@@ -9,6 +9,7 @@ use ::extract_base::dart::DartExtractor;
 use ::extract_base::javascript::JavaScriptExtractor;
 use ::extract_base::lua::LuaExtractor;
 use ::extract_base::luau::LuauExtractor;
+use ::extract_base::python::PythonExtractor;
 use ::extract_base::swift::SwiftExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter_timed, LanguageExtractor};
 use ::extract_base::typescript::TypeScriptExtractor;
@@ -60,6 +61,7 @@ fn walker_extractor(language: Language) -> Option<Box<dyn LanguageExtractor>> {
         Language::Dart => Some(Box::new(DartExtractor)),
         Language::Lua => Some(Box::new(LuaExtractor)),
         Language::Luau => Some(Box::new(LuauExtractor)),
+        Language::Python => Some(Box::new(PythonExtractor)),
         _ => None,
     }
 }

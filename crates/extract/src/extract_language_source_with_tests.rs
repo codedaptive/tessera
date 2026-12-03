@@ -60,10 +60,11 @@ fn unset_token_preserves_deferred_swift_result() {
 }
 
 #[test]
-fn unset_token_preserves_python_defer() {
-    let expected = extract_language_source("broken.py", "def f(:\n", Language::Python);
+fn unset_token_preserves_go_defer() {
+    let source = "package broken\nfunc f( {\n";
+    let expected = extract_language_source("broken.go", source, Language::Go);
     assert!(matches!(expected, Err(KernelError::Defer(_))), "{expected:?}");
-    assert_eq!(extract_language_source_with("broken.py", "def f(:\n", Language::Python, &ExtractCancel::new()), expected);
+    assert_eq!(extract_language_source_with("broken.go", source, Language::Go, &ExtractCancel::new()), expected);
 }
 
 fn assert_same_extraction(mut actual: ExtractionResult, mut expected: ExtractionResult) {

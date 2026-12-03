@@ -1,4 +1,4 @@
-//! Shared extraction helpers, the tree-sitter walker and its Rust, Swift, TypeScript, JavaScript, Dart, Lua and Luau extractors, language lists and the check of which languages yield symbols, the parsed-file counts of those languages, and file records.
+//! Shared extraction helpers, the tree-sitter walker and its Rust, Swift, TypeScript, JavaScript, Dart, Lua, Luau and Python extractors, language lists and the check of which languages yield symbols, the parsed-file counts of those languages, and file records.
 
 #[macro_use] extern crate kernel;
 
@@ -22,6 +22,7 @@ mod is_js_whitespace;
 pub mod javascript;
 pub mod lua;
 pub mod luau;
+pub mod python;
 pub mod rust;
 pub mod swift;
 pub mod typescript;
