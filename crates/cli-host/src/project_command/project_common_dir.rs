@@ -1,11 +1,11 @@
-//! `project_common_dir`: the git common dir `project pin` and `project register` record for a root (spec rule 11).
+//! `project_common_dir`: the git common dir `project pin` records for a root (spec rule 11).
 
 use ::builder::registry::registered_project_of;
 use ::shared::git::git_common_dir;
 use std::path::Path;
 
 /// The git common dir to record for `root`: the one its registry record already holds, else `git_common_dir`'s
-/// (lossy as a string), and `None` outside git. A registration records it; `project list` shows it as `repo`, and
+/// (lossy as a string), and `None` outside git. A pin's registration records it; `project list` shows it as `repo`, and
 /// nothing else in this tree reads it (spec rule 11, Cleanup, does not name it).
 pub(super) fn project_common_dir(state_dir: &Path, root: &Path) -> Option<String> {
     registered_project_of(state_dir, root)
