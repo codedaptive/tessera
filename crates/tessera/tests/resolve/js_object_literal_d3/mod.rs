@@ -113,3 +113,5 @@ cases! {
         target_file: "lib/get.js", target: "get", present: true, resolution: None,
     },
 }
+
+mod sfc_and_arkts_holders;
