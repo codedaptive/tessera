@@ -16,8 +16,9 @@ use super::ts_this_field::TsFieldMemo;
 /// objects, scanned once, C#'s and Dart's scope evidence (`csharp`, `dart`), Python's bare-call
 /// evidence (`python`), Ruby's scope reading (`ruby`), per JS/TS file whether it is a sealed module and the names its export lists give, and per file
 /// and name whether the file binds that name itself, and the TS/JS `this`-field walk's class lines, field declarations
-/// and named classes (`ts_field`). A file that cannot be read is kept as `None`, so it is not asked for again. `clear` drops
-/// everything when the graph or the files change. A memo serves one context.
+/// and named classes (`ts_field`; its class lines only for the latest `TS_CLASS_LINES_KEEP` (32) class ranges). A file
+/// that cannot be read is kept as `None`, so it is not asked for again. `clear` drops everything, `ts_field` included,
+/// when the graph or the files change. A memo serves one context.
 #[derive(Debug, Default)]
 pub struct ExactNameMemo {
     /// Per file: its text and lines (`None` for a file that cannot be read).

@@ -38,7 +38,8 @@ fn field_type(
 /// for a TS/JS call written `this.<field>.<method>()` (fork `matchTsThisFieldCall`, `name-matcher.ts:30821-30881`),
 /// at 0.85 as an instance method. The type is the one the field's nearest declaration names (`field_type`), and the
 /// method is the one `ts_field_call` finds on it from the declaring class's file (fork `tsFieldCall` :31012-31068);
-/// bases, supertypes and imported types are found through `imports`, the run's import resolver. None, never another
+/// bases, supertypes and imported types are found through `imports`, the run's import resolver, and the class lines,
+/// field declarations and named classes the walk reads are kept in `memo`. None, never another
 /// path, for an empty or dotted field, a private `#f` or element `f[]` field (the shapes fork
 /// `name-matcher.ts:24448-24459` sends here, which this port does not read), a caller outside a class, an owner
 /// declared only in another file (the fork's lookup of a same-named class elsewhere, :30867-30880, is not ported), or

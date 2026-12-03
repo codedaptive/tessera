@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 use super::ts_field_line::TsFieldLine;
 use ::shared::{Language, Node};
 
-/// How many classes' lines `class_lines` keeps (fork `TS_CLASS_LINES_KEEP`, `name-matcher.ts:30099`): a minified
-/// file's class can be its whole text, so only the latest are kept.
+/// How many class ranges' lines `class_lines` keeps (fork `TS_CLASS_LINES_KEEP`, `name-matcher.ts:30099`, which
+/// counts classes): a minified file's class can be its whole text, so only the latest are kept.
 pub(super) const TS_CLASS_LINES_KEEP: usize = 32;
 
 /// The fork's per-context memos of the `this`-field walk (`name-matcher.ts` at 4fdda779): `tsClassDecl`'s lines

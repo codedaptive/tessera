@@ -5,7 +5,7 @@
 /// not UTF-16 widths, so converting their text would move positions after non-ASCII literals. Invalid columns clamp
 /// to the preceding scalar boundary, or the line end, so malformed/stale coordinates cannot split a UTF-8 character.
 /// When the line's bytes up to `column` are ASCII, each char is one byte and one UTF-16 unit, so the answer is
-/// `column` clamped to the line end without walking the line.
+/// `column` clamped to the line end, with no char-by-char walk.
 pub(crate) fn rust_byte_column(line: &str, column: u32) -> usize {
     let column = column as usize;
     let ascii_end = column.min(line.len());
