@@ -16,7 +16,7 @@
 #
 # Steps: build the fork if needed; clone the pinned corpus into a fresh run folder, wait for its index and answer
 # queries.tsv (--only-scenarios skips these three); run scenarios/*.sh unless omitted; normalise answers through
-# make so the run is recorded.
+# `ccjin run --live tessera-parity-normalise`, which records the step as a receipt under validation/jin/.
 # --mcp's CLI index answer stays outside raw/. On exit, prove stop before removing
 # repo, state and home. Raw answers stay in PARITY_WORK/runs/<side>[-mcp]/raw.
 set -u
@@ -123,10 +123,11 @@ done
 
 echo "run-harness: normalising $raw into $out"
 mkdir -p "$out"
-# Do not let the recorded Rust step rebuild the whole workspace into the caller's target directory.
-PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
-  env -u CARGO_TARGET_DIR make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
-  ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture" >"$run/normalise.log" 2>&1 || {
+# Absolute, since the normalise step runs from the repo root and a relative --out names the caller's folder.
+out=$(cd "$out" && pwd)
+# The step runs as a receipted ccjin check; it must not rebuild the whole workspace into the caller's target directory.
+(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
+  ccjin run --live tessera-parity-normalise) >"$run/normalise.log" 2>&1 || {
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 if [ -s "$skips" ]; then
   { printf '# tool\tquery\treason\n'; cat "$skips"; } >"$out/skipped.tsv"

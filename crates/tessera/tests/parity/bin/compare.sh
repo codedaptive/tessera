@@ -1,6 +1,7 @@
 #!/bin/sh
 # The comparer, run on two answer sets (folders of <tool>/<id>.txt): prints one entry per difference, by tool and
-# query, and exits non-zero when there is any. Runs the Rust comparer through make, so the comparison is recorded.
+# query, and exits non-zero when there is any. Runs the Rust comparer through `ccjin run --live tessera-parity-compare`,
+# which records the comparison as a receipt under validation/jin/.
 #
 #   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]
 #
@@ -29,6 +30,8 @@ right=${2:-$PARITY_WORK/answers/tessera}
 for d in "$left" "$right"; do
   [ -d "$d" ] || { echo "compare: no answer set at $d" >&2; exit 2; }
 done
-PARITY_LEFT=$(cd "$left" && pwd) PARITY_RIGHT=$(cd "$right" && pwd) \
-  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
-  ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_compare -- --ignored --nocapture"
+# Absolute before the cd: a relative LEFT or RIGHT names a folder from the caller's directory, not the repo root.
+left_abs=$(cd "$left" && pwd); right_abs=$(cd "$right" && pwd)
+# ccjin --live sends the step's output to stderr; 2>&1 keeps the difference lines on this script's stdout.
+(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_LEFT="$left_abs" PARITY_RIGHT="$right_abs" \
+  ccjin run --live tessera-parity-compare) 2>&1

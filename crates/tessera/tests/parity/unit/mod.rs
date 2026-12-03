@@ -7,6 +7,7 @@ mod judge_core_answer_tests;
 mod judge_scenario_core_tests;
 mod mcp_text_entries_core_shapes_tests;
 mod normalise_text_tests;
+mod output_text_strips_tests;
 mod read_known_differences_tests;
 mod said_none_tests;
 mod split_better_tests;

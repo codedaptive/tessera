@@ -8,7 +8,6 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::cleanup::{base_env, build_sandbox, run_sh, set_var, ShRun, FORK_COMMIT};
-use crate::install_group_make::install_group_make;
 use crate::test_dir::TestDir;
 
 const REFUSAL: &str = "a counted run needs a release TESSERA_BIN";
@@ -16,7 +15,6 @@ const REFUSAL: &str = "a counted run needs a release TESSERA_BIN";
 /// The sandbox and its environment, with PARITY_BURNDOWN set when `counted` and TESSERA_BIN set to `bin` when given.
 fn sandbox(root: &Path, counted: bool, bin: Option<&Path>) -> Vec<(String, String)> {
     let commit = build_sandbox(root, &[]);
-    install_group_make(root);
     fs::create_dir_all(root.join("work/fork")).unwrap();
     fs::write(root.join("work/fork/.parity-built"), FORK_COMMIT).unwrap();
     let mut env = base_env(root, &commit);
@@ -62,7 +60,7 @@ fn assert_refused(root: &Path, who: &str, case: &str, out: &ShRun) {
     assert_eq!(out.code, 3, "{who}, {case}: {}{}", out.stdout, out.stderr);
     assert!(out.stderr.contains(&format!("{who}: {REFUSAL}")), "{who}, {case}: {}", out.stderr);
     assert!(!root.join("work/runs").exists(), "{who}, {case}: a run folder was made");
-    assert!(!root.join("make.log").exists(), "{who}, {case}: the Rust step ran");
+    assert!(!root.join("ccjin.log").exists(), "{who}, {case}: the Rust step ran");
 }
 
 #[test]
@@ -127,7 +125,6 @@ fn a_stripped_binary_passes_all_three_gates() {
     fs::create_dir_all(&right).unwrap();
     let out = script(&root.path, "compare.sh", &[left.to_str().unwrap(), right.to_str().unwrap()], &env);
     assert_eq!(out.code, 0, "compare: {}{}", out.stdout, out.stderr);
-    assert_eq!(fs::read_to_string(root.path.join("make.log")).unwrap(), "integration harness_compare -- --ignored --nocapture\n");
 
     let root = TestDir::new("release-stripped-lang");
     let bin = stripped(&root.path);

@@ -17,13 +17,15 @@ enum Known {
 /// The lines with which the tools answer that there are none: Tessera's ports of the fork's text in tool-nav
 /// handle_search.rs, tool-support nothing_in_focus_text.rs, cli-nav print_query_text.rs, tool-support
 /// neighbour_answer.rs, tool-node handle_node_js_offset.rs, tool-nav handle_impact.rs, cli-nav
-/// format_symbol_not_found.rs and tool-blast text_report.rs. An empty entry set from a body the readers cannot
+/// format_symbol_not_found.rs and tool-blast text_report.rs, and the server spec's rule 47 wording for a callers
+/// answer with none (`No callers found in the index for "X"`). An empty entry set from a body the readers cannot
 /// place, or from a failed run, is no evidence that the answers match, so only an answer that said none counts
 /// (MISSION Done 1: each core answer matches, the same symbols, files and lines; output text is not compared).
-const KNOWN: [Known; 7] = [
+const KNOWN: [Known; 8] = [
     Known::First("No results found for \"", ""),
     Known::First("No results inside this session's focus (", ""),
     Known::First("No callers found for \"", ""),
+    Known::First("No callers found in the index for \"", ""),
     Known::First("No callees found for \"", ""),
     Known::First("Symbol \"", "\" not found"),
     Known::AnyIs("no indexed dependents outside the changed files themselves"),

@@ -55,6 +55,7 @@ mod load_answer_set;
 mod mcp_text_entries;
 mod normalise_answer_dir;
 mod normalise_text;
+mod output_text_strips;
 mod read_correct_answers;
 mod read_known_differences;
 mod read_substitutions;
@@ -129,6 +130,8 @@ mod normalise_answer_dir_tests;
 #[cfg(test)]
 mod normalise_text_tests;
 #[cfg(test)]
+mod output_text_strips_tests;
+#[cfg(test)]
 mod read_correct_answers_tests;
 #[cfg(test)]
 mod read_known_differences_tests;
@@ -173,8 +176,7 @@ mod split_left_skipped_tests;
 mod skipped_absent_tests;
 #[cfg(test)]
 mod compare_sh_tests;
-mod install_group_make;
-#[cfg(test)] mod harness_group_tests;
+#[cfg(test)] mod harness_check_ids_tests;
 #[cfg(test)] mod release_bin_tests;
 #[cfg(test)] mod errors_log_tests;
 #[cfg(test)] mod target_dir_tests;

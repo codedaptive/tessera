@@ -1,5 +1,5 @@
 //! The scenario judging step, run by bin/judge-scenarios.sh through
-//! `make zone-test-one DIR=crates/tessera/tests/parity CARGO_TEST_ARGS="harness_scenarios -- --ignored --nocapture"`.
+//! `ccjin run --live tessera-parity-scenarios` (the check in jin.toml).
 //!
 //! Ignored so the plain test run never needs a harness run's files. PARITY_SCENARIOS_LEFT names the fork golden
 //! scenarios folder and PARITY_SCENARIOS_RIGHT the other side's normalised scenarios folder; PARITY_SIDE names that

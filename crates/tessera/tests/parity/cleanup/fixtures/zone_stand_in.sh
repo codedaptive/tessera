@@ -1,8 +1,9 @@
 #!/bin/sh
-# Stand-in for the Rust steps that make zone-test-one runs for the harness (the sandbox Makefile passes it
-# CARGO_TEST_ARGS). harness_normalise copies the raw answers into PARITY_OUT. harness_lang judges PARITY_OUTCOMES the
-# way judge_lang_run does for the states these cases produce: answered passes, no-location and no-sample are skipped,
-# any other state (index-failed, a failed stop) fails. Its exit is non-zero when a language failed.
+# Stand-in for the harness's Rust steps: the sandbox's fake ccjin runs it with harness_<step> for each
+# `ccjin run --live tessera-parity-<step>`. harness_normalise copies the raw answers into PARITY_OUT.
+# harness_lang judges PARITY_OUTCOMES the way judge_lang_run does for the states these cases produce: answered
+# passes, no-location and no-sample are skipped, any other state (index-failed, a failed stop) fails. Its exit is
+# non-zero when a language failed.
 case "$1" in
   harness_normalise*)
     cp -R "$PARITY_RAW/." "$PARITY_OUT/" || exit 1
