@@ -5,10 +5,9 @@ use ::server_core::protocol::ToolResult;
 use ::repo_state::WorktreeIndexMismatch;
 use crate::explore::session::view_for_project;
 use crate::explore::session::ExploreSessionState;
-use crate::handlers::explore::build_explore_with_capabilities;
+use crate::handlers::explore::explore_parts;
 use crate::handlers::explore::handle_explore_with_capabilities;
 use ::tool_support::handlers::required_string;
-use ::tool_support::handlers::tool_failure;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
@@ -38,17 +37,17 @@ pub(super) fn handle_explore_in_session(
     };
     // Keep the lock through recording so another call cannot build against the same old view.
     // Only the resolved project's answer is built here; dispatch and admission stay outside the lock.
+    // The answer is read in one state of the index (`explore_parts`), its build tried again while a write moves the
+    // index; only the emission of the try that settled is recorded, once, after the read.
     let view = state.view();
     let prior = view_for_project(Some(&view), &project.root().to_string_lossy());
     let query = match required_string(args, "query") {
         Ok(query) => query,
         Err(result) => return result,
     };
-    match build_explore_with_capabilities(project, query, args, prior.as_ref(), node_listed) {
-        Ok(answer) => {
-            state.record(answer.emission);
-            ToolResult::text(answer.text)
-        }
-        Err(message) => tool_failure(&message),
+    let (result, emission) = explore_parts(project, query, args, prior.as_ref(), node_listed);
+    if let Some(emission) = emission {
+        state.record(emission);
     }
+    result
 }

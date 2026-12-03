@@ -1,8 +1,9 @@
 //! What the symbol tools share: definitions plus lookup notes for callers/callees/impact (`find_all_symbols`),
 //! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
-//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`), the note a
-//! callers answer without linked callers carries about failed references of the asked name
-//! (`unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`), and the note
+//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`, which reads
+//! its parts, `neighbour_parts`, in one state of the index, with a section per definition from
+//! `neighbour_sections`), the note a callers answer without linked callers carries about failed references of the
+//! asked name (`unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`, `unlinked_callers_note`), and the note
 //! for a `file` argument that matched no definition (`file_filter_note`, its bare wording `file_filter_note_text`,
 //! and both branches' bare wording `file_miss_note_text`).
 
@@ -19,6 +20,8 @@ mod format_node_list;
 pub mod line_suffix;
 pub mod neighbour_answer;
 mod neighbour_nodes;
+mod neighbour_parts;
+mod neighbour_sections;
 mod neighbour_rows;
 mod neighbour_side;
 mod node_list_line;

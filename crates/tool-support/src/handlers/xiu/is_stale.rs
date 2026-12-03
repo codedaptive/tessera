@@ -7,9 +7,10 @@ use std::path::Path;
 /// True when the file at `path` differs from what the index holds for it. A file with no `record` is stale: an
 /// indexable file not yet indexed is behind the disk (server spec rule 35). That holds for indexable files only; a
 /// file Tessera does not index is not stale, and screening it out before asking is the caller's job. With a record,
-/// the file is stale when its size or whole-millisecond mtime differs from the record's and its indexed text
-/// (`indexed_hash_input`, as the index computes it) hashes to other than the recorded `content_hash`. A file that is
-/// missing or cannot be read is not stale: there is no slice of it to get wrong.
+/// the file is stale when its indexed text (`indexed_hash_input` over its size and bytes, the oversize stamp for an
+/// oversize file, as the index computes it) hashes to other than the recorded `content_hash` (rule 33's hash test);
+/// its size and mtime are not consulted, so an edit that keeps both is still seen. A file that is missing or cannot
+/// be read is not stale: there is no slice of it to get wrong.
 pub fn is_stale(record: Option<&FileRecord>, path: &Path) -> bool {
     let Some(record) = record else {
         return true;
@@ -18,9 +19,6 @@ pub fn is_stale(record: Option<&FileRecord>, path: &Path) -> bool {
         return false;
     };
     let stat = stat_of(&metadata, metadata.len());
-    if stat.size == record.size && stat.modified_at == record.modified_at {
-        return false;
-    }
     let mut unreadable = false;
     let text = indexed_hash_input(stat.size, || match std::fs::read(path) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),

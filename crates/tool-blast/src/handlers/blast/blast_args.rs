@@ -3,7 +3,7 @@
 use super::BlastFocus;
 use serde_json::Value;
 
-/// The fork's `BlastArgs` (blast/index.ts): each input as the call gave it, its value checked by `run_blast`.
+/// The fork's `BlastArgs` (blast/index.ts): each input as the call gave it, its value checked by `check_blast`.
 /// `None` is absent (a JSON null included).
 #[derive(Debug, Clone, Default)]
 pub struct BlastArgs {

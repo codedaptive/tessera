@@ -1,5 +1,6 @@
 use crate::render::{text_report, TEXT_EVIDENCE_CAP};
 use crate::report::{Excluded, GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, OrphansReport, UnresolvedEvidence};
+use store::{IndexCompletion, LayerId, LayerState};
 use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
 
 fn golden_output(basis: &str, merge_base: &str, added: usize, tests: usize) -> OrphansOutput {
@@ -7,6 +8,8 @@ fn golden_output(basis: &str, merge_base: &str, added: usize, tests: usize) -> O
         basis: basis.into(), merge_base: merge_base.into(),
         report: OrphansReport { added, orphans: vec![], guessed: vec![], excluded: Excluded { test: tests, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 },
         completeness: Completeness::default(),
+        index_state: vec![],
+        stale_files: vec![],
     }
 }
 
@@ -23,6 +26,22 @@ fn older_base_text_golden() {
 }
 
 #[test]
+fn stale_lines_sit_between_completeness_and_index_lines() {
+    let state = LayerState { layer: LayerId::new("/repo/.tessera/tessera.db"), recorded_revision: Some("rev".into()), writes: 2, completion: IndexCompletion::Complete };
+    let head = "orphans — main...HEAD (merge base 1234567)\n\nsymbols with no callers found (0)\n\nsymbols with no callers found unless the guess is right (0)\n\nexcluded: test 0, implementation 0, constructor 0, entry 0\nadded symbols: 0\nchecked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\nComplete.\n";
+    let rows: [(&str, Vec<String>, Vec<LayerState>, &str); 4] = [
+        ("neither", vec![], vec![], ""),
+        ("index only", vec![], vec![state.clone()], "Index: rev write 2\n"),
+        ("stale only", vec!["src/a.rs".into()], vec![], "Stale: src/a.rs\n"),
+        ("stale then index", vec!["src/a.rs".into(), "src/b.rs".into()], vec![state], "Stale: src/a.rs\nStale: src/b.rs\nIndex: rev write 2\n"),
+    ];
+    for (label, stale_files, index_state, tail) in rows {
+        let out = OrphansOutput { stale_files, index_state, ..golden_output("main...HEAD", "123456789", 0, 0) };
+        assert_eq!(text_report(&out), format!("{head}{tail}"), "{label}");
+    }
+}
+
+#[test]
 fn evidence_is_capped_unread_warnings_follow_their_sections_and_completeness_is_last() {
     assert_eq!(TEXT_EVIDENCE_CAP, 3);
     let entry = OrphanEntry { id: "a".into(), name: "unused".into(), kind: "function".into(), path: "src/a.rs".into(), span: "L1-L3".into(), external_conformances: Some(vec!["Display".into(), "Debug".into()]) };
@@ -31,7 +50,7 @@ fn evidence_is_capped_unread_warnings_follow_their_sections_and_completeness_is_
     let mention = MentionEvidence { path: "src/m.rs".into(), line: 8 };
     let out = OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport {
         added: 2, orphans: vec![entry.clone()], guessed: vec![GuessedEntry { entry, edges: vec![edge; 4], unresolved: vec![unresolved; 4], mentions: vec![mention; 4], edge_count: 5, unresolved_count: 6, mention_count: 7 }], excluded: Excluded { test: 1, implementation: 2, constructor: 3, entry: 4 }, pre_image_unread: 2, search_unread: 1,
-    }, completeness: Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file failed to parse".into() }] } };
+    }, completeness: Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file failed to parse".into() }] }, index_state: vec![], stale_files: vec![] };
     assert_eq!(text_report(&out), concat!(
         "orphans — main...HEAD (merge base 1234567)\n\n",
         "symbols with no callers found (1)\n  src/a.rs:1-3  function  unused  (type conforms to Display, Debug)\n",
@@ -55,6 +74,6 @@ fn null_evidence_and_integral_confidence_render_like_javascript() {
     let entry = OrphanEntry { id: "x".into(), name: "x".into(), kind: "method".into(), path: "x.rs".into(), span: "unknown".into(), external_conformances: Some(vec![]) };
     let edge = GuessEdge { source: "s".into(), source_name: "a".into(), source_path: "a.rs".into(), line: 2, kind: "calls".into(), resolved_by: None, confidence: None };
     let mut other = edge.clone(); other.confidence = Some(1.0);
-    let out = OrphansOutput { basis: "b".into(), merge_base: "abcdefg".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![GuessedEntry { entry, edges: vec![edge, other], unresolved: vec![], mentions: vec![], edge_count: 2, unresolved_count: 0, mention_count: 0 }], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 }, completeness: Completeness::default() };
+    let out = OrphansOutput { basis: "b".into(), merge_base: "abcdefg".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![GuessedEntry { entry, edges: vec![edge, other], unresolved: vec![], mentions: vec![], edge_count: 2, unresolved_count: 0, mention_count: 0 }], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 }, completeness: Completeness::default(), index_state: vec![], stale_files: vec![] };
     assert_eq!(text_report(&out), "orphans — b (merge base abcdefg)\n\nsymbols with no callers found (0)\n\nsymbols with no callers found unless the guess is right (1)\n  x.rs:unknown  method  x\n      edge       ← calls from a  a.rs:2  (no resolvedBy)\n      edge       ← calls from a  a.rs:2  (no resolvedBy, confidence 1)\n\nexcluded: test 0, implementation 0, constructor 0, entry 0\nadded symbols: 1\nchecked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\nComplete.\n");
 }

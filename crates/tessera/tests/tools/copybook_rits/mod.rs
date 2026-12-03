@@ -1,11 +1,13 @@
 //! Fork 4fdda779 explore-cobol-copybook.test.ts:101-161, joining real extract/index/store,
-//! tools' context retrieval and registered explore handler; the CLI case also joins server's context command.
+//! tools' context retrieval and registered explore handler; the CLI case runs the shipped `tessera` binary.
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
 use ::shared::NodeKind;
 use ::tool_explore::explore::context::{find_relevant_context, FindRelevantContextOptions};
 use serde_json::json;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 const TESTPROG: &str = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TESTPROG.\n       PROCEDURE DIVISION.\n       UP-INCLUDE-COPYBOOK SECTION.\n       UP-INCLUDE-COPYBOOK-10.\n           EXEC SQL INCLUDE MYCOPYBOOK END-EXEC.\n";
 
@@ -58,27 +60,57 @@ fn rit_indexed_copybook_explore_pins_source_before_every_include_site() {
     assert!(!text.contains("CBACT01C"), "{text}");
 }
 
-fn context(repo: &IndexedRepo, query: &str) -> String {
-    let args = vec![
-        query.to_string(),
-        "-p".to_string(),
-        repo.root().to_str().unwrap().to_string(),
-        "--format".to_string(),
-        "markdown".to_string(),
-    ];
-    let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = ::cli_nav::explore_commands::context_command(
-        &args,
-        repo.root(),
-        &::cli_support::ASCII_GLYPHS,
-        &mut out,
-        &mut err,
-    );
-    assert_eq!(code, 0, "{}", String::from_utf8_lossy(&err));
-    String::from_utf8(out).unwrap()
+/// The binary run with its own state dir; dropping it stops any server the run started under that dir.
+struct Binary {
+    state: PathBuf,
 }
 
-// Fork :135-143: use the shipped context command, the path the fork reaches through buildContext.
+impl Binary {
+    fn command(&self, cwd: &Path) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        command
+            .current_dir(cwd)
+            .env("CODEGRAPH_STATE_DIR", &self.state)
+            .env("CODEGRAPH_NO_WATCHDOG", "1")
+            .env("CODEGRAPH_PPID_POLL_MS", "0")
+            .env_remove("CODEGRAPH_NO_DAEMON")
+            .env_remove("CODEGRAPH_MCP_TOOLS");
+        command
+    }
+}
+
+impl Drop for Binary {
+    fn drop(&mut self) {
+        let _ = self
+            .command(std::env::temp_dir().as_path())
+            .args(["daemon", "--stop"])
+            .output();
+    }
+}
+
+fn context(repo: &IndexedRepo, query: &str) -> String {
+    let binary = Binary {
+        state: repo.root().join("state"),
+    };
+    let output = binary
+        .command(repo.root())
+        .arg("context")
+        .arg(query)
+        .arg("-p")
+        .arg(repo.root())
+        .args(["--format", "markdown"])
+        .output()
+        .unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+// Fork :135-143: run the shipped `tessera context` command as a process, the path the fork reaches through buildContext.
 #[test]
 fn rit_cli_context_uses_the_same_missing_and_indexed_copybook_entry_points() {
     let mut files = COPYBOOK_PROJECT.to_vec();

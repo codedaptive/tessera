@@ -89,7 +89,7 @@ fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
          > - src/lib.rs:25\n\
          > - src/lib.rs:26\n\
          \n\
-         May be missing edges: 3 unresolved references named is_match"
+         May be missing edges: 3 unresolved references named is_match\nIndex: no revision write 1"
     );
 }
 
@@ -108,7 +108,7 @@ fn rit_unlinked_callers_note_follows_a_single_definition_without_callers() {
          > - src/lib.rs:25\n\
          > - src/lib.rs:26\n\
          \n\
-         May be missing edges: 3 unresolved references named is_match"
+         May be missing edges: 3 unresolved references named is_match\nIndex: no revision write 1"
     );
 }
 
@@ -121,7 +121,7 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
          > - src/lib.rs:25\n\
          > - src/lib.rs:26\n\
          \n\
-         May be missing edges: 3 unresolved references named is_match";
+         May be missing edges: 3 unresolved references named is_match\nIndex: no revision write 1";
     let cases = [
         (
             "exact-name-only",
@@ -151,7 +151,7 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
 #[test]
 fn rit_unlinked_callers_no_note_without_failed_references_of_the_name() {
     let text = repo("unlinked-none").text("codegraph_callers", json!({"symbol": "lonely"}));
-    assert_eq!(text, "No callers found in the index for \"lonely\"\n\nComplete.");
+    assert_eq!(text, "No callers found in the index for \"lonely\"\n\nComplete.\nIndex: no revision write 1");
 }
 
 #[test]
@@ -168,7 +168,7 @@ fn rit_unlinked_callers_callees_carry_no_note() {
          - (no callees)\n\
          \n\
          **SuffixStrategy::is_match** (method) — src/lib.rs:19\n\
-         - (no callees)"
+         - (no callees)\n\nIndex: no revision write 1"
     );
 }
 
@@ -191,5 +191,5 @@ fn rit_unlinked_callers_a_failed_read_of_the_references_fails_the_call() {
     assert!(result.is_error, "{text}");
     assert!(text.starts_with("Error: Tool execution failed: "), "{text}");
     let other = repo.text("codegraph_callers", json!({"symbol": "lonely"}));
-    assert_eq!(other, "No callers found in the index for \"lonely\"\n\nComplete.");
+    assert_eq!(other, "No callers found in the index for \"lonely\"\n\nComplete.\nIndex: no revision write 1");
 }

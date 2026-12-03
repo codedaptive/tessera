@@ -159,7 +159,13 @@ fn rit_json_answer_matches_the_complete_fork_text() {
     "files": 1,
     "baselineChars": 10
   }
-}"#
+}"#.replace(
+            "\n}",
+            &format!(
+                ",\n  \"indexState\": [\n    {{\n      \"folder\": {},\n      \"revision\": null,\n      \"writes\": 1\n    }}\n  ]\n}}",
+                serde_json::to_string(repo.root().to_str().unwrap()).unwrap()
+            ),
+        )
     );
 }
 

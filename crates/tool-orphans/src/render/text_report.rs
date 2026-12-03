@@ -2,13 +2,15 @@
 
 use super::{js_number_value, TEXT_EVIDENCE_CAP};
 use crate::report::{GuessEdge, GuessedEntry, OrphanEntry, OrphansOutput};
-use tool_support::completeness::completeness_line;
+use tool_support::completeness::{completeness_line, index_state_line, stale_file_lines};
 
 /// The fork's `textReport` (render.ts): the header with the merge base's first seven characters, the list of
 /// symbols with no callers found (followed by the unread-file note when the text search could not read some files),
 /// the list of those with no callers found unless the guess is right, each with its evidence, the excluded summary,
 /// the added count, the pre-image note when some pre-images were unread, the line saying which kinds were checked,
-/// and last the completeness line (`completeness_line`). Ends with a newline.
+/// the completeness line (`completeness_line`), on the lines after it one `Stale:` line per listed file that differs
+/// on disk (`stale_file_lines`; none when `stale_files` is empty), then the `Index:` line of each index layer it was
+/// read from (`index_state_line`; none when `index_state` is empty). Ends with a newline.
 pub fn text_report(out: &OrphansOutput) -> String {
     let r = &out.report;
     let merge_base: String = out.merge_base.chars().take(7).collect();
@@ -45,6 +47,12 @@ pub fn text_report(out: &OrphansOutput) -> String {
             .into(),
     );
     lines.push(completeness_line(&out.completeness));
+    if !out.stale_files.is_empty() {
+        lines.push(stale_file_lines(&out.stale_files));
+    }
+    if !out.index_state.is_empty() {
+        lines.push(index_state_line(&out.index_state));
+    }
     format!("{}\n", lines.join("\n"))
 }
 

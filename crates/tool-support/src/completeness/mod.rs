@@ -2,21 +2,35 @@
 //! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
 //! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the two reads
 //! the reasons share (`dispatch_reachable`, `failed_parse_count`), the judgement of an answer over a set of
-//! nodes that the callers and impact answers share (`nodes_completeness`), and the callers answer's judgement,
-//! public for the MCP tool and the CLI to share (`callers_completeness`).
+//! nodes that the callers and impact answers share (`nodes_completeness`), the callers answer's judgement,
+//! called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers and impact
+//! answers share for a symbol not found (`not_found_completeness`). The state an answer was read from
+//! (SPEC-codegraph-server rules 53, 54 and 56): its `Index:` lines (`index_state_line`) and `indexState` array
+//! (`index_state_json`), the `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the
+//! judgement of an answer whose every read saw the index change (`unsettled_completeness`), and the used files'
+//! records (`used_records`), which of them differ on disk (`stale_files`), and the `Stale:` lines that list those in
+//! full (`stale_file_lines`).
 
 pub mod callers_completeness;
 pub mod completeness;
 mod completeness_add;
+mod completeness_add_state;
 mod completeness_is_complete;
 pub mod completeness_json;
 pub mod completeness_line;
 pub mod completeness_reason;
 pub mod dispatch_reachable;
 pub mod failed_parse_count;
+pub mod index_state_json;
+pub mod index_state_line;
 pub mod nodes_completeness;
+pub mod not_found_completeness;
 pub mod reason_details;
 pub mod reason_kind;
+pub mod stale_file_lines;
+pub mod stale_files;
+pub mod unsettled_completeness;
+pub mod used_records;
 pub use callers_completeness::callers_completeness;
 pub use completeness::Completeness;
 pub use completeness_json::completeness_json;
@@ -24,11 +38,20 @@ pub use completeness_line::completeness_line;
 pub use completeness_reason::CompletenessReason;
 pub use dispatch_reachable::dispatch_reachable;
 pub use failed_parse_count::failed_parse_count;
+pub use index_state_json::index_state_json;
+pub use index_state_line::index_state_line;
 pub use nodes_completeness::nodes_completeness;
+pub use not_found_completeness::not_found_completeness;
 pub use reason_details::reason_details;
 pub use reason_kind::ReasonKind;
+pub use stale_file_lines::stale_file_lines;
+pub use stale_files::stale_files;
+pub use unsettled_completeness::unsettled_completeness;
+pub use used_records::used_records;
 #[cfg(test)]
 mod completeness_add_tests;
+#[cfg(test)]
+mod completeness_add_state_tests;
 #[cfg(test)]
 mod completeness_is_complete_tests;
 #[cfg(test)]
@@ -40,6 +63,14 @@ mod dispatch_reachable_tests;
 #[cfg(test)]
 mod failed_parse_count_tests;
 #[cfg(test)]
+mod index_state_json_tests;
+#[cfg(test)]
+mod index_state_line_tests;
+#[cfg(test)]
 mod reason_details_tests;
 #[cfg(test)]
 mod reason_kind_tests;
+#[cfg(test)]
+mod stale_file_lines_tests;
+#[cfg(test)]
+mod unsettled_completeness_tests;

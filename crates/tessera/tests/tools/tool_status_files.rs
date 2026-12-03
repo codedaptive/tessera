@@ -213,7 +213,7 @@ fn rit_files_flat_under_a_directory_lists_its_files_with_metadata() {
         let record = repo.record(path);
         expected.push(format!("- {path} (rust, {} symbols)", record.node_count));
     }
-    assert_eq!(text, expected.join("\n"));
+    assert_eq!(text, format!("{}\n\nIndex: no revision write 1", expected.join("\n")));
 }
 
 #[test]
@@ -226,7 +226,7 @@ fn rit_files_grouped_puts_the_largest_language_first() {
         "**Files by Language (4 total)**\n\n**rust (3)**\n- src/cli/MainCommand.rs ("
     ));
     assert!(
-        text.ends_with(&format!("**python (1)**\n- tools/gen.py ({gen} symbols)\n")),
+        text.ends_with(&format!("**python (1)**\n- tools/gen.py ({gen} symbols)\n\n\nIndex: no revision write 1")),
         "{text}"
     );
 }
@@ -246,7 +246,7 @@ fn rit_files_tree_under_a_directory_draws_it_from_the_root() {
          ├── cli\n    \
          │   └── MainCommand.rs (rust, {main} symbols)\n    \
          ├── lib.rs (rust, {lib} symbols)\n    \
-         └── shape.rs (rust, {shape} symbols)"
+         └── shape.rs (rust, {shape} symbols)\n\nIndex: no revision write 1"
     );
     assert_eq!(text, expected);
 }
@@ -262,10 +262,10 @@ fn rit_files_pattern_keeps_the_matching_paths() {
     let main = repo.record("src/cli/MainCommand.rs").node_count;
     assert_eq!(
         text,
-        format!("**Files (1)**\n\n- src/cli/MainCommand.rs (rust, {main} symbols)")
+        format!("**Files (1)**\n\n- src/cli/MainCommand.rs (rust, {main} symbols)\n\nIndex: no revision write 1")
     );
     let none = repo.text("codegraph_files", json!({"path": "docs"}));
-    assert_eq!(none, "No files found matching the criteria.");
+    assert_eq!(none, "No files found matching the criteria.\n\nIndex: no revision write 1");
 }
 
 #[test]

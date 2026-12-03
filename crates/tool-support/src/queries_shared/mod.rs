@@ -1,7 +1,7 @@
 //! Query helpers shared by the tools that read the graph's questionable edges; the diff source blast and orphans
 //! are to share (`changed_files`, `ref_exists`, through the `vcs` seam) with its types and the hunk parser; the
 //! blast walk's store queries (`BlastStore`, `IncomingEdge`, and `store_over`, building `BlastStoreOver` over the
-//! index's read traits); `TEST_PATH`; `BlastNode`; and the uncertainty marks every tool puts on an edge (`mark_edge`
+//! index's read traits); `TEST_PATH`; `BlastNode`; and the uncertainty marks a tool puts on an edge (`mark_edge`
 //! giving `EdgeMarks`, written by `edge_marks_text` and `edge_marks_json`), with the suspects cutoff
 //! (`SUSPECT_CONFIDENCE_CUTOFF`), the confidence coercion (`edge_confidence`) and the confidence as a JSON number
 //! (`confidence_json`).

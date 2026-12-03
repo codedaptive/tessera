@@ -6,6 +6,7 @@ pub mod handle_search;
 mod scoped_search_hits;
 pub mod search_definition;
 mod search_hits;
+mod search_parts;
 pub use format_search_results::format_search_results;
 pub use handle_search::handle_search;
 pub(crate) use scoped_search_hits::scoped_search_hits;

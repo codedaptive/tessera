@@ -35,7 +35,7 @@ fn rit_the_path_filter_is_a_directory_in_any_spelling() {
         let result = call(&project, json!({"path": path, "format": "flat"}));
         assert_eq!(
             text(&result),
-            "**Files (2)**\n\n- src/a.rs (rust, 2 symbols)\n- src/lib/b.rs (rust, 3 symbols)",
+            "**Files (2)**\n\n- src/a.rs (rust, 2 symbols)\n- src/lib/b.rs (rust, 3 symbols)\n\nIndex: no revision write 0",
             "{path}"
         );
     }
@@ -52,9 +52,9 @@ fn rit_the_pattern_narrows_and_nothing_left_has_its_answer() {
         &project,
         json!({"pattern": "**/*_test.rs", "format": "flat", "includeMetadata": false}),
     );
-    assert_eq!(text(&tests), "**Files (1)**\n\n- tests/a_test.rs");
+    assert_eq!(text(&tests), "**Files (1)**\n\n- tests/a_test.rs\n\nIndex: no revision write 0");
     let none = call(&project, json!({"path": "docs"}));
-    assert_eq!(text(&none), "No files found matching the criteria.");
+    assert_eq!(text(&none), "No files found matching the criteria.\n\nIndex: no revision write 0");
 }
 
 #[test]
@@ -72,6 +72,6 @@ fn rit_an_empty_index_says_to_index_first() {
     let result = handle_files(&project.open(), &Map::new(), None);
     assert_eq!(
         text(&result),
-        format!("No files indexed. Run `{PROGRAM_NAME} index` first.")
+        format!("No files indexed. Run `{PROGRAM_NAME} index` first.\n\nIndex: no revision write 0")
     );
 }

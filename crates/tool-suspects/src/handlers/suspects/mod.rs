@@ -13,6 +13,7 @@ mod safe_integer;
 mod suspects_args;
 mod suspects_definition;
 mod suspects_format;
+mod suspects_parts;
 mod suspects_tool;
 mod suspects_tool_call;
 

@@ -1,22 +1,37 @@
 //! Shared tool handler helpers: read-only annotations, the `projectPath` property, error answers, the open-failure
-//! guidance, and argument readers, alongside focus, node, symbol and Xiu answer helpers. `crate::registry` adapts
+//! guidance, and argument readers, alongside focus, node, symbol and Xiu answer helpers. A tool's read in one state
+//! of the index (`answer_in_one_state`) gives a `OneStateAnswer`, which `one_state_text` ends with its completeness
+//! line (when it has one), a `Stale:` line for each used file that differs on disk, and the `Index:` lines of the
+//! state it was read from. A JSON answer read the same way (`answer_json_in_one_state`) gets those as the
+//! `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`). `crate::registry` adapts
 //! handlers to the server's `Tool`.
 
 pub mod focus;
 pub mod node;
 pub mod symbols;
 pub mod xiu;
+pub mod answer_in_one_state;
+pub mod answer_json_in_one_state;
 pub mod clamped_number;
 pub mod error_result;
 pub mod js_number;
+pub mod one_state_answer;
+pub mod one_state_json;
+pub mod one_state_text;
 pub mod open_failure_guidance;
 pub mod project_path_property;
+mod read_one_state;
 pub mod read_only_annotations;
 pub mod required_string;
 pub mod tool_failure;
+pub use answer_in_one_state::answer_in_one_state;
+pub use answer_json_in_one_state::answer_json_in_one_state;
 pub use clamped_number::clamped_number;
 pub use error_result::error_result;
 pub use js_number::js_number;
+pub use one_state_answer::OneStateAnswer;
+pub use one_state_json::one_state_json;
+pub use one_state_text::one_state_text;
 pub use open_failure_guidance::OPEN_FAILURE_GUIDANCE;
 pub use project_path_property::project_path_property;
 pub use read_only_annotations::read_only_annotations;
@@ -30,6 +45,10 @@ mod clamped_number_tests;
 mod error_result_tests;
 #[cfg(test)]
 mod js_number_tests;
+#[cfg(test)]
+mod one_state_json_tests;
+#[cfg(test)]
+mod one_state_text_tests;
 #[cfg(test)]
 mod project_path_property_tests;
 #[cfg(test)]

@@ -254,11 +254,11 @@ fn file_view(case: &str) {
     if matches!(case, "present" | "full" | "nowhere") {
         assert_eq!(
             text,
-            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly."),
+            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 0"),
             "{case}"
         );
     } else {
-        assert_eq!(text, &outside_folder_text("outside/b.rs"), "{case}");
+        assert_eq!(text, &format!("{}\n\nIndex: no revision write 0", outside_folder_text("outside/b.rs")), "{case}");
     }
 }
 cases!(file_view;
@@ -275,7 +275,7 @@ fn partial_folder_files_outside() {
     let args = json!({"path": "outside"}).as_object().unwrap().clone();
     let result = handle_files(&fixture.open(), &args, None);
     assert!(!result.is_error);
-    assert_eq!(result.content[0].text, outside_folder_text("outside"));
+    assert_eq!(result.content[0].text, format!("{}\n\nIndex: no revision write 0", outside_folder_text("outside")));
 }
 
 #[test]
@@ -287,7 +287,7 @@ fn partial_folder_grep_outside() {
         .clone();
     let result = handle_grep(&fixture.open(), &args, None);
     assert!(!result.is_error);
-    assert_eq!(result.content[0].text, outside_folder_text("outside"));
+    assert_eq!(result.content[0].text, format!("{}\n\nIndex: no revision write 0", outside_folder_text("outside")));
 }
 
 fn symbol_answer(case: &str) {

@@ -1,0 +1,16 @@
+//! `OrphansAnswer`: what one orphans call found, before it is rendered.
+//! No sibling test: a plain type. `run_orphans_tests.rs` and `render_orphans_answer_tests.rs` prove the values it
+//! carries and how each is rendered.
+
+use crate::report::OrphansOutput;
+
+/// The outcome of `run_orphans`: a refusal given before the index was read, answered as it is (it carries no `Index:`
+/// lines); guidance given after the index was read, with the project-relative paths it used (rendered with the
+/// `Stale:` lines of those that differ on disk and the `Index:` lines); or the report with the format it is to be
+/// rendered in (`json` true for JSON, false for text).
+#[derive(Debug, Clone, PartialEq)]
+pub enum OrphansAnswer {
+    Guidance(String),
+    ReadGuidance { text: String, used: Vec<String> },
+    Report { output: OrphansOutput, json: bool },
+}

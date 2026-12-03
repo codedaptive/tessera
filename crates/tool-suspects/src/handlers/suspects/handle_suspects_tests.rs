@@ -26,7 +26,7 @@ mod integration {
     fn rit_empty_project_answers_no_suspects() {
         let root = empty_project("suspects-empty-text");
         let result = answer(&root, json!({}));
-        assert_eq!(result.content[0].text, "No suspect call edges.");
+        assert_eq!(result.content[0].text, "No suspect call edges.\n\nIndex: no revision write 0");
         assert!(!result.is_error);
     }
 
@@ -42,7 +42,13 @@ mod integration {
     fn rit_empty_project_json_lists_no_suspects() {
         let root = empty_project("suspects-empty-json");
         let result = answer(&root, json!({"format": "json"}));
-        assert_eq!(result.content[0].text, "{\n  \"version\": 1,\n  \"suspects\": []\n}");
+        let folder = serde_json::to_string(&root.path).unwrap();
+        assert_eq!(
+            result.content[0].text,
+            format!(
+                "{{\n  \"version\": 1,\n  \"suspects\": [],\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": 0\n    }}\n  ]\n}}"
+            )
+        );
         assert!(!result.is_error);
     }
 
@@ -60,7 +66,7 @@ mod integration {
         let result = answer(&root, json!({}));
         assert_eq!(result.content[0].text, "1 suspect targets (1 call edges)\n\
             1. [score 1] Q::computeTotal  src/b.ts:3  1 call(s)  low-confidence  defs=1\n    \
-            run  src/a.ts:7  computeTotal  fuzzy 0.5");
+            run  src/a.ts:7  computeTotal  fuzzy 0.5\n\nIndex: no revision write 0");
         assert!(!result.is_error);
     }
 }

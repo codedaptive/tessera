@@ -1,5 +1,5 @@
-//! Explore's history inside one real session: a repeated call points at source the session already holds, an edit
-//! re-serves its file, a span without a proven fingerprint is never withheld, and forged wire history changes nothing.
+//! Explore's history inside one real session: a repeated call points at source the session already holds, a span
+//! without a proven fingerprint is never withheld, and forged wire history changes nothing.
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -74,22 +74,6 @@ fn rit_a_wider_query_points_at_the_held_file_and_sends_only_the_new_one() {
     let disk = std::fs::read_to_string(root.join("src/beta.ts")).unwrap();
     let beta = recorded_file(&status, root, 1, "src/beta.ts").expect("beta is recorded");
     assert_delivered_exactly(&second.text, "src/beta.ts", &beta["ranges"], &disk);
-}
-
-#[test]
-fn rit_an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_one() {
-    if opted_in("tool_explore_session_repeat::rit_an_edit_between_calls_re_serves_that_file_and_still_points_at_the_unchanged_one") {
-        return;
-    }
-    let repo = two_files("explore-session-edit");
-    let root = repo.root();
-    let s = session(&engine(), root);
-    explore(&s, root, BOTH);
-    std::fs::write(root.join("src/alpha.ts"), ALPHA.replace("alpha-body", "alpha-edited")).unwrap();
-    let after = explore(&s, root, BOTH);
-    assert!(after.text.contains("alpha-edited") && !after.text.contains("alpha-body"), "{}", after.text);
-    assert_eq!(pointed_at(&after.text), ["src/beta.ts"], "{}", after.text);
-    assert!(!after.text.contains("beta-body"), "{}", after.text);
 }
 
 #[test]

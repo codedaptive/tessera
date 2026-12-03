@@ -17,8 +17,9 @@ use crate::project::IndexedProject;
 /// (`record_error`), which the answer reports as its failure; the read counts as 0 here,
 /// and a failed read of a node's owners counts as no owner.
 ///
-/// Not judged here yet, until the index-state and sync-freshness work wires them: `incomplete-index`, `stale` for
-/// callers and impact, and `not-indexed` for anything beyond files with an error-severity extraction error.
+/// Not judged here: `incomplete-index` and `stale`, which the state the answer was read from and the files it used
+/// give, are added when the answer finishes (`Completeness::add_state`, in `one_state_text`); `not-indexed` counts
+/// only files with an error-severity extraction error.
 pub fn nodes_completeness<'a>(
     project: &IndexedProject,
     nodes: impl IntoIterator<Item = &'a Node>,

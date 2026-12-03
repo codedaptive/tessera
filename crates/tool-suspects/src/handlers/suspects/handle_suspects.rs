@@ -1,23 +1,30 @@
-use super::run_suspects;
+//! `handle_suspects`: answer `codegraph_suspects`.
+
+use super::{parse_suspects_args, suspects_parts::suspects_parts, SuspectsFormat};
 use ::repo_state::WorktreeIndexMismatch;
-use ::resolve_base::store_context::StoreContext;
-use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
-use ::tool_support::handlers::tool_failure;
+use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `suspectsTool.handle`: a refused argument is success-shaped guidance, never an error (the
-/// fork's "errors teach abandonment"); only a failed store read is a tool failure. The project's facts are read
-/// through a `StoreContext` over its store and root. The worktree notice is the caller's (`_mismatch` is unread).
+/// fork's "errors teach abandonment"), given before any read with no index state; only a failed store read is a
+/// tool failure. The report is `suspects_parts` read in one state of the index (SPEC-codegraph-server rules 53 and
+/// 54). As text (`answer_in_one_state`) it is followed by a blank line, a `Stale: <path>` line for each file the
+/// shown suspects name that differs on disk and the `Index:` lines of the state read. As JSON
+/// (`answer_json_in_one_state`) the object also carries `indexState`, and `staleFiles` when any of those files is
+/// stale. The worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_suspects(
     project: &IndexedProject,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
-    let store = project.graph().store();
-    match run_suspects(store, &StoreContext::new(store, project.root()), args) {
-        Ok(text) => ToolResult::text(text),
-        Err(error) => tool_failure(&error.to_string()),
+    let checked = match parse_suspects_args(args) {
+        Ok(checked) => checked,
+        Err(guidance) => return ToolResult::text(guidance),
+    };
+    match checked.format {
+        SuspectsFormat::Text => answer_in_one_state(project, |p| suspects_parts(p, &checked)),
+        SuspectsFormat::Json => answer_json_in_one_state(project, |p| suspects_parts(p, &checked)),
     }
 }

@@ -6,9 +6,9 @@ use ::shared::{Language, NodeKind, Visibility};
 /// rule 46). Only a method counts; a free function never does. A method counts when:
 /// - its language is dynamically typed (JavaScript, JSX, Python, Ruby, PHP, Lua, Luau);
 /// - its language is Go: an interface is satisfied implicitly, so any method with a receiver may be called through one;
-/// - its language is Rust and it is not `pub`: the extractor records a `pub` method Public and every other one
-///   Private, and a method in `impl Trait for X` carries no `pub`, so a Private method may be a trait member; only a
-///   `pub` method is surely inherent;
+/// - its language is Rust and it is not Public: the extractor records a method with any `pub` form (`pub(crate)`
+///   and the other `pub(...)` forms too) Public and every other one Private, and a method in `impl Trait for X`
+///   carries no `pub`, so a Private method may be a trait member; only a Public method counts as inherent;
 /// - in any other language, it is not static and not private: a subclass can override it, and the index records no
 ///   final, sealed or virtual;
 /// - whatever the above say, a node holding it by a `contains` edge is an interface, trait or protocol.

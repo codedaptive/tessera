@@ -1,6 +1,7 @@
 //! `codegraph_grep`: its definition, its answer, and the tool that serves it.
 
 pub mod grep_definition;
+mod grep_parts;
 mod grep_tool;
 mod grep_tool_call;
 pub mod handle_grep;

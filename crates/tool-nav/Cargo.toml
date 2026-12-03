@@ -11,11 +11,11 @@ search = { path = "../search" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 rusqlite.workspace = true
-store = { path = "../store" }
 tool-support ={ path = "../tool-support", features = ["test-support"] }
 
 [features]

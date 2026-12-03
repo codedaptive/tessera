@@ -19,7 +19,7 @@ fn call(project: &TestProject, args: Value, offset: Option<f64>) -> String {
 fn rit_infinity_is_reported_without_saturation() {
     let project = project("node-js-infinity");
     assert_eq!(call(&project, json!({"file": "src/a.rs"}), Some(f64::INFINITY)),
-        "**src/a.rs** has 4 lines — offset Infinity is past the end. no other indexed file depends on it");
+        "**src/a.rs** has 4 lines — offset Infinity is past the end. no other indexed file depends on it\n\nIndex: no revision write 0");
 }
 
 macro_rules! no_offset_test {
