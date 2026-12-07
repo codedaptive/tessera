@@ -177,9 +177,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
-  - `failed_parse_count() -> usize`: files whose errors hold an error-severity extraction error (tools' count of the
-    "failed to parse" files in rule 46's `not-indexed` reason). One COUNT over `files`, no row decoded. On a
-    `LayeredStore` it counts the merged view, where an overlay row shadows its base row. On `FileReads` it is a
+  - `failed_parse_count() -> usize`: how many files the fork's getIndexHealth lists, as needing a re-index or as having
+    parse errors (`shared::missing_symbols`; tools' count of the "failed to parse" files in rule 46's `not-indexed`
+    reason). Store decodes only rows with no nodes or with errors (a clean file stores no errors). On a `LayeredStore`
+    it counts the base minus the rows the overlay shadows, plus the overlay's own rows. On `FileReads` it is a
     provided method whose default decodes `all_files`, so outside implementers need no change;
   - `metadata(key)`;
   - `is_name_segment_vocab_empty() -> bool`: a reader may ask; a missing table is empty;
@@ -650,6 +651,10 @@ index (EXPLAIN).
 
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
+- **Version control (in `shared`, MISSION Done 9):** `shared` asks version control only through ccvcslib.
+  `shared::git` depends on ccvcslib directly and calls `GitVcs` (`working_copy_root`, `shared_store`, and the no-spawn
+  `own_repository` for `git_root_by_stat`'s ancestor walk, where a `.git` that is neither folder nor file marks no
+  root). It re-exports ccvcslib's `GitEnvPolicy` and nothing of the `vcs` crate.
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation
