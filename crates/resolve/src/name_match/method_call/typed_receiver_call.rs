@@ -9,11 +9,13 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use crate::js::builtins::JS_BUILT_INS;
 use crate::name_match::method_on_type::resolve_method_on_pinned_type;
+use crate::name_match::method_on_type::resolve_method_on_ruby_type;
 use crate::name_match::receiver_type::infer_local_receiver_type;
 use crate::name_match::receiver_type::infer_member_receiver_type;
 use crate::name_match::receiver_type::is_member_typed_language;
 use crate::name_match::receiver_type::js_written_receiver_type;
 use crate::name_match::receiver_type::type_parameter_bound;
+use crate::name_match::ruby_scope::RubyMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;
@@ -93,12 +95,16 @@ fn js_pin(
 /// path; the fork's Python checks reached when no local type is read, pytest fixtures (:24639), a receiver naming an
 /// outside module (:24648) and a module-global instance (:24653), run in `python_receiver_call`, which calls this
 /// only when the driver's built-in gate (`is_python_built_in_dropped_call`) drops nothing and a local type is read.
+/// `ruby` is the resolver's Ruby memo, `Some` only from the Ruby receiver step: the method is then looked up by
+/// `resolve_method_on_ruby_type`, which adds the class's real ancestry (a Ruby type is never pinned).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn typed_receiver_call(
     receiver: &str,
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    ruby: Option<&RubyMemo>,
     rust_binding_line: Option<usize>,
     imports: &JsImportResolver,
 ) -> Option<Option<ResolvedRef>> {
@@ -118,17 +124,23 @@ pub(crate) fn typed_receiver_call(
     let Some(pinned) = (if js { js_pin(receiver, &type_name, r, ctx, imports) } else { Some(None) }) else {
         return Some(None);
     };
-    if let Some(found) = resolve_method_on_pinned_type(
-        &type_name,
-        method,
-        r,
-        ctx,
-        swift,
-        0.9,
-        ResolvedBy::InstanceMethod,
-        pinned.as_deref(),
-    ) {
-        return Some(Some(found));
+    let found = match ruby {
+        Some(memo) => {
+            resolve_method_on_ruby_type(&type_name, method, r, ctx, swift, memo, 0.9, ResolvedBy::InstanceMethod)
+        }
+        None => resolve_method_on_pinned_type(
+            &type_name,
+            method,
+            r,
+            ctx,
+            swift,
+            0.9,
+            ResolvedBy::InstanceMethod,
+            pinned.as_deref(),
+        ),
+    };
+    if found.is_some() {
+        return Some(found);
     }
     if js && (JS_BUILT_INS.contains(&type_name.as_str()) || TS_PRIMITIVE_TYPES.contains(&type_name.as_str())) {
         return Some(None);

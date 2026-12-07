@@ -2,11 +2,11 @@
 
 use super::common_js_default::CommonJsDefault;
 use super::common_js_default_export::common_js_default_export;
-use super::is_declaration_file::is_declaration_file;
 use super::is_js_family_file::is_js_family_file;
 use super::stated_default::StatedDefault;
 use super::stated_default_export::stated_default_export;
 use crate::context::ResolutionContext;
+use ::shared::is_declaration_file;
 use ::shared::Node;
 use ::shared::NodeKind;
 

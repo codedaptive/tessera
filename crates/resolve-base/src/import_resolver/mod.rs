@@ -36,7 +36,6 @@ mod follow_re_exports;
 mod has_esm_default_export;
 mod import_strategy_impl;
 mod is_cobol_copybook_ref;
-mod is_declaration_file;
 mod is_js_bare_module_ref;
 mod is_js_family_file;
 mod is_js_path_import_ref;
@@ -107,8 +106,6 @@ mod follow_re_exports_tests;
 mod import_strategy_impl_tests;
 #[cfg(test)]
 mod is_cobol_copybook_ref_tests;
-#[cfg(test)]
-mod is_declaration_file_tests;
 #[cfg(test)]
 mod is_js_family_file_tests;
 #[cfg(test)]

@@ -46,6 +46,8 @@ mod vb_module_member_in_tests;
 #[cfg(test)]
 mod vb_owners_of_tests;
 #[cfg(test)]
+mod vb_read_type_kinds_tests;
+#[cfg(test)]
 mod vb_supertypes_of_tests;
 #[cfg(test)]
 mod vb_type_parameters_of_tests;

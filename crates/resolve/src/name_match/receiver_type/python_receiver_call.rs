@@ -44,7 +44,7 @@ pub(crate) fn python_receiver_call(
         return None;
     }
     if infer_local_receiver_type(receiver, r, ctx).is_some() {
-        return typed_receiver_call(receiver, method, r, ctx, swift, None, imports);
+        return typed_receiver_call(receiver, method, r, ctx, swift, None, None, imports);
     }
     if let Some(type_name) = python_fixture_return_type(receiver, r, ctx) {
         if let Some(found) =

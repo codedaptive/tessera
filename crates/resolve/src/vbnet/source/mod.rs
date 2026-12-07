@@ -84,4 +84,6 @@ mod vb_project_of_tests;
 #[cfg(test)]
 mod vb_project_types_named_tests;
 #[cfg(test)]
+mod vb_type_kinds_tests;
+#[cfg(test)]
 mod vb_types_around_tests;

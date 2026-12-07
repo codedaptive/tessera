@@ -7,8 +7,8 @@ use super::ruby_mixins::RubyMixins;
 use ::shared::Node;
 
 /// The fork's per-context memos of Ruby's scope reading (`name-matcher.ts` at 4fdda779): each answer is worked out
-/// once per memo. The resolver keeps one in its `ExactNameMemo`; the exact-name filter and the member-call strategies
-/// read it. The Ruby step of `resolve_method_on_type`, which has none in reach, makes one per call.
+/// once per memo. The resolver keeps one in its `ExactNameMemo`; the exact-name filter, the member-call strategies and
+/// the typed receiver step's ancestry lookup (`resolve_method_on_ruby_type`) read it.
 #[derive(Debug, Default)]
 pub(crate) struct RubyMemo {
     /// `RUBY_MIXINS` (`name-matcher.ts:8904`): a class or module declaration's mixins, by node id.
