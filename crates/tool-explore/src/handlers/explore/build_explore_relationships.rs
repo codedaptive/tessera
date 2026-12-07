@@ -3,7 +3,6 @@
 use crate::explore::diagnostics::ExploreOutputBudget;
 use ::graph::graph::traversal::Subgraph;
 use ::shared::EdgeKind;
-use ::tool_support::queries_shared::{edge_marks_text, mark_edge};
 pub(crate) fn build_explore_relationships(graph: &Subgraph, budget: ExploreOutputBudget) -> String {
     if !budget.include_relationships {
         return String::new();
@@ -17,17 +16,12 @@ pub(crate) fn build_explore_relationships(graph: &Subgraph, budget: ExploreOutpu
         else {
             continue;
         };
-        let marks = edge_marks_text(&mark_edge(
-            edge.kind,
-            edge.metadata.as_ref(),
-            Some(&source.file_path),
-            Some(&target.file_path),
-        ));
-        let line = if marks.is_empty() {
-            format!("- {} → {}", source.name, target.name)
-        } else {
-            format!("- {} → {} {marks}", source.name, target.name)
-        };
+        let line = format!(
+            "- {} → {}{}",
+            source.name,
+            target.name,
+            super::flow::flow_edge_marks(edge, source, target)
+        );
         match groups.iter_mut().find(|(kind, _)| *kind == edge.kind) {
             Some((_, lines)) => lines.push(line),
             None => groups.push((edge.kind, vec![line])),

@@ -8,12 +8,12 @@ fn entry() -> OrphanEntry {
 }
 
 fn output() -> OrphansOutput {
-    OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 }, completeness: Completeness::default(), index_state: vec![], stale_files: vec![] }
+    OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0, unresolved_refs: 0 }, completeness: Completeness::default(), index_state: vec![], stale_files: vec![] }
 }
 
 #[test]
 fn base_json_golden() {
-    let out = OrphansOutput { basis: "df3fc8295...HEAD".into(), merge_base: "df3fc82950efc58845d02ebd864e6bc5e9772db9".into(), report: OrphansReport { added: 46, orphans: vec![], guessed: vec![], excluded: Excluded { test: 27, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0 }, completeness: Completeness::default(), index_state: vec![], stale_files: vec![] };
+    let out = OrphansOutput { basis: "df3fc8295...HEAD".into(), merge_base: "df3fc82950efc58845d02ebd864e6bc5e9772db9".into(), report: OrphansReport { added: 46, orphans: vec![], guessed: vec![], excluded: Excluded { test: 27, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0, unresolved_refs: 0 }, completeness: Completeness::default(), index_state: vec![], stale_files: vec![] };
     assert_eq!(json_report(&out), "{\n  \"basis\": \"df3fc8295...HEAD\",\n  \"mergeBase\": \"df3fc82950efc58845d02ebd864e6bc5e9772db9\",\n  \"added\": 46,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 27,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  }\n}");
 }
 

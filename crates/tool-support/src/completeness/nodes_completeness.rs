@@ -63,6 +63,9 @@ fn counted(project: &IndexedProject, read: Result<usize, StoreError>) -> usize {
 
 /// The kinds of the nodes holding `id` by a `contains` edge, read through the graph, which keeps a failed read in its
 /// error slot and answers it as none.
+/// Not shared with tool-orphans' `owner_kinds`: this one reads one node's owners through the graph, only when
+/// `dispatch_reachable` asks, keeping a failed read in the graph's error slot; that one batches every listed entry in
+/// two reads through tool-orphans' own `OrphansStore` and returns the error.
 fn owner_kinds(project: &IndexedProject, id: &str) -> Vec<NodeKind> {
     let graph = project.graph();
     let owners: Vec<String> = graph.incoming_edges(id, &[EdgeKind::Contains]).into_iter().map(|e| e.source).collect();

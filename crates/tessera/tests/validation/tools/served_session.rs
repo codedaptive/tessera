@@ -1,6 +1,6 @@
-//! `ServedSession`: `tessera serve --mcp` (the tessera binary under test) run as a host runs it, out of process, with
+//! `ServedSession`: `ccting serve --mcp` (the binary under test) run as a host runs it, out of process, with
 //! the test's own `CODEGRAPH_STATE_DIR`. The launcher is the proxy: it starts that state dir's machine server, which
-//! runs the tessera binary under test as its builder, and pipes the session to it. The launcher's stderr goes to
+//! runs the `ccting` binary under test as its builder, and pipes the session to it. The launcher's stderr goes to
 //! `launcher.stderr` beside the state dir, so it can be read after the calls without a pipe filling. The type, its
 //! calls and its cleanup are one objective, a served session and its cleanup, kept in one file as the tests/tools
 //! fixtures are.
@@ -50,7 +50,7 @@ impl ServedSession {
     pub fn start(launch_dir: &Path, state: &Path) -> ServedSession {
         let stderr = state.with_file_name("launcher.stderr");
         let (lines, replies) = channel();
-        let launcher = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        let launcher = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["serve", "--mcp"])
             .current_dir(launch_dir)
             .env("CODEGRAPH_STATE_DIR", state)
@@ -81,7 +81,7 @@ impl ServedSession {
         let lock = session.state.join("server.pid");
         let launcher = session.launcher_pid();
         session.server = wait_for(|| {
-            pid_in(&lock).filter(|&pid| Some(pid) != launcher && runs_tessera_under_test(pid))
+            pid_in(&lock).filter(|&pid| Some(pid) != launcher && runs_ccting_under_test(pid))
         });
         assert!(session.server.is_some(), "the server publishes server.pid");
         let params = json!({"protocolVersion": "2025-11-25", "capabilities": {}});
@@ -104,7 +104,7 @@ impl ServedSession {
     }
 
     /// Asserts the answers came from the machine server: `server.pid` still names the server `start` found, a live
-    /// process of the tessera binary under test other than the launcher, and the launcher never said it serves the
+    /// process of the `ccting` binary under test other than the launcher, and the launcher never said it serves the
     /// session in-process.
     pub fn assert_served_by_the_server(&self) {
         let server =
@@ -115,8 +115,8 @@ impl ServedSession {
             "server.pid names the server start found"
         );
         assert!(
-            runs_tessera_under_test(server),
-            "server pid {server} is alive and runs the tessera binary under test"
+            runs_ccting_under_test(server),
+            "server pid {server} is alive and runs the ccting binary under test"
         );
         assert_ne!(
             Some(server),
@@ -155,7 +155,7 @@ impl Drop for ServedSession {
             _ => self
                 .server
                 .or_else(|| pid_in(&self.state.join("server.pid")))
-                .filter(|&server| runs_tessera_under_test(server))
+                .filter(|&server| runs_ccting_under_test(server))
                 .map(|server| {
                     kill_with_group(server);
                     vec![server]
@@ -205,7 +205,7 @@ fn children_of(parent: i32) -> Vec<i32> {
 /// SIGKILLs `pid`, then its process group; a pid that leads no group makes the group kill fail harmlessly.
 fn kill_with_group(pid: i32) {
     // SAFETY: `pid` is a child of this process's stopped launcher, or a server pid checked just before to run the
-    // tessera binary under test; it is never the launcher, so the group kill never reaches this test's own group.
+    // `ccting` binary under test; it is never the launcher, so the group kill never reaches this test's own group.
     unsafe {
         libc::kill(pid, libc::SIGKILL);
         libc::kill(-pid, libc::SIGKILL);
@@ -238,9 +238,9 @@ fn alive(pid: i32) -> bool {
     unsafe { libc::kill(pid, 0) == 0 }
 }
 
-/// Whether `pid` is alive and its command name (`ps -o comm=`, cut to the kernel's limit) is the tessera binary
+/// Whether `pid` is alive and its command name (`ps -o comm=`, cut to the kernel's limit) is the `ccting` binary
 /// under test's.
-fn runs_tessera_under_test(pid: i32) -> bool {
+fn runs_ccting_under_test(pid: i32) -> bool {
     let Ok(ps) = Command::new("ps")
         .args(["-o", "comm=", "-p", &pid.to_string()])
         .stderr(Stdio::null())
@@ -250,7 +250,7 @@ fn runs_tessera_under_test(pid: i32) -> bool {
     };
     let shown = String::from_utf8_lossy(&ps.stdout);
     let command = Path::new(shown.trim()).file_name().unwrap_or_default();
-    let ours = Path::new(env!("CARGO_BIN_EXE_tessera"))
+    let ours = Path::new(env!("CARGO_BIN_EXE_ccting"))
         .file_name()
         .unwrap_or_default();
     let cut = |name: &[u8]| name[..name.len().min(COMMAND_NAME_LIMIT)].to_vec();

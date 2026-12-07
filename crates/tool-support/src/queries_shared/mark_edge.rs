@@ -6,7 +6,8 @@ use serde_json::{Map, Value};
 
 /// The edge's marks, from the two tests suspects uses (rule 50):
 /// name-only is `is_candidate_edge`; low-confidence is a confidence strictly below `SUSPECT_CONFIDENCE_CUTOFF`, on
-/// any edge kind (a NaN confidence is not low).
+/// any edge kind (a NaN confidence is not low). A file given as `None` counts as a different file, so an
+/// `exact-match` call with either file unknown is marked name-only.
 pub fn mark_edge(
     kind: EdgeKind,
     metadata: Option<&Map<String, Value>>,

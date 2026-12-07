@@ -3,8 +3,8 @@
 use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
 
-/// The fork's `orphansTool.definition` (orphans/extension.ts), with the read-only annotations the fork's registry
-/// sets on every extension tool.
+/// The fork's `orphansTool.definition` (orphans/extension.ts), with the guessed section named as Tessera's report
+/// names it, the closing confidence sentence added, and the read-only annotations.
 pub fn orphans_definition() -> Value {
     json!({
         "name": "codegraph_orphans",
@@ -16,7 +16,7 @@ pub fn orphans_definition() -> Value {
             "requirements of used ones, tests and code nested in them, program entry points (main, @main) and constructors ",
             "of used types are excluded and counted. Symbols whose only uses are name-only or low-confidence resolver ",
             "guesses, unresolved references by name, or text mentions (comments and strings included) are listed ",
-            "separately as \"orphaned unless the guess is right\", with that evidence. Use it before review to find ",
+            "separately as \"symbols with no callers found unless the guess is right\", with that evidence. Use it before review to find ",
             "code a change added but never wired in. Confidence ranks how an edge was bound; it is not a probability."
         ),
         "inputSchema": {

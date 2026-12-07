@@ -1,6 +1,6 @@
 //! `uncertain_entries`: the impact entries reached only through uncertain edges.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use ::graph::graph::traversal::Subgraph;
 use ::shared::{EdgeKind, Node};
@@ -13,22 +13,22 @@ use ::tool_support::queries_shared::mark_edge;
 /// set, and a node one radius reaches unmarked is not in it whatever the other radii say.
 pub(crate) fn uncertain_entries(radii: &[Subgraph]) -> HashSet<String> {
     let file_of = |id: &str| radii.iter().find_map(|radius| radius.get(id)).map(|node: &Node| node.file_path.as_str());
-    let certain_steps: Vec<(&str, &str)> = radii
-        .iter()
-        .flat_map(|radius| &radius.edges)
-        .filter(|edge| {
-            let marks = mark_edge(edge.kind, edge.metadata.as_ref(), file_of(&edge.source), file_of(&edge.target));
-            !marks.name_only && !marks.low_confidence
-        })
-        .map(|edge| match edge.kind {
+    let mut certain_steps: HashMap<&str, Vec<&str>> = HashMap::new();
+    for edge in radii.iter().flat_map(|radius| &radius.edges) {
+        let marks = mark_edge(edge.kind, edge.metadata.as_ref(), file_of(&edge.source), file_of(&edge.target));
+        if marks.name_only || marks.low_confidence {
+            continue;
+        }
+        let (from, to) = match edge.kind {
             EdgeKind::Contains => (edge.source.as_str(), edge.target.as_str()),
             _ => (edge.target.as_str(), edge.source.as_str()),
-        })
-        .collect();
+        };
+        certain_steps.entry(from).or_default().push(to);
+    }
     let mut reached: HashSet<&str> = radii.iter().flat_map(|radius| radius.roots.iter().map(String::as_str)).collect();
     let mut frontier: Vec<&str> = reached.iter().copied().collect();
     while let Some(from) = frontier.pop() {
-        for &(_, to) in certain_steps.iter().filter(|(step_from, _)| *step_from == from) {
+        for &to in certain_steps.get(from).into_iter().flatten() {
             if reached.insert(to) {
                 frontier.push(to);
             }

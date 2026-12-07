@@ -1,5 +1,5 @@
 //! Fork 4fdda779 explore-cobol-copybook.test.ts:101-161, joining real extract/index/store,
-//! tools' context retrieval and registered explore handler; the CLI case runs the shipped `tessera` binary.
+//! tools' context retrieval and registered explore handler; the CLI case runs the shipped `ccting` binary.
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
@@ -67,7 +67,7 @@ struct Binary {
 
 impl Binary {
     fn command(&self, cwd: &Path) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .current_dir(cwd)
             .env("CODEGRAPH_STATE_DIR", &self.state)
@@ -110,7 +110,7 @@ fn context(repo: &IndexedRepo, query: &str) -> String {
     String::from_utf8(output.stdout).unwrap()
 }
 
-// Fork :135-143: run the shipped `tessera context` command as a process, the path the fork reaches through buildContext.
+// Fork :135-143: run the shipped `ccting context` command as a process, the path the fork reaches through buildContext.
 #[test]
 fn rit_cli_context_uses_the_same_missing_and_indexed_copybook_entry_points() {
     let mut files = COPYBOOK_PROJECT.to_vec();

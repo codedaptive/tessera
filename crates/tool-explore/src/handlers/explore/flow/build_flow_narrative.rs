@@ -73,15 +73,11 @@ pub(crate) fn build_flow_narrative(
             String::new(),
         ]);
         for (i, step) in flow.chain.iter().enumerate() {
-            if let Some(edge) = &step.edge {
-                // A step's edge runs from the previous step's node to this one; a first step has no previous
-                // node, so its own node stands for both ends.
-                let from = i.checked_sub(1).map_or(&step.node, |p| &flow.chain[p].node);
-                let condition = if i > 0 {
-                    super::flow_branch_label(project, from, edge)?
-                } else {
-                    String::new()
-                };
+            if let (Some(edge), true) = (&step.edge, i > 0) {
+                // A step's edge runs from the previous step's node to this one, so only a step after the first
+                // prints a hop line.
+                let from = &flow.chain[i - 1].node;
+                let condition = super::flow_branch_label(project, from, edge)?;
                 let when = if condition.is_empty() {
                     String::new()
                 } else {
