@@ -105,7 +105,27 @@ fn rit_a_moved_config_reopens_the_language_and_marks_synthesis() {
     assert_eq!(pending.as_deref(), Some("1"));
     assert!(references > 0);
     assert!(targets.is_empty());
-    assert_ne!(snapshot, before);
+    assert_eq!(snapshot, before);
+    assert_ne!(store.metadata(MODULE_CONFIG_METADATA_KEY).unwrap().unwrap(), before);
+}
+
+#[test]
+fn zit_freshness_u1b_interrupted_config_sync_reopens_and_resolves_on_retry() {
+    let (root, store) = project("config-interrupted-retry");
+    assert_eq!(info_targets(&store), [("packages/a/logger.ts".into(), "Logger::info".into())]);
+    put(&root, "tsconfig.json", CONFIG_B);
+    let stopped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        sync_paths(&root, &store, &ChangeSet::default(), &IndexOptions::default(), None,
+            &mut NoSearchSink, &mut |progress| {
+                if progress.phase == IndexPhase::Resolving {
+                    panic!("stop before resolution");
+                }
+            }, None).unwrap();
+    }));
+    assert!(stopped.is_err(), "resolution progress must fire");
+    let result = sync_config(&root, &store);
+    assert!(matches!(result.extraction.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.extraction.resolution);
+    assert_eq!(info_targets(&store), [("packages/b/logger.ts".into(), "Logger::info".into())]);
 }
 
 #[test]

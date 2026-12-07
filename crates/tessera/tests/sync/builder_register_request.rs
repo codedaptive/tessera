@@ -3,17 +3,19 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ::builder::registry::{layer_path, project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions, PROJECT_FLAG_SEEDED};
 use ::builder::seed::{read_seed_nonce, seed_from_sibling, SEED_NONCE_KEY};
-use ::builder::EnsureOutcome;
+use ::builder::{BuilderQueue, EnsureOutcome, SystemClock};
 use ::builder_process::BuilderClient;
+use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::store::location::database_path;
 use ::store::{LayeredStore, Store};
 use ::watch_sync::WatchSyncError;
 
-use crate::builder_process_support::{builder_log, client_options, job_ended_ok, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{builder_log, client_options, job_ended_ok, queue_lease_free, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{git, snapshot, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
@@ -188,4 +190,30 @@ fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
     assert_ne!(read_seed_nonce(&f.root).as_deref(), Some(f.nonce.as_str()));
     let index = Store::open_reader(&database_path(&f.root)).unwrap();
     assert!(!index.nodes_by_name("cold_build_marker").unwrap().is_empty());
+}
+
+#[test]
+fn zit_index_registration_with_auto_seed_disabled_leaves_no_build_or_locks() {
+    let f = Fixture::new("register-request-index-no-seed");
+    let mut options = client_options(&f.state, Duration::from_secs(20));
+    options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+    options.envs.push(("CODEGRAPH_NO_AUTO_SEED".into(), "1".into()));
+    let guard = TestClient::start(options);
+    let client = guard.client.as_ref().unwrap();
+    let _hang = held(client, &f);
+    let before = builder_log(&f.state).len();
+
+    let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
+    assert_eq!(record.root, f.root());
+    assert_eq!(read_writer_lock(&f.root, REBUILD_LOCK_FILE), None);
+    assert_eq!(read_writer_lock(&f.root, WRITER_LOCK_FILE), None);
+    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+    assert!(!builder_log(&f.state)[before..].iter().any(|line|
+        line.contains(&format!(" job start cold-build {}", f.root()))
+            || line.contains(&format!(" job start open {}", f.root()))));
+
+    client.stop();
+    assert!(wait_until(|| queue_lease_free(&f.state)), "{:?}", builder_log(&f.state));
+    let queue = BuilderQueue::open(&f.state, Arc::new(SystemClock)).unwrap().state();
+    assert!(queue.waiting.iter().chain(queue.running.iter()).all(|job| job.root != f.root()));
 }

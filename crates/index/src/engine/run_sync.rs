@@ -23,7 +23,7 @@ use ::search::SearchSink;
 /// that did not resolve (turned off, cancelled or failed) are tried by the next sync that resolves.
 const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed and no module config moved";
 
-/// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full write when `scope.full`);
+/// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full one when `scope.full`);
 /// the candidates are classified (`reconcile`); unless cancelled, stats for matching hashes are refreshed
 /// (`refresh_stats`) before removed files leave the index (`remove_files`). Unless cancelled, with files to
 /// extract, framework detection uses discovery's paths or the remaining stored paths plus additions
@@ -44,10 +44,10 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// resolved rows are deleted and failures parked. A sync that wrote, removed and reopened nothing does not resolve
 /// (`NOTHING_CHANGED`). A store error during resolution is `ResolutionOutcome::Failed` and makes `success` false;
 /// the rows the sync wrote stand. A store error while reopening is returned. A successful sync with resolution on
-/// that finishes (even one that resolved nothing) stamps the snapshot again in its finish, with the configs
+/// that finishes (even one that resolved nothing) stamps the snapshot in its finish, with the configs
 /// resolution read (`module_config_stamp_step`, :1027-1033, :1875).
 ///
-/// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before the sync writes anything
+/// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before `run_sync` writes anything
 /// but an incomplete mark, git state included, when `sync_synthesis_due` (always on an overlay, whose synthesis
 /// checks err toward due; else a flag left set, or references pending; :1226-1228), else before the
 /// first removed, re-extracted or reopened file that makes it due (:1240-1245, :1723-1726), or on a moved module
@@ -55,37 +55,48 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// `refresh_synthesis`, :1824-1834); its store error is returned and leaves the flag set.
 ///
 /// A sync that owns its job (`IndexOptions::job_step` off) sets the incomplete mark once (`JobMark`, server spec rule
-/// 56): first of all, before synthesis pending and the git state's start, on a whole-tree sync with git (its start
-/// clears the recorded commit) or on an index that is not complete (the sync finishes that work); otherwise right
-/// before its first row commit: before the stat refresh when there are stats to refresh, before the removals when
-/// there are files to remove, before the re-extraction when there are files to extract and the sync is not
-/// cancelled, or before `module_config_step`'s first reopen write. The metadata writes (synthesis pending, the git
-/// state's start, `module_config_step`'s snapshot) are not row commits and set no mark. A successful sync that set
-/// the mark then finishes (`finish_sync`): the repair of a killed full index's `indexing` state on a whole-tree sync,
-/// the git state (with the failed paths as retries) and, with resolution on, the module-config snapshot, in one
-/// `Store::finish_index_job` that raises the write count and clears the mark; as advisory metadata when the sync is
-/// a step of its caller's job. A successful owned sync that set no mark wrote no row on a complete index: it
-/// finishes nothing, so `Store::revision`, the count and the mark stay, and the same pairs are written as advisory
-/// metadata. A failed or cancelled sync finishes nothing and its mark stays. Last, after every store commit,
-/// `search` gets the batch: a
-/// replace per file written, a remove per file removed, and the stamp of the revision the finish left, sent even with
-/// no file when the finish moved it (`notify_search`). A refresh-only sync that is a step of its caller's job
-/// advances `Store::revision` but sends no batch; the caller stamps the sidecar after its own finish (`fold_in` does), else `check_search` rebuilds it at the next open.
+/// 56). Its caller opens the mark (`sync_repo`, `sync_paths`), which sets it at once on an index that is not
+/// complete, and `sync_repo` sets it before its first healed zero-node row is deleted. Here it is set right before
+/// the first row write: before the stat refresh when there are stats to refresh, before the removals when there are
+/// files to remove, before the re-extraction when there are files to extract and the sync is not cancelled, or
+/// before `module_config_step`'s first reopen write. A git start that leaves the stored commit or dirty set to clear
+/// (`GitIndexSnapshot::clear`) owes that clear to the mark (`JobMark::owe_git_clear`): it is made right after the
+/// mark is set, before the row write, never before it. Synthesis pending and a partial git start (the stamp kept)
+/// leave the index at its last finished state when the sync stops right after them, so they set no mark.
+///
+/// A successful sync that set the mark then finishes (`finish_sync`): the repair of a killed full index's `indexing`
+/// state on a whole-tree sync, the git state (with the failed paths as retries) and, with resolution on, the
+/// module-config snapshot, in one `Store::finish_index_job` that raises the write count and clears the mark. A sync
+/// that is a step of its caller's job writes the git state and the snapshot as advisory metadata and leaves the
+/// index-state repair to its caller's finish (`fold_stamp`, on a fold that reconciled the whole tree). A successful
+/// owned sync that set no mark wrote no row on a complete index: of the same pairs, with a git clear still owed, it
+/// writes those whose stored value differs in one write that sets no mark and leaves the count, and moves
+/// `Store::revision` only when any pair differs. A failed or cancelled sync finishes
+/// nothing and its mark stays. Last, after every store commit, `search` gets the batch: a replace per file written, a
+/// remove per file removed, and the stamp of the revision the finish left, sent even with no file when the finish
+/// moved it (`notify_search`). A refresh-only sync that is a step of its caller's job advances `Store::revision` but
+/// sends no batch; the caller stamps the sidecar after its own finish (`fold_in` does), else `check_search` rebuilds
+/// it at the next open.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,
+    mut mark: JobMark<'_>,
     search: &mut dyn SearchSink,
     progress: &mut dyn FnMut(&IndexProgress),
 ) -> Result<SyncResult, StoreError> {
     progress(&IndexProgress { phase: IndexPhase::Scanning, current: 0, total: 0, current_file: None });
-    let full_git = scope.full && run.options.git.is_some();
-    let mut mark = JobMark::open(run.store, run.indexed_at, run.options.job_step, full_git)?;
     let mut pending = false;
     open_synthesis(&mut pending, || sync_synthesis_due(run.store), || {
         run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
     })?;
     let git_state = match run.options.git {
-        Some(git) => Some((git, begin_git_index_state(run.store, git, run.root, scope.full, run.indexed_at)?)),
+        Some(git) => {
+            let snapshot = begin_git_index_state(run.store, git, run.root, scope.full, run.indexed_at)?;
+            if snapshot.clear {
+                mark.owe_git_clear()?;
+            }
+            Some((git, snapshot))
+        }
         None => None,
     };
     let (threads, window) = pool_shape(run.options);
@@ -145,7 +156,7 @@ pub(super) fn run_sync(
     // A Tessera decision: the fork's :1866 repairs after any full reconcile, but Tessera's sync can be cancelled or
     // fail resolution and still return, so only a successful one finishes (fork :1863-1865, "a successful recovery").
     let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
-    let moved = finish_sync(run, scope.full, git, &result, mark.is_set())?;
+    let moved = finish_sync(run, scope.full, git, &result, mark.is_set(), mark.git_clear_owed())?;
     result.warnings.extend(notify_search(run.store, search, &written, &result.removed, moved));
     result.extraction.timings.total_ms = elapsed_ms(run.started.elapsed());
     Ok(result)

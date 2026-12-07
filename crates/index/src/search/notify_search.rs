@@ -7,8 +7,9 @@ use ::store::Store;
 
 /// One sync batch for `search`: `begin`, `replace_file` for each of `replaced` with the nodes `store` now holds for it,
 /// `remove_file` for each of `removed`, `stamp` with the store's revision (`stamp_search`), then `commit`. `moved`
-/// says the store's revision moved with no file to send (a finished sync's `Store::finish_index_job`): the batch then
-/// still runs `begin`, `stamp` and `commit`, so the sidecar's stamp equals the revision. Nothing is called when both
+/// says the store's revision moved with no file to send (a finished sync's `Store::finish_index_job`, or an unmarked
+/// sync's write of a differing metadata pair): the batch then still runs `begin`, `stamp` and `commit`, so the
+/// sidecar's stamp equals the revision. Nothing is called when both
 /// lists are empty and `moved` is false, so the stamp stays where it was; had the store's revision moved anyway, the
 /// startup check (`check_search`) rebuilds the sidecar. The first failure (a call, or reading a file's nodes or the
 /// revision) ends the batch without `commit` and is returned as the warning for the result; `None` when the batch was

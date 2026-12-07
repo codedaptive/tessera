@@ -30,6 +30,7 @@ use ::source_files::ScanSkipStats;
 use ::store::Store;
 use ::store::StoreError;
 use crate::begin_git_index_state;
+use crate::clear_git_index_state;
 use ::search::SearchSink;
 
 /// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
@@ -65,11 +66,15 @@ pub(crate) fn index_repo_with(
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
     let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
+    // The cold build runs under its caller's incomplete mark, so a stored commit is cleared at once.
     let git_state = match options.git {
-        Some(git) => Some((
-            git,
-            begin_git_index_state(store, git, root, true, indexed_at)?,
-        )),
+        Some(git) => {
+            let snapshot = begin_git_index_state(store, git, root, true, indexed_at)?;
+            if snapshot.clear {
+                clear_git_index_state(store, indexed_at)?;
+            }
+            Some((git, snapshot))
+        }
         None => None,
     };
     // Marked in flight before the extraction writes, so a run killed mid-way leaves "indexing" behind; advisory, so a

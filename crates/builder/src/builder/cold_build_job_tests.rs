@@ -251,6 +251,29 @@ mod integration {
         assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
     }
 
+    // A refused build releases the rebuild.pid handed over by its caller.
+    #[test]
+    fn zit_a_refused_cold_build_lets_go_of_the_rebuild_pid_handed_over_to_it() {
+        let root = repo("cold-build-refused-held-repo");
+        let (shared, _) = idle_shared_with("cold-build-refused-held", |options| {
+            options.home = Some(root.to_path_buf());
+            options.env = Arc::new(|_: &str| None);
+        });
+        assert!(matches!(try_acquire_writer_lock(&root, "register", REBUILD_LOCK_FILE), Ok(WriterAcquire::Acquired { .. })));
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().building.insert(key.clone());
+        let composed = Cell::new(false);
+        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+            composed.set(true);
+            Ok(new_index_result(0, 0.0))
+        });
+        assert_eq!(built, Err(WatchSyncError::Failed("the cold build was not started: your home directory".into())));
+        assert!(!composed.get());
+        let state = shared.lock();
+        assert!(state.building.is_empty() && state.failed_builds.is_empty());
+        assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
+    }
+
     // Fork seed-host.ts:79 and seed.ts:801-803 (4fdda779): a root queued as a plain directory is refused when it is
     // inside git by the time its job starts; a refusal is not a failed build.
     #[test]
