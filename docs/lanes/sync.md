@@ -119,8 +119,10 @@ Test-only items are not listed.
   finishes a build its mark shows stopped, by syncing again; `None` when no build is under way. `OVERLAY_BUILD_KEY`
   (`overlay_build_key.rs`): the overlay's mark of a build under way. `fold_in` (`fold_in.rs`): folds the paths changed
   between the base's recorded commit and HEAD, and the uncommitted paths it held and those dirty now, into the base;
-  `None` when the base is at HEAD, no fold is under way and no path is dirty now or held. Before the first row it marks the fold (`FOLD_IN_KEY`)
+  `None` when no fold is under way, no path changed between the base's recorded commit and HEAD, and no path is dirty now or held. Before the first row it marks the fold (`FOLD_IN_KEY`)
   and stops claiming a revision; it records the landed revision last; an unfinished fold is folded again.
+  A catch-up that finds HEAD moved but no file changed (an empty commit or an amend that changes no file) records the new
+  commit and dirty set in one write, sets no incomplete mark and leaves the write count as it was (SPEC rule 56, bullet 3).
   `FOLD_IN_KEY` (`fold_in_key.rs`) and `OverlayError` (`overlay_error.rs`).
 - **resolve_pool/:** `effective_resolve_workers` (`effective_resolve_workers.rs`), how many resolver workers a run gets,
   `None` for sequential (the fork's `resolvePoolSize`: none with parallel resolution off; an explicit count, 0 for

@@ -8,6 +8,7 @@ use ::index::overlay::{catch_up_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY
 use ::index::project_index::sync_project_with_store;
 use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::GitVcs;
+use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::search::search::corpus::SearchWriter;
 use ::shared::{FileRecord, Language};
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
@@ -329,4 +330,80 @@ fn zit_builder_catches_up_an_unrecorded_index_when_first_held() {
     assert!(jobs.ended_ok("catch-up", &root_text));
     wire.close();
     serving.join().unwrap();
+}
+
+fn freshness_snapshot(db: &Path) -> (IndexCompletion, u64, u64, [Option<String>; 5]) {
+    let store = Store::open_reader(db).unwrap();
+    let snapshot = (
+        store.completion().unwrap(),
+        store.write_count().unwrap(),
+        store.revision().unwrap(),
+        [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY]
+            .map(|key| store.metadata(key).unwrap()),
+    );
+    store.close().unwrap();
+    snapshot
+}
+
+#[test]
+fn zit_a_no_change_catch_up_on_a_complete_index_writes_nothing() {
+    let tree = temp_tree("freshness-catch-up-no-change");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    let opts = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
+    assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let before = freshness_snapshot(&db);
+    assert_eq!(before.0, IndexCompletion::Complete);
+
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root_text = root.to_string_lossy().into_owned();
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
+    assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+    assert!(jobs.ended_ok("catch-up", &root_text));
+    wire.close();
+    serving.join().unwrap();
+
+    let after = freshness_snapshot(&db);
+    assert_eq!(after.0, IndexCompletion::Complete);
+    assert_eq!(after.1, before.1, "write count");
+    assert_eq!(after.2, before.2, "revision");
+    for (i, key) in [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY].iter().enumerate() {
+        assert_eq!(after.3[i], before.3[i], "metadata {key}");
+    }
+}
+
+#[test]
+fn zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job() {
+    let tree = temp_tree("freshness-catch-up-empty-commit");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    let opts = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
+    assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let before = freshness_snapshot(&db);
+    assert_eq!(before.0, IndexCompletion::Complete);
+    git(&root, &["commit", "-q", "--allow-empty", "-m", "empty"]);
+    let new_head = git(&root, &["rev-parse", "HEAD"]);
+
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root_text = root.to_string_lossy().into_owned();
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
+    assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+    assert!(jobs.ended_ok("catch-up", &root_text));
+    wire.close();
+    serving.join().unwrap();
+
+    let after = freshness_snapshot(&db);
+    assert_eq!(after.0, IndexCompletion::Complete);
+    assert_eq!(after.1, before.1, "write count");
+    assert_eq!(after.3[0].as_deref(), Some(new_head.as_str()));
+    assert!(after.3[3].as_deref().unwrap_or_default().is_empty());
+    assert_eq!(after.3[2], before.3[2], "index state");
+    assert_eq!(after.3[4], before.3[4], "module config");
+    let store = Store::open_reader(&db).unwrap();
+    assert_eq!(::index::indexed_dirty_paths(&store, &new_head).unwrap(), Some(Vec::new()));
+    store.close().unwrap();
 }

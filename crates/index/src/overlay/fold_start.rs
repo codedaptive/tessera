@@ -7,7 +7,9 @@
 //! `zit_seed_catch_up_a_held_gitignore_reverted_folds_back`,
 //! `zit_seed_catch_up_a_committed_gitignore_drops_the_rows_it_excludes`,
 //! `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` and
-//! `zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs).
+//! `zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
+//! and `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job`
+//! (crates/tessera/tests/sync/sync_freshness.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -21,8 +23,11 @@ use ::repo_state::{Revision, Vcs};
 use ::store::{IndexCompletion, Store, StoreBatch};
 use ::watcher::{is_scope_file, ChangeSet};
 
-/// The fold's plan, or `None` when no fold is under way, the base's commit is the revision checked out at `root`, and
-/// no path is dirty now or held as uncommitted by the base (nothing is written then). The fold starts from the mark's
+/// The fold's plan, or `None` when no fold is under way, no path changed between the base's commit and the revision
+/// checked out at `root` (the same commit, or one whose tree changes no file), and no path is dirty now or held as
+/// uncommitted by the base. Nothing is written then: such a fold would write no row, so the caller's whole-tree sync
+/// records a moved revision in one write with no incomplete mark and no finished job when that sync writes no row (one
+/// that writes a row sets the mark as usual; server spec rule 56). The fold starts from the mark's
 /// old commit when `FOLD_IN_KEY` holds one (an unfinished fold, resumed whatever `Store::completion` says, since the
 /// fold's own job left it incomplete), else from `INDEXED_AT_COMMIT_KEY`. Without a mark, a base whose last job did
 /// not finish (`IndexCompletion::Incomplete`) or that records none (`Unrecorded`, an index made before server spec
@@ -53,6 +58,7 @@ pub(super) fn fold_start(
     updated_at: i64,
 ) -> Result<Option<FoldPlan>, OverlayError> {
     let mark = read_mark(store)?;
+    let unmarked = mark.is_none();
     let from = match &mark {
         Some((from, _)) => from.clone(),
         None => unmarked_from(store)?,
@@ -72,6 +78,9 @@ pub(super) fn fold_start(
         }
     };
     let committed = vcs.changed_between(root, &Revision(from.clone()), &head).map_err(OverlayError::Vcs)?;
+    if unmarked && committed.is_empty() && held.is_empty() && dirty.is_empty() {
+        return Ok(None);
+    }
     let mut paths: BTreeSet<String> =
         committed.into_iter().map(|change| change.path).chain(held).chain(dirty.iter().cloned()).collect();
     store.begin_index_job(updated_at).map_err(OverlayError::Store)?;
