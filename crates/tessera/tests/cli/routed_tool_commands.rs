@@ -1,7 +1,7 @@
 //! Tool-backed CLI commands through the machine server. Every fixture's index is settled against disk
 //! (`settle_index`) once its sources are written, and the guidance cases' again where they move it, so the catch-up
-//! the server's builder runs when it first holds the root re-extracts nothing. A catch-up is queued only when a
-//! tool-form call holds the root, so each compared flow starts its server with a tool-form call (`suspects -p <root>`,
+//! the server's builder runs when it first holds the root re-extracts nothing. Each compared flow starts its
+//! server with a tool-form call (`suspects -p <root>`,
 //! or the `explore`, `node` text or `suspects` call a case proves starts the server) and waits for the builder's
 //! catch-up-end line (`started`, `wait_for_catch_up`) before the answer, and the in-process answer it is compared
 //! with, are read. The explore, guidance and `suspects` text comparisons mask the index state
@@ -99,8 +99,7 @@ fn write_sources(project: &TestProject, sources: &[(&str, &str)]) {
 
 /// Runs `args` from `cwd` as the call that starts `server` and has its builder hold the index under `root`, then
 /// waits for the catch-up that hold queued (`wait_for_catch_up`), so what is read next is read from a settled index.
-/// `args` must be a tool-form call (`suspects`, `explore`, `node` text): a CLI-only command holds no root and queues
-/// no catch-up. Returns the call's output.
+/// The tests pass a tool-form call (`suspects`, `explore`, `node` text). Returns the call's output.
 pub(crate) fn started(server: &Server, cwd: &Path, root: &Path, args: &[&str]) -> Output {
     let before = catch_up_ends(&server.state, root);
     let output = server.command(cwd).args(args).output().unwrap();

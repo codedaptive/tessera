@@ -2,9 +2,10 @@
 
 use super::absolute_param::absolute_param;
 use super::not_initialized_error::not_initialized_error;
+use super::seed_worktree_index::seed_worktree_index;
 use super::Session;
 use crate::builder::BuilderFreshSync;
-use ::server_core::anchor::nearest_index_root;
+use ::server_core::anchor::{nearest_index_root, resolve_repo_anchor};
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::store::location::is_initialized;
 use serde_json::Value;
@@ -19,9 +20,12 @@ impl Session {
     /// not a request are invalid params ("Invalid params: <why>"), and a command the registry does not hold is
     /// invalid params ("Unknown CLI command: <name>"). The server picks the index root from `start`: `start`
     /// itself when `startIsRoot` (initialized there or none), else the nearest initialized index at or above it
-    /// (`nearest_index_root`). No root is the error named `NOT_INITIALIZED`, naming `start`. Otherwise the result
-    /// is the command's `CliCommandAnswer`, given the picked root, the engine's open-project table and, when the
-    /// engine has a builder, a fresh-sync handle that syncs through it.
+    /// (`nearest_index_root`). No root is the error named `NOT_INITIALIZED`, naming `start`. When the engine has a
+    /// builder, the builder is asked to hold the picked root before the command answers, anchored by the root's own
+    /// repository anchor (`resolve_repo_anchor`), as a CLI tool call's is (`seed_worktree_index`; not asked when the
+    /// root is already open and held with no rebuild fence), so a first open queues its sync (spec rule 56).
+    /// The result is the command's `CliCommandAnswer`, given the picked root, the engine's open-project table
+    /// and, when the engine has a builder, a fresh-sync handle that syncs through it.
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
@@ -47,6 +51,7 @@ impl Session {
         let Some(index_root) = index_root else {
             return Err(not_initialized_error(&request.start));
         };
+        seed_worktree_index(&self.engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root));
         let call = CliCommandCall {
             request: &request,
             index_root,

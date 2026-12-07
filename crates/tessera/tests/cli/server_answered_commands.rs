@@ -41,7 +41,8 @@ fn zit_context_affected_and_grep_are_answered_by_the_server_from_the_index_it_pi
     for (path, source) in FILES {
         std::fs::write(root.join(path), source).unwrap();
     }
-    let server = Server::new(fixture.dir.join("state"));
+    let state = fixture.dir.join("state");
+    let server = Server::new(state.clone());
     let init = server.command(&root).args(["init", "-y"]).arg(&root).output().unwrap();
     assert_eq!(init.status.code(), Some(0), "init: {}", String::from_utf8_lossy(&init.stderr));
     let nested = root.join("src");
@@ -53,6 +54,9 @@ fn zit_context_affected_and_grep_are_answered_by_the_server_from_the_index_it_pi
     let context: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(context["query"], "parseToken");
     assert!(!context["nodes"].as_array().unwrap().is_empty(), "{context}");
+    // The first CLI command holds the root and queues its first-open catch-up, whose incomplete mark the completeness
+    // lines below would otherwise read; `init` holds no root, so none ended before.
+    crate::wait_for_catch_up::wait_for_catch_up(&state, &root, 0);
 
     // `--quiet` keeps stdout to the entries; the completeness and `Index:` lines go to stderr (rules 45 and 53), the
     // index state masked since its write count is not this test's point.

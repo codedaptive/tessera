@@ -1,16 +1,17 @@
 mod status_args;
 mod status_facts;
 mod parse_status_args;
-mod open_status_project;
 mod read_status_facts;
 mod with_index_facts;
 mod render_status_text;
 mod render_status_json;
 mod render_not_initialized;
+mod status_cli_command;
 mod status_command;
 mod log_message;
 mod backend_label;
 
+pub use status_cli_command::StatusCliCommand;
 pub use status_command::status_command;
 
 #[cfg(test)]
@@ -32,4 +33,4 @@ mod status_command_tests;
 #[cfg(test)]
 mod read_status_facts_tests;
 #[cfg(test)]
-mod open_status_project_tests;
+mod status_cli_command_tests;

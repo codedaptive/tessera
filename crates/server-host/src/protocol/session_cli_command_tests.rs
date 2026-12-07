@@ -1,5 +1,6 @@
-use super::session_builder_support_tests::marker;
+use super::session_builder_support_tests::{ensures, fresh, marker};
 use super::Session;
+use crate::builder::test_builder::RecordingBuilder;
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, ToolRegistry};
@@ -111,6 +112,39 @@ mod integration {
                 Some(picked) => assert_eq!(answer["result"]["stdout"], json!(format!("callers [] {picked}\n")), "{case}"),
                 None => assert_eq!(answer["error"], not_initialized, "{case}"),
             }
+        }
+    }
+
+    /// With a builder, the picked root is ensured once, anchored by its own anchor, before the command answers; a
+    /// root already open and held, with no rebuild fence, is not asked again.
+    #[test]
+    fn zit_cli_command_has_the_builder_hold_the_picked_root() {
+        let index = TempDir::new("cli-command-ensure");
+        marker(&index.path);
+        let root = index.path.to_str().unwrap();
+        let params = json!({"command": "callers", "args": [], "launchDir": "/launch", "start": root});
+        // (case, root already open and held, ensures asked)
+        let rows = [
+            ("first open", false, vec![format!("ensure {root} {root}")]),
+            ("already open and held", true, Vec::new()),
+        ];
+        for (case, held, expected_ensures) in rows {
+            let builder = Arc::new(RecordingBuilder::default());
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("callers", Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)) }));
+            let projects = OpenProjects::new(open_fake_project(), None);
+            let engine = Engine::new(registry, projects).with_builder(builder.clone());
+            if held {
+                drop(engine.projects.open(&index.path).unwrap());
+                *builder.fresh.lock().unwrap() = Some(fresh(&index.path));
+            }
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            assert_eq!(
+                reply(&session, params.clone())["result"],
+                json!({"stdout": format!("callers [] {root}\n"), "stderr": "fresh sync: true\n", "exitCode": 3}),
+                "{case}"
+            );
+            assert_eq!(ensures(&builder), expected_ensures, "{case}");
         }
     }
 }

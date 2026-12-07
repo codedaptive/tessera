@@ -2,7 +2,8 @@
 //! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh, one edit counts 1, `--fresh` with no
 //! other writer has the server's builder sync the edit and ends fresh, a writer lock
 //! this test process holds makes `--fresh` contention that ends not fresh at its bound with nothing synced, and a
-//! store the count cannot read gives pending unknown. Each test has its own state dir, so its own server, which
+//! store the count cannot read gives pending unknown. The one-edit and unreadable-store tests hold that lock too, so the builder's
+//! first-open catch-up cannot change what they count. Each test has its own state dir, so its own server, which
 //! `Server`'s drop stops.
 
 use std::path::{Path, PathBuf};
@@ -67,6 +68,16 @@ fn checkpoint(tmp: &TempDir, args: &[&str], cwd: &Path, env: &[(&str, &str)]) ->
     )
 }
 
+/// Takes the writer lock of `root`'s index for this process, as another writer would, and returns its path for
+/// `release_writer_lock_at_path`.
+fn hold_writer_lock(root: &Path) -> PathBuf {
+    let db = canonical_with_missing_tail(&database_path(root));
+    let lock = db.with_file_name(WRITER_LOCK_FILE);
+    let held = try_acquire_writer_lock_at_path(root, &lock, "test-hold", || read_index_identity_at_database(&db));
+    assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
+    lock
+}
+
 fn json_line(out: &str) -> Value {
     serde_json::from_str(out.trim_end()).unwrap_or_else(|e| panic!("{e}: {out:?}"))
 }
@@ -86,7 +97,10 @@ fn rit_one_edited_file_counts_one_pending_and_is_not_fresh() {
     let tmp = indexed("checkpoint-edit");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 2;\n").unwrap();
+    // Held so the server's builder cannot catch the edit up before the count.
+    let lock = hold_writer_lock(&root);
     let (code, out, err) = checkpoint(&tmp, &["-j", root.to_str().unwrap()], &tmp.path, &[]);
+    release_writer_lock_at_path(&lock);
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(1), Value::Bool(false)), "{cp}");
@@ -99,7 +113,10 @@ fn rit_a_store_the_count_cannot_read_gives_pending_unknown() {
     let connection = rusqlite::Connection::open(database_path(&root)).unwrap();
     connection.execute_batch("DROP TABLE files;").unwrap();
     drop(connection);
+    // Held so the server's builder cannot open the writer, whose open would recreate the dropped table empty.
+    let lock = hold_writer_lock(&root);
     let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
+    release_writer_lock_at_path(&lock);
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::Null, Value::Bool(false)), "{cp}");
@@ -122,10 +139,7 @@ fn rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 3;\n").unwrap();
     // The index's writer lock, taken by this process: the server's builder is the other writer.
-    let db = canonical_with_missing_tail(&database_path(&root));
-    let lock = db.with_file_name(WRITER_LOCK_FILE);
-    let held = try_acquire_writer_lock_at_path(&root, &lock, "test-hold", || read_index_identity_at_database(&db));
-    assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
+    let lock = hold_writer_lock(&root);
 
     let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "300")]);
     release_writer_lock_at_path(&lock);

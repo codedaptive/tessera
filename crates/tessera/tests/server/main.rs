@@ -6,11 +6,13 @@
 //! `botlink_no_stderr` that botlink never writes stderr, whether it fails or succeeds.
 //! `serve_mcp_ping_without_server` that `serve --mcp` answers `ping` while no server has said hello.
 //! `local_ipc_round_trip` drives the server's local connection (Unix socket, Windows named pipe).
+//! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
 
 mod botlink_no_stderr;
 mod botlink_starts_server;
 mod builder_fresh_sync_paths;
 mod checkpoint_cli;
+mod cli_command_first_open_sync;
 mod daemon_start_hello;
 mod fake_tool;
 mod fixture;
