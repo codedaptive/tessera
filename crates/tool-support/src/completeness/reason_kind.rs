@@ -18,6 +18,8 @@ pub enum ReasonKind {
     CutShort,
     /// The index's last build or sync did not finish.
     IncompleteIndex,
+    /// The answer read the index but its query did not run, so it holds no entries.
+    NotRun,
 }
 
 impl ReasonKind {
@@ -31,6 +33,7 @@ impl ReasonKind {
             ReasonKind::Stale => "stale",
             ReasonKind::CutShort => "cut-short",
             ReasonKind::IncompleteIndex => "incomplete-index",
+            ReasonKind::NotRun => "not-run",
         }
     }
 }

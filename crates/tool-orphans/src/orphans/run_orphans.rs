@@ -12,11 +12,12 @@ use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus, Chan
 use vcs::{Revision, Vcs};
 
 /// The fork's `runOrphans`: the checks before the index is read (`checked`), each failure answered with its
-/// `Guidance` text; then index currency, whose failure is `ReadGuidance` with the unsynced paths as `used`; then
-/// `find_orphans`, its completeness (`orphans_completeness`), and the report with its format (`json` for the format
-/// `json`), its `index_state` and `stale_files` left empty for the caller that knows the state it was read from and
-/// the files that differ on disk. A search that cannot run or a name the text-mention check cannot settle is
-/// `ReadGuidance` (`✗ <message>`) with no used paths. Only a failed store read is an `Err`.
+/// `Guidance` text; then index currency, whose failure is `ReadGuidance` with the unsynced paths as `used` and why its
+/// query did not run (the index has not caught up with that many files); then `find_orphans`, its completeness
+/// (`orphans_completeness`), and the report with its format (`json` for the format `json`), its `index_state` and
+/// `stale_files` left empty for the caller that knows the state it was read from and the files that differ on disk.
+/// A search that cannot run or a name the text-mention check cannot settle is `ReadGuidance` (`✗ <message>`) with no
+/// used paths and why its query did not run. Only a failed store read is an `Err`.
 /// `io` builds the file reads and search from the merge base (the pre-image is read there): it is called once, with
 /// the trimmed merge-base id, after every check has passed, and never when one fails.
 pub fn run_orphans<'a>(
@@ -33,12 +34,17 @@ pub fn run_orphans<'a>(
     };
     let unsynced = check_index_currency(files, root, &diff.files)?;
     if let Some(text) = currency_failure(&unsynced) {
-        return Ok(OrphansAnswer::ReadGuidance { text, used: unsynced });
+        let noun = if unsynced.len() == 1 { "file" } else { "files" };
+        let why = format!("the index has not caught up with {} {noun}", unsynced.len());
+        return Ok(OrphansAnswer::ReadGuidance { text, why, used: unsynced });
     }
     let report = match find_orphans(store, &diff.files, io(&Revision(merge_base.clone())).as_ref()) {
         Ok(report) => report,
         Err(OrphansError::Store(err)) => return Err(err),
-        Err(err) => return Ok(OrphansAnswer::ReadGuidance { text: format!("✗ {err}"), used: Vec::new() }),
+        Err(OrphansError::Search(msg)) => return Ok(not_run(&msg, format!("search cannot run: {msg}"))),
+        Err(OrphansError::MentionSearchIncomplete(msg)) => {
+            return Ok(not_run(&msg, "the text-mention check could not settle a name".into()))
+        }
     };
     let completeness = orphans_completeness(&report, store, files)?;
     let output = OrphansOutput {
@@ -95,4 +101,9 @@ fn checked(vcs: &dyn Vcs, root: &Path, args: &OrphansArgs) -> Result<(ChangedSet
         return Err(OrphansAnswer::Guidance("✗ git could not read the changed lines of the diff (a very large diff can exceed the buffer the read allows), so no added symbol was checked; narrow the diff and run again".into()));
     }
     Ok((diff, merge_base, format == "json"))
+}
+
+/// Guidance after the read for a `find_orphans` error: `✗ <message>`, `why` its query did not run, no used paths.
+fn not_run(message: &str, why: String) -> OrphansAnswer {
+    OrphansAnswer::ReadGuidance { text: format!("✗ {message}"), why, used: Vec::new() }
 }

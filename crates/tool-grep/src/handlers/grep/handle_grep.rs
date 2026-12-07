@@ -16,8 +16,9 @@ use serde_json::{Map, Value};
 /// or the guidance, then a blank line, a `Stale: <path>` line for each file with a hit in the answer that differs on
 /// disk and the `Index:` lines of the state read; the hits are cut at the fork's cap and that end follows the cut.
 /// With `json: true` (`answer_json_in_one_state`): the hits object, never cut, also carries `indexState`, and
-/// `staleFiles` when a file with a hit in the answer is stale; guidance with no hits object is answered as text. A
-/// refused pattern and a failed search carry no index state.
+/// `staleFiles` when a file with a hit in the answer is stale; guidance with no hits object is the object of
+/// `message`, `indexState` and `staleFiles` when stale, with no `completeness`. A refused pattern and a failed search
+/// carry no index state.
 pub fn handle_grep(
     project: &IndexedProject,
     args: &Map<String, Value>,

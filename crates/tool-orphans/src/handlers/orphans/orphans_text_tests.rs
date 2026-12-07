@@ -161,7 +161,7 @@ fn zut_search_uses_given_reads_and_closure() {
         Err("search seam failed".into())
     };
     let text = orphans_text_over(&vcs, &reads, &search, Path::new("/fake/root"), &args()).unwrap();
-    assert_eq!(text, OrphansAnswer::ReadGuidance { text: "✗ search seam failed".into(), used: vec![] });
+    assert_eq!(text, OrphansAnswer::ReadGuidance { text: "✗ search seam failed".into(), why: "search cannot run: search seam failed".into(), used: vec![] });
     assert_eq!(calls.borrow().len(), 1);
     assert!(calls.borrow()[0].0.contains("alpha"));
 }

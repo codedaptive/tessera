@@ -5,22 +5,25 @@ use ::store::StateRead;
 use serde_json::{json, Value};
 
 use super::one_state_answer::OneStateAnswer;
-use super::one_state_text::one_state_text;
 use crate::completeness::{completeness_json, index_state_json, unsettled_json};
 
 /// The JSON answer of a one-state read (SPEC-codegraph-server rules 45, 53 and 54), the sibling of `one_state_text`.
-/// A `Failed` answer is returned as it is, and an `Answer` with an empty `body` is guidance text, answered as
-/// `one_state_text` answers it. Any other `body` is a pretty-printed JSON object, never cut: before its last `}` it
-/// gets `completeness` (with `add_state`'s `incomplete-index` and `stale` reasons) when it has one, `indexState`, and
-/// `staleFiles` when `stale` names any file; what followed that `}`, then `tail`, are kept after it. An `Unsettled`
-/// read has no rows: `unsettled_json` of the last states seen.
+/// A `Failed` answer is returned as it is. An `Answer` with an empty `body` is guidance: its `tail` becomes the
+/// object `{"message": tail}`, which then gets the keys every other body gets, with nothing after it. Any other
+/// `body` is a pretty-printed JSON object, never cut: before its last `}` it gets `completeness` (with
+/// `add_state`'s `incomplete-index` and `stale` reasons) when it has one, `indexState`, and `staleFiles` when
+/// `stale` names any file; what followed that `}`, then `tail`, are kept after it. An `Unsettled` read has no rows:
+/// `unsettled_json` of the last states seen.
 pub fn one_state_json(outcome: StateRead<OneStateAnswer>, stale: &[String]) -> ToolResult {
-    if matches!(&outcome, StateRead::Read { value: OneStateAnswer::Answer { body, .. }, .. } if body.is_empty()) {
-        return one_state_text(outcome, stale);
-    }
     match outcome {
         StateRead::Read { value: OneStateAnswer::Failed(result), .. } => result,
         StateRead::Read { value: OneStateAnswer::Answer { body, tail, completeness, .. }, states } => {
+            let (body, tail) = if body.is_empty() {
+                // Serializing a `Value` cannot fail: every key is a string.
+                (serde_json::to_string_pretty(&json!({ "message": tail })).unwrap_or_default(), String::new())
+            } else {
+                (body, tail)
+            };
             let mut keys = Vec::new();
             if let Some(mut judged) = completeness {
                 judged.add_state(&states, stale);
