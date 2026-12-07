@@ -7,6 +7,7 @@
 mod clear_name_segment_vocab;
 pub(in crate::database) mod delete_uncarried_vocab_names;
 mod heal_segment_vocab_if_empty;
+mod heal_segment_vocab_if_empty_before;
 pub(in crate::database) mod insert_name_segments;
 mod is_name_segment_vocab_empty;
 mod name_segment_vocab_after;
