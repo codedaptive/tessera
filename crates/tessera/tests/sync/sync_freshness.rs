@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ::index::overlay::{catch_up_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
 use ::index::project_index::sync_project_with_store;
-use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
+use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::GitVcs;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::search::search::corpus::SearchWriter;
@@ -332,13 +332,13 @@ fn zit_builder_catches_up_an_unrecorded_index_when_first_held() {
     serving.join().unwrap();
 }
 
-fn freshness_snapshot(db: &Path) -> (IndexCompletion, u64, u64, [Option<String>; 5]) {
+fn freshness_snapshot(db: &Path) -> (IndexCompletion, u64, u64, [Option<String>; 6]) {
     let store = Store::open_reader(db).unwrap();
     let snapshot = (
         store.completion().unwrap(),
         store.write_count().unwrap(),
         store.revision().unwrap(),
-        [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY]
+        [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY, SCOPE_DIGEST_KEY]
             .map(|key| store.metadata(key).unwrap()),
     );
     store.close().unwrap();
@@ -356,6 +356,7 @@ fn zit_a_no_change_catch_up_on_a_complete_index_writes_nothing() {
     assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success);
     let before = freshness_snapshot(&db);
     assert_eq!(before.0, IndexCompletion::Complete);
+    assert!(before.3[5].is_some(), "the cold build records its scope digest");
 
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root_text = root.to_string_lossy().into_owned();
@@ -369,7 +370,7 @@ fn zit_a_no_change_catch_up_on_a_complete_index_writes_nothing() {
     assert_eq!(after.0, IndexCompletion::Complete);
     assert_eq!(after.1, before.1, "write count");
     assert_eq!(after.2, before.2, "revision");
-    for (i, key) in [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY].iter().enumerate() {
+    for (i, key) in [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY, SCOPE_DIGEST_KEY].iter().enumerate() {
         assert_eq!(after.3[i], before.3[i], "metadata {key}");
     }
 }

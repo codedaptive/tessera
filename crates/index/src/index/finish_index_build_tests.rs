@@ -2,7 +2,7 @@ use super::finish_index_build::finish_index_build;
 use super::index_test_support::{empty_result, store_in};
 use crate::{
     GitIndexSnapshot, FRAMEWORKS_AT_INDEX_KEY, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
-    INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY, INDEX_STATE_KEY,
+    INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY, INDEX_STATE_KEY, SCOPE_DIGEST_KEY,
 };
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::{Revision, Vcs};
@@ -21,16 +21,19 @@ fn finish_index_build_writes_every_closing_pair_in_one_finish() {
     let dirty = r#"{"commit":"head1","paths":["a.rs","z.rs"]}"#;
     let mut result = empty_result();
     (result.success, result.files_discovered, result.files_indexed) = (true, 1, 1);
-    // (row, the git state, the commit and dirty set recorded)
-    let rows: [(&str, Option<(&dyn Vcs, &GitIndexSnapshot)>, Option<&str>, Option<&str>); 2] = [
-        ("with git: the git state as a full write", Some((vcs, &snapshot)), Some("head1"), Some(dirty)),
-        ("without git: no git state", None, None, None),
+    // (row, the git state, the scope digest given, the commit and dirty set recorded); the digest given is the one
+    // recorded, and none given records none.
+    #[rustfmt::skip]
+    let rows: [(&str, Option<(&dyn Vcs, &GitIndexSnapshot)>, Option<&str>, Option<&str>, Option<&str>); 2] = [
+        ("with git and a digest: the git state as a full write, the digest recorded",
+            Some((vcs, &snapshot)), Some("digest1"), Some("head1"), Some(dirty)),
+        ("without git or a digest: no git state, no digest", None, None, None, None),
     ];
-    for (i, (row, git, commit, dirty)) in rows.into_iter().enumerate() {
+    for (i, (row, git, digest, commit, dirty)) in rows.into_iter().enumerate() {
         let (dir, store) = store_in(&format!("finish-index-build-{i}"));
         store.begin_index_job(1).unwrap();
         let revision = store.revision().unwrap();
-        finish_index_build(&store, &dir.join("project"), git, &[], &["vapor".into()], &[], &result, 9).unwrap();
+        finish_index_build(&store, &dir.join("project"), git, digest, &[], &["vapor".into()], &[], &result, 9).unwrap();
         assert_eq!((store.completion().unwrap(), store.write_count().unwrap()), (IndexCompletion::Complete, 1), "{row}");
         assert_ne!(store.revision().unwrap(), revision, "{row}: the finish is a write transaction");
         let read = |key| store.metadata(key).unwrap();
@@ -39,13 +42,14 @@ fn finish_index_build_writes_every_closing_pair_in_one_finish() {
         assert_eq!((read(INDEXED_AT_COMMIT_KEY).as_deref(), read(INDEXED_DIRTY_PATHS_KEY).as_deref()), (commit, dirty));
         assert!(read(INDEXED_WITH_VERSION_KEY).is_some() && read(INDEXED_WITH_EXTRACTION_VERSION_KEY).is_some());
         assert_eq!(read(INDEX_STATE_KEY).as_deref(), Some("complete"), "{row}");
+        assert_eq!(read(SCOPE_DIGEST_KEY).as_deref(), digest, "{row}");
     }
 
     let (dir, writer) = store_in("finish-index-build-refused");
     let path = writer.path().to_path_buf();
     drop(writer);
     let reader = Store::open_reader(&path).unwrap();
-    let refused = finish_index_build(&reader, &dir.join("project"), None, &[], &[], &[], &result, 9);
+    let refused = finish_index_build(&reader, &dir.join("project"), None, None, &[], &[], &[], &result, 9);
     assert!(refused.is_err(), "a reader cannot finish: {refused:?}");
     assert_eq!(reader.metadata(INDEX_STATE_KEY).unwrap(), None, "a refused finish writes none of the pairs");
 }

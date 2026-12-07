@@ -21,6 +21,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
         parallel_resolve: false,
         resolve_workers: Some(3),
         job_step: true,
+        scope_digest: Some("digest".into()),
     };
     let snapshot = IndexOptions {
         scan: Some(ScanConfig {
@@ -38,6 +39,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
     assert!(!snapshot.parallel_resolve);
     assert_eq!(snapshot.resolve_workers, Some(3));
     assert!(snapshot.job_step);
+    assert_eq!(snapshot.scope_digest.as_deref(), Some("digest"));
     assert!(std::ptr::addr_eq(snapshot.git.unwrap(), options.git.unwrap()));
     assert!(options.scan.is_none(), "materializing a snapshot does not replace caller intent");
     let mut cloned = snapshot.clone();
@@ -62,6 +64,6 @@ mod integration {
             (0, 0, 0, 0)
         );
         assert_eq!(options.indexed_at, None);
-        assert!(options.resolve && options.git.is_none() && !options.job_step);
+        assert!(options.resolve && options.git.is_none() && !options.job_step && options.scope_digest.is_none());
     }
 }

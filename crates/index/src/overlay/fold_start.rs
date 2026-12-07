@@ -8,8 +8,11 @@
 //! `zit_seed_catch_up_a_committed_gitignore_drops_the_rows_it_excludes`,
 //! `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` and
 //! `zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
-//! and `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job`
-//! (crates/tessera/tests/sync/sync_freshness.rs).
+//! `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job`
+//! (crates/tessera/tests/sync/sync_freshness.rs), and
+//! `zit_a_catch_up_sees_an_info_exclude_edit_made_while_nothing_watched` and
+//! `zit_a_catch_up_sees_a_core_excludes_file_edit_made_while_nothing_watched`
+//! (crates/tessera/tests/sync/scope_digest_catch_up.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -17,8 +20,8 @@ use std::path::Path;
 use super::fold_plan::FoldPlan;
 use super::overlay_error::OverlayError;
 use super::FOLD_IN_KEY;
-use crate::engine::heal_zero_node_rows;
-use crate::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
+use crate::engine::{heal_zero_node_rows, scope_digest};
+use crate::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::store::{IndexCompletion, Store, StoreBatch};
 use ::watcher::{is_scope_file, ChangeSet};
@@ -43,20 +46,22 @@ use ::watcher::{is_scope_file, ChangeSet};
 /// claiming its old revision, and a fold that stops before its stamp is folded again over the same paths, healed ones
 /// included. The fold mark keeps the old commit and names exactly the paths to fold, so the next run folds them again
 /// from that commit. The plan's change set names the paths; it asks for a whole-tree reconcile (`full_rescan`)
-/// when any of them is a scope file (`is_scope_file`), committed, held or dirty, so rows the new scope rules exclude
-/// are removed and the folded base answers as one index synced with the same changes (server spec rule 11). That
-/// holds only for scope files that reach the fold, as paths git reports committed, held or dirty. `.git/info/exclude`
-/// and git's `core.excludesFile` never reach it, since git reports neither: a fold of other paths does not apply an
-/// edit to them. With nothing else to fold and no fold under way there is no plan, and the caller's whole-tree sync (`sync_base`) reads
-/// them. Rule 11 wants such an edit seen by the folder's next catch-up or sync: the scope digest it requires,
-/// recorded with the revision and a whole-tree walk when it changes, is not built yet.
-/// `updated_at` stamps the metadata and the mark.
+/// when any of them is a scope file (`is_scope_file`), committed, held or dirty, or when the scope digest
+/// (`scope_digest`), read first of all, differs from the one the base records under `SCOPE_DIGEST_KEY`. A base that
+/// records no digest reads as changed. The digest covers the scope files git does not report as paths
+/// (`.git/info/exclude`, git's `core.excludesFile`), so an edit to them made while nothing watched is applied too:
+/// rows the new scope excludes are removed and the folded base answers as one index synced with the same changes
+/// (server spec rule 11). The plan carries the digest for `fold_stamp` to record. With nothing to fold and no fold
+/// under way there is no plan, whatever the digest says: the caller's whole-tree sync (`sync_base`) reads the scope
+/// afresh and records its digest. `updated_at` stamps the metadata and the mark.
 pub(super) fn fold_start(
     store: &Store,
     vcs: &dyn Vcs,
     root: &Path,
     updated_at: i64,
 ) -> Result<Option<FoldPlan>, OverlayError> {
+    let scope_digest = scope_digest(vcs, root);
+    let scope_changed = store.metadata(SCOPE_DIGEST_KEY).map_err(OverlayError::Store)?.as_ref() != Some(&scope_digest);
     let mark = read_mark(store)?;
     let unmarked = mark.is_none();
     let from = match &mark {
@@ -94,9 +99,9 @@ pub(super) fn fold_start(
             updated_at,
         )
         .map_err(OverlayError::Store)?;
-    let full_rescan = paths.iter().any(|path| is_scope_file(path));
+    let full_rescan = scope_changed || paths.iter().any(|path| is_scope_file(path));
     let changes = ChangeSet { added: Vec::new(), changed: paths, removed: Vec::new(), full_rescan };
-    Ok(Some(FoldPlan { head, changes, dirty }))
+    Ok(Some(FoldPlan { head, changes, dirty, scope_digest }))
 }
 
 /// The commit a fold with no mark of its own starts from: the base's `INDEXED_AT_COMMIT_KEY`, when its last job

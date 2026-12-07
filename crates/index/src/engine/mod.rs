@@ -52,6 +52,7 @@ mod replace_bundles;
 mod replacement_report;
 mod resurrect_stale_resolution_edges;
 mod run_sync;
+mod scope_digest;
 mod scope_verdict;
 mod scope_verdict_of;
 mod sync_framework_names;
@@ -69,6 +70,7 @@ mod sync_synthesis_due;
 mod synthesis_marks;
 pub(crate) use close_index_state::close_index_state;
 pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
+pub(crate) use scope_digest::scope_digest;
 pub use scope_verdict::ScopeVerdict;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;
@@ -141,6 +143,8 @@ mod remove_tracked_tests;
 mod replace_bundles_tests;
 #[cfg(test)]
 mod run_sync_tests;
+#[cfg(test)]
+mod scope_digest_tests;
 #[cfg(test)]
 mod sync_paths_tests;
 #[cfg(test)]
