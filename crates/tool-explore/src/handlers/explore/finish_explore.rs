@@ -7,7 +7,7 @@ use super::{
     explore_prefix::ExplorePrefix,
     explore_summary::explore_summary,
     rank::RankedExplore,
-    rendering::{ExploreAllocation, ExploreAnswer, RenderContext, RenderLedger},
+    rendering::{ExploreAllocation, ExploreAnswer, FileSection, RenderContext, RenderLedger},
 };
 use crate::explore::diagnostics::ExploreDiagnostics;
 use ::search::search::js_length;
@@ -29,6 +29,7 @@ pub(crate) fn finish_explore(
         explore_summary(ctx.gather, ranked, &ledger.sections, focus_note);
     let mut text = assemble_explore_text(&prefix.lines, &ledger.sections);
     let mut capped = js_length(&text) > ceiling;
+    let mut shown = usize::MAX;
     // Rebuild counts after each drop; when no section contains source, the summary falls back to gathered totals.
     while js_length(&text)
         + (if capped {
@@ -63,6 +64,7 @@ pub(crate) fn finish_explore(
                 }
                 kept.push_str(line);
             }
+            shown = sections_shown(&kept, &ledger.sections);
             text = kept;
         }
         text.push_str(note);
@@ -88,7 +90,7 @@ pub(crate) fn finish_explore(
     if let Some(error) = ctx.project.graph().take_error() {
         return Err(error.to_string());
     }
-    if let Some(d) = diag {
+    let diagnostics = diag.take().map(|mut d| {
         for section in &ledger.sections {
             d.record_render(
                 &section.path,
@@ -98,7 +100,7 @@ pub(crate) fn finish_explore(
             );
             d.record_dedup(&section.path, section.dedup_saved_chars, &section.covered);
         }
-        d.finish(
+        let report = d.finish(
             &text,
             allocated_chars,
             ceiling,
@@ -108,6 +110,32 @@ pub(crate) fn finish_explore(
                 .filter(|s| !s.body.is_empty())
                 .count(),
         );
+        (d, report)
+    });
+    let section_paths = ledger
+        .sections
+        .iter()
+        .take(shown)
+        .map(|s| s.path.clone())
+        .collect();
+    Ok(ExploreAnswer {
+        text,
+        emission,
+        section_paths,
+        diagnostics,
+    })
+}
+
+/// How many of `sections` open in `kept`, a cut of their assembled text made at line ends: their header lines come
+/// in section order (`assemble_explore_text`), so it counts the header lines `kept` reaches, in that order.
+fn sections_shown(kept: &str, sections: &[FileSection]) -> usize {
+    let mut headers = sections.iter().map(|s| s.header.as_str()).peekable();
+    let mut shown = 0;
+    for line in kept.split('\n') {
+        if headers.peek() == Some(&line) {
+            headers.next();
+            shown += 1;
+        }
     }
-    Ok(ExploreAnswer { text, emission })
+    shown
 }

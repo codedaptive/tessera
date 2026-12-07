@@ -12,10 +12,11 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 mod integration {
     use super::*;
     use std::path::Path;
-    use std::sync::{Arc, OnceLock, Weak};
-    use std::time::Duration;
+    use std::sync::{mpsc, Arc, OnceLock, Weak};
+    use std::time::{Duration, Instant};
 
-    use super::super::builder_test_support::{idle_shared_with, write};
+    use super::super::builder_test_support::{idle_shared_with, write, OtherProcess};
+    use ::host_lock::writer::is_rebuild_in_progress;
     use super::super::finish_job::finish_job;
     use super::super::run_job::run_job;
     use super::super::service_shared::ServiceShared;
@@ -80,6 +81,71 @@ mod integration {
         assert!(state.queue.state().waiting.iter().any(|job| job.kind == JobKind::ColdBuild && job.root == key));
         assert!(!state.holds.contains_key(&outer.to_string_lossy().into_owned()));
         assert_eq!(read_writer_lock(&inner, REBUILD_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
+    }
+
+    #[test]
+    fn zit_no_queue_releases_locks_before_leaving_building() {
+        let root = indexed_repo("rehold-no-queue-order");
+        let key = root.to_string_lossy().into_owned();
+        let (entered, observed) = mpsc::channel();
+        let (shared, _) = idle_shared_with("rehold-no-queue-order", |options| {
+            options.env = Arc::new(move |name| {
+                if name == "CODEGRAPH_NO_AUTO_SEED" {
+                    entered.send(()).unwrap();
+                    return Some("1".into());
+                }
+                None
+            });
+        });
+        close_index(&shared, &root);
+        assert!(shared.lock().building.contains(&key));
+        assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE).unwrap().pid, std::process::id());
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).unwrap().pid, std::process::id());
+        std::thread::scope(|scope| {
+            let state = shared.lock();
+            let worker = scope.spawn(|| rehold_root(&shared, &root));
+            let entered = observed.recv_timeout(Duration::from_secs(10)).is_ok();
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while entered && Instant::now() < deadline
+                && (read_writer_lock(&root, REBUILD_LOCK_FILE).is_some()
+                    || read_writer_lock(&root, WRITER_LOCK_FILE).is_some())
+            {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            let released = read_writer_lock(&root, REBUILD_LOCK_FILE).is_none()
+                && read_writer_lock(&root, WRITER_LOCK_FILE).is_none();
+            drop(state);
+            worker.join().unwrap();
+            assert!(entered, "rehold did not reach the no-auto-seed check");
+            assert!(released, "writer.pid and rebuild.pid must be released while the service lock is held");
+        });
+        let state = shared.lock();
+        assert!(!state.building.contains(&key));
+        let queue = state.queue.state();
+        assert!(queue.waiting.iter().chain(queue.running.iter()).all(|job|
+            job.root != key || !matches!(job.kind, JobKind::ColdBuild | JobKind::Open)));
+    }
+
+    #[test]
+    fn zit_foreign_rebuild_without_queued_build_releases_our_hold() {
+        let root = indexed_repo("rehold-foreign-rebuild");
+        let key = root.to_string_lossy().into_owned();
+        let (shared, _) = idle_shared_with("rehold-foreign-rebuild", |options| {
+            options.env = Arc::new(|_| None);
+        });
+        close_index(&shared, &root);
+        let other = OtherProcess::start();
+        other.holds(&root, REBUILD_LOCK_FILE);
+        let foreign = read_writer_lock(&root, REBUILD_LOCK_FILE).unwrap();
+        assert_eq!(foreign.pid, other.0.id());
+        assert!(is_rebuild_in_progress(&root));
+        rehold_root(&shared, &root);
+        let state = shared.lock();
+        assert!(!state.building.contains(&key), "no queued cold build owns building");
+        let queue = state.queue.state();
+        assert!(queue.waiting.iter().chain(queue.running.iter()).all(|job| job.root != key));
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+        assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), Some(foreign));
     }
 
     #[test]

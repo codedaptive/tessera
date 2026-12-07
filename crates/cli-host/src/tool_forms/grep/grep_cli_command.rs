@@ -7,6 +7,8 @@ use super::write_grep_answer::write_grep_answer;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::tool_grep::grep::grep_index;
+use ::store::StateRead;
+use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_folder, outside_folder_text};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
@@ -16,15 +18,19 @@ use std::io::Write;
 pub struct GrepCliCommand;
 
 impl CliCommand for GrepCliCommand {
-    /// What `grep_command` prints for the request's words, searched in the index at its `index_root`, opened
-    /// through the server's table: exit 0 for an answer, zero hits included; 1 with `✗` lines on stderr for bad
-    /// arguments (plus the usage), a failed open, a bad pattern or scope, or a failed search. It calls
-    /// `grep_index` and the grep formatters rather than the MCP handler, which answers a bad pattern, a bad scope
-    /// and zero hits alike as success text, where the exit codes tell them apart. An `--in` scope with nothing
+    /// What `grep_command` prints for the request's words, searched in one state of the index at the call's
+    /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table: exit 0 for an answer, zero hits
+    /// included; 1 with `✗` lines on stderr for bad arguments (plus the usage), a failed open, a store error from the
+    /// read, a bad pattern or scope, or a failed search. An answer ends with rule 53's lines: a `Stale:` line for each
+    /// file of its hits that differs on disk and the `Index:` lines of the state read, after the hits on stdout or
+    /// after the zero-hit note on stderr; in `--json` they are the `indexState` and `staleFiles` members. A read whose
+    /// every try saw the index change is cut short, exit 0: the `cut-short` completeness line and the `Index:` lines.
+    /// It calls `grep_index` and the grep formatters rather than the MCP handler, which answers a bad pattern, a bad
+    /// scope and zero hits alike as success text, where the exit codes tell them apart. An `--in` scope with nothing
     /// indexed under it that lies outside a partial folder (`is_outside_folder`) is reported as
     /// `outside_folder_text`, still exit 1: the CLI says it cannot search there, where the MCP form answers it as
     /// success text since MCP has no exit code. An answer from a partial folder (`is_partial_folder`) carries the
-    /// partial-index sign. A CLI command has no session focus.
+    /// partial-index sign after the whole answer. A CLI command has no session focus.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let exit_code = answer_grep(call, &mut out, &mut err);
@@ -45,7 +51,7 @@ fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Wri
             return 1;
         }
     };
-    let root = &call.request.index_root;
+    let root = &call.index_root;
     let searched = call.projects.open(root).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| search(project, &parsed, out, err))
             .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))
@@ -56,8 +62,10 @@ fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Wri
     })
 }
 
-/// The search with the parsed options, its scope error restated for a scope outside a partial folder, written by
-/// `write_grep_answer`.
+/// The search with the parsed options in one state of the index (`IndexedProject::read_state`;
+/// SPEC-codegraph-server rule 54), its scope error restated for a scope outside a partial folder, with the records of
+/// the files its hits are in; the files among them that differ on disk (`stale_files`, tested after the read), and the
+/// outcome, written by `write_grep_answer`. A store error from the read is one `✗` line on `err`, exit 1.
 fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let options = GrepOptions {
         in_prefix: parsed.in_prefix.clone(),
@@ -66,12 +74,30 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         strict: parsed.strict,
         ..GrepOptions::default()
     };
-    let answer = match (grep_index(project, &parsed.pattern, &options), options.in_prefix.as_deref()) {
-        (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(project.root(), prefix) => {
-            Err(GrepError::Scope(outside_folder_text(prefix)))
+    let read = project.read_state(|p| {
+        let answer = match (grep_index(p, &parsed.pattern, &options), options.in_prefix.as_deref()) {
+            (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(p.root(), prefix) => {
+                Err(GrepError::Scope(outside_folder_text(prefix)))
+            }
+            (answer, _) => answer,
+        };
+        let used = match &answer {
+            Ok(result) => used_records(p, result.groups.iter().map(|group| group.path.as_str())),
+            Err(_) => Vec::new(),
+        };
+        Ok((answer, used))
+    });
+    let (read, stale) = match read {
+        Ok(StateRead::Read { value: (answer, used), states }) => {
+            (StateRead::Read { value: answer, states }, stale_files(project.root(), &used))
         }
-        (answer, _) => answer,
+        Ok(StateRead::Unsettled { states }) => (StateRead::Unsettled { states }, Vec::new()),
+        Err(error) => {
+            let _ = writeln!(err, "✗ {error}");
+            return 1;
+        }
     };
-    let partial = answer.is_ok() && is_partial_folder(project.root());
-    write_grep_answer(answer, &parsed.pattern, parsed.json, partial, out, err)
+    let answered = !matches!(read, StateRead::Read { value: Err(_), .. });
+    let partial = answered && is_partial_folder(project.root());
+    write_grep_answer(read, &stale, &parsed.pattern, parsed.json, partial, out, err)
 }

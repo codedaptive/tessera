@@ -16,8 +16,9 @@ pub(super) struct PendingConnect {
     pub(super) state: ConnectState,
 }
 
-// SAFETY: the only raw pointer in it is the OVERLAPPED's copy of `event`'s handle, which any thread may use;
-// the listener's mutex keeps one thread at a time on the instance.
+// SAFETY: its raw pointers are the OVERLAPPED's: `hEvent`, a copy of `event`'s handle, which any thread may
+// use, and the offset union's `Pointer`, which nothing here sets; the listener's mutex keeps one thread at a
+// time on the instance.
 unsafe impl Send for PendingConnect {}
 
 impl PendingConnect {

@@ -1,7 +1,7 @@
 //! The machine server's opener of pinned projects: a pinned database stays open and current (fork 4fdda779
 //! pinned-open.ts:1-174).
 //!
-//! `tessera project pin` only writes the project registry (`builder::registry`, flag `PROJECT_FLAG_PINNED`);
+//! `<program> project pin` only writes the project registry (`builder::registry`, flag `PROJECT_FLAG_PINNED`);
 //! nothing tells the server. The idle release honours the pin (a pinned project is never idle-released, through
 //! `root_is_pinned`), but a project nobody has called yet is not open in the server, so after a restart a pinned
 //! standing worktree would be neither open nor watched until its first tool call. The opener closes that gap by

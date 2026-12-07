@@ -21,12 +21,11 @@ use ::store::StoreError;
 /// is turned back into its pending reference (`plan_rebind` with no file skipped, then
 /// `replace_edges_with_references`) and its parked references are requeued: the fork's
 /// `resurrectResolutionEdgesForLanguage` (`src/extraction/index.ts`:3688-3703). An unstamped edge stays, as there.
-/// The sync's sweep resolves what this reopened. A snapshot that differs from the stored one, or the first one on an
-/// index without, is written here, before resolution; the files resolution read join the snapshot afterwards, in
-/// `module_config_stamp_step`. That write is advisory, as the fork's stamp (:1027-1033), so its error is dropped.
+/// The sync's sweep resolves what this reopened. The snapshot is not written here: a successful sync stamps it in its
+/// finish, after the sweep (`finish_sync`, `module_config_stamp_step`), so a sync stopped before then leaves the stored
+/// snapshot as it was and the next sync sees the same change and reopens again (server spec rule 56).
 /// With resolution off (`IndexOptions::resolve`) it does nothing, a Tessera choice: the fork's sync always resolves,
-/// and reopening or stamping here would spend the change before any sync resolves it, so the next resolving sync
-/// still sees the snapshot move.
+/// and reopening here would spend the change before any sync resolves it.
 /// Returns whether a config changed; a store error while reading or reopening, or from `before_write`, is returned.
 pub(super) fn module_config_step(
     run: &SyncRun,
@@ -50,9 +49,6 @@ pub(super) fn module_config_step(
             }
             run.store.requeue_parked_references_by_language(language, None)?;
         }
-    }
-    if stored.as_deref() != Some(now.as_str()) {
-        let _ = run.store.set_metadata(MODULE_CONFIG_METADATA_KEY, &now, run.indexed_at);
     }
     Ok(!changed.is_empty())
 }

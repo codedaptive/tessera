@@ -25,8 +25,9 @@ pub struct Daemon {
     pub lock: ServerLock,
     /// What its sessions share: the tools and the open projects.
     pub engine: Arc<Engine>,
-    /// The port it serves MCP over HTTP on (127.0.0.1, the one recorded in the state dir); None when it could
-    /// not listen: no port could be read or recorded, or another program holds the recorded one.
+    /// The port it serves MCP over HTTP on (127.0.0.1, the one recorded in the state dir); None when the port
+    /// could not be read, recorded or bound (another program holds the recorded one, say), as
+    /// `start_http_listener` logs.
     pub http_port: Option<u16>,
     pub(super) stopping: Arc<AtomicBool>,
     /// The first install change, read by the process's main thread to request a clean shutdown.

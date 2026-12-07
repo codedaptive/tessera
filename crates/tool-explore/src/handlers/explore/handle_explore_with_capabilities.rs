@@ -8,7 +8,8 @@ use serde_json::{Map, Value};
 
 /// Explore's answer with no session record. A missing or empty `query` is refused before any read, with no `Index:`
 /// line; otherwise the answer is read in one state of the index and ends with its `Stale:` and `Index:` lines
-/// (`explore_parts`). `node_listed` says whether follow-up hints may name `codegraph_node`.
+/// (`explore_parts`), with no sync lent, so a stale file is not caught up and is answered stale. `node_listed` says
+/// whether follow-up hints may name `codegraph_node`.
 pub(crate) fn handle_explore_with_capabilities(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -16,7 +17,7 @@ pub(crate) fn handle_explore_with_capabilities(
     node_listed: bool,
 ) -> ToolResult {
     match required_string(args, "query") {
-        Ok(query) => explore_parts(project, query, args, None, node_listed).0,
+        Ok(query) => explore_parts(project, query, args, None, node_listed, None).0,
         Err(result) => result,
     }
 }

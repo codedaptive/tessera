@@ -43,7 +43,7 @@ struct Server {
 impl Server {
     fn start(tag: &str) -> Self {
         let tmp = Scratch::new(tag);
-        let exe = tmp.dir.join("tessera");
+        let exe = tmp.dir.join(shared::PROGRAM_NAME);
         let state = tmp.dir.join("state");
         std::fs::copy(env!("CARGO_BIN_EXE_tessera"), &exe).unwrap();
         let child = Command::new(&exe)
@@ -103,7 +103,7 @@ fn validation_install_check_removed_executable_stops_server_and_cleans_up() {
     std::fs::remove_file(&server.exe).unwrap();
     let stderr = server.finish();
     let lines: Vec<_> = stderr.lines().collect();
-    let removed = lines.iter().position(|line| line.starts_with("[CodeGraph daemon] Install removed (") && line.ends_with("/tessera is gone); exiting so the next session starts a server from the current install.")).expect("removed line");
+    let removed = lines.iter().position(|line| line.starts_with("[CodeGraph daemon] Install removed (") && line.ends_with(&format!("/{} is gone); exiting so the next session starts a server from the current install.", shared::PROGRAM_NAME))).expect("removed line");
     let path = lines[removed].strip_prefix("[CodeGraph daemon] Install removed (").unwrap().strip_suffix(" is gone); exiting so the next session starts a server from the current install.").unwrap();
     assert!(server.exe.ends_with(path) || std::path::Path::new(path).ends_with(&server.exe) || path.trim_start_matches("/private") == server.exe.to_string_lossy().trim_start_matches("/private"), "{path}");
     assert_eq!(lines.get(removed + 1), Some(&"[CodeGraph daemon] Shutting down (install changed; clients=0)."));

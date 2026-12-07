@@ -4,18 +4,23 @@
 //! through `cli::run` and proves through the built binary that `affected` reads piped stdin only under `--stdin`; `partial_answer_sign` checks CLI answers in sparse folders (each command through the built
 //! binary and a machine server); `routed_tool_commands` runs `explore`, `node` text and `suspects` through the
 //! built binary, and `tool_form_commands` runs `blast` and `orphans`; `nav_through_server` runs the navigation
-//! commands through the built binary and a machine server; `server_answered_commands` runs `context`, `affected`
-//! and `grep` the same way; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
-//! `project register` through the built binary; `project_register_command` runs `project register` through
-//! `project_command` over git working copies. The other tests that run the built binary are in
+//! commands through the built binary and a machine server; `cli_same_answer` compares `callers` and `impact` answers with MCP and checks `affected`'s;
+//! `server_answered_commands` runs `context`, `affected`
+//! and `grep` the same way, and `server_index_walk` runs commands from below a 0-byte index file; `project_seed` runs `project seed` through `project_command`, and `project_register` runs
+//! `project register` through the built binary and a machine server; `project_register_command` runs `project
+//! register` through `project_command` and an in-process machine server over git working copies; `project_register_base_check` runs `project register` through the
+//! built binary and a machine server against bad and good bases. The other tests that run the built binary are in
 //! tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
 
 mod affected_route;
+mod catch_up_ends;
+mod cli_same_answer;
 mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
 mod hold_slot;
+mod index_state_masked;
 // Its proof that no command opens the index runs each command under macOS `sandbox-exec`.
 #[cfg(target_os = "macos")]
 mod no_cli_index_open;
@@ -24,12 +29,16 @@ mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
 mod project_register;
+mod project_register_base_check;
 mod project_register_command;
 mod project_seed;
 mod repo;
 mod routed_tool_commands;
 mod server_answered_commands;
+mod server_index_walk;
+mod settle_index;
 mod tool_form_commands;
+mod wait_for_catch_up;
 
 use crate::echo::Echo;
 use crate::process_slot::process_slot;
@@ -37,6 +46,8 @@ use crate::repo::Repo;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::RecvTimeoutError;
+use std::time::Duration;
 use ::cli_support::ServeMode;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_host::daemon::{Daemon, ServerPaths};
@@ -52,6 +63,11 @@ fn registry() -> ToolRegistry {
     registry.register(Box::new(Echo));
     registry
 }
+
+/// How long `serve_case` waits for each next reply before failing the test. It guards against a hang only and
+/// measures nothing: the proxy answers the handshake and the listings from its own session, and the in-process
+/// server answers the echo tool in well under a second, so a reply missing after a minute is lost, not slow.
+const REPLY_WAIT: Duration = Duration::from_secs(60);
 
 struct RunningDaemon(Daemon);
 impl Drop for RunningDaemon {
@@ -97,15 +113,42 @@ fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<
     for request in requests { writeln!(writer, "{request}").unwrap(); }
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     let cwd = cwd.to_path_buf();
-    let worker = std::thread::spawn(move || {
+    let (finished, completion) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
         let mut err = Vec::new();
-        let code = serve_command(&args, &cwd, registry(), &env, false, BufReader::new(input), out, &mut err);
-        (code, String::from_utf8(err).unwrap())
+        let code = serve_command(
+            &args, &cwd, registry(), &env, false, BufReader::new(input), out, &mut err,
+        );
+        let _ = finished.send((code, String::from_utf8(err).unwrap()));
     });
-    let mut replies: Vec<Value> = BufReader::new(output).lines().take(requests.len())
-        .map(|line| serde_json::from_str(&line.unwrap()).unwrap()).collect();
+    // The replies are read before `writer` is dropped: the proxy, as the fork's, ends at stdin EOF and drops
+    // the replies it has not written yet. The lines come through a thread so each wait is bounded, and a
+    // reply that never comes fails the test instead of hanging it; a closed output (a refused launch) ends the
+    // reading with the replies so far.
+    let (sent, received) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(output).lines() {
+            if sent.send(line).is_err() {
+                return;
+            }
+        }
+    });
+    let mut replies: Vec<Value> = Vec::new();
+    while replies.len() < requests.len() {
+        match received.recv_timeout(REPLY_WAIT) {
+            Ok(line) => replies.push(serde_json::from_str(&line.unwrap()).unwrap()),
+            Err(RecvTimeoutError::Disconnected) => break,
+            Err(RecvTimeoutError::Timeout) => panic!(
+                "serve --mcp gave {} of {} replies and no other within {REPLY_WAIT:?}",
+                replies.len(),
+                requests.len()
+            ),
+        }
+    }
     drop(writer);
-    let (code, err) = worker.join().unwrap();
+    let (code, err) = completion.recv_timeout(REPLY_WAIT).unwrap_or_else(|error| {
+        panic!("serve --mcp worker did not complete within {REPLY_WAIT:?}: {error}")
+    });
     replies.sort_by_key(|reply| reply["id"].as_u64());
     (code, replies, err)
 }

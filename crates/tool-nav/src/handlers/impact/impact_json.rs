@@ -1,8 +1,8 @@
 //! `impact_json`: the body of a `codegraph_impact` JSON answer, the object the CLI's `impact --json` prints with the
-//! edge and entry marks of SPEC-codegraph-server rule 49; `impact_json_answer` adds `completeness`, `indexState` and
-//! `staleFiles`.
+//! edge and entry marks of SPEC-codegraph-server rule 49, built from the shared projections in `handlers::cli_json`;
+//! `impact_json_answer` adds `completeness`, `indexState` and `staleFiles`.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::hash::Hash;
 
 use serde_json::{json, Map, Value};
@@ -11,17 +11,19 @@ use ::graph::graph::traversal::Subgraph;
 use ::shared::{Edge, Node};
 use ::tool_support::queries_shared::{edge_marks_json, mark_edge};
 
+use crate::handlers::cli_json::{cli_node, definition_node, edge_with_provenance};
 use super::uncertain_entries;
 
 /// The answer's object, keys in the CLI's order: `symbol`, `depth`, `targets` (every overload of every definition),
 /// `ambiguous` and `aggregation` (`union` for several definitions, else `definition`), `file` when given,
 /// `filteredOut`, `note` when given, `definitions`, then the union over every definition's radii: `nodeCount`,
 /// `edgeCount` and `affected` (no ids, no edges). `groups` are the definitions, each its overloads; `radii` holds one
-/// impact radius per overload, in the groups' order. Per definition: `definition` (its first overload), `roots`
-/// (every overload's id), `nodeCount`, `edgeCount`, `affected` (with ids) and `edges`. Radii merge as the CLI merges
-/// impact results: a node once by id at its first place, an edge once by source, target and kind, the last copy
-/// kept. Each entry carries `uncertainPath` (`uncertain_entries` of the radii it is listed from; rule 49), and each
-/// edge `provenance` (null when unset) and, when `mark_edge` marks it, `confidence` and `nameOnly`.
+/// impact radius per overload, in the groups' order. Targets and each `definition` are `definition_node`s, entries
+/// `cli_node`s. Per definition: `definition` (its first overload), `roots` (every overload's id), `nodeCount`,
+/// `edgeCount`, `affected` (with ids) and `edges`. Radii merge as the CLI merges impact results: a node once by id at
+/// its first place, an edge once by source, target and kind, the last copy kept. Each entry carries `uncertainPath`
+/// (`uncertain_entries` of the radii it is listed from; rule 49), and each edge is `edge_with_provenance` (its
+/// `provenance` null when unset) with, when `mark_edge` marks it, `confidence` and `nameOnly`.
 pub(crate) fn impact_json(
     symbol: &str,
     depth: u32,
@@ -100,34 +102,15 @@ fn keep_last<'a, T, K: Eq + Hash>(items: impl Iterator<Item = &'a T>, key: impl 
     kept
 }
 
-/// The edge's own fields, `provenance` (null when unset), then its marks, judged from its source's file to its
-/// target's as found among `radii`'s nodes.
+/// `edge_with_provenance`, then the edge's marks, judged from its source's file to its target's as found among
+/// `radii`'s nodes.
 fn edge_json(edge: &Edge, radii: &[Subgraph]) -> Value {
     let file_of = |id: &str| radii.iter().find_map(|radius| radius.get(id)).map(|node| node.file_path.as_str());
-    let mut value = json!(edge);
+    let mut value = edge_with_provenance(edge);
     if let Value::Object(fields) = &mut value {
-        fields.insert("provenance".into(), json!(edge.provenance));
         let marks = mark_edge(edge.kind, edge.metadata.as_ref(), file_of(&edge.source), file_of(&edge.target));
         fields.extend(edge_marks_json(&marks).unwrap_or_default());
     }
     value
 }
 
-/// `name`, `kind`, `filePath`, `startLine`: the CLI's compact node.
-fn cli_node(node: &Node) -> Map<String, Value> {
-    Map::from_iter([
-        ("name".into(), json!(node.name)),
-        ("kind".into(), json!(node.kind)),
-        ("filePath".into(), json!(node.file_path)),
-        ("startLine".into(), json!(node.start_line)),
-    ])
-}
-
-/// The compact node, then `id`, `qualifiedName` and `language`: a definition as the CLI heads it.
-fn definition_node(node: &Node) -> Map<String, Value> {
-    let mut definition = cli_node(node);
-    definition.insert("id".into(), json!(node.id));
-    definition.insert("qualifiedName".into(), json!(node.qualified_name));
-    definition.insert("language".into(), json!(node.language));
-    definition
-}

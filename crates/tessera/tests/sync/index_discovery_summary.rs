@@ -66,7 +66,6 @@ fn cancelled_at(name: &str, trigger: fn(&IndexProgress) -> bool) -> (IndexResult
 }
 
 #[test]
-// slow: the real shared build initializes the Rust grammar and search sidecar.
 fn rit_unsupported_summary_reports_accepted_scanning_files_before_parsing() {
     let tree = temp_tree("unsupported-summary-progress");
     let root = tree.root.join("repo");

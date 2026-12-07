@@ -2,7 +2,7 @@
 //! fork's conventions (`src/db/queries.ts`). A boolean is stored as 1 or 0 and read back as "is 1". An absent
 //! optional is NULL, except an edge's line or column, stored as `ABSENT_COORDINATE`. A list or object is stored as
 //! compact JSON text and read back as `None` when the text is empty or does not parse to the field's shape.
-//! `storage_values` and `sql_row` convert to and from PersistenceKit's values.
+//! `storage_values` converts to PersistenceKit's values; `KitRow` and `sql_row` convert from them.
 
 mod absent_coordinate;
 mod catalog_node_from_row;
@@ -11,6 +11,7 @@ mod edge_from_row;
 mod edge_to_columns;
 mod file_record_from_row;
 mod file_record_to_columns;
+mod kit_row;
 mod node_from_row;
 mod node_to_columns;
 mod read;
@@ -28,6 +29,7 @@ pub use edge_from_row::edge_from_row;
 pub use edge_to_columns::edge_to_columns;
 pub use file_record_from_row::file_record_from_row;
 pub use file_record_to_columns::file_record_to_columns;
+pub use kit_row::KitRow;
 pub use node_from_row::node_from_row;
 pub use node_to_columns::node_to_columns;
 pub use row_error::RowError;
@@ -48,6 +50,8 @@ mod edge_to_columns_tests;
 mod file_record_from_row_tests;
 #[cfg(test)]
 mod file_record_to_columns_tests;
+#[cfg(test)]
+mod kit_row_tests;
 #[cfg(test)]
 mod node_from_row_tests;
 #[cfg(test)]

@@ -1,6 +1,5 @@
 //! Wait while a root is busy off the lock (teardown or collection); expiry reports retention without mutation.
 use std::collections::BTreeMap;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
@@ -26,8 +25,12 @@ pub fn guard_registry_ready(
                 "retained fixture {}: busy off the lock (teardown or collection) after 20 s hang guard",
                 root.display()
             );
-            // Best effort: a diagnostic write failure must not replace the retention error.
-            let _ = writeln!(std::io::stderr().lock(), "{diagnostic}");
+            // eprintln!, not a write to io::stderr(): only the print macros go through the test harness's output
+            // capture. Under capture (the default) the line is held in this test's captured output, which libtest
+            // prints when the test fails or with --show-output, so it never splits another test's result line; under
+            // --nocapture it goes to the shared stderr. Under capture it cannot panic (std writes into the harness's
+            // buffer and ignores the result); uncaptured, it panics only if the write to stderr fails.
+            eprintln!("{diagnostic}");
             return Err(diagnostic);
         }
         std::thread::sleep(Duration::from_millis(5));

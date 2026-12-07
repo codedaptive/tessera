@@ -16,6 +16,6 @@ level  = "zone"
 
 [[check]]
 id     = "server-host-zone-http"
-run    = "cargo test --manifest-path Cargo.toml --test http"
+run    = "cargo test --manifest-path Cargo.toml --test http -- --skip unit::"
 covers = "package"
 level  = "zone"

@@ -8,8 +8,9 @@ use crate::explore::dedup::served_ranges_for_file;
 use crate::explore::source::file_section_header;
 use crate::explore::source::SourceView;
 /// The section of `group`'s file: for a file stale on disk (`FileSnapshot::stale`), its header alone, its source left
-/// out (SPEC-codegraph-server rule 55: no disk lines beside the index's older relationships), and the answer lists it
-/// as stale at its end; otherwise its adaptive, whole-file or cluster source, the first that applies.
+/// out, and the answer lists it as stale at its end. That is SPEC-codegraph-server rule 55's fallback (no disk lines
+/// beside the index's older relationships), used when the answer-level catch-up (`explore_parts`) did not bring the
+/// file level within its bound. Otherwise its adaptive, whole-file or cluster source, the first that applies.
 pub(crate) fn prepare_file_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,
@@ -66,6 +67,5 @@ fn stale_omitted_section(group: &ExploreFileGroup, fingerprint: String) -> FileS
         full_proof_ranges: Vec::new(),
         delivered_ranges: Vec::new(),
         dedup_saved_chars: 0,
-        stale: true,
     }
 }

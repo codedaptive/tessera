@@ -8,32 +8,30 @@ use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolRegistry;
-use ::server_host::control::may_start_server;
+use ::server_host::control::reach_or_start_server;
 use ::server_host::daemon::ClientHello;
 use ::server_host::engine::Engine;
 use ::server_host::protocol::Session;
 use ::server_host::proxy::parse_daemon_retry;
 use ::server_host::proxy::parse_host_ppid;
-use ::server_host::proxy::reach_server;
 use ::server_host::proxy::run_proxy;
-use ::server_host::proxy::spawn_detached_server;
 use ::server_host::proxy::ProxyLink;
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::sync::Arc;
 
 /// Proxies the session on `input`/`output` to the machine server of this user's state dir (`ProxyLink`,
-/// `run_proxy`), finding or starting it in the background (`reach_server`). The state dir is decided as every
-/// command decides it (`ServeEnv::state_dir_for_serve`): a set `CODEGRAPH_NO_DAEMON` gets its one "ignored" line
-/// on `errors` (server spec rule 42), and a state dir that cannot be named is Err with the sentence naming the bad
+/// `run_proxy`), finding or starting it in the background (`reach_or_start_server`). The state dir is decided
+/// as every command decides it (`ServeEnv::state_dir_for_serve`): a set `CODEGRAPH_NO_DAEMON` gets its one
+/// "ignored" line on `errors` (server spec rule 42), and a state dir that cannot be named is Err with the sentence naming the bad
 /// value, before anything is served (rule 43). The client hello carries this process's pid, its host's
 /// (`CODEGRAPH_HOST_PPID`, else its parent), `launch_dir`, `focus` and its raw `CODEGRAPH_MCP_TOOLS`. The link's
 /// own session, anchored at `launch_dir` with the same focus and allowlist over `registry`, answers only the
-/// handshake and the listings; while no server serves the session, each other request is answered with the
+/// handshake, `ping` and the listings; while no server serves the session, each other request is answered with the
 /// error saying why (`ReachFailure`), and no index is ever opened here (rule 41). The parent-pid watchdog
 /// (`install_ppid_watchdog`) exits the process when its host is gone, and the liveness watchdog beats through the
-/// link. Before starting a server it stops one of an older release (`may_start_server`); while no server serves
-/// the session it tries again with the `CODEGRAPH_DAEMON_RETRY_MS` backoff.
+/// link. Before starting a server it stops one of an older release, its notices on stderr; while no server
+/// serves the session it tries again with the `CODEGRAPH_DAEMON_RETRY_MS` backoff.
 pub fn serve_through_server(
     launch_dir: &Path,
     focus: &[String],
@@ -66,9 +64,7 @@ pub fn serve_through_server(
     let connect = move || {
         // An older server is stopped first; one that stays (not proven, or still shutting down) after it
         // answered this launcher is the failure the proxy answers calls with.
-        let replace =
-            |answered: bool| may_start_server(&state, version, answered, &|line: &str| eprintln!("{line}"));
-        reach_server(&state, version, &hello_line, &replace, &spawn_detached_server).map_err(|f| f.to_string())
+        reach_or_start_server(&state, version, &hello_line, true).map_err(|f| f.to_string())
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());
     run_proxy(link, connect, retry, input)

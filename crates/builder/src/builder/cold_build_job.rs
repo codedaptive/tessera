@@ -13,6 +13,7 @@ use ::host_lock::writer::release_writer_lock;
 use ::host_lock::writer::try_acquire_writer_lock;
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::git::canonical_path;
 use ::store::location::database_path;
 use ::index::build_project_index;
 use ::index::COLD_BUILD_FILES_PER_BATCH;
@@ -49,7 +50,9 @@ pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), W
 /// contention, not a failed build. One refusal comes before `rebuild.pid` is taken, and it is not a failed build,
 /// since nothing was tried: the admission applied when the job was queued (`admit_cold_build`), run again on what
 /// the root names now with the service's home and as plain when `plain_cold_builds` held its key, which it takes
-/// out (a root moved, a plain one now inside git, unsafe, sensitive or not a directory is not built).
+/// out (a root moved, a plain one now inside git, unsafe, sensitive or not a directory is not built). A refusal of a
+/// root that still resolves to itself also frees a `rebuild.pid` of this process's there (one its caller handed over,
+/// as `rehold_root` does), so nothing reports a rebuild of a root nobody is building.
 fn job<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
 where
     L: FnOnce(&str) -> Option<String>,
@@ -60,9 +63,15 @@ where
     let path = Path::new(root);
     // `root` is the key the job was queued under, so this finds it even when the root now resolves elsewhere.
     let plain = shared.lock().plain_cold_builds.remove(root);
-    // `Err` is a refusal: the build was not tried.
+    // `Err` is a refusal: the build was not tried. A `rebuild.pid` of this process's that a caller handed over is freed
+    // before the root leaves `building`; not through a root now resolving elsewhere, whose lock is another root's.
     let outcome = admit_cold_build(path, plain, shared.options.home.as_deref())
-        .map_err(|refusal| format!("the cold build was not started: {}", refusal.reason))
+        .map_err(|refusal| {
+            if canonical_path(path) == path {
+                release_writer_lock(path, REBUILD_LOCK_FILE);
+            }
+            format!("the cold build was not started: {}", refusal.reason)
+        })
         .map(|()| build(shared, path, || cold_build_knob_wait(lookup, sleep), compose));
     let mut state = shared.lock();
     // The queued key, not what the root resolves to now, so a root since swapped for a link stops counting as building.

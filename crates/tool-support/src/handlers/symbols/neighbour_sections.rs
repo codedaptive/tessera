@@ -1,13 +1,13 @@
 //! `neighbour_sections`: the listing of a `codegraph_callers` or `codegraph_callees` answer for a symbol with several
-//! definitions, one section each, and `keep_shown`, which `neighbour_parts` shares to collect what an answer prints.
+//! definitions, one section each.
 //! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
 
 use super::definition_heading::definition_heading;
+use super::keep_shown;
 use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::node_list_line::node_list_line;
 use super::outside_focus_lines;
-use super::NeighbourRows;
 use crate::handlers::focus::split_by_focus;
 use crate::project::IndexedProject;
 use ::shared::{Edge, Node};
@@ -69,17 +69,3 @@ pub(crate) fn neighbour_sections(
     (lines.join("\n"), bare, cut_short)
 }
 
-/// Adds the neighbours one group prints, the first `take` inside the focus and the first `take` outside it, to
-/// `shown.0`, and their call-site edges (`NeighbourRows::sites`, none for callees) to `shown.1`.
-pub(crate) fn keep_shown(
-    found: &NeighbourRows,
-    inside: &[Node],
-    outside: &[Node],
-    take: usize,
-    shown: &mut (Vec<Node>, Vec<Edge>),
-) {
-    for node in inside.iter().take(take).chain(outside.iter().take(take)) {
-        shown.1.extend(found.sites.get(&node.id).into_iter().flatten().cloned());
-        shown.0.push(node.clone());
-    }
-}

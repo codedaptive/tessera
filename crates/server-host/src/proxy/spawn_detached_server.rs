@@ -32,7 +32,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// rather than left a zombie, which a pid probe would take for a live server.
 pub fn spawn_detached_server(paths: &ServerPaths) -> std::io::Result<()> {
     // The binary's real path, not the link it may have been invoked through: on macOS `current_exe` names the
-    // link, and a server started as `tessera-botLink serve --mcp` would run `botlink` instead of `serve`.
+    // link, and a server started as `<program>-botLink serve --mcp` would run `botlink` instead of `serve`.
     let exe = std::env::current_exe()?;
     let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
     let log = std::fs::OpenOptions::new()

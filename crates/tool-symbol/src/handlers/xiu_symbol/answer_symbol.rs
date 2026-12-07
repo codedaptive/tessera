@@ -1,14 +1,14 @@
 //! `answer_symbol`: Xiu's A1 answer, one symbol's place, byte span, file hash and source.
 
 use super::indexes_path::NOT_INDEXED;
-use super::{catch_up, file_stale, id_file, indexes_path, symbol_answer_of, symbol_lookup};
+use super::{file_stale, id_file, indexes_path, symbol_answer_of, symbol_lookup};
 use ::graph::disk::path_within_root;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::Node;
 use ::tool_support::handlers::error_result;
 use ::tool_support::handlers::symbols::SymbolMatches;
-use ::tool_support::handlers::xiu::{bytes_hash, candidates_json, SymbolAnswer, SymbolId};
+use ::tool_support::handlers::xiu::{bytes_hash, candidates_json, catch_up, SymbolAnswer, SymbolId};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;

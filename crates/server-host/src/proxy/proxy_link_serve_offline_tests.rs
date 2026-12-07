@@ -1,13 +1,13 @@
-use super::test_out::{fallback, SharedOut};
+use super::test_out::{local_session, SharedOut};
 use super::ProxyLink;
 use serde_json::{json, Value};
 
 const WHY: &str = "cannot reach or start the CodeGraph server: test.";
 
 #[test]
-fn answers_pings_gives_every_other_request_the_reason_and_ignores_the_rest() {
+fn gives_every_request_but_initialize_the_reason_and_ignores_the_rest() {
     // (line sent, reply expected: None for no reply)
-    let rows: [(String, Option<Value>); 7] = [
+    let rows: [(String, Option<Value>); 6] = [
         (
             json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "codegraph_explore"}})
                 .to_string(),
@@ -16,10 +16,6 @@ fn answers_pings_gives_every_other_request_the_reason_and_ignores_the_rest() {
         (
             json!({"jsonrpc": "2.0", "id": 2, "method": "codegraph/releaseProject"}).to_string(),
             Some(json!({"jsonrpc": "2.0", "id": 2, "error": {"code": -32603, "message": WHY}})),
-        ),
-        (
-            json!({"jsonrpc": "2.0", "id": 3, "method": "ping"}).to_string(),
-            Some(json!({"jsonrpc": "2.0", "id": 3, "result": {}})),
         ),
         (
             json!({"jsonrpc": "2.0", "id": 4, "method": "initialize"}).to_string(),
@@ -34,7 +30,7 @@ fn answers_pings_gives_every_other_request_the_reason_and_ignores_the_rest() {
     ];
     for (line, expected) in rows {
         let out = SharedOut::default();
-        let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+        let link = ProxyLink::new(local_session(), Box::new(out.clone()));
         link.state.lock().unwrap().why = WHY.to_string();
         link.serve_offline(&line);
         let got: Vec<Value> = out

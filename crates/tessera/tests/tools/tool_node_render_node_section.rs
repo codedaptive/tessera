@@ -56,21 +56,3 @@ fn rit_a_container_shows_its_members() {
         "{text}"
     );
 }
-
-#[test]
-fn rit_a_changed_file_is_never_sliced() {
-    let nodes = nodes();
-    let project = source_project("section-stale", &[("src/lib.rs", LIB)], &nodes, &[]);
-    std::fs::write(
-        project.root().join("src/lib.rs"),
-        "fn helper() -> f64 { 1.0 }\n",
-    )
-    .unwrap();
-    let text = render_node_section(&project.open(), &nodes[1], true);
-    assert!(text.contains("— ⚠ as of the last index sync;"), "{text}");
-    assert!(!text.contains("```"), "{text}");
-    assert!(
-        text.ends_with("> ⚠ `src/lib.rs` changed on disk since this index, so its source is left out and the file is listed as stale at the end. Read the file for its current content; the change is picked up on that project's next index sync."),
-        "{text}"
-    );
-}

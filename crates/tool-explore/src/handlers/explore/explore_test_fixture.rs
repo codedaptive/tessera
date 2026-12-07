@@ -133,7 +133,6 @@ pub fn section() -> FileSection {
         full_proof_ranges: Vec::new(),
         delivered_ranges: vec![ExploreLineRange { start: 1, end: 1 }],
         dedup_saved_chars: 0,
-        stale: false,
     }
 }
 pub fn ledger(sections: Vec<FileSection>) -> RenderLedger {

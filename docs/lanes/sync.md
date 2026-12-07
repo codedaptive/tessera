@@ -210,7 +210,7 @@ Test-only items are not listed.
   code units, ties by bytes. The top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on
   Windows, then one CR). `working_copy_root` and `shared_store` strip exactly one trailing line feed. ccvcslib finds
   git on absolute `PATH` entries only.
-- **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
+- **git_state/:** `begin_git_index_state`, `clear_git_index_state` (its caller must hold the incomplete mark), `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
   `INDEXED_WITH_EXTRACTION_VERSION_KEY`.
 - **hooks/:** `install_git_sync_hook_vcs`, `remove_git_sync_hook_vcs`, `is_sync_hook_installed_vcs` (over `GitVcs`),
@@ -428,50 +428,6 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is the maintenance window's remove-gone step (`HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
-## Settled points that bind sync
-
-These entries are archived (Bob, 2026-11-19); each line number is in
-`/Volumes/llm_models/archive/settled-2026-11-19/tessera-settled.md`.
-
-- **The binary's name** (MISSION, "Names": `ccting`). Every command hint in git hook scripts and warnings uses
-  `shared::PROGRAM_NAME`. Sync does so in `crates/index/src/hooks/marker_block_with.rs:17-20` (`marker_block.rs:8`
-  passes `PROGRAM_NAME` as the run-later name) and `crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3-9`.
-- **S-10** (line 81): `GitignoreRules` moves to `crate::shared`; the `codegraph.json` loader is extract's. Sync loads
-  settings only through `load_scan_config`, called from `project_scan_config` (`project_scan_config.rs:17`). The
-  wiring S-10 queued for sync is in place.
-- **S-11** (line 88): test temp cleanup in sync is test-only, a joining guard with an event-driven ceiling. Production
-  shutdown does not change.
-- **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` for a failed build of a plain directory and for a plain root the
-  admission refused (with `unsafe`), never for a plain root now inside git, which answers a bare `none`
-  (`crates/builder/src/builder/cold_build_root.rs:65-76`). The unsafe-root refusal is in place (`admit_cold_build.rs:17`,
-  called at `cold_build_root.rs:39` and `cold_build_job.rs:70`).
-- **S-18** (line 139): the CLI's progress contract is `IndexProgress` (`crates/index/src/index/index_progress.rs`); the
-  scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
-  the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
-  discovery rejected for its extension; ignored and excluded files are not counted) and
-  `top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>` (the five most frequent, by count, ties by
-  `crate::shared::locale_compare`, S-35; non-ASCII ties are parity known difference 12). `None` means absent
-  metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
-  discovery ends. A later cancel keeps both. Cancellation stops as before (`crates/index/src/index/summarize_scan_skips.rs`,
-  `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
-- **S-20** (line 155): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
-  `SyncResult` has no `pending_refs_*` fields today (`crates/index/src/engine/sync_result.rs:9-42`).
-- **S-23** (line 176): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
-  the build, the sync and the watcher. The CLI inherits it and has no loader of its own.
-- **S-26** (line 197): `tessera sync` releases the project, takes the writer lock, then calls `sync_project_index`.
-  That function leaves the locks to its caller. The fail-closed refusal belongs to the CLI path, which is server's
-  to build.
-- **S-30** (line 225): one index target per rebuild. The caller selects the database path once through
-  `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
-  unchanged (`build_project_index.rs:37-44`, `discard_project_index.rs:10-12`). The cold build job selects it once
-  (`crates/builder/src/builder/cold_build_job.rs:116`).
-- **S-32** (line 239), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
-  lines of code; comments and blank lines do not count, and a wrapped statement counts once.
-
-Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
-not use; `rg "is_test_path|GitignoreRules" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` finds nothing), S-13 and S-25 (explore session state and tool
-allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up indexes, for every lane).
-
 ## Framework wiring (sync-frameworks-wiring, S-62, S-77)
 
 - **Per file.** `extract_one_with` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's
@@ -561,7 +517,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 8. **Resolution runs in production.** A sync first compares the stored module-config snapshot with the
    project's (`module_config_step`, fork `src/index.ts`:1324-1345): when a config moved it marks synthesis pending,
    turns every resolution edge from the languages that config governs back into its pending reference, requeues
-   their parked references and stores the new snapshot (a successful sync stamps it again at its end with the
+   their parked references and leaves the snapshot alone (a successful sync stamps it in its finish, after the sweep, with the
    configs resolution read, nested ones included: `module_config_stamp_step`, fork :1027-1033, :1875), so a sync
    whose only change is a `tsconfig.json` still resolves and does not return `NotRun` "nothing changed". With
    resolution off it does nothing (a Tessera choice: the next resolving sync still sees the move). It then resolves
@@ -577,12 +533,12 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    default there is none when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`, when `CODEGRAPH_RESOLVE_WORKERS` is 0 or
    negative, or when, with no count given, the automatic size is below 2.
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
-   `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
-   failed write is ignored, and a sync never stamps them. The same build sets `index_state` to "indexing" before it
+   `indexed_with_extraction_version` (`stamp_index_build`, collected by `finish_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
+   write error is the finish's, returned, and a sync never stamps them. The same build sets `index_state` to "indexing" before it
    extracts and to how it ended after (`stamp_index_state`; a build that returns an error first leaves "indexing"),
    and a successful one stamps the module-config snapshot of the configs resolution read, nested ones included
    (`stamp_module_config_snapshot` over resolve-base's `resolved_module_config_snapshot`, fork
-   `src/index.ts`:1020-1025; advisory, a failed write is dropped) and the three framework keys
+   `src/index.ts`:1020-1025; advisory: a failed read of the stored snapshot counts as none; a write error is the finish's, returned) and the three framework keys
    (`stamp_indexed_frameworks`). A sync follows the frameworks
    (`follow_sync_frameworks`), and a successful full sync that finds the stored state still "indexing", the marker a
    killed full index leaves, sets it to "complete" (`close_index_state`, `run_sync.rs`; the fork closes it after any
@@ -609,7 +565,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
     fork's retry pass for timed-out files (index.ts:2970-3040).
 12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
-    (`cold_build_knob_delay.rs:14`; `cold_build_job` passes the service's `env` lookup (`cold_build_job.rs:41`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:73`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
+    (`cold_build_knob_delay.rs:14`; `cold_build_job` passes the service's `env` lookup (`cold_build_job.rs:37`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:75`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). An untaken `rebuild.pid` never waits. A builder stop ends the wait, and the build then runs to its end.
 13. **Linking progress and its denominator (S-137).** A cold build reports `IndexPhase::Linking` from `synthesis_step`
@@ -628,7 +584,7 @@ Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/z
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of the six crates: lib and integration tests
-make zone-test-one DIR=crates/tessera/tests/sync
+make zone-test-one DIR=crates/tessera/tests/sync            # not the measurements nor the p3 progress test (crates/tessera/tests/validation/sync)
 make zone-test-one DIR=crates/watcher GROUP=validation      # live file-event tests (tests/validation)
 make zone-test-one DIR=crates/watch-sync GROUP=validation   # live watcher-to-store tests (tests/validation)
 make zone-test-one DIR=crates/builder GROUP=validation      # builder service tests on real file events (tests/validation)
@@ -642,7 +598,7 @@ make zone-test-status
   counts them (item 2 covers the test-support file).
 - `make fmt-one DIR=crates/<crate>/src/<folder>` formats one folder. Never `make fmt`: it formats the whole workspace
   (`docs/lanes/tools.md`, "Validation commands").
-- The ignored measurement in `crates/tessera/tests/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
+- The ignored measurement in `crates/tessera/tests/validation/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
   names the exact command (`handoff.md`).
 
 ## Queue as of 2026-11-03

@@ -19,6 +19,11 @@ fn repo(label: &str) -> IndexedRepo {
     IndexedRepo::new(label, &[("src/lib.rs", SOURCE), ("src/other.rs", OTHER)])
 }
 
+/// The repository the answers that edit nothing share, indexed once.
+fn shared_repo() -> &'static IndexedRepo {
+    IndexedRepo::shared("index-state-all", &[("src/lib.rs", SOURCE), ("src/other.rs", OTHER)])
+}
+
 fn stale(repo: &IndexedRepo, path: &str, original: &str) {
     stale_at(repo.root(), path, original);
 }
@@ -55,7 +60,7 @@ mod zit_index_state_all_answers_end_with_index_lines {
     use super::*;
 
     fn check((tool, args, evidence): (&str, Value, &str)) {
-        let repo = repo("all-answers");
+        let repo = shared_repo();
         let result = if tool == "suspects" {
             repo.call("codegraph_suspects", args)
         } else {
@@ -86,7 +91,7 @@ mod zit_index_state_all_refusals_have_no_index_line {
     use super::*;
 
     fn check((tool, args, evidence): (&str, Value, &str)) {
-        let repo = repo("all-refusals");
+        let repo = shared_repo();
         let result = call(&repo.project(), tool, args);
         let text = &result.content[0].text;
         assert!(text.contains(evidence), "{tool}: {text}");

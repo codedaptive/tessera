@@ -1,15 +1,16 @@
-//! bin/scorecard-harness.sh asks each tool only the (answer, id) pairs every label file names, scores them once through
-//! `ccjin run --live tessera-parity-score` and writes the SCORECARD text; it rejects example arguments and fails when
-//! the score step printed no summary line. The sandbox holds two hand-written examples: alpha, a
-//! one-commit git copy, and beta, a sparse copy; TESSERA_BIN is a copy of the stripped `/usr/bin/true`, a release
-//! build to require_release_bin.
+//! bin/scorecard-harness.sh asks each tool only the (answer, id) pairs every label file names,
+//! scores them once through `ccjin run --live tessera-parity-score` and writes the SCORECARD text;
+//! a relative `--out` names a file under the folder the script was run from. It rejects example
+//! arguments and fails when the score step printed no summary line. The sandbox holds two
+//! hand-written examples: alpha, a one-commit git copy, and beta, a sparse copy; TESSERA_BIN is a
+//! copy of the stripped `/usr/bin/true`, a release build to require_release_bin.
 use std::fs;
 
-use crate::cleanup::{base_env, build_sandbox, fake_log, run_sh, set_var, ShRun, FORK_COMMIT};
+use crate::cleanup::{base_env, build_sandbox, fake_log, run_sh_in, set_var, ShRun, FORK_COMMIT};
 use crate::test_dir::TestDir;
 
-// Header, a comment line, a row with `-` fields, the same (callers, run) pair three times (once as reasons:callers),
-// and a reasons:reach row whose id no other row names.
+// Header, a comment line, a row with `-` fields, the same (callers, run) pair three times (once as
+// reasons:callers), and a reasons:reach row whose id no other row names.
 const ALPHA: &str = "# example alpha; language python; kind ambiguous\n\
     # a comment line\tnot\ta\trow\there\n\
     run\tdef\trun\tmain.py\t1\n\
@@ -35,11 +36,14 @@ const ASKED: [(&str, &str); 7] = [
 ];
 
 const SCORECARD: &str = "STAND-IN SCORECARD\n\
-    run: Run: Tessera `fake 0`, fork `fake 0`, labels crates/tessera/tests/parity/scorecard/labels/.\n\
+    run: Run: Tessera `fake 0`, fork `fake 0`, \
+    labels crates/tessera/tests/parity/scorecard/labels/.\n\
     commit: fake 0\n";
 
-/// Runs the script in a sandbox holding the two examples, with `extra` environment variables and arguments.
-fn run_scorecard(extra: &[(&str, &str)], args: &[&str]) -> (TestDir, ShRun) {
+/// Runs the script from the sandbox's `caller` folder, in a sandbox holding the two examples, with
+/// `extra` environment variables and arguments. `--out` is `out` when given, else the sandbox's
+/// SCORECARD.md as an absolute path.
+fn run_scorecard(extra: &[(&str, &str)], args: &[&str], out: Option<&str>) -> (TestDir, ShRun) {
     let root = TestDir::new("scorecard-harness");
     let commit = build_sandbox(&root.path, &[]);
     let parity = root.path.join("crates/tessera/tests/parity/scorecard");
@@ -64,20 +68,29 @@ fn run_scorecard(extra: &[(&str, &str)], args: &[&str]) -> (TestDir, ShRun) {
         set_var(&mut env, key, value);
     }
     let out_file = root.path.join("SCORECARD.md").display().to_string();
-    let mut arguments = vec!["--out", out_file.as_str()];
+    let mut arguments = vec!["--out", out.unwrap_or(&out_file)];
     arguments.extend_from_slice(args);
-    let out = run_sh(&root.path.join("crates/tessera/tests/parity/bin/scorecard-harness.sh"), &arguments, &env);
-    (root, out)
+    let caller = root.path.join("caller");
+    fs::create_dir_all(&caller).unwrap();
+    let script = root
+        .path
+        .join("crates/tessera/tests/parity/bin/scorecard-harness.sh");
+    let run = run_sh_in(&script, &arguments, &env, &caller);
+    (root, run)
 }
 
 #[test]
 fn scorecard_harness_asks_only_the_labelled_pairs_and_writes_the_scorecard() {
-    let (root, out) = run_scorecard(&[], &[]);
+    let (root, out) = run_scorecard(&[], &[], None);
     assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
     let work = &root.path.join("work").display().to_string();
     let expected: Vec<String> = ["tessera", "fork"]
         .iter()
-        .flat_map(|side| ASKED.iter().map(move |(ex, args)| format!("cli {work}/runs/scorecard-{side}/repos/{ex} {args}")))
+        .flat_map(|side| {
+            ASKED.iter().map(move |(ex, args)| {
+                format!("cli {work}/runs/scorecard-{side}/repos/{ex} {args}")
+            })
+        })
         .collect();
     let log = fake_log(&root.path);
     let asked: Vec<&str> = log.lines().filter(|line| line.starts_with("cli ")).collect();
@@ -88,15 +101,23 @@ fn scorecard_harness_asks_only_the_labelled_pairs_and_writes_the_scorecard() {
 }
 
 #[test]
+fn scorecard_harness_writes_a_relative_out_under_the_folder_it_was_run_from() {
+    let (root, out) = run_scorecard(&[], &[], Some("out/SCORECARD.md"));
+    assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
+    let written = fs::read_to_string(root.path.join("caller/out/SCORECARD.md"));
+    assert_eq!(written.unwrap(), SCORECARD);
+}
+
+#[test]
 fn scorecard_harness_fails_when_the_score_step_printed_no_summary() {
-    let (_root, out) = run_scorecard(&[("FAKE_NO_SUMMARY", "1")], &[]);
+    let (_root, out) = run_scorecard(&[("FAKE_NO_SUMMARY", "1")], &[], None);
     assert_eq!(out.code, 1, "{}{}", out.stdout, out.stderr);
     assert!(out.stderr.contains("the score step did not run"), "{}", out.stderr);
 }
 
 #[test]
 fn scorecard_harness_rejects_example_arguments_without_asking() {
-    let (root, out) = run_scorecard(&[], &["alpha"]);
+    let (root, out) = run_scorecard(&[], &["alpha"], None);
     assert_eq!(out.code, 2, "{}{}", out.stdout, out.stderr);
     assert!(out.stderr.contains("usage: bin/scorecard-harness.sh [--out FILE]"), "{}", out.stderr);
     assert!(!fake_log(&root.path).lines().any(|line| line.starts_with("cli ")));

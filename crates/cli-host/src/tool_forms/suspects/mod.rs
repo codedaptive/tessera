@@ -1,4 +1,4 @@
-//! `tessera suspects`: the argument parser, the argument check and the result writer behind `suspects_command`,
+//! `<program> suspects`: the argument parser, the argument check and the result writer behind `suspects_command`,
 //! which asks the machine server for the answer.
 
 mod suspects_command;

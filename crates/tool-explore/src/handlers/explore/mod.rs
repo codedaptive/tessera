@@ -13,6 +13,8 @@ pub use build_explore::build_explore;
 mod build_explore_with_capabilities;
 mod handle_explore_with_capabilities;
 mod explore_parts;
+#[cfg(test)]
+mod explore_parts_tests;
 pub(crate) use explore_parts::explore_parts;
 pub(crate) use handle_explore_with_capabilities::handle_explore_with_capabilities;
 #[cfg(test)]

@@ -5,8 +5,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// One CLI-only command for the server to answer (server spec rule 39, third bullet): the command's name and
-/// words after it, the directory it was launched in, the index root it picked, and what the command needs of
-/// its terminal and process to render as it would in the CLI.
+/// words after it, the directory it was launched in, the path the server's index walk starts at, and what the
+/// command needs of its terminal and process to render as it would in the CLI. The CLI picks no index: the
+/// server picks it from `start`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CliCommandRequest {
@@ -16,8 +17,12 @@ pub struct CliCommandRequest {
     pub args: Vec<String>,
     /// The absolute directory the command was launched in.
     pub launch_dir: PathBuf,
-    /// The absolute root of the index the command picked: the nearest one at or above its path.
-    pub index_root: PathBuf,
+    /// The absolute path the command's index walk starts at: its path operand resolved against `launch_dir`,
+    /// else `launch_dir`.
+    pub start: PathBuf,
+    /// True when `start` names the index root itself, with no upward walk (grep's `-p`).
+    #[serde(default)]
+    pub start_is_root: bool,
     /// The glyph set the CLI process picked for its terminal, in the form the CLI side serializes it.
     #[serde(default)]
     pub glyphs: serde_json::Value,

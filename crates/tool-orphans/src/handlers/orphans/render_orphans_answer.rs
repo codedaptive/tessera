@@ -2,26 +2,26 @@
 
 use crate::orphans::OrphansAnswer;
 use crate::render::{json_report, text_report};
-use ::store::StateRead;
+use ::store::{LayerState, StateRead};
 use ::tool_support::completeness::{
-    completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines,
-    unsettled_completeness,
+    completeness_json, index_state_json, index_state_line, stale_block, unsettled_json, unsettled_text, Completeness,
 };
 
 /// The orphans answer of a one-state read (SPEC-codegraph-server rules 45, 53 and 54). `Guidance` (a refusal before
-/// the index was read) is returned as it is, with no `Index:` lines. `ReadGuidance` has no JSON form, so in either
-/// format it is its text, a blank line, the `Stale:` lines of `stale` when there are any, then the `Index:` lines of
-/// the states it was read from, with no closing newline. A report gets `add_state`'s `incomplete-index` and `stale`
-/// reasons (`stale` naming the listed files that differ on disk), `stale` as its `stale_files` and the states it was
-/// read from, then is rendered in its own format: text, or JSON with a closing newline. An `Unsettled` read has no
-/// report: `unsettled_completeness` and the last states seen, as text (its completeness line, the `Index:` lines, a
-/// closing newline) or, when `json`, as a JSON object of `completeness` and `indexState` with a closing newline.
+/// the index was read) is returned as it is, with no `Index:` lines, in either format. `ReadGuidance` as text is its
+/// text, a blank line, `stale_block(stale)`, then the `Index:` lines of the states it was read from, with no closing
+/// newline; when `json`, it is `read_guidance_json`'s object. A report gets `add_state`'s `incomplete-index` and
+/// `stale` reasons (`stale` naming the listed files that differ on disk), `stale` as its `stale_files` and the states
+/// it was read from, then is rendered in its own format: text, or JSON with a closing newline. An `Unsettled` read has
+/// no report: `unsettled_text`, or when `json` `unsettled_json`, of the last states seen, with a closing newline.
 pub(crate) fn render_orphans_answer(outcome: StateRead<OrphansAnswer>, stale: &[String], json: bool) -> String {
     match outcome {
         StateRead::Read { value: OrphansAnswer::Guidance(text), .. } => text,
+        StateRead::Read { value: OrphansAnswer::ReadGuidance { text, .. }, states } if json => {
+            read_guidance_json(text, &states, stale)
+        }
         StateRead::Read { value: OrphansAnswer::ReadGuidance { text, .. }, states } => {
-            let stale_lines = if stale.is_empty() { String::new() } else { format!("{}\n", stale_file_lines(stale)) };
-            format!("{text}\n\n{stale_lines}{}", index_state_line(&states))
+            format!("{text}\n\n{}{}", stale_block(stale), index_state_line(&states))
         }
         StateRead::Read { value: OrphansAnswer::Report { mut output, json: as_json }, states } => {
             output.completeness.add_state(&states, stale);
@@ -33,16 +33,24 @@ pub(crate) fn render_orphans_answer(outcome: StateRead<OrphansAnswer>, stale: &[
                 text_report(&output)
             }
         }
-        StateRead::Unsettled { states } if json => {
-            let value = serde_json::json!({
-                "completeness": completeness_json(&unsettled_completeness()),
-                "indexState": index_state_json(&states),
-            });
-            // Serializing a `Value` cannot fail: every key is a string.
-            format!("{}\n", serde_json::to_string_pretty(&value).unwrap_or_default())
-        }
-        StateRead::Unsettled { states } => {
-            format!("{}\n{}\n", completeness_line(&unsettled_completeness()), index_state_line(&states))
-        }
+        StateRead::Unsettled { states } if json => format!("{}\n", unsettled_json(&states)),
+        StateRead::Unsettled { states } => format!("{}\n", unsettled_text(&states)),
     }
+}
+
+/// Guidance given after the read as a JSON object with a closing newline (SPEC-codegraph-server rules 45, 46 and 53):
+/// `message` (the guidance), `completeness` (`add_state`'s reasons for `states` and `stale`), `indexState`, and
+/// `staleFiles` only when `stale` is non-empty, in that order (the workspace's serde_json keeps insertion order).
+fn read_guidance_json(text: String, states: &[LayerState], stale: &[String]) -> String {
+    let mut completeness = Completeness::default();
+    completeness.add_state(states, stale);
+    let mut value = serde_json::Map::new();
+    value.insert("message".into(), text.into());
+    value.insert("completeness".into(), completeness_json(&completeness));
+    value.insert("indexState".into(), index_state_json(states));
+    if !stale.is_empty() {
+        value.insert("staleFiles".into(), stale.into());
+    }
+    // Serializing a `Map` cannot fail: every key is a string.
+    format!("{}\n", serde_json::to_string_pretty(&value).unwrap_or_default())
 }

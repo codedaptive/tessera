@@ -5,7 +5,7 @@ use super::{finish_git_index_state, GitIndexSnapshot};
 
 fn snapshot(dirty: Option<&[&str]>) -> GitIndexSnapshot {
     let dirty = dirty.map(|d| d.iter().map(|p| p.to_string()).collect());
-    GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty }
+    GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty, clear: false }
 }
 
 #[test]

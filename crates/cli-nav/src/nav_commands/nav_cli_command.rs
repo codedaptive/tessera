@@ -1,5 +1,5 @@
-//! The server side of the navigation commands: `node --json`, `files`, `query`, `callers`, `callees`, `impact
-//! --json`, `implementations` and `cycles`, answered in the machine server (server spec rule 39, third bullet).
+//! The server side of the navigation commands: `node --json`, `files`, `query`, `callers`, `callees`, `impact`,
+//! `implementations` and `cycles`, answered in the machine server (server spec rule 39, third bullet).
 
 use super::cycles::answer_cycles;
 use super::listing::files_command;
@@ -31,7 +31,7 @@ impl CliCommand for NavCliCommand {
             Ok(choice) => answer_command(
                 &request.command,
                 &request.args,
-                &request.index_root,
+                &call.index_root,
                 &call.projects,
                 &choice.glyphs(),
                 &mut out,

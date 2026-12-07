@@ -7,8 +7,9 @@ use super::{git_changed_paths, GitIndexSnapshot, INDEXED_AT_COMMIT_KEY, INDEXED_
 use ::repo_state::Vcs;
 
 /// The fork's `finishGitIndexState`, for a build or sync that `begin_git_index_state` started and that succeeded:
-/// returns the metadata pairs its caller writes in the job's finishing write (`Store::finish_index_job`), or with
-/// `Store::set_metadata` when the sync is one step of its caller's job or set no mark.
+/// returns the metadata pairs; its caller decides how they are written: in the job's finishing write
+/// (`Store::finish_index_job`), with `Store::set_metadata` when the sync is one step of its caller's job, or, in
+/// `finish_sync` when the sync set no mark, only those whose stored value differs.
 /// Empty when the snapshot has no dirty set or
 /// `vcs` cannot answer now. Otherwise the dirty set first, under `INDEXED_DIRTY_PATHS_KEY`: the snapshot's, plus what
 /// `vcs` reports changed now (an edit made during the write), plus `retries` (files that failed and must be looked at

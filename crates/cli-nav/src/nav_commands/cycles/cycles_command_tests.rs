@@ -1,8 +1,9 @@
-//! Argument handling before any index is looked for; in `integration`, a folder without an index through the command,
-//! and the answers over real temp indexes as the server gives them (`serve`).
+//! Argument handling before any index is looked for; in `integration`, the answers over real temp indexes as the
+//! server gives them (`serve`).
 
 use super::cycles_command;
 use ::cli_support::UNICODE_GLYPHS;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 fn run(args: &[&str]) -> (i32, String, String) {
@@ -16,7 +17,7 @@ fn run(args: &[&str]) -> (i32, String, String) {
 #[test]
 fn zut_help_flags_print_help_without_an_index() {
     for flag in ["-h", "--help"] {
-        assert_eq!(run(&[flag]), (0, "Usage: tessera cycles [options] [path]\n\nList circular imports between files (exits 1 when there are any)\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n".to_string(), String::new()));
+        assert_eq!(run(&[flag]), (0, format!("Usage: {PROGRAM_NAME} cycles [options] [path]\n\nList circular imports between files (exits 1 when there are any)\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n"), String::new()));
     }
 }
 
@@ -35,7 +36,7 @@ fn zut_two_positionals_are_rejected_before_index_lookup() {
 /// reads it through the store and graph crates.
 mod integration {
     use super::*;
-    use crate::nav_commands::nav_cli_command_tests::serve;
+    use crate::nav_commands::nav_cli_command_tests::integration::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::shared::test_support::TempDir;
     use ::shared::Language;
@@ -79,14 +80,6 @@ mod integration {
 
     const A_TO_B: (&str, &str) = ("src/a.ts", "import { b } from './b';\nexport function a() { return b(); }\n");
     const B_TO_A: (&str, &str) = ("src/b.ts", "import { a } from './a';\nexport function b() { return a(); }\n");
-
-    #[test]
-    fn zit_a_folder_without_an_index_fails_plainly() {
-        // fork 4fdda779 __tests__/cli-cycles.test.ts:111
-        // No index data folder at or above it (a temp folder may lie under a home holding a `.codegraph` folder).
-        let expected = "✗ CodeGraph not initialized in /tessera-cycles-no-index\n".to_string();
-        assert_eq!(run(&["/tessera-cycles-no-index"]), (1, String::new(), expected));
-    }
 
     #[test]
     fn rit_a_circular_import_lists_its_files_and_exits_one() {

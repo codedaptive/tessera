@@ -58,15 +58,13 @@ fn zit_requests_are_answered_in_turn_until_close_and_each_stamps_activity() {
 fn zit_a_refused_client_still_sending_reads_the_whole_refusal_then_eof() {
     // A POST without Content-Length, its body larger than the server's read buffer so bytes stay unread when
     // it refuses, and the client's write side left open: the 411 arrives whole and the close is a clean EOF.
-    let body = vec![b'x'; 32 * 1024];
     let mut sent = b"POST /mcp HTTP/1.1\r\nHost: localhost\r\n\r\n".to_vec();
-    sent.extend_from_slice(&body);
-    let shared = test_shared();
+    sent.extend_from_slice(&[b'x'; 32 * 1024]);
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
     client.set_read_timeout(Some(HANG_GUARD)).unwrap();
     let (stream, _) = listener.accept().unwrap();
-    let server = std::thread::spawn(move || serve_http_connection(stream, &shared));
+    let server = std::thread::spawn(move || serve_http_connection(stream, &test_shared()));
     client.write_all(&sent).unwrap();
     let mut reader = BufReader::new(client);
     let response = read_http_response(&mut reader).unwrap();

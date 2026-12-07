@@ -8,6 +8,7 @@ use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use super::EnsureOutcome;
 use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
@@ -20,27 +21,33 @@ use ::store::location::database_path;
 const RECHECK: Duration = Duration::from_secs(1);
 
 /// Opens `root` again after `close_held_root`, which left it in `building` with `writer.pid` and `rebuild.pid` this
-/// process's. A root with an overlay layer, or with an index file, gets a new hold whose `open` job is queued while the
-/// root stays in `building` (no other hold of it can start meanwhile; `hold_root` would refuse it), waited for with no
-/// deadline until it leaves `Opening`, goes away, or the service stops; then the root leaves `building` and
-/// `rebuild.pid` is freed. An index layer whose index was dropped keeps `building` and `writer.pid` while its own
-/// cold build is queued (`cold_build_dropped_root`), so no hold of it can start in between; when that answers
-/// `building`, the queued cold-build job owns `building` from then on and takes `rebuild.pid` on this process's own
-/// record, and only `writer.pid` is freed here; otherwise the root leaves `building` and `writer.pid` and
-/// `rebuild.pid` are freed. A failed queue of the open is logged, and the root leaves `building` with `rebuild.pid`
-/// freed.
+/// process's. Every let-go here frees the pid files it gives up first, with no service lock held, and only then takes
+/// the lock to take the root out of `building` and announce it, so no caller sees the root out of `building` while
+/// this process's `rebuild.pid` stands.
+///
+/// An index layer whose index was dropped keeps `building` and `writer.pid` while its own cold build is queued
+/// (`cold_build_dropped_root`), so no hold of it can start in between. When that answers `building` and, under the
+/// lock, a cold build of the root is waiting or running, only `writer.pid` is freed: that job owns `building` and
+/// `rebuild.pid` (it takes `rebuild.pid` on this process's own record, and frees it when it ends, built or refused at
+/// admission, except a refusal of a root that now resolves elsewhere, which frees none). When the root has already
+/// left `building`, the job has ended and freed both (bar that case), so only `writer.pid` is left to free.
+/// Otherwise `writer.pid` and `rebuild.pid` are freed and the root leaves `building`.
+///
+/// A root with an overlay layer, or with an index file, gets a new hold whose `open` job is queued while the root
+/// stays in `building` (no other hold of it can start meanwhile; `hold_root` would refuse it), waited for with no
+/// deadline until it leaves `Opening`, goes away, or the service stops. A failed queue of the open is logged. Then
+/// `rebuild.pid` is freed and the root leaves `building`.
 pub(super) fn rehold_root(shared: &ServiceShared, root: &Path) {
     let key = root_key(root);
     let overlay = project_layer_of(&shared.options.state_dir, root).is_some_and(|l| l.kind == ProjectKind::Overlay);
     if !overlay && !database_path(root).is_file() {
-        if matches!(cold_build_dropped_root(shared, root, key.clone()), EnsureOutcome::Building { .. }) {
-            release_writer_lock(root, WRITER_LOCK_FILE);
-            return;
-        }
-        shared.lock().building.remove(&key);
-        shared.notify();
+        let building = matches!(cold_build_dropped_root(shared, root, key.clone()), EnsureOutcome::Building { .. });
+        let queued = building && cold_build_queued(&shared.lock(), &key);
         release_writer_lock(root, WRITER_LOCK_FILE);
-        release_writer_lock(root, REBUILD_LOCK_FILE);
+        if !queued {
+            release_writer_lock(root, REBUILD_LOCK_FILE);
+            leave_building(shared, &key);
+        }
         return;
     }
     let mut state = shared.lock();
@@ -58,10 +65,23 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path) {
         }
         Err(e) => shared.log(&format!("could not queue the open of {key}: {e}")),
     }
-    state.building.remove(&key);
     drop(state);
-    shared.notify();
     release_writer_lock(root, REBUILD_LOCK_FILE);
+    leave_building(shared, &key);
+}
+
+/// Whether the cold build of `key` owns `building`: a `ColdBuild` job of `key` waits or runs, or `key` has already
+/// left `building`, which only that job's end does while this caller holds it.
+fn cold_build_queued(state: &ServiceState, key: &str) -> bool {
+    let queue = state.queue.state();
+    !state.building.contains(key)
+        || queue.running.iter().chain(&queue.waiting).any(|job| job.kind == JobKind::ColdBuild && job.root == key)
+}
+
+/// Takes `key` out of `building` under the service lock, then announces it with the lock dropped.
+fn leave_building(shared: &ServiceShared, key: &str) {
+    shared.lock().building.remove(key);
+    shared.notify();
 }
 
 /// The cold build of the index layer `root` (its key `key`) whose index was dropped, while the caller holds `key` in

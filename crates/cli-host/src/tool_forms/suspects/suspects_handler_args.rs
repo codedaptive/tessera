@@ -1,4 +1,4 @@
-//! `suspects_handler_args`: the checked `tessera suspects` options as `handle_suspects`'s arguments (fork
+//! `suspects_handler_args`: the checked `<program> suspects` options as `handle_suspects`'s arguments (fork
 //! resolution/extension.ts `registerSuspectsCommand`, its limit and edges checks).
 
 use super::suspects_cli_args::SuspectsCliArgs;

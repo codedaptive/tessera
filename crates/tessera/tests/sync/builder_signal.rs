@@ -13,7 +13,6 @@ use crate::builder_process_support::{big_cold_build_fixture, builder_log, builde
 use crate::support::temp_tree;
 use crate::test_child::TestChild;
 
-// slow: a large real cold-build fixture must start before the signal.
 #[test]
 fn rit_sigterm_exits_before_the_running_cold_build_and_long_grace() {
     let tree = temp_tree("builder-sigterm-cold");
@@ -58,7 +57,6 @@ fn rit_sigterm_exits_before_the_running_cold_build_and_long_grace() {
     assert!(!job_ended_ok(&state, "cold-build", &root), "SIGTERM must not wait for the cold build");
 }
 
-// slow: starting and stopping the real builder may take time under load.
 #[test]
 fn rit_sigterm_exits_zero_and_removes_builder_pid() {
     let tree = temp_tree("builder-sigterm");

@@ -2,11 +2,10 @@
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
 //! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `codegraph.json` through
 //! a cold build and a sync, resolution of a Swift and TypeScript one in a cold build and a sync,
-//! determinism, and the measurement of `src/`, run by hand), and the
+//! determinism), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
-//! sync, named paths, git state, and the
-//! one-file sync measurement on `src/`, run by hand), and the watch-driven sync of an edit, an add and a delete
-//! against a cold build, its edit-to-store measurement, run by hand, and
+//! sync, named paths, git state), and the watch-driven sync of an edit, an add and a delete
+//! against a cold build, and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
 //! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
 //! and a maintenance window queued before a sync), the builder's search sidecar
@@ -50,10 +49,8 @@ mod index_determinism;
 mod index_discard_index;
 mod index_discard_project_index;
 mod index_discovery_summary;
-mod index_measurement;
 mod index_module_config_snapshot;
 mod index_open_hold_search;
-mod index_parallel_resolution;
 mod index_pipeline;
 mod index_read_index_build_facts;
 mod index_read_index_status_facts;
@@ -76,7 +73,6 @@ mod support_tests;
 mod sync_engine;
 mod sync_freshness;
 mod sync_heal;
-mod sync_measurement;
 mod sync_module_config;
 mod sync_paths_outcomes;
 mod sync_rebind;
@@ -100,7 +96,5 @@ mod test_service_thread_finish_tests;
 mod test_service_thread_join;
 mod test_service_thread_join_tests;
 mod watch_sync_after_edits;
-mod watch_sync_measurement;
-mod watch_sync_support;
 mod worktree_real;
 mod zit_overlay_status;

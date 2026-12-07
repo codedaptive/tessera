@@ -1,4 +1,4 @@
-//! The output text strips: Tessera's rule 45, 47 and 49 text normalises to the fork's answer, and nothing else
+//! The output text strips: Tessera's rule 45, 47, 49 and 53 text normalises to the fork's answer, and nothing else
 //! changes.
 use crate::normalise_text::normalise_text;
 use crate::output_text_strips::output_text_strips;
@@ -10,6 +10,14 @@ const ORPHANS_TESSERA: &str = concat!(
     "excluded: test 1, implementation 0, constructor 0, entry 0\nadded symbols: 2\n",
     "checked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\n",
     "May be missing edges: 3 unresolved references named parse\n--- exit 0 ---\n",
+);
+const ORPHANS_STATE: &str = concat!(
+    "orphans — a1...HEAD (merge base a1)\n\n",
+    "symbols with no callers found (1)\n- f (function) - src/a.rs:3\n\n",
+    "symbols with no callers found unless the guess is right (0)\n\n",
+    "excluded: test 1, implementation 0, constructor 0, entry 0\nadded symbols: 2\n",
+    "checked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)\n",
+    "Complete.\nStale: src/a.rs\nIndex: a1 write 3\n--- exit 0 ---\n",
 );
 const ORPHANS_FORK: &str = concat!(
     "orphans — a1...HEAD (merge base a1)\n\n",
@@ -26,10 +34,129 @@ const ORPHANS_JSON_TESSERA: &str = concat!(
     "      }\n    ]\n  }\n}\n--- exit 0 ---\n",
 );
 const ORPHANS_JSON_FORK: &str = "{\n  \"added\": 46,\n  \"orphans\": [],\n  \"searchUnread\": 0\n}\n--- exit 0 ---\n";
+// Orphans JSON as tools print it now: `completeness`, then `indexState` and `staleFiles`.
+const ORPHANS_JSON_STATE: &str = concat!(
+    "{\n  \"added\": 46,\n  \"orphans\": [],\n  \"searchUnread\": 0,\n  \"completeness\": {\n",
+    "    \"complete\": true,\n    \"reasons\": []\n  },\n  \"indexState\": [\n    {\n",
+    "      \"folder\": \"/repo\",\n      \"revision\": \"a1\",\n      \"writes\": 3\n    }\n  ],\n",
+    "  \"staleFiles\": [\n    \"src/a.rs\"\n  ]\n}\n--- exit 0 ---\n",
+);
+// Impact JSON as tools print it (serde_json pretty, 2-space indent): entries with `uncertainPath`, one
+// edge marked with `confidence` and `nameOnly` after its own `metadata.confidence`, then `completeness`,
+// `indexState` and `staleFiles`.
+const IMPACT_JSON_TESSERA: &str = concat!(
+    "{\n  \"symbol\": \"r\",\n  \"depth\": 2,\n  \"definitions\": [\n    {\n",
+    "      \"affected\": [\n        {\n          \"id\": \"c\",\n          \"name\": \"c\",\n",
+    "          \"filePath\": \"b.rs\",\n          \"startLine\": 4,\n",
+    "          \"uncertainPath\": true\n        }\n      ],\n      \"edges\": [\n        {\n",
+    "          \"source\": \"c\",\n          \"target\": \"r\",\n          \"metadata\": {\n",
+    "            \"confidence\": 0.9,\n            \"resolvedBy\": \"exact-match\"\n          },\n",
+    "          \"provenance\": null,\n          \"confidence\": 0.9,\n",
+    "          \"nameOnly\": true\n        },\n        {\n          \"source\": \"d\",\n",
+    "          \"target\": \"r\",\n          \"provenance\": null\n        }\n      ]\n    }\n",
+    "  ],\n  \"affected\": [\n    {\n      \"name\": \"c\",\n      \"filePath\": \"b.rs\",\n",
+    "      \"startLine\": 4,\n      \"uncertainPath\": false\n    }\n  ],\n  \"completeness\": {\n",
+    "    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"stale\",\n",
+    "        \"detail\": \"1 file changed on disk\"\n      }\n    ]\n  },\n  \"indexState\": [\n",
+    "    {\n      \"folder\": \"/repo\",\n      \"revision\": \"a1\",\n      \"writes\": 3\n",
+    "    }\n  ],\n  \"staleFiles\": [\n    \"b.rs\"\n  ]\n}\n--- exit 0 ---\n",
+);
+// The same answer as the fork prints it.
+const IMPACT_JSON_FORK: &str = concat!(
+    "{\n  \"symbol\": \"r\",\n  \"depth\": 2,\n  \"definitions\": [\n    {\n",
+    "      \"affected\": [\n        {\n          \"id\": \"c\",\n          \"name\": \"c\",\n",
+    "          \"filePath\": \"b.rs\",\n          \"startLine\": 4\n        }\n      ],\n",
+    "      \"edges\": [\n        {\n          \"source\": \"c\",\n          \"target\": \"r\",\n",
+    "          \"metadata\": {\n            \"confidence\": 0.9,\n",
+    "            \"resolvedBy\": \"exact-match\"\n          },\n          \"provenance\": null\n",
+    "        },\n        {\n          \"source\": \"d\",\n          \"target\": \"r\",\n",
+    "          \"provenance\": null\n        }\n      ]\n    }\n  ],\n  \"affected\": [\n    {\n",
+    "      \"name\": \"c\",\n      \"filePath\": \"b.rs\",\n      \"startLine\": 4\n    }\n  ]\n",
+    "}\n--- exit 0 ---\n",
+);
+// A read the index kept changing under: only `completeness` and `indexState`.
+const UNSETTLED_JSON_TESSERA: &str = concat!(
+    "{\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": []\n  },\n",
+    "  \"indexState\": []\n}\n",
+);
+// `completeness` as the first key, another key after it.
+const FIRST_KEY_JSON_TESSERA: &str = concat!(
+    "{\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  },\n",
+    "  \"added\": 1\n}\n",
+);
 
 #[test]
 fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
     let cases = [
+        (
+            "state several layers",
+            "answer\n\nIndex: top write 3\nIndex: base write 7",
+            "answer\n",
+        ),
+        ("state no revision", "answer\n\nIndex: no revision write 0", "answer\n"),
+        (
+            "state several stale files",
+            "answer\n\nStale: src/a.rs\nStale: src/b.rs\nIndex: abc123 write 4",
+            "answer\n",
+        ),
+        (
+            "callers complete stale state",
+            "**Callers of dispatch (1 found)**\n\n- main (function) - src/main.rs:44\n\nComplete.\nStale: src/a.rs\nStale: src/b.rs\nIndex: abc123 write 4\n--- exit 0 ---\n",
+            "**Callers of dispatch (1 found)**\n\n- main (function) - src/main.rs:44\n--- exit 0 ---\n",
+        ),
+        ("orphans complete stale state", ORPHANS_STATE, ORPHANS_FORK),
+        (
+            "state before stderr",
+            "answer\n\nStale: src/a.rs\nIndex: a1 write 3\n--- stderr ---\ncheckpoint\n--- exit 0 ---\n",
+            "answer\n--- stderr ---\ncheckpoint\n--- exit 0 ---\n",
+        ),
+        (
+            "state without completeness",
+            "answer\n\nIndex: abc123 write 4\n--- exit 0 ---\n",
+            "answer\n--- exit 0 ---\n",
+        ),
+        (
+            "state before the checkpoint footer",
+            "answer\n\nIndex: a1 write 3\n\nCheckpoint: head=none dirty=none pending=1 fresh=no\nNote: the index did not catch up within the time bound; 1 file is pending, and this answer may not reflect them.\n--- exit 0 ---\n",
+            "answer\n\nCheckpoint: head=none dirty=none pending=1 fresh=no\nNote: the index did not catch up within the time bound; 1 file is pending, and this answer may not reflect them.\n--- exit 0 ---\n",
+        ),
+        (
+            "stale in docstring stays",
+            "**node**\n\nStale: x\nsource continues\n\nStale: src/a.rs\nIndex: a1 write 3\n--- exit 0 ---\n",
+            "**node**\n\nStale: x\nsource continues\n--- exit 0 ---\n",
+        ),
+        (
+            "fork status index stays",
+            "status\n\nIndex: <RUN>/repo/.codegraph/codegraph.db\n--- exit 0 ---\n",
+            "status\n\nIndex: <RUN>/repo/.codegraph/codegraph.db\n--- exit 0 ---\n",
+        ),
+        (
+            "unsettled read",
+            "May be missing edges: cut short by the index changing during all 3 reads\nIndex: top write 3\nIndex: base write 7",
+            "",
+        ),
+        (
+            "unsettled orphans read",
+            "May be missing edges: cut short by the index changing during all 3 reads\nIndex: no revision write 0\n--- exit 0 ---\n",
+            "--- exit 0 ---\n",
+        ),
+        (
+            "quoted index line in numbered source stays",
+            "**node**\n\n  12\tIndex: x write 3\n--- exit 0 ---\n",
+            "**node**\n\n  12\tIndex: x write 3\n--- exit 0 ---\n",
+        ),
+        // Every one-state read prints at least one `Index:` line (one per layer), and the answers
+        // with none are refusals that quote no source, so a bare one at the foot is the block.
+        (
+            "index line ending an answer with no state block",
+            "**node**\n\nIndex: x write 3\n--- exit 0 ---\n",
+            "**node**\n--- exit 0 ---\n",
+        ),
+        (
+            "stale without index stays",
+            "answer\n\nStale: x\nStale: y\n--- exit 0 ---\n",
+            "answer\n\nStale: x\nStale: y\n--- exit 0 ---\n",
+        ),
         (
             "callers complete",
             "**Callers of dispatch (1 found)**\n\n- main (function) - src/main.rs:44\n\nComplete.\n--- exit 0 ---\n",
@@ -90,6 +217,21 @@ fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
         ("flow kind with brackets", "   ↓ calls[x] y\n", "   ↓ calls[x] y\n"),
         ("completeness word not alone", "x\nComplete. Done\n", "x\nComplete. Done\n"),
         ("quoted source", "  12\tlet x = \"[name only]\";\n", "  12\tlet x = \"[name only]\";\n"),
+        (
+            "quoted source holding an impact entry and its mark",
+            "  12\tlet m = \"a, x:3 [reached only through uncertain edges]\";\n",
+            "  12\tlet m = \"a, x:3 [reached only through uncertain edges]\";\n",
+        ),
+        (
+            "impact mark not after a name:line entry",
+            "note: a, b [reached only through uncertain edges]\n",
+            "note: a, b [reached only through uncertain edges]\n",
+        ),
+        ("orphans json with index state", ORPHANS_JSON_STATE, ORPHANS_JSON_FORK),
+        ("impact json", IMPACT_JSON_TESSERA, IMPACT_JSON_FORK),
+        ("fork-shaped impact json", IMPACT_JSON_FORK, IMPACT_JSON_FORK),
+        ("json of only stripped keys", UNSETTLED_JSON_TESSERA, "{}\n"),
+        ("json whose first key is stripped", FIRST_KEY_JSON_TESSERA, "{\n  \"added\": 1\n}\n"),
         ("fork-shaped orphans", ORPHANS_FORK, ORPHANS_FORK),
         ("fork-shaped json", ORPHANS_JSON_FORK, ORPHANS_JSON_FORK),
     ];

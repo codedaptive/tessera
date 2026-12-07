@@ -1,4 +1,4 @@
-//! The CLI graph JSON envelope and its definition-local result lists.
+//! The CLI callers and callees JSON envelope and its definition-local result lists.
 
 use super::super::support::js_slice_end;
 use super::{
@@ -9,12 +9,8 @@ use serde_json::{json, Map, Value};
 
 /// Preserves the fork's key order and omits absent file filters and notes.
 pub(super) fn graph_json(answer: &GraphAnswer<'_>) -> Value {
-    let impact = answer.command == "impact";
     let mut result = Map::new();
     result.insert("symbol".into(), json!(answer.symbol));
-    if impact {
-        result.insert("depth".into(), json!(answer.number));
-    }
     result.insert(
         "targets".into(),
         json!(answer
@@ -64,24 +60,6 @@ fn append_results(
     answer: &GraphAnswer<'_>,
     definition: bool,
 ) {
-    if answer.command == "impact" {
-        result.insert("nodeCount".into(), json!(entry.nodes.len()));
-        result.insert("edgeCount".into(), json!(entry.edges.len()));
-        result.insert(
-            "affected".into(),
-            Value::Array(
-                entry
-                    .nodes
-                    .iter()
-                    .map(|node| project_node(node, definition, answer, entry))
-                    .collect(),
-            ),
-        );
-        if definition {
-            result.insert("edges".into(), entry.edges.iter().map(cli_edge).collect());
-        }
-        return;
-    }
     let total = entry.nodes.len();
     let nodes = &entry.nodes[..js_slice_end(total, answer.number)];
     result.insert(
@@ -130,16 +108,14 @@ fn project_node(
         result.insert("id".into(), json!(node.id));
     }
     result.extend(cli_node(node));
-    if answer.command != "impact" {
-        result.insert(
-            "relationships".into(),
-            json!(relationships(answer.command, &entry.edges, &node.id)),
-        );
-        result.insert(
-            "lines".into(),
-            json!(own_call_site_lines(answer.command, &entry.edges, &node.id)),
-        );
-        result.insert("recursive".into(), json!(entry.recursive.contains(&node.id)));
-    }
+    result.insert(
+        "relationships".into(),
+        json!(relationships(answer.command, &entry.edges, &node.id)),
+    );
+    result.insert(
+        "lines".into(),
+        json!(own_call_site_lines(answer.command, &entry.edges, &node.id)),
+    );
+    result.insert("recursive".into(), json!(entry.recursive.contains(&node.id)));
     Value::Object(result)
 }

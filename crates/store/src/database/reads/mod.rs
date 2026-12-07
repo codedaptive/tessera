@@ -42,6 +42,7 @@ pub(super) mod resolution_edges_by_source_language;
 pub(super) mod resolution_edges_by_target_name;
 pub(super) mod resolution_edges_through;
 pub(super) mod through_names;
+pub(super) mod top_level_signature_nodes;
 pub use import_into::ImportInto;
 pub use resolution_edge::ResolutionEdge;
 #[cfg(test)]
@@ -126,3 +127,5 @@ mod resolution_edges_by_target_name_tests;
 mod resolution_edges_through_tests;
 #[cfg(test)]
 mod through_names_tests;
+#[cfg(test)]
+mod top_level_signature_nodes_tests;

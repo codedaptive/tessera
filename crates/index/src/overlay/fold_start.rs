@@ -4,6 +4,8 @@
 //! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs), and `zit_seed_catch_up_folds_the_uncommitted_edit`,
 //! `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`,
+//! `zit_seed_catch_up_a_held_gitignore_reverted_folds_back`,
+//! `zit_seed_catch_up_a_committed_gitignore_drops_the_rows_it_excludes`,
 //! `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` and
 //! `zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs).
 
@@ -37,7 +39,12 @@ use ::watcher::{is_scope_file, ChangeSet};
 /// included. The fold mark keeps the old commit and names exactly the paths to fold, so the next run folds them again
 /// from that commit. The plan's change set names the paths; it asks for a whole-tree reconcile (`full_rescan`)
 /// when any of them is a scope file (`is_scope_file`), committed, held or dirty, so rows the new scope rules exclude
-/// are removed and the folded base answers as one index synced with the same changes (server spec rule 11).
+/// are removed and the folded base answers as one index synced with the same changes (server spec rule 11). That
+/// holds only for scope files that reach the fold, as paths git reports committed, held or dirty. `.git/info/exclude`
+/// and git's `core.excludesFile` never reach it, since git reports neither: a fold of other paths does not apply an
+/// edit to them. With nothing else to fold and no fold under way there is no plan, and the caller's whole-tree sync (`sync_base`) reads
+/// them. Rule 11 wants such an edit seen by the folder's next catch-up or sync: the scope digest it requires,
+/// recorded with the revision and a whole-tree walk when it changes, is not built yet.
 /// `updated_at` stamps the metadata and the mark.
 pub(super) fn fold_start(
     store: &Store,
@@ -68,7 +75,7 @@ pub(super) fn fold_start(
     let mut paths: BTreeSet<String> =
         committed.into_iter().map(|change| change.path).chain(held).chain(dirty.iter().cloned()).collect();
     store.begin_index_job(updated_at).map_err(OverlayError::Store)?;
-    paths.extend(heal_zero_node_rows(store).map_err(OverlayError::Store)?);
+    paths.extend(heal_zero_node_rows(store, &mut || Ok(())).map_err(OverlayError::Store)?);
     let paths: Vec<String> = paths.into_iter().collect();
     let mark = serde_json::json!({ "from": from, "paths": paths }).to_string();
     store

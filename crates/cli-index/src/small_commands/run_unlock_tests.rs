@@ -2,6 +2,7 @@ use super::lock_repair::LockRepair;
 use super::run_unlock::run_unlock;
 use super::unlock_deps::UnlockDeps;
 use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS};
+use shared::PROGRAM_NAME;
 use std::cell::RefCell;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -21,7 +22,7 @@ fn none(_: &Path) -> io::Result<LockRepair> {
 fn zut_help_precedes_other_options_and_never_resolves() {
     let deps = UnlockDeps { resolve: &|_, _| panic!("resolve"), initialized: &|_| panic!("initialized"), repair: &|_| panic!("repair") };
     for args in [&["-h"][..], &["--bad", "--help"][..]] {
-        assert_eq!(run(args, &ASCII_GLYPHS, &deps), (0, "Usage: tessera unlock [options] [path]\n\nRemove a stale lock file that is blocking indexing\n\nOptions:\n  -h, --help  display help for command\n".into(), String::new()));
+        assert_eq!(run(args, &ASCII_GLYPHS, &deps), (0, format!("Usage: {PROGRAM_NAME} unlock [options] [path]\n\nRemove a stale lock file that is blocking indexing\n\nOptions:\n  -h, --help  display help for command\n"), String::new()));
     }
 }
 

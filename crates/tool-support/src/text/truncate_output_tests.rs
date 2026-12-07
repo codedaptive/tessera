@@ -40,3 +40,23 @@ fn the_limit_counts_utf16_units_and_keeps_a_pair_whole() {
         format!("{}😀\n\n... (output truncated)", "a".repeat(14_999))
     );
 }
+
+#[test]
+fn the_cap_and_the_eighty_percent_threshold_are_the_forks() {
+    let marker = "\n\n... (output truncated)";
+    let rows = [
+        (
+            "a newline at 12,000 is not past 80%: cut at 15,000",
+            format!("{}\n{}", "a".repeat(12_000), "b".repeat(3_000)),
+            format!("{}\n{}{marker}", "a".repeat(12_000), "b".repeat(2_999)),
+        ),
+        (
+            "a newline at 12,001 is past 80%: cut there",
+            format!("{}\n{}", "a".repeat(12_001), "b".repeat(2_999)),
+            format!("{}{marker}", "a".repeat(12_001)),
+        ),
+    ];
+    for (name, text, expected) in rows {
+        assert_eq!(truncate_output(&text), expected, "{name}");
+    }
+}

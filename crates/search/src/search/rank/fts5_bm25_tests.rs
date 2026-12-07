@@ -1,5 +1,5 @@
 //! `fts5_bm25`. Expected values worked out by hand from SQLite's formula; the SQLite oracle over a random corpus is
-//! crates/tessera/tests/tools/search_fts5_oracle.rs.
+//! crates/tessera/tests/validation/tools/search_fts5_oracle.rs.
 
 use crate::search::rank::fts5_bm25;
 use crate::search::rank::Fts5CorpusStats;

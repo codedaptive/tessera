@@ -21,8 +21,7 @@ fn zit_a_port_that_cannot_be_recorded_or_bound_is_logged_and_gives_no_listener()
     std::fs::write(&bad_file, "port").unwrap();
     for (file, named) in [(&held_file, format!("127.0.0.1:{port}")), (&bad_file, bad_file.display().to_string())] {
         let mut log = Vec::new();
-        let engine = test_shared().engine;
-        let listener = start_http_listener(file, engine, None, Arc::new(AtomicBool::new(false)), &mut log);
+        let listener = start_http_listener(file, test_shared().engine, None, Arc::new(AtomicBool::new(false)), &mut log);
         assert!(listener.is_none(), "{named}");
         let log = String::from_utf8(log).unwrap();
         assert_eq!(log.lines().count(), 1, "{log}");
@@ -35,8 +34,7 @@ fn zit_with_no_record_the_port_recorded_is_the_port_the_listener_serves() {
     let tmp = TempDir::new("http-listener-record");
     let file = tmp.path.join("http-port");
     let mut log = Vec::new();
-    let engine = test_shared().engine;
-    let mut listener = start_http_listener(&file, engine, None, Arc::new(AtomicBool::new(false)), &mut log)
+    let mut listener = start_http_listener(&file, test_shared().engine, None, Arc::new(AtomicBool::new(false)), &mut log)
         .expect("a listener");
     assert!(log.is_empty(), "{}", String::from_utf8_lossy(&log));
     let recorded: u16 = std::fs::read_to_string(&file).unwrap().trim().parse().unwrap();
@@ -47,7 +45,9 @@ fn zit_with_no_record_the_port_recorded_is_the_port_the_listener_serves() {
     client.write_all(b"GET /mcp HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").unwrap();
     let response = read_http_response(&mut BufReader::new(client)).unwrap();
     assert_eq!(response.status, 405);
-    let pid = std::process::id().to_string();
-    assert_eq!(find_header(&response.headers, "Codegraph-Server-Pid"), Some(pid.as_str()));
+    assert_eq!(
+        find_header(&response.headers, "Codegraph-Server-Pid"),
+        Some(std::process::id().to_string().as_str())
+    );
     listener.stop();
 }

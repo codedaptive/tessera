@@ -15,6 +15,7 @@ const OPTIONS: [(&str, &str); 4] = [
 /// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
 /// resolution extensions), then Tessera's own install and uninstall; commander's own `help [command]` comes last.
+/// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
 const COMMANDS: [(&str, &str); 28] = [
     (
         "init [options] [path]",
@@ -82,7 +83,7 @@ const COMMANDS: [(&str, &str); 28] = [
     ),
     (
         "install [options]",
-        "Place the tessera binary in ~/.local/bin and wire it into the detected harnesses",
+        "Place the {program} binary in ~/.local/bin and wire it into the detected harnesses",
     ),
     ("uninstall [options]", "Remove exactly what install placed"),
     ("help [command]", "display help for command"),
@@ -103,7 +104,9 @@ pub fn program_help() -> String {
     let rows = |table: &[(&str, &str)]| -> String {
         table
             .iter()
-            .map(|(term, description)| commander_help_item(term, term_width, description))
+            .map(|(term, description)| {
+                commander_help_item(term, term_width, &description.replace("{program}", PROGRAM_NAME))
+            })
             .collect()
     };
     format!(

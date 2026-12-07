@@ -1,8 +1,9 @@
 //! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
 //! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
-//! `LayerDepth`, `LayeredRowIds` and `LayerStamps`, supertraits code outside the crate cannot name. Its
-//! lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads: the whole
-//! read API answered over the stack, base rows the overlay hides (`ShadowedReads`) left out, and the segment
+//! `LayerDepth`, `LayeredRowIds`, `LayerStamps` and `TopLevelSignatureNodes`, supertraits code outside the crate cannot
+//! name. Its lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads:
+//! the whole read API and the top-level signature read answered over the stack, base rows the overlay hides
+//! (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
 //! write API, which write only the overlay and answer what a single index answers after the same writes; and its
 //! index-job state, the overlay's own write count and incomplete mark, and its one-state read: the stamps of every
@@ -77,6 +78,8 @@ mod layered_store_new;
 mod layered_store_overlay_base;
 mod layered_sync_reads;
 mod layered_synthesis_writes;
+mod layered_top_level_signature_nodes;
+mod layered_top_level_signature_reads;
 mod layered_write_batch_with_metadata;
 mod layered_write_count;
 mod local_bits;
@@ -119,6 +122,7 @@ mod stat_paths;
 mod store_layered_row_ids;
 mod store_overlay_base;
 mod tombstone_path;
+pub(in crate::database) mod top_level_signature_nodes;
 mod unpinned_shadow;
 mod visible_base_edge_keys;
 mod visible_base_references;
@@ -196,6 +200,8 @@ mod layered_file_writes_tests;
 #[cfg(test)]
 mod layered_finish_index_job_tests;
 #[cfg(test)]
+mod layered_heal_segment_vocab_if_empty_tests;
+#[cfg(test)]
 mod layered_hidden_rows_tests;
 #[cfg(test)]
 mod layered_index_layer_tests;
@@ -253,6 +259,8 @@ mod layered_synthesis_writes_tests;
 mod layered_sync_reads_tests;
 #[cfg(test)]
 mod layered_three_deep_tests;
+#[cfg(test)]
+mod layered_top_level_signature_reads_tests;
 #[cfg(test)]
 mod layered_write_batch_with_metadata_tests;
 #[cfg(test)]

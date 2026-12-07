@@ -43,3 +43,12 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0048](0048-a-sync-that-writes-nothing-finishes-nothing.md) (2026-12-03): A sync that writes no row on a complete index finishes nothing; a write may come before the incomplete mark only if a job stopped there loses nothing.
 - [0049](0049-botlink-name-is-not-installed.md) (2026-12-03): `ccting-botLink` runs `botlink` when the binary is invoked by that name; install places no such link.
 - [0050](0050-a-no-row-sync-records-its-revision-without-a-mark.md) (2026-12-03): A sync that writes no row on a complete index records the revision it found in one write, with no mark.
+- [0051](0051-scope-file-changes-seen-by-catch-up.md) (2026-12-03): A catch-up sees a scope-file change that version control does not report, such as an edit to `info/exclude`.
+- [0052](0052-scope-digest-recorded-with-the-revision.md) (2026-12-03): Each index and layer records a digest of its scope files with its revision; a no-row job may record both in one write.
+- [0053](0053-a-layer-holds-the-paths-its-scope-changes.md) (2026-12-03): A layer holds the paths whose scope differs from its base's; an index with no digest walks the tree once.
+- [0054](0054-grep-state-lines-and-unfinished-index.md) (2026-12-07): On zero hits `grep` writes its `Stale:` and `Index:` lines to stderr after the note; an index no job has finished has neither a count nor a mark.
+- [0055](0055-no-revision-in-the-index-state.md) (2026-12-07): An index that records no revision names it `no revision` in text and `null` in JSON.
+- [0056](0056-portable-by-design-no-platform-runs.md) (2026-12-07): Windows and Linux are met by design with no run; Done item 16's fresh-clone run is on macOS only. Supersedes 0037.
+- [0057](0057-guidance-answers-and-not-run.md) (2026-12-07): A guidance answer after an index read names its state and, in JSON, is one object with its message; a query that did not run gives `not-run`, never complete.
+- [0058](0058-affected-uncertain-list-and-quiet-on-stderr.md) (2026-12-07): `affected` JSON lists its uncertain entries in `uncertainTests`; a `--quiet` form keeps stdout to its entries and writes completeness, state and marks to stderr.
+- [0059](0059-kits-at-the-pin-until-done.md) (2026-12-07): The Moot Kits stay at the mootx01-ee pin until Done; Done item 16 follows Moot's release and does not hold Done. Amends 0020 and 0045.

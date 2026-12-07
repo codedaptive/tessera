@@ -14,7 +14,7 @@ use super::search_parts::search_parts;
 /// Otherwise `search_parts` reads the answer in one state of the index (`answer_in_one_state`;
 /// SPEC-codegraph-server rules 53 and 54): the hits or the not-found sentence, then a blank line, a `Stale: <path>`
 /// line for each shown hit's file that differs on disk and the `Index:` lines of the state read. The hits are cut
-/// shorter to leave that end room (`truncate_output_leaving`). A read failure is the tool failure, with no `Index:`
+/// at the fork's cap (`truncate_output`) and that end follows the cut. A read failure is the tool failure, with no `Index:`
 /// line. The worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_search(
     project: &IndexedProject,

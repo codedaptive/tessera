@@ -1,4 +1,4 @@
-use super::test_out::{fallback, SharedOut};
+use super::test_out::{local_session, SharedOut};
 use super::{run_proxy, ProxyLink};
 #[cfg(unix)]
 use super::DaemonRetry;
@@ -45,7 +45,7 @@ fn the_handshake_is_local_calls_go_to_the_server_and_its_initialize_reply_is_dro
         seen
     });
     let out = SharedOut::default();
-    let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+    let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     let input = lines(&[
         json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}}),
         json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
@@ -80,7 +80,7 @@ fn the_handshake_is_local_calls_go_to_the_server_and_its_initialize_reply_is_dro
 #[test]
 fn with_no_server_each_call_is_answered_with_why_the_server_cannot_be_reached() {
     let out = SharedOut::default();
-    let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+    let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
     let connect = || Err("cannot reach or start the CodeGraph server: test.".into());
     let running =
@@ -112,7 +112,7 @@ fn with_no_server_each_call_is_answered_with_why_the_server_cannot_be_reached() 
 fn a_server_lost_mid_call_has_the_call_answered_with_the_lost_connection() {
     let (proxy_end, server_end) = UnixStream::pair().unwrap();
     let out = SharedOut::default();
-    let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+    let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
     let running = std::thread::spawn(move || {
         let slot = Mutex::new(Some(proxy_end));
@@ -184,7 +184,7 @@ fn a_lost_server_is_tried_again_and_a_new_one_gets_the_clients_initialize() {
         max: Duration::from_millis(100),
     };
     let out = SharedOut::default();
-    let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+    let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
     let running =
         std::thread::spawn(move || run_proxy(link, connect, Some(retry), BufReader::new(proxy_in)));
@@ -224,7 +224,7 @@ fn replies_without_a_server_keep_the_clients_order_every_time() {
     // routed after the failure must be answered in the order they were sent.
     for round in 0..200 {
         let out = SharedOut::default();
-        let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+        let link = ProxyLink::new(local_session(), Box::new(out.clone()));
         let (proxy_in, mut client_in) = std::io::pipe().unwrap();
         let connect = || Err("none".into());
         let running =
@@ -233,7 +233,7 @@ fn replies_without_a_server_keep_the_clients_order_every_time() {
             writeln!(
                 client_in,
                 "{}",
-                json!({"jsonrpc": "2.0", "id": id, "method": "ping"})
+                json!({"jsonrpc": "2.0", "id": id, "method": "tools/call"})
             )
             .unwrap();
         }

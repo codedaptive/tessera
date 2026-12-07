@@ -5,6 +5,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
+use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
 use super::run_sync::run_sync;
 use super::scope_verdict::ScopeVerdict;
@@ -54,7 +55,9 @@ use crate::SyncResult;
 /// `IndexCompletion::Incomplete`, a job cut short, or `IndexCompletion::Unrecorded`, no job ever finished): only a
 /// whole-tree sync may finish that index as complete (server spec rule 56). The other arguments and the errors are
 /// `sync_repo`'s, plus a failed read of the completion. A routed sync is whole-tree, so with `options.git` its git
-/// state is a full write; only a named-path sync writes it partially.
+/// state is a full write; only a named-path sync writes it partially. A named-path sync opens its incomplete mark
+/// (`JobMark`, server spec rule 56) after that routing: on its complete index it stays unset until the sync's first
+/// row write, and with `job_step` it is never set.
 #[allow(clippy::too_many_arguments)] // sync_repo's six plus the change set and the matcher: no natural grouping.
 pub fn sync_paths(
     root: &Path,
@@ -106,6 +109,7 @@ pub fn sync_paths(
         });
     }
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
+    let mark = JobMark::open(store, indexed_at, options.job_step)?;
     let run = SyncRun {
         root,
         store,
@@ -120,5 +124,5 @@ pub fn sync_paths(
         scanned: None,
         full: false,
     };
-    run_sync(&run, scope, search, progress)
+    run_sync(&run, scope, mark, search, progress)
 }

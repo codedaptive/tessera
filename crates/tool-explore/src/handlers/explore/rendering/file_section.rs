@@ -18,5 +18,4 @@ pub(crate) struct FileSection {
     pub full_proof_ranges: Vec<ExploreLineRange>,
     pub delivered_ranges: Vec<ExploreLineRange>,
     pub dedup_saved_chars: usize,
-    pub stale: bool,
 }

@@ -2,8 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use persistence_kit::{StorageRow, TypedValue};
+use persistence_kit::StorageRow;
 
+use super::kit_row::KitRow;
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
 
@@ -12,23 +13,5 @@ use super::sql_value::SqlValue;
 /// reads as 1 or 0, as the Kit stores it. Any other Kit value (a blob, JSON bytes, a UUID, ...) is
 /// `RowError::Unsupported`: no store column holds one, so the file was not written by this store.
 pub fn sql_row(row: StorageRow) -> Result<BTreeMap<String, SqlValue>, RowError> {
-    row.values
-        .into_iter()
-        .map(|(column, value)| {
-            let value = match value {
-                TypedValue::Null => SqlValue::Null,
-                TypedValue::Int(number) => SqlValue::Integer(number),
-                TypedValue::Bool(flag) => SqlValue::Integer(i64::from(flag)),
-                TypedValue::Float(number) => SqlValue::Real(number),
-                TypedValue::Text(text) => SqlValue::Text(text),
-                other => {
-                    return Err(RowError::Unsupported {
-                        column,
-                        found: other.type_description(),
-                    })
-                }
-            };
-            Ok((column, value))
-        })
-        .collect()
+    Ok(KitRow::from_kit(row)?.into_pairs().into_iter().collect())
 }

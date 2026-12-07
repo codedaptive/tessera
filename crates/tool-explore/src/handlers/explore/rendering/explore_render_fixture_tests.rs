@@ -147,7 +147,6 @@ pub(crate) fn section() -> FileSection {
         full_proof_ranges: vec![ExploreLineRange { start: 1, end: 2 }],
         delivered_ranges: Vec::new(),
         dedup_saved_chars: 12,
-        stale: false,
     }
 }
 pub(crate) fn ledger(sections: Vec<FileSection>, ceiling: usize) -> RenderLedger {

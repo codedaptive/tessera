@@ -1,6 +1,7 @@
 //! Line-based protocol serving and server session dispatch.
 
 mod absolute_param;
+pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
 mod seed_worktree_index;
@@ -12,16 +13,20 @@ mod session_dispatch;
 mod session_handle_line;
 mod session_index_write;
 mod session_new;
+mod session_project_register;
 mod session_release_project;
 mod session_shared;
 mod session_tools_call;
 mod session_with_allowlist;
 mod session_with_control_client;
 mod sync_answer;
+pub use frame_awaits_reply::frame_awaits_reply;
 pub use serve_lines::serve_lines;
 pub use session::Session;
 #[cfg(test)]
 mod absolute_param_tests;
+#[cfg(test)]
+mod frame_awaits_reply_tests;
 #[cfg(test)]
 mod needs_builder_ensure_tests;
 #[cfg(test)]
@@ -42,6 +47,8 @@ mod session_new_tests;
 mod session_release_project_tests;
 #[cfg(test)]
 mod session_index_write_tests;
+#[cfg(test)]
+mod session_project_register_tests;
 #[cfg(test)]
 mod sync_answer_tests;
 #[cfg(test)]

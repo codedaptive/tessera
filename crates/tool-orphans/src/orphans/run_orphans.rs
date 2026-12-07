@@ -7,16 +7,16 @@ use crate::handlers::orphans::OrphansArgs;
 use crate::report::OrphansOutput;
 use std::path::Path;
 use store::{FileReads, StoreError};
-use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus};
+use tool_support::handlers::format_refusal;
+use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus, ChangedSet};
 use vcs::{Revision, Vcs};
 
-/// The fork's `runOrphans`: checks in order base given, format, base ref known, merge base, diff and readable changed
-/// lines of modified and renamed files, each failure answered with its `Guidance` text (no index read yet); then index
-/// currency, whose failure is `ReadGuidance` with the unsynced paths as `used`; then `find_orphans`, its completeness
-/// (`orphans_completeness`), and the report with its format (`json` for the format `json`), its `index_state` and
-/// `stale_files` left empty for the caller that knows the state it was read from and the files that differ on disk.
-/// A search that cannot run or a name the text-mention check cannot settle is `ReadGuidance` (`✗ <message>`) with no
-/// used paths. Only a failed store read is an `Err`.
+/// The fork's `runOrphans`: the checks before the index is read (`checked`), each failure answered with its
+/// `Guidance` text; then index currency, whose failure is `ReadGuidance` with the unsynced paths as `used`; then
+/// `find_orphans`, its completeness (`orphans_completeness`), and the report with its format (`json` for the format
+/// `json`), its `index_state` and `stale_files` left empty for the caller that knows the state it was read from and
+/// the files that differ on disk. A search that cannot run or a name the text-mention check cannot settle is
+/// `ReadGuidance` (`✗ <message>`) with no used paths. Only a failed store read is an `Err`.
 /// `io` builds the file reads and search from the merge base (the pre-image is read there): it is called once, with
 /// the trimmed merge-base id, after every check has passed, and never when one fails.
 pub fn run_orphans<'a>(
@@ -27,41 +27,10 @@ pub fn run_orphans<'a>(
     root: &Path,
     args: &OrphansArgs,
 ) -> Result<OrphansAnswer, StoreError> {
-    // `base_required` answers `None` only for a present, non-empty base, so the default is never taken.
-    let base = match base_required(args.base.as_deref()) {
-        Some(line) => return Ok(OrphansAnswer::Guidance(line.into())),
-        None => args.base.as_deref().unwrap_or_default(),
+    let (diff, merge_base, json) = match checked(vcs, root, args) {
+        Ok(passed) => passed,
+        Err(guidance) => return Ok(guidance),
     };
-    let format = args.format.as_deref().unwrap_or("text");
-    if format != "text" && format != "json" {
-        return Ok(OrphansAnswer::Guidance(format!("✗ format must be text or json, got \"{format}\"")));
-    }
-    // An unknown base may be caused by a shallow CI checkout.
-    if !ref_exists(vcs, root, base) {
-        return Ok(OrphansAnswer::Guidance(format!(
-            "✗ base ref \"{base}\" is not in this checkout.\n  In CI, fetch enough history for the merge base: actions/checkout with `fetch-depth: 0`."
-        )));
-    }
-    let merge_base = match vcs.common_ancestor(root, base) {
-        Ok(Some(Revision(sha))) if !sha.trim().is_empty() => sha.trim().to_string(),
-        _ => {
-            return Ok(OrphansAnswer::Guidance(format!("✗ \"{base}\" and HEAD have no merge base in {}", root.display())))
-        }
-    };
-    let Some(diff) = changed_files(vcs, root, Some(base)) else {
-        return Ok(OrphansAnswer::Guidance(format!(
-            "✗ could not read a diff in {} — is this a git repository?",
-            root.display()
-        )));
-    };
-    // Added files need no ranges; a modified or renamed file with unread ranges would be read as changed throughout.
-    let unread = diff
-        .files
-        .iter()
-        .any(|f| matches!(f.status, ChangeStatus::Modified | ChangeStatus::Renamed) && f.ranges_unread);
-    if unread {
-        return Ok(OrphansAnswer::Guidance("✗ git could not read the changed lines of the diff (a very large diff can exceed the buffer the read allows), so no added symbol was checked; narrow the diff and run again".into()));
-    }
     let unsynced = check_index_currency(files, root, &diff.files)?;
     if let Some(text) = currency_failure(&unsynced) {
         return Ok(OrphansAnswer::ReadGuidance { text, used: unsynced });
@@ -80,5 +49,50 @@ pub fn run_orphans<'a>(
         index_state: Vec::new(),
         stale_files: Vec::new(),
     };
-    Ok(OrphansAnswer::Report { output, json: format == "json" })
+    Ok(OrphansAnswer::Report { output, json })
+}
+
+/// The checks before the index is read, in order: base given, format (`format_refusal`), base ref known, merge base,
+/// diff read, and the changed lines of modified and renamed files read. The first that fails is its `Guidance`
+/// answer; when all pass, the diff, the trimmed merge-base id and whether the format is `json`.
+fn checked(vcs: &dyn Vcs, root: &Path, args: &OrphansArgs) -> Result<(ChangedSet, String, bool), OrphansAnswer> {
+    // `base_required` answers `None` only for a present, non-empty base, so the default is never taken.
+    let base = match base_required(args.base.as_deref()) {
+        Some(line) => return Err(OrphansAnswer::Guidance(line.into())),
+        None => args.base.as_deref().unwrap_or_default(),
+    };
+    let format = args.format.as_deref().unwrap_or("text");
+    if format != "text" && format != "json" {
+        return Err(OrphansAnswer::Guidance(format_refusal(Some(format))));
+    }
+    // An unknown base may be caused by a shallow CI checkout.
+    if !ref_exists(vcs, root, base) {
+        return Err(OrphansAnswer::Guidance(format!(
+            "✗ base ref \"{base}\" is not in this checkout.\n  In CI, fetch enough history for the merge base: actions/checkout with `fetch-depth: 0`."
+        )));
+    }
+    let merge_base = match vcs.common_ancestor(root, base) {
+        Ok(Some(Revision(sha))) if !sha.trim().is_empty() => sha.trim().to_string(),
+        _ => {
+            return Err(OrphansAnswer::Guidance(format!(
+                "✗ \"{base}\" and HEAD have no merge base in {}",
+                root.display()
+            )))
+        }
+    };
+    let Some(diff) = changed_files(vcs, root, Some(base)) else {
+        return Err(OrphansAnswer::Guidance(format!(
+            "✗ could not read a diff in {} — is this a git repository?",
+            root.display()
+        )));
+    };
+    // Added files need no ranges; a modified or renamed file with unread ranges would be read as changed throughout.
+    let unread = diff
+        .files
+        .iter()
+        .any(|f| matches!(f.status, ChangeStatus::Modified | ChangeStatus::Renamed) && f.ranges_unread);
+    if unread {
+        return Err(OrphansAnswer::Guidance("✗ git could not read the changed lines of the diff (a very large diff can exceed the buffer the read allows), so no added symbol was checked; narrow the diff and run again".into()));
+    }
+    Ok((diff, merge_base, format == "json"))
 }

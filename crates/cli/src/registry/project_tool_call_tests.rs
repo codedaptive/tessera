@@ -109,9 +109,10 @@ fn answers_from_the_nearest_index_through_the_servers_table() {
         projects.clone(),
     )
     .unwrap();
+    // The listing proves which index answered; the index state lines after it are not this test's point.
     assert_eq!(
-        text(&files),
-        "**Files (1)**\n\n- src/a.rs (rust, 2 symbols)"
+        text(&files).split("\n\nIndex: ").next(),
+        Some("**Files (1)**\n\n- src/a.rs (rust, 2 symbols)")
     );
     assert_eq!(projects.roots(), [project.root().to_path_buf()]);
 }

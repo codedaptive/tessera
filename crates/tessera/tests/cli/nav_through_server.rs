@@ -1,6 +1,6 @@
 //! The navigation commands through the built binary and a machine server (server spec rule 39): an index file with no
-//! initialized index in it is the server's not-initialized answer in the command's own words, `impact`'s text is the
-//! codegraph_impact tool's answer, and the commands the server computes print its answer.
+//! initialized index in it is the server's not-initialized answer in the command's own words, and the commands the
+//! server computes, `impact` included, print its answer.
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
@@ -52,7 +52,7 @@ fn zit_navigation_commands_print_the_servers_answer() {
     std::fs::write(uninitialized.join(".codegraph/tessera.db"), "").unwrap();
     let server = Server::new(repo.dir.join("state"));
 
-    // The index file exists, so the CLI asks the server, whose schema check finds no initialized index in it.
+    // The server's schema check finds no initialized index in the index file.
     assert!(!server_running(&server, &uninitialized));
     let output = server.command(&uninitialized).args(["callers", "beta"]).output().unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -61,8 +61,6 @@ fn zit_navigation_commands_print_the_servers_answer() {
     assert!(server_running(&server, &uninitialized), "the CLI did not ask the server");
 
     for (args, code, expected) in [
-        (&["impact", "beta"][..], 0, "**Impact: \"beta\" affects "),
-        (&["impact", "beta", "--json"][..], 0, "\"symbol\": \"beta\""),
         (&["callers", "beta"][..], 0, "Callers of \"beta\" (1):"),
         (&["files", "--format", "flat"][..], 0, "src/b.rs"),
         (&["implementations", "beta"][..], 0, "not a type something can implement or extend"),

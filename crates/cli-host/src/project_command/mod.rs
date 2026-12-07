@@ -2,7 +2,8 @@
 //! `src/extensions/host/extension.ts:35-72` for the registration and `src/extensions/host/worktree-lifecycle/cli.ts:1-129`
 //! for the actions, at `4fdda779`; `seed` follows the fork's later `cli.ts:97-155`). `seed` gives a worktree an index
 //! copied from its nearest indexed sibling, through a builder's seed job. `register` (spec rule 11, this binary's own)
-//! registers a folder as given over a base, an overlay unless `--kind index`, and never pins it. `pin` sets the
+//! registers a folder as given over a base, an overlay unless `--kind index`, and never pins it; it goes through the
+//! machine server's builder, which checks the base, reaching or starting the server. `pin` sets the
 //! record's pinned bit, which the fork's server honours by never idle-releasing the root from its project cache;
 //! nothing in this tree reads the bit yet. `remove` only unregisters a root and deletes no file.
 //!

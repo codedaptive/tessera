@@ -1,5 +1,4 @@
-//! `module_config_stamp_step`: stamp the module-config snapshot again after the sync, so the files resolution read
-//! join it.
+//! `module_config_stamp_step`: stamp the module-config snapshot after the sync, with the files resolution read.
 
 use ::store::StoreError;
 

@@ -4,7 +4,6 @@
 
 mod answer_symbol;
 mod answer_symbols_in;
-mod catch_up;
 mod file_stale;
 mod handle_symbol;
 mod handle_symbols_in;
@@ -21,7 +20,6 @@ mod symbols_in_tool;
 mod symbols_in_tool_call;
 pub use answer_symbol::answer_symbol;
 pub use answer_symbols_in::answer_symbols_in;
-use catch_up::catch_up;
 use file_stale::file_stale;
 pub use handle_symbol::handle_symbol;
 pub use handle_symbols_in::handle_symbols_in;

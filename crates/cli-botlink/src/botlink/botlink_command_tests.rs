@@ -155,6 +155,30 @@ mod integration {
         daemon.stop();
     }
 
+    // The state dir's server is of a newer version, so botlink neither uses nor replaces it, and starts nothing.
+    #[test]
+    fn zit_a_ping_with_no_address_reports_why_the_server_cannot_be_reached() {
+        let _measurements = ::repo_state::measurement_test_lock();
+        let tmp = TempDir::new("bot-cmd-newer");
+        let state = tmp.path.join("state");
+        let daemon = start(&state, "999999.0.0");
+        let env = ServeEnv {
+            state_dir: Some(state.display().to_string()),
+            ..ServeEnv::default()
+        };
+        let error = format!(
+            "cannot reach or start the CodeGraph server: a server of version 999999.0.0 answers on {}, and this is \
+             version {}.",
+            daemon.socket_path.display(),
+            env!("CARGO_PKG_VERSION")
+        );
+        assert_eq!(
+            bot(&env, &["ping"], Some(&tmp.path), ""),
+            (1, Some(json!({"ok": false, "error": error})))
+        );
+        daemon.stop();
+    }
+
     #[test]
     fn a_non_local_address_exits_64_and_nothing_connects() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

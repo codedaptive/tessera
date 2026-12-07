@@ -4,12 +4,13 @@
 //! and record the beta return line that the first answer elided; this does not force the final hard-ceiling drop path.
 //! These fixtures do not exercise the 24-file or 24-range caps. Their synthetic coverage is
 //! `caps_drop_detail_never_add_unemitted_ranges` in `crates/tool-explore/src/explore/session/explore_session_state_tests.rs`.
+use std::ffi::OsStr;
+
 use serde_json::{json, Value};
 use ::shared::test_support::TempDir;
-use ::tool_explore::explore::dedup::file_fingerprint;
+use ::tool_explore::explore::dedup::{file_fingerprint, with_explore_dedup};
 
 use super::indexed_repo::IndexedRepo;
-use super::tool_explore_session_env::opted_in;
 use super::tool_explore_session_fixture::{ask, engine, explore, index_at, probe, session, snapshot, ALPHA};
 use super::tool_explore_session_read::{
     assert_delivered_exactly, covers_line, pointed_at, project_of, recorded_file, utf16,
@@ -97,41 +98,40 @@ fn rit_a_trimmed_skeleton_answer_records_only_the_exact_lines_each_file_showed_i
 
 #[test]
 fn rit_a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it() {
-    if opted_in("tool_explore_session_bounds::rit_a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it") {
-        return;
-    }
-    let repo = IndexedRepo::new(
-        "explore-session-unshown",
-        &[("src/base.ts", BASE), ("src/alpha.ts", ALPHA_STEP), ("src/beta.ts", LONG_BETA), ("src/gamma.ts", GAMMA_STEP), ("src/pipeline.ts", PIPELINE)],
-    );
-    let root = repo.root();
-    let beta_disk = std::fs::read_to_string(root.join("src/beta.ts")).unwrap();
-    let s = session(&engine(), root);
-    let first = ask(&s, "codegraph_explore", json!({"projectPath": root, "query": SKELETON_QUERY, "maxFiles": 12}));
-    assert!(first.text.contains("skeleton (signatures only"), "{}", first.text);
-    assert!(!first.text.contains(BETA_RETURN), "{}", first.text);
-    // The first record may hold no beta span at all; if it holds one, it must not claim the return line.
-    let before = snapshot(&s, root);
-    if let Some(file) = recorded_file(&before, root, 0, "src/beta.ts") {
-        assert!(!covers_line(&file["ranges"], BETA_RETURN_LINE), "{file}");
-    }
-    let second = explore(&s, root, "BetaStep.run");
-    assert!(!second.is_error, "{}", second.text);
-    assert!(second.text.contains(BETA_RETURN), "{}", second.text);
-    let pointed = pointed_at(&second.text);
-    assert!(pointed.iter().all(|p| p.as_str() != "src/beta.ts"), "{}", second.text);
-    assert!(pointed.iter().any(|p| p.as_str() == "src/pipeline.ts"), "{}", second.text);
-    let status = snapshot(&s, root);
-    for path in &pointed {
-        let proof = recorded_file(&status, root, 0, path)
-            .unwrap_or_else(|| panic!("{path} is pointed at with no prior record: {}", second.text));
-        let disk = std::fs::read_to_string(root.join(path)).unwrap();
-        assert_eq!(proof["fingerprint"], json!(file_fingerprint(&disk)), "{path}");
-        assert!(!proof["ranges"].as_array().unwrap().is_empty(), "{path}");
-    }
-    let project = project_of(&status, root).expect("both calls are recorded");
-    assert_eq!(project["calls"].as_array().unwrap().len(), 2, "{status}");
-    let beta = recorded_file(&status, root, 1, "src/beta.ts").expect("the named span is delivered and recorded");
-    assert_delivered_exactly(&second.text, "src/beta.ts", &beta["ranges"], &beta_disk);
-    assert!(covers_line(&beta["ranges"], BETA_RETURN_LINE), "{beta}");
+    with_explore_dedup(Some(OsStr::new("1")), || {
+        let repo = IndexedRepo::new(
+            "explore-session-unshown",
+            &[("src/base.ts", BASE), ("src/alpha.ts", ALPHA_STEP), ("src/beta.ts", LONG_BETA), ("src/gamma.ts", GAMMA_STEP), ("src/pipeline.ts", PIPELINE)],
+        );
+        let root = repo.root();
+        let beta_disk = std::fs::read_to_string(root.join("src/beta.ts")).unwrap();
+        let s = session(&engine(), root);
+        let first = ask(&s, "codegraph_explore", json!({"projectPath": root, "query": SKELETON_QUERY, "maxFiles": 12}));
+        assert!(first.text.contains("skeleton (signatures only"), "{}", first.text);
+        assert!(!first.text.contains(BETA_RETURN), "{}", first.text);
+        // The first record may hold no beta span at all; if it holds one, it must not claim the return line.
+        let before = snapshot(&s, root);
+        if let Some(file) = recorded_file(&before, root, 0, "src/beta.ts") {
+            assert!(!covers_line(&file["ranges"], BETA_RETURN_LINE), "{file}");
+        }
+        let second = explore(&s, root, "BetaStep.run");
+        assert!(!second.is_error, "{}", second.text);
+        assert!(second.text.contains(BETA_RETURN), "{}", second.text);
+        let pointed = pointed_at(&second.text);
+        assert!(pointed.iter().all(|p| p.as_str() != "src/beta.ts"), "{}", second.text);
+        assert!(pointed.iter().any(|p| p.as_str() == "src/pipeline.ts"), "{}", second.text);
+        let status = snapshot(&s, root);
+        for path in &pointed {
+            let proof = recorded_file(&status, root, 0, path)
+                .unwrap_or_else(|| panic!("{path} is pointed at with no prior record: {}", second.text));
+            let disk = std::fs::read_to_string(root.join(path)).unwrap();
+            assert_eq!(proof["fingerprint"], json!(file_fingerprint(&disk)), "{path}");
+            assert!(!proof["ranges"].as_array().unwrap().is_empty(), "{path}");
+        }
+        let project = project_of(&status, root).expect("both calls are recorded");
+        assert_eq!(project["calls"].as_array().unwrap().len(), 2, "{status}");
+        let beta = recorded_file(&status, root, 1, "src/beta.ts").expect("the named span is delivered and recorded");
+        assert_delivered_exactly(&second.text, "src/beta.ts", &beta["ranges"], &beta_disk);
+        assert!(covers_line(&beta["ranges"], BETA_RETURN_LINE), "{beta}");
+    });
 }

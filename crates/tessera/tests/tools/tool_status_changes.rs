@@ -1,19 +1,22 @@
 //! The "Changes since index" line of `codegraph_status` over real repositories: `index_repo` indexes populated or empty
-//! roots, tests leave them unchanged or edit them, and the registered status `Tool` answers from the server's table
-//! (`IndexedRepo`). Each count is measured on disk at the call, from the index's root whatever path the call names.
-//! A failed measurement is unknown, while a failed store read is still the tool's failure. Status calls share a lock
-//! through measurement cleanup.
+//! roots (`IndexedRepo`), and tests leave them unchanged or edit them. The count tests answer through
+//! `handle_status_with_measure` with repo-state's inline count (`count_changes_since_index`), measured on disk on the
+//! test's own thread: no measurement worker, deadline or shared slot. The registered status `Tool` answers the tests of
+//! what a call can and cannot change (a nested project path, forged arguments), measured from the index's root whatever
+//! path the call names; those share the `status_calls` lock through measurement cleanup. A failed measurement is
+//! unknown, while a failed store read is still the tool's failure.
 
 use std::path::Path;
 
 use rusqlite::Connection;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::cli::registry::tool_registry;
+use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
 
 use super::indexed_repo::IndexedRepo;
 
@@ -50,6 +53,20 @@ fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResu
     tool_registry().get("codegraph_status").unwrap().call(&call).unwrap()
 }
 
+/// The status answer for `repo` with its changes counted inline from the project's root, reader and scan.
+fn status_counted(repo: &IndexedRepo) -> ToolResult {
+    handle_status_with_measure(&repo.project(), &Map::new(), None, |root, store, options| {
+        ::repo_state::count_changes_since_index(root, store, &options.scan).map(Some)
+    })
+}
+
+/// The text of a successful `status_counted` answer.
+fn status_counted_text(repo: &IndexedRepo) -> String {
+    let result = status_counted(repo);
+    assert!(!result.is_error, "{}", result.content[0].text);
+    result.content[0].text.clone()
+}
+
 #[test]
 fn rit_tools_status_changes_render_the_added_modified_and_removed_counts_of_a_real_repo() {
     let repo = IndexedRepo::new(
@@ -68,8 +85,7 @@ fn rit_tools_status_changes_render_the_added_modified_and_removed_counts_of_a_re
     for gone in ["src/gone_a.rs", "src/gone_b.rs", "src/gone_c.rs"] {
         std::fs::remove_file(repo.root().join(gone)).unwrap();
     }
-    let _status = status_calls();
-    let text = repo.text("codegraph_status", json!({}));
+    let text = status_counted_text(&repo);
     assert!(text.contains("\n**Changes since index:** 2 added, 1 modified, 3 removed\n"), "{text}");
 }
 
@@ -79,16 +95,14 @@ fn rit_tools_status_changes_an_unchanged_indexed_repo_renders_zero_counts() {
         "status-changes-unchanged",
         &[("src/keep.rs", "pub fn keep() {}\n"), ("src/other.rs", "pub fn other() {}\n")],
     );
-    let _status = status_calls();
-    let text = repo.text("codegraph_status", json!({}));
+    let text = status_counted_text(&repo);
     assert!(text.contains("\n**Changes since index:** 0 added, 0 modified, 0 removed\n"), "{text}");
 }
 
 #[test]
 fn rit_tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
     let repo = IndexedRepo::new("status-changes-empty", &[]);
-    let _status = status_calls();
-    let text = repo.text("codegraph_status", json!({}));
+    let text = status_counted_text(&repo);
     assert!(text.contains("\n**Files indexed:** 0\n"), "{text}");
     assert!(text.contains("\n**Changes since index:** 0 added, 0 modified, 0 removed\n"), "{text}");
 }
@@ -141,8 +155,7 @@ fn rit_tools_status_changes_an_undecodable_file_hash_answers_the_status_with_unk
     );
     let conn = Connection::open(database_path(repo.root())).unwrap();
     conn.execute("UPDATE files SET content_hash = X'00'", []).unwrap();
-    let _status = status_calls();
-    let result = status_from(&repo, repo.root(), json!({}));
+    let result = status_counted(&repo);
     let text = &result.content[0].text;
     assert!(!result.is_error, "{text}");
     assert!(text.contains("\n**Files indexed:** 2\n"), "{text}");
@@ -154,7 +167,7 @@ fn rit_tools_status_changes_an_unrelated_indexed_at_error_is_still_a_tool_failur
     let repo = IndexedRepo::new("status-changes-indexed-at", &[("src/a.rs", "pub fn a() {}\n")]);
     let conn = Connection::open(database_path(repo.root())).unwrap();
     conn.execute("UPDATE files SET indexed_at = 'later'", []).unwrap();
-    let _status = status_calls();
+    // The read fails at the latest indexed time, before any measurement starts, so this call needs no status lock.
     let result = status_from(&repo, repo.root(), json!({}));
     let text = &result.content[0].text;
     assert!(result.is_error, "{text}");

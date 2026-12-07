@@ -11,4 +11,6 @@ pub(super) struct CollectedDefinition {
     pub edges: Vec<Edge>,
     /// Neighbour IDs marked recursive by any call-site row in this collection.
     pub recursive: HashSet<String>,
+    /// Impact entry IDs reached only through uncertain edges (SPEC-codegraph-server rule 49).
+    pub uncertain: HashSet<String>,
 }

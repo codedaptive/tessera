@@ -6,6 +6,7 @@ use super::warn_rebuild_in_progress;
 use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS};
 use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use ::shared::test_support::TempDir;
+use ::shared::PROGRAM_NAME;
 
 mod integration {
     use super::*;
@@ -15,8 +16,8 @@ mod integration {
         let painted = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
         let rows: [(&str, bool, &Glyphs, String); 3] = [
             ("no lock", false, &UNICODE_GLYPHS, String::new()),
-            ("rebuild lock, plain", true, &UNICODE_GLYPHS, "⚠ An index rebuild (\"tessera index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n".to_string()),
-            ("rebuild lock, color", true, &painted, "\x1b[33m⚠\x1b[0m An index rebuild (\"tessera index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n".to_string()),
+            ("rebuild lock, plain", true, &UNICODE_GLYPHS, format!("⚠ An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n")),
+            ("rebuild lock, color", true, &painted, format!("\x1b[33m⚠\x1b[0m An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n")),
         ];
         for (name, locked, glyphs, expected) in rows {
             let tmp = TempDir::new("nav-warn-rebuild");

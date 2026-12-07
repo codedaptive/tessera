@@ -68,7 +68,7 @@ fn rit_unlock_reaches_the_unlock_command() {
 }
 
 #[test]
-fn rit_grep_blast_and_suspects_reach_their_tool_forms() {
+fn rit_grep_blast_and_suspects_are_routed() {
     let (code, out, err) = routed("grep", &[]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert!(err.contains(&format!("usage: {PROGRAM_NAME} grep <pattern>")), "{err}");
@@ -78,23 +78,22 @@ fn rit_grep_blast_and_suspects_reach_their_tool_forms() {
         err,
         "error: too many arguments for 'blast'. Expected 0 arguments but got 1.\n"
     );
-    let (code, out, err) = routed("suspects", &[]);
+    // Each route is proved by a refusal its command makes before it asks the machine server: a test binary cannot
+    // start that server (it would start itself), and the default state dir is the user's.
+    let (code, out, err) = routed("suspects", &["-l", "0"]);
     assert_eq!((code, out.as_str()), (1, ""));
-    assert!(
-        err.starts_with("✗ No CodeGraph index at or above /tessera-cli-route-tests-no-index."),
-        "{err}"
-    );
+    assert_eq!(err, "✗ --limit must be a positive integer or \"all\", got \"0\".\n");
 }
 
 #[test]
-fn rit_orphans_reaches_its_tool_form() {
-    // Before the route, orphans was an unknown command, so reaching the no-index line on a folder with no index
-    // (the shared lookup `ask_tool_form`, which orphans calls after its `--base` check) proves the route.
-    let (code, out, err) = routed("orphans", &["--base", "main"]);
+fn rit_orphans_is_routed() {
+    // Orphans refuses a missing `--base` before it asks the machine server, so that refusal proves the
+    // route.
+    let (code, out, err) = routed("orphans", &[]);
     assert_eq!((code, out.as_str()), (1, ""));
-    assert!(
-        err.starts_with("✗ no CodeGraph index at /tessera-cli-route-tests-no-index"),
-        "{err}"
+    assert_eq!(
+        err,
+        "✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD\n"
     );
 }
 

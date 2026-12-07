@@ -13,13 +13,15 @@ mod integration {
         let t0 = Instant::now();
         let sessions = HttpSessions::default();
         let live = sessions.open(session(), t0).unwrap();
-        let idle = sessions.open(session(), t0).unwrap();
         // A session ends once; an unknown id was never live.
         assert!(sessions.end(&live, t0 + Duration::from_secs(1)));
         assert!(!sessions.end(&live, t0 + Duration::from_secs(2)));
         assert!(!sessions.end("unknown", t0));
-        // 24 hours unused, the session opened at t0 is no longer live: false, and it is gone.
-        assert!(!sessions.end(&idle, t0 + Duration::from_secs(24 * 60 * 60)));
+        // 24 hours unused, a session opened at t0 is no longer live: false, and it is gone.
+        assert!(!sessions.end(
+            &sessions.open(session(), t0).unwrap(),
+            t0 + Duration::from_secs(24 * 60 * 60)
+        ));
         assert!(sessions.live.lock().unwrap().is_empty());
     }
 }

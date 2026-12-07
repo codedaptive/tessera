@@ -1,4 +1,4 @@
-//! `run_install`: `tessera install` and `tessera uninstall` from the process's environment and terminal.
+//! `run_install`: `<program> install` and `<program> uninstall` from the process's environment and terminal.
 
 use ::cli_host::{install_command, uninstall_command, InstallEnv};
 use std::io::{IsTerminal, Write};

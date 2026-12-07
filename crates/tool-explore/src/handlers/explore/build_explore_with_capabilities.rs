@@ -11,7 +11,7 @@ use super::{
     rendering::{allocate_explore_budget, render_explore_files, ExploreAnswer, RenderContext},
 };
 use ::server_core::projects::ProjectHandle;
-use crate::explore::dedup::explore_dedup_enabled;
+use crate::explore::dedup::explore_dedup_requested;
 use crate::explore::diagnostics::get_explore_output_budget;
 use crate::explore::session::explore_project_key;
 use crate::explore::session::ExploreProjectState;
@@ -68,7 +68,7 @@ pub(crate) fn build_explore_with_capabilities(
         max_files: limits.pin_cap,
         prior,
         numbered: std::env::var("CODEGRAPH_EXPLORE_LINENUMS").ok().as_deref() != Some("0"),
-        dedup: explore_dedup_enabled(std::env::var("CODEGRAPH_EXPLORE_DEDUP").ok().as_deref())
+        dedup: explore_dedup_requested()
             && prior.is_some_and(|p| !p.calls.is_empty()),
         adaptive: !matches!(
             std::env::var("CODEGRAPH_ADAPTIVE_EXPLORE").ok().as_deref(),

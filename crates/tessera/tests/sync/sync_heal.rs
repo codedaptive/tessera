@@ -3,9 +3,10 @@
 //! edited, then a whole-tree sync. The synced store is compared row by row with a cold build of the final tree.
 
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 
 use ::shared::{EdgeKind, FileRecord, Node, ReferenceKind, UnresolvedReference};
-use ::store::{Store, StoreBatch};
+use ::store::{IndexCompletion, Store, StoreBatch};
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 
 use crate::support::{temp_tree, write};
@@ -59,6 +60,21 @@ fn snapshot(store: &Store) -> Vec<String> {
     rows.push(format!("pending references: {}", store.counts().unwrap().pending_references));
     rows.sort();
     rows
+}
+
+#[test]
+fn zit_freshness_u1b_cancelled_whole_tree_heal_is_incomplete() {
+    let tree = temp_tree("freshness-cancel-heal");
+    let root = tree.root.join("repo");
+    project(&root);
+    let store = build(&root, &tree.root.join("index.db"));
+    wipe(&store, "main.py");
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    let cancel = AtomicBool::new(true);
+    let result = sync_repo(&root, &store, &options(), &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+    assert!(result.cancelled, "{result:?}");
+    assert!(store.file_by_path("main.py").unwrap().is_none());
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete);
 }
 
 #[test]

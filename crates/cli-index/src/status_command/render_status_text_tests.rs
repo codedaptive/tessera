@@ -2,6 +2,7 @@ use super::render_status_text::render_status_text;
 use super::status_facts::StatusFacts;
 use cli_support::{Glyphs, ANSI_COLORS, PLAIN_COLORS, UNICODE_GLYPHS};
 use repo_state::PendingChangeCounts;
+use shared::PROGRAM_NAME;
 
 pub(super) fn facts() -> StatusFacts {
     StatusFacts {
@@ -70,7 +71,7 @@ fn oversized_wal_requires_exceeding_both_database_and_threshold() {
         f.db_bytes = db; f.wal_heal_threshold = threshold; f.wal_bytes = wal;
         let out = render(&f);
         assert!(out.contains("  WAL Size:  "), "{out}");
-        assert_eq!(out.contains("⚠ The write-ahead log is larger than the database — killed sessions left it behind. The next \"tessera sync\" reclaims it; if it persists after that, another live CodeGraph process is holding it.\n"), warns, "{out}");
+        assert_eq!(out.contains(&format!("⚠ The write-ahead log is larger than the database — killed sessions left it behind. The next \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live CodeGraph process is holding it.\n")), warns, "{out}");
     }
 }
 
@@ -105,7 +106,7 @@ fn rit_rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_lan
     f.rebuild_in_progress = true; f.pending_refs = 12; f.wal_bytes = 3_145_728;
     f.changes.added = 3;
     let out = render(&f);
-    assert!(out.contains("⚠ An index rebuild (\"tessera index\") is running in another process — the statistics below are a snapshot of it.\n"));
+    assert!(out.contains(&format!("⚠ An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — the statistics below are a snapshot of it.\n")));
     assert!(out.contains("  WAL Size:  3.00 MB\n"));
     assert!(!out.contains("write-ahead log is larger"));
     assert!(!out.contains("references from an interrupted run"));
@@ -117,14 +118,14 @@ fn rit_rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_lan
 #[test]
 fn pending_references_at_rest_are_reported() {
     let mut f = facts(); f.pending_refs = 1234;
-    assert!(render(&f).contains("⚠ 1,234 references from an interrupted run are awaiting resolution — some callers/impact edges are missing. Run \"tessera sync\" to resolve them.\n"));
+    assert!(render(&f).contains(&format!("⚠ 1,234 references from an interrupted run are awaiting resolution — some callers/impact edges are missing. Run \"{PROGRAM_NAME} sync\" to resolve them.\n")));
 }
 
 #[test]
 fn pending_changes_show_nonzero_unformatted_counts_and_sync_advice() {
     let mut f = facts(); f.changes = PendingChangeCounts { added: 1234, modified: 0, removed: 2 };
     let out = render(&f);
-    assert!(out.ends_with("Pending Changes:\n  Added:     1234 files\n  Removed:   2 files\nℹ Run \"tessera sync\" to update the index\n\n"), "{out}");
+    assert!(out.ends_with(&format!("Pending Changes:\n  Added:     1234 files\n  Removed:   2 files\nℹ Run \"{PROGRAM_NAME} sync\" to update the index\n\n")), "{out}");
     assert!(!out.contains("Modified:"));
     assert!(!out.contains("Index is up to date"));
 }
@@ -149,12 +150,12 @@ fn ties_follow_name_order_and_zero_rows_are_hidden() {
 fn rit_mismatch_warns_which_worktree_owns_the_index() {
     let mut f = facts();
     f.mismatch = Some(repo_state::WorktreeIndexMismatch { worktree_root: "/work".into(), index_root: "/repo".into() });
-    assert!(render(&f).contains(concat!(
+    assert!(render(&f).contains(&format!(concat!(
         "⚠ This CodeGraph index belongs to a different git working tree.\n",
         "  Running in: /work\n  Index from: /repo\n",
         "Results reflect that tree's code (often a different branch), not this worktree — symbols changed only here ",
-        "are missing. Run \"tessera init -i\" in this worktree for a worktree-local index.\n"
-    )));
+        "are missing. Run \"{} init -i\" in this worktree for a worktree-local index.\n"
+    ), PROGRAM_NAME)));
 }
 
 #[test]
