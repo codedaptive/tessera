@@ -134,7 +134,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 ## Answers for Xiu
 
-The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION, Done, item 11). These rules settle what it leaves open for Part A.
+The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION, Done, item 11). These rules settle what it leaves open for Part A. Rules 57 to 64, at the end of this spec, settle Parts B and C.
 
 32. **The command is `ccting`** (MISSION, "Names"), as the contract names it. Each answer the contract names is an MCP tool and a `ccting` command with `--json`.
 33. **A file's `hash` is the SHA-256, lowercase hex, of its bytes on disk** when Tessera read it for this answer.
@@ -167,7 +167,7 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
 
 MISSION, Done, item 13. These rules add lines and fields to answers; they change no entry, so the entries still match the fork's (MISSION, Done, item 1: output text and JSON fields are not compared).
 
-45. **Every `callers`, `impact`, `orphans` and `affected` answer says whether it is complete.** It is complete only when none of the reasons in rule 46 applies to it. Otherwise it may be missing edges, and it names each reason that applies, with the files, names or counts behind it.
+45. **Every `callers`, `impact`, `orphans` and `affected` answer says whether it is complete,** and so does every `references`, `reachable` and `orphaned-by` answer (rule 57). It is complete only when none of the reasons in rule 46 applies to it. Otherwise it may be missing edges, and it names each reason that applies, with the files, names or counts behind it.
    - In text: after the entries, and before the index lines (rule 53), one line: `Complete.` or `May be missing edges: <reason>; <reason>`. Each reason is its plain words from rule 46 followed by what it applies to (for example `3 unresolved references named parse`).
    - In JSON: `"completeness": {"complete": <bool>, "reasons": [{"kind": "<kind>", "detail": "<plain words>"}]}`.
    - The CLI command and the MCP tool give the same line and the same object.
@@ -232,4 +232,102 @@ MISSION, Done, item 15.
    - An answer from an incomplete index names its state and gives `incomplete-index` (rule 46).
    - The next build or sync on that index finishes the work or starts it again.
    - MISSION, Done, item 15 names the tests: an edit made while a query runs, a branch switch, a sibling copy, and a build or sync killed partway.
+
+## Answers for Xiu: Parts B and C
+
+MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`) leaves open for Parts B and C. Where the contract says what to answer, these rules say how Tessera decides it, from rules the code already keeps: the fork's `orphans` (`crates/tool-orphans/src/orphans/`), rule 50's name-only test, and the resolver's own reading of modules and imports.
+
+57. **What every Part B and C answer shares.**
+   - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named `codegraph_` and the same word with `_` for `-` (`codegraph_references`, `codegraph_orphaned_by`, ...). Part A's tools are named the same way: `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_parse_check`, `codegraph_changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
+   - **The JSON is the contract.** Without `--json` the command prints the same facts as lines, followed by the lines rules 45 and 53 give.
+   - **A symbol argument** is an id (rule 34) or a name, and is looked up as `symbol` looks it up. A name that matches several symbols answers only `candidates[]`, as `symbol` does. One that matches none answers `{"candidates": [], "not_found": "<plain words>"}`. Neither is an error.
+   - **Files and hashes.** Each answer that names files carries `"files": [{"file": "<path>", "hash": "<disk hash>", "stale": <bool>}]`, one entry for each file it names, in path order (rule 33's hash and `stale`).
+     - A file whose disk differs from the index is caught up first, as rule 36 does.
+     - A file still stale after the call's time bound is listed with `stale: true` and its disk hash, and the answer's completeness gives `stale` (rule 46).
+     - `references` leaves out a stale file's places, because their lines may no longer be right. `reachable` and `orphaned-by` keep their entries.
+   - **Completeness.** `references`, `reachable` and `orphaned-by` say whether they are complete, as rule 45 says and with rule 46's reasons. A place, a caller or an orphan the index cannot see is what they may be missing.
+   - **State.** Every answer names its index state (rule 53).
+   - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Tessera indexes.
+58. **Which functions are tests.** A function or method is a test when `orphans`' test rule says so (fork `orphans.ts` `isTest`; `crates/tool-orphans/src/orphans/is_test.rs`):
+   - its file is a test file;
+   - its name or its attribute marks it as a test (`test_foo`, `testFoo`, `TestFoo`; Rust `#[test]` and its kin; Swift `@Test`);
+   - it sits inside a symbol that is marked that way;
+   - or, in Rust, it sits inside a `#[cfg(test)]` module.
+59. **`references <id>` (B1) answers every place where the symbol's own name is written:** `{"id", "places": [...], "files": [...], "completeness"}`.
+   - **Each place** is `{file, line, col, end_col, kind, verified}`.
+     - `line` is 1-based. `col` and `end_col` are 0-based, in UTF-16 units, as rule 37 gives positions, and they bound the name itself, so that replacing that span renames it there.
+     - Two references at one position are one place.
+   - **`definition`:** the name in the symbol's own declaration.
+   - **`import`:** an `imports` edge into the symbol: the import statement that names it.
+   - **`use`:** every other edge into the symbol, except `contains` and `exports`, which are never uses (as `orphans` counts uses). This includes calls, type uses, `extends`, `implements`, `overrides`, `decorates` and instantiations. In Rust, an `impl` header that names a type (`impl Foo`, `impl Trait for Foo`) is a `use` place of that type.
+   - **The span.** A reference's position is where the index recorded it. That position can be the start of a longer path or receiver (`a::b::name`, `obj.name(...)`). The place is the symbol's name as written at or after that position on the same line.
+   - **When the name cannot be pinned down,** the place has `verified: false`. That covers a recorded line where the name cannot be found, and an edge recorded with no line. For an edge with no line, each place where the name is written as a whole identifier in code (not in a comment or a string) inside the using symbol's lines becomes a place.
+   - **An alias.** A use through an alias writes the alias, not the name (`use a::B as C`, `from m import b as c`). The import that binds the alias is a place; the alias's own uses are not.
+   - **`verified`** is false for a place whose edge is a guess by `orphans`' guess rule (`crates/tool-orphans/src/orphans/is_guess.rs`). For a call edge that is rule 50's name-only test. Every other place is `verified: true`.
+   - **`test-name`:** the name of a test (rule 58) that holds a verified place of the symbol inside its own lines, when the test's name contains the symbol's name as a whole word. Such a place is `verified: true`.
+     - The span is the symbol's name inside the test's name, so that `test_get` becomes `test_fetch`.
+     - **A whole word** is the symbol's name exactly, with the same case, with neither a letter nor a digit right before it or right after it. `_` and the ends of the name are boundaries; a change of case is not one. So `test_get` and `get_returns_none` contain `get`, while `test_getter` does not; `test_Get` contains `Get`, while `GetUser`, `test_GetUser` and `TestGet` do not.
+   - **Not places:** a reference the resolver left unresolved under the same name. It is counted in the completeness as `unresolved` (rule 46).
+60. **`reachable <id>` (B2) answers who reaches the symbol:** `{"id", "reached", "by": [...], "from_outside", "files", "completeness"}`.
+   - **`by`** has one entry `{id, file, line, kind}` per use that `orphans` counts (`crates/tool-orphans/src/orphans/counted_uses.rs`). That is every edge into the symbol except `contains` and `exports`, and except uses from inside the symbol's own lines. A guessed use is counted too: a same-named symbol may own it, and the completeness gives `name-only`.
+     - `id` is the id of the innermost symbol that holds the use. It is `null` for a use at file level, such as an import or module-level code.
+     - `line` is the line the index recorded, or the using symbol's first line when it recorded none.
+     - `kind` is `test` when the using symbol is a test (rule 58), or when the use is at file level in a test file. Otherwise it is `call` for a `calls` or `instantiates` edge, and `reference` for any other edge.
+   - **Reached with no caller in the index.** These are the symbols `orphans` never reports (`crates/tool-orphans/src/orphans/classify.rs`).
+     - An entry point (`is_entry.rs`), such as `main` or a Python dunder method, is reached from outside: the runtime calls it.
+     - An implementation (`member_check.rs`) of an interface, trait or protocol member is reached. When the member is in the index, `by` also names that member, with kind `reference`. When it is not in the index, as with Rust's `Display::fmt`, the caller is outside and `from_outside` is true.
+     - A constructor of a type that is used is reached, and `by` also lists that type's instantiations, each as a use above.
+   - **`reached`** is true when `by` has an entry or one of those rules applies.
+   - **`from_outside`** is true when one of these holds:
+     - a use sits in a path the asker's folder does not hold and its base answers for (rule 11). That is outside the asker's working folder.
+     - the asker's folder is sparse with no base (rule 3). A caller in a path it does not hold cannot be ruled out.
+     - a use crosses a workspace boundary Tessera knows: it sits in another Cargo crate of the crate graph the Rust resolver reads, or in another package of the workspace the JavaScript resolver reads (`workspaces`, `pnpm-workspace.yaml`, ohpm). Tessera knows no other boundary.
+     - the symbol is an entry point, or an implementation of a member outside the index, as above.
+   - **Visibility alone is not reach.** A `pub` or exported symbol with no use in the index is not reached, and not reached from outside. Tessera has no record of callers outside the repository.
+61. **`orphaned-by <id>...` (B3) answers which further symbols the set would leave unreached:** `{"ids": [...], "orphaned": [{id, name, kind, file, start_line, end_line}], "files", "completeness"}`.
+   - The set, and every symbol inside a set member's lines, counts as deleted. A symbol is orphaned by the set when all of these hold:
+     - it is not in the set and not inside it;
+     - `orphans` counts at least one use of it, and every such use lies inside the set;
+     - `orphans` would not exclude it as a test, an entry point, an implementation or a constructor of a type still used;
+     - `orphans` would not call it guessed once the set is gone. That means no counted use outside the set is a guess, no failed reference outside the set names it, and no text outside the set and its own lines mentions it.
+   - It is one step. Xiu repeats it until the set stops growing.
+   - Each argument is looked up as rule 57 says. An argument that matches no symbol, or several, gives that `not_found` or `candidates` answer, and nothing else is answered.
+62. **`module-path <file> <language>` (C1) answers how other files name that file's items:** `{"file", "hash", "language", "module_path", ...}`.
+   - **Rust.** `module_path` is the file's module path from its crate root, written `crate::a::b`, as the Rust resolver walks the crate's `mod` declarations (`crates/resolve/src/rust/modules/`). A crate root's path is `crate`.
+     - `"crate"` is the name other crates write for it, or `null` in a crate no other crate can name, such as a binary.
+     - `"parent"` is the file whose `mod` declaration makes it a module, or `null` for a crate root.
+   - **Python.** `module_path` is the dotted name under which the resolver's module index holds the file (`resolve_base::import_path::PythonModuleIndex`), such as `pkg.mod`. A package's `__init__.py` gives the package's name.
+   - **A path not yet on disk** is answered as the module it would be once created, with `"hash": null`. For Rust, `parent` names the file where its `mod` declaration goes. Xiu creates new files this way (its acceptance item A20).
+   - **No module path.** A file with no module path, such as a Rust file no `mod` declaration reaches, answers `"module_path": null` and `not_found` in plain words.
+   - `<language>` is Tessera's name for the language (`rust`, `python`). A file that is on disk and that the index reads as another language answers `not_found` in plain words.
+63. **`imports <file>` (C2) answers each import statement in the file, at any depth:** `{"file", "hash", "stale", "imports": [{line, text, names, from}]}`. A stale file past the time bound answers as rule 36 does, with no imports.
+   - `line` is the statement's first line, and `text` is the whole statement as written, across lines.
+   - `from` and `names` are as written: Tessera does not resolve them. Spaces and line breaks inside a path or name are dropped, except the spaces around `as`.
+   - **Rust** (`use` and `extern crate`, `pub` or not):
+     - `from` is the path before the last segment or the brace group, and is empty when there is none.
+     - `names` lists each path below `from`, with nested groups flattened. For example, `use a::{b::C, d::{E, F as G}, self}` gives `from: "a"` and `names: ["b::C", "d::E", "d::F as G", "self"]`, and `use regex;` gives `from: ""` and `names: ["regex"]`.
+     - A glob is `*`.
+   - **Python:**
+     - `from x import a, b as c` gives `from: "x"` (relative dots kept, as in `..pkg`) and `names: ["a", "b as c"]`.
+     - `import a.b, c as d` gives `from: null` and `names: ["a.b", "c as d"]`.
+     - A glob is `*`.
+64. **`inline-check <id>` (C3) answers whether a function or method can be inlined.** Any other kind of symbol answers `unsupported` in plain words. A stale file past the time bound answers `stale: true` with its disk hash and nothing more (rule 36).
+   - **`inlinable: true`** gives `body` and `params`.
+     - `body` is the one expression the function returns, or its one expression statement, as written, without `return` and without a trailing `;`.
+     - `params` lists each parameter in order as `{name, text}`. `name` is the name it binds: `self` and Python's `cls` included, and `null` for a Rust pattern. `text` is the parameter as written, with any type or default.
+   - **`inlinable: false`** gives `reason`, the first that applies, in the contract's order. It also gives `call_sites`: B1's `use` places that come from `calls` edges, each with `"side_effects": <bool>`, beside `files`.
+     1. `defer`: the function is `async`.
+        - Rust: the body binds a name with `let`, at any depth (the value then drops at a point inlining would move), or invokes a macro whose last path segment is `defer`.
+        - Python: the body yields (a generator), or holds a `try` with `finally`, or a `with` or `async with`.
+     2. `spawn`: the body calls a function or macro whose last path segment is one of these:
+        - Rust: `spawn`, `spawn_blocking`, `spawn_local`, `scope`;
+        - Python: `Thread`, `Process`, `Timer`, `start_new_thread`, `create_task`, `ensure_future`, `run_in_executor`, `submit`, `spawn`.
+     3. `captures`: the function is declared inside another function or method, and its body reads a name that the enclosing one binds (a parameter or a local). Python's `nonlocal` and `global` also count.
+     4. `multi-return`: the body returns from more than one place, or returns several values.
+        - More than one place: a `return` inside the expression (other than the leading one), Rust's `?`, or a Python `return` inside a compound statement.
+        - Several values: a tuple, Rust `(a, b)`, Python `a, b` or `(a, b)`.
+     5. `side-effect-arg`: a call site passes an argument with side effects.
+        - An argument has none when it is a literal, a name or path, a field, attribute, index or subscript of one, a borrow of one (`&x`, `&mut x`), or an operator applied to these.
+        - Anything else has side effects: a call, a method or macro call, `await`, an assignment (Python's `:=` too), `yield`, a closure or lambda.
+     6. `not-single-statement`: the body is not exactly one statement or expression. A Python docstring that opens the body is not counted. A Rust tail expression, or one statement ending in `;`, is one statement.
 
