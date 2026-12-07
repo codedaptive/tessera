@@ -117,11 +117,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     nodes; on a reader it opens its own writer at `path()`,
     fork index.ts:2835-2840; an overlay heals through a writable store). Every node write also fills
     `name_segment_vocab` (`insert_nodes`; file and import nodes skipped). Clear and prune move `revision`, and heal
-    moves it only when it rebuilds; none moves `content_revision`.
+    moves it only when it writes a vocabulary row; a page where no name gives a segment opens no write transaction;
+    none moves `content_revision`.
     `heal_segment_vocab_if_empty_before(before_write: impl FnOnce() -> Result<(), StoreError>) -> Result<bool,
     StoreError>`: the heal above, with `before_write` called once, immediately before the first vocabulary row is
     written (single store, reader, overlay handle). It is never called when no row is written: the vocabulary has
-    rows, there are no nodes or no segmentable names, the first emptiness read errs, or an overlay layer is
+    rows, there are no nodes, or no segmentable name gives a segment, the first emptiness read errs, or an overlay layer is
     read-only. Its error stops the heal with no row written and is returned. `heal_segment_vocab_if_empty()` is the
     same with no step.
   - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
@@ -176,6 +177,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
+  - `failed_parse_count() -> usize`: files whose errors hold an error-severity extraction error (tools' count of the
+    "failed to parse" files in rule 46's `not-indexed` reason). One COUNT over `files`, no row decoded. On a
+    `LayeredStore` it counts the merged view, where an overlay row shadows its base row. On `FileReads` it is a
+    provided method whose default decodes `all_files`, so outside implementers need no change;
   - `metadata(key)`;
   - `is_name_segment_vocab_empty() -> bool`: a reader may ask; a missing table is empty;
   - `name_segment_vocab_after(after, limit) -> Vec<(segment, name)>` (S-167): at most `limit` vocab rows after the
@@ -288,7 +293,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`, `parsed_file_counts() -> Vec<(Language, files, parsed)>` (a file is
-  parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`).
+  parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`);
+  `failed_parse_count() -> usize` (the file reads above).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
   StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `ResolveBatchReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge,

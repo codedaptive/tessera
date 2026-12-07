@@ -72,8 +72,10 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
   `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `ccting prompt-hook` to it
   (`run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
-  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
-  vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
+  `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. The prompt hook writes nothing
+  (spec rule 40): it opens the index read-only, takes no lock, and only reads whether the segment vocab is empty. On
+  an index whose vocab is empty, a MEDIUM prompt gets no answer (the fork's `noop-vocab-empty`). The builder's sync
+  fills the vocab.
 - `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project
   list|seed|register|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
   `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds from the
@@ -494,9 +496,10 @@ These are responsibility mappings, not claims that every fork feature is registe
   `prompt-hook`'s gate counters (`prompt-hook-gate-<outcome>`).
 - **`prompt-hook`:** a prompt with neither a structural keyword nor a verified code token gets the fork's MEDIUM
   tier: the indexed symbols whose name segments match its prose words (tools' `IndexedProject::segment_matches`,
-  at most 6, the fork's `getSegmentMatches` default). Before matching, the hook runs the fork's
-  `healSegmentVocabIfEmpty` under `writer.pid` (mode `vocab-heal`); it answers false without waiting when another
-  writer holds the lock, and the hook then injects nothing. `isStructuralPrompt` is not ported (the hook never calls
+  at most 6, the fork's `getSegmentMatches` default). The MEDIUM tier reads the segment vocab
+  (`segment_vocab_usable`) and never heals it; an empty vocab means no answer. This is a deliberate difference from
+  the fork, whose hook runs `healSegmentVocabIfEmpty` itself: under rule 40 the hook writes nothing, so on a legacy
+  index the builder has not healed yet, the hook stays silent until the builder does. `isStructuralPrompt` is not ported (the hook never calls
   it). A panic the hook catches still prints Rust's panic message on stderr.
 - **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'
   (sync's `IndexPhase::Linking`) included; the TTY shimmer animation is not ported. Index, sync and uninit stay
