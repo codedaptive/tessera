@@ -64,6 +64,7 @@ fn a_drive_script_whose_step_printed_no_summary_fails() {
         ("run-harness.sh", "tessera --only-queries", "the normalise step did not run"),
         ("compare.sh", "<left> <right>", "the compare step did not run"),
         ("judge-scenarios.sh", "<left> <right>", "the scenarios step did not run"),
+        ("lang-harness.sh", "fork", "the Rust step did not run"),
     ];
     for (name, args, message) in cases {
         let (_root, out) = run_script(name, args, &[("FAKE_NO_SUMMARY", "1")]);

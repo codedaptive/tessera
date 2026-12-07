@@ -3,7 +3,7 @@ use std::fs;
 use serde_json::{json, Value};
 use super::fixture::{fork_fixture, query, rows};
 
-// slow: each mapped row launches a shell and Node processes for a fake MCP call.
+// Each row launches a shell and Node for a fake MCP call; rows run on up to 8 worker threads, each with its own fixture.
 #[test]
 fn fork_mcp_maps_every_supported_query_row() {
     let f = "apps/mootx01/rust/src/commands/mod.rs";
@@ -64,12 +64,24 @@ fn fork_mcp_maps_every_supported_query_row() {
     let supported: BTreeSet<_> = rows.iter().filter(|r| !["checkpoint", "cli-explore", "context", "affected", "implementations", "cycles"].contains(&r[0].as_str()) && !r[2..].iter().any(|x| x == "-j"))
         .map(|r| (r[0].as_str(), r[1].as_str())).collect();
     assert_eq!(supported, cases.iter().map(|(t, id, _)| (*t, *id)).collect());
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(8));
+    std::thread::scope(|scope| {
+        for chunk in cases.chunks(cases.len().div_ceil(workers)) {
+            let rows = &rows;
+            scope.spawn(move || map_rows(rows, chunk));
+        }
+    });
+}
+
+// One worker: its own fixture, its rows in order, so the fixture's log holds exactly one launcher per row so far.
+fn map_rows(rows: &[Vec<String>], cases: &[(&str, &str, Value)]) {
     let dir = fork_fixture();
     let repo = dir.path.join("repo").display().to_string();
-    for (i, (tool, id, mut want)) in cases.into_iter().enumerate() {
-        let row = rows.iter().find(|r| r[0] == tool && r[1] == id).unwrap();
+    for (i, (tool, id, want)) in cases.iter().enumerate() {
+        let row = rows.iter().find(|r| r[0] == *tool && r[1] == *id).unwrap();
         let run = query(&dir.path, tool, &row[2..], false);
         assert_eq!(run.code, 0, "{tool}/{id}: {}{}", run.stdout, run.stderr);
+        let mut want = want.clone();
         want["projectPath"] = json!(repo);
         let answer: Value = serde_json::from_str(&run.stdout).unwrap();
         assert_eq!(answer, json!({"name":format!("codegraph_{tool}"),"arguments":want}), "{tool}/{id}");
@@ -77,7 +89,7 @@ fn fork_mcp_maps_every_supported_query_row() {
         let calls: Vec<Value> = log.lines().map(|s| serde_json::from_str(s).unwrap()).collect();
         assert_eq!(calls.len(), i + 1, "{tool}/{id}: one launcher per call");
         assert_eq!(calls[i], json!({"cwd":repo,"argv":["serve","--mcp"],
-            "home":dir.path.join("home"),"state":dir.path.join("state")}));
+            "home":dir.path.join("home"),"state":dir.path.join("state")}), "{tool}/{id}");
     }
 }
 

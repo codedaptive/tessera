@@ -56,3 +56,30 @@ fn zut_malformed_rows_are_errors_naming_their_line() {
     assert!(read_known_differences(&row("normalise:=>codegraph")).is_err());
     assert!(read_known_differences(&row("excuse:everything")).is_err());
 }
+
+#[test]
+fn zut_a_normalise_row_starting_backslash_x_is_refused_naming_its_line() {
+    let mut failures = Vec::new();
+    for (text, expected) in [
+        (
+            row("normalise:\\Xfoo=>bar"),
+            Err("known differences line 1: normalise \\X is not a row form (output_text_strips' expanding regex)"
+                .to_string()),
+        ),
+        (
+            format!("# c\n{}", row("normalise:\\Xfoo=>bar")),
+            Err("known differences line 2: normalise \\X is not a row form (output_text_strips' expanding regex)"
+                .to_string()),
+        ),
+        (
+            row("normalise:\\Qfoo=>bar"),
+            Ok(Some(("\\Qfoo".to_string(), "bar".to_string()))),
+        ),
+    ] {
+        let got = read_known_differences(&text).map(|rows| rows[0].normalise.clone());
+        if got != expected {
+            failures.push(format!("{text:?}: got {got:?}, want {expected:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}

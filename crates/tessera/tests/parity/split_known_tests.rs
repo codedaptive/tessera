@@ -1,4 +1,4 @@
-//! The checked-in R-1 list on rows 3, 11, 27, 28, 29, 30, 31 and 32: each excuses only its own answers.
+//! The checked-in R-1 list on rows 3, 27, 28, 29, 30, 31, 32 and 33: each excuses only its own answers.
 use crate::missing::missing;
 use crate::read_known_differences::read_known_differences;
 use crate::split_known::split_known;
@@ -28,32 +28,6 @@ fn zit_checked_in_known_row_3_excuses_only_queuekit_corpus_answers() {
     assert!(excused[0].1.starts_with("#3 "));
     assert_eq!(excused[1].0, grouped);
     assert!(excused[1].1.starts_with("#3 "));
-}
-
-#[test]
-fn zit_checked_in_known_row_11_excuses_only_the_embedding_provider_corpus_answer() {
-    let text = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/parity/known-differences.tsv"
-    ))
-    .unwrap();
-    let known = read_known_differences(&text).unwrap();
-    let embedding_provider = missing("implementations", "embedding-provider");
-    let other = missing("implementations", "other");
-    let status = missing("status", "text");
-    let (failures, excused) = split_known(
-        vec![embedding_provider.clone(), other.clone(), status.clone()],
-        &known,
-        "corpus",
-    );
-    let (swift_failures, swift_excused) =
-        split_known(vec![embedding_provider.clone()], &known, "swift");
-    assert_eq!(swift_failures, vec![embedding_provider.clone()]);
-    assert!(swift_excused.is_empty());
-    assert_eq!(failures, vec![other, status]);
-    assert_eq!(excused.len(), 1);
-    assert_eq!(excused[0].0, embedding_provider);
-    assert!(excused[0].1.starts_with("#11 "));
 }
 
 #[test]
@@ -99,6 +73,42 @@ fn zit_checked_in_known_rows_27_and_28_excuse_only_the_blast_base_json_answers()
             }
             None => excused.is_empty(),
         };
+        if failures != expected_failures || !excused_ok {
+            mismatches.push((language, failures, excused));
+        }
+    }
+    assert_eq!(mismatches, vec![]);
+}
+
+#[test]
+fn zit_checked_in_known_row_33_excuses_only_the_razor_status_text() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/parity/known-differences.tsv"
+    ))
+    .unwrap();
+    let known = read_known_differences(&text).unwrap();
+    let status = missing("status", "text");
+    let blast = missing("blast", "base");
+    let callers = missing("callers", "func");
+    let cases = [
+        (
+            "razor",
+            vec![status.clone(), blast.clone(), callers.clone()],
+            vec![blast, callers],
+            vec![(status.clone(), "#33 ")],
+        ),
+        ("csharp", vec![status.clone()], vec![status], vec![]),
+    ];
+    let mut mismatches = Vec::new();
+    for (language, input, expected_failures, expected_excused) in cases {
+        let (failures, excused) = split_known(input, &known, language);
+        let excused_ok = excused.len() == expected_excused.len()
+            && excused.iter().zip(&expected_excused).all(
+                |((actual, reason), (expected, prefix))| {
+                    actual == expected && reason.starts_with(prefix)
+                },
+            );
         if failures != expected_failures || !excused_ok {
             mismatches.push((language, failures, excused));
         }

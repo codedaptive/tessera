@@ -1,5 +1,6 @@
 // Run one Tessera child under a hang guard. Botlink's raw MCP result is unwrapped here so queries and served
-// calls share the same transport/error interpretation; raw CLI calls retain their own output and exit code.
+// calls share the same transport/error interpretation; raw CLI calls retain their own output and exit code. A child
+// killed by a signal or by the timeout keeps the stderr it wrote, followed by the adapter's own line naming the end.
 import { spawn } from 'node:child_process';
 
 export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.PARITY_CALL_TIMEOUT_S ?? 120) * 1000) {
@@ -13,7 +14,8 @@ export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.P
       child.kill('SIGKILL');
       child.stdout.destroy();
       child.stderr.destroy();
-      resolve({ code: 2, stdout: '', stderr: `tessera: ${args.join(' ')} timed out after ${timeoutMs / 1000} s\n`, timedOut: true });
+      // What the child wrote to stderr before the kill comes first, on its own lines, so its note survives the timeout.
+      resolve({ code: 2, stdout: '', stderr: `${ownLine(stderr)}tessera: ${args.join(' ')} timed out after ${timeoutMs / 1000} s\n`, timedOut: true });
     }, timeoutMs);
     child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk; });
     child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
@@ -24,7 +26,7 @@ export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.P
     child.on('close', (code, signal) => {
       clearTimeout(timer);
       if (signal) {
-        resolve({ code: 2, stdout: '', stderr: `tessera: child ended by ${signal}\n`, failed: true });
+        resolve({ code: 2, stdout: '', stderr: `${ownLine(stderr)}tessera: child ended by ${signal}\n`, failed: true });
         return;
       }
       resolve({ code, stdout, stderr });
@@ -32,6 +34,11 @@ export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.P
   });
   if (args[0] !== 'botlink' || result.timedOut || result.failed) return result;
   return unwrap(result);
+}
+
+// `text` ending in a newline when it has any, so the adapter's own line after it starts a line of its own.
+function ownLine(text) {
+  return text === '' || text.endsWith('\n') ? text : `${text}\n`;
 }
 
 function unwrap(result) {

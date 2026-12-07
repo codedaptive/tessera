@@ -1,5 +1,5 @@
 //! The checked-in fork goldens, with tools' new output text injected as Tessera prints it (SPEC-codegraph-server rules
-//! 45, 47 and 49), still normalise on Tessera's side to what the golden itself does: the strips undo exactly the
+//! 45, 47, 49 and 53), still normalise on Tessera's side to what the golden itself does: the strips undo exactly the
 //! injection and change nothing else on any line.
 use std::fs;
 use std::path::Path;
@@ -18,7 +18,7 @@ const MISSING_JSON: &str = concat!(
     "        \"detail\": \"3 unresolved references named parse\"\n      }\n    ]\n  }",
 );
 
-/// What Tessera's answer adds to the fork's golden.
+/// Tools' rule 45, 47, 49 and 53 differences added to the fork's golden.
 #[derive(Clone, Copy)]
 enum Injection {
     /// Orphans text: rule 47's headings, and this rule 45 line directly after the `checked:` line.
@@ -29,6 +29,12 @@ enum Injection {
     Explore,
     /// Callers and impact MCP: this rule 45 line after a blank line, before the `--- exit` trailer.
     Tail(&'static str),
+    /// Rule 53's `Stale:` and `Index:` lines, after a blank line and this rule 45 line (or none), at the
+    /// end of the tool's text: before its trailing newlines and the fresh `Checkpoint:` footer, stderr
+    /// or exit trailer that follow it.
+    State(&'static str),
+    /// Orphans report: rule 45 and 53 lines directly after the `checked:` line.
+    OrphansState,
 }
 
 fn inject(golden: &str, injection: Injection) -> String {
@@ -69,6 +75,20 @@ fn inject(golden: &str, injection: Injection) -> String {
                 .join("\n")
         }
         Injection::Tail(line) => golden.replacen("\n--- exit", &format!("\n\n{line}\n--- exit"), 1),
+        Injection::State(completeness) => {
+            let foot = ["\n\nCheckpoint: ", "\n--- stderr ---", "\n--- exit"]
+                .iter()
+                .find_map(|mark| golden.find(mark))
+                .unwrap();
+            let end = golden[..foot].trim_end_matches('\n').len();
+            let (text, after) = golden.split_at(end);
+            format!("{text}\n\n{completeness}Stale: src/a.rs\nStale: src/b.rs\nIndex: top write 3\nIndex: base write 7{after}")
+        }
+        Injection::OrphansState => golden.replacen(
+            "\n--- exit",
+            "\nComplete.\nStale: src/a.rs\nIndex: a1 write 3\n--- exit",
+            1,
+        ),
     }
 }
 
@@ -77,6 +97,13 @@ fn zit_listed_goldens_still_match_with_tools_new_text() {
     use Injection::*;
     // (golden, injection, whether the golden has the place the injection writes to)
     let cases = [
+        ("fork-mcp/callers/dispatch.txt", State("Complete.\n"), true),
+        ("fork-mcp/callers/insert-entry.fresh.txt", State(""), true),
+        ("fork-mcp/impact/codex-memory-store.fresh.txt", State("Complete.\n"), true),
+        ("fork-mcp/impact/dispatch-depth1.txt", State(""), true),
+        ("fork/callers/insert-entry.fresh.txt", State("Complete.\n"), true),
+        ("fork/impact/codex-memory-store.fresh.txt", State(""), true),
+        ("fork/orphans/base.txt", OrphansState, true),
         ("fork/orphans/base.txt", OrphansText(COMPLETE), true),
         ("fork/orphans/older-base.txt", OrphansText(MISSING), true),
         ("fork/orphans/base-json.txt", OrphansJson(MISSING_JSON), true),

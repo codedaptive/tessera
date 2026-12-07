@@ -7,20 +7,18 @@ use crate::scorecard::SideTotals;
 
 const ANSWERS: [&str; 4] = ["def", "callers", "callees", "reach"];
 
-/// The scorecard at `commit` (MISSION Done 12): Tessera and the fork side by side, never summed or averaged
-/// together. The answer table, the band table, the reading of the score (server spec rule 51), the completeness
-/// reasons each side named (rule 45), then Tessera's misses. A blank line follows each table, so the lines after
-/// the band table read as prose, not table rows.
+/// The scorecard at `commit` (MISSION Done 12): Tessera and the fork side by side, never summed or
+/// averaged together. The answer table, the band table, the reading of the score (server spec rule
+/// 51), then the completeness reasons each side named (rule 45). A blank line follows each table, so
+/// the lines after the band table read as prose, not table rows. The misses are not listed here:
+/// render_scorecard_text lists each one once, by which side has it.
 pub fn render_scorecard(commit: &str, tessera: &SideTotals, fork: &SideTotals) -> String {
     let ((ta, tb), (fa, fb)) = (tessera.reasons, fork.reasons);
-    let misses: Vec<String> = tessera.misses.iter().map(|miss| format!("- {miss}\n")).collect();
-    let misses = if misses.is_empty() { "None.\n".to_string() } else { misses.concat() };
     format!(
         "## Correct answers at {commit}\n\n{}\n{}\n\
          The confidence score is a ranking of how an edge was bound, not a probability (server spec rule 51).\n\
          Recall per band is not counted: a missed edge has no band.\n\
-         Expected completeness reasons named: Tessera {ta}/{tb}, fork {fa}/{fb}.\n\n\
-         ### Tessera misses\n{misses}",
+         Expected completeness reasons named: Tessera {ta}/{tb}, fork {fa}/{fb}.\n",
         answer_table(tessera, fork),
         band_table(tessera, fork),
     )

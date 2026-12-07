@@ -365,7 +365,9 @@ fn root_absent(path: &Path) -> Result<bool, String> {
     }
 }
 
-/// Repeats the shared boundary until it finishes or its bound passes. Never panics, so it can run during unwind.
+/// Repeats the shared boundary until it finishes or its bound passes. The boundary catches observation panics, and its
+/// retention line is an eprintln!, which cannot panic under the default capture and, uncaptured, panics only if the
+/// write to stderr fails; so it can run during unwind.
 fn settle(root: &Path) -> GuardReport {
     let end = Instant::now() + Duration::from_secs(5);
     loop {

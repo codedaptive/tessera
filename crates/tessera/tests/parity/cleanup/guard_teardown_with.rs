@@ -1,6 +1,5 @@
 //! The entry stays marked while its exclusive local owner observes off-lock. Catching a panic borrows that owner,
 //! so every unfinished handle returns to the registry before another user can enter or resources can be released.
-use std::io::Write;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
@@ -51,8 +50,14 @@ pub fn guard_teardown_with(
     let diagnostic = result.err().map(|why| {
         let text = format!("retained fixture {}: {why}", root.display());
         fixture.events.push(GuardEvent::Retained(root.to_path_buf(), text.clone()));
-        // Drop must neither panic nor replace a panic already unwinding.
-        let _ = writeln!(std::io::stderr().lock(), "{text}");
+        // eprintln!, not a write to io::stderr(): only the print macros go through the test harness's output capture.
+        // Under capture (the default) the line is held in this test's captured output, which libtest prints when the
+        // test fails or with --show-output, so it never splits another test's result line; under --nocapture it goes
+        // to the shared stderr. It also prints while a panic unwinds. Under capture it cannot panic (std writes into
+        // the harness's buffer and ignores the result). Uncaptured, it panics only if stderr is closed or broken, and
+        // here in Drop during an unwind that aborts the run; a test run's stderr is the runner's pipe or a terminal,
+        // so that is not expected.
+        eprintln!("{text}");
         text
     });
     let report = GuardReport {
