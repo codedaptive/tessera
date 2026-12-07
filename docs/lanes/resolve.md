@@ -161,7 +161,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `type_parameters` | `gate_type_parameter`, `TypeParameterMemo`, `type_parameters_in_scope` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
-| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (an LRU of 1024 per thread; least recently used evicted); `ALWAYS_COMPILES_UP_TO` (10,000: the longest name in bytes whose name-built pattern always compiles, so a caller skips compiling it to find out); `resolve` imports it |
+| `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (a segmented LRU of 1024 per thread: 768 probation, 256 protected; a new pattern enters probation, one looked up again moves to protected, so fixed patterns settle there); `ALWAYS_COMPILES_UP_TO` (10,000: the longest name in bytes whose name-built pattern always compiles, so a caller skips compiling it to find out); `resolve` imports it |
 | `lru_memo` (resolve-base) | `LruMemo` (`new`, `get`, `insert`; its `remove` is crate-internal): a map from a text key to an answer that evicts the least recently used entry, used by resolve's per-thread memos |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
@@ -819,7 +819,7 @@ to both products, it brings its guards.
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled
   once in `LazyLock<Result<Regex, regex::Error>>` statics, and the name-built patterns resolve-regex-once moved go
   through `cached_regex` (resolve-base's, imported by its full path `::resolve_base::cached_regex::cached_regex` and called by name), a
-  per-thread cache of the escaped per-name patterns (at most 1024 per thread, least recently used evicted); a
+  per-thread cache of the escaped per-name patterns (a segmented LRU of 1024 per thread, 768 probation and 256 protected); a
   name-built pattern is compiled only when it could match: a Rust one only when the text holds the name
   (`rust_name_captures`, and `match_rust_as_mut_chain_call` after `CHAIN_HEAD_ONLY` matches), `swift_receiver_matcher` and
   `class_member_type` on the first line that holds the name, `rust_shadowing_local` and `rust_call_shape` with no

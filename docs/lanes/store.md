@@ -112,11 +112,18 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     revision moves once; the content revision moves only when the batch changes index content (metadata is not
     content). On the overlay write handle it is `LayeredStore::write_batch_with_metadata`.
   - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
-    `heal_segment_vocab_if_empty() -> bool` (S-162: the caller holds the index lock; `true` when the table has rows or
-    was empty and is rebuilt here, in pages of 2000 node rows; `false` when the graph has no nodes; on a reader it opens its own writer at `path()`,
+    `heal_segment_vocab_if_empty() -> Result<bool, StoreError>` (the caller holds the index lock; `Ok(true)` when the
+    table has rows or was empty and is rebuilt here, in pages of 2000 node rows; `Ok(false)` when the graph has no
+    nodes; on a reader it opens its own writer at `path()`,
     fork index.ts:2835-2840; an overlay heals through a writable store). Every node write also fills
     `name_segment_vocab` (`insert_nodes`; file and import nodes skipped). Clear and prune move `revision`, and heal
     moves it only when it rebuilds; none moves `content_revision`.
+    `heal_segment_vocab_if_empty_before(before_write: impl FnOnce() -> Result<(), StoreError>) -> Result<bool,
+    StoreError>`: the heal above, with `before_write` called once, immediately before the first vocabulary row is
+    written (single store, reader, overlay handle). It is never called when no row is written: the vocabulary has
+    rows, there are no nodes or no segmentable names, the first emptiness read errs, or an overlay layer is
+    read-only. Its error stops the heal with no row written and is returned. `heal_segment_vocab_if_empty()` is the
+    same with no step.
   - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
     inserted_edges, duplicate_edges, inputs }`: the fork's synthesis publish (`src/db/synthesis-stage.ts`) in one
     transaction: deletes every edge with a top-level `synthesizedBy`, inserts the new set in chunks of 2,000 (stored
@@ -443,8 +450,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with `current_schema_version_for`: a version other than `STORE_SCHEMA_VERSION` is
     `SchemaVersion` (0: no store version could be read). Its message names the remedy for an older index only:
-    "run `tessera sync` to upgrade the index"; a newer index's message has no remedy, and 0's keeps its explanation
-    (`crates/store/src/database/base/store_error.rs:63-75`).
+    "run `ccting sync` to upgrade the index"; a newer index's message has no remedy, and 0's keeps its explanation
+    (`crates/store/src/database/base/store_error.rs:87-99`).
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
   refuses as not a database, or a readable nonempty file the EE Kit refuses over an estate key, is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
@@ -627,6 +634,13 @@ to 71): base 524.37 G instructions, 294,549 pages, `search_terms` 2,200,000 rows
 index 28,924 / file index 22,054 pages; with the file index dropped 510.55 G, 272,495 pages. Tried and not kept:
 writing a batch's `search_terms` rows in (term, file_path, node_id) order, 590.22 G instructions, because it scatters
 the PK's inserts.
+
+store-read-hot-paths (2026-12-07, base f00bf0800, cold index of mootx01-ce, unstripped release, back to back):
+`query_mapped` is 13-15% of resolve-pool samples (Kit query 10-12%, store row conversion ~2.9%); callers
+`nodes_by_file` 5.1%, `nodes_by_name` 4.0%, `node_by_id` 2.5%, `nodes_by_qualified_name` 1.6%. Reading rows as a
+`KitRow` instead of a second `BTreeMap` cut the per-row rebuild ~68% and store's whole conversion ~19% per unit of
+Kit query work. Resolve-phase CPU 96.3 -> 95.0 s (noise). Answers byte-equal. The four hot node reads all use an
+index (EXPLAIN).
 
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
