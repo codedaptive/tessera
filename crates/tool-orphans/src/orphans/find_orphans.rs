@@ -43,6 +43,7 @@ pub fn find_orphans(
         excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 },
         pre_image_unread,
         search_unread: 0,
+        unresolved_refs: 0,
     };
     let suspects = classify(&mut st, &added, &mut report)?;
     let left = unresolved_check(&mut st, suspects, &mut report)?;

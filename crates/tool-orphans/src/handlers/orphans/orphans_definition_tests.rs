@@ -12,7 +12,7 @@ fn definition_has_read_only_annotations() {
 }
 
 #[test]
-fn definition_name_description_and_schema_match_the_fork() {
+fn definition_name_description_and_schema_are_the_advertised_ones() {
     let definition = orphans_definition();
     assert_eq!(definition["name"], "codegraph_orphans");
     assert_eq!(definition["description"], concat!(
@@ -23,7 +23,7 @@ fn definition_name_description_and_schema_match_the_fork() {
         "requirements of used ones, tests and code nested in them, program entry points (main, @main) and constructors ",
         "of used types are excluded and counted. Symbols whose only uses are name-only or low-confidence resolver ",
         "guesses, unresolved references by name, or text mentions (comments and strings included) are listed ",
-        "separately as \"orphaned unless the guess is right\", with that evidence. Use it before review to find ",
+        "separately as \"symbols with no callers found unless the guess is right\", with that evidence. Use it before review to find ",
         "code a change added but never wired in. Confidence ranks how an edge was bound; it is not a probability."
     ));
     assert_eq!(definition["inputSchema"], json!({

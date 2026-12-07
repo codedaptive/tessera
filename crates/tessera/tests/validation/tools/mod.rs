@@ -1,6 +1,6 @@
 //! The tools lane's validation tests (rule 11): each runs a real binary or process, or times a traversal, so none
 //! belongs in the tools integration target. `copybook_rits` checks explore over COBOL copybooks, and its CLI case runs
-//! the shipped tessera binary.
+//! the shipped ccting binary.
 //! `tool_fresh_served` drives a `fresh: true` call through the real builder of a served session, run out of process
 //! by its fixture `served_session` (macOS and Linux only). `search_fts5_oracle` checks search's FTS5 port, and
 //! `search_rank_oracle` the FTS and LIKE candidates of `search_nodes`, against a real FTS5 table run through the

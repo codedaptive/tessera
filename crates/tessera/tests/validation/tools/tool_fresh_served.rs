@@ -1,6 +1,6 @@
-//! `fresh: true` over the real fresh-sync path: `tessera serve --mcp` (the tessera binary under test) as a host runs
+//! `fresh: true` over the real fresh-sync path: `ccting serve --mcp` (the binary under test) as a host runs
 //! it, with the test's own `CODEGRAPH_STATE_DIR`, so the launcher starts that state dir's machine server, whose
-//! builder is the tessera binary under test (`tessera builder`), on a committed git repository indexed by
+//! builder is the ccting binary under test (`ccting builder`), on a committed git repository indexed by
 //! `index_repo` (`BlastRepo`). A file written after the index is synced by the builder through the server session's
 //! `BuilderFreshSync` before `codegraph_files` answers: the answer holds the new file and ends `pending=0 fresh=yes`.
 //! `ServedSession`'s drop stops the processes the test starts, within the limit stated in `served_session.rs`.

@@ -9,7 +9,8 @@ use store::{FileReads, StoreError};
 use tool_support::completeness::{dispatch_reachable, failed_parse_count, reason_details, Completeness, ReasonKind};
 use tool_support::queries_shared::is_candidate_edge;
 
-/// The judgement of one report: `unresolved` for the guessed entries' unresolved references by name, `name-only`
+/// The judgement of one report: `unresolved` for the failed references that are evidence for a guessed entry, each
+/// counted once (`OrphansReport::unresolved_refs`), with the names of the guessed entries they name, `name-only`
 /// for their guess edges bound by name only, `dynamic` for the listed symbols (both lists) in rule 46's dispatch set
 /// (`dispatch_reachable`), and `not-indexed` for the indexed files with an error-severity extraction error. `stale`
 /// and `incomplete-index` are added when the answer finishes, from the state it was read from and the listed files
@@ -21,12 +22,8 @@ pub(crate) fn orphans_completeness(
     files: &dyn FileReads,
 ) -> Result<Completeness, StoreError> {
     let mut completeness = Completeness::default();
-    let unresolved = report.guessed.iter().filter(|g| g.unresolved_count > 0);
-    completeness.add(reason_details(
-        ReasonKind::Unresolved,
-        unresolved.clone().map(|g| g.unresolved_count).sum(),
-        &distinct(unresolved.map(|g| g.entry.name.as_str())),
-    ));
+    let unresolved = report.guessed.iter().filter(|g| g.unresolved_count > 0).map(|g| g.entry.name.as_str());
+    completeness.add(reason_details(ReasonKind::Unresolved, report.unresolved_refs, &distinct(unresolved)));
     let name_only = report
         .guessed
         .iter()
@@ -77,6 +74,9 @@ fn dispatch_names<'a>(report: &'a OrphansReport, store: &dyn OrphansStore) -> Re
 
 /// Per id in `ids`, the kinds of the nodes holding it by a `contains` edge, in two batched reads; a holder with no
 /// node or an unparsed kind is left out.
+/// Not shared with tool-support's `owner_kinds` in `nodes_completeness`: that one reads one node's owners through the
+/// graph, only when `dispatch_reachable` asks, keeping a failed read in the graph's error slot; this one batches every
+/// listed entry in two reads through this crate's own `OrphansStore` and returns the error.
 fn owner_kinds(store: &dyn OrphansStore, ids: &[String]) -> Result<HashMap<String, Vec<NodeKind>>, StoreError> {
     let parents = store.parents(ids)?;
     let parent_ids: Vec<String> = parents.values().flatten().cloned().collect::<BTreeSet<_>>().into_iter().collect();

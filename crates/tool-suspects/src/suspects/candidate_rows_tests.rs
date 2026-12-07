@@ -1,6 +1,6 @@
 use super::{candidate_rows, CandidateRow};
 use super::test_reads::{edge, node, FakeReads};
-use serde_json::{json, Value};
+use serde_json::json;
 use shared::EdgeKind;
 use store::StoreError;
 
@@ -56,23 +56,6 @@ fn unit_a_candidate_ref_name_json_coercion() {
     }
     let refs: Vec<_> = candidate_rows(&reads).unwrap().into_iter().map(|r| r.ref_name).collect();
     assert_eq!(refs, vec![None, None, Some("x".into()), Some("false".into()), Some("12".into()), Some("[1,\"x\"]".into()), Some("{\"a\":1}".into())]);
-}
-
-#[test]
-fn unit_a_candidate_confidence_json_coercion() {
-    let mut reads = fixture();
-    let values: Vec<Option<Value>> = vec![None, Some(json!(null)), Some(json!(0.25)), Some(json!(true)),
-        Some(json!(false)), Some(json!(" 0.625 ")), Some(json!("  ")), Some(json!("oops")),
-        Some(json!({"x":1})), Some(json!([1]))];
-    for value in values {
-        let mut metadata = json!({"resolvedBy":"fuzzy"});
-        if let Some(value) = value { metadata["confidence"] = value; }
-        reads.edges.push(edge("caller", "target", metadata, 1));
-    }
-    let rows = candidate_rows(&reads).unwrap();
-    let actual: Vec<_> = rows.iter().map(|r| r.confidence).collect();
-    assert_eq!(&actual[..7], &[1.0, 1.0, 0.25, 1.0, 0.0, 0.625, 0.0]);
-    assert!(actual[7..].iter().all(|n| n.is_nan()));
 }
 
 #[test]

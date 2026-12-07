@@ -7,12 +7,13 @@ use super::span::Span;
 use super::suspect::Suspect;
 use super::{language_key, ref_rank, FailedRef};
 use crate::report::{GuessedEntry, OrphansReport, UnresolvedEvidence, EVIDENCE_KEPT};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use store::StoreError;
 
 /// Guesses each suspect named by a failed unresolved reference of its language family made from outside it (the
 /// own-span test), with those references as evidence: most telling first (`ref_rank`), then by path, line and name;
-/// the first `EVIDENCE_KEPT` kept and all counted. Returns the suspects left.
+/// the first `EVIDENCE_KEPT` kept and all counted. Adds to `report.unresolved_refs` the references that are evidence
+/// for at least one suspect, each once. Returns the suspects left.
 pub(super) fn unresolved_check(
     st: &mut RunState<'_>,
     suspects: Vec<Suspect>,
@@ -30,10 +31,11 @@ pub(super) fn unresolved_check(
     let failed = st.store.failed_refs_named(&names)?;
     let from_nodes: Vec<String> = failed.iter().map(|r| r.from_node.clone()).collect();
     load_ancestors(st, &from_nodes)?;
-    let mut by_name: HashMap<&str, Vec<&FailedRef>> = HashMap::new();
-    for r in &failed {
-        by_name.entry(r.name_tail.as_str()).or_default().push(r);
+    let mut by_name: HashMap<&str, Vec<(usize, &FailedRef)>> = HashMap::new();
+    for (index, r) in failed.iter().enumerate() {
+        by_name.entry(r.name_tail.as_str()).or_default().push((index, r));
     }
+    let mut evidence: HashSet<usize> = HashSet::new();
     let mut left = Vec::new();
     for x in suspects {
         let language = language_key(&x.s.language);
@@ -43,13 +45,14 @@ pub(super) fn unresolved_check(
             .get(x.s.name.as_str())
             .into_iter()
             .flatten()
-            .filter(|r| language_key(&r.language) == language)
-            .filter(|r| {
+            .filter(|(_, r)| language_key(&r.language) == language)
+            .filter(|(_, r)| {
                 let span =
                     Span { start_line: r.from_start, start_column: r.from_start_column, end_line: r.from_end, end_column: r.from_end_column };
                 !inside_of(st, &x.s, &r.from_node, &r.from_path, &span)
             })
-            .map(|r| {
+            .map(|&(index, r)| {
+                evidence.insert(index);
                 let rank = ref_rank(&r.reference_name, &r.path, &x.s.path, &containers);
                 (rank, UnresolvedEvidence { name: r.reference_name.clone(), kind: r.reference_kind.clone(), path: r.path.clone(), line: r.line })
             })
@@ -72,5 +75,6 @@ pub(super) fn unresolved_check(
             mention_count: 0,
         });
     }
+    report.unresolved_refs += evidence.len();
     Ok(left)
 }

@@ -98,6 +98,7 @@ mod tool_node_is_file_stale_on_disk;
 mod tool_node_render_node_section;
 mod tool_node_stale_node_section;
 mod tool_orphans_check_index_currency;
+mod tool_orphans_completeness;
 mod tool_orphans_decl;
 mod tool_orphans_line_span;
 mod tool_orphans_parse_rust;

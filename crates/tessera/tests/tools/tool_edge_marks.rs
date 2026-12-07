@@ -7,7 +7,7 @@ use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
 
 #[test]
-fn zit_explore_relationships_mark_uncertain_edges() {
+fn zit_edge_marks_on_explore_impact_and_flow() {
     let mut files = vec![
         ("bench/http-cluster/worker.lua".to_string(), "local function httpDecoder(emit)\n  return emit(err)\nend\n".to_string()),
         ("deps/core.lua".to_string(), "local Emitter = {}\nfunction Emitter:emit(name, ...)\nend\n".to_string()),

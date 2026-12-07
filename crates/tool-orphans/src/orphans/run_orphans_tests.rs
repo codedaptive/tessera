@@ -2,7 +2,7 @@ use std::path::Path;
 use crate::handlers::orphans::OrphansArgs;
 use crate::orphans::{run_orphans, OrphansAnswer, OrphansIo, SearchHits};
 use crate::report::{OrphansOutput, OrphansReport};
-use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
+use tool_support::completeness::Completeness;
 use std::cell::RefCell;
 use tool_support::queries_shared::ChangedFile;
 use vcs::Revision;
@@ -10,7 +10,6 @@ use super::fake_file_reads_tests::FakeFileReads;
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{node, FakeStore};
 use super::fake_vcs_tests::FakeVcs;
-use super::orphans_completeness_tests::{record, Files};
 use vcs::{ChangedPath, ChangeKind, Changes};
 
 struct BorrowedIo<'a>(&'a FakeIo);
@@ -124,11 +123,3 @@ fn incomplete_search_becomes_guidance() {
     assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again".into(), why: "the text-mention check could not settle a name".into(), used: vec![] });
 }
 
-#[test]
-fn run_orphans_judges_completeness_from_the_file_reads() {
-    let vcs = FakeVcs::default(); let io = FakeIo::default();
-    let files = Files(vec![record("a.rs", true), record("b.rs", true)]);
-    let answer = run_orphans(&vcs, &FakeStore::default(), &files, &|_| Box::new(BorrowedIo(&io)), Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }).unwrap();
-    let OrphansAnswer::Report { output, .. } = answer else { panic!("expected a report, got {answer:?}") };
-    assert_eq!(output.completeness, Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files failed to parse".into() }] });
-}

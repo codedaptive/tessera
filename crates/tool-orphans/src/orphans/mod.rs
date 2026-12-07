@@ -3,7 +3,7 @@
 //! (`OrphansIo`).
 //!
 //! Lead allowance (tools-orphans): a bridge allowed past 150 lines because it only declares and re-exports this
-//! folder's files and declares their test siblings (small-files rules 3 and 5): about half of its code lines are 48
+//! folder's files and declares their test siblings (small-files rules 3 and 5): about half of its code lines are 47
 //! test-only declarations, two lines each.
 
 mod added_symbols;
@@ -179,8 +179,6 @@ mod names_in_line_tests;
 mod orphans_error_display_tests;
 #[cfg(test)]
 mod orphans_error_from_store_error_tests;
-#[cfg(test)]
-mod orphans_completeness_tests;
 #[cfg(test)]
 mod outside_count_tests;
 #[cfg(test)]
