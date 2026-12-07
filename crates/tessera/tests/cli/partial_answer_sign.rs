@@ -108,11 +108,11 @@ struct Answer {
 /// `command` with `args` and `-p <root>`, run as the built binary from `root`, so a machine server answers it. A
 /// `suspects -p <root>` call, a tool-form call, starts that server first and has its builder hold the root
 /// (`started`), even where `command` is refused before it reaches the server, and `command` runs once the catch-up
-/// that hold queued has ended. Each call starts its own server, stopped when it returns; the state folder
-/// `.test-state` is kept between calls, so `started` counts the catch-up ends already in its log.
+/// that hold queued has ended. Each call starts its own server, stopped when it returns, with a fresh state folder
+/// outside the fixture root (`Server::outside_root`), so nothing the server writes there wakes the root's watcher.
 fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
     let _slot = crate::process_slot::process_slot(false);
-    let server = crate::routed_tool_commands::Server::new(root.join(".test-state"));
+    let server = crate::routed_tool_commands::Server::outside_root();
     let project = ["-p", root.to_str().unwrap()];
     crate::routed_tool_commands::started(&server, root, root, &["suspects", project[0], project[1]]);
     let output = server.command(root).arg(command).args(args).args(project).output().unwrap();
