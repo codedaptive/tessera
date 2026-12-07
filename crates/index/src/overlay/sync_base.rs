@@ -2,7 +2,9 @@
 //!
 //! Proven by the ZITs `zit_base_sync_folds_changed_paths_and_syncs_whole_tree_without_a_revision`, in its
 //! `recorded_revision` and `no_revision` cases (crates/tessera/tests/sync/overlay_wire.rs), and
-//! `zit_seed_catch_up_folds_the_uncommitted_edit` (crates/tessera/tests/sync/seed_catch_up_fold.rs).
+//! `zit_seed_catch_up_folds_the_uncommitted_edit` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
+//! and `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job`
+//! (crates/tessera/tests/sync/sync_freshness.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -18,7 +20,8 @@ use ::watcher::ChangeSet;
 
 /// Syncs the index root `root` into `store`. It folds first (`fold_in`, which syncs the paths that changed, or the whole
 /// tree when one of them is a scope file): a fold's result is the answer. When there is
-/// nothing to fold (the base is at HEAD with no fold under way and no uncommitted paths now or held), no revision to
+/// nothing to fold (no fold under way, no path changed between the base's commit and HEAD, and no uncommitted paths now
+/// or held), no revision to
 /// fold from (among them a base whose last job did not finish: `fold_start` answers `NoRevision` for a base with no
 /// fold under way whose completion is not `Complete`), or version control cannot answer, it runs a whole-tree `sync_project_with_store` with git state on
 /// (`vcs`), which records the commit so the next sync can fold. A store error from the fold is returned with no
