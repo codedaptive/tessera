@@ -12,7 +12,7 @@ mod integration {
 
     fn failed(path: &str, hash: &str) -> FileRecord {
         let error = ExtractionError {
-            message: "parse error".into(), file_path: None, line: None, column: None, severity: Severity::Error, code: None,
+            message: "parse error".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some("parse_error".into()),
         };
         FileRecord { errors: Some(vec![error]), ..file(path, hash) }
     }

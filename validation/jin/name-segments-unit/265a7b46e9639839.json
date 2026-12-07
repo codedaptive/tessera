@@ -1,0 +1,104 @@
+{
+  "build": "src+62d5eb19c8b4",
+  "check": {
+    "definition": {
+      "also": [],
+      "broken_when": [],
+      "cover": {
+        "package": null
+      },
+      "env": {},
+      "file": "crates/name-segments/jin.toml",
+      "fresh": null,
+      "id": "name-segments-unit",
+      "ignore": [],
+      "kind": "test",
+      "level": "unit",
+      "limit_secs": null,
+      "numbers": [],
+      "outside": [],
+      "parallel": false,
+      "platforms": [],
+      "results": null,
+      "run": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "Cargo.toml",
+        "--lib",
+        "--",
+        "--skip",
+        "integration::"
+      ],
+      "runner": "cargo",
+      "starts": null,
+      "tools": []
+    },
+    "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
+    "id": "name-segments-unit",
+    "kind": "test",
+    "level": "unit"
+  },
+  "code": {
+    "after": "55d7076a06aa368e78e2183bdd3755b8652c3c3599d640e4c51b9550ff9cd63d",
+    "before": "55d7076a06aa368e78e2183bdd3755b8652c3c3599d640e4c51b9550ff9cd63d",
+    "clean": false,
+    "commit": "6189cc111e9def8f08351bc7eb246a4f1bf11613",
+    "cover": "package",
+    "files": {
+      ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
+      ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
+      "Cargo.lock": "922845eeb937f92739ce7da3c5b6d94fd8a7a350f53635e9422b857b24527d4e",
+      "Cargo.toml": "b2d66c31746caef703781ef4f40148aa2541c2e6d60b8375cd7150a512008770",
+      "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
+      "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
+      "crates/name-segments/Cargo.toml": "82aa6b8f391885a070c4a027b190e74a70df45e574e054f1de914a34b81ff8d8",
+      "crates/name-segments/src/lib.rs": "2383da4eee0338dfb1f355a68469f013b3fe92e7882058ed196904b45a48b2ba",
+      "crates/name-segments/src/split_identifier_segments.rs": "2d9108c1984fb169432b72c152a069885bdc4a3525a9310d375099a8b256d61f",
+      "crates/name-segments/src/split_identifier_segments_tests.rs": "222f3bb8b93370f072d4b7fbef79d924049ce31b6b44bb19a107636a6963c97a",
+      "llms.txt": "d18db82c34cff74d8f45b7d008715c7bd79afe2893a90312e876bacf1330c832",
+      "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
+    },
+    "paths": [],
+    "sealed": false
+  },
+  "durations": {
+    "build": "measured",
+    "cpu": "measured",
+    "wall": "measured"
+  },
+  "id": "265a7b46e9639839",
+  "log": {
+    "chars": 1380,
+    "hash": "efe3b1487b8ba49c6d8afb6a877f9d6520ed235d596c343ca50e2ee2f7f328ee"
+  },
+  "machine": "33874ca7ef37",
+  "outcome": {
+    "exit_code": 0,
+    "reason": "",
+    "verdict": "proven"
+  },
+  "platform": "macos-arm64",
+  "selection": "all",
+  "signature": "e0eef29f7b8dbefcb3d47e5b2e8aabe9aadbec593ed477cce80f45e05a87c0cc",
+  "tests": {
+    "earlier_list": "bab6c909c754e74b",
+    "failed": 0,
+    "failures": [],
+    "list": "bab6c909c754e74b",
+    "missing": [],
+    "passed": 7,
+    "skipped": 0
+  },
+  "time": {
+    "build_seconds": 2.56,
+    "cpu_seconds": 0.91,
+    "load": null,
+    "started_ms": 1796684840971,
+    "wall_seconds": 6.106730375
+  },
+  "tools": {
+    "cargo": "1.95.0",
+    "rustc": "1.95.0"
+  }
+}

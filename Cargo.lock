@@ -1992,12 +1992,12 @@ dependencies = [
 name = "shared"
 version = "0.1.0"
 dependencies = [
+ "ccvcslib",
  "ignore",
  "kernel",
  "regex",
  "serde",
  "serde_json",
- "vcs",
 ]
 
 [[package]]

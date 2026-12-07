@@ -7,8 +7,8 @@
 
 use crate::database::base::store_error::StoreError;
 
-/// The per-path part of a layer's `failed_parse_count`, by the same predicate, so a layer above can take away what
-/// it shadows exactly as the base counted it.
+/// The per-path part of a layer's `failed_parse_count`, by the same per-file rule, so a layer above can take away
+/// what it shadows exactly as the base counted it.
 pub trait FailedParseCountAt {
     /// Of the files rows the layer shows at `paths`, how many its `failed_parse_count` counts. Repeated paths count
     /// once; a path with no row counts nothing.

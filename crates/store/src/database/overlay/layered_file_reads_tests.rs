@@ -12,7 +12,7 @@ mod integration {
         let (dir, base) = writer("merged-failed-parse-count");
         let error = ExtractionError {
             message: "parse error".into(), file_path: None, line: None, column: None,
-            severity: Severity::Error, code: None,
+            severity: Severity::Warning, code: Some("parse_error".into()),
         };
         let mut e = file("e.ts", "base-e");
         e.errors = Some(vec![error.clone()]);
@@ -30,12 +30,7 @@ mod integration {
                 .map_err(StoreError::Kit)?;
             Ok(())
         }).unwrap();
-        let decoded = layer.all_files().unwrap().iter()
-            .filter(|file| file.errors.as_ref().is_some_and(|errors| errors.iter().any(|error| error.severity == Severity::Error)))
-            .count();
-        let count = <LayeredStore as FileReads>::failed_parse_count(&layer).unwrap();
-        assert_eq!(count, decoded);
-        assert_eq!(count, 2);
+        assert_eq!(<LayeredStore as FileReads>::failed_parse_count(&layer).unwrap(), 2);
         assert_eq!(Store::failed_parse_count(&layer.into_store()).unwrap(), 2);
     }
 
@@ -44,9 +39,10 @@ mod integration {
         let (dir, base) = writer("merged-failed-parse-corrupt-shadow");
         let error = ExtractionError {
             message: "parse error".into(), file_path: None, line: None, column: None,
-            severity: Severity::Error, code: None,
+            severity: Severity::Warning, code: Some("parse_error".into()),
         };
         let mut e = file("e.ts", "base-e");
+        e.node_count = 0;
         e.errors = Some(vec![error.clone()]);
         let mut k = file("k.ts", "base-k");
         k.errors = Some(vec![error.clone()]);
@@ -69,6 +65,42 @@ mod integration {
             Ok(())
         }).unwrap();
         assert_eq!(<LayeredStore as FileReads>::failed_parse_count(&layer).unwrap(), 2);
+        assert_eq!(Store::failed_parse_count(&layer.into_store()).unwrap(), 2);
+    }
+
+    #[test]
+    fn zit_merged_failed_parse_count_missing_symbols_cases() {
+        let cases = [
+            ("parse warning without nodes", 0, Language::Typescript, Some("parse_error"), 1),
+            ("parse warning with nodes", 1, Language::Typescript, Some("parse_error"), 1),
+            ("yaml without nodes", 0, Language::Yaml, None, 0),
+            ("grammar load failure", 1, Language::Typescript, Some("parser_error"), 1),
+            ("no nodes or errors", 0, Language::Typescript, None, 1),
+            ("non-parse warning with nodes", 1, Language::Typescript, Some("other"), 0),
+        ];
+        let mut failures = Vec::new();
+        for (name, nodes, language, code, expected) in cases {
+            let result = std::panic::catch_unwind(|| {
+                let (dir, base) = writer("merged-failed-parse-case");
+                let mut marked = file("case.ts", "base");
+                marked.node_count = 0;
+                base.write_batch(&StoreBatch { files: &[marked], ..Default::default() }).unwrap();
+                let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+                let mut record = file("case.ts", "overlay");
+                record.node_count = nodes;
+                record.language = language;
+                record.errors = code.map(|code| vec![ExtractionError {
+                    message: "extraction".into(), file_path: None, line: None, column: None,
+                    severity: Severity::Warning, code: Some(code.into()),
+                }]);
+                layer.overlay.write_batch(&StoreBatch { files: &[record], ..Default::default() }).unwrap();
+                let layered = <LayeredStore as FileReads>::failed_parse_count(&layer).unwrap();
+                let handle = Store::failed_parse_count(&layer.into_store()).unwrap();
+                assert_eq!((layered, handle), (expected, expected), "{name}");
+            });
+            if result.is_err() { failures.push(name); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
     }
 
     #[test]

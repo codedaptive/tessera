@@ -10,7 +10,7 @@ pub struct IndexHealth {
     /// Files `sync` re-indexes: stored while their grammar could not load, or stored with no nodes and no recorded
     /// reason.
     pub needs_reindex: Vec<String>,
-    /// Files with a recorded parse error and no symbols from it. They stay this way until the file (or the parser)
+    /// Files with a recorded parse error, with or without nodes. They stay this way until the file (or the parser)
     /// changes.
     pub parse_errors: Vec<String>,
 }
