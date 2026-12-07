@@ -1,10 +1,11 @@
 //! `scan_directory_walk`: discovery by walking the directory, for a root git does not list.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::discover::collect_included_files;
+use crate::discover::count_unheld_ignored;
 use ::shared::GitignoreRules;
 use crate::discover::is_codegraph_data_dir;
 use crate::discover::optional_rules;
@@ -34,13 +35,16 @@ struct Walk<'a, 'progress, 'stats> {
     count: usize,
     on_progress: Option<&'progress mut dyn FnMut(usize, &str)>,
     stats: Option<&'stats mut ScanSkipStats>,
+    /// The ignored paths pruned (a folder as `rel/`), recorded only when `stats` is given.
+    pruned: BTreeSet<String>,
 }
 
 /// The fork's `scanDirectoryWalk`: the source files below `root`, each folder's `.gitignore` applying to everything
 /// below it (the root's is in `build_default_ignore`, with the defaults, so a negation there overrides one), plus the
 /// project's `exclude` from the root; `.git` and index folders are never entered; symlinks are followed, each real
-/// folder once. The final `include` union adds no progress events, accepted-count increments or skip tallies:
-/// the fork performs this union outside its walk loop, unlike the git-side includes.
+/// folder once. The final `include` union adds no progress events, accepted-count increments or extension tallies:
+/// the fork performs this union outside its walk loop, unlike the git-side includes. The ignored tally is taken
+/// after the union (`count_unheld_ignored`), so a path the union re-admits is not counted as ignored.
 pub(in crate::discover) fn scan_directory_walk(
     root: &Path,
     config: &ScanConfig,
@@ -59,10 +63,14 @@ pub(in crate::discover) fn scan_directory_walk(
         count: 0,
         on_progress,
         stats,
+        pruned: BTreeSet::new(),
     };
     walk(root, &mut base, &mut state);
     for file in collect_included_files(root, config) {
         state.files.insert(file);
+    }
+    if let Some(stats) = state.stats {
+        stats.ignored_paths += count_unheld_ignored(root, &state.pruned, &state.files.seen);
     }
     state.files.order
 }
@@ -101,14 +109,20 @@ fn walk_entry(full: &Path, active: &mut Vec<Scoped>, state: &mut Walk<'_, '_, '_
     let Ok(metadata) = fs::metadata(full) else {
         return;
     };
+    let Some(rel) = relative_path(state.root, full) else {
+        return;
+    };
     if metadata.is_dir() {
         if !is_ignored(full, true, active) {
             walk(full, active, state);
+        } else if state.stats.is_some() {
+            state.pruned.insert(format!("{rel}/"));
         }
-    } else if metadata.is_file() && !is_ignored(full, false, active) {
-        let Some(rel) = relative_path(state.root, full) else {
-            return;
-        };
+    } else if metadata.is_file() && is_ignored(full, false, active) {
+        if state.stats.is_some() {
+            state.pruned.insert(rel);
+        }
+    } else if metadata.is_file() {
         if is_source_file(&rel, Some(&state.config.overrides), Some(state.root)) {
             state.files.insert(rel.clone());
             state.count += 1;

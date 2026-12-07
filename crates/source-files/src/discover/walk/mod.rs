@@ -3,6 +3,7 @@
 //! (sync's watcher uses the same rule); the rest are discovery-internal.
 
 mod collect_included_files;
+mod count_unheld_ignored;
 mod include_static_roots;
 mod is_codegraph_data_dir;
 mod normalize_path;
@@ -12,6 +13,7 @@ mod scan_directory_walk;
 mod unique_paths;
 mod unique_paths_insert;
 pub(in crate::discover) use collect_included_files::collect_included_files;
+pub(in crate::discover) use count_unheld_ignored::count_unheld_ignored;
 pub(in crate::discover) use include_static_roots::include_static_roots;
 pub use is_codegraph_data_dir::is_codegraph_data_dir;
 pub(in crate::discover) use normalize_path::normalize_path;

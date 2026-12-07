@@ -25,6 +25,6 @@ pub struct ScopeIgnore {
     pub(in crate::discover) include_roots: Vec<String>,
     /// Folders `git ls-files --exclude-standard` reports as ignored (root-relative, trailing slash), matched as
     /// literal path prefixes, never as patterns: as a pattern `src/` would also hide every `src/` below the root, and
-    /// a folder named `[draft]` would read as a glob.
+    /// a folder named `[draft]` would read as a glob. The same listing is the ignored paths `git_visible_files` counts.
     pub(in crate::discover) git_ignored_dirs: HashSet<String>,
 }

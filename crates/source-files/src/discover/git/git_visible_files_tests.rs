@@ -13,9 +13,9 @@ fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {
     fs::write(root.join(".gitignore"), "/child/\n").unwrap();
     shared::test_repo::git(&root, &["init", "-q"]);
     shared::test_repo::git(&root, &["add", "-f", "app.ts", "dist/out.ts"]);
-    let mut files = git_visible_files(&root, &ScanConfig::default()).unwrap();
+    let mut files = git_visible_files(&root, &ScanConfig::default(), None).unwrap();
     files.sort();
     assert_eq!(files, [".gitignore", "app.ts"]);
-    assert!(git_visible_files(&root.join("child"), &ScanConfig::default()).is_none());
+    assert!(git_visible_files(&root.join("child"), &ScanConfig::default(), None).is_none());
     fs::remove_dir_all(&root).unwrap();
 }
