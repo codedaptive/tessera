@@ -40,9 +40,11 @@ pub mod pascal_form;
 pub mod sveltekit;
 pub mod test_request;
 
+pub use const_alias::alias_may_name;
 pub use enclosing_fn::enclosing_fn;
 pub use file_opens_synthesis::file_opens_synthesis;
 pub use has_synthesis_pattern::has_synthesis_pattern;
+pub use jsx::is_jsx_child_candidate;
 pub use is_manual_mock_hidden_from::is_manual_mock_hidden_from;
 pub use is_manual_mock_path::is_manual_mock_path;
 pub use make_line_at::make_line_at;

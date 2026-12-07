@@ -41,6 +41,7 @@
 //! extraction (`support::synth_index`). Self-inheritance namesakes are covered by the name-match unit tests, including
 //! `other_supertype_named_tests` and `owner_path_of_tests`, and by `frameworks_bridge`.
 
+mod alias_may_name;
 mod aliases;
 mod base_url_apps;
 mod catch_all;

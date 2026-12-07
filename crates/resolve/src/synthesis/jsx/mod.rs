@@ -23,6 +23,7 @@ mod imported_tag_modules;
 mod imports_of;
 mod is_id_char;
 mod is_js_family;
+mod is_jsx_child_candidate;
 mod is_jsx_child_kind;
 mod is_jsx_child_language;
 mod is_jsx_family;
@@ -68,6 +69,7 @@ mod written_bare;
 pub(crate) use has_markup::has_markup;
 pub use imported_tag_modules::imported_tag_modules;
 pub(crate) use is_js_family::is_js_family;
+pub use is_jsx_child_candidate::is_jsx_child_candidate;
 pub use jsx_child_edges::jsx_child_edges;
 pub(crate) use wraps_component::wraps_component;
 
@@ -103,6 +105,8 @@ mod imported_tag_modules_tests;
 mod is_id_char_tests;
 #[cfg(test)]
 mod is_js_family_tests;
+#[cfg(test)]
+mod is_jsx_child_candidate_tests;
 #[cfg(test)]
 mod is_jsx_child_kind_tests;
 #[cfg(test)]

@@ -1,5 +1,5 @@
 //! `const_alias_edges`: the const-alias synthesis pass, the fork's `constAliasEdges` (4fdda779
-//! const-alias-synthesizer.ts:256-299, with `initializerOf` :156-172 and `isValue` :230).
+//! const-alias-synthesizer.ts:256-299, with `initializerOf` :156-172).
 
 use std::collections::HashSet;
 use std::sync::OnceLock;
@@ -8,6 +8,8 @@ use regex::Regex;
 
 use super::alias_target::alias_target;
 use super::aliased_paths::aliased_paths;
+use super::is_fn_kind::is_fn_kind;
+use super::is_value::is_value;
 use crate::frameworks::object_literal::match_bracket;
 use crate::is_js_space::is_js_space;
 use crate::synthesis::jsx::is_js_family;
@@ -61,16 +63,6 @@ fn initializer_of(value: &Node, ctx: &dyn ResolutionContext) -> Option<String> {
     let code = strip_comments_for_regex(&declaration_text(value, ctx), CommentLang::TypeScript);
     let at = initializer_at(&code, value.name.len())?;
     Some(code[at..].to_string())
-}
-
-/// A constant or variable (fork `isValue`, :230).
-fn is_value(n: &Node) -> bool {
-    matches!(n.kind, NodeKind::Constant | NodeKind::Variable)
-}
-
-/// A method, function or component (fork `FN_KINDS`, synth-utils.ts:9).
-fn is_fn_kind(n: &Node) -> bool {
-    matches!(n.kind, NodeKind::Method | NodeKind::Function | NodeKind::Component)
 }
 
 /// Every TypeScript, JavaScript, TSX and JSX constant and variable, both kinds together in file path, start line and
