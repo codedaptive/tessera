@@ -1,5 +1,5 @@
 use super::uncommitted_hash::uncommitted_hash;
-use ::vcs::{PathContent, UncommittedPath};
+use ::ccvcslib::{PathContent, UncommittedPath};
 
 macro_rules! hash_cases {
     ($( $name:ident: $entries:expr => $expected:expr ),+ $(,)?) => {

@@ -2,32 +2,38 @@
 
 use std::path::Path;
 
-use ::vcs::{git_output, GitEnvPolicy};
+use ::ccvcslib::{GitVcs, OwnRepository, Vcs};
 
 use super::is_partial_folder;
 
 /// Whether `path`, a tool's path argument, lies outside the partial folder at `root`: it is not on disk under
-/// `root`, the folder is partial, and git's index tracks it (`git --literal-pathspecs ls-files`, which lists sparse
-/// entries and matches a directory prefix), so a typo or a path that exists nowhere is not called outside. In a
-/// folder without `.git` (jj-only) nothing is called outside: no tracked-path list is readable there without a
-/// version-control query tools does not have (a `Vcs` question such as whether the checked-out revision holds the
-/// path, sync lane). The path is read the way users write it: `\` as `/`, an absolute path under `root` (as given or
-/// canonicalized) made relative, then leading `./` and `/` dropped. An empty path is never outside. The checks run
-/// cheapest first: a path present in the folder costs one stat; only a miss in a partial git folder costs one more
-/// git process.
+/// `root`, the folder is partial, `root` holds a repository entry of its own (`Vcs::own_repository` is `Embedded` or
+/// `OtherWorkingCopy`), and the index listing (`Vcs::tracked_entries`, paths from the working copy's top, which is
+/// `root`) holds the path itself or a path under it as a folder, so a typo or a path that exists nowhere is not called
+/// outside. A folder with no repository entry of its own (jj-only, or nested in another repository) calls nothing
+/// outside: git would walk up and list the enclosing repository, whose paths are not `root`'s. The path is read the
+/// way users write it: `\` as `/`, an absolute path under `root` (as given or canonicalized) made relative, then
+/// leading `./` and `/` dropped. An empty path is never outside. The checks run cheapest first: a path present in the
+/// folder costs one stat; a miss in a partial folder costs one whole-index listing.
 pub fn is_outside_folder(root: &Path, path: &str) -> bool {
     let forward = path.replace('\\', "/");
     let relative = relative_to(root, &forward);
     !relative.is_empty()
         && !root.join(relative).exists()
         && is_partial_folder(root)
-        && root.join(".git").exists()
-        && git_output(
-            root,
-            &["--literal-pathspecs", "ls-files", "--", relative],
-            GitEnvPolicy::Lifecycle,
-        )
-        .is_some_and(|listed| !listed.is_empty())
+        && tracked_at(root, Path::new(relative))
+}
+
+/// Whether `root`'s own repository tracks `relative`, as a file or as a folder holding tracked paths. `starts_with`
+/// compares whole components, so `outsider/x` does not match `outside`.
+fn tracked_at(root: &Path, relative: &Path) -> bool {
+    let vcs = GitVcs::default();
+    matches!(
+        vcs.own_repository(root),
+        Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)
+    ) && vcs
+        .tracked_entries(root)
+        .is_ok_and(|entries| entries.iter().any(|entry| entry.path.starts_with(relative)))
 }
 
 fn relative_to<'a>(root: &Path, path: &'a str) -> &'a str {

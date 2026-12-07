@@ -1,7 +1,7 @@
 use super::read_dirty::read_dirty;
 use super::Dirty;
 use ::repo_state::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-use ::vcs::{PathContent, UncommittedPath};
+use ::ccvcslib::{PathContent, UncommittedPath};
 use std::path::{Path, PathBuf};
 
 struct FakeVcs {

@@ -7,7 +7,7 @@ use super::{
 use crate::checkpoint::{
     append_checkpoint_footer, fresh_asked, fresh_checkpoint, measure_pending, read_checkpoint,
 };
-use crate::folder::{append_partial_index_sign, is_partial_folder};
+use crate::folder::{append_partial_index_sign, is_partial_index};
 use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
 use crate::handlers::OPEN_FAILURE_GUIDANCE;
@@ -35,7 +35,7 @@ impl ProjectTool {
     /// measuring when there is not. The footer ends the first text item, as the fork's is the last thing
     /// applied to a successful answer (src/mcp/tools.ts:3827); the notice is prepended, so their order in
     /// the code does not change the text. Last, Tessera's own step (S-640 item 2), not the fork's: a successful
-    /// answer from a partial folder (`is_partial_folder` on the index root, asked only for a successful answer,
+    /// answer from a partial folder (`is_partial_index` on the open project, asked only for a successful answer,
     /// whatever `worktree_notice` says) gets `PARTIAL_INDEX_SIGN` as its own content item after the answer's, so
     /// JSON answers stay valid. Builder presence, the sync handle and captured capabilities come
     /// from typed context, not client-provided lookalike keys in the wire map. A CLI-chosen root
@@ -89,7 +89,7 @@ impl ProjectTool {
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
         let answered = with_indexed_project(handle.as_ref(), |project| {
             let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync));
-            append_checkpoint_footer(
+            let result = append_checkpoint_footer(
                 answer(project, &args, mismatch.as_ref()),
                 &args,
                 fresh,
@@ -98,9 +98,11 @@ impl ProjectTool {
                         measure_pending(project)
                     })
                 },
-            )
+            );
+            let partial = !result.is_error && is_partial_index(project);
+            (result, partial)
         });
-        let Some(mut result) = answered else {
+        let Some((mut result, partial)) = answered else {
             return Err(format!("the project at {} is not an indexed project: the server's table was not given open_indexed_project", root.display()));
         };
         let notice = self.worktree_notice && cli_index_root.is_none();
@@ -109,7 +111,6 @@ impl ProjectTool {
                 first.text = format!("{}\n\n{}", worktree_mismatch_notice(mismatch), first.text);
             }
         }
-        let partial = !result.is_error && is_partial_folder(&root);
         Ok(append_partial_index_sign(result, partial))
     }
 }

@@ -1,7 +1,7 @@
 use std::path::Path;
 use super::{changed_files, ChangeStatus, LineRange};
 use super::fake_vcs_tests::FakeVcs;
-use vcs::{ChangeKind, ChangedPath, Changes, ChangesSince, Revision, VcsError};
+use ::ccvcslib::{ChangeKind, ChangedPath, Changes, ChangesSince, Revision, VcsError};
 
 fn root() -> &'static Path { Path::new("/repo") }
 fn paths() -> Vec<ChangedPath> {

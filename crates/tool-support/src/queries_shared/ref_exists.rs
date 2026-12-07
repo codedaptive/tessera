@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vcs::Vcs;
+use ::ccvcslib::Vcs;
 
 /// True when `name` resolves to a revision in the working copy at `root`. A name that does not resolve, or a
 /// version-control failure, is false.

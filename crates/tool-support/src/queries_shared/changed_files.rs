@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use vcs::{ChangeKind, Changes, ChangesSince, Vcs};
+use ::ccvcslib::{ChangeKind, Changes, ChangesSince, Vcs};
 
 use super::{apply_hunks, ChangeStatus, ChangedFile, ChangedSet};
 

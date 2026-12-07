@@ -1,6 +1,6 @@
 use std::path::Path;
 use super::{ref_exists, fake_vcs_tests::FakeVcs};
-use vcs::{Revision, VcsError};
+use ::ccvcslib::{Revision, VcsError};
 
 #[test]
 fn ref_exists_requires_a_resolved_revision() {
