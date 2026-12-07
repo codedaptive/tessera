@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use ::shared::Edge;
 
 /// The edge's own serialized fields, then `provenance`: its string, or null when unset.
-pub(crate) fn edge_with_provenance(edge: &Edge) -> Value {
+pub fn edge_with_provenance(edge: &Edge) -> Value {
     let mut value = json!(edge);
     if let Value::Object(fields) = &mut value {
         fields.insert("provenance".into(), json!(edge.provenance));

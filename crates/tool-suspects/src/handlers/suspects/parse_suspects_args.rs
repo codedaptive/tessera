@@ -4,6 +4,7 @@ use super::parse_edges::parse_edges;
 use super::parse_limit::parse_limit;
 use super::suspects_args::SuspectsArgs;
 use super::suspects_format::SuspectsFormat;
+use ::tool_support::handlers::format_refusal;
 use serde_json::{Map, Value};
 
 /// Checks a `codegraph_suspects` call's arguments in the fork's order, giving the first refusal's text.
@@ -27,7 +28,7 @@ pub fn parse_suspects_args(args: &Map<String, Value>) -> Result<SuspectsArgs, St
     let format = match arg("format").map(Value::as_str) {
         None | Some(Some("text")) => SuspectsFormat::Text,
         Some(Some("json")) => SuspectsFormat::Json,
-        Some(_) => return Err("✗ format must be text or json.".to_string()),
+        Some(_) => return Err(format_refusal(None)),
     };
     Ok(SuspectsArgs { project_path, limit, max_edges_per_target, format })
 }
