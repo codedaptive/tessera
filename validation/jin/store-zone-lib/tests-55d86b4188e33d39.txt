@@ -129,8 +129,8 @@ database::layered::store_edge_writes_tests::integration::zit_max_edge_id_is_zero
 database::layered::store_file_reads_tests::integration::zit_all_files_returns_the_indexed_paths
 database::layered::store_file_reads_tests::integration::zit_cobol_files_by_stem_finds_copybooks
 database::layered::store_file_reads_tests::integration::zit_dominant_file_returns_the_useful_file_or_none
-database::layered::store_file_reads_tests::integration::zit_failed_parse_count_counts_error_severity_files
-database::layered::store_file_reads_tests::integration::zit_failed_parse_count_equals_the_decoded_count
+database::layered::store_file_reads_tests::integration::zit_failed_parse_count_missing_symbols_cases
+database::layered::store_file_reads_tests::integration::zit_failed_parse_count_prefilter_keeps_missing_symbols
 database::layered::store_file_reads_tests::integration::zit_file_by_path_returns_the_record_or_none
 database::layered::store_file_reads_tests::integration::zit_file_hashes_returns_paths_and_hashes
 database::layered::store_file_writes_tests::integration::zit_delete_file_rows_removes_the_file_and_its_nodes
@@ -224,6 +224,7 @@ database::overlay::layered_file_reads_tests::integration::zit_file_by_path_honor
 database::overlay::layered_file_reads_tests::integration::zit_merged_cobol_lookup_matches_the_oracle
 database::overlay::layered_file_reads_tests::integration::zit_merged_dominant_file_matches_the_oracle
 database::overlay::layered_file_reads_tests::integration::zit_merged_failed_parse_count_drops_a_corrupt_shadowed_base_row
+database::overlay::layered_file_reads_tests::integration::zit_merged_failed_parse_count_missing_symbols_cases
 database::overlay::layered_file_reads_tests::integration::zit_merged_failed_parse_count_shadows_both_ways
 database::overlay::layered_file_reads_tests::integration::zit_merged_file_hashes_match_the_oracle
 database::overlay::layered_file_reads_tests::integration::zit_merged_files_match_the_oracle_in_path_order

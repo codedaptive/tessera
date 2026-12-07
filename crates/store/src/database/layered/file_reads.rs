@@ -1,6 +1,6 @@
 //! `FileReads`: file records and file-level lookups.
 
-use ::shared::{FileRecord, Node, Severity};
+use ::shared::{FileRecord, Node};
 
 use crate::database::base::store_error::StoreError;
 use crate::database::explore::DominantFileResult;
@@ -17,15 +17,11 @@ pub trait FileReads {
     fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError>;
     fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError>;
 
-    /// The number of files whose `errors` hold an error-severity extraction error; a file with warnings only is not
-    /// counted. This is the tool's reading of SPEC rule 46's `not-indexed` reason: a file that failed to parse has a
-    /// files row but no symbols. This default decodes `all_files`, so implementors outside store compile unchanged;
-    /// `Store` and `LayeredStore` answer with a count instead.
+    /// The number of files the fork's `getIndexHealth` lists, as needing a re-index or as having parse errors
+    /// (`::shared::missing_symbols`): SPEC rule 46's `not-indexed` files, whose symbols are missing. This default
+    /// decodes every file of `all_files`, so implementors outside store compile unchanged; `Store` decodes only the
+    /// rows its prefilter keeps, and `LayeredStore` merges its layers' counts.
     fn failed_parse_count(&self) -> Result<usize, StoreError> {
-        Ok(self
-            .all_files()?
-            .iter()
-            .filter(|file| file.errors.iter().flatten().any(|error| error.severity == Severity::Error))
-            .count())
+        Ok(self.all_files()?.iter().filter(|file| ::shared::missing_symbols(file).is_some()).count())
     }
 }

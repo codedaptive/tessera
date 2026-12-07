@@ -1,7 +1,6 @@
 //! Query helpers shared by reads and writes: predicates, orders, chunked `IN` lists, row mapping.
 
 pub(super) mod ascending;
-pub(super) mod error_severity_errors;
 pub(super) mod kinds_in;
 pub(super) mod prerequisite_kinds_term;
 pub(super) mod projected;

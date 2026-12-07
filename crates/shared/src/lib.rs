@@ -8,6 +8,7 @@ mod edge;
 mod edge_kind;
 mod extraction_error;
 mod extraction_result;
+mod file_level_languages;
 mod file_record;
 mod gitignore_rules;
 mod go_package_clause;
@@ -26,6 +27,8 @@ pub mod iso_utc;
 pub mod js_number_string;
 pub mod language;
 pub mod locale_compare;
+mod missing_symbols;
+mod missing_symbols_kind;
 mod node;
 pub mod node_kind;
 pub mod posix_basename;
@@ -50,6 +53,7 @@ pub use edge::Edge;
 pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
+pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use file_record::FileRecord;
 pub use gitignore_rules::GitignoreRules;
 pub use go_package_clause::go_package_clause;
@@ -64,6 +68,8 @@ pub use iso_utc::iso_utc;
 pub use js_number_string::js_number_string;
 pub use language::Language;
 pub use locale_compare::locale_compare;
+pub use missing_symbols::missing_symbols;
+pub use missing_symbols_kind::MissingSymbols;
 pub use node::Node;
 pub use node_kind::NodeKind;
 pub use posix_basename::posix_basename;
@@ -90,6 +96,8 @@ mod extraction_error_tests;
 mod extraction_result_tests;
 #[cfg(test)]
 mod go_package_clause_tests;
+#[cfg(test)]
+mod file_level_languages_tests;
 #[cfg(test)]
 mod file_record_tests;
 #[cfg(test)]
@@ -122,6 +130,8 @@ mod js_number_string_tests;
 mod language_tests;
 #[cfg(test)]
 mod locale_compare_tests;
+#[cfg(test)]
+mod missing_symbols_tests;
 #[cfg(test)]
 mod node_kind_tests;
 #[cfg(test)]

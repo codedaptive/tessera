@@ -1,54 +1,66 @@
 mod integration {
     use std::collections::BTreeMap;
 
-    use ::shared::{EdgeKind, ExtractionError, FileRecord, Language, NodeKind, Severity};
+    use ::shared::{EdgeKind, ExtractionError, Language, NodeKind, Severity};
     use persistence_kit::{Column, StoragePredicate, TypedValue};
     use crate::database::test_store::{edge, file, node, seeded, writer};
     use crate::{DominantFileResult, FileReads, Store, StoreBatch, StoreError};
 
-    fn files_with_parse_outcomes() -> Vec<FileRecord> {
-        let error = |severity, message: &str| ExtractionError {
-            message: message.into(), file_path: None, line: None, column: None, severity, code: None,
-        };
-        let mut failed = file("error.ts", "error");
-        failed.errors = Some(vec![error(Severity::Error, "parse error")]);
-        let mut warning = file("warning.ts", "warning");
-        warning.errors = Some(vec![error(Severity::Warning, "warning")]);
+    #[test]
+    fn zit_failed_parse_count_missing_symbols_cases() {
+        let cases = [
+            ("parse warning without nodes", 0, Language::Typescript, Some("parse_error"), 1),
+            ("parse warning with nodes", 1, Language::Typescript, Some("parse_error"), 1),
+            ("yaml without nodes", 0, Language::Yaml, None, 0),
+            ("grammar load failure", 1, Language::Typescript, Some("parser_error"), 1),
+            ("no nodes or errors", 0, Language::Typescript, None, 1),
+            ("non-parse warning with nodes", 1, Language::Typescript, Some("other"), 0),
+        ];
+        let mut failures = Vec::new();
+        for (name, nodes, language, code, expected) in cases {
+            let result = std::panic::catch_unwind(|| {
+                let (_dir, store) = writer("failed-parse-count-case");
+                let mut record = file("case.ts", "hash");
+                record.node_count = nodes;
+                record.language = language;
+                record.errors = code.map(|code| vec![ExtractionError {
+                    message: "extraction".into(), file_path: None, line: None, column: None,
+                    severity: Severity::Warning, code: Some(code.into()),
+                }]);
+                store.write_batch(&StoreBatch { files: &[record], ..Default::default() }).unwrap();
+                assert_eq!(<Store as FileReads>::failed_parse_count(&store).unwrap(), expected, "{name}");
+            });
+            if result.is_err() { failures.push(name); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
+    fn zit_failed_parse_count_prefilter_keeps_missing_symbols() {
+        let (_dir, store) = writer("failed-parse-prefilter");
         let mut empty = file("empty.ts", "empty");
+        empty.node_count = 0;
         empty.errors = Some(vec![]);
-        let mut escaped = file("escaped.ts", "escaped");
-        escaped.errors = Some(vec![error(Severity::Warning, r#"message: "severity":"error""#)]);
-        vec![failed, warning, file("none.ts", "none"), empty, escaped]
-    }
-
-    #[test]
-    fn zit_failed_parse_count_counts_error_severity_files() {
-        let (_dir, store) = writer("failed-parse-count");
-        assert_eq!(<Store as FileReads>::failed_parse_count(&store).unwrap(), 0);
-        store.write_batch(&StoreBatch { files: &files_with_parse_outcomes(), ..Default::default() }).unwrap();
-        assert_eq!(<Store as FileReads>::failed_parse_count(&store).unwrap(), 1);
-    }
-
-    #[test]
-    fn zit_failed_parse_count_equals_the_decoded_count() {
-        let (_dir, store) = writer("failed-parse-decoded");
-        let mut files = files_with_parse_outcomes();
-        files.push(file("malformed.ts", "malformed"));
+        let mut malformed = file("malformed.ts", "malformed");
+        malformed.node_count = 0;
+        let mut warning = file("warning.ts", "warning");
+        warning.errors = Some(vec![ExtractionError {
+            message: "parse".into(), file_path: None, line: None, column: None,
+            severity: Severity::Warning, code: Some("parse_error".into()),
+        }]);
+        let files = [empty, malformed, file("malformed-nodes.ts", "nodes"), warning, file("clean.ts", "clean")];
         store.write_batch(&StoreBatch { files: &files, ..Default::default() }).unwrap();
         store.write_transaction(|rows| {
-            let predicate = StoragePredicate::Eq(Column::new("files", "path"), TypedValue::Text("malformed.ts".into()));
-            rows.update("files", BTreeMap::from([("errors".into(), TypedValue::Text("not json".into()))]), &predicate)
-                .map_err(StoreError::Kit)?;
+            for path in ["malformed.ts", "malformed-nodes.ts"] {
+                let predicate = StoragePredicate::Eq(Column::new("files", "path"), TypedValue::Text(path.into()));
+                rows.update("files", BTreeMap::from([("errors".into(), TypedValue::Text("not json".into()))]), &predicate)
+                    .map_err(StoreError::Kit)?;
+            }
             Ok(())
         }).unwrap();
-        // A malformed row without the token (`not json`) is counted by neither; one holding the token is counted by
-        // the LIKE count only.
-        let decoded = <Store as FileReads>::all_files(&store).unwrap().iter()
-            .filter(|file| file.errors.as_ref().is_some_and(|errors| errors.iter().any(|error| error.severity == Severity::Error)))
-            .count();
-        let count = <Store as FileReads>::failed_parse_count(&store).unwrap();
-        assert_eq!(count, decoded);
-        assert_eq!(count, 1);
+        // Empty and malformed errors decode as no errors, so the two rows without nodes count (as needing a
+        // re-index), and so does the warning row with a `parse_error`.
+        assert_eq!(<Store as FileReads>::failed_parse_count(&store).unwrap(), 3);
     }
 
     #[test]
