@@ -1,36 +1,46 @@
-//! `sync_overlay`: sync an overlay's changed files into it and finish its job, clearing its build mark and recording
-//! its commit.
+//! `sync_overlay`: sync an overlay's changed and rescoped files into it and finish its job, clearing its build mark
+//! and recording its commit and scope digest.
 //!
 //! Proven by the ZITs `zit_overlay_build_writes_only_the_changed_files` and
-//! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs).
+//! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
+//! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
+//! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::overlay_changes::overlay_changes;
 use super::overlay_error::OverlayError;
-use super::OVERLAY_BUILD_KEY;
+use super::scope_changes::scope_changes;
+use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
+use crate::engine::scope_digest;
 use crate::{now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::store::{Store, StoreBatch};
+use ::watcher::ChangeSet;
 
 /// Syncs into `handle`, the overlay write handle, only the paths `overlay_changes` names for the working copy at
-/// `folder` relative to `base` (the base's commit): edits and adds become overlay rows, deletes become tombstones
-/// (the handle's file delete). Only when the sync succeeded and was not cancelled does it finish the overlay's job
-/// (`Store::finish_index_job` on the handle: the overlay's write count raised and its incomplete mark cleared, server
-/// spec rules 52 and 56), clearing `OVERLAY_BUILD_KEY` and recording `INDEXED_AT_COMMIT_KEY` as the layer's own commit
-/// (the revision checked out at `folder`) in that one last write, stamped `options.indexed_at` or the clock; otherwise
-/// both marks stay and the build is finished later.
+/// `folder` relative to `base` (the base's commit), together with the paths whose scope differs from the merged view
+/// (`scope_changes`, spec rule 11): edits, adds and paths brought into scope become overlay rows; deletes and paths put
+/// out of scope become tombstones (the handle's file delete). Only when the sync succeeded and was not cancelled does
+/// it finish the overlay's job (`Store::finish_index_job` on the handle: the overlay's write count raised and its
+/// incomplete mark cleared, server spec rules 52 and 56), clearing `OVERLAY_BUILD_KEY` and recording
+/// `INDEXED_AT_COMMIT_KEY` as the layer's own commit (the revision checked out at `folder`) and
+/// `LAYER_SCOPE_DIGEST_KEY` as its scope digest, in that one last write, stamped `options.indexed_at` or the clock;
+/// otherwise both marks stay and the build is finished later.
 ///
-/// The commit is read before the change set: `overlay_changes` reads it again, so if HEAD moves between the two reads
-/// the recorded commit is the older one, and a layer above diffs from an older commit and takes in more paths than it
-/// needs, never fewer.
+/// The scope digest (`scope_digest` of `folder`) is read first, before the commit and before the scan config is
+/// loaded, so a scope file edited during the build leaves a digest that no longer matches and the next catch-up
+/// rebuilds. The commit is read before the change set: `overlay_changes` reads it again, so if HEAD moves between the
+/// two reads the recorded commit is the older one, and a layer above diffs from an older commit and takes in more
+/// paths than it needs, never fewer.
 ///
 /// The sync runs with the project's scan config (`project_scan_config` of `folder`, or `options.scan` when set), as
-/// the base's syncs do; with resolution off, since the handle refuses row-id resolution writes
-/// (`StoreError::RowIdOnOverlay`); with git off, since this function writes the layer's commit itself; as a job step
-/// (`job_step`), since `build_overlay` begins the job and this function finishes it; and with no search sink, since
-/// the sidecar opens beside the store path and would sit beside the overlay file.
+/// the base's syncs do, and `scope_changes` walks under the same config; with resolution off, since the handle refuses
+/// row-id resolution writes (`StoreError::RowIdOnOverlay`); with git off, since this function writes the layer's
+/// commit itself; as a job step (`job_step`), since `build_overlay` begins the job and this function finishes it; and
+/// with no search sink, since the sidecar opens beside the store path and would sit beside the overlay file.
 pub(super) fn sync_overlay(
     handle: &Store,
     vcs: &dyn Vcs,
@@ -40,16 +50,18 @@ pub(super) fn sync_overlay(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, OverlayError> {
+    let digest = scope_digest(vcs, folder);
     let head = vcs.revision(folder).map_err(OverlayError::Vcs)?;
-    let changes = overlay_changes(vcs, folder, base, &|path| folder.join(path).symlink_metadata().is_ok())
-        .map_err(OverlayError::Vcs)?;
-    let sync_options = IndexOptions {
-        scan: Some(::watcher::project_index::project_scan_config(folder, options.scan.as_ref())),
-        resolve: false,
-        git: None,
-        job_step: true,
-        ..options.clone()
+    let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
+    let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
+    let changes = overlay_changes(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
+    let rescoped = scope_changes(handle, folder, &scan, &holds).map_err(OverlayError::Store)?;
+    let changes = ChangeSet {
+        changed: changes.changed.iter().chain(&rescoped).cloned().collect::<BTreeSet<String>>().into_iter().collect(),
+        ..changes
     };
+    let sync_options =
+        IndexOptions { scan: Some(scan), resolve: false, git: None, job_step: true, ..options.clone() };
     let result = sync_paths(folder, handle, &changes, &sync_options, None, &mut NoSearchSink, progress, cancel)
         .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
@@ -57,7 +69,11 @@ pub(super) fn sync_overlay(
         handle
             .finish_index_job(
                 &StoreBatch::default(),
-                &[(OVERLAY_BUILD_KEY, ""), (INDEXED_AT_COMMIT_KEY, head.0.as_str())],
+                &[
+                    (OVERLAY_BUILD_KEY, ""),
+                    (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
+                    (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
+                ],
                 updated_at,
             )
             .map_err(OverlayError::Store)?;

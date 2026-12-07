@@ -52,9 +52,11 @@ pub struct IndexOptions<'a> {
     /// (`index_repo`) is always a whole job and ignores it.
     pub job_step: bool,
     /// The scope digest (`scope_digest`, server spec rule 11) read at the job's start, before its scan reads scope.
-    /// A cold build and a whole-tree sync that owns its job record it in their finish. `None`
-    /// records none, except that a cold build with `git` reads it itself (`index_repo`). `build_project_index` and
-    /// `sync_project_with_store` read it before they load the scan config.
+    /// A cold build and a whole-tree sync that owns its job record it in their finish. With `None` and `git`, a cold
+    /// build (`index_repo`) and an owned whole-tree sync (`sync_repo`, and `sync_paths` when it routes there) read it
+    /// themselves; an owned whole-tree sync without `git` empties a non-empty stored digest, so the next catch-up
+    /// reconciles the whole tree. `build_project_index` and `sync_project_with_store` read it before they load the scan
+    /// config.
     pub scope_digest: Option<String>,
 }
 

@@ -7,6 +7,7 @@ use std::time::Instant;
 use super::heal_zero_node_rows::heal_zero_node_rows;
 use super::job_mark::JobMark;
 use super::never_parsed::never_parsed;
+use super::scope_digest::scope_digest;
 use ::repo_state::engine::merge_candidates::merge_candidates;
 use super::run_sync::run_sync;
 use super::sync_run::SyncRun;
@@ -35,6 +36,8 @@ use crate::SyncResult;
 /// changed or reopened file synthesis read or wrote) it is rerun (`refresh_step`); search receives changed files after
 /// the store's commits (see `run_sync`).
 /// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
+/// A sync that owns its job (`IndexOptions::job_step` off) with `options.git` and no `options.scope_digest` first reads
+/// the scope digest (`scope_digest`, server spec rule 11), before its walk reads scope, and its finish records it.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
 /// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
@@ -51,6 +54,11 @@ pub fn sync_repo(
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
     let started = Instant::now();
+    let owned = options
+        .git
+        .filter(|_| options.scope_digest.is_none() && !options.job_step)
+        .map(|vcs| IndexOptions { scope_digest: Some(scope_digest(vcs, root)), ..options.clone() });
+    let options = owned.as_ref().unwrap_or(options);
     let scan = options.scan.clone().unwrap_or_default();
     let paths = scan_directory(root, &scan);
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);

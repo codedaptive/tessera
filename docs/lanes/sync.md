@@ -94,8 +94,10 @@ Test-only items are not listed.
   (`project_index_error.rs`), the store error with the warnings gathered before it.
 - **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`; its
   `parallel_resolve` and `resolve_workers` default from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
-  `CODEGRAPH_RESOLVE_WORKERS`; `scope_digest` is read at a job's start, before its scan reads scope, and recorded by a
-  cold build, `index_repo` with git, and an owned whole-tree sync, in their closing write);
+  `CODEGRAPH_RESOLVE_WORKERS`; `scope_digest` is read at a job's start, before its scan reads scope
+  (`sync_project_with_store` before it loads `codegraph.json`, `sync_repo` for any whole-tree sync that owns its job,
+  has git and arrives without one); a cold build and every owned whole-tree sync record it; one with git off empties a
+  stored digest);
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one` (the never-cancelled wrapper over `extract_one_with`), `run_extraction_pool`,
@@ -122,9 +124,15 @@ Test-only items are not listed.
   between the base's recorded commit and HEAD, and the uncommitted paths it held and those dirty now, into the base;
   `None` when no fold is under way, no path changed between the base's recorded commit and HEAD, and no path is dirty now or held. Before the first row it marks the fold (`FOLD_IN_KEY`)
   and stops claiming a revision; it records the landed revision last; an unfinished fold is folded again.
-  A fold re-walks the whole tree when the scope digest differs from the stored one or none is stored, and records the
-  new one; a named sync keeps the stored digest. When the rule-file list cannot be read the digest records a fixed
-  `unknown`, so an unreadable list walks once when it first fails and again when it becomes readable.
+  A fold re-walks the whole tree when a scope file is among its paths, or when a resumed fold finds the digest
+  changed. With no fold under way, a changed or missing digest skips the fold: `sync_base`'s whole-tree sync records the
+  new digest, in one unmarked write when it writes no row (rules 52, 56). A named sync keeps the stored digest. When
+  version control cannot name its rule files, the digest carries a stable `unknown` marker: the catch-up walks once when
+  the list first becomes unreadable, and again when it is readable.
+  Each layer records `LAYER_SCOPE_DIGEST_KEY` (`layer_scope_digest_key.rs`) with its revision; it is emptied at build
+  start. A layer whose digest is missing, empty or changed is rebuilt. Every build syncs the version-control changes
+  plus the paths whose scope differs from the base (`scope_changes`); paths now out of scope are hidden by a
+  deleted-path marker, and absent paths in a sparse folder are left to the base.
   A catch-up that finds HEAD moved but no file changed (an empty commit or an amend that changes no file) records the new
   commit and dirty set in one write, sets no incomplete mark and leaves the write count as it was (SPEC rule 56, bullet 3).
   `FOLD_IN_KEY` (`fold_in_key.rs`) and `OverlayError` (`overlay_error.rs`).
@@ -219,8 +227,8 @@ Test-only items are not listed.
 - **git_state/:** `begin_git_index_state`, `clear_git_index_state` (its caller must hold the incomplete mark), `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
   `INDEXED_WITH_EXTRACTION_VERSION_KEY`, `SCOPE_DIGEST_KEY`: the digest of the scope files (`codegraph.json`, root
-  `.gitignore`, the files `Vcs::ignore_rule_files` names: the worktree's own `.git/info/exclude` and
-  `core.excludesFile`), by content, recorded with the revision.
+  `.gitignore`, the files `Vcs::ignore_rule_files` names, and in a linked worktree the common dir's `info/exclude` when
+  it differs from the worktree's own), recorded with the revision.
 - **hooks/:** `install_git_sync_hook_vcs`, `remove_git_sync_hook_vcs`, `is_sync_hook_installed_vcs` (over `GitVcs`),
   `is_git_repo_vcs` (over a `&dyn Vcs`); `install_sync_hook_in`, `remove_sync_hook_in`, `sync_hook_installed_in`;
   `GitHookName`, `GitHookResult`, `DEFAULT_SYNC_HOOKS`.

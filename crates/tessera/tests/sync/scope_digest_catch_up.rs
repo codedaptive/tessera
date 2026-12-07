@@ -4,7 +4,7 @@ use std::io::Write;
 use std::path::Path;
 
 use ::index::overlay::sync_base;
-use ::index::{index_repo, IndexOptions, NoSearchSink};
+use ::index::{index_repo, IndexOptions, NoSearchSink, SCOPE_DIGEST_KEY};
 use ::repo_state::{GitVcs, Vcs};
 use ::store::{location::database_path, Store};
 
@@ -77,4 +77,40 @@ fn zit_a_catch_up_sees_a_core_excludes_file_edit_made_while_nothing_watched() {
     let store = fixture(&root, &vcs, Some(&excludes));
     std::fs::write(excludes, "gen.rs\n").unwrap();
     catch_up_and_compare(&root, &tree.root.join("cold.db"), &store, &vcs);
+}
+
+#[test]
+fn zit_scope_digest_tracked_root_ignore_edit() {
+    let tree = temp_tree("scope-root-ignore");
+    let root = tree.root.join("repo");
+    let vcs = GitVcs::default();
+    let store = fixture(&root, &vcs, None);
+    write(&root, ".gitignore", "# tracked scope\n");
+    git(&root, &["add", ".gitignore"]);
+    git(&root, &["commit", "-q", "-m", "track scope"]);
+    sync_base(&root, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    write(&root, ".gitignore", "gen.rs\n");
+    catch_up_and_compare(&root, &tree.root.join("cold.db"), &store, &vcs);
+}
+
+#[test]
+fn zit_scope_digest_linked_worktree_common_exclude() {
+    let tree = temp_tree("scope-worktree-common");
+    let root = tree.root.join("repo");
+    write(&root, "keep.rs", "pub fn keep() {}\n");
+    git(&root, &["init", "-q"]);
+    git(&root, &["add", "keep.rs"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    let linked = tree.root.join("linked");
+    git(&root, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap(), "HEAD"]);
+    write(&linked, "generated.rs", "pub fn generated() {}\n");
+    let vcs = GitVcs::default();
+    let store = Store::open_writer(&tree.root.join("linked.db")).unwrap();
+    assert!(index_repo(&linked, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    assert!(store.file_by_path("generated.rs").unwrap().is_some());
+    let before = store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap();
+    write(&root, ".git/info/exclude", "generated.rs\n");
+    assert!(sync_base(&linked, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap().success);
+    assert_ne!(store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap(), before, "common exclude must change the stored digest");
+    assert!(store.file_by_path("generated.rs").unwrap().is_none());
 }

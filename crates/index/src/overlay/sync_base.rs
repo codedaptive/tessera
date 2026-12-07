@@ -19,12 +19,13 @@ use ::store::Store;
 use ::watcher::ChangeSet;
 
 /// Syncs the index root `root` into `store`. It folds first (`fold_in`, which syncs the paths that changed, or the whole
-/// tree when one of them is a scope file or the scope digest differs from the base's): a fold's result is the answer.
-/// When there is nothing to fold (no fold under way, no path changed between the base's commit and HEAD, and no
-/// uncommitted paths now or held), no revision to fold from (among them a base whose last job did not finish:
+/// tree when one of them is a scope file or, on a resumed fold, the scope digest differs from the base's): a fold's
+/// result is the answer. When there is nothing to fold (no fold under way and either the scope digest differs from the
+/// base's or no path changed between the base's commit and HEAD and no uncommitted paths now or held), no revision to fold from (among them a base whose last job did not finish:
 /// `fold_start` answers `NoRevision` for a base with no fold under way whose completion is not `Complete`), or version
 /// control cannot answer, it runs a whole-tree `sync_project_with_store` with git state on (`vcs`), which records the
-/// commit and the scope digest so the next sync can fold. A store error from the fold is returned with no warnings.
+/// commit and the scope digest so the next sync can fold; with no row to write on a complete index it is one unmarked write
+/// (server spec rules 52 and 56). A store error from the fold is returned with no warnings.
 pub fn sync_base(
     root: &Path,
     store: &Store,

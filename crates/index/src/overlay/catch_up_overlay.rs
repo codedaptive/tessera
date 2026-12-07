@@ -3,7 +3,9 @@
 //!
 //! Proven by the ZITs `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
 //! `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes` and
-//! `zit_writer_open_finishes_a_stopped_overlay_build` (crates/tessera/tests/sync/overlay_wire.rs).
+//! `zit_writer_open_finishes_a_stopped_overlay_build` (crates/tessera/tests/sync/overlay_wire.rs), and
+//! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
+//! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -14,9 +16,11 @@ use super::finish_overlay::finish_overlay;
 use super::overlay_currency::OverlayCurrency;
 use super::overlay_currency_of::overlay_currency_of;
 use super::overlay_error::OverlayError;
+use super::LAYER_SCOPE_DIGEST_KEY;
+use crate::engine::scope_digest;
 use crate::{IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::{Revision, Vcs};
-use ::store::{LayeredStore, OverlayBase, Store};
+use ::store::{LayeredStore, OverlayBase, Store, SyncReads};
 
 /// Brings the overlay at `overlay_path` over `base` up to date with the working copy at `folder`, and returns its
 /// write handle (`LayeredStore::into_store`) with the sync it ran, if any.
@@ -26,9 +30,12 @@ use ::store::{LayeredStore, OverlayBase, Store};
 /// records a revision.
 /// Then: no overlay file is `LayeredStore::create` and `build_overlay` against that commit; an existing one is opened
 /// and its `overlay_currency_of` decides. `Stale` is cleared (`LayeredStore::clear_overlay`) and built again; `Marked`
-/// is finished (`finish_overlay`); `Current` is cleared and built again when `refresh` is set, since a rebuild picks up
-/// working-copy edits the changed set no longer names (a file reverted to the base's content), else returned as is
-/// with no sync.
+/// is finished (`finish_overlay`); `Current` is returned as is, with no sync, only when `refresh` is not set and the
+/// layer's `LAYER_SCOPE_DIGEST_KEY` is recorded, not empty, and equal to `scope_digest` of `folder` now. Otherwise it is
+/// cleared and built again: `refresh` asks for a rebuild, since one picks up working-copy edits the changed set no
+/// longer names (a file reverted to the base's content); a layer with no digest reads as one whose scope changed, and
+/// a changed digest means the scope files changed while nothing watched, so the rebuild walks the folder against the
+/// base (spec rule 11, Scope files).
 #[allow(clippy::too_many_arguments)] // the overlay, its base, the change source, refresh and sync's four: no natural grouping.
 pub fn catch_up_overlay(
     overlay_path: &Path,
@@ -50,7 +57,9 @@ pub fn catch_up_overlay(
                 let result = finish_overlay(&handle, vcs, folder, &commit, options, progress, cancel)?;
                 return Ok((handle, result));
             }
-            OverlayCurrency::Current if !refresh => return Ok((layer.into_store(), None)),
+            OverlayCurrency::Current if !refresh && scope_unchanged(&layer, vcs, folder)? => {
+                return Ok((layer.into_store(), None));
+            }
             OverlayCurrency::Current | OverlayCurrency::Stale => {
                 layer.clear_overlay().map_err(OverlayError::Store)?;
                 layer
@@ -61,4 +70,12 @@ pub fn catch_up_overlay(
     };
     let (handle, result) = build_overlay(layer, pin, vcs, folder, &commit, options, progress, cancel)?;
     Ok((handle, Some(result)))
+}
+
+/// Whether `layer` recorded a scope digest (`LAYER_SCOPE_DIGEST_KEY`, read through the merged metadata: a full-index
+/// base never holds it, so a layer with none reads `None`; over a stacked layer the base layer's value shows through)
+/// that is not empty and equals `scope_digest` of `folder` now.
+fn scope_unchanged(layer: &LayeredStore, vcs: &dyn Vcs, folder: &Path) -> Result<bool, OverlayError> {
+    let recorded = layer.metadata(LAYER_SCOPE_DIGEST_KEY).map_err(OverlayError::Store)?;
+    Ok(recorded.is_some_and(|digest| !digest.is_empty() && digest == scope_digest(vcs, folder)))
 }

@@ -1,5 +1,5 @@
 //! `fold_in`: bring a base index up to the revision that landed, syncing the paths that changed (the whole tree
-//! when one of them is a scope file or the scope digest differs).
+//! when one of them is a scope file or, on a resumed fold, the scope digest differs).
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
@@ -23,10 +23,11 @@ use ::store::Store;
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
 /// the revision checked out now, plus the uncommitted paths it held, those dirty now and the paths of the wiped
 /// zero-node rows `fold_start` heals, are synced with `sync_project_with_store` (the project's scan config, and
-/// `search`, the caller's search writer, fed), as a whole-tree reconcile when one of them is a scope file or the scope
-/// digest read at the fold's start differs from the base's (server spec rule 11); then the landed revision is
-/// recorded, with that digest after a whole-tree reconcile. `None` when no fold is under way, no path changed between
-/// the base's commit and the revision checked out now, and no path is dirty now or held. Rows go first and the landed
+/// `search`, the caller's search writer, fed), as a whole-tree reconcile when one of them is a scope file or, on a resumed
+/// fold, the scope digest read at the fold's start differs from the base's (server spec rule 11); then the landed revision is
+/// recorded, with that digest after a whole-tree reconcile. `None` when no fold is under way and the scope digest
+/// differs from the base's, or no path changed between the base's commit and the revision checked out now and no path
+/// is dirty now or held (`fold_start` returns no plan; the caller's whole-tree sync handles it). Rows go first and the landed
 /// revision is recorded last, only after those paths are synced and only when the sync succeeded and was not cancelled. Before the first row the base stops claiming its old
 /// revision, so an unfinished fold leaves it claiming none; `base_claim`, through `catch_up_overlay` and the builder's
 /// `read_layer_currency`, reads that empty claim as a moved base. The next `fold_in` syncs the same paths again. The

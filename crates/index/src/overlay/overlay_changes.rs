@@ -9,7 +9,8 @@ use ::watcher::ChangeSet;
 /// The change set between `base` and the working copy at `folder`, taken from version control, never from a disk
 /// walk (spec rule 11, S-114 (2)): the paths committed since `base` (`changed_between` from `base` to the current
 /// revision) and the uncommitted ones (`dirty_paths`). Renames arrive split into a deletion and an addition, since
-/// git runs with `--no-renames`.
+/// git runs with `--no-renames`. The paths whose scope differs from the base come from `scope_changes`, which
+/// `sync_overlay` adds to this set.
 ///
 /// `folder` must be the working copy root: `changed_between` answers root-relative paths and `dirty_paths`
 /// folder-relative ones, and the two agree only at the root.

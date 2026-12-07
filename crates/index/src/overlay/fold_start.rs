@@ -26,11 +26,12 @@ use ::repo_state::{Revision, Vcs};
 use ::store::{IndexCompletion, Store, StoreBatch};
 use ::watcher::{is_scope_file, ChangeSet};
 
-/// The fold's plan, or `None` when no fold is under way, no path changed between the base's commit and the revision
-/// checked out at `root` (the same commit, or one whose tree changes no file), and no path is dirty now or held as
-/// uncommitted by the base. Nothing is written then: such a fold would write no row, so the caller's whole-tree sync
-/// records a moved revision in one write with no incomplete mark and no finished job when that sync writes no row (one
-/// that writes a row sets the mark as usual; server spec rule 56). The fold starts from the mark's
+/// The fold's plan, or `None` when no fold is under way and either the scope digest changed (below) or no path changed
+/// between the base's commit and the revision checked out at `root` (the same commit, or one whose tree changes no
+/// file) and no path is dirty now or held as uncommitted by the base. Nothing is written then, no job begun: the
+/// caller's whole-tree sync (`sync_base`) reconciles the tree, and when it writes no row it records the moved revision
+/// and the digest in one write with no incomplete mark and no finished job (one that writes a row sets the mark as
+/// usual; server spec rules 52 and 56). The fold starts from the mark's
 /// old commit when `FOLD_IN_KEY` holds one (an unfinished fold, resumed whatever `Store::completion` says, since the
 /// fold's own job left it incomplete), else from `INDEXED_AT_COMMIT_KEY`. Without a mark, a base whose last job did
 /// not finish (`IndexCompletion::Incomplete`) or that records none (`Unrecorded`, an index made before server spec
@@ -46,13 +47,13 @@ use ::watcher::{is_scope_file, ChangeSet};
 /// claiming its old revision, and a fold that stops before its stamp is folded again over the same paths, healed ones
 /// included. The fold mark keeps the old commit and names exactly the paths to fold, so the next run folds them again
 /// from that commit. The plan's change set names the paths; it asks for a whole-tree reconcile (`full_rescan`)
-/// when any of them is a scope file (`is_scope_file`), committed, held or dirty, or when the scope digest
-/// (`scope_digest`), read first of all, differs from the one the base records under `SCOPE_DIGEST_KEY`. A base that
-/// records no digest reads as changed. The digest covers the scope files git does not report as paths
+/// when any of them is a scope file (`is_scope_file`), committed, held or dirty, or, on a resumed fold, when the scope
+/// digest (`scope_digest`), read first of all, differs from the one the base records under `SCOPE_DIGEST_KEY`. A base
+/// that records no digest, or an empty one, reads as changed. The digest covers the scope files git does not report as paths
 /// (`.git/info/exclude`, git's `core.excludesFile`), so an edit to them made while nothing watched is applied too:
 /// rows the new scope excludes are removed and the folded base answers as one index synced with the same changes
-/// (server spec rule 11). The plan carries the digest for `fold_stamp` to record. With nothing to fold and no fold
-/// under way there is no plan, whatever the digest says: the caller's whole-tree sync (`sync_base`) reads the scope
+/// (server spec rule 11). The plan carries the digest for `fold_stamp` to record. With no fold under way there is no
+/// plan when there is nothing to fold or the digest changed: the caller's whole-tree sync (`sync_base`) reads the scope
 /// afresh and records its digest. `updated_at` stamps the metadata and the mark.
 pub(super) fn fold_start(
     store: &Store,
@@ -83,7 +84,7 @@ pub(super) fn fold_start(
         }
     };
     let committed = vcs.changed_between(root, &Revision(from.clone()), &head).map_err(OverlayError::Vcs)?;
-    if unmarked && committed.is_empty() && held.is_empty() && dirty.is_empty() {
+    if unmarked && (scope_changed || (committed.is_empty() && held.is_empty() && dirty.is_empty())) {
         return Ok(None);
     }
     let mut paths: BTreeSet<String> =
