@@ -1,7 +1,9 @@
-//! A test `HttpShared`: an engine with two fake tools, no process allowlist, pid 4242.
+//! A test `HttpShared`: an engine with two fake tools, no process allowlist, pid 4242. The http test target
+//! includes this file too (tests/http/main.rs), so it names this crate's items through `crate::engine` and
+//! `crate::http`, which that target's root brings into scope.
 
-use super::{HttpRequest, HttpSessions, HttpShared};
 use crate::engine::Engine;
+use crate::http::{HttpRequest, HttpSessions, HttpShared};
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
 use serde_json::{json, Value};

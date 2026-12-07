@@ -32,13 +32,14 @@ fn zut_no_arguments_and_no_directory_end_silently_with_0() {
 /// The argument checks run in cli-host's `prompt_hook_command`, server's zone (S-160): repo integration tests.
 mod integration {
     use super::without_cwd;
+    use ::shared::PROGRAM_NAME;
 
     #[test]
     fn rit_help_still_prints_with_0_without_a_directory() {
         for help in ["--help", "-h"] {
             let (code, out, err) = without_cwd(&[help]);
             assert_eq!((code, err.as_str()), (0, ""), "{help}");
-            assert!(out.starts_with("Usage: tessera prompt-hook [options]\n"), "{help}: {out}");
+            assert!(out.starts_with(&format!("Usage: {PROGRAM_NAME} prompt-hook [options]\n")), "{help}: {out}");
         }
     }
 

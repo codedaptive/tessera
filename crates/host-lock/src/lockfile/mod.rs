@@ -5,6 +5,7 @@
 //! this way.
 
 pub mod create_lock_file;
+mod file_identity;
 pub mod is_process_alive;
 pub mod parent_pid;
 mod lock_removal;
@@ -26,6 +27,8 @@ pub use with_takeover_guard::with_takeover_guard;
 pub use write_exclusive_temp::write_exclusive_temp;
 #[cfg(test)]
 mod create_lock_file_tests;
+#[cfg(test)]
+mod file_identity_tests;
 #[cfg(test)]
 mod is_process_alive_tests;
 #[cfg(test)]

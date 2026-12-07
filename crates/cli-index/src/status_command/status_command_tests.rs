@@ -1,6 +1,7 @@
 use super::status_command::status_command;
 use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
 use shared::test_support::TempDir;
+use shared::PROGRAM_NAME;
 use std::path::Path;
 
 fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
@@ -14,13 +15,13 @@ fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
 #[test]
 fn help_prints_to_stdout_and_succeeds() {
     assert_eq!(run(&["--help"], Path::new("/unused")), (0,
-        "Usage: tessera status [options] [path]\n\nShow index status and statistics\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n".into(), String::new()));
+        format!("Usage: {PROGRAM_NAME} status [options] [path]\n\nShow index status and statistics\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n"), String::new()));
 }
 
 #[test]
 fn server_cli_status_short_help_prints_to_stdout_and_succeeds() {
     assert_eq!(run(&["-h"], Path::new("/unused")), (0,
-        "Usage: tessera status [options] [path]\n\nShow index status and statistics\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n".into(), String::new()));
+        format!("Usage: {PROGRAM_NAME} status [options] [path]\n\nShow index status and statistics\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n"), String::new()));
 }
 
 #[test]
@@ -33,6 +34,6 @@ fn parse_error_prints_to_stderr_and_fails() {
 fn rit_empty_directory_reports_not_initialized_and_succeeds() {
     let tmp = TempDir::new("cli-status-missing");
     assert_eq!(run(&[], &tmp.path), (0,
-        format!("\nCodeGraph Status\n\nℹ Project: {}\n⚠ Not initialized\nℹ Run \"tessera init\" to initialize\n", tmp.path.display()),
+        format!("\nCodeGraph Status\n\nℹ Project: {}\n⚠ Not initialized\nℹ Run \"{PROGRAM_NAME} init\" to initialize\n", tmp.path.display()),
         String::new()));
 }

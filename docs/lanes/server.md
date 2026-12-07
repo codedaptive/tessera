@@ -133,12 +133,10 @@ The useful seams are deliberately smaller than the list of implementation files:
 1. `crates/cli/src/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
    `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
    lane has served so far (the list is `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
-2. `crates/cli-host/src/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project` and,
-   given a state dir, sets the table's pin check (`server_host::pinned_open::root_is_pinned` on that state dir's
-   registry), so the idle close keeps a pinned root in every engine: the machine server's, the in-process
-   fallback's and a direct session's (fork tools.ts:3059 has no mode gate). A direct session whose state dir
-   cannot be named (a relative `CODEGRAPH_STATE_DIR`) has no pin check. Only the machine server opens pinned
-   projects ahead of a call.
+2. `crates/cli-host/src/serve_engine.rs` builds the machine server's `OpenProjects` with
+   `tools::project::open_indexed_project` and sets the table's pin check (`server_host::pinned_open::root_is_pinned`
+   on its state dir's registry), so the idle close keeps a pinned root (fork tools.ts:3059 has no mode gate). The
+   machine server also opens pinned projects ahead of a call.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `crates/cli-host/src/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
    directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
@@ -146,12 +144,12 @@ The useful seams are deliberately smaller than the list of implementation files:
    the builder to ensure the project before invoking the handler, unless the anchor refuses the selected index
    (then it takes no builder hold). The handler chooses the index root
    and uses the shared project table; the server does not open a default project at initialization.
-5. The engine's project-release hook delegates released roots to the builder. Direct-session and
-   machine-server shutdown run `Engine::stop` (server-shutdown-freshness):
+5. The engine's project-release hook delegates released roots to the builder. Machine-server shutdown runs
+   `Engine::stop` (server-shutdown-freshness):
    - It closes the engine's projects and ends every status change-count measurement together
      (`crate::sync::end_freshness_measurements`, fork engine.ts:203-221), and returns only when both
      have finished.
-   - The builder is stopped after that, by whoever owns it (`serve_direct`, `run_server_process`).
+   - The builder is stopped after that, by `run_server_process`, which owns it.
    - The detached server watches both stops with an 8 s backstop, including a hung freshness-worker join or builder
      supervisor join. On timeout it attempts to write `[CodeGraph daemon] Shutdown did not finish within 8000ms; exiting anyway.`
      to stderr (`<state>/server.log`) and exits 0. A later server can clear a stale lock and reuse a stale socket path,
@@ -168,10 +166,12 @@ The useful seams are deliberately smaller than the list of implementation files:
      The HTTP listener stops after the socket clients are closed and before the engine: its accept loop is joined,
      so its port is closed, and its connections are shut (`HttpListener::stop`).
 
-Direct mode and the detached machine server use this builder wiring. The proxy's ordinary
-in-process fallback uses indexed projects **without** starting another builder. A state-directory
-configuration failure instead falls back to `serve_direct`, which uses direct mode's builder policy.
-An injected `ServeEnv` without `builder_program` serves existing indexes without starting a builder.
+The detached machine server uses this builder wiring. The proxy (`serve_through_server`) opens no index and
+starts no builder: its own session answers the handshake and the listings. While it is still connecting,
+requests wait; once the link has failed, every request but `ping` (answered with an empty result) is answered
+with the error saying why (`ReachFailure`). A state directory that
+cannot be named fails `serve --mcp` with exit 1 before anything is served. An injected `ServeEnv` without
+`builder_program` serves existing indexes without starting a builder.
 
 ## Commands and modes
 
@@ -249,9 +249,10 @@ is the launch directory. Invalid options or focus fail before a session starts.
 Interactive stdin prints an explanation rather than waiting for MCP traffic.
 `--no-watch` is accepted but has no effect; it does not disable sync's builder-side watchers.
 
-The real environment selects `ServeMode::Server` first for truthy `CODEGRAPH_DAEMON_INTERNAL`,
-otherwise `ServeMode::Direct` for truthy `CODEGRAPH_NO_DAEMON`, otherwise `ServeMode::Proxy`.
-Here truthy means nonempty, not `0`, and not case-insensitive `false`.
+The real environment selects `ServeMode::Server` for truthy `CODEGRAPH_DAEMON_INTERNAL`, otherwise
+`ServeMode::Proxy`. Here truthy means nonempty, not `0`, and not case-insensitive `false`.
+`CODEGRAPH_NO_DAEMON` set to any value selects nothing: the session still goes through the server, with one
+line on stderr saying the variable is ignored.
 The machine server is detached and serves multiple sessions over a Unix socket and, on the port recorded in
 `<state>/http-port`, over MCP streamable HTTP on 127.0.0.1; its lock scopes
 uniqueness to the user state directory, not globally across all possible state directories.
@@ -265,7 +266,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 |---|---|
 | `CODEGRAPH_STATE_DIR`, `XDG_STATE_HOME`, `HOME` | Explicit state directory; else `$XDG_STATE_HOME/tessera` when absolute; else `~/.local/state/tessera`. |
 | `CODEGRAPH_MCP_TOOLS` | Launcher's tool allowlist, carried in the client hello. |
-| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. No engine idle-closes a pinned root (`tessera project pin`): the machine server, the proxy's in-process fallback and a direct session alike (a direct session whose state dir cannot be named has no pin check). |
+| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. The machine server never idle-closes a pinned root (`tessera project pin`). |
 | `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS` | Machine server's housekeeping pass; default 60 s, zero runs no timer pass (fork `resolveHousekeepingIntervalMs`, teardown.ts:162-168). Read from the process env in `Daemon::start`, not through `ServeEnv`. With a builder, the start-up pinned-open pass still runs; a later pin waits for the next start. |
 | `CODEGRAPH_HOST_PPID`, `CODEGRAPH_PPID_POLL_MS` | Host identity and parent-watch interval; zero interval disables it. |
 | `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS` | Dead-client sweep interval; zero disables it. |

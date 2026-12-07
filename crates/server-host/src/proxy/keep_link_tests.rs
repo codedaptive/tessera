@@ -1,4 +1,4 @@
-use super::test_out::{fallback, SharedOut};
+use super::test_out::{local_session, SharedOut};
 use super::{keep_link, ProxyLink};
 #[cfg(unix)]
 use super::DaemonRetry;
@@ -17,7 +17,7 @@ const MS: Duration = Duration::from_millis(1);
 
 #[test]
 fn without_retries_it_tries_once_fails_the_link_with_the_reason_and_a_closed_proxy_is_not_tried() {
-    let link = ProxyLink::new(fallback(), Box::new(SharedOut::default()));
+    let link = ProxyLink::new(local_session(), Box::new(SharedOut::default()));
     let tries = Arc::new(AtomicUsize::new(0));
     let counted = tries.clone();
     let connect = move || {
@@ -40,7 +40,7 @@ fn without_retries_it_tries_once_fails_the_link_with_the_reason_and_a_closed_pro
 /// n ms), and returns the waits it asked for; the proxy closes once every answer was given.
 #[cfg(unix)]
 fn waits(retry: DaemonRetry, answers: Vec<Option<u64>>) -> Vec<Duration> {
-    let link = ProxyLink::new(fallback(), Box::new(SharedOut::default()));
+    let link = ProxyLink::new(local_session(), Box::new(SharedOut::default()));
     let left = Mutex::new(answers.into_iter().rev().collect::<Vec<_>>());
     let closing = link.clone();
     let connect = move || -> Result<UnixStream, String> {

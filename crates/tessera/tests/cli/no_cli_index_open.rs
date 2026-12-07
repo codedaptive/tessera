@@ -2,10 +2,10 @@
 //! Done item 7).
 //!
 //! Each command runs under macOS `sandbox-exec` with a profile that denies reading the data of, and writing, any
-//! file under the fixture's `.codegraph` folder; its metadata stays readable, so the CLI still sees that the folder
-//! exists. The machine server is started outside the sandbox first, so it reads the index as usual. A command that
-//! opens the index in the CLI process (the database or a probe of its schema) fails to read it and prints no
-//! answer; a command the server answers prints the fixture's symbols.
+//! file under the fixture's `.codegraph` folder; its metadata stays readable. The machine server is started
+//! outside the sandbox first, so it reads the index as usual. A command that opens the index in the CLI process
+//! (the database or a probe of its schema) fails to read it and prints no answer; a command the server answers
+//! prints the fixture's symbols.
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;

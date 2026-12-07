@@ -1,5 +1,6 @@
 //! `checkpoint [path] [--fresh] [-j]` over a real index, run as the built binary, so the machine server answers it
-//! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh, one edit counts 1, a writer lock
+//! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh, one edit counts 1, `--fresh` with no
+//! other writer has the server's builder sync the edit and ends fresh, a writer lock
 //! this test process holds makes `--fresh` contention that ends not fresh at its bound with nothing synced, and a
 //! store the count cannot read gives pending unknown. Each test has its own state dir, so its own server, which
 //! `Server`'s drop stops.
@@ -102,6 +103,17 @@ fn rit_a_store_the_count_cannot_read_gives_pending_unknown() {
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::Null, Value::Bool(false)), "{cp}");
+}
+
+#[test]
+fn zit_fresh_with_no_foreign_lock_syncs_the_edit_through_the_builder_and_is_fresh() {
+    let tmp = indexed("checkpoint-fresh");
+    let root = tmp.path.join("repo");
+    std::fs::write(root.join("src/app/main.ts"), "export const x = 4;\n").unwrap();
+    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "20000")]);
+    assert_eq!(code, 0, "{out}{err}");
+    let cp = json_line(&out);
+    assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(0), Value::Bool(true)), "{cp}");
 }
 
 #[test]

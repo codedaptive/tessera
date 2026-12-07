@@ -4,6 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+# `ccting` is the binary's one name (SPEC-install item 4). The `tessera` target builds the same main.rs so the
+# tests that run CARGO_BIN_EXE_tessera keep working until they move to CARGO_BIN_EXE_ccting.
+[[bin]]
+name = "ccting"
+path = "src/main.rs"
+
+[[bin]]
+name = "tessera"
+path = "src/main.rs"
+
 [dependencies]
 cli = { path = "../cli" }
 
@@ -20,7 +30,6 @@ graph = { path = "../graph", features = ["test-support"] }
 host-lock = { path = "../host-lock" }
 index = { path = "../index", features = ["test-support"] }
 kernel = { path = "../kernel" }
-libc.workspace = true
 regex.workspace = true
 repo-state = { path = "../repo-state", features = ["test-support"] }
 resolve = { path = "../resolve" }
@@ -44,6 +53,11 @@ tool-support = { path = "../tool-support", features = ["test-support"] }
 vcs = { path = "../vcs" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher", features = ["test-support"] }
+
+# The unix tests call libc (signals, process probes). Parity's cleanup tests (tests/parity/cleanup)
+# call it too, with no unix gate, so the parity target builds on unix only.
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true
 
 [features]
 test-support = []

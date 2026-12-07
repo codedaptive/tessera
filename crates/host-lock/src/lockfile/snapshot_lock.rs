@@ -1,10 +1,8 @@
 //! Reading a lock once.
 
+use super::file_identity::file_identity;
 use super::LockSnapshot;
-use std::fs::Metadata;
 use std::io::{ErrorKind, Read};
-#[cfg(unix)]
-use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 /// The lock at `path` as one `LockSnapshot` (bytes and file identity through the same handle), None when there
@@ -21,15 +19,4 @@ pub fn snapshot_lock(path: &Path) -> std::io::Result<Option<LockSnapshot>> {
     let mut raw = String::new();
     file.read_to_string(&mut raw)?;
     Ok(Some(LockSnapshot { raw, dev, ino }))
-}
-
-#[cfg(unix)]
-fn file_identity(meta: &Metadata) -> (u64, u64) {
-    (meta.dev(), meta.ino())
-}
-
-/// No file identity off unix, as the fork's lock takeover reads none on win32.
-#[cfg(not(unix))]
-fn file_identity(_meta: &Metadata) -> (u64, u64) {
-    (0, 0)
 }

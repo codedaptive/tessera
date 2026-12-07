@@ -1,6 +1,6 @@
 #![cfg(unix)]
 
-use super::test_out::{fallback, SharedOut};
+use super::test_out::{local_session, SharedOut};
 use super::{LinkStatus, ProxyLink};
 use std::io::Read;
 use std::os::unix::net::UnixStream;
@@ -8,7 +8,7 @@ use std::os::unix::net::UnixStream;
 #[test]
 fn closes_the_server_connection_and_re_serves_nothing() {
     let out = SharedOut::default();
-    let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+    let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     let (ours, mut theirs) = UnixStream::pair().unwrap();
     link.attach(ours, false);
     link.close();

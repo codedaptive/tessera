@@ -51,7 +51,14 @@ fn zit_affected_reads_the_piped_stdin_only_under_the_stdin_flag() {
         let output = child.wait_with_output().unwrap();
         let stdout = String::from_utf8(output.stdout).unwrap();
         let stderr = String::from_utf8(output.stderr).unwrap();
-        assert_eq!((output.status.code(), stderr.as_str()), (Some(0), ""), "{args:?}: {stdout}");
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {stdout}{stderr}");
+        // Under --quiet the completeness line and the `Index:` line end stderr (rules 45 and 53).
+        let ends = stderr.lines().rev().take(2).collect::<Vec<_>>();
+        let complete = |line: &str| line == "Complete." || line.starts_with("May be missing edges: ");
+        assert!(
+            matches!(ends.as_slice(), [index, line] if index.starts_with("Index: ") && complete(line)),
+            "{args:?}: {stderr}"
+        );
         let mut printed: Vec<&str> = stdout.lines().collect();
         printed.sort_unstable();
         assert_eq!(printed, expected, "{args:?}");

@@ -39,7 +39,7 @@ impl SharedOut {
 }
 
 /// A local session with no tools and no anchor.
-pub fn fallback() -> Session {
+pub fn local_session() -> Session {
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),

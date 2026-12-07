@@ -1,12 +1,10 @@
-//! The grep command's CLI side: its usage and its answer for a `-p` root holding no index, both reached before any
-//! server is asked.
+//! The grep command's CLI side: its usage, answered before any server is asked.
 
 mod integration {
     use super::super::grep_command::grep_command;
     use cli_support::ASCII_GLYPHS;
     use shared::{test_support::TempDir, PROGRAM_NAME};
     use std::path::Path;
-    use tool_support::project::test_project::TestProject;
 
     fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
         let mut out = Vec::new();
@@ -14,19 +12,6 @@ mod integration {
         let argv: Vec<String> = args.iter().map(|s| s.to_string()).collect();
         let code = grep_command(&argv, cwd, &ASCII_GLYPHS, &mut out, &mut err);
         (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
-    }
-
-    #[test]
-    fn rit_explicit_unindexed_project_is_an_error() {
-        let p = TempDir::new("grep-no-index");
-        assert_eq!(run(&["TOKEN", "--path", p.path.to_str().unwrap()], &p.path), (1, String::new(), format!("✗ no codegraph index at {} — run {PROGRAM_NAME} init there first\n", p.path.display())));
-    }
-
-    #[test]
-    fn rit_explicit_path_resolves_from_cwd_without_ancestor_walk() {
-        let p = TestProject::with_rows("open-grep-explicit", &[], &[], &[], false);
-        std::fs::create_dir(p.root().join("src")).unwrap();
-        assert_eq!(run(&["TOKEN", "-p", "src"], p.root()), (1, String::new(), format!("✗ no codegraph index at {} — run {PROGRAM_NAME} init there first\n", p.root().join("src").display())));
     }
 
     #[test]

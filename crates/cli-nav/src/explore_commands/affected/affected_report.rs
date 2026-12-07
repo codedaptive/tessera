@@ -1,15 +1,22 @@
 //! `affected_report`: the affected command's work once the changed files are known: the no-files notice, the
-//! `--filter` compile, then the walk and the report (`codegraph.ts:3053-3145` at `4fdda779`).
+//! `--filter` compile, then the walk, its completeness and the report, read in one state of the index
+//! (`codegraph.ts:3053-3145` at `4fdda779`; SPEC-codegraph-server rules 45 to 49, 53 and 54).
 
+use super::affected_completeness::affected_completeness;
 use super::affected_filter_matcher::affected_filter_matcher;
+use super::affected_walk::AffectedWalk;
 use super::collect_affected_tests::collect_affected_tests;
+use super::inbound_file_edges::inbound_file_edges;
 use super::print_affected::print_affected;
 use crate::nav_commands::support::{js_parse_int, warn_rebuild_in_progress, NavArgs};
 use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
 use ::server_core::projects::ProjectHandle;
-use ::shared::is_test_path;
+use ::shared::{is_test_path, Edge, FileRecord, Node};
+use ::store::StateRead;
+use ::tool_support::completeness::{stale_files, used_records, Completeness};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
+use ::tool_support::queries_shared::mark_edge;
 use std::io::Write;
 use std::sync::Arc;
 
@@ -18,8 +25,10 @@ const FAILURE: &str = "Affected analysis failed";
 /// With no `changed` file, writes the info line (nothing under `--quiet`) and stops before `--filter` is read, as
 /// the fork exits there. Otherwise compiles `--filter` before the project is opened (`open`, the server's open
 /// project, never closed here), so a bad pattern fails fast, then writes the rebuild warning on `err` while another
-/// process rebuilds the index, and prints the report. Errs with the whole diagnostic: `Invalid --filter pattern
-/// "…": …` for a malformed glob, `Affected analysis failed: …` for a failure to write, open or query.
+/// process rebuilds the index, and prints the report (`report`; a read every try of which saw a write is an answer,
+/// not an error; under `--quiet` only the entries go to `out`, its other lines to `err`).
+/// Errs with the whole diagnostic: `Invalid --filter pattern "…": …` for a malformed glob,
+/// `Affected analysis failed: …` for a failure to write, open or query.
 pub(super) fn affected_report(
     changed: &[String],
     options: &NavArgs,
@@ -50,14 +59,18 @@ pub(super) fn affected_report(
     let handle = open().map_err(failure)?;
     with_indexed_project(handle.as_ref(), |project| {
         warn_rebuild_in_progress(handle.root(), glyphs, err)?;
-        report(project, changed, options, &is_test, glyphs, out)
+        report(project, changed, options, &is_test, glyphs, out, err)
     })
     .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", handle.root().display())))
     .map_err(failure)
 }
 
-/// Walks the dependents of `changed` to `--depth` (`parseInt` of it, `"5"` when absent or empty), fails on
-/// the first store error the reads met and prints the report.
+/// Reads the walk of `changed`'s dependents to `--depth` (`parseInt` of it, `"5"` when absent or empty), its
+/// completeness and the records of the files it used, all in one state of the index (`IndexedProject::read_state`;
+/// SPEC-codegraph-server rule 54); after the read adds the state's reasons and the used files that differ on disk
+/// (`stale_files`, `Completeness::add_state`) and prints the report (`print_affected`: under
+/// `--quiet` its entries on `out` and its other lines on `err`). Fails on a store error the read
+/// met.
 fn report(
     project: &IndexedProject,
     changed: &[String],
@@ -65,15 +78,66 @@ fn report(
     is_test: &dyn Fn(&str) -> bool,
     glyphs: &Glyphs,
     out: &mut dyn Write,
+    err: &mut dyn Write,
 ) -> Result<(), String> {
     let depth = options.options.get("--depth").filter(|d| !d.is_empty()).map_or("5", String::as_str);
-    let queries = GraphQueryManager::new(project.graph());
-    let (tests, traversed) =
-        collect_affected_tests(changed, js_parse_int(depth), is_test, &mut |file| queries.get_file_dependents(file));
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
-    }
+    let max_depth = js_parse_int(depth);
+    let read = project
+        .read_state(|p| Ok(read_affected(p, changed, max_depth, is_test)))
+        .map_err(|error| error.to_string())?;
+    let read = match read {
+        StateRead::Read { value: (walk, mut completeness, used), states } => {
+            let stale = stale_files(project.root(), &used);
+            completeness.add_state(&states, &stale);
+            StateRead::Read { value: (walk, completeness, stale), states }
+        }
+        StateRead::Unsettled { states } => StateRead::Unsettled { states },
+    };
     let json = options.options.contains_key("--json");
     let quiet = options.options.contains_key("--quiet");
-    print_affected(changed, &tests, traversed, json, quiet, glyphs, out).map_err(|error| error.to_string())
+    print_affected(changed, &read, json, quiet, glyphs, out, err)
+        .map_err(|error| error.to_string())
+}
+
+/// One try of the read: the walk (`collect_affected_tests`), each step certain unless that dependent has inbound
+/// edges and every one is marked (`is_certain`); its completeness over the changed files and every inbound edge the walk read
+/// (`affected_completeness`, `cut short by depth <n>` when the depth stopped it); and the records (`used_records`) of
+/// the changed files, then every file the walk asked the dependents of, then the tests it reached.
+fn read_affected(
+    p: &IndexedProject,
+    changed: &[String],
+    max_depth: f64,
+    is_test: &dyn Fn(&str) -> bool,
+) -> (AffectedWalk, Completeness, Vec<FileRecord>) {
+    let queries = GraphQueryManager::new(p.graph());
+    let mut walked = Vec::new();
+    let mut asked = Vec::new();
+    let walk = collect_affected_tests(changed, max_depth, is_test, &mut |file| {
+        let inbound = inbound_file_edges(p.graph(), file);
+        let steps = queries
+            .get_file_dependents(file)
+            .into_iter()
+            .map(|dependent| {
+                let certain = is_certain(&inbound, &dependent, file);
+                (dependent, certain)
+            })
+            .collect();
+        walked.extend(inbound);
+        asked.push(file.to_string());
+        steps
+    });
+    let completeness = affected_completeness(p, changed, &walked, walk.cut_short.then_some(max_depth));
+    let used = used_records(p, changed.iter().chain(&asked).chain(&walk.tests).map(String::as_str));
+    (walk, completeness, used)
+}
+
+/// Whether the step from `dependent` into `file` is certain: no edge of `inbound` comes from `dependent`, or one that
+/// does carries neither mark (`mark_edge`, judged from `dependent` to `file`).
+fn is_certain(inbound: &[(Edge, String, Node)], dependent: &str, file: &str) -> bool {
+    let mut from = inbound.iter().filter(|(_, source, _)| source == dependent).peekable();
+    from.peek().is_none()
+        || from.any(|(edge, source, _)| {
+            let marks = mark_edge(edge.kind, edge.metadata.as_ref(), Some(source), Some(file));
+            !marks.name_only && !marks.low_confidence
+        })
 }

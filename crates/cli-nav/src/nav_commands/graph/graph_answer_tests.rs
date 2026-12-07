@@ -38,9 +38,6 @@ fn the_command_picks_the_result_key_and_what_the_number_means() {
     assert!(callees.get("callees").is_some() && callees.get("callers").is_none() && callees.get("depth").is_none());
     // By value: the spelling of the printed number is print_graph_json's, pinned by its own tests.
     assert_eq!(callees["limit"].as_f64(), Some(3.0));
-    let impact = graph_json(&answer("impact", vec![definition("t", "t.go", &["a"])], &["a"], 3.0));
-    assert!(impact.get("affected").is_some() && impact.get("limit").is_none());
-    assert_eq!(impact["depth"].as_f64(), Some(3.0));
     assert!(text(&answer("callers", vec![definition("t", "t.go", &[])], &[], 20.0)).starts_with("\nCallers of \"Run\" (0):\n"));
 }
 

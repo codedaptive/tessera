@@ -1,8 +1,14 @@
-//! The affected command's no-files notice and `--filter` compile, both reached before the project is opened.
+//! The affected command's no-files notice and `--filter` compile, both reached before the project is opened, and its
+//! answer read in one state of an index.
 
 use super::affected_report::affected_report;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::ASCII_GLYPHS;
+use ::server_core::projects::ProjectHandle;
+use ::shared::{Edge, EdgeKind, Language, NodeKind};
+use ::tool_support::project::test_project::{file_record, node, TestProject};
+use serde_json::{json, Value};
+use std::sync::Arc;
 
 fn options(pairs: &[(&str, &str)]) -> NavArgs {
     NavArgs {
@@ -43,4 +49,76 @@ fn zut_malformed_filter_fails_before_the_project_is_opened() {
     let message = result.unwrap_err();
     assert!(message.starts_with("Invalid --filter pattern \"[\": "), "{message}");
     assert_eq!((out.as_str(), err.as_str()), ("", ""));
+}
+
+/// An index of `src/core.ts` and its dependents: `tests/fuzzy.test.ts` calls into it only by a fuzzy-bound edge,
+/// `tests/both.test.ts` by one too and also through `src/mid.ts`, whose edges are certain.
+fn indexed() -> TestProject {
+    let ts = Language::Typescript;
+    let nodes = [
+        node("core", NodeKind::Function, "src/core.ts", ts),
+        node("mid", NodeKind::Function, "src/mid.ts", ts),
+        node("fuzzy_spec", NodeKind::Function, "tests/fuzzy.test.ts", ts),
+        node("both_spec", NodeKind::Function, "tests/both.test.ts", ts),
+    ];
+    let edge = |source: &str, target: &str, metadata: Value| Edge {
+        source: source.into(),
+        target: target.into(),
+        kind: EdgeKind::Calls,
+        metadata: metadata.as_object().cloned(),
+        line: Some(1),
+        column: None,
+        provenance: None,
+    };
+    let fuzzy = || json!({"resolvedBy": "fuzzy", "confidence": 0.5});
+    let edges = [
+        edge("fuzzy_spec", "core", fuzzy()),
+        edge("both_spec", "core", fuzzy()),
+        edge("mid", "core", Value::Null),
+        edge("both_spec", "mid", Value::Null),
+    ];
+    let files: Vec<_> = nodes.iter().map(|n| file_record(&n.file_path, ts, 1)).collect();
+    TestProject::with_rows("affected-report", &nodes, &edges, &files, false)
+}
+
+#[test]
+fn zut_affected_report_reads_one_state() {
+    let project = indexed();
+    let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
+    let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
+    let uncertain = " [reached only through uncertain edges]";
+    let end = "May be missing edges: 2 edges bound by name only; the index's last build or sync did not finish\n\
+               Index: no revision write 0\n";
+    let heading = format!("{opening}\nAffected test files (2):\n\n");
+    // (row, options, expected stdout, expected stderr)
+    let rows: Vec<(&str, &[(&str, &str)], String, String)> = vec![
+        ("text", &[],
+            format!("{heading}  tests/both.test.ts\n  tests/fuzzy.test.ts{uncertain}\n\n{end}"),
+            String::new()),
+        ("a certain path past the depth", &[("--depth", "1")],
+            format!("{heading}  tests/both.test.ts{uncertain}\n  tests/fuzzy.test.ts{uncertain}\n\n\
+                {end}"),
+            String::new()),
+        ("quiet: entries on stdout, the mark and end lines on stderr", &[("--quiet", "")],
+            "tests/both.test.ts\ntests/fuzzy.test.ts\n".to_string(),
+            format!("Reached only through uncertain edges: tests/fuzzy.test.ts\n{end}")),
+    ];
+    let changed = ["src/core.ts".to_string()];
+    for (row, pairs, expected_out, expected_err) in rows {
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let result =
+            affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, &open);
+        let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
+        assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
+    }
+    let mut out = Vec::new();
+    let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), &open);
+    let answer: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(result, Ok(()));
+    assert_eq!(
+        (&answer["affectedTests"], &answer["totalDependentsTraversed"], &answer["basis"], &answer["completeness"]["complete"]),
+        (&json!(["tests/both.test.ts", "tests/fuzzy.test.ts"]), &json!(3), &json!("graph-reachability"), &json!(false))
+    );
+    assert_eq!(answer["indexState"][0]["writes"], json!(0));
+    assert_eq!(answer["uncertainTests"], json!(["tests/fuzzy.test.ts"]));
 }

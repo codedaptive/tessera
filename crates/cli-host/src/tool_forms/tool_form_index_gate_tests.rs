@@ -1,9 +1,11 @@
 mod integration {
     use super::super::tool_form_index_gate::ToolFormIndexGate;
+    use server_core::projects::OpenProjects;
     use server_core::protocol::CliIndexGate;
     use shared::{test_repo::init_repo, Language};
+    use std::sync::Arc;
+    use tool_support::project::open_indexed_project;
     use tool_support::project::test_project::TestProject;
-    use tool_support::registry::index_root_fixture_tests::open_table;
 
     /// A git repository whose index holds `vendor/child/src/deep/sub/leaf.ts` when `covered`, with the ignored
     /// repository `vendor/child` nested in it.
@@ -28,7 +30,8 @@ mod integration {
         ];
         for (tool, covered, start, expected) in rows {
             let p = nested(covered);
-            let uncovered = ToolFormIndexGate.uncovered(tool, &p.root().join(start), p.root(), &open_table());
+            let projects = OpenProjects::new(Arc::new(open_indexed_project), None);
+            let uncovered = ToolFormIndexGate.uncovered(tool, &p.root().join(start), p.root(), &projects);
             assert_eq!(uncovered, expected, "{tool} covered={covered} {start}");
         }
     }

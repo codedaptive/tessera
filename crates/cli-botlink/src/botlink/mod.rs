@@ -21,7 +21,6 @@ pub mod botlink_argv;
 pub mod botlink_command;
 mod connect_bot_transport;
 mod connect_http_transport;
-mod frame_awaits_reply;
 mod http_session;
 mod http_session_drop;
 mod http_session_id_header;
@@ -55,7 +54,6 @@ pub use botlink_argv::botlink_argv;
 pub use botlink_command::botlink_command;
 pub use connect_bot_transport::connect_bot_transport;
 pub use connect_http_transport::connect_http_transport;
-pub use frame_awaits_reply::frame_awaits_reply;
 pub use is_tool_error::is_tool_error;
 pub use local_http_url::LocalHttpUrl;
 pub use local_socket_address::local_socket_address;
@@ -104,8 +102,6 @@ mod botlink_command_tests;
 mod connect_bot_transport_tests;
 #[cfg(test)]
 mod connect_http_transport_tests;
-#[cfg(test)]
-mod frame_awaits_reply_tests;
 #[cfg(test)]
 mod is_tool_error_tests;
 #[cfg(test)]

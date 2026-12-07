@@ -1,5 +1,8 @@
-//! The fork's command bodies (`codegraph.ts:2453-2464`, `2589-2600`): the defaults (`limit || '20'`,
-//! `depth || '2'`), the not-found answer from the top five search names, and the file note.
+//! The fork's command bodies (`codegraph.ts:2453-2464`, `2589-2600`): the defaults (`limit ||
+//! '20'`, and for impact the tool's depth of 2 when `--depth` is absent, empty or not a number),
+//! the not-found answer from the top five search names, and the file note. Callers and impact text
+//! answers end with one blank line and the end lines of SPEC-codegraph-server rules 45 and 53;
+//! callees answers end with one blank line and the `Index:` lines alone.
 
 use super::graph_command;
 use crate::nav_commands::support::NavArgs;
@@ -46,10 +49,17 @@ fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {
     serde_json::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"))
 }
 
+/// The end lines of an answer from the fixture's index: written by the store's writer, so no build or sync
+/// finished (write 0, no revision).
+const END: &str = "\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0\n";
+/// The end lines of a callees answer from the fixture's index: no completeness line (rule 45 does
+/// not cover it).
+const CALLEES_END: &str = "\nIndex: no revision write 0\n";
+
 #[test]
 fn rit_an_unknown_symbol_is_an_info_answer_that_succeeds() {
-    for command in ["callers", "callees", "impact"] {
-        assert_eq!(run(command, "zzzq", &[]), (0, format!("{} Symbol \"zzzq\" not found\n", G.info)), "{command}");
+    for (command, end) in [("callers", END), ("callees", CALLEES_END), ("impact", END)] {
+        assert_eq!(run(command, "zzzq", &[]), (0, format!("{} Symbol \"zzzq\" not found\n{end}", G.info)), "{command}");
     }
 }
 
@@ -57,7 +67,7 @@ fn rit_an_unknown_symbol_is_an_info_answer_that_succeeds() {
 fn rit_a_near_miss_suggests_the_searchs_names() {
     assert_eq!(
         run("callers", "parseTok", &[]),
-        (0, format!("{} Symbol \"parseTok\" not found — did you mean: parseToken?\n", G.info))
+        (0, format!("{} Symbol \"parseTok\" not found — did you mean: parseToken?\n{END}", G.info))
     );
 }
 
@@ -78,7 +88,8 @@ fn rit_the_depth_defaults_to_two_when_absent_or_empty() {
         assert_eq!(json_answer("impact", "parseToken", &options)["depth"], 2, "{options:?}");
     }
     assert_eq!(json_answer("impact", "parseToken", &[("--depth", "0")])["depth"], 1);
-    assert_eq!(json_answer("impact", "parseToken", &[("--depth", "x")])["depth"], Value::Null);
+    assert_eq!(json_answer("impact", "parseToken", &[("--depth", "5")])["depth"], 5);
+    assert_eq!(json_answer("impact", "parseToken", &[("--depth", "x")])["depth"], 2);
 }
 
 #[test]

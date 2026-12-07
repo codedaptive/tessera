@@ -4,6 +4,7 @@ use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
+use ::builder::registry::{ProjectKind, RegisteredProject};
 use ::builder::{BuilderFreshness, PathsSync, SeedOutcome};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
@@ -41,6 +42,18 @@ impl ProjectBuilder for BuilderOnDemand {
     /// its outcome, with no timeout (`BuilderClient::seed_worktree` never fails). After `stop`, answers `None`.
     fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
         Some(client(self)?.seed_worktree(&project_path.to_string_lossy()))
+    }
+
+    /// Starts the client if needed, then asks the builder to register `root` over `base` as a `kind` layer and waits
+    /// for the record or its refusal, with no timeout (`BuilderClient::register`, which checks the base). After
+    /// `stop`, answers `None`.
+    fn register(
+        &self,
+        root: &Path,
+        base: &str,
+        kind: ProjectKind,
+    ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.register(&root.to_string_lossy(), base, kind))
     }
 
     /// Reads a running client's pushed state only: no client start and no builder round trip.

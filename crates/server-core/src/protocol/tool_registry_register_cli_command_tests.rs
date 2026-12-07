@@ -18,13 +18,15 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         command: name.into(),
         args: Vec::new(),
         launch_dir: PathBuf::from("/l"),
-        index_root: PathBuf::from("/r"),
+        start: PathBuf::from("/l"),
+        start_is_root: false,
         glyphs: serde_json::Value::Null,
         env: Default::default(),
         stdin: None,
     };
     let call = CliCommandCall {
         request: &request,
+        index_root: PathBuf::from("/r"),
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
         fresh_sync: None,
     };

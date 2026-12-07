@@ -18,13 +18,14 @@ mod integration {
             command: "grep".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
             launch_dir: root.to_path_buf(),
-            index_root: root.to_path_buf(),
+            start: root.to_path_buf(),
+            start_is_root: false,
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, projects, fresh_sync: None });
+        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
@@ -41,7 +42,7 @@ mod integration {
         let options = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };
         let result = grep_index(&p.open(), "TOKEN", &options).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["TOKEN", "--in", "src"], p.root()), (0, format_grep_result(&result), String::new()));
+        assert_eq!(run(&["TOKEN", "--in", "src"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
     }
 
     #[test]
@@ -50,7 +51,7 @@ mod integration {
         let opts = GrepOptions { fixed: true, ..Default::default() };
         let result = grep_index(&p.open(), "remap(verb:", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["remap(verb:", "--fixed"], p.root()), (0, format_grep_result(&result), String::new()));
+        assert_eq!(run(&["remap(verb:", "--fixed"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
     }
 
     #[test]
@@ -60,7 +61,7 @@ mod integration {
         let result = grep_index(&p.open(), "mixedcase", &opts).unwrap();
         assert!(result.total_hits > 0);
         for flag in ["-i", "--ignore-case"] {
-            assert_eq!(run(&["mixedcase", flag], p.root()), (0, format_grep_result(&result), String::new()));
+            assert_eq!(run(&["mixedcase", flag], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
         }
     }
 
@@ -69,7 +70,7 @@ mod integration {
         let p = fixture();
         let result = grep_index(&p.open(), "zzzNoSuchThing", &GrepOptions::default()).unwrap();
         assert_eq!(result.total_hits, 0);
-        assert_eq!(run(&["zzzNoSuchThing"], p.root()), (0, String::new(), format!("{}\n", zero_hit_note(&result))));
+        assert_eq!(run(&["zzzNoSuchThing"], p.root()), (0, String::new(), format!("{}\n\nIndex: no revision write 0\n", zero_hit_note(&result))));
     }
 
     #[test]
@@ -78,7 +79,10 @@ mod integration {
         let opts = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };
         let result = grep_index(&p.open(), "TOKEN", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["TOKEN", "--in", "src", "--json"], p.root()), (0, format!("{}\n", grep_result_json(&result)), String::new()));
+        let body = grep_result_json(&result);
+        let folder = serde_json::to_string(&p.root().to_string_lossy()).unwrap();
+        let expected = format!("{},\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": 0\n    }}\n  ],\n  \"staleFiles\": [\n    \"src/app.ts\"\n  ]\n}}\n", body.trim_end_matches('}').trim_end());
+        assert_eq!(run(&["TOKEN", "--in", "src", "--json"], p.root()), (0, expected, String::new()));
     }
 
     #[test]
@@ -90,6 +94,8 @@ mod integration {
         assert_eq!(json["totalHits"], 0);
         assert_eq!(json["groups"], serde_json::json!([]));
         assert_eq!(json["filesSearched"], 1);
+        assert_eq!(json["indexState"], serde_json::json!([{ "folder": p.root(), "revision": null, "writes": 0 }]));
+        assert!(json.get("staleFiles").is_none());
     }
 
     #[test]
@@ -113,7 +119,7 @@ mod integration {
         let opts = GrepOptions { in_prefix: Some("src".into()), ignore_case: true, ..Default::default() };
         let result = grep_index(&p.open(), "token", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["-i", "--in", "src", "token", "-p", p.root().to_str().unwrap()], p.root()), (0, format_grep_result(&result), String::new()));
+        assert_eq!(run(&["-i", "--in", "src", "token", "-p", p.root().to_str().unwrap()], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
     }
 
     #[test]
@@ -122,6 +128,6 @@ mod integration {
         let opts = GrepOptions { fixed: true, ..Default::default() };
         let result = grep_index(&p.open(), "-dash", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["--fixed", "--", "-dash"], p.root()), (0, format_grep_result(&result), String::new()));
+        assert_eq!(run(&["--fixed", "--", "-dash"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
     }
 }

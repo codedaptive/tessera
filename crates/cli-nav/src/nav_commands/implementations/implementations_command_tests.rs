@@ -1,6 +1,6 @@
-//! Argument handling (fork 4fdda779 src/bin/codegraph.ts:2905-2911), the uninitialized-project error (2916-2919),
-//! and the fork's own `codegraph implementations` tests (4fdda779 __tests__/cli-implementations.test.ts:109-170)
-//! on its fixture (beforeAll, lines 40-82), indexed for real and answered as the server answers (`serve`).
+//! Argument handling (fork 4fdda779 src/bin/codegraph.ts:2905-2911) and the fork's own `codegraph implementations`
+//! tests (4fdda779 __tests__/cli-implementations.test.ts:109-170) on its fixture (beforeAll, lines 40-82), indexed
+//! for real and answered as the server answers (`serve`).
 
 use super::implementations_command;
 use ::cli_support::UNICODE_GLYPHS;
@@ -40,7 +40,7 @@ fn zut_too_many_arguments_are_an_error() {
 
 mod integration {
     use super::*;
-    use crate::nav_commands::nav_cli_command_tests::serve;
+    use crate::nav_commands::nav_cli_command_tests::integration::serve;
     use ::index::{build_project_index, IndexOptions};
     use ::store::location::database_path;
     use serde_json::Value;
@@ -228,16 +228,5 @@ mod integration {
         let (code, out, err) = run_fixture(&["NoSuchType"]);
         assert_eq!(code, 0, "{err}");
         assert!(out.contains("not found"), "{out}");
-    }
-
-    /// Fork src/bin/codegraph.ts:2916-2919: an uninitialized project is an error with the error glyph.
-    #[test]
-    fn rit_an_uninitialized_path_is_an_error() {
-        // No index data folder at or above it (a temp folder may lie under a home holding a `.codegraph` folder).
-        let path = "/tessera-implementations-no-index";
-        assert_eq!(
-            run(&["-p", path, "Store"]),
-            (1, String::new(), format!("{} CodeGraph not initialized in {path}\n", UNICODE_GLYPHS.err))
-        );
     }
 }

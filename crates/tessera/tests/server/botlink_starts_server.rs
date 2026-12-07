@@ -5,9 +5,10 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
 
-struct StopServer {
-    repo: PathBuf,
-    state: PathBuf,
+/// The machine server botlink started for `state`, stopped with `daemon --stop` from `repo` on drop.
+pub struct StopServer {
+    pub repo: PathBuf,
+    pub state: PathBuf,
 }
 
 impl StopServer {
@@ -76,6 +77,5 @@ fn zit_botlink_starts_server_for_ping() {
             String::from_utf8_lossy(&stopped.stderr)
         );
         assert!(!server.state.join("server.pid").exists(), "{transport}");
-        eprintln!("{transport} case passed");
     }
 }

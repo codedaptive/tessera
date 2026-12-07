@@ -7,11 +7,9 @@ pub mod connect_with_hello;
 pub mod connect_with_hello_line;
 pub mod current_parent_pid;
 mod daemon_retry;
-pub mod find_or_start_server;
 mod keep_link;
 mod link_send;
 mod link_state;
-mod other_version_notice;
 pub mod parse_daemon_retry;
 pub mod parse_host_ppid;
 pub mod ppid_poll;
@@ -41,7 +39,6 @@ pub use connect_with_hello::connect_with_hello;
 pub use connect_with_hello_line::connect_with_hello_line;
 pub use current_parent_pid::current_parent_pid;
 pub use daemon_retry::DaemonRetry;
-pub use find_or_start_server::find_or_start_server;
 pub use keep_link::keep_link;
 pub use parse_daemon_retry::parse_daemon_retry;
 pub use parse_host_ppid::parse_host_ppid;
@@ -71,15 +68,11 @@ mod current_parent_pid_tests;
 #[cfg(test)]
 mod daemon_retry_tests;
 #[cfg(test)]
-mod find_or_start_server_tests;
-#[cfg(test)]
 mod keep_link_tests;
 #[cfg(test)]
 mod link_send_tests;
 #[cfg(test)]
 mod link_state_tests;
-#[cfg(test)]
-mod other_version_notice_tests;
 #[cfg(test)]
 mod parse_daemon_retry_tests;
 #[cfg(test)]

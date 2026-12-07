@@ -15,7 +15,7 @@ pub struct AffectedCliCommand;
 impl CliCommand for AffectedCliCommand {
     /// What `affected_command` prints for the request's words (`parse_affected_command`) and, under `--stdin`, the
     /// request's `stdin`: the changed files (the positional ones, then each trimmed non-empty line of `stdin`, all
-    /// in the index's form relative to the request's `index_root`, blank ones dropped) go to `affected_report`,
+    /// in the index's form relative to the call's `index_root`, blank ones dropped) go to `affected_report`,
     /// which opens that root through the server's table. Its error is its diagnostic after the error glyph, exit 1;
     /// otherwise 0, also when no changed file is given. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
@@ -41,8 +41,8 @@ fn answer_affected(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Wri
         Err(code) => return code,
     };
     let stdin = request.stdin.as_deref().filter(|_| options.options.contains_key("--stdin")).unwrap_or("");
-    let changed = changed_files(&options.positionals, stdin, &request.index_root);
-    match affected_report(&changed, &options, glyphs, out, err, &|| call.projects.open(&request.index_root)) {
+    let changed = changed_files(&options.positionals, stdin, &call.index_root);
+    match affected_report(&changed, &options, glyphs, out, err, &|| call.projects.open(&call.index_root)) {
         Ok(()) => 0,
         Err(message) => nav_error(glyphs, err, &message),
     }

@@ -35,7 +35,8 @@ mod integration {
             command: "callers".into(),
             args: vec!["main".into()],
             launch_dir: PathBuf::from("/launch"),
-            index_root: PathBuf::from("/root"),
+            start: PathBuf::from("/launch/sub"),
+            start_is_root: false,
             glyphs: json!(null),
             env: Default::default(),
             stdin: None,
@@ -49,7 +50,7 @@ mod integration {
             assert_eq!(
                 sent,
                 json!({"jsonrpc": "2.0", "id": "cliCommand", "method": "codegraph/cliCommand", "params": {
-                    "command": "callers", "args": ["main"], "launchDir": "/launch", "indexRoot": "/root",
+                    "command": "callers", "args": ["main"], "launchDir": "/launch", "start": "/launch/sub", "startIsRoot": false,
                     "glyphs": null, "env": {}, "stdin": null
                 }}),
                 "{name}"

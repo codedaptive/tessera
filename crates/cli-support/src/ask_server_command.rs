@@ -11,8 +11,8 @@ use std::io::Write;
 /// Has the machine server answer `request` and prints its answer: the state dir from `env` (`command_state_dir`,
 /// which also writes the ignored-`CODEGRAPH_NO_DAEMON` line on `err`), then `ask_cli_command`, which reaches or
 /// starts the server; the answer's `stdout` is written to `out` and its `stderr` to `err`, as they are. Ok is the
-/// answer's exit code. Err is `NotInitialized` when the server finds no initialized index at the request's index
-/// root, else `Failed` with the sentence the command prints before it exits 1: the bad state dir value (server
+/// answer's exit code. Err is `NotInitialized` when the server finds no initialized index for the request's
+/// start, else `Failed` with the sentence the command prints before it exits 1: the bad state dir value (server
 /// spec rule 43), why the server could not be reached, started or asked (rule 44), or why a write failed.
 pub fn ask_server_command(
     env: &dyn Fn(&str) -> Option<String>,

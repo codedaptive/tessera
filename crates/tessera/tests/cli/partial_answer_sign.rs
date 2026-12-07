@@ -1,8 +1,17 @@
-//! CLI answers over a real index and a full or sparse git working copy.
+//! CLI answers over a real index and a full or sparse git working copy. Every fixture's index is settled against disk
+//! (`settle_index`) once its sources are written and committed, and again after each `sparse-checkout set inside`
+//! that a server answer follows (the prompt hook answers in-process). The routed fixtures record `outside/b.rs`; the
+//! others commit it and remove it from disk, so no fixture has an unrecorded source file on disk. The catch-up the
+//! server's builder runs when a tool-form call first holds the root then re-extracts nothing, but it still runs a
+//! job, so each server is primed with `suspects` and each answer is read after the builder's catch-up-end line for
+//! the root (`run`). Every
+//! answer's index state is compared masked (`index_state_masked`), which is not this file's point.
 use std::io::Cursor;
 use std::path::Path;
 use std::process::Command;
 
+use crate::index_state_masked::{masked, masked_json};
+use crate::settle_index::settle_index;
 use ::cli_host::prompt_hook_command;
 use ::cli_support::UNICODE_GLYPHS;
 use ::shared::{Edge, Language, Node, NodeKind};
@@ -80,6 +89,12 @@ fn project_with_source(source: &str, indexed_source: bool, routed: bool, nodes: 
             "fixture",
         ],
     );
+    if !routed {
+        // Tracked but not on disk: git still lists it, so a sparse checkout calls it outside the folder, while a full
+        // checkout's catch-up finds no file to add, as the full-mode outside cases expect it unindexed.
+        std::fs::remove_file(project.root().join("outside/b.rs")).unwrap();
+    }
+    settle_index(project.root());
     project
 }
 
@@ -90,11 +105,17 @@ struct Answer {
     err: String,
 }
 
-/// `command` with `args` and `-p <root>`, run as the built binary from `root`, so a machine server answers it.
+/// `command` with `args` and `-p <root>`, run as the built binary from `root`, so a machine server answers it. A
+/// `suspects -p <root>` call, a tool-form call, starts that server first and has its builder hold the root
+/// (`started`), even where `command` is refused before it reaches the server, and `command` runs once the catch-up
+/// that hold queued has ended. Each call starts its own server, stopped when it returns; the state folder
+/// `.test-state` is kept between calls, so `started` counts the catch-up ends already in its log.
 fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
     let _slot = crate::process_slot::process_slot(false);
     let server = crate::routed_tool_commands::Server::new(root.join(".test-state"));
-    let output = server.command(root).arg(command).args(args).args(["-p", root.to_str().unwrap()]).output().unwrap();
+    let project = ["-p", root.to_str().unwrap()];
+    crate::routed_tool_commands::started(&server, root, root, &["suspects", project[0], project[1]]);
+    let output = server.command(root).arg(command).args(args).args(project).output().unwrap();
     Answer {
         code: output.status.code().unwrap(),
         out: String::from_utf8(output.stdout).unwrap(),
@@ -131,26 +152,34 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
         assert!(!full.out.is_empty(), "{full:?}");
     }
     if command == "implementations" && args[0] == "missing" {
-        assert!(full.out.contains("Symbol \"missing\" not found"), "{full:?}");
+        let message = if kind == "info_json" {
+            let value: serde_json::Value = serde_json::from_str(&full.out).unwrap();
+            value["message"].as_str().unwrap().to_string()
+        } else {
+            full.out.clone()
+        };
+        assert!(message.contains("Symbol \"missing\" not found"), "{full:?}");
     }
     if !partial {
         return;
     }
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    settle_index(fixture.root());
     let sparse = run(fixture.root(), command, args);
     assert_eq!(sparse.code, 0, "{sparse:?}");
     match kind {
         "json" | "info_json" => {
-            assert_eq!(sparse.out, full.out);
+            // An `info_json` answer is the not-found guidance object: `message` and the state members.
+            assert_eq!(masked_json(&sparse.out), masked_json(&full.out));
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
         }
         "zero" => {
             assert_eq!(sparse.out, "");
-            assert_eq!(sparse.err, signed(&full.err));
+            assert_eq!(masked(&sparse.err), masked(&signed(&full.err)));
         }
         _ => {
             assert_eq!(sparse.err, full.err);
-            assert_eq!(sparse.out, signed(&full.out));
+            assert_eq!(masked(&sparse.out), masked(&signed(&full.out)));
         }
     }
 }
@@ -219,6 +248,7 @@ fn outside(command: &str, partial: bool) {
     let fixture = project();
     if partial {
         git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+        settle_index(fixture.root());
     }
     let result = match command {
         "files" => run(fixture.root(), command, &["--filter", "outside"]),
@@ -228,7 +258,10 @@ fn outside(command: &str, partial: bool) {
     match (command, partial) {
         ("node", true) => {
             assert_eq!(result.code, 0, "{result:?}");
-            assert_eq!(result.out, signed(&outside_folder_text("outside/b.rs")));
+            assert_eq!(
+                masked(&result.out),
+                signed(&format!("{}\n\nIndex: [state]\n", outside_folder_text("outside/b.rs")))
+            );
             assert_eq!(result.err, "");
         }
         ("node", false) => {
@@ -311,9 +344,6 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
     if json {
         let value: serde_json::Value = serde_json::from_str(&full.out).unwrap();
         assert_eq!(value["note"], old);
-    } else if command == "impact" {
-        // impact's text is the codegraph_impact tool's answer, which carries its quoted note on a line of its own.
-        assert!(full.out.contains(&format!("\n> **Note:** {old}\n")), "{full:?}");
     } else {
         assert_eq!(full.out.lines().next().unwrap(), format!("{} {old}", UNICODE_GLYPHS.warn));
     }
@@ -321,6 +351,7 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
         return;
     }
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    settle_index(fixture.root());
     let sparse = run(fixture.root(), command, &args);
     assert_eq!(sparse.code, 0, "{sparse:?}");
     if json {
@@ -328,7 +359,7 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
         assert_eq!(value["note"], note);
         assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
     } else {
-        assert_eq!(sparse.out, signed(&full.out.replacen(&old, &note, 1)));
+        assert_eq!(masked(&sparse.out), masked(&signed(&full.out.replacen(&old, &note, 1))));
         assert_eq!(sparse.err, full.err);
     }
     assert!(!sparse.out.contains(&old));
@@ -358,6 +389,7 @@ graph_outside_cases! {
 fn zit_cli_partial_implementations_error_has_no_sign() {
     let fixture = shape_project();
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    settle_index(fixture.root());
     let result = run(fixture.root(), "implementations", &["Shape", "--not-an-option"]);
     assert_eq!(result.code, 1, "{result:?}");
     assert!(!result.out.contains(PARTIAL_INDEX_SIGN));
@@ -368,6 +400,7 @@ fn zit_cli_partial_implementations_error_has_no_sign() {
 fn zit_cli_partial_error_has_no_sign() {
     let fixture = project();
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    settle_index(fixture.root());
     let result = run(fixture.root(), "grep", &["["]);
     assert_eq!(result.code, 1, "{result:?}");
     assert!(!result.out.contains(PARTIAL_INDEX_SIGN));

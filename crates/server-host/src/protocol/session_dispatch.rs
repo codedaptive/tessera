@@ -18,10 +18,11 @@ impl Session {
     /// method-not-found error their logs would show as a failure. A `tools/call` is guarded by the session's own
     /// anchor and never carries a CLI index root. `codegraph/releaseProject` (`release_project`),
     /// `codegraph/indexWrite` (`index_write`, a CLI's sync or seed routed to the builder),
+    /// `codegraph/projectRegister` (`project_register`, a CLI's `project register` routed to the builder),
     /// `codegraph/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it picked) and
     /// `codegraph/cliCommand` (`cli_command`, a CLI-only command the server answers with its output and exit code)
-    /// are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last three are
-    /// answered only on the CLI's control connection. An error of the last three that has a name carries it in
+    /// are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last four are
+    /// answered only on the CLI's control connection. An error of the last four that has a name carries it in
     /// `data.errorName`.
     pub(super) fn dispatch(
         &self,
@@ -62,6 +63,10 @@ impl Session {
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },
             "codegraph/indexWrite" => match self.index_write(params) {
+                Ok(result) => result,
+                Err(error) => return Some(named_error_reply(id, error)),
+            },
+            "codegraph/projectRegister" => match self.project_register(params) {
                 Ok(result) => result,
                 Err(error) => return Some(named_error_reply(id, error)),
             },

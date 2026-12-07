@@ -8,8 +8,9 @@ use std::time::Duration;
 /// Connects to `socket`, checks the server's hello names exactly `version`, and sends `hello` (the client
 /// hello: pids, launch directory, focus, raw allowlist) before anything else, as the fork's
 /// `connectWithHello` (`connect_with_hello_line` with `hello` serialized). A session is never piped through a
-/// server of another version: an older release is `OlderVersion` (the launcher replaces it and says what it
-/// did), any other is `OtherVersion`, returned for the caller to report. This function writes nothing.
+/// server of another version: an older release is `OlderVersion`, any other is `OtherVersion`, returned for
+/// the caller to act on (`reach_server` replaces an older one through its `replace_older`; this function does
+/// not). This function writes nothing.
 /// `hello_timeout` bounds the wait for the server's hello.
 pub fn connect_with_hello(
     socket: &Path,
