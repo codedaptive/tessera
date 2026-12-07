@@ -1,10 +1,9 @@
 //! The CLI callers and callees JSON envelope and its definition-local result lists.
 
 use super::super::support::js_slice_end;
-use super::{
-    cli_definition, cli_edge, cli_node, own_call_site_lines, relationships, CollectedDefinition, GraphAnswer,
-};
+use super::{cli_definition, own_call_site_lines, relationships, CollectedDefinition, GraphAnswer};
 use ::shared::Node;
+use ::tool_nav::handlers::cli_json::{cli_node, definition_node, edge_with_provenance};
 use serde_json::{json, Map, Value};
 
 /// Preserves the fork's key order and omits absent file filters and notes.
@@ -17,7 +16,7 @@ pub(super) fn graph_json(answer: &GraphAnswer<'_>) -> Value {
             .collected
             .iter()
             .flat_map(|entry| &entry.group)
-            .map(|node| cli_definition(std::slice::from_ref(node))["definition"].clone())
+            .map(|node| Value::Object(definition_node(node)))
             .collect::<Vec<_>>()),
     );
     result.insert("ambiguous".into(), json!(answer.collected.len() > 1));
@@ -85,7 +84,7 @@ fn append_results(
                     };
                     nodes.iter().any(|node| &node.id == id)
                 })
-                .map(cli_edge)
+                .map(edge_with_provenance)
                 .collect::<Vec<_>>()),
         );
     }

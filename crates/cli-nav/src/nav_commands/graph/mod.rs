@@ -3,8 +3,6 @@
 mod callees_answer;
 mod callers_answer;
 mod cli_definition;
-mod cli_edge;
-mod cli_node;
 mod collect_graph_definitions;
 mod collected_definition;
 mod connection_location;
@@ -36,8 +34,6 @@ pub(crate) use graph_options::graph_options;
 use callees_answer::callees_answer;
 use callers_answer::callers_answer;
 pub(super) use cli_definition::cli_definition;
-use cli_edge::cli_edge;
-pub(super) use cli_node::cli_node;
 use collect_graph_definitions::collect_graph_definitions;
 use collected_definition::CollectedDefinition;
 use connection_location::connection_location;
@@ -68,10 +64,6 @@ mod callees_answer_tests;
 mod callers_answer_tests;
 #[cfg(test)]
 mod cli_definition_tests;
-#[cfg(test)]
-mod cli_edge_tests;
-#[cfg(test)]
-mod cli_node_tests;
 #[cfg(test)]
 mod collect_graph_definitions_tests;
 #[cfg(test)]

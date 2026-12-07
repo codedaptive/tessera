@@ -114,7 +114,7 @@ fn inspect_server(pid: i32, state: &Path) -> io::Result<Option<ServerIdentity>> 
 }
 
 fn read_environment_for_identity(pid: i32, info: &ProcessInfo) -> io::Result<Option<Vec<Vec<u8>>>> {
-    let binary_name = Path::new(env!("CARGO_BIN_EXE_tessera"))
+    let binary_name = Path::new(env!("CARGO_BIN_EXE_ccting"))
         .file_name()
         .unwrap()
         .as_bytes();

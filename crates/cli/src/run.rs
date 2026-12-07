@@ -25,7 +25,7 @@ use std::io::IsTerminal;
 /// Runs the command line `args` (without the program name) and returns the process exit code, for a binary
 /// whose `main` is `std::process::exit(crate::run(std::env::args().skip(1).collect()))`. `serve` runs
 /// with the process's working directory, environment (`ServeEnv`, with this binary as the index builder's
-/// program), stdio and the tools lane's registry (`tools::registry::tool_registry`), whose tools answer from
+/// program), stdio and the tool registry (`cli::registry::tool_registry`), whose tools answer from
 /// the projects' indexes. `daemon` (alias `daemons`)
 /// shows or stops the machine server. `botlink` (also run when the binary is invoked as `<program>-botLink`,
 /// `botlink_argv`) runs one MCP operation against the machine server from the working directory, printing one

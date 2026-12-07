@@ -67,7 +67,7 @@ fn zit_seeds_a_worktree_from_its_indexed_sibling() {
     let _slot = process_slot(false);
     let (repo, _source, target) = worktrees("project-seed-indexed", true);
     let state = repo.dir.join("state");
-    let (code, out, err) = seed(&target, &state, Path::new(env!("CARGO_BIN_EXE_tessera")));
+    let (code, out, err) = seed(&target, &state, Path::new(env!("CARGO_BIN_EXE_ccting")));
     assert_eq!(code, 0, "stdout: {out}; stderr: {err}");
     assert_seeded(&state, &target);
     assert!(out.lines().any(|line| line == format!("[OK] Seeded {}", target.display())), "{out}");
@@ -78,7 +78,7 @@ fn zit_a_worktree_with_no_indexed_sibling_exits_3() {
     let _slot = process_slot(false);
     let (repo, _source, target) = worktrees("project-seed-no-sibling", false);
     let state = repo.dir.join("state");
-    let (code, out, err) = seed(&target, &state, Path::new(env!("CARGO_BIN_EXE_tessera")));
+    let (code, out, err) = seed(&target, &state, Path::new(env!("CARGO_BIN_EXE_ccting")));
     assert_eq!(code, 3, "stdout: {out}; stderr: {err}");
     assert!(out.lines().any(|line| line == format!("[i] Could not seed {}: no sibling worktree has an index", target.display())), "{out}");
     assert!(!is_initialized(&target));
@@ -101,7 +101,7 @@ fn zit_seeds_through_a_running_server() {
     let (repo, _source, target) = worktrees("project-seed-server", true);
     let state = repo.dir.join("state");
     std::fs::create_dir_all(&state).unwrap();
-    let program = Path::new(env!("CARGO_BIN_EXE_tessera"));
+    let program = Path::new(env!("CARGO_BIN_EXE_ccting"));
     let builder = Arc::new(BuilderOnDemand::new(program, &state));
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
         .with_builder(builder.clone());

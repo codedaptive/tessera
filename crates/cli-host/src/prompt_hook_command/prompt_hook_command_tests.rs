@@ -154,6 +154,22 @@ mod integration {
     }
 
     #[test]
+    fn rit_hook_leaves_an_empty_vocab_index_unchanged() {
+        let tmp = indexed("hook-empty-vocab", ORDERS_AMBIGUOUS);
+        let writer = store::Store::open_writer(&database_path(&tmp.path)).unwrap();
+        writer.clear_name_segment_vocab().unwrap();
+        let revision = writer.revision().unwrap();
+        writer.close().unwrap();
+
+        // The noop-vocab-empty reason is not emitted, so silence is its observable outcome.
+        assert_eq!(hook(&tmp.path, "como state machine?"), "", "must not emit {MEDIUM}");
+
+        let reader = store::Store::open_reader(&database_path(&tmp.path)).unwrap();
+        assert!(reader.is_name_segment_vocab_empty().unwrap());
+        assert_eq!(reader.revision().unwrap(), revision);
+    }
+
+    #[test]
     fn rit_short_reply_after_reminders_is_silent() {
         let tmp = indexed("hook-reminders-reply", ORDERS_REMINDERS);
         assert_eq!(hook(&tmp.path, "yes"), "");

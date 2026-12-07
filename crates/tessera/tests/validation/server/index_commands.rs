@@ -37,7 +37,7 @@ fn run(cwd: &Path, state: &Path, args: &[&str]) -> (i32, String) {
     run_env(cwd, state, &[], args)
 }
 fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i32, String) {
-    let r = Command::new(env!("CARGO_BIN_EXE_tessera")).args(args).current_dir(cwd)
+    let r = Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
         .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", state).env("CODEGRAPH_NO_DAEMON", "1")
         .env("CODEGRAPH_NO_WATCHDOG", "1").env("CODEGRAPH_PPID_POLL_MS", "0")
         .env("CODEGRAPH_NO_WATCH", "0").env("NO_COLOR", "1").env_remove("CODEGRAPH_DIR")
@@ -46,7 +46,7 @@ fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i3
 }
 
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_tessera")).args(args).current_dir(&p.0)
+    Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
         .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", p.0.join("state"))
         .env("CODEGRAPH_NO_DAEMON", "1").env("CODEGRAPH_UNICODE", "1").env_remove("CODEGRAPH_ASCII")
         .env_remove("CODEGRAPH_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR")
@@ -248,7 +248,7 @@ fn validation_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_
         let hook = p.0.join(".git/hooks/post-commit");
         std::fs::write(&hook, "#!/bin/sh\n# user hook\necho user\n").unwrap();
         if already_initialized { p.init(); }
-        let output = Command::new(env!("CARGO_BIN_EXE_tessera")).args(["init", "--yes"]).current_dir(&p.0)
+        let output = Command::new(env!("CARGO_BIN_EXE_ccting")).args(["init", "--yes"]).current_dir(&p.0)
             .env("CODEGRAPH_STATE_DIR", p.0.join("state")).env("CODEGRAPH_NO_WATCH", "1")
             .env("CODEGRAPH_NO_WATCHDOG", "1").env("CODEGRAPH_PPID_POLL_MS", "0").stdin(Stdio::null()).output().unwrap();
         let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));

@@ -14,7 +14,7 @@ use std::process::{Command, Stdio};
 /// What one `<program> botlink` run of the built binary left: its exit code, its stdout parsed as one
 /// JSON line, and its stderr.
 fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (Option<i32>, Value, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let out = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .arg("botlink")
         .args(args)
         .current_dir(repo)

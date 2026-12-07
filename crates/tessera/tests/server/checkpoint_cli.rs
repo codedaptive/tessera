@@ -27,7 +27,7 @@ struct Server {
 impl Server {
     /// The binary run from `cwd` against this state dir, with `env` added.
     fn command(&self, cwd: &Path, env: &[(&str, &str)]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .current_dir(cwd)
             .env("CODEGRAPH_STATE_DIR", &self.state)

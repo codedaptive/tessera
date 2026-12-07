@@ -1,9 +1,9 @@
 //! `implementations_json`: the `--json` answer (fork 4fdda779 src/bin/codegraph.ts:2968-2983).
 
-use super::super::graph::{cli_definition, cli_node};
+use super::super::graph::cli_definition;
 use super::{relation_name, ImplementationRow, ImplementationsAnswer};
+use ::tool_nav::handlers::cli_json::{cli_node, definition_node};
 use serde_json::{json, Map, Value};
-use std::slice;
 
 /// Builds the JSON object in the fork's key order. `JSON.stringify` drops undefined values, so an absent `file`,
 /// `note` or `via` is left out rather than written as null.
@@ -14,7 +14,7 @@ pub(super) fn implementations_json(answer: &ImplementationsAnswer) -> Value {
     let targets = answer.collected.iter().flat_map(|entry| &entry.group);
     top.insert(
         "targets".into(),
-        targets.map(|node| cli_definition(slice::from_ref(node))["definition"].clone()).collect(),
+        targets.map(|node| Value::Object(definition_node(node))).collect(),
     );
     top.insert("ambiguous".into(), json!(answer.collected.len() > 1));
     if let Some(file) = answer.file {

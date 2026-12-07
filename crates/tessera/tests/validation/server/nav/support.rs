@@ -135,7 +135,7 @@ pub struct ServerStop(pub PathBuf);
 impl Drop for ServerStop {
     fn drop(&mut self) {
         if self.0.exists() {
-            let _ = Command::new(env!("CARGO_BIN_EXE_tessera"))
+            let _ = Command::new(env!("CARGO_BIN_EXE_ccting"))
                 .args(["daemon", "--stop"])
                 .current_dir(std::env::temp_dir())
                 .stdin(Stdio::null())
@@ -161,7 +161,7 @@ pub fn fixture() -> &'static Project {
 /// runs), the glyphs pinned to Unicode, and no colour signal from the environment unless `env` gives one. A
 /// caller that lets the binary start a server owns its stop (`ServerStop`, or a `Project`).
 pub fn tessera(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
-    let output = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let output = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::null())
