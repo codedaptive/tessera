@@ -12,8 +12,7 @@ pub(crate) fn is_ambient_function_signature(node: Node, file_path: &str) -> bool
     if node.kind() != "function_signature" {
         return false;
     }
-    let lower = file_path.to_ascii_lowercase();
-    let declaration_file = [".d.ts", ".d.mts", ".d.cts"].iter().any(|suffix| lower.ends_with(suffix));
+    let declaration_file = ::shared::is_declaration_file(file_path);
     let mut ambient = false;
     let mut current = node.parent();
     while let Some(ancestor) = current {

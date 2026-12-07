@@ -12,8 +12,11 @@ use crate::is_source_file;
 /// The same discovery as `scan_directory`, with optional synchronous progress and caller-owned skip counts.
 /// Progress runs immediately on acceptance with a count starting at one for each invocation and a root-relative,
 /// `/`-separated path. It follows git's first-seen listing order or the fallback's unsorted `read_dir` walk order.
-/// Only visible files rejected by `is_source_file` with a nonempty `path.extname` contribute to `stats`; existing
-/// entries accumulate without being reset. Ignored or excluded files do not contribute.
+/// `stats` gets two counts, each added to what it holds: `unsupported_by_extension`, the visible files rejected by
+/// `is_source_file` with a nonempty `path.extname` (ignored or excluded files do not contribute), and
+/// `ignored_paths`, the paths left out because something ignores or excludes them, a folder matched whole counting
+/// once. On a root git lists, the walk's count is matched except inside embedded repos and submodules, where only the
+/// listed files their rules drop count, not the ignored untracked paths beside them.
 /// To match the fork's loop boundary, the fallback's final `include` union adds no progress events or counts;
 /// a file accepted during the walk is still reported there. Git-side includes are part of the acceptance loop.
 pub fn scan_directory_with_options(
@@ -22,7 +25,7 @@ pub fn scan_directory_with_options(
     mut on_progress: Option<&mut dyn FnMut(usize, &str)>,
     mut stats: Option<&mut ScanSkipStats>,
 ) -> Vec<String> {
-    let Some(visible) = git_visible_files(root, config) else {
+    let Some(visible) = git_visible_files(root, config, stats.as_deref_mut().map(|s| &mut s.ignored_paths)) else {
         return scan_directory_walk(root, config, on_progress, stats);
     };
     let mut files = Vec::new();

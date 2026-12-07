@@ -2,6 +2,7 @@
 //! gitlinks, submodules and worktrees, and the git-visible file set.
 
 mod classify_git_dir;
+mod collapse_ignored_listing;
 mod collect_git_files;
 mod discover_embedded_repo_roots;
 mod find_ignored_embedded_repos;
@@ -15,6 +16,7 @@ mod is_ignored_by_enclosing_repo;
 mod list_git_ignored_directories;
 mod list_ignored_dirs;
 pub(in crate::discover) use classify_git_dir::classify_git_dir;
+pub(in crate::discover) use collapse_ignored_listing::collapse_ignored_listing;
 pub(in crate::discover) use collect_git_files::collect_git_files;
 pub use discover_embedded_repo_roots::discover_embedded_repo_roots;
 pub(in crate::discover) use find_ignored_embedded_repos::find_ignored_embedded_repos;
@@ -29,6 +31,8 @@ pub(in crate::discover) use list_git_ignored_directories::list_git_ignored_direc
 pub(in crate::discover) use list_ignored_dirs::list_ignored_dirs;
 #[cfg(test)]
 mod classify_git_dir_tests;
+#[cfg(test)]
+mod collapse_ignored_listing_tests;
 #[cfg(test)]
 mod collect_git_files_tests;
 #[cfg(test)]
