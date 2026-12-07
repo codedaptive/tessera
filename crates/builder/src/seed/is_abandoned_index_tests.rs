@@ -26,7 +26,7 @@ pub(super) mod integration {
 
     #[test]
     fn zit_is_abandoned_index_judges_a_killed_build() {
-        let rows: [(&str, fn(&Path), bool, bool); 8] = [
+        let mut rows: Vec<(&str, fn(&Path), bool, bool)> = vec![
             ("killed build", |_| {}, false, true),
             ("dead writer.pid holder", |root| put_lock(root, WRITER_LOCK_FILE, dead_pid()), false, true),
             ("no rebuild.pid", |root| std::fs::remove_file(writer_pid_path(root, REBUILD_LOCK_FILE)).unwrap(), false, false),
@@ -36,6 +36,11 @@ pub(super) mod integration {
             ("complete state", |root| index_with_state(root, Some("complete")), false, false),
             ("live writer.pid holder", |root| put_lock(root, WRITER_LOCK_FILE, std::process::id()), false, false),
         ];
+        #[cfg(unix)]
+        rows.push(("dangling .git link", |root| {
+            std::fs::remove_dir(root.join(".git")).unwrap();
+            std::os::unix::fs::symlink(root.join("missing"), root.join(".git")).unwrap();
+        }, false, false));
         let mut failed = Vec::new();
         for (row, (name, tweak, held, expected)) in rows.into_iter().enumerate() {
             let root = temp_dir(&format!("abandoned-index-{row}"));
