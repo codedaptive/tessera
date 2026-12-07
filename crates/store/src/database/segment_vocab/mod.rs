@@ -4,6 +4,7 @@
 //! prompt hook); and its paged read in `(segment, name)` order, which the search crate calls through
 //! `SegmentVocabReads` (S-167).
 
+pub(in crate::database) mod any_name_has_segment;
 mod clear_name_segment_vocab;
 pub(in crate::database) mod delete_uncarried_vocab_names;
 mod heal_segment_vocab_if_empty;
@@ -15,6 +16,8 @@ pub(in crate::database) mod is_segmentable_kind;
 mod prune_name_segment_vocab;
 mod segmentable_kind_filter;
 mod segmentable_names_after;
+#[cfg(test)]
+mod any_name_has_segment_tests;
 #[cfg(test)]
 mod clear_name_segment_vocab_tests;
 #[cfg(test)]

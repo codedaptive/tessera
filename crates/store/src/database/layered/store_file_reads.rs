@@ -28,4 +28,8 @@ impl FileReads for Store {
     fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
         Store::dominant_file(self)
     }
+
+    fn failed_parse_count(&self) -> Result<usize, StoreError> {
+        Store::failed_parse_count(self)
+    }
 }

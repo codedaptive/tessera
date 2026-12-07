@@ -37,6 +37,43 @@ mod integration {
     }
 
     #[test]
+    fn zit_segment_vocab_heal_writes_only_pages_with_segments() {
+        let mut many_names = vec!["a"; 2001];
+        many_names.push("userId");
+        for (reader, names, expected) in [
+            (false, &["a", "42", "b_c", "abcdefghijklmnopqrstuvwxyzabcdefgh"][..], vec![]),
+            (true, &["a", "42", "b_c", "abcdefghijklmnopqrstuvwxyzabcdefgh"][..], vec![]),
+            (false, &["a", "userId"][..], vec![("id", "userId"), ("user", "userId")]),
+            (true, &["a", "userId"][..], vec![("id", "userId"), ("user", "userId")]),
+            (false, many_names.as_slice(), vec![("id", "userId"), ("user", "userId")]),
+            (true, many_names.as_slice(), vec![("id", "userId"), ("user", "userId")]),
+        ] {
+            let (_dir, store) = writer("segment-heal-segment-pages");
+            let nodes: Vec<_> = names.iter().enumerate().map(|(i, name)| node(&i.to_string(), name, "a.ts", 1)).collect();
+            store.write_batch(&StoreBatch { nodes: &nodes, ..StoreBatch::default() }).unwrap();
+            store.clear_name_segment_vocab().unwrap();
+            let path = store.path().to_path_buf();
+            let store = if reader { drop(store); Store::open_reader(&path).unwrap() } else { store };
+            let revision = store.revision().unwrap();
+            let calls = Cell::new(0);
+            let result = store.heal_segment_vocab_if_empty_before(|| {
+                calls.set(calls.get() + 1);
+                assert!(rows(&path).is_empty());
+                Ok(())
+            });
+            assert_eq!(calls.get(), u32::from(!expected.is_empty()), "reader={reader}, names={names:?}");
+            assert!(matches!(result, Ok(true)), "reader={reader}, names={names:?}");
+            assert_eq!(rows(&path), expected.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>());
+            let after = Store::open_reader(&path).unwrap().revision().unwrap();
+            if expected.is_empty() {
+                assert_eq!(after, revision, "reader={reader}");
+            } else {
+                assert_ne!(after, revision, "reader={reader}");
+            }
+        }
+    }
+
+    #[test]
     fn zit_segment_vocab_heal_before_write_skips_when_nothing_to_write() {
         for case in ["existing", "empty", "nonsegmentable"] {
             let (_dir, store) = writer("segment-heal-before-skip");
