@@ -4,7 +4,7 @@
 //! `is_ts_token_char`, `TsFieldLine`, `ts_field_declaration`, a wrapper's or an injector's call vouched by
 //! `ts_call_ends_statement`, `ts_wrapper_returns_argument`, `ts_class_methods`, `ts_returns_its_argument`,
 //! `TsInjector`, `ts_injects_instance` and `ts_declaration_head`) or a base's up the classes it extends
-//! (`ts_field_line_through_bases`, `ts_field_through_bases`, `TsFieldRead`, `ts_named_class`), and the
+//! (`ts_field_line_through_bases`, `ts_field_through_bases`, `TsFieldRead`, `ts_named_class`), each class's lines, field declarations and named classes kept in `TsFieldMemo`, and the
 //! method looked up from the declaring class's file (`ts_field_call`): on the type that file imports, declares or
 //! names (`ts_known_type_call`, `ts_type_declared_in`, `ts_named_type`, `TsNamed`) or up its supertypes
 //! (`ts_own_method`, `ts_method_up_chain`, `ts_head_supertypes`), each walk at most `TS_BASE_WALK_DEPTH` classes up,
@@ -24,6 +24,8 @@ mod ts_field_call;
 mod ts_field_declaration;
 mod ts_field_line;
 mod ts_field_line_through_bases;
+mod ts_field_memo;
+mod ts_field_memo_clear;
 mod ts_field_on_line;
 mod ts_field_read;
 mod ts_field_through_bases;
@@ -42,6 +44,7 @@ mod ts_this_field_parts;
 mod ts_type_declared_in;
 mod ts_wrapper_returns_argument;
 pub(crate) use match_ts_this_field_call::match_ts_this_field_call;
+pub(crate) use ts_field_memo::TsFieldMemo;
 pub(crate) use ts_this_field_parts::ts_this_field_parts;
 #[cfg(test)]
 mod is_ts_class_member_tests;
@@ -71,6 +74,8 @@ mod ts_field_call_tests;
 mod ts_field_declaration_tests;
 #[cfg(test)]
 mod ts_field_line_through_bases_tests;
+#[cfg(test)]
+mod ts_field_memo_clear_tests;
 #[cfg(test)]
 mod ts_field_on_line_tests;
 #[cfg(test)]

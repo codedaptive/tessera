@@ -50,8 +50,9 @@ where
             progress(n);
         }
     };
-    // The store's bulk-write and deferred-checkpoint wrappers (not in this tree) would wrap this scope; `run_batch`
-    // names the pool-idle boundary.
+    // This scope opens no store bracket of its own: an index build runs it inside the ones its callers open,
+    // `Store::with_cold_build` (`build_project_index`) and `Store::with_bulk_index_window` (`link_and_prune`).
+    // `run_batch` holds the pool-idle boundary, where the writer folds the WAL.
     let mut out = std::thread::scope(|scope| {
         let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {

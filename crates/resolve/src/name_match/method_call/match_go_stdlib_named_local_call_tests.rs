@@ -1,6 +1,7 @@
 //! A Go call through a parameter or local named like a standard-library package, read through the Go receiver step
 //! (fork name-matcher.ts:24510-24515, :26235-26253).
 
+use crate::name_match::ExactNameMemo;
 use crate::driver::go::GoMemo;
 use crate::name_match::match_receiver::match_receiver;
 use crate::swift::type_visibility::SwiftMemo;
@@ -60,7 +61,7 @@ fn zut_match_go_stdlib_named_local_call() {
     for (label, from, name, line, want) in rows {
         let mut r = uref(from, name, EdgeKind::Calls.into(), "main.go", Language::Go, line);
         r.column = 1;
-        let got = match_receiver(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default());
+        let got = match_receiver(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default());
         let got = got.map(|m| (m.target_node_id, m.confidence));
         assert_eq!(got.as_ref().map(|(id, c)| (id.as_str(), *c)), want, "{label}");
     }

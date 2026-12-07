@@ -190,7 +190,7 @@ fn zut_admits_a_path_import_a_name_the_file_imports_and_a_member_of_one() {
 
 #[test]
 fn zut_a_member_read_through_a_default_binding_is_what_the_module_exports_under_that_name() {
-    // The fork's throughDefault step, import-resolver.ts:3418-3428, 3487, 3498 at 4fdda779.
+    // The fork's throughDefault step, import-resolver.ts:3433-3438, 3488, 3499 at 4fdda779.
     let express = [
         ("index.js", "module.exports = require('./lib/express');\n"),
         ("lib/express.js", "var Router = require('router');\nexports = module.exports = createApplication;\nfunction createApplication() { return {}; }\nexports.Router = Router;\n"),

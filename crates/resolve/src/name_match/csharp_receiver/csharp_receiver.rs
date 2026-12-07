@@ -3,6 +3,7 @@
 use super::csharp_receiver_guesses::csharp_receiver_guesses;
 use super::is_csharp_built_in_receiver::is_csharp_built_in_receiver;
 use crate::name_match::method_call::{split_method_ref, typed_receiver_call};
+use crate::name_match::ExactNameMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -17,6 +18,7 @@ use ::resolve_base::types::UnresolvedRef;
 pub(crate) fn csharp_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -27,5 +29,5 @@ pub(crate) fn csharp_receiver(
         }
     }
     let declared = dotted && is_csharp_built_in_receiver(receiver, r, ctx);
-    csharp_receiver_guesses(receiver, method, declared, r, ctx, swift, imports)
+    csharp_receiver_guesses(receiver, method, declared, r, ctx, exact, swift, imports)
 }

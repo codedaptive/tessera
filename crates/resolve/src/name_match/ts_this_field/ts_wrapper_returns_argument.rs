@@ -2,6 +2,7 @@
 
 use super::ts_class_methods::ts_class_methods;
 use super::ts_field_line_through_bases::ts_field_line_through_bases;
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_named_class::ts_named_class;
 use super::ts_returns_its_argument::ts_returns_its_argument;
 use ::resolve_base::context::ResolutionContext;
@@ -23,18 +24,19 @@ pub(super) fn ts_wrapper_returns_argument(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
+    memo: &TsFieldMemo,
     reading: &mut HashSet<(String, String)>,
 ) -> bool {
     let (holder, method) = via;
     let owner = match holder {
         None => Some(cls.clone()),
-        Some(holder) => ts_field_line_through_bases(cls, holder, r, ctx, imports, 0, reading)
+        Some(holder) => ts_field_line_through_bases(cls, holder, r, ctx, imports, memo, 0, reading)
             .filter(|(held, _)| !held.value_type && !held.array)
-            .and_then(|(held, declaring)| ts_named_class(&held.type_name, &declaring, r, ctx, imports)),
+            .and_then(|(held, declaring)| ts_named_class(&held.type_name, &declaring, r, ctx, imports, memo)),
     };
     let Some(owner) = owner else {
         return false;
     };
-    let methods = ts_class_methods(&owner, method, r, ctx, imports, 0);
+    let methods = ts_class_methods(&owner, method, r, ctx, imports, memo, 0);
     !methods.is_empty() && methods.iter().all(|m| ts_returns_its_argument(m, ctx))
 }

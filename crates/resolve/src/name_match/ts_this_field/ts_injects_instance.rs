@@ -3,7 +3,7 @@
 use super::ts_declaration_head::ts_declaration_head;
 use super::ts_injector::TsInjector;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_text::extract_import_mappings;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::shared::{Language, Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
@@ -19,13 +19,17 @@ static INSTANCE_TYPE: LazyLock<Result<Regex, regex::Error>> =
 /// method or function of that name in the ES-module family (fork `ESM_FAMILY` :1921: TypeScript, TSX, JavaScript,
 /// JSX, ArkTS) whose head (`ts_declaration_head`) returns an `InstanceType<…>`, as vscode's `IInstantiationService`
 /// does. The fork's memo of the `createInstance` answer per context is not ported.
-pub(super) fn ts_injects_instance(cls: &Node, injector: TsInjector, ctx: &dyn ResolutionContext) -> bool {
+pub(super) fn ts_injects_instance(
+    cls: &Node,
+    injector: TsInjector,
+    ctx: &dyn ResolutionContext,
+    imports: &JsImportResolver,
+) -> bool {
     match injector {
-        TsInjector::Inject => ctx.read_file(&cls.file_path).is_some_and(|content| {
-            extract_import_mappings(&cls.file_path, &content, cls.language)
-                .iter()
-                .any(|m| m.local_name == "inject" && m.source == "@angular/core")
-        }),
+        TsInjector::Inject => imports
+            .file_imports(ctx, &cls.file_path, cls.language)
+            .iter()
+            .any(|m| m.local_name == "inject" && m.source == "@angular/core"),
         TsInjector::CreateInstance => ctx.get_nodes_by_name("createInstance").iter().any(|n| {
             matches!(n.kind, NodeKind::Method | NodeKind::Function)
                 && matches!(

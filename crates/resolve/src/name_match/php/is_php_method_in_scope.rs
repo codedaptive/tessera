@@ -2,7 +2,7 @@
 
 use super::is_php_type_kind::is_php_type_kind;
 use super::php_ancestry::php_ancestry;
-use super::php_self_receiver::PhpSelfVia;
+use super::php_self_via::PhpSelfVia;
 use super::php_supertype_qns::php_supertype_qns;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;

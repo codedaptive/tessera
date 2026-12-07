@@ -1,8 +1,9 @@
 //! `holder_scope_at`: where a same-file object-literal holder can be seen from (fork name-matcher.ts:16022).
 
+use super::file_blocks::file_blocks;
 use super::holder_path::holder_path;
 use super::is_path_holder::is_path_holder;
-use super::js_block_index::JsBlockIndex;
+use super::line_at::line_at;
 use crate::is_plain_identifier::is_plain_identifier;
 use crate::js::is_js_family;
 use crate::rust::rust_byte_column;
@@ -10,14 +11,6 @@ use crate::synthesis::js_code_binds_name::js_code_binds_name;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
-use std::cell::RefCell;
-use std::rc::Rc;
-
-/// Files whose block index one thread keeps; past it the least recently used file is evicted. A minified bundle's
-/// dotted calls each ask for the same file's index in turn, and a batch resolves a handful of files at a time, so a
-/// few recent files cover the repeats while the memo holds at most this many sources and indexes.
-const FILE_BLOCKS_CAPACITY: usize = 16;
 
 /// The lines of the JS-family function a reference sits in when that function binds `name` itself, a parameter or a
 /// `var`/`let`/`const` above the reference (fork `jsFunctionLocalScope`, name-matcher.ts:13694-13709): the reference's
@@ -45,42 +38,10 @@ fn holder_block(holder: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -
     let index = file_blocks(&holder.file_path, &ctx.read_file(&holder.file_path)?);
     let lines = ctx.read_lines(&holder.file_path)?;
     let offset = |line: u32, column: u32| {
-        let line = usize::try_from(line).unwrap_or(usize::MAX);
-        let text = line.checked_sub(1).and_then(|at| lines.get(at)).map_or("", String::as_str);
-        index.offset(line, rust_byte_column(text, column))
+        index.offset(usize::try_from(line).unwrap_or(usize::MAX), rust_byte_column(line_at(&lines, line), column))
     };
     let block = index.block_at(offset(holder.start_line, holder.start_column))?;
     Some((block, offset(r.line, r.column)))
-}
-
-/// The block index of `source`, the text of `path` read just now, with comments and string contents blanked (fork
-/// `jsBlockIndex`, kept per context in name-matcher.ts:15923). This thread keeps the last `FILE_BLOCKS_CAPACITY`
-/// files' indexes, most recent first, each with the path and the exact text it was built from. A hit needs both to
-/// match, so the index is always the one `source` itself gives: a file whose text has changed misses, its old entry
-/// is replaced, and no cache clear has to reach this memo.
-fn file_blocks(path: &str, source: &str) -> Rc<JsBlockIndex> {
-    thread_local! {
-        static FILE_BLOCKS: RefCell<Vec<(String, Rc<str>, Rc<JsBlockIndex>)>> = const { RefCell::new(Vec::new()) };
-    }
-    FILE_BLOCKS.with(|memo| {
-        let mut memo = memo.borrow_mut();
-        let same_path = memo.iter().position(|(held, _, _)| held == path).map(|at| memo.remove(at));
-        let entry = match same_path {
-            Some(entry) if *entry.1 == *source => entry,
-            _ => (
-                path.to_string(),
-                Rc::from(source),
-                Rc::new(JsBlockIndex::read(&blank_string_contents(
-                    &strip_comments_for_regex(source, CommentLang::TypeScript),
-                    None,
-                ))),
-            ),
-        };
-        let index = Rc::clone(&entry.2);
-        memo.insert(0, entry);
-        memo.truncate(FILE_BLOCKS_CAPACITY);
-        index
-    })
 }
 
 /// Where a holder in the reference's own file can be seen from (fork `holderScopeAt`, name-matcher.ts:16014-16039),

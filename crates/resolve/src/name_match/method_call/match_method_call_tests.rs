@@ -1,5 +1,6 @@
 //! A Swift member call resolved through its receiver, strategy by strategy.
 
+use crate::name_match::ExactNameMemo;
 use super::match_method_call::match_method_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -46,7 +47,7 @@ mod integration {
             Language::Swift,
             line,
         );
-        let m = match_method_call(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new())?;
+        let m = match_method_call(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), None, &JsImportResolver::new())?;
         Some((
             ctx.get_node_by_id(&m.target_node_id)?.qualified_name,
             m.confidence,
@@ -99,7 +100,7 @@ mod integration {
             node("remove", NodeKind::Method, "remove_file", "Shard::remove_file", file, language, 2),
         ]);
         let r = uref("caller", name, EdgeKind::Calls.into(), file, language, 4);
-        match_method_call(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| m.target_node_id)
+        match_method_call(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| m.target_node_id)
     }
 
     // Fork name-matcher.ts:25221-25225 refuses a lowercase Rust module path before name guessing.
@@ -143,7 +144,7 @@ mod integration {
             node("method", NodeKind::Method, method, &format!("{owner}::{method}"), file, language, 4),
         ]);
         let r = uref("caller", &format!("{receiver}::{method}"), EdgeKind::Calls.into(), file, language, 20);
-        match_method_call(&r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| m.target_node_id)
+        match_method_call(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), None, &JsImportResolver::new()).map(|m| m.target_node_id)
     }
 
     // Fork name-matcher.ts:25211-25220, 15367-15370.

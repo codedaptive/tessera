@@ -1,6 +1,7 @@
 //! `is_foreign_receiver_self_loop`: a by-name guess that lands on the calling method through another object.
 
 use crate::name_match::csharp_receiver::is_csharp_extension_element_call;
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
@@ -16,9 +17,10 @@ pub(crate) fn is_foreign_receiver_self_loop(
     receiver: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
 ) -> bool {
     candidate.id == r.from_node_id
         && !matches!(receiver, "this" | "self" | "Self" | "super" | "cls")
         && r.language != Language::Go
-        && !is_csharp_extension_element_call(candidate, receiver, r, ctx)
+        && !is_csharp_extension_element_call(candidate, receiver, r, ctx, exact)
 }

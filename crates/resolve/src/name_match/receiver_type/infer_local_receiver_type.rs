@@ -8,8 +8,8 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 
 /// The nearest Swift, Rust, Python, JS-family (TypeScript, JavaScript, TSX, JSX), Objective-C, CFML, Dart, Lua, Luau,
-/// Go, Pascal, PHP or C# receiver type (fork `inferLocalReceiverType`; for Go only its pattern scan, the scope reader's
-/// steps being `infer_go_local_receiver`'s), bounded to the enclosing function (a component-scoped CFML receiver to
+/// Go, Pascal, PHP, C# or Ruby receiver type (fork `inferLocalReceiverType`; for Go only its pattern scan, the scope
+/// reader's steps being `infer_go_local_receiver`'s), bounded to the enclosing function (a component-scoped CFML receiver to
 /// the whole file) and preserving pattern order. A PHP receiver `this->prop` is the property's type
 /// (`php_property_type`, name-matcher.ts:23503-23521). Rust's shared call
 /// path also keeps the declaration's evidence line so an unread shadow cannot borrow another binding's project type.

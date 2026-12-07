@@ -1,5 +1,6 @@
 //! The C# receiver step's routing. Expected values from fork name-matcher.ts:24374-25546.
 
+use crate::name_match::ExactNameMemo;
 use super::csharp_fixture::{cs, project};
 use super::csharp_receiver::csharp_receiver;
 use crate::swift::type_visibility::SwiftMemo;
@@ -37,7 +38,7 @@ fn zut_csharp_receiver() {
     ];
     for (label, name, expected) in rows {
         let r = uref("Use::Go", name, EdgeKind::Calls.into(), "Use.cs", Language::Csharp, 8);
-        let got = csharp_receiver(&r, &ctx, &SwiftMemo::default(), &JsImportResolver::new());
+        let got = csharp_receiver(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), &JsImportResolver::new());
         let got = got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by));
         assert_eq!(got, expected, "{label}");
     }

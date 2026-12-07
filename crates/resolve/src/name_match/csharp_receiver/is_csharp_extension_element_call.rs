@@ -11,14 +11,15 @@ use ::shared::Node;
 /// (`is_csharp_extension_method`) whose text, from its first line up to the call's line and column, binds `receiver`
 /// as a lambda parameter (`e =>`, `(e) =>`): serilog's `sequence.Elements.Select(e => e.LiteralValue())` inside
 /// `LiteralValue(this LogEventPropertyValue @this)` walks a value's children, which is real recursion. The column
-/// counts characters.
+/// counts characters. The method's source is read through the resolver's `exact`.
 pub(crate) fn is_csharp_extension_element_call(
     method: &Node,
     receiver: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
 ) -> bool {
-    if !is_csharp_extension_method(method, ctx, &ExactNameMemo::default()) {
+    if !is_csharp_extension_method(method, ctx, exact) {
         return false;
     }
     let Some(lines) = file_lines(ctx, &r.file_path) else {

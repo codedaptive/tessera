@@ -1,5 +1,6 @@
 //! The receiver-name guesses after a member call's typed step, with the fork's JS and Python gates.
 
+use crate::name_match::ExactNameMemo;
 use super::receiver_name_guesses::receiver_name_guesses;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -30,7 +31,7 @@ fn guess_kind(
 ) -> Option<(String, ResolvedBy, f64)> {
     let (receiver, method) = reference.rsplit_once('.').unwrap();
     let r = uref("caller", reference, kind, file, language, 2);
-    receiver_name_guesses(receiver, method, true, &r, ctx, &JsImportResolver::new())
+    receiver_name_guesses(receiver, method, true, &r, ctx, &ExactNameMemo::default(), &JsImportResolver::new())
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 

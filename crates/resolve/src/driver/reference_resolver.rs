@@ -19,7 +19,7 @@ use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::type_parameters::TypeParameterMemo;
 use ::shared::Language;
-use std::{cell::RefCell, collections::HashMap, sync::Arc};
+use std::{cell::RefCell, collections::HashMap, sync::{Arc, Mutex}};
 
 /// The resolution driver: reads the graph, owns a framework registry and optionally uses an import strategy.
 /// `new` detects built-in frameworks; `with_frameworks` replaces that registry and redetects. Add imports with
@@ -46,6 +46,9 @@ pub struct ReferenceResolver<'a> {
     /// The name matcher's own import resolver for typed JS calls, kept for the run as the fork keeps its config on the
     /// resolver (index.ts:461, :485).
     pub(super) type_imports: JsImportResolver,
+    /// Per Razor file, the `@using` namespaces in scope for it, read once for the run as the fork's `razorUsingsCache`
+    /// (index.ts:385, :3909-3927); read by `resolve_razor_using`.
+    pub(super) razor_usings: Mutex<HashMap<String, Arc<Vec<String>>>>,
     pub(super) frameworks: FrameworkRegistry,
     pub(super) detected_frameworks: Vec<Arc<dyn FrameworkResolver>>,
     pub(super) frameworks_by_language: RefCell<HashMap<Language, Vec<Arc<dyn FrameworkResolver>>>>,

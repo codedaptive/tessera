@@ -3,7 +3,9 @@
 use super::lexical_scope_of::lexical_scope_of;
 use super::local_declaration_scope::local_declaration_scope;
 use crate::is_plain_identifier::is_plain_identifier;
-use crate::name_match::literal_holder::{is_object_literal_owner, is_object_member_reachable_by_name, is_path_holder};
+use crate::name_match::literal_holder::{
+    is_object_literal_owner, is_object_member_reachable_by_name, is_path_holder, HOST_GLOBAL_PREFIXES,
+};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
@@ -23,14 +25,15 @@ fn is_local_type_kind(kind: NodeKind) -> bool {
     )
 }
 
-/// Whether a path holder hangs on the global object: its qualified name's last `::` segment starts `window.` or
-/// `globalThis.` (fork `HOST_GLOBAL_PREFIX` read at name-matcher.ts:1773), so `window.App = {…}` is the global `App`.
+/// Whether a path holder hangs on the global object: its qualified name's last `::` segment starts with one of
+/// `HOST_GLOBAL_PREFIXES` (fork `HOST_GLOBAL_PREFIX` read at name-matcher.ts:1772), so `window.App = {…}` is the
+/// global `App`.
 fn is_hung_on_global(candidate: &Node) -> bool {
     candidate
         .qualified_name
         .rsplit("::")
         .next()
-        .is_some_and(|last| last.starts_with("window.") || last.starts_with("globalThis."))
+        .is_some_and(|last| HOST_GLOBAL_PREFIXES.iter().any(|prefix| last.starts_with(prefix)))
 }
 
 /// Whether the reference is where the candidate's scope lets it be named (fork `isLexicallyReachable`): a JS object

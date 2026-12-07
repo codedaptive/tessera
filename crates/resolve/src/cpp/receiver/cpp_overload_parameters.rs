@@ -9,17 +9,12 @@ use super::cpp_paren_list_after::cpp_paren_list_after;
 use super::cpp_paren_list_in::cpp_paren_list_in;
 use super::cpp_parameter_type::cpp_parameter_type;
 use super::cpp_without_comments::cpp_without_comments;
+use super::non_type_tokens::NON_TYPE_TOKENS;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
 
-/// Words that never are a declared type (fork `CPP_NON_TYPE_TOKENS`, name-matcher.ts:16503-16508).
-const NON_TYPE_TOKENS: [&str; 29] = [
-    "return", "if", "else", "for", "while", "do", "switch", "case", "default", "break", "continue", "goto",
-    "throw", "new", "delete", "co_await", "co_yield", "co_return", "static_cast", "const_cast", "dynamic_cast",
-    "reinterpret_cast", "sizeof", "alignof", "typeid", "and", "or", "not", "xor",
-];
 /// The words `normalizeCppTypeName` blanks before it takes a type's last name.
 static TYPE_WORDS: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"(?-u:\b)(?:const|volatile|mutable|typename|class|struct)(?-u:\b)").ok());

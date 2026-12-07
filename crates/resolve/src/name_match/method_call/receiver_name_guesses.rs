@@ -8,6 +8,7 @@ use super::keeps_type_receiver_open::keeps_type_receiver_open;
 use super::method_name_strategy::method_name_strategy;
 use super::names_external_type::names_external_type;
 use crate::js::is_js_family;
+use crate::name_match::ExactNameMemo;
 use crate::python::builtins::is_python_built_in_dropped_call;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -37,12 +38,13 @@ pub(crate) fn receiver_name_guesses(
     dotted: bool,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
     if is_python_built_in_dropped_call(r, ctx) {
         return None;
     }
-    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx) {
+    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, exact) {
         return Some(found);
     }
     if is_js_family(r.language)
@@ -65,6 +67,6 @@ pub(crate) fn receiver_name_guesses(
     {
         return None;
     }
-    capitalized_receiver_strategy(receiver, method, r, ctx)
-        .or_else(|| method_name_strategy(receiver, method, r, ctx, imports))
+    capitalized_receiver_strategy(receiver, method, r, ctx, exact)
+        .or_else(|| method_name_strategy(receiver, method, r, ctx, exact, imports))
 }

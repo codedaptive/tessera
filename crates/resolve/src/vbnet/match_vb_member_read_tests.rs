@@ -1,5 +1,5 @@
 use super::match_vb_member_read;
-use super::vb_test_support::{fixture, reference, theme, vb};
+use super::vb_test_support::{box_fixture, fixture, reference, theme, vb};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{EdgeKind, NodeKind};
@@ -43,14 +43,16 @@ fn with_module(at: usize) -> MemoryContext {
 }
 
 // Fork vbnet-receivers.ts:1706-1804, line by line: through a type's name (read_through, a method run, a nested type),
-// through a value (`{T}`, "Color Color" for an instance member), through a namespace; nothing for a bound or shadowed
-// head, an unknown link, or the read's own member run through `Me`.
+// through a value (`{T}`, "Color Color" for an instance member), through a namespace, a `Shared` member before an
+// instance one of the same name, a member declared `[name]`; nothing for a bound or shadowed head, an unknown link, or
+// the read's own member run through `Me`.
 #[test]
 fn zut_match_vb_member_read() {
     let ctx = win32();
     let mut caller_field = win32();
     caller_field.add_node(vb("caller_field", NodeKind::Field, "Win32", "Caller::Win32", "Caller.vb", 1, 1));
     let theme = theme();
+    let boxed = box_fixture();
     let qualified = ResolvedBy::QualifiedName;
     let instance = ResolvedBy::InstanceMethod;
     let from_move = |name: &str| reference("move", name, "Caller.vb", 3);
@@ -71,6 +73,8 @@ fn zut_match_vb_member_read() {
         ("field of the type around", &caller_field, from_move("Win32.SWP_NOSIZE"), None),
         ("Color Color shared", &theme, in_theme("Theme.Dark"), row("dark", 0.9, qualified, None, &["theme"])),
         ("Color Color instance", &theme, in_theme("Theme.Name"), row("name", 0.9, instance, None, &["theme_field"])),
+        ("Shared before instance", &boxed, from_move("Box.Size"), row("size_shared", 0.9, qualified, None, &["box"])),
+        ("bracketed name", &boxed, from_move("Box.Default"), row("default", 0.9, qualified, None, &["box"])),
     ];
     for (case, ctx, r, expected) in rows {
         assert_eq!(summary(match_vb_member_read(&r, ctx)), expected, "{case}");

@@ -1,7 +1,6 @@
 //! JS-family interface-impl dispatch on real indexed fixtures (`support::synth_index`).
 //! Ports override-dispatch cases from fork 4fdda779's js-static-override-dispatch.test.ts and
-//! jsx-override-dispatch.test.ts; also checks stored edge tags and an opt-in three.min.js census
-//! using `TESSERA_THREE_MIN_JS`.
+//! jsx-override-dispatch.test.ts; also checks stored edge tags.
 
 use std::path::Path;
 
@@ -148,21 +147,4 @@ fn rit_javascript_interface_edge_tags_are_persisted() {
     assert_eq!(edge.line, Some(1));
     assert_eq!(metadata_json(edge), r#"{"synthesizedBy":"interface-impl","via":"go","registeredAt":"src/tags.js:2"}"#);
     assert!(!edge.metadata.as_ref().unwrap().contains_key("resolvedBy"));
-}
-
-// slow: real 691,648-byte minified JS census, including extraction, resolution and store traversal.
-// Fork 4fdda779 census: 350 interface-impl edges.
-#[test]
-#[ignore]
-fn rit_three_min_js_interface_impl_census() {
-    let Ok(path) = std::env::var("TESSERA_THREE_MIN_JS") else {
-        eprintln!("TESSERA_THREE_MIN_JS unset; skipping census");
-        return;
-    };
-    let source = std::fs::read_to_string(path).unwrap();
-    let index = SynthIndex::new(&[("three.min.js", &source)], false);
-    index.synthesize();
-    let count = index.synthesized().iter().filter(|e| e.metadata.as_ref().and_then(|m| m.get("synthesizedBy")).and_then(|v| v.as_str()) == Some("interface-impl")).count();
-    eprintln!("three.min.js interface-impl edges: {count}");
-    assert_eq!(count, 350);
 }

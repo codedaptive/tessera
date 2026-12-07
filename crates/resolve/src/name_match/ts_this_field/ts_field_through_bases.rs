@@ -1,6 +1,7 @@
 //! `ts_field_through_bases`: a TS/JS field's declaration on a class or the nearest class it extends.
 
 use super::ts_field_line_through_bases::ts_field_line_through_bases;
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_field_read::TsFieldRead;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -20,9 +21,10 @@ pub(super) fn ts_field_through_bases(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
+    memo: &TsFieldMemo,
     depth: usize,
 ) -> Option<(TsFieldRead, Node)> {
-    let (line, declaring) = ts_field_line_through_bases(cls, field, r, ctx, imports, depth, &mut HashSet::new())?;
+    let (line, declaring) = ts_field_line_through_bases(cls, field, r, ctx, imports, memo, depth, &mut HashSet::new())?;
     let read = if line.value_type {
         TsFieldRead::Unhandled
     } else {

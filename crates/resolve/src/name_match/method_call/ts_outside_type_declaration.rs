@@ -4,7 +4,6 @@ use super::js_leading_identifier::js_leading_identifier;
 use crate::import_scope::is_out_of_repo_import;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_text::extract_import_mappings;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::UnresolvedRef;
@@ -24,8 +23,7 @@ pub(crate) fn ts_outside_type_declaration(
     imports: &JsImportResolver,
 ) -> Option<Option<String>> {
     let head = js_leading_identifier(written.trim())?;
-    let content = ctx.read_file(&r.file_path)?;
-    let mappings = extract_import_mappings(&r.file_path, &content, r.language);
+    let mappings = imports.file_imports(ctx, &r.file_path, r.language);
     let binding = mappings.iter().find(|m| m.local_name == head)?;
     if !is_out_of_repo_import(ctx, imports.config(), &binding.source, &r.file_path, r.language) {
         return None;

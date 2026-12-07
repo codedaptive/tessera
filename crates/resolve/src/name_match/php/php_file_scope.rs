@@ -1,16 +1,8 @@
 //! `php_file_scope`: a PHP file's namespace and its `use` imports.
 
+use super::php_file_scope_type::PhpFileScope;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
-
-/// A PHP file's `namespace` (empty when it declares none) and its `use` imports, alias to fully qualified name, in
-/// the order each alias was first imported; a later import of the same alias replaces the name in place, as the
-/// fork's `Map` does.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub(crate) struct PhpFileScope {
-    pub namespace: String,
-    pub uses: Vec<(String, String)>,
-}
 
 /// The `namespace` and `use A\B\C [as D];` / `use A\B\{C, D as E};` imports of `file` (fork `phpFileScope`,
 /// `name-matcher.ts:9275-9300`). Imports are read from the text before the first line that opens a type

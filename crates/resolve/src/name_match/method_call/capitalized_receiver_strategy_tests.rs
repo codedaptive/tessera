@@ -1,5 +1,6 @@
 //! A call on an instance named after its class.
 
+use crate::name_match::ExactNameMemo;
 use super::capitalized_receiver_strategy::capitalized_receiver_strategy;
 use ::resolve_base::context::ResolutionContext;
 use crate::test_support::swift_project;
@@ -22,7 +23,7 @@ fn a_receiver_whose_capitalized_name_is_a_class() {
         Language::Swift,
         1,
     );
-    let m = capitalized_receiver_strategy("store", "contains", &r, &ctx).expect("resolved");
+    let m = capitalized_receiver_strategy("store", "contains", &r, &ctx, &ExactNameMemo::default()).expect("resolved");
     assert_eq!(
         (m.confidence, m.resolved_by, m.by_name),
         (0.8, ResolvedBy::InstanceMethod, true)
@@ -33,9 +34,9 @@ fn a_receiver_whose_capitalized_name_is_a_class() {
             .qualified_name,
         "Store::contains"
     );
-    assert!(capitalized_receiver_strategy("Store", "contains", &r, &ctx).is_none());
-    assert!(capitalized_receiver_strategy("tape", "contains", &r, &ctx).is_none());
-    assert!(capitalized_receiver_strategy("", "contains", &r, &ctx).is_none());
+    assert!(capitalized_receiver_strategy("Store", "contains", &r, &ctx, &ExactNameMemo::default()).is_none());
+    assert!(capitalized_receiver_strategy("tape", "contains", &r, &ctx, &ExactNameMemo::default()).is_none());
+    assert!(capitalized_receiver_strategy("", "contains", &r, &ctx, &ExactNameMemo::default()).is_none());
 }
 
 fn php(kind: ::shared::NodeKind, qn: &str, file: &str, start: u32, end: u32) -> ::shared::Node {
@@ -94,7 +95,7 @@ fn a_php_receiver_named_after_a_class_the_file_names_first() {
     ];
     for (second_theme, receiver, method, expected) in rows {
         let ctx = php_project(second_theme);
-        let m = capitalized_receiver_strategy(receiver, method, &r, &ctx);
+        let m = capitalized_receiver_strategy(receiver, method, &r, &ctx, &ExactNameMemo::default());
         if let Some(m) = &m {
             assert_eq!((m.confidence, m.resolved_by, m.by_name), (0.8, ResolvedBy::InstanceMethod, true));
         }
@@ -127,7 +128,7 @@ fn a_csharp_standard_name_takes_only_the_classs_own_method() {
     let r = uref("c", "year.x", EdgeKind::Calls.into(), "Use.cs", Language::Csharp, 1);
     let rows = [("Add", Some("Year::Add")), ("ToString", None), ("Span", Some("Period::Span"))];
     for (method, expected) in rows {
-        let got = capitalized_receiver_strategy("year", method, &r, &ctx).map(|m| m.target_node_id);
+        let got = capitalized_receiver_strategy("year", method, &r, &ctx, &ExactNameMemo::default()).map(|m| m.target_node_id);
         assert_eq!(got.as_deref(), expected, "{method}");
     }
 }
@@ -154,7 +155,7 @@ fn zut_a_kotlin_extension_the_file_cannot_see_moves_on_to_the_next_class() {
     }
     for (from, expected) in [("c/Use.kt", "rHidden"), ("c/Imp.kt", "pHidden")] {
         let r = uref("c", "modes.hidden", EdgeKind::Calls.into(), from, Language::Kotlin, 2);
-        let m = capitalized_receiver_strategy("modes", "hidden", &r, &ctx).expect("resolved");
+        let m = capitalized_receiver_strategy("modes", "hidden", &r, &ctx, &ExactNameMemo::default()).expect("resolved");
         assert_eq!((m.target_node_id.as_str(), m.confidence), (expected, 0.8), "{from}");
     }
 }
@@ -190,7 +191,7 @@ fn zut_a_ruby_receiver_takes_the_class_constant_lookup_finds() {
     }
     for (file, line, expected) in [(logger, 5, "own-raw"), ("lib/top.rb", 1, "other-raw")] {
         let r = uref("c", "request.raw_body", EdgeKind::Calls.into(), file, Language::Ruby, line);
-        let m = capitalized_receiver_strategy("request", "raw_body", &r, &ctx).expect("resolved");
+        let m = capitalized_receiver_strategy("request", "raw_body", &r, &ctx, &ExactNameMemo::default()).expect("resolved");
         assert_eq!((m.target_node_id.as_str(), m.confidence), (expected, 0.8), "{file}");
     }
 }

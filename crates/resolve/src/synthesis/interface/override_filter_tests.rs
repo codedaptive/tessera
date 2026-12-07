@@ -65,7 +65,34 @@ fn override_filter_keeps_the_overloads_whose_parameters_match() {
     swift.language = Language::Swift;
     let mut unreadable = put(1);
     unreadable.id = "unreadable".into();
-    let rows: [(Node, Vec<Node>, &[&str]); 9] = [
+    let jvm = |id: &str, language, signature: Option<&str>| Node {
+        id: id.into(),
+        language,
+        signature: signature.map(Into::into),
+        ..put(30)
+    };
+    let jvm_methods = vec![
+        jvm("java1", Language::Java, Some("Object (String key)")),
+        jvm(
+            "java2",
+            Language::Java,
+            Some("Object (List<String> keys, double count)"),
+        ),
+        jvm("kotlin1", Language::Kotlin, Some("(key: String): Any?")),
+        jvm(
+            "kotlin2",
+            Language::Kotlin,
+            Some("(keys: List<String>, count: Double = 1.0): Any?"),
+        ),
+        jvm("scala0", Language::Scala, Some(": Int")),
+        jvm(
+            "scala2",
+            Language::Scala,
+            Some("(keys: List[String], count: Double): Any"),
+        ),
+        jvm("java-unread", Language::Java, None),
+    ];
+    let rows: [(Node, Vec<Node>, &[&str]); 10] = [
         (put(3), vec![put(9), put(10), put(11), put(12)], &["9"]),
         (put(4), vec![put(9), put(10), put(11), put(12)], &["10"]),
         (put(4), vec![put(11), put(12)], &["12"]),
@@ -92,6 +119,11 @@ fn override_filter_keeps_the_overloads_whose_parameters_match() {
             },
             vec![put(9), put(11)],
             &["9", "11"],
+        ),
+        (
+            put(4),
+            jvm_methods,
+            &["java2", "kotlin2", "scala2", "java-unread"],
         ),
     ];
     for (base, methods, expected) in rows {

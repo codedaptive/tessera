@@ -3,6 +3,7 @@
 use super::receiver_name_guesses::receiver_name_guesses;
 use super::split_method_ref::split_method_ref;
 use super::typed_receiver_call::typed_receiver_call;
+use crate::name_match::ExactNameMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -15,13 +16,14 @@ use ::resolve_base::types::UnresolvedRef;
 /// gates, a receiver named after a class, then a guess by the method's name).
 ///
 /// Rust-exclusive self, typed-receiver and path decisions run before this strategy; an unread binding's line is
-/// retained for the shared inference. The caller routes Swift, Rust and Pascal here. The JS family and Python take
-/// `typed_receiver_call` and their own typed steps in `match_receiver`, Objective-C its `objc_receiver_call`, Go its
-/// `go_typed_receiver_call`, each then `match_class_method`, then the same `receiver_name_guesses` (a Go chain receiver
-/// takes `match_class_method` alone).
+/// retained for the shared inference. The caller routes Swift, Rust and Pascal here. TypeScript, JavaScript, TSX, JSX
+/// and Python take `typed_receiver_call` and their own typed steps in `match_receiver`, Objective-C its
+/// `objc_receiver_call`, Go its `go_typed_receiver_call`, each then `match_class_method`, then the same
+/// `receiver_name_guesses` (a Go chain receiver takes `match_class_method` alone).
 pub(crate) fn match_method_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
     imports: &JsImportResolver,
@@ -34,5 +36,5 @@ pub(crate) fn match_method_call(
             return decided;
         }
     }
-    receiver_name_guesses(receiver, method, dotted, r, ctx, imports)
+    receiver_name_guesses(receiver, method, dotted, r, ctx, exact, imports)
 }

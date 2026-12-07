@@ -17,6 +17,7 @@ use super::pascal::PascalMemo;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::type_parameters::TypeParameterMemo;
+use std::sync::Mutex;
 
 impl<'a> ReferenceResolver<'a> {
     /// A resolver over `ctx` with the detected built-in frameworks; add imports with `with_imports`.
@@ -38,6 +39,7 @@ impl<'a> ReferenceResolver<'a> {
             pascal: PascalMemo::default(),
             lua: LuaMemo::default(),
             type_imports: JsImportResolver::new(),
+            razor_usings: Mutex::default(),
             frameworks: FrameworkRegistry::default(),
             detected_frameworks: Vec::new(),
             frameworks_by_language: Default::default(),

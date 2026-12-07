@@ -4,6 +4,7 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::is_object_literal_owner::is_object_literal_owner;
+use super::line_at::line_at;
 use super::object_literal_owner_of::object_literal_owner_of;
 use super::range_within::range_within;
 use crate::js::is_js_family;
@@ -31,11 +32,7 @@ fn is_arrow_member(n: &Node, ctx: &dyn ResolutionContext) -> bool {
     let Some(lines) = ctx.read_lines(&n.file_path) else {
         return false;
     };
-    let line = usize::try_from(n.start_line)
-        .ok()
-        .and_then(|l| l.checked_sub(1))
-        .and_then(|at| lines.get(at))
-        .map_or("", String::as_str);
+    let line = line_at(&lines, n.start_line);
     let text = &line[rust_byte_column(line, n.start_column)..];
     ARROW_HEAD.as_ref().is_ok_and(|head| head.is_match(text))
 }

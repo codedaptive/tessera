@@ -54,6 +54,20 @@ fn a_changed_graph_is_read_again_after_clearing() {
     assert!(resolver.type_parameters.declared.lock().unwrap().is_empty());
 }
 
+// Fork index.ts:3909-3927: a Razor file's `@using` namespaces are kept per file once read; `clear_caches` forgets them.
+#[test]
+fn a_razor_files_usings_are_forgotten_after_clearing() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Pages/Index.razor", "@using Lib.Models\n");
+    ctx.add_node(node("widget", NodeKind::Class, "Widget", "Lib.Models::Widget", "Lib.cs", Language::Csharp, 1));
+    let r = uref("page", "Widget", ReferenceKind::Edge(EdgeKind::References), "Pages/Index.razor", Language::Razor, 1);
+    let mut resolver = ReferenceResolver::new(&ctx);
+    assert_eq!(resolver.resolve_one(&r).map(|m| m.target_node_id).as_deref(), Some("widget"));
+    assert!(resolver.razor_usings.lock().unwrap().contains_key("Pages/Index.razor"));
+    resolver.clear_caches();
+    assert!(resolver.razor_usings.lock().unwrap().is_empty());
+}
+
 /// A context that counts each path's `read_file` calls.
 #[derive(Default)]
 struct CountingContext {

@@ -4,7 +4,7 @@ use super::js_leading_identifier::js_leading_identifier;
 use super::new_receiver_shape::new_receiver_shape;
 use crate::js::builtins::JS_BUILT_INS;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_text::extract_import_mappings;
+use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::NodeKind;
 
@@ -14,19 +14,23 @@ use ::shared::NodeKind;
 /// or namespace import keeps the written name. A JS built-in (`Map`, `Date`, ...) neither imported nor declared as a
 /// class in the call's file gives `None`, so a project class sharing its name does not take every `new Map().get()`.
 /// An empty last segment (`new a.().m`) gives `None`: the fork returns `""`, which its caller's `!cls` refuses
-/// (:31200-31203).
-pub(crate) fn new_receiver_class(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<String> {
+/// (:31200-31203). The file's imports come from `imports`, the run's import resolver, which reads them once per run.
+pub(crate) fn new_receiver_class(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    imports: &JsImportResolver,
+) -> Option<String> {
     let (written, _) = new_receiver_shape(&r.reference_name)?;
     let last = written.rsplit('.').next().unwrap_or(written);
     let dotted = written.contains('.');
     let imported = if dotted {
         None
     } else {
-        ctx.read_file(&r.file_path).and_then(|content| {
-            extract_import_mappings(&r.file_path, &content, r.language)
-                .into_iter()
-                .find(|m| m.local_name == written)
-        })
+        imports
+            .file_imports(ctx, &r.file_path, r.language)
+            .iter()
+            .find(|m| m.local_name == written)
+            .cloned()
     };
     if let Some(m) = &imported {
         if !m.is_default && !m.is_namespace && js_leading_identifier(&m.exported_name) == Some(m.exported_name.as_str()) {

@@ -8,6 +8,7 @@ use super::method_call::{
 use crate::driver::go::types::is_go_stdlib_package;
 use crate::driver::go::value::go_local_value_of;
 use crate::driver::go::{go_ref_local_decl, GoMemo};
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
@@ -25,6 +26,7 @@ use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
 pub(super) fn go_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     go: &GoMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -36,7 +38,7 @@ pub(super) fn go_receiver(
         .or_else(|| match_go_package_value_call(receiver, method, r, ctx, go))
         .or_else(|| go_typed_receiver_call(receiver, method, r, ctx, go))
         .unwrap_or_else(|| {
-            match_class_method(r, ctx).or_else(|| receiver_name_guesses(receiver, method, true, r, ctx, imports))
+            match_class_method(r, ctx).or_else(|| receiver_name_guesses(receiver, method, true, r, ctx, exact, imports))
         })
 }
 

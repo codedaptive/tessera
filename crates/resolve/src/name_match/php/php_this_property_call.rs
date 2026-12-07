@@ -1,5 +1,6 @@
 //! `php_this_property_call`: a PHP call through a property of `$this`, `$this->prop->method()`.
 
+use super::super::method_call::is_word;
 use super::super::receiver_type::infer_local_receiver_type;
 use super::super::resolve_method_on_type;
 use super::php_type_method::php_type_method;
@@ -7,11 +8,6 @@ use super::php_type_qn::php_type_qn;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-
-/// A word as JavaScript's ASCII `\w+` reads it.
-fn is_word(s: &str) -> bool {
-    !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-}
 
 /// The decided answer for a reference named `this->prop.method` (fork `matchMethodCall`, name-matcher.ts:24428-24446),
 /// `None` for any other name: the property's type (`infer_local_receiver_type`) decides alone, so no guess by name

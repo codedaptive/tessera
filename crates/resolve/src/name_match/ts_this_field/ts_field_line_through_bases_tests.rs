@@ -1,4 +1,5 @@
 use super::ts_field_line_through_bases::ts_field_line_through_bases;
+use super::ts_field_memo::TsFieldMemo;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
@@ -21,7 +22,7 @@ fn through(child_body: &str, field: &str, reading: &[(&str, &str)]) -> (Option<(
     let r = uref("Child::run", "this.next.go", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
     let before: HashSet<(String, String)> = reading.iter().map(|&(c, f)| (c.to_owned(), f.to_owned())).collect();
     let mut set = before.clone();
-    let found = ts_field_line_through_bases(&child, field, &r, &ctx, &JsImportResolver::new(), 0, &mut set)
+    let found = ts_field_line_through_bases(&child, field, &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default(), 0, &mut set)
         .map(|(line, declaring)| (line.type_name, line.array, declaring.name));
     (found, set == before)
 }

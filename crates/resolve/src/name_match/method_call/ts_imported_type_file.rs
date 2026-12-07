@@ -4,7 +4,6 @@ use super::js_leading_identifier::js_leading_identifier;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::import_text::extract_import_mappings;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
@@ -41,13 +40,9 @@ pub(crate) fn ts_imported_type_file(
 ) -> Option<String> {
     let name = leading_name(written.trim())?;
     let binding = name.split('.').next()?;
-    let content = ctx.read_file(&r.file_path)?;
     // The fork's pre-check (:21313). The resolver answers a `references` probe only through a local binding, so this
     // decides nothing it would not; it spares running the resolver for every typed call.
-    if !extract_import_mappings(&r.file_path, &content, r.language)
-        .iter()
-        .any(|m| m.local_name == binding)
-    {
+    if !imports.file_imports(ctx, &r.file_path, r.language).iter().any(|m| m.local_name == binding) {
         return None;
     }
     let mut probe = r.clone();

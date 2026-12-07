@@ -9,6 +9,7 @@ mod vb_binding_patterns;
 mod vb_builtin_keyword;
 mod vb_close_paren;
 mod vb_element_type;
+mod vb_patterns;
 mod vb_sited;
 mod vb_substitute;
 mod vb_type;
@@ -35,6 +36,8 @@ mod read_vb_type_tests;
 mod split_vb_args_tests;
 #[cfg(test)]
 mod vb_binding_on_tests;
+#[cfg(test)]
+mod vb_binding_patterns_tests;
 #[cfg(test)]
 mod vb_builtin_keyword_tests;
 #[cfg(test)]

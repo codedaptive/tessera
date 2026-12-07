@@ -132,6 +132,8 @@ mod resolve_c_include_tests;
 #[cfg(test)]
 mod resolve_cobol_copybook_tests;
 #[cfg(test)]
+mod resolve_import_binding_tests;
+#[cfg(test)]
 mod resolve_path_tests;
 #[cfg(test)]
 mod resolve_python_module_import_tests;

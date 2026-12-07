@@ -1,7 +1,6 @@
 //! Razor type references through the file's `@using` namespaces and the ASP.NET framework resolver over a real index.
 //! The files on disk under a root, extracted into a temp-folder store and resolved by `resolve_store_references` over
-//! a `StoreContext` (`support::store_index`), which detects the default frameworks from the indexed files. Also the
-//! C# `using X.Y;` rule of qualified-name matching: a project namespace, or no edge.
+//! a `StoreContext` (`support::store_index`), which detects the default frameworks from the indexed files.
 //!
 //! Each test is a `rit_`: it runs three lane zones' code for real: extract's `extract_file`, the store lane's real
 //! database, and resolve's `resolve_store_references` over it.
@@ -15,8 +14,9 @@ const WIDGETS: [(&str, &str); 2] = [
     ("Lib/Models/Widget.cs", "namespace Lib.Models\n{\n    public class Widget\n    {\n    }\n}\n"),
 ];
 
-/// The `(file, kind)` of each node named or qualified `name` that an edge of `kind` out of `from` (a file) reaches, sorted.
-fn targets(files: &[(&str, &str)], from: &str, name: &str, kind: EdgeKind) -> Vec<(String, NodeKind)> {
+/// The `(file, kind)` of each node named or qualified `name` that an edge of `kind` out of `from` (a file) reaches, sorted
+/// (also read by `csharp_project_usings`).
+pub(crate) fn targets(files: &[(&str, &str)], from: &str, name: &str, kind: EdgeKind) -> Vec<(String, NodeKind)> {
     let index = store_index(files, false, 10_000);
     let node = |id: &str| index.nodes.iter().find(|n| n.id == id);
     let mut found: Vec<(String, NodeKind)> = index
@@ -60,22 +60,4 @@ fn rit_an_aspnet_component_tag_reaches_its_partial_class() {
         targets(&files, "App/Components/Toasts.razor", "Toast", EdgeKind::References),
         [("App/Components/Toast.razor.cs".to_string(), NodeKind::Class)]
     );
-}
-
-// Fork name-matcher.ts:15261-15269 and index.ts:4412-4416: a C# `using` of a project namespace reaches a namespace
-// node; a `using` of a namespace the project does not declare has no edge.
-#[test]
-fn rit_a_csharp_using_reaches_a_namespace_or_nothing() {
-    let using = "using Lib.Core;\nusing System.Text;\n\nnamespace App\n{\n    public class A\n    {\n    }\n}\n";
-    let files = [
-        ("Lib/Core/Widget.cs", "namespace Lib.Core\n{\n    public class Widget\n    {\n    }\n}\n"),
-        ("Lib/Core/Gadget.cs", "namespace Lib.Core\n{\n    public class Gadget\n    {\n    }\n}\n"),
-        ("App/A.cs", using),
-        ("App/B.cs", using),
-    ];
-    for from in ["App/A.cs", "App/B.cs"] {
-        let core = targets(&files, from, "Lib.Core", EdgeKind::Imports);
-        assert!(!core.is_empty() && core.iter().all(|(_, kind)| *kind == NodeKind::Namespace), "{from}: {core:?}");
-        assert_eq!(targets(&files, from, "System.Text", EdgeKind::Imports), [], "{from}");
-    }
 }
