@@ -307,11 +307,11 @@ CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands s
 kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
 (`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`); `crates/extract/tests/extract/arkts_golden.rs` proves
-the walker branches only ArkTS reaches. Erlang is not done until parity's R-5 sample run
-passes. Detection already names them (`EXTENSION_MAP`:
+the walker branches only ArkTS reaches. Erlang is not done until its public sample repo run
+passes (`docs/MISSION-tessera-2026-10-30.md:103`, Done item 3). Detection already names them (`EXTENSION_MAP`:
 `.ets`, `.pas`, `.m`, `.sol`, `.nix`, `.cfc`, `.cobol`, `.vb`, `.erl`, `.tf` and the rest); `cfquery` has no extension of
-its own (the fork reaches it through the CFML dialect switch). Ruling R-5 (`docs/RULINGS.md`) asks for all of them before
-Tessera replaces the fork.
+its own (the fork reaches it through the CFML dialect switch). Tessera supports all of them before it replaces the
+fork (`docs/MISSION-tessera-2026-10-30.md:46`, Languages).
 
 ## Invariants
 
@@ -372,7 +372,7 @@ Tessera replaces the fork.
 - **Goldens are our own output** (`crates/extract/tests/extract/golden`), not the fork's. Leads compared some outside make: the
   fork's MyBatis extractor matched on all 17 XML fixtures; its Svelte, Vue, Astro and Razor extractors on 58 of 59
   (`edge/deferred.vue` differs: the kernel refuses a broken script); its Liquid extractor on 26 of 28 (the two listed
-  above). Parity proves the rest (R-5).
+  above). Parity proves the rest (`docs/MISSION-tessera-2026-10-30.md:103`, Done item 3).
 
 ## Validation commands
 

@@ -28,7 +28,7 @@ root's cold build after the fork's admission (`builder/cold_build_root.rs`, `adm
 worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass run as the maintenance window's remove-gone step
 (`registry/sweep_worktrees.rs`, `tear_down_root.rs`); the fork's
 `cold-build.ts` subprocess runner is not ported, since Tessera builds in process (`builder/cold_build_job.rs`). The
-lifecycle CLI (`tessera project`) is the server lane's (`crates/cli-host/src/project_command/`), and the fresh check is
+lifecycle CLI (`ccting project`) is the server lane's (`crates/cli-host/src/project_command/`), and the fresh check is
 tools' (tool-support `checkpoint/`).
 Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03; ensure, seed, cold build and the list of
 what is not ported against develop 5979393bd, 2026-11-27.
@@ -72,17 +72,17 @@ included; the bracketed number leaves test files out. These are line counts, not
 **Must not:**
 
 - Own transport, the CLI or the server's session and lock-record code. Those are the server lane's
-  (`docs/lanes/server.md`). `tessera builder` wiring is server's (server.md:80).
+  (`docs/lanes/server.md`). `ccting builder` wiring is server's (server.md, "Current serve wiring").
 - Own schema, SQL or store policy (`docs/lanes/store.md`, "Not here"). Sync calls `Store` methods and writes no SQL.
 - Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/watched/` for a cold build,
   `crates/index/src/index/run_extraction_pool.rs` for sync re-extraction).
 - Write tool text, search ranking or notices (`docs/lanes/tools.md`).
 - Load `codegraph.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
-  (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:17`).
+  (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:18`).
 - Take or release a writer or rebuild lock in `build_project_index`, `sync_project_index` or
-  `discard_project_index`. Lock policy is the caller's (`sync_project_index.rs:19-21`,
+  `discard_project_index`. Lock policy is the caller's (`sync_project_index.rs:22-23`,
   `discard_project_index.rs:14-15`).
-- Copy a helper another lane needs. It moves to the lowest level covering its callers (CHARTER rule 6; S-10).
+- Copy a helper another lane needs. It moves to the lowest level covering its callers (`docs/CHARTER-small-code-files-2026-10-30.md`, "Where a function lives").
 
 ## Public surface
 
@@ -238,10 +238,10 @@ pub fn build_project_index(
 ) -> Result<IndexResult, ProjectIndexError>
 ```
 
-`sync_project_index` (`sync_project_index.rs:22-29`) takes the same parameters and returns
+`sync_project_index` (`sync_project_index.rs:25-32`) takes the same parameters and returns
 `Result<SyncResult, ProjectIndexError>`.
 
-`discard_project_index` (`discard_project_index.rs:18`):
+`discard_project_index` (`discard_project_index.rs:19`):
 
 ```rust
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
@@ -379,7 +379,7 @@ pub fn detect_worktree_index_mismatch(
 **`IndexOptions.scan`** (`crates/index/src/index/index_options.rs:15-17`) is `pub scan: Option<ScanConfig>`. Per its doc,
 `None` loads `codegraph.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
 `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
-`project_scan_config` (`project_scan_config.rs:11-19`): `Some` is cloned, `None` calls `load_scan_config(root)` once
+`project_scan_config` (`project_scan_config.rs:12-20`): `Some` is cloned, `None` calls `load_scan_config(root)` once
 per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:62` and
 `sync_project_with_store.rs:45`.
 

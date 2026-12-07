@@ -4,8 +4,8 @@
 
 The tools lane holds each MCP tool's logic and its output text. The agent reads these answers when it calls a
 `codegraph_*` tool. Tessera is one Rust crate, a rewrite of CodeGraph; the target is the same tools and output
-text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (R-18; `docs/MISSION-tessera-2026-10-30.md:23-25`,
-`docs/RULINGS.md` R-5 and R-1, `team/settled.md` S-6).
+text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (`docs/MISSION-tessera-2026-10-30.md:39`; every
+language, `:46`; a difference due only to the pinned kernel is a known difference, `:100`).
 
 The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown.md`, `crates/tool-support/src/lib.rs`):
 
@@ -41,8 +41,8 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 - Open a writer store or write index data. The server's project handles are read-side only (`docs/lanes/server.md`,
   "Storage seam").
 - Change the `Tool` trait or `ToolCall` without asking the orchestrator (`design/Orc-Tessera/ledger/reports/requests/tools-handlers.md`).
-- Copy a helper a second lane needs. The helper moves to the lowest shared level (`team/settled.md` S-8, S-10;
-  `docs/CHARTER-small-code-files-2026-10-30.md` rule 6).
+- Copy a helper a second lane needs. The helper moves to the lowest shared level (`docs/CHARTER-small-code-files-2026-10-30.md`,
+  "Where a function lives").
 - Read `_cgExploreSession`, `__cgSessionFocus`, `__cgSessionTools` or `has_builder` from wire arguments. Trusted
   session context comes only from `SessionCall` ("Trusted session context").
 
@@ -327,7 +327,7 @@ server spec rules 33-36)
 ## Tools served
 
 Source: `crates/cli/src/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers twelve
-tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
+tools. Tool names keep the `codegraph_*` form (`docs/MISSION-tessera-2026-10-30.md:22`).
 
 | MCP name | Handler file | State |
 |---|---|---|
@@ -442,7 +442,7 @@ come with tools-explore.
 
 ## Fork to Rust mapping
 
-Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools/ledger/reports/tools-breakdown.md`).
+Fork paths are from the lane's breakdown (`workcrews/tools/ledger/reports/tools-breakdown.md`).
 
 | Fork file or area | Rust folder | State |
 |---|---|---|
@@ -465,7 +465,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `orphans` | `crates/tool-orphans` (`orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/orphans/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
 | `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) with the fork's dirty hash, and the bounded fresh wait (tools-fresh). |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
-| `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
+| `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools'. |
 
 ## Known differences and open points
 
@@ -474,9 +474,8 @@ Each item says where the difference is recorded.
 1. **Explore history.** Closed by tools-explore-session and tools-explore-dedup-optin: production explore keeps
    the fork's per-session history, and source dedup is opt-in as the fork's ("Trusted session context").
 2. **Status text.** The Backend line says PersistenceKit (SQLite) with the search sidecar. The journal mode always
-   reads `wal`. There is no update notice. The command hints name `tessera`. The database-open error is ours. These
-   are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
-   item 3) and listed them as parity known differences. "Changes since index" is measured by
+   reads `wal`. There is no update notice. The command hints name `shared::PROGRAM_NAME` (`ccting`). The database-open error is
+   ours. These are kept on purpose and listed as parity known differences. "Changes since index" is measured by
    `::repo_state::changes_since_index` against the open project's own root and reader (tools-status-changes), with the
    project's codegraph.json scan (`load_scan_config(root)`, read for each measurement; S-130) and that function's
    default bound and clock (tools-status-scan-config). Zero counts print as counts; only a measurement that is unavailable or fails prints the
@@ -500,9 +499,9 @@ Each item says where the difference is recorded.
    call (S-10), matched with the shared `GitignoreRules`, feeds the scoring in `search_nodes_limited` (so `search_nodes`
    and `search_nodes_js_limit`, as the fork's one `searchNodes` path, `index.ts:289`, `queries.ts:1887-1904`),
    `context_search_nodes` and `context_camel_matches`. No group-level explore penalty.
-8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
-   roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
-   statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
+8. **Line limit.** A file is one objective at roughly 150 lines of code (`docs/CHARTER-small-code-files-2026-10-30.md:34-36`): comments and
+   blank lines do not count, a wrapped statement counts once, and packing code onto long lines does not meet it.
+   `make lines DIR=crates/<crate>` lists the files past it.
 9. **Not ported.** Dead-code. The fresh wait is bounded only for
    a handle that races its sync against the time left, as the fork does (checkpoint.ts:355-366); a handle on the
    trait's default `sync_within` is not cut off. See "Tools served".

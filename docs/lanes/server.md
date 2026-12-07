@@ -7,8 +7,8 @@ It connects an agent's newline-delimited JSON-RPC session to indexed projects an
 index builder. It does not implement graph queries, parsing, resolution or index writes.
 
 This is a current-state guide, not a declaration of full fork or server-spec parity.
-The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; mission and exceptions are in
-`docs/MISSION-tessera-2026-10-30.md` and `docs/RULINGS.md`.
+The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; the mission is
+`docs/MISSION-tessera-2026-10-30.md`.
 
 ## Boundary
 
@@ -33,15 +33,16 @@ The useful seams are deliberately smaller than the list of implementation files:
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
   `SessionCall` separately carries borrowed opaque session state, trusted builder presence, the session's
   own `ToolAllowlist`, an optional fresh-sync handle and an optional CLI index root.
-- `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have a root synced on demand (`sync_now`,
-  or `sync_within` to return by a bound when the handle can race its sync), or to have named root-relative paths
+- `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have the builder hold a root (`hold`) and sync
+  it on demand (`sync_now`, or `sync_within` and `sync_racing` to return by a bound when the handle can race its
+  sync, `sync_racing` handing back a sync still running), or to have named root-relative paths
   synced and get the builder's `PathsSync` (`sync_paths`: accepted, refused with reasons, and how many files were
   added, changed or removed; the default answers `NoBuilder`), and why it did not sync.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
 - `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`,
-  `sync_paths`, `seed`, `release`, `stop`; `release` and `stop` return no outcome. `sync_paths` answers `None` by
+  `sync_paths`, `seed`, `register`, `release`, `stop`; `release` and `stop` return no outcome. `sync_paths` answers `None` by
   default; `BuilderOnDemand` sends it to `BuilderClient::sync_paths` and waits with no timeout, as `sync` does.
   `BuilderFreshSync` lends a shared `ProjectBuilder` to a tool as its `FreshSync`; `sync_now` and `sync_paths`
   translate the builder's answer (no builder is `NoBuilder`, a held writer lock is `LockContended`, any other error
@@ -55,19 +56,21 @@ The useful seams are deliberately smaller than the list of implementation files:
   (crates/shared/src/sensitive_path/), which cli-index's `run_init` and `run_index` call (#8476).
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
-- `daemon::{Daemon, ServerPaths, ClientHello}`, `control::request_project_release`, `control::request_project_sync`
-  and `control::request_project_seed`: local shared server lifecycle, session handshake, and the external
-  project-release, sync and seed requests (the last two a CLI's `codegraph/indexWrite`).
-- `server_host::proxy::{reach_server, ReachFailure, connect_with_hello_line}`, `server_host::control::call_tool` and
-  `cli_support::{command_state_dir, ask_server_tool}`: how a CLI command reaches the server and sends its tool call
-  as `codegraph/cliToolCall` on the control connection.
+- `daemon::{Daemon, ServerPaths, ClientHello}` and `control::{request_project_release, request_project_seed,
+  request_project_register}`: local shared server lifecycle, session handshake, and the external project-release,
+  seed (a CLI's `codegraph/indexWrite`) and register (`codegraph/projectRegister`: has the server's builder register
+  a root over a base) requests.
+- `server_host::control::{reach_or_start_server, call_tool, ask_cli_command}` and
+  `cli_support::{ask_server_tool, ask_server_command}`: how a CLI command reaches or starts the server and sends its
+  tool call (`codegraph/cliToolCall`) or CLI-only command (`codegraph/cliCommand`) on the control connection.
+  `server_host::protocol::frame_awaits_reply` says whether the server replies to a frame.
 - `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
   the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
   stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
   restored, another such signal during shutdown terminates the process.
-- `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
+- `hook::run_worktree_hook` and `cli_host::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
-  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `tessera prompt-hook` to it
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `ccting prompt-hook` to it
   (`run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
   `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. Its one write is the segment
   vocab heal (store's `heal_segment_vocab_if_empty`), under host-lock's `writer.pid`, taken without waiting.
@@ -75,11 +78,12 @@ The useful seams are deliberately smaller than the list of implementation files:
   list|seed|register|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
   `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds from the
   nearest indexed sibling through the running server's builder (`control::request_project_seed`), else through a
-  builder it starts as `env.builder_program`; exit 0 indexed, 3 no sibling, 1 failed.
-  `cli::run` dispatches `tessera project` to it (`run_project.rs`, with an empty directory when the working directory
+  builder it starts as `env.builder_program`; exit 0 indexed, 3 no sibling, 1 failed. `register` goes only through
+  the machine server's builder (`control::request_project_register`), reaching or starting the server.
+  `cli::run` dispatches `ccting project` to it (`run_project.rs`, with an empty directory when the working directory
   cannot be read). Help goes to `out` with 0, a parse failure to `err` with 1, both before the state dir is read.
-- `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
-  launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
+- `cli::run`, `cli_host::{parse_serve_args, serve_command, ServeOptions}` and `cli_support::{ServeEnv, ServeMode}`:
+  executable dispatch, launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
 - `cli::run_cwd_command(command, args, cwd, glyphs, out, err) -> Option<i32>`: the working-directory commands
   (`status`, `checkpoint`, `unlock`, `version` and its flag spellings, `grep`, `blast`, `suspects`, `orphans`,
   `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
@@ -94,30 +98,34 @@ The useful seams are deliberately smaller than the list of implementation files:
   MCP entry still runs it, or when this run placed no binary. `--short-name` is gone. `uninstall` removes exactly
   what `install.json` in the state dir records. `cli::run` routes both words
   to `cli::run_install(command, args, out, err) -> i32`, which reads the process's environment, terminal and stdin.
-- `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
+- `cli_index::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
   and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
-  root. The CLI uses the crate-internal `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
+  root. The CLI uses the `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
   `writer.pid` and the identity check to the one selected database file (S-30).
 - `cli_host::{grep_command, blast_command, suspects_command, orphans_command}(args, cwd, glyphs, out, err) -> i32`:
-  the CLI forms of the grep, blast, suspects and orphans tools (`crates/cli-host/src/tool_forms/`). Blast and
-  suspects answer through `handle_blast` and `handle_suspects` on an `IndexedProject`; orphans refuses a missing or
-  empty `--base` with tools' `base_required` line before any index is looked for, then answers through tools'
-  `orphans_text`, a failed store read as `✗ <message>`; grep calls `grep_index` and the grep formatters, since the
-  CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Blast, suspects and orphans open the
-  nearest index at or above `--path` (default the working directory); blast and orphans drop a nested git
-  repository its index does not cover (`open_tool_form_project`). Grep with `--path` opens that root only, with no
-  upward walk; without it, the nearest index at or above the working directory. Arguments are parsed
-  commander-style; failures are one `✗` or `error:` line on
-  stderr and exit 1, except that a grep argument error also prints grep's two usage lines after it.
+  the CLI forms of the grep, blast, suspects and orphans tools (`crates/cli-host/src/tool_forms/`). Blast, suspects
+  and orphans send `codegraph_blast`, `codegraph_suspects` and `codegraph_orphans` as `codegraph/cliToolCall` from
+  `--path` (default the working directory); the server answers from the nearest index at or above it, and for blast
+  and orphans its `ToolFormIndexGate` refuses a start in a nested git repository the index does not cover. Orphans
+  refuses a missing or empty `--base` with tools' `base_required` line before the server is asked, and prints a
+  failed store read as `✗ <message>` (`orphans_answer`). Grep is a `codegraph/cliCommand` (`GrepCliCommand`), which
+  calls `grep_index` and the grep formatters, since the CLI's exit codes must tell a bad pattern, a bad scope and
+  zero hits apart; with `--path` the server opens that root only, with no upward walk; without it, the nearest
+  index at or above the working directory. Grep answers from one state of the index (spec rule 54): after the hits,
+  or after the zero-hit note on stderr, a blank line, a `Stale: <path>` line for each file of its hits that differs
+  on disk, then the `Index:` lines (rule 53); `--json` adds `indexState`, and `staleFiles` when any file is stale. A
+  read the index kept changing under is cut short, exit 0. Arguments are parsed commander-style; failures are one
+  `✗` or `error:` line on stderr and exit 1, except that a grep argument error also prints grep's two usage lines
+  after it.
 - Partial folders in the CLI: the commands listed below carry tools' sign, since the CLI has no detector of its own;
   they ask tool-support's `is_partial_folder`, `is_outside_folder` and `outside_folder_text` and write
   `PARTIAL_INDEX_SIGN`. From a partial (sparse) folder, a successful text answer ends with the sign after a blank
   line on its own stream; a JSON answer gets the sign on stderr, so stdout stays parseable; an error or exit 1 never
   carries it. `write_partial_index_sign(answer, json, out, err)` (cli-support) writes it. Its callers are
-  `signed_answer` (cli-nav `nav_commands/signed_answer.rs`: `node`, `query`, `implementations`, `callers`, `callees`
-  and `impact`, after a clean close with status 0),
-  `context_command`, `write_grep_answer` (a zero-hit answer's sign follows the note on stderr), and
+  `signed_answer` (cli-nav `nav_commands/signed_answer.rs`: `node --json`, `query`, `implementations`, `callers`,
+  `callees` and `impact`, after a clean write with status 0), `node_text_answer` (`node` text),
+  `ContextCliCommand`, `write_grep_answer` (a zero-hit answer's sign follows the note on stderr), and
   `write_tool_form_result` (`blast`, `orphans`) and `write_suspects_result` (`suspects`), which take a last content
   item equal to `PARTIAL_INDEX_SIGN` (added by tool-support's `append_partial_index_sign`) off the result and write it
   through `write_partial_index_sign`, placed by the command's JSON mode. `explore` and `files` write
@@ -130,13 +138,14 @@ The useful seams are deliberately smaller than the list of implementation files:
 
 ## Current serve wiring
 
-1. `crates/cli/src/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
-   `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
-   lane has served so far (the list is `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
+1. `crates/cli/src/run.rs` supplies `cli::registry::tool_registry()` (`crates/cli/src/registry/tool_registry.rs`)
+   to `serve_command` and sets `ServeEnv::builder_program` to the current executable. The registry registers the
+   tools served (the list is `docs/lanes/tools.md`, "Tools served"), the blast/orphans `ToolFormIndexGate` and the
+   commands `codegraph/cliCommand` answers.
 2. `crates/cli-host/src/serve_engine.rs` builds the machine server's `OpenProjects` with
-   `tools::project::open_indexed_project` and sets the table's pin check (`server_host::pinned_open::root_is_pinned`
-   on its state dir's registry), so the idle close keeps a pinned root (fork tools.ts:3059 has no mode gate). The
-   machine server also opens pinned projects ahead of a call.
+   `tool_support::project::open_indexed_project` and sets the table's pin check
+   (`server_host::pinned_open::root_is_pinned` on its state dir's registry), so the idle close keeps a pinned root
+   (fork tools.ts:3059 has no mode gate). The machine server also opens pinned projects ahead of a call.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `crates/cli-host/src/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
    directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
@@ -167,11 +176,11 @@ The useful seams are deliberately smaller than the list of implementation files:
      so its port is closed, and its connections are shut (`HttpListener::stop`).
 
 The detached machine server uses this builder wiring. The proxy (`serve_through_server`) opens no index and
-starts no builder: its own session answers the handshake and the listings. While it is still connecting,
-requests wait; once the link has failed, every request but `ping` (answered with an empty result) is answered
-with the error saying why (`ReachFailure`). A state directory that
-cannot be named fails `serve --mcp` with exit 1 before anything is served. An injected `ServeEnv` without
-`builder_program` serves existing indexes without starting a builder.
+starts no builder: its local session answers the handshake, `ping` and the listings at once. While the link is
+still connecting, every other request waits; once it has failed, each gets a JSON-RPC -32603 error carrying why
+(`LinkState.why`, set by `ProxyLink::fail`). A state dir that cannot be named is printed by `serve_command`, which
+exits 1 before anything is served. An injected `ServeEnv` without `builder_program` serves existing indexes without
+starting a builder.
 
 ## Commands and modes
 
@@ -179,27 +188,27 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 
 | Command | Current behavior |
 |---|---|
-| `tessera --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0, or 1 when stdout refuses the write; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
-| `tessera serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
-| `tessera serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
-| `tessera daemon` / `tessera daemons` | Reports the server, with an `http:` line: `http://127.0.0.1:<port>/mcp` when the recorded port answers with this server's pid, else why sessions use the socket (no port recorded, the record unreadable, nothing listening, or the port held by another program); `--stop` requests a verified stop. |
-| `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
-| `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process, over the socket or with `--http [<url>]` over the server's MCP HTTP port; JSON output, no banner. |
-| `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
-| `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; from a partial folder the explore answer starts with `PARTIAL_INDEX_SIGN` and a blank line, so the cap never cuts it; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
-| `tessera project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `register <folder> --base <base> [--kind overlay\|index]` registers a folder over a base, as an overlay unless `--kind index`, and never pins it; a refusal from the registry (another kind or base already recorded) is printed as given, with exit 1; `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
-| `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
-| `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
-| `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
-| `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
-| `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; `node -f <file> --symbols-only -j`/`--json` (S-638 G1) prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
-| `tessera implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command` over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line, exit 0; uninitialized or failure exit 1. With `--file`, a miss outside a partial folder gets the outside-folder note (`file_miss_note_text`): `outside_folder_text`, then `Showing all definitions of "<symbol>" instead.`; a miss inside it gets the no-match note. From a partial folder an exit-0 answer carries the sign through `signed_answer`. |
-| `tessera cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "CodeGraph not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`. |
-| `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown yet: in text, the build stamps, index state, re-index advice, framework changes, health and parsed counts; "Index is up to date" does not yet check health. |
-| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` routes each sync to a running server's builder (`codegraph/indexWrite`), and syncs in process under the writer lock (S-131, S-135) when none answers or it does not route the sync, including a root the builder does not hold (S-139); while another writer holds that lock it retries to the bound and exits 3. |
-| `tessera explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` prints tools' `handle_explore` answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer; from a partial folder a non-error answer ends with `PARTIAL_INDEX_SIGN` after a blank line. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
-| `tessera context <task...> [-p] [-f markdown\|json] [-n <max-nodes>] [--no-code]` | The fork's `context` (fork `codegraph.ts:1631`, `ContextBuilder.buildContext` `context/index.ts:284`): `context_command` composes tools' `find_relevant_context`, `build_task_context` (code from `node_code`) and the markdown or JSON formatter, with the call-paths section and, on low confidence, the low-confidence note. |
-| `tessera affected [files...] [-p] [--stdin] [-d <depth>] [-f <glob>] [-j] [-q]` | The fork's `affected` (fork `codegraph.ts:3018`): `affected_command` (takes stdin for `--stdin`) normalizes the paths, walks graph's `get_file_dependents` breadth-first to `--depth` (default 5; NaN unbounded), and keeps `shared::is_test_path` files or the `--filter` glob's (globset, with picomatch's rewriting; extglobs and `!` negation are not supported). |
+| `ccting --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0, or 1 when stdout refuses the write; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
+| `ccting serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
+| `ccting serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
+| `ccting daemon` / `ccting daemons` | Reports the server, with an `http:` line: `http://127.0.0.1:<port>/mcp` when the recorded port answers with this server's pid, else why sessions use the socket (no port recorded, the record unreadable, nothing listening, or the port held by another program); `--stop` requests a verified stop. |
+| `ccting builder` | Runs the sync lane's builder process over stdio until stdin closes. |
+| `ccting botlink ping\|list\|call\|rpc` | One local MCP operation per process, over the socket or with `--http [<url>]` over the server's MCP HTTP port. With no `--socket` and no `--http` URL it finds or starts the machine server, as every command does (spec rule 39); a given socket or URL is never started. `--http` with no URL waits up to 6 seconds for the server's port record. A server whose version (socket hello, or the HTTP `initialize` reply's `serverInfo.version`) is not this release is refused: `the Tessera server on <endpoint> runs version <theirs>, not <ours>`, exit 1, and over HTTP the session it opened ends with one DELETE. JSON on stdout only, no banner; nothing on stderr, ever: every failure is `{"ok":false,"error":...}`, exit 1 (64 for bad arguments or a non-local address), except that an `rpc` reply carrying a JSON-RPC `error` is printed whole, exit 1; `call` exits 2 when the tool answered `isError: true`. |
+| `ccting worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
+| `ccting prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; from a partial folder the explore answer starts with `PARTIAL_INDEX_SIGN` and a blank line, so the cap never cuts it; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
+| `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects (JSON or one text line each); `register <folder> --base <base> [--kind overlay\|index]` asks the machine server on its control connection (`codegraph/projectRegister`), reaching or starting it (rule 39); the server's builder checks the base (spec rule 11), records the folder's git common dir and registers the folder over the base, as an overlay unless `--kind index`, and never pins it; a folder or base that does not exist, a refusal (the builder's message) or a server it cannot reach is exit 1; `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
+| `ccting init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
+| `ccting index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
+| `ccting sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
+| `ccting uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
+| `ccting node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav), with commander's flags, answered by the machine server from the nearest index at or above `--path`: `node` text sends `codegraph_node` (`codegraph/cliToolCall`), the rest `codegraph/cliCommand` (`NavCliCommand`). `callees` text ends with the `Stale:` and `Index:` lines (spec rule 53), and its `--json` adds `indexState` and, when any, `staleFiles`; `callers` is below. `impact` answers through `codegraph_impact`'s JSON: `--json` prints the tool's object; text is the fork's form with `[reached only through uncertain edges]` marks, then the completeness, `Stale:` and `Index:` lines; a non-numeric `--depth` leaves the tool's default. `node -f <file> --symbols-only -j`/`--json` prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input; `-h`/`--help` print commander's help on stdout, exit 0. |
+| `ccting implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command`, answered by the machine server (`codegraph/cliCommand`) over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line followed by the end lines (`Stale:`, `Index:`), or under `--json` one object of `message` and the state members (rule 53), exit 0; a found answer ends with the `Stale:` and `Index:` lines, and its JSON carries `indexState` and, when any, `staleFiles`; uninitialized or failure exit 1. With `--file`, a miss outside a partial folder gets the outside-folder note (`file_miss_note_text`): `outside_folder_text`, then `Showing all definitions of "<symbol>" instead.`; a miss inside it gets the no-match note. From a partial folder an exit-0 answer carries the sign through `signed_answer`. |
+| `ccting cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "CodeGraph not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`; the machine server answers (`codegraph/cliCommand`). |
+| `ccting status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown yet: in text, the build stamps, index state, re-index advice, framework changes, health and parsed counts; "Index is up to date" does not yet check health. |
+| `ccting checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint, answered by the machine server (`codegraph/cliCommand`, `CheckpointCliCommand`); exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs only through the server's builder: it has the builder hold the root, then syncs until nothing is pending or `CODEGRAPH_FRESH_TIMEOUT_MS` passes, retrying a held writer lock to that bound; a sync still running then is waited for after the checkpoint is printed, up to `CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS`. No builder or a failed sync exits 1; nothing syncs in process. |
+| `ccting explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` sends `codegraph_explore` (`codegraph/cliToolCall`) and prints the server's answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer; from a partial folder a non-error answer ends with `PARTIAL_INDEX_SIGN` after a blank line. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
+| `ccting context <task...> [-p] [-f markdown\|json] [-n <max-nodes>] [--no-code]` | The fork's `context` (fork `codegraph.ts:1631`, `ContextBuilder.buildContext` `context/index.ts:284`): the server's `ContextCliCommand` (`codegraph/cliCommand`) composes tools' `find_relevant_context`, `build_task_context` (code from `node_code`) and the markdown or JSON formatter, with the call-paths section and, on low confidence, the low-confidence note. |
+| `ccting affected [files...] [-p] [--stdin] [-d <depth>] [-f <glob>] [-j] [-q]` | The fork's `affected` (fork `codegraph.ts:3018`): `affected_command` (takes stdin for `--stdin`) sends `codegraph/cliCommand`; the server's `AffectedCliCommand` normalizes the paths, walks graph's `get_file_dependents` breadth-first to `--depth` (default 5; NaN unbounded), and keeps `shared::is_test_path` files or the `--filter` glob's (globset, with picomatch's rewriting; extglobs and `!` negation are not supported). Text opens with `Tests reached through the code graph, not tests shown to cover the change.` and ends with the completeness, `Stale:` and `Index:` lines; `--json` carries `basis`, `completeness`, `indexState`, `staleFiles` (when any) and `uncertainTests` beside `affectedTests` when any entry was reached only through uncertain edges; `--quiet` keeps stdout to the entries and sends the uncertain marks, the completeness line, `Stale:` lines and `Index:` lines to stderr. |
 
 `init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
 `index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
@@ -220,23 +229,26 @@ ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored.
 
 An MCP number beyond f64 (an `offset` of `1e400`) is a JSON-RPC parse error, known difference 16 (S-70). server-node-offset-wire is dropped. The offline proxy's silence on an unparsable line is server-offline-proxy-parse-reply (#5887).
 
-`codegraph callers` lists each caller at its call-site lines (server-cli-callers-call-sites, fork 4fdda779
+`ccting callers` lists each caller at its call-site lines (server-cli-callers-call-sites, fork 4fdda779
 `codegraph.ts:2642-2690`):
 - **Text rows.** Up to 10 call-site lines, then `, +N more` (`format_call_site_lines(&call_site_lines(..), 10)` over the row's own edges from `GraphTraverser::get_call_sites`). A row shows the declaration line when no edge has a line.
 - **Self-calls.** A symbol that calls itself is a row of its own, marked ` (calls itself)` before any ` [kinds]` bracket.
-- **Callees.** `codegraph callees` keeps each callee's declaration line.
+- **Callees.** `ccting callees` keeps each callee's declaration line.
 - **`--json` rows.** Every row, in `definitions[].<direction>` and in the top-level union, is the cliNode fields plus `relationships`, `lines` (every call-site line, uncapped) and `recursive`.
 - **Edges.** Rows carry no `edges`. Each site's edge is in `definitions[].edges`, filtered to the rows shown (K-40).
 - **The union.** Its `lines` and `recursive` combine every definition.
 - **Unlinked callers.** When a definition shows no callers, the text answer ends with a blank line and the MCP
   callers answer's note on failed references with the definitions' name (`unlinked_reference_sites`,
   `unlinked_callers_note` from tool-support); none when no failed reference carries it. Not in `--json`.
-- **Unchanged.** Impact.
+- **State lines.** The text ends with the completeness, `Stale:` and `Index:` lines (spec rules 45, 53);
+  `--json` ends with `completeness`, `indexState` and, when any, `staleFiles`. `callers -j` on a symbol not found
+  answers `{message, completeness, indexState}`.
 
-Full index holds `rebuild.pid`, asks the existing machine server to release the canonical project root,
-then takes `writer.pid` through owner discard/build. No server is stopped. Failed release confirmation
-refuses recreation; owned-lock cleanup is attempted on normal/error returns and is best effort. Init and sync take the
-writer slot for their work. Init/index supervise owner progress and database/WAL changes, abort on parent
+Full index and sync hold the selected database's `rebuild.pid`, ask the existing machine server to release the
+canonical project root, then take `writer.pid` (`with_released_index_writer`): index through owner discard/build,
+sync through sync's `sync_project_index`, which leaves locks to its caller. No server is stopped. Failed release
+confirmation refuses the work (fails closed); owned-lock cleanup is attempted on normal/error returns and is best
+effort. Init takes the writer slot for its work. Init/index supervise owner progress and database/WAL changes, abort on parent
 or host loss, and stop/join the watches when work ends; sync has no additional command supervisor.
 
 Init calls watch fallback in both new and already-initialized paths. When watching is disabled it offers
@@ -249,11 +261,11 @@ is the launch directory. Invalid options or focus fail before a session starts.
 Interactive stdin prints an explanation rather than waiting for MCP traffic.
 `--no-watch` is accepted but has no effect; it does not disable sync's builder-side watchers.
 
-The real environment selects `ServeMode::Server` for truthy `CODEGRAPH_DAEMON_INTERNAL`, otherwise
-`ServeMode::Proxy`. Here truthy means nonempty, not `0`, and not case-insensitive `false`.
-`CODEGRAPH_NO_DAEMON` set to any value selects nothing: the session still goes through the server, with one
-line on stderr saying the variable is ignored.
-The machine server is detached and serves multiple sessions over a Unix socket and, on the port recorded in
+The real environment selects `ServeMode::Server` for truthy `CODEGRAPH_DAEMON_INTERNAL` (nonempty, not `0`, and
+not case-insensitive `false`), otherwise `ServeMode::Proxy`. `CODEGRAPH_NO_DAEMON` set to any value, empty
+included, changes nothing: one stderr line says it is ignored.
+The machine server is detached and serves multiple sessions over its local socket (a Unix socket on unix, a named
+pipe on Windows) and, on the port recorded in
 `<state>/http-port`, over MCP streamable HTTP on 127.0.0.1; its lock scopes
 uniqueness to the user state directory, not globally across all possible state directories.
 
@@ -266,7 +278,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 |---|---|
 | `CODEGRAPH_STATE_DIR`, `XDG_STATE_HOME`, `HOME` | Explicit state directory; else `$XDG_STATE_HOME/tessera` when absolute; else `~/.local/state/tessera`. |
 | `CODEGRAPH_MCP_TOOLS` | Launcher's tool allowlist, carried in the client hello. |
-| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. The machine server never idle-closes a pinned root (`tessera project pin`). |
+| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. The machine server never idle-closes a pinned root (`ccting project pin`). |
 | `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS` | Machine server's housekeeping pass; default 60 s, zero runs no timer pass (fork `resolveHousekeepingIntervalMs`, teardown.ts:162-168). Read from the process env in `Daemon::start`, not through `ServeEnv`. With a builder, the start-up pinned-open pass still runs; a later pin waits for the next start. |
 | `CODEGRAPH_HOST_PPID`, `CODEGRAPH_PPID_POLL_MS` | Host identity and parent-watch interval; zero interval disables it. |
 | `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS` | Dead-client sweep interval; zero disables it. |
@@ -281,12 +293,20 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 
 - `initialize` resolves no project and opens no database; client `rootUri` does not select a default.
   The protocol handles `tools/list`, `tools/call`, `ping`, empty resource/prompt probes and the
-  separate `codegraph/releaseProject`, `codegraph/indexWrite` and `codegraph/cliToolCall` control methods.
-  Notifications receive no reply. `codegraph/cliToolCall {name, arguments, launchDir, indexRoot}` is answered only on
-  the codegraph CLI's control connection (hello `control: 1`, no `launchDir`). The anchor comes from `launchDir`, and
-  the call takes the tools/call path. `indexRoot`, the command's chosen index root (spec rule 39), goes to the seed
-  gate and the tool's `SessionCall.cli_index_root` in place of the server's own selection. It never appears in
-  `tools/list`.
+  separate `codegraph/releaseProject`, `codegraph/indexWrite`, `codegraph/projectRegister`, `codegraph/cliToolCall`
+  and `codegraph/cliCommand` control methods, none in `tools/list`; the last four are answered only on the codegraph
+  CLI's control connection (hello `control: 1`, no `launchDir`). Notifications receive no reply.
+  `codegraph/cliToolCall {name, arguments, start}`: the server picks the nearest initialized index at or above
+  `start` (spec rule 39); that root stands as the launch directory and the default `projectPath`, goes to the seed
+  gate and the tool's `SessionCall.cli_index_root` in place of the server's own selection, and comes back as the
+  result's `indexRoot`. The call takes the tools/call path.
+  `codegraph/cliCommand {command, args, launchDir, start, startIsRoot, glyphs, env, stdin}` answers
+  `{stdout, stderr, exitCode}`: the server picks the index from `start` (`start` itself when `startIsRoot`, as for
+  `grep --path`) and renders with the command's own renderers; the CLI prints the reply. No initialized index (for
+  `cliToolCall`, also a blast/orphans start in an uncovered nested repository) is an error with `data.errorName`
+  `notInitialized`, and the CLI prints its own not-initialized text.
+  `codegraph/projectRegister {root, base, kind}`: the result is the builder's `RegisteredProject` record; an error
+  carries the builder's message.
   `codegraph/indexWrite` is a control request, CLI hello only: it is answered only on the codegraph CLI's control
   connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
   "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes `op:"sync"` and `op:"seed"` to the engine's builder. A sync answers
@@ -358,9 +378,9 @@ asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync`
 `FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
 comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
 `sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors.
-`cli_index_root` is `None` from `SessionCall::new` and is set with `with_cli_index_root`. It is the index root a
-`ccting` command picks (server spec rule 39: the nearest index at or above its path, or for `grep --path` that path
-alone; `blast` and `orphans` also apply their nested-repo check). It is `Some` only on the CLI's control connection,
+`cli_index_root` is `None` from `SessionCall::new` and is set with `with_cli_index_root`. It is the index root the
+server picks for a `ccting` command's tool call (server spec rule 39: the nearest initialized index at or above its
+start; `blast` and `orphans` also apply their nested-repo check). It is `Some` only on the CLI's control connection,
 set by the server's control handler, never on an MCP session and never taken from wire arguments. A tool that finds
 it `Some` answers from that root.
 The tools lane owns production consumers of this context; providing the seam does not itself enable explore behavior.
@@ -422,22 +442,24 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 | `anchor/` | Repo identity, worktree admission and required-path guidance. |
 | `builder/` | Server builder trait and lazy sync-client adapter. |
 | `control/` | Probe server identity, judge lock holders, stop/replace and request release. |
-| `daemon/` | State paths, server lock, Unix listener, client hellos, sessions and shutdown. |
+| `daemon/` | State paths, server lock, local listener, client hellos, sessions and shutdown. |
 | `engine/` | Shared registry/project table and optional builder. |
 | `focus/` | Normalize launch focus and carry repo-relative session scope. |
 | `hook/` | Fail-open PreToolUse payload decision and git-environment cleanup. |
 | `instructions/` | MCP instructions supplied by initialization. |
+| `local_ipc/` | The local connection: a Unix socket on unix, a named pipe on Windows (`LocalStream`, `LocalListener`, `local_endpoint`, `pipe_name`). |
 | `lockfile/` | Exclusive creation, process identity and unchanged-snapshot stale takeover. |
 | `projects/` | Shared handles, open/release/idle/shutdown, the injected pin check and release-hook notifications. |
 | `protocol/` | JSON-RPC envelopes, MCP methods, tool contracts and registry dispatch. |
-| `proxy/` | Find/start server, handshake, forwarding, offline fallback and reconnection. |
+| `proxy/` | Find/start server, handshake, forwarding, offline errors and reconnection. |
 | `supervise/` | Startup-input alarm and liveness-watchdog backstops. |
 | `writer/` | Project writer/rebuild lock records and ownership checks used by sync. |
 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds the single-operation transports (socket and HTTP) and argument handling.
-Sibling unit-test files are declared in the bridges. `crates/tessera/tests/server/` exercises session policy,
-real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands in process;
+Sibling unit-test files are declared in the bridges. Tests that need unix sockets, symlinks, modes or signals are
+gated `#[cfg(unix)]`. `crates/tessera/tests/server/` exercises session policy,
+real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises the commands through a real server;
 `crates/tessera/tests/validation/server/` holds the tests that run the built binary or a real server process (cli-install#17).
 
 ## Fork to Rust mapping (Rust only; there is one port)
@@ -461,7 +483,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 ## Known differences and open points
 
 - **No `codegraph.lock` around writes (S-73, known difference 17):** `writer.pid` and `rebuild.pid` are Tessera's
-  fence. `codegraph unlock` still repairs `.codegraph/codegraph.lock` exactly as the fork's does; that, with
+  fence. `ccting unlock` still repairs `.codegraph/codegraph.lock` exactly as the fork's does; that, with
   `repairLock` (`repair_lock`), is `crates/cli-index/src/small_commands/` (server-cli-small). The copied-index rule
   (R-18 C4, server-lock-fork-delta) is ported.
 - **No query worker pool (S-66):** tool calls run in the server process, so the fork's pool, its idle
@@ -523,11 +545,19 @@ These are responsibility mappings, not claims that every fork feature is registe
   timeout and applies read timeouts to server waits.
 - **Load-bound tests:** `crates/tessera/tests/validation/server/server_process.rs` (each reply and each wait has a 60 s hang guard, `HANG_GUARD`) waits on a real process, so it runs in the validation group, not at landing (rule 11, R-23).
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
-  registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
-- **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
-  `codegraph_*` MCP names. `crates/cli-host/src/serve_info_text.rs` and `crates/cli-host/src/serve_tty_text.rs` use
-  `shared::PROGRAM_NAME` (`tessera`) for executable hints. The explanatory text preserves the fork's
+  registry only the tools `crates/cli/src/registry/tool_registry.rs` registers. Focus infrastructure and the spec do
+  not imply unregistered tools.
+- **Executable naming and remaining hint coverage:** the executable is `shared::PROGRAM_NAME` (`ccting`); the MCP
+  names stay `codegraph_*`. `crates/cli-host/src/serve_info_text.rs` and `crates/cli-host/src/serve_tty_text.rs` use
+  `shared::PROGRAM_NAME` for executable hints. The explanatory text preserves the fork's
   tool list and installation/status guidance; those hints do not imply registry or command coverage.
+- **Windows (server-windows-portable, server-windows-pipes):** off unix the lock and temp files and the state dir
+  take default permissions; lock snapshots carry no file identity, so a takeover compares bytes alone; writer-lock
+  records carry no index or `.codegraph` identity and no process start time, so the copied-index and reused-pid
+  rules do not apply; the state dir's identity is its lower-cased canonical path; the install check compares size
+  and mtime and reads NotFound as removed; the detached server starts detached in its own process group with no
+  window and installs no SIGTERM/SIGINT handler (a requested shutdown is graceful, anything else ends it hard); stop
+  and the liveness watchdog end a process with `taskkill /PID <pid> /F`.
 - **Presentation/identity:** `protocol::server_info` reports name `codegraph` and this crate's version,
   not a pinned fork version. Terminal text omits fork color escapes and selects ASCII/Unicode glyphs.
   `Cargo.toml` enables JSON insertion-order preservation; sorted object keys are not a current gap.
@@ -550,6 +580,8 @@ make check
 builder startup/shutdown. `crates/tessera/tests/server/machine_server.rs` covers shared clients, idle/release and
 shutdown over a socket. `crates/tessera/tests/validation/server/index_commands.rs` ports the fork's explicit-index-path,
 noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
+CLI ZITs that compare answers first make a tool-form `suspects` call and wait for the builder's
+`job end catch-up <root> ok` line in `<state>/builder.log` (`crates/tessera/tests/cli/wait_for_catch_up.rs`).
 Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
 Their existence is not a receipt. No whole-product suite is run by the server lane.
 
