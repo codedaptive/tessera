@@ -14,11 +14,11 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`) are handlers and tools in their own crates, not yet registered by `tool_registry()`. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`), and `codegraph_parse_check` (crate `tool-parse-check`) are handlers and tools in their own crates, not yet registered by `tool_registry()`. "Tools served" has the table.
 
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check`, `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
 
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
@@ -104,6 +104,16 @@ server spec rules 33-36)
 - `ChangedTool`, `changed_definition()`, `handle_changed`, `answer_changed(project, args, fresh_sync)`: asks the lent
   builder to re-read the `paths` argument and answers `{"accepted", "refused", "changed"}`. With no builder, or when
   another process holds the writer lock, nothing is accepted.
+
+**Xiu parse check** (`crates/tool-parse-check/src/handlers/xiu_parse_check/`, A3 `codegraph_parse_check`; server spec rule 37)
+
+- `ParseCheckTool` (plain and session calls), `parse_check_definition()`, `handle_parse_check(args, root)`,
+  `parse_check_json(answer)`: pick the call's project root as the other tools do (no index: `projectPath`) and check
+  the `content` argument as the text of `path` with extract's `parse_check`, with the language picked as the indexer
+  picks it, the root's codegraph.json extension mappings included (`source_files::load_extension_overrides(root)`).
+  Answers `{"parses": true}`, or `{"parses": false, "errors": [{"line", "col", "message"}]}` (1-based line, 0-based
+  UTF-16 col); a file with no tree to check answers `parses: false`, `errors: []` and `unsupported` in plain words.
+  It opens no project, answers from no index and writes nothing of its own.
 
 **Graph** (`graph/`)
 
@@ -431,6 +441,7 @@ come with tools-explore.
 | `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice (the source is left out; the notice points to Read). |
 | `handlers/xiu_symbol/` (`tool-symbol`) | `codegraph_symbol` and `codegraph_symbols_in`: id or name lookup, bounded catch-up, stale and not-indexed answers. |
 | `handlers/xiu_changed/` (`tool-changed`) | `codegraph_changed`: the accepted and refused paths, re-read through the lent builder. |
+| `handlers/xiu_parse_check/` (`tool-parse-check`) | `codegraph_parse_check`: a file's given text checked with the grammar the indexer would use, project mappings included; errors, or why there is no tree. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
 | `handlers/status/` | `codegraph_status`: facts, the changes since the index (measured by sync), rendering. |
 | `handlers/symbols/` | `find_all_symbols` and the did-you-mean and aggregation notes; shared neighbour and node-list text. |
@@ -522,8 +533,8 @@ make fmt-one DIR=crates/<crate>/src/<folder>
 make zone-test-status
 ```
 
-`tool-symbol` and `tool-changed` declare their own `jin.toml` checks: `tool-symbol-unit`, `tool-symbol-zone-lib` and
-`tool-symbol-zone` (`--test tool_symbol`); `tool-changed-unit` and `tool-changed-zone` (`--test changed`).
+`tool-symbol`, `tool-changed` and `tool-parse-check` declare their own `jin.toml` checks: `tool-symbol-unit`, `tool-symbol-zone-lib` and
+`tool-symbol-zone` (`--test tool_symbol`); `tool-changed-unit` and `tool-changed-zone` (`--test changed`); `tool-parse-check-unit` and `tool-parse-check-zone` (`--test parse_check`).
 
 `make lines` lists source files over roughly 150 lines of code, test files left out, counted as R-10 counts them
 (`scripts/code_lines.py`). A test-support file such as `graph/test_support/graph_fixture.rs` would be listed if it

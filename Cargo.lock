@@ -2430,6 +2430,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "tool-parse-check"
+version = "0.1.0"
+dependencies = [
+ "extract",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+]
+
+[[package]]
 name = "tool-status"
 version = "0.1.0"
 dependencies = [
