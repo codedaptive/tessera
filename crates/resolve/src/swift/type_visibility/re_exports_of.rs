@@ -24,10 +24,10 @@ impl SwiftTypes<'_> {
             let Some(identity) = swift_module_identity(&file) else {
                 continue;
             };
-            for node in self.ctx.get_nodes_in_file(&file) {
+            for node in self.ctx.shared_nodes_in_file(&file).iter() {
                 if node.kind != NodeKind::Import
                     || node.language != Language::Swift
-                    || !is_exported_import(&node)
+                    || !is_exported_import(node)
                 {
                     continue;
                 }

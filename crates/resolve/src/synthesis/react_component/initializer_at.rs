@@ -5,7 +5,7 @@ use crate::frameworks::object_literal::skip_string;
 
 /// The offset just past the declarator's `=`, its `: Type` stepped over; `None` when it has no initializer (a `;`,
 /// `,`, `}` or `)` comes first, or a bracket or string does not close). `=>` and `==` are no initializer's `=`.
-pub(super) fn initializer_at(body: &str, at: usize) -> Option<usize> {
+pub(crate) fn initializer_at(body: &str, at: usize) -> Option<usize> {
     let b = body.as_bytes();
     let mut i = at;
     while i < b.len() {

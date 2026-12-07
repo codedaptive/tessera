@@ -5,7 +5,8 @@ use crate::context::ResolutionContext;
 use ::shared::Node;
 use ::shared::NodeKind;
 
-/// The guess for a module whose statement names no node: its component, else its first exported function or class.
+/// The guess for a module whose statement names no node: its component, else its first exported function or class;
+/// in a JS-family file never a member of an object, which `exported_nodes` leaves out.
 pub fn unstated_default_guess(file: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
     let exported = exported_nodes(file, ctx);
     let component = exported.iter().find(|n| n.kind == NodeKind::Component);

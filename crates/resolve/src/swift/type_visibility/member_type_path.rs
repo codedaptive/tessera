@@ -16,7 +16,7 @@ impl SwiftTypes<'_> {
             return hit;
         }
         let path = member.qualified_name.rfind("::").and_then(|cut| {
-            let in_file = self.ctx.get_nodes_in_file(&member.file_path);
+            let in_file = self.ctx.shared_nodes_in_file(&member.file_path);
             let encloses = |qualified: &str| {
                 in_file.iter().any(|n| {
                     matches!(n.kind, NodeKind::Method | NodeKind::Function)

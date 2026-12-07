@@ -9,7 +9,7 @@ impl<V> LruMemo<V> {
             capacity,
             clock: 0,
             entries: Default::default(),
-            order: Default::default(),
+            log: Default::default(),
         }
     }
 }

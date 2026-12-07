@@ -149,7 +149,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
-| `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref`, `is_cobol_copybook_ref` |
+| `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref`, `is_cobol_copybook_ref`, `is_stated_default_export` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
 | `import_text` | `extract_import_mappings` (ES family, and Python `from X import` and module-level `import`; every other language returns none), `extract_re_exports` (ES family, and Python `from X import` re-exports; every other language returns none) |
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
@@ -169,7 +169,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
 | `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `resolve_store_references_parallel` (`store`, `root`, `options`, `batch_size`, `progress`: the same `StoreResolution` and store as `resolve_store_references_with_progress`; a gate miss or a pool failure runs sequentially inside it), `ParallelResolve` (`workers`, `chunk`, `min_refs`; `Default` 4 / 500 / 150,000; `workers` is capped at 16, and below 2 the run is sequential), `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
-| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the eight ported passes of `synth_passes` (`test_request`, `jsx`, `sveltekit` load, `pascal_form`, `interface`, `mybatis`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`), with the Go pre-passes go-method-contains and go-implements that run before them (`synthesize_callback_edges`'s `PREREQUISITES`), and their helpers |
+| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the nine ported passes of `synth_passes` (`test_request`, `jsx`, `sveltekit` load, `pascal_form`, `interface`, `mybatis`, `const_alias`, `sveltekit` page and link; `synthesize_callback_edges`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`), with the Go pre-passes go-method-contains and go-implements that run before them (`synthesize_callback_edges`'s `PREREQUISITES`), and their helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root`, `lexical_normalize` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -270,10 +270,11 @@ each Go file's package clause and dot imports until `clear_caches`. `RustMemo` a
 typed-reference marks and retained receiver chains among them) and each framework's caches, and replaces the name
 matcher's `JsImportResolver` with a fresh one, so the project configuration is read again. Typed JS calls read the
 project configuration once per resolver run through that resolver (fork index.ts:461, :485, :521-524, :3390-3397).
-Three per-thread memos outlive a run and are not cleared by `clear_caches`. `js_code_binds_name` answers (4096) and
-stripped function text (64, `js_function_code_through`) are used only for the very same lines allocation they were
-computed from; the `holder_block` file index (16 files, `file_blocks`) only on an exact source match. A changed file
-never hits.
+Six per-thread memos outlive a run and are not cleared by `clear_caches`: `js_code_binds_name` (4096) and
+`js_function_code_through` (64), used only for the very same lines allocation; `class_member_lines_shared` (4096) and
+`class_member_type` (16384), keyed by class and witnessed by the file's lines allocation; `swift_decl_of` (4096),
+witnessed by the name's declarations allocation, which lives one context; the `holder_block` file index (16 files,
+`file_blocks`) only on an exact source match. A changed file never hits.
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
@@ -669,7 +670,9 @@ to both products, it brings its guards.
   (ES-module family) looks up what the module exports under that member name; where the default is only the guess at
   the module's first export, that member export wins, and with none (and no static member of the guess) the read
   binds nothing (import-resolver.ts:3433-3438, 3488, 3499). A JS-family file's own bindings come before the
-  members that share their name (`module_bindings_first`, :323-327). A Python importer follows `.py` barrels (`from .impl import foo`;
+  members that share their name (`module_bindings_first`, :323-327). In a JS/TS file, an import binds to the module's own
+  declaration of the name, its export clause, or what it re-exports. A method of an exported object (`d::f`) is the answer
+  only when none of those names it (`export const { f } = d`), and is never the default-export guess (fork #2945). A Python importer follows `.py` barrels (`from .impl import foo`;
   `from .more import *` filtered by `__all__`). A dotted Python name whose receiver names an imported module resolves
   to that module's member at 0.85 (`resolve_python_module_member`, fork `resolvePythonModuleMember` :3698-3803:
   `mod.func()` after `import mod` or `from pkg import mod`, `pkg.mod.func()` after `import pkg.mod`), reading the
@@ -761,13 +764,14 @@ to both products, it brings its guards.
 - `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts). The Go pre-passes
   goMethodContains (:1506, wired :5557) and goImplementsEdges (:1132, wired :5569) run first and stage their edges into
   `StagedSynthesisGraph` (the fork's `SynthesisStage`, db/synthesis-stage.ts:20-41), so the passes after them read them;
-  the view hides stored synthesized edges, so a rerun sees what a cold build sees. Eight registry passes follow, in the
+  the view hides stored synthesized edges, so a rerun sees what a cold build sees. Nine registry passes follow, in the
   fork's merge order (callback-synthesizer.ts:5352-5439): (1) testRequestEdges (test-request: a Spring MockMvc,
   WebTestClient, RestAssured or RestTemplate test request, or a Laravel or Pest one, onto the route serving its method
   and path; Java, Kotlin, PHP; :5365), (2) jsxEdges (jsx-render), (3) svelteKitEdges (sveltekit-load), (4) pascalEdges
   (pascal-form: each `.pas` unit to its same-path `.dfm` or `.fmx` form, always on; :3659-3688, :5371; `has_synthesis_pattern`
   passes `.dfm` and `.fmx`, :5312), (5) ifaceEdges (interface-impl), (6) mybatisEdges (mybatis-java-xml), (7)
-  svelteKitPageEdges (sveltekit-page) and (8) svelteKitLinkEdges (sveltekit-link) (the three svelteKit passes are FO-17);
+  constAliasEdges (const-alias: a module-level value that hands a function on, calls edges; :5403), (8)
+  svelteKitPageEdges (sveltekit-page) and (9) svelteKitLinkEdges (sveltekit-link) (the three svelteKit passes are FO-17);
   the pre-passes' edges sit outside the passes' dedup and mock filter (:5692-5708). ifaceEdges carries the Go half: Go
   defined types are walked, a Go type pairs only into an interface, Go interfaces pair by goMethodKey, and promoted
   methods link after the loop (:1792-1919). The other rows are later features. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
@@ -918,11 +922,11 @@ fork (S-165 (2); the correct answer, no edge, is an ignored test until after par
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
 the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30718));
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
-the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
-are not kept; `matchDottedCallChain`'s
+the receiver readers: the fork's `MEMBER_TYPE_MEMO` and `MEMBER_LINES` are kept as per-thread identity memos (`class_member_type`,
+`class_member_lines_shared`); `INFER_SCAN_STATES`, `INHERITED_METHODS`, … change no answer and are not kept; `matchDottedCallChain`'s
 Go and Dart branches are not ported (its Objective-C and Pascal branches are, in `call_chain/`, fork :21029-21042 and :21052-21053); the fork's second caller of `matchDartChainLink`, for Dart
-factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift and Objective-C site readers keep no per-context memo
-(the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
+factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift site readers keep one memo, `swift_decl_of` (the fork's `SWIFT_DECLS`);
+`SWIFT_HIERARCHIES` and `OBJC_SUPERS` are not kept and are re-read per reference; `swiftExtensionOnlyNames` is not
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
 receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Tessera, with the
 fork's JS-only parts (the `this` links, `isJsGlobalSelf`) ported. Known fork-wrong pin: a receiver typed as a project

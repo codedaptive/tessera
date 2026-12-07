@@ -20,12 +20,15 @@ mod match_rust_self_path;
 mod match_rust_trait_path_tests;
 mod match_rust_type_path_method;
 mod rust_impl_self_items;
+mod rust_use_binding;
+mod rust_use_bindings;
 mod rust_use_path;
 mod rust_walked_items;
 pub(crate) use is_rust_path_call_reachable::is_rust_path_call_reachable;
 pub(crate) use match_rust_self_path::match_rust_self_path;
 pub(crate) use match_rust_type_path_method::match_rust_type_path_method;
 pub(crate) use rust_impl_self_items::rust_impl_self_items;
+pub(crate) use rust_use_binding::RustUseBinding;
 pub(crate) use rust_use_path::rust_use_path;
 pub(crate) use rust_walked_items::rust_walked_items;
 #[cfg(test)]
@@ -36,6 +39,8 @@ mod match_rust_self_path_tests;
 mod match_rust_type_path_method_tests;
 #[cfg(test)]
 mod rust_impl_self_items_tests;
+#[cfg(test)]
+mod rust_use_bindings_tests;
 #[cfg(test)]
 mod rust_use_path_tests;
 #[cfg(test)]

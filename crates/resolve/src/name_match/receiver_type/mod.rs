@@ -10,6 +10,7 @@ mod binds_name_itself;
 mod cfml_receiver_matcher;
 mod class_head_supertypes;
 mod class_member_lines;
+mod class_member_lines_shared;
 mod class_member_type;
 mod class_type_parameters;
 mod csharp_receiver_matcher;
@@ -69,6 +70,8 @@ mod cfml_receiver_matcher_tests;
 mod class_head_supertypes_tests;
 #[cfg(test)]
 mod class_member_lines_tests;
+#[cfg(test)]
+mod class_member_lines_shared_tests;
 #[cfg(test)]
 mod class_member_type_tests;
 #[cfg(test)]

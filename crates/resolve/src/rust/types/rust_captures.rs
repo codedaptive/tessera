@@ -4,8 +4,8 @@ use ::resolve_base::cached_regex::cached_regex;
 
 /// Captures, including the full match, with unmatched optional groups represented by empty text. Names enter some
 /// patterns (`rust_name_captures` builds those only for a text holding the name); `pattern` compiles through
-/// `cached_regex`, whose per-thread cache keeps the most recently used patterns. `None` when `pattern` does not compile
-/// or does not match.
+/// `cached_regex`, whose per-thread cache keeps repeated and recently used patterns. `None` when `pattern` does not
+/// compile or does not match.
 pub(crate) fn rust_captures(pattern: &str, text: &str) -> Option<Vec<String>> {
     Some(
         cached_regex(pattern)?

@@ -8,7 +8,7 @@ use crate::rust::rust_byte_column;
 /// The node's lines, the last cut at its end column (when it has one) and the first from its start column: `B =
 /// lazy(…)` in `const A = lazy(…), B = lazy(…)`. Columns count UTF-16 units, as the fork's do. Empty when the file
 /// has none of its lines.
-pub(super) fn declaration_text(node: &Node, ctx: &dyn ResolutionContext) -> String {
+pub(crate) fn declaration_text(node: &Node, ctx: &dyn ResolutionContext) -> String {
     let index = |n: u32| usize::try_from(n).unwrap_or(usize::MAX);
     let all = file_lines(ctx, &node.file_path).unwrap_or_default();
     let first = index(node.start_line).saturating_sub(1);

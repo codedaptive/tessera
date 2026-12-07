@@ -48,6 +48,7 @@ mod case_insensitive_names;
 mod cfml_indexed;
 mod cfml_receivers;
 mod commonjs;
+mod const_alias;
 mod cpp_declared_type_includer;
 mod cpp_declared_type_scope;
 mod cpp_declared_type_scope_rits;

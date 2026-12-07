@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::export_want::ExportWant;
 use super::js_import_resolver::JsImportResolver;
 use super::reexport_max_depth::REEXPORT_MAX_DEPTH;
-use super::test_fixture::{decl, project};
+use super::test_fixture::{decl, member, project};
 use crate::context::MemoryContext;
 use ::shared::Language;
 use ::shared::NodeKind;
@@ -34,6 +34,47 @@ fn find(ctx: &MemoryContext, file: &str, w: &ExportWant) -> Option<String> {
         .find_exported_symbol(ctx, file, w, Language::Typescript, &mut HashSet::new(), 0)
         .map(|n| format!("{}@{}", n.name, n.file_path))
 }
+
+macro_rules! member_case {
+    ($test:ident, $files:expr, $nodes:expr, $file:expr, $want:expr, $expected:expr) => {
+        #[test]
+        fn $test() {
+            let ctx = project($files, $nodes);
+            let resolver = JsImportResolver::new();
+            let actual = resolver.find_exported_symbol(&ctx, $file, &$want, Language::Typescript, &mut HashSet::new(), 0)
+                .map(|n| format!("{}:{}:{}", n.file_path, n.qualified_name, n.start_line));
+            assert_eq!(actual.as_deref(), Some($expected), "{}", stringify!($test));
+        }
+    };
+}
+
+// fork import-object-member-namesake.test.ts:92 'follows a re-export past an exported object with that method'
+member_case!(member_reexport, &[("m.ts", "export const d = { f() {} };\nexport { f } from './other';\n"), ("other.ts", "export function f() {}\n")],
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "other.ts", 1, true)], "m.ts", want("f"), "other.ts:f:1");
+// fork import-object-member-namesake.test.ts:104 'links a method the module exports by destructuring its object'
+member_case!(member_destructured, &[("m.ts", "export const d = { f() {} };\nexport const { f } = d;\n")],
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true)], "m.ts", want("f"), "m.ts:d::f:1");
+
+macro_rules! destructured_case {
+    ($test:ident, $file:expr, $owner:expr, $name:expr, $expected:expr) => {
+        member_case!($test, &[
+            ("m.ts", "export const d = { f() {}, g() {}, h() {}, k() {}, inner: { b: 1 } };\nexport const { f }: { f: () => void } = d;\nexport const {\n  g, // the g\n  inner: { b },\n  h = make(1, 2),\n} = d;\nexport const { k } = d as typeof d;\nfunction make(a: number, b: number) { return () => a + b; }\n"),
+            ("n.ts", "export const e = { p() {}, q() {}, r() {} };\nexport const { p, q }: { p: () => void; q: () => void } = e;\nexport const { r = '}' } = (e);\n")],
+            vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), member(NodeKind::Function, "d", "g", "m.ts", 1, true), member(NodeKind::Function, "d", "h", "m.ts", 1, true), member(NodeKind::Function, "d", "k", "m.ts", 1, true), decl(NodeKind::Constant, "e", "n.ts", 1, true), member(NodeKind::Function, "e", "p", "n.ts", 1, true), member(NodeKind::Function, "e", "q", "n.ts", 1, true), member(NodeKind::Function, "e", "r", "n.ts", 1, true)],
+            $file, want($name), $expected);
+    };
+}
+// fork import-object-member-namesake.test.ts:116 'links destructuring exports however their pattern, annotation and object are written'
+destructured_case!(member_pattern_f, "m.ts", "d", "f", "m.ts:d::f:1");
+destructured_case!(member_pattern_g, "m.ts", "d", "g", "m.ts:d::g:1");
+destructured_case!(member_pattern_h, "m.ts", "d", "h", "m.ts:d::h:1");
+destructured_case!(member_pattern_k, "m.ts", "d", "k", "m.ts:d::k:1");
+destructured_case!(member_pattern_p, "n.ts", "e", "p", "n.ts:e::p:1");
+destructured_case!(member_pattern_q, "n.ts", "e", "q", "n.ts:e::q:1");
+destructured_case!(member_pattern_r, "n.ts", "e", "r", "n.ts:e::r:1");
+// fork import-object-member-namesake.test.ts:184 'links a namespace import's member to the exported function, not the object's method'
+member_case!(member_namespace_namesake, &[("m.ts", "export const d = { f() {} };\nexport function f() {}\n")],
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, true)], "m.ts", ExportWant { is_default: false, is_namespace: true, exported_name: "m".into(), member_name: Some("f".into()) }, "m.ts:f:2");
 
 #[test]
 fn a_direct_export_is_found_and_the_answer_is_remembered() {
