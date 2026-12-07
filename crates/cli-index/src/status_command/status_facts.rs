@@ -3,7 +3,7 @@
 use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use std::path::PathBuf;
 
-/// The facts `status` prints: `run_status` assembles them, `read_status_facts` fills the graph statistics and
+/// The facts `status` prints: `StatusCliCommand` assembles them, `read_status_facts` fills the graph statistics and
 /// `with_index_facts` folds in the index's own status facts (build stamps, state, re-index advice, health).
 /// Reading the store's public reads is calling the owner, not copying tool-status, whose facts are MCP-shaped, use the bounded count and have no WAL or threshold.
 #[derive(Debug, Clone, Default, PartialEq)]

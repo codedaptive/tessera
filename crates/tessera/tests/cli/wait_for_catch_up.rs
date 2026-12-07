@@ -1,12 +1,11 @@
 //! Waiting for the catch-up a machine server's builder runs when it first holds a root, before an answer is compared.
 //!
-//! A catch-up is queued only when the builder opens a hold on a root (`crates/builder/src/builder/open_job.rs`), and
-//! only a tool-form call holds one: `codegraph/cliToolCall` reaches the server's ensure gate
-//! (`crates/server-host/src/protocol/seed_worktree_index.rs`), which has the builder hold the call's index root. A
-//! CLI-only command (`codegraph/cliCommand`: `files`, `callers`, `impact` and the others registered in
-//! `crates/cli/src/registry/tool_registry.rs`) answers from the server's open-project table and never asks the
-//! builder to hold the root, so it queues none. The tests therefore prime each fresh server with `suspects`, a
-//! tool-form call, and wait here for that catch-up to end before they read an answer.
+//! A catch-up is queued only when the builder opens a hold on a root (`crates/builder/src/builder/open_job.rs`). A
+//! tool-form call (`codegraph/cliToolCall`) and a CLI-only command (`codegraph/cliCommand`) both reach the server's
+//! ensure gate (`crates/server-host/src/protocol/seed_worktree_index.rs`), which has the builder hold the call's index
+//! root. The tests prime each fresh server with a tool-form call (`suspects` in most; `explore` or `node` in the
+//! start cases), or take its first CLI-only command as the priming call (`server_answered_commands.rs`), and wait
+//! here for that catch-up to end before they read an answer.
 //!
 //! The wait reads the builder's own record of the job: the `job end catch-up <root> ok` line it writes to
 //! `builder.log` when a catch-up job ends without failing, whatever the job wrote to the index. A catch-up that writes no row may

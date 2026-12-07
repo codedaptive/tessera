@@ -48,12 +48,3 @@ fn rit_status_and_checkpoint_dispatch_to_their_commands() {
     assert_eq!(run(vec!["checkpoint".to_string(), "--help".to_string()]), 0);
 }
 
-#[test]
-fn rit_status_and_checkpoint_each_reach_their_own_command() {
-    // A path with no index, under `/` so no ancestor holds one: status prints its not-initialized answer and exits 0
-    // (status_command.rs run_status), checkpoint refuses with exit 1 (checkpoint_command.rs is_initialized), so
-    // swapped arms fail here.
-    let missing = "/tessera-cli-run-tests-no-index".to_string();
-    assert_eq!(run(vec!["status".to_string(), missing.clone()]), 0);
-    assert_eq!(run(vec!["checkpoint".to_string(), missing]), 1);
-}

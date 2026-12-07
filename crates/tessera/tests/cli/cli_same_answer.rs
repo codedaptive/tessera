@@ -138,7 +138,8 @@ fn has_name_only(value: &Value) -> bool {
 fn zit_cli_callees_gives_the_mcp_state_footer() {
     let _slot = process_slot(false);
     let project = fixture();
-    let server = Server::outside_root();
+    // Settled: its first `callees` would otherwise hold the root and race the catch-up it queues.
+    let server = settled_server(project.root());
     let args = json!({"symbol": "alpha"});
     let mcp = handle_callees(&project.open(), args.as_object().unwrap(), None);
     assert!(!mcp.is_error, "{mcp:?}");

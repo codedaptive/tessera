@@ -4,12 +4,11 @@
 //! Each command runs under macOS `sandbox-exec` with a profile that denies reading the data of, and writing, any
 //! file under the fixture's `.codegraph` folder; its metadata stays readable. The machine server is started
 //! outside the sandbox first, so it reads the index as usual. A command that opens the index in the CLI process
-//! (the database or a probe of its schema) fails to read it and prints no answer; a command the server answers
-//! prints the fixture's symbols.
+//! (the database or a probe of its schema) fails to read it; a command the server answers prints index data.
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use crate::routed_tool_commands::Server;
+use crate::routed_tool_commands::{started, Server};
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -41,6 +40,8 @@ const ROWS: &[(&[&str], &str)] = &[
     (&["node", "-f", "src/a.rs", "--symbols-only", "--json"], "gamma"),
     (&["explore", "alpha"], "pub fn alpha()"),
     (&["suspects"], "No suspect call edges."),
+    (&["status"], "Nodes by Kind:"),
+    (&["status", "-j"], "\"initialized\":true"),
 ];
 
 fn git(root: &Path, args: &[&str]) -> String {
@@ -103,7 +104,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let init = server.command(&root).args(["init", "-y"]).arg(&root).output().unwrap();
     assert_eq!(init.status.code(), Some(0), "init: {}", String::from_utf8_lossy(&init.stderr));
     // Started outside the sandbox, the server reads the index; the sandboxed commands below only reach it.
-    let warm = server.command(&root).args(["explore", "alpha"]).output().unwrap();
+    let warm = started(&server, &root, &root, &["explore", "alpha"]);
     assert_eq!(warm.status.code(), Some(0), "explore: {}", String::from_utf8_lossy(&warm.stderr));
 
     // The profile must deny the index's data, or a passing row would prove nothing.
@@ -140,4 +141,24 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
         ROWS.len(),
         failures.join("\n")
     );
+
+    for args in [&["status"][..], &["status", "-j"][..]] {
+        let plain = server.command(&root).args(args).output().unwrap();
+        let confined = sandboxed(&server, &root, &profile, args);
+        assert_eq!(plain.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&plain.stderr));
+        assert_eq!(confined.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&confined.stderr));
+        assert_eq!(confined.stdout, plain.stdout, "{args:?}");
+    }
+
+    let empty = fixture.dir.join("empty");
+    std::fs::create_dir(&empty).unwrap();
+    for (args, token) in [(&["status"][..], "Not initialized"), (&["status", "-j"][..], "\"initialized\":false")] {
+        let output = server.command(&empty).args(args).output().unwrap();
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        assert!(stdout.contains(token), "{args:?}: {stdout}");
+        if args.len() == 1 {
+            assert!(stdout.contains(empty.to_str().unwrap()), "{args:?}: {stdout}");
+        }
+    }
 }

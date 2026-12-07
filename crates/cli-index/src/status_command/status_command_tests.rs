@@ -1,6 +1,5 @@
 use super::status_command::status_command;
 use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
-use shared::test_support::TempDir;
 use shared::PROGRAM_NAME;
 use std::path::Path;
 
@@ -28,12 +27,4 @@ fn server_cli_status_short_help_prints_to_stdout_and_succeeds() {
 fn parse_error_prints_to_stderr_and_fails() {
     assert_eq!(run(&["--strict"], Path::new("/unused")),
         (1, String::new(), "error: unknown option '--strict'\n".into()));
-}
-
-#[test]
-fn rit_empty_directory_reports_not_initialized_and_succeeds() {
-    let tmp = TempDir::new("cli-status-missing");
-    assert_eq!(run(&[], &tmp.path), (0,
-        format!("\nCodeGraph Status\n\nℹ Project: {}\n⚠ Not initialized\nℹ Run \"{PROGRAM_NAME} init\" to initialize\n", tmp.path.display()),
-        String::new()));
 }

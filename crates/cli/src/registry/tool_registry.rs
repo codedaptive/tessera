@@ -154,6 +154,7 @@ pub fn tool_registry() -> ToolRegistry {
         registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));
     }
     registry.register_cli_command("checkpoint", Box::new(::cli_nav::checkpoint_command::CheckpointCliCommand));
+    registry.register_cli_command("status", Box::new(::cli_index::StatusCliCommand));
     registry.register_cli_command("context", Box::new(::cli_nav::explore_commands::ContextCliCommand));
     registry.register_cli_command("affected", Box::new(::cli_nav::explore_commands::AffectedCliCommand));
     registry.register_cli_command("grep", Box::new(::cli_host::tool_forms::grep::GrepCliCommand));

@@ -23,3 +23,4 @@ small_commands::repair_lock_tests::integration::rit_unstamped_mode_less_record_d
 small_commands::unlock_command_tests::integration::rit_missing_lock_reports_nothing_to_do
 small_commands::unlock_command_tests::integration::rit_stale_lock_is_removed_and_index_can_run
 small_commands::unlock_command_tests::integration::rit_unrelated_server_writer_and_rebuild_files_are_untouched
+status_command::status_cli_command_tests::integration::zit_status_is_answered_from_the_index_root
