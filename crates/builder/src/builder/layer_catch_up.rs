@@ -17,7 +17,8 @@ use ::watch_sync::{classify_store_error, WatchSyncError};
 
 /// Opens `layer`'s base read-only (`open_layer_base`) and brings the overlay at `database_path(root)` up to date with
 /// the working copy at `root` (`catch_up_overlay`, git as the change source, default index options): built when
-/// missing or stale, finished when marked, rebuilt when current and `refresh` is set. Returns the overlay's write
+/// missing or stale, finished when marked, rebuilt when current and `refresh` is set, or when its recorded scope digest (`LAYER_SCOPE_DIGEST_KEY`) is absent,
+/// empty or not the folder's now. Returns the overlay's write
 /// handle and the sync it ran, if any. Store errors go through `classify_store_error`; a base being written
 /// (`OverlayError::BaseMoving`) and a version-control failure are `WatchSyncError::Failed` naming `root`.
 pub(super) fn layer_catch_up(

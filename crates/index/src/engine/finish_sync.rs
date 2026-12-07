@@ -14,7 +14,9 @@ use ::store::{Store, StoreBatch, StoreError};
 /// finishes nothing: an incomplete mark it set stays. A successful sync collects, in this order: on a whole-tree sync
 /// that owns its job (`full`, `IndexOptions::job_step` off), the repair of a killed full index's `indexing` state
 /// (`close_index_state`) and the scope digest it read at its start (`IndexOptions::scope_digest`, under
-/// `SCOPE_DIGEST_KEY`, server spec rule 11); with `git`, the git state (a full write when `full`, with `result.failed`
+/// `SCOPE_DIGEST_KEY`, server spec rule 11), or, when it read none (git off), an empty digest in place of a non-empty
+/// stored one, so the next catch-up reads the scope as changed and reconciles the whole tree once (an absent or empty
+/// one already reads as changed and is left alone); with `git`, the git state (a full write when `full`, with `result.failed`
 /// as retries); and with resolution on, the module-config snapshot, with the files resolution read
 /// (`module_config_stamp_step`). That is the sync's only write of the snapshot, after the sweep, so a sync stopped before its finish leaves the stored
 /// one in place and the next sync sees the same change. A step of its caller's job never closes the index state: its
@@ -51,8 +53,12 @@ pub(super) fn finish_sync(
         if let Some((key, value)) = close_index_state(run.store) {
             put(&mut pairs, key, value.to_string());
         }
-        if let Some(digest) = &run.options.scope_digest {
-            put(&mut pairs, SCOPE_DIGEST_KEY, digest.clone());
+        match &run.options.scope_digest {
+            Some(digest) => put(&mut pairs, SCOPE_DIGEST_KEY, digest.clone()),
+            None if !run.store.metadata(SCOPE_DIGEST_KEY)?.unwrap_or_default().is_empty() => {
+                put(&mut pairs, SCOPE_DIGEST_KEY, String::new());
+            }
+            None => {}
         }
     }
     if let Some((vcs, snapshot)) = git {

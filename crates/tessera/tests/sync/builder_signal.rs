@@ -23,7 +23,7 @@ fn rit_sigterm_exits_before_the_running_cold_build_and_long_grace() {
     // The child gets a temp home so it never judges roots against the real one.
     let home = tree.root.join("home");
     std::fs::create_dir_all(&home).unwrap();
-    let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_ccting"))
         .arg("builder")
         .env("HOME", &home)
         .env("CODEGRAPH_STATE_DIR", &state)
@@ -63,7 +63,7 @@ fn rit_sigterm_exits_zero_and_removes_builder_pid() {
     let state = tree.root.join("state");
     let home = tree.root.join("home");
     std::fs::create_dir_all(&home).unwrap();
-    let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let mut child = TestChild(Command::new(env!("CARGO_BIN_EXE_ccting"))
         .arg("builder")
         .env("HOME", &home)
         .env("CODEGRAPH_STATE_DIR", &state)

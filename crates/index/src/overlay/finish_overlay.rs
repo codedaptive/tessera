@@ -16,7 +16,7 @@ use ::store::Store;
 /// Finishes the build of the overlay behind `handle` when its `OVERLAY_BUILD_KEY` reads "1": runs the build's sync
 /// again (`sync_overlay`, with the same `vcs`, `folder` and `base` as `build_overlay`) and returns its result. Files
 /// the stopped build already wrote match and read as unchanged; the rest are written, and the mark is cleared and the
-/// layer's commit recorded once the sync succeeds. `None`, with nothing written, when no build is under way.
+/// layer's commit and scope digest recorded once the sync succeeds. `None`, with nothing written, when no build is under way.
 ///
 /// `catch_up_overlay` calls it on a marked overlay, and through it the builder's open and sync of a layer root, so
 /// that a build that stopped partway is finished before the stack answers (spec rule 11: a stack is brought up to

@@ -24,8 +24,9 @@ use ::search::search::corpus::SearchWriter;
 /// must belong to this same store's database path: the caller keeps that pair coherent across calls.
 /// An absent scan override loads `root`'s config once per call; an explicit scan replaces it, even when empty.
 /// A whole-tree sync (`full_rescan`) that owns its job (`job_step` off) with `options.git` reads the scope digest
-/// (`scope_digest`) before that config, and its finish records it; any other sync records none, so a named sync and a job step
-/// keep the stored digest.
+/// (`scope_digest`) here, before that config, and its finish records it (`sync_repo` reads it for an owned whole-tree
+/// sync with git that arrives without one). A named sync and a job step keep the stored digest; an owned whole-tree
+/// sync without git empties a non-empty one.
 pub fn sync_project_with_store(
     root: &Path,
     store: &Store,

@@ -1,14 +1,16 @@
 //! `build_overlay`: write an overlay of a working copy's changes over its base.
 //!
 //! Proven by the ZITs `zit_overlay_build_writes_only_the_changed_files` and
-//! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs).
+//! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
+//! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
+//! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::overlay_error::OverlayError;
 use super::sync_overlay::sync_overlay;
-use super::OVERLAY_BUILD_KEY;
+use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::{now_ms, IndexOptions, IndexProgress, SyncResult, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::store::schema::BASE_CONTENT_REVISION_KEY;
@@ -16,10 +18,10 @@ use ::store::{LayeredStore, Store, StoreBatch};
 
 /// Begins the overlay's job (`LayeredStore::begin_index_job`: its incomplete mark, server spec rule 56; like every
 /// layered write it does not check the pin, so it can come first), then pins `layer` to the base content revision
-/// `pin`, sets its `OVERLAY_BUILD_KEY` to "1" and empties its `INDEXED_AT_COMMIT_KEY`, all in one write before any
-/// row; turns it into its write handle, and syncs into it the working copy's changes relative to `base` (the base's
-/// commit) with `sync_overlay`, which finishes the job, clearing both marks and recording the layer's own commit, once
-/// the sync succeeds. The pin comes before any read because reads through the handle check it, and the sync reads
+/// `pin`, sets its `OVERLAY_BUILD_KEY` to "1" and empties its `INDEXED_AT_COMMIT_KEY` and `LAYER_SCOPE_DIGEST_KEY`,
+/// all in one write before any row; turns it into its write handle, and syncs into it the working copy's changes
+/// relative to `base` (the base's commit) with `sync_overlay`, which finishes the job, clearing both marks and
+/// recording the layer's own commit and scope digest, once the sync succeeds. The pin comes before any read because reads through the handle check it, and the sync reads
 /// before it writes; the build mark lands with it so that a build that stops partway leaves a marked overlay, which
 /// `catch_up_overlay` finishes before the stack answers. The empty commit shadows the base's in the merged read,
 /// so while the build is under way the layer claims no revision and a layer above reads it as a moving base, as a
@@ -45,6 +47,7 @@ pub fn build_overlay(
                 (BASE_CONTENT_REVISION_KEY, pin.to_string().as_str()),
                 (OVERLAY_BUILD_KEY, "1"),
                 (INDEXED_AT_COMMIT_KEY, ""),
+                (LAYER_SCOPE_DIGEST_KEY, ""),
             ],
             updated_at,
         )
