@@ -82,7 +82,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 19. **Tessera reads version control and never writes it.** It makes no commit, no ref move, no checkout and no staging write in a user's repo.
    - **One seam.** Every version-control read in shipped code goes through one trait that names no version-control concept. Git is one implementation of it. Another can be added without touching the code that calls it.
-   - **The seam answers four questions:** which revision a folder is at; which paths changed between two revisions (added, changed or deleted); which files are tracked; and where the working copy's root is.
+   - **The seam is ccvcslib's trait** (MISSION, Done, item 9), and Tessera asks it whatever it needs from version control. The questions include which revision a folder is at; which paths changed between two revisions (added, changed or deleted); which files are tracked; where the working copy's root is; and which shared store a working copy belongs to.
    - **Exempt:** test helpers that build real repos.
    - **The one write** into a repo's version-control folder is installing the fork's sync hook, which a user asks for. It lives on the git implementation only, outside the trait, and changes no history.
 
@@ -140,6 +140,7 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 33. **A file's `hash` is the SHA-256, lowercase hex, of its bytes on disk** when Tessera read it for this answer.
    - `stale: true` means the index's copy of the file differs from the disk: the hash of the indexed content does not match the disk's.
    - A stale answer gives the disk hash, never the indexed one.
+   - `start_byte` and `end_byte` are 0-based offsets into those same bytes, and `end_byte` is exclusive: the symbol's text is the bytes from `start_byte` up to, not including, `end_byte`. `start_line` and `end_line` are 1-based and both included.
 34. **A symbol id is `<repo-relative path>::<qualified name>`, with the qualified name exactly as the index stores it.** For Python that is `pkg/mod.py::Class::method`. Xiu treats an id as opaque: it gets ids from Tessera's answers and passes them back unchanged.
 35. **A file the asker names that the index does not hold:**
    - if Tessera indexes that kind of file, the answer is `stale: true` with the disk hash and no symbols;
@@ -157,6 +158,9 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
    - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
    - Each command answers from the index it picks today: the nearest index at or above its path; `blast` and `orphans` also keep their check for a nested repo. Every request a command sends, tool calls included, carries that choice to the server. The server's own choice for MCP sessions does not apply to it.
+     - The choice includes the index folder's name, which `CODEGRAPH_DIR` sets in the command's own shell, as the fork reads it (a plain folder name; `.codegraph` when it is unset or invalid). It travels as a field of the request, not as the server's environment.
+     - The server opens, and the builder writes, the index in that folder. Open indexes and builder holds are kept per root and folder, so one root's indexes under two folder names never share a handle, and rule 2's idle close applies to each on its own.
+     - The file walk and the watcher for that index skip that folder, as the fork's skip the folder its own process names. `.codegraph` and every `.codegraph-*` folder are always skipped.
 40. **Index writes go to the builder through the server** (rule 9). `init`, `index`, `sync` and `checkpoint --fresh` ask the server, which queues the work on the builder and answers when it is done. The builder takes any root it is asked for. No command writes an index itself, not even as a fallback when the builder does not answer.
 41. **`serve --mcp` never answers from an index it opens itself.** It reaches or starts the machine server (rule 22). If it cannot, each tool call is answered with an error that says why in plain words. Requests that read no index, such as `initialize`, `ping` and `tools/list`, are still answered, so the session sees its tools and gets the reason when it calls one.
 42. **`CODEGRAPH_NO_DAEMON` changes nothing.** A command or `serve --mcp` that finds it set writes one line on stderr saying the variable is ignored, and goes on through the server.
@@ -176,7 +180,9 @@ MISSION, Done, item 13. These rules add lines and fields to answers; they change
    - `unresolved`: the index holds references that the resolver left unresolved under a name the answer asked about or passed through.
    - `name-only`: an edge in the answer was bound by name only (rule 50), so a same-named symbol elsewhere may own the call.
    - `dynamic`: the answer asked about or passed through a method that dynamic dispatch can reach (a member of an interface, trait or protocol, a method a subclass can override, or any method in a dynamically typed language), and the index binds such a call only where it can see the receiver's type.
-   - `not-indexed`: files that could hold a caller are not in the index: files that failed to parse or were read only by the fallback walker, paths the index ignores, files in a language Tessera does not parse, and paths a sparse folder with no base does not hold (rule 3). The detail gives their count.
+   - `not-indexed`: files that could hold a caller are not in the index: files that failed to parse or were read only by the fallback walker, files stored with their symbols missing that the fork's index health lists as needing a reindex (a grammar that did not load, a row left with no symbols; `getIndexHealth`'s `needsReindex`), paths the index ignores, files in a language Tessera does not parse, and paths a sparse folder with no base does not hold (rule 3). The detail gives their count.
+     - Files in a language Tessera does not parse are both kinds: those discovery passed over for their extension, which are never stored, and those stored with no symbols because no extractor reads them. A file is counted once, whichever clause it falls under.
+     - The counts of ignored paths and of files discovery passed over are those the last walk of the whole tree found: a cold build's, a whole-tree sync's, or a fold that walks the whole tree again (rule 11, Scope files). That pass writes them in its closing write, and writes `0` when it found none. A pass over some paths leaves them as they were. Files stored with failed parses or no symbols are counted from the index's own rows when the answer is given.
    - `stale`: a file the answer used differs on disk from the index (rule 53).
    - `cut-short`: a limit or a depth stopped the answer before it was finished. The detail names the limit.
    - `incomplete-index`: the index's last build or sync did not finish (rule 56).
@@ -239,7 +245,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
 
 57. **What every Part B and C answer shares.**
    - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named `codegraph_` and the same word with `_` for `-` (`codegraph_references`, `codegraph_orphaned_by`, ...). Part A's tools are named the same way: `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_parse_check`, `codegraph_changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
-   - **The JSON is the contract.** Without `--json` the command prints the same facts as lines, followed by the lines rules 45 and 53 give.
+   - **The JSON is the contract.** Without `--json` the command prints the same facts as lines, followed by the lines rules 45 and 53 give. Part A's four commands (`symbol`, `symbols-in`, `parse-check`, `changed`) print the same way, so that every Xiu command reads alike. `symbol` prints its source as the file's lines, not as an escaped string.
    - **A symbol argument** is an id (rule 34) or a name, and is looked up as `symbol` looks it up. A name that matches several symbols answers only `candidates[]`, as `symbol` does. One that matches none answers `{"candidates": [], "not_found": "<plain words>"}`. Neither is an error.
    - **Files and hashes.** Each answer that names files carries `"files": [{"file": "<path>", "hash": "<disk hash>", "stale": <bool>}]`, one entry for each file it names, in path order (rule 33's hash and `stale`).
      - A file whose disk differs from the index is caught up first, as rule 36 does.
@@ -281,7 +287,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **`from_outside`** is true when one of these holds:
      - a use sits in a path the asker's folder does not hold and its base answers for (rule 11). That is outside the asker's working folder.
      - the asker's folder is sparse with no base (rule 3). A caller in a path it does not hold cannot be ruled out.
-     - a use crosses a workspace boundary Tessera knows: it sits in another Cargo crate of the crate graph the Rust resolver reads, or in another package of the workspace the JavaScript resolver reads (`workspaces`, `pnpm-workspace.yaml`, ohpm). Tessera knows no other boundary.
+     - a use crosses a workspace boundary Tessera knows: it sits in another Cargo crate of the crate graph the Rust resolver reads, or in another package of the workspace the JavaScript resolver reads (`workspaces`, `pnpm-workspace.yaml`, ohpm). Tessera knows no other boundary. A file's unit is the deepest folder holding it that is a crate's folder or a package's folder, whatever the file's language; a file in none is in no unit, and a use from no unit into one, or the other way, crosses.
      - the symbol is an entry point, or an implementation of a member outside the index, as above.
    - **Visibility alone is not reach.** A `pub` or exported symbol with no use in the index is not reached, and not reached from outside. Tessera has no record of callers outside the repository.
 61. **`orphaned-by <id>...` (B3) answers which further symbols the set would leave unreached:** `{"ids": [...], "orphaned": [{id, name, kind, file, start_line, end_line}], "files", "completeness"}`.
@@ -294,10 +300,10 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - Each argument is looked up as rule 57 says. An argument that matches no symbol, or several, gives that `not_found` or `candidates` answer, and nothing else is answered.
 62. **`module-path <file> <language>` (C1) answers how other files name that file's items:** `{"file", "hash", "language", "module_path", ...}`.
    - **Rust.** `module_path` is the file's module path from its crate root, written `crate::a::b`, as the Rust resolver walks the crate's `mod` declarations (`crates/resolve/src/rust/modules/`). A crate root's path is `crate`.
-     - `"crate"` is the name other crates write for it, or `null` in a crate no other crate can name, such as a binary.
+     - `"crate"` is the name other crates write for it: the package name as code writes it (`-` as `_`), as the resolver reads it. It is `null` when the file's crate root is not the package's library root: a file in a binary's, an example's, a test's or a bench's module tree, which no other crate can name.
      - `"parent"` is the file whose `mod` declaration makes it a module, or `null` for a crate root.
-   - **Python.** `module_path` is the dotted name under which the resolver's module index holds the file (`resolve_base::import_path::PythonModuleIndex`), such as `pkg.mod`. A package's `__init__.py` gives the package's name.
-   - **A path not yet on disk** is answered as the module it would be once created, with `"hash": null`. For Rust, `parent` names the file where its `mod` declaration goes. Xiu creates new files this way (its acceptance item A20).
+   - **Python.** `module_path` is the file's path made dotted below the longest root that holds it, out of the roots the resolver's module index reads (`resolve_base::import_path::PythonModuleIndex`, its project and local roots), such as `pkg.mod`. A package's `__init__.py` gives the package's name.
+   - **A path not yet on disk** is answered as the module it would be once created, with `"hash": null`, by the same rules. For Rust, `parent` names the file where its `mod` declaration goes. In the crate root's own folder that is the crate root (`src/lib.rs`, or the root the resolver gives the file, such as `src/main.rs`). Below it, it is `<dir>/mod.rs` or `<dir>.rs`, whichever exists, and `<dir>.rs` when neither does. Xiu creates new files this way (its acceptance item A20).
    - **No module path.** A file with no module path, such as a Rust file no `mod` declaration reaches, answers `"module_path": null` and `not_found` in plain words.
    - `<language>` is Tessera's name for the language (`rust`, `python`). A file that is on disk and that the index reads as another language answers `not_found` in plain words.
 63. **`imports <file>` (C2) answers each import statement in the file, at any depth:** `{"file", "hash", "stale", "imports": [{line, text, names, from}]}`. A stale file past the time bound answers as rule 36 does, with no imports.

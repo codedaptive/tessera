@@ -60,3 +60,14 @@
   - **An edge stored with no line,** such as a constant used as a value, gives `verified: false` places, so Xiu
     lists those places and does not rename them. Recording the column for those edges would make them verified.
   - Part A's MCP names (`codegraph_symbol` and the rest) were tools' choice on 11-30 and are now in rule 57.
+  - Added the same day (Orc-Tessera #20579): Part A's commands take rule 57's text form without `--json`, in place of
+    the JSON object printed as it is (server #20567). The suite's shared CLI contract makes human-readable output the
+    default and JSON the `--json` form (`CLI-SPEC-codechi.md` §4), and a symbol's source is unreadable as an escaped
+    JSON string.
+  - Added the same day (Coord-resolve #20593): rule 62 says how the names are found. A Python name is the file's path
+    below the longest project or local root the module index reads, since the index holds paths and roots, not names.
+    The Rust `crate` is the package name as the resolver reads it, and is `null` for a file outside the library's module
+    tree. A new file's Rust `parent` is `<dir>.rs` when neither `<dir>/mod.rs` nor `<dir>.rs` exists.
+  - Added the same day (Coord-resolve #20679): rule 60 says a file's workspace unit is the deepest crate or package
+    folder holding it, whatever its language, and that a use between no unit and a unit crosses. Rule 62 says a new
+    file in the crate root's own folder is declared in the crate root, since nothing could declare it in `src.rs`.

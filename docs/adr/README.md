@@ -54,3 +54,5 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0059](0059-kits-at-the-pin-until-done.md) (2026-12-07): The Moot Kits stay at the mootx01-ee pin until Done; Done item 16 follows Moot's release and does not hold Done. Amends 0020 and 0045.
 - [0060](0060-a-worktrees-two-exclude-files.md) (2026-12-07): A linked worktree has two `info/exclude` scope files: its own, read as the fork reads it, and the common one, which git applies to the untracked listing.
 - [0061](0061-xiu-parts-b-and-c.md) (2026-12-07): What the Xiu contract leaves open for Parts B and C is settled in rules 57 to 64, from `orphans`' rules, rule 50 and the resolver.
+- [0062](0062-the-index-folder-travels-with-the-command.md) (2026-12-07): A command carries the index folder its shell's `CODEGRAPH_DIR` names; indexes and holds are kept per root and folder, and the walk and watcher skip that folder.
+- [0063](0063-not-indexed-counts-from-whole-tree-walks.md) (2026-12-07): The not-indexed counts of ignored and passed-over files come from the last whole-tree walk, folds included; files stored with no symbols count too, once.
