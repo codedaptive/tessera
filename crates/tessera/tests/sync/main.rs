@@ -65,6 +65,7 @@ mod overlay_stack;
 mod overlay_wire;
 mod pascal_includes;
 mod repo_state_whole_tree_candidates;
+mod scope_digest_catch_up;
 mod search_rebuild_beside_resolve;
 mod seed_catch_up_fold;
 mod sidecar_catch_up;

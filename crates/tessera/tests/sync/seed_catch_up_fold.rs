@@ -3,7 +3,7 @@
 use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY, INDEX_STATE_KEY};
-use ::repo_state::GitVcs;
+use ::repo_state::{GitVcs, Vcs};
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use std::path::Path;
 use std::time::Duration;
@@ -39,6 +39,7 @@ fn zit_seed_catch_up_folds_the_uncommitted_edit() {
 
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
     seed_from_sibling(&target, &source, None).unwrap();
+    match_scope_files(&source, &target, &vcs);
     write(&target, "edit.rs", "pub fn edited() {}\n");
 
     let store = Store::open_writer(&database_path(&target)).unwrap();
@@ -78,7 +79,22 @@ fn seeded_store(root: &Path, vcs: &GitVcs) -> Store {
     source_store.close().unwrap();
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
     seed_from_sibling(&target, &source, None).unwrap();
+    match_scope_files(&source, &target, vcs);
     Store::open_writer(&database_path(&target)).unwrap()
+}
+
+/// Gives the linked worktree `target` the source's ignore-rule contents: its own `info/exclude` sits at another path
+/// and starts absent, so without this its scope digest differs from the seeded one and the first catch-up walks the
+/// whole tree (server spec rule 11) instead of folding.
+fn match_scope_files(source: &Path, target: &Path, vcs: &GitVcs) {
+    let from = vcs.ignore_rule_files(source).unwrap();
+    let to = vcs.ignore_rule_files(target).unwrap();
+    for (from, to) in from.iter().zip(&to).filter(|(from, to)| from != to) {
+        if let Ok(bytes) = std::fs::read(from) {
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::write(to, bytes).unwrap();
+        }
+    }
 }
 
 fn assert_cold(root: &Path, store: &Store, vcs: &GitVcs) {

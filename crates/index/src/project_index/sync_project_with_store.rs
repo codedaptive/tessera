@@ -5,6 +5,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::{compact_search, open_hold_search, settle_search, ProjectIndexError};
 use ::store::Store;
+use crate::engine::scope_digest;
 use crate::is_sink_warning;
 use crate::sync_paths;
 use ::watcher::ChangeSet;
@@ -22,6 +23,9 @@ use ::search::search::corpus::SearchWriter;
 /// Search opens and cleanup use `store.path()`; `root` is only the project scan root. A retained search writer
 /// must belong to this same store's database path: the caller keeps that pair coherent across calls.
 /// An absent scan override loads `root`'s config once per call; an explicit scan replaces it, even when empty.
+/// A whole-tree sync (`full_rescan`) that owns its job (`job_step` off) with `options.git` reads the scope digest
+/// (`scope_digest`) before that config, and its finish records it; any other sync records none, so a named sync and a job step
+/// keep the stored digest.
 pub fn sync_project_with_store(
     root: &Path,
     store: &Store,
@@ -41,7 +45,10 @@ pub fn sync_project_with_store(
         Some(writer) => writer,
         None => &mut no_search,
     };
+    let owned_whole_tree = changes.full_rescan && !options.job_step;
+    let scope_digest = options.git.filter(|_| owned_whole_tree).map(|vcs| scope_digest(vcs, root));
     let options = IndexOptions {
+        scope_digest,
         scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
         ..options.clone()
     };

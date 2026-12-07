@@ -8,7 +8,7 @@ use super::{parallel_resolve_from_env, resolve_workers_from_env};
 /// The settings of one cold build. Defaults use every core but one for extraction (at least one), a
 /// `files_per_batch` of 0 (one file per transaction in `index_repo` and syncs, `COLD_BUILD_FILES_PER_BATCH` in
 /// `build_project_index`), the clock read once at the start, stored references resolved over the store, no git
-/// state recorded, and the resolution knobs read from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
+/// state or scope digest recorded, and the resolution knobs read from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
 /// `CODEGRAPH_RESOLVE_WORKERS`. A sync (`sync_repo`, `sync_paths`) takes the same settings.
 #[derive(Clone)]
 pub struct IndexOptions<'a> {
@@ -51,6 +51,11 @@ pub struct IndexOptions<'a> {
     /// finishes the job exactly when it set its incomplete mark (server spec rules 52 and 56). A cold build
     /// (`index_repo`) is always a whole job and ignores it.
     pub job_step: bool,
+    /// The scope digest (`scope_digest`, server spec rule 11) read at the job's start, before its scan reads scope.
+    /// A cold build and a whole-tree sync that owns its job record it in their finish. `None`
+    /// records none, except that a cold build with `git` reads it itself (`index_repo`). `build_project_index` and
+    /// `sync_project_with_store` read it before they load the scan config.
+    pub scope_digest: Option<String>,
 }
 
 impl Default for IndexOptions<'_> {
@@ -67,6 +72,7 @@ impl Default for IndexOptions<'_> {
             parallel_resolve: parallel_resolve_from_env(&|name| std::env::var(name).ok()),
             resolve_workers: resolve_workers_from_env(&|name| std::env::var(name).ok()),
             job_step: false,
+            scope_digest: None,
         }
     }
 }

@@ -3,9 +3,9 @@ use ::source_files::ScanSkipStats;
 use crate::UnsupportedExtensionCount;
 
 fn stats(entries: &[(&str, usize)]) -> ScanSkipStats {
-    ScanSkipStats {
-        unsupported_by_extension: entries.iter().map(|(ext, count)| (ext.to_string(), *count)).collect(),
-    }
+    let mut stats = ScanSkipStats::default();
+    stats.unsupported_by_extension.extend(entries.iter().map(|(ext, count)| (ext.to_string(), *count)));
+    stats
 }
 
 fn entry(ext: &str, count: usize) -> UnsupportedExtensionCount {

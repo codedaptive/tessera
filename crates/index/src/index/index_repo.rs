@@ -6,6 +6,7 @@ use std::sync::atomic::AtomicBool;
 use super::index_repo_with::index_repo_with;
 use super::index_seams::IndexSeams;
 use super::{now_ms, IndexOptions, IndexProgress, IndexResult};
+use crate::engine::scope_digest;
 use ::search::SearchSink;
 use ::store::Store;
 use ::store::StoreError;
@@ -50,8 +51,9 @@ use ::store::StoreError;
 /// 52 and 56): the module-config snapshot; the frameworks (`stamp_indexed_frameworks`), reusing the post-scan
 /// detection only when the store's files are the scanned paths and the files that detection probed are unchanged, and
 /// detecting again over the store's files otherwise (`stamp_frameworks`); with `options.git`, the git state as a full
-/// write (`finish_git_index_state`); with at least one file indexed, `INDEXED_WITH_VERSION_KEY` and
-/// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`); and `INDEX_STATE_KEY`, how the build ended
+/// write (`finish_git_index_state`); the scope digest (`SCOPE_DIGEST_KEY`): `options.scope_digest`, or with
+/// `options.git` the one `scope_digest` reads here before discovery; with at least one file indexed,
+/// `INDEXED_WITH_VERSION_KEY` and `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`); and `INDEX_STATE_KEY`, how the build ended
 /// (`stamp_index_state`). That write raises the write count and clears the incomplete mark. A build that did not
 /// succeed is not finished: an incomplete mark its caller set (`Store::with_cold_build`) stays, and only
 /// `INDEX_STATE_KEY` is written, with how it ended. A build that returns an error before then leaves "indexing".
@@ -71,6 +73,7 @@ pub fn index_repo(
     cancel: Option<&AtomicBool>,
 ) -> Result<IndexResult, StoreError> {
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let options = IndexOptions { indexed_at: Some(indexed_at), ..options.clone() };
+    let scope_digest = options.scope_digest.clone().or_else(|| options.git.map(|vcs| scope_digest(vcs, root)));
+    let options = IndexOptions { indexed_at: Some(indexed_at), scope_digest, ..options.clone() };
     index_repo_with(root, store, &options, search, progress, cancel, IndexSeams::default())
 }

@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use super::{settle_search, ProjectIndexError, COLD_BUILD_FILES_PER_BATCH};
 use ::store::Store;
+use crate::engine::scope_digest;
 use crate::index_repo;
 use crate::is_sink_warning;
 use crate::sink_warning;
@@ -24,8 +25,9 @@ use ::search::search::corpus::SearchWriter;
 ///
 /// `options` controls extraction, resolution and transaction size. A `files_per_batch` of 0 (as in
 /// `IndexOptions::default()`) means `COLD_BUILD_FILES_PER_BATCH` here; an explicit value is kept. An absent scan
-/// override loads `root`'s config once for this build; an explicit scan replaces it, even when empty. Progress and
-/// cancellation are forwarded unchanged. The engine runs inside the store's cold-build bracket
+/// override loads `root`'s config once for this build; an explicit scan replaces it, even when empty. With
+/// `options.git`, the scope digest (`scope_digest`) is read before that config and recorded by the build's finish.
+/// Progress and cancellation are forwarded unchanged. The engine runs inside the store's cold-build bracket
 /// (`Store::with_cold_build`): the WAL auto-checkpoint bound is raised for the build, until a failed commit replaces
 /// the writer's connection, and a TRUNCATE checkpoint runs when the build ends, also on an engine error or panic;
 /// that checkpoint stops short while another connection holds a read snapshot. The writer uses
@@ -58,7 +60,10 @@ pub fn build_project_index(
         Some(writer) => writer,
         None => &mut no_search,
     };
+    // The scope digest is read before the scan config, so a scope edit between the two reads as a change next time.
+    let scope_digest = options.git.map(|vcs| scope_digest(vcs, root));
     let options = IndexOptions {
+        scope_digest,
         scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
         files_per_batch: match options.files_per_batch {
             0 => COLD_BUILD_FILES_PER_BATCH,

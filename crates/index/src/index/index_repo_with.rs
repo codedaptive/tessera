@@ -139,7 +139,8 @@ pub(crate) fn index_repo_with(
             return Ok(());
         }
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
-        finish_index_build(store, root, git, &paths, &frameworks, &markers, &result, indexed_at)
+        let digest = options.scope_digest.as_deref();
+        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, indexed_at)
     });
     result.warnings.extend(warning);
     finished?;
