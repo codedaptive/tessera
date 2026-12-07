@@ -250,7 +250,8 @@ server spec rules 33-36)
 - tool-nav's impact and callers parts (`crates/tool-nav/src/handlers/`): `impact/look_up_impact.rs` reads a
   symbol's definitions and impact radii once for either answer form into `impact/impact_lookup.rs`'s `ImpactLookup`;
   `cli_json/` holds the CLI's JSON projections of nodes and edges that the callers and impact answers share
-  (`cli_node`, `definition_node`, `edge_with_provenance`); `callers/caller_rows_merge.rs` holds `CallerRows::merge`.
+  (`cli_node`, `definition_node`, `edge_with_provenance`), which are also public at
+  `::tool_nav::handlers::cli_json::{cli_node, definition_node, edge_with_provenance}` for the server's CLI; `callers/caller_rows_merge.rs` holds `CallerRows::merge`.
 - `tool_suspects::handlers::suspects::run_suspects(reads, context, args: &SuspectsArgs) -> Result<(Vec<Suspect>, String),
   StoreError>`: `crates/tool-suspects`. The ranked suspects and their report in `args.format`, built once from the
   options; `suspects_parts` runs it inside one state.

@@ -5,7 +5,7 @@ use serde_json::{json, Map, Value};
 use ::shared::Node;
 
 /// `name`, `kind`, `filePath`, `startLine`: the CLI's compact node, keys in that order.
-pub(crate) fn cli_node(node: &Node) -> Map<String, Value> {
+pub fn cli_node(node: &Node) -> Map<String, Value> {
     Map::from_iter([
         ("name".into(), json!(node.name)),
         ("kind".into(), json!(node.kind)),

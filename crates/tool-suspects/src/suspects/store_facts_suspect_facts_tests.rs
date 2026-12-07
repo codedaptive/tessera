@@ -9,6 +9,8 @@ fn unit_a_std_names_are_language_scoped() {
     let facts = StoreFacts::new(&reads, &context);
     assert!(facts.is_std_method("rust", "unwrap"));
     assert!(facts.is_std_method("swift", "append"));
+    assert!(facts.is_std_method("vbnet", "ToString"));
+    assert!(!facts.is_std_method("vbnet", "ShowInfo"));
     assert!(!facts.is_std_method("rust", "not_a_standard_method"));
     assert!(!facts.is_std_method("python", "unwrap"));
     assert!(!facts.is_std_method("not-a-language", "unwrap"));
