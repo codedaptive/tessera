@@ -1,7 +1,9 @@
-//! Counts of rows, of node and edge kinds, of file languages, and of parsed files per language.
+//! Counts of rows, of node and edge kinds, of file languages, of parsed files per language, and of files that failed
+//! to parse.
 
 pub(super) mod counts;
 pub(super) mod edge_kind_counts;
+pub(super) mod failed_parse_count;
 pub(super) mod file_language_counts;
 pub(super) mod graph_counts;
 pub(super) mod node_kind_counts;

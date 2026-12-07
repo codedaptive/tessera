@@ -10,7 +10,9 @@ use crate::database::layered::FileReads;
 
 /// Each read runs the pin check (`shadowed_reads`). A shadowed path answers from the overlay alone: the overlay's
 /// file replaces the base's, a tombstoned one is gone. Lists are ordered as the single `Store` orders them, ties base
-/// rows first; `dominant_file` is computed over the merged rows (`merged_dominant_file`).
+/// rows first; `dominant_file` is computed over the merged rows (`merged_dominant_file`). `failed_parse_count` is the
+/// base's count, less the base's own count at the shadowed paths (tombstones and stat paths included) by the same
+/// predicate (`FailedParseCountAt`), plus the overlay's count.
 impl FileReads for LayeredStore {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         let shadow = self.shadowed_reads()?;
@@ -47,6 +49,13 @@ impl FileReads for LayeredStore {
         let shadow = self.shadowed_reads()?;
         let files = merged_files(self, &shadow)?;
         self.merged_dominant_file(&shadow, &files)
+    }
+
+    fn failed_parse_count(&self) -> Result<usize, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let shadowed: Vec<&str> = shadow.paths.iter().map(String::as_str).collect();
+        let base = self.base.failed_parse_count()?.saturating_sub(self.base.failed_parse_count_at(&shadowed)?);
+        Ok(base + self.overlay.failed_parse_count()?)
     }
 }
 

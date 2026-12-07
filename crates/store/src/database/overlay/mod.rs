@@ -1,7 +1,7 @@
 //! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
 //! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
-//! `LayerDepth`, `LayeredRowIds`, `LayerStamps` and `TopLevelSignatureNodes`, supertraits code outside the crate cannot
-//! name. Its lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads:
+//! `LayerDepth`, `LayeredRowIds`, `LayerStamps`, `TopLevelSignatureNodes` and `FailedParseCountAt`, supertraits code
+//! outside the crate cannot name. Its lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads:
 //! the whole read API and the top-level signature read answered over the stack, base rows the overlay hides
 //! (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
@@ -23,6 +23,7 @@ mod delete_merged_edges;
 mod drop_merged_file;
 mod encode;
 mod every_reference_kind;
+pub(in crate::database) mod failed_parse_count_at;
 mod hidden_rows;
 mod hide_base_edge;
 mod hide_base_reference;
@@ -73,6 +74,7 @@ mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
 mod layered_store;
+mod layered_store_failed_parse_count_at;
 mod layered_store_layered_row_ids;
 mod layered_store_new;
 mod layered_store_overlay_base;
@@ -119,6 +121,7 @@ mod shadowed_reads_with_in_place;
 mod shadowed_reads_with_replaced;
 mod shadowed_reads_with_stat_paths;
 mod stat_paths;
+mod store_failed_parse_count_at;
 mod store_layered_row_ids;
 mod store_overlay_base;
 mod tombstone_path;
@@ -250,6 +253,8 @@ mod layered_stats_reads_tests;
 #[cfg(test)]
 mod layered_store_equality_tests;
 #[cfg(test)]
+mod layered_store_failed_parse_count_at_tests;
+#[cfg(test)]
 mod layered_store_layered_row_ids_tests;
 #[cfg(test)]
 mod layered_store_overlay_base_tests;
@@ -335,6 +340,8 @@ mod shadowed_reads_with_replaced_tests;
 mod shadowed_reads_with_stat_paths_tests;
 #[cfg(test)]
 mod stat_paths_tests;
+#[cfg(test)]
+mod store_failed_parse_count_at_tests;
 #[cfg(test)]
 mod store_layered_row_ids_tests;
 #[cfg(test)]
