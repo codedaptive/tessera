@@ -23,11 +23,23 @@ use std::time::{Duration, Instant};
 
 pub(crate) struct Server {
     state: PathBuf,
+    /// The folder `outside_root` made for `state`, removed after `drop` has stopped the server.
+    _state_dir: Option<::shared::test_support::TempDir>,
 }
 
 impl Server {
     pub(crate) fn new(state: PathBuf) -> Self {
-        Self { state }
+        Self { state, _state_dir: None }
+    }
+
+    /// A server whose state folder is a fresh temp folder of its own, outside every fixture root. A state folder
+    /// inside a root the server holds keeps that root's watcher busy: the builder renews its drain lease there every
+    /// second by writing and renaming a file, each event queues a whole-root watch-sync job, and each such job sets
+    /// the index's incomplete mark while it runs, so an answer read after the catch-up can still say "did not
+    /// finish". Use it wherever the server holds a root its state would otherwise sit in.
+    pub(crate) fn outside_root() -> Self {
+        let dir = ::shared::test_support::TempDir::new("cli-server-state");
+        Self { state: dir.path.clone(), _state_dir: Some(dir) }
     }
 
     pub(crate) fn command(&self, cwd: &Path) -> Command {
@@ -136,7 +148,7 @@ fn assert_server_running(server: &Server, cwd: &Path, running: bool) {
 fn starts_and_answers(args: &[&str], expected: &[&str]) {
     let _slot = process_slot(false);
     let project = fixture();
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     assert_server_running(&server, project.root(), false);
     let start = started(&server, project.root(), project.root(), args);
     assert_eq!(start.status.code(), Some(0), "{}", String::from_utf8_lossy(&start.stderr));
@@ -184,7 +196,7 @@ fn explore_fixture() -> TestProject {
 fn explore_case(case: &str) {
     let _slot = process_slot(false);
     let project = explore_fixture();
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     started(&server, project.root(), project.root(), &["suspects", "-p", project.root().to_str().unwrap()]);
     let outside = std::env::temp_dir();
     let mut command = server.command(if case == "outside" { outside.as_path() } else { project.root() });
@@ -310,7 +322,7 @@ fn unopenable_index_case(case: &str) {
     let permissions = std::fs::metadata(&db).unwrap().permissions();
     let _restore = RestorePermissions(db.clone(), permissions);
     std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     let (args, prefix): (&[&str], &str) = match case {
         "explore" => (&["explore", "alpha"], "✗ Explore failed: "),
         "node" => (&["node", "alpha"], "✗ Node lookup failed: "),
@@ -361,7 +373,7 @@ fn node_file_symbols_only_case(case: &str) {
         fixture()
     };
     let cli_args = ["node", "-f", "inside/a.rs", "--symbols-only"];
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     assert_server_running(&server, project.root(), false);
     let start = started(&server, project.root(), project.root(), &cli_args);
     assert_eq!(start.status.code(), Some(0), "{}", String::from_utf8_lossy(&start.stderr));
@@ -415,7 +427,7 @@ fn suspects_case(case: &str) {
     } else {
         suspects_fixture()
     };
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     started(&server, project.root(), project.root(), &["suspects", "-p", project.root().to_str().unwrap()]);
     let cwd = if case == "subdir" { project.root().join("src") } else { project.root().to_path_buf() };
     let mut command = server.command(&cwd);
@@ -509,7 +521,7 @@ routed_cases! { suspects_case;
 fn zit_no_daemon_is_ignored_for_explore() {
     let _slot = process_slot(false);
     let project = fixture();
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     let explore = || server.command(project.root()).env("CODEGRAPH_NO_DAEMON", "").args(["explore", "alpha"]).output().unwrap();
     let before = catch_up_ends(&server.state, project.root());
     let start = explore();

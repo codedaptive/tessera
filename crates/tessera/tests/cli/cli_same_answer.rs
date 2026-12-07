@@ -53,7 +53,7 @@ fn fixture() -> TestProject {
 /// root, returned once the catch-up that hold queued has ended (`started`), so the CLI answers and the in-process MCP
 /// answers that follow read a settled index.
 fn settled_server(root: &Path) -> Server {
-    let server = Server::new(root.join("state"));
+    let server = Server::outside_root();
     started(&server, root, root, &["suspects", "-p", root.to_str().unwrap()]);
     server
 }
@@ -138,7 +138,7 @@ fn has_name_only(value: &Value) -> bool {
 fn zit_cli_callees_gives_the_mcp_state_footer() {
     let _slot = process_slot(false);
     let project = fixture();
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     let args = json!({"symbol": "alpha"});
     let mcp = handle_callees(&project.open(), args.as_object().unwrap(), None);
     assert!(!mcp.is_error, "{mcp:?}");
@@ -200,7 +200,7 @@ fn zit_cli_callers_missing_symbol_is_json() {
 fn zit_cli_implementations_missing_symbol_has_index_footer() {
     let _slot = process_slot(false);
     let project = fixture();
-    let server = Server::new(project.root().join("state"));
+    let server = Server::outside_root();
     let output = run(&server, project.root(), &["implementations", "missing_symbol"]);
     let (line, footer) = output.split_once("\n\n").unwrap();
     assert!(line.contains("not found"), "{output}");
