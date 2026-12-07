@@ -36,10 +36,18 @@ fn one_state_json_adds_the_state_keys_before_the_objects_last_brace() {
             "as it was".to_string(),
         ),
         (
-            "empty body is guidance text",
+            "empty body is a guidance object",
             StateRead::Read { value: answer("", "No symbol named run", None), states: complete() },
             vec![],
-            "No symbol named run\n\nIndex: rev write 2".to_string(),
+            format!("{{\n  \"message\": \"No symbol named run\",\n{INDEX_STATE}\n}}"),
+        ),
+        (
+            "empty body with a stale file and no completeness",
+            StateRead::Read { value: answer("", "No symbol named run", None), states: complete() },
+            vec!["src/a.rs"],
+            format!(
+                "{{\n  \"message\": \"No symbol named run\",\n{INDEX_STATE},\n  \"staleFiles\": [\n    \"src/a.rs\"\n  ]\n}}"
+            ),
         ),
         (
             "indexState only",

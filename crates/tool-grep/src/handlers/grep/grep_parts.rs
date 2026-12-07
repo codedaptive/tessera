@@ -31,10 +31,10 @@ enum Found {
 /// the hits object (`grep_result_json`), even with no hit, which is never cut and gains `indexState` and `staleFiles`.
 /// No hit in a text answer is the `tail` with an empty body: the focus fallback (`nothing_in_focus_text`) when hits
 /// exist only outside the focus, else `zero_hit_note`. An `in` prefix with nothing indexed under it is a `tail` too: `outside_folder_text`
-/// when it lies outside a partial folder (`is_outside_folder`), else how to pass a prefix. `handle_grep` checks the
-/// pattern before the read; a pattern the search's regex compile still refuses is `Failed` with `pattern_refusal`'s
-/// success-shaped text, which names no state. A failed search is `Failed` (`error_result`). The answer has no
-/// completeness line.
+/// when it lies outside a partial folder (`is_outside_folder`), else how to pass a prefix; with `json` that `tail` is
+/// answered as the object `message` (`one_state_json`). `handle_grep` checks the pattern before the read; a pattern
+/// the search's regex compile still refuses is `Failed` with `pattern_refusal`'s success-shaped text, which names no
+/// state. A failed search is `Failed` (`error_result`). The answer has no completeness line.
 pub(crate) fn grep_parts(project: &IndexedProject, args: &Map<String, Value>, pattern: &str) -> OneStateAnswer {
     let answer = |body: String, tail: String, used| OneStateAnswer::Answer { body, tail, completeness: None, used };
     match search(project, args, pattern) {

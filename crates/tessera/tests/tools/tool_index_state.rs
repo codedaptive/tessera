@@ -372,7 +372,7 @@ fn orphan_guidance(format: &str) {
         assert!(parsed.is_ok(), "expected JSON object, got: {text}");
         let value = parsed.unwrap();
         assert!(value["message"].as_str().unwrap().starts_with("✗ the index has not caught up with 1 file: src/lib.rs. Let it sync"));
-        assert_eq!(value["completeness"], json!({"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/lib.rs"}]}));
+        assert_eq!(value["completeness"], json!({"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/lib.rs"},{"kind":"not-run","detail":"query not run: the index has not caught up with 1 file"}]}));
         assert_eq!(value["indexState"], json!([{"folder":repo.root.to_string_lossy(),"revision":revision,"writes":writes}]));
         assert_eq!(value["staleFiles"], json!(["src/lib.rs"]));
         let keys = ["\"message\"", "\"completeness\"", "\"indexState\"", "\"staleFiles\""];
@@ -382,7 +382,7 @@ fn orphan_guidance(format: &str) {
         assert!(text.ends_with("}\n"), "{text}");
     } else {
         assert!(text.starts_with("✗ the index has not caught up with 1 file: src/lib.rs. Let it sync"), "{text}");
-        assert!(text.ends_with(&format!("\n\nStale: src/lib.rs\nIndex: {revision} write {writes}")), "{text}");
+        assert!(text.ends_with(&format!("\n\nMay be missing edges: 1 file differs on disk from the index: src/lib.rs; query not run: the index has not caught up with 1 file\nStale: src/lib.rs\nIndex: {revision} write {writes}")), "{text}");
     }
 }
 cases!(orphan_guidance;

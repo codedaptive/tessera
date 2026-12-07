@@ -112,7 +112,7 @@ fn search_error_becomes_guidance() {
     let vcs = FakeVcs { changes: Some(Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind: ChangeKind::Added }], patch: Some(String::new()) }), ..Default::default() };
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default(); io.answers.borrow_mut().push_back(Err("ripgrep unavailable".into()));
-    assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ ripgrep unavailable".into(), used: vec![] });
+    assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ ripgrep unavailable".into(), why: "search cannot run: ripgrep unavailable".into(), used: vec![] });
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn incomplete_search_becomes_guidance() {
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     for _ in 0..2 { io.answers.borrow_mut().push_back(Ok(SearchHits { hits: vec![], truncated: true, unread: 0 })); }
-    assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again".into(), used: vec![] });
+    assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again".into(), why: "the text-mention check could not settle a name".into(), used: vec![] });
 }
 
 #[test]

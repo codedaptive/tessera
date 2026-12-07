@@ -148,7 +148,8 @@ server spec rules 33-36)
   (`failed_parse_count`: files with an Error-severity extraction error only, until sync's per-index counts are read)
   and, when given, `cut-short`. It does not judge `incomplete-index` (any layer whose last job did not finish) or
   `stale` (used files whose content hash differs from the index, rule 33): `Completeness::add_state` adds both when
-  the answer finishes, so a shown answer has judged both. A body cut by the output cap gets `cut-short` too, in every
+  the answer finishes, so a shown answer has judged both. `not-run` (detail `query not run: <why>`; the index was
+  read but the query did not run) comes after `stale`; orphans' `ReadGuidance` is its only source. A body cut by the output cap gets `cut-short` too, in every
   `one_state_text` answer that carries a completeness line.
   `callers_completeness(project, definitions, shown, edges, cut_at)` (name-only over the callers shown) and
   `::tool_nav::handlers::impact::impact_completeness(project, traverser, radii, depth)` are public for a CLI form;
@@ -169,8 +170,9 @@ server spec rules 33-36)
   (`format: json`) and blast (`format: json`) JSON have them. The answers other than orphans are read by
   `answer_json_in_one_state` (`read_state` + `one_state_json`), which splices the keys into the object as text and
   never cuts it; JSON answered with guidance, such as grep's `in` naming
-  nothing indexed, is text with `Stale:` and `Index:` lines. Orphans' guidance given after the read is, in JSON, the
-  object of `message`, `completeness` and `indexState`, plus `staleFiles` when a file is stale. The other answers
+  nothing indexed, is one object: `message`, then `indexState`, then `staleFiles` when a used file is stale. It has no
+  completeness. Orphans' guidance given after the read is, in JSON, the object of `message`, `completeness` (complete
+  false, reason `not-run`) and `indexState`, plus `staleFiles` when a file is stale. The other answers
   (symbol, symbols_in, status) do not carry them yet.
   Explore answers through `explore_parts`, which reads in one state, catches up once when a used file is stale and a
   sync is lent, and re-reads (`catch_up`). Node uses `answer_in_one_state_caught_up` (its `handle_file_view` keeps
@@ -238,7 +240,8 @@ server spec rules 33-36)
 - `one_state_json(outcome: StateRead<OneStateAnswer>, stale: &[String]) -> ToolResult`,
   `answer_json_in_one_state(project, read: impl FnMut(&IndexedProject) -> OneStateAnswer) -> ToolResult`:
   `::tool_support::handlers`. The JSON sibling of `one_state_text` and `answer_in_one_state`: the answer gets
-  `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; a store error is a tool failure.
+  `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; an `Answer` with an empty
+  body is the object `{"message": tail}`, which then gets those keys; a store error is a tool failure.
 - tool-support helpers of those answers: `format_refusal(got: Option<&str>) -> String` (`::tool_support::handlers`; the
   `format` refusal text, "Edge marks" above); `stale_block(stale)` (the `Stale:` lines with a closing newline, or
   empty), `unsettled_text(states)` and `unsettled_json(states)` (the answers of a read that never settled), all three in
@@ -261,8 +264,10 @@ server spec rules 33-36)
   `indexState`, then `staleFiles`, the last two left out when empty. `orphans_completeness` judges `unresolved`,
   `name-only`, `dynamic` and `not-indexed`; `render_orphans_answer` adds `incomplete-index` and `stale` when the answer
   finishes; `cut-short` applies only to a read that never settled. Guidance given after the index was read
-  (`OrphansAnswer::ReadGuidance`) is, as text, its text, a blank line, the `Stale:` lines and the `Index:` lines; in
-  JSON it is the object of `message`, `completeness` and `indexState`, plus `staleFiles` when a file is stale; guidance
+  (`OrphansAnswer::ReadGuidance`, with `why`, the reason its query did not run) is, as text, its text, a blank line, its
+  completeness line (`May be missing edges: ... query not run: <why>`, with `add_state`'s reasons), the `Stale:` lines
+  and the `Index:` lines; in JSON it is the object of `message`, `completeness` (complete false, reason `not-run` with
+  its detail), `indexState`, and `staleFiles` when a file is stale; guidance
   given before any read (`Guidance`) has none, in either format.
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
@@ -272,8 +277,8 @@ server spec rules 33-36)
 - `tool_orphans::handlers::orphans::orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String,
   StoreError>`: `crates/tool-orphans`. `run_orphans` (returning `Result<OrphansAnswer, StoreError>`) inside
   `IndexedProject::read_state`, its `OrphansAnswer` rendered by `render_orphans_answer` with the state's `Stale:` lines,
-  `Index:` lines and `indexState`; the text includes any guidance (`ReadGuidance` with its `Stale:` and `Index:`
-  lines), and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
+  `Index:` lines and `indexState`; the text includes any guidance (`ReadGuidance` with its completeness line and its
+  `Stale:` and `Index:` lines), and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
   there for a CLI, which would print `✗ <message>` on the `Err` as the fork's CLI does (extension.ts:58-60); no CLI
   calls it yet.
 

@@ -78,13 +78,30 @@ mod zit_index_state_all_answers_end_with_index_lines {
         search_no_results: ("search", json!({"query":"zzmissingxyz"}), "No results"),
         grep_hit: ("grep", json!({"pattern":"marker"}), "src/lib.rs"),
         grep_no_match: ("grep", json!({"pattern":"zzmissingxyz"}), "zzmissingxyz"),
-        grep_json_missing_scope: ("grep", json!({"pattern":"marker", "json":true, "in":"missing"}), "nothing indexed under"),
         suspects: ("suspects", json!({}), "suspect"),
         node_symbol: ("node", json!({"symbol":"target"}), "src/lib.rs"),
         node_symbol_not_found: ("node", json!({"symbol":"zzmissingxyz"}), "not found"),
         node_file_view: ("node", json!({"file":"src/lib.rs"}), "target"),
         explore: ("explore", json!({"query":"target"}), "src/lib.rs"),
     );
+}
+
+#[test]
+fn zit_index_state_grep_json_missing_scope() {
+    let repo = shared_repo();
+    let result = call(&repo.project(), "grep", json!({"pattern":"marker", "json":true, "in":"missing"}));
+    assert!(!result.is_error, "{:?}", result.content);
+    let text = &result.content[0].text;
+    let parsed = serde_json::from_str::<Value>(text);
+    assert!(parsed.is_ok(), "expected JSON object, got: {text}");
+    let value = parsed.unwrap();
+    assert!(value["message"].as_str().unwrap().contains("nothing indexed under"));
+    assert_eq!(value["indexState"], json!([{"folder":repo.root(), "revision":null, "writes":1}]));
+    assert_eq!(value.as_object().unwrap().len(), 2, "{text}");
+    assert!(value.get("completeness").is_none(), "{text}");
+    assert!(value.get("staleFiles").is_none(), "{text}");
+    assert!(text.starts_with("{\n  \"message\": "), "{text}");
+    assert!(text.ends_with('}'), "{text}");
 }
 
 mod zit_index_state_all_refusals_have_no_index_line {
