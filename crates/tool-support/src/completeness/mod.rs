@@ -7,9 +7,10 @@
 //! answers share for a symbol not found (`not_found_completeness`). The state an answer was read from
 //! (SPEC-codegraph-server rules 53, 54 and 56): its `Index:` lines (`index_state_line`) and `indexState` array
 //! (`index_state_json`), the `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the
-//! judgement of an answer whose every read saw the index change (`unsettled_completeness`), and the used files'
-//! records (`used_records`), which of them differ on disk (`stale_files`), and the `Stale:` lines that list those in
-//! full (`stale_file_lines`).
+//! judgement of an answer whose every read saw the index change (`unsettled_completeness`) and that answer as text
+//! (`unsettled_text`) and JSON (`unsettled_json`), and the used files' records (`used_records`), which of them differ
+//! on disk (`stale_files`), the `Stale:` lines that list those in full (`stale_file_lines`), and those lines as a
+//! block with a closing newline (`stale_block`).
 
 pub mod callers_completeness;
 pub mod completeness;
@@ -27,9 +28,12 @@ pub mod nodes_completeness;
 pub mod not_found_completeness;
 pub mod reason_details;
 pub mod reason_kind;
+pub mod stale_block;
 pub mod stale_file_lines;
 pub mod stale_files;
 pub mod unsettled_completeness;
+pub mod unsettled_json;
+pub mod unsettled_text;
 pub mod used_records;
 pub use callers_completeness::callers_completeness;
 pub use completeness::Completeness;
@@ -44,9 +48,12 @@ pub use nodes_completeness::nodes_completeness;
 pub use not_found_completeness::not_found_completeness;
 pub use reason_details::reason_details;
 pub use reason_kind::ReasonKind;
+pub use stale_block::stale_block;
 pub use stale_file_lines::stale_file_lines;
 pub use stale_files::stale_files;
 pub use unsettled_completeness::unsettled_completeness;
+pub use unsettled_json::unsettled_json;
+pub use unsettled_text::unsettled_text;
 pub use used_records::used_records;
 #[cfg(test)]
 mod completeness_add_tests;
@@ -71,6 +78,12 @@ mod reason_details_tests;
 #[cfg(test)]
 mod reason_kind_tests;
 #[cfg(test)]
+mod stale_block_tests;
+#[cfg(test)]
 mod stale_file_lines_tests;
 #[cfg(test)]
 mod unsettled_completeness_tests;
+#[cfg(test)]
+mod unsettled_json_tests;
+#[cfg(test)]
+mod unsettled_text_tests;

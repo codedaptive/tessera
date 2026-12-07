@@ -2,13 +2,14 @@
 //! is preserved and poison is not cleared; ordinary validation or build failures can still fail the answer.
 //! A bare `Tool::call` never reaches the slot, and the wire carries only answer text, not internal history.
 //! The drop-count probe checks that explore does not destroy another tool's stored value.
+use std::ffi::OsStr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use serde_json::json;
+use ::tool_explore::explore::dedup::with_explore_dedup;
 
 use super::indexed_repo::IndexedRepo;
-use super::tool_explore_session_env::opted_in;
 use super::tool_explore_session_fixture::{engine, engine_with_drops, explore, probe, session, snapshot, ALPHA, BETA, BOTH};
 use super::tool_explore_session_read::{call_count, pointed_at};
 
@@ -66,18 +67,17 @@ fn rit_an_unknown_value_is_never_dropped_by_explore() {
 
 #[test]
 fn rit_a_bare_call_stays_untracked_beside_a_session_with_history() {
-    if opted_in("tool_explore_session_slot::rit_a_bare_call_stays_untracked_beside_a_session_with_history") {
-        return;
-    }
-    let repo = two_files("explore-session-bare");
-    let root = repo.root();
-    let s = session(&engine(), root);
-    explore(&s, root, BOTH);
-    assert_eq!(pointed_at(&explore(&s, root, BOTH).text).len(), 1);
-    let bare = repo.text("codegraph_explore", json!({"query": BOTH}));
-    assert!(bare.contains("alpha-body") && bare.contains("beta-body"), "{bare}");
-    assert!(pointed_at(&bare).is_empty(), "{bare}");
-    assert_eq!(call_count(&snapshot(&s, root), root), 2);
+    with_explore_dedup(Some(OsStr::new("1")), || {
+        let repo = two_files("explore-session-bare");
+        let root = repo.root();
+        let s = session(&engine(), root);
+        explore(&s, root, BOTH);
+        assert_eq!(pointed_at(&explore(&s, root, BOTH).text).len(), 1);
+        let bare = repo.text("codegraph_explore", json!({"query": BOTH}));
+        assert!(bare.contains("alpha-body") && bare.contains("beta-body"), "{bare}");
+        assert!(pointed_at(&bare).is_empty(), "{bare}");
+        assert_eq!(call_count(&snapshot(&s, root), root), 2);
+    });
 }
 
 #[test]

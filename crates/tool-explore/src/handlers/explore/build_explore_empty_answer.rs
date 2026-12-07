@@ -24,14 +24,17 @@ pub(crate) fn build_explore_empty_answer(
     if let Some(error) = project.graph().take_error() {
         return Err(error.to_string());
     }
-    if let Some(d) = diag {
-        d.finish_empty(if gather.focus_dropped {
+    let diagnostics = diag.take().map(|mut d| {
+        let report = d.finish_empty(if gather.focus_dropped {
             "no results inside session focus"
         } else {
             "no relevant code found — empty subgraph"
         });
-    }
+        (d, report)
+    });
     Ok(ExploreAnswer {
+        section_paths: Vec::new(),
+        diagnostics,
         emission: ExploreEmission {
             project_root: project.root().to_string_lossy().into_owned(),
             query: gather.query.clone(),

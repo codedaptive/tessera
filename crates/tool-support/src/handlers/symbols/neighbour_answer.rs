@@ -12,10 +12,11 @@ use serde_json::{Map, Value};
 /// any read, with no `Index:` line. Otherwise `neighbour_parts` reads the answer in one state of the index
 /// (`answer_in_one_state`; SPEC-codegraph-server rules 53 and 54). A callers answer ends with a blank line and its
 /// completeness line (`callers_completeness` for a found symbol, `not_found_completeness` for a symbol not found,
-/// with `incomplete-index` and `stale` added for the state read and the used files that differ on disk); callees
+/// with `incomplete-index` and `stale` added for the state read and the used files that differ on disk, and
+/// `cut-short` when the cap cut the listing); callees
 /// have no completeness line and end with a blank line. Then come a `Stale:` line for each used file that differs on
-/// disk, and last the `Index:` lines. The notes and that end are kept whole: the listing before them is cut shorter
-/// to leave them room (`truncate_output_leaving`). A read that failed is the call's failure, with no `Index:` line.
+/// disk, and last the `Index:` lines. The notes and that end follow the cut, whole: the listing before them is cut
+/// at the fork's cap (`truncate_output`). A read that failed is the call's failure, with no `Index:` line.
 pub fn neighbour_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,

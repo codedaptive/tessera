@@ -6,20 +6,20 @@ use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::cli::registry::tool_registry;
 
-fn repo() -> IndexedRepo {
-    IndexedRepo::new(
-        "grep",
-        &[
-            (
-                "src/inside/a.ts",
-                "export function alpha() { return 'Needle.foo'; }\n",
-            ),
-            (
-                "src/outside/b.ts",
-                "export function beta() { return 'needleXfoo'; }\n",
-            ),
-        ],
-    )
+const FILES: &[(&str, &str)] = &[
+    (
+        "src/inside/a.ts",
+        "export function alpha() { return 'Needle.foo'; }\n",
+    ),
+    (
+        "src/outside/b.ts",
+        "export function beta() { return 'needleXfoo'; }\n",
+    ),
+];
+
+/// The repository the read-only tests here share, indexed once.
+fn repo() -> &'static IndexedRepo {
+    IndexedRepo::shared("grep", FILES)
 }
 
 fn call(repo: &IndexedRepo, focus: &[&str], args: Value) -> ToolResult {
@@ -246,7 +246,7 @@ fn rit_invalid_inputs_are_success_shaped_guidance() {
 
 #[test]
 fn rit_edited_indexed_file_is_a_stale_unattributed_group() {
-    let repo = repo();
+    let repo = IndexedRepo::new("grep-edited", FILES);
     std::fs::write(
         repo.root().join("src/inside/a.ts"),
         "export function changed() { return 'newneedle'; }\n",

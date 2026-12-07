@@ -1,17 +1,16 @@
 //! The dedup opt-in in a real session, read on every call. Unset and `0` re-serve both files in full on a repeat; `1` and
 //! ` TRUE ` point at the held file and send the other in full; a non-Unicode value is off; and one session toggled off,
 //! on, off, on keeps its history through the off calls, proves only what it delivered, lets the on call point at spans
-//! the off call sent, and never shows or points at a file edited on disk since indexing. Each test runs in its own
-//! child process (`tool_explore_session_env`), so its per-call environment writes cannot race with another test: the
-//! child runs only that test, with `--test-threads=1`.
+//! the off call sent, and never shows or points at a file edited on disk since indexing. Each call sets the opt-in on its
+//! own thread with `with_explore_dedup` (unset included), so neither another test nor the runner's environment reaches it.
+use std::ffi::OsStr;
 use std::path::Path;
 
 use serde_json::{json, Value};
 use ::server_host::protocol::Session;
-use ::tool_explore::explore::dedup::file_fingerprint;
+use ::tool_explore::explore::dedup::{file_fingerprint, with_explore_dedup};
 
 use super::indexed_repo::IndexedRepo;
-use super::tool_explore_session_env::{handed_to_child, set_dedup, DEDUP_ENV};
 use super::tool_explore_session_fixture::{engine, explore, session, snapshot, Answer, ALPHA, BETA, BOTH};
 use super::tool_explore_session_read::{
     assert_delivered_exactly, call_count, other_file, pointed_at, project_of, recorded_file, recorded_paths,
@@ -21,10 +20,9 @@ fn two_files(label: &str) -> IndexedRepo {
     IndexedRepo::new(label, &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)])
 }
 
-/// Set the host opt-in to `dedup`, then make the `BOTH` call; the setting persists until changed again.
+/// Make the `BOTH` call with the host opt-in set to `dedup` (None: unset) for that call only.
 fn explore_with(s: &Session, root: &Path, dedup: Option<&str>) -> Answer {
-    set_dedup(dedup);
-    explore(s, root, BOTH)
+    with_explore_dedup(dedup.map(OsStr::new), || explore(s, root, BOTH))
 }
 
 /// The marker line of a fixture file's body.
@@ -85,9 +83,6 @@ fn assert_held_pointer(s: &Session, root: &Path, answer: &Answer) {
 
 #[test]
 fn rit_unset_re_serves_both_files_in_full() {
-    if handed_to_child("tool_explore_session_activation::rit_unset_re_serves_both_files_in_full", None) {
-        return;
-    }
     let repo = two_files("activation-unset");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -99,9 +94,6 @@ fn rit_unset_re_serves_both_files_in_full() {
 
 #[test]
 fn rit_zero_re_serves_both_files_in_full() {
-    if handed_to_child("tool_explore_session_activation::rit_zero_re_serves_both_files_in_full", None) {
-        return;
-    }
     let repo = two_files("activation-zero");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -113,9 +105,6 @@ fn rit_zero_re_serves_both_files_in_full() {
 
 #[test]
 fn rit_one_points_at_the_held_file_and_sends_the_other_in_full() {
-    if handed_to_child("tool_explore_session_activation::rit_one_points_at_the_held_file_and_sends_the_other_in_full", None) {
-        return;
-    }
     let repo = two_files("activation-one");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -125,12 +114,6 @@ fn rit_one_points_at_the_held_file_and_sends_the_other_in_full() {
 
 #[test]
 fn rit_padded_true_points_at_the_held_file_and_sends_the_other_in_full() {
-    if handed_to_child(
-        "tool_explore_session_activation::rit_padded_true_points_at_the_held_file_and_sends_the_other_in_full",
-        None,
-    ) {
-        return;
-    }
     let repo = two_files("activation-true");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -140,9 +123,6 @@ fn rit_padded_true_points_at_the_held_file_and_sends_the_other_in_full() {
 
 #[test]
 fn rit_toggled_per_call_keeps_history_and_proves_only_what_was_delivered() {
-    if handed_to_child("tool_explore_session_activation::rit_toggled_per_call_keeps_history_and_proves_only_what_was_delivered", None) {
-        return;
-    }
     let repo = two_files("activation-toggle");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -184,16 +164,13 @@ fn rit_toggled_per_call_keeps_history_and_proves_only_what_was_delivered() {
 #[test]
 fn rit_non_unicode_is_off() {
     use std::os::unix::ffi::OsStrExt;
-    let not_unicode = std::ffi::OsStr::from_bytes(b"1\xff");
-    if handed_to_child("tool_explore_session_activation::rit_non_unicode_is_off", Some(not_unicode)) {
-        return;
-    }
-    assert!(std::env::var_os(DEDUP_ENV).is_some() && std::env::var(DEDUP_ENV).is_err());
-    let repo = two_files("activation-non-unicode");
-    let root = repo.root();
-    let s = session(&engine(), root);
-    explore(&s, root, BOTH);
-    let second = explore(&s, root, BOTH);
-    assert_both_in_full(&second);
-    assert_eq!(recorded_paths(&snapshot(&s, root), root, 1), ["src/alpha.ts", "src/beta.ts"]);
+    with_explore_dedup(Some(OsStr::from_bytes(b"1\xff")), || {
+        let repo = two_files("activation-non-unicode");
+        let root = repo.root();
+        let s = session(&engine(), root);
+        explore(&s, root, BOTH);
+        let second = explore(&s, root, BOTH);
+        assert_both_in_full(&second);
+        assert_eq!(recorded_paths(&snapshot(&s, root), root, 1), ["src/alpha.ts", "src/beta.ts"]);
+    });
 }

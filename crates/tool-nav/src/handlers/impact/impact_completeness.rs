@@ -14,7 +14,7 @@ use ::tool_support::queries_shared::is_candidate_edge;
 /// `nodes_completeness` over every node of every radius, with the radius edges bound by name only, each edge once,
 /// for `name-only`, and `cut-short` by the depth when walking one more hop from any definition reaches more nodes.
 /// `incomplete-index` and `stale` are added when the answer finishes (`Completeness::add_state` in
-/// `one_state_text`).
+/// `one_state_text` and `one_state_json`).
 pub fn impact_completeness(
     project: &IndexedProject,
     traverser: &GraphTraverser,

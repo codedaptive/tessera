@@ -1,5 +1,5 @@
 //! `fts_candidates`: the fork's FTS query over the sidecar and the store. Its bm25 values are checked against FTS5
-//! itself in `crates/tessera/tests/tools/search_rank_oracle.rs`; these pin the candidate rules.
+//! itself in `crates/tessera/tests/validation/tools/search_rank_oracle.rs`; these pin the candidate rules.
 
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;

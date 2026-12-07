@@ -11,14 +11,18 @@ mod format_node_details;
 mod format_trail;
 mod handle_file_view;
 pub mod handle_node;
+mod handle_node_in_session;
 pub mod handle_node_js_offset;
 mod is_file_stale_on_disk;
 mod js_whole_number;
 mod narrow_matches;
+mod node_answer;
 mod node_args;
 mod node_code;
 mod node_parts;
 pub mod node_definition;
+mod node_tool;
+mod node_tool_call;
 mod number_source_lines;
 mod numbered_file_text;
 mod read_node_args;
@@ -36,12 +40,14 @@ pub use format_node_details::format_node_details;
 pub use format_trail::format_trail;
 pub use handle_file_view::handle_file_view;
 pub use handle_node::handle_node;
+pub use handle_node_in_session::handle_node_in_session;
 pub use handle_node_js_offset::handle_node_js_offset;
 pub use is_file_stale_on_disk::is_file_stale_on_disk;
 pub use narrow_matches::narrow_matches;
 pub use node_args::NodeArgs;
 pub use node_code::node_code;
 pub use node_definition::node_definition;
+pub use node_tool::NodeTool;
 pub use number_source_lines::number_source_lines;
 pub use numbered_file_text::numbered_file_text;
 pub use read_node_args::read_node_args;
@@ -60,6 +66,8 @@ mod format_node_details_tests;
 mod js_whole_number_tests;
 #[cfg(test)]
 mod narrow_matches_tests;
+#[cfg(test)]
+mod node_answer_tests;
 #[cfg(test)]
 mod node_code_tests;
 #[cfg(test)]

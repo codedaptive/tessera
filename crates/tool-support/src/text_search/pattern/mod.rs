@@ -17,7 +17,7 @@ mod regexp_parser;
 mod regexp_quantifier;
 mod regexp_scan_captures;
 mod regexp_unicode_escape;
-pub(crate) use js_pattern_error::js_pattern_error;
+pub use js_pattern_error::js_pattern_error;
 #[cfg(test)]
 mod js_pattern_error_tests;
 #[cfg(test)]

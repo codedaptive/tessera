@@ -27,16 +27,6 @@ fn a_pointer_follows_the_header_when_a_section_has_no_body() {
 }
 
 #[test]
-fn a_stale_section_adds_one_warning_naming_the_file_after_the_sections() {
-    let mut s = plain_section();
-    s.stale = true;
-    let text = assemble_explore_text(&["P".into()], &[s]);
-    assert!(text.ends_with(
-        "> ⚠ Changed on disk after the last index sync: src/a.ts. Line numbers referencing this file elsewhere in this response (flow steps, blast radius, symbol lists) may be shifted until that project's next sync re-indexes it."
-    ));
-}
-
-#[test]
 fn a_section_sent_earlier_adds_its_note_to_the_source_header_line() {
     let mut s = plain_section();
     s.covered = vec![ExploreLineRange { start: 1, end: 1 }];

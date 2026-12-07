@@ -5,9 +5,9 @@
 use crate::report::OrphansOutput;
 
 /// The outcome of `run_orphans`: a refusal given before the index was read, answered as it is (it carries no `Index:`
-/// lines); guidance given after the index was read, with the project-relative paths it used (rendered with the
-/// `Stale:` lines of those that differ on disk and the `Index:` lines); or the report with the format it is to be
-/// rendered in (`json` true for JSON, false for text).
+/// lines); guidance given after the index was read, with the project-relative paths it used (rendered as text with the
+/// `Stale:` lines of those that differ on disk and the `Index:` lines or, for JSON, as an object of the same); or the
+/// report with the format it is to be rendered in (`json` true for JSON, false for text).
 #[derive(Debug, Clone, PartialEq)]
 pub enum OrphansAnswer {
     Guidance(String),

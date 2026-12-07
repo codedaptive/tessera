@@ -16,6 +16,10 @@ pub mod file_fingerprint;
 pub use file_fingerprint::file_fingerprint;
 mod explore_dedup_enabled;
 pub use explore_dedup_enabled::explore_dedup_enabled;
+mod with_explore_dedup;
+pub use with_explore_dedup::with_explore_dedup;
+mod explore_dedup_requested;
+pub(crate) use explore_dedup_requested::explore_dedup_requested;
 mod format_spans;
 pub use format_spans::format_spans;
 mod format_back_reference;
@@ -26,6 +30,8 @@ pub use symbols_in_spans::symbols_in_spans;
 mod dedupe_range_tests;
 #[cfg(test)]
 mod explore_dedup_enabled_tests;
+#[cfg(test)]
+mod explore_dedup_requested_tests;
 #[cfg(test)]
 mod file_fingerprint_tests;
 #[cfg(test)]
@@ -42,3 +48,5 @@ mod served_ranges_for_file_tests;
 mod subtract_range_tests;
 #[cfg(test)]
 mod symbols_in_spans_tests;
+#[cfg(test)]
+mod with_explore_dedup_tests;

@@ -62,6 +62,5 @@ pub(crate) fn finish_file_section(
         full_proof_ranges: built.full_proof_ranges,
         delivered_ranges,
         dedup_saved_chars: saved,
-        stale: snapshot.stale,
     }
 }

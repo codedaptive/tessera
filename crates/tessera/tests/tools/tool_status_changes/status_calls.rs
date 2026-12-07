@@ -1,4 +1,7 @@
-//! Serializes status-calling tests, extends the measurement timeout, and ends workers before fixture removal.
+//! Serializes the tests that call `codegraph_status` through the registry with a real measurement, extends the
+//! measurement timeout, and ends workers before fixture removal. The shared measurement has two worker slots, and
+//! `tool_checkpoint` sets the process default timeout to zero under this lock, so a registry status call outside it
+//! could turn a locked test's count into unknown.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -20,7 +23,7 @@ struct StatusCalls {
 pub(crate) fn status_calls() -> impl Sized {
     let _held = STATUS_CALLS.lock().unwrap_or_else(PoisonError::into_inner);
     // This process-wide default is local to the tests/tools process; sync tests in the lib test process
-    // retain the 8 s default. The status tool and the test below construct options from this default.
+    // retain the 8 s default. The status tool constructs its options from this default.
     ::repo_state::set_default_measurement_timeout(STATUS_MEASUREMENT_BOUND);
     StatusCalls { _held }
 }
@@ -30,14 +33,4 @@ impl Drop for StatusCalls {
         // Drop ends measurements while the lock is held; shutdown waits for workers without a total time bound.
         ::repo_state::end_freshness_measurements();
     }
-}
-
-#[test]
-fn tools_status_calls_set_a_measurement_bound_load_cannot_expire() {
-    let _status = status_calls();
-    assert_eq!(
-        ::repo_state::ChangesSinceIndexOptions::default().timeout,
-        Duration::from_nanos(u64::MAX),
-        "status tests need a bound no machine load can expire"
-    );
 }

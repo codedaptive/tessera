@@ -7,8 +7,9 @@ use crate::indexed_repo::IndexedRepo;
 
 type Answer = Result<Vec<(String, f64)>, String>;
 
-fn fixture(label: &str) -> IndexedRepo {
-    let repo = IndexedRepo::new(label, &[("src/a.rs", "pub fn alpha() {}\npub fn alphabet() {}\n")]);
+/// The repository every test here reads, indexed once.
+fn fixture() -> &'static IndexedRepo {
+    let repo = IndexedRepo::shared("raw-kind", &[("src/a.rs", "pub fn alpha() {}\npub fn alphabet() {}\n")]);
     let open = repo.project();
     assert!(open.search_nodes_js_limit("", &[NodeKind::Class], 11.0).unwrap().is_empty());
     assert!(!open.search_nodes_js_limit("alpha", &[NodeKind::Function], 11.0).unwrap().is_empty());
@@ -21,14 +22,14 @@ fn ranked(answer: Result<Vec<SearchResult>, String>) -> Answer {
 
 #[test]
 fn rit_unknown_kind_returns_no_rows_for_existing_text() {
-    let repo = fixture("raw-kind-unknown");
+    let repo = fixture();
     let open = repo.project();
     assert_eq!(ranked(open.search_nodes_js_limit_raw_kind("alpha", Some("bogus"), 11.0)), Ok(vec![]));
 }
 
 #[test]
 fn rit_unknown_kind_nan_filter_only_reports_datatype_mismatch() {
-    let repo = fixture("raw-kind-filter-nan");
+    let repo = fixture();
     let open = repo.project();
     let actual = ranked(open.search_nodes_js_limit_raw_kind("", Some("bogus"), f64::NAN));
     assert_eq!(actual, Err("datatype mismatch".into()));
@@ -37,7 +38,7 @@ fn rit_unknown_kind_nan_filter_only_reports_datatype_mismatch() {
 
 #[test]
 fn rit_unknown_kind_unions_with_text_kind_filter() {
-    let repo = fixture("raw-kind-union");
+    let repo = fixture();
     let open = repo.project();
     let expected = ranked(open.search_nodes_js_limit("kind:function alpha", &[], 11.0));
     assert!(!expected.as_ref().unwrap().is_empty());
@@ -46,7 +47,7 @@ fn rit_unknown_kind_unions_with_text_kind_filter() {
 
 #[test]
 fn rit_known_kind_matches_typed_kind() {
-    let repo = fixture("raw-kind-known");
+    let repo = fixture();
     let open = repo.project();
     for query in ["", "alpha", "lang:rust"] {
         for limit in [11.0, 1.0, f64::NAN] {
@@ -61,7 +62,7 @@ fn rit_known_kind_matches_typed_kind() {
 
 #[test]
 fn rit_absent_and_empty_kind_match_unfiltered_search() {
-    let repo = fixture("raw-kind-none");
+    let repo = fixture();
     let open = repo.project();
     for query in ["", "alpha", "lang:rust"] {
         for limit in [11.0, 1.0, f64::NAN] {

@@ -3,7 +3,7 @@ use super::{render_diagnostic_table, DiagnosticSink, ExploreDiagnostics};
 use serde_json::Value;
 use std::io::Write;
 impl ExploreDiagnostics {
-    pub(super) fn emit(&self, report: &Value) {
+    pub fn emit(&self, report: &Value) {
         match &self.sink {
             DiagnosticSink::File(path) => {
                 if let Ok(mut file) = std::fs::OpenOptions::new()

@@ -18,8 +18,8 @@ use crate::project::IndexedProject;
 /// and a failed read of a node's owners counts as no owner.
 ///
 /// Not judged here: `incomplete-index` and `stale`, which the state the answer was read from and the files it used
-/// give, are added when the answer finishes (`Completeness::add_state`, in `one_state_text`); `not-indexed` counts
-/// only files with an error-severity extraction error.
+/// give, are added when the answer finishes (`Completeness::add_state`, in `one_state_text` and `one_state_json`);
+/// `not-indexed` counts only files with an error-severity extraction error.
 pub fn nodes_completeness<'a>(
     project: &IndexedProject,
     nodes: impl IntoIterator<Item = &'a Node>,

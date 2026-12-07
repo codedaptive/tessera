@@ -1,13 +1,13 @@
 //! `answer_symbols_in`: Xiu's A2 answer, the symbols of one file.
 
 use super::indexes_path::NOT_INDEXED;
-use super::{catch_up, file_stale, indexes_path, root_relative, symbol_answer_of};
+use super::{file_stale, indexes_path, root_relative, symbol_answer_of};
 use ::graph::disk::path_within_root;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::tool_support::file_symbol_nodes;
 use ::tool_support::handlers::error_result;
-use ::tool_support::handlers::xiu::{bytes_hash, is_stale, SymbolsInAnswer};
+use ::tool_support::handlers::xiu::{bytes_hash, catch_up, is_stale, SymbolsInAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};

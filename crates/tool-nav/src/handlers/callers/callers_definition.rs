@@ -5,8 +5,10 @@ use serde_json::{json, Value};
 use ::tool_support::handlers::project_path_property::project_path_property;
 use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 
-/// The fork's entry in its `tools` list, word for word: name, description, the input schema (`symbol`, `file`,
-/// `limit`, `projectPath`, in the fork's order, `symbol` required) and the read-only annotations.
+/// The fork's entry in its `tools` list: name, description, the input schema (`symbol`, `file`, `limit`, `format`,
+/// `projectPath`, `symbol` required) and the read-only annotations. `format` (`text` or `json`, as impact takes it) is
+/// Tessera's own, for the JSON answer carrying the completeness object and `indexState` (SPEC-codegraph-server rules
+/// 45 and 53); the rest is the fork's, word for word.
 pub fn callers_definition() -> Value {
     json!({
         "name": "codegraph_callers",
@@ -26,6 +28,11 @@ pub fn callers_definition() -> Value {
                     "type": "number",
                     "description": "Maximum number of callers to return (default: 20)",
                     "default": 20,
+                },
+                "format": {
+                    "type": "string",
+                    "description": "Output format. Default text.",
+                    "enum": ["text", "json"],
                 },
                 "projectPath": project_path_property(),
             },

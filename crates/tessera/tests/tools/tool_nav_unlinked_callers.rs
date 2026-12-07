@@ -41,13 +41,19 @@ pub fn matches(strategy: &Strategy, x: &str) -> bool {
 pub fn lonely() {}
 ";
 
+/// A repository of its own, for a test that writes its store.
 fn repo(label: &str) -> IndexedRepo {
     IndexedRepo::new(label, &[("src/lib.rs", LIB)])
 }
 
+/// The repository the read-only tests here share, indexed once.
+fn shared_repo() -> &'static IndexedRepo {
+    IndexedRepo::shared("unlinked", &[("src/lib.rs", LIB)])
+}
+
 #[test]
 fn rit_unlinked_callers_fixture_leaves_failed_is_match_references() {
-    let repo = repo("unlinked-rows");
+    let repo = shared_repo();
     let project = repo.project();
     let rows = project
         .graph()
@@ -70,7 +76,7 @@ fn rit_unlinked_callers_fixture_leaves_failed_is_match_references() {
 
 #[test]
 fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
-    let text = repo("unlinked-several").text("codegraph_callers", json!({"symbol": "is_match"}));
+    let text = shared_repo().text("codegraph_callers", json!({"symbol": "is_match"}));
     assert_eq!(
         text,
         "**Callers of is_match — 3 distinct definitions (narrow with `file`)**\n\
@@ -95,7 +101,7 @@ fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
 
 #[test]
 fn rit_unlinked_callers_note_follows_a_single_definition_without_callers() {
-    let text = repo("unlinked-single").text(
+    let text = shared_repo().text(
         "codegraph_callers",
         json!({"symbol": "LiteralStrategy::is_match"}),
     );
@@ -150,13 +156,13 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
 
 #[test]
 fn rit_unlinked_callers_no_note_without_failed_references_of_the_name() {
-    let text = repo("unlinked-none").text("codegraph_callers", json!({"symbol": "lonely"}));
+    let text = shared_repo().text("codegraph_callers", json!({"symbol": "lonely"}));
     assert_eq!(text, "No callers found in the index for \"lonely\"\n\nComplete.\nIndex: no revision write 1");
 }
 
 #[test]
 fn rit_unlinked_callers_callees_carry_no_note() {
-    let text = repo("unlinked-callees").text("codegraph_callees", json!({"symbol": "is_match"}));
+    let text = shared_repo().text("codegraph_callees", json!({"symbol": "is_match"}));
     assert_eq!(
         text,
         "**Callees of is_match — 3 distinct definitions (narrow with `file`)**\n\
