@@ -5,12 +5,23 @@ use regex::Regex;
 use std::cell::RefCell;
 use std::sync::Arc;
 
-/// Patterns one thread keeps; past it the least recently used pattern is evicted. A hit costs a lookup and a miss a
-/// compile. Name-built patterns (one per name and pattern shape, several shapes per name) are many on a large
-/// repository, and every resolver thread keeps its own. On one 2,853-file cold index, peak RSS was 1.82 GB at 512,
-/// 2.10 GB at 1024 and 3.12 GB at 4096, with user CPU within a few seconds across the three; 1024 is the judgement
-/// between them: a batch's hot names stay compiled at a bounded size, and an evicted pattern costs only its compile.
+/// Patterns one thread keeps, across both segments. A hit costs a lookup and a miss a compile. Name-built patterns
+/// (one per name and pattern shape, several shapes per name) are many on a large repository, and every resolver thread
+/// keeps its own. On one 2,853-file cold index, peak RSS was 1.82 GB at 512, 2.10 GB at 1024 and 3.12 GB at 4096, with
+/// user CPU within a few seconds across the three; 1024 is the judgement between them: a batch's hot names stay
+/// compiled at a bounded size, and an evicted pattern costs only its compile.
+///
+/// The cache is a segmented LRU. A new pattern enters probation (`PROBATION` patterns, least recently used evicted);
+/// a pattern looked up again while in probation moves to protected (`PROTECTED` patterns), and the protected pattern
+/// that move pushes out goes back to probation's most recently used end. Fixed patterns repeat on every call and
+/// settle in protected; one-off name patterns pass through probation without evicting them.
 const CAPACITY: usize = 1024;
+
+/// Protected's share of `CAPACITY`: the patterns that repeat.
+const PROTECTED: usize = CAPACITY / 4;
+
+/// Probation's share of `CAPACITY`: new patterns, kept while they wait to be seen again.
+const PROBATION: usize = CAPACITY - PROTECTED;
 
 /// The longest name, in bytes, whose escaped literal in a name-built pattern always lets that pattern compile, so a
 /// caller can skip compiling it just to learn whether it compiles. An escaped name holds no syntax, so the only way such
@@ -21,19 +32,43 @@ pub const ALWAYS_COMPILES_UP_TO: usize = 10_000;
 
 /// The compiled `pattern`, from this thread's cache when it is there. Patterns built from a name (a reference's, a
 /// receiver's or a method's) repeat across the references of one name, and fixed patterns repeat on every call, so
-/// compiling each once saves a compile per reference or call; the cache holds at most `CAPACITY` patterns, evicting
-/// the least recently used. `None` when `pattern` does not compile; an invalid pattern is not cached.
+/// compiling each once saves a compile per reference or call; the cache holds at most `CAPACITY` patterns in its two
+/// segments. `None` when `pattern` does not compile; an invalid pattern is not cached.
 pub fn cached_regex(pattern: &str) -> Option<Arc<Regex>> {
     thread_local! {
-        static PATTERNS: RefCell<LruMemo<Arc<Regex>>> = RefCell::new(LruMemo::new(CAPACITY));
+        static PATTERNS: RefCell<Segments> = RefCell::new(Segments {
+            probation: LruMemo::new(PROBATION),
+            protected: LruMemo::new(PROTECTED),
+        });
     }
     PATTERNS.with(|patterns| {
         let mut patterns = patterns.borrow_mut();
-        if let Some(regex) = patterns.get(pattern) {
+        if let Some(regex) = patterns.lookup(pattern) {
             return Some(regex);
         }
         let regex = Arc::new(Regex::new(pattern).ok()?);
-        patterns.insert(pattern, Arc::clone(&regex));
+        patterns.probation.insert(pattern, Arc::clone(&regex));
         Some(regex)
     })
+}
+
+/// The two segments of one thread's pattern cache (see `CAPACITY`).
+struct Segments {
+    probation: LruMemo<Arc<Regex>>,
+    protected: LruMemo<Arc<Regex>>,
+}
+
+impl Segments {
+    /// The cached `pattern`: protected first, then probation, whose hit moves the pattern to protected.
+    fn lookup(&mut self, pattern: &str) -> Option<Arc<Regex>> {
+        if let Some(regex) = self.protected.get(pattern) {
+            return Some(regex);
+        }
+        let regex = self.probation.get(pattern)?;
+        self.probation.remove(pattern);
+        if let Some((demoted, demoted_regex)) = self.protected.insert_evicting(pattern, Arc::clone(&regex)) {
+            self.probation.insert(&demoted, demoted_regex);
+        }
+        Some(regex)
+    }
 }

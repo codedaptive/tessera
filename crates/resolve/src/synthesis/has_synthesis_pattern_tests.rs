@@ -82,3 +82,10 @@ fn synthesis_wiring_only_whole_case_sensitive_words_match() {
     }
     assert!(has_synthesis_pattern("a.rs", "impl S {}"));
 }
+
+#[test]
+fn zut_a_const_alias_opens_synthesis_in_a_js_file_only() {
+    // 4fdda779 callback-synthesizer.ts:5325, const-alias-synthesizer.ts:232-240
+    assert!(has_synthesis_pattern("a.ts", "export const parse = marked;"));
+    assert!(!has_synthesis_pattern("a.py", "export const parse = marked;"));
+}

@@ -34,6 +34,8 @@ pub(crate) use is_object_literal_owner::is_object_literal_owner;
 pub(crate) use is_object_member_reachable_by_name::is_object_member_reachable_by_name;
 pub(crate) use is_path_holder::is_path_holder;
 pub(crate) use match_object_path_member::match_object_path_member;
+pub(crate) use resolve_object_literal_binding::resolve_object_literal_binding;
+pub(crate) use resolve_object_literal_member::resolve_object_literal_member;
 #[cfg(test)]
 mod destructures_member_tests;
 #[cfg(test)]

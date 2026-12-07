@@ -3,10 +3,8 @@
 use super::lru_memo::LruMemo;
 
 impl<V> LruMemo<V> {
-    /// Forgets the answer remembered for `key`, if any.
+    /// Forgets the answer remembered for `key`, if any. Its log lines go stale and eviction skips them.
     pub(crate) fn remove(&mut self, key: &str) {
-        if let Some((_, stamp)) = self.entries.remove(key) {
-            self.order.remove(&stamp);
-        }
+        self.entries.remove(key);
     }
 }

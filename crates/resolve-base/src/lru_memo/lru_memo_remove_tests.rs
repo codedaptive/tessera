@@ -10,7 +10,7 @@ fn a_removed_key_misses_and_frees_its_place() {
     memo.remove("a");
     memo.remove("missing");
     assert_eq!(memo.get("a"), None);
-    assert_eq!(memo.order.len(), 1);
+    assert_eq!(memo.entries.len(), 1);
     memo.insert("c", 3);
     assert_eq!(memo.get("b"), Some(2), "removing a made room: nothing evicted");
     assert_eq!(memo.get("c"), Some(3));

@@ -16,12 +16,26 @@ pub(super) fn decl(kind: NodeKind, name: &str, path: &str, line: u32, exported: 
         &format!("{name}@{path}:{line}"),
         kind,
         name,
-        &format!("{path}::{name}"),
+        name,
         path,
         Language::Typescript,
         line,
     );
     n.is_exported = exported.then_some(true);
+    n
+}
+
+pub(super) fn member(
+    kind: NodeKind,
+    owner: &str,
+    name: &str,
+    path: &str,
+    line: u32,
+    exported: bool,
+) -> Node {
+    let mut n = decl(kind, name, path, line, exported);
+    n.qualified_name = format!("{owner}::{name}");
+    n.id = format!("{owner}::{name}@{path}:{line}");
     n
 }
 

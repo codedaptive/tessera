@@ -10,10 +10,9 @@ impl SwiftTypes<'_> {
     /// becomes `API::PackageController::GetRoute` inside `extension API.PackageController {`.
     pub(super) fn written_owner_path(&self, path: &str, member: &Node) -> String {
         let first = path.split("::").next().unwrap_or(path);
-        let outer = self
-            .ctx
-            .get_nodes_in_file(&member.file_path)
-            .into_iter()
+        let in_file = self.ctx.shared_nodes_in_file(&member.file_path);
+        let outer = in_file
+            .iter()
             .filter(|t| {
                 t.name == first
                     && is_type_kind(t.kind)
@@ -27,7 +26,7 @@ impl SwiftTypes<'_> {
                     out
                 }
             });
-        match outer.and_then(|o| self.extended_path(&o)) {
+        match outer.and_then(|o| self.extended_path(o)) {
             Some(extended) => format!("{extended}{}", &path[first.len()..]),
             None => path.to_string(),
         }

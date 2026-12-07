@@ -25,10 +25,11 @@ pub(super) fn enclosing_declarations(
     line: u32,
     ctx: &dyn ResolutionContext,
 ) -> Vec<Node> {
-    ctx.get_nodes_in_file(file_path)
-        .into_iter()
+    ctx.shared_nodes_in_file(file_path)
+        .iter()
         .filter(|n| {
             DECLARATION_KINDS.contains(&n.kind) && n.start_line <= line && n.end_line >= line
         })
+        .cloned()
         .collect()
 }

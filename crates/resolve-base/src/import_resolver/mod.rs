@@ -25,6 +25,7 @@ mod default_value;
 mod esm_default_export;
 mod export_want;
 mod exported_by_name;
+mod exported_member;
 mod exported_nodes;
 mod file_imports;
 mod file_node_of;
@@ -76,6 +77,7 @@ pub use export_want::ExportWant;
 pub use is_cobol_copybook_ref::is_cobol_copybook_ref;
 pub use is_js_path_import_ref::is_js_path_import_ref;
 pub use is_python_from_import_module::is_python_from_import_module;
+pub use is_stated_default_export::is_stated_default_export;
 pub use js_import_resolver::JsImportResolver;
 pub use local_export_aliases::local_export_aliases;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
@@ -91,6 +93,8 @@ mod default_export_binding_tests;
 mod default_export_tests;
 #[cfg(test)]
 mod exported_by_name_tests;
+#[cfg(test)]
+mod exported_member_tests;
 #[cfg(test)]
 mod exported_nodes_tests;
 #[cfg(test)]

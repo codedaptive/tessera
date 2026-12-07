@@ -1,8 +1,35 @@
 //! `exported_by_name`: exported declarations, then local export clauses and CommonJS assignments.
 
 use super::exported_by_name::exported_by_name;
-use super::test_fixture::{decl, project, python_decl};
+use super::test_fixture::{decl, member, project, python_decl};
 use ::shared::NodeKind;
+
+macro_rules! namesake_case {
+    ($test:ident, $source:expr, $nodes:expr, $name:expr, $expected:expr) => {
+        #[test]
+        fn $test() {
+            let ctx = project(&[("m.ts", $source)], $nodes);
+            assert_eq!(exported_by_name("m.ts", $name, &ctx).map(|n| n.id), Some($expected.into()), "{}", stringify!($test));
+        }
+    };
+}
+
+// fork import-object-member-namesake.test.ts:52 'links the exported function when an exported object with that method comes first'
+namesake_case!(namesake_object_first,
+    "export interface Driver { f(id: string): string; }\nexport const d: Driver = {\n  f(id) { return '#' + id; },\n};\nlet driver: Driver = d;\nexport function f(id: string): string { return driver.f(id); }\n",
+    vec![decl(NodeKind::Constant, "d", "m.ts", 2, true), member(NodeKind::Function, "d", "f", "m.ts", 3, true), decl(NodeKind::Function, "f", "m.ts", 6, true)], "f", "f@m.ts:6");
+// fork import-object-member-namesake.test.ts:66 'links the exported function when the object comes after it'
+namesake_case!(namesake_function_first,
+    "export function f(): string { return '#'; }\nexport const d = {\n  f() { return f(); },\n};\n",
+    vec![decl(NodeKind::Function, "f", "m.ts", 1, true), decl(NodeKind::Constant, "d", "m.ts", 2, true), member(NodeKind::Function, "d", "f", "m.ts", 3, true)], "f", "f@m.ts:1");
+// fork import-object-member-namesake.test.ts:78 'links what a local export clause names'
+namesake_case!(namesake_clause_f,
+    "export const d = { f() {} };\nfunction f() {}\nfunction impl() {}\nexport { f, impl as g };\n",
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, false), decl(NodeKind::Function, "impl", "m.ts", 3, false)], "f", "f@m.ts:2");
+// fork import-object-member-namesake.test.ts:78 'links what a local export clause names'
+namesake_case!(namesake_clause_g,
+    "export const d = { f() {} };\nfunction f() {}\nfunction impl() {}\nexport { f, impl as g };\n",
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, false), decl(NodeKind::Function, "impl", "m.ts", 3, false)], "g", "impl@m.ts:3");
 
 #[test]
 fn zut_python_docstring_export_clause_aliases_as_the_fork_reads_it() {

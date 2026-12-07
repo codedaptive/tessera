@@ -58,9 +58,11 @@ mod wrapped_component;
 mod wrapped_component_name;
 mod wrapped_name;
 
+pub(crate) use declaration_text::declaration_text;
 pub use declared_component::declared_component;
 pub use declared_component_type::DeclaredComponent;
 pub use exported_component::exported_component;
+pub(crate) use initializer_at::initializer_at;
 pub use lazy_value_modules::lazy_value_modules;
 pub use wrapped_component_name::wrapped_component_name;
 

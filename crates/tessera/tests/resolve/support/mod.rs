@@ -74,9 +74,9 @@ impl Project {
         self.ctx
             .add_node(node(NodeKind::File, base, path, path, 1, false));
         for f in scan::scan(path, content) {
-            let qualified = format!("{path}::{}", f.name);
+            // A top-level declaration's qualified name is its name, as the extractor gives it (never the file path).
             self.ctx
-                .add_node(node(f.kind, &f.name, &qualified, path, f.line, f.exported));
+                .add_node(node(f.kind, &f.name, &f.name, path, f.line, f.exported));
         }
         self
     }

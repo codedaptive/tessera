@@ -1,9 +1,10 @@
-//! The fork's SYNTH_PASSES restricted to its eight ported rows, in merge order (4fdda779
+//! The fork's SYNTH_PASSES restricted to its nine ported rows, in merge order (4fdda779
 //! callback-synthesizer.ts:5352-5439): testRequestEdges, jsxEdges, svelteKitEdges, pascalEdges, ifaceEdges,
-//! mybatisEdges, svelteKitPageEdges, svelteKitLinkEdges. The other rows belong to later requests.
+//! mybatisEdges, constAliasEdges, svelteKitPageEdges, svelteKitLinkEdges. The other rows belong to later requests.
 
 use std::collections::BTreeSet;
 
+use super::const_alias::const_alias_edges;
 use super::interface::interface_override_edges;
 use super::jsx::{is_js_family, jsx_child_edges};
 use super::mybatis::mybatis_java_xml_edges;
@@ -14,10 +15,10 @@ use super::SynthPass;
 use ::shared::Language;
 
 /// The ported registry rows and their fork language gates (4fdda779 callback-synthesizer.ts:5365, 5368, 5370, 5371,
-/// 5377-5381, 5396-5399, 5438-5439). The merge keeps the first edge of a pair, so testRequestEdges' edge wins over
+/// 5377-5381, 5396-5399, 5403, 5438-5439). The merge keeps the first edge of a pair, so testRequestEdges' edge wins over
 /// the later rows' and jsxEdges' over ifaceEdges' for the same endpoints, as in the fork.
 pub fn synth_passes() -> &'static [SynthPass] {
-    static PASSES: [SynthPass; 8] = [
+    static PASSES: [SynthPass; 9] = [
         SynthPass {
             name: "testRequestEdges",
             gate: |languages| {
@@ -64,6 +65,11 @@ pub fn synth_passes() -> &'static [SynthPass] {
             name: "mybatisEdges",
             gate: mybatis_gate,
             run: mybatis_java_xml_edges,
+        },
+        SynthPass {
+            name: "constAliasEdges",
+            gate: |languages| languages.iter().any(|&language| is_js_family(language)),
+            run: const_alias_edges,
         },
         SynthPass {
             name: "svelteKitPageEdges",

@@ -117,3 +117,22 @@ fn zit_class_member_type_reads_the_line_that_declares_the_name() {
         assert_eq!(class_member_type(&cls, name, &ctx).as_deref(), expected, "{file} {name}");
     }
 }
+
+/// A remembered answer stands only for the lines it was read from: the file changed under the same class range answers
+/// the new member type.
+#[test]
+fn a_changed_file_answers_its_new_member_type() {
+    let mut ctx = MemoryContext::default();
+    let mut k = node("k", NodeKind::Class, "K", "K", "a/K.kt", Language::Kotlin, 1);
+    k.end_line = 3;
+    for (row, (source, expected)) in [
+        ("class K {\n val foo: Foo\n}\n", "Foo"),
+        ("class K {\n val foo: Bar\n}\n", "Bar"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        ctx.add_file("a/K.kt", source);
+        assert_eq!(class_member_type(&k, "foo", &ctx).as_deref(), Some(expected), "row {row}");
+    }
+}

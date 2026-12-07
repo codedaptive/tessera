@@ -26,9 +26,10 @@ pub(crate) fn infer_member_receiver_type(
     if !identifier {
         return None;
     }
-    let mut cls: Option<Node> = None;
-    let mut func: Option<Node> = None;
-    for n in ctx.get_nodes_in_file(&r.file_path) {
+    let in_file = ctx.shared_nodes_in_file(&r.file_path);
+    let mut cls: Option<&Node> = None;
+    let mut func: Option<&Node> = None;
+    for n in in_file.iter() {
         if n.language != r.language || n.start_line > r.line || n.end_line < r.line {
             continue;
         }
@@ -42,9 +43,9 @@ pub(crate) fn infer_member_receiver_type(
             func = Some(n);
         }
     }
-    let found = member_type_through_hierarchy(&cls?, name, ctx)?;
+    let found = member_type_through_hierarchy(cls?, name, ctx)?;
     match func {
-        Some(f) if binds_name_itself(&f, name, ctx) => None,
+        Some(f) if binds_name_itself(f, name, ctx) => None,
         _ => Some(found),
     }
 }

@@ -1,5 +1,4 @@
 use crate::cached_regex::cached_regex;
-use std::collections::VecDeque;
 use std::sync::Arc;
 
 #[test]
@@ -25,31 +24,17 @@ fn zut_regex_once_cached_same_pattern_shares_arc_on_one_thread() {
 }
 
 #[test]
-fn zut_cached_regex_evicts_after_capacity() {
+fn zut_cached_regex_repeated_pattern_outlives_a_flood_of_one_offs() {
     std::thread::spawn(|| {
-        let first = "^eviction_first$".to_string();
-        let mut entries = VecDeque::from([(first.clone(), cached_regex(&first).unwrap())]);
-
-        // Probe the oldest entry after each insertion, rotating hits to the MRU end.
-        for i in 0..65_536 {
-            let hot = entries.back().unwrap().clone();
-            let pattern = format!("^eviction_distinct_{i}$");
-            entries.push_back((pattern.clone(), cached_regex(&pattern).unwrap()));
-            let oldest = entries.pop_front().unwrap();
-            let again = cached_regex(&oldest.0).unwrap();
-            if Arc::ptr_eq(&oldest.1, &again) {
-                entries.push_back(oldest);
-                continue;
-            }
-
-            assert!(Arc::ptr_eq(&hot.1, &cached_regex(&hot.0).unwrap()), "recent hit was evicted: {}", hot.0);
-            // Re-inserting the evicted entry displaces the next-oldest one.
-            for (pattern, original) in entries.iter().skip(1) {
-                assert!(Arc::ptr_eq(original, &cached_regex(pattern).unwrap()), "retained entry was evicted: {pattern}");
-            }
-            return;
+        let fixed = cached_regex("^segment_fixed$").unwrap();
+        assert!(Arc::ptr_eq(&fixed, &cached_regex("^segment_fixed$").unwrap()), "second lookup is a hit");
+        let once = cached_regex("^segment_once$").unwrap();
+        // 2,000 one-offs: past probation's 768, and past the whole cache's 1024 patterns.
+        for i in 0..2_000 {
+            cached_regex(&format!("^segment_flood_{i}$")).unwrap();
         }
-        panic!("cache did not evict an entry within the test's fill limit");
+        assert!(Arc::ptr_eq(&fixed, &cached_regex("^segment_fixed$").unwrap()), "a repeated pattern stays cached");
+        assert!(!Arc::ptr_eq(&once, &cached_regex("^segment_once$").unwrap()), "a pattern seen once is flooded out");
     })
     .join()
     .unwrap();

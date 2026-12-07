@@ -1,8 +1,9 @@
 //! Callback-edge synthesis over the resolved graph (fork 4fdda779, callback-synthesizer.ts:1740-1921).
 //! Ported registry rows: test-request (`test_request`), jsx-render (`jsx`), sveltekit-load, -page, -link (`sveltekit`),
-//! pascal-form (`pascal_form`), interface-impl (`interface`), mybatis-java-xml (`mybatis`); Go pre-passes
-//! `go_method_contains` and `go_implements`.
+//! pascal-form (`pascal_form`), interface-impl (`interface`), mybatis-java-xml (`mybatis`), const-alias
+//! (`const_alias`); Go pre-passes `go_method_contains` and `go_implements`.
 
+mod const_alias;
 mod enclosing_fn;
 mod file_opens_synthesis;
 mod has_synthesis_pattern;

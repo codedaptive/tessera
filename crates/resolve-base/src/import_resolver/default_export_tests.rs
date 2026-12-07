@@ -2,13 +2,32 @@
 
 use super::esm_default_export::esm_default_export;
 use super::has_esm_default_export::has_esm_default_export;
-use super::test_fixture::{decl, project};
+use super::test_fixture::{decl, member, project};
 use super::unstated_default_guess::unstated_default_guess;
 use ::shared::NodeKind;
 
 fn name(n: Option<::shared::Node>) -> Option<String> {
     n.map(|n| n.name)
 }
+
+macro_rules! default_namesake_case {
+    ($test:ident, $source:expr, $nodes:expr, $expected:expr) => {
+        #[test]
+        fn $test() {
+            let ctx = project(&[("m.ts", $source)], $nodes);
+            assert_eq!(name(unstated_default_guess("m.ts", &ctx)).as_deref(), $expected, "{}", stringify!($test));
+        }
+    };
+}
+
+// fork import-object-member-namesake.test.ts:236 'does not guess an exported object's method'
+default_namesake_case!(default_does_not_guess_member,
+    "export const d = { helper() {} };\ndeclare function memo<T>(c: T): T;\nfunction Card() {}\nexport default memo(Card);\n",
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "helper", "m.ts", 1, true), decl(NodeKind::Function, "Card", "m.ts", 3, false)], None);
+// fork import-object-member-namesake.test.ts:236 'does not guess an exported object's method'
+default_namesake_case!(default_still_guesses_own_function,
+    "export function Card() {}\nexport default memo(Card);\n",
+    vec![decl(NodeKind::Function, "Card", "m.ts", 1, true)], Some("Card"));
 
 #[test]
 fn the_statement_beats_the_guess_and_an_anonymous_default_is_nothing() {

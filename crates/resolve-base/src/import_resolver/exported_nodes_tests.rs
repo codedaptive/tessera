@@ -1,8 +1,19 @@
 //! Python module-level exports.
 
 use super::exported_nodes::exported_nodes;
-use super::test_fixture::{decl, project, python_decl};
+use super::test_fixture::{decl, member, project, python_decl};
 use ::shared::NodeKind;
+
+// fork import-object-member-namesake.test.ts:52 'links the exported function when an exported object with that method comes first'
+#[test]
+fn zut_js_exported_nodes_exclude_object_members() {
+    let ctx = project(
+        &[("m.ts", "export const d = { f() {} };\nexport function f() {}\n")],
+        vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, true)],
+    );
+    let names: Vec<_> = exported_nodes("m.ts", &ctx).into_iter().map(|n| n.name).collect();
+    assert_eq!(names, ["d", "f"]);
+}
 
 #[test]
 fn zut_python_chase_exported_nodes_include_only_top_level_declarations() {

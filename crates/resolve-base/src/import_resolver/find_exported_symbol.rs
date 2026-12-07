@@ -6,6 +6,7 @@ use super::cache_key::cache_key;
 use super::esm_default_export::esm_default_export;
 use super::export_want::ExportWant;
 use super::exported_by_name::exported_by_name;
+use super::exported_member::exported_member;
 use super::has_esm_default_export::has_esm_default_export;
 use super::js_import_resolver::JsImportResolver;
 use super::reexport_max_depth::REEXPORT_MAX_DEPTH;
@@ -19,8 +20,10 @@ use ::shared::Node;
 
 impl JsImportResolver {
     /// Finds the export `want` names in `file`, following `export { x } from './other'` and `export * from './other'`
-    /// until the original declaration. A cycle ends the chase. A top-level lookup is remembered: recursive steps carry a
-    /// populated `visited` set, whose contents change the answer, so only a fresh lookup is cached.
+    /// until the original declaration; when nothing the file declares or forwards is the name, a member of something the
+    /// file exports (`export const { f } = d` exports `d::f`) is the answer. A cycle ends the chase. A top-level lookup
+    /// is remembered: recursive steps carry a populated `visited` set, whose contents change the answer, so only a fresh
+    /// lookup is cached.
     pub fn find_exported_symbol(
         &self,
         ctx: &dyn ResolutionContext,
@@ -107,6 +110,9 @@ impl JsImportResolver {
                 }
             }
         }
+        // The fork's dotted-namespace branch returns before `exportedMember` (import-resolver.ts:4396-4407); a dotted
+        // member name never names a member, so falling back here gives the same answer.
         self.follow_re_exports(ctx, file, want, language, visited, depth)
+            .or_else(|| exported_member(file, want, ctx))
     }
 }

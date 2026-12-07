@@ -1,5 +1,5 @@
 //! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5365,5368,5370,5371,5377-5381,5396-5399,
-//! 5438-5439).
+//! 5403,5438-5439).
 
 use std::collections::BTreeSet;
 use super::{synth_passes, synthesize_callback_edges, SynthPass, SynthesisGraph};
@@ -7,9 +7,9 @@ use ::resolve_base::context::MemoryContext;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 #[test]
-fn zut_registry_has_eight_passes_in_merge_order() {
-    // 4fdda779 callback-synthesizer.ts:5365,5368,5370,5371,5377-5381,5396-5399,5438-5439
-    assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["testRequestEdges", "jsxEdges", "svelteKitEdges", "pascalEdges", "ifaceEdges", "mybatisEdges", "svelteKitPageEdges", "svelteKitLinkEdges"]);
+fn zut_registry_has_nine_passes_in_merge_order() {
+    // 4fdda779 callback-synthesizer.ts:5365,5368,5370,5371,5377-5381,5396-5399,5403,5438-5439
+    assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["testRequestEdges", "jsxEdges", "svelteKitEdges", "pascalEdges", "ifaceEdges", "mybatisEdges", "constAliasEdges", "svelteKitPageEdges", "svelteKitLinkEdges"]);
     assert!(std::ptr::eq(synth_passes(), synth_passes()));
 }
 
@@ -79,6 +79,19 @@ fn jsx_gate_accepts_only_js_family() {
     for language in [Language::Python, Language::Java] {
         assert!(!gate(&BTreeSet::from([language])), "{language}");
     }
+}
+
+#[test]
+fn const_alias_gate_accepts_only_js_family() {
+    // 4fdda779 callback-synthesizer.ts:5403: has(...JS_FAMILY)
+    let gate = synth_passes().iter().find(|p| p.name == "constAliasEdges").unwrap().gate;
+    for language in [Language::Typescript, Language::Javascript, Language::Tsx, Language::Jsx] {
+        assert!(gate(&BTreeSet::from([language])), "{language}");
+    }
+    for language in [Language::Python, Language::Java] {
+        assert!(!gate(&BTreeSet::from([language])), "{language}");
+    }
+    assert!(!gate(&BTreeSet::new()));
 }
 
 #[test]

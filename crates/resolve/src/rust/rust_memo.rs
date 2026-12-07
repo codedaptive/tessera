@@ -5,13 +5,14 @@ use std::sync::{Arc, Mutex};
 
 use super::cargo::RustCrateGraph;
 use super::modules::RustPathDecl;
+use super::paths::RustUseBinding;
 use super::scopes::RustScopes;
 use super::uses::RustUses;
 use ::resolve_base::memo::Memo;
 
 /// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
-/// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_PATH_DECLS`,
-/// `RUST_PATH_LOADS`, `RUST_PATH_LOADERS`, `RUST_FILES_BY_DIR`, `RUST_SCOPED_REFS`),
+/// `RUST_SCOPES`, `RUST_USE_PATHS`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`,
+/// `RUST_PATH_DECLS`, `RUST_PATH_LOADS`, `RUST_PATH_LOADERS`, `RUST_FILES_BY_DIR`, `RUST_SCOPED_REFS`),
 /// plus typed-reference marks and receiver chains, one per resolver (fork at 4fdda779): `clear` drops them when
 /// the graph changes.
 /// A memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
@@ -29,6 +30,9 @@ pub struct RustMemo {
     pub(crate) lines: Memo<Option<Arc<[String]>>>,
     /// Per file: its blocks, functions and bindings (`None` for a file that cannot be read).
     pub(crate) scopes: Memo<Option<Arc<RustScopes>>>,
+    /// Per file: each name its `use`s bind → the paths, in written order (`None` for a file that cannot be read);
+    /// the fork's `RUST_USE_PATHS`. Unlike the fork's 256-file cap, read files are kept for the resolver's life.
+    pub(crate) use_bindings: Memo<Option<Arc<HashMap<String, Vec<RustUseBinding>>>>>,
     /// Discovery-ordered, deduplicated IDs from a name's uses/globs (per file/block), including on cache hits;
     /// `None` when they cannot be followed.
     pub(crate) item_ids: Memo<Option<Arc<Vec<String>>>>,

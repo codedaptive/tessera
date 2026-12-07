@@ -7,7 +7,8 @@ use super::nodes_in_file_named::nodes_in_file_named;
 use crate::context::ResolutionContext;
 use ::shared::Node;
 
-/// What `file` exports as `name`: the first exported declaration of that name, else the declaration a local export
+/// What `file` exports as `name`: the first exported declaration of that name (in a JS-family file, the first own
+/// binding: members of an object answer later, through `exported_member`), else the declaration a local export
 /// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's nodes named `impl`, exported or
 /// not, through `module_bindings_first`, so in a JS-family file a module binding beats a class member of that name),
 /// so an importer asking for the renamed name reaches the real symbol instead of falling to the name matcher, which
