@@ -4,8 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-# `ccting` is the binary's one name (SPEC-install item 4). The `tessera` target builds the same main.rs so the
-# tests that run CARGO_BIN_EXE_tessera keep working until they move to CARGO_BIN_EXE_ccting.
+# `ccting` is the binary's one name (SPEC-install item 4). The `tessera` target builds the same main.rs because
+# sync's tests/sync/builder_signal.rs and tools' tests/validation/tools still run CARGO_BIN_EXE_tessera; it goes
+# when they move.
 [[bin]]
 name = "ccting"
 path = "src/main.rs"

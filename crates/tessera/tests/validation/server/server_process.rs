@@ -29,7 +29,7 @@ impl Launcher {
     }
 
     fn start_inner(fixture: &Fixture, extra: &[(&str, &str)], capture_stderr: bool) -> Launcher {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["serve", "--mcp"])
             .current_dir(fixture.repo())
             .env("CODEGRAPH_STATE_DIR", fixture.state())
@@ -279,7 +279,7 @@ fn validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one(
 
 /// Runs `<program> daemon <args>` against `state`; the exit code and stdout.
 fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let out = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .arg("daemon")
         .args(args)
         .env("CODEGRAPH_STATE_DIR", state)
@@ -526,7 +526,7 @@ fn hold_discovery(f: &Fixture, client: &mut Launcher, pid: i64) -> HeldDiscovery
 }
 
 fn indexed_server(f: &Fixture) -> (Launcher, i64) {
-    let output = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let output = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(["init", "--yes"])
         .current_dir(f.repo())
         .env("CODEGRAPH_STATE_DIR", f.state())

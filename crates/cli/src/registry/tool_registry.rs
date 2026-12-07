@@ -20,6 +20,7 @@ use ::tool_nav::handlers::impact::handle_impact;
 use ::tool_nav::handlers::impact::impact_definition;
 use ::tool_node::handlers::node::handle_node;
 use ::tool_node::handlers::node::node_definition;
+use ::tool_node::handlers::node::NodeTool;
 use ::tool_orphans::handlers::orphans::handle_orphans;
 use ::tool_orphans::handlers::orphans::orphans_definition;
 use ::tool_orphans::handlers::orphans::OrphansTool;
@@ -38,22 +39,21 @@ use ::tool_explore::registry::explore_tool::ExploreTool;
 use ::tool_support::registry::project_answer::ProjectAnswer;
 use ::tool_support::registry::project_tool::ProjectTool;
 
-/// Tools in fork listing order, including `GREP_TOOL` after files, then blast and orphans, which the fork registers
+/// Tools in fork listing order, including `GrepTool` after files, then blast and orphans, which the fork registers
 /// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
 /// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
-/// `tools::project::open_indexed_project`. Xiu's `codegraph_symbol`, `codegraph_symbols_in` and `codegraph_changed`
+/// `tool_support::project::open_indexed_project`. Xiu's `codegraph_symbol`, `codegraph_symbols_in` and `codegraph_changed`
 /// follow suspects. The registry also holds what only the CLI's control connection reaches, never listed as tools:
 /// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
 /// `codegraph/cliCommand` (server spec rule 39).
 pub fn tool_registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
-    let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 5] = [
+    let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 4] = [
         ("codegraph_search", search_definition, handle_search),
         ("codegraph_callers", callers_definition, handle_callers),
         ("codegraph_callees", callees_definition, handle_callees),
         ("codegraph_impact", impact_definition, handle_impact),
-        ("codegraph_node", node_definition, handle_node),
     ];
     for (name, definition, answer) in read_tools {
         registry.register(Box::new(ProjectTool {
@@ -63,6 +63,15 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: true,
         }));
     }
+    // In a session, node catches a stale file up before it reads (server spec rule 55).
+    registry.register(Box::new(NodeTool {
+        project: ProjectTool {
+            name: "codegraph_node",
+            definition: node_definition,
+            answer: handle_node,
+            worktree_notice: true,
+        },
+    }));
     registry.register(Box::new(ExploreTool {
         project: ProjectTool {
             name: "codegraph_explore",

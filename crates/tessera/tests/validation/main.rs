@@ -2,8 +2,11 @@
 //! (`scripts/test_one.sh`, GROUP=validation). `store_perf` times store-backed resolution over copies of the
 //! workspace's crates; its tests are ignored and run by hand. `install_check` runs the shipped binary's install check
 //! with a wall-clock wait. `resolve` holds the resolve lane's validation tests, all ignored and run by hand.
-//! `server` holds the server lane's tests that run the built binary or read the real process table (its three procargs2 tests run neither). `process_slot`,
-//! `hold_slot`, `repo` and `echo` are tests/cli's, included by path so this binary holds its own lock.
+//! `server` holds the server lane's tests that run the built binary or read the real process table (its three procargs2 tests run neither).
+//! `sync` holds the sync lane's measurements of cold builds, syncs and watch-driven syncs, ignored and run by hand,
+//! and tests too large for the sync integration target.
+//! `tools` holds the tools lane's tests that run a real binary or process, or time a traversal.
+//! `process_slot`, `hold_slot`, `repo` and `echo` are tests/cli's, included by path so this binary holds its own lock.
 
 #[path = "../cli/echo.rs"]
 mod echo;
@@ -22,3 +25,5 @@ mod repo;
 mod resolve;
 mod server;
 mod store_perf;
+mod sync;
+mod tools;

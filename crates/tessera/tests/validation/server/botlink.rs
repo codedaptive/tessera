@@ -60,7 +60,7 @@ fn run(
 }
 
 fn tessera() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_tessera"))
+    PathBuf::from(env!("CARGO_BIN_EXE_ccting"))
 }
 
 #[test]

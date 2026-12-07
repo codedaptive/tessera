@@ -28,7 +28,7 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
             let _ = accepted_tx.send(stream);
         }
     });
-    let mut child = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(["serve", "--mcp"])
         .current_dir(&repo)
         .env("CODEGRAPH_STATE_DIR", &state)

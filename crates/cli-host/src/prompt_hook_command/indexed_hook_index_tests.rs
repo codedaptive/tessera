@@ -7,8 +7,6 @@ mod integration {
     use shared::test_repo::{add_worktree, init_repo};
     use shared::test_support::TempDir;
     use std::path::Path;
-    #[cfg(unix)]
-    use std::process::{Child, Command};
     use std::time::Duration;
     use store::location::database_path;
     use shared::{NodeKind, PROGRAM_NAME};
@@ -46,57 +44,18 @@ mod integration {
         index.project.graph().store().is_name_segment_vocab_empty().unwrap()
     }
 
-    #[cfg(unix)]
-    /// `sleep 30`, a live process other than this one, recorded as the holder of the index's `writer.pid`; killed
-    /// on drop.
-    struct OtherWriter(Child);
-    #[cfg(unix)]
-    impl OtherWriter {
-        fn holding(root: &Path) -> Self {
-            let child = OtherWriter(Command::new("sleep").arg("30").spawn().unwrap());
-            let record = serde_json::json!({"pid": child.0.id(), "mode": "sync", "startedAt": 1});
-            std::fs::write(database_path(root).with_file_name("writer.pid"), serde_json::to_vec(&record).unwrap())
-                .unwrap();
-            child
+    #[test]
+    fn rit_segment_vocab_usable_is_false_on_an_empty_vocab_and_true_on_a_built_one() {
+        // (index, expected usable): the hook reads the vocab and never fills it.
+        let cases: [(&str, fn(&Path) -> IndexedHookIndex, bool); 2] =
+            [("hook-index-vocab-empty", opened_with_empty_vocab, false), ("hook-index-vocab-built", opened, true)];
+        for (folder, open, expected) in cases {
+            let tmp = TempDir::new(folder);
+            let index = Box::new(open(&tmp.path));
+            assert_eq!(index.segment_vocab_usable(), expected, "{folder}");
+            assert_eq!(vocab_empty(&index), !expected, "{folder}");
+            index.close();
         }
-    }
-    #[cfg(unix)]
-    impl Drop for OtherWriter {
-        fn drop(&mut self) {
-            let _ = self.0.kill();
-            let _ = self.0.wait();
-        }
-    }
-
-    #[test]
-    fn rit_heal_fills_an_empty_vocab_under_a_free_lock() {
-        let tmp = TempDir::new("hook-index-heal");
-        let index = Box::new(opened_with_empty_vocab(&tmp.path));
-        assert!(index.heal_segment_vocab());
-        assert!(!vocab_empty(&index));
-        index.close();
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn rit_heal_with_the_lock_held_by_another_writer_is_false_and_leaves_the_vocab_empty() {
-        let tmp = TempDir::new("hook-index-heal-busy");
-        let index = Box::new(opened_with_empty_vocab(&tmp.path));
-        let _writer = OtherWriter::holding(&tmp.path);
-        assert!(!index.heal_segment_vocab());
-        assert!(vocab_empty(&index));
-        index.close();
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn rit_heal_of_a_populated_vocab_is_true_even_with_the_lock_held_by_another_writer() {
-        let tmp = TempDir::new("hook-index-heal-populated");
-        let index = Box::new(opened(&tmp.path));
-        assert!(!vocab_empty(&index));
-        let _writer = OtherWriter::holding(&tmp.path);
-        assert!(index.heal_segment_vocab());
-        index.close();
     }
 
     #[test]

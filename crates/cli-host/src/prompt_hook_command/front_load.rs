@@ -44,9 +44,9 @@ pub(super) fn front_load(
     }
     let verified = gate.keyworded || gate.code_tokens.iter().any(|t| index.has_symbol(t));
     let answer = verified.then(|| index.explore(&gate.prompt, cwd));
-    // The heal runs only for the MEDIUM tier, and matching only on a vocab it reports usable.
+    // The vocab is read only for the MEDIUM tier, and matching runs only on a vocab it reports usable.
     let matches =
-        if verified || !index.heal_segment_vocab() { Vec::new() } else { index.segment_matches(&gate.prose_words) };
+        if verified || !index.segment_vocab_usable() { Vec::new() } else { index.segment_matches(&gate.prose_words) };
     index.close();
     match answer {
         // Blank as JavaScript's `trim` sees it.

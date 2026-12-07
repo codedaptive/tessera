@@ -16,7 +16,7 @@ struct Server {
 
 impl Server {
     fn command(&self, args: &[&str]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_tessera"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .args(args)
             .current_dir("/")

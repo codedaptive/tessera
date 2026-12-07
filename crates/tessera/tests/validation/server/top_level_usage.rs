@@ -7,7 +7,7 @@ use ::shared::PROGRAM_NAME;
 #[test]
 fn validation_executable_hints_use_program_name_in_top_level_usage() {
     let _slot = process_slot(false);
-    let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let out = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .stdin(Stdio::null())
         .output()
         .unwrap();

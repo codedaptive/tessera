@@ -4,7 +4,9 @@
 //!
 //! It has the fork's two tiers: a structural keyword, or a code-shaped token the index holds, gets the explore answer
 //! (HIGH); any other prompt whose prose words match indexed symbol-name segments gets a list of those symbols
-//! (MEDIUM, `getSegmentMatches`), after the vocab heal (`healSegmentVocabIfEmpty`), which runs under the index lock.
+//! (MEDIUM, `getSegmentMatches`), once a read finds the segment vocab non-empty. The hook takes no lock and writes
+//! nothing. On an index whose vocab is empty it stays silent, where the fork heals the vocab
+//! (`healSegmentVocabIfEmpty`): no command writes the index itself (spec rule 40); the builder's sync fills it.
 //!
 //! Not ported from the fork's hook:
 //! - the gate telemetry counters (`recordUsage('cli_command', 'prompt-hook-gate-…')`);
@@ -17,7 +19,6 @@ mod context_nudge;
 mod front_load;
 mod frontload;
 mod gate;
-mod heal_segment_vocab_under_lock;
 mod hook_answer;
 mod hook_engine;
 mod hook_index;
@@ -31,17 +32,12 @@ mod prompt_text;
 mod run_prompt_hook;
 mod segment_context;
 mod structural_context;
-mod take_index_lock;
 pub use prompt_hook_command::prompt_hook_command;
 
 #[cfg(test)]
 mod context_nudge_tests;
 #[cfg(test)]
 mod front_load_tests;
-#[cfg(test)]
-mod heal_segment_vocab_under_lock_tests;
-#[cfg(test)]
-mod take_index_lock_tests;
 #[cfg(test)]
 mod index_engine_tests;
 #[cfg(test)]

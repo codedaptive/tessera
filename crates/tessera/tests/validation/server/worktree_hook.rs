@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 
 /// Runs the hook binary from `cwd` with `payload` on stdin and `env` added; returns (exit code, stdout).
 fn hook(payload: &str, cwd: &Path, env: &[(&str, &str)]) -> (i32, String) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_tessera"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .arg("worktree-hook")
         .current_dir(cwd)
         .envs(env.iter().copied())

@@ -11,12 +11,12 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-/// What the fakes were asked, in order: `open`, `has_symbol:<name>`, `explore:<query>`, `heal`,
+/// What the fakes were asked, in order: `open`, `has_symbol:<name>`, `explore:<query>`, `vocab_usable`,
 /// `segments:<words>`, `close`.
 #[derive(Default)]
 struct Calls { rebuild: RefCell<Vec<bool>>, events: RefCell<Vec<String>> }
 #[derive(Clone)]
-struct Index { calls: Rc<Calls>, has_symbol: bool, answer: HookAnswer, heal: bool, matches: Vec<SegmentMatch> }
+struct Index { calls: Rc<Calls>, has_symbol: bool, answer: HookAnswer, vocab_usable: bool, matches: Vec<SegmentMatch> }
 struct Engine { open: bool, index: Index }
 impl HookEngine for Engine {
     fn rebuild_in_progress(&self, _: &Path) -> bool {
@@ -31,7 +31,7 @@ impl HookEngine for Engine {
 impl HookIndex for Index {
     fn has_symbol(&self, name: &str) -> bool { self.calls.events.borrow_mut().push(format!("has_symbol:{name}")); self.has_symbol }
     fn explore(&self, query: &str, _: &Path) -> HookAnswer { self.calls.events.borrow_mut().push(format!("explore:{query}")); self.answer.clone() }
-    fn heal_segment_vocab(&self) -> bool { self.calls.events.borrow_mut().push("heal".into()); self.heal }
+    fn segment_vocab_usable(&self) -> bool { self.calls.events.borrow_mut().push("vocab_usable".into()); self.vocab_usable }
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> { self.calls.events.borrow_mut().push(format!("segments:{}", words.join(" "))); self.matches.clone() }
     fn close(self: Box<Self>) { self.calls.events.borrow_mut().push("close".into()); }
 }
@@ -39,7 +39,7 @@ impl HookIndex for Index {
 fn engine() -> Engine {
     Engine { open: true, index: Index {
         calls: Rc::default(), has_symbol: false, answer: HookAnswer { is_error: false, text: "result".into() },
-        heal: false, matches: vec![],
+        vocab_usable: false, matches: vec![],
     } }
 }
 fn order_state_machine() -> SegmentMatch {
@@ -65,7 +65,7 @@ const STRUCTURAL: &str = "<codegraph_context note=\"Structural context from Code
 #[test]
 fn zut_segment_medium_keyworded_prompt_never_matches() {
     let mut e = engine();
-    e.index.heal = true;
+    e.index.vocab_usable = true;
     e.index.matches = vec![order_state_machine()];
     assert_eq!(load(&e, &keyworded(), &plan(false, &[])), (Some(STRUCTURAL.into()), String::new(), strings(&["open", "explore:how does login work?", "close"])));
 }
@@ -74,38 +74,38 @@ fn zut_segment_medium_keyworded_prompt_never_matches() {
 fn zut_segment_medium_verified_token_never_matches() {
     let mut e = engine();
     e.index.has_symbol = true;
-    e.index.heal = true;
+    e.index.vocab_usable = true;
     e.index.matches = vec![order_state_machine()];
     let g = gate("como OrderStateMachine?", false, &["OrderStateMachine"], &["como"]);
     assert_eq!(load(&e, &g, &plan(false, &[])), (Some(STRUCTURAL.into()), String::new(), strings(&["open", "has_symbol:OrderStateMachine", "explore:como OrderStateMachine?", "close"])));
 }
 
 #[test]
-fn zut_segment_medium_unverified_token_heals_and_matches_the_prose_words() {
+fn zut_segment_medium_unverified_token_reads_the_vocab_and_matches_the_prose_words() {
     let mut e = engine();
-    e.index.heal = true;
+    e.index.vocab_usable = true;
     let g = gate("como OrderStateMachine?", false, &["OrderStateMachine"], &["como"]);
-    assert_eq!(load(&e, &g, &plan(false, &[])), (None, String::new(), strings(&["open", "has_symbol:OrderStateMachine", "heal", "segments:como", "close"])));
+    assert_eq!(load(&e, &g, &plan(false, &[])), (None, String::new(), strings(&["open", "has_symbol:OrderStateMachine", "vocab_usable", "segments:como", "close"])));
 }
 
 #[test]
 fn zut_segment_medium_unavailable_vocab_skips_matching_and_closes() {
     let mut e = engine();
     e.index.matches = vec![order_state_machine()];
-    assert_eq!(load(&e, &prose(), &plan(false, &[])), (None, String::new(), strings(&["open", "heal", "close"])));
+    assert_eq!(load(&e, &prose(), &plan(false, &[])), (None, String::new(), strings(&["open", "vocab_usable", "close"])));
 }
 
 #[test]
 fn zut_segment_medium_no_match_is_silent_and_closes() {
     let mut e = engine();
-    e.index.heal = true;
-    assert_eq!(load(&e, &prose(), &plan(false, &[])), (None, String::new(), strings(&["open", "heal", "segments:state machine", "close"])));
+    e.index.vocab_usable = true;
+    assert_eq!(load(&e, &prose(), &plan(false, &[])), (None, String::new(), strings(&["open", "vocab_usable", "segments:state machine", "close"])));
 }
 
 #[test]
 fn zut_segment_medium_match_writes_context_without_exploring_and_closes() {
     let mut e = engine();
-    e.index.heal = true;
+    e.index.vocab_usable = true;
     e.index.matches = vec![order_state_machine()];
     let expected = concat!(
         "<codegraph_context note=\"CodeGraph found indexed symbols matching this prompt — query the graph before searching files.\">\n",
@@ -115,13 +115,13 @@ fn zut_segment_medium_match_writes_context_without_exploring_and_closes() {
         "to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n",
         "</codegraph_context>\n",
     );
-    assert_eq!(load(&e, &prose(), &plan(false, &[])), (Some(expected.into()), String::new(), strings(&["open", "heal", "segments:state machine", "close"])));
+    assert_eq!(load(&e, &prose(), &plan(false, &[])), (Some(expected.into()), String::new(), strings(&["open", "vocab_usable", "segments:state machine", "close"])));
 }
 
 #[test]
 fn zut_segment_medium_subproject_writes_hint_and_other_projects() {
     let mut e = engine();
-    e.index.heal = true;
+    e.index.vocab_usable = true;
     e.index.matches = vec![order_state_machine()];
     let expected = concat!(
         "<codegraph_context note=\"CodeGraph found indexed symbols matching this prompt — query the graph before searching files.\">\n",
@@ -133,7 +133,7 @@ fn zut_segment_medium_subproject_writes_hint_and_other_projects() {
         "  - projectPath: \"/work/web\"\n",
         "</codegraph_context>\n",
     );
-    assert_eq!(load(&e, &prose(), &plan(true, &["/work/web"])), (Some(expected.into()), String::new(), strings(&["open", "heal", "segments:state machine", "close"])));
+    assert_eq!(load(&e, &prose(), &plan(true, &["/work/web"])), (Some(expected.into()), String::new(), strings(&["open", "vocab_usable", "segments:state machine", "close"])));
 }
 
 #[test]
@@ -141,7 +141,7 @@ fn zut_explore_error_or_blank_answer_is_silent_without_falling_through_to_medium
     for (is_error, text) in [(true, "error"), (false, " \n ")] {
         let mut e = engine();
         e.index.answer = HookAnswer { is_error, text: text.into() };
-        e.index.heal = true;
+        e.index.vocab_usable = true;
         e.index.matches = vec![order_state_machine()];
         assert_eq!(load(&e, &keyworded(), &plan(false, &[])), (None, String::new(), strings(&["open", "explore:how does login work?", "close"])), "{text:?}");
     }

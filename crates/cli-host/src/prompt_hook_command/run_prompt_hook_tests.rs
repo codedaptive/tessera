@@ -18,7 +18,7 @@ impl FrontloadProbes for Probes {
     fn find_indexed_subproject_roots(&self, _: &Path) -> Vec<PathBuf> { self.subs.clone() }
 }
 #[derive(Default)]
-struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, heal_result: Cell<bool>, events: RefCell<Vec<&'static str>>, matches: RefCell<Vec<SegmentMatch>>, segment_words: RefCell<Vec<Vec<String>>> }
+struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, vocab_usable: Cell<bool>, events: RefCell<Vec<&'static str>>, matches: RefCell<Vec<SegmentMatch>>, segment_words: RefCell<Vec<Vec<String>>> }
 struct Engine { state: Rc<State>, open: bool, verified: bool, error: bool, text: String }
 struct Index { state: Rc<State>, verified: bool, error: bool, text: String }
 impl HookEngine for Engine {
@@ -38,7 +38,7 @@ impl HookIndex for Index {
         self.state.queries.borrow_mut().push(query.into());
         HookAnswer { is_error: self.error, text: self.text.clone() }
     }
-    fn heal_segment_vocab(&self) -> bool { self.state.events.borrow_mut().push("heal"); self.state.heal_result.get() }
+    fn segment_vocab_usable(&self) -> bool { self.state.events.borrow_mut().push("vocab_usable"); self.state.vocab_usable.get() }
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
         self.state.segment_words.borrow_mut().push(words.to_vec());
         self.state.matches.borrow().iter().map(|m| SegmentMatch {
@@ -106,31 +106,31 @@ fn zut_verified_token_explores_unverified_token_is_silent_and_both_close() {
 }
 
 #[test]
-fn zut_unverified_token_heals_once_and_closes_silently_for_either_result() {
-    for heal in [true, false] {
-        let (p, e) = setup(); e.state.heal_result.set(heal);
+fn zut_unverified_token_reads_the_vocab_once_and_closes_silently_for_either_result() {
+    for usable in [true, false] {
+        let (p, e) = setup(); e.state.vocab_usable.set(usable);
         assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
         assert!(!e.state.names.borrow().is_empty());
         assert!(e.state.queries.borrow().is_empty());
-        assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+        assert_eq!(*e.state.events.borrow(), ["vocab_usable", "close"]);
         assert_eq!(e.state.closes.get(), 1);
     }
 }
 
 #[test]
-fn zut_prose_only_heals_once_and_closes_silently_for_either_result() {
-    for heal in [true, false] {
-        let (p, e) = setup(); e.state.heal_result.set(heal);
+fn zut_prose_only_reads_the_vocab_once_and_closes_silently_for_either_result() {
+    for usable in [true, false] {
+        let (p, e) = setup(); e.state.vocab_usable.set(usable);
         assert_eq!(run(r#"{"prompt":"refresh the inventory totals nightly"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
         assert!(e.state.names.borrow().is_empty());
         assert!(e.state.queries.borrow().is_empty());
-        assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+        assert_eq!(*e.state.events.borrow(), ["vocab_usable", "close"]);
         assert_eq!(e.state.closes.get(), 1);
     }
 }
 
 #[test]
-fn zut_keyword_high_never_heals() {
+fn zut_keyword_high_never_reads_the_vocab() {
     let (p, e) = setup();
     assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), String::new()));
     assert_eq!(*e.state.events.borrow(), ["close"]);
@@ -138,7 +138,7 @@ fn zut_keyword_high_never_heals() {
 }
 
 #[test]
-fn zut_verified_token_high_never_heals() {
+fn zut_verified_token_high_never_reads_the_vocab() {
     let (p, mut e) = setup(); e.verified = true;
     assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e, &no_env), (0, high("result", "call codegraph_explore for more", ""), String::new()));
     assert!(!e.state.names.borrow().is_empty());
@@ -282,10 +282,10 @@ fn zut_payload_cwd_absent_relative_and_absolute_set_where_the_plan_starts() {
 #[test]
 fn zut_segment_medium_empty_matches_use_stripped_prose_words_and_close() {
     let (p, e) = setup();
-    e.state.heal_result.set(true);
+    e.state.vocab_usable.set(true);
     assert_eq!(run(r#"{"prompt":"<system-reminder>secret inventory</system-reminder>state machine"}"#, &p, &e, &no_env), (0, String::new(), String::new()));
     assert_eq!(*e.state.segment_words.borrow(), vec![vec!["state".to_string(), "machine".to_string()]]);
     assert!(e.state.queries.borrow().is_empty());
-    assert_eq!(*e.state.events.borrow(), ["heal", "close"]);
+    assert_eq!(*e.state.events.borrow(), ["vocab_usable", "close"]);
     assert_eq!(e.state.closes.get(), 1);
 }

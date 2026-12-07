@@ -34,7 +34,7 @@ impl Drop for TempDir {
 
 /// Runs the binary with `args`, its state dir inside `dir`, no daemon and no colour.
 fn run(dir: &TempDir, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_tessera"))
+    Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(args)
         .current_dir(&dir.0)
         .stdin(Stdio::null())

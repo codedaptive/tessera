@@ -45,7 +45,7 @@ impl Server {
         let tmp = Scratch::new(tag);
         let exe = tmp.dir.join(shared::PROGRAM_NAME);
         let state = tmp.dir.join("state");
-        std::fs::copy(env!("CARGO_BIN_EXE_tessera"), &exe).unwrap();
+        std::fs::copy(env!("CARGO_BIN_EXE_ccting"), &exe).unwrap();
         let child = Command::new(&exe)
             .args(["serve", "--mcp"])
             .env("CODEGRAPH_DAEMON_INTERNAL", "1")

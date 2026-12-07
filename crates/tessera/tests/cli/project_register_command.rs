@@ -38,7 +38,7 @@ struct RunningServer {
 impl RunningServer {
     fn start(state: &Path) -> Self {
         std::fs::create_dir_all(state).unwrap();
-        let builder = Arc::new(BuilderOnDemand::new(Path::new(env!("CARGO_BIN_EXE_tessera")), state));
+        let builder = Arc::new(BuilderOnDemand::new(Path::new(env!("CARGO_BIN_EXE_ccting")), state));
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
         // The command replaces a server of another version, so this one carries the binary's own.

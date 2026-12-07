@@ -13,7 +13,7 @@ pub struct StopServer {
 
 impl StopServer {
     fn stop(&self) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_tessera"))
+        Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["daemon", "--stop"])
             .current_dir(&self.repo)
             .env("CODEGRAPH_STATE_DIR", &self.state)
@@ -26,7 +26,7 @@ impl StopServer {
 
 impl Drop for StopServer {
     fn drop(&mut self) {
-        let _ = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        let _ = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["daemon", "--stop"])
             .current_dir(&self.repo)
             .env("CODEGRAPH_STATE_DIR", &self.state)
@@ -47,7 +47,7 @@ fn zit_botlink_starts_server_for_ping() {
         let state = tmp.path.join("state");
         assert!(!state.exists(), "{transport}: no server before ping");
         let server = StopServer { repo, state };
-        let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        let out = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(args)
             .current_dir(&server.repo)
             .env("CODEGRAPH_STATE_DIR", &server.state)

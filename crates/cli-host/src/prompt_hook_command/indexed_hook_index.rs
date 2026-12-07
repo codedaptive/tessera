@@ -10,10 +10,8 @@ use ::tool_support::{folder::{is_partial_folder, PARTIAL_INDEX_SIGN}, text::trim
 use ::tool_support::project::{IndexedProject, SegmentMatch};
 use serde_json::{Map, Value};
 
-use super::heal_segment_vocab_under_lock::heal_segment_vocab_under_lock;
 use super::hook_answer::HookAnswer;
 use super::hook_index::HookIndex;
-use super::take_index_lock::take_index_lock;
 
 /// The most segment matches the hook lists: the fork's `getSegmentMatches` default (`index.ts` :2693 at
 /// `4fdda779`), which its hook relies on, so a prose prompt injects a short list rather than every related name.
@@ -58,13 +56,9 @@ impl HookIndex for IndexedHookIndex {
         }
     }
 
-    fn heal_segment_vocab(&self) -> bool {
-        let store = self.project.graph().store();
-        heal_segment_vocab_under_lock(
-            || store.is_name_segment_vocab_empty(),
-            || take_index_lock(self.project.root(), self.project.db_path()),
-            || store.heal_segment_vocab_if_empty(),
-        )
+    fn segment_vocab_usable(&self) -> bool {
+        // The fork reads a failed emptiness check as "not empty".
+        !self.project.graph().store().is_name_segment_vocab_empty().unwrap_or(false)
     }
 
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
