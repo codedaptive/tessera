@@ -106,9 +106,26 @@ class EntryController {
 }
 "#),
     ("entity/User.php", "<?php\nnamespace App\\Entity;\nclass User {\n    public function setFullName($n) {}\n}\n"),
-    ("other/Person.php", "<?php\nnamespace App\\Other;\nclass Person {\n    public function setFullName($n) {}\n    public function findLatest() {}\n    public function run() {}\n}\n"),
-    ("repository/PostRepository.php", "<?php\nnamespace App\\Repository;\nclass PostRepository {\n    public function findLatest() {}\n}\n"),
-    ("utils/Validator.php", "<?php\nnamespace App\\Utils;\nclass Validator {\n    public function validateUsername($x) {}\n}\n"),
+    ("other/Person.php", r#"<?php
+namespace App\Other;
+class Person {
+    public function setFullName($n) {}
+    public function findLatest() {}
+    public function run() {}
+}
+"#),
+    ("repository/PostRepository.php", r#"<?php
+namespace App\Repository;
+class PostRepository {
+    public function findLatest() {}
+}
+"#),
+    ("utils/Validator.php", r#"<?php
+namespace App\Utils;
+class Validator {
+    public function validateUsername($x) {}
+}
+"#),
     ("domain/Child.php", "<?php\nnamespace App\\Domain;\nclass Child extends Base {}\n"),
     ("domain/Base.php", "<?php\nnamespace App\\Domain;\nclass Base {\n    public function inherited() {}\n}\n"),
     ("parser/Entry.php", "<?php\nnamespace Dotenv\\Parser;\nclass Entry {\n    public function getName() {}\n}\n"),

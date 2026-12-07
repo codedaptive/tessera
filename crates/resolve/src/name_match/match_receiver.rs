@@ -79,7 +79,8 @@ use ::shared::ReferenceKind;
 /// :16366-16371); else the receiver-name guesses. The fork has no `match_class_method` step, and Ruby takes none: its
 /// strategy 1 takes a class's class method first (:25151-25153), which `match_class_method`'s first-by-name pick
 /// would pass over. Every other language, Razor among them, takes `match_class_method`. `go` is the run's Go memo and
-/// `exact` the files and scans the receiver-name guesses read, kept for the resolver.
+/// `exact` the resolver's memo: the files and scans the receiver-name guesses read, and the Ruby scope reading the Ruby
+/// typed step reads.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -143,7 +144,7 @@ fn typed_then_guesses(
 ) -> Option<ResolvedRef> {
     match split_method_ref(&r.reference_name)
         .filter(|(_, _, dotted)| *dotted)
-        .and_then(|(receiver, method, _)| typed_receiver_call(receiver, method, r, ctx, swift, None, imports))
+        .and_then(|(receiver, method, _)| typed_receiver_call(receiver, method, r, ctx, swift, None, None, imports))
     {
         Some(answer) => answer,
         None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, exact, imports)),
@@ -151,7 +152,8 @@ fn typed_then_guesses(
 }
 
 /// The Ruby receiver step: the name split by `split_ruby_method_ref`; a dotted call's answer from
-/// `typed_receiver_call` when it decides one, a no-target included; else the receiver-name guesses.
+/// `typed_receiver_call`, handed the resolver's Ruby memo (`exact.ruby`), when it decides one, a no-target included;
+/// else the receiver-name guesses.
 fn ruby_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -160,7 +162,11 @@ fn ruby_receiver(
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
     let (receiver, method, dotted) = split_ruby_method_ref(&r.reference_name)?;
-    let typed = if dotted { typed_receiver_call(receiver, method, r, ctx, swift, None, imports) } else { None };
+    let typed = if dotted {
+        typed_receiver_call(receiver, method, r, ctx, swift, Some(&exact.ruby), None, imports)
+    } else {
+        None
+    };
     match typed {
         Some(answer) => answer,
         None => receiver_name_guesses(receiver, method, dotted, r, ctx, exact, imports),
@@ -211,7 +217,7 @@ fn js_typed_receiver(
     if is_browser_host_call(receiver, r, ctx) {
         return Some(None);
     }
-    typed_receiver_call(receiver, method, r, ctx, swift, None, imports)
+    typed_receiver_call(receiver, method, r, ctx, swift, None, None, imports)
 }
 
 /// Whether `r` is a call whose dotted receiver is a browser host object the file neither binds nor imports

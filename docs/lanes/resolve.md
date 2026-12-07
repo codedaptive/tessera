@@ -147,7 +147,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `context` | `trait ResolutionContext` (20 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `is_case_insensitive_language` (PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET name things case aside; fork name-matcher.ts:4302), `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, VB.NET, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref`, `is_cobol_copybook_ref`, `is_stated_default_export` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -464,7 +464,8 @@ to both products, it brings its guards.
   - `method_on_type/` `resolve_method_on_type`: methods whose qualified name ends `Type::method`, else the walk through
     the type's supertypes by name, four levels (`supertype_names`: the supertype edges of every type node of the name,
     plus Swift's extended conformances, as the fork's context `getSupertypes`; Scala `object`s (`Module` nodes) count
-    as type nodes; answers are memoized in `SwiftMemo` while `supertype_generation` holds); call-site file first.
+    as type nodes; answers are memoized in `SwiftMemo` while `supertype_generation` holds); call-site file first. Ruby excepted: a Ruby value gets no walk by name here; its class's ancestry is
+    `resolve_method_on_ruby_type`'s (`method_on_type/resolve_method_on_ruby_type.rs`), read through the resolver's `RubyMemo`.
   - `call_chain/` `match_dotted_call_chain`: `Foo().m` on the constructed type, `Foo.make().m` on the factory's declared
     `return_type` (`lookup_callee_return_type`), 0.85; Objective-C and Pascal, when the factory has no recorded return type,
     guess its receiver class `X` (Objective-C: capitalized; Pascal: a name starting `T` or `I`, a constructor or an
@@ -903,13 +904,13 @@ call on a call result (`useStore.getState().reset`) is left to name matching, as
 and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first is a later feature); `resolve_import_path` answers only for the
 ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
 the instance-method machinery the fork shares across languages is ported for Swift and Rust (their branches and the
-language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
-`declaredSupertypes` (apart from the readers of the JS family, PHP and Pascal) and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above, the JS family's and Python's typed-receiver step and receiver-name guesses, Objective-C's receiver-name guesses, the
+language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType` and
+`declaredSupertypes` (apart from the readers of the JS family, PHP and Pascal) come with its feature, and until then those languages keep `match_class_method`, apart from the JS-family `this.` field calls above, the JS family's and Python's typed-receiver step and receiver-name guesses, Objective-C's receiver-name guesses, the
 typed-receiver step and receiver-name guesses of CFML, CFScript, Dart, Lua and Luau, `match_jvm_receiver_call` for Java,
 Kotlin and Scala, the receiver-name guesses of Kotlin and Scala, `match_method_call` for Pascal, `php_receiver` for PHP, `csharp_receiver` for C#, Ruby's typed-receiver step and receiver-name guesses, `match_vb_typed_call` for VB.NET, and the C and C++ receiver calls (`cpp/receiver/`).
 Of the fork's untyped-receiver gates on the lone guess (:25432-25435), the Objective-C, CFML and PHP ones are ported (PHP's adds
 `phpReceiverReaches`), not the Ruby one; nor are the fork's C++ namespace rules (its Lua library-call rule is ported).
-`isStdMethodName` is ported for Python, Dart, C#, Kotlin, Scala and Ruby too (the JS family has no list in the fork). The Python
+`isStdMethodName` is ported for Swift, Rust, Python, Dart, C#, VB.NET, Kotlin, Scala and Ruby (`is_std_method_name.rs`:26-36); every other language answers false (the JS family has no list in the fork). The Python
 `declaredSupertypes` reader is not ported (the JS family's reads its class head's `extends`, not `implements`, fork
 name-matcher.ts:23161-23162), so the inherited arms of strategies 1 and 2 (`class_receiver_strategy`,
 `capitalized_receiver_strategy`, through `inherited_class_method`) find no supertype for Python. Not ported either,

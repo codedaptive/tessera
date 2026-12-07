@@ -24,7 +24,7 @@ pub(crate) fn csharp_receiver(
 ) -> Option<ResolvedRef> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if dotted {
-        if let Some(answer) = typed_receiver_call(receiver, method, r, ctx, swift, None, imports) {
+        if let Some(answer) = typed_receiver_call(receiver, method, r, ctx, swift, None, None, imports) {
             return answer;
         }
     }

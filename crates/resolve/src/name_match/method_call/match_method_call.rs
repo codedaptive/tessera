@@ -31,7 +31,7 @@ pub(crate) fn match_method_call(
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if dotted {
         if let Some(decided) =
-            typed_receiver_call(receiver, method, r, ctx, swift, rust_binding_line, imports)
+            typed_receiver_call(receiver, method, r, ctx, swift, None, rust_binding_line, imports)
         {
             return decided;
         }

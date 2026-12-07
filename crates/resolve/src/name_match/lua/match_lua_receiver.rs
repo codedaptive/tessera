@@ -25,7 +25,7 @@ pub(crate) fn match_lua_receiver(
     let split = split_lua_method_ref(&r.reference_name);
     match split
         .filter(|(_, _, dotted)| *dotted)
-        .and_then(|(receiver, method, _)| typed_receiver_call(receiver, method, r, ctx, swift, None, imports))
+        .and_then(|(receiver, method, _)| typed_receiver_call(receiver, method, r, ctx, swift, None, None, imports))
     {
         Some(answer) => answer,
         None => match_class_method(r, ctx).or_else(|| {

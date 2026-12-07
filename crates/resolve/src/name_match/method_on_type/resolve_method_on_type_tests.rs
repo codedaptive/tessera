@@ -371,9 +371,9 @@ fn u3_rust_the_types_own_method_answers_before_a_conformed_trait_default() {
 }
 
 #[test]
-fn zut_a_ruby_type_takes_its_instance_method_then_what_its_ancestry_answers() {
-    // fork name-matcher.ts:16366-16371: with no `Widget::helper`, a Ruby value answers from its class's real
-    // ancestry (`rubyInstanceMethodOf`, :8977-8996); :16490-16492: of `def self.make` and `def make`, the instance one.
+fn zut_a_ruby_type_takes_its_own_instance_method_and_nothing_its_ancestry_answers() {
+    // fork name-matcher.ts:16490-16492: of `def self.make` and `def make`, the instance one; :16366-16371: a Ruby
+    // value's ancestry is `resolve_method_on_ruby_type`'s step, so here a type with no own method gives none.
     use crate::name_match::ruby_scope::ruby_fixture::{ruby_node, ruby_project};
     let mut ctx = ruby_project();
     let g = "lib/gadget.rb";
@@ -384,8 +384,7 @@ fn zut_a_ruby_type_takes_its_instance_method_then_what_its_ancestry_answers() {
     let r = uref("widget-run", "x.y", EdgeKind::Calls.into(), "lib/base.rb", Language::Ruby, 21);
     for (type_name, method, want) in [
         ("Gadget", "make", Some("gadget-make")),
-        ("Widget", "helper", Some("helpers-helper")),
-        ("Widget", "find", None),
+        ("Widget", "helper", None),
         ("Widget", "gone", None),
     ] {
         let found = resolve_method_on_type(type_name, method, &r, &ctx, &SwiftMemo::default(), 0.9, ResolvedBy::InstanceMethod);

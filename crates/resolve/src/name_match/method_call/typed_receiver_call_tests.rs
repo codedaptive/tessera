@@ -53,7 +53,7 @@ fn typed(ctx: &MemoryContext, receiver: &str, method: &str, line: u32) -> Option
         Language::Swift,
         line,
     );
-    typed_receiver_call(receiver, method, &r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new()).map(|answer| {
+    typed_receiver_call(receiver, method, &r, ctx, &SwiftMemo::default(), None, None, &JsImportResolver::new()).map(|answer| {
         answer.map(|m| {
             assert_eq!(
                 (m.confidence, m.resolved_by),
@@ -115,7 +115,7 @@ fn u3_rust_a_local_built_by_a_constructor_reaches_its_types_method() {
         Language::Rust,
         8,
     );
-    let answer = typed_receiver_call("heap", "len", &r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new());
+    let answer = typed_receiver_call("heap", "len", &r, &ctx, &SwiftMemo::default(), None, None, &JsImportResolver::new());
     let target = answer
         .flatten()
         .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
@@ -128,7 +128,7 @@ fn js_typed(source: &str, method: &str, nodes: Vec<::shared::Node>) -> Option<Op
     ctx.add_file("use.ts", source);
     for n in nodes { ctx.add_node(n); }
     let r = uref("caller", &format!("x.{method}"), EdgeKind::Calls.into(), "use.ts", Language::Typescript, 2);
-    typed_receiver_call("x", method, &r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new())
+    typed_receiver_call("x", method, &r, &ctx, &SwiftMemo::default(), None, None, &JsImportResolver::new())
         .map(|answer| answer.map(|m| (m.target_node_id, m.confidence, m.resolved_by)))
 }
 
@@ -177,7 +177,7 @@ fn js_imported(import: &str) -> Option<Option<(String, f64, ResolvedBy)>> {
     ctx.add_file("use.ts", &format!("import {{ Logger }} from '{import}';\nconst x = new Logger();\nx.info();"));
     ctx.add_node(member);
     let r = uref("caller", "x.info", EdgeKind::Calls.into(), "use.ts", Language::Typescript, 3);
-    typed_receiver_call("x", "info", &r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new())
+    typed_receiver_call("x", "info", &r, &ctx, &SwiftMemo::default(), None, None, &JsImportResolver::new())
         .map(|answer| answer.map(|m| (m.target_node_id, m.confidence, m.resolved_by)))
 }
 
@@ -202,7 +202,7 @@ fn import_pin_add_class(ctx: &mut MemoryContext, path: &str, class_id: &str, met
 
 fn import_pin_call(ctx: &MemoryContext) -> Option<Option<(String, f64, ResolvedBy)>> {
     let r = uref("caller", "x.info", EdgeKind::Calls.into(), "src/use.ts", Language::Typescript, 3);
-    typed_receiver_call("x", "info", &r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new())
+    typed_receiver_call("x", "info", &r, ctx, &SwiftMemo::default(), None, None, &JsImportResolver::new())
         .map(|answer| answer.map(|m| (m.target_node_id, m.confidence, m.resolved_by)))
 }
 
@@ -295,7 +295,7 @@ mod integration {
         ctx.add_node(orbit);
         ctx.add_node(node("update", NodeKind::Method, "update", "OrbitControls::update", "OrbitControls.js", Language::Javascript, 1));
         let r = uref("caller", "x.update", EdgeKind::Calls.into(), "use.ts", Language::Javascript, 3);
-        let answer = typed_receiver_call("x", "update", &r, &ctx, &SwiftMemo::default(), None, &JsImportResolver::new())
+        let answer = typed_receiver_call("x", "update", &r, &ctx, &SwiftMemo::default(), None, None, &JsImportResolver::new())
             .map(|a| a.map(|m| (m.target_node_id, m.confidence, m.resolved_by)));
         assert_eq!(answer, Some(Some(("update".into(), 0.9, ResolvedBy::InstanceMethod))));
     }

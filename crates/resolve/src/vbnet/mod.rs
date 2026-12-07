@@ -38,3 +38,5 @@ mod vb_member_path_tests;
 mod vb_receivers_zit_tests;
 #[cfg(test)]
 mod vb_test_support;
+#[cfg(test)]
+mod vb_value_kinds_tests;

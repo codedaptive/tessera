@@ -48,6 +48,8 @@ mod vb_call_result_type_tests;
 #[cfg(test)]
 mod vb_head_member_of_tests;
 #[cfg(test)]
+mod vb_instance_read_kinds_tests;
+#[cfg(test)]
 mod vb_member_around_tests;
 #[cfg(test)]
 mod vb_member_at_tests;
