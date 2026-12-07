@@ -2,8 +2,9 @@
 //! a folder's working-tree root and git common dir, a borrowed index, a nested repository, a repository's worktrees
 //! with their HEADs, and the choice of the nearest indexed sibling (SPEC item 12); and, from the fork's
 //! worktree-lifecycle `teardown.ts`, a worktree's repository located from its files, the worktrees listed for a
-//! common dir, and whether a worktree is among them. Every git question goes through `crate::Vcs`; detection is
-//! best-effort, so the version-control system failing means "nothing found".
+//! common dir, and whether a worktree is among them. Every git question goes through `crate::Vcs`, except
+//! `locate_repository`, which reads the `.git` file and `commondir` itself; detection is best-effort, so the
+//! version-control system failing means "nothing found".
 
 mod classify_nested_repository_vcs;
 mod commit_distance;

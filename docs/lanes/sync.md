@@ -216,7 +216,12 @@ Test-only items are not listed.
 - **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): re-exports ccvcslib v0.2.1's `Vcs`, `GitVcs`,
   `GitEnvPolicy`, `VcsError`, `VcsFailure` and the answer types, and keeps its own copy of the spawn kernel ccvcslib
   keeps private (`git_output` over `git_run`, `wait_bounded`, `read_child_activity`, `git_env_removes`, under
-  ccvcslib's env rule) for tool-support's and server-host's calls until they move onto ccvcslib. `VcsError::Failed`
+  ccvcslib's env rule) for tool-support's calls (and `shared::git`'s re-export) until they move onto ccvcslib. Every
+  other version-control question sync's production code asks goes through ccvcslib's public calls, with two
+  exceptions: `repo-state::locate_repository` reads a worktree's `.git` file and its `commondir` itself, and builder's
+  `judged_worktree` finds a root's repository by an lstat of each `.git` from the root up, as the fork's
+  judgedWorktree does, so a dangling `.git` link counts as present and the root is judged indeterminate. The
+  watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
   carries a `VcsFailure` (message, and git's exit status when git exited with one). The checkpoint dirty hash's
   byte-faithful read is ccvcslib's `Vcs::uncommitted_paths` (tools' `checkpoint/read_dirty.rs` is its caller): the
   paths `git status --porcelain=v1 -z --untracked-files=all --no-renames -- .` lists, as raw bytes relative to the top

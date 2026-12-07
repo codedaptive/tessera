@@ -3,8 +3,7 @@
 //! `VcsError` and its `VcsFailure` among them), re-exported, plus this crate's own copy of the spawn kernel ccvcslib
 //! keeps private: the spawn (`git_run`, `git_run_with_input`), the no-progress wait (`wait_bounded`,
 //! `read_child_activity`) and the environment rule (`git_env_removes`), with the call `git_output` over the spawn.
-//! tool-support calls `git_output` from here; `shared::git` re-exports the kernel's names, and server-host's hook
-//! reads `git_env_removes` there.
+//! tool-support calls `git_output` from here; `shared::git` re-exports the kernel's names.
 //! The kernel stays here until those callers move onto ccvcslib; the crate is then removed.
 
 mod child_activity;

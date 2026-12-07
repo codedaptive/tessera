@@ -4,6 +4,7 @@ use std::path::Path;
 
 use host_lock::lockfile::is_process_alive;
 use host_lock::writer::{read_writer_lock, writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use repo_state::{GitVcs, OwnRepository, Vcs};
 use store::location::database_path;
 
 use super::is_unfinished_index;
@@ -12,13 +13,14 @@ use super::is_unfinished_index;
 /// this process nor a rebuild `rebuild_held` sees, no live process holds `writer.pid`, and the database's state is
 /// read as unfinished (`is_unfinished_index`). The first test is one stat, so a finished index costs nothing more;
 /// without a `rebuild.pid` nothing is judged abandoned, since a build that takes none looks the same from outside.
-/// `root` must be a checkout root (a `.git` entry there): a plain directory's index is never replaced. The fork's
-/// `isAbandonedIndex` (`4fdda779 seed.ts:280-303`).
+/// `root` must be a checkout root (a repository entry ccvcslib's `own_repository` sees at the root; a dangling `.git`
+/// link is none): a plain directory's index is never replaced. The fork's `isAbandonedIndex`
+/// (`4fdda779 seed.ts:280-303`).
 pub fn is_abandoned_index(root: &Path, rebuild_held: &dyn Fn(&Path) -> bool) -> bool {
     if !writer_pid_path(root, REBUILD_LOCK_FILE).exists() {
         return false;
     }
-    if root.join(".git").symlink_metadata().is_err() {
+    if !GitVcs::default().own_repository(root).is_ok_and(|own| own != OwnRepository::None) {
         return false;
     }
     if read_writer_lock(root, REBUILD_LOCK_FILE).is_some_and(|holder| holder.pid == std::process::id())

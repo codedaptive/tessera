@@ -170,6 +170,27 @@ fn zit_common_dir_that_is_not_a_repository_is_indeterminate() {
 
 #[cfg(unix)]
 #[test]
+fn zit_dangling_git_link_root_is_indeterminate_and_kept() {
+    guarded(|| {
+        let f = Fixture::new("teardown-dangling-link");
+        let root = f.root.join("pinned");
+        fs::create_dir(&root).unwrap();
+        std::os::unix::fs::symlink(root.join("missing"), root.join(".git")).unwrap();
+        register_project(&f.state, &root, &RegisterOptions::default()).unwrap();
+        let rec = pin_project(&f.state, &root).unwrap();
+        let record = record_path(&f.state, &rec.root);
+        let before = fs::read(&record).unwrap();
+        assert_eq!(judge_root(&GitVcs::default(), &rec), TeardownVerdict::Indeterminate);
+        let report = sweep_worktrees(&f.state, &GitVcs::default(), &|_| panic!("indeterminate root released"));
+        assert!(report.torn.is_empty());
+        assert!(report.failures.is_empty());
+        assert_eq!(fs::read(record).unwrap(), before);
+        assert_eq!(registered_project_of(&f.state, &root), Some(rec));
+    });
+}
+
+#[cfg(unix)]
+#[test]
 fn zit_same_directory_via_symlink_is_live() {
     guarded(|| {
         let f = Fixture::new("teardown-identity");

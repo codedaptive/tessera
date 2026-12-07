@@ -40,8 +40,9 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// stop of the service, or nothing queued after a discard, is `Failed` too.
 /// Otherwise a root a rebuild holds is `Failed` with `REBUILD_IN_PROGRESS_MESSAGE`, whether or not it has an index
 /// (the rebuild is checked before the index); a root with an index is `AlreadyIndexed`, unless a killed build left
-/// it (`is_abandoned_index`, which needs a `.git` at the root, so only a git worktree's). One outside git, refused
-/// the copy-in path, or with no sibling `nearest_source` picks is `NoSibling`, an abandoned index kept as it is.
+/// it (`is_abandoned_index`, which needs a repository entry at the root that ccvcslib's `own_repository` sees, so only
+/// a git worktree's). One outside git, refused the copy-in path, or with no sibling `nearest_source` picks is
+/// `NoSibling`, an abandoned index kept as it is.
 /// With a sibling, an abandoned index is discarded first (`discard_abandoned_root`), and the seed is queued under the
 /// lock the discard answers, so a caller waiting on the discard waits for that seed once it is queued. A refused
 /// discard is judged again (`refused_discard`): while the root's seed, cold build or another discard is under way
