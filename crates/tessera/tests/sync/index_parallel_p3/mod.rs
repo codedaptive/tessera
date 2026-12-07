@@ -1,5 +1,6 @@
 //! P3 contracts across index's cold writes, resolve's pooled/sequential drivers and the real Store.
-//! Fork 4fdda779 resolver-pool.ts:47–66 and resolution/index.ts:2824–3079; P3 handback cases 1–4.
+//! Fork 4fdda779 resolver-pool.ts:47–66 and resolution/index.ts:2824–3079. Holds the three Swift contracts (determinism,
+//! batch boundaries, one worker equals sequential); the pooled-progress case is in `validation/sync`.
 
 use std::path::Path;
 
@@ -15,7 +16,8 @@ use ::store::Store;
 use super::{references_left, snapshot, swift_hierarchy, targets};
 use crate::support::temp_tree;
 
-const BATCH: usize = 1_000;
+/// Small enough that 60 Swift files give each resolution pass more references than one batch.
+const BATCH: usize = 200;
 
 /// Cold writes are identical for either driver; forcing min_refs uses the public resolver API, not process env.
 fn build(
@@ -48,7 +50,7 @@ fn build(
         .len();
     assert!(
         prerequisites > BATCH && other > BATCH,
-        "both passes must cross batch1000: {prerequisites}/{other}"
+        "both passes must cross one batch of {BATCH}: {prerequisites}/{other}"
     );
 
     let mut reports = Vec::new();
@@ -59,7 +61,7 @@ fn build(
             root,
             ParallelResolve {
                 workers,
-                chunk: 500,
+                chunk: BATCH / 2,
                 min_refs: 0,
             },
             batch,
@@ -93,7 +95,7 @@ fn build(
 fn rit_index_resolve_store_forced_pool_cold_builds_are_deterministic() {
     let tree = temp_tree("parallel-p3-determinism");
     let root = tree.root.join("repo");
-    swift_hierarchy(&root, 300);
+    swift_hierarchy(&root, 60);
     let (first, first_run, _, _) = build(&root, &tree.root.join("first.db"), Some(4), BATCH);
     let (second, second_run, _, _) = build(&root, &tree.root.join("second.db"), Some(4), BATCH);
 
@@ -107,7 +109,7 @@ fn rit_index_resolve_store_forced_pool_cold_builds_are_deterministic() {
 fn rit_index_resolve_store_pooled_batch_boundaries_preserve_the_swift_graph() {
     let tree = temp_tree("parallel-p3-batch-boundaries");
     let root = tree.root.join("repo");
-    swift_hierarchy(&root, 300);
+    swift_hierarchy(&root, 60);
     let (one, one_run, _, _) = build(&root, &tree.root.join("one.db"), None, 1_000_000);
     let (batched, run, prerequisites, reports) =
         build(&root, &tree.root.join("batched.db"), Some(4), BATCH);
@@ -127,37 +129,10 @@ fn rit_index_resolve_store_pooled_batch_boundaries_preserve_the_swift_graph() {
 }
 
 #[test]
-fn rit_index_resolve_store_pooled_progress_strictly_rises_with_gaps_at_most_100() {
-    let tree = temp_tree("parallel-p3-index-progress");
-    let root = tree.root.join("repo");
-    // This existing fixture makes 152,000 Calls alone, above the index adapter's default 150,000 gate.
-    crate::index_parallel_resolution::fixture(&root, 760);
-    let (store, stored, total, edges, reports) =
-        crate::index_parallel_resolution::build(&root, &tree.root.join("pooled.db"), true);
-
-    assert!(
-        stored >= 152_000,
-        "the pool's upfront threshold must be reached: {stored}"
-    );
-    assert!(
-        total >= 152_000 && edges > 0,
-        "tried {total}, wrote {edges}"
-    );
-    assert_eq!(store.counts().unwrap().pending_references, 0);
-    assert_eq!(reports.first(), Some(&0), "{reports:?}");
-    assert!(reports.windows(2).all(|w| w[0] < w[1]), "{reports:?}");
-    assert!(
-        reports.windows(2).all(|w| w[1] - w[0] <= 100),
-        "{reports:?}"
-    );
-    assert_eq!(reports.last(), Some(&total), "{reports:?}");
-}
-
-#[test]
 fn rit_index_resolve_store_one_worker_equals_the_sequential_driver() {
     let tree = temp_tree("parallel-p3-one-worker");
     let root = tree.root.join("repo");
-    swift_hierarchy(&root, 300);
+    swift_hierarchy(&root, 60);
     let (sequential, sequential_run, _, sequential_reports) =
         build(&root, &tree.root.join("sequential.db"), None, BATCH);
     let (one, one_run, _, reports) = build(&root, &tree.root.join("one-worker.db"), Some(1), BATCH);

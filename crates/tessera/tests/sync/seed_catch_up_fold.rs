@@ -1,10 +1,10 @@
-//! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does.
+//! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does. A killed state (the incomplete mark set, `index_state` "indexing") ends complete.
 
 use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
-use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
+use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY, INDEX_STATE_KEY};
 use ::repo_state::GitVcs;
-use ::store::{location::database_path, Store, StoreBatch};
+use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use std::path::Path;
 use std::time::Duration;
 
@@ -101,6 +101,67 @@ fn zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes() {
     assert!(result.success, "{result:?}");
     assert!(store.file_by_path("gen.rs").unwrap().is_none(), "excluded file remains indexed");
     assert_cold(&tree.root, &store, &vcs);
+}
+
+#[test]
+fn zit_seed_catch_up_a_held_gitignore_reverted_folds_back() {
+    let tree = temp_tree("seed-catch-up-ignore-revert");
+    let vcs = GitVcs::default();
+    let store = seeded_store(&tree.root, &vcs);
+    let target = tree.root.join("target");
+    write(&target, ".gitignore", "gen.rs\n");
+
+    let first = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(first.success, "{first:?}");
+    assert!(store.file_by_path("gen.rs").unwrap().is_none());
+    assert_cold(&tree.root, &store, &vcs);
+
+    std::fs::remove_file(target.join(".gitignore")).unwrap();
+    let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(store.file_by_path("gen.rs").unwrap().is_some());
+    assert_cold(&tree.root, &store, &vcs);
+}
+
+#[test]
+fn zit_seed_catch_up_a_committed_gitignore_drops_the_rows_it_excludes() {
+    let tree = temp_tree("seed-catch-up-ignore-committed");
+    let vcs = GitVcs::default();
+    let store = seeded_store(&tree.root, &vcs);
+    let target = tree.root.join("target");
+    write(&target, ".gitignore", "gen.rs\n");
+    git(&target, &["add", ".gitignore"]);
+    git(&target, &["commit", "-q", "-m", "ignore generated file"]);
+    let head = git(&target, &["rev-parse", "HEAD"]);
+
+    let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(store.file_by_path("gen.rs").unwrap().is_none());
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+    assert_cold(&tree.root, &store, &vcs);
+}
+
+#[test]
+fn zit_seed_catch_up_closes_a_killed_index_state() {
+    for (name, path, body, killed_build) in [
+        ("a .gitignore fold closes a leftover indexing state", ".gitignore", "gen.rs\n", false),
+        ("a killed cold build (incomplete mark set) is finished by the whole-tree sync", "edit.rs", "pub fn edited() {}\n", true),
+    ] {
+        let tree = temp_tree(&format!("seed-catch-up-state-{path}"));
+        let vcs = GitVcs::default();
+        let store = seeded_store(&tree.root, &vcs);
+        let target = tree.root.join("target");
+        if killed_build {
+            store.begin_index_job(1).unwrap();
+        }
+        store.set_metadata(INDEX_STATE_KEY, "indexing", 1).unwrap();
+        write(&target, path, body);
+
+        let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
+        assert!(result.success, "{name}: {result:?}");
+        assert_eq!(store.metadata(INDEX_STATE_KEY).unwrap().as_deref(), Some("complete"), "{name}");
+        assert_eq!(store.completion().unwrap(), IndexCompletion::Complete, "{name}");
+    }
 }
 
 #[test]

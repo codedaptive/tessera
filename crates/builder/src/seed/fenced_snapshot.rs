@@ -49,9 +49,22 @@ pub(super) fn fenced_snapshot(
 /// checkpoint SQLite runs still has the source to itself; the cost is only that other writers wait that much
 /// longer, and nothing in the copy depends on the order.
 fn checkpoint_and_copy(source_db: &Path, staged: &Path) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
-    let store = Store::open_writer(source_db)?;
+    let store = open_checkpoint_writer(source_db)?;
     let _ = store.truncate_wal();
     checked_copy(source_db, staged)
+}
+
+/// The writer `checkpoint_and_copy` checkpoints with: `Store::open_writer`, whose 30 s busy timeout is also how
+/// long the TRUNCATE checkpoint waits on a reader pinning the WAL.
+#[cfg(not(test))]
+fn open_checkpoint_writer(source_db: &Path) -> Result<Store, store::StoreError> {
+    Store::open_writer(source_db)
+}
+
+/// Tests hold a reader on the WAL on purpose; a 100 ms busy timeout gives the same `SourceBusy` without the 30 s wait.
+#[cfg(test)]
+fn open_checkpoint_writer(source_db: &Path) -> Result<Store, store::StoreError> {
+    Store::open_writer_with_busy_timeout(source_db, std::time::Duration::from_millis(100))
 }
 
 /// Copy, accepted only when the source's WAL was empty before and after it (`wal_verdict`); then the sidecar.

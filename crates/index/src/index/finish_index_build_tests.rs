@@ -16,7 +16,7 @@ fn finish_index_build_writes_every_closing_pair_in_one_finish() {
         dirty_paths: Box::new(|_| Ok(vec!["z.rs".into()])),
         ..FakeVcs::default()
     };
-    let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["a.rs".into()]) };
+    let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["a.rs".into()]), clear: false };
     let vcs: &dyn Vcs = &git;
     let dirty = r#"{"commit":"head1","paths":["a.rs","z.rs"]}"#;
     let mut result = empty_result();

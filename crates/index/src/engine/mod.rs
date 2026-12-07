@@ -67,6 +67,7 @@ mod sweep_step;
 mod sync_scope;
 mod sync_synthesis_due;
 mod synthesis_marks;
+pub(crate) use close_index_state::close_index_state;
 pub(crate) use heal_zero_node_rows::heal_zero_node_rows;
 pub use scope_verdict::ScopeVerdict;
 pub use sync_paths::sync_paths;

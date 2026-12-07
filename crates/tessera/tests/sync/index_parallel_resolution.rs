@@ -1,5 +1,6 @@
 //! Helpers for cold builds with parallel or sequential resolution: a call-heavy `fixture`, the build `options`, and
-//! `build`. Used by `index_parallel_p3` here and, by path, by the validation group's `index_parallel_resolution`.
+//! `build`. Compiled only by the validation group, by path from `validation/main.rs`, for its
+//! `index_parallel_resolution` and `sync::index_parallel_p3_progress`.
 
 use std::path::Path;
 

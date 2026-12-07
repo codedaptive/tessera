@@ -5,6 +5,7 @@
 //! `INDEXED_WITH_EXTRACTION_VERSION_KEY`): not git state, but metadata a full index writes in the same place.
 
 mod begin_git_index_state;
+mod clear_git_index_state;
 mod finish_git_index_state;
 mod git_changed_paths;
 mod git_index_snapshot;
@@ -14,6 +15,7 @@ mod indexed_dirty_paths_key;
 mod indexed_with_extraction_version_key;
 mod indexed_with_version_key;
 pub use begin_git_index_state::begin_git_index_state;
+pub use clear_git_index_state::clear_git_index_state;
 pub use finish_git_index_state::finish_git_index_state;
 pub use git_changed_paths::git_changed_paths;
 pub use git_index_snapshot::GitIndexSnapshot;
@@ -26,6 +28,8 @@ pub use indexed_with_version_key::INDEXED_WITH_VERSION_KEY;
 mod git_state_test_support;
 #[cfg(test)]
 mod begin_git_index_state_tests;
+#[cfg(test)]
+mod clear_git_index_state_tests;
 #[cfg(test)]
 mod finish_git_index_state_tests;
 #[cfg(test)]
