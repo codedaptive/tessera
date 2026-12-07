@@ -2,7 +2,9 @@
 //! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and S-45: every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
 //! same index; the text around them is the fork's, written out, except the unlinked-callers note of the `callers`
-//! text answer, which is the MCP callers answer's.
+//! text answer, which is the MCP callers answer's. SPEC-codegraph-server rules 45, 49 and 53 add lines and fields to
+//! the `callers` and `impact` answers and change no entry: each answer is checked to carry them in their shape
+//! (`end_block`, `fork_json`), and the rest is compared with the fork's.
 
 use super::support::{tessera, Outcome, Project};
 use crate::process_slot::process_slot;
@@ -195,23 +197,153 @@ fn run(p: &Project, command: &str, symbol: &str, args: &[&str]) -> Outcome {
     p.run(&argv)
 }
 
-/// `run` with `--json`: exit 0, nothing on stderr, and the parsed answer with its text.
+/// `run` with `--json`: exit 0, nothing on stderr, and the fork's part (`fork_json`).
+/// Callees keeps its raw text for JavaScript number spellings; other commands return pretty JSON.
 fn json_text(p: &Project, command: &str, symbol: &str, args: &[&str]) -> (Value, String) {
     let mut args = args.to_vec();
     args.push("--json");
     let r = run(p, command, symbol, &args);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{command} {symbol} {args:?}: {r:?}");
-    (serde_json::from_str(&r.out).unwrap_or_else(|e| panic!("{e}: {}", r.out)), r.out)
+    let value: Value = serde_json::from_str(&r.out).unwrap_or_else(|e| panic!("{e}: {}", r.out));
+    let fork = fork_json(command, value.clone());
+    let raw = if command == "callees" {
+        r.out
+    } else {
+        assert_eq!(r.out, pretty(&value), "{command} {symbol} {args:?}: pretty JSON");
+        pretty(&fork)
+    };
+    (fork, raw)
 }
 
 fn json(p: &Project, command: &str, symbol: &str, args: &[&str]) -> Value {
     json_text(p, command, symbol, args).0
 }
 
+/// `run`: exit 0, nothing on stderr, and the text before the end block (`fork_text`).
 fn text(p: &Project, command: &str, symbol: &str, args: &[&str]) -> String {
     let r = run(p, command, symbol, args);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{command} {symbol} {args:?}: {r:?}");
-    r.out
+    fork_text(command, &r.out)
+}
+
+/// `run`, whose stdout must be the fork's text answer `fork` followed by the end block (`with_end`).
+fn assert_text(p: &Project, command: &str, symbol: &str, args: &[&str], fork: &str) {
+    let r = run(p, command, symbol, args);
+    assert_eq!(r, answered(command, fork, &r), "{command} {symbol} {args:?}");
+}
+
+// ---- what SPEC-codegraph-server rules 45, 49 and 53 add to the fork's answers ----
+
+/// The end block after the last blank line (rules 45 and 53): completeness for callers and
+/// impact, none for callees, followed by stale lines and one or more uncolored index lines.
+fn end_block<'a>(command: &str, out: &'a str) -> Result<(usize, &'a str), String> {
+    let start = out.rfind("\n\n").ok_or("no blank line before the end block")? + 2;
+    let block = &out[start..];
+    let lines: Vec<&str> = block
+        .strip_suffix('\n')
+        .ok_or("the end block does not end with a newline")?
+        .split('\n')
+        .collect();
+    let first = usize::from(command != "callees");
+    if first == 1 && !(lines[0] == "Complete." || lines[0].starts_with("May be missing edges: ")) {
+        return Err(format!("{:?} is not a completeness line", lines[0]));
+    }
+    let stale = lines[first..].iter().take_while(|line| line.starts_with("Stale: ")).count();
+    let index = &lines[first + stale..];
+    if index.is_empty() || !index.iter().all(|line| is_index_line(line)) {
+        return Err(format!("{index:?} are not one or more Index lines"));
+    }
+    if block.contains('\x1b') {
+        return Err("the end block is colored".into());
+    }
+    Ok((start, block))
+}
+
+/// `Index: <revision> write <count>`: a revision (`no revision` when none is recorded) and a decimal count.
+fn is_index_line(line: &str) -> bool {
+    line.strip_prefix("Index: ")
+        .and_then(|rest| rest.rsplit_once(" write "))
+        .is_some_and(|(revision, count)| !revision.is_empty() && !count.is_empty() && count.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// The text before the end block, ending in one newline. Compare whole answers through `with_end`.
+fn fork_text(command: &str, out: &str) -> String {
+    match end_block(command, out) {
+        Ok((start, _)) => out[..start - 1].to_string(),
+        Err(why) => panic!("{command}: {why}: {out:?}"),
+    }
+}
+
+/// The fork's text, one blank line and the validated end block carried by `out`.
+/// An invalid block gives a reason in place of the answer, so the comparison fails.
+fn with_end(command: &str, fork: &str, out: &str) -> String {
+    match end_block(command, out) {
+        Ok((_, block)) => format!("{}\n\n{block}", fork.trim_end_matches('\n')),
+        Err(why) => format!("<{command} answer without its end block: {why}>"),
+    }
+}
+
+/// The run `got` should have been for the fork's text answer `fork`: status 0, `fork` with its end block
+/// (`with_end`), nothing on stderr.
+fn answered(command: &str, fork: &str, got: &Outcome) -> Outcome {
+    Outcome { code: 0, out: with_end(command, fork, &got.out), err: String::new() }
+}
+
+/// Check and remove the state fields added by rule 53, and callers' and impact's completeness.
+/// For impact also check and remove each affected entry's rule 49 uncertainty mark.
+fn fork_json(command: &str, mut value: Value) -> Value {
+    let object = value.as_object_mut().unwrap_or_else(|| panic!("{command}: not an object"));
+    if let Some(stale) = take_last(object, "staleFiles") {
+        assert!(!array(&stale).is_empty() && array(&stale).iter().all(Value::is_string), "{command}: staleFiles {stale}");
+    }
+    let state = take_last(object, "indexState").unwrap_or_else(|| panic!("{command}: indexState is not last"));
+    assert!(!array(&state).is_empty(), "{command}: indexState {state}");
+    for layer in array(&state) {
+        let keys: Vec<&str> = layer.as_object().map(|o| o.keys().map(String::as_str).collect()).unwrap_or_default();
+        assert_eq!(keys, ["folder", "revision", "writes"], "{command}: {layer}");
+        assert!(layer["folder"].is_string() && (layer["revision"].is_string() || layer["revision"].is_null()), "{layer}");
+        assert!(layer["writes"].is_u64(), "{command}: {layer}");
+    }
+    if command != "callees" {
+        let completeness = take_last(object, "completeness")
+            .unwrap_or_else(|| panic!("{command}: completeness is not last"));
+        let keys: Vec<&str> = completeness.as_object()
+            .map(|o| o.keys().map(String::as_str).collect())
+            .unwrap_or_default();
+        assert_eq!(keys, ["complete", "reasons"], "{command}: {completeness}");
+        let reasons = array(&completeness["reasons"]);
+        assert_eq!(
+            completeness["complete"], json!(reasons.is_empty()), "{command}: {completeness}"
+        );
+        assert!(reasons.iter().all(|r| r["kind"].is_string() && r["detail"].is_string()));
+    } else {
+        assert!(!object.contains_key("completeness"), "{command}: {object:?}");
+    }
+    if command == "impact" {
+        for definition in object.get_mut("definitions").and_then(Value::as_array_mut).into_iter().flatten() {
+            strip_uncertain_paths(definition.get_mut("affected"));
+        }
+        strip_uncertain_paths(object.get_mut("affected"));
+    }
+    value
+}
+
+/// Checks that every entry of an impact `affected` list ends with a bool `uncertainPath` (rule 49), and removes it.
+fn strip_uncertain_paths(affected: Option<&mut Value>) {
+    for entry in affected.and_then(Value::as_array_mut).into_iter().flatten() {
+        let mark = entry.as_object_mut().and_then(|o| take_last(o, "uncertainPath"));
+        assert!(mark.as_ref().is_some_and(Value::is_boolean), "impact: uncertainPath is not last: {entry}");
+    }
+}
+
+/// `key`'s value removed from `object` when it is the last key; `None` when `object` lacks it. A `key` that is there
+/// but not last fails the test.
+fn take_last(object: &mut serde_json::Map<String, Value>, key: &str) -> Option<Value> {
+    if object.keys().next_back().map(String::as_str) == Some(key) {
+        return object.remove(key);
+    }
+    assert!(!object.contains_key(key), "{key} is not the last key");
+    None
 }
 
 fn result_key(command: &str) -> &str {
@@ -427,10 +559,9 @@ fn validation_an_unknown_qualified_name_is_not_found_and_never_another_definitio
     let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
-        let r = run(p, command, "Missing.run", &[]);
-        assert_eq!((r.code, r.err.as_str()), (0, ""), "{command}: {r:?}");
-        assert!(r.out.starts_with(&format!("{} Symbol \"Missing.run\" not found", G.info)), "{command}: {}", r.out);
-        assert!(!r.out.contains("leftOnly") && !r.out.contains("rightOnly"), "{command}: {}", r.out);
+        let out = text(p, command, "Missing.run", &[]);
+        assert!(out.starts_with(&format!("{} Symbol \"Missing.run\" not found", G.info)), "{command}: {out}");
+        assert!(!out.contains("leftOnly") && !out.contains("rightOnly"), "{command}: {out}");
     }
 }
 
@@ -614,10 +745,18 @@ fn validation_callers_text_reports_unlinked_references() {
         });
         let label = if update.is_some() { "exact-name-only" } else { "shared" };
         let got = run(isolated.as_ref().unwrap_or(p), command, symbol, &[]);
-        if got.code == 0 && got.err.is_empty() && got.out == expected {
+        if command == "callers" && symbol != "lonely" {
+            assert_eq!(
+                end_block(command, &got.out).unwrap().1.lines().next().unwrap(),
+                "May be missing edges: 3 unresolved references named is_match",
+                "{label} {symbol}"
+            );
+        }
+        if got == answered(command, expected, &got) {
             eprintln!("PASS {label} {command} {symbol}");
         } else {
-            failures.push(format!("FAIL {label} {command} {symbol}: expected stdout {expected:?}; got {got:?}"));
+            let want = answered(command, expected, &got).out;
+            failures.push(format!("FAIL {label} {command} {symbol}: expected stdout {want:?}; got {got:?}"));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
@@ -633,7 +772,7 @@ fn validation_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_cou
          \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers)\nShowing 0 of 0; pass --limit to widen.\n\
          \nfunction quiet (javascript) — quiet-b.js:2 (0 of 1):\n\nShowing 0 of 1; pass --limit to widen.\n"
     );
-    assert_eq!(text(p, "callers", "quiet", &["-l", "-1"]), expected);
+    assert_text(p, "callers", "quiet", &["-l", "-1"], &expected);
 }
 
 // ---- truncation (cli-truncation.test.ts) ----
@@ -703,9 +842,9 @@ fn validation_callees_truncation_is_reported_in_json_and_text() {
     assert_eq!((&complete["total"], &complete["limit"], &complete["truncated"]), (&json!(3), &json!(100), &json!(false)));
     let ids: Vec<&str> = array(&complete["definitions"][0]["callees"]).iter().map(|n| n["id"].as_str().unwrap()).collect();
     assert_eq!(ids, source_callees().iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), "by target id, bytewise");
-    assert_eq!(
-        text(p, "callees", "source", &[]),
-        format!("\nCallees of \"source\" (3):\n\n{SOURCE_HEAD}{}", callee_rows(3))
+    assert_text(
+        p, "callees", "source", &[],
+        &format!("\nCallees of \"source\" (3):\n\n{SOURCE_HEAD}{}", callee_rows(3)),
     );
 }
 
@@ -720,13 +859,17 @@ fn validation_callers_text_lists_each_site_caps_and_marks_recursion() {
     ];
     rows.sort_by(|a, b| a.0.cmp(&b.0));
     let expected = format!("\nCallers of \"target\" (3):\n\nfunction target (typescript) — sites.ts:1\n{}", rows.iter().map(|row| row.1).collect::<String>());
-    assert_eq!(text(p, "callers", "target", &[]), expected);
+    assert_text(p, "callers", "target", &[], &expected);
 }
 
 #[test]
 fn validation_callees_text_uses_declaration_line_not_call_sites() {
     let _slot = process_slot(false);
-    assert_eq!(text(call_sites(), "callees", "many", &[]), "\nCallees of \"many\" (1):\n\nfunction many (typescript) — sites.ts:9\nfunction    target\n  sites.ts:1\n\n");
+    assert_text(
+        call_sites(), "callees", "many", &[],
+        "\nCallees of \"many\" (1):\n\nfunction many (typescript) — sites.ts:9\n\
+         function    target\n  sites.ts:1\n\n",
+    );
 }
 
 #[test]
@@ -808,20 +951,27 @@ fn validation_callers_json_is_the_forks_object_key_for_key() {
 fn validation_color_callers_flags_and_environment_follow_the_fork() {
     let _slot = process_slot(false);
     let p = small();
-    let plain = run(p, "callers", "beta", &[]);
-    assert_eq!(plain, Outcome { code: 0, out: "\nCallers of \"beta\" (1):\n\nfunction beta (typescript) — color.ts:2\nfunction    alpha\n  color.ts:1\n\n".into(), err: String::new() });
-    let colored = Outcome { code: 0, out: "\x1b[1m\nCallers of \"beta\" (1):\n\x1b[0m\n\x1b[2mfunction beta (typescript) — color.ts:2\x1b[0m\n\x1b[36mfunction    \x1b[0m\x1b[37malpha\x1b[0m\x1b[2m\x1b[0m\n\x1b[2m  color.ts:1\x1b[0m\n\n".into(), err: String::new() };
+    let plain = "\nCallers of \"beta\" (1):\n\nfunction beta (typescript) — color.ts:2\nfunction    alpha\n  color.ts:1\n\n";
+    let got = run(p, "callers", "beta", &[]);
+    assert_eq!(got, answered("callers", plain, &got));
+    // The fork's lines are colored; the end block after them never is (`end_block` refuses an escape there).
+    let colored = "\x1b[1m\nCallers of \"beta\" (1):\n\x1b[0m\n\x1b[2mfunction beta (typescript) — color.ts:2\x1b[0m\n\x1b[36mfunction    \x1b[0m\x1b[37malpha\x1b[0m\x1b[2m\x1b[0m\n\x1b[2m  color.ts:1\x1b[0m\n\n";
     let repo = p.repo_text();
     for args in [vec!["--color", "callers", "beta", "-p", repo.as_str()], vec!["callers", "--color", "beta", "-p", repo.as_str()]] {
-        assert_eq!(p.run(&args), colored, "{args:?}");
+        let got = p.run(&args);
+        assert_eq!(got, answered("callers", colored, &got), "{args:?}");
     }
     let args = ["callers", "beta", "-p", repo.as_str()];
-    assert_eq!(p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &args), colored);
-    assert_eq!(p.run_in(&p.repo(), &[("NO_COLOR", "1")], &["--color", "callers", "beta", "-p", repo.as_str()]), colored);
+    let got = p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &args);
+    assert_eq!(got, answered("callers", colored, &got));
+    let got = p.run_in(&p.repo(), &[("NO_COLOR", "1")], &["--color", "callers", "beta", "-p", repo.as_str()]);
+    assert_eq!(got, answered("callers", colored, &got));
     for argv in [vec!["--no-color", "callers", "beta", "-p", repo.as_str()], vec!["callers", "beta", "-p", repo.as_str(), "--no-color"], vec!["--color", "--no-color", "callers", "beta", "-p", repo.as_str()], vec!["--no-color", "--color", "callers", "beta", "-p", repo.as_str()]] {
-        assert_eq!(p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &argv), plain, "{argv:?}");
+        let got = p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &argv);
+        assert_eq!(got, answered("callers", plain, &got), "{argv:?}");
     }
-    assert_eq!(p.run_in(&p.repo(), &[("NO_COLOR", "1")], &args), plain);
+    let got = p.run_in(&p.repo(), &[("NO_COLOR", "1")], &args);
+    assert_eq!(got, answered("callers", plain, &got));
     let json = p.run(&["callers", "beta", "-p", repo.as_str(), "-j"]);
     assert_eq!(p.run(&["--color", "callers", "beta", "-p", repo.as_str(), "-j"]), json);
     assert!(!json.out.contains('\x1b') && !json.err.contains('\x1b'));
@@ -854,9 +1004,12 @@ fn validation_impact_json_and_text_are_the_forks() {
         "affected": nodes.iter().map(cli_node).collect::<Vec<_>>(),
     });
     assert_eq!(json_text(p, "impact", "f13", &["-d", "1"]).1, pretty(&expected));
-    assert_eq!(
-        text(p, "impact", "f13", &["-d", "1"]),
-        "\nImpact of changing \"f13\" — 2 affected symbols:\n\nfunction f13 (typescript) — chain.ts:14\nchain.ts\n  function    f13:14\n  function    f14:15\n\n"
+    assert_text(
+        p,
+        "impact",
+        "f13",
+        &["-d", "1"],
+        "\nImpact of changing \"f13\" — 2 affected symbols:\n\nfunction f13 (typescript) — chain.ts:14\nchain.ts\n  function    f13:14\n  function    f14:15\n\n",
     );
 }
 
@@ -931,7 +1084,10 @@ fn validation_an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_nul
         if args[0] == "-l" {
             assert_eq!((got.len(), truncated), (3, json!(false)));
             assert_eq!(got, callee_names(3));
-            assert_eq!(human, format!("\nCallees of \"source\" (3):\n\n{SOURCE_HEAD}{}", callee_rows(3)));
+            let expected = format!(
+                "\nCallees of \"source\" (3):\n\n{SOURCE_HEAD}{}", callee_rows(3)
+            );
+            assert_eq!(human.trim_end_matches('\n'), expected.trim_end_matches('\n'));
         } else {
             // -Infinity: slice(0, -Infinity) is empty and 3 > -Infinity.
             assert_eq!((got.len(), truncated), (0, json!(true)));
@@ -977,16 +1133,18 @@ fn validation_impact_depth_is_clamped_to_one_through_ten() {
 }
 
 #[test]
-fn validation_a_nan_impact_depth_walks_without_a_limit_and_prints_null() {
+fn validation_a_nan_impact_depth_walks_the_default_depth_of_two() {
     let _slot = process_slot(false);
-    // Math.min(Math.max(NaN, 1), 10) is NaN, and `depth >= NaN` never stops the walk (traversal.ts:88).
+    // A known difference from the fork, for an argument no valid use sends: the fork's Math.min(Math.max(NaN, 1), 10)
+    // is NaN, `depth >= NaN` never stops its walk (traversal.ts:88) and it prints null; the CLI passes no depth to the
+    // impact tool, which walks its default depth of 2 and prints it.
     for args in [vec!["-d", "abc"], vec!["--depth=deep"]] {
         let (depth, count, raw) = chain_impact(&args);
-        assert_eq!((depth, count), (Value::Null, 15), "{args:?}: deeper than the clamp's 11");
-        assert!(raw.contains("\"depth\": null,"), "{raw}");
+        assert_eq!((depth, count), (json!(2), 3), "{args:?}: f0 and the two functions above it");
+        assert!(raw.contains("\"depth\": 2,"), "{raw}");
     }
     let human = text(small(), "impact", "f0", &["-d", "abc"]);
-    assert!(human.starts_with("\nImpact of changing \"f0\" — 15 affected symbols:\n\n"), "{human}");
+    assert!(human.starts_with("\nImpact of changing \"f0\" — 3 affected symbols:\n\n"), "{human}");
 }
 
 // ---- refusals ----
@@ -1012,7 +1170,7 @@ fn validation_each_command_needs_its_symbol_and_an_index() {
 fn json_argv(args: &[&str]) -> Value {
     let r = small().run(args);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{args:?}: {r:?}");
-    serde_json::from_str(&r.out).unwrap_or_else(|e| panic!("{args:?}: {e}: {}", r.out))
+    fork_json(args[0], serde_json::from_str(&r.out).unwrap_or_else(|e| panic!("{args:?}: {e}: {}", r.out)))
 }
 
 #[test]
@@ -1045,7 +1203,8 @@ fn validation_a_negative_number_is_the_symbol_not_an_option() {
     let _slot = process_slot(false);
     let r = small().run(&["callers", "-5"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
-    assert!(r.out.starts_with(&format!("{} Symbol \"-5\" not found", G.info)), "{}", r.out);
+    let out = fork_text("callers", &r.out);
+    assert!(out.starts_with(&format!("{} Symbol \"-5\" not found", G.info)), "{out}");
 }
 
 // ---- help (commander's implicit -h, --help) ----
@@ -1098,7 +1257,7 @@ fn validation_help_after_a_double_dash_or_as_a_value_is_not_help() {
     // `-l -h`: the limit is "-h", parseInt NaN, so the answer lists nothing under its count.
     let r = small().run(&["callers", "-l", "-h", "beta"]);
     let nan_limit = "\nCallers of \"beta\" (1):\n\nfunction beta (typescript) — color.ts:2\n";
-    assert_eq!(r, Outcome { code: 0, out: nan_limit.into(), err: String::new() });
+    assert_eq!(r, answered("callers", nan_limit, &r));
     let r = small().run(&["callers", "beta", "--", "-h"]);
     assert_eq!(r, Outcome { code: 1, out: String::new(), err: "error: too many arguments for 'callers'. Expected 1 argument but got 2.\n".into() });
 }

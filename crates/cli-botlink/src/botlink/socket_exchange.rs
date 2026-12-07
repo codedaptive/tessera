@@ -1,7 +1,7 @@
 //! One frame to the machine server's socket, one reply back.
 
-use super::frame_awaits_reply;
 use ::server_host::local_ipc::LocalStream;
+use ::server_host::protocol::frame_awaits_reply;
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
 use std::net::Shutdown;
@@ -11,8 +11,8 @@ use std::net::Shutdown;
 /// to this frame, whatever its id. When `last`, the sending side is shut down after the frame: the server
 /// ends the session once it has answered, so a frame it does not answer (a notification, or a response)
 /// reads end of stream, `Ok(None)`, instead of waiting forever. On Windows the named pipe has no half-close,
-/// so the server never sees that end: a last frame it does not answer (`frame_awaits_reply`) returns
-/// `Ok(None)` at once without reading, and the caller dropping the stream ends the session. Otherwise end of
+/// so the server never sees that end: a last frame it does not answer returns `Ok(None)` at once without
+/// reading (`skips_reply_read`), and the caller dropping the stream ends the session. Otherwise end of
 /// stream is an error. A reply line that is not JSON is an error. No read timeout: a long tool call is
 /// legitimate, and the caller owns its own wait (mootx01's botLink sets an hour for the same reason).
 pub fn socket_exchange(
@@ -28,7 +28,7 @@ pub fn socket_exchange(
         // A peer that has already closed refuses the shutdown; the read below then ends at once anyway.
         let _ = stream.shutdown(Shutdown::Write);
     }
-    if last && cfg!(windows) && !frame_awaits_reply(frame) {
+    if skips_reply_read(frame, last, cfg!(windows)) {
         return Ok(None);
     }
     // A reader made per reply and dropped after it: it could swallow bytes past the reply line only if the
@@ -43,4 +43,11 @@ pub fn socket_exchange(
             .map_err(|_| "the Tessera server's reply is not JSON".to_string()),
         Err(e) => Err(format!("cannot read the Tessera server's reply: {e}")),
     }
+}
+
+/// Whether `socket_exchange` returns `Ok(None)` for `frame` without reading: only for the `last` frame on a
+/// connection with no half-close (`no_half_close`, a Windows named pipe), and only when the server writes no
+/// reply for it (`frame_awaits_reply`), since nothing would end that read.
+pub(super) fn skips_reply_read(frame: &str, last: bool, no_half_close: bool) -> bool {
+    last && no_half_close && !frame_awaits_reply(frame)
 }

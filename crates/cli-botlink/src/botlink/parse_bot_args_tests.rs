@@ -52,18 +52,15 @@ fn the_four_verbs_parse() {
 
 #[test]
 fn socket_is_taken_from_anywhere_after_the_verb() {
-    let want = Some(PathBuf::from("/tmp/s.sock"));
+    // An absolute local address on each platform: a socket path, or a pipe name on Windows.
+    let address = if cfg!(windows) { r"\\.\pipe\codegraph-server-0123456789abcdef" } else { "/tmp/s.sock" };
+    let want = Some(PathBuf::from(address));
+    assert_eq!(parse(&["ping", "--socket", address]).unwrap().socket, want);
     assert_eq!(
-        parse(&["ping", "--socket", "/tmp/s.sock"]).unwrap().socket,
+        parse(&["list", &format!("--socket=unix:{address}")]).unwrap().socket,
         want
     );
-    assert_eq!(
-        parse(&["list", "--socket=unix:/tmp/s.sock"])
-            .unwrap()
-            .socket,
-        want
-    );
-    let call = parse(&["call", "node", "--socket", "/tmp/s.sock", "--depth", "1"]).unwrap();
+    let call = parse(&["call", "node", "--socket", address, "--depth", "1"]).unwrap();
     assert_eq!(call.socket, want);
     assert_eq!(
         call.verb,

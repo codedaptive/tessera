@@ -8,7 +8,7 @@ use ::shared::test_repo::TempDir;
 use serde_json::{json, Map, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// A one-connection server on the first socket of `state`'s paths, of this build's version: it reads the client
 /// hello and the request, answers `reply` and closes; it returns the two lines it read, as JSON.
@@ -37,16 +37,18 @@ mod integration {
     #[test]
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
         let closed = ControlFailure::Failed("the CodeGraph server closed the connection before answering".into());
-        let rows: [(&str, &'static str, Result<ToolResult, ControlFailure>); 6] = [
+        let not_a_result = ControlFailure::Failed("the CodeGraph server's answer is not a tool result".into());
+        let root = || PathBuf::from("/root");
+        let rows: [(&str, &'static str, Result<(ToolResult, PathBuf), ControlFailure>); 7] = [
             (
                 "result after a notification and another id",
-                "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}}\n",
-                Ok(text("hi", false)),
+                "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\"}}\n",
+                Ok((text("hi", false), root())),
             ),
             (
                 "an error answer of the tool",
-                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"bad\"}],\"isError\":true}}\n",
-                Ok(text("bad", true)),
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"bad\"}],\"isError\":true,\"indexRoot\":\"/root\"}}\n",
+                Ok((text("bad", true), root())),
             ),
             (
                 "error reply",
@@ -57,8 +59,13 @@ mod integration {
             ("not JSON", "garbage\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[]}}\n", Err(closed)),
             (
                 "not a tool result",
-                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":\"x\"}}\n",
-                Err(ControlFailure::Failed("the CodeGraph server's answer is not a tool result".into())),
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":\"x\",\"indexRoot\":\"/root\"}}\n",
+                Err(not_a_result.clone()),
+            ),
+            (
+                "no indexRoot",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[]}}\n",
+                Err(not_a_result),
             ),
         ];
         let mut arguments = Map::new();
@@ -66,7 +73,7 @@ mod integration {
         for (name, reply, expected) in rows {
             let tmp = TempDir::new("call-tool");
             let server = scripted_server(&tmp.path, reply);
-            let answer = call_tool(&tmp.path, "codegraph_node", arguments.clone(), Path::new("/launch"), Path::new("/root"));
+            let answer = call_tool(&tmp.path, "codegraph_node", arguments.clone(), Path::new("/start"));
             assert_eq!(answer, expected, "{name}");
             let (hello, request) = server.join().unwrap();
             assert_eq!(
@@ -77,7 +84,7 @@ mod integration {
             assert_eq!(
                 request,
                 json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "codegraph/cliToolCall", "params": {
-                    "name": "codegraph_node", "arguments": {"symbol": "main"}, "launchDir": "/launch", "indexRoot": "/root"
+                    "name": "codegraph_node", "arguments": {"symbol": "main"}, "start": "/start"
                 }}),
                 "{name}"
             );

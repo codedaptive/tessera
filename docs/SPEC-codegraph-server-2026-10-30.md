@@ -38,7 +38,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **Registration.** A caller can register a folder over a *base*: another working copy of the same repo. The base's index answers for what the folder's own layer doesn't hold. A base can have a base of its own, so the folders form a stack. Registration is always explicit and never inferred from version control. codeteam registers each zone over integration (which has a full index) and each request over its zone.
    - **A registered folder has its own index or an overlay, chosen when it is registered.** Neither is a copy of another index.
      - An index holds every path the folder holds (rule 3).
-     - An overlay holds only the paths that differ from the base: those that version control reports as changed since the base's revision, plus uncommitted changes.
+     - An overlay holds only the paths that differ from the base: those that version control reports as changed since the base's revision, plus uncommitted changes, plus the paths whose scope differs from the base's (rule 11, Scope files).
    - **The overlay is built by the existing sync.** The sync reads through the base and writes only to the overlay.
    - **Merged answers.** Where a folder's own layer holds a path, including a deleted path, its rows win and the base's rows for that path are hidden. This applies all the way down the stack.
      - An edge in a base that points into a hidden row is resolved again, by name, against the merged view. It either finds where its target now is or is reported as unresolved.
@@ -46,6 +46,11 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
      - A merged answer equals the answer from one index synced with the same changes.
    - **No mixed revisions.** A layer records the content revision of the base it was built over. When the base has moved, the layer is brought up to date before it answers.
    - **A landing folds into the base.** When a folder's changes land in its base, the base's index is synced over the paths changed between its revision and the landed one. The same write records the landed revision. Nothing is rebuilt from scratch. A zone lands in integration the same way.
+   - **Scope files.** The files that set which paths a folder's index holds are the folder's `codegraph.json`, its `.gitignore` files, the repository's `info/exclude` and git's `core.excludesFile`. A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it, as the fork's catch-up sees it by walking the tree again under the scope it reads afresh. This holds for a folder's own index and for each layer (an overlay or a base) alike. A path the change brings into scope is indexed. A path it puts out of scope leaves the index.
+     - Each index and each layer records a digest of its scope files with its revision, in the same write (rule 52). A catch-up that finds the digest changed walks the tree again under the new scope.
+     - A scope file that version control reports when it changes, such as a nested `.gitignore`, may be left out of the digest.
+     - An index or layer with no digest recorded, which includes every one made before the digest, reads as changed: its next catch-up walks the tree once and records one.
+     - A layer whose digest changed is rebuilt by walking its folder against the base under the new scope. It holds a path the new scope brings in that the base does not hold, and a hidden marker (a deleted path, as Merged answers has it) for each base path the new scope puts out. It then answers as one index synced under that scope would.
    - **Cleanup.** When a registered folder is gone, its layer and its registration are removed, as copied indexes are.
 12. **The copy comes from the indexed sibling with the nearest commit.**
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
@@ -166,6 +171,7 @@ MISSION, Done, item 13. These rules add lines and fields to answers; they change
    - In text: after the entries, and before the index lines (rule 53), one line: `Complete.` or `May be missing edges: <reason>; <reason>`. Each reason is its plain words from rule 46 followed by what it applies to (for example `3 unresolved references named parse`).
    - In JSON: `"completeness": {"complete": <bool>, "reasons": [{"kind": "<kind>", "detail": "<plain words>"}]}`.
    - The CLI command and the MCP tool give the same line and the same object.
+   - A `--quiet` form, which prints only its entries for a pipe, writes them alone on stdout. Its completeness line, its `Stale:` and `Index:` lines (rule 53) and its uncertain marks (rule 49; one line `Reached only through uncertain edges: <entry>` per marked entry) go to stderr.
 46. **The reasons an answer may be missing edges.** The list is closed; a new reason is a change to this rule.
    - `unresolved`: the index holds references that the resolver left unresolved under a name the answer asked about or passed through.
    - `name-only`: an edge in the answer was bound by name only (rule 50), so a same-named symbol elsewhere may own the call.
@@ -174,6 +180,7 @@ MISSION, Done, item 13. These rules add lines and fields to answers; they change
    - `stale`: a file the answer used differs on disk from the index (rule 53).
    - `cut-short`: a limit or a depth stopped the answer before it was finished. The detail names the limit.
    - `incomplete-index`: the index's last build or sync did not finish (rule 56).
+   - `not-run`: the answer read the index but its query did not run, so it holds no entries; for example, the text search it needs cannot open. The detail says why.
 47. **An empty answer says what was searched, never what exists.** An answer with no entries says, for example, `No callers found in the index`, then its completeness line. It never says that a symbol has no callers, is unused or is dead. `orphans` calls its entries symbols with no callers found.
 48. **`affected` says what it measures.** Its text opens with the line `Tests reached through the code graph, not tests shown to cover the change.`, and its JSON carries `"basis": "graph-reachability"`. A test that reaches the change only by a path the graph cannot follow is not listed, and its completeness line says so where rule 46 gives a reason.
 
@@ -185,6 +192,7 @@ MISSION, Done, item 14.
    - In text, the edge's line carries `[name only]`, `[low confidence <n>]`, or both.
    - In JSON, the edge carries `"confidence": <n>` and `"nameOnly": <bool>`.
    - In `impact` and `affected`, an entry reached only through marked edges is marked `[reached only through uncertain edges]` (JSON `"uncertainPath": true`).
+   - `affected`'s JSON entries are plain paths, so its marked entries are listed again in `"uncertainTests": ["<path>"]`, beside `affectedTests`. It is left out when no entry is marked.
 50. **Which edges are marked.** Both tests are the ones `suspects` already uses (`crates/tool-support/src/queries_shared/is_candidate_edge.rs`; `crates/tool-suspects/src/suspects/edge_flags.rs`), so the marks and `suspects` never disagree.
    - **Name-only:** a call edge the resolver bound by `fuzzy`; by `exact-match` from another file; or by `instance-method` below the declared-instance confidence.
    - **Low-confidence:** an edge whose confidence is below 0.8, the fork's line for `suspects`. An edge with no confidence recorded counts as 1.
@@ -200,13 +208,16 @@ MISSION, Done, item 15.
 
 52. **Each index has a state:** the version-control revision it records (rule 11), and its write count. The builder raises the write count by one in the same write as each cold build, sync, catch-up or fold it finishes on that index. A layered answer's state is the states of its layers, top layer first.
    - The count starts at 0. An index that has no count yet, including every index made before this rule, reads `write 0`. It is a count of finished jobs, not a time or a revision stamp.
-   - A job that writes no row to a complete index has nothing to finish: the count stays, and the index stays at its last finished state. Such a job may still record the revision it found, in one write that sets no mark (rule 56); that changes the state's revision and leaves its rows as they were. A job run on an index that is not complete finishes it even when it writes no row, and that finish raises the count and clears the mark (rule 56).
+   - A job that writes no row to a complete index has nothing to finish: the count and the rows stay as they were. Such a job may still record the revision it found, with the digest of the scope files it read (rule 11), in one write that sets no mark (rule 56). That changes the state's revision and leaves the count and the rows as they were. A job run on an index that is not complete finishes it even when it writes no row, and that finish raises the count and clears the mark (rule 56).
 53. **Every answer names the state it came from.**
    - In text, the answer ends with `Index: <revision> write <count>`; a layered answer gives one such line per layer, top first.
    - In JSON: `"indexState": [{"folder": "<path>", "revision": "<revision>", "writes": <count>}]`, top layer first.
+   - A layer that records no revision, or an empty one, gives `no revision` in its text line (`Index: no revision write <count>`) and `"revision": null` in JSON.
    - The answer lists each file it used that is stale: its content on disk differs from the index's copy (rule 33's hash test). Every stale file is listed, none cut by a limit, by its path relative to the project root, as the answer's entries name files.
      - In text, one line `Stale: <path>` per file, after the completeness line (rule 45) and before the `Index:` lines.
      - In JSON: `"staleFiles": ["<path>"]`, after `indexState`. It is left out when no file the answer used is stale.
+   - A text answer printed by the CLI whose zero-hit note goes to stderr (`grep`) writes its `Stale:` and `Index:` lines to stderr too, after the note, so stdout stays empty when nothing matched.
+   - An answer that gives guidance in place of entries after it has read the index (the index is not caught up, or its query did not run) names its state like any other answer. In JSON it is one object, `{"message": "<the guidance>", "completeness": {...}, "indexState": [...], "staleFiles": [...]}`, with `completeness` only for the answers rule 45 names and `staleFiles` only when a file it used is stale. A refusal given before any index is read (arguments that do not parse, a base ref the checkout does not have) reads no state and names none.
 54. **One answer reads one state.** Every row an answer uses from one index comes from the same state. A write the builder finishes while the answer is being read is not seen by that answer; the next answer sees it.
 55. **Source and relationships come from the same state.** An answer that shows a file's source (`explore`, `node` with code, `symbol`) shows it as that state indexed it.
    - When the disk differs from the index for that file, the file is caught up first and then answered, as rule 36 does.
@@ -215,9 +226,9 @@ MISSION, Done, item 15.
    - An index copied in from a sibling (rules 11 and 12) keeps the sibling's state until its catch-up finishes. Until then its answers name that state, never the folder's own revision.
 56. **A build or sync cut short is never shown as finished.** A cold build, sync, catch-up or fold that stops before it finishes (killed, crashed, or the machine lost power) leaves the index at its last finished state, or marks the index incomplete.
    - A job that can be cut short partway sets the incomplete mark in its first write. It clears the mark in the same write that raises the write count (rule 52), so a job that stops leaves the mark set.
-   - A write may come before the mark only if a job stopped right after it would still leave the index at its last finished state, with nothing the next job needs to see lost. A row written or removed never qualifies, nor does a change to the recorded revision in a job that writes or removes rows.
-   - A job that writes no row to a complete index (rule 52) records the revision it found in one write, which sets no mark and leaves the count as it was. The job has found that the rows already match that revision. Stopped before the write, it leaves the last finished state; stopped after it, it leaves the same rows under the revision they match.
-   - An index made before this rule has neither a count nor a mark, so nothing shows whether its last job finished. It is not read as complete: the first time it is opened, one sync is queued on it, and until that sync finishes its answers give `incomplete-index`.
+   - A write may come before the mark only if a job stopped right after it would still leave the index at its last finished state, with nothing the next job needs to see lost. A row written or removed never qualifies, nor does a change to the recorded revision or scope digest (rule 11) in a job that writes or removes rows.
+   - A job that writes no row to a complete index (rule 52) records the revision and scope digest it found in one write, which sets no mark and leaves the count as it was. The job has found that the rows already match that revision and scope. Stopped before the write, it leaves the last finished state; stopped after it, it leaves the same rows under the revision and scope they match.
+   - An index made before this rule, or one no job has finished, has neither a count nor a mark, so nothing shows whether its last job finished. It is not read as complete: the first time it is opened, one sync is queued on it, and until that sync finishes its answers give `incomplete-index`.
    - An answer from an incomplete index names its state and gives `incomplete-index` (rule 46).
    - The next build or sync on that index finishes the work or starts it again.
    - MISSION, Done, item 15 names the tests: an edit made while a query runs, a branch switch, a sibling copy, and a build or sync killed partway.

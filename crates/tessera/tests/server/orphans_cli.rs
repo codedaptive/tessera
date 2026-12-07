@@ -1,12 +1,12 @@
-//! `tessera orphans --base <ref>` through the built binary and a machine server over a real git repository and a
-//! real index: the text and JSON reports name the one added symbol nothing calls, and an unknown ref fails on stderr.
+//! `<program> orphans --base <ref>` through the built binary and a machine server over a real git
+//! repository and index: reports name the one added symbol nothing calls, and an unknown ref fails.
 
 use index::{build_project_index, IndexOptions};
 use shared::test_repo::git;
 use shared::test_support::TempDir;
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::time::Duration;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 use store::location::database_path;
 
 /// The binary run with its machine server's state in `state`; the server is stopped on drop.
@@ -31,7 +31,28 @@ impl Server {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        let _ = self.command(&["daemon", "--stop"]).output();
+        let mut child = self.command(&["daemon", "--stop"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("start daemon --stop");
+        let deadline = Instant::now() + Duration::from_secs(60);
+        loop {
+            if child.try_wait().expect("poll daemon --stop").is_some() {
+                break;
+            }
+            if Instant::now() >= deadline {
+                let _ = child.kill();
+                let _ = child.wait();
+                // A test already failing is unwinding: a second panic would abort the whole binary.
+                if !std::thread::panicking() {
+                    panic!("daemon --stop did not exit within 60 seconds");
+                }
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 }
 

@@ -428,50 +428,6 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is the maintenance window's remove-gone step (`HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
-## Settled points that bind sync
-
-These entries are archived (Bob, 2026-11-19); each line number is in
-`/Volumes/llm_models/archive/settled-2026-11-19/tessera-settled.md`.
-
-- **The binary's name** (MISSION, "Names": `ccting`). Every command hint in git hook scripts and warnings uses
-  `shared::PROGRAM_NAME`. Sync does so in `crates/index/src/hooks/marker_block_with.rs:17-20` (`marker_block.rs:8`
-  passes `PROGRAM_NAME` as the run-later name) and `crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3-9`.
-- **S-10** (line 81): `GitignoreRules` moves to `crate::shared`; the `codegraph.json` loader is extract's. Sync loads
-  settings only through `load_scan_config`, called from `project_scan_config` (`project_scan_config.rs:17`). The
-  wiring S-10 queued for sync is in place.
-- **S-11** (line 88): test temp cleanup in sync is test-only, a joining guard with an event-driven ceiling. Production
-  shutdown does not change.
-- **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` for a failed build of a plain directory and for a plain root the
-  admission refused (with `unsafe`), never for a plain root now inside git, which answers a bare `none`
-  (`crates/builder/src/builder/cold_build_root.rs:65-76`). The unsafe-root refusal is in place (`admit_cold_build.rs:17`,
-  called at `cold_build_root.rs:39` and `cold_build_job.rs:68`).
-- **S-18** (line 139): the CLI's progress contract is `IndexProgress` (`crates/index/src/index/index_progress.rs`); the
-  scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
-  the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
-  discovery rejected for its extension; ignored and excluded files are not counted) and
-  `top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>` (the five most frequent, by count, ties by
-  `crate::shared::locale_compare`, S-35; non-ASCII ties are parity known difference 12). `None` means absent
-  metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
-  discovery ends. A later cancel keeps both. Cancellation stops as before (`crates/index/src/index/summarize_scan_skips.rs`,
-  `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
-- **S-20** (line 155): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
-  `SyncResult` has no `pending_refs_*` fields today (`crates/index/src/engine/sync_result.rs:9-42`).
-- **S-23** (line 176): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
-  the build, the sync and the watcher. The CLI inherits it and has no loader of its own.
-- **S-26** (line 197): `tessera sync` releases the project, takes the writer lock, then calls `sync_project_index`.
-  That function leaves the locks to its caller. The fail-closed refusal belongs to the CLI path, which is server's
-  to build.
-- **S-30** (line 225): one index target per rebuild. The caller selects the database path once through
-  `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
-  unchanged (`build_project_index.rs:37-44`, `discard_project_index.rs:10-12`). The cold build job selects it once
-  (`crates/builder/src/builder/cold_build_job.rs:120`).
-- **S-32** (line 239), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
-  lines of code; comments and blank lines do not count, and a wrapped statement counts once.
-
-Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
-not use; `rg "is_test_path|GitignoreRules" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` finds nothing), S-13 and S-25 (explore session state and tool
-allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up indexes, for every lane).
-
 ## Framework wiring (sync-frameworks-wiring, S-62, S-77)
 
 - **Per file.** `extract_one_with` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's

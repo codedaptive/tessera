@@ -1,4 +1,4 @@
-//! `tessera worktree-hook` as Claude Code runs it: the binary in a child process, the payload on stdin.
+//! `<program> worktree-hook` as Claude Code runs it: the binary in a child process, the payload on stdin.
 
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};

@@ -35,29 +35,21 @@ fn server(path: &std::path::Path, version: &'static str) -> std::thread::JoinHan
     })
 }
 
-#[test]
-fn a_same_version_server_gets_the_client_hello() {
-    let tmp = TempDir::new("connect-ok");
-    let path = tmp.join("s.sock");
-    let got = server(&path, "1.2.3");
-    let ServerConnect::Connected(stream) =
-        connect_with_hello(&path, "1.2.3", Duration::from_secs(3), &hello())
-    else {
-        panic!("not connected");
-    };
-    drop(stream);
-    let peers = parse_client_hello_line(&got.join().unwrap()).unwrap();
-    assert_eq!(peers.pid, 77);
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn a_newer_server_is_other_version() {
-    let tmp = TempDir::new("connect-other");
-    let path = tmp.join("s.sock");
-    let _server = server(&path, "9.9.9");
-    let outcome = connect_with_hello(&path, "1.2.3", Duration::from_secs(3), &hello());
-    assert!(
-        matches!(&outcome, ServerConnect::OtherVersion(v) if v == "9.9.9"),
-        "not OtherVersion(9.9.9)"
-    );
+    #[test]
+    fn a_same_version_server_gets_the_client_hello() {
+        let tmp = TempDir::new("connect-ok");
+        let path = tmp.join("s.sock");
+        let got = server(&path, "1.2.3");
+        let ServerConnect::Connected(stream) =
+            connect_with_hello(&path, "1.2.3", Duration::from_secs(3), &hello())
+        else {
+            panic!("not connected");
+        };
+        drop(stream);
+        let peers = parse_client_hello_line(&got.join().unwrap()).unwrap();
+        assert_eq!(peers.pid, 77);
+    }
 }

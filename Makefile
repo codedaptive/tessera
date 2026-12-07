@@ -39,18 +39,14 @@ check:
 	  *) echo "check: DIR must be . or a path under crates/"; exit 2 ;; \
 	esac
 
-# One shipped binary, built from this workspace's command crates, under two names (S-171): `tessera`, and `ts` as a
-# link to it in the same folder. The folder is cargo's own answer (`cargo metadata`), so a target dir set by
-# CARGO_TARGET_DIR outside this recipe or by a config file is followed too.
-TARGET_DIR_CMD = $(CARGO) metadata --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])'
+# One shipped binary, built from this workspace's command crates, under its one name `ccting` (MISSION:20-21,
+# SPEC-install item 4): no link and no second name.
 bin:
-	$(CARGO) build -p tessera --bin tessera
-	ln -sf tessera "$$($(TARGET_DIR_CMD))/debug/ts"
+	$(CARGO) build -p tessera --bin ccting
 
 # The same binary in the release profile (stripped, Cargo.toml [profile.release]), as parity's counted runs require.
 bin-release:
-	$(CARGO) build --release -p tessera --bin tessera
-	ln -sf tessera "$$($(TARGET_DIR_CMD))/release/ts"
+	$(CARGO) build --release -p tessera --bin ccting
 
 # Kernel mounts carry rustfmt::skip so the kernel subtree stays as taken. No --all: it also formats path
 # dependencies, and the kernel-grammars pin is one and stays read-only (R-20). The root is a virtual workspace, so

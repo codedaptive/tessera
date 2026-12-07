@@ -1,4 +1,4 @@
-//! The fork's JSON answers at 4fdda779: callers/callees `codegraph.ts:2652-2691`, impact `2793-2822`. Key order is the fork's
+//! The fork's JSON answers at 4fdda779: callers/callees `codegraph.ts:2652-2691`. Key order is the fork's
 //! object literal order; `file` and `note` are absent when undefined; `slice(0, limit)` and `total > limit` as
 //! JavaScript does them; a NaN number is `null`.
 
@@ -163,28 +163,4 @@ fn callees_definition_edges_always_include_null_provenance() {
     let local = entry(vec![node("t", "t.ts", 1)], vec![node("a", "a.ts", 2)], vec![edge("t", "a", "calls")]);
     let out = graph_json(&answer("callees", vec![local], CollectedDefinition::default(), 20.0));
     assert_eq!(out["definitions"][0]["edges"], json!([{"source": "t", "target": "a", "kind": "calls", "provenance": null}]));
-}
-
-#[test]
-fn impact_definition_edges_always_include_null_provenance() {
-    let local = entry(vec![node("t", "t.ts", 1)], vec![node("a", "a.ts", 2)], vec![edge("a", "t", "calls")]);
-    let out = graph_json(&answer("impact", vec![local], CollectedDefinition::default(), 1.0));
-    assert_eq!(out["definitions"][0]["edges"], json!([{"source": "a", "target": "t", "kind": "calls", "provenance": null}]));
-}
-
-#[test]
-fn impact_counts_and_lists_without_a_limit() {
-    let radius = entry(vec![node("t", "t.ts", 1)], vec![node("t", "t.ts", 1), node("a", "a.ts", 2)], vec![edge("a", "t", "calls")]);
-    let union = entry(vec![], radius.nodes.clone(), radius.edges.clone());
-    let out = graph_json(&answer("impact", vec![radius], union, 2.0));
-    assert_eq!(keys(&out), ["symbol", "depth", "targets", "ambiguous", "aggregation", "filteredOut", "definitions", "nodeCount", "edgeCount", "affected"]);
-    assert_eq!(number(&out["depth"]), Some(2.0));
-    let definition = &out["definitions"][0];
-    assert_eq!(keys(definition), ["definition", "roots", "nodeCount", "edgeCount", "affected", "edges"]);
-    assert_eq!((&definition["nodeCount"], &definition["edgeCount"]), (&json!(2), &json!(1)));
-    assert_eq!(definition["affected"][1], json!({"id": "a", "name": "a", "kind": "function", "filePath": "a.ts", "startLine": 2}));
-    assert_eq!(out["affected"][1], json!({"name": "a", "kind": "function", "filePath": "a.ts", "startLine": 2}));
-    assert_eq!((&out["nodeCount"], &out["edgeCount"]), (&json!(2), &json!(1)));
-    let unbounded = graph_json(&answer("impact", vec![entry(vec![node("t", "t.ts", 1)], vec![], vec![])], CollectedDefinition::default(), f64::NAN));
-    assert_eq!(unbounded["depth"], Value::Null);
 }

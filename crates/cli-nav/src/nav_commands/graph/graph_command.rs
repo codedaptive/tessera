@@ -1,25 +1,15 @@
-//! Graph command lookup and rendering through the public tools APIs.
+//! The graph commands, each answered through the public tools APIs.
 
-use super::super::support::{js_parse_int, NavArgs};
-use super::{
-    collect_graph_definitions, format_symbol_not_found, graph_json, impact_depth, print_graph_json,
-    print_graph_text, unlinked_callers_text, GraphAnswer,
-};
+use super::super::support::NavArgs;
+use super::{callees_answer, callers_answer, impact_answer};
 use ::cli_support::Glyphs;
-use ::graph::graph::go_package::GoPackageReader;
-use ::graph::graph::symbol_lookup::group_definitions;
-use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
-use ::tool_support::folder::is_outside_folder;
-use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
-/// Resolves the symbol once; misses paint only the info glyph
-/// (`codegraph.ts:366-367,2770` at `4fdda779`), and store errors are fatal. The `callers` text answer ends with
-/// the unlinked-callers note (`unlinked_callers_text`) when some definition has no callers and failed references
-/// carry the definitions' name. A `--file` hint that matched no definition gives the note `file_miss_note_text`
-/// words, told whether the hint lies outside the partial folder at `root`. `impact` always answers in JSON: its text
-/// form is the codegraph_impact tool's answer, which the CLI asks for itself.
+/// `impact` is `impact_answer` (the MCP tool's handler), `callers` is `callers_answer` and
+/// `callees` is `callees_answer` (each read in one state of the index, ending with its state
+/// lines); `answer_command` and `signed_answer` route every other command elsewhere, so any word
+/// but `impact` and `callers` is answered as `callees`. Store errors are fatal.
 pub(crate) fn graph_command(
     command: &str,
     project: &IndexedProject,
@@ -28,65 +18,9 @@ pub(crate) fn graph_command(
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> Result<i32, String> {
-    let c = &glyphs.colors;
-    let symbol = options.positionals[0].as_str();
-    let packages = GoPackageReader::new(root);
-    let targets =
-        lookup_symbol_nodes(project, symbol, Some(&|path| packages.package_of(path))).nodes;
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
+    match command {
+        "impact" => impact_answer(project, options, glyphs, out),
+        "callers" => callers_answer(project, root, options, glyphs, out),
+        _ => callees_answer(project, root, options, glyphs, out),
     }
-    if targets.is_empty() {
-        let names = project
-            .search_nodes(symbol, &[], 5)?
-            .into_iter()
-            .map(|hit| hit.node.name)
-            .collect::<Vec<_>>();
-        writeln!(
-            out,
-            "{} {}",
-            c.paint(c.blue, glyphs.info),
-            format_symbol_not_found(symbol, &names)
-        )
-        .map_err(|error| error.to_string())?;
-        return Ok(0);
-    }
-    let file = options.options.get("--file").map(String::as_str);
-    let grouped = group_definitions(&targets, file);
-    let number = if command == "impact" {
-        impact_depth(options.options.get("--depth").map(String::as_str))
-    } else {
-        // The fork defaults callers and callees to 20 results when no limit is supplied.
-        js_parse_int(
-            options
-                .options
-                .get("--limit")
-                .map(String::as_str)
-                .filter(|value| !value.is_empty())
-                .unwrap_or("20"),
-        )
-    };
-    let (collected, union) = collect_graph_definitions(project, grouped.groups, command, number);
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
-    }
-    let answer = GraphAnswer {
-        command, symbol, file, filtered_out: grouped.filtered_out,
-        // Asked only on a miss, because `is_outside_folder` may run git.
-        note: file
-            .filter(|_| grouped.filtered_out)
-            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
-        collected, union, number,
-    };
-    if command == "impact" || options.options.contains_key("--json") {
-        print_graph_json(&graph_json(&answer), out).map_err(|error| error.to_string())?;
-        return Ok(0);
-    }
-    // Read before printing, so a failed read fails the command with nothing half printed.
-    let unlinked = unlinked_callers_text(project, command, &targets, &answer.collected)?;
-    print_graph_text(&answer, glyphs, out).map_err(|error| error.to_string())?;
-    if !unlinked.is_empty() {
-        write!(out, "\n{unlinked}\n").map_err(|error| error.to_string())?;
-    }
-    Ok(0)
 }

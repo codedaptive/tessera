@@ -3,16 +3,16 @@
 
 use super::parse_context_command::{parse_context_command, FAILURE};
 use crate::nav_commands::support::{nav_error, nav_start, not_initialized_text};
-use ::cli_support::{ask_server_command, nearest_codegraph_folder, ControlFailure, GlyphChoice, Glyphs};
+use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
 use ::server_core::protocol::CliCommandRequest;
 use std::io::Write;
 use std::path::Path;
 
 /// Parses `args` (usage errors, help, a missing task, an unknown format and a bad max-nodes value are answered
 /// here, before any index is looked for), then has the machine server answer (`ContextCliCommand`, server spec rule
-/// 39): the index root is the nearest `.codegraph` folder at or above `--path` resolved against `cwd` (`nav_start`),
-/// found without opening an index, and the server's stdout and stderr are printed as they are. Exit 1 for an
-/// uninitialized project (no folder, or the server finds no initialized index in it), a server that cannot be
+/// 39) from the nearest initialized index at or above the start, `--path` resolved against `cwd` (`nav_start`); the
+/// server's stdout and stderr are printed as they are. Exit 1 for an uninitialized project (the server finds no
+/// initialized index at or above the start), a server that cannot be
 /// reached or asked, or any failure the server reports; otherwise the server's exit status.
 pub fn context_command(
     args: &[String],
@@ -26,14 +26,12 @@ pub fn context_command(
         Err(code) => return code,
     };
     let start = nav_start(parsed.path.as_deref(), cwd);
-    let Some(index_root) = nearest_codegraph_folder(&start) else {
-        return nav_error(glyphs, err, &not_initialized_text("context", &start));
-    };
     let request = CliCommandRequest {
         command: "context".to_string(),
         args: args.to_vec(),
         launch_dir: cwd.to_path_buf(),
-        index_root,
+        start: start.clone(),
+        start_is_root: false,
         glyphs: serde_json::json!(GlyphChoice::of(glyphs)),
         // The server-side answer reads no environment variable of the command's.
         env: Default::default(),

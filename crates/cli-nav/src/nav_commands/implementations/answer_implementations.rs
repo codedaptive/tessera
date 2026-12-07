@@ -1,25 +1,57 @@
 //! `answer_implementations`: lookup to output on an open project (fork 4fdda779 src/bin/codegraph.ts:2923-2998).
 
-use super::super::graph::{describe_symbol_node, format_symbol_not_found};
+use super::super::graph::{
+    describe_symbol_node, guidance_answer, not_found_line, state_member_lines, state_members,
+    suggested_names, unsettled_answer, write_answer_end,
+};
 use super::super::support::NavArgs;
 use super::{
-    collect_implementations, implementations_depth, implementations_json, print_implementations_text,
-    ImplementationsAnswer,
+    collect_implementations, implementations_depth, implementations_json,
+    print_implementations_text, CollectedImplementations, ImplementationsAnswer,
 };
 use ::cli_support::Glyphs;
 use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
-use ::shared::Node;
+use ::server_core::projects::ProjectHandle;
+use ::shared::{FileRecord, Node};
+use ::store::{StateRead, StoreError};
+use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::project::IndexedProject;
+use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
 
-/// Resolves the symbol to types, collects their subtypes and prints them. An unknown symbol or one that is not a
-/// type is an info line and status 0 (fork 2924-2933); a store error is `Err`. A `--file` that matches none of the
-/// types' files adds a note: the outside-folder one when the file lies outside a partial folder, else the no-match one.
+/// What the one-state read of an `implementations` answer found.
+enum Found {
+    /// No definition is named the symbol; the search's names for it (`suggested_names`), or why
+    /// the search failed.
+    Nothing(Result<Vec<String>, String>),
+    /// The symbol's first definition, which no type can implement or extend.
+    NotAType(Node),
+    /// The types' subtypes, whether `--file` matched none of the types' files, and the records of
+    /// the files the answer shows.
+    Types {
+        filtered_out: bool,
+        collected: Vec<CollectedImplementations>,
+        used: Vec<FileRecord>,
+    },
+}
+
+/// Resolves the symbol to types and collects their subtypes (`build_type_hierarchy`, and the Rust
+/// files' source for their test marks) in one state of the index (`read_state`;
+/// SPEC-codegraph-server rule 54), then names that state (rule 53). Found: the fork's text, then
+/// one blank line, a `Stale:` line for each file of a shown type or subtype that differs on disk,
+/// and the `Index:` lines; under `--json` the fork's object with `indexState` and, when any,
+/// `staleFiles` appended (`state_members`). No completeness: implementations are not a rule 45
+/// answer. An unknown symbol or one that is not a type is guidance (`guidance_answer`): the info
+/// line (for an unknown symbol `not_found_line`, over the search's names read in the same state),
+/// then those end lines, or under `--json` one object of `message` and those members. A read
+/// that never settled is `unsettled_answer`. Every answer has status 0; a store error or a failed
+/// search is `Err`. A `--file` that matches none of the types' files adds a note: the
+/// outside-folder one when the file lies outside a partial folder, else the no-match one.
 pub(in crate::nav_commands) fn answer_implementations(
     project: &IndexedProject,
     root: &Path,
@@ -27,62 +59,98 @@ pub(in crate::nav_commands) fn answer_implementations(
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> Result<i32, String> {
-    let c = &glyphs.colors;
-    let info = c.paint(c.blue, glyphs.info);
     let symbol = options.positionals[0].as_str();
-    let packages = GoPackageReader::new(root);
-    let found = lookup_symbol_nodes(project, symbol, Some(&|path| packages.package_of(path))).nodes;
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
-    }
-    if found.is_empty() {
-        let names = project
-            .search_nodes(symbol, &[], 5)?
-            .into_iter()
-            .map(|hit| hit.node.name)
-            .collect::<Vec<_>>();
-        writeln!(out, "{info} {}", format_symbol_not_found(symbol, &names)).map_err(|error| error.to_string())?;
-        return Ok(0);
-    }
-    let targets: Vec<Node> = found.iter().filter(|node| can_have_hierarchy(node)).cloned().collect();
-    if targets.is_empty() {
-        writeln!(
-            out,
-            "{info} \"{symbol}\" is {} — not a type something can implement or extend.",
-            describe_symbol_node(&found[0])
-        )
-        .map_err(|error| error.to_string())?;
-        return Ok(0);
-    }
+    let json = options.options.contains_key("--json");
     let file = options.options.get("--file").map(String::as_str);
-    let grouped = group_definitions(&targets, file);
     let depth = implementations_depth(options.options.get("--depth").map(String::as_str));
+    let read = project.read_state(|p| read_implementations(p, root, symbol, file, depth));
+    let (found, states) = match read.map_err(|error| error.to_string())? {
+        StateRead::Read { value, states } => (value, states),
+        StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
+    };
+    let used = match &found {
+        Found::Types { used, .. } => used.as_slice(),
+        Found::Nothing(_) | Found::NotAType(_) => &[],
+    };
+    let members = state_members(None, &states, &stale_files(ProjectHandle::root(project), used));
+    let (filtered_out, collected) = match found {
+        Found::Nothing(names) => {
+            let names = names?;
+            let line = |g: &Glyphs| Ok(not_found_line(symbol, &names, g));
+            return guidance_answer(line, glyphs, members, json, out);
+        }
+        Found::NotAType(node) => {
+            let what = describe_symbol_node(&node);
+            let words =
+                format!("\"{symbol}\" is {what} — not a type something can implement or extend.");
+            let line = |g: &Glyphs| Ok(format!("{} {words}", info(g)));
+            return guidance_answer(line, glyphs, members, json, out);
+        }
+        Found::Types { filtered_out, collected, .. } => (filtered_out, collected),
+    };
+    let answer = ImplementationsAnswer {
+        symbol,
+        depth,
+        file,
+        filtered_out,
+        // Asked only on a miss, because `is_outside_folder` may run git.
+        note: file
+            .filter(|_| filtered_out)
+            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
+        collected,
+    };
+    let written = if json {
+        let mut value = implementations_json(&answer);
+        if let Value::Object(object) = &mut value {
+            object.extend(members);
+        }
+        let text = serde_json::to_string_pretty(&value).map_err(|error| error.to_string())?;
+        writeln!(out, "{text}")
+    } else {
+        let mut body = Vec::new();
+        print_implementations_text(&answer, glyphs, &mut body).map_err(|error| error.to_string())?;
+        let end = state_member_lines(&Value::Object(members));
+        write_answer_end(&String::from_utf8_lossy(&body), &end, out)
+    };
+    written.map(|()| 0).map_err(|error| error.to_string())
+}
+
+/// The symbol's lookup and, when it names types, their subtypes within `depth` and the records of
+/// the files the answer shows (each type's, then its subtypes'), read on `project`; when nothing is
+/// named the symbol, the search's names for it.
+fn read_implementations(
+    project: &IndexedProject,
+    root: &Path,
+    symbol: &str,
+    file: Option<&str>,
+    depth: u32,
+) -> Result<Found, StoreError> {
+    let packages = GoPackageReader::new(root);
+    let package_of = |path: &str| packages.package_of(path);
+    let found = lookup_symbol_nodes(project, symbol, Some(&package_of)).nodes;
+    let Some(first) = found.first() else {
+        return Ok(Found::Nothing(suggested_names(project, symbol)));
+    };
+    let targets: Vec<Node> =
+        found.iter().filter(|node| can_have_hierarchy(node)).cloned().collect();
+    if targets.is_empty() {
+        return Ok(Found::NotAType(first.clone()));
+    }
+    let grouped = group_definitions(&targets, file);
     let collected = collect_implementations(
         grouped.groups,
         depth,
         &mut |focus| build_type_hierarchy(project.graph(), focus, false),
         &mut |path| std::fs::read_to_string(root.join(path)).ok(),
     );
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
-    }
-    let answer = ImplementationsAnswer {
-        symbol,
-        depth,
-        file,
-        filtered_out: grouped.filtered_out,
-        // Asked only on a miss, because `is_outside_folder` may run git.
-        note: file
-            .filter(|_| grouped.filtered_out)
-            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
-        collected,
-    };
-    if options.options.contains_key("--json") {
-        let text = serde_json::to_string_pretty(&implementations_json(&answer)).map_err(|error| error.to_string())?;
-        writeln!(out, "{text}")
-    } else {
-        print_implementations_text(&answer, glyphs, out)
-    }
-    .map_err(|error| error.to_string())?;
-    Ok(0)
+    let shown = collected
+        .iter()
+        .flat_map(|entry| entry.group.iter().chain(entry.rows.iter().map(|row| &row.node)));
+    let used = used_records(project, shown.map(|node| node.file_path.as_str()));
+    Ok(Found::Types { filtered_out: grouped.filtered_out, collected, used })
+}
+
+/// The info glyph, painted blue in `glyphs`' colours.
+fn info(glyphs: &Glyphs) -> String {
+    glyphs.colors.paint(glyphs.colors.blue, glyphs.info)
 }

@@ -1,9 +1,9 @@
 //! Injectable dispatch for CLI navigation through the machine server.
 
-use super::super::support::{nav_command_help, nav_error, nav_start, not_initialized_text, parse_nav_args};
+use super::super::support::{nav_command_help, nav_error, nav_start, parse_nav_args};
 use super::super::{ask_nav_server, nav_command_form};
-use super::{impact_text_answer, node_args, node_text_answer};
-use ::cli_support::{nearest_codegraph_folder, Glyphs};
+use super::{node_args, node_text_answer};
+use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;
@@ -11,12 +11,11 @@ use std::path::Path;
 /// Answers `node`, `files`, `query`, `callers`, `callees` and `impact`; any other command is `None`, both streams
 /// untouched. The arguments are parsed here (usage errors, help, a missing search or symbol, `node`'s argument
 /// checks), with no index involved. Every answer comes from the machine server, from the nearest index at or above
-/// `--path` (or `cwd`): `node` without `--json` sends `codegraph_node` (`node_text_answer`), `impact` without `--json`
-/// sends `codegraph_impact` (`impact_text_answer`), and the others are computed by the server (`ask_nav_server`,
-/// answered there by `NavCliCommand`). No index data folder at or above the start is the not-initialized line. An
-/// exit-0 answer of `node`, `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer
-/// included, is followed by `PARTIAL_INDEX_SIGN`: on stderr for `--json`, after a blank line on stdout for text.
-/// `files` signs its own answers.
+/// `--path` (or `cwd`), picked by the server: `node` without `--json` sends `codegraph_node` (`node_text_answer`), and
+/// every other command, `impact`'s text included, is computed by the server (`ask_nav_server`, answered there by
+/// `NavCliCommand`). No initialized index at or above the start is the not-initialized line. An exit-0 answer of
+/// `node`, `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer included, is followed by
+/// `PARTIAL_INDEX_SIGN`: on stderr for `--json`, after a blank line on stdout for text. `files` signs its own answers.
 pub fn nav_command(
     command: &str,
     args: &[String],
@@ -71,15 +70,7 @@ pub fn nav_command(
     let start = nav_start(options.options.get("--path").map(String::as_str), cwd);
     let text = !options.options.contains_key("--json");
     match command {
-        "node" | "impact" if text => {
-            let Some(root) = nearest_codegraph_folder(&start) else {
-                return Some(nav_error(glyphs, err, &not_initialized_text(command, &start)));
-            };
-            Some(match command {
-                "node" => node_text_answer(&options, &root, glyphs, out, err),
-                _ => impact_text_answer(&options, &start, &root, glyphs, out, err),
-            })
-        }
+        "node" if text => Some(node_text_answer(&options, &start, glyphs, out, err)),
         _ => Some(ask_nav_server(command, args, &start, cwd, glyphs, out, err)),
     }
 }

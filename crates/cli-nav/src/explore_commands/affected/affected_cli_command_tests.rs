@@ -20,13 +20,14 @@ mod integration {
             command: "affected".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
             launch_dir: root.to_path_buf(),
-            index_root: root.to_path_buf(),
+            start: root.to_path_buf(),
+            start_is_root: false,
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: Some(input.to_string()),
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = AffectedCliCommand.answer(&CliCommandCall { request: &request, projects, fresh_sync: None });
+        let answer = AffectedCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
@@ -50,7 +51,14 @@ mod integration {
         let mut options = args.to_vec();
         options.push("--quiet");
         let (status, out, err) = run(&options, dir, "");
-        assert_eq!((status, err.as_str()), (0, ""));
+        assert_eq!(status, 0, "{err}");
+        // Under --quiet the completeness line and the `Index:` line end stderr (rule 45, rule 53).
+        let ends = err.lines().rev().take(2).collect::<Vec<_>>();
+        let complete = |line: &str| line == "Complete." || line.starts_with("May be missing edges: ");
+        assert!(
+            matches!(ends.as_slice(), [index, line] if index.starts_with("Index: ") && complete(line)),
+            "{err}"
+        );
         out.lines().map(str::to_string).collect()
     }
 
@@ -198,11 +206,27 @@ mod integration {
     }
 
     #[test]
-    fn rit_stdin_is_trimmed_and_appended_after_positional_files() {
+    fn zit_stdin_is_trimmed_and_appended_after_positional_files() {
         let dir = indexed("affected-stdin", &[]);
         let (status, out, err) = run(&["src/first.ts", "--stdin", "--json"], &dir.path, "  ./src/second.ts  \n\n src/third.ts \r\n");
         assert_eq!((status, err.as_str()), (0, ""));
-        assert_eq!(serde_json::from_str::<serde_json::Value>(&out).unwrap(), serde_json::json!({"changedFiles": ["src/first.ts", "src/second.ts", "src/third.ts"], "affectedTests": [], "totalDependentsTraversed": 0}));
+        let mut answer: serde_json::Value = serde_json::from_str(&out).unwrap();
+        // The fixture is an empty index whose one build finished, so nothing applies a rule 46 reason; its one
+        // layer's revision and count are the build's, so rule 53's index state is pinned by its keys.
+        let state = answer.as_object_mut().unwrap().remove("indexState").unwrap();
+        let layers = state.as_array().unwrap();
+        let keys: Vec<&str> = layers[0].as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!((layers.len(), keys), (1, vec!["folder", "revision", "writes"]), "{out}");
+        assert_eq!(
+            answer,
+            serde_json::json!({
+                "changedFiles": ["src/first.ts", "src/second.ts", "src/third.ts"],
+                "affectedTests": [],
+                "totalDependentsTraversed": 0,
+                "basis": "graph-reachability",
+                "completeness": {"complete": true, "reasons": []}
+            })
+        );
     }
 
     #[test]

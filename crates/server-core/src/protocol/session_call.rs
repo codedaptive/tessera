@@ -18,8 +18,8 @@ pub struct SessionCall<'a> {
     pub allowlist: &'a ToolAllowlist,
     /// A handle that syncs a root on demand, when this session's engine has a builder to do it; `None` otherwise.
     pub fresh_sync: Option<&'a dyn FreshSync>,
-    /// The index root a CLI command picks (server spec rule 39, fourth bullet): the nearest index at or above
-    /// its path, or for `grep --path` that path alone; `blast` and `orphans` also apply their nested-repo check.
+    /// The index root picked for a CLI command's tool call (server spec rule 39, fourth bullet): the nearest
+    /// initialized index at or above its start; `blast` and `orphans` also apply their nested-repo check.
     /// `Some` only on the CLI's control connection, set by the server's control handler; never on an MCP session and
     /// never taken from a tool's wire arguments. A tool that finds it `Some` answers from that root in place of its
     /// own selection. The type does not enforce this: `with_cli_index_root` is public, so the server keeps the field

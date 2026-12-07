@@ -1,6 +1,7 @@
 use super::ServerPaths;
 use ::shared::test_repo::TempDir;
 
+#[cfg(unix)]
 #[test]
 fn the_state_dir_socket_comes_first_then_the_tmp_fallback_keyed_on_identity() {
     let tmp = TempDir::new("paths");
@@ -42,6 +43,7 @@ fn the_state_dir_socket_comes_first_then_the_tmp_fallback_keyed_on_identity() {
     assert_eq!(alias.state_id, p.state_id);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_long_state_dir_uses_the_fallback_alone_and_a_missing_one_has_no_paths() {
     let tmp = TempDir::new("paths-long");
@@ -77,4 +79,5 @@ fn on_windows_the_one_socket_is_the_named_pipe_of_the_identity() {
         );
         assert_eq!(p.sockets, first.sockets, "{case}");
     }
+    assert_eq!(ServerPaths::for_state_dir(&tmp.join("missing")), None);
 }

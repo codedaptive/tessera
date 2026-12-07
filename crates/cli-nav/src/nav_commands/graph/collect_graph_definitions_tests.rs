@@ -1,7 +1,6 @@
-//! The fork's collection (`codegraph.ts` at 4fdda779:2624-2640, 2779-2790): per definition, the union over its
-//! overloads of `getCallSites(id, direction)` or `getImpactRadius(id, depth)`, and the union across definitions.
-//! Nodes are keyed by id; call-site edges by source, target, kind, line and column; impact edges by source, target
-//! and kind. Like a JavaScript `Map`, each keeps the first position and last value.
+//! The fork's collection (`codegraph.ts` at 4fdda779:2624-2640): per definition, the union over its overloads of
+//! `getCallSites(id, direction)`, and the union across definitions. Nodes are keyed by id; call-site edges by
+//! source, target, kind, line and column. Like a JavaScript `Map`, each keeps the first position and last value.
 
 use super::collect_graph_definitions;
 use ::shared::Edge;
@@ -56,7 +55,7 @@ fn rit_callers_are_collected_per_definition_over_its_overloads_and_in_a_union() 
     let p = project();
     let project = p.open();
     let groups = vec![vec![node("t1", "t.ts"), node("t2", "t.ts")], vec![node("u", "u.ts")]];
-    let (collected, union) = collect_graph_definitions(&project, groups, "callers", 20.0);
+    let (collected, union) = collect_graph_definitions(&project, groups, "callers");
     assert_eq!(collected.len(), 2);
     assert_eq!(ids(&collected[0].group), ["t1", "t2"]);
     assert_eq!(ids(&collected[0].nodes), ["a", "b"]);
@@ -79,7 +78,7 @@ fn rit_call_sites_on_same_line_with_distinct_columns_are_kept() {
     let p = TestProject::with_rows("nav-columns", &nodes, &[first, second], &[], false);
     let project = p.open();
     for (command, target) in [("callers", &nodes[0]), ("callees", &nodes[1])] {
-        let (collected, union) = collect_graph_definitions(&project, vec![vec![target.clone()]], command, 20.0);
+        let (collected, union) = collect_graph_definitions(&project, vec![vec![target.clone()]], command);
         assert_eq!(collected[0].edges.iter().map(|e| e.column).collect::<Vec<_>>(), [Some(1), Some(2)]);
         assert_eq!(union.edges.len(), 2);
     }
@@ -93,7 +92,7 @@ fn rit_self_calls_are_rows_and_recursion_is_unioned_for_both_directions() {
     let p = TestProject::with_rows("nav-recursive", &nodes, &edges, &[], false);
     let project = p.open();
     for command in ["callers", "callees"] {
-        let (collected, union) = collect_graph_definitions(&project, vec![vec![nodes[0].clone()], vec![nodes[1].clone()]], command, 20.0);
+        let (collected, union) = collect_graph_definitions(&project, vec![vec![nodes[0].clone()], vec![nodes[1].clone()]], command);
         assert!(ids(&collected[0].nodes).contains(&"t"));
         assert!(collected[0].recursive.contains("t"));
         assert!(!collected[1].recursive.contains("t"));
@@ -103,41 +102,12 @@ fn rit_self_calls_are_rows_and_recursion_is_unioned_for_both_directions() {
 }
 
 #[test]
-fn rit_callees_are_collected_at_depth_one_whatever_the_limit() {
+fn rit_callees_are_collected_at_depth_one() {
     let p = project();
     let project = p.open();
-    for limit in [20.0, 0.0, -1.0, f64::NAN] {
-        let (collected, _) = collect_graph_definitions(&project, vec![vec![node("a", "a.ts")]], "callees", limit);
-        assert_eq!(ids(&collected[0].nodes), ["t1", "t2", "u"], "{limit}: the limit cuts at output, not here");
-    }
-    let (chain, _) = collect_graph_definitions(&project, vec![vec![node("c3", "c.ts")]], "callees", 20.0);
+    let (collected, _) = collect_graph_definitions(&project, vec![vec![node("a", "a.ts")]], "callees");
+    assert_eq!(ids(&collected[0].nodes), ["t1", "t2", "u"]);
+    let (chain, _) = collect_graph_definitions(&project, vec![vec![node("c3", "c.ts")]], "callees");
     assert_eq!(ids(&chain[0].nodes), ["c2"]);
-    project.close().unwrap();
-}
-
-#[test]
-fn rit_impact_walks_to_the_depth_and_nan_has_no_limit() {
-    let p = project();
-    let project = p.open();
-    for (depth, expected) in [(1.0, vec!["c0", "c1"]), (2.0, vec!["c0", "c1", "c2"]), (f64::NAN, vec!["c0", "c1", "c2", "c3"])] {
-        let (collected, union) = collect_graph_definitions(&project, vec![vec![node("c0", "c.ts")]], "impact", depth);
-        assert_eq!(ids(&collected[0].nodes), expected, "{depth}");
-        assert_eq!(collected[0].edges.len(), expected.len() - 1, "{depth}");
-        assert_eq!(ids(&union.nodes), expected, "{depth}");
-    }
-    project.close().unwrap();
-}
-
-#[test]
-fn rit_parallel_edges_of_one_kind_are_one_entry_holding_the_last_seen() {
-    let p = project();
-    let project = p.open();
-    let (collected, _) = collect_graph_definitions(&project, vec![vec![node("t1", "t.ts"), node("t2", "t.ts")]], "impact", 1.0);
-    assert_eq!(ids(&collected[0].nodes), ["t1", "a", "b", "t2"]);
-    let keys = keys(&collected[0].edges);
-    assert_eq!(keys.iter().filter(|k| *k == "a->t1:calls").count(), 1, "{keys:?}");
-    assert_eq!(keys.len(), 4, "{keys:?}");
-    let kept = collected[0].edges.iter().find(|e| e.source == "a" && e.target == "t1").unwrap();
-    assert_eq!(kept.line, Some(2), "a Map keeps the key's first position and its last value");
     project.close().unwrap();
 }

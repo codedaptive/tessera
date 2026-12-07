@@ -8,13 +8,16 @@ use std::io::{self, BufReader, Read};
 use std::net::{Shutdown, TcpStream};
 use std::time::Duration;
 
-/// How long a refused connection waits for more client bytes before it closes. Closing a socket with
-/// unread bytes makes macOS and Linux send a reset, which can destroy the refusal before the client reads
-/// it; a client that is still sending its body is mid-send, so a short wait catches the rest of it.
+/// How long each read of a refused connection waits for more client bytes; a read that hears nothing in that
+/// time ends the drain and the connection closes. Closing a socket with unread bytes makes macOS and Linux
+/// send a reset, which can destroy the refusal before the client reads it; a client that is still sending its
+/// body is mid-send, so a short wait catches the rest of it.
 const DRAIN_WAIT: Duration = Duration::from_secs(1);
 
 /// The most client bytes a refused connection reads and discards before it closes: enough for the body a
-/// refused request is likely still sending, while a client that keeps sending cannot hold the thread for long.
+/// refused request is likely still sending. It bounds the bytes, not the time: `DRAIN_WAIT` applies to each
+/// read and there is no total deadline, so a client that sends a few bytes under `DRAIN_WAIT` apart holds
+/// the thread until it stops, closes or reaches the cap.
 const DRAIN_CAP: u64 = 64 * 1024;
 
 /// Answers the requests on `stream` (blocking) one after another until the client closes it: returns Ok when

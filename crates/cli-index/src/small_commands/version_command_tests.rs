@@ -1,5 +1,6 @@
 use super::version_command::version_command;
 use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS};
+use shared::PROGRAM_NAME;
 use std::path::Path;
 
 fn run(args: &[&str], glyphs: &Glyphs) -> (i32, String, String) {
@@ -28,7 +29,7 @@ fn zut_version_prints_workspace_version_without_colour_in_either_palette() {
 #[test]
 fn zut_help_anywhere_before_marker_takes_precedence() {
     for args in [&["-h"][..], &["-x", "--help"][..]] {
-        assert_eq!(run(args, &ASCII_GLYPHS), (0, "Usage: tessera version [options]\n\nPrint the installed CodeGraph version (also: -v, --version)\n\nOptions:\n  -h, --help  display help for command\n".into(), String::new()));
+        assert_eq!(run(args, &ASCII_GLYPHS), (0, format!("Usage: {PROGRAM_NAME} version [options]\n\nPrint the installed CodeGraph version (also: -v, --version)\n\nOptions:\n  -h, --help  display help for command\n"), String::new()));
     }
 }
 

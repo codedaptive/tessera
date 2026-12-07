@@ -3,19 +3,22 @@
 //! machine server over its Unix socket. `serve_real_tools` serves the tools lane's tools over a real index.
 //! `checkpoint_cli` runs the built binary's `checkpoint` command over a real index through a machine server of its
 //! own. `orphans_cli` runs the built binary's `orphans` command the same way. `botlink_starts_server` checks that botlink starts a machine server for socket and HTTP pings;
-//! `botlink_no_stderr` that botlink fails on stdout only, never on stderr.
+//! `botlink_no_stderr` that botlink never writes stderr, whether it fails or succeeds.
+//! `serve_mcp_ping_without_server` that `serve --mcp` answers `ping` while no server has said hello.
 //! `local_ipc_round_trip` drives the server's local connection (Unix socket, Windows named pipe).
 
 mod botlink_no_stderr;
 mod botlink_starts_server;
 mod builder_fresh_sync_paths;
 mod checkpoint_cli;
+mod daemon_start_hello;
 mod fake_tool;
 mod fixture;
 mod http_server;
 mod local_ipc_round_trip;
 mod machine_server;
 mod orphans_cli;
+mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
 

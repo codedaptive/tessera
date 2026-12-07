@@ -1,0 +1,23 @@
+//! The state members a graph command's JSON answer ends with (SPEC-codegraph-server rules 45, 53).
+
+use ::store::LayerState;
+use ::tool_support::completeness::{completeness_json, index_state_json, Completeness};
+use serde_json::{json, Map, Value};
+
+/// `completeness` when given (callers answers have one, a settled callees answer none), then `indexState`
+/// and, when `stale` is not empty, `staleFiles`: the members an answer ends with, in that order.
+pub(in crate::nav_commands) fn state_members(
+    completeness: Option<&Completeness>,
+    states: &[LayerState],
+    stale: &[String],
+) -> Map<String, Value> {
+    let mut members = Map::new();
+    if let Some(completeness) = completeness {
+        members.insert("completeness".into(), completeness_json(completeness));
+    }
+    members.insert("indexState".into(), index_state_json(states));
+    if !stale.is_empty() {
+        members.insert("staleFiles".into(), json!(stale));
+    }
+    members
+}

@@ -16,7 +16,7 @@ pub struct ContextCliCommand;
 
 impl CliCommand for ContextCliCommand {
     /// What `context_command` prints for the request's words (`parse_context_command`), computed on the index at
-    /// its `index_root`, opened through the server's table (never closed here: the table holds it): the warning of
+    /// the call's `index_root`, opened through the server's table (never closed here: the table holds it): the warning of
     /// a rebuild in progress on stderr, then the task's context (`build_context_text`) and a newline on stdout,
     /// followed for a partial folder by `PARTIAL_INDEX_SIGN` (`write_partial_index_sign`: on stderr for
     /// `--format json`, after a blank line on stdout for markdown). A failure to open, build or write is
@@ -42,7 +42,7 @@ fn answer_context(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Writ
         Ok(parsed) => parsed,
         Err(code) => return code,
     };
-    let root = &call.request.index_root;
+    let root = &call.index_root;
     let printed = call.projects.open(root).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| print_context(project, root, &parsed, glyphs, out, err))
             .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", root.display())))

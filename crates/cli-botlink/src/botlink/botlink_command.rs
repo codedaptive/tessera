@@ -10,23 +10,20 @@ use std::path::Path;
 
 /// Runs `botlink` with `args` (after the command name) and returns the exit code, as mootx01's botLink does
 /// (spec item 23): one process, one MCP operation (`ping`, `list`, `call`, `rpc`), and on `stdout` exactly one
-/// JSON value
-/// and a newline (none for an `rpc` notification), never a banner; it writes nothing on stderr (rule 23): every
-/// failure is the JSON on stdout. Exit 0 for a
-/// result, 2 when the tool answered `isError: true`, 1 for a transport or server failure and 64 for bad
-/// arguments or a refused address (a non-local `--socket` or `--http` URL). Exits 1 and 64 print
-/// `{"ok":false,"error":...}`, except that an `rpc` reply carrying a JSON-RPC `error` exits 1 with that reply
-/// frame printed whole (`bot_rpc`).
+/// JSON value and a newline (none for an `rpc` notification), never a banner; it writes nothing on stderr
+/// (rule 23): every failure is the JSON on stdout. Exit 0 for a result, 2 when the tool answered
+/// `isError: true`, 1 for a transport or server failure and 64 for bad arguments or a refused address (a
+/// non-local `--socket` or `--http` URL). Exits 1 and 64 print `{"ok":false,"error":...}`, except that an `rpc`
+/// reply carrying a JSON-RPC `error` exits 1 with that reply frame printed whole (`bot_rpc`).
 ///
 /// The arguments (`parse_bot_args`), and for `rpc` its frame, from the command line or `stdin`
-/// (`read_rpc_frame`), are checked before anything connects; after connecting, the server's answer is checked on
-/// either road: a server of another version is refused, and so is an answer that is no Tessera
-/// server's. The one Tessera server on this machine is reached over MCP streamable HTTP with `--http`
+/// (`read_rpc_frame`), are checked before anything connects; after connecting, the server's answer is checked
+/// on either road: a server of another version is refused, and so is an answer that is no Tessera server's.
+/// The one Tessera server on this machine is reached over MCP streamable HTTP with `--http`
 /// (`connect_http_transport`), otherwise on its socket (`connect_bot_transport`); with no `--socket` and no
-/// `--http` URL given, either road starts it when none runs, and a given socket or URL is never started. Either
-/// way its session
-/// is anchored at `launch_dir` (the working directory; None when it cannot be read, a failure) and allowed the
-/// tools `env.tools` (`CODEGRAPH_MCP_TOOLS`) allows.
+/// `--http` URL given, either road starts it when none runs, and a given socket or URL is never started.
+/// Either way its session is anchored at `launch_dir` (the working directory; None when it cannot be read, a
+/// failure) and allowed the tools `env.tools` (`CODEGRAPH_MCP_TOOLS`) allows.
 pub fn botlink_command(
     args: &[String],
     env: &ServeEnv,

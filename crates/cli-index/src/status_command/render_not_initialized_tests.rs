@@ -1,5 +1,6 @@
 use super::render_not_initialized::render_not_initialized;
 use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
+use shared::PROGRAM_NAME;
 use std::path::Path;
 
 #[test]
@@ -7,7 +8,7 @@ fn missing_index_text_has_title_and_guidance() {
     let mut out = Vec::new();
     let g = Glyphs { colors: PLAIN_COLORS, ..UNICODE_GLYPHS };
     render_not_initialized(Path::new("/repo"), Path::new("/repo/.codegraph"), false, &g, &mut out).unwrap();
-    assert_eq!(String::from_utf8(out).unwrap(), "\nCodeGraph Status\n\nℹ Project: /repo\n⚠ Not initialized\nℹ Run \"tessera init\" to initialize\n");
+    assert_eq!(String::from_utf8(out).unwrap(), format!("\nCodeGraph Status\n\nℹ Project: /repo\n⚠ Not initialized\nℹ Run \"{PROGRAM_NAME} init\" to initialize\n"));
 }
 
 #[test]

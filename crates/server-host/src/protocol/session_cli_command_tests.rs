@@ -18,7 +18,7 @@ impl CliCommand for RequestProbe {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let request = call.request;
         CliCommandAnswer {
-            stdout: format!("{} {:?} {}\n", request.command, request.args, request.index_root.display()),
+            stdout: format!("{} {:?} {}\n", request.command, request.args, call.index_root.display()),
             stderr: format!("fresh sync: {}\n", call.fresh_sync.is_some()),
             exit_code: 3,
         }
@@ -47,8 +47,8 @@ mod integration {
         marker(&index.path);
         let bare = TempDir::new("cli-command-bare");
         let root = index.path.to_str().unwrap();
-        let request = |command: &str, index_root: &str| {
-            json!({"command": command, "args": ["main"], "launchDir": "/launch", "indexRoot": index_root})
+        let request = |command: &str, start: &str| {
+            json!({"command": command, "args": ["main"], "launchDir": "/launch", "start": start})
         };
 
         let (refused, calls) = session(false);
@@ -60,15 +60,15 @@ mod integration {
         let (control, control_calls) = session(true);
         let bare_root = bare.path.to_str().unwrap();
         let rows = [
-            ("no launchDir", json!({"command": "callers", "args": [], "indexRoot": root}), "Missing launchDir"),
-            ("relative indexRoot", json!({"command": "callers", "args": [], "launchDir": "/l", "indexRoot": "r"}),
-                "The indexRoot must be an absolute path: r"),
+            ("no launchDir", json!({"command": "callers", "args": [], "start": root}), "Missing launchDir"),
+            ("relative start", json!({"command": "callers", "args": [], "launchDir": "/l", "start": "r"}),
+                "The start must be an absolute path: r"),
             ("unknown command", request("nope", root), "Unknown CLI command: nope"),
         ];
         for (case, params, message) in rows {
             assert_eq!(reply(&control, params)["error"], json!({"code": -32602, "message": message}), "{case}");
         }
-        let no_args = json!({"command": "callers", "launchDir": "/l", "indexRoot": root});
+        let no_args = json!({"command": "callers", "launchDir": "/l", "start": root});
         let invalid = reply(&control, no_args)["error"]["message"].as_str().unwrap().to_string();
         assert!(invalid.starts_with("Invalid params: "), "{invalid}");
         assert_eq!(
@@ -83,5 +83,34 @@ mod integration {
             json!({"stdout": format!("callers [\"main\"] {root}\n"), "stderr": "fresh sync: false\n", "exitCode": 3})
         );
         assert_eq!(control_calls.load(Ordering::SeqCst), 1);
+    }
+
+    /// The server picks the root from `start`: the nearest initialized index at or above it, past a folder whose
+    /// own index file holds no index (0 bytes); with `startIsRoot`, `start` itself or not initialized.
+    #[test]
+    fn zit_cli_command_picks_the_root_from_its_start() {
+        let index = TempDir::new("cli-command-walk");
+        marker(&index.path);
+        let sub = index.path.join("sub");
+        std::fs::create_dir_all(sub.join(".codegraph")).unwrap();
+        std::fs::write(sub.join(".codegraph/tessera.db"), "").unwrap();
+        let (root, sub_path) = (index.path.to_str().unwrap(), sub.to_str().unwrap());
+        let (control, _) = session(true);
+        let not_initialized = json!({"code": -32602, "message": format!("CodeGraph not initialized in {sub_path}"),
+                                     "data": {"errorName": "notInitialized"}});
+        let rows = [
+            ("walk from sub", sub_path, false, Some(root)),
+            ("root itself", root, true, Some(root)),
+            ("sub as the root", sub_path, true, None),
+        ];
+        for (case, start, start_is_root, picked) in rows {
+            let params = json!({"command": "callers", "args": [], "launchDir": "/l", "start": start,
+                                "startIsRoot": start_is_root});
+            let answer = reply(&control, params);
+            match picked {
+                Some(picked) => assert_eq!(answer["result"]["stdout"], json!(format!("callers [] {picked}\n")), "{case}"),
+                None => assert_eq!(answer["error"], not_initialized, "{case}"),
+            }
+        }
     }
 }

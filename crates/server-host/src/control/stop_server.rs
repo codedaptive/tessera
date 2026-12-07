@@ -11,6 +11,9 @@ use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::lockfile::remove_lock_if_unchanged;
 use ::host_lock::lockfile::snapshot_lock;
 use std::time::{Duration, Instant};
+// Off unix there is no graceful stop signal: the process is ended outright.
+#[cfg(not(unix))]
+use crate::supervise::taskkill_process as terminate;
 
 /// How long the probe waits for the server's hello before calling it unverified, as the fork's.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
@@ -76,18 +79,6 @@ fn terminate(pid: u32) {
         // SAFETY: kill only sends a signal; a pid that has exited meanwhile gives ESRCH, which is ignored.
         unsafe { libc::kill(pid, libc::SIGTERM) };
     }
-}
-
-/// Off unix there is no graceful stop signal: `taskkill /F` ends the process, the command the fork names for a
-/// server that will not stop on Windows. Its failure (a pid that has exited meanwhile) is ignored.
-#[cfg(not(unix))]
-fn terminate(pid: u32) {
-    use std::process::{Command, Stdio};
-    let _ = Command::new("taskkill")
-        .args(["/PID", &pid.to_string(), "/F"])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
 }
 
 fn wait_for_exit(pid: u32, grace: Duration) -> bool {

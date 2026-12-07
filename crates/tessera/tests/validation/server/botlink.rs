@@ -1,8 +1,8 @@
-//! `tessera botlink` as a cloud agent runs it: the real binary, one process per operation, against a real
-//! machine server. The server runs in this test process with the fake `codegraph_explore` tool (so an answer
-//! needs no index), in a state dir of the test's own, so the machine's own server is never touched; one test
-//! has the binary start its own server, which serves the tools lane's tools. Stdout must be exactly one JSON
-//! line (or nothing), whatever the outcome.
+//! `<program> botlink` as a cloud agent runs it: the real binary, one process per operation, against a
+//! real machine server. The server runs in this test process with the fake `codegraph_explore` tool
+//! (so an answer needs no index), in a state dir of the test's own, so the machine's own server is never
+//! touched; one test has the binary start its own server, which serves the tools lane's tools. Stdout
+//! must be exactly one JSON line (or nothing), whatever the outcome.
 
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
@@ -145,13 +145,12 @@ fn validation_a_non_local_address_is_refused_with_64_and_nothing_starts() {
 }
 
 #[cfg(unix)]
-// slow: waiting for the detached server to exit during teardown can exceed 5 s under machine load.
 #[test]
-fn validation_invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
+fn validation_a_link_named_program_botlink_starts_the_machine_server_when_none_runs() {
     let _slot = process_slot(true);
     let r = crate::repo::Repo::new("botlink-argv0");
     let state = r.dir.join("state");
-    let link = r.dir.join("tessera-botLink");
+    let link = r.dir.join(format!("{}-botLink", shared::PROGRAM_NAME));
     std::os::unix::fs::symlink(tessera(), &link).unwrap();
     let _server = StopServer {
         state: state.clone(),

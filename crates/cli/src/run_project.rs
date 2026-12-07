@@ -1,4 +1,4 @@
-//! `run_project`: `tessera project` from the process's working directory and terminal.
+//! `run_project`: `<program> project` from the process's working directory and terminal.
 
 use ::cli_host::project_command;
 use ::cli_support::{glyphs_for_terminal, ServeEnv};

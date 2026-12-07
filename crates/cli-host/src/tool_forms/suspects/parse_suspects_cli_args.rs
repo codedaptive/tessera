@@ -1,4 +1,4 @@
-//! `parse_suspects_cli_args`: the `tessera suspects` argument parser, Commander 14's rules over the fork's option
+//! `parse_suspects_cli_args`: the `<program> suspects` argument parser, Commander 14's rules over the fork's option
 //! declarations (fork resolution/extension.ts `registerSuspectsCommand`).
 
 use super::super::commander_options::commander_options;

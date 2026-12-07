@@ -1,4 +1,4 @@
-//! `SuspectsCliArgs`: the parsed `tessera suspects` command line (fork resolution/extension.ts
+//! `SuspectsCliArgs`: the parsed `<program> suspects` command line (fork resolution/extension.ts
 //! `SuspectsCommandOptions`).
 
 /// The options given after `suspects`, values as typed (checked later); `None` or `false` when absent.

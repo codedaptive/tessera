@@ -57,12 +57,12 @@ An edit rebuilds its own crate and the crates above it, never the rest, and each
    - A fix goes to team-codegraph, and Tessera moves its pin. Tessera carries no change of its own.
    - `docs/KERNEL.md` records the commit pinned.
 2. **Moot:**
-   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release. Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead: a commit, never the branch. They move together because they share PersistenceKit's types. `Cargo.toml` names the commit. That pin is a stage on the way, not Done: Done needs the published repos, since a clone that must fetch a private repo cannot build (Done, item 16).
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release. Until Moot publishes what Tessera uses, all of them, with the convergence-kit patch, come from one pinned mootx01-ee develop/1.1.x commit instead: a commit, never the branch. They move together because they share PersistenceKit's types. `Cargo.toml` names the commit. Tessera builds on that pin until it is Done; no vendored copy of the Kits and no older published release stands in for it (Bob, 2026-12-07). Once Tessera is Done, Bob has the Moot side of the Kit calls it uses published, and the Kits then return to the published repos. That move is item 16's, and it does not hold Done.
    - **All work in a Kit's domain goes through that Kit's public surface:** the index store through PersistenceKit, the builder queue through QueueKit, search through CorpusKit. There are no side doors: no direct SQLite or other engine access beside a Kit, no reading or writing a Kit's own tables or files behind its API, and no second implementation beside a Kit of what the Kit does. Production code does not use `rusqlite`; it is a dev-dependency, for test oracles and making fixtures.
    - **A Kit problem is listed and worked around, not patched.** Each one goes in `docs/MOOT-KIT-ISSUES.md` with its workaround, and the workaround stays inside the Kit's API. The list is rechecked at each new Moot release; a fixed problem is closed and its workaround removed.
    - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
 3. **Vendored grammars:** a grammar the build compiles from C is vendored in the repo and never fetched at build time.
-   - The kernel's five are under `kernel/grammars/`. The others are under `kernel-grammars/grammars/`, and its `SOURCES` file gives each one's source and pin.
+   - The kernel's own are under `kernel/grammars/`. The others are under `kernel-grammars/grammars/`, and its `SOURCES` file gives each one's source and pin.
    - objc, arkts and cfml are built like every other language, large as their grammars are. They come last in extract's grammar order, cfml last of all.
 
 ## Beyond the fork
@@ -116,7 +116,7 @@ The TypeScript fork is the validation test for the core answers: where a name is
 7. **The command line through the server:** `ccting` sends each question to the one server. No command opens an index itself.
 8. **Search without `rg`:** text search reads Tessera's own index. It runs neither `grep` nor `rg`.
 9. **One version-control library:** every question to version control goes through the Code Chi VCS library (`ccvcslib`), so another system can replace git without changing anything that calls it.
-10. **Windows:** Tessera builds and runs on Windows. It is met when `make windows-run` on gammaAI passes `make check` and the whole suite at one develop commit. It holds up no other landing.
+10. **Windows:** Tessera builds and runs on Windows, by design: every call that only Unix has also has a Windows form, and every test is written to hold on every system. Review checks this. No run on Windows or Linux is part of Done; a defect found there later is fixed forward.
 11. **The Xiu contract:** Tessera serves parts A, B and C of `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md`.
 
 ### Third part: the promises kept
@@ -136,6 +136,7 @@ A blind outside review of Tessera (Bob, 2026-12-02) found promises the answers d
 16. **A portable build:** anyone can clone Tessera and build it on macOS, Linux and Windows.
     - No path names one machine: not in a `Cargo.toml`, a build script, the `Makefile`, cargo's config or a script the build runs.
     - The build fetches nothing private. Every dependency comes from a public source: crates.io, a public repo at a tag or a commit, or the repo itself. The Moot Kits come from the published Moot repos ("What it's built from", item 2).
-    - It is met when a fresh clone builds and passes `make check` on each of the three systems, as a user with no access to any private repo and no settings carried over from this team's machines. The record names the commit, the system and the command run. Windows is the same gammaAI run as item 10.
+    - It is met when a fresh clone builds and passes `make check` on macOS, as a user with no access to any private repo and no settings carried over from this team's machines. The record names the commit and the command run. Linux and Windows are met by design, as item 10 says, with no run.
+    - It follows Moot's release of the Kit calls Tessera uses, which Bob has published once Tessera is Done ("What it's built from", item 2). Item 16 does not hold Done: the third part is met by items 12 to 15 (Bob, 2026-12-07).
 
 When all three parts are met, Tessera replaces the TypeScript fork.
