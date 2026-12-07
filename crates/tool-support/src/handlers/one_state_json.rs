@@ -6,14 +6,14 @@ use serde_json::{json, Value};
 
 use super::one_state_answer::OneStateAnswer;
 use super::one_state_text::one_state_text;
-use crate::completeness::{completeness_json, index_state_json, unsettled_completeness};
+use crate::completeness::{completeness_json, index_state_json, unsettled_json};
 
 /// The JSON answer of a one-state read (SPEC-codegraph-server rules 45, 53 and 54), the sibling of `one_state_text`.
 /// A `Failed` answer is returned as it is, and an `Answer` with an empty `body` is guidance text, answered as
 /// `one_state_text` answers it. Any other `body` is a pretty-printed JSON object, never cut: before its last `}` it
 /// gets `completeness` (with `add_state`'s `incomplete-index` and `stale` reasons) when it has one, `indexState`, and
 /// `staleFiles` when `stale` names any file; what followed that `}`, then `tail`, are kept after it. An `Unsettled`
-/// read has no rows: an object of `unsettled_completeness` and the last states seen, with no closing newline.
+/// read has no rows: `unsettled_json` of the last states seen.
 pub fn one_state_json(outcome: StateRead<OneStateAnswer>, stale: &[String]) -> ToolResult {
     if matches!(&outcome, StateRead::Read { value: OneStateAnswer::Answer { body, .. }, .. } if body.is_empty()) {
         return one_state_text(outcome, stale);
@@ -32,14 +32,7 @@ pub fn one_state_json(outcome: StateRead<OneStateAnswer>, stale: &[String]) -> T
             }
             ToolResult::text(format!("{}{tail}", spliced(&body, &keys)))
         }
-        StateRead::Unsettled { states } => {
-            let value = json!({
-                "completeness": completeness_json(&unsettled_completeness()),
-                "indexState": index_state_json(&states),
-            });
-            // Serializing a `Value` cannot fail: every key is a string.
-            ToolResult::text(serde_json::to_string_pretty(&value).unwrap_or_default())
-        }
+        StateRead::Unsettled { states } => ToolResult::text(unsettled_json(&states)),
     }
 }
 

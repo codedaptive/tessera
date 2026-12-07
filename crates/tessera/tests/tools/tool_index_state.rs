@@ -188,7 +188,7 @@ fn zit_index_state_incomplete_build() {
     assert!(result.content[0].text.ends_with(&format!("May be missing edges: the index's last build or sync did not finish\nIndex: {REVISION} write {writes}")), "{}", result.content[0].text);
 }
 
-fn stale_file(which: &str) {
+fn stale_file((which, format): (&str, &str)) {
     let repo = indexed(which);
     let path = repo.root().join("src/lib.rs");
     let original = std::fs::metadata(&path).unwrap();
@@ -199,7 +199,7 @@ fn stale_file(which: &str) {
     file.set_times(std::fs::FileTimes::new().set_modified(original.modified().unwrap())).unwrap();
     let project = repo.project();
     let writes = writer(repo.root()).write_count().unwrap();
-    let args = json!({"symbol":"target"});
+    let args = json!({"symbol":"target", "format":format});
     let result = match which {
         "callers" => handle_callers(&project, args.as_object().unwrap(), None),
         "impact" => handle_impact(&project, args.as_object().unwrap(), None),
@@ -207,13 +207,24 @@ fn stale_file(which: &str) {
         _ => unreachable!(),
     };
     assert!(!result.is_error);
-    let detail = if which == "callees" { "\n" } else { "May be missing edges: 1 file differs on disk from the index: src/lib.rs\n" };
-    assert!(result.content[0].text.ends_with(&format!("{detail}Stale: src/lib.rs\nIndex: {REVISION} write {writes}")), "{}", result.content[0].text);
+    let text = &result.content[0].text;
+    if format == "json" {
+        let value: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(value["indexState"], json!([{"folder":repo.root().to_string_lossy(),"revision":REVISION,"writes":writes}]));
+        assert_eq!(value["staleFiles"], json!(["src/lib.rs"]));
+        assert!(value["completeness"]["reasons"].as_array().unwrap().contains(&json!({"kind":"stale", "detail":"1 file differs on disk from the index: src/lib.rs"})));
+        assert!(!text.contains("✗"), "{text}");
+    } else {
+        let detail = if which == "callees" { "\n" } else { "May be missing edges: 1 file differs on disk from the index: src/lib.rs\n" };
+        assert!(text.ends_with(&format!("{detail}Stale: src/lib.rs\nIndex: {REVISION} write {writes}")), "{text}");
+    }
 }
 cases!(stale_file;
-    zit_index_state_stale_callers: "callers",
-    zit_index_state_stale_impact: "impact",
-    zit_index_state_stale_callees: "callees",
+    zit_index_state_stale_callers: ("callers", "text"),
+    zit_index_state_stale_impact: ("impact", "text"),
+    zit_index_state_stale_callees: ("callees", "text"),
+    zit_index_state_stale_callers_json: ("callers", "json"),
+    zit_index_state_stale_impact_json: ("impact", "json"),
 );
 
 fn missing_symbol((which, incomplete): (&str, bool)) {
@@ -247,16 +258,21 @@ cases!(missing_symbol;
     zit_index_state_missing_callees: ("callees", true),
 );
 
-fn missing_symbol_not_indexed(which: &str) {
-    let repo = indexed(which);
-    let store = writer(repo.root());
-    let mut file = store.file_by_path("src/lib.rs").unwrap().unwrap();
+/// Record the indexed file `path` as failed to parse (one extraction error) in an index job begun and finished at `at`
+/// with `metadata`, and return the store's write count after it.
+pub(super) fn mark_parse_failure(store: &Store, path: &str, at: i64, metadata: &[(&str, &str)]) -> u64 {
+    let mut file = store.file_by_path(path).unwrap().unwrap();
     file.errors = Some(vec![::shared::ExtractionError {
-        message: "extraction failed".into(), file_path: Some("src/lib.rs".into()),
+        message: "extraction failed".into(), file_path: Some(path.into()),
         line: None, column: None, severity: ::shared::Severity::Error, code: None,
     }]);
-    store.begin_index_job(AT).unwrap();
-    let (_, writes) = store.finish_index_job(&StoreBatch { files: &[file], ..StoreBatch::default() }, &[], AT).unwrap();
+    store.begin_index_job(at).unwrap();
+    store.finish_index_job(&StoreBatch { files: &[file], ..StoreBatch::default() }, metadata, at).unwrap().1
+}
+
+fn missing_symbol_not_indexed(which: &str) {
+    let repo = indexed(which);
+    let writes = mark_parse_failure(&writer(repo.root()), "src/lib.rs", AT, &[]);
     let project = repo.project();
     let args = json!({"symbol":"zzzqqq"});
     let result = match which {
@@ -351,6 +367,19 @@ fn orphan_guidance(format: &str) {
     if format == "refusal" {
         assert!(text.contains("base"), "{text}");
         assert!(!text.contains("Index:"), "{text}");
+    } else if format == "json" {
+        let parsed = serde_json::from_str::<Value>(text);
+        assert!(parsed.is_ok(), "expected JSON object, got: {text}");
+        let value = parsed.unwrap();
+        assert!(value["message"].as_str().unwrap().starts_with("✗ the index has not caught up with 1 file: src/lib.rs. Let it sync"));
+        assert_eq!(value["completeness"], json!({"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/lib.rs"}]}));
+        assert_eq!(value["indexState"], json!([{"folder":repo.root.to_string_lossy(),"revision":revision,"writes":writes}]));
+        assert_eq!(value["staleFiles"], json!(["src/lib.rs"]));
+        let keys = ["\"message\"", "\"completeness\"", "\"indexState\"", "\"staleFiles\""];
+        let positions: Vec<_> = keys.iter().map(|key| text.find(key).unwrap()).collect();
+        assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{text}");
+        assert!(text.starts_with("{\n  \"message\": "), "{text}");
+        assert!(text.ends_with("}\n"), "{text}");
     } else {
         assert!(text.starts_with("✗ the index has not caught up with 1 file: src/lib.rs. Let it sync"), "{text}");
         assert!(text.ends_with(&format!("\n\nStale: src/lib.rs\nIndex: {revision} write {writes}")), "{text}");
@@ -358,6 +387,6 @@ fn orphan_guidance(format: &str) {
 }
 cases!(orphan_guidance;
     zit_index_state_orphans_stale_text: "text",
-    zit_index_state_orphans_stale_guidance_json_request: "json",
+    zit_index_state_orphans_stale_json_object: "json",
     zit_index_state_orphans_refusal: "refusal",
 );

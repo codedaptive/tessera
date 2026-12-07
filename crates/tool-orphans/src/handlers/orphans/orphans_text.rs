@@ -17,9 +17,10 @@ use vcs::{GitVcs, Revision, Vcs};
 /// Runs `run_orphans` on the opened project within one state of its index (`IndexedProject::read_state`,
 /// SPEC-codegraph-server rule 54), with the index records of the files the report lists, or of the paths guidance
 /// given after the read used, then renders the answer (`render_orphans_answer`) with those files that differ on disk
-/// and the states it was read from. Returns the text (guidance included), or `Err` only for a failed store read. The pre-image is read from git at the merge base,
-/// the sources from the project's files, the mentions through the indexed-text search. Public so the CLI can print the
-/// answer, or `✗ <message>` on a store failure, as the fork's CLI does (extension.ts:58-60 at 4fdda779).
+/// and the states it was read from. Returns the text or JSON object (guidance included), or `Err` only for a failed
+/// store read. The pre-image is read from git at the merge base, the sources from the project's files, the mentions
+/// through the indexed-text search. Public so the CLI can print the answer, or `✗ <message>` on a store failure, as
+/// the fork's CLI does (extension.ts:58-60 at 4fdda779).
 pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String, StoreError> {
     let outcome = project.read_state(|p| {
         let search = |pattern: &str, max_hits: usize| search_project(p, pattern, max_hits);

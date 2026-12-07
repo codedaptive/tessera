@@ -32,13 +32,5 @@ pub(crate) fn assemble_explore_text(prefix: &[String], sections: &[FileSection])
             ]);
         }
     }
-    let stale = sections
-        .iter()
-        .filter(|s| s.stale)
-        .map(|s| s.path.as_str())
-        .collect::<Vec<_>>();
-    if !stale.is_empty() {
-        lines.push(format!("> ⚠ Changed on disk after the last index sync: {}. Line numbers referencing {} elsewhere in this response (flow steps, blast radius, symbol lists) may be shifted until that project's next sync re-indexes {}.", stale.join(", "), if stale.len() == 1 { "this file" } else { "these files" }, if stale.len() == 1 { "it" } else { "them" }));
-    }
     lines.join("\n")
 }

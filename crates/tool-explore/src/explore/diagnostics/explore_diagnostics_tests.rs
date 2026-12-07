@@ -30,11 +30,11 @@ fn off_is_no_instrument_and_sink_failure_cannot_fail_explore() {
     }
     let d = TempDir::new("explore-diag-sink");
     let path = d.path.to_str().unwrap();
-    let mut diag =
+    let diag =
         ExploreDiagnostics::start(Some(path), "q", "/repo", get_explore_output_budget(0), 4, 0)
             .unwrap();
     // A directory cannot be appended to: diagnostics remain observational.
-    diag.finish("unchanged", 9, 20, 0);
+    diag.emit(&diag.finish("unchanged", 9, 20, 0));
 }
 #[test]
 fn records_delivery_separately_from_allocation_and_first_skip_wins() {
@@ -100,7 +100,7 @@ fn session_metadata_is_optional_and_isolated_and_jsonl_is_parseable() {
     )
     .unwrap();
     d.note_session(s.for_project("/repo").as_ref());
-    d.finish("text", 4, 13000, 0);
+    d.emit(&d.finish("text", 4, 13000, 0));
     let text = std::fs::read_to_string(path).unwrap();
     let r: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
     assert_eq!(r["session"]["callIndex"], 2);

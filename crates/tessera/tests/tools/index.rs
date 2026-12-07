@@ -9,7 +9,7 @@ use ::graph::graph::store_reader::StoreGraph;
 
 use ::shared::test_support::TempDir;
 
-use crate::index_path::index_path;
+use super::index_path::index_path;
 
 /// Write `nodes`, `edges` and `files` into a new index in a temp folder (one `write_batch` per file path, as the
 /// builder writes, nodes and edges with the batch of their source's file), close the writer, and open a reader.

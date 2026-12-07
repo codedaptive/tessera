@@ -7,19 +7,16 @@ use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 
 use super::indexed_repo::IndexedRepo;
+use super::tool_index_state::mark_parse_failure;
 
 fn fixture() -> IndexedRepo {
-    let mut files = vec![
-        ("target.ts".to_string(), "export function crossTarget() { return 1; }\nexport function localCaller() { crossTarget(); }\n".to_string()),
-        ("caller.ts".to_string(), "export function crossCaller() { crossTarget(); }\n".to_string()),
-    ];
-    // Explore's output budget (`get_explore_output_budget`) turns relationships on at 500 indexed files.
-    files.extend((0..500).map(|i| (format!("filler/file{i}.ts"), "// filler\n".to_string())));
-    let refs: Vec<_> = files
-        .iter()
-        .map(|(path, text)| (path.as_str(), text.as_str()))
-        .collect();
-    let repo = IndexedRepo::new("impact-json", &refs);
+    let repo = IndexedRepo::new(
+        "impact-json",
+        &[
+            ("target.ts", "export function crossTarget() { return 1; }\nexport function localCaller() { crossTarget(); }\n"),
+            ("caller.ts", "export function crossCaller() { crossTarget(); }\n"),
+        ],
+    );
     let store = Store::open_writer(&database_path(repo.root())).unwrap();
     store.begin_index_job(1000).unwrap();
     store
@@ -129,27 +126,12 @@ fn zit_missing_impact_json_has_empty_results() {
         "impact-json-missing",
         &[("target.ts", "export function target() {}\n")],
     );
-    let store = Store::open_writer(&database_path(repo.root())).unwrap();
-    let mut file = store.file_by_path("target.ts").unwrap().unwrap();
-    file.errors = Some(vec![::shared::ExtractionError {
-        message: "extraction failed".into(),
-        file_path: Some("target.ts".into()),
-        line: None,
-        column: None,
-        severity: ::shared::Severity::Error,
-        code: None,
-    }]);
-    store.begin_index_job(1000).unwrap();
-    store
-        .finish_index_job(
-            &StoreBatch {
-                files: &[file],
-                ..StoreBatch::default()
-            },
-            &[(INDEXED_AT_COMMIT_KEY, "fixture-revision")],
-            1000,
-        )
-        .unwrap();
+    mark_parse_failure(
+        &Store::open_writer(&database_path(repo.root())).unwrap(),
+        "target.ts",
+        1000,
+        &[(INDEXED_AT_COMMIT_KEY, "fixture-revision")],
+    );
     let (_, value) = json_answer(&repo.project(), "NoSuchImpactSymbol");
     assert_eq!(value["targets"], json!([]));
     assert_eq!(value["definitions"], json!([]));

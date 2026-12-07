@@ -14,8 +14,8 @@ use crate::queries_shared::is_candidate_edge;
 /// distinct sites (source, target, kind, line, column) among `edges` from a shown caller to a definition that
 /// `is_candidate_edge` marks, judged from the caller's file to the definition's, so a caller the answer cut does not
 /// count. `cut_at` is the limit when the answer cut its rows (`cut-short`, "the limit of 20"). `incomplete-index` and
-/// `stale` are added when the answer finishes (`Completeness::add_state`, in `one_state_text`). The MCP callers answer
-/// calls it; it is public so a CLI callers form can print the same completeness line (rule 45).
+/// `stale` are added when the answer finishes (`Completeness::add_state`, in `one_state_text` and `one_state_json`).
+/// The MCP callers answer calls it; it is public so a CLI callers form can print the same completeness line (rule 45).
 pub fn callers_completeness<'a>(
     project: &IndexedProject,
     definitions: impl IntoIterator<Item = &'a Node>,

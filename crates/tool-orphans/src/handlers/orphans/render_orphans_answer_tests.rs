@@ -26,7 +26,7 @@ const HEAD: &str = "orphans — main...HEAD (merge base 1234567)\n\nsymbols with
 #[test]
 fn render_orphans_answer_ends_a_report_with_its_state() {
     let read_guidance = || OrphansAnswer::ReadGuidance { text: "✗ read guidance".into(), used: vec!["src/a.rs".into(), "src/b.rs".into()] };
-    let rows: [(&str, StateRead<OrphansAnswer>, Vec<String>, bool, String); 12] = [
+    let rows: [(&str, StateRead<OrphansAnswer>, Vec<String>, bool, String); 13] = [
         (
             "guidance as it is, no index lines",
             StateRead::Read { value: OrphansAnswer::Guidance("✗ guidance".into()), states: complete() },
@@ -46,7 +46,17 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read { value: read_guidance(), states: complete() },
             vec![],
             true,
-            "✗ read guidance\n\nIndex: rev write 2".into(),
+            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]\n}\n".into(),
+        ),
+        (
+            "read guidance as json, an unfinished layer",
+            StateRead::Read {
+                value: read_guidance(),
+                states: vec![state("/repo/.tessera/tessera.db", None, 0, IndexCompletion::Unrecorded)],
+            },
+            vec![],
+            true,
+            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 0\n    }\n  ]\n}\n".into(),
         ),
         (
             "read guidance as text, stale lines before the index line",
@@ -56,7 +66,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             "✗ read guidance\n\nStale: src/a.rs\nStale: src/b.rs\nIndex: rev write 2".into(),
         ),
         (
-            "read guidance as json, stale lines before the index lines of each layer",
+            "read guidance as json, stale files last and layers top first",
             StateRead::Read {
                 value: read_guidance(),
                 states: vec![
@@ -66,7 +76,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec!["src/a.rs".into()],
             true,
-            "✗ read guidance\n\nStale: src/a.rs\nIndex: top write 3\nIndex: no revision write 7".into(),
+            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"stale\",\n        \"detail\": \"1 file differs on disk from the index: src/a.rs\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/top\",\n      \"revision\": \"top\",\n      \"writes\": 3\n    },\n    {\n      \"folder\": \"/base\",\n      \"revision\": null,\n      \"writes\": 7\n    }\n  ],\n  \"staleFiles\": [\n    \"src/a.rs\"\n  ]\n}\n".into(),
         ),
         (
             "text report with stale files, stale lines between completeness and index",

@@ -80,6 +80,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `bytes_hash(bytes: &[u8]) -> String`: the lowercase hex SHA-256 of a file's raw disk bytes, the answers' `hash`.
 - `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record; tool-node's
   `is_file_stale_on_disk` calls it.
+- `catch_up(project, fresh_sync)`: one bounded sync of the root (the fresh wait's bound); used by symbol, explore and node.
 - `byte_range(bytes: &[u8], start_line, start_col_utf16, end_line, end_col_utf16) -> (usize, usize)`: the byte span in
   the file's raw disk bytes; each invalid UTF-8 run counts as one UTF-16 unit (one U+FFFD).
 - `SymbolId { file, qualified_name }`: `SymbolId::parse(&str) -> Option<SymbolId>` splits at the first `::`; `Display`
@@ -131,11 +132,13 @@ server spec rules 33-36)
   `::tool_support::handlers::symbols::unlinked_names_note(project, nodes)` -> `Result<String, StoreError>`
   (`handlers/symbols/unlinked_names_note.rs`): the definitions' distinct names in first-seen order, joined with
   `, `, then the bare note (no leading blank line), empty when no failed reference carries them.
-  `unlinked_callers_note` and `unlinked_reference_sites` stay public. A failed read fails the call. In the sectioned answer the body is
-  cut shorter so the note and the completeness line stay whole (`truncate_output_leaving`). Every callers answer that
+  `unlinked_callers_note` and `unlinked_reference_sites` stay public. A failed read fails the call. The body is cut at the fork's cap
+  (`truncate_output`), and the unlinked-callers note and the completeness line follow the cut whole. Every callers text answer that
   reads the index then ends, after a blank line, with its completeness line (`Complete.` or `May be missing edges:
   ...`; `callers_completeness` for a found symbol, `not_found_completeness` for a symbol not found), then a `Stale:
-  <path>` line for each used file that differs on disk (`stale_file_lines`), then the `Index:` lines. Callees never
+  <path>` line for each used file that differs on disk (`stale_file_lines`), then the `Index:` lines. A `format: json`
+  callers answer is a JSON object (`callers_json_answer`), not text with trailing lines: it carries `completeness`,
+  `indexState` and `staleFiles` as keys. Callees never
   read the note and carry no completeness line, but end with the same `Stale:` and `Index:` lines. A symbol not found
   uses no files, so it has no `Stale:` lines.
 - Completeness (SPEC-codegraph-server rules 45-47; `::tool_support::completeness`): `Completeness`, `CompletenessReason`,
@@ -145,16 +148,16 @@ server spec rules 33-36)
   (`failed_parse_count`: files with an Error-severity extraction error only, until sync's per-index counts are read)
   and, when given, `cut-short`. It does not judge `incomplete-index` (any layer whose last job did not finish) or
   `stale` (used files whose content hash differs from the index, rule 33): `Completeness::add_state` adds both when
-  the answer finishes, so a shown answer has judged both.
+  the answer finishes, so a shown answer has judged both. A body cut by the output cap gets `cut-short` too, in every
+  `one_state_text` answer that carries a completeness line.
   `callers_completeness(project, definitions, shown, edges, cut_at)` (name-only over the callers shown) and
   `::tool_nav::handlers::impact::impact_completeness(project, traverser, radii, depth)` are public for a CLI form;
   the MCP callers and impact answers call them. `not_found_completeness(project, symbol)` judges a symbol not found (callers and impact); `add_state` adds `incomplete-index`. An empty callers or impact answer names what was searched
   (`No callers found in the index for "X"`, `No impact found in the index for "X"`, rule 47) and still ends with the
-  completeness line. A callers or impact answer for a symbol not found carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol, `unlinked_reference_sites`), then `not-indexed` (`failed_parse_count`); then its `Index:` lines. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
+  completeness line. A callers or impact answer for a symbol not found carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol or its name tail, `unlinked_reference_sites`), then `not-indexed` (`failed_parse_count`); then its `Index:` lines. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
   headings read `symbols with no callers found (N)` and `symbols with no callers found unless the guess is right (N)`.
 - Index state (rules 53-55, ADR 0047; `::tool_support::completeness`, `::tool_support::handlers`):
-  `IndexedProject::read_state` runs a read in one state of the index. `answer_in_one_state` (explore: `read_state` +
-  `one_state_text`, its session recording the settled try's emission) ends a text answer, after a blank line, with the
+  `IndexedProject::read_state` runs a read in one state of the index. `answer_in_one_state` ends a text answer, after a blank line, with the
   completeness line when it has one, a `Stale: <path>` line for each used file that fails rule 33's hash test
   (`stale_files`, `stale_file_lines`), then one `Index: <revision> write <count>` line per layer, top first, `no
   revision` when none is recorded (`index_state_line`). The callers, callees, impact, orphans, files, search, grep,
@@ -162,11 +165,20 @@ server spec rules 33-36)
   `strict`, an invalid regex) and `codegraph_changed` carry no `Index:` line; not-found, no-match and outside-folder
   answers come after a read and have them. A read that never settled has no rows: `unsettled_completeness`'s line
   (`cut-short`) and the last states' `Index:` lines. In JSON, `indexState` (`index_state_json`) is followed by
-  `staleFiles`, left out when no file is stale; orphans, impact, grep (`json: true`), suspects (`format: json`) and blast
-  (`format: json`) JSON have them. The last three are read by `answer_json_in_one_state` (`read_state` + `one_state_json`),
-  which splices the keys into the object as text and never cuts it; JSON answered with guidance, such as grep's `in` naming
-  nothing indexed, is text with `Stale:` and `Index:` lines. The other answers (symbol, symbols_in, status) do not carry them yet. Node (symbol and file mode) and explore leave a stale file's source out and list the
-  file as stale (rule 55).
+  `staleFiles`, left out when no file is stale; orphans, callers (`format: json`), impact, grep (`json: true`), suspects
+  (`format: json`) and blast (`format: json`) JSON have them. The answers other than orphans are read by
+  `answer_json_in_one_state` (`read_state` + `one_state_json`), which splices the keys into the object as text and
+  never cuts it; JSON answered with guidance, such as grep's `in` naming
+  nothing indexed, is text with `Stale:` and `Index:` lines. Orphans' guidance given after the read is, in JSON, the
+  object of `message`, `completeness` and `indexState`, plus `staleFiles` when a file is stale. The other answers
+  (symbol, symbols_in, status) do not carry them yet.
+  Explore answers through `explore_parts`, which reads in one state, catches up once when a used file is stale and a
+  sync is lent, and re-reads (`catch_up`). Node uses `answer_in_one_state_caught_up` (its `handle_file_view` keeps
+  `answer_in_one_state`, with no catch-up). Node and explore on the session route catch a stale used file up once
+  (`catch_up`, bounded by the fresh wait) and re-read; a file still behind after that has its source left out and is
+  listed stale (rule 55's fallback). A bare call (no sync lent) leaves it out and lists it stale at once. Node's
+  catch-up is served once the server registers `NodeTool` (`tool_registry` still registers `handle_node` as a plain
+  `ProjectTool`).
 - Edge marks (rules 49-51; `::tool_support::queries_shared`): `mark_edge(kind, metadata, source_file, target_file) ->
   EdgeMarks { name_only, low_confidence, confidence }`: name-only is `is_candidate_edge`; low-confidence is
   `edge_confidence` strictly below `SUSPECT_CONFIDENCE_CUTOFF` (0.8; absent confidence is 1, a NaN is not low), on any
@@ -183,7 +195,10 @@ server spec rules 33-36)
 **Handlers** (`handlers/`)
 
 - `handle_search()`, `search_definition()`: `handlers/search/`.
-- `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`. `codegraph_node` keeps `offset` as a JS number end to end
+- `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`. `NodeTool` (`handlers/node/node_tool.rs`) serves
+  `codegraph_node` through project admission and lends a session call's fresh-sync handle to `handle_node_in_session`
+  (`handle_node_in_session.rs`, `handle_node` plus the catch-up); the registry does not register it yet.
+  `render_definitions` returns `(String, Vec<&Node>)`, the text and the definitions it lists. `codegraph_node` keeps `offset` as a JS number end to end
   (tools-cli-nav-entries, S-48): an MCP `offset` is floored, never saturated; a `:N` or `#LN` suffix is read as a JS
   `Number` and kept when finite and above 0; the past-end sentence prints the offset with `crate::shared::js_number_string`
   (`18446744073709552000`, `1e+300`). `handle_node_js_offset(project, args, offset, mismatch)` is the CLI's entry for a
@@ -191,10 +206,13 @@ server spec rules 33-36)
   it: serde_json refuses the whole line, known difference 16 (S-70).
 - `file_symbol_nodes(graph, path)` -> `Vec<Node>`: tool-support's `handlers/node/`, exported at tool-support's crate root as
   `::tool_support::file_symbol_nodes` (generic over `G: GraphReader + ?Sized`). `nodes_by_file(path)` less file, import and
-  export nodes, stable-sorted by start line. `handle_file_view` (tool-node) is its only caller; server's CLI `node --symbols-only` reads `Store::nodes_by_file` itself.
+  export nodes, stable-sorted by start line. Its callers are tool-node's `file_view_parts` and tool-symbol's
+  `symbol_lookup` and `answer_symbols_in`; server's CLI `node --symbols-only` reads `Store::nodes_by_file` itself.
 - `search_results_json(&[SearchResult])`: `search/rank/`. The fork's `query --json` text, `JSON.stringify(results, null, 2)`
   (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
-- `handle_callers()`, `callers_definition()`: `handlers/callers/`.
+- `handle_callers()`, `callers_definition()`: `handlers/callers/`. `callers_definition` declares `format`
+  (`text` or `json`, default text) and `handle_callers` reads it by `read_impact_args`; `json` is `callers_json_answer`
+  over `callers_json`, with `limit` clamped to 1..100 (default 20).
 - `handle_callees()`, `callees_definition()`: `handlers/callees/`.
 - `handle_impact()`, `impact_definition()`, `impact_completeness()`: `handlers/impact/`. `format` is read by
   `read_impact_args`; `json` is `impact_json_answer` over `impact_json`.
@@ -210,6 +228,9 @@ server spec rules 33-36)
   `outside`, else `file_filter_note_text`'s; `file_filter_note` adds the quoted-note prefix. Exported as
   `::tool_support::handlers::symbols::file_miss_note_text`.
 - `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry.
+  `ExploreAnswer` holds the text, the emission, `section_paths` (the paths of its file sections) and the call's
+  diagnostics, not yet written: `ExploreDiagnostics::finish` and `finish_empty` return the report and write nothing,
+  `emit` (public) writes it, and `explore_parts` calls it once for the read it answers from.
 - Explore's Relationships, Flow hop and dynamic-dispatch link lines end with the edge's marks (`flow_edge_marks`
   for the Flow lines; "Edge marks" above).
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
@@ -218,6 +239,15 @@ server spec rules 33-36)
   `answer_json_in_one_state(project, read: impl FnMut(&IndexedProject) -> OneStateAnswer) -> ToolResult`:
   `::tool_support::handlers`. The JSON sibling of `one_state_text` and `answer_in_one_state`: the answer gets
   `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; a store error is a tool failure.
+- tool-support helpers of those answers: `format_refusal(got: Option<&str>) -> String` (`::tool_support::handlers`; the
+  `format` refusal text, "Edge marks" above); `stale_block(stale)` (the `Stale:` lines with a closing newline, or
+  empty), `unsettled_text(states)` and `unsettled_json(states)` (the answers of a read that never settled), all three in
+  `::tool_support::completeness`; `js_pattern_error(pattern, ignore_case) -> Option<String>`
+  (`::tool_support::text_search`, public; grep's JS pattern check).
+- tool-nav's impact and callers parts (`crates/tool-nav/src/handlers/`): `impact/look_up_impact.rs` reads a
+  symbol's definitions and impact radii once for either answer form into `impact/impact_lookup.rs`'s `ImpactLookup`;
+  `cli_json/` holds the CLI's JSON projections of nodes and edges that the callers and impact answers share
+  (`cli_node`, `definition_node`, `edge_with_provenance`); `callers/caller_rows_merge.rs` holds `CallerRows::merge`.
 - `tool_suspects::handlers::suspects::run_suspects(reads, context, args: &SuspectsArgs) -> Result<(Vec<Suspect>, String),
   StoreError>`: `crates/tool-suspects`. The ranked suspects and their report in `args.format`, built once from the
   options; `suspects_parts` runs it inside one state.
@@ -231,8 +261,9 @@ server spec rules 33-36)
   `indexState`, then `staleFiles`, the last two left out when empty. `orphans_completeness` judges `unresolved`,
   `name-only`, `dynamic` and `not-indexed`; `render_orphans_answer` adds `incomplete-index` and `stale` when the answer
   finishes; `cut-short` applies only to a read that never settled. Guidance given after the index was read
-  (`OrphansAnswer::ReadGuidance`) is its text, a blank line, the `Stale:` lines and the `Index:` lines, in either
-  format; guidance given before any read (`Guidance`) has none.
+  (`OrphansAnswer::ReadGuidance`) is, as text, its text, a blank line, the `Stale:` lines and the `Index:` lines; in
+  JSON it is the object of `message`, `completeness` and `indexState`, plus `staleFiles` when a file is stale; guidance
+  given before any read (`Guidance`) has none, in either format.
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
@@ -252,6 +283,8 @@ server spec rules 33-36)
   explore records into it ("Trusted session context").
 - `explore_dedup_enabled()`: `explore/dedup/`. The fork's `exploreDedupEnabled`, the host's opt-in for cross-call
   source suppression ("Trusted session context").
+- `with_explore_dedup(value: Option<&OsStr>, body)`: `explore/dedup/`. Runs `body` with the dedup setting `value` for
+  one call on one thread, ahead of the environment, and restores the thread's previous setting after.
 - `ExploreLineRange`, `ExploreEmission`, `ExploreCallRecord`, `ExploreSessionView`, `ExploreProjectState`:
   `explore/session/`.
 - `symbols_in_spans()`: `explore/dedup/`. `symbols_not_in_ranges()`, `symbols_between_ranges()`: `explore/source/`.
@@ -345,7 +378,8 @@ tool-session context").
   included; a validation or build failure records nothing. A slot holding another type, or a poisoned slot, is
   left as it is and the call answers untracked. A bare `call` is untracked (tools-explore-session, 2026-11-03).
 - **Source dedup is opt-in** (the fork's `exploreDedupEnabled`, `src/mcp/explore-dedup.ts:71-84`).
-  `explore/dedup/explore_dedup_enabled.rs` reads `CODEGRAPH_EXPLORE_DEDUP` on every call. It is on only for `1`,
+  `explore/dedup/explore_dedup_requested.rs` decides it on every call: the thread's `with_explore_dedup` setting when
+  one is in force, else `CODEGRAPH_EXPLORE_DEDUP`; `explore_dedup_enabled` parses the value. It is on only for `1`,
   `true`, `on` or `yes` after JavaScript's trim and lowercase, and off when unset or anything else. Off, explore
   re-serves source and the history keeps recording; on, a later call withholds source the session already
   received. A connection is not a conversation boundary (subagents, compaction; fork #1620), so a host turns it
@@ -368,7 +402,7 @@ come with tools-explore.
 |---|---|
 | `disk/` | `path_within_root`, the containment check for every project file read. |
 | `explore/context/` | Context assembly after retrieval: expansion, code blocks, call paths, formatting (fork `src/context/`). |
-| `explore/dedup/` | The dedup opt-in (`explore_dedup_enabled`) and the symbols that overlap withheld spans. |
+| `explore/dedup/` | The dedup opt-in (`explore_dedup_enabled`, `explore_dedup_requested`, the per-thread `with_explore_dedup`) and the symbols that overlap withheld spans. |
 | `explore/diagnostics/` | Explore's diagnostics (fork `explore-diagnostics`). |
 | `explore/dynamic/` | Dynamic-boundary scanning for explore. |
 | `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
@@ -492,12 +526,13 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
-Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools` test that calls `codegraph_status` first binds
+Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools` test that calls `codegraph_status` through the registry (`tool_registry()`) first binds
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`). That binding is a
 code convention, not a test, and no test reads source to audit it (Bob's ruling, Designer-Model #6617). It has no
-rule home yet: tools sent it to Designer-Model for the Code conventions list in rules/product.md, which does not list it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
-`handle_status_with_measure` (`cfg(test)`). `status_calls()` also sets
+rule home yet: tools sent it to Designer-Model for the Code conventions list in rules/product.md, which does not list it. Tests that count changes call `handle_status_with_measure` (`cfg(test)` or the `test-support` feature) with an in-place
+count (`count_changes_since_index`) and take no `status_calls()`; unit tests also read through the module-private
+`read_status_facts_with_measure`. `status_calls()` also sets
 `crate::sync::set_default_measurement_timeout` to `Duration::MAX` (capped at u64::MAX ns) while held
 (tools-status-test-bound, tools-status-load-flake), so load cannot turn a measured status line into unknown; production
 keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test with an injected measurement. Never set that default from a `src`

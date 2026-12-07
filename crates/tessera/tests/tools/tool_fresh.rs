@@ -20,7 +20,7 @@ use crate::indexed_repo::IndexedRepo;
 
 /// A `FreshSync` that syncs the root's index on disk and records each root it was asked to sync.
 #[derive(Default)]
-struct SyncingFreshSync(Mutex<Vec<PathBuf>>);
+pub(crate) struct SyncingFreshSync(pub(crate) Mutex<Vec<PathBuf>>);
 
 impl FreshSync for SyncingFreshSync {
     fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {

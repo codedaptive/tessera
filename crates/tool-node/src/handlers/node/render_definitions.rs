@@ -3,7 +3,6 @@
 use ::shared::Node;
 use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
-use ::tool_support::text::truncate_output;
 
 use super::render_node_section::render_node_section;
 
@@ -17,13 +16,15 @@ const LIST_CAP: usize = 20;
 /// The fork's answer to several definitions of `symbol`: without `include_code`, the count and every one by
 /// place, with the hint to ask for the bodies; with it, as many full sections (`render_node_section`) as fit the
 /// budget (always the first, at most 16), the rest listed by place with the hint to pin one with `file` or `line`.
-/// Cut to the answer limit.
-pub fn render_definitions(
+/// Returned uncut: the answer is cut once, by `one_state_text`, with this text as its body. Returned with the
+/// definitions the text shows, in match order: every one without `include_code`; with it, the full sections and the
+/// first 20 of the rest, not those folded into `… +N more`.
+pub fn render_definitions<'a>(
     project: &IndexedProject,
     symbol: &str,
-    matches: &[Node],
+    matches: &'a [Node],
     include_code: bool,
-) -> String {
+) -> (String, Vec<&'a Node>) {
     let header = format!("**{} definitions named \"{symbol}\"**", matches.len());
     let place = |n: &Node| {
         format!(
@@ -39,10 +40,10 @@ pub fn render_definitions(
             String::new(),
         ];
         out.extend(matches.iter().map(place));
-        return truncate_output(&out.join("\n"));
+        return (out.join("\n"), matches.iter().collect());
     }
     let mut rendered: Vec<String> = Vec::new();
-    let mut listed: Vec<&Node> = Vec::new();
+    let mut listed: Vec<&'a Node> = Vec::new();
     let mut used = 0;
     for node in matches {
         if rendered.len() >= HARD_CAP {
@@ -84,5 +85,7 @@ pub fn render_definitions(
             format!("> Need one of these in full? Call codegraph_node again with `file` (e.g. `\"{basename}\"`) or `line` — do NOT Read it."),
         ]);
     }
-    truncate_output(&out.join("\n"))
+    let folded = listed.get(LIST_CAP..).unwrap_or_default();
+    let shown = matches.iter().filter(|n| !folded.iter().any(|f| std::ptr::eq(*f, *n))).collect();
+    (out.join("\n"), shown)
 }

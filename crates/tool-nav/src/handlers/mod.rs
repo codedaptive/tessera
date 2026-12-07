@@ -2,6 +2,7 @@
 
 pub mod callees;
 pub mod callers;
+mod cli_json;
 pub mod files;
 pub mod impact;
 pub mod search;

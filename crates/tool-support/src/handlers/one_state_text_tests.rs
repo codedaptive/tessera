@@ -75,13 +75,22 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
         assert_eq!(one_state_text(outcome, &stale).content[0].text, expected, "{name}");
     }
-    let long = StateRead::Read { value: answer(&"x".repeat(20_000), "", Some(Completeness::default())), states: complete() };
-    let text = one_state_text(long, &[]).content[0].text.clone();
-    assert!(text.ends_with("x\n\n... (output truncated)\n\nComplete.\nIndex: rev write 2"), "the end is kept whole after the cut");
-    assert_eq!(text.encode_utf16().count(), 15_024, "the body is cut to leave the end room");
-    let stale = vec!["src/a.rs".to_string()];
-    let long = StateRead::Read { value: answer(&"x".repeat(20_000), "", None), states: complete() };
-    let text = one_state_text(long, &stale).content[0].text.clone();
-    assert!(text.ends_with("x\n\n... (output truncated)\n\nStale: src/a.rs\nIndex: rev write 2"), "the Stale lines are kept after the cut");
-    assert_eq!(text.encode_utf16().count(), 15_024, "the body is cut to leave the Stale lines room");
+    // The fork cuts the 20,000-unit body once at 15,000: its last newline there is at 14,999 (past 80%), so it
+    // keeps 149 lines and the 99 x's of the 150th; the end follows the cut whole.
+    let line = format!("{}\n", "x".repeat(99));
+    let body = line.repeat(200);
+    let kept = format!("{}{}\n\n... (output truncated)", line.repeat(149), "x".repeat(99));
+    let cut_rows = [
+        (
+            "complete",
+            Some(Completeness::default()),
+            vec![],
+            "\n\nMay be missing edges: cut short by the 15,000-unit output cap\nIndex: rev write 2",
+        ),
+        ("a stale file", None, vec!["src/a.rs".to_string()], "\n\nStale: src/a.rs\nIndex: rev write 2"),
+    ];
+    for (name, completeness, stale, end) in cut_rows {
+        let long = StateRead::Read { value: answer(&body, "", completeness), states: complete() };
+        assert_eq!(one_state_text(long, &stale).content[0].text, format!("{kept}{end}"), "{name}");
+    }
 }

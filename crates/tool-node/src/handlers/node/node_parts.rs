@@ -13,10 +13,11 @@ use super::node_args::NodeArgs;
 use super::render_definitions::render_definitions;
 use super::render_node_section::render_node_section;
 
-/// The symbol mode of the fork's `handleNode`, as `handle_node_js_offset` runs it inside one state of the index:
+/// The symbol mode of the fork's `handleNode`, as `node_answer` runs it inside one state of the index:
 /// `symbol`'s definitions (`find_symbol_matches`), when several, narrowed by `read`'s `file` and `line`
 /// (`narrow_matches`). One definition is its section (`render_node_section`); several are `render_definitions`.
-/// Either is the answer's `body`, with no completeness, and the records (`used_records`) of the definitions' files.
+/// Either is the answer's `body`, with no completeness, and the records (`used_records`) of the files of the
+/// definitions the answer shows (all of `render_definitions`' shown ones, not those it folds into a count).
 /// No definition is the tail `Symbol "<symbol>" not found in the codebase`, with no used files (the fork's node
 /// lookup offers no did-you-mean). A lookup that failed is `Failed` (`tool_failure`).
 pub(crate) fn node_parts(project: &IndexedProject, read: &NodeArgs, symbol: &str) -> OneStateAnswer {
@@ -31,10 +32,10 @@ pub(crate) fn node_parts(project: &IndexedProject, read: &NodeArgs, symbol: &str
     if matches.len() > 1 && (read.file.is_some() || read.line.is_some()) {
         matches = narrow_matches(matches, read.file.as_deref(), read.line);
     }
-    let body = match matches.as_slice() {
-        [one] => render_node_section(project, one, read.include_code),
+    let (body, shown) = match matches.as_slice() {
+        [one] => (render_node_section(project, one, read.include_code), vec![one]),
         several => render_definitions(project, symbol, several, read.include_code),
     };
-    let used = used_records(project, matches.iter().map(|node| node.file_path.as_str()));
+    let used = used_records(project, shown.iter().map(|node| node.file_path.as_str()));
     OneStateAnswer::Answer { body, tail: String::new(), completeness: None, used }
 }

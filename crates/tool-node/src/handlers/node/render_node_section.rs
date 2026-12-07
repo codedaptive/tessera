@@ -11,8 +11,9 @@ use super::is_file_stale_on_disk::is_file_stale_on_disk;
 use super::node_code::node_code;
 use super::stale_node_section::stale_node_section;
 
-/// The fork's `renderNodeSection`: a node whose file changed since indexing gets `stale_node_section`, the same
-/// under either `include_code`; otherwise its details (`format_node_details`) with, under `include_code`, a
+/// The fork's `renderNodeSection`: a node whose file still differs on disk from its index record gets
+/// `stale_node_section`, the same under either `include_code` (rule 55's fallback, used when the answer-level
+/// catch-up in `node_answer` did not bring the file level with the index); otherwise its details (`format_node_details`) with, under `include_code`, a
 /// container's outline (`container_outline`) or, for a leaf or a container with no members, its source
 /// (`node_code`), then its trail (`format_trail`).
 pub fn render_node_section(project: &IndexedProject, node: &Node, include_code: bool) -> String {

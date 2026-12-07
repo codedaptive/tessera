@@ -18,21 +18,21 @@ const RUN: &str = "pub fn go(c: u8) -> u8 {\n    c\n}\npub fn start(c: u8) -> u8
 
 const MAIN: &str = "mod commands;\nfn main() {}\n";
 
-fn repo(label: &str) -> IndexedRepo {
-    IndexedRepo::new(
-        label,
-        &[
-            ("src/commands/mod.rs", MOD),
-            ("src/commands/run.rs", RUN),
-            ("src/main.rs", MAIN),
-        ],
-    )
+const FILES: &[(&str, &str)] = &[
+    ("src/commands/mod.rs", MOD),
+    ("src/commands/run.rs", RUN),
+    ("src/main.rs", MAIN),
+];
+
+/// The repository the read-only tests here share, indexed once.
+fn repo() -> &'static IndexedRepo {
+    IndexedRepo::shared("node", FILES)
 }
 
 #[test]
 fn rit_a_symbol_in_a_file_is_its_place_source_and_trail() {
     // The query of golden node/dispatch-in-file.txt (`node dispatch -f <file>`), with includeCode.
-    let repo = repo("node-symbol");
+    let repo = repo();
     let text = repo.text(
         "codegraph_node",
         json!({"symbol": "dispatch", "file": "src/commands/mod.rs", "includeCode": true}),
@@ -65,7 +65,7 @@ fn rit_a_symbol_in_a_file_is_its_place_source_and_trail() {
 #[test]
 fn rit_a_file_alone_is_read_with_its_blast_radius() {
     // The query of golden node/commands-mod-lines.txt (`node -f <file> --offset 20 --limit 40`), in small.
-    let repo = repo("node-file");
+    let repo = repo();
     let text = repo.text(
         "codegraph_node",
         json!({"file": "commands/mod.rs", "offset": 2, "limit": 2}),
@@ -99,7 +99,7 @@ fn rit_a_file_alone_is_read_with_its_blast_radius() {
 #[test]
 fn rit_symbols_only_is_the_files_symbol_map() {
     // The query of golden node/commands-mod-symbols.txt (`node -f <file> --symbols-only`).
-    let repo = repo("node-symbols");
+    let repo = repo();
     let text = repo.text(
         "codegraph_node",
         json!({"file": "src/commands/mod.rs", "symbolsOnly": true}),
@@ -117,7 +117,7 @@ fn rit_symbols_only_is_the_files_symbol_map() {
 fn rit_a_changed_file_shows_no_source_and_is_listed_stale() {
     // The staleness rule of the fork's renderNodeSection (#1474) under SPEC-codegraph-server rule 55, over golden
     // node/codex-memory-store's query shape: no line read from disk, and the file listed stale before the Index line.
-    let repo = repo("node-stale");
+    let repo = IndexedRepo::new("node-stale", FILES);
     std::fs::write(
         repo.root().join("src/commands/run.rs"),
         "// moved down\n\npub fn go(c: u8) -> u8 { c }\n",
@@ -146,7 +146,7 @@ fn rit_a_changed_file_shows_no_source_and_is_listed_stale() {
 #[test]
 fn rit_a_missing_symbol_is_not_found() {
     // No golden runs this query: the fork's not-found sentence, not in queries.tsv.
-    let repo = repo("node-missing");
+    let repo = repo();
     let text = repo.text("codegraph_node", json!({"symbol": "zzzqqq"}));
     assert_eq!(text, "Symbol \"zzzqqq\" not found in the codebase\n\nIndex: no revision write 1");
 }
@@ -155,7 +155,7 @@ fn rit_a_missing_symbol_is_not_found() {
 fn rit_an_ambiguous_name_returns_every_definition() {
     // The ambiguous-name rule of the fork's handleNode (no golden: golden node/codex-memory-store.txt's name is
     // unique); both `start`s come whole with includeCode, and `file` pins one.
-    let repo = repo("node-ambiguous");
+    let repo = repo();
     let listed = repo.text("codegraph_node", json!({"symbol": "start"}));
     assert!(
         listed

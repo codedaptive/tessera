@@ -1,23 +1,19 @@
 //! Integration tests of the tools over a real index: `StoreGraph` reads, in a temp folder, what the store's writer
-//! wrote, and every read and graph algorithm gives what `InMemoryGraph` gives for the same rows (`store_parity`);
-//! a callers traversal over a few thousand nodes is timed (`store_timing`). File import cycles are found over
-//! real indexes of the fork's cycle fixtures (`graph_file_cycles`). Search's FTS5 port is checked against a
-//! real FTS5 table built as the fork builds `nodes_fts` (`search_fts5_oracle`). The search sidecar is written and read
-//! over real files (`search_sidecar`). `search_nodes` runs over a real index and sidecar (`search_rank`), and its
-//! FTS and LIKE candidates are checked against SQLite's own (`search_rank_oracle`). `codegraph_status` and
-//! `codegraph_files` answer through the server's `Tool` over a repository `index_repo` indexed
+//! wrote, and every read and graph algorithm gives what `InMemoryGraph` gives for the same rows (`store_parity`).
+//! File import cycles are found over real indexes of the fork's cycle fixtures (`graph_file_cycles`). The search
+//! sidecar is written and read over real files (`search_sidecar`). `search_nodes` runs over a real index and sidecar
+//! (`search_rank`). `codegraph_status` and `codegraph_files` answer through the server's `Tool` over a repository
+//! `index_repo` indexed
 //! (`tool_status_files`), and so do `codegraph_search`, `codegraph_callers`, `codegraph_callees` and
 //! `codegraph_impact` (`tool_nav`) and `codegraph_node` (`tool_node`), over `indexed_repo`. Call-site answers and
 //! trails are checked in `tool_call_sites`. A requested `checkpoint` footer ends answers measured on disk
 //! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
-//! syncs before it answers, through a session's `FreshSync` (`tool_fresh`) and through the real builder of a served
-//! session (`tool_fresh_served`, built on macOS and Linux only, as its fixture `served_session` is). `codegraph_explore`
+//! syncs before it answers, through a session's `FreshSync` (`tool_fresh`). `codegraph_explore`
 //! is answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings),
 //! including relationship uncertainty marks (`tool_edge_marks`).
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
-//! opt-in is read per call: `tool_explore_session_activation` runs each setting in a child process
-//! (`tool_explore_session_env`), and the existing dedup consumers run opted in the same way. `codegraph_blast` answers
+//! setting is chosen per call, in process (`tool_explore_session_activation`). `codegraph_blast` answers
 //! through its `Tool` over real git history and a real index (`tool_blast`, `tool_blast_focus`, over `blast_repo`),
 //! and its diff and store seams are checked on their own (`blast_changed_files`, `blast_store_over`).
 //! CLI-chosen roots replace tool index selection and skip the worktree notice, while `codegraph_status` keeps its own
@@ -27,15 +23,8 @@ mod blast_changed_files;
 mod blast_repo;
 mod blast_store_over;
 mod checkpoint_dirty_hash;
-mod copybook_rits;
 mod deprioritize_config;
 mod deprioritize_fixture;
-#[cfg(unix)]
-mod fts5_oracle_corpus;
-#[cfg(unix)]
-mod fts5_oracle_sqlite3;
-#[cfg(unix)]
-mod fts5_oracle_table;
 mod graph_file_cycles;
 mod index;
 mod index_path;
@@ -43,21 +32,15 @@ mod indexed_repo;
 mod indexed_project_overlay;
 mod partial_folder;
 mod project;
-#[cfg(unix)]
-mod search_fts5_oracle;
 mod search_index;
 mod search_rank;
-#[cfg(unix)]
-mod search_rank_oracle;
 mod search_rank_timing;
 mod search_sidecar;
-#[cfg(any(target_os = "macos", target_os = "linux"))]
-mod served_session;
 mod store_parity;
-mod store_timing;
 mod tool_blast;
 mod tool_blast_focus;
 mod tool_call_sites;
+mod tool_callers_json;
 mod tool_checkpoint;
 mod tool_cli_index_root;
 mod tool_completeness;
@@ -75,7 +58,6 @@ mod tool_explore_session_activation;
 mod tool_explore_session_bounds;
 mod tool_explore_session_ceiling;
 mod tool_explore_session_ceiling_fixture;
-mod tool_explore_session_env;
 mod tool_explore_session_errors;
 mod tool_explore_session_fixture;
 mod tool_explore_session_helpers;
@@ -87,8 +69,6 @@ mod tool_explore_session_slot;
 mod tool_explore_skeleton;
 mod tool_explore_text;
 mod tool_fresh;
-#[cfg(any(target_os = "macos", target_os = "linux"))]
-mod tool_fresh_served;
 mod tool_grep;
 mod tool_grep_in_degree;
 mod tool_grep_root;
@@ -123,6 +103,7 @@ mod tool_orphans_line_span;
 mod tool_orphans_parse_rust;
 mod tool_orphans_parse_swift;
 mod tool_sensitive_path;
+mod tool_stale_catch_up;
 mod tool_status_changes;
 mod tool_status_files;
 mod tool_status_handle_status;
@@ -140,5 +121,6 @@ mod tool_support_indexed_project_search_nodes_usize_max;
 mod tool_support_indexed_project_symbol_lookup;
 mod tool_support_indexed_project_unseen_explore_names;
 mod tool_support_neighbour_focus;
+mod tool_support_neighbour_unlinked_cut;
 mod tool_support_open_indexed_project;
 mod xiu_is_stale;

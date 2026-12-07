@@ -35,6 +35,7 @@ pub use grep_options::GrepOptions;
 pub use grep_truncated::GrepTruncated;
 pub(crate) use hit_text::hit_text;
 pub use is_canonical_indexed_path::is_canonical_indexed_path;
+pub use pattern::js_pattern_error;
 pub(crate) use line_hits::line_hits;
 pub(crate) use line_regex::line_regex;
 pub(crate) use match_column::match_column;

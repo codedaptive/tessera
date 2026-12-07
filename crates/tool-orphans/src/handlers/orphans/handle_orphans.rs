@@ -10,8 +10,10 @@ use serde_json::{Map, Value};
 /// Port of extension.ts `orphansTool.handle` and index.ts `orphansToolHandler`: inputs of the wrong type and every
 /// check `run_orphans` answers with guidance (no base, unknown ref, no merge base, stale index, a search that cannot
 /// run) are success-shaped text, never an error (the fork's "errors teach abandonment"); guidance given after the index
-/// was read (stale index, a search that cannot run) ends with its `Stale:` and `Index:` lines, a refusal before it with
-/// none. Only a failed store read (`orphans_text`'s `Err`) is a tool failure. The worktree notice is the caller's (`_mismatch` is unread).
+/// was read (stale index, a search that cannot run) ends with its `Stale:` and `Index:` lines, or with `format` json is
+/// the JSON object of `message`, `completeness`, `indexState` and `staleFiles`; a refusal before the read has neither.
+/// Only a failed store read (`orphans_text`'s `Err`) is a tool failure. The worktree notice is the caller's
+/// (`_mismatch` is unread).
 pub fn handle_orphans(
     project: &IndexedProject,
     args: &Map<String, Value>,

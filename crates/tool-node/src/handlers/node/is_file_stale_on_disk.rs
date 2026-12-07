@@ -1,4 +1,4 @@
-//! `is_file_stale_on_disk`: whether a file changed after it was indexed.
+//! `is_file_stale_on_disk`: whether a file's content on disk differs from its index record (rule 33's hash test).
 
 use ::server_core::projects::ProjectHandle;
 use ::graph::disk::path_within_root;

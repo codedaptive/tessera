@@ -18,8 +18,9 @@ const SHAPE: &str = "pub struct Circle {\n    pub r: f64,\n}\n\
 impl Circle {\n    pub fn new(r: f64) -> Self {\n        Circle { r }\n    }\n\
     pub fn area(&self) -> f64 {\n        crate::area(self.r)\n    }\n}\n";
 
-fn repo(label: &str) -> IndexedRepo {
-    IndexedRepo::new(label, &[("src/lib.rs", LIB), ("src/shape.rs", SHAPE)])
+/// The repository every test here reads, indexed once.
+fn repo() -> &'static IndexedRepo {
+    IndexedRepo::shared("nav", &[("src/lib.rs", LIB), ("src/shape.rs", SHAPE)])
 }
 
 /// The `- name (kind) - path:line` lines of a list answer.
@@ -30,7 +31,7 @@ fn list_lines(text: &str) -> Vec<&str> {
 #[test]
 fn rit_search_lists_the_hits_in_the_node_searchs_order() {
     // The query of golden search/memory-store.txt (`query MemoryStore -l 10`).
-    let repo = repo("nav-search");
+    let repo = repo();
     let text = repo.text("codegraph_search", json!({"query": "area", "limit": 10}));
     let hits = repo.project().search_nodes("area", &[], 10).unwrap();
     assert!(!hits.is_empty());
@@ -54,7 +55,7 @@ fn rit_search_lists_the_hits_in_the_node_searchs_order() {
 #[test]
 fn rit_search_by_kind_keeps_that_kind() {
     // The query of golden search/insert-entry-methods.txt (`query insertEntry -k method`).
-    let repo = repo("nav-search-kind");
+    let repo = repo();
     let text = repo.text(
         "codegraph_search",
         json!({"query": "area", "kind": "method"}),
@@ -70,7 +71,7 @@ fn rit_search_by_kind_keeps_that_kind() {
 #[test]
 fn rit_callers_list_the_calling_functions() {
     // The query of golden callers/insert-entry.txt (`callers insertEntry -l 10`).
-    let repo = repo("nav-callers");
+    let repo = repo();
     let text = repo.text(
         "codegraph_callers",
         json!({"symbol": "helper", "limit": 10}),
@@ -98,7 +99,7 @@ fn rit_callers_list_the_calling_functions() {
 #[test]
 fn rit_callers_of_a_shared_name_are_per_definition_and_file_narrows() {
     // The query of golden callers/dispatch.txt (`callers dispatch -f <file>`).
-    let repo = repo("nav-callers-file");
+    let repo = repo();
     let both = repo.text("codegraph_callers", json!({"symbol": "area"}));
     assert!(
         both.starts_with("**Callers of area — 2 distinct definitions (narrow with `file`)**\n\n**"),
@@ -119,7 +120,7 @@ fn rit_callers_of_a_shared_name_are_per_definition_and_file_narrows() {
 #[test]
 fn rit_callees_list_what_the_symbol_calls() {
     // The query of golden callees/insert-entry.txt (`callees insertEntry -l 10`).
-    let repo = repo("nav-callees");
+    let repo = repo();
     let text = repo.text(
         "codegraph_callees",
         json!({"symbol": "report", "limit": 10}),
@@ -135,7 +136,7 @@ fn rit_callees_list_what_the_symbol_calls() {
 #[test]
 fn rit_impact_groups_the_affected_symbols_by_file() {
     // The query of golden impact/dispatch-depth1.txt (`impact dispatch -f <file> -d 1`).
-    let repo = repo("nav-impact");
+    let repo = repo();
     let text = repo.text("codegraph_impact", json!({"symbol": "helper", "depth": 1}));
     assert!(
         text.starts_with("**Impact: \"helper\" affects 3 symbols**\n\n**src/lib.rs:**\n"),
@@ -150,7 +151,7 @@ fn rit_impact_groups_the_affected_symbols_by_file() {
 #[test]
 fn rit_a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
     // No golden runs this query: the fork's findAllSymbols note (named-symbol-flow.ts), not in queries.tsv.
-    let repo = repo("nav-did-you-mean");
+    let repo = repo();
     let text = repo.text("codegraph_callers", json!({"symbol": "helpr"}));
     assert!(
         text.starts_with("Symbol \"helpr\" not found in the codebase\n\n> **Note:** no symbol named \"helpr\". Did you mean: "),
@@ -162,7 +163,7 @@ fn rit_a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
 #[test]
 fn rit_a_missing_symbol_argument_is_the_forks_error() {
     // No golden runs this query: the fork's validateString answer, which the CLI cannot send.
-    let repo = repo("nav-refused");
+    let repo = repo();
     let result = repo.call("codegraph_impact", json!({}));
     assert!(result.is_error);
     assert_eq!(
