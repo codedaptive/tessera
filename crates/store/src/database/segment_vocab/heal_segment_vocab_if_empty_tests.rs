@@ -3,6 +3,58 @@ mod integration {
     use crate::database::test_store::{node, writer};
     use crate::database::{Store, StoreBatch};
     use rusqlite::Connection;
+    use std::cell::Cell;
+    use crate::StoreError;
+
+    #[test]
+    fn zit_segment_vocab_heal_before_write_on_writer_and_reader() {
+        for (reader, fail) in [(false, false), (true, false), (false, true), (true, true)] {
+            let (_dir, store) = writer("segment-heal-before");
+            store.write_batch(&StoreBatch { nodes: &sample_nodes(), ..StoreBatch::default() }).unwrap();
+            store.clear_name_segment_vocab().unwrap();
+            let path = store.path().to_path_buf();
+            let store = if reader { drop(store); Store::open_reader(&path).unwrap() } else { store };
+            let calls = Cell::new(0);
+            let result = store.heal_segment_vocab_if_empty_before(|| {
+                calls.set(calls.get() + 1);
+                assert!(rows(&path).is_empty());
+                if fail { Err(StoreError::SchemaVersion { found: 123, expected: 456 }) } else { Ok(()) }
+            });
+            assert_eq!(calls.get(), 1, "reader={reader}, fail={fail}");
+            if fail {
+                assert!(matches!(result, Err(StoreError::SchemaVersion { found: 123, expected: 456 })));
+                assert!(rows(&path).is_empty());
+                if reader {
+                    let writer = Store::open_writer(&path).unwrap();
+                    assert!(writer.heal_segment_vocab_if_empty().unwrap());
+                    assert_eq!(rows(&path), expected());
+                }
+            } else {
+                assert!(result.unwrap());
+                assert_eq!(rows(&path), expected());
+            }
+        }
+    }
+
+    #[test]
+    fn zit_segment_vocab_heal_before_write_skips_when_nothing_to_write() {
+        for case in ["existing", "empty", "nonsegmentable"] {
+            let (_dir, store) = writer("segment-heal-before-skip");
+            let nodes = match case {
+                "existing" => sample_nodes(),
+                "nonsegmentable" => sample_nodes().into_iter().filter(|n| matches!(n.kind, shared::NodeKind::File | shared::NodeKind::Import)).collect(),
+                _ => Vec::new(),
+            };
+            store.write_batch(&StoreBatch { nodes: &nodes, ..StoreBatch::default() }).unwrap();
+            let before = rows(store.path());
+            let calls = Cell::new(0);
+            let result = store.heal_segment_vocab_if_empty_before(|| { calls.set(calls.get() + 1); Ok(()) }).unwrap();
+            assert_eq!(calls.get(), 0, "{case}");
+            assert_eq!(result, case != "empty", "{case}");
+            assert_eq!(rows(store.path()), if case == "existing" { expected() } else { vec![] }, "{case}");
+            assert_eq!(rows(store.path()), before, "{case}");
+        }
+    }
 
     #[test]
     fn zit_segment_vocab_heal_writer_rebuilds_and_is_idempotent() {

@@ -7,8 +7,9 @@ use crate::database::base::store_error::StoreError;
 use crate::database::layered::CatalogReads;
 use crate::database::segment_vocab::is_segmentable_kind::is_segmentable_kind;
 
-/// Merged catalog rows per page: the plain heal's page size (`Store::heal_segment_vocab_if_empty`), which keeps each
-/// hold on SQLite's write lock short for readers when the visitor writes.
+/// Merged catalog rows per page: the plain heal's page size (`REBUILD_PAGE` in
+/// `segment_vocab/heal_segment_vocab_if_empty_before.rs`), which keeps each hold on SQLite's write lock short for
+/// readers when the visitor writes.
 const PAGE: usize = 2000;
 
 impl LayeredStore {

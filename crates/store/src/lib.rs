@@ -9,8 +9,9 @@
 //! `CountReads`, `CatalogReads`, `StatsReads`): the reads a reader can make of the index, with `Store` as a single
 //! layer. `StatsReads` answers BM25 counts in `SearchTotals` and per-term maps, over the tokens
 //! `node_search_tokens` gives a node. `SegmentVocabReads` reads the segment vocabulary page by page: a read outside
-//! `IndexRead`, so implementers of `IndexRead` need not answer it. `SyncReads` is the same for the reads a sync makes
-//! beyond `IndexRead`: metadata, the node names, pending references by file, the synthesis checks.
+//! `IndexRead`, so implementers of `IndexRead` need not answer it. `TopLevelSignatureReads` answers the signatures of
+//! top-level nodes that mention a name, a read outside `IndexRead` too. `SyncReads` is the same for the reads a sync
+//! makes beyond `IndexRead`: metadata, the node names, pending references by file, the synthesis checks.
 //! The write API is `IndexWrite` and its parts (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`,
 //! `SynthesisWrites`): the writes a writer makes, naming rows by key, path or name, never by rowid, with `Store` as a
 //! single layer. `Store`'s own methods outside it may take row ids.
@@ -68,6 +69,7 @@ pub use database::StoreError;
 pub use database::SynthesisReplaceReport;
 pub use database::SynthesisWrites;
 pub use database::SyncReads;
+pub use database::TopLevelSignatureReads;
 pub use database::TruncateOutcome;
 pub use database::WAL_HEAL_THRESHOLD_BYTES;
 #[cfg(test)]

@@ -32,8 +32,10 @@ mod store_segment_vocab_reads;
 mod store_stats_reads;
 mod store_synthesis_writes;
 mod store_sync_reads;
+mod store_top_level_signature_reads;
 mod synthesis_writes;
 mod sync_reads;
+mod top_level_signature_reads;
 pub use catalog_reads::CatalogReads;
 pub use count_reads::CountReads;
 pub use edge_reads::EdgeReads;
@@ -52,6 +54,7 @@ pub use segment_vocab_reads::SegmentVocabReads;
 pub use stats_reads::StatsReads;
 pub use synthesis_writes::SynthesisWrites;
 pub use sync_reads::SyncReads;
+pub use top_level_signature_reads::TopLevelSignatureReads;
 
 #[cfg(test)]
 mod index_read_tests;
@@ -89,3 +92,5 @@ mod store_stats_reads_tests;
 mod store_synthesis_writes_tests;
 #[cfg(test)]
 mod store_sync_reads_tests;
+#[cfg(test)]
+mod store_top_level_signature_reads_tests;

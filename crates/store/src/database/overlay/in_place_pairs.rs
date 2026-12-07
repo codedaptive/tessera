@@ -1,7 +1,5 @@
 //! `in_place_pairs`: the overlay's copies of one reference key paired with the base rows they answer for.
 
-use std::collections::BTreeMap;
-
 use persistence_kit::RowStore;
 
 use ::shared::UnresolvedReference;
@@ -13,7 +11,7 @@ use crate::database::keys::ReferenceKey;
 use crate::database::query::ascending::ascending;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::writes::reference_key_rows::reference_key_rows;
-use crate::row::{RowError, SqlValue};
+use crate::row::{ColumnSource, KitRow, RowError, SqlValue};
 
 /// `(overlay row id, base row id)` for each overlay row of `key`, read on `rows` in row id order, that is a copy of a
 /// base row (its `copy_ordinal` is set, by `copy_base_references`): the copy answers for the base row at that ordinal among
@@ -50,8 +48,8 @@ pub(in crate::database) fn in_place_pairs(
 }
 
 /// `(row id, ordinal)` of a copy row, or `None` for a row the overlay wrote itself.
-fn copy_of(row: &BTreeMap<String, SqlValue>) -> Result<Option<(i64, usize)>, RowError> {
-    let integer = |column: &str| match row.get(column) {
+fn copy_of(row: &KitRow) -> Result<Option<(i64, usize)>, RowError> {
+    let integer = |column: &str| match row.column(column) {
         Some(SqlValue::Integer(value)) => Some(*value),
         _ => None,
     };

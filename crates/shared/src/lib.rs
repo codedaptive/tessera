@@ -17,6 +17,7 @@ mod gitignore_rules_ignores;
 mod gitignore_rules_unignores;
 mod implicit_record_accessor_doc;
 mod index_health;
+pub mod is_declaration_file;
 pub mod is_generated_file;
 pub mod is_minified_content;
 pub mod is_test_file;
@@ -54,6 +55,7 @@ pub use gitignore_rules::GitignoreRules;
 pub use go_package_clause::go_package_clause;
 pub use implicit_record_accessor_doc::IMPLICIT_RECORD_ACCESSOR_DOC;
 pub use index_health::IndexHealth;
+pub use is_declaration_file::is_declaration_file;
 pub use is_generated_file::is_generated_file;
 pub use is_minified_content::is_minified_content;
 pub use is_test_file::is_test_file;
@@ -102,6 +104,8 @@ mod gitignore_rules_tests;
 mod gitignore_rules_unignores_tests;
 #[cfg(test)]
 mod index_health_tests;
+#[cfg(test)]
+mod is_declaration_file_tests;
 #[cfg(test)]
 mod is_generated_file_tests;
 #[cfg(test)]
