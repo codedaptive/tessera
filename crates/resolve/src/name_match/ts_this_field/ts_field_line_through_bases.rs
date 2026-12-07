@@ -3,6 +3,7 @@
 use super::ts_base_walk_depth::TS_BASE_WALK_DEPTH;
 use super::ts_field_declaration::ts_field_declaration;
 use super::ts_field_line::TsFieldLine;
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_named_class::ts_named_class;
 use crate::name_match::method_call::declared_supertypes;
 use ::resolve_base::context::ResolutionContext;
@@ -22,17 +23,18 @@ pub(super) fn ts_field_line_through_bases(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     imports: &JsImportResolver,
+    memo: &TsFieldMemo,
     depth: usize,
     reading: &mut HashSet<(String, String)>,
 ) -> Option<(TsFieldLine, Node)> {
-    if let Some(line) = ts_field_declaration(cls, field, r, ctx, imports, reading) {
+    if let Some(line) = ts_field_declaration(cls, field, r, ctx, imports, memo, reading) {
         return Some((line, cls.clone()));
     }
     if depth >= TS_BASE_WALK_DEPTH {
         return None;
     }
     declared_supertypes(cls, ctx).iter().find_map(|name| {
-        let base = ts_named_class(name, cls, r, ctx, imports).filter(|base| base.id != cls.id)?;
-        ts_field_line_through_bases(&base, field, r, ctx, imports, depth + 1, reading)
+        let base = ts_named_class(name, cls, r, ctx, imports, memo).filter(|base| base.id != cls.id)?;
+        ts_field_line_through_bases(&base, field, r, ctx, imports, memo, depth + 1, reading)
     })
 }

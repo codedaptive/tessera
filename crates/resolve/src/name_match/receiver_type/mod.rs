@@ -34,12 +34,14 @@ mod objc_receiver_matcher;
 mod pascal_local_receiver_reading;
 mod pascal_pointee;
 mod pascal_receiver_matcher;
+mod php_assigned_property_type;
 mod php_property_type;
 mod php_receiver_matcher;
 mod python_receiver_call;
 mod python_receiver_matcher;
 mod ruby_receiver_matcher;
 mod rust_receiver_matcher;
+mod scannable;
 mod swift_receiver_matcher;
 mod type_parameter_bound;
 mod type_parameter_bound_in;
@@ -116,6 +118,8 @@ mod pascal_pointee_tests;
 #[cfg(test)]
 mod pascal_receiver_matcher_tests;
 #[cfg(test)]
+mod php_assigned_property_type_tests;
+#[cfg(test)]
 mod php_property_type_tests;
 #[cfg(test)]
 mod php_receiver_matcher_tests;
@@ -127,6 +131,8 @@ mod python_receiver_matcher_tests;
 mod ruby_receiver_matcher_tests;
 #[cfg(test)]
 mod rust_receiver_matcher_tests;
+#[cfg(test)]
+mod scannable_tests;
 #[cfg(test)]
 mod swift_receiver_matcher_tests;
 #[cfg(test)]

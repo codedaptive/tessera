@@ -22,8 +22,9 @@ const KEEP: usize = 4096;
 /// under the same name, which is the same-named function more often than not (name-matcher.ts:13732-13734). An
 /// unreadable file binds nothing.
 ///
-/// Each thread remembers the last `KEEP` answers (the fork's `JS_CODE_BINDS`), keyed by path, the function's start
-/// and end line, `line` and `name`. An entry holds a `Weak` to the file's lines it was computed from and is used only
+/// Each thread remembers the last `KEEP` answers, keyed by path, the function's start and end line, `line` and
+/// `name`. The fork's `JS_CODE_BINDS` (name-matcher.ts:13717) keeps every answer, one unbounded map per context; the
+/// `KEEP` bound is the port's. An entry holds a `Weak` to the file's lines it was computed from and is used only
 /// when `ctx` hands out that very allocation again, so the answer is always the one these lines give: a changed file,
 /// or a new context's lines, misses. The weak count keeps the allocation's address from being reused while the entry
 /// lives, so the resolver's `clear_caches` need not clear this memo.

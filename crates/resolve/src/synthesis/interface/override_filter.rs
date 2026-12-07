@@ -6,6 +6,7 @@ use std::cell::OnceCell;
 use super::compare_parameter_types::compare_parameter_types;
 use super::csharp_parameter_types::csharp_parameter_types;
 use super::fit::Fit;
+use super::signature_parameter_count::signature_parameter_count;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::type_parameters::{type_parameters_in_scope, TypeParameterMemo};
 use ::shared::{Language, Node};
@@ -13,10 +14,11 @@ use ::shared::{Language, Node};
 /// The methods of `methods` that can override `base`, in their order. For a C# base, whose overrides repeat the
 /// parameter list of the method they override:
 ///
-/// - those with as many parameters as `base`, never one with another count;
-/// - of those, the ones whose parameter types are `base`'s, when there are any;
-/// - else the ones whose types can't be told apart from `base`'s (`compare_parameter_types`), and the methods of
-///   another language, whose parameters aren't read.
+/// - of the C#, Java, Kotlin and Scala methods, those with as many parameters as `base`, never one with another
+///   count (a Java, Kotlin or Scala method's count read from its stored signature, `signature_parameter_count`);
+/// - of those, the C# ones whose parameter types are `base`'s, when there are any;
+/// - else the C# ones whose types can't be told apart from `base`'s (`compare_parameter_types`), the Java, Kotlin and
+///   Scala ones, whose types aren't compared, and the methods of any other language, whose parameters aren't read.
 ///
 /// A method whose own parameters can't be read is kept with those that might match. Every method when `base`'s
 /// parameters can't be read, or `base` is no C# method: the fork also filters Java, Kotlin and Scala bases, by their
@@ -39,10 +41,13 @@ pub(super) fn override_filter<'a>(
     let mut same = Vec::new();
     let mut maybe = Vec::new();
     for &method in methods {
-        let have = (method.language == Language::Csharp)
-            .then(|| csharp_parameter_types(method, ctx))
-            .flatten();
-        let Some(have) = have else {
+        if method.language != Language::Csharp {
+            if signature_parameter_count(method).is_none_or(|count| count == want.len()) {
+                maybe.push(method);
+            }
+            continue;
+        }
+        let Some(have) = csharp_parameter_types(method, ctx) else {
             maybe.push(method);
             continue;
         };

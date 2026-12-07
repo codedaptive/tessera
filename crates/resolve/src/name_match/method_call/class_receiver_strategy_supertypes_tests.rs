@@ -1,5 +1,6 @@
 //! Inherited methods reached through a class receiver.
 
+use crate::name_match::ExactNameMemo;
 use super::class_receiver_strategy::class_receiver_strategy;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::test_support::{node, uref};
@@ -15,7 +16,7 @@ fn reached(source: &str, language: Language, base: &str, child: &str) -> Option<
     ctx.add_node(node("copy", NodeKind::Method, "copy", &format!("{base}::copy"), file, language, 1));
     ctx.add_node(node("child", NodeKind::Class, child, child, file, language, 2));
     let r = uref("call", "copy", EdgeKind::Calls.into(), file, language, 3);
-    class_receiver_strategy(child, "copy", &r, &ctx).map(|m| {
+    class_receiver_strategy(child, "copy", &r, &ctx, &ExactNameMemo::default()).map(|m| {
         (ctx.get_node_by_id(&m.target_node_id).unwrap().qualified_name, m.confidence, m.resolved_by)
     })
 }

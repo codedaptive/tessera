@@ -58,7 +58,7 @@ fn zut_php_typed_receiver() {
         ("a type with __call takes a namesake", "magic", "go", edge("Other::Magic::go"), true),
         ("a type leaving the repository takes a namesake", "kid", "go", edge("Other::Kid::go"), true),
         ("an undeclared type name decides no edge", "gone", "go", Some(None), false),
-        ("a parameter's namespaced type is read from its first word", "thing", "go", Some(None), false),
+        ("a parameter's namespaced type is read as its whole qualified name", "thing", "go", Some(None), false),
         ("a constructed type keeps its leading backslash", "made", "go", None, false),
         ("an untyped parameter decides nothing", "loose", "go", None, false),
         ("an Eloquent factory's model", "post", "save", edge("App::Post::save"), true),

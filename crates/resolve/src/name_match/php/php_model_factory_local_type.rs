@@ -39,14 +39,14 @@ pub(crate) fn php_model_factory_local_type(
         }
         let Some(value) = assigned_value(&line[at + variable.len()..]) else { continue };
         let named = cached_regex(ELOQUENT_FACTORY_CALL)?.captures(value)?.get(1)?.as_str();
-        let is_model = ctx
+        return ctx
             .get_nodes_by_qualified_name(&php_type_qn(named, &r.file_path, ctx))
             .iter()
             .filter(|n| n.language == Language::Php && n.kind == NodeKind::Class)
             .any(|d| {
                 php_ancestry(std::slice::from_ref(&d.qualified_name), ctx).qns.iter().any(|qn| qn.ends_with("::Model"))
-            });
-        return is_model.then(|| named.to_string());
+            })
+            .then(|| named.to_string());
     }
     None
 }

@@ -1,6 +1,5 @@
-//! FO-6d and S-168's import pin join real JavaScript/TypeScript extraction to resolve's public graph driver.
-//! Orc #11922's local receiver cases remain; #12327/#12332 and #12366 add import-pin cases 4a/4b and 3-6.
-//! Orc #12664 activates the namespace constructor and adds four constructor-receiver extraction/resolution cases.
+//! JavaScript/TypeScript typed receivers through real extraction and resolve's public graph driver: local receivers,
+//! receivers pinned by their imports, and constructor receivers (`new T().m()`, a namespace constructor included).
 //! Declared external packages have no target unless project ambient types supply it; undeclared ones may bind namesakes.
 
 use crate::support::e2e::Graph;
@@ -113,7 +112,7 @@ fn rit_js_typed_receiver_builtin_map_missing_get_does_not_bind_another_type() {
     assert_unresolved_call(&g, "src/app.js", 3);
 }
 
-// S-168 amended: the same undeclared package import keeps the fork's namesake answer (case 4b).
+// An import from a package no manifest declares keeps the fork's namesake answer.
 #[test]
 fn rit_js_typed_receiver_undeclared_package_logger_binds_the_project_namesake() {
     let g = Graph::index_with_imports(&[
@@ -170,7 +169,7 @@ fn rit_js_typed_receiver_project_namespace_constructor_binds_its_imported_class_
 }
 
 #[test]
-fn rit_js_new_receiver_call_es5_prototype_resolves_as_an_instance_function() {
+fn rit_js_new_receiver_call_prototype_assignment_is_the_constructed_types_method() {
     let g = Graph::index_with_imports(&[
         ("src/params.js", "function Params() {}\nParams.prototype.render = function render() {};\n"),
         ("src/app.js", "export function run() {\n    new Params().render();\n}\n"),
@@ -218,4 +217,22 @@ fn rit_js_new_receiver_call_constructor_arguments_keep_the_same_extracted_method
     ]);
     assert_instance_method(&g, "src/app.js", 3, "src/foo.js", "Foo::bar");
     assert_instance_method(&g, "src/app.js", 4, "src/foo.js", "Foo::bar");
+}
+
+#[test]
+fn rit_js_new_receiver_call_es5_prototype_function_answers_at_0_8() {
+    let g = Graph::index_with_imports(&[
+        ("src/params.js", "function Params() {}\nParams.prototype.render = render; function render() {}\n"),
+        ("src/app.js", "export function run() {\n    new Params().render();\n}\n"),
+    ]);
+    let calls = call_edges_at(&g, "src/app.js", 2);
+    assert_eq!(calls.len(), 1, "one prototype call; edges {:?}; failed {:?}", g.edges(), g.failed());
+    let target = g.nodes().iter().find(|node| node.id == calls[0].target).expect("extracted target");
+    // `render` is a function, not a method of `Params`, so the constructed type has no method `render` and the call is
+    // the function assigned onto its prototype on that line, at 0.8 (fork name-matcher.ts:31211-31222).
+    assert_eq!((target.file_path.as_str(), target.qualified_name.as_str(), target.kind),
+        ("src/params.js", "render", NodeKind::Function));
+    let metadata = calls[0].metadata.as_ref().expect("resolved edge metadata");
+    assert_eq!(metadata.get("confidence").and_then(|value| value.as_f64()), Some(0.8));
+    assert_eq!(metadata.get("resolvedBy").and_then(|value| value.as_str()), Some("instance-method"));
 }

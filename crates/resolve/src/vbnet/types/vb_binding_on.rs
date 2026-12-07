@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::{Captures, Regex};
 
-use super::vb_binding_patterns::{vb_binding_patterns, VbPatterns};
+use super::vb_binding_patterns::vb_binding_patterns;
+use super::vb_patterns::VbPatterns;
 use super::{read_vb_type, vb_value_binding, VbBinding, VbType};
 
 /// What every binding of a name has on its line: a declaring keyword, or a type character. Most lines naming a
@@ -149,7 +150,7 @@ fn after_word_or_dot(code: &str, at: usize) -> bool {
 }
 
 /// Whether what follows a name only uses it: more of a name, a `.Member`, or `(args)` that are not array bounds
-/// (the fork's `declared` lookahead, vbnet-receivers.ts:226).
+/// (the fork's `declared` lookahead, vbnet-receivers.ts:239).
 fn used(rest: &str) -> bool {
     if rest.starts_with(|ch: char| ch.is_ascii_alphanumeric() || ch == '_' || ch == '.') {
         return true;

@@ -4,15 +4,8 @@ use std::sync::LazyLock;
 
 use super::super::strip_cpp_template_arguments::strip_cpp_template_arguments;
 use super::is_cpp_word_char::is_cpp_word_char;
+use super::non_type_tokens::NON_TYPE_TOKENS;
 use regex::Regex;
-
-/// Words that never are a declared type though one can stand right before a name: `return ptr` (fork
-/// `CPP_NON_TYPE_TOKENS`, name-matcher.ts:16503-16508).
-const NON_TYPE_TOKENS: [&str; 29] = [
-    "return", "if", "else", "for", "while", "do", "switch", "case", "default", "break", "continue", "goto",
-    "throw", "new", "delete", "co_await", "co_yield", "co_return", "static_cast", "const_cast", "dynamic_cast",
-    "reinterpret_cast", "sizeof", "alignof", "typeid", "and", "or", "not", "xor",
-];
 
 /// cv-qualifiers and `__restrict` around a declarator's `*` or `&` (fork `CPP_DECLARATOR_CV`, name-matcher.ts:16611).
 const CV: &str = r"(?-u:\b)(?:const|volatile|__restrict__|__restrict)(?-u:\b)";

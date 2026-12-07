@@ -35,9 +35,18 @@ mod interface_override_edges;
 #[cfg(test)]
 mod interface_override_edges_tests;
 mod method_key;
+mod normalize_csharp_type;
+#[cfg(test)]
+mod normalize_csharp_type_tests;
 mod override_filter;
 #[cfg(test)]
 mod override_filter_tests;
+mod signature_parameter_count;
+#[cfg(test)]
+mod signature_parameter_count_tests;
+mod split_parameters;
+#[cfg(test)]
+mod split_parameters_tests;
 mod top_level_index;
 #[cfg(test)]
 mod top_level_index_tests;

@@ -45,9 +45,10 @@ fn first_file(ctx: &dyn ResolutionContext, base: &str, root: Option<&Path>) -> O
 /// project root, so a base naming the root or an ancestor gets the fork's `${path.resolve(...)}.json`
 /// (path-aliases.ts:159-161).
 /// - An absolute value (`path.isAbsolute` on the platform's rule, :159; on win32 a leading `/` or `\`, or a drive
-///   with a separator) is joined onto `ctx.project_root()`, so a rooted value without a drive takes the root's drive
-///   where the fork's `path.resolve(fromDir, spec)` (:160) takes `from_dir`'s, and made project-relative lexically;
-///   with no project root it is not followed.
+///   with a separator) is joined onto `ctx.project_root()` and made project-relative lexically
+///   (`lexical_root_relative`; on win32 a value on another drive keeps its absolute text); with no project root it is
+///   not followed. A rooted value without a drive takes the root's drive, as the fork's `path.resolve(fromDir, spec)`
+///   (path-aliases.ts:160) takes `fromDir`'s: the same drive for every config under the root.
 /// - A `./` or `../` value is relative to the referencing config's directory `from_dir`.
 /// - Anything else is a package: `node_modules/<spec>` is probed in `from_dir` and then in each parent up to and
 ///   including the file-system root, where the fork's `path.dirname(dir) === dir` ends the walk; each step uses the

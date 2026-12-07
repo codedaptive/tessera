@@ -1,21 +1,14 @@
 //! `php_ancestry`: every type a set of PHP types reaches up their hierarchy.
 
 use super::is_php_type_kind::is_php_type_kind;
+use super::php_ancestry_type::PhpAncestry;
 use super::php_supertype_qns::php_supertype_qns;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Language;
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 
 /// Ancestry cap: the walk stops once it holds this many qualified names (fork `qns.size < 80`).
 const MAX_QNS: usize = 80;
-
-/// The qualified names a PHP type set reaches, the starting ones included, and whether the walk met a name the
-/// project declares no PHP type for (it left the repository: PHPUnit's `TestCase`).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub(crate) struct PhpAncestry {
-    pub qns: HashSet<String>,
-    pub leaves_repo: bool,
-}
 
 /// Every type `start` reaches through `extends` and trait `use` (`php_supertype_qns`), breadth first, stopping once
 /// 80 names are held, and whether it left the repository on the way (fork `phpAncestry`, `name-matcher.ts:9248-9269`).

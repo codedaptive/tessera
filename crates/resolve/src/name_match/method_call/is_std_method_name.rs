@@ -7,19 +7,21 @@ use super::python_std_method_name::python_std_method_name;
 use super::ruby_std_method_name::ruby_std_method_name;
 use super::rust_std_method_name::rust_std_method_name;
 use super::scala_std_method_name::scala_std_method_name;
+use super::vbnet_std_method_name::vbnet_std_method_name;
 use crate::swift::builtins::is_swift_std_method_name;
 use ::shared::Language;
 
 /// Whether `name` is a standard-library method name of `language` (fork `isStdMethodName`, name-matcher.ts:6855-6857):
 /// a by-name guess on an untyped receiver then needs the receiver to name the method's owner. Swift's list
 /// (`swift/builtins`), Rust's broad shared list, Python's (`python_std_method_name`, :6732-6739), Dart's
-/// (`dart_std_method_name`, :6860-6868), C#'s (`csharp_std_method_name`, :6708-6721), Kotlin's
-/// (`kotlin_std_method_name`, :6686-6699), Scala's (`scala_std_method_name`, :6746-6756) and Ruby's
-/// (`ruby_std_method_name`, :6840-6853) are ported; the other languages of the fork's `stdMethodNames` (:6818-6833)
-/// answer no until their lists come with them, and the JS family has none there. Returns true when `name` is on
-/// `language`'s list. `method_name_strategy` (the by-name method guess) and `capitalized_receiver_strategy` (a C#
-/// class's own method for such a name) call it; it is public for the tools lane's `tool-suspects` (its std-collision
-/// flag).
+/// (`dart_std_method_name`, :6860-6868), C#'s (`csharp_std_method_name`, :6708-6721), VB.NET's (C#'s names in any
+/// case, `vbnet_std_method_name`, :6723-6724), Kotlin's (`kotlin_std_method_name`, :6686-6699), Scala's
+/// (`scala_std_method_name`, :6746-6756) and Ruby's (`ruby_std_method_name`, :6840-6853) are ported; the other
+/// languages of the fork's `stdMethodNames` (:6818-6833) answer no until their lists come with them, and the JS family
+/// has none there. Returns true when `name` is on `language`'s list. `method_name_strategy` (the by-name method
+/// guess), `capitalized_receiver_strategy` (a C# class's own method for such a name) and the VB.NET typed and path
+/// calls (`match_receiver`, `resolve_framework_or_ordinary`) call it; it is public for the tools lane's
+/// `tool-suspects` (its std-collision flag).
 pub fn is_std_method_name(language: Language, name: &str) -> bool {
     match language {
         Language::Swift => is_swift_std_method_name(name),
@@ -27,6 +29,7 @@ pub fn is_std_method_name(language: Language, name: &str) -> bool {
         Language::Python => python_std_method_name(name),
         Language::Dart => dart_std_method_name(name),
         Language::Csharp => csharp_std_method_name(name),
+        Language::Vbnet => vbnet_std_method_name(name),
         Language::Kotlin => kotlin_std_method_name(name),
         Language::Scala => scala_std_method_name(name),
         Language::Ruby => ruby_std_method_name(name),

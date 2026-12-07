@@ -14,5 +14,6 @@ impl CsharpMemo {
         self.global_usings.lock().unwrap_or_else(PoisonError::into_inner).clear();
         self.type_arity.lock().unwrap_or_else(PoisonError::into_inner).clear();
         self.ancestors.lock().unwrap_or_else(PoisonError::into_inner).clear();
+        self.aliases.lock().unwrap_or_else(PoisonError::into_inner).clear();
     }
 }

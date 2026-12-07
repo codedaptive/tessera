@@ -5,6 +5,7 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::holder_extent::holder_extent;
+use super::line_at::line_at;
 use crate::is_plain_identifier::is_plain_identifier;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
@@ -35,12 +36,6 @@ fn key_of(text: &str) -> Option<(&str, usize)> {
         let follows = rest.is_empty() || rest.starts_with([':', '(', '<', ',', '=']);
         follows.then_some((m.get(1).or(m.get(2))?.as_str(), whole.end()))
     })
-}
-
-/// A 1-based line's text, empty past the file's end.
-fn line_at(lines: &[String], line: u32) -> &str {
-    let at = usize::try_from(line).ok().and_then(|l| l.checked_sub(1));
-    at.and_then(|at| lines.get(at)).map_or("", String::as_str)
 }
 
 /// The `[start, end)` offsets of each top-level member of the literal opened just before `start` in `code`, up to

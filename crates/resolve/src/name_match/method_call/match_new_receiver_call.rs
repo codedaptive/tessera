@@ -25,7 +25,7 @@ pub(crate) fn match_new_receiver_call(
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    let cls = new_receiver_class(r, ctx)?;
+    let cls = new_receiver_class(r, ctx, imports)?;
     let (written, method) = new_receiver_shape(&r.reference_name)?;
     resolve_method_on_pinned_type(
         &cls,

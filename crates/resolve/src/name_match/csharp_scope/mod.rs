@@ -1,7 +1,7 @@
 //! C#'s exact-name candidate filter: which members and types a bare C# name can reach, and which types a name
 //! written with type arguments can be (fork `name-matcher.ts:14579`, `14678-14680`), with its memo, kept in
-//! `ExactNameMemo`; and the pieces the C# receiver step reads too: a declaration's source past its attributes and
-//! whether a bare type name can mean a type.
+//! `ExactNameMemo`; and the pieces the C# receiver step reads too: a declaration's source past its attributes,
+//! whether a bare type name can mean a type, and `remember`, through which it keeps a file's aliases in the memo.
 
 mod csharp_ancestor_names;
 mod csharp_declaration_source;
@@ -35,6 +35,7 @@ pub(crate) use csharp_memo::CsharpMemo;
 pub(crate) use csharp_past_attributes::csharp_past_attributes;
 pub(crate) use csharp_type_arity_fits::csharp_type_arity_fits;
 pub(crate) use is_csharp_type_visible::is_csharp_type_visible;
+pub(crate) use remember::remember;
 #[cfg(test)]
 mod csharp_ancestor_names_tests;
 #[cfg(test)]

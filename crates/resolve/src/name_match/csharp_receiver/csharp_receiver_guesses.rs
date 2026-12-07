@@ -7,6 +7,7 @@ use crate::name_match::method_call::{
     names_external_type,
 };
 use crate::name_match::resolve_method_on_type;
+use crate::name_match::ExactNameMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -36,13 +37,14 @@ pub(crate) fn csharp_receiver_guesses(
     declared: bool,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx) {
+    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, exact) {
         return Some(found);
     }
-    if let Some(aliased) = csharp_using_alias(receiver, r, ctx) {
+    if let Some(aliased) = csharp_using_alias(receiver, r, ctx, exact) {
         return resolve_method_on_type(&aliased, method, r, ctx, swift, 0.9, ResolvedBy::InstanceMethod);
     }
     if names_external_type(receiver, r.language)
@@ -55,6 +57,6 @@ pub(crate) fn csharp_receiver_guesses(
     if KEYWORD_TYPES.contains(&receiver) {
         return None;
     }
-    let capitalized = if declared { None } else { capitalized_receiver_strategy(receiver, method, r, ctx) };
-    capitalized.or_else(|| method_name_strategy(receiver, method, r, ctx, imports))
+    let capitalized = if declared { None } else { capitalized_receiver_strategy(receiver, method, r, ctx, exact) };
+    capitalized.or_else(|| method_name_strategy(receiver, method, r, ctx, exact, imports))
 }

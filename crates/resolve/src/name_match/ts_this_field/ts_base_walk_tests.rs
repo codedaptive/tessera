@@ -1,4 +1,5 @@
 use super::match_ts_this_field_call::match_ts_this_field_call;
+use super::ts_field_memo::TsFieldMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
@@ -84,7 +85,7 @@ fn more() -> MemoryContext {
 
 fn answer(ctx: &MemoryContext, file: &str, caller: &str, line: u32, field: &str, method: &str) -> Option<ResolvedRef> {
     let r = uref(caller, &format!("this.{field}.{method}"), EdgeKind::Calls.into(), file, Language::Typescript, line);
-    match_ts_this_field_call(field, method, &r, ctx, &JsImportResolver::new())
+    match_ts_this_field_call(field, method, &r, ctx, &JsImportResolver::new(), &TsFieldMemo::default())
 }
 
 fn is_target(found: Option<ResolvedRef>, target: &str) {

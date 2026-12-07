@@ -1,5 +1,6 @@
 //! The receiver-name guesses for a PHP call. Expected values from fork name-matcher.ts:25106-25546.
 
+use crate::name_match::ExactNameMemo;
 use super::php_fixture::{php, project};
 use super::php_receiver_guesses::php_receiver_guesses;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -32,7 +33,7 @@ fn zut_php_receiver_guesses() {
     ];
     for (label, receiver, declared, expected) in rows {
         let r = uref("App::C::go", &format!("{receiver}.getName"), EdgeKind::Calls.into(), "c.php", Language::Php, 5);
-        let got = php_receiver_guesses(receiver, "getName", declared, &r, &ctx, &JsImportResolver::new());
+        let got = php_receiver_guesses(receiver, "getName", declared, &r, &ctx, &ExactNameMemo::default(), &JsImportResolver::new());
         let got = got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by));
         assert_eq!(got, expected, "{label}");
     }

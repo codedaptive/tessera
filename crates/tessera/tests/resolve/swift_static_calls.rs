@@ -206,7 +206,6 @@ fn rit_a_call_through_a_types_supertypes() {
 }
 
 #[test]
-#[ignore = "kernel: swift.rs extractInheritance keeps the first type_identifier of a qualified entry (`Kit` for `Kit.Runner`), so `Q` never conforms to the nested `Runner`; the fork extracts the dotted path"]
 fn rit_a_call_through_a_module_qualified_conformances_extension() {
     let g = through_supertypes();
     g.only_call("c7", "Sources/App/Kit+Run.swift:Runner::run")
@@ -238,7 +237,6 @@ fn rit_a_call_through_a_qualified_conformance_never_reaches_the_qualifiers_names
 }
 
 #[test]
-#[ignore = "kernel: swift.rs extractInheritance keeps the first type_identifier of a qualified entry (`Kit` for `Kit.Runner`), so the class `Kit` (or the extended-only `Ext`) becomes the supertype; the fork extracts the dotted path"]
 fn rit_a_call_through_a_qualified_entry_never_reaches_the_qualifiers_class_or_extension() {
     let g = qualified_conformance();
     assert!(g

@@ -1,6 +1,7 @@
 //! VB.NET files, projects, namespaces and the types around a line, read from the graph and the source (fork
 //! vbnet-receivers.ts).
 
+mod break_vb_tie;
 mod prefer_vb_project;
 mod read_vb_project_info;
 mod same_vb_project;
@@ -22,6 +23,7 @@ mod vb_project_of;
 mod vb_project_types_named;
 mod vb_type_kinds;
 mod vb_types_around;
+pub(crate) use break_vb_tie::break_vb_tie;
 pub(crate) use prefer_vb_project::prefer_vb_project;
 pub(crate) use read_vb_project_info::read_vb_project_info;
 pub(crate) use same_vb_project::same_vb_project;
@@ -43,6 +45,8 @@ pub(crate) use vb_project_of::vb_project_of;
 pub(crate) use vb_project_types_named::vb_project_types_named;
 pub(crate) use vb_type_kinds::VB_TYPE_KINDS;
 pub(crate) use vb_types_around::vb_types_around;
+#[cfg(test)]
+mod break_vb_tie_tests;
 #[cfg(test)]
 mod prefer_vb_project_tests;
 #[cfg(test)]

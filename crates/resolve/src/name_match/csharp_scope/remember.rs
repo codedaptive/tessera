@@ -6,7 +6,7 @@ use std::sync::{Mutex, PoisonError};
 
 /// The value `map` holds for `key`, or `compute`'s, kept in `map`. The lock is not held while `compute` runs, so it
 /// may ask the same map for another key (the directory walks recurse to the parent).
-pub(super) fn remember<K: Eq + Hash, V: Clone>(map: &Mutex<HashMap<K, V>>, key: K, compute: impl FnOnce() -> V) -> V {
+pub(crate) fn remember<K: Eq + Hash, V: Clone>(map: &Mutex<HashMap<K, V>>, key: K, compute: impl FnOnce() -> V) -> V {
     if let Some(known) = map.lock().unwrap_or_else(PoisonError::into_inner).get(&key) {
         return known.clone();
     }

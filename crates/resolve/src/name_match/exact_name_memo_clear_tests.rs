@@ -1,6 +1,8 @@
-//! `ExactNameMemo::clear` forgets the files read, the package-object scan and the JS local bindings.
+//! `ExactNameMemo::clear` forgets the files read, the package-object scan, the JS local bindings and the per-file
+//! Kotlin scopes and C# aliases.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use super::exact_name_memo::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;
@@ -31,4 +33,30 @@ fn a_cleared_memo_forgets_js_local_bindings() {
     memo.local_bindings.lock().unwrap().insert(("a.js".to_owned(), "x".to_owned()), true);
     memo.clear();
     assert!(memo.local_bindings.lock().unwrap().is_empty());
+}
+
+/// Each row: a per-file memo, an entry put in it, and whether the memo holds that entry.
+#[test]
+fn a_cleared_memo_forgets_per_file_scopes() {
+    type Fill = fn(&ExactNameMemo);
+    type Holds = fn(&ExactNameMemo) -> bool;
+    let rows: [(&str, Fill, Holds); 2] = [
+        (
+            "Kotlin file scopes",
+            |m| drop(m.kotlin_file_scopes.lock().unwrap().insert("a.kt".to_owned(), Arc::default())),
+            |m| m.kotlin_file_scopes.lock().unwrap().contains_key("a.kt"),
+        ),
+        (
+            "C# using aliases",
+            |m| drop(m.csharp.aliases.lock().unwrap().insert("a.cs".to_owned(), Arc::default())),
+            |m| m.csharp.aliases.lock().unwrap().contains_key("a.cs"),
+        ),
+    ];
+    for (label, fill, holds) in rows {
+        let memo = ExactNameMemo::default();
+        fill(&memo);
+        assert!(holds(&memo), "{label} kept before clear");
+        memo.clear();
+        assert!(!holds(&memo), "{label} forgotten after clear");
+    }
 }

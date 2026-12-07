@@ -12,6 +12,7 @@ use super::method_call::{
 };
 use super::php::php_receiver;
 use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
+use super::exact_name_memo::ExactNameMemo;
 use crate::driver::go::GoMemo;
 use crate::python::attr_call::match_python_factory_chain;
 use crate::swift::type_visibility::SwiftMemo;
@@ -36,7 +37,9 @@ use ::shared::ReferenceKind;
 /// declaration decides when it can (`typed_receiver_call`), a no-target included; otherwise a receiver with no `.`
 /// of its own naming an object-literal holder the call can see whose member the call reaches
 /// (`match_object_path_member`, fork matchMethodCall :25082-25086, its answer taken only as an edge); otherwise
-/// `match_class_method`, then the receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
+/// `match_class_method`, then the receiver-name guesses. ArkTS, Vue, Svelte and Astro take `object_literal_receiver`:
+/// the browser host object's stop (Vue, Svelte and Astro only), then the object-literal holder's member, then
+/// `match_class_method`; they take no constructor receiver, typed-receiver step or receiver-name guesses. Python takes `python_receiver_call` for a dotted call whose receiver is one name
 /// (`kit.send`): a call the fork's driver drops as built-in (`str.join`, or `backend.write` with no class `Backend` and no imported
 /// project module `backend`; index.ts:3780-3818) takes none of its steps and goes on to
 /// `match_class_method`, the fork's way back for it (name-matcher.ts:28892) not being ported; else a local type read
@@ -64,28 +67,30 @@ use ::shared::ReferenceKind;
 /// receiver-name guesses, strategy 1 being `class_receiver_strategy` at 0.85. C# takes `csharp_receiver` (the fork's
 /// `matchMethodCall`, which has no `match_class_method` step for it either): a dotted call's declared receiver type,
 /// then the receiver-name guesses with C#'s rules, so a chained `Guard.Against.NullOrWhiteSpace` is guessed by the
-/// method's name. VB.NET's dotted call takes `match_vb_typed_call`, whose answer, an edge or none, decides when it
-/// gives one (fork :24577-24585), else `match_class_method`. Kotlin and Scala take `match_class_method`, then the
-/// receiver-name guesses (the fork runs `matchMethodCall`'s strategies for every language, :32932, :25106-25546, with
-/// no reference-kind gate at its head, :24374-24420); a call through a receiver whose declared type
+/// method's name. VB.NET takes `match_vb_typed_call` for a dotted call, whose answer, an edge or none, decides when
+/// it gives one (fork :24577-24585); any other call, or one it leaves open, takes the receiver-name guesses (the
+/// fork's `matchMethodCall` strategies 1-3, :25106-25546, which have no `match_class_method` step for it). Kotlin
+/// and Scala take `match_class_method`, then the receiver-name guesses (the fork runs `matchMethodCall`'s strategies
+/// for every language, :32932, :25106-25546, with no reference-kind gate at its head, :24374-24420); a call through a receiver whose declared type
 /// `match_jvm_receiver_call` reads was decided before this step, in `match_reference`. Ruby takes `ruby_receiver`:
 /// the fork's `matchMethodCall` (:24374-25546) splits its name with a method that may end in `!` or `?`
 /// (`split_ruby_method_ref`, :24400-24402); a dotted receiver typed by a local `x = Foo.new` decides when it can
 /// (`typed_receiver_call`, a no-target included, its method looked up through the class's real ancestry,
 /// :16366-16371); else the receiver-name guesses. The fork has no `match_class_method` step, and Ruby takes none: its
 /// strategy 1 takes a class's class method first (:25151-25153), which `match_class_method`'s first-by-name pick
-/// would pass over. Other languages, Razor among them, Pascal not among them, take `match_class_method`. `go` is the
-/// run's Go memo.
+/// would pass over. Every other language, Razor among them, takes `match_class_method`. `go` is the run's Go memo and
+/// `exact` the files and scans the receiver-name guesses read, kept for the resolver.
 pub(super) fn match_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     rust_binding_line: Option<usize>,
     imports: &JsImportResolver,
     go: &GoMemo,
 ) -> Option<ResolvedRef> {
     match r.language {
-        Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line, imports),
+        Language::Swift | Language::Rust => match_method_call(r, ctx, exact, swift, rust_binding_line, imports),
         Language::Typescript | Language::Javascript | Language::Tsx | Language::Jsx => {
             if r.reference_name.starts_with("new ") && r.reference_name.contains("().") {
                 return match_new_receiver_call(r, ctx, swift, imports);
@@ -94,32 +99,33 @@ pub(super) fn match_receiver(
                 Some(answer) => answer,
                 None => js_object_literal_call(r, ctx, imports)
                     .or_else(|| match_class_method(r, ctx))
-                    .or_else(|| guesses(r, ctx, imports)),
+                    .or_else(|| guesses(r, ctx, exact, imports)),
             }
         }
-        Language::Python => python_receiver(r, ctx, swift, imports),
+        Language::Arkts | Language::Vue | Language::Svelte | Language::Astro => object_literal_receiver(r, ctx, imports),
+        Language::Python => python_receiver(r, ctx, exact, swift, imports),
         Language::Objc => match split_method_ref(&r.reference_name)
             .filter(|(_, _, dotted)| *dotted)
             .and_then(|(receiver, method, _)| objc_receiver_call(receiver, method, r, ctx, swift))
         {
             Some(answer) => answer,
-            None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
+            None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, exact, imports)),
         },
-        Language::Cfml | Language::Cfscript | Language::Dart => typed_then_guesses(r, ctx, swift, imports),
-        Language::Lua | Language::Luau => match_lua_receiver(r, ctx, swift, imports),
-        Language::Go => go_receiver(r, ctx, go, imports),
-        Language::Pascal => match_method_call(r, ctx, swift, None, imports),
-        Language::Php => php_receiver(r, ctx, swift, imports),
-        Language::Csharp => csharp_receiver(r, ctx, swift, imports),
-        Language::Kotlin | Language::Scala => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
-        Language::Ruby => ruby_receiver(r, ctx, swift, imports),
+        Language::Cfml | Language::Cfscript | Language::Dart => typed_then_guesses(r, ctx, exact, swift, imports),
+        Language::Lua | Language::Luau => match_lua_receiver(r, ctx, exact, swift, imports),
+        Language::Go => go_receiver(r, ctx, exact, go, imports),
+        Language::Pascal => match_method_call(r, ctx, exact, swift, None, imports),
+        Language::Php => php_receiver(r, ctx, exact, swift, imports),
+        Language::Csharp => csharp_receiver(r, ctx, exact, swift, imports),
+        Language::Kotlin | Language::Scala => match_class_method(r, ctx).or_else(|| guesses(r, ctx, exact, imports)),
+        Language::Ruby => ruby_receiver(r, ctx, exact, swift, imports),
         Language::Vbnet => match split_method_ref(&r.reference_name)
             .filter(|(_, _, dotted)| *dotted)
             .and_then(|(receiver, method, _)| {
                 match_vb_typed_call(receiver, method, r, ctx, &|name| is_std_method_name(Language::Vbnet, name))
             }) {
             Some(answer) => answer,
-            None => match_class_method(r, ctx),
+            None => guesses(r, ctx, exact, imports),
         },
         _ => match_class_method(r, ctx),
     }
@@ -131,6 +137,7 @@ pub(super) fn match_receiver(
 fn typed_then_guesses(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -139,7 +146,7 @@ fn typed_then_guesses(
         .and_then(|(receiver, method, _)| typed_receiver_call(receiver, method, r, ctx, swift, None, imports))
     {
         Some(answer) => answer,
-        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
+        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, exact, imports)),
     }
 }
 
@@ -148,6 +155,7 @@ fn typed_then_guesses(
 fn ruby_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -155,7 +163,7 @@ fn ruby_receiver(
     let typed = if dotted { typed_receiver_call(receiver, method, r, ctx, swift, None, imports) } else { None };
     match typed {
         Some(answer) => answer,
-        None => receiver_name_guesses(receiver, method, dotted, r, ctx, imports),
+        None => receiver_name_guesses(receiver, method, dotted, r, ctx, exact, imports),
     }
 }
 
@@ -164,6 +172,7 @@ fn ruby_receiver(
 fn python_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -172,18 +181,23 @@ fn python_receiver(
     }
     match python_typed_receiver(r, ctx, swift, imports) {
         Some(answer) => answer,
-        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, imports)),
+        None => match_class_method(r, ctx).or_else(|| guesses(r, ctx, exact, imports)),
     }
 }
 
 /// The receiver-name guesses (`receiver_name_guesses`) for a call `split_method_ref` splits; none for one it does not.
-fn guesses(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<ResolvedRef> {
+fn guesses(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
+    imports: &JsImportResolver,
+) -> Option<ResolvedRef> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
-    receiver_name_guesses(receiver, method, dotted, r, ctx, imports)
+    receiver_name_guesses(receiver, method, dotted, r, ctx, exact, imports)
 }
 
-/// A JS-family dotted call's decided answer: `Some(None)` for a browser host global's call, else what
-/// `typed_receiver_call` decides; `None` leaves the call open.
+/// A TypeScript, JavaScript, TSX or JSX dotted call's decided answer: `Some(None)` for a browser host global's call,
+/// else what `typed_receiver_call` decides; `None` leaves the call open.
 fn js_typed_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -194,15 +208,33 @@ fn js_typed_receiver(
     if !dotted {
         return None;
     }
-    if r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && is_browser_host_global(receiver, r, ctx) {
+    if is_browser_host_call(receiver, r, ctx) {
         return Some(None);
     }
     typed_receiver_call(receiver, method, r, ctx, swift, None, imports)
 }
 
-/// A JS-family dotted call whose receiver holds no `.`, reaching the member of an object-literal holder the call can
-/// see (`match_object_path_member`); `None` for any other call, and for a holder without the member (fork
-/// matchMethodCall :25082-25086).
+/// Whether `r` is a call whose dotted receiver is a browser host object the file neither binds nor imports
+/// (`is_browser_host_global`, fork :24479): such a call takes no receiver match.
+fn is_browser_host_call(receiver: &str, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+    r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && is_browser_host_global(receiver, r, ctx)
+}
+
+/// The receiver step of ArkTS and of Vue, Svelte and Astro components, the object-literal languages outside
+/// TypeScript, JavaScript, TSX and JSX (fork `OBJECT_LITERAL_LANGUAGES`, :15396): a dotted call on a browser host
+/// object takes no receiver match (:24479; ArkTS is no JS-family language there, so it never stops here); else the
+/// object-literal holder's member (`js_object_literal_call`, :25082-25086); else `match_class_method`. Unlike
+/// TypeScript, JavaScript, TSX and JSX, they take no constructor receiver, typed-receiver step or receiver-name guesses.
+fn object_literal_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<ResolvedRef> {
+    match split_method_ref(&r.reference_name) {
+        Some((receiver, _, true)) if is_browser_host_call(receiver, r, ctx) => None,
+        _ => js_object_literal_call(r, ctx, imports).or_else(|| match_class_method(r, ctx)),
+    }
+}
+
+/// A dotted call of a language with object literals (`is_object_literal_language`) whose receiver holds no `.`,
+/// reaching the member of an object-literal holder the call can see (`match_object_path_member`); `None` for any
+/// other call, and for a holder without the member (fork matchMethodCall :25082-25086).
 fn js_object_literal_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, imports: &JsImportResolver) -> Option<ResolvedRef> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if !dotted || receiver.contains('.') {

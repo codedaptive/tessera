@@ -1,4 +1,5 @@
 use super::match_ts_this_field_call::match_ts_this_field_call;
+use super::ts_field_memo::TsFieldMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
@@ -39,7 +40,7 @@ fn fixture(fields: &str, register_signature: &str, angular: bool) -> (MemoryCont
 
 fn resolve(ctx: &MemoryContext, line: u32, field: &str) -> Option<ResolvedRef> {
     let r = uref("Child::run", &format!("this.{field}.ping"), EdgeKind::Calls.into(), FILE, Language::Typescript, line);
-    match_ts_this_field_call(field, "ping", &r, ctx, &JsImportResolver::new())
+    match_ts_this_field_call(field, "ping", &r, ctx, &JsImportResolver::new(), &TsFieldMemo::default())
 }
 
 fn answer(fields: &str, signature: &str, field: &str) -> Option<ResolvedRef> {

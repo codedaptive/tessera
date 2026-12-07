@@ -3,12 +3,15 @@
 use super::ReferenceResolver;
 use crate::name_match::LuaMemo;
 use ::resolve_base::import_resolver::JsImportResolver;
+use std::sync::PoisonError;
 
 impl ReferenceResolver<'_> {
     /// Clear graph, file and framework memoization without refreshing detection or per-language framework selections,
     /// and replace the name matcher's import resolver with a fresh one, so the project configuration is read again (as
     /// the fork drops its config in initialize, index.ts:521-524, and resetModuleConfig, :3390-3397). Use `initialize`
-    /// when changed files or graph data may change which frameworks detect.
+    /// when changed files or graph data may change which frameworks detect. The files and scans kept per resolver are
+    /// all forgotten: the exact-name memo's (`ExactNameMemo::clear`: file texts, C#'s aliases and scopes, Kotlin's
+    /// file scopes, Ruby's scope reading and the rest), each language's memo, and the Razor `@using` namespaces.
     pub fn clear_caches(&mut self) {
         self.type_parameters.clear();
         self.cpp_templates.clear();
@@ -24,6 +27,7 @@ impl ReferenceResolver<'_> {
         self.pascal.clear();
         self.lua = LuaMemo::default();
         self.type_imports = JsImportResolver::new();
+        self.razor_usings.get_mut().unwrap_or_else(PoisonError::into_inner).clear();
         for framework in self.frameworks.all() {
             framework.clear_caches();
         }

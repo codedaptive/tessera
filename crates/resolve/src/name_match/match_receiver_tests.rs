@@ -36,7 +36,7 @@ fn method(ctx: &mut MemoryContext, owner: &str, name: &str, language: Language) 
 }
 
 fn answer(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<(String, ResolvedBy, f64)> {
-    match_receiver(r, ctx, &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+    match_receiver(r, ctx, &ExactNameMemo::default(), &SwiftMemo::default(), None, &JsImportResolver::new(), &GoMemo::default()).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
 // Fork name-matcher.ts:24834: a typed receiver resolves its method as an instance edge.
@@ -75,6 +75,53 @@ fn zut_js_match_receiver_tries_the_object_literal_holder() {
         class(&mut ctx, "api", Language::Javascript);
         method(&mut ctx, "api", "send", Language::Javascript);
         assert_eq!(answer(&ctx, &r), Some((expected.0.into(), expected.1, expected.2)), "{source}");
+    }
+}
+
+// Fork name-matcher.ts:15396, :25082-25086: ArkTS and the Vue and Svelte script blocks reach a same-file
+// object-literal holder's member (0.85, instance-method); :24479: a Vue call on a browser host object the file never
+// binds takes no receiver match, though a class `window` declares `open`.
+#[test]
+fn zut_object_literal_languages_reach_the_holder_member() {
+    let holder_source = "const api = { call() {} };\napi.call();";
+    let rows: [(Language, &str, &str, Option<(&str, ResolvedBy, f64)>); 4] = [
+        (Language::Vue, holder_source, "api.call", Some(("call", ResolvedBy::InstanceMethod, 0.85))),
+        (Language::Svelte, holder_source, "api.call", Some(("call", ResolvedBy::InstanceMethod, 0.85))),
+        (Language::Arkts, holder_source, "api.call", Some(("call", ResolvedBy::InstanceMethod, 0.85))),
+        (Language::Vue, "function run() {}\nwindow.open('x');", "window.open", None),
+    ];
+    for (language, source, reference, want) in rows {
+        let (mut ctx, r) = fixture(source, reference, language, 2);
+        let mut holder = node("api", NodeKind::Constant, "api", "api", "use.py", language, 1);
+        (holder.end_line, holder.start_column, holder.end_column) = (1, 6, 25);
+        let mut function = node("call", NodeKind::Function, "call", "api::call", "use.py", language, 1);
+        (function.end_line, function.start_column, function.end_column) = (1, 14, 23);
+        ctx.add_node(holder);
+        ctx.add_node(function);
+        class(&mut ctx, "window", language);
+        method(&mut ctx, "window", "open", language);
+        let want = want.map(|(id, by, confidence)| (id.to_string(), by, confidence));
+        assert_eq!(answer(&ctx, &r), want, "{language:?} {reference}");
+    }
+}
+
+// Fork name-matcher.ts:25106-25546: a VB.NET dotted call `match_vb_typed_call` leaves open (a local whose type the
+// source does not show) takes the receiver-name guesses: `permissionEngine` names the class `PermissionEngine` (0.8,
+// instance-method), and a lone `ToString` is a standard method name, no guess.
+#[test]
+fn zut_vbnet_undecided_call_takes_the_receiver_name_guesses() {
+    let rows: [(&str, &str, &str, &str, Option<(&str, ResolvedBy, f64)>); 2] = [
+        ("permissionEngine", "Check", "PermissionEngine", "Check", Some(("PermissionEngine::Check", ResolvedBy::InstanceMethod, 0.8))),
+        ("x", "ToString", "Foo", "ToString", None),
+    ];
+    for (receiver, called, owner, declared, want) in rows {
+        let source = format!("Module App\n    Sub Run()\n        Dim {receiver} = MakeIt()\n        {receiver}.{called}()\n    End Sub\nEnd Module\n");
+        let reference = format!("{receiver}.{called}");
+        let (mut ctx, r) = integration::guess_case("App.vb", &source, &reference, Language::Vbnet, 2, 4);
+        let owner_source = format!("Public Class {owner}\n    Public Sub {declared}()\n    End Sub\nEnd Class\n");
+        integration::guess_owner(&mut ctx, &format!("{owner}.vb"), &owner_source, owner, declared, Language::Vbnet, 1, 2, 4);
+        let want = want.map(|(id, by, confidence)| (id.to_string(), by, confidence));
+        assert_eq!(answer(&ctx, &r), want, "{reference}");
     }
 }
 

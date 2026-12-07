@@ -1,5 +1,6 @@
 //! Shared fixtures for the VB.NET unit tests: a VB.NET node, a `references` reference, a two-file project with a type
-//! `Win32` read from a class `Caller`, and a value `Theme` named like its type.
+//! `Win32` read from a class `Caller`, a value `Theme` named like its type, and a type `Box` with a `Shared` member
+//! named like an instance one.
 
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
@@ -55,6 +56,24 @@ pub(crate) fn theme() -> MemoryContext {
         vb("form", NodeKind::Class, "Form", "Form", "T.vb", 5, 10),
         vb("theme_field", NodeKind::Field, "Theme", "Form::Theme", "T.vb", 6, 6),
         vb("run", NodeKind::Method, "Run", "Form::Run", "T.vb", 7, 9),
+    ] {
+        ctx.add_node(n);
+    }
+    ctx
+}
+
+/// `fixture()` with `Box.vb`: class `Box` (1-5) with an instance property `Size` (line 2), a `Shared` property `Size`
+/// of the same qualified name (line 3) and a property declared `[Default]` (line 4).
+pub(crate) fn box_fixture() -> MemoryContext {
+    let mut ctx = fixture();
+    ctx.add_file("Box.vb", "Public Class Box\n    Public Property Size As Integer\n    Public Shared Property Size As Integer\n    Public Property [Default] As Integer\nEnd Class\n");
+    let mut shared = vb("size_shared", NodeKind::Property, "Size", "Box::Size", "Box.vb", 3, 3);
+    shared.is_static = Some(true);
+    for n in [
+        vb("box", NodeKind::Class, "Box", "Box", "Box.vb", 1, 5),
+        vb("size", NodeKind::Property, "Size", "Box::Size", "Box.vb", 2, 2),
+        shared,
+        vb("default", NodeKind::Property, "[Default]", "Box::[Default]", "Box.vb", 4, 4),
     ] {
         ctx.add_node(n);
     }

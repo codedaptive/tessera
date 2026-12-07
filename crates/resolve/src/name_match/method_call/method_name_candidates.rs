@@ -67,12 +67,14 @@ fn is_dispatched_owner(owner: &str) -> bool {
 /// test suite's from production code; only those lexically reachable (`scoped_out` when one went); then none of the
 /// JS family's framework-called methods (`js_component_methods`, `narrowed`). `None` above the ambiguous-name ceiling
 /// (#999), where no receiver-word score picks reliably. The fork's exception for a Kotlin object expression's member
-/// out of reach, which leaves `scoped_out` unset (:25380-25383), is not ported.
+/// out of reach, which leaves `scoped_out` unset (:25380-25383), is not ported. The Kotlin, C# and Dart filters read
+/// their files through the resolver's `exact`.
 pub(crate) fn method_name_candidates(
     receiver: &str,
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     imports: &JsImportResolver,
 ) -> Option<(Vec<Node>, bool, bool)> {
     let named = ctx.get_nodes_by_name(method);
@@ -82,7 +84,7 @@ pub(crate) fn method_name_candidates(
     let methods: Vec<Node> = named
         .into_iter()
         .filter(|n| n.kind == NodeKind::Method && n.name == method)
-        .filter(|n| r.language != Language::Kotlin || is_kotlin_extension_in_scope(n, r, ctx))
+        .filter(|n| r.language != Language::Kotlin || is_kotlin_extension_in_scope(n, r, ctx, exact))
         .collect();
     let same_language: Vec<Node> = methods
         .iter()
@@ -95,8 +97,7 @@ pub(crate) fn method_name_candidates(
         same_language
     };
     if r.language == Language::Csharp && is_csharp_built_in_receiver(receiver, r, ctx) {
-        let memo = ExactNameMemo::default();
-        targets.retain(|m| is_csharp_extension_method(m, ctx, &memo));
+        targets.retain(|m| is_csharp_extension_method(m, ctx, exact));
     }
     let js = is_js_family(r.language);
     let mut narrowed = js
@@ -108,9 +109,7 @@ pub(crate) fn method_name_candidates(
             && !is_kotlin_number_bitwise(m, r)
     });
     if targets.iter().any(|m| m.language == Language::Dart && m.kind == NodeKind::Method) {
-        // This step's callers carry no resolver memo; one for this call caches across its candidates.
-        let memo = ExactNameMemo::default();
-        narrowed |= drops(&mut targets, |m| !is_foreign_unnamed_dart_extension_member(m, &r.file_path, ctx, &memo));
+        narrowed |= drops(&mut targets, |m| !is_foreign_unnamed_dart_extension_member(m, &r.file_path, ctx, exact));
     }
     if !is_test_path(&r.file_path) {
         targets.retain(|m| !is_test_path(&m.file_path));

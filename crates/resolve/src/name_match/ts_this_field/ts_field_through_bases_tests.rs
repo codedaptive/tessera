@@ -1,3 +1,4 @@
+use super::ts_field_memo::TsFieldMemo;
 use super::ts_field_read::TsFieldRead;
 use super::ts_field_through_bases::ts_field_through_bases;
 use ::resolve_base::context::MemoryContext;
@@ -21,7 +22,7 @@ fn through(child_body: &str, field: &str, depth: usize) -> Option<(TsFieldRead, 
     let child = class("Child", 4, 6);
     ctx.add_node(child.clone());
     let r = uref("Child::run", "this.next.go", EdgeKind::Calls.into(), FILE, Language::Typescript, 5);
-    ts_field_through_bases(&child, field, &r, &ctx, &JsImportResolver::new(), depth)
+    ts_field_through_bases(&child, field, &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default(), depth)
         .map(|(read, declaring)| (read, declaring.name))
 }
 

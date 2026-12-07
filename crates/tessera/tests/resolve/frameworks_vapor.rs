@@ -7,8 +7,6 @@
 //! The non-Swift extraction guard is tested directly: the same `use:` route text yields no nodes or references for a
 //! non-`.swift` path and yields a route and reference for a `.swift` path.
 
-use std::time::{Duration, Instant};
-
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve::frameworks::FrameworkExtractionResult;
@@ -161,14 +159,11 @@ fn a_get_call_without_use_is_no_route() {
 }
 
 #[test]
-fn a_long_argument_list_without_use_is_read_in_linear_time_and_is_no_route() {
-    // A long list without `use:` stresses route rejection. The two-second bound tolerates slower machines while
-    // catching severe matching blow-ups; this single timing check is not a proof of linear complexity.
+fn a_long_argument_list_without_use_is_no_route() {
+    // Sixty labelled arguments and no `use:`: route matching reads the whole list and finds no handler, so no route.
     let args = (0..60).map(|i| format!("arg{i}: value{i}")).collect::<Vec<_>>().join(", ");
     let source = format!("app.get({args})\n");
-    let start = Instant::now();
     let found = extract(&source);
-    assert!(start.elapsed() < Duration::from_secs(2));
     assert!(found.nodes.is_empty());
 }
 

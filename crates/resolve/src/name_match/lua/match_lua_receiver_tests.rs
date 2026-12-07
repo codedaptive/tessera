@@ -1,5 +1,6 @@
 //! The Lua and Luau receiver step. Expected values from fork name-matcher.ts:24409-24415, :24504, :25415-25421.
 
+use crate::name_match::ExactNameMemo;
 use super::match_lua_receiver::match_lua_receiver;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::MemoryContext;
@@ -31,7 +32,7 @@ fn zut_match_lua_receiver() {
                 ctx.add_node(node(qualified, kind, short, qualified, "defs.lua", language, 1));
             }
             let r = uref("caller", name, EdgeKind::Calls.into(), "use.lua", language, 3);
-            let got = match_lua_receiver(&r, &ctx, &SwiftMemo::default(), &JsImportResolver::new())
+            let got = match_lua_receiver(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), &JsImportResolver::new())
                 .map(|m| (m.target_node_id, m.resolved_by, m.confidence));
             assert_eq!(got, expected.map(|(id, by, c)| (id.to_string(), by, c)), "{name} {language:?}");
         }

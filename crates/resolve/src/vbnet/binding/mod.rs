@@ -28,6 +28,8 @@ mod is_vb_shared_member_tests;
 #[cfg(test)]
 mod vb_bcl_instance_methods_tests;
 #[cfg(test)]
+mod vb_code_window_tests;
+#[cfg(test)]
 mod vb_declared_return_type_tests;
 #[cfg(test)]
 mod vb_extension_of_tests;

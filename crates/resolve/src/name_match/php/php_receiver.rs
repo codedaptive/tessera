@@ -4,6 +4,7 @@ use super::super::method_call::split_method_ref;
 use super::php_receiver_guesses::php_receiver_guesses;
 use super::php_this_property_call::php_this_property_call;
 use super::php_typed_receiver::php_typed_receiver;
+use crate::name_match::ExactNameMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
@@ -18,6 +19,7 @@ use ::resolve_base::types::UnresolvedRef;
 pub(crate) fn php_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    exact: &ExactNameMemo,
     swift: &SwiftMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
@@ -33,5 +35,5 @@ pub(crate) fn php_receiver(
     } else {
         false
     };
-    php_receiver_guesses(receiver, method, declared, r, ctx, imports)
+    php_receiver_guesses(receiver, method, declared, r, ctx, exact, imports)
 }

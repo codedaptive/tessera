@@ -6,8 +6,9 @@ use super::list_scan::ListScan;
 
 /// The `(start, end)` byte offsets of each match of `jsParameterListPattern(name, 'g')` in `code`: leftmost first,
 /// never overlapping (the next search starts at the previous match's end), each ending where the backtracking regex
-/// ends it (`list_match_end`). Every match starts at a `(`. Every `(` shares one scan, so each parameter head is
-/// walked once per call rather than once per `(`.
+/// ends it (`list_match_end`). Every match starts at a `(`. Every `(` shares one scan, so a parameter head from
+/// which no walk reaches an end is walked once per call; a head that reaches one is walked again by each walk that
+/// comes to it.
 pub(super) fn js_parameter_list_matches(code: &str, name: &str) -> Vec<(usize, usize)> {
     let mut matches = Vec::new();
     let mut from = 0;

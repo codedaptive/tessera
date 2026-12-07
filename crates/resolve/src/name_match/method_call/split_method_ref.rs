@@ -1,8 +1,6 @@
 //! `split_method_ref`: a member call's receiver and method.
 
-fn is_word(s: &str) -> bool {
-    !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-}
+use super::is_word::is_word;
 
 /// A method part: a word, or Objective-C selector keywords each ending in `:` (`storeImage:`, `setX:y:`).
 fn is_method(s: &str) -> bool {

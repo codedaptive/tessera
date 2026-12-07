@@ -1,5 +1,6 @@
 //! The class candidates a C# call's namespaces can see, first. Expected values from fork name-matcher.ts:25115-25119.
 
+use crate::name_match::ExactNameMemo;
 use super::csharp_fixture::{cs, project};
 use super::csharp_visible_first::csharp_visible_first;
 use ::resolve_base::test_support::{node, uref};
@@ -22,7 +23,7 @@ fn zut_csharp_visible_first() {
         ),
     ];
     for (label, classes, expected) in rows {
-        let kept = csharp_visible_first(classes, "Some", &r, &ctx);
+        let kept = csharp_visible_first(classes, "Some", &r, &ctx, &ExactNameMemo::default());
         assert_eq!(kept.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), expected, "{label}");
     }
 }

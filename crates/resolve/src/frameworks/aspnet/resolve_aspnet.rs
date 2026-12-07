@@ -15,7 +15,7 @@ const VIEWMODEL_DIRS: &[&str] = &["/ViewModels/", "/ViewModel/", "/DTOs/", "/Dto
 const CLASS_KINDS: &[NodeKind] = &[NodeKind::Class];
 const SERVICE_KINDS: &[NodeKind] = &[NodeKind::Class, NodeKind::Interface];
 
-/// csharp.ts:109 `^[A-Z][a-zA-Z]+$`: an ASCII capital, then one or more ASCII letters.
+/// csharp.ts:113 `^[A-Z][a-zA-Z]+$`: an ASCII capital, then one or more ASCII letters.
 fn is_model_name(name: &str) -> bool {
     let bytes = name.as_bytes();
     bytes.len() >= 2 && bytes[0].is_ascii_uppercase() && bytes[1..].iter().all(u8::is_ascii_alphabetic)

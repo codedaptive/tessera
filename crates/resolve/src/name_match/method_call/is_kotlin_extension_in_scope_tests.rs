@@ -1,5 +1,6 @@
 //! Whether the calling file can see a Kotlin method found by name.
 
+use crate::name_match::ExactNameMemo;
 use super::is_kotlin_extension_in_scope::is_kotlin_extension_in_scope;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -72,6 +73,6 @@ fn zut_is_kotlin_extension_in_scope() {
     ] {
         let n = ctx.get_node_by_id(id).unwrap();
         let r = uref("c", "x.m", EdgeKind::Calls.into(), from, Language::Kotlin, 1);
-        assert_eq!(is_kotlin_extension_in_scope(&n, &r, &ctx), seen, "{id} from {from}");
+        assert_eq!(is_kotlin_extension_in_scope(&n, &r, &ctx, &ExactNameMemo::default()), seen, "{id} from {from}");
     }
 }

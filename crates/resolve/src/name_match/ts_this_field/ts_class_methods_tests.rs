@@ -1,4 +1,5 @@
 use super::ts_class_methods::ts_class_methods;
+use super::ts_field_memo::TsFieldMemo;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::{node, uref};
@@ -32,7 +33,7 @@ fn methods(class: &str, name: &str, depth: usize) -> Vec<String> {
     let cls = ctx.get_node_by_id(class).unwrap();
     let r = uref("Leaf::run", "this.x.go", EdgeKind::Calls.into(), FILE, Language::Typescript, 12);
     let mut ids: Vec<String> =
-        ts_class_methods(&cls, name, &r, &ctx, &JsImportResolver::new(), depth).into_iter().map(|n| n.id).collect();
+        ts_class_methods(&cls, name, &r, &ctx, &JsImportResolver::new(), &TsFieldMemo::default(), depth).into_iter().map(|n| n.id).collect();
     ids.sort();
     ids
 }

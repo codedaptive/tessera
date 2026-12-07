@@ -60,6 +60,21 @@ fn zut_csharp_answers_from_its_list() {
 }
 
 #[test]
+fn zut_vbnet_answers_from_csharps_list_in_any_case() {
+    // name-matcher.ts:6824 stdMethodNames gives VB.NET VBNET_STD_METHODS (:6723-6724), read lowercased (:6855-6857):
+    // `ToString` in any case is on it, the project's `ShowInfo` is not; C# still takes only `ToString` as written.
+    for (language, name, std) in [
+        (Language::Vbnet, "ToString", true),
+        (Language::Vbnet, "tostring", true),
+        (Language::Vbnet, "ADDRANGE", true),
+        (Language::Vbnet, "ShowInfo", false),
+        (Language::Csharp, "tostring", false),
+    ] {
+        assert_eq!(is_std_method_name(language, name), std, "{language:?} {name}");
+    }
+}
+
+#[test]
 fn zut_kotlin_and_scala_answer_from_their_own_lists() {
     // name-matcher.ts:6818-6833 stdMethodNames: Kotlin's list (:6686-6699) holds `firstOrNull` and `forEach`, Scala's
     // (:6746-6756) `foreach` and `mkString`; neither holds the other's spelling nor the project name `asErr`.

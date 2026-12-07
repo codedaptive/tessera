@@ -58,6 +58,8 @@ mod vb_path_receiver_tests;
 #[cfg(test)]
 mod vb_receiver_at_tests;
 #[cfg(test)]
+mod vb_receiver_type_answer_tests;
+#[cfg(test)]
 mod vb_receiver_type_tests;
 #[cfg(test)]
 mod vb_resolve_type_parameter_tests;

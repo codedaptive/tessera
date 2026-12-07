@@ -59,7 +59,8 @@ fn include_flags(args: &[Value]) -> Option<Vec<&str>> {
 /// The include directories the compilation database `content` names, each project-relative to `project_root` (an
 /// absolute path) and listed once, in the order first named. A relative flag directory is read from its entry's
 /// `directory`, or the root when that is missing or falsy (`entry.directory || projectRoot`); a relative `directory`
-/// is read from the root. A directory outside the root, a system one (`/usr/include`) or the root itself is left out.
+/// is read from the root. A directory outside the root, a system one (`/usr/include`), one on another drive (whose
+/// relative path is absolute) or the root itself is left out.
 /// `None` wherever the fork's read throws and answers null: content that is not a JSON array, a `null` entry, a word
 /// that is not a string, or a truthy `directory` or flag directory that is not a string where it is read.
 pub(crate) fn read_compile_db_include_dirs(content: &str, project_root: &Path) -> Option<Vec<String>> {
@@ -78,7 +79,11 @@ pub(crate) fn read_compile_db_include_dirs(content: &str, project_root: &Path) -
                 Some(_) => return None,
             };
             let rel = relative_to_root(project_root, &absolute);
-            if !rel.is_empty() && !rel.starts_with("..") && !dirs.contains(&rel) {
+            if !rel.is_empty()
+                && !rel.starts_with("..")
+                && !node_is_absolute(&rel, cfg!(windows))
+                && !dirs.contains(&rel)
+            {
                 dirs.push(rel);
             }
         }

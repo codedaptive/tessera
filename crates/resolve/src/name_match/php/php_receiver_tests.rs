@@ -1,5 +1,6 @@
 //! The PHP receiver step's routing. Expected values from fork name-matcher.ts:24374-25546.
 
+use crate::name_match::ExactNameMemo;
 use super::php_fixture::{php, project};
 use super::php_receiver::php_receiver;
 use crate::swift::type_visibility::SwiftMemo;
@@ -43,7 +44,7 @@ fn zut_php_receiver() {
     ];
     for (label, name, line, expected) in rows {
         let r = uref("App::C::typed", name, EdgeKind::Calls.into(), "c.php", Language::Php, line);
-        let got = php_receiver(&r, &ctx, &SwiftMemo::default(), &JsImportResolver::new());
+        let got = php_receiver(&r, &ctx, &ExactNameMemo::default(), &SwiftMemo::default(), &JsImportResolver::new());
         let got = got.as_ref().map(|m| (m.target_node_id.as_str(), m.confidence, m.resolved_by));
         assert_eq!(got, expected, "{label}");
     }

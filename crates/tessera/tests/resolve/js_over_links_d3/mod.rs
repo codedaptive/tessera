@@ -176,7 +176,7 @@ cases! {
         checks: [Check { source: "lib/application.js", line: 4, kind: EdgeKind::Instantiates, name: "View", candidate_file: "lib/view.js", expected: None }]
     },
     // Fork 4fdda779: a member read through a default require of a forwarding module is what the module exports under
-    // that name, the variable `exports.Router` binds (import-resolver.ts:3424-3428, 3487).
+    // that name, the variable `exports.Router` binds (import-resolver.ts:3433-3438, 3488).
     zit_member_through_forwarded_default_require: {
         files: &[
             ("index.js", "module.exports = require('./lib/express');\n"),

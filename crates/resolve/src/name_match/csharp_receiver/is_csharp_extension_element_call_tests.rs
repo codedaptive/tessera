@@ -1,5 +1,6 @@
 //! A C# extension method calling itself on a lambda's element. Expected values from fork name-matcher.ts:25813-25818.
 
+use crate::name_match::ExactNameMemo;
 use super::csharp_fixture::{cs, project};
 use super::is_csharp_extension_element_call::is_csharp_extension_element_call;
 use ::resolve_base::test_support::uref;
@@ -25,6 +26,6 @@ fn zut_is_csharp_extension_element_call() {
     for (label, method, receiver, line, column, expected) in rows {
         let mut r = uref(&method.id, &format!("{receiver}.{}", method.name), EdgeKind::Calls.into(), "Ext.cs", Language::Csharp, line);
         r.column = column;
-        assert_eq!(is_csharp_extension_element_call(method, receiver, &r, &ctx), expected, "{label}");
+        assert_eq!(is_csharp_extension_element_call(method, receiver, &r, &ctx, &ExactNameMemo::default()), expected, "{label}");
     }
 }
