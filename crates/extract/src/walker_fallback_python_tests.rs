@@ -5,7 +5,7 @@
 mod integration {
     use crate::{extract_file, extract_language_source, walker_fallback::walker_fallback};
     use ::extract_base::{ExtractCancel, KernelError};
-    use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+    use ::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
 
     const PATH: &str = "sample.py";
     const SOURCE: &str = "\
@@ -59,6 +59,9 @@ def broken(:
         let node = |qualified: &str| result.nodes.iter().find(|n| n.qualified_name == qualified).unwrap();
         assert_eq!(node("sample.py").docstring.as_deref(), Some("Module guide."));
         assert_eq!(node("combine").docstring.as_deref(), Some("Combine values."));
+        for qualified in ["Worker", "Worker::run", "combine"] {
+            assert_eq!(node(qualified).language, Language::Python, "{qualified}");
+        }
         assert_eq!(node("Worker::identity").is_static, Some(true));
         for (parent, child) in [
             ("sample.py", "os"), ("sample.py", "pkg.mod"), ("sample.py", "value"),
@@ -77,9 +80,23 @@ def broken(:
         }
     }
 
+    /// `updated_at` is the wall clock at extraction, so two runs agree only once it is zeroed.
+    fn timeless(result: Result<ExtractionResult, KernelError>) -> ExtractionResult {
+        let mut result = result.unwrap();
+        result.nodes.iter_mut().for_each(|n| n.updated_at = 0);
+        result
+    }
+
     #[test]
     fn zit_walker_fallback_python_public_entry() {
-        let result = extract_language_source(PATH, SOURCE, Language::Python);
-        assert!(result.is_ok(), "public entry must walk deferred Python: {result:?}");
+        let public = timeless(extract_language_source(PATH, SOURCE, Language::Python));
+        let walked = timeless(walker_fallback(
+            PATH, SOURCE, Language::Python, KernelError::Defer("defer: test".into()), &ExtractCancel::new(),
+        ));
+        assert!(public.nodes.iter().any(|n| n.kind == NodeKind::Function && n.qualified_name == "combine"), "public entry must walk deferred Python: {:?}", public.nodes);
+        assert_eq!(public.nodes, walked.nodes);
+        assert_eq!(public.edges, walked.edges);
+        assert_eq!(public.unresolved_references, walked.unresolved_references);
+        assert_eq!(public.errors, walked.errors);
     }
 }

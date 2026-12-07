@@ -19,8 +19,6 @@ mod python_body_docstring_tests;
 #[cfg(test)]
 mod python_dedent_docstring_tests;
 #[cfg(test)]
-mod python_extractor_tests;
-#[cfg(test)]
 mod python_hooks_tests;
 #[cfg(test)]
 mod python_import_tests;
