@@ -1,7 +1,8 @@
 //! A project indexed into a real store in a temp folder: files on disk under a root, each file's extraction written
 //! as one batch (as the builder does), the pending references resolved by `resolve_store_references` over a
-//! `StoreContext`, and every stored edge read back. A C# project file (`.csproj`, `.props`) is on disk only: the
-//! fork's index holds no node for it, and the C# rules list it from the root.
+//! `StoreContext`, and every stored edge read back. A C# or VB.NET project file (`.csproj`, `.vbproj`, `.props`), and a
+//! file of no extracted language (a manifest such as `Cargo.toml`, `go.mod`, `package.json` or `pubspec.yaml`), is on
+//! disk only: the fork's index holds no node for it, and the rules read it from the root.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -74,11 +75,18 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
             continue;
         }
         let language = detect_language(path, Some(content), None, None);
+        if matches!(language, ::shared::Language::Unknown | ::shared::Language::Yaml) {
+            continue;
+        }
         // VB.NET and Razor are no kernel languages: their extraction is the grammar walker's and the markup reader's.
+        // Another language the kernel does not extract (COBOL, CFML) takes the same language step a cold index does.
         let extraction = if matches!(language, ::shared::Language::Vbnet | ::shared::Language::Razor) {
             extract_language_source(path, content, language)
         } else {
-            extract_file(path, content, language)
+            match extract_file(path, content, language) {
+                Err(::extract_base::KernelError::Unsupported(_)) => extract_language_source(path, content, language),
+                kernel => kernel,
+            }
         };
         let mut found = extraction.unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         // As the fork's builder (`extraction/index.ts`, `language: ref.language ?? language`): each reference is
