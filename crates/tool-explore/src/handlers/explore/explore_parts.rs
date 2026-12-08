@@ -1,5 +1,6 @@
 //! `explore_parts`: explore's answer read in one state of the index, caught up once first when the read showed a
-//! stale file or a moved revision, with the emission of the read it answers from.
+//! stale file or a moved revision (never a moved revision of a copied-in index), with the emission of the read it
+//! answers from.
 use super::build_explore_with_capabilities::build_explore_with_capabilities;
 use super::rendering::ExploreAnswer;
 use crate::explore::session::ExploreEmission;
@@ -31,8 +32,9 @@ type ExploreRead =
 /// checkout, a folder that has no revision beside a recorded one, or an empty revision while a full write is in
 /// flight; never while the index's copied-in mark, read in the same state with `Store::copied_in`, is set: then no
 /// `Folder:` line, no moved files and no catch-up for the revision), and `fresh_sync` is lent, the root is caught up
-/// once (`catch_up`, rule 55) and the same read runs once more; the answer is then that second read's in full, its stale files, emission and diagnostics, so a file the
-/// catch-up did not bring level (a gone file the sync did not drop included) is still left out and listed stale.
+/// once (`catch_up`, rule 55) and the same read runs once more; the answer is then that second read's in full, its
+/// stale files, emission and diagnostics, so a file the catch-up did not bring level (a gone file the sync did not
+/// drop included) is still left out and listed stale.
 /// Otherwise the first read is answered, with no sync. When the read answered still shows the revision moved, its
 /// stale files are the used files that differ on disk or are gone from it, then the used files that differ from the
 /// recorded revision (`folder_moved_files`) not already listed. The build may run up to `STATE_READ_TRIES` times in
@@ -40,10 +42,11 @@ type ExploreRead =
 /// for the read answered. A settled answer ends, after a blank line, with a `Stale: <path>` line for each stale used
 /// file, then, when the read answered still shows the revision moved, one `Folder: <revision>` line naming the
 /// folder's own revision (`Folder: no revision` when it has none), then the `Index:` lines of the state it was read
-/// from; an answer caught up has no `Folder:` line. The emission it returns has `response_bytes` counting the whole text returned. The
-/// explore text goes to `one_state_text_with_folder` as the `tail` it keeps whole, never as the `body` it cuts at the
-/// generic output cap: explore bounds its own text (`finish_explore`'s ceiling), and a cut would drop source the
-/// emission records as delivered. When, after either read whatever it gave, an index layer is not caught up over its
+/// from; an answer caught up has no `Folder:` line. The emission it returns has `response_bytes` counting the whole
+/// text returned. The explore text goes to `one_state_text_with_folder` as the `tail` it keeps whole, never as the
+/// `body` it cuts at the generic output cap: explore bounds its own text (`finish_explore`'s ceiling), and a cut
+/// would drop source the emission records as delivered. When, after either read whatever it gave, an index layer is
+/// not caught up over its
 /// base's new revision (`stale_layer_read`; rule 11), the answer is `stale_layer_answer`'s guidance with the stack's
 /// states, no completeness of its own and no emission: never an answer from the layer as it stands or from the base
 /// alone. Otherwise a failed build or store error is the call's failure, with no `Index:` line and no emission. A read

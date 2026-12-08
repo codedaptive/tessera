@@ -10,7 +10,8 @@
 //! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
 //! syncs before it answers, through a session's `FreshSync` (`tool_fresh`). `codegraph_explore`
 //! is answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings),
-//! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up, copied-in state and incomplete-index answers.
+//! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up, copied-in state and
+//! incomplete-index answers.
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
 //! setting is chosen per call, in process (`tool_explore_session_activation`). `codegraph_blast` answers
