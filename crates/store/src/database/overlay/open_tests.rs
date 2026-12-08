@@ -4,7 +4,7 @@ mod integration {
     use crate::database::test_store::{seeded, writer};
     use crate::database::{Store, StoreError};
     use crate::schema::{LAYER_KIND_INDEX, LAYER_KIND_KEY};
-    use crate::LayeredStore;
+    use crate::{LayeredStore, StoreBatch};
 
     #[test]
     fn zit_open_keeps_the_pin_and_overlay_rows() {
@@ -12,7 +12,7 @@ mod integration {
         let base_path = base.path().to_path_buf();
         let path = dir.join("overlay.db");
         let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
-        layer.pin_base(73).unwrap();
+        layer.write_batch_pinned(&StoreBatch::default(), 73).unwrap();
         drop(layer);
         let raw = rusqlite::Connection::open(&path).unwrap();
         raw.execute("INSERT INTO path_tombstones (path) VALUES ('deleted.ts')", []).unwrap();

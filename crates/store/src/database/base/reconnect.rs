@@ -21,7 +21,7 @@ impl Store {
     /// caller drops its own first. The Kit's `open` runs on the new connection after the old one is gone: it writes, and
     /// would otherwise wait for the lock an open transaction on the old connection holds.
     pub(in crate::database) fn reconnect(&self) -> Result<(), StoreError> {
-        // S-16: memo ownership follows this Store's current connection, never a replacement.
+        // Memo ownership follows this Store's current connection, never a replacement.
         *self
             .dominant_file_memo
             .lock()

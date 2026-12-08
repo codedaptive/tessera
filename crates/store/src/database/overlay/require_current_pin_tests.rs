@@ -18,7 +18,7 @@ mod integration {
         base.write_batch(&StoreBatch { files: &[file("a.ts", "a")], ..Default::default() }).unwrap();
         let revision = base.content_revision().unwrap();
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        layer.pin_base(revision + 1).unwrap();
+        layer.write_batch_pinned(&StoreBatch::default(), revision + 1).unwrap();
         assert!(matches!(layer.require_current_pin(),
             Err(StoreError::StaleLayer { pinned: Some(p), base: b }) if p == revision + 1 && b == revision));
     }

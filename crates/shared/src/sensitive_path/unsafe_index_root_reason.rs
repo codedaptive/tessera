@@ -1,6 +1,5 @@
 //! Refusal policy for indexes that would cover an entire home or filesystem. In shared so the builder can reach it
-//! (charter, "Centralizing"); cli-index's `run_init` and `run_index` call it, and server-core's copy is gone (S-102,
-//! #8476).
+//! too; cli-index's `run_init` and `run_index` call it.
 
 use crate::git::canonical_path;
 use std::path::Path;

@@ -8,7 +8,7 @@ use crate::database::writes::reference_key_rows::reference_key_rows;
 
 impl Store {
     /// Delete every `unresolved_refs` row each of `keys` names, in one transaction; the key-named twin of
-    /// `delete_references_by_row_id`. The table has no unique constraint on the key's columns (S-120), so a key
+    /// `delete_references_by_row_id`. The table has no unique constraint on the key's columns, so a key
     /// removes all its identical duplicate rows together, and a sibling with any key column different stays. Returns
     /// the number of rows removed: an unknown key removes nothing, and a repeated key's second delete finds nothing.
     /// On an overlay write handle (`LayeredStore::into_store`) it writes the overlay only, never the base

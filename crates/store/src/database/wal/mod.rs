@@ -1,4 +1,4 @@
-//! The WAL policy through PersistenceKit (R-12, R-13): the threshold from `CODEGRAPH_WAL_HEAL_MB`, the Kit's
+//! The WAL policy through PersistenceKit: the threshold from `CODEGRAPH_WAL_HEAL_MB`, the Kit's
 //! WAL size, the background heal a writer open starts (the Kit's TRUNCATE checkpoint without VACUUM), and the
 //! writer's fold through the Kit's bulk-write bracket.
 

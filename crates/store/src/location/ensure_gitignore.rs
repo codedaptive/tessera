@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-// The wildcard policy is shared by the two tools' side-by-side data files (R-2).
+// The wildcard policy is shared by the two tools' side-by-side data files.
 const GITIGNORE_CONTENT: &str =
     "# CodeGraph data files — local to each machine, not for committing.\n\
 # Ignore everything in .codegraph/ except this file itself, so transient\n\

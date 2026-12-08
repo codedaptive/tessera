@@ -1,4 +1,4 @@
-//! The BM25 counts the store keeps beside the nodes (S-90, D4): each node's search tokens (`node_search_tokens`),
+//! The BM25 counts the store keeps beside the nodes: each node's search tokens (`node_search_tokens`),
 //! its length in `search_lengths` and its distinct terms in `search_terms`, written and deleted with the node once
 //! the counts are built; the pending flag a new index starts with, under which a batch writes no counts
 //! (`search_counts_pending`, `mark_search_counts_pending`, `clear_search_counts_pending`); the one build that fills

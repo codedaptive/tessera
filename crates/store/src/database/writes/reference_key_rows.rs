@@ -6,7 +6,7 @@ use crate::database::keys::ReferenceKey;
 use crate::database::query::text_eq::text_eq;
 
 /// The `unresolved_refs` rows with `key`'s columns, as `unresolved_reference_to_columns` stores them. The table has
-/// no unique constraint on them (S-120), so this matches every identical duplicate row.
+/// no unique constraint on them, so this matches every identical duplicate row.
 pub(in crate::database) fn reference_key_rows(key: &ReferenceKey) -> StoragePredicate {
     StoragePredicate::And(vec![
         text_eq("unresolved_refs", "from_node_id", &key.from_node_id),

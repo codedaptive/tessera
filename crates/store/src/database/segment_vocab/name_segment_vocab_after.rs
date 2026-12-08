@@ -18,7 +18,7 @@ impl Store {
     /// `getSegmentNameCounts` and the reads beside it).
     ///
     /// There is no join to `nodes`: a row whose node is gone is still returned, because the fork counts such stale
-    /// rows too and drops them only in the node checks that follow (S-167). A reader may call it. A file without the
+    /// rows too and drops them only in the node checks that follow. A reader may call it. A file without the
     /// table reads as empty, as `Store::is_name_segment_vocab_empty` takes it: the Kit reports SQLite's "no such
     /// table" as `StorageError::BackendError`, and only that message is taken for it; any other error is returned.
     /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view

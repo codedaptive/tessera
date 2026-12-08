@@ -108,6 +108,7 @@ database::explore::search_name_substring_tests::integration::zit_substring_index
 database::explore::sqlite_like_noncharacters_tests::integration::zit_substring_index_sqlite_noncharacters_match_the_native_reader_and_writer_answers
 database::index_state::begin_index_job_tests::integration::zit_begin_index_job
 database::index_state::completion_tests::integration::zit_completion
+database::index_state::finish_index_job_removing_tests::integration::zit_finish_index_job_removing
 database::index_state::finish_index_job_tests::integration::zit_finish_index_job
 database::index_state::layer_stamps_tests::integration::zit_layer_stamps
 database::index_state::read_one_state_tests::integration::zit_read_one_state
@@ -173,6 +174,7 @@ database::layered::store_top_level_signature_reads_tests::integration::zit_top_l
 database::overlay::base_pin_tests::integration::zit_a_cleared_overlay_has_no_pin
 database::overlay::base_pin_tests::integration::zit_a_pin_that_is_not_a_number_is_an_error
 database::overlay::base_pin_tests::integration::zit_reads_the_stored_pin
+database::overlay::clear_overlay_removing_tests::integration::zit_clear_overlay_removing
 database::overlay::clear_overlay_tests::integration::zit_clear_removes_overlay_rows_and_the_pin
 database::overlay::clear_overlay_tests::integration::zit_segment_vocab_overlay_clear_removes_vocabulary
 database::overlay::copy_base_key_groups_tests::integration::zit_copies_each_sibling_of_a_key_with_its_status_and_leaves_the_merged_view_as_it_was
@@ -195,6 +197,7 @@ database::overlay::in_place_references_tests::integration::zit_a_plain_hidden_ke
 database::overlay::in_place_references_tests::integration::zit_overlay_rows_of_an_overridden_key_pair_with_its_base_rows_in_order
 database::overlay::insert_or_ignore_tests::integration::zit_a_second_insert_of_a_key_is_ignored_and_changes_nothing
 database::overlay::insert_or_ignore_tests::integration::zit_another_error_is_returned
+database::overlay::into_store_tests::integration::zit_handle_completion_folds_stack
 database::overlay::into_store_tests::integration::zit_handle_edges_into_and_nodes_by_ids_read_the_merged_view
 database::overlay::into_store_tests::integration::zit_handle_metadata_overlay_wins
 database::overlay::into_store_tests::integration::zit_handle_prune_keeps_names_the_merged_view_carries
@@ -236,6 +239,7 @@ database::overlay::layered_file_writes_tests::integration::zit_deleting_base_fil
 database::overlay::layered_file_writes_tests::integration::zit_replacing_base_file_with_held_path_has_file_without_tombstone
 database::overlay::layered_file_writes_tests::integration::zit_replacing_base_file_with_same_hash_record_only_hides_its_base_content
 database::overlay::layered_file_writes_tests::integration::zit_writes_succeed_while_base_pin_is_stale
+database::overlay::layered_finish_index_job_removing_tests::integration::zit_layered_finish_index_job_removing
 database::overlay::layered_finish_index_job_tests::integration::zit_layered_finish_index_job
 database::overlay::layered_heal_segment_vocab_if_empty_tests::integration::zit_layered_heal_before_write
 database::overlay::layered_heal_segment_vocab_if_empty_tests::integration::zit_layered_heal_writes_only_pages_with_segments
@@ -360,7 +364,6 @@ database::overlay::open_tests::integration::zit_ordinary_store_opens_refuse_an_o
 database::overlay::overlay_reference_ids_tests::integration::zit_maps_each_layered_id_to_the_overlay_row_a_write_acts_on
 database::overlay::parked_base_references_tests::integration::zit_answers_the_visible_parked_rows_only
 database::overlay::pending_in_place_tests::integration::zit_a_requeued_base_row_answers_pending_at_its_base_id_and_a_parked_one_not_at_all
-database::overlay::pin_base_tests::integration::zit_pin_base_replaces_the_stored_pin
 database::overlay::require_current_pin_tests::integration::zit_a_matching_pin_is_current
 database::overlay::require_current_pin_tests::integration::zit_another_pin_is_stale_with_both_revisions
 database::overlay::require_current_pin_tests::integration::zit_no_pin_is_stale
@@ -380,6 +383,7 @@ database::overlay::unpinned_shadow_tests::integration::zit_gathers_shadowed_path
 database::overlay::visible_base_edge_keys_tests::integration::zit_answers_only_the_base_edges_the_overlay_does_not_hide
 database::overlay::visible_base_references_tests::integration::zit_every_identical_duplicate_of_the_key_is_answered
 database::overlay::visible_base_references_tests::integration::zit_hidden_and_overridden_keys_have_no_visible_rows
+database::overlay::write_batch_pinned_tests::integration::zit_an_empty_pinned_batch_replaces_the_pin_and_moves_only_the_overlay_revision
 database::overlay::write_batch_pinned_tests::integration::zit_write_batch_pinned_is_all_or_none
 database::overlay::write_merged_rows_tests::integration::zit_an_edge_at_a_path_the_batch_shadows_is_written
 database::overlay::write_merged_rows_tests::integration::zit_an_edge_the_base_shows_is_a_duplicate_and_not_written

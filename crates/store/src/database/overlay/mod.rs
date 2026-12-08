@@ -13,6 +13,7 @@
 mod base_pin;
 mod belongs_to_base;
 mod clear_overlay;
+mod clear_overlay_removing;
 mod content_paths;
 mod copy_base_key_groups;
 mod copy_base_references;
@@ -49,6 +50,7 @@ mod layered_failed_references_named;
 mod layered_file_reads;
 mod layered_file_writes;
 mod layered_finish_index_job;
+mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
 mod layered_hidden_rows;
 mod layered_index_layer;
@@ -104,7 +106,6 @@ mod overlay_references;
 mod paged_row;
 mod parked_base_references;
 mod pending_in_place;
-mod pin_base;
 mod require_current_pin;
 mod shadow_with_paths;
 mod shadowed_paths;
@@ -121,6 +122,7 @@ mod shadowed_reads_replaces_node;
 mod shadowed_reads_with_in_place;
 mod shadowed_reads_with_replaced;
 mod shadowed_reads_with_stat_paths;
+mod stack_completion;
 mod stat_paths;
 mod store_failed_parse_count_at;
 mod store_layered_row_ids;
@@ -139,6 +141,8 @@ pub use overlay_base::OverlayBase;
 mod base_pin_tests;
 #[cfg(test)]
 mod belongs_to_base_tests;
+#[cfg(test)]
+mod clear_overlay_removing_tests;
 #[cfg(test)]
 mod clear_overlay_tests;
 #[cfg(test)]
@@ -201,6 +205,8 @@ mod layered_parsed_file_counts_tests;
 mod layered_file_reads_tests;
 #[cfg(test)]
 mod layered_file_writes_tests;
+#[cfg(test)]
+mod layered_finish_index_job_removing_tests;
 #[cfg(test)]
 mod layered_finish_index_job_tests;
 #[cfg(test)]
@@ -308,8 +314,6 @@ mod parked_base_references_tests;
 #[cfg(test)]
 mod pending_in_place_tests;
 #[cfg(test)]
-mod pin_base_tests;
-#[cfg(test)]
 mod require_current_pin_tests;
 #[cfg(test)]
 mod shadow_with_paths_tests;
@@ -341,6 +345,8 @@ mod shadowed_reads_with_in_place_tests;
 mod shadowed_reads_with_replaced_tests;
 #[cfg(test)]
 mod shadowed_reads_with_stat_paths_tests;
+#[cfg(test)]
+mod stack_completion_tests;
 #[cfg(test)]
 mod stat_paths_tests;
 #[cfg(test)]

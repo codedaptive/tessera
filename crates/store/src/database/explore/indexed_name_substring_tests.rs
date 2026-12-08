@@ -1,4 +1,4 @@
-//! S-16 ownership: reader reuse/visibility, writers always native, and empty new/reconnected stores.
+//! Memo ownership: reader reuse/visibility, writers always native, and empty new/reconnected stores.
 
 mod integration {
     use super::super::record_reads::record_reads;

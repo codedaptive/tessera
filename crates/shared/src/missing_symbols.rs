@@ -6,7 +6,7 @@ use super::file_record::FileRecord;
 use super::missing_symbols_kind::MissingSymbols;
 use super::severity::Severity;
 
-/// The per-file rule of the fork's `getIndexHealth` (`4fdda779`, `src/index.ts`:2992-3013): the files SPEC rule 46
+/// The per-file rule of the fork's `getIndexHealth` (`4fdda779`, `src/index.ts`:2992-3013): the files index health
 /// counts as failed to parse, whose symbols are missing. A file with a `parser_error`, stored while its grammar could
 /// not load (`src/extraction/grammars.ts`:911-913, `hasGrammarLoadFailure`), needs a re-index whatever its node
 /// count. A file with no nodes is skipped when its language is file-level only. Otherwise, by the fork's

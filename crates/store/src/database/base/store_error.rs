@@ -70,9 +70,21 @@ pub enum StoreError {
         path: PathBuf,
     },
     /// `MetadataWrites::set_metadata` on a `LayeredStore`, or on its `into_store` handle, was asked to write the
-    /// overlay's pin, `BASE_CONTENT_REVISION_KEY`; a layered pin is set by `pin_base` or `write_batch_pinned`, each in
-    /// an overlay write transaction, so a `read_one_state` sees it move.
+    /// overlay's pin, `BASE_CONTENT_REVISION_KEY`; a layered pin is set by `LayeredStore::create`, `write_batch_pinned`
+    /// or `write_batch_with_metadata`, each in an overlay write transaction, so a `read_one_state` sees it move.
     PinBySetMetadata,
+    /// A removal list (`finish_index_job_removing`, `clear_overlay_removing`) named a reserved key:
+    /// the base pin, the indexed-at revision, the write count, the incomplete mark, the layer kind, the two
+    /// revisions or the BM25 pending mark.
+    ReservedMetadataKey {
+        /// The reserved key named.
+        key: String,
+    },
+    /// `finish_index_job_removing` named one key both to set and to remove.
+    MetadataSetAndRemoved {
+        /// The key named twice.
+        key: String,
+    },
 }
 
 impl fmt::Display for StoreError {
@@ -120,8 +132,14 @@ impl fmt::Display for StoreError {
             }
             StoreError::PinBySetMetadata => write!(
                 f,
-                "the overlay's base pin is set only by `pin_base` or `write_batch_pinned`; `set_metadata` does not write it"
+                "the overlay's base pin is set by `create`, `write_batch_pinned` or `write_batch_with_metadata`; `set_metadata` does not write it"
             ),
+            StoreError::ReservedMetadataKey { key } => {
+                write!(f, "the metadata key `{key}` has its own writer; a removal list cannot name it")
+            }
+            StoreError::MetadataSetAndRemoved { key } => {
+                write!(f, "the metadata key `{key}` is named both to set and to remove")
+            }
         }
     }
 }

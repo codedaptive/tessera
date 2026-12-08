@@ -1,4 +1,4 @@
-//! A failed `COMMIT` (PersistenceKit issue 4 in `docs/MOOT-KIT-ISSUES.md`): the Kit lowers its transaction depth
+//! A failed `COMMIT`: the Kit lowers its transaction depth
 //! before `COMMIT` runs, so a failed `COMMIT` would leave SQLite's transaction open with the write lock held. The
 //! store recovers: its next write commits, and a second process can take the write lock afterwards.
 

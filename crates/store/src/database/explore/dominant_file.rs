@@ -1,4 +1,4 @@
-//! `Store::dominant_file`: the complete store-owned dominant-file heuristic, with the S-16 reader memo.
+//! `Store::dominant_file`: the complete store-owned dominant-file heuristic, with its reader memo.
 
 use super::compute_dominant_file::compute_dominant_file;
 use super::dominant_file_result::DominantFileResult;
@@ -10,7 +10,7 @@ impl Store {
     /// The first useful file ranked by in-file edges (descending), then path, with its useful runner-up's count.
     /// None if no useful file reaches 20 edges. Tests, examples and generated files are filtered by the store.
     ///
-    /// S-16: only readers retain a revision-keyed memo, including None. Writers always compute, including inside
+    /// Only readers retain a revision-keyed memo, including None. Writers always compute, including inside
     /// an open transaction, so a rolled-back read cannot survive as a cached answer. New stores start empty and
     /// reconnect drops the memo. Metadata-only writes and rollbacks leave the graph and its revision unchanged.
     /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads

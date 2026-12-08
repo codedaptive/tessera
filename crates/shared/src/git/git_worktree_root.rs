@@ -1,4 +1,5 @@
 //! The root of the git working tree a directory is in.
+//! It goes once server and sync move to `working_copy_root`, which asks the caller's `Vcs`.
 
 use super::{canonical_path, nearest_existing_directory, GitEnvPolicy};
 use ccvcslib::{GitVcs, Vcs};

@@ -15,7 +15,7 @@ const REBUILD_PAGE: usize = 2000;
 
 impl Store {
     /// Make the segment vocabulary usable on an index that may never have filled it (the fork's
-    /// `healSegmentVocabIfEmpty`, index.ts:2817, with S-162): `Ok(true)` when `name_segment_vocab` has rows already, or
+    /// `healSegmentVocabIfEmpty`, index.ts:2817): `Ok(true)` when `name_segment_vocab` has rows already, or
     /// when it was empty and has been rebuilt from the graph here (also when no node has a segmentable name, or no such
     /// name gives a segment: nothing is written); `Ok(false)` when the graph has no nodes, so there is nothing to fill
     /// it from. An error from the first emptiness read answers `Ok(true)`, as the fork's `catch { return false }` there

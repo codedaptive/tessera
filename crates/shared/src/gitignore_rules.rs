@@ -1,5 +1,5 @@
 //! `GitignoreRules`: a set of gitignore-syntax patterns matched as the fork's npm `ignore` matcher matches them.
-//! Moved up from `src/extract/discover/ignore` (charter rule 6, S-10): tools matches codegraph.json `deprioritize` with it.
+//! The fork's `src/extract/discover/ignore`, in shared because tools matches codegraph.json `deprioritize` with it.
 
 use ::ignore::gitignore::Gitignore;
 

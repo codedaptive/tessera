@@ -57,7 +57,7 @@ mod integration {
         assert!(matches!(layer.all_files(), Err(StoreError::StaleLayer { .. })));
         let added = [file("overlay.ts", "new")];
         assert_eq!(FileWrites::write_batch(&layer, &StoreBatch { files: &added, ..Default::default() }).unwrap().files, 1);
-        layer.pin_base(writer.content_revision().unwrap()).unwrap();
+        layer.write_batch_pinned(&StoreBatch::default(), writer.content_revision().unwrap()).unwrap();
         assert_eq!(layer.file_by_path("overlay.ts").unwrap(), Some(added[0].clone()));
         assert!(layer.file_by_path("base.ts").unwrap().is_some());
     }

@@ -6,7 +6,7 @@ use crate::database::base::store_error::StoreError;
 use crate::database::layered::FileReads;
 
 impl Store {
-    /// SPEC rule 46 (b): the number of files stored with no symbols because no extractor reads their language
+    /// The number of files stored with no symbols because no extractor reads their language
     /// (`is_no_extractor`), disjoint from `failed_parse_count`. The rows a prefilter keeps are decoded and the rule
     /// applied to each (`no_extractor_rows_count`); it is not a single `COUNT`. On an overlay write handle
     /// (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads for LayeredStore`).

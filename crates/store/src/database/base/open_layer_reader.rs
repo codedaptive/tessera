@@ -24,7 +24,7 @@ impl Store {
     /// - contention past the reader's busy timeout is a retryable `StoreError::Kit`;
     /// - invalid paths and WSL shared-index errors are preserved; other Kit constructor failures, including
     ///   corrupt files it refuses, are `StoreError::Unreadable`;
-    /// - the Kit connection switches a rollback-mode or empty SQLite file to WAL (a known difference, S-49).
+    /// - the Kit connection switches a rollback-mode or empty SQLite file to WAL (a known difference from the fork).
     ///   Without a store version it then reads as version 0; a rollback-mode store at this version opens.
     ///   SQLite may create WAL/shared-memory sidecars;
     /// - the Kit's `open` is not called, because it writes on every call and waits for the writer's lock

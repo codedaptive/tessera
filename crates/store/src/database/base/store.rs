@@ -25,10 +25,10 @@ pub struct Store {
     pub(in crate::database) path: PathBuf,
     /// Whether this store was opened as the writer.
     pub(in crate::database) writable: bool,
-    /// S-16: a reader-only dominant-file answer (including None), tagged with the committed graph revision.
+    /// A reader-only dominant-file answer (including None), tagged with the committed graph revision.
     pub(in crate::database) dominant_file_memo:
         Mutex<Option<(u64, Option<DominantFileResult>)>>,
-    /// S-16: supported-name index (including an unindexable state), reader-only and revision-keyed.
+    /// Supported-name index (including an unindexable state), reader-only and revision-keyed.
     pub(in crate::database) name_substring_memo:
         Mutex<Option<(u64, Option<NameSubstringIndex>)>>,
     /// SQLite's busy timeout on the connection, in seconds, which `Store::reconnect` gives the new one.

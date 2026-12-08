@@ -1,4 +1,4 @@
-//! The five fork cache behaviours under S-16: reader revision memo, writers always fresh, empty on new/reconnect.
+//! The five fork cache behaviours: reader revision memo, writers always fresh, empty on new/reconnect.
 
 mod integration {
     use super::super::add_file::add_file;

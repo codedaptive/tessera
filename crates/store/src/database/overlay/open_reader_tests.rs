@@ -33,7 +33,7 @@ mod integration {
         assert_eq!(snapshot(&Store::open_reader(&base_path).unwrap()), base_before);
         assert_eq!(snapshot(&layer.overlay), overlay_before);
 
-        for name in ["write_batch", "replace_file_rows", "delete_file_rows", "delete_edges_by_key", "park_references_by_key", "delete_references_by_key", "requeue_parked_references", "requeue_parked_references_by_language", "requeue_retryable_parked_references", "replace_edges_by_key_with_references", "set_metadata", "replace_synthesized_edges", "pin_base", "clear_overlay"] {
+        for name in ["write_batch", "replace_file_rows", "delete_file_rows", "delete_edges_by_key", "park_references_by_key", "delete_references_by_key", "requeue_parked_references", "requeue_parked_references_by_language", "requeue_retryable_parked_references", "replace_edges_by_key_with_references", "set_metadata", "replace_synthesized_edges", "write_batch_pinned", "clear_overlay"] {
             let result = match name {
                 "write_batch" => layer.write_batch(&StoreBatch::default()).map(|_| ()),
                 "replace_file_rows" => layer.replace_file_rows(&["b.ts"], &StoreBatch::default()).map(|_| ()),
@@ -47,7 +47,7 @@ mod integration {
                 "replace_edges_by_key_with_references" => layer.replace_edges_by_key_with_references(&[], &[]).map(|_| ()),
                 "set_metadata" => layer.set_metadata("key", "value", 1),
                 "replace_synthesized_edges" => layer.replace_synthesized_edges(&[], &[]).map(|_| ()),
-                "pin_base" => layer.pin_base(1),
+                "write_batch_pinned" => layer.write_batch_pinned(&StoreBatch::default(), 1).map(|_| ()),
                 "clear_overlay" => layer.clear_overlay(),
                 _ => unreachable!(),
             };
@@ -66,7 +66,7 @@ mod integration {
         let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
         drop(LayeredStore::create(&top_path, Box::new(layer)).unwrap());
         let layer = LayeredStore::open(&path, Box::new(Store::open_reader(&base_path).unwrap())).unwrap();
-        layer.pin_base(123).unwrap();
+        layer.write_batch_pinned(&StoreBatch::default(), 123).unwrap();
         drop(layer);
         let reader = LayeredStore::open_reader(&path, Box::new(Store::open_reader(&base_path).unwrap())).unwrap();
         assert!(matches!(reader.all_files(), Err(StoreError::StaleLayer { .. })));

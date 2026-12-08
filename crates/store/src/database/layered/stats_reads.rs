@@ -6,8 +6,8 @@ use crate::database::base::store_error::StoreError;
 use crate::database::search_counts::search_totals::SearchTotals;
 
 /// The counts search's BM25 needs from one layer, net of the files a layer above it holds (`shadowed`), so layers
-/// combine by addition: merged = the sum over layers of `layer.counts(paths held by the layers above it)` (D4 as
-/// amended by S-94). Terms and prefixes are FTS tokens already (`node_search_tokens`); phrase document frequency is
+/// combine by addition: merged = the sum over layers of `layer.counts(paths held by the layers above it)`.
+/// Terms and prefixes are FTS tokens already (`node_search_tokens`); phrase document frequency is
 /// search's. On a single layer each method answers as the `Store` method of the same name.
 pub trait StatsReads {
     /// Live nodes of this layer whose file_path is NOT in `shadowed` (empty: every live node), and their tokens.

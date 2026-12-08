@@ -13,9 +13,9 @@ impl Store {
     /// `write_batch`), all in one transaction: all of it or, on an error, none of it. A reader therefore sees each
     /// file either as it was or as the batch writes it, never absent or half-written in between, and the revision
     /// moves once. One path and its bundle is a sync's one-file replace; several paths and their bundles gathered
-    /// in one batch is the per-batch replace (sync's `files_per_batch`), under the bound `docs/lanes/store.md`
-    /// advises for `write_batch`. `batch` may hold rows of files not in `paths` (a new file has nothing to delete),
-    /// and a path with nothing stored deletes nothing.
+    /// in one batch is the per-batch replace (sync's `files_per_batch`); the advised bound is at most 200 files
+    /// per batch, which `write_batch` does not enforce. `batch` may hold rows of files not in `paths` (a new file
+    /// has nothing to delete), and a path with nothing stored deletes nothing.
     /// On an overlay write handle (`LayeredStore::into_store`)
     /// it writes the overlay only, never the base (`FileWrites for LayeredStore`).
     pub fn replace_file_rows(

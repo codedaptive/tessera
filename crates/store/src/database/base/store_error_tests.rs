@@ -27,10 +27,22 @@ fn layer_exists_display_names_the_path() {
 }
 
 #[test]
+fn removing_metadata_errors_display_the_key() {
+    let mut failures = Vec::new();
+    for (case, error, key) in [
+        ("reserved", StoreError::ReservedMetadataKey { key: "revision".into() }, "revision"),
+        ("overlap", StoreError::MetadataSetAndRemoved { key: "commit".into() }, "commit"),
+    ] {
+        if !error.to_string().contains(key) { failures.push(case); }
+    }
+    assert!(failures.is_empty(), "failed rows: {failures:?}");
+}
+
+#[test]
 fn pin_by_set_metadata_names_the_remedies() {
     let message = StoreError::PinBySetMetadata.to_string();
-    assert!(message.contains("pin_base"));
     assert!(message.contains("write_batch_pinned"));
+    assert!(message.contains("write_batch_with_metadata"));
 }
 
 #[test]

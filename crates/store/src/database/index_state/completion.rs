@@ -9,8 +9,8 @@ use crate::schema::{INDEX_INCOMPLETE_KEY, WRITE_COUNT_KEY};
 impl Store {
     /// From this store's own metadata, never a merged view (server spec rule 56): `Incomplete` when the incomplete
     /// mark is set, else `Complete` when a write count is recorded, else `Unrecorded`. An unreadable count is an
-    /// error (`read_counter`). On an overlay write handle (`LayeredStore::into_store`) it answers the overlay's own
-    /// state while its pin is current (`LayeredStore::completion`).
+    /// error (`read_counter`). On an overlay write handle (`LayeredStore::into_store`) it folds every layer's state,
+    /// each read from that layer's own metadata, once the pin is current (`LayeredStore::completion`).
     pub fn completion(&self) -> Result<IndexCompletion, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return layer.completion();

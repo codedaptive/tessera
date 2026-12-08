@@ -43,7 +43,7 @@ fn readable(path: &Path) -> bool {
     unsafe { libc::access(text.as_ptr(), libc::R_OK) == 0 }
 }
 
-// The fork has no readability check off unix, and Tessera matches it (MISSION :44).
+// The fork has no readability check off unix, and Tessera matches it.
 #[cfg(not(unix))]
 fn readable(_path: &Path) -> bool {
     true

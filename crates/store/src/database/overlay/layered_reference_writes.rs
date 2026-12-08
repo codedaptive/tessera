@@ -18,7 +18,7 @@ use crate::database::writes::reference_key_rows::reference_key_rows;
 use crate::database::writes::reference_values::reference_values;
 use crate::reference_tail::{member_tail, reference_name_tail};
 
-/// Each write answers what a single index answers after the same writes (design D3), naming rows by key or name. An
+/// Each write answers what a single index answers after the same writes, naming rows by key or name. An
 /// overlay row is changed in place; a visible base row is hidden by its key (`reference_overrides`) and, when the
 /// write changes rather than deletes it, written into the overlay changed. The requeues first bring the base's
 /// parked rows they may reopen into the overlay unchanged (`copy_parked_base_references`), then run as the overlay's

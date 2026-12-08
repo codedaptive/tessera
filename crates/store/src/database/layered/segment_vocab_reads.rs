@@ -2,7 +2,7 @@
 
 use crate::database::base::store_error::StoreError;
 
-/// The segment vocabulary read (S-167), a read of its own: deliberately not part of `IndexRead` or `CatalogReads`,
+/// The segment vocabulary read, a read of its own: deliberately not part of `IndexRead` or `CatalogReads`,
 /// so implementers of those outside this crate (sync's fake index) are not broken by it. `Store` answers its own
 /// table; `LayeredStore` answers the union of its base's and its overlay's.
 pub trait SegmentVocabReads {
