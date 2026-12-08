@@ -24,7 +24,7 @@ const REGISTER_LOCK_MODE: &str = "register";
 /// released). Takes `rebuild.pid` (so no other process's reader opens the root), puts the root in `building` (so this
 /// builder's `ensure` answers `building` and no hold of it starts), and lets go of the hold without freeing
 /// `writer.pid` (`release_hold`). On `Ok` the root's index is closed in this builder, and `writer.pid` and
-/// `rebuild.pid` name this process; the caller drops the index and then calls `rehold_root`.
+/// `rebuild.pid` name this process; the caller drops the index and then builds it again (`index_root`) or calls `rehold_root`.
 ///
 /// "the index of <root> is in use" (with a failed open's message after it) when the root is rebuilding, failed to
 /// open, is another process's to write, its hold went away, the service is stopping, or another process holds
