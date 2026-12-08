@@ -4,6 +4,7 @@
 
 mod collect_included_files;
 mod count_unheld_ignored;
+mod has_git_or_index_part;
 mod include_static_roots;
 mod is_codegraph_data_dir;
 mod is_index_folder;
@@ -16,6 +17,7 @@ mod unique_paths;
 mod unique_paths_insert;
 pub(in crate::discover) use collect_included_files::collect_included_files;
 pub(in crate::discover) use count_unheld_ignored::count_unheld_ignored;
+pub(in crate::discover) use has_git_or_index_part::has_git_or_index_part;
 pub(in crate::discover) use include_static_roots::include_static_roots;
 pub use is_codegraph_data_dir::is_codegraph_data_dir;
 pub use is_index_folder::is_index_folder;
@@ -27,6 +29,8 @@ pub(in crate::discover) use scan_directory_walk::scan_directory_walk;
 pub(in crate::discover) use unique_paths::UniquePaths;
 #[cfg(test)]
 mod collect_included_files_tests;
+#[cfg(test)]
+mod has_git_or_index_part_tests;
 #[cfg(test)]
 mod include_static_roots_tests;
 #[cfg(test)]
