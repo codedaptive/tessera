@@ -11,11 +11,12 @@ impl BuilderClient {
     /// building and its freshness): the builder lets go of that hold to rebuild it and does not hold it afterwards, so
     /// a restart must not take it again. Then sends an `index` request for `root` in that folder and blocks until the
     /// builder answers or exits, with no timeout, since the answer comes after the index's whole rebuild from nothing.
+    /// With `quiet`, the request asks the rebuild to neither write nor remove the index folder's `errors.log`.
     /// Answers the rebuild's `BuildAnswer`, which may report a build that did not succeed. Fails with the builder's
     /// failure, its message kept; `Failed` when the reply carries no `BuildAnswer`, or when the builder is down past
     /// the up wait, exits or is stopped first. The root stays forgotten in that folder client-side whatever the
     /// answer; the next `ensure_in` there holds it again.
-    pub fn index_in(&self, root: &str, folder: Option<&str>) -> Result<BuildAnswer, WatchSyncError> {
+    pub fn index_in(&self, root: &str, folder: Option<&str>, quiet: bool) -> Result<BuildAnswer, WatchSyncError> {
         let key = client_key(root, folder);
         {
             let mut state = self.shared.lock();
@@ -23,7 +24,8 @@ impl BuilderClient {
             state.building.retain(|(k, _)| k != &key);
             state.fresh.remove(&key);
         }
-        let request = |id| BuilderRequest::Index { id, root: root.to_string(), folder: folder.map(str::to_string) };
+        let request =
+            |id| BuilderRequest::Index { id, root: root.to_string(), folder: folder.map(str::to_string), quiet };
         let result = client_rpc(&self.shared, request, None);
         // A freshness push the builder sent before its reply describes no hold now.
         self.shared.lock().fresh.remove(&key);

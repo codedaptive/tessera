@@ -77,7 +77,7 @@ mod integration {
                     ).unwrap(),
                 );
             }
-            assert_eq!(client.index("/x/r"), expected, "{reply}");
+            assert_eq!(client.index("/x/r", false), expected, "{reply}");
             let state = client.shared.lock();
             assert!(
                 state.held.is_empty() && state.building.is_empty() && state.fresh.is_empty(),
