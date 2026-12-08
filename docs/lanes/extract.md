@@ -44,7 +44,7 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
   watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
 - **Sync:** calls extract per file through `extract_language_source_with` (`crates/index/src/index/extract_one_with.rs` ->
-  `extract_from_source.rs`: the kernel or markup route with the Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau walker fallback (`walker_fallback`), stopped by the
+  `extract_from_source.rs`: the kernel or markup route with the Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau and Python walker fallback (`walker_fallback`), stopped by the
   run's `ExtractCancel`, which sync sets from the run's stop flag (`with_cancel_mirror`), then the detected
   frameworks appended by sync's `append_frameworks`, fork `tree-sitter.ts:10238-10284`) and maps a `KernelError` to
   the file's error entry (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
@@ -265,7 +265,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file_within` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
-  Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
+  Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau and Python deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
   (S-77). A Rust file the walker recovers still gets its macro-body calls (above). Sync reaches it through
   `extract_language_source_with`, and records a deferral the walker fallback does not
   take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
@@ -305,7 +305,7 @@ erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
 `TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
 as `tree_sitter/` (grammar-walker, S-36): ArkTS, COBOL, Erlang, Nix, Objective-C, Pascal, Solidity, Terraform, VB.NET and
-CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the thirteen walker-fallback languages (Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau) use it on supported
+CFQuery use it directly, CFML and CFScript through `extract_cfml` (which hands script and SQL to the cfscript and cfquery walkers), and the fourteen walker-fallback languages (Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau, Python) use it on supported
 kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
 (`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`); `crates/extract/tests/extract/arkts_golden.rs` proves
@@ -338,7 +338,7 @@ fork (`docs/MISSION-tessera-2026-10-30.md:46`, Languages).
 
 ## Known differences from the fork
 
-- **Deferred extraction:** `extract_language_source` has a Rust walker fallback for Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau;
+- **Deferred extraction:** `extract_language_source` has a Rust walker fallback for Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau and Python;
   sync takes the same fallback through `extract_language_source_with`, and a deferral in any other language still gives a file with no nodes (see the defer rule). Markup extraction does not
   use the fallback for script blocks: Svelte, Vue and Astro warn and omit a deferred block; Razor drops an inline
   script block without a warning and warns for a declined C# block. The fork recovers partial results.

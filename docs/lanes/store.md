@@ -142,13 +142,23 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `finish_index_job(&StoreBatch, metadata, updated_at) -> (BatchReport, u64)` and
     `finish_index_job_removing(&StoreBatch, metadata, removed: &[&str], updated_at) -> (BatchReport, u64)`: a job's
     last rows, its metadata set (and, for `_removing`, each key of `removed` deleted; a key with no row is skipped),
-    the write count raised by one and the incomplete mark cleared, in one write transaction: all of it or, on an
-    error, none. Returns the batch's report and the new count. `finish_index_job` is `_removing` with nothing
-    removed. Before anything is written, a key of `removed` that is reserved (`base_content_revision`,
-    `indexed_at_commit`, `write_count`, `index_incomplete`, `layer_kind`, `revision`, `content_revision`,
-    `search_counts_pending`) is `StoreError::ReservedMetadataKey { key }`, and a key both set and removed is
+    the write count raised by one and the incomplete and copied-in marks cleared, in one write transaction: all of
+    it or, on an error, none. Returns the batch's report and the new count. `finish_index_job` is `_removing` with
+    nothing removed. Before anything is written, a key of `removed` that is reserved (`base_content_revision`,
+    `indexed_at_commit`, `write_count`, `index_incomplete`, `copied_in`, `layer_kind`, `revision`,
+    `content_revision`, `search_counts_pending`: nine keys) is `StoreError::ReservedMetadataKey { key }`, and a key both set and removed is
     `StoreError::MetadataSetAndRemoved { key }`; the reserved check comes first. A reader is `ReadOnly`. The revision
     moves once; the content revision moves only when the batch changes index content.
+  - Copied-in mark (rule 55): `COPIED_IN_KEY` (`"copied_in"`) marks an index copied in from a sibling whose catch-up
+    has not finished. `Store::mark_copied_in(updated_at)` sets it in its own commit, moving neither revision; on an
+    overlay handle it writes the overlay's own; a reader is `ReadOnly`. `Store::copied_in() -> bool` reads this
+    store's own mark; `LayeredStore::copied_in()` reads the overlay's own after the pin check (`StaleLayer`). Read it
+    inside `read_one_state`: the layer stamps carry each layer's mark, so setting or clearing it sends the read round
+    (rule 54). It is cleared by the first finished job (`finish_index_job`, `finish_index_job_removing`, on `Store`
+    and `LayeredStore`, in the write that raises the count and clears the incomplete mark) and by
+    `Store::record_caught_up(metadata, updated_at)`, the no-row write: the metadata set and the mark deleted in one
+    write transaction, no incomplete mark, the count and the content revision unchanged. Reserved: a removal list
+    naming it is `ReservedMetadataKey`.
   - `write_count() -> u64`: the count, 0 on an index no job has finished on, including one made before the count.
   - `completion() -> IndexCompletion`: from the store's own metadata, never a merged view: `Incomplete` when the mark
     is set, else `Complete` when a write count is recorded, else `Unrecorded` (no job has finished on the index,
@@ -345,7 +355,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`);
   `failed_parse_count() -> usize` and `no_extractor_count() -> usize` (the file reads above).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
-  StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }, PinBySetMetadata,
+  StaleLayer { layer: LayerId, pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }, PinBySetMetadata,
   ReservedMetadataKey { key }, MetadataSetAndRemoved { key }}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `ResolveBatchReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge,
   source_file_path, source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
