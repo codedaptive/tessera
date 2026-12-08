@@ -1,6 +1,10 @@
 //! Index requests through a client talking to a real builder child.
 
 use std::path::Path;
+use std::process::{Child, Command};
+
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
 
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::builder_process::BuilderClient;
@@ -155,7 +159,7 @@ fn zit_index_rebuilds_a_held_root_and_answers_when_done() {
     assert_eq!(writer_pid(&repo), client.pid());
     write(&repo, "src/b.rs", "pub fn b() {}\n");
 
-    let answer = client.index(&root).unwrap();
+    let answer = client.index(&root, false).unwrap();
     assert!(answer.success);
     assert_eq!(answer.files_indexed, 2);
     assert!(has_file(&repo, "src/a.rs"));
@@ -206,3 +210,273 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     assert_ne!(writer_pid(&repo), Some(pid));
     assert!(matches!(client.sync(&root), Err(WatchSyncError::NotHeld(_))));
 }
+
+const ALT: Option<&str> = Some("cg-alt");
+
+struct ForeignProcess(Child);
+
+impl ForeignProcess {
+    fn start() -> Self {
+        Self(Command::new("sleep").arg("600").spawn().unwrap())
+    }
+
+    fn lock(&self, folder: &Path, name: &str) {
+        std::fs::write(folder.join(name), format!(r#"{{"pid":{},"mode":"rebuild"}}"#, self.0.id())).unwrap();
+    }
+}
+
+impl Drop for ForeignProcess {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn build(client: &BuilderClient, root: &str, init: bool, quiet: bool) -> ::builder::BuildAnswer {
+    if init {
+        let InitAnswer::Built { build, .. } = client.init_in(root, ALT).unwrap() else {
+            panic!("expected a new build")
+        };
+        build
+    } else {
+        client.index_in(root, ALT, quiet).unwrap()
+    }
+}
+
+macro_rules! released_case {
+    ($name:ident, $operation:literal) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            if $operation != "init" {
+                assert!(build(client, root, true, false).success);
+            }
+            if $operation == "index" {
+                assert_eq!(client.ensure_in(root, None, ALT), EnsureOutcome::Ready { root: root.into() });
+                client.caught_up_in(root, ALT);
+            }
+            match $operation {
+                "init" => assert!(build(client, root, true, false).success),
+                "index" => assert!(build(client, root, false, false).success),
+                "remove" => assert!(client.remove_index_in(root, ALT).unwrap()),
+                _ => unreachable!(),
+            }
+            let folder = repo.join("cg-alt");
+            assert!(!folder.join("writer.pid").exists());
+            assert!(!folder.join("rebuild.pid").exists());
+            assert!(client.freshness_in(root, ALT).is_none());
+            if $operation == "remove" {
+                assert!(!folder.exists());
+            } else {
+                assert!(folder.is_dir());
+            }
+        }
+    };
+}
+released_case!(zit_init_releases_named_folder_locks, "init");
+released_case!(zit_index_releases_named_folder_locks, "index");
+released_case!(zit_remove_releases_named_folder_locks, "remove");
+
+macro_rules! held_during_build_case {
+    ($name:ident, $init:literal) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let state = tree.root.join("state");
+            if !$init {
+                let guard = client(&state);
+                assert!(build(guard.client.as_ref().unwrap(), root, true, false).success);
+            }
+            let mut options = client_options(&state, LIMIT);
+            options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+            options.envs.push(("CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS".into(), "3600000".into()));
+            let guard = TestClient::start(options);
+            let client = guard.client.as_ref().unwrap();
+            let pid = client.pid().unwrap();
+            let (parked, writer) = std::thread::scope(|scope| {
+                scope.spawn(|| {
+                    if $init {
+                        let _ = client.init_in(root, ALT);
+                    } else {
+                        let _ = client.index_in(root, ALT, false);
+                    }
+                });
+                let parked = crate::builder_process_support::wait_until(|| {
+                    ::builder::read_writer_lock_in(&repo, ALT, "rebuild.pid")
+                        .is_some_and(|lock| lock.pid == pid)
+                });
+                let writer = ::builder::read_writer_lock_in(&repo, ALT, "writer.pid").map(|lock| lock.pid);
+                client.stop();
+                (parked, writer)
+            });
+            assert!(parked, "build did not take the named rebuild lock");
+            assert_eq!(writer, Some(pid), "writer must be held during the build");
+        }
+    };
+}
+held_during_build_case!(zit_init_holds_named_writer_during_build, true);
+held_during_build_case!(zit_index_holds_named_writer_during_build, false);
+
+macro_rules! foreign_remove_case {
+    ($name:ident, $lock:literal) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            assert!(build(client, root, true, false).success);
+            let folder = repo.join("cg-alt");
+            std::fs::write(folder.join("marker"), b"keep").unwrap();
+            let foreign = ForeignProcess::start();
+            foreign.lock(&folder, $lock);
+            let snapshot = || {
+                let mut entries: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|entry| {
+                    let entry = entry.unwrap();
+                    (entry.file_name(), std::fs::read(entry.path()).unwrap())
+                }).collect();
+                entries.sort();
+                entries
+            };
+            let before = snapshot();
+            let lock_before = std::fs::read(folder.join($lock)).unwrap();
+            let answer = client.remove_index_in(root, ALT);
+            if $lock == "rebuild.pid" {
+                assert_eq!(answer, Err(WatchSyncError::LockUnavailable(::builder::REBUILD_IN_PROGRESS_MESSAGE.into())));
+            } else {
+                let holder: ::host_lock::writer::WriterLockInfo = serde_json::from_slice(&lock_before).unwrap();
+                let message = ::host_lock::writer::writer_lock_held_message(Some(&holder), &folder.join($lock));
+                assert_eq!(answer, Err(WatchSyncError::LockUnavailable(message)));
+            }
+            assert_eq!(snapshot(), before);
+        }
+    };
+}
+foreign_remove_case!(zit_remove_refuses_foreign_writer, "writer.pid");
+foreign_remove_case!(zit_remove_refuses_foreign_rebuild, "rebuild.pid");
+
+macro_rules! foreign_build_case {
+    ($name:ident, $init:literal) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            if !$init {
+                assert!(build(client, root, true, false).success);
+            }
+            let folder = repo.join("cg-alt");
+            std::fs::create_dir_all(&folder).unwrap();
+            let foreign = ForeignProcess::start();
+            foreign.lock(&folder, "rebuild.pid");
+            if $init {
+                assert_eq!(client.init_in(root, ALT), Err(WatchSyncError::LockUnavailable(::builder::REBUILD_IN_PROGRESS_MESSAGE.into())));
+            } else {
+                let root = std::fs::canonicalize(&repo).unwrap();
+                assert_eq!(client.index_in(root.to_str().unwrap(), ALT, false),
+                    Err(WatchSyncError::LockUnavailable(format!("the index of {} is in use", root.display()))));
+            }
+            assert!(folder.join("rebuild.pid").is_file());
+        }
+    };
+}
+foreign_build_case!(zit_init_refuses_foreign_rebuild, true);
+foreign_build_case!(zit_index_refuses_foreign_rebuild_as_before, false);
+
+#[cfg(unix)]
+macro_rules! error_log_case {
+    ($name:ident, $init:literal, $error:literal) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            if !$init {
+                assert!(build(client, root, true, false).success);
+            }
+            let folder = repo.join("cg-alt");
+            std::fs::create_dir_all(&folder).unwrap();
+            let log = folder.join("errors.log");
+            std::fs::write(&log, b"old log\n").unwrap();
+            if $error {
+                std::fs::set_permissions(repo.join("src/a.rs"), std::fs::Permissions::from_mode(0o000)).unwrap();
+            }
+            let answer = build(client, root, $init, false);
+            std::fs::set_permissions(repo.join("src/a.rs"), std::fs::Permissions::from_mode(0o644)).unwrap();
+            if $error {
+                assert_eq!(answer.files_errored, 1);
+                let text = std::fs::read_to_string(&log).unwrap();
+                let (header, body) = text.split_once('\n').unwrap();
+                let stamp = header.strip_prefix("CodeGraph Error Log - ").unwrap();
+                assert_eq!(stamp.len(), 24);
+                for (i, byte) in stamp.bytes().enumerate() {
+                    match i {
+                        4 | 7 => assert_eq!(byte, b'-'),
+                        10 => assert_eq!(byte, b'T'),
+                        13 | 16 => assert_eq!(byte, b':'),
+                        19 => assert_eq!(byte, b'.'),
+                        23 => assert_eq!(byte, b'Z'),
+                        _ => assert!(byte.is_ascii_digit()),
+                    }
+                }
+                assert_eq!(body, "1 files with errors\n\nsrc/a.rs: Failed to read file: Permission denied (os error 13)\n");
+            } else {
+                assert_eq!(answer.files_errored, 0);
+                assert!(!log.exists());
+            }
+        }
+    };
+}
+#[cfg(unix)]
+error_log_case!(zit_init_writes_errors_log, true, true);
+#[cfg(unix)]
+error_log_case!(zit_index_writes_errors_log, false, true);
+#[cfg(unix)]
+error_log_case!(zit_init_removes_clean_errors_log, true, false);
+#[cfg(unix)]
+error_log_case!(zit_index_removes_clean_errors_log, false, false);
+
+#[cfg(unix)]
+macro_rules! quiet_case {
+    ($name:ident, $error:literal) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let guard = client(&tree.root.join("state"));
+            let client = guard.client.as_ref().unwrap();
+            assert!(build(client, root, true, false).success);
+            let log = repo.join("cg-alt/errors.log");
+            std::fs::write(&log, b"planted log\n").unwrap();
+            if $error {
+                std::fs::set_permissions(repo.join("src/a.rs"), std::fs::Permissions::from_mode(0o000)).unwrap();
+            }
+            let answer = build(client, root, false, true);
+            std::fs::set_permissions(repo.join("src/a.rs"), std::fs::Permissions::from_mode(0o644)).unwrap();
+            assert_eq!(answer.files_errored, usize::from($error));
+            assert_eq!(std::fs::read(&log).unwrap(), b"planted log\n");
+        }
+    };
+}
+#[cfg(unix)]
+quiet_case!(zit_quiet_clean_index_preserves_errors_log, false);
+#[cfg(unix)]
+quiet_case!(zit_quiet_errored_index_preserves_errors_log, true);
