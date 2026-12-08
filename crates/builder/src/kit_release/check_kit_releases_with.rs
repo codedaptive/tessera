@@ -45,5 +45,6 @@ fn check_repo(release_tags: &dyn Fn(&Path) -> Result<String, VcsError>, repo: &K
         // vcs's message is "<status|signal>: <first stderr line>".
         Err(VcsError::Failed(message)) => Err(format!("{}: git exited {message}", repo.name)),
         Err(VcsError::NotAWorkingCopy) => Err(format!("{}: not a working copy", repo.name)),
+        Err(VcsError::Stopped { .. }) => Err(format!("{}: git stopped before it answered", repo.name)),
     }
 }
