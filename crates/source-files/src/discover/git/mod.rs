@@ -1,5 +1,5 @@
-//! Discovery through git: the listings (asked of the `ccvcslib::Vcs` each function is given; the public entries
-//! choose `ccvcslib::GitVcs`), embedded repos, gitlinks, submodules and worktrees, and the git-visible file set.
+//! Discovery through git: the listings (asked of the `ccvcslib::Vcs` each function is given; the public entries take
+//! `shared::git::default_vcs()`), embedded repos, gitlinks, submodules and worktrees, and the git-visible file set.
 
 mod classify_git_dir;
 mod collapse_ignored_listing;

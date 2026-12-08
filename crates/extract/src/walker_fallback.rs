@@ -11,14 +11,15 @@ use ::extract_base::lua::LuaExtractor;
 use ::extract_base::luau::LuauExtractor;
 use ::extract_base::python::PythonExtractor;
 use ::extract_base::swift::SwiftExtractor;
-use ::extract_base::tree_sitter::{extract_tree_sitter_timed, LanguageExtractor};
+use ::extract_base::tree_sitter::{extract_tree_sitter_timed, read_a_tree, LanguageExtractor};
 use ::extract_base::typescript::TypeScriptExtractor;
 use ::extract_base::{ExtractCancel, KernelError};
 use ::shared::{ExtractionResult, Language};
 
 /// A `Defer` in `err` runs the language's walker under the stack guard, stopped by `cancel`: a set token gives
 /// `Cancelled`, and a stack overflow in the walk gives back the original `Defer`. Any other error, or a language
-/// without a walker, returns `err` unchanged.
+/// without a walker, returns `err` unchanged. An `Ok` carries `fallback_only: true` only when the walker read a tree
+/// (`read_a_tree`); its no-tree answers (grammar not loaded, null tree, parse past its budget) leave it false.
 pub(crate) fn walker_fallback(
     file_path: &str,
     content: &str,
@@ -37,6 +38,7 @@ pub(crate) fn walker_fallback(
     })
     .map_err(|_| err)?;
     let mut result = walked?;
+    result.fallback_only = read_a_tree(&result);
     if language == Language::Cpp {
         append_cpp_macro_methods(
             &mut result,

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::discover::discover_embedded_repo_roots_with;
 use crate::discover::ScanConfig;
-use ccvcslib::GitVcs;
+use shared::git::default_vcs;
 
 /// The fork's `discoverEmbeddedRepoRoots`: the embedded repo roots below `root` (root-relative, trailing slash),
 /// found the way the scan finds them, recursively: untracked clones, tracked gitlinks with a checkout that the scope
@@ -13,5 +13,5 @@ use ccvcslib::GitVcs;
 /// `config.index_folder` names; a listed folder is searched whatever its name, as the fork's is. Empty for a root git
 /// does not know: the directory walk reaches nested repos there itself.
 pub fn discover_embedded_repo_roots(root: &Path, config: &ScanConfig) -> Vec<String> {
-    discover_embedded_repo_roots_with(&GitVcs::default(), root, config)
+    discover_embedded_repo_roots_with(&default_vcs(), root, config)
 }
