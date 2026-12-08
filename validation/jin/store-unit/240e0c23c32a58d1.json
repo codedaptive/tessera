@@ -1,5 +1,5 @@
 {
-  "build": "src+f4ec2f73b9d2",
+  "build": "src+070cf9473823",
   "check": {
     "definition": {
       "also": [],
@@ -10,10 +10,10 @@
       "env": {},
       "file": "crates/store/jin.toml",
       "fresh": null,
-      "id": "store-zone-lib",
+      "id": "store-unit",
       "ignore": [],
       "kind": "test",
-      "level": "zone",
+      "level": "unit",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -27,22 +27,23 @@
         "Cargo.toml",
         "--lib",
         "--",
+        "--skip",
         "integration::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
-    "id": "store-zone-lib",
+    "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
+    "id": "store-unit",
     "kind": "test",
-    "level": "zone"
+    "level": "unit"
   },
   "code": {
-    "after": "8f580715f620f450035979e6abc3fda375216de77b95b35cb5448627b61a56bb",
-    "before": "8f580715f620f450035979e6abc3fda375216de77b95b35cb5448627b61a56bb",
-    "clean": true,
-    "commit": "8afaaa51009f85c6b17310dc2ab42d74102acb46",
+    "after": "52550eadf2ed307a14bdc259506516e6309eb054de23abd1af453efc3ad7dc46",
+    "before": "52550eadf2ed307a14bdc259506516e6309eb054de23abd1af453efc3ad7dc46",
+    "clean": false,
+    "commit": "331e235c06262c9c8b3febdb83710c080a71f2e5",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -257,8 +258,8 @@
       "crates/store/src/database/base/storage.rs": "3e0159f6b9373730812783ce653395ad8b6cc5fc06fdd3b09fbc54a15a51dc6a",
       "crates/store/src/database/base/storage_tests.rs": "5364cb0baa571f536b9046c83dedd2fe3a18c55ad8b5a0451c2cb35ea4cc329b",
       "crates/store/src/database/base/store.rs": "237a54f3e9ef1478a7d76e2440da4ddae3d7d7610f34190f11153c53d9ff9d09",
-      "crates/store/src/database/base/store_error.rs": "a878502a4165dd5aa96e8e60e0e9e8d83481a9d95f377266c4092f2a2408b231",
-      "crates/store/src/database/base/store_error_tests.rs": "b5260e4cced81074acf8697ee6344cd837101b311dec5dfacbc0bd13bec787c6",
+      "crates/store/src/database/base/store_error.rs": "233005c40c92756f191d8d6f2204137ab480804883801fa0bf234437171cc07e",
+      "crates/store/src/database/base/store_error_tests.rs": "06c762afd18b39b494bb2fed7fe0b500f0c6bc9f730de813c228cb2eca7d7db8",
       "crates/store/src/database/base/update_changes_content.rs": "ac89ea24f1ecef9d260e3c46065a68079722edbff7d11d40d34d2d0e7cd438f6",
       "crates/store/src/database/base/update_changes_content_tests.rs": "f4bb2ef5a113e8a3f802df5982e9943133691201bf6b990edde34c14be9d639c",
       "crates/store/src/database/base/upsert_changes_content.rs": "5346adebf4d3dcaba47778504fcbdee2183455684b979081bb9cd5f40d985c09",
@@ -518,7 +519,7 @@
       "crates/store/src/database/overlay/layered_hidden_rows.rs": "a8d2dab67903c61275ac930619fc47cf7fb222333292c846e5f5763d842a7b84",
       "crates/store/src/database/overlay/layered_hidden_rows_tests.rs": "52cbc21eae570ea841e8fea736002f767ed18f57050f205830015919da249d1a",
       "crates/store/src/database/overlay/layered_index_layer.rs": "3630fab652cd576990f257d0a7e7c19f670062df66ca2471cd06841acca69550",
-      "crates/store/src/database/overlay/layered_index_layer_tests.rs": "4fb73473226ce76ee05f0a9a75a3ee5b24590ef8787ff28a3a9af0cced812b4c",
+      "crates/store/src/database/overlay/layered_index_layer_tests.rs": "ae6512490b2fc3ea27af70f4736c451497bf714ac98ca9df002d56f62db6b6f9",
       "crates/store/src/database/overlay/layered_layer_stamps.rs": "c6ca6e7fe0acaeba8891767200150137ea68afefa15316963fd0895fbcd8c5b3",
       "crates/store/src/database/overlay/layered_layer_stamps_tests.rs": "3f30b1bfc1e7d29c1ddcce4e174d5771ca681c24759c04e1076fd756b4c0d494",
       "crates/store/src/database/overlay/layered_metadata_writes.rs": "0d594285686ba853934e316a16418f344821190511ba3491f4769681c7f85f74",
@@ -566,7 +567,7 @@
       "crates/store/src/database/overlay/layered_stale_reads_tests.rs": "2355be03f005784732688de37ad2869f7b673298490af9f806dc6f6f4a68e9a6",
       "crates/store/src/database/overlay/layered_stats_reads.rs": "0b6a111298332c8a7fe845e365b8cdeacb32ee5ca00521dc76e08d54cdb60e98",
       "crates/store/src/database/overlay/layered_stats_reads_tests.rs": "4e3305226bdb80bd0f47a0688d02cc9ca72f31cf5eb6314bb7dc24173955f305",
-      "crates/store/src/database/overlay/layered_store.rs": "258341e93ff278c33b1427d115016cd4aeab4f9c4133341a2eeee761adccdb9d",
+      "crates/store/src/database/overlay/layered_store.rs": "9f7dab20b47eedeede47af469fed7eb746af35e56dae66696536c0ac9a9f46b3",
       "crates/store/src/database/overlay/layered_store_equality_tests.rs": "780cdb06ea60b3db1325530cb9fd07d23764d8854e4b9c838b571c8988fc684e",
       "crates/store/src/database/overlay/layered_store_failed_parse_count_at.rs": "148768493c0dc50ccab46dc0b3605c4b385f2167ab09f6051cefeb368c4c139a",
       "crates/store/src/database/overlay/layered_store_failed_parse_count_at_tests.rs": "73078950277f81affeae5900f734529e58a9f6e72fd2dc408e4eaced0cbd5293",
@@ -624,8 +625,8 @@
       "crates/store/src/database/overlay/parked_base_references_tests.rs": "59d239bb042413005c78f9cf0a50575b014bfcb34081073702fd4c2d86b4ad9a",
       "crates/store/src/database/overlay/pending_in_place.rs": "12cc6243c43f099ee1adb60b78dfa7ca25349f885d708d5c8e8c7a6d5b6c98db",
       "crates/store/src/database/overlay/pending_in_place_tests.rs": "6c576895f0e0b610d514841290efe9f2d988453f6bc087648fd7646b0b429b43",
-      "crates/store/src/database/overlay/require_current_pin.rs": "2449f2bdf764ef1f80430f58095f52c43d44022b3c8e0c54f3f629cfd737a51b",
-      "crates/store/src/database/overlay/require_current_pin_tests.rs": "c09eb05c2d3efa2c58cc1274939e1dc8e12236ebf5d89f4a6f3b9d3d30ef2b64",
+      "crates/store/src/database/overlay/require_current_pin.rs": "a2195ff212805e8f530c9996ed3ac70b57610f657846f3396041b4ef2cb40753",
+      "crates/store/src/database/overlay/require_current_pin_tests.rs": "37eaa4bdd72b87c8d5dda9039790c661764ea023a93343bc5f6df944a21879be",
       "crates/store/src/database/overlay/shadow_with_paths.rs": "6ef7301190c26fb713dd56710601a80f7d4c4770a038dfe8df18debd13567511",
       "crates/store/src/database/overlay/shadow_with_paths_tests.rs": "46dfa9dd84e0d6e871eb2184da44f16a2bfa8370a4fac6f25173d92d1d1efab8",
       "crates/store/src/database/overlay/shadowed_paths.rs": "3d3a15cfe30f516de41053cf719966deb53a5becef85720e456ea783d43c23ed",
@@ -1287,10 +1288,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "d7fb0823cb719660",
+  "id": "240e0c23c32a58d1",
   "log": {
-    "chars": 91087,
-    "hash": "a80912b6e068215d4828b0e6b6c37a6e90073d66fd7de549dae860a8810ba7a6"
+    "chars": 32712,
+    "hash": "45b2ea94152622436e3c0f5daa5f35a4f8bbeaeb0f888ff906927e59fb691a16"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1300,22 +1301,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "90501e29863a27ba97cc522556d457cd34b1f848453e172a304995f9ba566a33",
+  "signature": "4a50a52510a659f155ac580b3407b4ef837854e441c93fcd348339bfe44156b3",
   "tests": {
-    "earlier_list": "a2c2a87b9971f3dd",
+    "earlier_list": "c3388ae2cf9b16e5",
     "failed": 0,
     "failures": [],
-    "list": "a2c2a87b9971f3dd",
+    "list": "c3388ae2cf9b16e5",
     "missing": [],
-    "passed": 747,
+    "passed": 341,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 25.94,
-    "cpu_seconds": 63.3,
+    "build_seconds": 25.34,
+    "cpu_seconds": 13.32,
     "load": null,
-    "started_ms": 1796738401332,
-    "wall_seconds": 71.204206458
+    "started_ms": 1796739483455,
+    "wall_seconds": 29.642276833
   },
   "tools": {
     "cargo": "1.95.0",
