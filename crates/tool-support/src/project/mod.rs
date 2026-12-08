@@ -1,12 +1,13 @@
 //! The tools' open project: `IndexedProject`, the `ProjectHandle` the server's open-project table holds for an
-//! indexed project, its opener (`open_indexed_project`), the seam from a handle back to it (`with_indexed_project`)
-//! and the stat of its index files (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host
-//! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
-//! `IndexedProject::open_overlay` opens an overlay over its base: reads through the graph's store answer the merged
-//! view, except the unlinked-references full-name read, which answers the overlay file alone. Status answers with
-//! merged counts, the base's sidecar flag, the overlay file's size and no pending-changes figure. Search reads the
-//! base's sidecar with the overlay's own node ids (`layer_ids`) offered beside its hits. Both opens word a refusal with
-//! `database_open_error`.
+//! indexed project, its openers (`open_indexed_project` for a plain index, `open_indexed_project_over` for a root over
+//! its base stack), the seam from a handle back to it (`with_indexed_project`) and the stat of its index files
+//! (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host (`SymbolLookupHost`): exact names
+//! from the store, the node search on the store and its search sidecar.
+//! `IndexedProject::open_overlay` opens an overlay over its base stack, top first, down to a full index: reads through
+//! the graph's store answer the merged view, except the unlinked-references full-name read, which answers the overlay
+//! file alone. Status answers with merged counts, the bottom index's sidecar flag, the overlay file's size and no
+//! pending-changes figure. Search reads the bottom index's sidecar with the ids of the nodes the layers hold over it
+//! (`layer_ids`) offered beside its hits. Both opens word a refusal with `database_open_error`.
 //! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
 //! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.
@@ -58,11 +59,13 @@ mod indexed_project_search_nodes_js_limit;
 mod indexed_project_search_nodes_js_limit_raw_kind;
 mod indexed_project_symbol_lookup;
 pub mod open_indexed_project;
+pub mod open_indexed_project_over;
 pub mod stat_index;
 pub mod with_indexed_project;
 pub use index_stat::IndexStat;
 pub use indexed_project::IndexedProject;
 pub use open_indexed_project::open_indexed_project;
+pub use open_indexed_project_over::open_indexed_project_over;
 pub use stat_index::stat_index;
 pub use with_indexed_project::with_indexed_project;
 #[cfg(any(test, feature = "test-support"))]

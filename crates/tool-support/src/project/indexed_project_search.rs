@@ -8,7 +8,7 @@ use super::indexed_project::IndexedProject;
 
 impl IndexedProject {
     /// The search sidecar's reader, held for the caller's search (a `SearchReader` answers one call at a time): the
-    /// sidecar of `search_path`, the project's own index, or the base's on an overlay, which has none of its own.
+    /// sidecar of `search_path`, the project's own index, or the bottom index's on an overlay, which has none.
     /// While there is none, this tries to open one first, which costs a file check while there is no file:
     /// `Ok` holding `None` is no sidecar (search by LIKE and fuzzy only, as the fork with FTS5 unavailable), and an
     /// error is a sidecar that is there but cannot be read, which the caller reports or searches without.

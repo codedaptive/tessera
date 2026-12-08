@@ -85,7 +85,7 @@ fn zit_suspects_merge_base_and_overlay_and_hide_deleted_calls() {
         .unwrap();
     drop(layer);
 
-    let project = IndexedProject::open_overlay(&overlay, &base).unwrap();
+    let project = IndexedProject::open_overlay(&overlay, &[base.clone()]).unwrap();
     let result = tool_suspects::handlers::suspects::handle_suspects(
         &project,
         json!({"limit":"all"}).as_object().unwrap(),

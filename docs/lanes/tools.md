@@ -69,15 +69,13 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `IndexedProject`: `project/indexed_project.rs`. The open project: root, read-only store, graph, search sidecar.
   It implements `ProjectHandle` (`project/indexed_project_root.rs`).
 - `open_indexed_project()`: `project/open_indexed_project.rs`. The opener the server's table is given.
+- `open_indexed_project_over(root, bases)`: `project/open_indexed_project_over.rs`. The opener for a root over its base stack, top first; an empty stack opens `root` as a plain index (`open_indexed_project`'s case).
 - `with_indexed_project()`: `project/with_indexed_project.rs`. Reaches the concrete `IndexedProject` from a handle.
 - `IndexStat`, `stat_index()`: `project/index_stat.rs`, `project/stat_index.rs`. Stat of the index files.
 - `SegmentMatch`, `IndexedProject::segment_matches()`: `project/segment_match.rs`,
   `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
   store with its representative definition, up to a limit.
-- `IndexedProject::open_overlay(overlay_root, base_root)`: `project/indexed_project_open_overlay.rs`. Opens an overlay
-  over its base for reading: the graph's store is `LayeredStore::open_reader` (merged reads), and search uses the
-  base's sidecar plus the overlay's own node ids (`SearchOptions::layer_node_ids`). Failures take `open`'s message
-  form (`database_open_error`); a read of an overlay whose base has moved fails with `StoreError::StaleLayer`'s text.
+- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`'s text, which asks to rebuild the overlay.
 - `IndexedProject::has_base()`: `project/indexed_project_has_base.rs`. True on an overlay opened over its base (`open_overlay`), false on a plain index; `codegraph_reachable` reads it for `from_outside`.
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
