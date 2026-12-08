@@ -109,8 +109,11 @@ fn answers_from_the_nearest_index_through_the_servers_table() {
         projects.clone(),
     )
     .unwrap();
-    // The listing proves which index answered; any `Stale:` line and the `Index:` line after it are not this test's point.
-    assert!(text(&files).starts_with("**Files (1)**\n\n- src/a.rs (rust, 2 symbols)\n"));
+    // The whole text proves which index answered: its one file, and nothing listed after it.
+    assert_eq!(
+        text(&files),
+        "**Files (1)**\n\n- src/a.rs (rust, 2 symbols)\n\nIndex: no revision write 1"
+    );
     assert_eq!(projects.roots(), [project.root().to_path_buf()]);
 }
 
