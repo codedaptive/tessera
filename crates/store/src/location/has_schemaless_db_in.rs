@@ -1,4 +1,4 @@
-//! `has_schemaless_db_in`: classify an incomplete database that init may repair in place, for a given data-folder
+//! `has_schemaless_db_in`: classify an incomplete database that init discards and rebuilds, for a given data-folder
 //! name.
 
 use std::path::Path;

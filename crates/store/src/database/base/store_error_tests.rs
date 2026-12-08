@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use persistence_kit::StorageError;
 use shared::PROGRAM_NAME;
 
+use crate::database::layered::LayerId;
 use crate::database::StoreError;
 
 #[test]
@@ -46,11 +47,16 @@ fn pin_by_set_metadata_names_the_remedies() {
 }
 
 #[test]
-fn stale_layer_display_names_both_revisions() {
-    let error = StoreError::StaleLayer { pinned: Some(73), base: 91 };
-    let message = error.to_string();
-    assert!(message.contains("73"));
-    assert!(message.contains("91"));
+fn stale_layer_display_names_the_layer_and_both_revisions() {
+    let mut failures = Vec::new();
+    for (case, pinned, expected) in [
+        ("pinned", Some(73), ["/p/overlay.db", "73", "91", "rebuild the overlay"]),
+        ("unpinned", None, ["/p/overlay.db", "not pinned", "91", "rebuild the overlay"]),
+    ] {
+        let message = StoreError::StaleLayer { layer: LayerId::new("/p/overlay.db"), pinned, base: 91 }.to_string();
+        if !expected.iter().all(|part| message.contains(part)) { failures.push(case); }
+    }
+    assert!(failures.is_empty(), "failed rows: {failures:?}");
 }
 
 #[test]

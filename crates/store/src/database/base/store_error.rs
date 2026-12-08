@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use ::shared::PROGRAM_NAME;
 use persistence_kit::StorageError;
 
+use crate::database::layered::LayerId;
 use crate::row::RowError;
 use crate::wsl::WslSharedIndexError;
 
@@ -51,12 +52,17 @@ pub enum StoreError {
         /// The overlay's path.
         path: PathBuf,
     },
-    /// A `LayeredStore` read found its overlay unpinned, or pinned to a base content revision other than the base's
-    /// current one: the overlay was built over another base, so it answers nothing until it is rebuilt.
+    /// A `LayeredStore` read found an overlay unpinned, or pinned to a base content revision other than the base's
+    /// current one: the overlay was built over another base, so it answers nothing until it is rebuilt. In a stack
+    /// the error names the layer that is behind and passes up unchanged through the layers above it: a behind middle
+    /// layer is named with its base's new content revision; a behind top is named with the middle overlay's own
+    /// content counter, not the bottom index's revision.
     StaleLayer {
+        /// The overlay whose pin no longer matches, named by its database file.
+        layer: LayerId,
         /// The base content revision the overlay is pinned to, or `None` when it has no pin.
         pinned: Option<u64>,
-        /// The base's current content revision.
+        /// The current content revision of the layer directly under `layer`.
         base: u64,
     },
     /// `LayeredStore::open` or `LayeredStore::open_reader` was asked to open a file that is not marked as an overlay.
@@ -117,14 +123,17 @@ impl fmt::Display for StoreError {
             StoreError::OverlayNeedsBase { path } => {
                 write!(f, "the index at {} is an overlay; it opens only over its base", path.display())
             }
-            StoreError::StaleLayer { pinned: Some(pinned), base } => write!(
+            StoreError::StaleLayer { layer, pinned: Some(pinned), base } => write!(
                 f,
-                "the overlay is pinned to base content revision {pinned}, but the base is at {base}; \
-                 rebuild the overlay"
+                "the overlay at {} is pinned to base content revision {pinned}, but its base is at {base}; \
+                 rebuild the overlay",
+                layer.path().display()
             ),
-            StoreError::StaleLayer { pinned: None, base } => write!(
+            StoreError::StaleLayer { layer, pinned: None, base } => write!(
                 f,
-                "the overlay is not pinned to a base content revision (the base is at {base}); rebuild the overlay"
+                "the overlay at {} is not pinned to a base content revision (its base is at {base}); \
+                 rebuild the overlay",
+                layer.path().display()
             ),
             StoreError::NotAnOverlay { path } => write!(f, "the index at {} is not an overlay", path.display()),
             StoreError::LayerExists { path } => {

@@ -37,7 +37,7 @@ database::base::store_error_tests::not_an_overlay_display_names_the_path
 database::base::store_error_tests::overlay_needs_base_display_names_the_path
 database::base::store_error_tests::pin_by_set_metadata_names_the_remedies
 database::base::store_error_tests::removing_metadata_errors_display_the_key
-database::base::store_error_tests::stale_layer_display_names_both_revisions
+database::base::store_error_tests::stale_layer_display_names_the_layer_and_both_revisions
 database::base::store_error_tests::version_one_also_names_the_sync_remedy
 database::base::update_changes_content_tests::a_files_update_of_only_stat_columns_is_not_a_change
 database::base::update_changes_content_tests::a_files_update_touching_another_column_is_a_change

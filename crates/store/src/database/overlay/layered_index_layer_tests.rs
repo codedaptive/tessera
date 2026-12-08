@@ -1,7 +1,7 @@
 mod integration {
     use crate::database::test_store::{file, writer};
     use crate::database::{IndexLayer, Store, StoreBatch, StoreError};
-    use crate::LayeredStore;
+    use crate::{LayerId, LayeredStore};
 
     #[test]
     fn zit_current_layer_has_overlay_path_and_latest_base_file_time() {
@@ -31,11 +31,13 @@ mod integration {
                 let new = writer.content_revision().unwrap();
                 assert_ne!(old, new);
                 assert!(matches!(IndexLayer::$method(&layer),
-                    Err(StoreError::StaleLayer { pinned: Some(p), base: b }) if p == old && b == new));
+                    Err(StoreError::StaleLayer { layer: l, pinned: Some(p), base: b })
+                        if l == LayerId::new(&path) && p == old && b == new));
                 assert_eq!(layer.layer_id().path(), path);
                 layer.clear_overlay().unwrap();
                 assert!(matches!(IndexLayer::$method(&layer),
-                    Err(StoreError::StaleLayer { pinned: None, base: b }) if b == new));
+                    Err(StoreError::StaleLayer { layer: l, pinned: None, base: b })
+                        if l == LayerId::new(&path) && b == new));
                 layer.write_batch_pinned(&StoreBatch::default(), new).unwrap();
                 assert!(IndexLayer::$method(&layer).is_ok());
             }
