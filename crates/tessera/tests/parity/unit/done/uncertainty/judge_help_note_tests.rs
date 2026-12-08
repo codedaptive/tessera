@@ -10,7 +10,7 @@ fn zut_judge_help_note() {
     let explore = "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20";
     let impact = "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48";
     let affected = "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23";
-    let suspects = "server crates/cli-support/src/program_help.rs:81";
+    let suspects = "server crates/cli-host/src/tool_forms/suspects/suspects_command.rs:17";
     for (case, id, text, want) in [
         ("impact with the note", "help/impact", help(note), Some((None, false, impact))),
         ("impact without it", "help/impact", help(""), Some((None, true, impact))),

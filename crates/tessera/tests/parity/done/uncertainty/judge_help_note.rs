@@ -11,7 +11,7 @@ const HELPS: [(&str, bool, &str); 4] = [
     ("explore", true, "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20"),
     ("impact", true, "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48"),
     ("affected", false, "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23"),
-    ("suspects", true, "server crates/cli-support/src/program_help.rs:81"),
+    ("suspects", true, "server crates/cli-host/src/tool_forms/suspects/suspects_command.rs:17"),
 ];
 
 /// One rule 51 verdict on the help answer `id` (`help/<command>`; SPEC-codegraph-server rule 51): the help of a
