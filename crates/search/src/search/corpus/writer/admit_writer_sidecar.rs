@@ -1,4 +1,4 @@
-//! `admit_writer_sidecar`: the writer's read-only look at its sidecar, creating and writing nothing.
+//! `admit_writer_sidecar`: the writer's read-only look at its sidecar, which never creates the sidecar or writes to it.
 
 use std::path::Path;
 use std::sync::Arc;

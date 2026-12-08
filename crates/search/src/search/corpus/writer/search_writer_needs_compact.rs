@@ -23,8 +23,8 @@ impl SearchWriter {
     ///
     /// `false` with no sidecar or no corpus yet. With the writer's connections open it reads through them; with none
     /// open (no write since `open`, or after `discard` or a failed commit) it reads the sidecar read-only
-    /// (`admit_writer_sidecar`), creating and writing nothing. An error is a sidecar read that failed, or a sidecar a
-    /// newer Tessera wrote.
+    /// (`admit_writer_sidecar`), which never creates the sidecar or writes to it. An error is a sidecar read that
+    /// failed, or a sidecar a newer Tessera wrote.
     pub fn needs_compact(&self) -> Result<bool, String> {
         match self.handles.as_ref() {
             Some(handles) => delta_outgrown(handles.rows.as_ref()),
