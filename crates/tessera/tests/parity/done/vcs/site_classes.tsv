@@ -27,7 +27,3 @@ crates/watcher/src/watcher/event_filter_classify.rs	rel == ".git/info/exclude"	n
 crates/watcher/src/watcher/is_always_ignored.rs	part == ".git"	name-filter	an event path with a segment called .git is ignored
 crates/watcher/src/watcher/is_scope_file.rs	".git/info/exclude" | "codegraph.json"	name-filter	a relative path matched against .git/info/exclude is a scope file
 crates/watcher/src/watcher/watch_state_handle_path.rs	rel != ".git/info/exclude"	name-filter	a relative path matched against .git/info/exclude is kept past the ignored-folder test
-crates/repo-state/src/worktree/locate_repository.rs	worktree.join(".git")	open-question	teardown reads the .git pointer and commondir itself: an open design question on teardown's VCS reads
-crates/repo-state/src/worktree/locate_repository.rs	"gitdir: "	open-question	teardown reads the .git pointer and commondir itself: an open design question on teardown's VCS reads
-crates/repo-state/src/worktree/locate_repository.rs	join("commondir")	open-question	teardown reads the .git pointer and commondir itself: an open design question on teardown's VCS reads
-crates/builder/src/registry/judged_worktree.rs	dir.join(".git")	open-question	teardown lstats <dir>/.git itself: an open design question on teardown's VCS reads
