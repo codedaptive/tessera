@@ -18,6 +18,13 @@ fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
         refused.starts_with("Could not open the CodeGraph database at "),
         "{refused}"
     );
+    let Err(refused_in) = engine.projects.open_in(&tmp.path, Some(".codegraph-x")) else {
+        panic!("a directory with no index in .codegraph-x opened");
+    };
+    assert!(
+        refused_in.starts_with("Could not open the CodeGraph database at ") && refused_in.contains(".codegraph-x"),
+        "{refused_in}"
+    );
 }
 
 #[test]
@@ -27,6 +34,8 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
     let engine = serve_engine(ToolRegistry::new(), None, Some(recording.clone()), &tmp.path.join("state"));
     let builder = engine.builder.as_ref().expect("the engine's builder");
     builder.ensure(&tmp.path, &tmp.path);
+    // A row in another data folder is not the root's builder hold: its release asks the builder nothing.
+    engine.projects.release_in(&tmp.path, Some(".codegraph-x"));
     engine.projects.release(&tmp.path);
     let path = tmp.path.display();
     assert_eq!(
