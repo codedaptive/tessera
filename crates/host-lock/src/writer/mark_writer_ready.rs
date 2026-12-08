@@ -7,8 +7,8 @@ use std::path::Path;
 /// `mark_writer_ready_at_path` on that file, judged against the root-based index identity.
 pub fn mark_writer_ready(project_root: &Path) -> std::io::Result<()> {
     mark_writer_ready_at_path(
-        &writer_pid_path(project_root, WRITER_LOCK_FILE),
         project_root,
+        &writer_pid_path(project_root, WRITER_LOCK_FILE),
         || read_index_identity(project_root),
     )
 }

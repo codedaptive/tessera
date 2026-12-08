@@ -7,8 +7,8 @@ use std::path::Path;
 /// file, judged against the root-based index identity (`read_index_identity`).
 pub fn read_writer_lock(project_root: &Path, lock_file: &str) -> Option<WriterLockInfo> {
     read_writer_lock_at_path(
-        &writer_pid_path(project_root, lock_file),
         project_root,
+        &writer_pid_path(project_root, lock_file),
         || read_index_identity(project_root),
     )
 }
