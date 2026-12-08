@@ -38,6 +38,7 @@ mod http_server;
 mod local_ipc_round_trip;
 mod machine_server;
 mod orphans_cli;
+mod overlay_opener;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;

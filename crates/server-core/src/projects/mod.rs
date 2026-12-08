@@ -28,6 +28,7 @@ mod open_projects_release_in;
 mod open_projects_roots;
 mod open_projects_set_pin_check;
 mod open_projects_tell_released;
+mod open_projects_with_open_hook;
 mod open_projects_with_opener_in;
 mod open_projects_with_release_hook_in;
 pub mod project_as_any;
@@ -92,6 +93,8 @@ mod open_projects_roots_tests;
 mod open_projects_tell_released_tests;
 #[cfg(test)]
 mod open_projects_tests;
+#[cfg(test)]
+mod open_projects_with_open_hook_tests;
 #[cfg(test)]
 mod open_projects_with_release_hook_in_tests;
 #[cfg(test)]

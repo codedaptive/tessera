@@ -4,10 +4,12 @@
 
 pub mod tool_forms;
 pub mod builder_command;
+mod catch_up_layers;
 pub mod daemon_command;
 pub mod install;
 mod install_liveness_watchdog;
 mod install_ppid_watchdog;
+mod layer_bases;
 mod parse_serve_args;
 pub mod prompt_hook_command;
 pub mod project_command;
@@ -38,17 +40,23 @@ pub use tool_forms::{grep_command, blast_command, suspects_command, orphans_comm
 pub use tool_forms::{changed_command, symbol_command, symbols_in_command};
 pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
+use catch_up_layers::catch_up_layers;
+use layer_bases::layer_bases;
 use serve_builder::serve_builder;
 use serve_engine::serve_engine;
 use server_stop_backstop::SERVER_STOP_BACKSTOP;
 #[cfg(test)]
 mod builder_command_tests;
 #[cfg(test)]
+mod catch_up_layers_tests;
+#[cfg(test)]
 mod daemon_command_tests;
 #[cfg(test)]
 mod install_liveness_watchdog_tests;
 #[cfg(test)]
 mod install_ppid_watchdog_tests;
+#[cfg(test)]
+mod layer_bases_tests;
 #[cfg(test)]
 mod parse_serve_args_tests;
 #[cfg(test)]

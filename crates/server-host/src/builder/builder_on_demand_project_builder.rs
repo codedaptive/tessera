@@ -5,9 +5,10 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuilderFreshness, PathsSync, SeedOutcome};
+use ::builder::{BuilderFreshness, CatchUpOutcome, PathsSync, SeedOutcome};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
+use std::time::Duration;
 
 impl ProjectBuilder for BuilderOnDemand {
     /// Starts the client on the first call (`BuilderClient::start` never fails and returns once the child is
@@ -54,6 +55,16 @@ impl ProjectBuilder for BuilderOnDemand {
         kind: ProjectKind,
     ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.register(&root.to_string_lossy(), base, kind))
+    }
+
+    /// Starts the client if needed, then asks the builder to catch the held layer `root` up and waits for its
+    /// outcome up to `timeout` (`BuilderClient::catch_up_layer`). After `stop`, answers `None`.
+    fn catch_up_layer(
+        &self,
+        root: &Path,
+        timeout: Duration,
+    ) -> Option<Result<CatchUpOutcome, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.catch_up_layer(&root.to_string_lossy(), timeout))
     }
 
     /// Reads a running client's pushed state only: no client start and no builder round trip.

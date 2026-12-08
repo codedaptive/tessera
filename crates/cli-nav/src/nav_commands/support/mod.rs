@@ -1,5 +1,6 @@
 //! Shared parsing, numbers and diagnostics for navigation commands.
 
+mod answer_stale_layer;
 mod js_number_text;
 mod js_parse_int;
 mod js_slice_end;
@@ -17,6 +18,7 @@ mod empty_file_record;
 mod write_empty_files;
 #[cfg(test)]
 pub(crate) use empty_file_record::empty_file_record;
+pub(crate) use answer_stale_layer::answer_stale_layer;
 #[allow(unused_imports)]
 pub(crate) use js_number_text::js_number_text;
 pub(crate) use js_parse_int::js_parse_int;
