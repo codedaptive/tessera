@@ -35,7 +35,7 @@ what is not ported against develop 5979393bd, 2026-11-27.
 
 ## Boundary
 
-**Owns:** the crates `repo-state`, `watcher`, `index`, `watch-sync`, `builder`, `builder-process`, and `crates/tessera/tests/sync/` (`rules/product.md`, R-22).
+**Owns:** the crates `repo-state`, `watcher`, `index`, `watch-sync`, `builder`, `builder-process` and `vcs`, `crates/tessera/tests/sync/` and `crates/tessera/tests/validation/sync/` (the team manifest's sync lane; `rules/product.md`, R-22).
 
 **Consumes, by import.** Counted with `rg -n "crate::<module>\b" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src`. The first number counts lines, test files
 included; the bracketed number leaves test files out. These are line counts, not distinct uses.
@@ -240,7 +240,7 @@ Test-only items are not listed.
 - **git/:** `Vcs`, `GitVcs` and `CallControl` (re-exported from `::vcs`), and, for tests, `FakeVcs`, `TestDir` and `temp_dir`. The
   worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
   none. Calls through `GitVcs` are ccvcslib's bounded reads (10 s without progress, 60 s in all); its copy, write and
-  build-id calls and `remote_refs` are unbounded (ccvcslib's `Vcs` doc names them). Sync's production callers get their
+  build-id calls, its stored-object read and `remote_refs` are unbounded (ccvcslib's `Vcs` doc names them). Sync's production callers get their
   `Vcs` from `shared::git::default_vcs()`; builder-process's Kit release check builds its own `GitVcs::under`.
 - **crate `vcs`** (sync's): its `src/` holds only `lib.rs`, one `pub use` that re-exports the part of ccvcslib
   v0.6.3's public surface (the workspace pins tag `v0.6.3`) this workspace uses: `Vcs` with its reads trait
@@ -249,7 +249,7 @@ Test-only items are not listed.
   that implements `Vcs` and answers `VcsError::Stopped`. It spawns nothing
   itself. Tools' version-control calls go through ccvcslib:
   tool-support calls it directly (as do the `shared::git` helpers it uses), tool-blast and tool-orphans through
-  these re-exports. Every sync read of version-control state goes through ccvcslib v0.6.3 (`locate_repository` and
+  `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.3 (`locate_repository` and
   `judged_worktree` through `Vcs::worktree_link`, the scope digest through `ignore_rule_files_by_role`).
   builder-process's `build.rs` runs `git describe` at build time; it is a build step, not shipped code, so it is
   outside rule 19. The
@@ -509,7 +509,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 ## Framework wiring (sync-frameworks-wiring, S-62, S-77)
 
 - **Per file.** `extract_one_with` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's
-  `extract_language_source_with` (kernel or markup route, Swift, Rust, C, C++, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua and Luau walker fallback, stopped by the run's
+  `extract_language_source_with` (kernel or markup route, Swift, Rust, C, C++, C#, TypeScript, TSX, JavaScript, JSX, Kotlin, Dart, Lua, Luau and Python walker fallback, stopped by the run's
   `ExtractCancel`), then `append_frameworks`, which
   runs resolve's `extract_frameworks` for the detected frameworks in registry order and appends their nodes and
   references (`framework_reference`). A language error returns before any framework runs (fork `4fdda779`,
@@ -570,10 +570,12 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    `seed_or_build.rs`): never a cold build, and the next call tries the copy again. The copy takes the search sidecar
    (`tessera-search*.db`) with `tessera.db` from the same fenced snapshot (`seed/fenced_snapshot.rs`,
    `seed/stage_search_sidecar.rs`), all or nothing: only when every sidecar file's WAL is empty before and after its copy;
-   otherwise the target rebuilds the sidecar once, when its first job opens the search writer and checks the stamp (`project_index/open_hold_search.rs`). The sidecar is installed before the database
+   otherwise the seed installs no sidecar, and the target's first sync job rebuilds it from the store: `SearchWriter::open`
+   creates no file, so the check finds none and rebuilds (`project_index/open_hold_search.rs`). The sidecar is installed before the database
    (`seed/install_seed.rs`). A copied sidecar whose stamp differs from the copied store's revision is rebuilt
-   (`index/search/check_search.rs`). The first job on a held root takes or opens the search writer before its first
-   write (`builder/hold_search/take_hold_search.rs`), and a fold restamps the sidecar after its finish moves the
+   (`index/search/check_search.rs`). Each `sync`, `catch-up` or `watch-sync` job on a held index root takes the hold's
+   search writer, or opens one and checks it against the store, before its first write; a writer whose open or check
+   warned is dropped and the job runs without one (`builder/hold_search/take_hold_search.rs`). A fold restamps the sidecar after its finish moves the
    revision (`overlay/fold_in.rs`). With no sibling, ensure queues the root's cold build
    (`builder/cold_build_root.rs`, the fork's `seedOrBuild`, seed.ts:1095-1106) after the admission (`admit_cold_build`,
    seed.ts:781-811), which refuses with nothing queued; a failed build answers `none` and is not tried again until the builder restarts.

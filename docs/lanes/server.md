@@ -299,7 +299,7 @@ Interactive stdin prints an explanation rather than waiting for MCP traffic.
 The real environment selects `ServeMode::Server` for truthy `CODEGRAPH_DAEMON_INTERNAL` (nonempty, not `0`, and
 not case-insensitive `false`), otherwise `ServeMode::Proxy`. `CODEGRAPH_NO_DAEMON` set to any value, empty
 included, changes nothing: one stderr line says it is ignored, except prompt-hook, which writes nothing on stderr
-but a refused argument's error line (SPEC rule 44).
+but a refused argument's error line (SPEC rules 39 and 44).
 The machine server is detached and serves multiple sessions over its local socket (a Unix socket on unix, a named
 pipe on Windows) and, on the port recorded in
 `<state>/http-port`, over MCP streamable HTTP on 127.0.0.1; its lock scopes

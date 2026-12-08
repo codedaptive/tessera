@@ -229,6 +229,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     overlaps `failed_parse_count`. A provided method on `FileReads` (the default decodes `all_files`); `Store` decodes
     only rows with `node_count = 0 AND errors IS NOT NULL`; `LayeredStore` takes the base's count, removes the
     shadowed paths' count and adds the overlay's;
+  - `fallback_only_count() -> usize`: files read only by the fallback walker (rule 46's `not-indexed`): an errors
+    entry with code `fallback_only`, not marked by `shared::missing_symbols` and not a no-extractor file, so it overlaps
+    neither count above; no node-count condition, since a fallback-walked file keeps its nodes (`is_fallback_only`). A
+    provided method on `FileReads` (the default decodes `all_files`); `Store` decodes only rows with `errors IS NOT
+    NULL`; `LayeredStore` takes the base's count, removes the shadowed paths' count and adds the overlay's. Tools'
+    `stored_not_indexed_count` (tool-support `completeness/`) adds it to the two counts above;
   - `metadata(key)`;
   - `is_name_segment_vocab_empty() -> bool`: a reader may ask; a missing table is empty;
   - `name_segment_vocab_after(after, limit) -> Vec<(segment, name)>` (S-167): at most `limit` vocab rows after the
@@ -353,7 +359,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`, `parsed_file_counts() -> Vec<(Language, files, parsed)>` (a file is
   parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`);
-  `failed_parse_count() -> usize` and `no_extractor_count() -> usize` (the file reads above).
+  `failed_parse_count() -> usize`, `no_extractor_count() -> usize` and `fallback_only_count() -> usize` (the file
+  reads above).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
   StaleLayer { layer: LayerId, pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }, PinBySetMetadata,
   ReservedMetadataKey { key }, MetadataSetAndRemoved { key }}`, `StoreBatch`, `BatchReport`,
@@ -542,6 +549,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
   `crates/store/tests/store/kit_contract.rs` fails if any of these Kit behaviours changes, including the switch to WAL
   on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:161).
+- **Known difference (init on a schemaless file):** the builder's `init` request deletes a SQLite file left without
+  the store's schema (`has_schemaless_db`) and builds a new index (`ready_root`, `crates/builder/src/builder/init_root.rs`),
+  where the fork adds its schema in place. The Kit's open creates each table with `CREATE TABLE IF NOT EXISTS` and
+  checks no existing table's layout (persistence_kit `sqlite.rs:660-661`, `2090-2104`), so a file that already holds a
+  table with one of Tessera's names, such as another tool's `nodes`, would keep that layout and the build would then
+  fail. The CLI's `init` (cli-index `run_init.rs`) prints the fork's warning line and builds over the file in place,
+  so it can still meet that failure (`docs/MOOT-KIT-ISSUES.md`, item 29).
 - **One writer.** Each `write_batch` / `write_batch_with_metadata` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `persist_resolve_batch` / `delete_edges_by_id` / `delete_edges_by_key` /
