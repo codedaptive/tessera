@@ -11,7 +11,7 @@ use crate::nav_commands::support::NavArgs;
 use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
 
 fn color_files(format: &str) -> String {
-    let p = TestProject::with_rows("nav-files-color", &[], &[], &[file_record("a.ts", Language::Typescript, 2)], false);
+    let p = project("nav-files-color", &[empty_file_record("a.ts", Language::Typescript, 2)]);
     set_job(&p, true);
     let project = p.open();
     let args = NavArgs { options: [("--format".into(), format.into())].into_iter().collect(), positionals: Vec::new() };
@@ -24,25 +24,25 @@ fn color_files(format: &str) -> String {
 
 #[test]
 fn rit_color_files_flat_header_and_metadata() {
-    let index = index(&[file_record("a.ts", Language::Typescript, 2)]);
+    let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
     assert_eq!(color_files("flat"), format!("\x1b[1m\nFiles (1):\n\x1b[0m\n  a.ts \x1b[2m(typescript, 2 symbols)\x1b[0m\n\n{index}"));
 }
 
 #[test]
 fn rit_color_files_grouped_header_language_and_metadata() {
-    let index = index(&[file_record("a.ts", Language::Typescript, 2)]);
+    let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
     assert_eq!(color_files("grouped"), format!("\x1b[1m\nFiles by Language (1 total):\n\x1b[0m\n\x1b[36mtypescript (1):\x1b[0m\n  a.ts \x1b[2m(2 symbols)\x1b[0m\n\n{index}"));
 }
 
 #[test]
 fn rit_color_files_tree_heading_and_metadata() {
-    let index = index(&[file_record("a.ts", Language::Typescript, 2)]);
+    let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
     assert_eq!(color_files("tree"), format!("\x1b[1m\nProject Structure (1 files):\n\x1b[0m\n{}a.ts\x1b[2m (typescript, 2 symbols)\x1b[0m\n\n{index}", G.tree_last));
 }
 
 #[test]
 fn rit_color_files_empty_index_info() {
-    let p = TestProject::with_rows("nav-files-empty-color", &[], &[], &[], false);
+    let p = project("nav-files-empty-color", &[]);
     set_job(&p, true);
     let project = p.open();
     let args = NavArgs { options: Default::default(), positionals: Vec::new() };
@@ -54,8 +54,16 @@ fn rit_color_files_empty_index_info() {
 }
 use ::shared::{FileRecord, Language, PROGRAM_NAME};
 use ::store::StateRead;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use crate::nav_commands::support::{empty_file_record, write_empty_files};
+use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
+
+/// A `TestProject` indexing `files`, each written empty under its root.
+fn project(label: &str, files: &[FileRecord]) -> TestProject {
+    let p = TestProject::with_rows(label, &[], &[], files, false);
+    write_empty_files(p.root(), files);
+    p
+}
 
 /// Leaves `p`'s index with its last job finished (`finish_index_job`) or begun and not finished (`begin_index_job`).
 fn set_job(p: &TestProject, finished: bool) {
@@ -80,21 +88,21 @@ fn writes(p: &TestProject) -> u64 {
 /// The end of every text answer on a `TestProject` of `files`: the `Index:` line of the state read from the index of
 /// one built as `run` builds it, finished and recording no revision, so no completeness line comes before it.
 fn index(files: &[FileRecord]) -> String {
-    let p = TestProject::with_rows("nav-files-index", &[], &[], files, false);
+    let p = project("nav-files-index", files);
     set_job(&p, true);
     format!("Index: no revision write {}\n", writes(&p))
 }
 
 fn records() -> Vec<FileRecord> {
     vec![
-        file_record("src/a.ts", Language::Typescript, 2),
-        file_record("src/deep/b.ts", Language::Typescript, 1),
-        file_record("lib/c.py", Language::Python, 3),
+        empty_file_record("src/a.ts", Language::Typescript, 2),
+        empty_file_record("src/deep/b.ts", Language::Typescript, 1),
+        empty_file_record("lib/c.py", Language::Python, 3),
     ]
 }
 
 fn run(files: &[FileRecord], options: &[(&str, &str)]) -> (i32, String) {
-    let p = TestProject::with_rows("nav-files", &[], &[], files, false);
+    let p = project("nav-files", files);
     set_job(&p, true);
     let project = p.open();
     let args = NavArgs {
@@ -188,10 +196,9 @@ fn rit_grouped_and_flat_end_with_one_blank_line_then_the_index_line() {
 /// One answer of `files_command` with `options` on a project of `records()` whose index job is `finished` or not, and
 /// whose `src/a.ts` differs on disk when `stale`; with the write count its index shows.
 fn answer(finished: bool, stale: bool, options: &[(&str, &str)]) -> (String, u64) {
-    let p = TestProject::with_rows("nav-files-state", &[], &[], &records(), false);
+    let p = project("nav-files-state", &records());
     set_job(&p, finished);
     if stale {
-        std::fs::create_dir_all(p.root().join("src")).unwrap();
         std::fs::write(p.root().join("src/a.ts"), "export const edited = 1;\n").unwrap();
     }
     let project = p.open();

@@ -8,20 +8,17 @@ use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Language, NodeKind};
 use ::store::StateRead;
 use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use crate::nav_commands::support::{empty_file_record, write_empty_files};
+use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
 /// `query alpha` (with `--json` when `json`) on a project of one function `alpha` in `src/a.rs`, whose index job is
-/// `finished` or begun and not finished, and whose `src/a.rs` differs on disk when `stale`; with the write count its
-/// index shows, read back.
+/// `finished` or begun and not finished, and whose `src/a.rs` is on disk empty, as its record says, or differs from it
+/// when `stale`; with the write count its index shows, read back.
 fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
-    let p = TestProject::with_rows(
-        "nav-query-state",
-        &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)],
-        &[],
-        &[file_record("src/a.rs", Language::Rust, 1)],
-        true,
-    );
+    let files = [empty_file_record("src/a.rs", Language::Rust, 1)];
+    let p = TestProject::with_rows("nav-query-state", &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)], &[], &files, true);
+    write_empty_files(p.root(), &files);
     let writer = ::store::Store::open_writer(&::store::location::database_path(p.root())).unwrap();
     if finished {
         writer.finish_index_job(&::store::StoreBatch::default(), &[], 1_000).unwrap();
@@ -30,7 +27,6 @@ fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
     }
     writer.close().unwrap();
     if stale {
-        std::fs::create_dir_all(p.root().join("src")).unwrap();
         std::fs::write(p.root().join("src/a.rs"), "pub fn alpha() {}\n").unwrap();
     }
     let project = p.open();

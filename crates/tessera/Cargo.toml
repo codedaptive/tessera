@@ -8,7 +8,7 @@ publish.workspace = true
 name = "ccting"
 path = "src/main.rs"
 
-# The trace environment and partial-index cache are process-wide.
+# Its own binary: no other test in the process touches the partial-index cache.
 [[test]]
 name = "server_partial_index_listing"
 path = "tests/server/partial_index_one_listing.rs"
