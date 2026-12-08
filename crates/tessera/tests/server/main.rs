@@ -6,7 +6,8 @@
 //! `botlink_no_stderr` that botlink never writes stderr, whether it fails or succeeds.
 //! `serve_mcp_ping_without_server` that `serve --mcp` answers `ping` while no server has said hello.
 //! `local_ipc_round_trip` drives the server's local connection (Unix socket, Windows named pipe).
-//! `xiu_part_b` and `xiu_part_c` compare Xiu CLI and MCP answers over a real index.
+//! `xiu_part_b` and `xiu_part_c` compare Xiu CLI and MCP answers over a real index, and check each text answer's
+//! `Index:` tail and, where owed, its completeness line against the JSON.
 //! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
 
 // These CLI fixtures are shared with this binary; some of their other helpers are unused here.
