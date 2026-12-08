@@ -57,6 +57,7 @@ mod layered_index_layer;
 mod layered_layer_stamps;
 mod layered_metadata_writes;
 mod layered_node_reads;
+mod layered_own_completion;
 mod layered_page;
 mod layered_park_references;
 mod layered_parsed_file_counts;
@@ -221,6 +222,8 @@ mod layered_layer_stamps_tests;
 mod layered_metadata_writes_tests;
 #[cfg(test)]
 mod layered_node_reads_tests;
+#[cfg(test)]
+mod layered_own_completion_tests;
 #[cfg(test)]
 mod layered_page_tests;
 #[cfg(test)]
