@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 /// - `Ok(Some(sync))`: `{"routed": true, "result": {"filesChanged": n, "sync": sync}}`, `n` the files the sync
 ///   added, modified or removed (as the builder counts its own `filesChanged`), `sync` the whole result.
 /// - `Ok(None)` (another writer process owns the root and syncs it): `{"routed": true, "result": {"filesChanged":
-///   0}}` with no `sync`; routed, so the CLI does not sync either.
-/// - `LockUnavailable(m)`: internal error `m` named `LockUnavailableError`; the CLI treats it as contention.
+///   0}}` with no `sync`; the CLI then syncs in process (`request_project_sync` answers it as not routed).
+/// - `LockUnavailable(m)`: internal error `m` named `LockUnavailableError`; the CLI prints `m` as its error.
 /// - `Failed(m)`: internal error `m` named `Error`.
 /// - `NotHeld(_)` (the builder holds no handle on the root): `{"routed": false, "reason": "the index builder
 ///   does not hold the root"}`, so the CLI syncs the root in process. This function is where that decision is

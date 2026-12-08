@@ -75,7 +75,7 @@ fn sync_in_process(
 }
 
 /// Quiet: the exit status alone; otherwise the printed summary, or the failure it returns.
-fn report(answer: &SyncAnswer, options: &IndexOptions, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> io::Result<i32> {
+pub(super) fn report(answer: &SyncAnswer, options: &IndexOptions, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> io::Result<i32> {
     if options.quiet { return Ok(i32::from(!answer.success)); }
     print_sync_result(answer, g, out, err)?;
     Ok(0)
